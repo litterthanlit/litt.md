@@ -130,10 +130,15 @@ function measure(within) {
   /* The four radii as drawn: a percentage resolves against the box, and all four scale down together when a side's
      two radii add up to more than it (CSS Backgrounds 3, "corner overlap"). Elliptical radii count by their first.
      A computed length ignores CSS zoom while the box measures it (the player shows Index's part zoomed), so a length
-     is scaled by the element's effective zoom to compare with the box. */
+     is scaled by the element's effective zoom and any scale transform above it, to compare with the box. */
   const radii = (el, r) => {
     const s = getComputedStyle(el);
-    const zoom = el.currentCSSZoom ?? 1;
+    /* A box drawn smaller by a scale transform (a Flat study fitted to its tile) draws its corners smaller too. */
+    let zoom = el.currentCSSZoom ?? 1;
+    for (let a = el; a; a = a.parentElement) {
+      const t = getComputedStyle(a).transform;
+      if (t && t !== "none") zoom *= Math.hypot(...new DOMMatrixReadOnly(t).toFloat64Array().slice(0, 2));
+    }
     const one = (v, side) => (v.trim().endsWith("%") ? (parseFloat(v) / 100) * side : (parseFloat(v) || 0) * zoom);
     const [tl, tr, br, bl] = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map((k) => one(s[`border${k}Radius`].split(" ")[0], Math.min(r.width, r.height)));
     const f = Math.min(1, r.width / (tl + tr || 1), r.width / (bl + br || 1), r.height / (tl + bl || 1), r.height / (tr + br || 1));
