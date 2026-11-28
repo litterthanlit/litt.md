@@ -119,13 +119,13 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         data-arrive="stage"
         onClick={onOpen && ((e) => (e.target as HTMLElement).hasAttribute("data-open-zone") && ref.current && onOpen(ref.current, button.current))}
         data-open-zone={zone}
-        className="group/tile grid min-w-0 content-start gap-2.5"
+        className="group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-y-2.5"
       >
         <div
           inert={!settled}
           data-part="ground"
           data-open-zone={zone}
-          className="flat-stage @container grid h-70 min-w-0 place-items-center overflow-hidden rounded-surface bg-well p-4 max-[720px]:h-65"
+          className="flat-stage @container col-span-2 grid h-70 min-w-0 place-items-center overflow-hidden rounded-surface bg-well p-4 max-[720px]:h-65"
         >
           {near && (
             <FitRoom zone={zone}>
@@ -135,37 +135,35 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
             </FitRoom>
           )}
         </div>
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center">
-          <Heading data-tile-foot className="flex min-w-0 items-baseline gap-2.5 px-1 text-body font-normal">
-            <a
-              href={href}
-              onClick={onFollow && (() => ref.current && onFollow(ref.current))}
-              className={
-                "litt-target relative shrink-0 rounded-control font-label whitespace-nowrap text-fg select-none [-webkit-tap-highlight-color:transparent] " +
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              }
+        <Heading data-tile-foot className="flex min-w-0 items-baseline gap-2.5 px-1 text-body font-normal">
+          <a
+            href={href}
+            onClick={onFollow && (() => ref.current && onFollow(ref.current))}
+            className={
+              "litt-target relative shrink-0 rounded-control font-label whitespace-nowrap text-fg select-none [-webkit-tap-highlight-color:transparent] " +
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            }
+          >
+            {page.title}
+          </a>
+          {line && <span className="min-w-0 truncate text-small text-fg-muted">{line}</span>}
+        </Heading>
+        {onOpen && (
+          <div data-tile-foot className="flex">
+            <Button
+              ref={button}
+              iconOnly
+              variant="ghost"
+              size="sm"
+              aria-haspopup="dialog"
+              aria-label={`Open ${page.title} large`}
+              onClick={() => ref.current && onOpen(ref.current, button.current)}
+              className="text-fg-subtle opacity-0 focus-visible:opacity-100"
             >
-              {page.title}
-            </a>
-            {line && <span className="min-w-0 truncate text-small text-fg-muted">{line}</span>}
-          </Heading>
-          {onOpen && (
-            <div data-tile-foot className="flex">
-              <Button
-                ref={button}
-                iconOnly
-                variant="ghost"
-                size="sm"
-                aria-haspopup="dialog"
-                aria-label={`Open ${page.title} large`}
-                onClick={() => ref.current && onOpen(ref.current, button.current)}
-                className="text-fg-subtle opacity-0 focus-visible:opacity-100"
-              >
-                <ExpandIcon />
-              </Button>
-            </div>
-          )}
-        </div>
+              <ExpandIcon />
+            </Button>
+          </div>
+        )}
       </div>
     );
   }
