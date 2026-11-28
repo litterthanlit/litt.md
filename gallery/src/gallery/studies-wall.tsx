@@ -23,7 +23,7 @@ export function StudiesWall({ heading = "h2" }: { heading?: "h2" | "h3" }) {
   return (
     <WorldContext.Provider value="flat">
       <Toaster>
-        <ul aria-label="Flat studies" className="mx-auto grid w-full max-w-310 min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-x-6 gap-y-10">
+        <ul aria-label="Studies" className="mx-auto grid w-full max-w-310 min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-x-6 gap-y-10">
           {all.map((p, i) => (
             <li key={p.id} className="grid min-w-0">
               <WallTile
@@ -47,7 +47,7 @@ export function FlatStudiesHome() {
     <article aria-labelledby="flat-studies-title" className="grid gap-10 pb-24">
       <header className="mx-auto grid w-full max-w-310 gap-2">
         <h1 id="flat-studies-title" tabIndex={-1} className="text-h1 text-fg outline-none">
-          Flat studies
+          Flat
         </h1>
         <p className="max-w-[52ch] text-body text-fg-muted">Small studies in motion, feedback and touch. Each runs by itself until you touch it; open one to use it.</p>
       </header>

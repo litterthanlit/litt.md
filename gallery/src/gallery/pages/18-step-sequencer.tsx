@@ -109,7 +109,7 @@ function FlatBeatTile() {
       }}
       className="grid w-full justify-items-center"
     >
-      <StepSequencer title="Beat" bpm={112} className="max-w-md" />
+      <StepSequencer title="Beat" bpm={112} lanes={FLAT_LANES} className="max-w-md" />
     </div>
   );
 }

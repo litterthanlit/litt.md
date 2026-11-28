@@ -19,7 +19,7 @@ import { scenesOf } from "../systems";
 
 export const meta: PageMeta = {
   id: "systems",
-  title: "Flat studies",
+  title: "Flat",
   lede: "Small studies in motion, feedback and touch. Open one to use it; six worlds below.",
   order: 0.05,
   wall: true,
