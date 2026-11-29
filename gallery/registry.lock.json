@@ -24,7 +24,7 @@
     },
     "agent-diff": {
       "version": "2026.11.29",
-      "hash": "fff700544e42680f"
+      "hash": "884dcf0d72b3aa8f"
     },
     "agent-dispatch": {
       "version": "2026.11.22",
@@ -60,11 +60,11 @@
     },
     "agent-usage": {
       "version": "2026.11.29",
-      "hash": "b46510ed3f3f7afc"
+      "hash": "d2da29f9c4674eb3"
     },
     "agent-workspace": {
       "version": "2026.11.29",
-      "hash": "391d448ed2c9e0a8"
+      "hash": "fc81cc8d22360e24"
     },
     "app-shell": {
       "version": "2026.11.06",
@@ -652,7 +652,7 @@
     },
     "flat-agent-diff": {
       "version": "2026.11.29",
-      "hash": "fff700544e42680f"
+      "hash": "884dcf0d72b3aa8f"
     },
     "flat-agent-run": {
       "version": "2026.11.27",
@@ -672,7 +672,7 @@
     },
     "flat-agent-usage": {
       "version": "2026.11.29",
-      "hash": "b46510ed3f3f7afc"
+      "hash": "d2da29f9c4674eb3"
     },
     "flat-assistant-status": {
       "version": "2026.11.23",
@@ -864,11 +864,11 @@
     },
     "flat-tool-connectors": {
       "version": "2026.11.29",
-      "hash": "348b7b02147f69f1"
+      "hash": "993f71b07da835fe"
     },
     "flat-tool-use": {
       "version": "2026.11.29",
-      "hash": "611a1edf5e38576d"
+      "hash": "86b65d8ef1dc40cc"
     },
     "flat-tooltip": {
       "version": "2026.11.16",
@@ -2820,11 +2820,11 @@
     },
     "tool-connectors": {
       "version": "2026.11.29",
-      "hash": "348b7b02147f69f1"
+      "hash": "993f71b07da835fe"
     },
     "tool-use": {
       "version": "2026.11.29",
-      "hash": "611a1edf5e38576d"
+      "hash": "86b65d8ef1dc40cc"
     },
     "tooltip": {
       "version": "2026.11.15",

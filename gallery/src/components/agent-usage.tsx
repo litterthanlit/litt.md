@@ -94,7 +94,7 @@ export function AgentUsage({
         data-part="paper"
         className={
           "litt-paper grid grid-cols-1 rounded-surface bg-surface-1 text-fg forced-colors:border " +
-          (compact ? "gap-3 p-4" : "gap-4 p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4")
+          (compact ? "gap-3 p-4 @sm:p-5" : "gap-4 p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4")
         }
       >
         <div className="flex flex-wrap items-center justify-between gap-2.5">

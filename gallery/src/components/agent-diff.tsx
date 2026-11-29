@@ -120,7 +120,7 @@ export function AgentDiff({
                   aria-hidden="true"
                   className={
                     "grid size-8 shrink-0 place-items-center rounded-pill transition-colors duration-(--dur-instant) ease-litt " +
-                    (isOpen ? "bg-fg text-canvas" : "bg-block text-fg")
+                    "bg-block text-fg"
                   }
                 >
                   <FileIcon size={14} />

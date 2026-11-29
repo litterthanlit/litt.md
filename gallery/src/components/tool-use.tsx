@@ -32,7 +32,7 @@ export type ToolUseItem = {
   action: string;
   /** Current state: running highlights the logo badge in ink; failed warns in danger words. */
   status: ToolUseStatus;
-  /** Optional formatted duration or result tag on the right, e.g. "0.4s" or "12 rows". */
+  /** Optional formatted duration or result tag on the right, e.g. "0.4s" or "12 rows"; on a queued call, why it waits ("Stopped"). */
   meta?: string;
   /** Optional expandable output or payload snippet shown in a grey bubble when clicked. */
   detail?: string;
@@ -173,8 +173,8 @@ export function ToolUse({
                 : item.status === "failed"
                   ? "Failed"
                   : item.status === "queued"
-                    ? "Queued"
-                    : item.meta ?? "Done";
+                    ? (item.meta ?? "Queued")
+                    : (item.meta ?? "Done");
 
             const rowInner = (
               <>

@@ -3,8 +3,9 @@
  * on one white paper, pairing monochrome vector marks (`ToolLogo`) with Flat's over-centre tactile `Switch`.
  *
  * - Ground, then paper, then part: one white paper (.litt-paper, rounded-surface, no outline and nothing cast).
- * - Each tool sits beside a 32px monochrome logo pill badge (`bg-fg text-canvas` when connected, `bg-block text-fg-subtle`
- *   when off) and Flat's real draggable/clickable `Switch` (`align="end"`).
+ * - Each tool sits beside a 32px monochrome logo in the grey bubble (`bg-block`: the mark in the ink when connected, in
+ *   the subtle ink when off) and Flat's real draggable/clickable `Switch` (`align="end"`), which alone says on or off,
+ *   so the ink stays for what is happening now (a running call, a current step) when it sits beside the other agent parts.
  * - Header carries one quiet tabular count (`3 of 4 on`) that updates live as tools toggle.
  * - Zero status dots, zero multi-hue brand chrome, zero external favicon fetches.
  */
@@ -96,7 +97,7 @@ export function ToolConnectors({
                         aria-hidden="true"
                         className={
                           "grid size-8 shrink-0 place-items-center rounded-pill transition-colors duration-(--dur-instant) ease-litt " +
-                          (on ? "bg-fg text-canvas" : "bg-block text-fg-subtle")
+                          (on ? "bg-block text-fg" : "bg-block text-fg-subtle")
                         }
                       >
                         {item.logo ?? (item.brand ? <ToolLogo brand={item.brand} /> : null)}
