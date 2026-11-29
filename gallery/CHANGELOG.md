@@ -4,10 +4,12 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
-## 2026-11-28 · Calendar and Heatmap in Flat
+## 2026-11-28 · Compare, Audio player, Calendar and Heatmap in Flat
 
-Two curated additions to new Flat: a timeslot booking Calendar built from scratch in Flat's grammar, and Heatmap back in Flat with rounded monochrome squares, tactile cell pop and an ink pill tooltip.
+Curated additions to new Flat: a before-and-after Compare scrubber, a compact Audio player with waveform scrubbing, a timeslot booking Calendar, and Heatmap back in Flat with rounded monochrome squares, tactile cell pop and an ink pill tooltip.
 
+- **added** `compare`, `flat-compare`: Compare, a before-and-after visual comparison on one white Flat paper: two layered frames separated by a crisp seam and a scrubbable ink handle (`role="slider"`), with quiet corner pills that fade out before the divider reaches them. Needs `data-material="flat"` on `<html>`.
+- **added** `audio-player`, `flat-audio-player`: Audio player, a compact clip player on one white Flat paper: an ink Play/Pause circle, track title and subtitle, tabular elapsed/total time, and a scrubbable bar waveform (`role="slider"`) in ink over grey bubbles, supporting real audio `src` URLs or a built-in clock. Needs `data-material="flat"` on `<html>`.
 - **added** `calendar`, `flat-calendar`: Calendar, a timeslot booking card on one white Flat paper: open days in the ink, unavailable days quiet, today in the grey bubble (no dot), the chosen day in an ink circle, and that day's open timeslots as grey bubble pills that turn ink when picked. Confirming lands on the booked day and time as the one standing figure, with Change time to edit. Needs `data-material="flat"` on `<html>`.
 - **added** `flat-heatmap`: Heatmap returns to Flat in new Flat's style: rounded squares walking four steps of the ink on white paper, hovering pops the active square and floats Flat's ink pill tooltip. Needs `data-material="flat"` on `<html>`.
 - **changed** `heatmap`, `press-heatmap`, `device-heatmap`, `plain-heatmap`, `rack-heatmap`, `heat-heatmap`: under Flat (`data-material="flat"`), the active square scales subtly on hover and the tooltip uses Flat's ink pill instead of Press's top-lit chip. Props and every other world are unchanged.

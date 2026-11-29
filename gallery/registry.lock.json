@@ -58,6 +58,10 @@
       "version": "2026.11.23",
       "hash": "6fef40991c015d82"
     },
+    "audio-player": {
+      "version": "2026.11.28",
+      "hash": "a3f27a084561c7e6"
+    },
     "autonomy-gate": {
       "version": "2026.11.22",
       "hash": "1098e40f8f625a54"
@@ -153,6 +157,10 @@
     "command-menu": {
       "version": "2026.11.15",
       "hash": "6d1f903397f41ea1"
+    },
+    "compare": {
+      "version": "2026.11.28",
+      "hash": "01061994f0dc70f7"
     },
     "composer": {
       "version": "2026.11.19",
@@ -642,6 +650,10 @@
       "version": "2026.11.23",
       "hash": "6fef40991c015d82"
     },
+    "flat-audio-player": {
+      "version": "2026.11.28",
+      "hash": "a3f27a084561c7e6"
+    },
     "flat-button": {
       "version": "2026.11.23",
       "hash": "d7cd83f5b003107e"
@@ -665,6 +677,10 @@
     "flat-command-menu": {
       "version": "2026.11.16",
       "hash": "6d1f903397f41ea1"
+    },
+    "flat-compare": {
+      "version": "2026.11.28",
+      "hash": "01061994f0dc70f7"
     },
     "flat-context-budget": {
       "version": "2026.11.23",

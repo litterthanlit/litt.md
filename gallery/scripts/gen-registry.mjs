@@ -917,6 +917,16 @@ const COPY = {
     description: "An agent's run on one Flat paper: the task and its state in words, the time live as a 44px figure, what it is doing now, three phase pills and only the actions that apply (Run, Stop, Allow, Try again). A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Controlled: pass state, step and tokens, and handle onRun, onStop and onAllow. Escape stops a live run.",
   },
+  compare: {
+    title: "Compare",
+    description: "A before-and-after visual comparison on one white Flat paper: two layered frames separated by a crisp seam and a scrubbable ink handle, with quiet corner pills that step out of the way before the divider reaches them. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass before and after React nodes with beforeLabel and afterLabel; pass value and onValueChange to control the divider.",
+  },
+  "audio-player": {
+    title: "Audio player",
+    description: "A compact audio player on one white Flat paper: an ink Play/Pause circle, track title, tabular elapsed and total time, and a scrubbable bar waveform in ink over grey bubbles. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass title, subtitle?, src? or length + peaks?; pass playing/onPlayingChange and currentTime/onTimeChange to control playback.",
+  },
   calendar: {
     title: "Calendar",
     description: "A timeslot booking calendar on one white Flat paper: open days in the ink, unavailable days quiet, the chosen day in an ink circle, and that day's timeslots as grey bubble pills that turn ink when picked; confirming turns the paper into the booked time as the standing figure. A Flat part.",
