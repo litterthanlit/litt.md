@@ -648,9 +648,9 @@ export function Heatmap({
                       aria-label={`${cellName(r, c)}, ${valueText(r, c)}`}
                       style={{ width: cell, height: cell }}
                       className={
-                        "shrink-0 " + shape + " transition-[background-color] duration-(--dur-instant) ease-litt " +
+                        "shrink-0 " + shape + " transition-[background-color,transform] duration-(--dur-instant) ease-litt " +
                         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-                        (ringed ? "outline-1 outline-offset-1 outline-fg " : "") +
+                        (ringed ? "outline-1 outline-offset-1 outline-fg in-[[data-material=flat]]:outline-0 in-[[data-material=flat]]:motion-safe:scale-110 " : "") +
                         (level < 0 ? "" : level === 0 ? EMPTY : fills[level - 1])
                       }
                     />
@@ -710,7 +710,7 @@ export function Heatmap({
         {active && tip && (
           <Tip key="tip" cx={tip.x} markTop={tip.top} width={tip.width}>
             <div className="flex items-center gap-3">
-              <span className="text-fg-muted">{cellName(active.r, active.c)}</span>
+              <span className="text-fg-muted in-[[data-material=flat]]:text-canvas in-[[data-material=flat]]:opacity-70">{cellName(active.r, active.c)}</span>
               <span className="text-caption font-normal tabular-nums">{valueText(active.r, active.c)}</span>
             </div>
           </Tip>
@@ -770,7 +770,7 @@ function Tip({ cx, markTop, width, children }: { cx: number; markTop: number; wi
     <div aria-hidden="true" className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full" style={{ left, top: markTop - 8 }}>
       <motion.div
         ref={ref}
-        className="origin-bottom rounded-control bg-surface-3 px-2 py-1.5 text-small whitespace-nowrap text-fg shadow-tooltip inset-shadow-highlight"
+        className="origin-bottom rounded-control bg-surface-3 px-2 py-1.5 text-small whitespace-nowrap text-fg shadow-tooltip inset-shadow-highlight in-[[data-material=flat]]:rounded-pill in-[[data-material=flat]]:bg-fg in-[[data-material=flat]]:px-3 in-[[data-material=flat]]:text-canvas in-[[data-material=flat]]:shadow-float in-[[data-material=flat]]:inset-shadow-none"
         initial={{ opacity: 0, scale: 0.98, y: travel / 4 }}
         animate={{ opacity: 1, scale: 1, y: 0, transition: enter }}
         exit={{ opacity: 0, scale: 0.98, transition: exit }}

@@ -4,6 +4,14 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-11-28 · Calendar and Heatmap in Flat
+
+Two curated additions to new Flat: a timeslot booking Calendar built from scratch in Flat's grammar, and Heatmap back in Flat with rounded monochrome squares, tactile cell pop and an ink pill tooltip.
+
+- **added** `calendar`, `flat-calendar`: Calendar, a timeslot booking card on one white Flat paper: open days in the ink, unavailable days quiet, today in the grey bubble (no dot), the chosen day in an ink circle, and that day's open timeslots as grey bubble pills that turn ink when picked. Confirming lands on the booked day and time as the one standing figure, with Change time to edit. Needs `data-material="flat"` on `<html>`.
+- **added** `flat-heatmap`: Heatmap returns to Flat in new Flat's style: rounded squares walking four steps of the ink on white paper, hovering pops the active square and floats Flat's ink pill tooltip. Needs `data-material="flat"` on `<html>`.
+- **changed** `heatmap`, `press-heatmap`, `device-heatmap`, `plain-heatmap`, `rack-heatmap`, `heat-heatmap`: under Flat (`data-material="flat"`), the active square scales subtly on hover and the tooltip uses Flat's ink pill instead of Press's top-lit chip. Props and every other world are unchanged.
+
 ## 2026-11-27 · Flat is its studies and a base
 
 Flat holds the Flat studies and the small base a page is built from, and nothing else (plans/026, phase 3). The parts that were in every world leave Flat and stay in Press, Device, Plain, Rack and Heat, unchanged. Flat keeps Button, Input, Checkbox, Select, Tabs, Card, Dialog, Menu, Toast, Tooltip, Icons and Kbd; the studies it has (Switch, Code input, Segmented, Stat, Rolling number, Toast stack, Hold to confirm, Agent run, Agent status, Assistant status, Working loader, Magnetic button, Spotlight card, Command menu); and, until a later pass, Poll, Streak, Kudos, Reaction bar, Goal ring, Reading progress and Context budget.

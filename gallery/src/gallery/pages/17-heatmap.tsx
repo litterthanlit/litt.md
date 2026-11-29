@@ -1,5 +1,8 @@
+import { useRef, useState } from "react";
 import { Heatmap, type HeatmapRow } from "@/components/heatmap";
+import { Segmented } from "@/components/segmented";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
+import { ghostLeave, ghostMove, useSelfRun } from "../self-run";
 
 export const meta: PageMeta = {
   id: "heatmap",
@@ -8,14 +11,13 @@ export const meta: PageMeta = {
   ledeByWorld: {
     flat: "How much, in four steps of the ink.",
   },
-  order: 10.10,
+  order: 1.0008,
   group: "Charts",
-  worlds: ["press", "device", "plain", "rack", "heat"],
   verbs: ["hover"],
   summary:
     "A dot matrix whose depth says how much: usage per day, deploys per week, mail per hour. One data hue in four steps over an empty dot, labels in tabular figures, a tooltip on hover, touch and focus, and a legend from less to more.",
   summaryByWorld: {
-    flat: "A grid of small rounded squares whose depth says how much: posts per week, readers per day, letters per hour. With no hue the four steps are the ink, from a light grey to the full ink, over an empty square; labels in tabular figures, a tooltip on hover, touch and focus, and a legend from less to more.",
+    flat: "A grid of small rounded squares on white paper whose depth says how much: reads by hour, posts per week, replies per day. With no hue the four steps are the ink, from a light grey to the full ink, over an empty square; hover pops a square and floats an ink pill tooltip with its count.",
   },
   fun: "The grid arrives in two waves, the peaks last; move over it and a lens follows the pointer.",
   tiers: ["instant", "responsive"],
@@ -54,6 +56,13 @@ export const docs: PageDocs = {
     "The grid is wider than its box, such as a year on a phone. The dots keep their size and scroll sideways inside the box, starting at the latest column.",
     "Pick the hue for what the grid is about, and keep it the same wherever that same thing is drawn in a view. Blue is the first hue, then amber, teal, violet and rose.",
   ],
+  useByWorld: {
+    flat: [
+      "Seeing where the weight sits across days or hours on a small site: reads by hour of the week, posts per month, replies per day.",
+      "Monochrome by default: omit `hue` and the four steps walk Flat's ink from light grey to full ink on rounded squares, set on one white paper beside a standing total.",
+      "Passing a wider grid (a month or a year): the squares keep their size and scroll sideways inside their own box while row labels stay put.",
+    ],
+  },
   skip: [
     "The exact numbers are the point. Use a Table.",
     "You compare a handful of amounts. Use a Bar chart, which puts the values on a scale the eye can measure.",
@@ -61,13 +70,20 @@ export const docs: PageDocs = {
     "The values go below zero, or two things share one grid. A heatmap has one scale and one direction: more or less.",
     "The grid has more than a few hundred columns. Aggregate first, because a dot per hour for a year is not a reading.",
   ],
+  skipByWorld: {
+    flat: [
+      "One headline count on its own. Use Stat.",
+      "Values that go below zero, or two series on one grid. A heatmap has one scale and one direction: less to more.",
+      "More than a few hundred columns. Aggregate to two-hour slots, days or weeks so each square stays readable.",
+    ],
+  },
   keyboard: [
-    [["Tab"], "Moves into the grid as one stop, on the last dot of the first row, which is the one in view. Tab again leaves it."],
-    [["ArrowRight", "ArrowLeft"], "Moves one dot along the row and shows its tooltip. It stops at the ends."],
+    [["Tab"], "Moves into the grid as one stop, on the last cell of the first row, which is the one in view. Tab again leaves it."],
+    [["ArrowRight", "ArrowLeft"], "Moves one cell along the row and shows its tooltip. It stops at the ends."],
     [["ArrowDown", "ArrowUp"], "Moves to the same column in the next or the previous row."],
-    [["Home", "End"], "Goes to the first or the last dot of the row."],
-    [["Ctrl+Home", "Ctrl+End"], "Goes to the first dot of the first row, or the last dot of the last row."],
-    [["Esc"], "Hides the tooltip without moving focus. It returns when you move to another dot."],
+    [["Home", "End"], "Goes to the first or the last cell of the row."],
+    [["Ctrl+Home", "Ctrl+End"], "Goes to the first cell of the first row, or the last cell of the last row."],
+    [["Esc"], "Hides the tooltip without moving focus. It returns when you move to another cell."],
   ],
   a11y: [
     "The grid is role=\"grid\" with rows and gridcells, named by `label` and described by a summary such as \"Deploys per day, 214 in all, most on Wed, week of 12 Oct with 31\". Pass `summary` to say something better.",
@@ -78,6 +94,15 @@ export const docs: PageDocs = {
     "The caller must give the grid a `label` that says what the dots count, and `columns` that say what each column is. Without columns, dots are named by number.",
     "Under reduced motion the tooltip appears at once. Hover adds a ring and nothing moves.",
   ],
+  a11yByWorld: {
+    flat: [
+      "The grid is role=\"grid\" with rows and gridcells, named by `label` and described by a summary with the total and busiest slot.",
+      "Every square is named by its row, its column and its value (\"Fri, 18:00, 42 reads\"), so depth is never the only signal.",
+      "One tab stop with arrow keys in two dimensions and a 2px focus ring for keyboard focus.",
+      "One pointer layer covers the grid so touch scrubbing works smoothly without tiny per-cell hit targets.",
+      "Under reduced motion the floating pill tooltip appears at once and squares do not scale.",
+    ],
+  },
 };
 
 /* ----------------------------------------------------------------- data
@@ -314,40 +339,159 @@ function MinutesTile() {
   );
 }
 
-/* ---------- Flat's own (plans/024, Flat, v1.18): your site's readers, on Flat's ramp ---------- */
+/* ---------- Flat's own (v1.22): reads by hour on one white paper, four steps of the ink ---------- */
 
-/** Reads of your site by hour, a row a day: quiet nights, a morning and an evening swell, more on Friday when the
-    letter goes out. Deterministic, so the build and the tests see the same dots. */
-const READ_ROWS: HeatmapRow[] = WEEKDAYS.map((label, d) => ({
-  label,
-  values: HOURS.map((_, h) => {
-    if (h < 6) return h === 0 && d === 4 ? 2 : 0;
-    const morning = Math.exp(-((h - 8) ** 2) / 4) * 14;
-    const evening = Math.exp(-((h - 20) ** 2) / 6) * 18;
-    const letter = d === 4 ? Math.exp(-((h - 9) ** 2) / 3) * 22 : 0;
-    const wobble = ((d * 7 + h * 13) % 5) - 2;
-    return Math.max(0, Math.round(morning + evening + letter + 3 + wobble + (d >= 5 ? 3 : 0)));
-  }),
-}));
+const FLAT_SLOTS = ["00:00", "02:00", "04:00", "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00"];
+const FLAT_TICKS = [
+  { index: 0, label: "00:00" },
+  { index: 3, label: "06:00" },
+  { index: 6, label: "12:00" },
+  { index: 9, label: "18:00" },
+];
+const FLAT_SHAPE = [1, 0, 0, 3, 9, 7, 6, 5, 6, 10, 12, 6];
 
-function ReadsWeekDemo() {
-  return <Heatmap label="Reads by hour, this week" rows={READ_ROWS} columns={HOURS} columnTicks={HOUR_TICKS} cell={12} unit={["read", "reads"]} />;
+function flatWeek(scale: number, friday: number): HeatmapRow[] {
+  return WEEKDAYS.map((label, d) => ({
+    label,
+    values: FLAT_SHAPE.map((v, h) => {
+      const wobble = v > 2 ? ((d * 7 + h * 13) % 5) - 2 : 0;
+      const swell = d === 4 && h >= 4 && h <= 6 ? friday : 0;
+      return Math.max(0, Math.round((v * scale + wobble + swell) * 2));
+    }),
+  }));
 }
 
-function ReadsTile() {
+const FLAT_WEEKS = {
+  this: { label: "This week", total: "1,204", rows: flatWeek(1.4, 14) },
+  last: { label: "Last week", total: "1,118", rows: flatWeek(1.1, 9) },
+} as const;
+type FlatWeekId = keyof typeof FLAT_WEEKS;
+
+/** Flat's lead demo: one white paper holding the week's reads by two-hour slot, a standing total and a week switch. */
+function ReadsWeekDemo() {
+  const [week, setWeek] = useState<FlatWeekId>("this");
+  const shown = FLAT_WEEKS[week];
   return (
-    <div className="w-full overflow-x-auto">
-      <Heatmap
-        label="Reads per day"
-        cell={12}
-        columns={TILE_DAYS.map((d) => `day ${d + 1}`)}
-        unit={["read", "reads"]}
-        rows={[
-          { label: "August", values: tileRow(1.7), total: "25,998" },
-          { label: "September", values: tileRow(2.3), total: "24,310" },
-          { label: "October", values: tileRow(3.1).map((v, d) => (d > 19 ? null : v)), total: "16,402" },
-        ]}
-      />
+    <div data-part="paper" className="litt-paper grid w-full max-w-md min-w-0 gap-4 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Segmented
+          legend="Week"
+          size="sm"
+          value={week}
+          onValueChange={setWeek}
+          options={(Object.keys(FLAT_WEEKS) as FlatWeekId[]).map((value) => ({ value, label: FLAT_WEEKS[value].label }))}
+        />
+        <p className="flex items-baseline gap-1.5">
+          <span className="text-figure tabular-nums text-fg">{shown.total}</span>
+          <span className="text-small text-fg-muted">reads</span>
+        </p>
+      </div>
+      <div className="flex justify-center">
+        <Heatmap
+          label={`Reads by hour, ${shown.label.toLowerCase()}`}
+          rows={shown.rows}
+          columns={FLAT_SLOTS}
+          columnTicks={FLAT_TICKS}
+          cell={14}
+          steps={[4, 12, 20, 28]}
+          unit={["read", "reads"]}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** Flat's wider variant: a full year of notes on one white paper, still in the four steps of the ink. */
+function NotesYearDemo() {
+  return (
+    <div data-part="paper" className="litt-paper grid w-full max-w-3xl min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border sm:p-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-body font-label text-fg">Notes published</p>
+        <p className="text-small text-fg-muted">Last 53 weeks</p>
+      </div>
+      <Heatmap label="Notes published per day, last 53 weeks" rows={DEPLOY_ROWS} columns={WEEK_NAMES} columnTicks={MONTH_TICKS} unit={["note", "notes"]} />
+    </div>
+  );
+}
+
+/** Flat's single-hue variant: pass one Flat hue when a view needs a distinct series, keeping the same paper card. */
+function RepliesHueDemo() {
+  return (
+    <div data-part="paper" className="litt-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border sm:p-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-body font-label text-fg">Replies by hour</p>
+        <p className="flex items-baseline gap-1.5">
+          <span className="text-figure tabular-nums text-fg">418</span>
+          <span className="text-small text-fg-muted">replies</span>
+        </p>
+      </div>
+      <div className="flex justify-center">
+        <Heatmap
+          label="Replies by hour of the week"
+          rows={FLAT_WEEKS.last.rows}
+          columns={FLAT_SLOTS}
+          columnTicks={FLAT_TICKS}
+          hue="sky"
+          cell={14}
+          steps={[4, 12, 20, 28]}
+          unit={["reply", "replies"]}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** Flat's wall tile: four weekdays of soft monochrome squares on white paper, gently scrubbed by a ghost pointer until touched. */
+const SCRUB_STOPS: [number, number][] = [
+  [0.36, 0.25],
+  [0.78, 0.25],
+  [0.86, 0.52],
+  [0.44, 0.78],
+];
+
+function ReadsTile() {
+  const box = useRef<HTMLDivElement | null>(null);
+  const run = useSelfRun(
+    (n) => {
+      const grid = box.current?.querySelector<HTMLElement>("[role=grid]");
+      if (!grid) return;
+      const step = n % (SCRUB_STOPS.length + 1);
+      if (step === SCRUB_STOPS.length) {
+        ghostLeave(grid);
+        return;
+      }
+      const [fx, fy] = SCRUB_STOPS[step]!;
+      ghostMove(grid, fx, fy);
+    },
+    { every: 1500, first: 900 },
+  );
+  return (
+    <div
+      ref={(el) => {
+        box.current = el;
+        run.ref(el);
+      }}
+      data-part="paper"
+      className="litt-paper grid w-full max-w-sm min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border"
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="truncate text-body font-label text-fg">Reads by hour</p>
+        <p className="flex shrink-0 items-baseline gap-1.5">
+          <span className="text-figure tabular-nums text-fg">1,204</span>
+          <span className="text-small text-fg-muted">reads</span>
+        </p>
+      </div>
+      <div className="flex justify-center">
+        <Heatmap
+          label="Reads by hour, Mon to Thu"
+          rows={FLAT_WEEKS.this.rows.slice(0, 4)}
+          columns={FLAT_SLOTS}
+          columnTicks={FLAT_TICKS}
+          cell={14}
+          steps={[4, 12, 20, 28]}
+          unit={["read", "reads"]}
+        />
+      </div>
     </div>
   );
 }
@@ -365,7 +509,7 @@ export default function HeatmapPage() {
             title: "The week in the ink",
             code: "ReadsWeekDemo",
             caption:
-              "Reads of your site by hour, a row a day, with Friday's swell when the letter goes out. Each hour is a small rounded square. No hue is passed, so the four steps are Flat's sequential ramp, four steps of the ink, and the darkest squares are the busiest hours. The legend under the grid walks the same steps. Hover a square, or arrow to it, and a ring and a tooltip name the hour and the reads. Nothing moves on arrival.",
+              "Reads of your site by two-hour slot on one white paper, with Friday's swell when the letter goes out. Each slot is a rounded square in four steps of Flat's ink. Hover a square, or arrow to it, and it pops with an ink pill tooltip.",
           },
           device: {
             demo: <MinutesDemo />,
@@ -384,7 +528,16 @@ export default function HeatmapPage() {
         title="A year of deploys"
         tier="instant"
         code="DeploysDemo"
-        byWorld={{ device: { demo: <TakesYearDemo />, title: "A year of takes", code: "TakesYearDemo" } }}
+        byWorld={{
+          flat: {
+            demo: <NotesYearDemo />,
+            title: "A year of notes",
+            code: "NotesYearDemo",
+            caption:
+              "Seven weekday rows by fifty-three weeks on one white paper, in the four steps of the ink. The squares keep their size and scroll sideways inside their box on a narrow screen while the weekday labels stay put.",
+          },
+          device: { demo: <TakesYearDemo />, title: "A year of takes", code: "TakesYearDemo" },
+        }}
         caption="Seven weekday rows by fifty-three weeks, with the month names over the columns they start in. The dots keep their size, so on a narrow screen the grid scrolls sideways inside its own box and starts at the latest week, while the weekday labels stay put. Only every second weekday is written when rows are this close, and a screen reader hears all seven. Arrow keys move in two dimensions, and Ctrl with Home or End jumps to the corners."
       >
         <DeploysDemo />
@@ -395,6 +548,13 @@ export default function HeatmapPage() {
         tier="instant"
         code="MailDemo"
         byWorld={{
+          flat: {
+            demo: <RepliesHueDemo />,
+            title: "One Flat hue",
+            code: "RepliesHueDemo",
+            caption:
+              "Omit hue for Flat's monochrome ink ramp, or pass one Flat hue such as sky when a view tracks a second quantity on its own paper.",
+          },
           device: {
             demo: <TakeHoursDemo />,
             code: "TakeHoursDemo",
