@@ -163,7 +163,7 @@ export function ToolUse({
           </span>
         </div>
 
-        <ul className="grid min-w-0 grid-cols-1 gap-1">
+        <ul className="grid min-w-0 grid-cols-1">
           {items.map((item) => {
             const hasDetail = Boolean(item.detail);
             const isOpen = hasDetail && activeOpen === item.id;

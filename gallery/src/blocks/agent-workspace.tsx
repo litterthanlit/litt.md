@@ -365,6 +365,7 @@ export function FlatAgentWorkspace({ autoRun = false, className = "" }: FlatAgen
           />
 
           <AgentUsage
+            compact
             title="Usage"
             windows={usageWindows}
             windowId={usageWindow}

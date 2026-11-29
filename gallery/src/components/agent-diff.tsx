@@ -108,7 +108,7 @@ export function AgentDiff({
           </span>
         </div>
 
-        <ul className="grid min-w-0 grid-cols-1 gap-1">
+        <ul className="grid min-w-0 grid-cols-1">
           {files.map((file) => {
             const hasLines = Boolean(file.lines && file.lines.length > 0);
             const isOpen = hasLines && activeOpen === file.id;
