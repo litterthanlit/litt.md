@@ -1,14 +1,12 @@
 /**
  * Poll, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): a question for readers on one white paper, its
- * choices as grey pills, and everyone's share once the reader votes.
+ * choices as clean grey pills before voting, and crisp separated share bars once revealed.
  *
- * - One paper on the ground: the question, then the total votes as the one standing figure (text-figure), then the
- *   choices. Each choice is a grey bubble pill with its label; nothing is outlined, nothing casts, and there are no dots.
- * - One motion idea, a bar fills: picking a choice opens every share as a deeper grey inside its pill, growing from the
- *   left on the expressive spring (it arrives, so it bounces a little); a change of vote moves the shares on the same
- *   spring. Under reduced motion the shares are simply there.
- * - Your pick is the one thing in ink: an ink circle with a check before its label, and the label at the title weight.
- *   The percentage sits at the pill's right end in words.
+ * - One paper on the ground: the question, the rolling vote total, then the choices.
+ * - Before voting: choices wait as clean grey bubble pills (rounded-pill, bg-block) with no borders and nothing cast.
+ * - Once revealed: each choice opens cleanly on the white paper with its label and tabular percentage on top and a
+ *   dedicated 8px pill bar underneath — so bars never cut through text. Your pick is the one bar in full ink (bg-fg)
+ *   with a crisp check and title weight; every other share sits in quiet grey on the same expressive spring.
  * - A hand always wins: picking another choice moves your vote at once, and picking yours again takes it back.
  * - Accessibility: native buttons with aria-pressed, each naming its share once revealed, a polite live line on every
  *   change, and real borders under forced colors.
@@ -50,7 +48,7 @@ export type PollProps = {
   className?: string;
 };
 
-/** A question for readers: its choices as pills, with everyone's share once the reader votes. */
+/** A question for readers: clean pills before voting, and crisp separated share bars with your pick in ink once voted. */
 export function Poll({
   question,
   options,
@@ -92,36 +90,52 @@ export function Poll({
     <div
       data-part="paper"
       className={
-        "litt-paper grid w-full min-w-0 gap-4 rounded-surface bg-surface-1 p-5 forced-colors:border in-[.flat-stage]:gap-3 in-[.flat-stage]:p-4 " +
+        "litt-paper grid w-full min-w-0 gap-4 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border in-[.flat-stage]:gap-3.5 in-[.flat-stage]:p-4 " +
         className
       }
     >
-      <header className="grid gap-1">
-        <p id={headingId} data-part="lettering" className="text-body font-title text-fg">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <p id={headingId} data-part="lettering" className="min-w-0 text-body font-title text-fg">
           {question}
         </p>
         {showFigure ? (
-          <p className="flex items-baseline gap-2 text-fg">
-            <span data-part="figure" className="text-figure tabular-nums">
+          <p className="flex shrink-0 items-baseline gap-1.5 text-fg">
+            <span data-part="figure" className="text-figure leading-none tabular-nums">
               <RollingNumber value={total} />
             </span>
-            <span data-part="lettering" className="text-small text-fg-muted">
+            <span data-part="lettering" className="text-caption font-normal text-fg-muted">
               {votesWord}
             </span>
           </p>
         ) : (
-          <p data-part="lettering" className="text-small tabular-nums text-fg-muted">
-            {total.toLocaleString("en-GB")} {votesWord}
+          <p data-part="lettering" className="shrink-0 text-small tabular-nums text-fg-muted">
+            <RollingNumber value={total} /> {votesWord}
           </p>
         )}
       </header>
 
-      <div role="group" aria-labelledby={headingId} className="grid gap-2">
+      <div role="group" aria-labelledby={headingId} className={revealed ? "grid gap-1.5" : "grid gap-2"}>
         {options.map((o, i) => {
           const count = counts[i]!;
           const share = total > 0 ? count / total : 0;
           const pct = Math.round(share * 100);
           const isPicked = picked === o.id;
+
+          if (!revealed) {
+            return (
+              <button
+                key={o.id}
+                type="button"
+                data-part="pill"
+                aria-pressed={false}
+                onClick={() => choose(o)}
+                className="litt-target relative flex min-h-control-md w-full cursor-pointer items-center justify-between gap-3 rounded-pill bg-block px-4 py-2 text-left text-small font-normal text-fg select-none transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-(--block-hover) motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border forced-colors:border-[ButtonBorder] [-webkit-tap-highlight-color:transparent]"
+              >
+                <span className="min-w-0 truncate">{o.label}</span>
+              </button>
+            );
+          }
+
           return (
             <button
               key={o.id}
@@ -130,45 +144,50 @@ export function Poll({
               aria-pressed={isPicked}
               onClick={() => choose(o)}
               className={
-                "litt-target relative isolate flex min-h-control-md w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-pill bg-block px-4 py-2 text-left text-small text-fg select-none " +
-                "transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-(--block-hover) motion-safe:active:scale-[var(--press-scale)] [-webkit-tap-highlight-color:transparent] " +
+                "litt-target relative -mx-2 grid w-[calc(100%+1rem)] cursor-pointer gap-1.5 rounded-surface px-2 py-2 text-left select-none " +
+                "transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-block motion-safe:active:scale-[var(--press-scale)] [-webkit-tap-highlight-color:transparent] " +
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                 (isPicked
                   ? "forced-colors:border-2 forced-colors:border-[Highlight]"
                   : "forced-colors:border forced-colors:border-[ButtonBorder]")
               }
             >
-              {revealed && (
-                <motion.span
-                  aria-hidden="true"
-                  data-part="bubble"
-                  initial={reduced ? false : { x: "-100%" }}
-                  animate={{ x: `${(share - 1) * 100}%` }}
-                  transition={spring}
-                  className="pointer-events-none absolute inset-0 -z-10 rounded-pill bg-slot-fill"
-                />
-              )}
-              <span className="flex min-w-0 items-center gap-2.5">
-                {isPicked && (
-                  <span
-                    aria-hidden="true"
-                    data-part="circle"
-                    className="inline-flex size-5 shrink-0 items-center justify-center rounded-pill bg-fg text-canvas forced-colors:border"
-                  >
-                    <CheckIcon size={12} />
+              <span className="flex items-center justify-between gap-3">
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <span className={"min-w-0 truncate text-small " + (isPicked ? "font-label text-fg" : "font-normal text-fg-muted")}>
+                    {o.label}
                   </span>
-                )}
-                <span className={"min-w-0 truncate " + (isPicked ? "font-title" : "font-normal")}>{o.label}</span>
-              </span>
-              {revealed && (
-                <span className="shrink-0 text-small font-title tabular-nums text-fg">
+                  {isPicked && (
+                    <span
+                      aria-hidden="true"
+                      data-part="circle"
+                      className="inline-flex shrink-0 items-center justify-center text-fg"
+                    >
+                      <CheckIcon size={13} />
+                    </span>
+                  )}
+                </span>
+                <span className={"shrink-0 text-small tabular-nums " + (isPicked ? "font-label text-fg" : "font-normal text-fg-muted")}>
                   {pct}%
                   <span className="sr-only">
                     {", "}
                     {count} {count === 1 ? "vote" : "votes"}
                   </span>
                 </span>
-              )}
+              </span>
+
+              <span aria-hidden="true" className="relative block h-2 w-full overflow-hidden rounded-pill bg-block">
+                <motion.span
+                  data-part="bubble"
+                  initial={reduced ? false : { clipPath: "inset(0 100% 0 0 round 999px)" }}
+                  animate={{ clipPath: `inset(0 ${((1 - Math.max(0.03, share)) * 100).toFixed(2)}% 0 0 round 999px)` }}
+                  transition={spring}
+                  className={
+                    "block size-full transition-colors duration-(--dur-instant) ease-litt " +
+                    (isPicked ? "bg-fg" : "bg-[color-mix(in_oklab,var(--fg)_26%,transparent)]")
+                  }
+                />
+              </span>
             </button>
           );
         })}

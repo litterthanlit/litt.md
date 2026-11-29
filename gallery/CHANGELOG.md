@@ -10,7 +10,7 @@ Three curated additions to new Flat: a single-pill email Subscribe / Waitlist in
 
 - **added** `subscribe-pill`, `flat-subscribe-pill`: Subscribe pill, a newsletter or waitlist sign-up on one white Flat pill: an email field and ink submit pill that morphs on Flat's expressive spring into a confirmation line and a self-drawing check circle, with one quiet validation line on invalid input. Needs `data-material="flat"` on `<html>`.
 - **added** `plan-card`, `flat-plan-card`: Plan card, a calm pricing card on one white Flat paper: plan name beside a Monthly/Yearly segmented pill, price as the standing `RollingNumber` figure, quiet included lines and one ink CTA pill. Needs `data-material="flat"` on `<html>`.
-- **changed** `poll`, `flat-poll`: elevated to new Flat v1.22 with true pill choices (`rounded-pill`), Flat ink check circle (`bg-fg text-canvas`), tactile press shrink (`--press-scale`) and a rolling total vote figure (`RollingNumber`). Props are unchanged.
+- **changed** `poll`, `flat-poll`: redesigned for new Flat v1.22 with clean grey pills before voting, separated 8px pill share bars underneath each label once voted (no bars cutting through text), pure ink bar and inline check on your pick, tactile press shrink (`--press-scale`), and a rolling total vote figure (`RollingNumber`). Props are unchanged.
 
 ## 2026-11-28 · Compare, Audio player, Calendar and Heatmap in Flat
 

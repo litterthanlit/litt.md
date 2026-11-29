@@ -13,10 +13,10 @@ export const meta: PageMeta = {
   verbs: ["select"],
   worlds: ["flat"],
   summary:
-    "One question on a white paper, the total votes as its one standing rolling number, and the choices as grey bubble pills. Once a reader picks one, every pill fills with its share in a deeper grey and says its percentage, and the reader's pick takes an ink check. Choosing another moves the vote at once, and choosing the same one again takes it back. It belongs to Flat.",
+    "One question on a white paper with the total votes rolling beside it: clean grey pills before voting, then crisp separated share bars underneath each choice once voted so bars never cut across text. Your pick takes the full ink bar and an inline check. Choosing another moves your vote at once, and choosing yours again takes it back. It belongs to Flat.",
   tiers: ["instant", "expressive"],
   mechanism:
-    "Each choice is a native button with aria-pressed. On a vote, a deeper grey layer inside each pill grows from zero to its share along X on Flat's expressive spring (350ms, a little bounce, since the shares arrive), the vote count rolls, and pressing any pill shrinks it to 0.96. A polite live region announces the vote. Under reduced motion the shares are there at once.",
+    "Each choice is a native button with aria-pressed. Before voting, choices wait as grey pills. On a vote, every choice opens a dedicated pill bar underneath that grows along X on Flat's expressive spring (350ms, a little bounce), your pick turns ink with an inline check, the vote count rolls, and pressing any row shrinks it to 0.96. Under reduced motion the bars land at once.",
 };
 
 export const docs: PageDocs = {
