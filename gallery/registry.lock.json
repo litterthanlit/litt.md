@@ -39,8 +39,8 @@
       "hash": "d98ef73580431615"
     },
     "agent-shapes": {
-      "version": "2026.11.27",
-      "hash": "9d71f7b9df81794a"
+      "version": "2026.11.29",
+      "hash": "7f33b871023e38ee"
     },
     "agent-status": {
       "version": "2026.11.23",
@@ -655,8 +655,8 @@
       "hash": "d98ef73580431615"
     },
     "flat-agent-shapes": {
-      "version": "2026.11.27",
-      "hash": "9d71f7b9df81794a"
+      "version": "2026.11.29",
+      "hash": "7f33b871023e38ee"
     },
     "flat-agent-status": {
       "version": "2026.11.23",
@@ -875,8 +875,8 @@
       "hash": "f616f1917dfd22b7"
     },
     "flat-working-loader": {
-      "version": "2026.11.23",
-      "hash": "113775c8707d1e76"
+      "version": "2026.11.29",
+      "hash": "28238bcc1dd7ca35"
     },
     "form": {
       "version": "2026.11.06",
@@ -2847,8 +2847,8 @@
       "hash": "f616f1917dfd22b7"
     },
     "working-loader": {
-      "version": "2026.11.23",
-      "hash": "113775c8707d1e76"
+      "version": "2026.11.29",
+      "hash": "28238bcc1dd7ca35"
     }
   }
 }

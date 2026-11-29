@@ -76,8 +76,8 @@ function frameOf(variant: LoaderStyle, root: HTMLElement): Frame {
       parts.forEach((el, i) => {
         const diagonal = Math.floor(i / 3) + (i % 3);
         const p = swell((((t - diagonal * WAVE_STEP) % WAVE_LOOP) + WAVE_LOOP) % WAVE_LOOP / WAVE_LOOP);
-        el.style.transform = `scale(${(0.78 + 0.22 * p).toFixed(3)})`;
-        el.style.opacity = (0.16 + 0.84 * p).toFixed(3);
+        el.style.transform = `scale(${(0.8 + 0.2 * p).toFixed(3)})`;
+        el.style.opacity = (0.2 + 0.8 * p).toFixed(3);
       });
   }
   if (variant === "spinner") {
@@ -115,23 +115,23 @@ function Art({ variant, label }: { variant: LoaderStyle; label: string }): React
   }
   if (variant === "wave") {
     return (
-      <span className="inline-grid grid-cols-3 gap-1">
+      <span className="inline-grid grid-cols-3 gap-1.5">
         {Array.from({ length: 9 }, (_, i) => (
-          <i key={i} data-beat className="block size-4 rounded-[calc(var(--radius-surface)-12px)] bg-fg opacity-60 forced-colors:bg-[CanvasText]" />
+          <i key={i} data-beat className="block size-3.5 rounded-[calc(var(--radius-surface)-12px)] bg-fg opacity-60 forced-colors:bg-[CanvasText]" />
         ))}
       </span>
     );
   }
   if (variant === "spinner") {
     return (
-      <svg viewBox="0 0 40 40" className="size-11" fill="none" strokeWidth={5}>
-        <circle cx={20} cy={20} r={15} className="stroke-surface-3 forced-colors:stroke-[GrayText]" />
+      <svg viewBox="0 0 40 40" className="size-11" fill="none" strokeWidth={6}>
+        <circle cx={20} cy={20} r={14} className="stroke-block forced-colors:stroke-[GrayText]" />
         <circle
           data-beat
           cx={20}
           cy={20}
-          r={15}
-          strokeDasharray="23.6 70.7"
+          r={14}
+          strokeDasharray="24 64"
           strokeLinecap="round"
           className="stroke-fg forced-colors:stroke-[CanvasText]"
         />
