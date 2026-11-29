@@ -917,6 +917,11 @@ const COPY = {
     description: "An agent's run on one Flat paper: the task and its state in words, the time live as a 44px figure, what it is doing now, three phase pills and only the actions that apply (Run, Stop, Allow, Try again). A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Controlled: pass state, step and tokens, and handle onRun, onStop and onAllow. Escape stops a live run.",
   },
+  calendar: {
+    title: "Calendar",
+    description: "A timeslot booking calendar on one white Flat paper: open days in the ink, unavailable days quiet, the chosen day in an ink circle, and that day's timeslots as grey bubble pills that turn ink when picked; confirming turns the paper into the booked time as the standing figure. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass availability ({ date: 'YYYY-MM-DD', slots: string[] }[]) and handle onBook; pass day/onDayChange and slot/onSlotChange to control selection.",
+  },
   "vu-meter": {
     title: "VU meter",
     description: "A level meter for a mic check on white Flat paper: the level as the large figure, its meaning in words, and a pill bar per channel with a peak mark that holds and falls, on the VU standard's ballistics. A Flat part.",

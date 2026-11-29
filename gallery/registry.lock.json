@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.11.27",
+  "latest": "2026.11.28",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -85,6 +85,10 @@
     "button": {
       "version": "2026.11.23",
       "hash": "38e573bd1efd4dcd"
+    },
+    "calendar": {
+      "version": "2026.11.28",
+      "hash": "7d4e561dac49e076"
     },
     "callout": {
       "version": "2026.11.18",
@@ -347,8 +351,8 @@
       "hash": "36890aac1240c896"
     },
     "device-heatmap": {
-      "version": "2026.11.23",
-      "hash": "c494686dc1eb9562"
+      "version": "2026.11.28",
+      "hash": "5c803fc2a81f0d76"
     },
     "device-hover-card": {
       "version": "2026.11.16",
@@ -642,6 +646,10 @@
       "version": "2026.11.23",
       "hash": "d7cd83f5b003107e"
     },
+    "flat-calendar": {
+      "version": "2026.11.28",
+      "hash": "7d4e561dac49e076"
+    },
     "flat-card": {
       "version": "2026.11.18",
       "hash": "84066d08fc23afa5"
@@ -689,6 +697,10 @@
     "flat-gradient-keys": {
       "version": "2026.11.27",
       "hash": "0eb5fc0390cf5176"
+    },
+    "flat-heatmap": {
+      "version": "2026.11.28",
+      "hash": "94768689ca3c9232"
     },
     "flat-hold-confirm": {
       "version": "2026.11.27",
@@ -991,8 +1003,8 @@
       "hash": "36890aac1240c896"
     },
     "heat-heatmap": {
-      "version": "2026.11.23",
-      "hash": "c494686dc1eb9562"
+      "version": "2026.11.28",
+      "hash": "5c803fc2a81f0d76"
     },
     "heat-hover-card": {
       "version": "2026.11.16",
@@ -1239,8 +1251,8 @@
       "hash": "d7d66c1d48e8cfe5"
     },
     "heatmap": {
-      "version": "2026.11.23",
-      "hash": "bdbcf78e2361e216"
+      "version": "2026.11.28",
+      "hash": "9b159bc6c869bdf8"
     },
     "hold-confirm": {
       "version": "2026.11.27",
@@ -1491,8 +1503,8 @@
       "hash": "36890aac1240c896"
     },
     "plain-heatmap": {
-      "version": "2026.11.23",
-      "hash": "c494686dc1eb9562"
+      "version": "2026.11.28",
+      "hash": "5c803fc2a81f0d76"
     },
     "plain-hover-card": {
       "version": "2026.11.16",
@@ -1895,8 +1907,8 @@
       "hash": "36890aac1240c896"
     },
     "press-heatmap": {
-      "version": "2026.11.23",
-      "hash": "c494686dc1eb9562"
+      "version": "2026.11.28",
+      "hash": "5c803fc2a81f0d76"
     },
     "press-hover-card": {
       "version": "2026.11.16",
@@ -2315,8 +2327,8 @@
       "hash": "36890aac1240c896"
     },
     "rack-heatmap": {
-      "version": "2026.11.23",
-      "hash": "c494686dc1eb9562"
+      "version": "2026.11.28",
+      "hash": "5c803fc2a81f0d76"
     },
     "rack-hover-card": {
       "version": "2026.11.16",
