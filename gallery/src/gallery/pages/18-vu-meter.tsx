@@ -119,7 +119,7 @@ function MicCheck({ autostart = 0 }: { autostart?: number }) {
       }}
     >
       <VuMeter levels={levels} />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 in-[.flat-stage]:hidden">
         <Button size="sm" variant="secondary" aria-pressed={speaking} onClick={() => setSpeaking((s) => !s)}>
           {speaking ? "Stop voice" : "Sample voice"}
         </Button>

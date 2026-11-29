@@ -14,6 +14,7 @@ import { StillMotion } from "@/motion";
 import { Button } from "@/components/button";
 import { ExpandIcon } from "@/components/icons";
 import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
+import { useViewerOpen } from "./flat-viewer";
 import type { PageEntry } from "./registry";
 import { SelfRunProvider } from "./self-run";
 
@@ -59,12 +60,13 @@ function FitRoom({ zone, children }: { zone?: string; children: React.ReactNode 
     const fit = () => {
       const pad = parseFloat(getComputedStyle(room).paddingTop) + parseFloat(getComputedStyle(room).paddingBottom);
       const space = room.clientHeight - pad;
-      const tall = el.offsetHeight;
+      const tall = el.scrollHeight;
       setScale(tall > space && tall > 0 ? Math.max(0.5, space / tall) : 1);
     };
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     ro.observe(room);
+    void document.fonts?.ready.then(fit);
     return () => ro.disconnect();
   }, []);
   return (
@@ -92,6 +94,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   const button = useRef<HTMLButtonElement>(null);
   const ref = useRef<HTMLDivElement>(null);
   const near = useNear(ref);
+  const viewerOpen = useViewerOpen();
   const [settled, setSettled] = useState(false);
   const [awake, setAwake] = useState(false);
   useEffect(() => {
@@ -125,11 +128,11 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           inert={!settled}
           data-part="ground"
           data-open-zone={zone}
-          className="flat-stage @container col-span-2 grid h-70 min-w-0 place-items-center overflow-hidden rounded-surface bg-well p-4 max-[720px]:h-65"
+          className="flat-stage @container col-span-2 flex h-70 min-w-0 items-center justify-center overflow-hidden rounded-surface bg-well p-4 max-[720px]:h-65"
         >
           {near && (
             <FitRoom zone={zone}>
-              <SelfRunProvider on>
+              <SelfRunProvider on={!viewerOpen}>
                 <PageTile page={page} />
               </SelfRunProvider>
             </FitRoom>

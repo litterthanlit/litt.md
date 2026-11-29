@@ -44,6 +44,15 @@ export function openViewer(next: Opened) {
   emit();
 }
 
+/** True while Flat's viewer is open, so the wall's tiles behind it can hold still. */
+export function useViewerOpen(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => opened !== null,
+    () => false,
+  );
+}
+
 /** Where the open viewer renders: put one beside the wall. */
 export function ViewerHost() {
   const current = useSyncExternalStore(

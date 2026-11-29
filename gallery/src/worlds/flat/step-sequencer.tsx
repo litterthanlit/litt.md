@@ -194,7 +194,7 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
 
   return (
     <div ref={root} role="group" aria-label={typeof title === "string" ? title : "Step sequencer"} className={"w-full max-w-xl min-w-0 " + className}>
-      <div className="litt-paper grid gap-4 rounded-surface bg-surface-1 p-4 text-fg select-none forced-colors:border sm:p-5">
+      <div className="litt-paper grid gap-3 rounded-surface bg-surface-1 p-4 text-fg select-none forced-colors:border sm:p-5">
         <div className="flex items-center gap-2">
           <div
             role="slider"
@@ -219,24 +219,24 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
               BPM
             </span>
           </div>
-          <button type="button" aria-label="Slower" onClick={() => setTempo(bpm - 4)} className={CIRCLE + " size-10 bg-block text-fg"}>
+          <button type="button" aria-label="Slower" onClick={() => setTempo(bpm - 4)} className={CIRCLE + " size-9 bg-block text-fg"}>
             <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
               <path d="M4 8h8" />
             </svg>
           </button>
-          <button type="button" aria-label="Faster" onClick={() => setTempo(bpm + 4)} className={CIRCLE + " size-10 bg-block text-fg"}>
+          <button type="button" aria-label="Faster" onClick={() => setTempo(bpm + 4)} className={CIRCLE + " size-9 bg-block text-fg"}>
             <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
               <path d="M4 8h8M8 4v8" />
             </svg>
           </button>
-          <button type="button" aria-label={playing ? "Stop" : "Play"} aria-pressed={playing} onClick={play} className={CIRCLE + " ms-1 size-12 bg-fg text-canvas forced-colors:text-[ButtonText]"}>
+          <button type="button" aria-label={playing ? "Stop" : "Play"} aria-pressed={playing} onClick={play} className={CIRCLE + " ms-1 size-10 bg-fg text-canvas forced-colors:text-[ButtonText]"}>
             <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4" fill="currentColor">
               {playing ? <rect x="3.5" y="3.5" width="9" height="9" rx="2" /> : <path d="M5 2.8 13 8l-8 5.2z" />}
             </svg>
           </button>
         </div>
 
-        <div role="grid" aria-label="Pattern" onKeyDown={onGridKey} className="grid gap-1.5">
+        <div role="grid" aria-label="Pattern" onKeyDown={onGridKey} className="grid gap-1">
           {lanes.map((lane, r) => (
             <div key={lane.id} role="row" className="grid items-center gap-1" style={template}>
               <span role="rowheader" className={"truncate text-small " + (lit >= 0 && lane.steps[lit] ? "text-fg" : "text-fg-muted")}>
@@ -259,11 +259,11 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
                       aria-pressed={on}
                       aria-label={`${lane.name}, step ${c + 1}`}
                       onClick={() => toggle(r, c)}
-                      className="group/step relative block h-9 w-full cursor-pointer rounded-[calc(var(--radius-surface)-4px)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus [-webkit-tap-highlight-color:transparent] sm:h-10"
+                      className="group/step relative block h-7 w-full cursor-pointer rounded-[calc(var(--radius-surface)-4px)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus [-webkit-tap-highlight-color:transparent] sm:h-8"
                     >
                       <i
                         className={
-                          "absolute inset-1 rounded-[calc(var(--radius-surface)-8px)] transition-transform duration-(--dur-instant) ease-litt group-active/step:scale-90 forced-colors:border " +
+                          "absolute inset-0.5 rounded-[calc(var(--radius-surface)-8px)] transition-transform duration-(--dur-instant) ease-litt group-active/step:scale-90 forced-colors:border " +
                           (firing ? FIRE[lane.hue] + " forced-colors:bg-[CanvasText] " : on ? "bg-fg forced-colors:bg-[CanvasText] " : c === lit ? "bg-[color-mix(in_oklab,var(--block),var(--fg)_12%)] " : "bg-block ") +
                           (firing && !reduced ? "scale-110" : "")
                         }

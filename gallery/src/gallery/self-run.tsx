@@ -51,17 +51,34 @@ export function useSelfRun<T extends HTMLElement = HTMLDivElement>(
 
     let visible = false;
     let timer = 0;
-    const tick = () => {
-      if (visible && !document.hidden && !document.documentElement.hasAttribute(HOLD)) latest.current(count.current++);
-      timer = window.setTimeout(tick, every);
+    const clear = () => {
+      if (timer) {
+        window.clearTimeout(timer);
+        timer = 0;
+      }
     };
-    const io = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
+    const schedule = (delay: number) => {
+      clear();
+      timer = window.setTimeout(() => {
+        timer = 0;
+        if (!visible) return;
+        if (!document.hidden && !document.documentElement.hasAttribute(HOLD)) latest.current(count.current++);
+        schedule(every);
+      }, delay);
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) {
+        if (!timer) schedule(count.current === 0 ? first : every);
+      } else {
+        clear();
+      }
+    });
     io.observe(node);
-    timer = window.setTimeout(tick, first);
     return () => {
       for (const type of HANDS) node.removeEventListener(type, stop, { capture: true });
       io.disconnect();
-      window.clearTimeout(timer);
+      clear();
     };
   }, [running, node, every, first]);
 

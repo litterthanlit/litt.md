@@ -76,7 +76,7 @@ function RunTile() {
   const run = useSelfRun((n) => setReplay(n + 1), { every: 9000, first: 800 });
   return (
     <div ref={run.ref} className="grid w-full justify-items-center">
-      <AgentRun title="Spring issue" replay={replay} />
+      <AgentRun title="Spring issue" request="" replay={replay} />
     </div>
   );
 }

@@ -180,17 +180,42 @@ function StatTile() {
 
 /** On Flat's wall readers arrive by themselves, now and then one leaves, until a hand arrives. */
 const READERS_RUN = [3, 1, 5, -1, 2, 4, 1, -1];
+const TILE_BASE: Record<Period, { value: number; change: number; since: string }> = {
+  today: { value: 38, change: 12, since: "on yesterday" },
+  week: { value: 412, change: 64, since: "on last week" },
+  all: { value: 12_480, change: 1_240, since: "this month" },
+};
 
 function ReadersTile() {
-  const [readers, setReaders] = useState(12_480);
-  const run = useSelfRun((n) => setReaders((r) => r + READERS_RUN[n % READERS_RUN.length]), { every: 2600 });
+  const [period, setPeriod] = useState<Period>("all");
+  const [counts, setCounts] = useState(() => ({ today: TILE_BASE.today.value, week: TILE_BASE.week.value, all: TILE_BASE.all.value }));
+  const run = useSelfRun(
+    (n) => {
+      const by = READERS_RUN[n % READERS_RUN.length]!;
+      setCounts((c) => ({ ...c, [period]: Math.max(0, c[period] + by) }));
+    },
+    { every: 2600 },
+  );
+  const base = TILE_BASE[period];
+  const current = counts[period];
+  const delta = base.change + Math.max(0, current - base.value);
   return (
     <div ref={run.ref} className="w-full max-w-xs">
       <Stat
         label="Subscribers"
-        value={readers.toLocaleString("en-US")}
-        delta={`Up ${(readers - 11_240).toLocaleString("en-US")} this month`}
+        value={current.toLocaleString("en-US")}
+        delta={`+${delta.toLocaleString("en-US")} ${base.since}`}
         tone="good"
+        trend={
+          <Segmented
+            legend="Period"
+            size="sm"
+            block
+            value={period}
+            onValueChange={setPeriod}
+            options={(Object.keys(READER_PERIODS) as Period[]).map((value) => ({ value, label: READER_PERIODS[value].label }))}
+          />
+        }
       />
     </div>
   );

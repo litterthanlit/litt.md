@@ -76,9 +76,10 @@ const COMPACT_LANES: StepLane[] = [
 ];
 
 const FLAT_LANES: StepLane[] = [
-  { id: "press", name: "Press", hue: "blue", steps: [true, false, false, true, false, false, true, false] },
-  { id: "tick", name: "Tick", hue: "amber", steps: [false, true, false, true, false, true, false, true] },
-  { id: "select", name: "Select", hue: "violet", steps: [true, false, false, false, true, false, false, false] },
+  { id: "press", name: "Press", hue: "blue", steps: [true, false, false, true, false, false, false, false] },
+  { id: "tick", name: "Tick", hue: "amber", steps: [false, false, true, false, false, false, true, false] },
+  { id: "bump", name: "Bump", hue: "teal", steps: [false, false, false, false, true, false, false, false] },
+  { id: "select", name: "Select", hue: "violet", steps: [true, false, false, false, false, false, false, true] },
 ];
 
 function DrumRackDemo() {
@@ -145,9 +146,9 @@ export default function StepSequencerPage() {
         code="BasslineDemo"
         byWorld={{
           flat: {
-            demo: <StepSequencer title="Three lanes" bpm={96} lanes={FLAT_LANES} className="max-w-md" />,
+            demo: <StepSequencer title="Four lanes, eight steps" bpm={96} lanes={FLAT_LANES} className="max-w-md" />,
             code: "StepSequencer",
-            caption: "Pass your own lanes and tempo: three lanes of eight steps here, so every step shows at once.",
+            caption: "Pass your own lanes and tempo: four lanes of eight steps here, so every step shows at once.",
           },
         }}
         caption="Pass custom lanes and BPM to build a focused 3-lane groove box."

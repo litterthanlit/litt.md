@@ -11,7 +11,7 @@
  */
 import { Suspense, use } from "react";
 import { MaterialProvider } from "@/motion";
-import { PageTitle, type PageMeta } from "../kit";
+import type { PageMeta } from "../kit";
 import { StudiesWall } from "../studies-wall";
 import { useCustomize, useDark } from "../customize-state";
 import { lookAttributes, MATERIALS, type MaterialInfo } from "../look";
@@ -81,10 +81,15 @@ function Card({ world }: { world: MaterialInfo }) {
 
 export default function SystemsPage() {
   return (
-    <article aria-labelledby="page-systems" className="grid w-full gap-16 pt-8 pb-24">
-      <PageTitle id="page-systems" title={meta.title} lede={meta.lede} />
+    <article aria-labelledby="page-systems" className="grid w-full gap-12 pt-8 pb-24">
+      <header data-arrive="head" className="mx-auto grid w-full max-w-310 gap-2">
+        <h1 id="page-systems" tabIndex={-1} className="text-h1 text-fg outline-none">
+          {meta.title}
+        </h1>
+        <p className="max-w-[52ch] text-body text-fg-muted">{meta.lede}</p>
+      </header>
       <StudiesWall />
-      <section aria-labelledby="systems-worlds" className="mx-auto grid w-full max-w-184 gap-8">
+      <section aria-labelledby="systems-worlds" className="mx-auto grid w-full max-w-184 gap-8 pt-6">
         <h2 id="systems-worlds" className="text-h2 text-fg">
           Six worlds, one set of parts
         </h2>

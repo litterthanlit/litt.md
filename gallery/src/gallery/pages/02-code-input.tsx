@@ -246,36 +246,47 @@ function ConfirmSubscribeDemo() {
     { every: 280, first: 800 },
   );
   return (
-    <div ref={run.ref} className="grid w-full max-w-sm gap-6">
+    <div ref={run.ref} className="grid w-full max-w-sm justify-items-center gap-4">
       <CodeInput
         key={round}
         size="lg"
-        label="Your code"
-        help={`We sent six digits to mara@example.com, so we know it is you. Try ${RIGHT}.`}
-        error={result === "wrong" ? "That code is not right. Check it, or send a new one." : undefined}
+        label={
+          <span className="grid justify-items-center gap-0.5 text-center">
+            <span className="text-h2 font-label text-fg">Check your email</span>
+            <span className="text-small font-normal text-fg-muted">Enter the code we sent you.</span>
+          </span>
+        }
+        help={
+          result === "checking"
+            ? "Checking…"
+            : result === "right"
+              ? "You're signed in"
+              : "It's in your inbox for 10 minutes"
+        }
+        error={result === "wrong" ? "That code didn't work" : undefined}
         value={code}
         onValueChange={(next) => {
           setCode(next);
           if (result === "wrong") setResult("idle");
         }}
         onComplete={check}
+        className="w-full [&>div]:justify-self-center [&>label]:justify-self-center [&>p]:justify-self-center [&>p]:text-center"
       />
-      <div className="flex items-center justify-between gap-4">
-        <p role={run.running ? undefined : "status"} className="min-h-5 text-small text-fg-subtle">
-          {result === "checking" ? "Checking the code…" : result === "right" ? "You are subscribed. Issue 14 comes Friday." : ""}
-        </p>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => {
-            setRound((r) => r + 1);
-            setCode("");
-            setResult("idle");
-          }}
-        >
-          Send a new code
-        </Button>
-      </div>
+      <p role={run.running ? undefined : "status"} className="sr-only">
+        {result === "checking" ? "Checking the code…" : result === "right" ? "You're signed in" : ""}
+      </p>
+      <Button
+        size="sm"
+        variant="secondary"
+        className="in-[.flat-stage]:hidden"
+        onClick={() => {
+          setRound((r) => r + 1);
+          setCode("");
+          setResult("idle");
+        }}
+      >
+        Send a new code
+      </Button>
     </div>
   );
 }

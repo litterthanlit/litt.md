@@ -90,16 +90,14 @@ function NotifyDemo() {
   );
 }
 
-/** On Flat's wall the site reports in by itself, four notifications a moment apart, then starts over, until a hand arrives. */
+/** On Flat's wall the site reports in by itself, four notifications a moment apart, until a hand arrives. */
 function TickerTile() {
-  const q = useQueue();
+  const q = useQueue(ARRIVALS.slice(0, 1));
   const run = useSelfRun(
     (n) => {
-      const beat = n % (ARRIVALS.length + 3);
-      if (beat < ARRIVALS.length) q.push(ARRIVALS[beat]!);
-      else if (beat === ARRIVALS.length + 2) q.clear();
+      q.push(ARRIVALS[(n + 1) % ARRIVALS.length]!);
     },
-    { every: 2600, first: 400 },
+    { every: 2600, first: 1400 },
   );
   return (
     <div ref={run.ref} className="grid w-full justify-items-center">
