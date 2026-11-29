@@ -917,6 +917,16 @@ const COPY = {
     description: "An agent's run on one Flat paper: the task and its state in words, the time live as a 44px figure, what it is doing now, three phase pills and only the actions that apply (Run, Stop, Allow, Try again). A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Controlled: pass state, step and tokens, and handle onRun, onStop and onAllow. Escape stops a live run.",
   },
+  "subscribe-pill": {
+    title: "Subscribe pill",
+    description: "A newsletter or waitlist sign-up on one white Flat pill: an email field beside an ink submit pill that morphs on Flat's expressive spring into a confirmation line and a self-drawing check circle. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass placeholder, actionLabel, confirmedLabel and onSubscribe(email); invalid addresses show one quiet line underneath.",
+  },
+  "plan-card": {
+    title: "Plan card",
+    description: "A calm pricing card on one white Flat paper: the plan name beside a Monthly/Yearly segmented pill, the price as the standing rolling figure, a short list of included lines and one ink action pill. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass name, monthlyPrice, optional yearlyPrice, features and onSelect(billing); control billing/onBillingChange to link two cards.",
+  },
   compare: {
     title: "Compare",
     description: "A before-and-after visual comparison on one white Flat paper: two layered frames separated by a crisp seam and a scrubbable ink handle, with quiet corner pills that step out of the way before the divider reaches them. A Flat part.",

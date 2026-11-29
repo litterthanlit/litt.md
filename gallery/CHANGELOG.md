@@ -4,6 +4,14 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-11-29 · Subscribe pill, Plan card and elevated Poll in Flat
+
+Three curated additions to new Flat: a single-pill email Subscribe / Waitlist input, a calm Plan card with a rolling price figure, and Poll elevated to true Flat pills with ink check and rolling vote total.
+
+- **added** `subscribe-pill`, `flat-subscribe-pill`: Subscribe pill, a newsletter or waitlist sign-up on one white Flat pill: an email field and ink submit pill that morphs on Flat's expressive spring into a confirmation line and a self-drawing check circle, with one quiet validation line on invalid input. Needs `data-material="flat"` on `<html>`.
+- **added** `plan-card`, `flat-plan-card`: Plan card, a calm pricing card on one white Flat paper: plan name beside a Monthly/Yearly segmented pill, price as the standing `RollingNumber` figure, quiet included lines and one ink CTA pill. Needs `data-material="flat"` on `<html>`.
+- **changed** `poll`, `flat-poll`: elevated to new Flat v1.22 with true pill choices (`rounded-pill`), Flat ink check circle (`bg-fg text-canvas`), tactile press shrink (`--press-scale`) and a rolling total vote figure (`RollingNumber`). Props are unchanged.
+
 ## 2026-11-28 · Compare, Audio player, Calendar and Heatmap in Flat
 
 Curated additions to new Flat: a before-and-after Compare scrubber, a compact Audio player with waveform scrubbing, a timeslot booking Calendar, and Heatmap back in Flat with rounded monochrome squares, tactile cell pop and an ink pill tooltip.

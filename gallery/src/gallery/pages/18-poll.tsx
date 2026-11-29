@@ -2,20 +2,21 @@ import { useEffect, useState } from "react";
 import { Poll, type PollOption } from "@/components/poll";
 import { useMotionDial } from "@/motion";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta, type PageStudy } from "../kit";
+import { useSelfRun } from "../self-run";
 
 export const meta: PageMeta = {
   id: "poll",
   title: "Poll",
   lede: "A question for your readers, with everyone's share once they vote.",
-  order: 9.04,
+  order: 1.00018,
   group: "Data",
   verbs: ["select"],
   worlds: ["flat"],
   summary:
-    "One question on a white paper, the total votes as its one large number, and the choices as grey pills. Once a reader picks one, every pill fills with its share in a deeper grey and says its percentage, and the reader's pick takes an ink check. Choosing another moves the vote at once, and choosing the same one again takes it back. It belongs to Flat.",
+    "One question on a white paper, the total votes as its one standing rolling number, and the choices as grey bubble pills. Once a reader picks one, every pill fills with its share in a deeper grey and says its percentage, and the reader's pick takes an ink check. Choosing another moves the vote at once, and choosing the same one again takes it back. It belongs to Flat.",
   tiers: ["instant", "expressive"],
   mechanism:
-    "Each choice is a native button with aria-pressed. On a vote, a deeper grey layer inside each pill grows from zero to its share along X on the expressive spring (350ms, a little bounce, since the shares arrive), and a change of vote moves them on the same spring. The percentage appears at the pill's end in words, and a polite live region announces the vote. Under reduced motion the shares are there at once.",
+    "Each choice is a native button with aria-pressed. On a vote, a deeper grey layer inside each pill grows from zero to its share along X on Flat's expressive spring (350ms, a little bounce, since the shares arrive), the vote count rolls, and pressing any pill shrinks it to 0.96. A polite live region announces the vote. Under reduced motion the shares are there at once.",
 };
 
 export const docs: PageDocs = {
@@ -89,6 +90,18 @@ function UnvotedPollDemo() {
   );
 }
 
+const RUN_VOTES: (string | null)[] = ["coast", "greenhouse", "trains", null];
+
+function PollTile() {
+  const [picked, setPicked] = useState<string | null>(RUN_VOTES[0]!);
+  const run = useSelfRun((n) => setPicked(RUN_VOTES[(n + 1) % RUN_VOTES.length]!), { every: 2100, first: 1100 });
+  return (
+    <div ref={run.ref} className="grid w-full justify-items-center">
+      <Poll question="Which series for Issue 15?" options={NEXT_ISSUE.slice(0, 3)} value={picked} onVote={setPicked} className="max-w-sm" />
+    </div>
+  );
+}
+
 function ReplayPoll() {
   const { reduced } = useMotionDial();
   const [picked, setPicked] = useState<string | null>(reduced ? "coast" : null);
@@ -106,7 +119,7 @@ export const study: PageStudy = {
     { name: "The question", selector: "header > p:first-child" },
     { name: "The figure", selector: "[data-part=figure]" },
     { name: "A choice pill", selector: "button[data-part=pill]" },
-    { name: "A share", selector: "[data-part=share]" },
+    { name: "A share", selector: "[data-part=bubble]" },
     { name: "Your pick", selector: "[data-part=circle]" },
   ],
   states: {
@@ -122,12 +135,7 @@ export const study: PageStudy = {
 
 export default function PollPage() {
   return (
-    <Page
-      meta={meta}
-      docs={docs}
-      study={study}
-      tile={<Poll question="Which series for Issue 15?" options={NEXT_ISSUE.slice(0, 3)} defaultValue="coast" className="max-w-sm" />}
-    >
+    <Page meta={meta} docs={docs} study={study} tile={<PollTile />}>
       <Stage
         title="Reader poll"
         tier="expressive"

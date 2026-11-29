@@ -16,6 +16,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { CheckIcon } from "@/components/icons";
+import { RollingNumber } from "@/components/rolling-number";
 import { useMotionDial, useTransition } from "@/motion";
 
 /** One choice in a Poll. */
@@ -90,7 +91,10 @@ export function Poll({
   return (
     <div
       data-part="paper"
-      className={"litt-paper grid w-full min-w-0 gap-4 rounded-surface bg-surface-1 p-6 forced-colors:border " + className}
+      className={
+        "litt-paper grid w-full min-w-0 gap-4 rounded-surface bg-surface-1 p-5 forced-colors:border in-[.flat-stage]:gap-3 in-[.flat-stage]:p-4 " +
+        className
+      }
     >
       <header className="grid gap-1">
         <p id={headingId} data-part="lettering" className="text-body font-title text-fg">
@@ -99,7 +103,7 @@ export function Poll({
         {showFigure ? (
           <p className="flex items-baseline gap-2 text-fg">
             <span data-part="figure" className="text-figure tabular-nums">
-              {total.toLocaleString("en-GB")}
+              <RollingNumber value={total} />
             </span>
             <span data-part="lettering" className="text-small text-fg-muted">
               {votesWord}
@@ -126,8 +130,8 @@ export function Poll({
               aria-pressed={isPicked}
               onClick={() => choose(o)}
               className={
-                "litt-target relative isolate flex min-h-control-md w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-control bg-block px-4 py-2.5 text-left text-small text-fg select-none " +
-                "transition-colors duration-(--dur-instant) ease-litt hover:bg-(--block-hover) [-webkit-tap-highlight-color:transparent] " +
+                "litt-target relative isolate flex min-h-control-md w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-pill bg-block px-4 py-2 text-left text-small text-fg select-none " +
+                "transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-(--block-hover) motion-safe:active:scale-[var(--press-scale)] [-webkit-tap-highlight-color:transparent] " +
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                 (isPicked
                   ? "forced-colors:border-2 forced-colors:border-[Highlight]"
@@ -141,7 +145,7 @@ export function Poll({
                   initial={reduced ? false : { x: "-100%" }}
                   animate={{ x: `${(share - 1) * 100}%` }}
                   transition={spring}
-                  className="pointer-events-none absolute inset-0 -z-10 rounded-control bg-slot-fill"
+                  className="pointer-events-none absolute inset-0 -z-10 rounded-pill bg-slot-fill"
                 />
               )}
               <span className="flex min-w-0 items-center gap-2.5">
@@ -149,7 +153,7 @@ export function Poll({
                   <span
                     aria-hidden="true"
                     data-part="circle"
-                    className="inline-flex size-5 shrink-0 items-center justify-center rounded-pill bg-accent text-accent-fg forced-colors:border"
+                    className="inline-flex size-5 shrink-0 items-center justify-center rounded-pill bg-fg text-canvas forced-colors:border"
                   >
                     <CheckIcon size={12} />
                   </span>
