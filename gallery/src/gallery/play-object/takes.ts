@@ -29,7 +29,7 @@ export type Take = {
 const SET: Record<Material, string[]> = {
   press: ["autonomy-gate", "deploy-status", "env-switch", "release-rail", "stat", "button", "switch", "segmented", "slider", "input", "select", "menu"],
   /* Flat's is the curated Flat studies, newly added at the top for review (CLAUDE.md), then the studies in order. */
-  flat: ["subscribe-pill", "plan-card", "poll", "compare", "audio-player", "calendar", "heatmap", "gradient-keys", "assistant-status", "agent-status", "command-menu", "fader", "switch", "code-input", "ticker", "step-sequencer", "knob", "tape-progress", "vu-meter", "agent-shapes", "agent-run", "working-loader", "dither-card", "spotlight-card", "toast-stack", "hold-confirm", "stat", "segmented", "magnetic-button", "copy-button"],
+  flat: ["tool-use", "agent-timeline", "agent-usage", "subscribe-pill", "plan-card", "poll", "compare", "audio-player", "calendar", "heatmap", "gradient-keys", "assistant-status", "agent-status", "command-menu", "fader", "switch", "code-input", "ticker", "step-sequencer", "knob", "tape-progress", "vu-meter", "agent-shapes", "agent-run", "working-loader", "dither-card", "spotlight-card", "toast-stack", "hold-confirm", "stat", "segmented", "magnetic-button", "copy-button"],
   device: ["agent-dispatch", "composer", "agent-indicator", "tool-call", "message", "seven-segment", "tape-progress", "switch", "slider", "gauge", "copy-button", "command-menu"],
   plain: ["agent-transcript", "form", "input", "select", "checkbox", "button", "table", "details", "callout", "breadcrumb", "tabs", "dialog"],
   rack: ["agent-chain", "clip-launcher", "device-rack", "step-sequencer", "slider", "curve-editor", "pad", "time-scrubber", "inspector", "number-field", "segmented", "switch"],
