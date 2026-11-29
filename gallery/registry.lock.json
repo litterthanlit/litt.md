@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.11.28",
+  "latest": "2026.11.29",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -758,9 +758,13 @@
       "version": "2026.11.21",
       "hash": "7001f5fb0c0621bd"
     },
+    "flat-plan-card": {
+      "version": "2026.11.29",
+      "hash": "309a3c85a527c518"
+    },
     "flat-poll": {
-      "version": "2026.11.23",
-      "hash": "d98834925d38bab8"
+      "version": "2026.11.29",
+      "hash": "9f6bc01ac1da4c62"
     },
     "flat-reaction-bar": {
       "version": "2026.11.23",
@@ -797,6 +801,10 @@
     "flat-streak": {
       "version": "2026.11.23",
       "hash": "cda3296c44c0dffa"
+    },
+    "flat-subscribe-pill": {
+      "version": "2026.11.29",
+      "hash": "a56262e8a5264992"
     },
     "flat-switch": {
       "version": "2026.11.23",
@@ -1758,9 +1766,13 @@
       "version": "2026.11.18",
       "hash": "df73f4f043b78b69"
     },
+    "plan-card": {
+      "version": "2026.11.29",
+      "hash": "309a3c85a527c518"
+    },
     "poll": {
-      "version": "2026.11.23",
-      "hash": "d98834925d38bab8"
+      "version": "2026.11.29",
+      "hash": "9f6bc01ac1da4c62"
     },
     "popover": {
       "version": "2026.11.15",
@@ -2697,6 +2709,10 @@
     "streak": {
       "version": "2026.11.23",
       "hash": "cda3296c44c0dffa"
+    },
+    "subscribe-pill": {
+      "version": "2026.11.29",
+      "hash": "a56262e8a5264992"
     },
     "switch": {
       "version": "2026.11.23",
