@@ -87,8 +87,8 @@ function StylesDemo({ play = 0 }: { play?: number }) {
 
   const doing = STYLES.find((s) => s.value === style)!.doing;
   return (
-    <div ref={run.ref} data-part="paper" className="litt-paper grid w-full max-w-md min-w-0 gap-2 rounded-surface bg-surface-1 p-3 forced-colors:border">
-      <div className="grid h-40 place-items-center sm:h-50">
+    <div ref={run.ref} data-part="paper" className="litt-paper grid w-full max-w-md min-w-0 grid-cols-1 gap-2 rounded-surface bg-surface-1 p-3 forced-colors:border in-[.flat-stage]:p-4">
+      <div className="grid h-40 place-items-center sm:h-50 in-[.flat-stage]:h-32 in-[.flat-stage]:sm:h-32">
         <WorkingLoader variant={style} label={doing} paused={!running && !run.running} />
       </div>
       {/* Its own sideways scroller, so the four pills never push a phone's page sideways. */}

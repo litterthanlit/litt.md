@@ -7,13 +7,13 @@ import { useSelfRun } from "../self-run";
 export const meta: PageMeta = {
   id: "agent-shapes",
   title: "Agent shapes",
-  lede: "Abstract shapes for how an agent works.",
+  lede: "Pure 2D Flat marks for how an agent works.",
   order: 1.001,
   group: "Agents",
   verbs: ["select", "watch"],
   worlds: ["flat"],
   summary:
-    "One abstract shape that follows an agent's run, on white paper on the grey ground: a spark for thinking, a graph for searching, a cube for organizing, an orbit for reasoning, a morph for planning, a stack for building, a fold for running and a thread for writing, each soft grey with one part in the ink. Under it the step in one sentence, and how far along as short ink pills. It belongs to Flat.",
+    "Eight pure 2D Flat geometric marks that follow an agent's run on white paper — built from solid pills, circles and rounded tiles in ink and grey (radial pills for thinking, scan tracks for searching, 2x2 sorting tiles for organizing, balance bars for reasoning, morphing pill for planning, flat bricks for building, parting tiles for running and prose pills for writing). Under it sits the step in one sentence and short ink progress pills. It belongs to Flat.",
   tiers: ["responsive", "expressive"],
   mechanism:
     "Nothing moves until you say the work does: the shape runs only while paused is false, which an app ties to its run, and here only after Play or a pick. Every shape starts mid-work, so paused it holds a frame that looks busy. A new phase grows in from 82% on Flat's expressive spring, the sentence rises 4px into place, and a band of ink sweeps across it while the work runs. Under reduced motion nothing moves and the sentence stands in the ink.",

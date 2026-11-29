@@ -1004,8 +1004,8 @@ const COPY = {
   },
   "agent-shapes": {
     title: "Agent shapes",
-    description: "One abstract shape following an agent's run on a white Flat paper: a spark, graph, cube, orbit, morph, stack, fold or thread per phase, soft grey with one part in the ink, the step in one sentence, and how far along as short ink pills. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass phase, a label sentence, and step and steps for the pills; tie paused to your run so the shape moves only while the work does.",
+    description: "Eight pure 2D Flat geometric marks following an agent's run on white paper — built from solid pills, circles and rounded tiles in ink and grey (radial pills, scan tracks, 2x2 sorting tiles, balance bars, morphing pill, flat bricks, parting tiles and prose pills), with the step in one sentence and short ink progress pills. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass phase, a label sentence, and step and steps for the pills; tie paused to your run so the mark moves only while the work does.",
   },
   "assistant-status": {
     title: "Assistant status",
