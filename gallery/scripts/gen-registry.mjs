@@ -917,6 +917,21 @@ const COPY = {
     description: "An agent's run on one Flat paper: the task and its state in words, the time live as a 44px figure, what it is doing now, three phase pills and only the actions that apply (Run, Stop, Allow, Try again). A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Controlled: pass state, step and tokens, and handle onRun, onStop and onAllow. Escape stops a live run.",
   },
+  "prompt-box": {
+    title: "Prompt box",
+    description: "An agent prompt composer on one white Flat paper: optional removable file context chips above a clean borderless field, a quiet model pill switch on the bottom left, and one circular ink send/stop button. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass models, optional context chips, running, onSubmit and onStop; Enter sends and Shift+Enter adds a newline.",
+  },
+  "tool-connectors": {
+    title: "Tool connectors",
+    description: "An agent's connected apps and MCP tools on one white Flat paper: monochrome vector app logos (GitHub, Linear, Figma, Slack, Postgres, Notion, Terminal, Browser) paired with Flat's over-centre Switch and a live connected count. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass items ({ id, brand?, logo?, name, scope?, connected?, disabled? }[]); control connectedIds/onConnectedChange if needed.",
+  },
+  "agent-diff": {
+    title: "Agent diff",
+    description: "Compact file changes and monochrome diff review on one white Flat paper: touched files with tabular + / - line counts, expandable monochrome diff wells, and optional Revert and Apply actions. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass files ({ id, path, added, removed, lines? }[]); wire onApply/onRevert/applied when reviewing a patch.",
+  },
   "tool-use": {
     title: "Tool use",
     description: "A run of agent tool calls on one white Flat paper, each anchored by a monochrome vector app logo (GitHub, Linear, Figma, Slack, Postgres, Terminal, Browser, Notion) in a pill badge that flips to full ink while running, with expandable call payloads. A Flat part.",
