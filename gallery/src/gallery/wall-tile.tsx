@@ -14,22 +14,12 @@ import { StillMotion } from "@/motion";
 import { Button } from "@/components/button";
 import { ExpandIcon } from "@/components/icons";
 import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
+import { useViewerOpen } from "./flat-viewer";
 import type { PageEntry } from "./registry";
+import { SelfRunProvider } from "./self-run";
 
 /** Pages whose tile is two rows tall beside two short ones: their component needs the height. */
 export const TALL = new Set(["plan", "app-shell", "list", "action-bar", "timeline", "message", "rule-builder"]);
-
-/**
- * Under Flat a tile is the Flat studies' (plans/026): the grey ground itself (.flat-stage in app.css: the ground, a step
- * darker under a hovering pointer), so paper stays white paper and an object looks as it does on its page; its name
- * under it at the left with the component's line after it in the muted ink, cut to one line; and its object is never
- * held still, so a demo that runs by itself runs (R4, Flat's gallery). Every other world keeps its tile as it was.
- */
-const FLAT_STAGE = "flat-stage in-[[data-material=flat]]:min-h-72 in-[[data-material=flat]]:grid-rows-[auto_auto] in-[[data-material=flat]]:content-center";
-/** The object's room: under Flat it gives its height to the stage, so the name follows the object. */
-const FLAT_ROOM = "min-h-80 md:min-h-96 in-[[data-material=flat]]:min-h-0 md:in-[[data-material=flat]]:min-h-0 in-[[data-material=flat]]:pb-2 sm:in-[[data-material=flat]]:pb-3";
-/** The name: under Flat it sits under its object at the left, with the component's line after it (the Flat studies). */
-const FLAT_NAME = "in-[[data-material=flat]]:col-start-1 in-[[data-material=flat]]:row-start-2 in-[[data-material=flat]]:items-baseline in-[[data-material=flat]]:gap-2 in-[[data-material=flat]]:pb-4";
 
 /** True once the element has come within a screen of the viewport, and stays true. */
 export function useNear<T extends HTMLElement>(ref: React.RefObject<T | null>): boolean {
@@ -56,6 +46,41 @@ function PageTile({ page }: { page: PageEntry }) {
   );
 }
 
+/**
+ * Holds a Flat study in its stage at its own size; a study taller than the room is drawn smaller to fit it whole (a
+ * transform, so its layout and its hands stay the study's own), never cut off. Most studies fit and are not touched.
+ */
+function FitRoom({ zone, children }: { zone?: string; children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const el = box.current;
+    const room = el?.parentElement;
+    if (!el || !room) return;
+    const fit = () => {
+      const pad = parseFloat(getComputedStyle(room).paddingTop) + parseFloat(getComputedStyle(room).paddingBottom);
+      const space = room.clientHeight - pad;
+      const tall = el.scrollHeight;
+      setScale(tall > space && tall > 0 ? Math.max(0.5, space / tall) : 1);
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    ro.observe(room);
+    void document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div
+      ref={box}
+      data-open-zone={zone}
+      className="grid w-full min-w-0 place-items-center [&>*]:min-w-0"
+      style={scale < 1 ? { transform: `scale(${scale})` } : undefined}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2" }: {
   page: PageEntry;
   /** Where the tile's name goes: the page, in its world. */
@@ -69,6 +94,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   const button = useRef<HTMLButtonElement>(null);
   const ref = useRef<HTMLDivElement>(null);
   const near = useNear(ref);
+  const viewerOpen = useViewerOpen();
   const [settled, setSettled] = useState(false);
   const [awake, setAwake] = useState(false);
   useEffect(() => {
@@ -86,6 +112,64 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   const device = world === "device";
   const flat = world === "flat";
   const line = flat ? lineIn(page, "lede", "flat") : "";
+  if (flat) {
+    /* The Flat studies' tile, as the studies page draws it: a stage of the ground 280px tall (260px on a phone), the study
+       centred in it at its own size with 16px of room, and under it the name and the study's line. */
+    return (
+      <div
+        ref={ref}
+        data-tile={page.id}
+        data-arrive="stage"
+        onClick={onOpen && ((e) => (e.target as HTMLElement).hasAttribute("data-open-zone") && ref.current && onOpen(ref.current, button.current))}
+        data-open-zone={zone}
+        className="group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-y-2.5"
+      >
+        <div
+          inert={!settled}
+          data-part="ground"
+          data-open-zone={zone}
+          className="flat-stage @container col-span-2 flex h-70 min-w-0 items-center justify-center overflow-hidden rounded-surface bg-well p-4 max-[720px]:h-65"
+        >
+          {near && (
+            <FitRoom zone={zone}>
+              <SelfRunProvider on={!viewerOpen}>
+                <PageTile page={page} />
+              </SelfRunProvider>
+            </FitRoom>
+          )}
+        </div>
+        <Heading data-tile-foot className="flex min-w-0 items-baseline gap-2.5 px-1 text-body font-normal">
+          <a
+            href={href}
+            onClick={onFollow && (() => ref.current && onFollow(ref.current))}
+            className={
+              "litt-target relative shrink-0 rounded-control font-label whitespace-nowrap text-fg select-none [-webkit-tap-highlight-color:transparent] " +
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            }
+          >
+            {page.title}
+          </a>
+          {line && <span className="min-w-0 truncate text-small text-fg-muted">{line}</span>}
+        </Heading>
+        {onOpen && (
+          <div data-tile-foot className="flex">
+            <Button
+              ref={button}
+              iconOnly
+              variant="ghost"
+              size="sm"
+              aria-haspopup="dialog"
+              aria-label={`Open ${page.title} large`}
+              onClick={() => ref.current && onOpen(ref.current, button.current)}
+              className="text-fg-subtle opacity-0 focus-visible:opacity-100"
+            >
+              <ExpandIcon />
+            </Button>
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <div
       ref={ref}
@@ -99,19 +183,19 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
       onFocus={(e) => !e.target.closest("[data-tile-foot]") && wake()}
       onClick={onOpen && ((e) => (e.target as HTMLElement).hasAttribute("data-open-zone") && ref.current && onOpen(ref.current, button.current))}
       data-open-zone={zone}
-      data-part={device ? "plate" : world === "flat" ? "ground" : undefined}
-      className={"group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] " + (device ? DEVICE_PLATE : "rounded-surface bg-well " + FLAT_STAGE)}
+      data-part={device ? "plate" : undefined}
+      className={"group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] " + (device ? DEVICE_PLATE : "rounded-surface bg-well")}
     >
-      <div inert={!settled} data-open-zone={zone} className={"col-span-2 grid min-w-0 place-items-center p-6 sm:p-10 " + FLAT_ROOM}>
+      <div inert={!settled} data-open-zone={zone} className={"col-span-2 grid min-h-80 min-w-0 place-items-center p-6 sm:p-10 md:min-h-96"}>
         {near && (
-          <StillMotion active={!awake && !flat}>
+          <StillMotion active={!awake}>
             <div data-open-zone={zone} className="grid w-full min-w-0 place-items-center [&>*]:min-w-0">
               <PageTile page={page} />
             </div>
           </StillMotion>
         )}
       </div>
-      <Heading data-tile-foot className={"flex min-w-0 px-4 pb-3 text-small font-normal " + FLAT_NAME}>
+      <Heading data-tile-foot className={"flex min-w-0 px-4 pb-3 text-small font-normal"}>
         <a
           href={href}
           onClick={onFollow && (() => ref.current && onFollow(ref.current))}
@@ -123,17 +207,16 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         >
           {page.title}
         </a>
-        {line && <span className="min-w-0 truncate text-fg-subtle">{line}</span>}
-      </Heading>
+        </Heading>
       {onOpen && (
-        <div data-tile-foot className="flex items-start pr-2 pb-2 in-[[data-material=flat]]:col-start-2 in-[[data-material=flat]]:row-start-2">
+        <div data-tile-foot className="flex items-start pr-2 pb-2">
           <Button
             ref={button}
             iconOnly
             variant="ghost"
             size="sm"
             aria-haspopup="dialog"
-            aria-label={flat ? `Open ${page.title} large` : `Open every ${page.title} demo here`}
+            aria-label={`Open every ${page.title} demo here`}
             onClick={() => ref.current && onOpen(ref.current, button.current)}
             /* Seen only by the keyboard: a pointer opens the mosaic from the tile's ground. */
             className="text-fg-subtle opacity-0 focus-visible:opacity-100"

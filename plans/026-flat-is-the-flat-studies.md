@@ -1,6 +1,6 @@
 # 026. Flat is the Flat studies
 
-Status: IN PROGRESS (phase 1 and phase 2, 2026-11-23).
+Status: IN PROGRESS (phases 1–3 landed; waiting on Nick's pick for Flat's 7 older non-study parts, 2026-11-28).
 
 ## Nick's words
 
@@ -47,17 +47,39 @@ the responsive spring (200ms visual) reads as the studies' 250ms ease-out glide.
 - [x] `test:a11y`, `test:motion`, `test:targets`, `test:reflow`, `test:text-zoom`, `test:gaps`, `test:corners`,
       `test:wall` and `test:words` (Flat) on `#flat/components`.
 
-## Phase 3 onward. The parts, a batch per PR
+## Phase 3. The 23 studies, the cut and the wall (2026-11-27 – 2026-11-28)
 
-Add the studies Flat lacks as real components (a contract, Flat's body, a page, a registry item, an `added` changelog
-line, at the top of `SET.flat`, per `.claude/CLAUDE.md`). The studies, against what exists after PR #170:
+- [x] `gallery/src/gallery/self-run.tsx`: `useSelfRun(step, { every, first })`, `SelfRunProvider`, `ghostMove` and
+      `ghostLeave`. Only Flat's wall tiles (`wall-tile.tsx`, paused while `flat-viewer.tsx` is open) and Flat's viewer
+      mount the provider, so the overview, a part's own page and every other world never run. Timers start on viewport
+      entry and stop off-screen, in a hidden tab, under reduced motion, or on `data-hold-self-run`; the first trusted
+      pointer press, key or focus inside the demo stops it for good, and live regions stay quiet while it runs.
+- [x] **All 23 studies in `SET.flat` in the studies page's order**, each running itself on Flat's wall until a hand
+      arrives:
+      - **7 new Flat components**: `GradientKeys` (WebGL long exposure), `DitherCards` (WebGL 3-tone dithered creatures),
+        `AgentShapes` (8 animated phases), `Ticker`, `Fader` (motorized mix automation + 0 dB catch), `Knob` (detented
+        presets that glide), `VuMeter` (VU ballistics + peak hold).
+      - **3 Flat bodies aligned to their studies**: `CopyButton` (pill + ink circle + drawing check, no scramble),
+        `StepSequencer` (soft squares on paper, 4 lanes, lane data hues on fire), `TapeProgress` (Flat archive export
+        after `Tape Reels`).
+      - **13 existing studies wired with self-running tiles & study alignment**: `Switch`, `CodeInput` (centered
+        Check your email layout), `Segmented`, `Stat` (with `Today / This week / All time` switcher), `CommandMenu`
+        (types searches with Flat's bubble highlight), `AgentStatus`, `AssistantStatus`, `WorkingLoader`, `AgentRun`,
+        `SpotlightCard` and `MagneticButton` (ghost pointer), `ToastStack` (`arrive`), `HoldConfirm` (`rehearse`).
+- [x] **The wall is the landing page and Flat's home** (`studies-wall.tsx`, Nick 2026-11-28): `#systems` opens with the
+      `Flat` header and the 23-study wall (`340px+` 3-col grid, `280px`/`260px` stages with `FitRoom`, opening into
+      `flat-viewer.tsx`), followed by *"Six worlds, one set of parts"*. `#flat` renders `FlatStudiesHome` (player hidden
+      for now).
+- [x] **The cut** (2026-11-27, Nick: "Studies + a small base"): 70 shared parts left Flat (`worlds` without `"flat"` in
+      each page's meta) and stay in the other five worlds; the 2026-11-27 release removes their `flat-<part>` items.
+      Kept: the 23 studies, the 12-part base kit (Button, Input, Checkbox, Select, Tabs, Card, Dialog, Menu, Toast,
+      Tooltip, Icons, Kbd), and, for a later pass, Flat's own seven (Poll, Streak, Kudos, Reaction bar, Goal ring,
+      Reading progress, Context budget; Nick: keep them for now). A bare address opens a part in its first world when
+      Flat does not hold it (`canonical` in `route.ts`: `#slider` opens `#press/slider`).
 
-| Study | Today |
-|---|---|
-| Switch, One-time code (Code input), Segmented control, Toast stack, Hold to confirm, Agent run, Slider, Number ticker (Stat), Agent indicators (`assistant-status`), Agent status (`agent-status`), Agent loaders (`working-loader`), Magnetic button (`magnetic-button`), Spotlight card (`spotlight-card`) | Shipped in Flat (#170); add gallery-only self-running tile demos |
-| Command menu, Copy button, Step sequencer | Exists: align Flat's body to the study |
-| Gradient keys, Dither card, Ticker, Agent shapes, Fader, Knob, Tape reels, VU meter | New (decide which tool/audio studies enter Flat under the pattern-not-device rule) |
+### Left open for later
 
-**STOP before removing anything**: list Flat's parts that have no study, and Nick picks which go. Removing a part from
-Flat takes it out of `worlds` in its page's `meta`, out of `SET.flat`, and gives the `flat-<part>` item a `removed` line;
-the part stays in the other worlds.
+- [ ] **STOP before removing anything**: Nick's pick on which of Flat's 7 older non-study parts (`Poll`, `Streak`,
+      `Kudos`, `Reaction bar`, `Goal ring`, `Reading progress`, `Context budget`) stay or leave `#flat/components`.
+- [ ] Cleanup of unused `src/worlds/flat/` bodies from the 70 cut parts once their `byWorld` wiring is retired.
+- [ ] Deep links to an open component in `flat-viewer.tsx` (`#flat/components/<id>`), if wanted.
