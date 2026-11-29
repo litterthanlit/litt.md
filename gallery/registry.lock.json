@@ -46,9 +46,17 @@
       "version": "2026.11.22",
       "hash": "60205db5e2559310"
     },
+    "agent-timeline": {
+      "version": "2026.11.29",
+      "hash": "4d21ba29de29523a"
+    },
     "agent-transcript": {
       "version": "2026.11.22",
       "hash": "4478049e9eb8d751"
+    },
+    "agent-usage": {
+      "version": "2026.11.29",
+      "hash": "ad4e566c69af21ad"
     },
     "app-shell": {
       "version": "2026.11.06",
@@ -646,6 +654,14 @@
       "version": "2026.11.23",
       "hash": "7fcda55d30df2671"
     },
+    "flat-agent-timeline": {
+      "version": "2026.11.29",
+      "hash": "4d21ba29de29523a"
+    },
+    "flat-agent-usage": {
+      "version": "2026.11.29",
+      "hash": "ad4e566c69af21ad"
+    },
     "flat-assistant-status": {
       "version": "2026.11.23",
       "hash": "6fef40991c015d82"
@@ -829,6 +845,10 @@
     "flat-toast-stack": {
       "version": "2026.11.27",
       "hash": "4a63c05afa4c0f5d"
+    },
+    "flat-tool-use": {
+      "version": "2026.11.29",
+      "hash": "a686ad289833d7ce"
     },
     "flat-tooltip": {
       "version": "2026.11.16",
@@ -2773,6 +2793,10 @@
     "tool-call": {
       "version": "2026.11.18",
       "hash": "c0b324ad42f88be3"
+    },
+    "tool-use": {
+      "version": "2026.11.29",
+      "hash": "a686ad289833d7ce"
     },
     "tooltip": {
       "version": "2026.11.15",

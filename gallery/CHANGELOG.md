@@ -4,10 +4,13 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
-## 2026-11-29 · Subscribe pill, Plan card and elevated Poll in Flat
+## 2026-11-29 · Agent tools, timeline, usage, Subscribe pill, Plan card and Poll in Flat
 
-Three curated additions to new Flat: a single-pill email Subscribe / Waitlist input, a calm Plan card with a rolling price figure, and Poll elevated to true Flat pills with ink check and rolling vote total.
+Six curated Flat additions and upgrades: monochrome-logo Tool use, vertical Agent timeline, Agent usage quota card, single-pill email Subscribe / Waitlist input, calm Plan card with a rolling price figure, and Poll redesigned with separated pill share bars.
 
+- **added** `tool-use`, `flat-tool-use`: Tool use, a run of agent tool calls on one white Flat paper with built-in monochrome vector app logos (GitHub, Linear, Figma, Slack, Postgres, Terminal, Browser, Notion) in pill badges that flip to full ink while running, plus expandable call payload wells. Needs `data-material="flat"` on `<html>`.
+- **added** `agent-timeline`, `flat-agent-timeline`: Agent timeline, a vertical step-by-step agent run timeline on one white Flat paper with 24px step circles (checked grey bubble once done, full ink while active, quiet outline ahead) on an ink progress rail, with expandable step notes. Needs `data-material="flat"` on `<html>`.
+- **added** `agent-usage`, `flat-agent-usage`: Agent usage, an agent quota and token usage card on one white Flat paper with period switcher, rolling percentage figure (`RollingNumber`), one ink pill progress bar (warning in danger at 90%+), reset countdown, and breakdown rows. Needs `data-material="flat"` on `<html>`.
 - **added** `subscribe-pill`, `flat-subscribe-pill`: Subscribe pill, a newsletter or waitlist sign-up on one white Flat pill: an email field and ink submit pill that morphs on Flat's expressive spring into a confirmation line and a self-drawing check circle, with one quiet validation line on invalid input. Needs `data-material="flat"` on `<html>`.
 - **added** `plan-card`, `flat-plan-card`: Plan card, a calm pricing card on one white Flat paper: plan name beside a Monthly/Yearly segmented pill, price as the standing `RollingNumber` figure, quiet included lines and one ink CTA pill. Needs `data-material="flat"` on `<html>`.
 - **changed** `poll`, `flat-poll`: redesigned for new Flat v1.22 with clean grey pills before voting, separated 8px pill share bars underneath each label once voted (no bars cutting through text), pure ink bar and inline check on your pick, tactile press shrink (`--press-scale`), and a rolling total vote figure (`RollingNumber`). Props are unchanged.

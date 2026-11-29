@@ -917,6 +917,21 @@ const COPY = {
     description: "An agent's run on one Flat paper: the task and its state in words, the time live as a 44px figure, what it is doing now, three phase pills and only the actions that apply (Run, Stop, Allow, Try again). A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Controlled: pass state, step and tokens, and handle onRun, onStop and onAllow. Escape stops a live run.",
   },
+  "tool-use": {
+    title: "Tool use",
+    description: "A run of agent tool calls on one white Flat paper, each anchored by a monochrome vector app logo (GitHub, Linear, Figma, Slack, Postgres, Terminal, Browser, Notion) in a pill badge that flips to full ink while running, with expandable call payloads. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass items with brand (built-in monochrome logo) or custom logo, tool, action, status and optional detail.",
+  },
+  "agent-timeline": {
+    title: "Agent timeline",
+    description: "A vertical step-by-step timeline of an agent's run on one white Flat paper: 24px step circles (checked grey bubble once done, ink while active, quiet outline ahead) on an ink progress rail, with expandable step notes. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass title and steps ({ id, title, summary?, status, time?, detail? }[]).",
+  },
+  "agent-usage": {
+    title: "Agent usage",
+    description: "An agent usage and quota card on one white Flat paper: a period switcher beside the title, percentage used as a rolling standing figure, one ink pill bar (warning in danger at 90%+), a reset line and quiet breakdown rows. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass windows ({ id, label, usedPct, summary, reset?, items }[]); control windowId/onWindowChange if needed.",
+  },
   "subscribe-pill": {
     title: "Subscribe pill",
     description: "A newsletter or waitlist sign-up on one white Flat pill: an email field beside an ink submit pill that morphs on Flat's expressive spring into a confirmation line and a self-drawing check circle. A Flat part.",
