@@ -21,7 +21,7 @@ export const meta: PageMeta = {
   id: "systems",
   title: "Flat",
   lede: "Small studies in motion, feedback and touch. Open one to use it; six worlds below.",
-  order: 0.05,
+  order: 0,
   wall: true,
   summary:
     "Press, Flat, Device, Plain, Rack and Heat, each a design system of its own: its material, its type, its light and its motion, over the same components. Open one to see it at work and install it.",
