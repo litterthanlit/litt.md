@@ -4,13 +4,13 @@ import { Page, type PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "agent-workspace",
   title: "Agent workspace",
-  lede: "All seven Flat agent parts working live on one grey ground.",
+  lede: "An agent workspace as an app: sessions, a thread you talk to, and what the agent changed.",
   order: 30.6,
   group: "Blocks",
   worlds: ["flat"],
   verbs: ["type", "press", "drag"],
   summary:
-    "A complete Flat agent workspace built directly on the grey ground from white papers: Prompt box, pure 2D Agent shapes, Tool use with monochrome app logos, Agent diff with monochrome hunks, Agent timeline, Tool connectors with over-centre switches, and Agent usage. Toggling connectors changes which tools execute on the next run, applying the diff completes the timeline, and each run rolls the usage figure forward. It belongs to Flat.",
+    "A Flat agent workspace laid out as an app on the grey ground: your sessions at the left with Usage at their foot, the open session's thread in the middle (each prompt a turn that thinks, runs its steps and writes its answer) with the composer pinned under it, and at the right what the agent changed (File changes, applied once a turn finishes) and the tools it may use (Connectors, which decide the next turn's steps). It belongs to Flat.",
   tiers: ["instant", "responsive", "expressive"],
   block: "agent-workspace",
 };
