@@ -30,7 +30,7 @@
  *   system and its line from look.ts, beside its cover scene, inert and hidden, the link the card's one stop, or it
  *   scrolls sideways,
  * - public/llms.txt lacks a Worlds section with Press, Flat and Device, or lists a world page as a component's docs,
- * - two addresses in routes() share a document.title, or one but the overview (the gallery's own front page) is titled
+ * - two addresses in routes() share a document.title, or one but systems (the gallery's own front page) is titled
  *   with the gallery's name alone (plans/audits/shared-fixes.md, S1: "Button · Press · litt.md Gallery").
  * - a world's page (its main, at every size and theme) or its Copy prompt (read back from the clipboard at 1440, where
  *   the rail shows) says a thing that world may not claim (NOT_CLAIMS below: Device is not "orange as its own accent",
@@ -241,7 +241,7 @@ async function audit(world, size, scheme, mutate) {
 const SIZES = [{ width: 1440, height: 900, label: "1440" }, { width: 390, height: 844, label: "390" }];
 
 /* Every address names itself (plans/audits/shared-fixes.md, S1): the part or page, then the world, then the gallery.
-   One tab walks every address in routes() by its hash and reads document.title; the overview, the gallery's own
+   One tab walks every address in routes() by its hash and reads document.title; systems, the gallery's own
    front page, is the one address titled with the gallery's name alone. `broken` makes every title the bare name. */
 const TITLE_CLAIM = "no two addresses share a title, and none in a world is the bare gallery name";
 async function titles(list, broken = false) {
@@ -257,7 +257,7 @@ async function titles(list, broken = false) {
     await pg.waitForTimeout(30);
     const title = await pg.evaluate(() => document.title);
     last = title;
-    if (title === "litt.md Gallery" && route !== "overview") claim(TITLE_CLAIM, `#${route} is titled "${title}"`);
+    if (title === "litt.md Gallery" && route !== "systems") claim(TITLE_CLAIM, `#${route} is titled "${title}"`);
     seen.set(title, [...(seen.get(title) ?? []), route]);
   }
   for (const [title, at] of seen) if (at.length > 1) claim(TITLE_CLAIM, `"${title}" on ${at.length} addresses: ${at.slice(0, 4).map((r) => `#${r}`).join(", ")}`);

@@ -61,7 +61,7 @@ export const meta: PageMeta = {
   id: "overview",
   title: "Overview",
   lede: "The real components on locked tokens, at their real size. Try any of them.",
-  order: 0,
+  order: 0.05,
   summary: "Every tile is the real component on the locked tokens, and works where it is. Open one to see all of it.",
   tiers: ["instant", "responsive", "expressive"],
   wall: true,
