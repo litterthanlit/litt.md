@@ -1530,6 +1530,11 @@ const COPY = {
     description: "A chat with an agent as one screen, from the first word to the deploy: the conversation, the thinking, a plan, a run of tool calls, an approval, the answer with its code and the composer. A scripted run plays every state without a model and waits for you at the approval.",
     docs: "Import AgentChat from components/litt-blocks/agent and give its box a height; the conversation scrolls inside it. The run is a script: to wire in your agent, keep LittTurn and the layout and replace useRun with your stream.",
   },
+  "agent-workspace": {
+    title: "Flat agent workspace",
+    description: "An end-to-end Flat agent workspace composing PromptBox, pure 2D AgentShapes, ToolUse, AgentDiff, AgentTimeline, ToolConnectors, and AgentUsage on one calm grey ground. Submitting a prompt or replaying runs every panel in live concert.",
+    docs: "Needs data-material=\"flat\" on <html>. Import FlatAgentWorkspace from components/litt-blocks/agent-workspace and render it on a Flat page; swap the scripted run with your live agent stream.",
+  },
   projects: {
     title: "Projects block",
     description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch and New project, then the rows or the cards. Every empty case says why and offers the way back.",
