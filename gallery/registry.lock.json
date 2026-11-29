@@ -22,6 +22,10 @@
       "version": "2026.11.22",
       "hash": "6e6a4b12f09d025c"
     },
+    "agent-diff": {
+      "version": "2026.11.29",
+      "hash": "222c8b5deb9334af"
+    },
     "agent-dispatch": {
       "version": "2026.11.22",
       "hash": "572c3aac23298420"
@@ -642,6 +646,10 @@
       "version": "2026.11.23",
       "hash": "02a72c44f2ade63d"
     },
+    "flat-agent-diff": {
+      "version": "2026.11.29",
+      "hash": "222c8b5deb9334af"
+    },
     "flat-agent-run": {
       "version": "2026.11.27",
       "hash": "d98ef73580431615"
@@ -782,6 +790,10 @@
       "version": "2026.11.29",
       "hash": "9f6bc01ac1da4c62"
     },
+    "flat-prompt-box": {
+      "version": "2026.11.29",
+      "hash": "ba8558df78cce53f"
+    },
     "flat-reaction-bar": {
       "version": "2026.11.23",
       "hash": "8f530cab3de91cce"
@@ -845,6 +857,10 @@
     "flat-toast-stack": {
       "version": "2026.11.27",
       "hash": "4a63c05afa4c0f5d"
+    },
+    "flat-tool-connectors": {
+      "version": "2026.11.29",
+      "hash": "b612344a55017b3d"
     },
     "flat-tool-use": {
       "version": "2026.11.29",
@@ -2214,6 +2230,10 @@
       "version": "2026.11.03",
       "hash": "ba0d61f1ea516b76"
     },
+    "prompt-box": {
+      "version": "2026.11.29",
+      "hash": "ba8558df78cce53f"
+    },
     "pursuit-meter": {
       "version": "2026.11.20",
       "hash": "56c4ba87dc4b6e8a"
@@ -2793,6 +2813,10 @@
     "tool-call": {
       "version": "2026.11.18",
       "hash": "c0b324ad42f88be3"
+    },
+    "tool-connectors": {
+      "version": "2026.11.29",
+      "hash": "b612344a55017b3d"
     },
     "tool-use": {
       "version": "2026.11.29",

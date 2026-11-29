@@ -4,10 +4,13 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
-## 2026-11-29 · Agent tools, timeline, usage, Subscribe pill, Plan card and Poll in Flat
+## 2026-11-29 · Full Flat Agent kit, Subscribe pill, Plan card and Poll
 
-Six curated Flat additions and upgrades: monochrome-logo Tool use, vertical Agent timeline, Agent usage quota card, single-pill email Subscribe / Waitlist input, calm Plan card with a rolling price figure, and Poll redesigned with separated pill share bars.
+Nine curated Flat additions and upgrades: Prompt box, Tool connectors, Agent diff, monochrome-logo Tool use, vertical Agent timeline, Agent usage quota card, single-pill email Subscribe / Waitlist input, calm Plan card with a rolling price figure, and Poll redesigned with separated pill share bars.
 
+- **added** `prompt-box`, `flat-prompt-box`: Prompt box, an agent prompt composer on one white Flat paper with optional removable file context chips, a borderless multiline field (`Enter` sends, `Shift+Enter` adds a newline), a quiet model pill switcher (`Segmented`), and one circular ink send/stop button. Needs `data-material="flat"` on `<html>`.
+- **added** `tool-connectors`, `flat-tool-connectors`: Tool connectors, an agent's connected apps and MCP tools on one white Flat paper pairing monochrome vector marks (`ToolLogo`) with Flat's over-centre tactile `Switch` and a live connected count. Needs `data-material="flat"` on `<html>`.
+- **added** `agent-diff`, `flat-agent-diff`: Agent diff, compact file changes and monochrome diff review on one white Flat paper with tabular `+` / `-` counts, expandable monochrome diff hunks (ink on paper for additions, muted strikethrough for removals), and optional Revert / Apply actions. Needs `data-material="flat"` on `<html>`.
 - **added** `tool-use`, `flat-tool-use`: Tool use, a run of agent tool calls on one white Flat paper with built-in monochrome vector app logos (GitHub, Linear, Figma, Slack, Postgres, Terminal, Browser, Notion) in pill badges that flip to full ink while running, plus expandable call payload wells. Needs `data-material="flat"` on `<html>`.
 - **added** `agent-timeline`, `flat-agent-timeline`: Agent timeline, a vertical step-by-step agent run timeline on one white Flat paper with 24px step circles (checked grey bubble once done, full ink while active, quiet outline ahead) on an ink progress rail, with expandable step notes. Needs `data-material="flat"` on `<html>`.
 - **added** `agent-usage`, `flat-agent-usage`: Agent usage, an agent quota and token usage card on one white Flat paper with period switcher, rolling percentage figure (`RollingNumber`), one ink pill progress bar (warning in danger at 90%+), reset countdown, and breakdown rows. Needs `data-material="flat"` on `<html>`.
