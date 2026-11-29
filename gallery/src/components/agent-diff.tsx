@@ -96,14 +96,14 @@ export function AgentDiff({
         className="litt-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4"
       >
         <div className="flex min-w-0 items-baseline justify-between gap-3">
-          <p id={titleId} className="min-w-0 truncate text-body font-label text-fg">
+          <p id={titleId} className="min-w-0 truncate text-body font-title text-fg">
             {title}
           </p>
           <span className="flex shrink-0 items-baseline gap-2 text-caption tabular-nums">
             <span className="font-normal text-fg-muted">
               {files.length} {files.length === 1 ? "file" : "files"}
             </span>
-            <span className="font-label text-fg">+{totalAdd}</span>
+            <span className="font-title text-fg">+{totalAdd}</span>
             <span className="font-normal text-fg-muted">-{totalDel}</span>
           </span>
         </div>
@@ -127,12 +127,12 @@ export function AgentDiff({
                 </span>
 
                 <span className="flex min-w-0 flex-1 items-baseline gap-1 text-left">
-                  <span className="min-w-0 truncate font-mono text-caption font-label text-fg">{name}</span>
+                  <span className="min-w-0 truncate font-mono text-caption font-title text-fg">{name}</span>
                   {dir && <span className="hidden min-w-0 truncate font-mono text-caption font-normal text-fg-subtle @xs:inline">{dir}</span>}
                 </span>
 
                 <span className="flex shrink-0 items-baseline gap-1.5 font-mono text-caption tabular-nums">
-                  <span className="font-label text-fg">+{file.added}</span>
+                  <span className="font-title text-fg">+{file.added}</span>
                   <span className="font-normal text-fg-muted">-{file.removed}</span>
                 </span>
 
@@ -174,19 +174,19 @@ export function AgentDiff({
                       initial={reduced ? false : { opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0, transition: enter }}
                       exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
-                      className="mt-1 mb-1.5 min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] bg-block py-1.5 font-mono text-caption"
+                      className="mt-1 mb-1.5 min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] bg-block py-1.5 font-mono text-caption font-normal"
                     >
                       <div className="grid min-w-0 grid-cols-1 overflow-x-auto">
                         {file.lines.map((line, idx) => (
                           <div
                             key={idx}
                             className={
-                              "flex min-w-0 items-baseline gap-2 px-3 py-0.5 " +
+                              "flex min-w-0 items-baseline gap-2 px-3 py-0.5 font-normal " +
                               (line.type === "add"
-                                ? "bg-surface-1 font-label text-fg"
+                                ? "bg-surface-1 text-fg"
                                 : line.type === "del"
-                                  ? "font-normal text-fg-subtle line-through"
-                                  : "font-normal text-fg-muted")
+                                  ? "text-fg-subtle line-through"
+                                  : "text-fg-muted")
                             }
                           >
                             <span aria-hidden="true" className="w-3 shrink-0 select-none">
@@ -207,7 +207,7 @@ export function AgentDiff({
         {hasFooter && (
           <div className="flex min-w-0 items-center justify-between gap-2 pt-1">
             {applied ? (
-              <span className="inline-flex items-center gap-1.5 text-small font-label text-fg">
+              <span className="inline-flex items-center gap-1.5 text-small font-title text-fg">
                 <CheckIcon size={14} />
                 Changes applied
               </span>
@@ -220,7 +220,7 @@ export function AgentDiff({
                 <button
                   type="button"
                   onClick={onRevert}
-                  className="litt-target relative inline-flex h-9 cursor-pointer items-center justify-center rounded-pill bg-block px-3.5 text-small font-label text-fg transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-surface-3 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
+                  className="litt-target relative inline-flex h-9 cursor-pointer items-center justify-center rounded-pill bg-block px-3.5 text-small font-title text-fg transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-surface-3 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
                 >
                   Revert
                 </button>
@@ -229,7 +229,7 @@ export function AgentDiff({
                 <button
                   type="button"
                   onClick={onApply}
-                  className="litt-target relative inline-flex h-9 cursor-pointer items-center justify-center rounded-pill bg-fg px-4 text-small font-label text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-litt hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
+                  className="litt-target relative inline-flex h-9 cursor-pointer items-center justify-center rounded-pill bg-fg px-4 text-small font-title text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-litt hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
                 >
                   Apply
                 </button>

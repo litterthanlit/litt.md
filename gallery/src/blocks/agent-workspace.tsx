@@ -272,7 +272,7 @@ export function FlatAgentWorkspace({ autoRun = false, className = "" }: FlatAgen
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2.5">
           <p className="text-body font-title text-fg">litt.md</p>
-          <span className="truncate rounded-pill bg-surface-1 px-3 py-1 font-mono text-caption text-fg-muted">
+          <span className="truncate rounded-pill bg-surface-1 px-3 py-1 font-mono text-caption font-normal text-fg-muted">
             flat-agent-workspace
           </span>
         </div>
@@ -280,7 +280,7 @@ export function FlatAgentWorkspace({ autoRun = false, className = "" }: FlatAgen
         <button
           type="button"
           onClick={() => (running ? stopRun() : startRun(activePrompt))}
-          className="litt-target relative inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-surface-1 px-3.5 text-small font-label text-fg transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-block motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
+          className="litt-target relative inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-surface-1 px-3.5 text-small font-title text-fg transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-block motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
         >
           <RetryIcon size={13} />
           {running ? "Stop run" : "Replay run"}
@@ -307,8 +307,8 @@ export function FlatAgentWorkspace({ autoRun = false, className = "" }: FlatAgen
               className="litt-paper grid grid-cols-1 gap-2 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border"
             >
               <div className="flex min-w-0 items-baseline justify-between gap-3">
-                <p className="min-w-0 truncate text-body font-label text-fg">{activePrompt}</p>
-                <span className="shrink-0 rounded-pill bg-block px-2.5 py-0.5 text-caption font-label text-fg-muted">
+                <p className="min-w-0 truncate text-body font-title text-fg">{activePrompt}</p>
+                <span className="shrink-0 rounded-pill bg-block px-2.5 py-0.5 text-caption font-normal text-fg-muted">
                   {modelLabel}
                 </span>
               </div>

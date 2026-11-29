@@ -94,21 +94,13 @@ export function AgentUsage({
         data-part="paper"
         className={
           "litt-paper grid grid-cols-1 rounded-surface bg-surface-1 text-fg forced-colors:border " +
-          (compact ? "gap-2.5 p-4" : "gap-4 p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4")
+          (compact ? "gap-3 p-4" : "gap-4 p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4")
         }
       >
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex min-w-0 items-baseline gap-2">
-            <p id={titleId} className="text-body font-label text-fg">
-              {title}
-            </p>
-            {compact && (
-              <span className={"inline-flex items-center text-small font-label tabular-nums " + (nearLimit ? "text-danger" : "text-fg-muted")}>
-                <RollingNumber value={pct} />
-                <span>%</span>
-              </span>
-            )}
-          </div>
+          <p id={titleId} className="text-body font-title text-fg">
+            {title}
+          </p>
           {windows.length > 1 && (
             <Segmented
               legend="Usage period"
@@ -121,18 +113,22 @@ export function AgentUsage({
         </div>
 
         <div className={"grid grid-cols-1 " + (compact ? "gap-2" : "gap-2 in-[.flat-stage]:gap-1.5")}>
-          {!compact && (
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <p className="flex items-baseline gap-1.5">
-                <span className={"inline-flex items-center text-figure-lg leading-none tabular-nums " + (nearLimit ? "text-danger" : "text-fg")}>
-                  <RollingNumber value={pct} />
-                  <span>%</span>
-                </span>
-                <span className="text-small text-fg-muted">used</span>
-              </p>
-              {shown.reset && <span className="text-caption font-normal tabular-nums text-fg-muted">{shown.reset}</span>}
-            </div>
-          )}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <p className="flex items-baseline gap-1.5">
+              <span
+                className={
+                  "inline-flex items-center font-title leading-none tabular-nums " +
+                  (compact ? "text-figure " : "text-figure-lg ") +
+                  (nearLimit ? "text-danger" : "text-fg")
+                }
+              >
+                <RollingNumber value={pct} />
+                <span>%</span>
+              </span>
+              <span className="text-small font-normal text-fg-muted">used</span>
+            </p>
+            {shown.reset && <span className="text-caption font-normal tabular-nums text-fg-muted">{shown.reset}</span>}
+          </div>
 
           <div
             role="progressbar"
@@ -152,14 +148,7 @@ export function AgentUsage({
             />
           </div>
 
-          {compact ? (
-            <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-caption font-normal tabular-nums text-fg-muted">
-              <span className="min-w-0 truncate">{shown.summary}</span>
-              {shown.reset && <span className="shrink-0">{shown.reset}</span>}
-            </div>
-          ) : (
-            <p className="text-caption font-normal tabular-nums text-fg-muted">{shown.summary}</p>
-          )}
+          <p className="text-caption font-normal tabular-nums text-fg-muted">{shown.summary}</p>
         </div>
 
         {!compact && shown.items.length > 0 && (
@@ -168,7 +157,7 @@ export function AgentUsage({
               <li key={item.label} className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0 truncate text-fg">{item.label}</span>
                 <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
-                  <span className="font-label text-fg">{item.amount}</span>
+                  <span className="font-title text-fg">{item.amount}</span>
                   {item.share !== undefined && <span className="w-8 text-right text-caption font-normal text-fg-muted">{item.share}%</span>}
                 </span>
               </li>

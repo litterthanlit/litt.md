@@ -155,10 +155,10 @@ export function ToolUse({
         className="litt-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5"
       >
         <div className="flex min-w-0 items-baseline justify-between gap-3">
-          <p id={titleId} className="min-w-0 truncate text-body font-label text-fg">
+          <p id={titleId} className="min-w-0 truncate text-body font-title text-fg">
             {title}
           </p>
-          <span className={"shrink-0 text-caption tabular-nums " + (runningCount > 0 ? "font-label text-fg" : "font-normal text-fg-muted")}>
+          <span className={"shrink-0 text-caption tabular-nums " + (runningCount > 0 ? "font-title text-fg" : "font-normal text-fg-muted")}>
             {headerWord}
           </span>
         </div>
@@ -189,17 +189,17 @@ export function ToolUse({
                 </span>
 
                 <span className="flex min-w-0 flex-1 items-baseline gap-1.5 text-left">
-                  <span className="shrink-0 text-small font-label text-fg">{item.tool}</span>
-                  <span className="min-w-0 truncate text-small text-fg-muted">{item.action}</span>
+                  <span className="shrink-0 text-small font-title text-fg">{item.tool}</span>
+                  <span className="min-w-0 truncate text-small font-normal text-fg-muted">{item.action}</span>
                 </span>
 
                 <span
                   className={
                     "shrink-0 text-caption tabular-nums " +
                     (item.status === "failed"
-                      ? "font-label text-danger"
+                      ? "font-title text-danger"
                       : item.status === "running"
-                        ? "font-label text-fg"
+                        ? "font-title text-fg"
                         : "font-normal text-fg-muted")
                   }
                 >
@@ -244,9 +244,9 @@ export function ToolUse({
                       initial={reduced ? false : { opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0, transition: enter }}
                       exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
-                      className="mt-1 mb-1.5 ml-8 min-w-0 overflow-x-auto rounded-[calc(var(--radius-surface)-4px)] bg-block px-3 py-2.5 font-mono text-caption text-fg @sm:ml-9 @sm:px-3.5"
+                      className="mt-1 mb-1.5 ml-8 min-w-0 overflow-x-auto rounded-[calc(var(--radius-surface)-4px)] bg-block px-3 py-2.5 font-mono text-caption font-normal text-fg @sm:ml-9 @sm:px-3.5"
                     >
-                      <pre className="m-0 whitespace-pre-wrap break-words font-mono text-caption text-fg">{item.detail}</pre>
+                      <pre className="m-0 whitespace-pre-wrap break-words font-mono text-caption font-normal text-fg">{item.detail}</pre>
                     </motion.div>
                   )}
                 </AnimatePresence>

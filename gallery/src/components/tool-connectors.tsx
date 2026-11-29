@@ -73,7 +73,7 @@ export function ToolConnectors({
         className="litt-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5 in-[.flat-stage]:gap-2 in-[.flat-stage]:p-4"
       >
         <div className="flex min-w-0 items-baseline justify-between gap-3">
-          <p id={titleId} className="min-w-0 truncate text-body font-label text-fg">
+          <p id={titleId} className="min-w-0 truncate text-body font-title text-fg">
             {title}
           </p>
           <span className="shrink-0 text-caption font-normal tabular-nums text-fg-muted">{countWord}</span>
@@ -102,7 +102,7 @@ export function ToolConnectors({
                         {item.logo ?? (item.brand ? <ToolLogo brand={item.brand} /> : null)}
                       </span>
                       <span className="grid min-w-0 flex-1 grid-cols-1">
-                        <span className="min-w-0 truncate text-small font-label text-fg">{item.name}</span>
+                        <span className="min-w-0 truncate text-small font-title text-fg">{item.name}</span>
                         {item.scope && <span className="min-w-0 truncate text-caption font-normal text-fg-muted">{item.scope}</span>}
                       </span>
                     </span>

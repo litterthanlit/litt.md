@@ -91,13 +91,13 @@ export function AgentTimeline({
         className="litt-paper grid grid-cols-1 gap-3.5 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5"
       >
         <div className="flex min-w-0 items-baseline justify-between gap-3">
-          <p id={titleId} className="min-w-0 truncate text-body font-label text-fg">
+          <p id={titleId} className="min-w-0 truncate text-body font-title text-fg">
             {title}
           </p>
           <span
             className={
               "shrink-0 text-caption tabular-nums " +
-              (hasFailed ? "font-label text-danger" : allDone ? "font-label text-fg" : "font-normal text-fg-muted")
+              (hasFailed ? "font-title text-danger" : allDone ? "font-title text-fg" : "font-normal text-fg-muted")
             }
           >
             {headerMeta}
@@ -118,7 +118,7 @@ export function AgentTimeline({
                   <span
                     className={
                       "min-w-0 truncate text-small " +
-                      (step.status === "pending" ? "font-normal text-fg-muted" : "font-label text-fg")
+                      (step.status === "pending" ? "font-normal text-fg-muted" : "font-title text-fg")
                     }
                   >
                     {step.title}
@@ -129,9 +129,9 @@ export function AgentTimeline({
                         className={
                           "text-caption tabular-nums " +
                           (step.status === "failed"
-                            ? "font-label text-danger"
+                            ? "font-title text-danger"
                             : step.status === "active"
-                              ? "font-label text-fg"
+                              ? "font-title text-fg"
                               : "font-normal text-fg-muted")
                         }
                       >
@@ -166,7 +166,7 @@ export function AgentTimeline({
                   <span
                     aria-hidden="true"
                     className={
-                      "mt-1 grid size-6 shrink-0 place-items-center rounded-pill text-caption font-label tabular-nums transition-colors duration-(--dur-instant) ease-litt " +
+                      "mt-1 grid size-6 shrink-0 place-items-center rounded-pill text-caption font-title tabular-nums transition-colors duration-(--dur-instant) ease-litt " +
                       NODE[step.status]
                     }
                   >
