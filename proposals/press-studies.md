@@ -4,11 +4,11 @@ Written 2026-11-30 for Nick, as an evolve proposal (`skills/litt-md/workflows/ev
 
 ## Where this came from
 
-On 2026-11-29 the 23 studies of `litterthanlit/components` were redesigned in Press, the same way Flat's were: from the product pattern under each one, with the hardware and the music thrown away, for the app a team works in (a workspace, its projects, deploys, keys and agents). You asked for more agentic parts, then a lighter sunken material, and the wall grew to 34.
+On 2026-11-29 the 23 studies of `litterthanlit/components` were redesigned in Press, the same way Flat's were: from the product pattern under each one, with the hardware and the music thrown away, for the app a team works in (a workspace, its projects, deploys, keys and agents). You asked for more agentic parts, then a lighter sunken material, and the wall grew to 40: 34 studies and six agentic screens.
 
 The evidence, in this folder:
 
-- `press-studies/studies.html`, the whole wall in one file (Press v2). Open it in a browser. It is also the private artifact "Press Studies v2" on claude.ai; v1, before the tray change, is "Press Studies".
+- `press-studies/studies.html`, the whole wall in one file (Press v2), the six screens first. Open it in a browser. It is also the private artifact "Press Studies v2" on claude.ai; v1, before the tray change, is "Press Studies".
 - `press-studies/wall-light.jpg` and `press-studies/wall-dark.jpg`, the wall at rest.
 - `press-studies/studies/*.js`, one file per study, and `press-studies/shell.html` and `build.py`, which put them together (`python3 build.py` writes `studies.html`). These are the working spec.
 - `press-studies/tray-options.html`, the sheet where you picked the sunken material (option D).
@@ -22,6 +22,7 @@ The steps on the way:
 4. The inbox's coloured initials: "something feels off". They became each agent's small shape.
 5. The light-mode trays: "is it me or this grayish outline dont looke that good … it looks a bit draining … on darkmode looks fine". Then "cool gray is good, but what if it was less opacity? … idk if it breaks rules. or it doesnt make sense to have a tray everywhere", and "let's do D".
 6. v2 landed ("ok that's better!"), and six more agent studies followed: Run timeline, Agent states, Subagents, Checkpoints, Review changes and Run budget.
+7. You showed affectUI's Agent Run / Handoffs screen: "this is what I mean by agentic components. I dont want to copy it but just go in that direction overall", then "yes add those 6 in press please". Six screens followed, each a whole working view for one job, with every state designed: Run handoffs (depth is possession), Orchestration (depth is now), Inbox (whose move it is), Memory (who said so), Permissions (the decision) and Schedules (tense).
 
 ## Press, in one paragraph
 
@@ -81,6 +82,7 @@ The block and its press, the cut, the glass, the light, Blue 4 once per view, He
 | Q-C | Type to confirm shows a small check beside "Matches". Words only? | **Keep the check.** It sits beside its word, so the state is still said in words (R5). |
 | Q-D | Coder's settings has Effort and Budget dials. Autonomy (Ask every step, Ask for risky steps, Run on its own) was dropped because three settings make a thin dial. Bring it back as a three-way tray under the dials? | **Yes, as a tray.** It is a choice of three. |
 | Q-E | Which studies become gallery parts first? | **The agent family:** Agent shapes and Agent states (the glyph and its poses), then Context window, Run timeline, Review changes and Agent inbox. Hold to deploy and Type to confirm replace today's Hold confirm demo in Press. |
+| Q-F | The six screens: blocks in `gallery/src/blocks/` (whole screens built from parts, installed as `registry:block`), in Press first, then each world in its own grammar? | **Yes, Press first**, starting with Run handoffs and Inbox, then the same screen in Rack, whose tracks and clips already suit agent work. |
 
 ## How the work would run, after a yes
 

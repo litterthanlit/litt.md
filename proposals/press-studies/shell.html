@@ -300,9 +300,11 @@ button { font: inherit; color: inherit }
   transition: transform var(--dur-instant) var(--ease-out), background-color var(--dur-instant) var(--ease-out) }
 .fg-circle:hover { background: var(--surface-2) } .fg-circle:active { transform: scale(var(--press-scale)); box-shadow: var(--highlight), var(--block-press) }
 .fg-circle svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
-.fg-open { display: grid; place-items: safe center; min-height: 0; padding: 24px 16px }
+.fg-open { display: grid; place-items: safe center; min-height: auto; padding: 24px 16px }
 .fg-open > .fp-mount { width: min(100%, 980px); min-height: min(560px, 100%); display: grid; place-items: center; container-type: inline-size;
   background: var(--well); border-radius: var(--r-surface); padding: 24px 16px }
+/* A screen is a whole working view, so it opens wider. */
+.fg-open > .fp-mount[data-study^="screen-"] { width: min(100%, 1200px); min-height: min(680px, 100%) }
 .fg-about { max-width: 640px; margin: 0 auto; padding: 0 16px 24px; text-align: center; color: var(--fg-muted) }
 .fg-about b { display: block; color: var(--fg-muted); font-weight: 400; font-size: 13px }
 .fg-foot { margin-top: 32px; color: var(--fg-muted); font-size: 13px }
@@ -366,7 +368,7 @@ window.FlatPlayer = (function () {
 <script>
 (function () {
   const P = window.FlatPlayer;
-  const ORDER = ["agent-timeline", "agent-states", "agent-subagents", "agent-checkpoints", "agent-diff", "agent-budget", "agent-shapes", "agent-team", "agent-context", "agent-plan", "agent-queue", "agent-run", "knob", "hold-to-confirm", "type-to-confirm",
+  const ORDER = ["screen-handoffs", "screen-orchestration", "screen-inbox", "screen-memory", "screen-permissions", "screen-schedules", "agent-timeline", "agent-states", "agent-subagents", "agent-checkpoints", "agent-diff", "agent-budget", "agent-shapes", "agent-team", "agent-context", "agent-plan", "agent-queue", "agent-run", "knob", "hold-to-confirm", "type-to-confirm",
     "gradient-keys", "agent-indicators", "agent-status", "command-menu", "fader", "switch", "one-time-code", "ticker",
     "step-sequencer", "tape-reels", "vu-meter", "agent-loaders", "dither-card",
     "spotlight-card", "toast-stack", "number-ticker", "segmented-control", "magnetic-button", "copy-button"];
