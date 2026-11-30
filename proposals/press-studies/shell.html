@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Press Studies v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Press (litt-md, taste/litt-principles.md "Press, the instrument"; system/material.md): product UI, settings and
+   dashboards, lit from above. Depth says what a thing does: what you press is raised and catches the light (a block,
+   no outline around it), what you type into is cut in, what you choose among sits in a tray, what fills sits in a
+   slot, what floats is glass. Warm stone neutrals at one hue, Helvetica Neue in three weights, nothing above 18px,
+   4px controls in 8px surfaces, Blue 4 as the one accent fill per view, five data hues for data only.
+   Every value below is copied from skills/litt-md/assets/tokens.css (Press, the default material). */
+:root {
+  --canvas: #ffffff;
+  --well: #fcfbfa;
+  --surface-1: #ffffff;
+  --surface-2: #f7f5f3;
+  --surface-3: #efecea;
+  --line: #e8e4e1;
+  --line-strong: #d7d1cc;
+  --line-control: #8c847e;
+  --fg: #110f0d;
+  --fg-muted: #6d6661;
+  --fg-subtle: #6d6661;
+  --fg-disabled: #a49c96;
+  --accent-blue: #0957fd;
+  --accent-blue-hover: #0e4ada;
+  --accent-blue-fg: #ffffff;
+  --accent-blue-text: #104dfd;
+  --accent-blue-tint: #e7f0ff;
+  --focus-blue: #0957fd;
+  --accent: var(--accent-blue);
+  --accent-hover: var(--accent-blue-hover);
+  --accent-fg: var(--accent-blue-fg);
+  --accent-text: var(--accent-blue-text);
+  --accent-tint: var(--accent-blue-tint);
+  --focus: var(--focus-blue);
+  --accent-pink: #c0007e;
+  --accent-pink-hover: #a8006e;
+  --accent-pink-fg: #ffffff;
+  --accent-pink-text: #90005d;
+  --accent-pink-tint: #feeaf2;
+  --focus-pink: #c0007e;
+  --success: #007c3b;
+  --warning: #9c5a00;
+  --danger: #be2e31;
+  --danger-fg: #ffffff;
+  --data-blue: #2d90e9;
+  --data-blue-text: #006ebe;
+  --data-amber: #c47d04;
+  --data-amber-text: #986002;
+  --data-teal: #099d95;
+  --data-teal-text: #027972;
+  --data-violet: #9579ef;
+  --data-violet-text: #7658ca;
+  --data-rose: #e25f93;
+  --data-rose-text: #bb3c72;
+  --tint-strength: 12%;
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-solid: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(17, 15, 13, 0.07);
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-tooltip: 0 0 2px rgba(17, 15, 13, 0.08), 0 0 0 1px rgba(17, 15, 13, 0.06);
+  --shadow-float: 0 0 8px rgba(17, 15, 13, 0.08), 0 0 24px rgba(17, 15, 13, 0.06), 0 0 0 1px rgba(17, 15, 13, 0.06);
+  --shadow-modal: 0 0 40px rgba(17, 15, 13, 0.10), 0 0 72px rgba(17, 15, 13, 0.06), 0 0 0 1px rgba(17, 15, 13, 0.06);
+  --light-strength: 12%;
+  --glow-strength: 28%;
+  --grain-opacity: 0.02;
+  --tray: #f2f4f7;
+  --tray-shade: inset 0 1px 2.5px rgba(20, 24, 32, 0.11), inset 0 -1px 0 rgba(255, 255, 255, 1);
+  --cut: #ffffff;
+  --cut-shade: inset 0 1px 2px rgba(17, 15, 13, 0.12);
+  --block: #ffffff;
+  --block-lift: 0 0.5px 1px rgba(17, 15, 13, 0.22), 0 0.5px 3px rgba(17, 15, 13, 0.16);
+  --block-press: 0 0.5px 1px rgba(17, 15, 13, 0.22), 0 0 1.5px rgba(17, 15, 13, 0.12);
+  --key-lift: 0 0.5px 1px rgba(17, 15, 13, 0.22), 0 0.5px 3px rgba(17, 15, 13, 0.16), inset 0 -1px 0 rgba(17, 15, 13, 0.12);
+  --slot: #eef1f5;
+  --slot-shade: inset 0 1px 2px rgba(20, 24, 32, 0.12), inset 0 -1px 0 rgba(255, 255, 255, 1);
+  --slot-fill: #c9ced6;
+  --slot-fill-shade: inset 0 1px 1.5px rgba(20, 24, 32, 0.18);
+  --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(17, 15, 13, 0.07), 0 1px 1px rgba(17, 15, 13, 0.08), 0 3px 6px -2px rgba(17, 15, 13, 0.16);
+  --cap: #ffffff;
+  --cap-held: #f4f2f0;
+  --cap-lift: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(17, 15, 13, 0.08), 0 0 0 0.5px rgba(17, 15, 13, 0.24), 0 1px 1px rgba(17, 15, 13, 0.2), 0 3px 5px -1px rgba(17, 15, 13, 0.24);
+  --cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(17, 15, 13, 0.06), 0 0 0 0.5px rgba(17, 15, 13, 0.28), 0 0.5px 1px rgba(17, 15, 13, 0.24), 0 1px 2px rgba(17, 15, 13, 0.14);
+  --cap-grip: rgba(17, 15, 13, 0.24);
+  --notch: rgba(17, 15, 13, 0.28);
+  --notch-home: rgba(17, 15, 13, 0.6);
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --glass-blur: 20px; --glass-saturate: 140%;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --r-control: 4px; --r-surface: 8px; --r-pill: 999px;
+  /* Motion: things have weight. Instant 100ms ease-out for colour; the responsive spring (200ms, bounce 0) for what a
+     hand moves; the expressive spring (350ms, bounce 0.12) once per view, a set settling from above and landing;
+     exits at 0.75x and never bouncing. A pressed block scales to 0.98 and its cast tightens. */
+  --dur-instant: 100ms; --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-responsive: 425ms; --ease-responsive: cubic-bezier(0.25, 1, 0.4, 1);
+  --dur-expressive: 529ms; --ease-expressive: cubic-bezier(0.3, 1.25, 0.45, 1);
+  --dur-exit-responsive: 150ms; --dur-exit-expressive: 263ms;
+  --stagger: 40ms; --travel: 16px; --press-scale: 0.98;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --canvas: #0a0908;
+    --well: #11100f;
+    --surface-1: #11100f;
+    --surface-2: #191715;
+    --surface-3: #201d1b;
+    --line: #282421;
+    --line-strong: #38332f;
+    --line-control: #6e6762;
+    --fg: #f9f8f7;
+    --fg-muted: #cec4bd;
+    --fg-subtle: #cec4bd;
+    --fg-disabled: #6b645f;
+    --accent-blue: #0957fd;
+    --accent-blue-hover: #1e64fe;
+    --accent-blue-fg: #ffffff;
+    --accent-blue-text: #6579fd;
+    --accent-blue-tint: #0e1a31;
+    --focus-blue: #5e78fe;
+    --accent: var(--accent-blue);
+    --accent-hover: var(--accent-blue-hover);
+    --accent-fg: var(--accent-blue-fg);
+    --accent-text: var(--accent-blue-text);
+    --accent-tint: var(--accent-blue-tint);
+    --focus: var(--focus-blue);
+    --accent-pink: #c0007e;
+    --accent-pink-hover: #cd1c89;
+    --accent-pink-fg: #ffffff;
+    --accent-pink-text: #feb9db;
+    --accent-pink-tint: #2b0d1d;
+    --focus-pink: #feb9db;
+    --success: #4bc680;
+    --warning: #e19b1b;
+    --danger: #ff756f;
+    --danger-fg: #0a0908;
+    --data-blue: #2c90e8;
+    --data-blue-text: #5aa8f4;
+    --data-amber: #c07b03;
+    --data-amber-text: #d79540;
+    --data-teal: #09a198;
+    --data-teal-text: #42b4ab;
+    --data-violet: #8f78df;
+    --data-violet-text: #a896ef;
+    --data-rose: #d55c8c;
+    --data-rose-text: #eb81a7;
+    --tint-strength: 18%;
+    --glass-bg: rgba(17, 16, 15, 0.72);
+    --glass-bg-solid: rgba(17, 16, 15, 0.94);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --shadow-tooltip: 0 0 2px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--line-strong);
+    --shadow-float: 0 0 8px rgba(0, 0, 0, 0.4), 0 0 24px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.5);
+    --shadow-modal: 0 0 40px rgba(0, 0, 0, 0.5), 0 0 72px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.5);
+    --light-strength: 22%;
+    --glow-strength: 40%;
+    --grain-opacity: 0.04;
+    --tray: #070606;
+    --tray-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 2px rgba(0, 0, 0, 0.8);
+    --cut: #0d0c0b;
+    --cut-shade: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+    --block: #2a2725;
+    --block-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0.5px 3px rgba(0, 0, 0, 0.55);
+    --block-press: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0 1.5px rgba(0, 0, 0, 0.5);
+    --key-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0.5px 3px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+    --slot: #0b0a09;
+    --slot-shade: inset 0 1px 2px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+    --slot-fill: #3a3633;
+    --slot-fill-shade: inset 0 1px 1.5px rgba(0, 0, 0, 0.55);
+    --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(0, 0, 0, 0.6), 0 3px 6px -2px rgba(0, 0, 0, 0.7);
+    --cap: #45403c;
+    --cap-held: #3b3734;
+    --cap-lift: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.7), 0 1px 1px rgba(0, 0, 0, 0.7), 0 3px 5px -1px rgba(0, 0, 0, 0.7);
+    --cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.75), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.5);
+    --cap-grip: rgba(0, 0, 0, 0.5);
+    --notch: rgba(255, 255, 255, 0.2);
+    --notch-home: rgba(255, 255, 255, 0.5);
+    color-scheme: dark } }
+:root[data-theme="dark"] {
+  --canvas: #0a0908;
+  --well: #11100f;
+  --surface-1: #11100f;
+  --surface-2: #191715;
+  --surface-3: #201d1b;
+  --line: #282421;
+  --line-strong: #38332f;
+  --line-control: #6e6762;
+  --fg: #f9f8f7;
+  --fg-muted: #cec4bd;
+  --fg-subtle: #cec4bd;
+  --fg-disabled: #6b645f;
+  --accent-blue: #0957fd;
+  --accent-blue-hover: #1e64fe;
+  --accent-blue-fg: #ffffff;
+  --accent-blue-text: #6579fd;
+  --accent-blue-tint: #0e1a31;
+  --focus-blue: #5e78fe;
+  --accent: var(--accent-blue);
+  --accent-hover: var(--accent-blue-hover);
+  --accent-fg: var(--accent-blue-fg);
+  --accent-text: var(--accent-blue-text);
+  --accent-tint: var(--accent-blue-tint);
+  --focus: var(--focus-blue);
+  --accent-pink: #c0007e;
+  --accent-pink-hover: #cd1c89;
+  --accent-pink-fg: #ffffff;
+  --accent-pink-text: #feb9db;
+  --accent-pink-tint: #2b0d1d;
+  --focus-pink: #feb9db;
+  --success: #4bc680;
+  --warning: #e19b1b;
+  --danger: #ff756f;
+  --danger-fg: #0a0908;
+  --data-blue: #2c90e8;
+  --data-blue-text: #5aa8f4;
+  --data-amber: #c07b03;
+  --data-amber-text: #d79540;
+  --data-teal: #09a198;
+  --data-teal-text: #42b4ab;
+  --data-violet: #8f78df;
+  --data-violet-text: #a896ef;
+  --data-rose: #d55c8c;
+  --data-rose-text: #eb81a7;
+  --tint-strength: 18%;
+  --glass-bg: rgba(17, 16, 15, 0.72);
+  --glass-bg-solid: rgba(17, 16, 15, 0.94);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-tooltip: 0 0 2px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--line-strong);
+  --shadow-float: 0 0 8px rgba(0, 0, 0, 0.4), 0 0 24px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.5);
+  --shadow-modal: 0 0 40px rgba(0, 0, 0, 0.5), 0 0 72px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.5);
+  --light-strength: 22%;
+  --glow-strength: 40%;
+  --grain-opacity: 0.04;
+  --tray: #070606;
+  --tray-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 2px rgba(0, 0, 0, 0.8);
+  --cut: #0d0c0b;
+  --cut-shade: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+  --block: #2a2725;
+  --block-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0.5px 3px rgba(0, 0, 0, 0.55);
+  --block-press: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0 1.5px rgba(0, 0, 0, 0.5);
+  --key-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0.5px 3px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  --slot: #0b0a09;
+  --slot-shade: inset 0 1px 2px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+  --slot-fill: #3a3633;
+  --slot-fill-shade: inset 0 1px 1.5px rgba(0, 0, 0, 0.55);
+  --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(0, 0, 0, 0.6), 0 3px 6px -2px rgba(0, 0, 0, 0.7);
+  --cap: #45403c;
+  --cap-held: #3b3734;
+  --cap-lift: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.7), 0 1px 1px rgba(0, 0, 0, 0.7), 0 3px 5px -1px rgba(0, 0, 0, 0.7);
+  --cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.75), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.5);
+  --cap-grip: rgba(0, 0, 0, 0.5);
+  --notch: rgba(255, 255, 255, 0.2);
+  --notch-home: rgba(255, 255, 255, 0.5);
+  color-scheme: dark }
+@media (prefers-reduced-motion: reduce) { :root { --dur-instant: 0ms; --dur-responsive: 0ms; --dur-expressive: 0ms;
+  --dur-exit-responsive: 0ms; --dur-exit-expressive: 0ms; --stagger: 0ms; --travel: 0px; --press-scale: 1 } }
+*, *::before, *::after { box-sizing: border-box }
+html, body { margin: 0 }
+body { background: var(--canvas); color: var(--fg); font: 400 14px/1.5714 var(--font); letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)) }
+button { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+/* The gallery: a wall of surfaces on the white page, each study live inside on the well, its name under it. A tile
+   opens the study large on a sheet that rises from the tile and settles. */
+.fg { max-width: 1280px; margin: 0 auto; padding: 32px 4px 64px }
+.fg-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin: 0 0 32px }
+.fg-head h1 { margin: 0; font: 500 18px/28px var(--font); letter-spacing: -0.015em }
+.fg-head p { margin: 4px 0 0; color: var(--fg-muted); max-width: 60ch }
+.fg-pill { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 0; border-radius: var(--r-control);
+  background: var(--block); box-shadow: var(--highlight), var(--block-lift); color: var(--fg); font: 500 13px var(--font); cursor: pointer;
+  transition: transform var(--dur-instant) var(--ease-out), background-color var(--dur-instant) var(--ease-out) }
+.fg-pill:hover { background: var(--surface-2) }
+.fg-pill:active { transform: scale(var(--press-scale)); box-shadow: var(--highlight), var(--block-press) }
+.fg-wall { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 16px }
+.fg-tile { display: grid; width: 100%; padding: 4px; border: 0; background: var(--surface-1); border-radius: var(--r-surface);
+  box-shadow: var(--highlight), 0 0 0 1px var(--line); text-align: left; cursor: pointer; overflow: hidden }
+.fg-stage { position: relative; height: 270px; background: var(--well); border-radius: var(--r-control); overflow: hidden; display: grid; place-items: center }
+.fg-tile:hover .fg-name b { color: var(--fg) }
+.fg-stage > .fp-mount { width: 100%; height: 100%; display: grid; place-items: center; padding: 12px; container-type: inline-size; pointer-events: none }
+.fg-name { display: flex; align-items: baseline; gap: 8px; padding: 10px 8px 6px; min-width: 0 }
+.fg-name b { font-weight: 500; font-size: 13px; white-space: nowrap; flex: none }
+.fg-name span { color: var(--fg-muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
+/* The open study: a sheet on the page. */
+.fg-sheet { position: fixed; inset: 0; z-index: 10; display: none; background: var(--canvas); overflow: auto; overscroll-behavior: contain }
+.fg-sheet.is-open { display: grid; grid-template-rows: auto 1fr auto }
+.fg-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 12px 16px; box-shadow: 0 1px 0 var(--line) }
+.fg-bar h2 { margin: 0; font: 500 14px/22px var(--font); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.fg-bar .fg-close { justify-self: start } .fg-bar .fg-steps { justify-self: end; display: flex; gap: 8px }
+.fg-circle { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: var(--r-pill); background: var(--block);
+  box-shadow: var(--highlight), var(--block-lift); color: var(--fg); cursor: pointer;
+  transition: transform var(--dur-instant) var(--ease-out), background-color var(--dur-instant) var(--ease-out) }
+.fg-circle:hover { background: var(--surface-2) } .fg-circle:active { transform: scale(var(--press-scale)); box-shadow: var(--highlight), var(--block-press) }
+.fg-circle svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
+.fg-open { display: grid; place-items: safe center; min-height: 0; padding: 24px 16px }
+.fg-open > .fp-mount { width: min(100%, 980px); min-height: min(560px, 100%); display: grid; place-items: center; container-type: inline-size;
+  background: var(--well); border-radius: var(--r-surface); padding: 24px 16px }
+.fg-about { max-width: 640px; margin: 0 auto; padding: 0 16px 24px; text-align: center; color: var(--fg-muted) }
+.fg-about b { display: block; color: var(--fg-muted); font-weight: 400; font-size: 13px }
+.fg-foot { margin-top: 32px; color: var(--fg-muted); font-size: 13px }
+@media (max-width: 720px) { .fg-stage { height: 250px } }
+</style>
+</head>
+<body>
+<main class="fg">
+  <header class="fg-head">
+    <div><h1>Press v2</h1><p>Small studies in motion, feedback and touch, after litterthanlit/components, redesigned in litt's Press: product UI lit from above, where depth says what a thing does. v2: a lighter cool tray, and a tray only where you choose.</p></div>
+    <button class="fg-pill" type="button" id="fg-theme">Dark</button>
+  </header>
+  <ul class="fg-wall" id="fg-wall"></ul>
+  <p class="fg-foot">Each study runs by itself until you touch it. Open one to use it.</p>
+</main>
+<div class="fg-sheet" id="fg-sheet" role="dialog" aria-modal="true" aria-labelledby="fg-sheet-title">
+  <div class="fg-bar">
+    <button class="fg-circle fg-close" type="button" id="fg-close" aria-label="Close"><svg viewBox="0 0 14 14"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg></button>
+    <h2 id="fg-sheet-title"></h2>
+    <div class="fg-steps">
+      <button class="fg-circle" type="button" id="fg-prev" aria-label="Previous study"><svg viewBox="0 0 14 14"><path d="M9 3.5 5.5 7 9 10.5"/></svg></button>
+      <button class="fg-circle" type="button" id="fg-next" aria-label="Next study"><svg viewBox="0 0 14 14"><path d="M5 3.5 8.5 7 5 10.5"/></svg></button>
+    </div>
+  </div>
+  <div class="fg-open" id="fg-open"></div>
+  <p class="fg-about" id="fg-about"></p>
+</div>
+<p class="sr-only" id="fg-live" aria-live="polite"></p>
+<script>
+/* The contract every study keeps (FlatPlayer.register), and the one spring they share. */
+window.FlatPlayer = (function () {
+  const studies = [];
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* A damped spring, stepped at 1/240s. bounce 0 is critically damped; 0.28 is Flat's expressive arrival. */
+  function spring(initial, onUpdate, opts) {
+    const o = Object.assign({ duration: 0.35, bounce: 0 }, opts);
+    const w = (2 * Math.PI) / o.duration, k = w * w, c = 2 * (1 - o.bounce) * w;
+    let x = initial, v = 0, target = initial, raf = 0, last = 0;
+    const step = (now) => {
+      let dt = Math.min(0.064, (now - last) / 1000); last = now;
+      while (dt > 0) { const h = Math.min(dt, 1 / 240); v += (-k * (x - target) - c * v) * h; x += v * h; dt -= h; }
+      if (Math.abs(x - target) < 0.0005 && Math.abs(v) < 0.0005) { x = target; v = 0; raf = 0; onUpdate(x); return; }
+      onUpdate(x); raf = requestAnimationFrame(step);
+    };
+    return {
+      set(t, velocity) { target = t; if (velocity !== undefined) v = velocity;
+        if (reduced()) { x = t; v = 0; onUpdate(x); return; }
+        if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } },
+      jump(t) { x = target = t; v = 0; if (raf) cancelAnimationFrame(raf); raf = 0; onUpdate(x); },
+      value: () => x, velocity: () => v, target: () => target,
+      stop() { if (raf) cancelAnimationFrame(raf); raf = 0; },
+    };
+  }
+  return { studies, spring, reduced, register(s) {
+    studies.push(s);
+    if (s.css) { const st = document.createElement("style"); st.dataset.study = s.slug; st.textContent = s.css; document.head.appendChild(st); }
+  } };
+})();
+</script>
+<!--STUDY_JS-->
+<script>
+(function () {
+  const P = window.FlatPlayer;
+  const ORDER = ["agent-timeline", "agent-states", "agent-subagents", "agent-checkpoints", "agent-diff", "agent-budget", "agent-shapes", "agent-team", "agent-context", "agent-plan", "agent-queue", "agent-run", "knob", "hold-to-confirm", "type-to-confirm",
+    "gradient-keys", "agent-indicators", "agent-status", "command-menu", "fader", "switch", "one-time-code", "ticker",
+    "step-sequencer", "tape-reels", "vu-meter", "agent-loaders", "dither-card",
+    "spotlight-card", "toast-stack", "number-ticker", "segmented-control", "magnetic-button", "copy-button"];
+  const set = ORDER.map((slug) => P.studies.find((s) => s.slug === slug)).filter(Boolean);
+  const n = set.length;
+  const $ = (id) => document.getElementById(id);
+  const wall = $("fg-wall"), sheet = $("fg-sheet"), openEl = $("fg-open"), live = $("fg-live");
+
+  /* Mount a study into a container. Everything it starts is tied to the returned handle and torn down by unmount(). */
+  function mountInto(box, s, tile) {
+    box.textContent = "";
+    const host = document.createElement("div");
+    host.className = "fp-mount fs-" + s.slug + (tile ? " is-tile" : "");
+    host.dataset.study = s.slug;
+    box.appendChild(host);
+    const ac = new AbortController();
+    const rec = { ac, timers: [], intervals: [], rafs: [], hands: [], api: null, host };
+    let lastTouch = 0;
+    const ctx = {
+      host, signal: ac.signal, spring: P.spring, reduced: P.reduced, tile: !!tile,
+      after(ms, fn) { const t = setTimeout(fn, ms); rec.timers.push(t); return t; },
+      every(ms, fn) { const t = setInterval(fn, ms); rec.intervals.push(t); return t; },
+      loop(fn) { const r = { stop: false }; rec.rafs.push(r); let last = performance.now();
+        const f = (now) => { if (r.stop || ac.signal.aborted) return; const dt = Math.min(0.1, (now - last) / 1000); last = now; if (fn(dt, now) === false) { r.stop = true; return; } requestAnimationFrame(f); };
+        requestAnimationFrame(f); return r; },
+      onHand(fn) { rec.hands.push(fn); },
+      touched: () => lastTouch,
+    };
+    let handed = false;
+    const hand = () => { lastTouch = performance.now(); if (!handed) { handed = true; rec.hands.forEach((f) => { try { f(); } catch (e) { console.error(e); } }); } };
+    if (!tile) for (const t of ["pointerdown", "keydown", "wheel"]) host.addEventListener(t, hand, { signal: ac.signal, capture: true, passive: t === "wheel" });
+    try { rec.api = s.mount(host, ctx) || null; } catch (e) { console.error(s.slug, e); host.textContent = s.title; }
+    return rec;
+  }
+  function unmount(rec) {
+    if (!rec) return;
+    try { rec.api && rec.api.destroy && rec.api.destroy(); } catch (e) { console.error(e); }
+    rec.ac.abort(); rec.timers.forEach(clearTimeout); rec.intervals.forEach(clearInterval); rec.rafs.forEach((r) => (r.stop = true));
+    rec.host.remove();
+  }
+
+  /* The wall: a tile per study, mounted only while it is on screen and no sheet covers it. */
+  const tiles = set.map((s, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = '<button class="fg-tile" type="button"><div class="fg-stage" inert></div><span class="fg-name"><b></b><span></span></span></button>';
+    const btn = li.firstChild, stage = btn.querySelector(".fg-stage");
+    btn.querySelector("b").textContent = s.title;
+    btn.querySelector(".fg-name span").textContent = s.tagline || "";
+    btn.setAttribute("aria-label", "Open " + s.title);
+    btn.addEventListener("click", () => open(i, btn));
+    wall.appendChild(li);
+    return { s, btn, stage, rec: null, visible: false };
+  });
+  let sheetOpen = false;
+  const sync = (t) => {
+    const want = t.visible && !sheetOpen;
+    if (want && !t.rec) t.rec = mountInto(t.stage, t.s, true);
+    if (!want && t.rec) { unmount(t.rec); t.rec = null; }
+  };
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) { const t = tiles.find((x) => x.stage === e.target); t.visible = e.isIntersecting; sync(t); }
+  }, { rootMargin: "120px 0px" });
+  tiles.forEach((t) => io.observe(t.stage));
+
+  /* The sheet grows out of the tile that opened it and gathers back into it. */
+  let cur = -1, openRec = null, opener = null;
+  /* Press's motion: the sheet rises a little and settles on the expressive spring; a step between studies settles from above. */
+  const SETTLE = { duration: 529, easing: "cubic-bezier(0.3, 1.25, 0.45, 1)" };
+  function grow() {
+    if (P.reduced() || !sheet.animate) return;
+    sheet.animate([{ opacity: 0, transform: "translateY(16px) scale(0.98)" }, { opacity: 1, transform: "none" }], SETTLE);
+  }
+  function show(i, dir) {
+    cur = ((i % n) + n) % n;
+    const s = set[cur];
+    unmount(openRec);
+    openRec = mountInto(openEl, s, false);
+    if (dir && !P.reduced() && openRec.host.animate) openRec.host.animate([{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }], SETTLE);
+    $("fg-sheet-title").textContent = s.title;
+    $("fg-about").innerHTML = "";
+    const b = document.createElement("b"); b.textContent = s.tagline || ""; $("fg-about").appendChild(b);
+    try { history.replaceState(null, "", "#" + s.slug); } catch (e) {}
+    document.title = s.title + " · Press v2";
+    live.textContent = s.title + ", " + (cur + 1) + " of " + n;
+  }
+  function open(i, from) {
+    opener = from || tiles[i].btn;
+    sheetOpen = true; tiles.forEach(sync);
+    sheet.classList.add("is-open"); document.body.style.overflow = "hidden";
+    $("fg-wall").inert = true;
+    show(i, 0); grow(from);
+    $("fg-close").focus({ preventScroll: true });
+  }
+  function close() {
+    if (!sheetOpen) return;
+    unmount(openRec); openRec = null;
+    sheet.classList.remove("is-open"); document.body.style.overflow = "";
+    $("fg-wall").inert = false;
+    sheetOpen = false;
+    const back = tiles[cur].btn;
+    tiles.forEach(sync);
+    back.focus({ preventScroll: true });
+    back.scrollIntoView({ block: "nearest" });
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    document.title = "Press v2";
+  }
+  $("fg-close").addEventListener("click", close);
+  $("fg-prev").addEventListener("click", () => show(cur - 1, -1));
+  $("fg-next").addEventListener("click", () => show(cur + 1, 1));
+  sheet.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    if (e.key === "Tab") { // keep focus in the sheet
+      const f = [...sheet.querySelectorAll('button, [href], input, [tabindex]:not([tabindex="-1"]), select, textarea')].filter((el) => !el.disabled && el.offsetParent !== null);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+
+  const themeBtn = $("fg-theme");
+  const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const paintTheme = () => (themeBtn.textContent = isDark() ? "Light" : "Dark");
+  themeBtn.addEventListener("click", () => { document.documentElement.dataset.theme = isDark() ? "light" : "dark"; paintTheme(); });
+  paintTheme();
+
+  const start = set.findIndex((s) => s.slug === location.hash.slice(1));
+  if (start >= 0) open(start, tiles[start].btn);
+  window.FlatGallery = { open: (slug) => { const i = set.findIndex((s) => s.slug === slug); if (i >= 0) open(i, tiles[i].btn); }, close };
+})();
+</script>
+</body>
+</html>
