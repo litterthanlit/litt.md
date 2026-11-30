@@ -142,7 +142,7 @@ export function PromptBox({
                   initial={reduced ? false : { opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1, transition: enter }}
                   exit={reduced ? undefined : { opacity: 0, scale: 0.96, transition: exit }}
-                  className="inline-flex max-w-full items-center gap-1.5 rounded-pill bg-block py-1 pr-2 pl-2.5 text-caption font-label text-fg"
+                  className="inline-flex max-w-full items-center gap-1.5 rounded-pill bg-block py-1 pr-2 pl-2.5 text-caption font-normal text-fg"
                 >
                   <FileIcon size={12} className="shrink-0 text-fg-muted" />
                   <span className="min-w-0 truncate">{chip.label}</span>

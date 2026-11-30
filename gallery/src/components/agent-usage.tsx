@@ -50,6 +50,8 @@ export type AgentUsageProps = {
   defaultWindowId?: string;
   /** Fires when the person switches windows. */
   onWindowChange?: (id: string) => void;
+  /** Compact rail layout: inline rolling percentage, 8px ink pill bar, and one summary/reset line without the breakdown list. */
+  compact?: boolean;
   className?: string;
 };
 
@@ -60,6 +62,7 @@ export function AgentUsage({
   windowId: controlledId,
   defaultWindowId,
   onWindowChange,
+  compact = false,
   className = "",
 }: AgentUsageProps) {
   const { reduced } = useMotionDial();
@@ -89,10 +92,13 @@ export function AgentUsage({
       <section
         aria-labelledby={titleId}
         data-part="paper"
-        className="litt-paper grid grid-cols-1 gap-4 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4"
+        className={
+          "litt-paper grid grid-cols-1 rounded-surface bg-surface-1 text-fg forced-colors:border " +
+          (compact ? "gap-3 p-4 @sm:p-5" : "gap-4 p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4")
+        }
       >
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <p id={titleId} className="text-body font-label text-fg">
+          <p id={titleId} className="text-body font-title text-fg">
             {title}
           </p>
           {windows.length > 1 && (
@@ -106,14 +112,20 @@ export function AgentUsage({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-2 in-[.flat-stage]:gap-1.5">
+        <div className={"grid grid-cols-1 " + (compact ? "gap-2" : "gap-2 in-[.flat-stage]:gap-1.5")}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <p className="flex items-baseline gap-1.5">
-              <span className={"inline-flex items-center text-figure-lg leading-none tabular-nums " + (nearLimit ? "text-danger" : "text-fg")}>
+              <span
+                className={
+                  "inline-flex items-center font-title leading-none tabular-nums " +
+                  (compact ? "text-figure " : "text-figure-lg ") +
+                  (nearLimit ? "text-danger" : "text-fg")
+                }
+              >
                 <RollingNumber value={pct} />
                 <span>%</span>
               </span>
-              <span className="text-small text-fg-muted">used</span>
+              <span className="text-small font-normal text-fg-muted">used</span>
             </p>
             {shown.reset && <span className="text-caption font-normal tabular-nums text-fg-muted">{shown.reset}</span>}
           </div>
@@ -125,7 +137,7 @@ export function AgentUsage({
             aria-valuemax={100}
             aria-valuenow={pct}
             aria-valuetext={`${pct}% used, ${shown.summary}`}
-            className="relative h-2.5 w-full overflow-hidden rounded-pill bg-block"
+            className={"relative w-full overflow-hidden rounded-pill bg-block " + (compact ? "h-2" : "h-2.5")}
           >
             <motion.span
               aria-hidden="true"
@@ -139,17 +151,19 @@ export function AgentUsage({
           <p className="text-caption font-normal tabular-nums text-fg-muted">{shown.summary}</p>
         </div>
 
-        <ul className="grid gap-2 pt-0.5 text-small in-[.flat-stage]:gap-1.5">
-          {shown.items.map((item) => (
-            <li key={item.label} className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0 truncate text-fg">{item.label}</span>
-              <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
-                <span className="font-label text-fg">{item.amount}</span>
-                {item.share !== undefined && <span className="w-8 text-right text-caption font-normal text-fg-muted">{item.share}%</span>}
-              </span>
-            </li>
-          ))}
-        </ul>
+        {!compact && shown.items.length > 0 && (
+          <ul className="grid gap-2 pt-0.5 text-small in-[.flat-stage]:gap-1.5">
+            {shown.items.map((item) => (
+              <li key={item.label} className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 truncate text-fg">{item.label}</span>
+                <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
+                  <span className="font-title text-fg">{item.amount}</span>
+                  {item.share !== undefined && <span className="w-8 text-right text-caption font-normal text-fg-muted">{item.share}%</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <p role="status" aria-live="polite" className="sr-only">
           {live}

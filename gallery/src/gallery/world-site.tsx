@@ -40,7 +40,7 @@ const OWN_PAGES: Partial<Record<Material, string[]>> = { device: ["sound"] };
 type Here = "player" | "studies" | "components" | "about" | "own" | "page";
 
 /** Home, the world's name (which leads back to its player), its gallery view and its About page. */
-function Lead({ material, here }: { material: Material; here: Here }) {
+function Lead({ material, here, sub = "" }: { material: Material; here: Here; sub?: string }) {
   const world = materialOf(material);
   return (
     <nav aria-label={world.name} className="-mx-2 flex flex-wrap items-center gap-1">
@@ -56,6 +56,11 @@ function Lead({ material, here }: { material: Material; here: Here }) {
       <a href={`#${material}/components`} aria-current={here === "components" ? "page" : undefined} className={LINK}>
         Components
       </a>
+      {material === "flat" && (
+        <a href="#flat/agent-workspace" aria-current={here === "page" && sub === "agent-workspace" ? "page" : undefined} className={LINK}>
+          Workspace
+        </a>
+      )}
       <a href={`#${material}/about`} aria-current={here === "about" ? "page" : undefined} className={LINK}>
         About
       </a>
@@ -159,7 +164,7 @@ export function WorldSite({ material }: { material: Material }) {
       <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">
         {here !== "player" && (
           <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <Lead material={material} here={here} />
+            <Lead material={material} here={here} sub={sub} />
             <div className="flex flex-wrap items-center gap-1">
               {sounds && <MuteKey muted={muted} setMuted={setMuted} />}
               <ThemeToggle />

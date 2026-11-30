@@ -24,7 +24,7 @@
     },
     "agent-diff": {
       "version": "2026.11.29",
-      "hash": "222c8b5deb9334af"
+      "hash": "884dcf0d72b3aa8f"
     },
     "agent-dispatch": {
       "version": "2026.11.22",
@@ -52,7 +52,7 @@
     },
     "agent-timeline": {
       "version": "2026.11.29",
-      "hash": "4d21ba29de29523a"
+      "hash": "dc469f41c4842527"
     },
     "agent-transcript": {
       "version": "2026.11.22",
@@ -60,7 +60,11 @@
     },
     "agent-usage": {
       "version": "2026.11.29",
-      "hash": "ad4e566c69af21ad"
+      "hash": "d2da29f9c4674eb3"
+    },
+    "agent-workspace": {
+      "version": "2026.11.29",
+      "hash": "3aa4e04a3ce8b43a"
     },
     "app-shell": {
       "version": "2026.11.06",
@@ -648,7 +652,7 @@
     },
     "flat-agent-diff": {
       "version": "2026.11.29",
-      "hash": "222c8b5deb9334af"
+      "hash": "884dcf0d72b3aa8f"
     },
     "flat-agent-run": {
       "version": "2026.11.27",
@@ -664,11 +668,11 @@
     },
     "flat-agent-timeline": {
       "version": "2026.11.29",
-      "hash": "4d21ba29de29523a"
+      "hash": "dc469f41c4842527"
     },
     "flat-agent-usage": {
       "version": "2026.11.29",
-      "hash": "ad4e566c69af21ad"
+      "hash": "d2da29f9c4674eb3"
     },
     "flat-assistant-status": {
       "version": "2026.11.23",
@@ -792,7 +796,7 @@
     },
     "flat-prompt-box": {
       "version": "2026.11.29",
-      "hash": "ba8558df78cce53f"
+      "hash": "73d5f55b0fc4d14e"
     },
     "flat-reaction-bar": {
       "version": "2026.11.23",
@@ -860,11 +864,11 @@
     },
     "flat-tool-connectors": {
       "version": "2026.11.29",
-      "hash": "b612344a55017b3d"
+      "hash": "993f71b07da835fe"
     },
     "flat-tool-use": {
       "version": "2026.11.29",
-      "hash": "a686ad289833d7ce"
+      "hash": "86b65d8ef1dc40cc"
     },
     "flat-tooltip": {
       "version": "2026.11.16",
@@ -2232,7 +2236,7 @@
     },
     "prompt-box": {
       "version": "2026.11.29",
-      "hash": "ba8558df78cce53f"
+      "hash": "73d5f55b0fc4d14e"
     },
     "pursuit-meter": {
       "version": "2026.11.20",
@@ -2816,11 +2820,11 @@
     },
     "tool-connectors": {
       "version": "2026.11.29",
-      "hash": "b612344a55017b3d"
+      "hash": "993f71b07da835fe"
     },
     "tool-use": {
       "version": "2026.11.29",
-      "hash": "a686ad289833d7ce"
+      "hash": "86b65d8ef1dc40cc"
     },
     "tooltip": {
       "version": "2026.11.15",
