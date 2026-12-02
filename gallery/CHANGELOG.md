@@ -4,6 +4,12 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-02 · Interactive PR shipping flow, Activity process view, approval gates & command traces
+
+Added an end-to-end PR shipping lifecycle (Open pull request → live CI checks → inline merge approval → Merged receipt), a dedicated Activity & Process runs view with a mid-run approval gate, and monochrome expandable command traces (`CommandTrace`) to `agent-workspace`.
+
+- **changed** `agent-workspace`: added an interactive PR #188 Open/Checks/Approve/Merge lifecycle on Home, a dedicated Activity view (`All · Waiting · Running · Done`) with a mid-run approval gate and live multi-step pipeline runs, and Flat monochrome `CommandTrace` blocks across PR checks, Activity tasks, and expanded Chat timelines. Needs `data-material="flat"` on `<html>`.
+
 ## 2026-12-01 · Flat agent workspace rebuilt as a full-bleed studio interface
 
 Rebuilt `agent-workspace` as a full-bleed studio interface on pure white paper with a whisper-soft left sidebar, generous whitespace, a standing `RollingNumber` briefing synced to crisp hairline action cards, a top-right Sweep & `AgentTimeline` popover, compact inline `AgentShapes` and `WorkingLoader` (`size="sm"`), a continuous borderless Chat view, and a unified Connectors & Usage sheet. Unified Flat's controls (`Button`, `Switch`, `Segmented`) onto crisp 8px rounded-rectangle corners.
