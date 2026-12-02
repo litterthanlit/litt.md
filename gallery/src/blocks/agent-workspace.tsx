@@ -821,28 +821,47 @@ const WORD_MS = 24;
 
 /* ---------- Tasteful Flat color accents & keyboard shortcut map ---------- */
 
-const REVIEW_TINT: Record<ReviewKind, string> = {
-  diff: "bg-data-violet-tint text-data-violet-text",
-  issue: "bg-data-blue-tint text-data-blue-text",
-  email: "bg-data-rose-tint text-data-rose-text",
-  automation: "bg-data-amber-tint text-data-amber-text",
+const REVIEW_TONE: Record<
+  ReviewKind,
+  { tile: string; pill: string; activeLink: string }
+> = {
+  diff: {
+    tile: "bg-data-violet text-(--accent-blue-fg)",
+    pill: "bg-data-violet-tint text-data-violet-text",
+    activeLink: "border-data-violet bg-data-violet-tint text-fg",
+  },
+  issue: {
+    tile: "bg-data-sky text-(--accent-blue-fg)",
+    pill: "bg-data-sky-tint text-data-sky-text",
+    activeLink: "border-data-sky bg-data-sky-tint text-fg",
+  },
+  email: {
+    tile: "bg-data-bubblegum text-(--accent-blue-fg)",
+    pill: "bg-data-bubblegum-tint text-data-bubblegum-text",
+    activeLink: "border-data-bubblegum bg-data-bubblegum-tint text-fg",
+  },
+  automation: {
+    tile: "bg-data-amber text-(--accent-blue-fg)",
+    pill: "bg-data-amber-tint text-data-amber-text",
+    activeLink: "border-data-amber bg-data-amber-tint text-fg",
+  },
 };
 
 const BRAND_TINT: Record<ToolBrand, string> = {
-  figma: "bg-data-rose-tint text-data-rose-text",
-  github: "bg-data-violet-tint text-data-violet-text",
-  linear: "bg-data-blue-tint text-data-blue-text",
-  notion: "bg-data-amber-tint text-data-amber-text",
-  slack: "bg-data-teal-tint text-data-teal-text",
-  postgres: "bg-data-blue-tint text-data-blue-text",
-  terminal: "bg-surface-2 text-fg",
-  browser: "bg-data-teal-tint text-data-teal-text",
+  figma: "bg-data-bubblegum text-(--accent-blue-fg)",
+  github: "bg-data-violet text-(--accent-blue-fg)",
+  linear: "bg-data-blue text-(--accent-blue-fg)",
+  notion: "bg-data-amber text-(--accent-blue-fg)",
+  slack: "bg-data-teal text-(--accent-blue-fg)",
+  postgres: "bg-data-sky text-(--accent-blue-fg)",
+  terminal: "bg-fg text-surface-1",
+  browser: "bg-data-sky text-(--accent-blue-fg)",
 };
 
 const WORKER_TONE: Record<string, { bar: string; chip: string }> = {
-  "w-ui": { bar: "bg-data-violet", chip: "bg-data-violet-tint text-data-violet-text" },
-  "w-qa": { bar: "bg-data-teal", chip: "bg-data-teal-tint text-data-teal-text" },
-  "w-docs": { bar: "bg-data-amber", chip: "bg-data-amber-tint text-data-amber-text" },
+  "w-ui": { bar: "bg-data-violet", chip: "bg-data-violet text-(--accent-blue-fg)" },
+  "w-qa": { bar: "bg-data-teal", chip: "bg-data-teal text-(--accent-blue-fg)" },
+  "w-docs": { bar: "bg-data-bubblegum", chip: "bg-data-bubblegum text-(--accent-blue-fg)" },
 };
 
 const SHORTCUT_GROUPS = [
@@ -868,18 +887,18 @@ const SHORTCUT_GROUPS = [
   },
 ] as const;
 
-/* Pure 2D Flat geometric confetti tiles (zero round dots, semantic data hues) */
+/* Pure 2D Flat geometric confetti tiles (zero round dots, vibrant data hues) */
 const CONFETTI_PIECES = [
-  { x: -120, y: -96, r: -38, color: "bg-data-violet", shape: "h-1.5 w-3.5 rounded-[calc(var(--radius-surface)-12px)]" },
-  { x: -72, y: -130, r: 24, color: "bg-data-blue", shape: "size-2 rounded-none" },
-  { x: -24, y: -144, r: -18, color: "bg-data-teal", shape: "h-1.5 w-3 rounded-[calc(var(--radius-surface)-12px)]" },
-  { x: 26, y: -138, r: 42, color: "bg-data-amber", shape: "size-2 rounded-none" },
-  { x: 78, y: -124, r: -26, color: "bg-data-rose", shape: "h-1.5 w-3.5 rounded-[calc(var(--radius-surface)-12px)]" },
-  { x: 126, y: -88, r: 34, color: "bg-data-violet", shape: "size-2 rounded-none" },
-  { x: -96, y: -56, r: 52, color: "bg-data-teal", shape: "size-2 rounded-none" },
-  { x: 96, y: -52, r: -48, color: "bg-data-blue", shape: "h-1.5 w-3 rounded-[calc(var(--radius-surface)-12px)]" },
-  { x: -46, y: -88, r: 16, color: "bg-data-rose", shape: "h-1.5 w-3 rounded-[calc(var(--radius-surface)-12px)]" },
-  { x: 48, y: -84, r: -22, color: "bg-data-amber", shape: "h-1.5 w-3.5 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: -128, y: -96, r: -38, color: "bg-data-violet", shape: "h-1.5 w-3.5 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: -76, y: -132, r: 24, color: "bg-data-sky", shape: "size-2 rounded-none" },
+  { x: -26, y: -146, r: -18, color: "bg-data-teal", shape: "h-1.5 w-3 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: 28, y: -140, r: 42, color: "bg-data-amber", shape: "size-2 rounded-none" },
+  { x: 80, y: -124, r: -26, color: "bg-data-bubblegum", shape: "h-1.5 w-3.5 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: 130, y: -88, r: 34, color: "bg-data-violet", shape: "size-2 rounded-none" },
+  { x: -98, y: -56, r: 52, color: "bg-data-teal", shape: "size-2 rounded-none" },
+  { x: 98, y: -52, r: -48, color: "bg-data-blue", shape: "h-1.5 w-3 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: -48, y: -88, r: 16, color: "bg-data-bubblegum", shape: "h-1.5 w-3 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: 50, y: -84, r: -22, color: "bg-data-sky", shape: "h-1.5 w-3.5 rounded-[calc(var(--radius-surface)-12px)]" },
 ] as const;
 
 /* ---------- Helpers ---------- */
@@ -1974,6 +1993,8 @@ function WorkspaceInner({
     });
   };
 
+  const scrollLockUntilRef = useRef(0);
+
   const focusReviewCard = (id: string) => {
     if (sweeping) stopSweep();
     const target = reviews.find((r) => r.id === id);
@@ -1985,12 +2006,34 @@ function WorkspaceInner({
     } else {
       restoreReview(id);
     }
+    scrollLockUntilRef.current = Date.now() + 700;
     setActiveReviewId(id);
     setCollapsedIds((prev) => ({ ...prev, [id]: false }));
     window.requestAnimationFrame(() => {
-      cardRefs.current[id]?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+      cardRefs.current[id]?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
     });
   };
+
+  /* Keep the pinned quick-links bar synced as you scroll through review cards */
+  useEffect(() => {
+    if (view.kind !== "home" || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (Date.now() < scrollLockUntilRef.current) return;
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        const topId = visible[0]?.target.getAttribute("data-review-id");
+        if (topId) setActiveReviewId(topId);
+      },
+      { rootMargin: "-185px 0px -60% 0px", threshold: 0.05 },
+    );
+    visibleReviews.forEach((item) => {
+      const el = cardRefs.current[item.id];
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [view.kind, visibleReviews]);
 
   const discussInChat = (item: ReviewItem) => {
     if (sweeping) stopSweep();
@@ -2617,7 +2660,7 @@ function WorkspaceInner({
                     </>
                   ) : (
                     <>
-                      <CheckIcon size={12} className="shrink-0 text-fg-muted" />
+                      <CheckIcon size={12} className="shrink-0 text-data-teal-text" />
                       <span>Last sweep</span>
                       <span className="font-normal tabular-nums text-fg-subtle">3.8s</span>
                     </>
@@ -2688,42 +2731,99 @@ function WorkspaceInner({
           </div>
         </div>
 
-        {/* VIEW 1: HOME — LITT STUDIO BRIEFING + HAIRLINE STREAM */}
+        {/* VIEW 1: HOME — PINNED TOP BRIEFING & QUICK LINKS + WIDE SCROLLABLE STREAM */}
         {view.kind === "home" && (
-          <div className="mx-auto w-full max-w-[68rem] flex-1 px-6 pt-8 pb-24 sm:px-10 lg:px-14 lg:pt-12">
-            <div className="grid min-w-0 grid-cols-1 items-start gap-12 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-16 xl:gap-20">
-              {/* Sticky left column: litt's standing RollingNumber and synced review queue */}
-              <section aria-label="Studio briefing" className="grid min-w-0 content-start lg:sticky lg:top-12">
-                <p className="text-caption text-fg-subtle">litt studio · Tuesday</p>
+          <div className="flex min-w-0 flex-1 flex-col">
+            {/* Pinned studio briefing & quick-links jump bar */}
+            <header
+              aria-label="Studio briefing"
+              className="z-20 border-b border-line bg-surface-1 sm:sticky sm:top-0"
+            >
+              <div className="mx-auto w-full max-w-[74rem] px-5 pt-4 pb-4 sm:px-10 lg:px-12">
+                <div className="flex min-w-0 flex-wrap items-end justify-between gap-4">
+                  <div className="grid min-w-0 gap-1">
+                    <p className="text-caption text-fg-subtle">litt studio · Tuesday</p>
 
-                <Heading
-                  tabIndex={headingAs === "h1" ? -1 : undefined}
-                  className="mt-2 flex flex-wrap items-baseline gap-x-2.5 text-fg outline-none"
-                >
-                  {sweeping ? (
-                    <span className="text-h1 font-title text-fg">Sweeping apps</span>
-                  ) : pendingReviews.length > 0 ? (
-                    <>
-                      <span className="inline-flex items-baseline text-figure-lg font-label leading-none tabular-nums text-fg">
-                        <RollingNumber value={pendingReviews.length} />
+                    <Heading
+                      tabIndex={headingAs === "h1" ? -1 : undefined}
+                      className="flex flex-wrap items-baseline gap-x-2.5 text-fg outline-none"
+                    >
+                      {sweeping ? (
+                        <span className="text-h1 font-title text-fg">Sweeping apps</span>
+                      ) : pendingReviews.length > 0 ? (
+                        <>
+                          <span className="inline-flex items-baseline text-figure-lg font-label leading-none tabular-nums text-fg">
+                            <RollingNumber value={pendingReviews.length} />
+                          </span>
+                          <span className="text-h1 font-title text-fg-muted">ready for you</span>
+                        </>
+                      ) : (
+                        <span className="text-h1 font-title text-fg">All clear</span>
+                      )}
+                    </Heading>
+
+                    <p className="text-small text-fg-muted">
+                      {sweeping
+                        ? currentSweepStage.label
+                        : pendingReviews.length > 0
+                          ? "From Figma, GitHub, Linear and Mail."
+                          : "Everything from your connected apps is handled."}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    {(snoozedReviews.length > 0 || doneReviews.length > 0 || pendingReviews.length < INITIAL_REVIEWS.length) && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {snoozedReviews.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setFilterMode((m) => (m === "snoozed" ? "pending" : "snoozed"))}
+                            className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                          >
+                            <ClockIcon size={12} />
+                            <span className="tabular-nums">
+                              {filterMode === "snoozed" ? "Back to queue" : `${snoozedReviews.length} later`}
+                            </span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReviews(INITIAL_REVIEWS);
+                            setFilterMode("pending");
+                            setActiveReviewId(INITIAL_REVIEWS[0]!.id);
+                          }}
+                          className="litt-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        >
+                          Reset queue
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="hidden items-center gap-2 text-caption text-fg-subtle lg:flex">
+                      <span className="inline-flex items-center gap-1">
+                        <Kbd>J</Kbd>
+                        <Kbd>K</Kbd>
+                        <span className="ml-0.5">navigate</span>
                       </span>
-                      <span className="text-h1 font-title text-fg-muted">ready for you</span>
-                    </>
-                  ) : (
-                    <span className="text-h1 font-title text-fg">All clear</span>
-                  )}
-                </Heading>
+                      <span aria-hidden="true">·</span>
+                      <button
+                        type="button"
+                        onClick={() => setShortcutsOpen(true)}
+                        className="inline-flex cursor-pointer items-center gap-1.5 transition-colors duration-(--dur-instant) ease-litt hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
+                      >
+                        <Kbd>?</Kbd>
+                        <span>shortcuts</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
 
-                <p className="mt-2.5 text-small text-fg-muted">
-                  {sweeping
-                    ? currentSweepStage.label
-                    : pendingReviews.length > 0
-                      ? "From Figma, GitHub, Linear and Mail."
-                      : "Everything from your connected apps is handled."}
-                </p>
-
-                {/* Clean synced queue — zero dead gaps between rows */}
-                <ul aria-label="Review queue" className="mt-7 grid min-w-0">
+                {/* Pinned quick-links navigation bar */}
+                <nav
+                  aria-label="Review queue"
+                  className="mt-4 grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4"
+                >
                   {reviews.map((item) => {
                     const isActive =
                       !sweeping &&
@@ -2732,108 +2832,76 @@ function WorkspaceInner({
                     const isDone = item.status === "done";
                     const isSnoozed = item.status === "snoozed";
                     const isDismissed = item.status === "dismissed";
+                    const tone = REVIEW_TONE[item.kind];
                     return (
-                      <li key={item.id} className="grid">
-                        <button
-                          type="button"
-                          aria-current={isActive ? "true" : undefined}
-                          onClick={() => focusReviewCard(item.id)}
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-current={isActive ? "true" : undefined}
+                        onClick={() => focusReviewCard(item.id)}
+                        className={
+                          "litt-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] border px-2.5 py-2 text-left transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                          (isActive
+                            ? tone.activeLink
+                            : "border-line bg-surface-1 text-fg-muted hover:bg-surface-2 hover:text-fg")
+                        }
+                      >
+                        <span
+                          aria-hidden="true"
                           className={
-                            "litt-target relative -mx-2.5 flex min-h-10 w-[calc(100%+1.25rem)] min-w-0 cursor-pointer items-center gap-3 rounded-[calc(var(--radius-surface)-8px)] px-2.5 py-2 text-left transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-                            (isActive ? "bg-surface-2 text-fg" : "bg-transparent text-fg-muted hover:bg-surface-2 hover:text-fg")
+                            "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-12px)] transition-transform duration-(--dur-instant) ease-litt " +
+                            (isDone
+                              ? "bg-data-teal text-(--accent-blue-fg)"
+                              : isSnoozed || isDismissed
+                                ? "bg-surface-2 text-fg-subtle"
+                                : tone.tile + (isActive ? " scale-105" : ""))
                           }
                         >
+                          {isDone ? (
+                            <CheckIcon size={13} />
+                          ) : isSnoozed ? (
+                            <ClockIcon size={13} />
+                          ) : (
+                            <SourceMark source={item.source} />
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-caption">
                           <span
-                            aria-hidden="true"
                             className={
-                              "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-12px)] transition-transform duration-(--dur-instant) ease-litt " +
-                              (isDone
-                                ? "bg-data-teal-tint text-data-teal-text"
-                                : isSnoozed || isDismissed
-                                  ? "bg-surface-2 text-fg-subtle"
-                                  : REVIEW_TINT[item.kind] + (isActive ? " scale-105" : ""))
+                              isDone || isDismissed
+                                ? "font-normal text-fg-subtle line-through"
+                                : isActive
+                                  ? "font-title text-fg"
+                                  : "font-title text-fg-muted"
                             }
                           >
-                            {isDone ? (
-                              <CheckIcon size={13} />
-                            ) : isSnoozed ? (
-                              <ClockIcon size={13} />
-                            ) : (
-                              <SourceMark source={item.source} />
-                            )}
+                            {item.title}
                           </span>
-                          <span className="min-w-0 flex-1 truncate text-small">
-                            <span
-                              className={
-                                isDone || isDismissed
-                                  ? "font-normal text-fg-subtle line-through"
-                                  : isActive
-                                    ? "font-title text-fg"
-                                    : "font-normal text-fg-muted"
-                              }
-                            >
-                              {item.title}
-                            </span>
-                          </span>
-                          <span className="shrink-0 text-caption font-normal text-fg-subtle">
-                            {isSnoozed ? "Later" : isDismissed ? "Skipped" : item.sourceTag}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-
-                {(snoozedReviews.length > 0 || doneReviews.length > 0 || pendingReviews.length < INITIAL_REVIEWS.length) && (
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    {snoozedReviews.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setFilterMode((m) => (m === "snoozed" ? "pending" : "snoozed"))}
-                        className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                      >
-                        <ClockIcon size={12} />
-                        <span className="tabular-nums">
-                          {filterMode === "snoozed" ? "Back to queue" : `${snoozedReviews.length} later`}
+                        </span>
+                        <span
+                          className={
+                            "shrink-0 rounded-[calc(var(--radius-surface)-12px)] px-1.5 py-0.5 text-caption font-title " +
+                            (isDone
+                              ? "bg-data-teal-tint text-data-teal-text"
+                              : isSnoozed || isDismissed
+                                ? "bg-surface-2 text-fg-subtle"
+                                : isActive
+                                  ? "bg-surface-1 text-fg"
+                                  : tone.pill)
+                          }
+                        >
+                          {isSnoozed ? "Later" : isDismissed ? "Skipped" : item.sourceTag}
                         </span>
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setReviews(INITIAL_REVIEWS);
-                        setFilterMode("pending");
-                        setActiveReviewId(INITIAL_REVIEWS[0]!.id);
-                      }}
-                      className="litt-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                    >
-                      Reset queue
-                    </button>
-                  </div>
-                )}
+                    );
+                  })}
+                </nav>
+              </div>
+            </header>
 
-                {/* Quiet keyboard-first hint row */}
-                <div className="mt-6 hidden flex-wrap items-center gap-2 text-caption text-fg-subtle lg:flex">
-                  <span className="inline-flex items-center gap-1">
-                    <Kbd>J</Kbd>
-                    <Kbd>K</Kbd>
-                    <span className="ml-0.5">navigate</span>
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <button
-                    type="button"
-                    onClick={() => setShortcutsOpen(true)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 transition-colors duration-(--dur-instant) ease-litt hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
-                  >
-                    <Kbd>?</Kbd>
-                    <span>shortcuts</span>
-                  </button>
-                </div>
-              </section>
-
-              {/* Right column: crisp pure-white hairline review cards */}
+            {/* Wide scrollable review stream below the pinned header */}
+            <div className="mx-auto w-full max-w-[74rem] flex-1 px-5 pt-7 pb-24 sm:px-10 lg:px-12">
               <section aria-label="Items to review" className="grid min-w-0 content-start gap-6">
-
                 {filterMode === "snoozed" && (
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-small font-title text-fg">Snoozed for later</p>
@@ -2853,6 +2921,7 @@ function WorkspaceInner({
                     const isActive = !sweeping && item.id === activeReviewId;
                     const collapsed = Boolean(collapsedIds[item.id]);
                     const isBusy = busyReviewId === item.id;
+                    const tone = REVIEW_TONE[item.kind];
                     const headerTag = isPrCard
                       ? prStage === "draft"
                         ? "Branch ready"
@@ -2870,6 +2939,7 @@ function WorkspaceInner({
                     return (
                       <motion.article
                         key={item.id}
+                        data-review-id={item.id}
                         ref={(el) => {
                           cardRefs.current[item.id] = el;
                         }}
@@ -2879,7 +2949,7 @@ function WorkspaceInner({
                         onPointerDown={() => setActiveReviewId(item.id)}
                         onFocusCapture={() => setActiveReviewId(item.id)}
                         aria-label={item.title}
-                        className="grid min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 text-fg"
+                        className="grid min-w-0 scroll-mt-48 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 text-fg"
                       >
                         <div
                           className={
@@ -2893,8 +2963,8 @@ function WorkspaceInner({
                               className={
                                 "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-12px)] " +
                                 (isPrCard && prStage === "merged"
-                                  ? "bg-data-teal-tint text-data-teal-text"
-                                  : REVIEW_TINT[item.kind])
+                                  ? "bg-data-teal text-(--accent-blue-fg)"
+                                  : tone.tile)
                               }
                             >
                               {isPrCard && prStage === "merged" ? <CheckIcon size={13} /> : <SourceMark source={item.source} />}
@@ -2905,12 +2975,10 @@ function WorkspaceInner({
                           <div className="flex shrink-0 items-center gap-2">
                             <span
                               className={
-                                "hidden text-caption sm:inline " +
+                                "hidden rounded-[calc(var(--radius-surface)-12px)] px-2 py-0.5 text-caption font-title sm:inline " +
                                 (isPrCard && prStage === "merged"
-                                  ? "font-title text-success"
-                                  : isPrCard && prStage === "ready"
-                                    ? "font-title text-data-violet-text"
-                                    : "text-fg-subtle")
+                                  ? "bg-data-teal-tint text-data-teal-text"
+                                  : tone.pill)
                               }
                             >
                               {headerTag}
@@ -3134,7 +3202,7 @@ function WorkspaceInner({
                     className="grid min-h-72 place-items-center rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 p-10 text-center"
                   >
                     <div className="grid max-w-[34ch] justify-items-center gap-3">
-                      <span className="grid size-10 place-items-center rounded-[calc(var(--radius-surface)-8px)] bg-data-teal-tint text-data-teal-text">
+                      <span className="grid size-10 place-items-center rounded-[calc(var(--radius-surface)-8px)] bg-data-teal text-(--accent-blue-fg)">
                         <CheckIcon size={18} />
                       </span>
                       <p className="text-body font-title text-fg">Everything is clear</p>
@@ -3170,7 +3238,7 @@ function WorkspaceInner({
         {view.kind === "activity" && (
           <section
             aria-label="Agent activity and executed tasks"
-            className="mx-auto w-full max-w-[48rem] flex-1 px-6 pt-8 pb-24 sm:px-10 lg:pt-14"
+            className="mx-auto w-full max-w-[68rem] flex-1 px-5 pt-8 pb-24 sm:px-10 lg:px-12 lg:pt-12"
           >
             <div className="flex min-w-0 flex-wrap items-start justify-between gap-4 pb-6">
               <div className="grid gap-1.5">
@@ -3261,7 +3329,7 @@ function WorkspaceInner({
         {view.kind === "automations" && (
           <section
             aria-label="Automations and autonomy levels"
-            className="mx-auto w-full max-w-[48rem] flex-1 px-6 pt-8 pb-24 sm:px-10 lg:pt-14"
+            className="mx-auto w-full max-w-[68rem] flex-1 px-5 pt-8 pb-24 sm:px-10 lg:px-12 lg:pt-12"
           >
             <div className="flex min-w-0 flex-wrap items-start justify-between gap-4 pb-8">
               <div className="grid gap-1.5">
@@ -3344,7 +3412,7 @@ function WorkspaceInner({
         {view.kind === "thread" && activeThread && (
           <section
             aria-label={activeThread.title}
-            className="mx-auto flex w-full max-w-[44rem] flex-1 flex-col px-6 pt-8 pb-8 sm:px-10 lg:pt-12"
+            className="mx-auto flex w-full max-w-[56rem] flex-1 flex-col px-5 pt-8 pb-8 sm:px-10 lg:px-12 lg:pt-12"
           >
             <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-4 pb-8">
               <Heading
@@ -3501,7 +3569,7 @@ function WorkspaceInner({
         {view.kind === "connectors" && (
           <section
             aria-label="Connectors and usage"
-            className="mx-auto w-full max-w-[44rem] flex-1 px-6 pt-8 pb-24 sm:px-10 lg:pt-14"
+            className="mx-auto w-full max-w-[60rem] flex-1 px-5 pt-8 pb-24 sm:px-10 lg:px-12 lg:pt-12"
           >
             <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-4 pb-8">
               <div className="grid gap-1.5">
@@ -4441,7 +4509,7 @@ function PullRequestCardBody({
       <div className="grid min-w-0 gap-4">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-4 py-3.5">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-7 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] bg-data-teal-tint text-data-teal-text">
+            <span className="grid size-7 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] bg-data-teal text-(--accent-blue-fg)">
               <CheckIcon size={14} />
             </span>
             <div className="grid min-w-0 gap-0.5">
@@ -4661,14 +4729,14 @@ function ActivityTaskCard({
             className={
               "grid size-8 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] " +
               (task.status === "waiting"
-                ? "bg-data-amber-tint text-data-amber-text"
+                ? "bg-data-amber text-(--accent-blue-fg)"
                 : task.status === "running"
-                  ? "bg-data-blue-tint text-data-blue-text"
+                  ? "bg-data-blue text-(--accent-blue-fg)"
                   : task.status === "denied"
                     ? "bg-surface-2 text-danger"
                     : task.tools[0]
                       ? BRAND_TINT[task.tools[0]]
-                      : "bg-data-teal-tint text-data-teal-text")
+                      : "bg-data-teal text-(--accent-blue-fg)")
             }
           >
             {task.status === "waiting" ? (
@@ -4899,7 +4967,7 @@ function ParallelWorkersPanel({
                         aria-hidden="true"
                         className={
                           "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] " +
-                          (worker.status === "done" ? "bg-data-teal-tint text-data-teal-text" : tone.chip)
+                          (worker.status === "done" ? "bg-data-teal text-(--accent-blue-fg)" : tone.chip)
                         }
                       >
                         {worker.status === "done" ? <CheckIcon size={12} /> : <GitBranchIcon size={12} />}
