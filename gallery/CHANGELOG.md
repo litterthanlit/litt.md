@@ -4,11 +4,11 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
-## 2026-12-02 · Interactive PR shipping flow, Activity process view, approval gates & command traces
+## 2026-12-02 · Full Flat Agent OS: PR shipping, inline diff patching, parallel workers, ⌘K dispatch, Automations & Context drawer
 
-Added an end-to-end PR shipping lifecycle (Open pull request → live CI checks → inline merge approval → Merged receipt), a dedicated Activity & Process runs view with a mid-run approval gate, and monochrome expandable command traces (`CommandTrace`) to `agent-workspace`.
+Expanded `agent-workspace` into a complete Flat agent OS: interactive PR shipping (Open pull request → live CI checks → inline merge approval → Merged receipt), click-to-comment inline diff patching, concurrent parallel workers with live steering, a dedicated Activity & Process runs view with a mid-run approval gate, Automations with explicit autonomy levels (`Ask first · Draft only · Auto-run`), a global `⌘K` quick-dispatch command menu, a slide-in Context & Studio Memory drawer (`ContextBudget`), and monochrome expandable command traces (`CommandTrace`).
 
-- **changed** `agent-workspace`: added an interactive PR #188 Open/Checks/Approve/Merge lifecycle on Home, a dedicated Activity view (`All · Waiting · Running · Done`) with a mid-run approval gate and live multi-step pipeline runs, and Flat monochrome `CommandTrace` blocks across PR checks, Activity tasks, and expanded Chat timelines. Needs `data-material="flat"` on `<html>`.
+- **changed** `agent-workspace`: added click-to-comment inline diff patching on PR #188, an interactive Open/Checks/Approve/Merge PR lifecycle, concurrent Parallel Workers with steering in Activity, a dedicated Automations view with `Ask first / Draft only / Auto-run` autonomy controls, a global `⌘K` CommandMenu, a slide-in Context, Studio Memory & Artifacts drawer (`ContextBudget`), and Flat monochrome `CommandTrace` blocks. Needs `data-material="flat"` on `<html>`.
 
 ## 2026-12-01 · Flat agent workspace rebuilt as a full-bleed studio interface
 
