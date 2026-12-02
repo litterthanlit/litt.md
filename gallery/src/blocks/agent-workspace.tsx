@@ -819,49 +819,58 @@ const CAP_WEEK = 900;
 const TURN_TOKENS = 10;
 const WORD_MS = 24;
 
-/* ---------- Tasteful Flat color accents & keyboard shortcut map ---------- */
+/* ---------- Subtle soft-blue Flat accents, authentic company brand colors & keyboard map ---------- */
+
+const ACTIVE_LINK_SOFT_BLUE =
+  "border-[color-mix(in_oklab,var(--data-blue)_34%,var(--line))] bg-data-blue-tint text-fg";
 
 const REVIEW_TONE: Record<
   ReviewKind,
   { tile: string; pill: string; activeLink: string }
 > = {
   diff: {
-    tile: "bg-data-violet text-(--accent-blue-fg)",
-    pill: "bg-data-violet-tint text-data-violet-text",
-    activeLink: "border-data-violet bg-data-violet-tint text-fg",
+    /* GitHub authentic charcoal/ink on crisp white */
+    tile: "border border-line bg-surface-1 text-fg",
+    pill: "border border-line bg-surface-1 text-fg-muted",
+    activeLink: ACTIVE_LINK_SOFT_BLUE,
   },
   issue: {
-    tile: "bg-data-sky text-(--accent-blue-fg)",
-    pill: "bg-data-sky-tint text-data-sky-text",
-    activeLink: "border-data-sky bg-data-sky-tint text-fg",
+    /* Linear authentic indigo-blue on whisper tint */
+    tile: "border border-[color-mix(in_oklab,var(--data-blue)_22%,var(--line))] bg-data-blue-tint text-[color-mix(in_oklab,var(--data-blue)_60%,var(--data-violet))]",
+    pill: "bg-data-blue-tint text-data-blue-text",
+    activeLink: ACTIVE_LINK_SOFT_BLUE,
   },
   email: {
-    tile: "bg-data-bubblegum text-(--accent-blue-fg)",
-    pill: "bg-data-bubblegum-tint text-data-bubblegum-text",
-    activeLink: "border-data-bubblegum bg-data-bubblegum-tint text-fg",
+    /* Classic soft Mail blue */
+    tile: "border border-[color-mix(in_oklab,var(--data-blue)_22%,var(--line))] bg-data-blue-tint text-data-blue-text",
+    pill: "bg-data-blue-tint text-data-blue-text",
+    activeLink: ACTIVE_LINK_SOFT_BLUE,
   },
   automation: {
-    tile: "bg-data-amber text-(--accent-blue-fg)",
-    pill: "bg-data-amber-tint text-data-amber-text",
-    activeLink: "border-data-amber bg-data-amber-tint text-fg",
+    /* Soft sky-blue */
+    tile: "border border-[color-mix(in_oklab,var(--data-sky)_24%,var(--line))] bg-data-sky-tint text-data-sky-text",
+    pill: "bg-data-sky-tint text-data-sky-text",
+    activeLink: ACTIVE_LINK_SOFT_BLUE,
   },
 };
 
+/* Authentic company tile surfaces (crisp white hairline with real brand marks) */
 const BRAND_TINT: Record<ToolBrand, string> = {
-  figma: "bg-data-bubblegum text-(--accent-blue-fg)",
-  github: "bg-data-violet text-(--accent-blue-fg)",
-  linear: "bg-data-blue text-(--accent-blue-fg)",
-  notion: "bg-data-amber text-(--accent-blue-fg)",
-  slack: "bg-data-teal text-(--accent-blue-fg)",
-  postgres: "bg-data-sky text-(--accent-blue-fg)",
-  terminal: "bg-fg text-surface-1",
-  browser: "bg-data-sky text-(--accent-blue-fg)",
+  figma: "border border-line bg-surface-1 text-fg",
+  github: "border border-line bg-surface-1 text-fg",
+  linear:
+    "border border-[color-mix(in_oklab,var(--data-blue)_22%,var(--line))] bg-data-blue-tint text-[color-mix(in_oklab,var(--data-blue)_60%,var(--data-violet))]",
+  notion: "border border-line bg-surface-1 text-fg",
+  slack: "border border-line bg-surface-1 text-fg",
+  postgres: "border border-[color-mix(in_oklab,var(--data-blue)_22%,var(--line))] bg-data-blue-tint text-data-blue-text",
+  terminal: "border border-line bg-surface-2 text-fg",
+  browser: "border border-[color-mix(in_oklab,var(--data-sky)_22%,var(--line))] bg-data-sky-tint text-data-sky-text",
 };
 
 const WORKER_TONE: Record<string, { bar: string; chip: string }> = {
-  "w-ui": { bar: "bg-data-violet", chip: "bg-data-violet text-(--accent-blue-fg)" },
-  "w-qa": { bar: "bg-data-teal", chip: "bg-data-teal text-(--accent-blue-fg)" },
-  "w-docs": { bar: "bg-data-bubblegum", chip: "bg-data-bubblegum text-(--accent-blue-fg)" },
+  "w-ui": { bar: "bg-data-blue", chip: "bg-data-blue-tint text-data-blue-text" },
+  "w-qa": { bar: "bg-data-sky", chip: "bg-data-sky-tint text-data-sky-text" },
+  "w-docs": { bar: "bg-data-teal", chip: "bg-data-teal-tint text-data-teal-text" },
 };
 
 const SHORTCUT_GROUPS = [
@@ -887,26 +896,117 @@ const SHORTCUT_GROUPS = [
   },
 ] as const;
 
-/* Pure 2D Flat geometric confetti tiles (zero round dots, vibrant data hues) */
+/* Pure 2D Flat geometric confetti tiles (zero round dots, serene soft-blue/sky/emerald spectrum) */
 const CONFETTI_PIECES = [
-  { x: -128, y: -96, r: -38, color: "bg-data-violet", shape: "h-1.5 w-3.5 rounded-[calc(var(--radius-surface)-12px)]" },
-  { x: -76, y: -132, r: 24, color: "bg-data-sky", shape: "size-2 rounded-none" },
-  { x: -26, y: -146, r: -18, color: "bg-data-teal", shape: "h-1.5 w-3 rounded-[calc(var(--radius-surface)-12px)]" },
-  { x: 28, y: -140, r: 42, color: "bg-data-amber", shape: "size-2 rounded-none" },
-  { x: 80, y: -124, r: -26, color: "bg-data-bubblegum", shape: "h-1.5 w-3.5 rounded-[calc(var(--radius-surface)-12px)]" },
-  { x: 130, y: -88, r: 34, color: "bg-data-violet", shape: "size-2 rounded-none" },
-  { x: -98, y: -56, r: 52, color: "bg-data-teal", shape: "size-2 rounded-none" },
-  { x: 98, y: -52, r: -48, color: "bg-data-blue", shape: "h-1.5 w-3 rounded-[calc(var(--radius-surface)-12px)]" },
-  { x: -48, y: -88, r: 16, color: "bg-data-bubblegum", shape: "h-1.5 w-3 rounded-[calc(var(--radius-surface)-12px)]" },
-  { x: 50, y: -84, r: -22, color: "bg-data-sky", shape: "h-1.5 w-3.5 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: -124, y: -92, r: -34, color: "bg-data-blue", shape: "h-1.5 w-3.5 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: -74, y: -128, r: 22, color: "bg-data-sky", shape: "size-2 rounded-none" },
+  { x: -24, y: -140, r: -16, color: "bg-data-teal", shape: "h-1.5 w-3 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: 26, y: -134, r: 38, color: "bg-data-blue", shape: "size-2 rounded-none" },
+  { x: 78, y: -120, r: -24, color: "bg-data-sky", shape: "h-1.5 w-3.5 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: 124, y: -86, r: 30, color: "bg-data-teal", shape: "size-2 rounded-none" },
+  { x: -94, y: -54, r: 46, color: "bg-data-teal", shape: "size-2 rounded-none" },
+  { x: 94, y: -50, r: -42, color: "bg-data-blue", shape: "h-1.5 w-3 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: -44, y: -86, r: 14, color: "bg-data-sky", shape: "h-1.5 w-3 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: 46, y: -82, r: -20, color: "bg-data-violet", shape: "h-1.5 w-3.5 rounded-[calc(var(--radius-surface)-12px)]" },
 ] as const;
 
 /* ---------- Helpers ---------- */
 
+/** Renders authentic company colors using semantic tokens (monochrome when disconnected). */
+function BrandLogo({ brand, colored = true }: { brand: ToolBrand; colored?: boolean }) {
+  if (!colored) return <ToolLogo brand={brand} />;
+  if (brand === "figma") {
+    return (
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M5.75 1.5h2.25v4.33H5.75a2.17 2.17 0 0 1 0-4.33Z" className="fill-data-rose" />
+        <path d="M8 1.5h2.25a2.17 2.17 0 0 1 0 4.33H8V1.5Z" className="fill-data-amber" />
+        <path d="M5.75 5.83H8v4.34H5.75a2.17 2.17 0 0 1 0-4.34Z" className="fill-data-violet" />
+        <circle cx="10.17" cy="8" r="2.17" className="fill-data-sky" />
+        <path d="M5.75 10.17H8v2.16a2.17 2.17 0 1 1-2.25-2.16Z" className="fill-data-teal" />
+      </svg>
+    );
+  }
+  if (brand === "slack") {
+    return (
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <rect x="4.5" y="2" width="2.1" height="4.8" rx="1.05" className="fill-data-sky" />
+        <rect x="2" y="4.7" width="2.1" height="2.1" rx="1.05" className="fill-data-sky" />
+        <rect x="9.2" y="4.5" width="4.8" height="2.1" rx="1.05" className="fill-data-teal" />
+        <rect x="9.2" y="2" width="2.1" height="2.1" rx="1.05" className="fill-data-teal" />
+        <rect x="9.4" y="9.2" width="2.1" height="4.8" rx="1.05" className="fill-data-amber" />
+        <rect x="11.9" y="9.2" width="2.1" height="2.1" rx="1.05" className="fill-data-amber" />
+        <rect x="2" y="9.4" width="4.8" height="2.1" rx="1.05" className="fill-data-rose" />
+        <rect x="4.7" y="11.9" width="2.1" height="2.1" rx="1.05" className="fill-data-rose" />
+      </svg>
+    );
+  }
+  return <ToolLogo brand={brand} />;
+}
+
 function SourceMark({ source }: { source: ReviewItem["source"] }) {
   if (source === "mail") return <MailIcon size={14} />;
   if (source === "zap") return <ZapIcon size={14} />;
-  return <ToolLogo brand={source} />;
+  return <BrandLogo brand={source} colored />;
+}
+
+/** Primary / important Flat action button with a subtle, tasteful shimmering blue-sky gradient hover. */
+function MagicButton({
+  primary = true,
+  disabled = false,
+  onClick,
+  children,
+  className = "",
+  type = "button",
+}: {
+  primary?: boolean;
+  disabled?: boolean;
+  onClick?: () => void;
+  children: ReactNode;
+  className?: string;
+  type?: "button" | "submit";
+}) {
+  return (
+    <button
+      type={type}
+      disabled={disabled}
+      onClick={onClick}
+      className={
+        "group litt-target relative inline-flex h-8 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-[calc(var(--radius-surface)-8px)] px-3.5 text-small font-title transition-[background-color,border-color,color,opacity,transform] duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+        (disabled
+          ? "cursor-not-allowed bg-surface-3 text-fg-subtle "
+          : primary
+            ? "cursor-pointer bg-fg text-surface-1 motion-safe:active:scale-[var(--press-scale)] "
+            : "cursor-pointer border border-line bg-surface-1 text-fg hover:border-[color-mix(in_oklab,var(--data-blue)_36%,var(--line))] motion-safe:active:scale-[var(--press-scale)] ") +
+        className
+      }
+    >
+      {!disabled && primary && (
+        <>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,color-mix(in_oklab,var(--data-blue)_32%,transparent)_0%,color-mix(in_oklab,var(--data-sky)_26%,transparent)_52%,color-mix(in_oklab,var(--data-violet)_26%,transparent)_100%)] opacity-0 transition-opacity duration-(--dur-responsive) ease-responsive group-hover:opacity-100"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-[68%] -translate-x-[155%] bg-[linear-gradient(108deg,transparent_14%,color-mix(in_oklab,var(--surface-1)_30%,transparent)_48%,color-mix(in_oklab,var(--data-sky)_34%,transparent)_56%,transparent_86%)] motion-safe:transition-transform motion-safe:duration-(--dur-expressive) ease-expressive group-hover:translate-x-[235%]"
+          />
+        </>
+      )}
+      {!disabled && !primary && (
+        <>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,color-mix(in_oklab,var(--data-blue)_8%,transparent)_0%,color-mix(in_oklab,var(--data-sky)_11%,transparent)_55%,color-mix(in_oklab,var(--data-blue)_7%,transparent)_100%)] opacity-0 transition-opacity duration-(--dur-responsive) ease-responsive group-hover:opacity-100"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-[68%] -translate-x-[155%] bg-[linear-gradient(108deg,transparent_18%,color-mix(in_oklab,var(--data-blue)_18%,transparent)_50%,transparent_84%)] motion-safe:transition-transform motion-safe:duration-(--dur-expressive) ease-expressive group-hover:translate-x-[235%]"
+          />
+        </>
+      )}
+      <span className="relative z-10 inline-flex items-center gap-1.5">{children}</span>
+    </button>
+  );
 }
 
 function splitPath(full: string): { dir: string; name: string } {
@@ -2851,10 +2951,10 @@ function WorkspaceInner({
                           className={
                             "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-12px)] transition-transform duration-(--dur-instant) ease-litt " +
                             (isDone
-                              ? "bg-data-teal text-(--accent-blue-fg)"
+                              ? "bg-data-teal-tint text-data-teal-text"
                               : isSnoozed || isDismissed
                                 ? "bg-surface-2 text-fg-subtle"
-                                : tone.tile + (isActive ? " scale-105" : ""))
+                                : tone.tile)
                           }
                         >
                           {isDone ? (
@@ -2880,14 +2980,14 @@ function WorkspaceInner({
                         </span>
                         <span
                           className={
-                            "shrink-0 rounded-[calc(var(--radius-surface)-12px)] px-1.5 py-0.5 text-caption font-title " +
+                            "shrink-0 rounded-[calc(var(--radius-surface)-12px)] px-1.5 py-0.5 text-caption " +
                             (isDone
-                              ? "bg-data-teal-tint text-data-teal-text"
+                              ? "bg-data-teal-tint font-title text-data-teal-text"
                               : isSnoozed || isDismissed
-                                ? "bg-surface-2 text-fg-subtle"
+                                ? "bg-surface-2 font-normal text-fg-subtle"
                                 : isActive
-                                  ? "bg-surface-1 text-fg"
-                                  : tone.pill)
+                                  ? "bg-surface-1 font-title text-data-blue-text"
+                                  : "font-normal text-fg-subtle")
                           }
                         >
                           {isSnoozed ? "Later" : isDismissed ? "Skipped" : item.sourceTag}
@@ -2963,7 +3063,7 @@ function WorkspaceInner({
                               className={
                                 "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-12px)] " +
                                 (isPrCard && prStage === "merged"
-                                  ? "bg-data-teal text-(--accent-blue-fg)"
+                                  ? "bg-data-teal-tint text-data-teal-text"
                                   : tone.tile)
                               }
                             >
@@ -3032,33 +3132,15 @@ function WorkspaceInner({
                             <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-1 px-6 py-3.5">
                               <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                                 {filterMode === "snoozed" ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => restoreReview(item.id)}
-                                    className={
-                                      "litt-target relative inline-flex h-8 cursor-pointer items-center justify-center rounded-[calc(var(--radius-surface)-8px)] px-3.5 text-small font-title transition-[background-color,opacity,transform] duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-                                      (isActive
-                                        ? "bg-fg text-surface-1 hover:opacity-90"
-                                        : "border border-line bg-surface-1 text-fg hover:bg-surface-2")
-                                    }
-                                  >
+                                  <MagicButton primary={isActive} onClick={() => restoreReview(item.id)}>
                                     Move back to queue
-                                  </button>
+                                  </MagicButton>
                                 ) : isPrCard ? (
                                   prStage === "draft" ? (
-                                    <button
-                                      type="button"
-                                      onClick={openPullRequest}
-                                      className={
-                                        "litt-target relative inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-3.5 text-small font-title transition-[background-color,opacity,transform] duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-                                        (isActive
-                                          ? "bg-fg text-surface-1 hover:opacity-90"
-                                          : "border border-line bg-surface-1 text-fg hover:bg-surface-2")
-                                      }
-                                    >
+                                    <MagicButton primary={isActive} onClick={openPullRequest}>
                                       <GitBranchIcon size={13} />
                                       <span>Open pull request</span>
-                                    </button>
+                                    </MagicButton>
                                   ) : prStage === "opening" || prStage === "checking" || prStage === "merging" ? (
                                     <button
                                       type="button"
@@ -3073,19 +3155,10 @@ function WorkspaceInner({
                                     </button>
                                   ) : prStage === "ready" ? (
                                     <>
-                                      <button
-                                        type="button"
-                                        onClick={() => setPrStage("confirm-merge")}
-                                        className={
-                                          "litt-target relative inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-3.5 text-small font-title transition-[background-color,opacity,transform] duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-                                          (isActive
-                                            ? "bg-fg text-surface-1 hover:opacity-90"
-                                            : "border border-line bg-surface-1 text-fg hover:bg-surface-2")
-                                        }
-                                      >
+                                      <MagicButton primary={isActive} onClick={() => setPrStage("confirm-merge")}>
                                         <CheckIcon size={13} />
                                         <span>Squash &amp; merge</span>
-                                      </button>
+                                      </MagicButton>
                                       <button
                                         type="button"
                                         onClick={() => {
@@ -3101,16 +3174,15 @@ function WorkspaceInner({
                                     <span className="text-caption text-fg-muted">Confirm merge above to land on main</span>
                                   ) : (
                                     <>
-                                      <button
-                                        type="button"
+                                      <MagicButton
+                                        primary
                                         onClick={() => {
                                           setOpenActivityId("pr-188-lifecycle");
                                           setView({ kind: "activity" });
                                         }}
-                                        className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                       >
                                         View in Activity
-                                      </button>
+                                      </MagicButton>
                                       <button
                                         type="button"
                                         onClick={resetPrFlow}
@@ -3122,19 +3194,9 @@ function WorkspaceInner({
                                     </>
                                   )
                                 ) : (
-                                  <button
-                                    type="button"
-                                    disabled={isBusy}
-                                    onClick={() => completeReview(item)}
-                                    className={
-                                      "litt-target relative inline-flex h-8 cursor-pointer items-center justify-center rounded-[calc(var(--radius-surface)-8px)] px-3.5 text-small font-title transition-[background-color,opacity,transform] duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-                                      (isActive
-                                        ? "bg-fg text-surface-1 hover:opacity-90"
-                                        : "border border-line bg-surface-1 text-fg hover:bg-surface-2")
-                                    }
-                                  >
+                                  <MagicButton primary={isActive} disabled={isBusy} onClick={() => completeReview(item)}>
                                     {isBusy ? "Applying…" : item.actionLabel}
-                                  </button>
+                                  </MagicButton>
                                 )}
 
                                 {filterMode === "pending" && (!isPrCard || prStage === "draft" || prStage === "ready") && (
@@ -3202,7 +3264,7 @@ function WorkspaceInner({
                     className="grid min-h-72 place-items-center rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 p-10 text-center"
                   >
                     <div className="grid max-w-[34ch] justify-items-center gap-3">
-                      <span className="grid size-10 place-items-center rounded-[calc(var(--radius-surface)-8px)] bg-data-teal text-(--accent-blue-fg)">
+                      <span className="grid size-10 place-items-center rounded-[calc(var(--radius-surface)-8px)] bg-data-teal-tint text-data-teal-text">
                         <CheckIcon size={18} />
                       </span>
                       <p className="text-body font-title text-fg">Everything is clear</p>
@@ -3210,14 +3272,10 @@ function WorkspaceInner({
                         Your connected apps are caught up. Run a fresh sweep or inspect executed runs in Activity.
                       </p>
                       <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-                        <button
-                          type="button"
-                          onClick={startSweep}
-                          className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 transition-opacity duration-(--dur-instant) ease-litt hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                        >
+                        <MagicButton primary onClick={startSweep}>
                           <RetryIcon size={12} />
                           <span>Run sweep</span>
-                        </button>
+                        </MagicButton>
                         <button
                           type="button"
                           onClick={() => setView({ kind: "activity" })}
@@ -3254,14 +3312,10 @@ function WorkspaceInner({
                 </p>
               </div>
               <div className="flex shrink-0 flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={launchReleasePipeline}
-                  className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 transition-opacity duration-(--dur-instant) ease-litt hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                >
+                <MagicButton primary onClick={launchReleasePipeline}>
                   <PlayIcon size={12} />
                   <span>Run check</span>
-                </button>
+                </MagicButton>
                 <button
                   type="button"
                   onClick={() => setView({ kind: "home" })}
@@ -3613,10 +3667,10 @@ function WorkspaceInner({
                             transition={enter}
                             className={
                               "grid size-9 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] transition-colors duration-(--dur-instant) ease-litt " +
-                              (on ? BRAND_TINT[item.brand] : "border border-line bg-surface-1 text-fg-subtle")
+                              (on ? BRAND_TINT[item.brand] : "border border-line bg-surface-2 text-fg-subtle opacity-70")
                             }
                           >
-                            <ToolLogo brand={item.brand} />
+                            <BrandLogo brand={item.brand} colored={on} />
                           </motion.span>
                           <span className="grid min-w-0 flex-1 gap-0.5">
                             <span className="truncate text-small font-title text-fg">{item.name}</span>
@@ -4509,7 +4563,7 @@ function PullRequestCardBody({
       <div className="grid min-w-0 gap-4">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-4 py-3.5">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-7 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] bg-data-teal text-(--accent-blue-fg)">
+            <span className="grid size-7 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] bg-data-teal-tint text-data-teal-text">
               <CheckIcon size={14} />
             </span>
             <div className="grid min-w-0 gap-0.5">
@@ -4548,7 +4602,7 @@ function PullRequestCardBody({
       {/* Branch summary line */}
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
         <span className="flex min-w-0 items-center gap-1.5 font-mono text-caption text-fg">
-          <GitBranchIcon size={13} className="shrink-0 text-data-violet-text" />
+          <GitBranchIcon size={13} className="shrink-0 text-data-blue-text" />
           <span className="truncate">flat-agent-shapes</span>
           <span aria-hidden="true" className="text-fg-subtle">
             →
@@ -4639,14 +4693,10 @@ function PullRequestCardBody({
               Squashes 3 commits (+{totalAdded} −{totalRemoved}) into main and deletes remote branch flat-agent-shapes.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
-              <button
-                type="button"
-                onClick={onConfirmMerge}
-                className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 transition-opacity duration-(--dur-instant) ease-litt hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              >
+              <MagicButton primary onClick={onConfirmMerge}>
                 <CheckIcon size={13} />
                 <span>Confirm merge</span>
-              </button>
+              </MagicButton>
               <button
                 type="button"
                 onClick={onCancelMerge}
@@ -4729,14 +4779,14 @@ function ActivityTaskCard({
             className={
               "grid size-8 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] " +
               (task.status === "waiting"
-                ? "bg-data-amber text-(--accent-blue-fg)"
+                ? "bg-data-amber-tint text-data-amber-text"
                 : task.status === "running"
-                  ? "bg-data-blue text-(--accent-blue-fg)"
+                  ? "bg-data-blue-tint text-data-blue-text"
                   : task.status === "denied"
                     ? "bg-surface-2 text-danger"
                     : task.tools[0]
                       ? BRAND_TINT[task.tools[0]]
-                      : "bg-data-teal text-(--accent-blue-fg)")
+                      : "bg-data-teal-tint text-data-teal-text")
             }
           >
             {task.status === "waiting" ? (
@@ -4744,7 +4794,7 @@ function ActivityTaskCard({
             ) : task.status === "running" ? (
               <ActivityIcon size={14} />
             ) : task.tools[0] ? (
-              <ToolLogo brand={task.tools[0]} />
+              <BrandLogo brand={task.tools[0]} colored />
             ) : (
               <CheckIcon size={14} />
             )}
@@ -4825,14 +4875,10 @@ function ActivityTaskCard({
             </div>
             <p className="text-caption text-fg-muted">{task.approval.scope}</p>
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
-              <button
-                type="button"
-                onClick={onApprove}
-                className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 transition-opacity duration-(--dur-instant) ease-litt hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              >
+              <MagicButton primary onClick={onApprove}>
                 <CheckIcon size={13} />
                 <span>Approve &amp; continue</span>
-              </button>
+              </MagicButton>
               <button
                 type="button"
                 onClick={onDeny}
@@ -4926,20 +4972,10 @@ function ParallelWorkersPanel({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onSpawn}
-          disabled={running}
-          className={
-            "litt-target relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-3 text-caption font-title transition-[background-color,opacity] duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-            (running
-              ? "cursor-not-allowed bg-surface-3 text-fg-subtle"
-              : "cursor-pointer bg-fg text-surface-1 hover:opacity-90")
-          }
-        >
+        <MagicButton primary disabled={running} onClick={onSpawn} className="px-3 text-caption">
           <PlayIcon size={11} />
           <span>{running ? "Running 3 workers…" : doneCount === workers.length ? "Re-run 3 workers" : "Run 3 workers"}</span>
-        </button>
+        </MagicButton>
       </div>
 
       <div className="grid min-w-0 divide-y divide-line">
@@ -4967,7 +5003,7 @@ function ParallelWorkersPanel({
                         aria-hidden="true"
                         className={
                           "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] " +
-                          (worker.status === "done" ? "bg-data-teal text-(--accent-blue-fg)" : tone.chip)
+                          (worker.status === "done" ? "bg-data-teal-tint text-data-teal-text" : tone.chip)
                         }
                       >
                         {worker.status === "done" ? <CheckIcon size={12} /> : <GitBranchIcon size={12} />}
