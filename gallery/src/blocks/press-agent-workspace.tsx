@@ -1631,7 +1631,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                             (isDone
                               ? "font-title text-success"
                               : isActive
-                                ? "font-title text-accent-text"
+                                ? "font-title text-fg"
                                 : "font-normal text-fg-subtle")
                           }
                         >
