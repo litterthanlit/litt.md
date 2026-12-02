@@ -1532,8 +1532,8 @@ const COPY = {
   },
   "agent-workspace": {
     title: "Flat agent workspace",
-    description: "An end-to-end Flat agent workspace composing PromptBox, pure 2D AgentShapes, ToolUse, AgentDiff, AgentTimeline, ToolConnectors, and AgentUsage on one calm grey ground. Submitting a prompt or replaying runs every panel in live concert.",
-    docs: "Needs data-material=\"flat\" on <html>. Import FlatAgentWorkspace from components/litt-blocks/agent-workspace and render it on a Flat page; swap the scripted run with your live agent stream.",
+    description: "A full-bleed Flat agent studio on pure white paper with a whisper-soft sidebar, standing RollingNumber count, live AgentShapes and WorkingLoader sweep, vertical ink AgentTimeline, crisp hairline review cards, continuous Chat, and Connectors & Usage.",
+    docs: "Needs data-material=\"flat\" on <html>. Import FlatAgentWorkspace from components/litt-blocks/agent-workspace and render it full-bleed; pass headingAs=\"h1\" and topActions when it owns the page.",
   },
   projects: {
     title: "Projects block",

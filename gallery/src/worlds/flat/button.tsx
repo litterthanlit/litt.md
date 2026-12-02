@@ -38,13 +38,16 @@ const variants: Record<ButtonVariant, string> = {
 
 const disabledLook = "disabled:bg-surface-3 disabled:text-fg-disabled disabled:shadow-none disabled:inset-shadow-none";
 
-export function ButtonFlatBody({ variant, sizeClass, shapeClass, blockClass, className, fun, children, spinner, loading, rootProps }: ButtonBodyProps) {
+export function ButtonFlatBody({ variant, iconOnly, sizeClass, shapeClass, blockClass, className, fun, children, spinner, loading, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
+  const flatShape = iconOnly
+    ? shapeClass.replace("rounded-pill", "rounded-[calc(var(--radius-surface)-8px)]")
+    : "rounded-[calc(var(--radius-surface)-8px)]";
   return (
     <button
       {...root}
       data-body="flat"
-      className={[base, sizeClass, variants[variant], disabledLook, shapeClass, blockClass, className].join(" ")}
+      className={[base, sizeClass, variants[variant], disabledLook, flatShape, blockClass, className].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >
       {children}

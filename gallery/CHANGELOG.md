@@ -4,6 +4,17 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-01 · Flat agent workspace rebuilt as a full-bleed studio interface
+
+Rebuilt `agent-workspace` as a full-bleed studio interface on pure white paper with a whisper-soft left sidebar, generous whitespace, a standing `RollingNumber` briefing synced to crisp hairline action cards, a top-right Sweep & `AgentTimeline` popover, compact inline `AgentShapes` and `WorkingLoader` (`size="sm"`), a continuous borderless Chat view, and a unified Connectors & Usage sheet. Unified Flat's controls (`Button`, `Switch`, `Segmented`) onto crisp 8px rounded-rectangle corners.
+
+- **changed** `agent-workspace`: rebuilt `FlatAgentWorkspace` as a full-bleed daily review and chat interface on pure white paper (`#flat/agent-workspace`), with a top-right Sweep & `AgentTimeline` popover, compact UI-sized `AgentShapes` and `WorkingLoader` (`size="sm"`), optional `headingAs?: "h1" | "h2"` and `topActions?: ReactNode`. Needs `data-material="flat"` on `<html>`.
+- **changed** `button`, `flat-button`: updated Flat buttons to crisp 8px rounded-rectangle corners (`calc(var(--radius-surface) - 8px)`). Props and every other world are unchanged.
+- **changed** `switch`, `flat-switch`: updated Flat switch to a compact 48×28 rounded-rectangle track (`calc(var(--radius-surface) - 8px)`) with a concentric 20×20 thumb (`calc(var(--radius-surface) - 12px)`), preserving the 20px over-centre drag/flick mechanism. Props and every other world are unchanged.
+- **changed** `segmented`, `flat-segmented`: updated Flat segmented control's gliding indicator and focus ring to match Flat's 8px rounded-rectangle corners (`calc(var(--radius-surface) - 8px)`). Props and every other world are unchanged.
+- **changed** `agent-shapes`, `flat-agent-shapes`: added compact `size="sm"` inline mode (28px pure 2D mark, sweeping step sentence, and compact progress pills) alongside `md` and `lg`.
+- **changed** `working-loader`, `flat-working-loader`: added optional `size?: "sm" | "md"` prop with a compact single-row inline `sm` mode (20px stepping arc, 3×3 micro wave squares, compact typing bars, inline shimmer).
+
 ## 2026-11-29 · Full Flat Agent kit, Subscribe pill, Plan card and Poll
 
 Nine curated Flat additions and upgrades: Prompt box, Tool connectors, Agent diff, monochrome-logo Tool use, vertical Agent timeline, Agent usage quota card, single-pill email Subscribe / Waitlist input, calm Plan card with a rolling price figure, and Poll redesigned with separated pill share bars.

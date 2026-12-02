@@ -39,6 +39,8 @@ export type WorkingLoaderProps = {
   paused?: boolean;
   /** The time to show, in whole seconds. Leave it out and the loader counts from when it mounted, while it is not paused. */
   seconds?: number;
+  /** sm renders a compact inline row sized for app UI; md stands centered on a card. Default "md". */
+  size?: "sm" | "md";
   className?: string;
 };
 
@@ -59,7 +61,7 @@ const swell = (p: number) => 0.5 - 0.5 * Math.cos(p * Math.PI * 2);
 type Frame = (t: number) => void;
 
 /** Draws one style's frame at time `t`, writing only transform and opacity. */
-function frameOf(variant: LoaderStyle, root: HTMLElement): Frame {
+function frameOf(variant: LoaderStyle, root: HTMLElement, size: "sm" | "md"): Frame {
   const parts = Array.from(root.querySelectorAll<HTMLElement | SVGElement>("[data-beat]"));
   if (variant === "shimmer") {
     const [band, ink] = parts;
@@ -87,20 +89,27 @@ function frameOf(variant: LoaderStyle, root: HTMLElement): Frame {
       arc.setAttribute("transform", `rotate(${step * (360 / SPIN_STEPS)} 20 20)`);
     };
   }
+  const lift = size === "sm" ? -3.5 : -6;
   return (t) =>
     parts.forEach((el, i) => {
       const p = ((((t - i * TYPE_STEP) % TYPE_LOOP) + TYPE_LOOP) % TYPE_LOOP) / TYPE_LOOP;
       const hop = p < 0.4 ? swell(p / 0.8) : 0; // up and back in the first part of the loop, then rest
-      el.style.transform = `translateY(${(-6 * hop).toFixed(2)}px)`;
+      el.style.transform = `translateY(${(lift * hop).toFixed(2)}px)`;
       el.style.opacity = (0.4 + 0.6 * hop).toFixed(3);
     });
 }
 
 /** The drawing for each style. Every moving piece carries data-beat, in the order frameOf reads them. */
-function Art({ variant, label }: { variant: LoaderStyle; label: string }): ReactNode {
+function Art({ variant, label, size }: { variant: LoaderStyle; label: string; size: "sm" | "md" }): ReactNode {
+  const sm = size === "sm";
   if (variant === "shimmer") {
     return (
-      <span data-words className="relative inline-block text-figure-lg whitespace-nowrap text-fg-muted">
+      <span
+        data-words
+        className={
+          "relative inline-block whitespace-nowrap text-fg-muted " + (sm ? "text-small font-title" : "text-figure-lg")
+        }
+      >
         {label}
         <span
           data-beat
@@ -115,16 +124,23 @@ function Art({ variant, label }: { variant: LoaderStyle; label: string }): React
   }
   if (variant === "wave") {
     return (
-      <span className="inline-grid grid-cols-3 gap-1.5">
+      <span className={"inline-grid grid-cols-3 " + (sm ? "gap-0.5" : "gap-1.5")}>
         {Array.from({ length: 9 }, (_, i) => (
-          <i key={i} data-beat className="block size-3.5 rounded-[calc(var(--radius-surface)-12px)] bg-fg opacity-60 forced-colors:bg-[CanvasText]" />
+          <i
+            key={i}
+            data-beat
+            className={
+              "block rounded-[calc(var(--radius-surface)-12px)] bg-fg opacity-60 forced-colors:bg-[CanvasText] " +
+              (sm ? "size-1.5" : "size-3.5")
+            }
+          />
         ))}
       </span>
     );
   }
   if (variant === "spinner") {
     return (
-      <svg viewBox="0 0 40 40" className="size-11" fill="none" strokeWidth={6}>
+      <svg viewBox="0 0 40 40" className={sm ? "size-5" : "size-11"} fill="none" strokeWidth={6}>
         <circle cx={20} cy={20} r={14} className="stroke-block forced-colors:stroke-[GrayText]" />
         <circle
           data-beat
@@ -138,6 +154,19 @@ function Art({ variant, label }: { variant: LoaderStyle; label: string }): React
       </svg>
     );
   }
+  if (sm) {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-[calc(var(--radius-surface)-8px)] bg-block px-2 py-1.5 forced-colors:border">
+        {[0, 1, 2].map((i) => (
+          <i
+            key={i}
+            data-beat
+            className="block h-2.5 w-1 rounded-[calc(var(--radius-surface)-12px)] bg-fg opacity-60 forced-colors:bg-[CanvasText]"
+          />
+        ))}
+      </span>
+    );
+  }
   return (
     <span className="inline-flex items-center gap-1.5 rounded-pill bg-block px-5 py-4 forced-colors:border">
       {[0, 1, 2].map((i) => (
@@ -148,7 +177,7 @@ function Art({ variant, label }: { variant: LoaderStyle; label: string }): React
 }
 
 /** How an assistant says it is working: shimmering words, a wave, a stepping arc or typing pills, with what it is doing and for how long. A Flat part. */
-export function WorkingLoader({ variant = "shimmer", label = "Thinking", paused = false, seconds, className = "" }: WorkingLoaderProps) {
+export function WorkingLoader({ variant = "shimmer", label = "Thinking", paused = false, seconds, size = "md", className = "" }: WorkingLoaderProps) {
   const { reduced } = useMotionDial();
   const arrive = useTransition("expressive");
   const art = useRef<HTMLSpanElement>(null);
@@ -185,7 +214,7 @@ export function WorkingLoader({ variant = "shimmer", label = "Thinking", paused 
   useEffect(() => {
     const el = art.current;
     if (!el) return;
-    const draw = frameOf(variant, el);
+    const draw = frameOf(variant, el, size);
     if (!reduced) draw(clock.current);
     if (!running) return;
     let last = performance.now();
@@ -196,7 +225,7 @@ export function WorkingLoader({ variant = "shimmer", label = "Thinking", paused 
       id = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(id);
-  }, [variant, running, reduced]);
+  }, [variant, running, reduced, size]);
 
   /* Whole seconds, counted while it is not paused, when the time is not given. */
   useEffect(() => {
@@ -206,6 +235,28 @@ export function WorkingLoader({ variant = "shimmer", label = "Thinking", paused 
   }, [seconds, paused]);
 
   const time = `${seconds ?? counted}s`;
+
+  if (size === "sm") {
+    return (
+      <div ref={root} role="status" aria-label={label} className={"inline-flex min-w-0 items-center gap-2.5 " + className}>
+        <motion.span
+          key={variant}
+          ref={art}
+          aria-hidden="true"
+          initial={first.current || reduced ? false : { opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={arrive}
+          className="grid shrink-0 place-items-center"
+        >
+          <Art variant={variant} label={label} size="sm" />
+        </motion.span>
+        <span aria-hidden="true" className="flex min-w-0 items-baseline gap-1.5 text-small font-title text-fg">
+          {variant !== "shimmer" && <span className="truncate">{label}</span>}
+          <span className="shrink-0 font-normal tabular-nums text-fg-muted">{time}</span>
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div ref={root} role="status" aria-label={label} className={"grid min-w-0 justify-items-center gap-3.5 text-center " + className}>
@@ -218,7 +269,7 @@ export function WorkingLoader({ variant = "shimmer", label = "Thinking", paused 
         transition={arrive}
         className="grid min-h-14 max-w-full place-items-center"
       >
-        <Art variant={variant} label={label} />
+        <Art variant={variant} label={label} size="md" />
       </motion.span>
       <span aria-hidden="true" className="text-body font-label text-fg">
         {variant !== "shimmer" && <span>{label}</span>}

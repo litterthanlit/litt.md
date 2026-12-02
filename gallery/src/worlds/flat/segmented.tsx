@@ -88,9 +88,9 @@ export function SegmentedFlatBody({ legend, showLegend, name, value, options, si
       <div ref={track} className={"relative isolate flex " + (block ? "w-full " : "w-fit ") + look.track}>
         {hasChoice && (
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-1 forced-colors:hidden">
-            {/* The pill: its two round ends, and the band between them, scaled. Only transforms move. */}
-            <motion.span className={"absolute inset-y-0 left-0 aspect-square rounded-pill " + fill} style={{ x }} />
-            <motion.span className={"absolute inset-y-0 left-0 aspect-square rounded-pill " + fill} style={{ x: rightAt }} />
+            {/* The indicator: its two rounded ends, and the band between them, scaled. Only transforms move. */}
+            <motion.span className={"absolute inset-y-0 left-0 aspect-square rounded-[calc(var(--radius-surface)-8px)] " + fill} style={{ x }} />
+            <motion.span className={"absolute inset-y-0 left-0 aspect-square rounded-[calc(var(--radius-surface)-8px)] " + fill} style={{ x: rightAt }} />
             <motion.span className={"absolute inset-y-0 left-0 w-px origin-left " + fill} style={{ x: bandAt, scaleX: bandScale }} />
           </span>
         )}
@@ -102,7 +102,7 @@ export function SegmentedFlatBody({ legend, showLegend, name, value, options, si
               key={o.value}
               data-chosen={selected ? "" : undefined}
               className={
-                "litt-target relative grid h-full select-none place-items-center rounded-pill font-title " +
+                "litt-target relative grid h-full select-none place-items-center rounded-[calc(var(--radius-surface)-8px)] font-title " +
                 "transition-[color,scale] duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent] " +
                 (block ? "min-w-0 flex-1 basis-0 px-2 " : look.pad + " ") +
                 look.text +
@@ -126,7 +126,7 @@ export function SegmentedFlatBody({ legend, showLegend, name, value, options, si
               <span className="litt-trim relative">{o.label}</span>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-pill peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-focus"
+                className="pointer-events-none absolute inset-0 rounded-[calc(var(--radius-surface)-8px)] peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-focus"
               />
             </label>
           );

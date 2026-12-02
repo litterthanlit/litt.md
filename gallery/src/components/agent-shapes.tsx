@@ -67,8 +67,8 @@ export type AgentShapesProps = {
   steps?: number;
   /** Holds the frame it is on. Tie it to your run, so it moves only while the work does. */
   paused?: boolean;
-  /** md fits a card or a sidebar (a 76px mark); lg stands alone (a 120px mark and the sentence at the figure size). */
-  size?: "md" | "lg";
+  /** sm fits inline inside a toolbar or popover (a 28px mark in one row); md fits a card (76px); lg stands alone (120px). */
+  size?: "sm" | "md" | "lg";
   className?: string;
 };
 
@@ -383,7 +383,7 @@ const SHAPES: Record<AgentShapePhase, Build> = {
 
 /* ----------------------------------------------------------------- AgentShapes */
 
-const GLYPH = { md: 76, lg: 120 } as const;
+const GLYPH = { sm: 28, md: 76, lg: 120 } as const;
 
 /** One pure 2D Flat geometric mark following an agent's run, with the step in words and how far along it is. A Flat part. */
 export function AgentShapes({ phase, label, step, steps, paused = false, size = "md", className = "" }: AgentShapesProps) {
@@ -453,6 +453,65 @@ export function AgentShapes({ phase, label, step, steps, paused = false, size = 
     seen.current = true;
   }, []);
 
+  const sweepTextClass = reduced
+    ? " text-fg"
+    : " bg-[linear-gradient(90deg,var(--fg-muted)_0%,var(--fg-muted)_40%,var(--fg)_50%,var(--fg-muted)_60%,var(--fg-muted)_100%)] bg-size-[200%_100%] bg-clip-text text-transparent [background-position:100%_0] forced-colors:bg-none forced-colors:text-[CanvasText]";
+
+  if (size === "sm") {
+    return (
+      <div
+        ref={root}
+        role="status"
+        aria-label={said}
+        className={
+          "litt-paper flex w-full min-w-0 items-center gap-3 rounded-[calc(var(--radius-surface)-8px)] bg-surface-1 px-3 py-2 text-fg select-none forced-colors:border " +
+          className
+        }
+      >
+        <motion.span
+          key={phase}
+          ref={glyph}
+          aria-hidden="true"
+          initial={fresh ? { scale: 0.86, opacity: 0 } : false}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={arrive}
+          className="relative block shrink-0 forced-colors:[forced-color-adjust:none]"
+          style={{ width: px, height: px }}
+        />
+        <motion.span
+          key={sentence}
+          ref={line}
+          aria-hidden="true"
+          initial={fresh ? { y: 2, opacity: 0 } : false}
+          animate={{ y: 0, opacity: 1 }}
+          transition={settle}
+          className={"block min-w-0 flex-1 truncate text-small font-title" + sweepTextClass}
+        >
+          {sentence}
+        </motion.span>
+        {counted && (
+          <span aria-hidden="true" className="flex shrink-0 items-center gap-2">
+            <span className="grid w-14 gap-0.5" style={{ gridTemplateColumns: `repeat(${steps}, minmax(0, 1fr))` }}>
+              {Array.from({ length: steps }, (_, i) => (
+                <span key={i} className="h-1 overflow-hidden rounded-pill bg-block forced-colors:border">
+                  <span
+                    className={
+                      "block h-full origin-left rounded-pill bg-fg transition-transform duration-(--dur-responsive) ease-responsive forced-colors:bg-[CanvasText] " +
+                      (i < step ? "scale-x-100" : "scale-x-0")
+                    }
+                  />
+                </span>
+              ))}
+            </span>
+            <span className="text-caption whitespace-nowrap text-fg-muted tabular-nums">
+              {step}/{steps}
+            </span>
+          </span>
+        )}
+      </div>
+    );
+  }
+
   const lg = size === "lg";
   return (
     <div
@@ -483,13 +542,7 @@ export function AgentShapes({ phase, label, step, steps, paused = false, size = 
         initial={fresh ? { y: 4, opacity: 0 } : false}
         animate={{ y: 0, opacity: 1 }}
         transition={settle}
-        className={
-          "block max-w-full truncate " +
-          (lg ? "text-figure" : "text-body font-label") +
-          (reduced
-            ? " text-fg"
-            : " bg-[linear-gradient(90deg,var(--fg-muted)_0%,var(--fg-muted)_40%,var(--fg)_50%,var(--fg-muted)_60%,var(--fg-muted)_100%)] bg-size-[200%_100%] bg-clip-text text-transparent [background-position:100%_0] forced-colors:bg-none forced-colors:text-[CanvasText]")
-        }
+        className={"block max-w-full truncate " + (lg ? "text-figure" : "text-body font-label") + sweepTextClass}
       >
         {sentence}
       </motion.span>
