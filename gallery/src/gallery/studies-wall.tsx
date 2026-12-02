@@ -41,15 +41,32 @@ export function StudiesWall({ heading = "h2" }: { heading?: "h2" | "h3" }) {
   );
 }
 
-/** Flat's home: the studies' title and line over the wall. */
+const SPACE_LINK =
+  "litt-target relative inline-flex h-8 items-center rounded-control border border-line bg-surface-1 px-2.5 text-caption font-title text-fg " +
+  "transition-colors duration-(--dur-instant) ease-litt hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
+/** Flat's home: the studies' title and line over the wall, with quick links into Flat's full-bleed spaces. */
 export function FlatStudiesHome() {
   return (
     <article aria-labelledby="flat-studies-title" className="grid gap-10 pb-24">
-      <header className="mx-auto grid w-full max-w-310 gap-2">
-        <h1 id="flat-studies-title" tabIndex={-1} className="text-h1 text-fg outline-none">
-          Flat
-        </h1>
-        <p className="max-w-[52ch] text-body text-fg-muted">Small studies in motion, feedback and touch. Each runs by itself until you touch it; open one to use it.</p>
+      <header className="mx-auto grid w-full max-w-310 gap-4">
+        <div className="grid gap-2">
+          <h1 id="flat-studies-title" tabIndex={-1} className="text-h1 text-fg outline-none">
+            Flat
+          </h1>
+          <p className="max-w-[52ch] text-body text-fg-muted">Small studies in motion, feedback and touch. Each runs by itself until you touch it; open one to use it.</p>
+        </div>
+        <nav aria-label="Flat spaces" className="flex flex-wrap items-center gap-2">
+          <a href="#flat/agent-workspace" className={SPACE_LINK}>
+            Agent workspace
+          </a>
+          <a href="#flat/flat-settings" className={SPACE_LINK}>
+            Studio settings
+          </a>
+          <a href="#flat/components" className={SPACE_LINK}>
+            All components
+          </a>
+        </nav>
       </header>
       <StudiesWall />
     </article>

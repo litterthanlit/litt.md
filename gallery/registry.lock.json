@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.04",
+  "latest": "2026.12.05",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -13,6 +13,10 @@
     "activity": {
       "version": "2026.11.03",
       "hash": "e5db8e1b0f40b890"
+    },
+    "activity-timeline": {
+      "version": "2026.12.05",
+      "hash": "b31909d03d6e690b"
     },
     "agent": {
       "version": "2026.11.08",
@@ -650,6 +654,10 @@
       "version": "2026.11.23",
       "hash": "02a72c44f2ade63d"
     },
+    "flat-activity-timeline": {
+      "version": "2026.12.05",
+      "hash": "b31909d03d6e690b"
+    },
     "flat-agent-diff": {
       "version": "2026.11.29",
       "hash": "884dcf0d72b3aa8f"
@@ -817,6 +825,10 @@
     "flat-select": {
       "version": "2026.11.18",
       "hash": "801436fb7d32fa1e"
+    },
+    "flat-settings": {
+      "version": "2026.12.05",
+      "hash": "9d210e0db91dd35f"
     },
     "flat-spotlight-card": {
       "version": "2026.11.27",
@@ -1827,8 +1839,8 @@
       "hash": "09c6dfea8cc66216"
     },
     "press-agent-workspace": {
-      "version": "2026.12.04",
-      "hash": "29ea09be5bbe193c"
+      "version": "2026.12.05",
+      "hash": "6abffe91a239be53"
     },
     "press-app-shell": {
       "version": "2026.11.16",

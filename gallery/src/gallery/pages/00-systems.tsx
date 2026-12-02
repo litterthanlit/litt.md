@@ -79,14 +79,48 @@ function Card({ world }: { world: MaterialInfo }) {
   );
 }
 
+const QUICK_LINK =
+  "litt-target relative inline-flex h-8 items-center rounded-control border border-line bg-surface-1 px-2.5 text-caption font-title text-fg " +
+  "transition-colors duration-(--dur-instant) ease-litt hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
+const QUICK_SUB =
+  "litt-target relative inline-flex h-8 items-center rounded-control px-2.5 text-caption font-title text-fg-muted " +
+  "transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
 export default function SystemsPage() {
   return (
     <article aria-labelledby="page-systems" className="grid w-full gap-12 pt-8 pb-24">
-      <header data-arrive="head" className="mx-auto grid w-full max-w-310 gap-2">
-        <h1 id="page-systems" tabIndex={-1} className="text-h1 text-fg outline-none">
-          {meta.title}
-        </h1>
-        <p className="max-w-[52ch] text-body text-fg-muted">{meta.lede}</p>
+      <header data-arrive="head" className="mx-auto grid w-full max-w-310 gap-5">
+        <div className="grid gap-2">
+          <h1 id="page-systems" tabIndex={-1} className="text-h1 text-fg outline-none">
+            {meta.title}
+          </h1>
+          <p className="max-w-[52ch] text-body text-fg-muted">{meta.lede}</p>
+        </div>
+
+        <nav aria-label="Worlds and spaces" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="pr-1 text-caption text-fg-subtle">Spaces</span>
+            <a href="#flat/agent-workspace" className={QUICK_LINK}>
+              Flat workspace
+            </a>
+            <a href="#flat/flat-settings" className={QUICK_LINK}>
+              Flat settings
+            </a>
+            <a href="#press/press-agent-workspace" className={QUICK_LINK}>
+              Press workspace
+            </a>
+          </div>
+          <span aria-hidden="true" className="hidden h-4 w-px bg-line sm:inline-block" />
+          <div className="flex flex-wrap items-center gap-1">
+            <span className="pr-1 text-caption text-fg-subtle">Worlds</span>
+            {MATERIALS.map((m) => (
+              <a key={m.id} href={`#${m.id}`} className={QUICK_SUB}>
+                {m.name}
+              </a>
+            ))}
+          </div>
+        </nav>
       </header>
       <StudiesWall />
       <section aria-labelledby="systems-worlds" className="mx-auto grid w-full max-w-184 gap-8 pt-6">

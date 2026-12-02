@@ -28,6 +28,7 @@ import { WorldGallery } from "./world-gallery";
 import { SoundProvider } from "@/motion/sound";
 import { MuteKey, useMuted, useMuteKey } from "./mute";
 import { SoundPage } from "./sound-page";
+import { WorldSwitcher } from "./world-switcher";
 
 export const HOME = "https://www.litt.design/systems/";
 const LINK =
@@ -39,7 +40,7 @@ const OWN_PAGES: Partial<Record<Material, string[]>> = { device: ["sound"] };
 
 type Here = "player" | "studies" | "components" | "about" | "own" | "page";
 
-/** Home, the world's name (which leads back to its player), its gallery view and its About page. */
+/** Home, the world's name (which leads back to its player), world switcher, its gallery view and its About page. */
 function Lead({ material, here, sub = "" }: { material: Material; here: Here; sub?: string }) {
   const world = materialOf(material);
   return (
@@ -53,13 +54,19 @@ function Lead({ material, here, sub = "" }: { material: Material; here: Here; su
       <a href={`#${material}`} aria-current={here === "player" || here === "studies" ? "page" : undefined} className={LINK}>
         {world.name}
       </a>
+      <WorldSwitcher current={material} />
       <a href={`#${material}/components`} aria-current={here === "components" ? "page" : undefined} className={LINK}>
         Components
       </a>
       {material === "flat" && (
-        <a href="#flat/agent-workspace" aria-current={here === "page" && sub === "agent-workspace" ? "page" : undefined} className={LINK}>
-          Workspace
-        </a>
+        <>
+          <a href="#flat/agent-workspace" aria-current={here === "page" && sub === "agent-workspace" ? "page" : undefined} className={LINK}>
+            Workspace
+          </a>
+          <a href="#flat/flat-settings" aria-current={here === "page" && sub === "flat-settings" ? "page" : undefined} className={LINK}>
+            Settings
+          </a>
+        </>
       )}
       {material === "press" && (
         <a href="#press/press-agent-workspace" aria-current={here === "page" && sub === "press-agent-workspace" ? "page" : undefined} className={LINK}>
@@ -165,7 +172,7 @@ export function WorldSite({ material }: { material: Material }) {
     );
 
   const fullApp =
-    (material === "flat" && here === "page" && sub === "agent-workspace") ||
+    (material === "flat" && here === "page" && (sub === "agent-workspace" || sub === "flat-settings")) ||
     (material === "press" && here === "page" && sub === "press-agent-workspace");
 
   if (fullApp) {

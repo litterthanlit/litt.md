@@ -947,6 +947,11 @@ const COPY = {
     description: "A vertical step-by-step timeline of an agent's run on one white Flat paper: 24px step circles (checked grey bubble once done, ink while active, quiet outline ahead) on an ink progress rail, with expandable step notes. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass title and steps ({ id, title, summary?, status, time?, detail? }[]).",
   },
+  "activity-timeline": {
+    title: "Activity timeline",
+    description: "A chronological Flat timeline for release changelogs, deploys, PR merges, and studio audit streams on pure white paper: 1px hairline rail, pure-white bordered icon tiles with color inside only (zero dots, zero duotone), interactive kind filters, and expandable receipts with copyable SHAs. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass events ({ id, group, kind, title, actor, time, status?, brand?, detail?, command?, sha? }[]), optional filterable and density (\"comfortable\" | \"compact\").",
+  },
   "agent-usage": {
     title: "Agent usage",
     description: "An agent usage and quota card on one white Flat paper: a period switcher beside the title, percentage used as a rolling standing figure, one ink pill bar (warning in danger at 90%+), a reset line and quiet breakdown rows. A Flat part.",
@@ -1554,6 +1559,11 @@ const COPY = {
     title: "Settings block",
     description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart behind a slide to confirm. A failed save puts a summary on top that takes focus, and a good one ends in a toast.",
     docs: "Import Settings from components/litt-blocks/settings and render it inside your app's shell, with the Toaster mounted once near your root. The saved values sit at the top of the file, and useSave stands in for your request.",
+  },
+  "flat-settings": {
+    title: "Flat studio settings",
+    description: "A full-bleed Flat settings interface on pure white paper with a whisper-soft section rail, live '/' search filter, unsaved-changes bar (⌘S), Profile & Appearance, API key lifecycle (create, reveal, copy, revoke), connected apps with authentic company logos, embedded ActivityTimeline audit log, Billing, and a slug-confirmed Danger zone.",
+    docs: "Needs data-material=\"flat\" on <html>. Import FlatSettings from components/litt-blocks/flat-settings and render it full-bleed; pass headingAs=\"h1\", theme/onThemeChange, and topActions when it owns the page.",
   },
   team: {
     title: "Team block",
