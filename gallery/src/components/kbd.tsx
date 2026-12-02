@@ -21,7 +21,8 @@ import type { ReactNode } from "react";
 const chip =
   "inline-grid h-5 min-w-5 shrink-0 place-items-center rounded-control bg-block px-1 " +
   "font-sans font-normal text-caption text-fg-subtle shadow-(--key-lift) forced-colors:border " +
-  "in-[[data-material=flat]]:text-fg-muted in-[[data-material=flat]]:shadow-none";
+  "in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-12px)] in-[[data-material=flat]]:border in-[[data-material=flat]]:border-line " +
+  "in-[[data-material=flat]]:bg-surface-2 in-[[data-material=flat]]:px-1.5 in-[[data-material=flat]]:text-fg-muted in-[[data-material=flat]]:shadow-none";
 
 /** One key cap, or one chord written in glyphs, such as ⇧⌘C. Keys pressed one after another each get their own Kbd, 4px apart. */
 export function Kbd({

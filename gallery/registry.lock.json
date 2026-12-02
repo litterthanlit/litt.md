@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.02",
+  "latest": "2026.12.03",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -63,8 +63,8 @@
       "hash": "d2da29f9c4674eb3"
     },
     "agent-workspace": {
-      "version": "2026.12.02",
-      "hash": "dc67d3ac3f20a3f0"
+      "version": "2026.12.03",
+      "hash": "0fcd9715122feea2"
     },
     "app-shell": {
       "version": "2026.11.06",
@@ -395,8 +395,8 @@
       "hash": "4d0e84de897c5158"
     },
     "device-kbd": {
-      "version": "2026.11.18",
-      "hash": "17d1840b1643cf07"
+      "version": "2026.12.03",
+      "hash": "bcfa7349538f2b3c"
     },
     "device-legend": {
       "version": "2026.11.18",
@@ -759,8 +759,8 @@
       "hash": "c9583ec95884df3a"
     },
     "flat-kbd": {
-      "version": "2026.11.18",
-      "hash": "17d1840b1643cf07"
+      "version": "2026.12.03",
+      "hash": "bcfa7349538f2b3c"
     },
     "flat-knob": {
       "version": "2026.11.27",
@@ -1087,8 +1087,8 @@
       "hash": "4d0e84de897c5158"
     },
     "heat-kbd": {
-      "version": "2026.11.18",
-      "hash": "17d1840b1643cf07"
+      "version": "2026.12.03",
+      "hash": "bcfa7349538f2b3c"
     },
     "heat-lap-timer": {
       "version": "2026.11.20",
@@ -1343,8 +1343,8 @@
       "hash": "4d0e84de897c5158"
     },
     "kbd": {
-      "version": "2026.11.18",
-      "hash": "17d1840b1643cf07"
+      "version": "2026.12.03",
+      "hash": "bcfa7349538f2b3c"
     },
     "knob": {
       "version": "2026.11.27",
@@ -1587,8 +1587,8 @@
       "hash": "4d0e84de897c5158"
     },
     "plain-kbd": {
-      "version": "2026.11.18",
-      "hash": "17d1840b1643cf07"
+      "version": "2026.12.03",
+      "hash": "bcfa7349538f2b3c"
     },
     "plain-legend": {
       "version": "2026.11.18",
@@ -1995,8 +1995,8 @@
       "hash": "4d0e84de897c5158"
     },
     "press-kbd": {
-      "version": "2026.11.18",
-      "hash": "17d1840b1643cf07"
+      "version": "2026.12.03",
+      "hash": "bcfa7349538f2b3c"
     },
     "press-legend": {
       "version": "2026.11.18",
@@ -2419,8 +2419,8 @@
       "hash": "4d0e84de897c5158"
     },
     "rack-kbd": {
-      "version": "2026.11.18",
-      "hash": "17d1840b1643cf07"
+      "version": "2026.12.03",
+      "hash": "bcfa7349538f2b3c"
     },
     "rack-legend": {
       "version": "2026.11.20",

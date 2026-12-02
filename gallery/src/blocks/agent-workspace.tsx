@@ -54,6 +54,7 @@ import {
   XIcon,
   ZapIcon,
 } from "@/components/icons";
+import { Kbd } from "@/components/kbd";
 import { Menu, MenuItem } from "@/components/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { RollingNumber } from "@/components/rolling-number";
@@ -818,6 +819,69 @@ const CAP_WEEK = 900;
 const TURN_TOKENS = 10;
 const WORD_MS = 24;
 
+/* ---------- Tasteful Flat color accents & keyboard shortcut map ---------- */
+
+const REVIEW_TINT: Record<ReviewKind, string> = {
+  diff: "bg-data-violet-tint text-data-violet-text",
+  issue: "bg-data-blue-tint text-data-blue-text",
+  email: "bg-data-rose-tint text-data-rose-text",
+  automation: "bg-data-amber-tint text-data-amber-text",
+};
+
+const BRAND_TINT: Record<ToolBrand, string> = {
+  figma: "bg-data-rose-tint text-data-rose-text",
+  github: "bg-data-violet-tint text-data-violet-text",
+  linear: "bg-data-blue-tint text-data-blue-text",
+  notion: "bg-data-amber-tint text-data-amber-text",
+  slack: "bg-data-teal-tint text-data-teal-text",
+  postgres: "bg-data-blue-tint text-data-blue-text",
+  terminal: "bg-surface-2 text-fg",
+  browser: "bg-data-teal-tint text-data-teal-text",
+};
+
+const WORKER_TONE: Record<string, { bar: string; chip: string }> = {
+  "w-ui": { bar: "bg-data-violet", chip: "bg-data-violet-tint text-data-violet-text" },
+  "w-qa": { bar: "bg-data-teal", chip: "bg-data-teal-tint text-data-teal-text" },
+  "w-docs": { bar: "bg-data-amber", chip: "bg-data-amber-tint text-data-amber-text" },
+};
+
+const SHORTCUT_GROUPS = [
+  {
+    heading: "Navigate",
+    items: [
+      { keys: ["1"], label: "Home queue" },
+      { keys: ["2"], label: "Activity & workers" },
+      { keys: ["3"], label: "Automations" },
+      { keys: ["4"], label: "Connectors & usage" },
+      { keys: ["J", "K"], label: "Next / previous item" },
+    ],
+  },
+  {
+    heading: "Actions",
+    items: [
+      { keys: ["⌘K"], label: "Command menu" },
+      { keys: ["S"], label: "Run or stop sweep" },
+      { keys: ["C"], label: "Start new chat" },
+      { keys: ["I"], label: "Context & memory" },
+      { keys: ["?"], label: "Toggle shortcuts" },
+    ],
+  },
+] as const;
+
+/* Pure 2D Flat geometric confetti tiles (zero round dots, semantic data hues) */
+const CONFETTI_PIECES = [
+  { x: -120, y: -96, r: -38, color: "bg-data-violet", shape: "h-1.5 w-3.5 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: -72, y: -130, r: 24, color: "bg-data-blue", shape: "size-2 rounded-none" },
+  { x: -24, y: -144, r: -18, color: "bg-data-teal", shape: "h-1.5 w-3 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: 26, y: -138, r: 42, color: "bg-data-amber", shape: "size-2 rounded-none" },
+  { x: 78, y: -124, r: -26, color: "bg-data-rose", shape: "h-1.5 w-3.5 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: 126, y: -88, r: 34, color: "bg-data-violet", shape: "size-2 rounded-none" },
+  { x: -96, y: -56, r: 52, color: "bg-data-teal", shape: "size-2 rounded-none" },
+  { x: 96, y: -52, r: -48, color: "bg-data-blue", shape: "h-1.5 w-3 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: -46, y: -88, r: 16, color: "bg-data-rose", shape: "h-1.5 w-3 rounded-[calc(var(--radius-surface)-12px)]" },
+  { x: 48, y: -84, r: -22, color: "bg-data-amber", shape: "h-1.5 w-3.5 rounded-[calc(var(--radius-surface)-12px)]" },
+] as const;
+
 /* ---------- Helpers ---------- */
 
 function SourceMark({ source }: { source: ReviewItem["source"] }) {
@@ -917,6 +981,8 @@ function WorkspaceInner({
   const [newRuleText, setNewRuleText] = useState("");
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdOpenedBy, setCmdOpenedBy] = useState<"keyboard" | "pointer">("keyboard");
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [celebrateTick, setCelebrateTick] = useState(0);
 
   const [threads, setThreads] = useState<Thread[]>(INITIAL_THREADS);
   const [prompt, setPrompt] = useState("");
@@ -931,6 +997,7 @@ function WorkspaceInner({
   const newRuleInputId = useId();
 
   useCommandShortcut(() => {
+    setShortcutsOpen(false);
     setCmdOpenedBy("keyboard");
     setCmdOpen((open) => !open);
   });
@@ -1374,6 +1441,7 @@ function WorkspaceInner({
       updateReview("shapes-diff", (r) => ({ ...r, status: "done", snoozeUntil: undefined }));
       setThreads((all) => all.map((t) => (t.id === "shapes-2d" ? { ...t, applied: true } : t)));
       setTurnsSent((n) => n + 1);
+      setCelebrateTick((n) => n + 1);
       logActivity({
         id: "pr-188-lifecycle",
         title: "Merged PR #188 into main",
@@ -1589,6 +1657,7 @@ function WorkspaceInner({
           ),
         );
         setTurnsSent((n) => n + 1);
+        setCelebrateTick((n) => n + 1);
         toast({ title: "Release 0.6 published · PR #189 merged" });
       }, 3400),
     );
@@ -2076,22 +2145,24 @@ function WorkspaceInner({
             disabled: waitingActivities.length === 0,
           },
           { id: "act-workers", label: "Run 3 parallel workers on flat-agent-os", icon: <PlayIcon size={15} /> },
-          { id: "act-chat", label: "Start new chat", icon: <PlusIcon size={15} />, shortcut: "N" },
+          { id: "act-chat", label: "Start new chat", icon: <PlusIcon size={15} />, shortcut: "C" },
           {
             id: "act-context",
             label: contextOpen ? "Close Context & memory panel" : "Open Context & memory panel",
             icon: <SlidersIcon size={15} />,
+            shortcut: "I",
           },
+          { id: "act-shortcuts", label: "Show keyboard shortcuts", icon: <SlidersIcon size={15} />, shortcut: "?" },
         ],
       },
       {
         id: "views",
         heading: "Workspace",
         items: [
-          { id: "nav-home", label: "Home queue", icon: <HomeIcon size={15} /> },
-          { id: "nav-activity", label: "Activity & process runs", icon: <ActivityIcon size={15} /> },
-          { id: "nav-automations", label: "Automations & autonomy", icon: <ZapIcon size={15} /> },
-          { id: "nav-connectors", label: "Connectors & usage", icon: <LayersIcon size={15} /> },
+          { id: "nav-home", label: "Home queue", icon: <HomeIcon size={15} />, shortcut: "1" },
+          { id: "nav-activity", label: "Activity & process runs", icon: <ActivityIcon size={15} />, shortcut: "2" },
+          { id: "nav-automations", label: "Automations & autonomy", icon: <ZapIcon size={15} />, shortcut: "3" },
+          { id: "nav-connectors", label: "Connectors & usage", icon: <LayersIcon size={15} />, shortcut: "4" },
         ],
       },
       {
@@ -2125,6 +2196,8 @@ function WorkspaceInner({
       startNewChat();
     } else if (item.id === "act-context") {
       setContextOpen((v) => !v);
+    } else if (item.id === "act-shortcuts") {
+      setShortcutsOpen(true);
     } else if (item.id === "nav-home") {
       setView({ kind: "home" });
     } else if (item.id === "nav-activity") {
@@ -2138,6 +2211,97 @@ function WorkspaceInner({
     }
   };
 
+  /* Global keyboard-first studio navigation (ignored while typing in fields or when CommandMenu is open) */
+  const shortcutRef = useRef({
+    cmdOpen,
+    shortcutsOpen,
+    contextOpen,
+    sweeping,
+    viewKind: view.kind,
+    reviews,
+    activeReviewId,
+    startSweep,
+    stopSweep,
+    startNewChat,
+    focusReviewCard,
+  });
+  shortcutRef.current = {
+    cmdOpen,
+    shortcutsOpen,
+    contextOpen,
+    sweeping,
+    viewKind: view.kind,
+    reviews,
+    activeReviewId,
+    startSweep,
+    stopSweep,
+    startNewChat,
+    focusReviewCard,
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable)) return;
+
+      const s = shortcutRef.current;
+      if (e.key === "Escape") {
+        if (s.shortcutsOpen) {
+          e.preventDefault();
+          setShortcutsOpen(false);
+        } else if (s.contextOpen) {
+          e.preventDefault();
+          setContextOpen(false);
+        }
+        return;
+      }
+      if (s.cmdOpen) return;
+
+      if (e.key === "?") {
+        e.preventDefault();
+        setShortcutsOpen((open) => !open);
+        return;
+      }
+      if (s.shortcutsOpen) return;
+
+      const lower = e.key.toLowerCase();
+      if (lower === "1") {
+        e.preventDefault();
+        setView({ kind: "home" });
+      } else if (lower === "2") {
+        e.preventDefault();
+        setView({ kind: "activity" });
+      } else if (lower === "3") {
+        e.preventDefault();
+        setView({ kind: "automations" });
+      } else if (lower === "4") {
+        e.preventDefault();
+        setView({ kind: "connectors" });
+      } else if (lower === "s") {
+        e.preventDefault();
+        if (s.sweeping) s.stopSweep();
+        else s.startSweep();
+      } else if (lower === "c") {
+        e.preventDefault();
+        s.startNewChat();
+      } else if (lower === "i") {
+        e.preventDefault();
+        setContextOpen((open) => !open);
+      } else if ((lower === "j" || lower === "k") && s.viewKind === "home") {
+        const list = s.reviews.filter((r) => r.status === "pending");
+        if (list.length === 0) return;
+        e.preventDefault();
+        const cur = list.findIndex((r) => r.id === s.activeReviewId);
+        const delta = lower === "j" ? 1 : -1;
+        const nextIdx = cur === -1 ? 0 : (cur + delta + list.length) % list.length;
+        s.focusReviewCard(list[nextIdx]!.id);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const Heading = headingAs;
   const canSend = threadRunning || prompt.trim().length > 0;
 
@@ -2149,6 +2313,8 @@ function WorkspaceInner({
         className
       }
     >
+      <FlatConfetti tick={celebrateTick} />
+
       <CommandMenu
         open={cmdOpen}
         onOpenChange={setCmdOpen}
@@ -2156,6 +2322,8 @@ function WorkspaceInner({
         onSelect={handleCommandSelect}
         openedBy={cmdOpenedBy}
       />
+
+      <ShortcutsSheet open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
 
       {/* Desktop edge-to-edge whisper-soft sidebar */}
       {sidebarOpen && (
@@ -2202,6 +2370,13 @@ function WorkspaceInner({
                       : waitingActivities.length > 0
                         ? `${waitingActivities.length} waiting`
                         : String(activities.length)
+                  }
+                  metaTone={
+                    runningActivities.length > 0 || workersRunning
+                      ? "blue"
+                      : waitingActivities.length > 0
+                        ? "amber"
+                        : "muted"
                   }
                   onClick={() => setView({ kind: "activity" })}
                 />
@@ -2265,6 +2440,7 @@ function WorkspaceInner({
                       active={view.kind === "thread" && view.id === t.id}
                       label={t.title}
                       meta={t.turns.some((turn) => turn.live) ? "Working" : undefined}
+                      metaTone={t.turns.some((turn) => turn.live) ? "blue" : "muted"}
                       onClick={() => setView({ kind: "thread", id: t.id })}
                     />
                   </li>
@@ -2273,7 +2449,15 @@ function WorkspaceInner({
             </div>
           </nav>
 
-          <div className="mt-auto border-t border-line px-3 py-2.5">
+          <div className="mt-auto grid gap-0.5 border-t border-line px-3 py-2.5">
+            <button
+              type="button"
+              onClick={() => setShortcutsOpen(true)}
+              className="litt-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1.5 text-left text-caption transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              <span className="truncate font-normal text-fg-muted">Shortcuts</span>
+              <Kbd>?</Kbd>
+            </button>
             <button
               type="button"
               onClick={() => setView({ kind: "connectors" })}
@@ -2339,7 +2523,7 @@ function WorkspaceInner({
                 <ActivityIcon size={14} />
                 <span>Activity</span>
                 {waitingActivities.length > 0 && (
-                  <span className="text-caption tabular-nums text-fg-subtle">{waitingActivities.length}</span>
+                  <span className="text-caption font-title tabular-nums text-data-amber-text">{waitingActivities.length}</span>
                 )}
               </button>
 
@@ -2388,11 +2572,11 @@ function WorkspaceInner({
                 setCmdOpen(true);
               }}
               aria-label="Open quick dispatch command menu"
-              className="litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <SearchIcon size={12} className="shrink-0" />
               <span className="hidden sm:inline">Command</span>
-              <span className="font-mono text-caption font-normal text-fg-subtle">⌘K</span>
+              <Kbd>⌘K</Kbd>
             </button>
 
             <button
@@ -2562,14 +2746,18 @@ function WorkspaceInner({
                           <span
                             aria-hidden="true"
                             className={
-                              "grid size-4 shrink-0 place-items-center " +
-                              (isDone ? "text-fg" : isActive ? "text-fg" : "text-fg-subtle")
+                              "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-12px)] transition-transform duration-(--dur-instant) ease-litt " +
+                              (isDone
+                                ? "bg-data-teal-tint text-data-teal-text"
+                                : isSnoozed || isDismissed
+                                  ? "bg-surface-2 text-fg-subtle"
+                                  : REVIEW_TINT[item.kind] + (isActive ? " scale-105" : ""))
                             }
                           >
                             {isDone ? (
-                              <CheckIcon size={14} />
+                              <CheckIcon size={13} />
                             ) : isSnoozed ? (
-                              <ClockIcon size={14} />
+                              <ClockIcon size={13} />
                             ) : (
                               <SourceMark source={item.source} />
                             )}
@@ -2623,6 +2811,24 @@ function WorkspaceInner({
                     </button>
                   </div>
                 )}
+
+                {/* Quiet keyboard-first hint row */}
+                <div className="mt-6 hidden flex-wrap items-center gap-2 text-caption text-fg-subtle lg:flex">
+                  <span className="inline-flex items-center gap-1">
+                    <Kbd>J</Kbd>
+                    <Kbd>K</Kbd>
+                    <span className="ml-0.5">navigate</span>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={() => setShortcutsOpen(true)}
+                    className="inline-flex cursor-pointer items-center gap-1.5 transition-colors duration-(--dur-instant) ease-litt hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
+                  >
+                    <Kbd>?</Kbd>
+                    <span>shortcuts</span>
+                  </button>
+                </div>
               </section>
 
               {/* Right column: crisp pure-white hairline review cards */}
@@ -2682,8 +2888,16 @@ function WorkspaceInner({
                           }
                         >
                           <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                            <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center text-fg-muted">
-                              {isPrCard && prStage === "merged" ? <CheckIcon size={14} className="text-fg" /> : <SourceMark source={item.source} />}
+                            <span
+                              aria-hidden="true"
+                              className={
+                                "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-12px)] " +
+                                (isPrCard && prStage === "merged"
+                                  ? "bg-data-teal-tint text-data-teal-text"
+                                  : REVIEW_TINT[item.kind])
+                              }
+                            >
+                              {isPrCard && prStage === "merged" ? <CheckIcon size={13} /> : <SourceMark source={item.source} />}
                             </span>
                             <p className="min-w-0 flex-1 truncate text-small font-title text-fg">{item.title}</p>
                           </div>
@@ -2692,7 +2906,11 @@ function WorkspaceInner({
                             <span
                               className={
                                 "hidden text-caption sm:inline " +
-                                (isPrCard && (prStage === "ready" || prStage === "merged") ? "font-title text-fg" : "text-fg-subtle")
+                                (isPrCard && prStage === "merged"
+                                  ? "font-title text-success"
+                                  : isPrCard && prStage === "ready"
+                                    ? "font-title text-data-violet-text"
+                                    : "text-fg-subtle")
                               }
                             >
                               {headerTag}
@@ -2916,7 +3134,7 @@ function WorkspaceInner({
                     className="grid min-h-72 place-items-center rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 p-10 text-center"
                   >
                     <div className="grid max-w-[34ch] justify-items-center gap-3">
-                      <span className="grid size-10 place-items-center rounded-pill bg-surface-2 text-fg">
+                      <span className="grid size-10 place-items-center rounded-[calc(var(--radius-surface)-8px)] bg-data-teal-tint text-data-teal-text">
                         <CheckIcon size={18} />
                       </span>
                       <p className="text-body font-title text-fg">Everything is clear</p>
@@ -3321,15 +3539,17 @@ function WorkspaceInner({
                       className="min-w-0"
                       label={
                         <span className="flex min-w-0 flex-1 items-center gap-3.5">
-                          <span
+                          <motion.span
                             aria-hidden="true"
+                            animate={reduced ? undefined : { scale: on ? 1 : 0.96 }}
+                            transition={enter}
                             className={
-                              "grid size-9 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 transition-colors duration-(--dur-instant) ease-litt " +
-                              (on ? "text-fg" : "text-fg-subtle")
+                              "grid size-9 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] transition-colors duration-(--dur-instant) ease-litt " +
+                              (on ? BRAND_TINT[item.brand] : "border border-line bg-surface-1 text-fg-subtle")
                             }
                           >
                             <ToolLogo brand={item.brand} />
-                          </span>
+                          </motion.span>
                           <span className="grid min-w-0 flex-1 gap-0.5">
                             <span className="truncate text-small font-title text-fg">{item.name}</span>
                             <span className="truncate text-caption font-normal text-fg-muted">{item.scope}</span>
@@ -3562,12 +3782,14 @@ function SidebarRow({
   icon,
   label,
   meta,
+  metaTone = "muted",
   onClick,
 }: {
   active: boolean;
   icon?: ReactNode;
   label: string;
   meta?: string;
+  metaTone?: "muted" | "amber" | "blue";
   onClick: () => void;
 }) {
   return (
@@ -3586,7 +3808,20 @@ function SidebarRow({
         </span>
       )}
       <span className="min-w-0 flex-1 truncate text-small">{label}</span>
-      {meta && <span className="shrink-0 text-caption font-normal tabular-nums text-fg-subtle">{meta}</span>}
+      {meta && (
+        <span
+          className={
+            "shrink-0 text-caption tabular-nums " +
+            (metaTone === "amber"
+              ? "font-title text-data-amber-text"
+              : metaTone === "blue"
+                ? "font-title text-data-blue-text"
+                : "font-normal text-fg-subtle")
+          }
+        >
+          {meta}
+        </span>
+      )}
     </button>
   );
 }
@@ -3655,13 +3890,13 @@ function DiffCardBody({
                   {dir && <span className="hidden min-w-0 truncate font-mono text-caption font-normal text-fg-subtle sm:inline">{dir}</span>}
                 </span>
                 {patchNote && (
-                  <span className="hidden shrink-0 rounded-[calc(var(--radius-surface)-12px)] bg-surface-2 px-1.5 py-0.5 text-caption font-title text-fg sm:inline">
+                  <span className="hidden shrink-0 rounded-[calc(var(--radius-surface)-12px)] bg-data-teal-tint px-1.5 py-0.5 text-caption font-title text-data-teal-text sm:inline">
                     Patched
                   </span>
                 )}
                 <span className="flex shrink-0 items-baseline gap-1.5 font-mono text-caption tabular-nums">
-                  <span className="font-title text-fg">+{file.added}</span>
-                  <span className="font-normal text-fg-muted">−{file.removed}</span>
+                  <span className="font-title text-success">+{file.added}</span>
+                  <span className="font-normal text-danger">−{file.removed}</span>
                 </span>
                 <span
                   aria-hidden="true"
@@ -3705,7 +3940,17 @@ function DiffCardBody({
                                       : "text-fg-muted")
                                 }
                               >
-                                <span aria-hidden="true" className="w-3 shrink-0 select-none">
+                                <span
+                                  aria-hidden="true"
+                                  className={
+                                    "w-3 shrink-0 select-none " +
+                                    (line.type === "add"
+                                      ? "font-title text-success"
+                                      : line.type === "del"
+                                        ? "text-danger"
+                                        : "text-fg-subtle")
+                                  }
+                                >
                                   {line.type === "add" ? "+" : line.type === "del" ? "-" : " "}
                                 </span>
                                 <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">{line.text}</span>
@@ -3725,7 +3970,17 @@ function DiffCardBody({
                                       : "text-fg-muted")
                                 }
                               >
-                                <span aria-hidden="true" className="w-3 shrink-0 select-none">
+                                <span
+                                  aria-hidden="true"
+                                  className={
+                                    "w-3 shrink-0 select-none " +
+                                    (line.type === "add"
+                                      ? "font-title text-success"
+                                      : line.type === "del"
+                                        ? "text-danger"
+                                        : "text-fg-subtle")
+                                  }
+                                >
                                   {line.type === "add" ? "+" : line.type === "del" ? "-" : " "}
                                 </span>
                                 <span className="min-w-0 whitespace-pre-wrap break-words">{line.text}</span>
@@ -4105,9 +4360,11 @@ function CommandTrace({ label, commands }: { label?: string; commands: CommandRu
                     "shrink-0 text-caption " +
                     (run.status === "failed"
                       ? "font-title text-danger"
-                      : run.status === "running" || run.status === "waiting"
-                        ? "font-title text-fg"
-                        : "font-normal text-fg-muted")
+                      : run.status === "running"
+                        ? "font-title text-data-blue-text"
+                        : run.status === "waiting"
+                          ? "font-title text-data-amber-text"
+                          : "font-title text-success")
                   }
                 >
                   {statusLabel}
@@ -4184,7 +4441,7 @@ function PullRequestCardBody({
       <div className="grid min-w-0 gap-4">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-4 py-3.5">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-7 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] bg-fg text-surface-1">
+            <span className="grid size-7 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] bg-data-teal-tint text-data-teal-text">
               <CheckIcon size={14} />
             </span>
             <div className="grid min-w-0 gap-0.5">
@@ -4194,7 +4451,7 @@ function PullRequestCardBody({
               </p>
             </div>
           </div>
-          <span className="shrink-0 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 py-0.5 font-mono text-caption text-fg">
+          <span className="shrink-0 rounded-[calc(var(--radius-surface)-12px)] bg-data-teal-tint px-2 py-0.5 font-mono text-caption font-title text-data-teal-text">
             2d679ae
           </span>
         </div>
@@ -4223,7 +4480,7 @@ function PullRequestCardBody({
       {/* Branch summary line */}
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
         <span className="flex min-w-0 items-center gap-1.5 font-mono text-caption text-fg">
-          <GitBranchIcon size={13} className="shrink-0 text-fg-muted" />
+          <GitBranchIcon size={13} className="shrink-0 text-data-violet-text" />
           <span className="truncate">flat-agent-shapes</span>
           <span aria-hidden="true" className="text-fg-subtle">
             →
@@ -4232,8 +4489,8 @@ function PullRequestCardBody({
         </span>
         <span className="flex shrink-0 items-baseline gap-2 font-mono text-caption tabular-nums">
           <span className="text-fg-muted">{files.length} files</span>
-          <span className="font-title text-fg">+{totalAdded}</span>
-          <span className="text-fg-muted">−{totalRemoved}</span>
+          <span className="font-title text-success">+{totalAdded}</span>
+          <span className="text-danger">−{totalRemoved}</span>
         </span>
       </div>
 
@@ -4304,7 +4561,7 @@ function PullRequestCardBody({
             className="grid min-w-0 gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 p-4"
           >
             <div className="flex items-center gap-2 text-small font-title text-fg">
-              <ShieldIcon size={14} className="shrink-0" />
+              <ShieldIcon size={14} className="shrink-0 text-data-amber-text" />
               <span>Confirm squash &amp; merge into main</span>
             </div>
             <div className="overflow-x-auto rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 py-2 font-mono text-caption text-fg">
@@ -4402,10 +4659,16 @@ function ActivityTaskCard({
           <span
             aria-hidden="true"
             className={
-              "grid size-8 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line " +
-              (task.status === "waiting" || task.status === "running"
-                ? "bg-fg text-surface-1"
-                : "bg-surface-2 text-fg-muted")
+              "grid size-8 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] " +
+              (task.status === "waiting"
+                ? "bg-data-amber-tint text-data-amber-text"
+                : task.status === "running"
+                  ? "bg-data-blue-tint text-data-blue-text"
+                  : task.status === "denied"
+                    ? "bg-surface-2 text-danger"
+                    : task.tools[0]
+                      ? BRAND_TINT[task.tools[0]]
+                      : "bg-data-teal-tint text-data-teal-text")
             }
           >
             {task.status === "waiting" ? (
@@ -4430,9 +4693,11 @@ function ActivityTaskCard({
               "text-caption " +
               (task.status === "denied"
                 ? "font-title text-danger"
-                : task.status === "waiting" || task.status === "running"
-                  ? "font-title text-fg"
-                  : "font-normal text-fg-muted")
+                : task.status === "waiting"
+                  ? "font-title text-data-amber-text"
+                  : task.status === "running"
+                    ? "font-title text-data-blue-text"
+                    : "font-title text-success")
             }
           >
             {statusWord}
@@ -4484,7 +4749,7 @@ function ActivityTaskCard({
             className="grid min-w-0 gap-3 border-t border-line bg-surface-2 px-5 py-4"
           >
             <div className="flex items-center gap-2 text-small font-title text-fg">
-              <ShieldIcon size={14} className="shrink-0" />
+              <ShieldIcon size={14} className="shrink-0 text-data-amber-text" />
               <span>{task.approval.title}</span>
             </div>
             <div className="overflow-x-auto rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 py-2 font-mono text-caption text-fg">
@@ -4612,6 +4877,7 @@ function ParallelWorkersPanel({
       <div className="grid min-w-0 divide-y divide-line">
         {workers.map((worker) => {
           const isSteering = steeringId === worker.id;
+          const tone = WORKER_TONE[worker.id] ?? { bar: "bg-fg", chip: "bg-surface-2 text-fg-muted" };
           const statusLabel =
             worker.status === "running"
               ? `${worker.progress}%`
@@ -4633,7 +4899,7 @@ function ParallelWorkersPanel({
                         aria-hidden="true"
                         className={
                           "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] " +
-                          (worker.status === "done" ? "bg-fg text-surface-1" : "bg-surface-2 text-fg-muted")
+                          (worker.status === "done" ? "bg-data-teal-tint text-data-teal-text" : tone.chip)
                         }
                       >
                         {worker.status === "done" ? <CheckIcon size={12} /> : <GitBranchIcon size={12} />}
@@ -4650,9 +4916,11 @@ function ParallelWorkersPanel({
                       "text-caption tabular-nums " +
                       (worker.status === "stopped"
                         ? "font-title text-danger"
-                        : worker.status === "running" || worker.status === "done"
-                          ? "font-title text-fg"
-                          : "font-normal text-fg-subtle")
+                        : worker.status === "done"
+                          ? "font-title text-success"
+                          : worker.status === "running"
+                            ? "font-title text-fg"
+                            : "font-normal text-fg-subtle")
                     }
                   >
                     {statusLabel}
@@ -4692,7 +4960,7 @@ function ParallelWorkersPanel({
                     initial={reduced ? false : { clipPath: "inset(0 100% 0 0 round 999px)" }}
                     animate={{ clipPath: `inset(0 ${(100 - Math.max(4, worker.progress)).toFixed(1)}% 0 0 round 999px)` }}
                     transition={enter}
-                    className="block size-full bg-fg"
+                    className={"block size-full " + tone.bar}
                   />
                 </div>
               )}
@@ -4735,5 +5003,114 @@ function ParallelWorkersPanel({
         })}
       </div>
     </section>
+  );
+}
+
+/* ---------- Keyboard Shortcuts Sheet (? toggle) ---------- */
+
+function ShortcutsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { reduced } = useMotionDial();
+  const enter = useTransition("responsive");
+  const exit = useExit("responsive");
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-50 grid place-items-center p-4">
+          <motion.div
+            key="shortcuts-scrim"
+            aria-hidden="true"
+            initial={reduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1, transition: enter }}
+            exit={reduced ? undefined : { opacity: 0, transition: exit }}
+            onClick={onClose}
+            className="fixed inset-0 bg-[color-mix(in_oklab,var(--canvas)_38%,transparent)]"
+          />
+
+          <motion.div
+            key="shortcuts-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Keyboard shortcuts"
+            initial={reduced ? false : { opacity: 0, y: 10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1, transition: enter }}
+            exit={reduced ? undefined : { opacity: 0, y: 6, scale: 0.98, transition: exit }}
+            className="litt-paper relative z-10 grid w-full max-w-[33rem] overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 text-fg"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-line bg-surface-2 px-5 py-3.5">
+              <div className="grid gap-0.5">
+                <p className="text-small font-title text-fg">Keyboard shortcuts</p>
+                <p className="text-caption text-fg-muted">Toggle anytime with ? or close with Esc</p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close keyboard shortcuts"
+                onClick={onClose}
+                className="litt-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                <XIcon size={14} />
+              </button>
+            </div>
+
+            <div className="grid gap-6 p-5 sm:grid-cols-2">
+              {SHORTCUT_GROUPS.map((group) => (
+                <div key={group.heading} className="grid content-start gap-2.5">
+                  <p className="text-caption font-title text-fg-subtle">{group.heading}</p>
+                  <ul className="grid gap-2">
+                    {group.items.map((item) => (
+                      <li key={item.label} className="flex items-center justify-between gap-3">
+                        <span className="text-caption text-fg">{item.label}</span>
+                        <span className="flex shrink-0 items-center gap-1">
+                          {item.keys.map((k) => (
+                            <Kbd key={k}>{k}</Kbd>
+                          ))}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/* ---------- Pure 2D Flat Geometric Confetti Burst (Merge / Approval celebration) ---------- */
+
+function FlatConfetti({ tick }: { tick: number }) {
+  const { reduced } = useMotionDial();
+  const burst = useTransition("expressive");
+  const [burstKey, setBurstKey] = useState(0);
+
+  useEffect(() => {
+    if (tick === 0 || reduced) return;
+    setBurstKey(tick);
+    const id = window.setTimeout(() => setBurstKey(0), 900);
+    return () => window.clearTimeout(id);
+  }, [tick, reduced]);
+
+  if (burstKey === 0 || reduced) return null;
+
+  return (
+    <div
+      key={burstKey}
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-x-0 top-[28%] z-50 flex justify-center overflow-visible"
+    >
+      <div className="relative size-0">
+        {CONFETTI_PIECES.map((p, i) => (
+          <motion.span
+            key={i}
+            initial={{ x: 0, y: 0, rotate: 0, opacity: 1, scale: 0.7 }}
+            animate={{ x: p.x, y: p.y, rotate: p.r, opacity: 0, scale: 1 }}
+            transition={burst}
+            className={`absolute block ${p.color} ${p.shape}`}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
