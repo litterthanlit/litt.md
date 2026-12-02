@@ -241,22 +241,22 @@
   color-scheme: light;
 
   --canvas: #ffffff;           /* the page: pure white (v1.5) */
-  --well: #fcfbfa;             /* the ground a part sits on when it is shown on its own, a step off the page */
+  --well: #fafbfd;             /* the ground a part sits on when it is shown on its own, a step off the page */
   --surface-1: #ffffff;
-  --surface-2: #f7f5f3;
-  --surface-3: #efecea;
+  --surface-2: #f3f5f8;
+  --surface-3: #eaeef2;
 
-  --line: #e8e4e1;             /* decorative hairline */
-  --line-strong: #d7d1cc;
-  --line-control: #8c847e;     /* input/checkbox outlines, at least 3:1 */
+  --line: #e2e6eb;             /* decorative hairline */
+  --line-strong: #ced3da;
+  --line-control: #808690;     /* input/checkbox outlines, at least 3:1 */
 
   /* Two inks (v0.12): fg for titles and key values, the grey for all other text.
      --fg-muted (body) carries the same grey as --fg-subtle (metadata) in every theme;
      the two names stay, so a later split is one edit. */
-  --fg: #110f0d;               /* titles, key values */
-  --fg-muted: #6d6661;         /* body */
-  --fg-subtle: #6d6661;        /* supporting, metadata */
-  --fg-disabled: #a49c96;      /* disabled only, exempt from contrast */
+  --fg: #0d1014;               /* titles, key values */
+  --fg-muted: #636871;         /* body */
+  --fg-subtle: #636871;        /* supporting, metadata */
+  --fg-disabled: #999fa9;      /* disabled only, exempt from contrast */
 
   /* Flat's neutrals (data-material="flat", below): each the stone value above at its OKLCH lightness and
      chroma 0 (proposals/flat.md). Check 11 holds them there. */
@@ -719,26 +719,26 @@
      a step darker. Raised: a block sits low
      in its tray, with a contact line under its edge and a soft cast, which tightens while it is pressed; a cap and
      the plate it rides on stand taller and cast up to 3px down. Only raised things cast, never sideways. */
-  --tray: #ece9e6;
-  --tray-shade: inset 0 0 0 1px rgba(17, 15, 13, 0.18), inset 0 1px 2px rgba(17, 15, 13, 0.2);
+  --tray: #f2f4f7;
+  --tray-shade: inset 0 0 0 1px rgba(13, 16, 20, 0.14), inset 0 1px 2px rgba(13, 16, 20, 0.16);
   --cut: #ffffff;
-  --cut-shade: inset 0 1px 2px rgba(17, 15, 13, 0.12);
+  --cut-shade: inset 0 1px 2px rgba(13, 16, 20, 0.11);
   --block: #ffffff;
-  --block-lift: 0 0.5px 1px rgba(17, 15, 13, 0.22), 0 0.5px 3px rgba(17, 15, 13, 0.16);
-  --block-press: 0 0.5px 1px rgba(17, 15, 13, 0.22), 0 0 1.5px rgba(17, 15, 13, 0.12);
-  --key-lift: 0 0.5px 1px rgba(17, 15, 13, 0.22), 0 0.5px 3px rgba(17, 15, 13, 0.16), inset 0 -1px 0 rgba(17, 15, 13, 0.12); /* a key cap: the block's lift and a darker lower edge */
-  --slot: #e6e2de;
-  --slot-shade: inset 0 1px 2px rgba(17, 15, 13, 0.28), inset 0 0 0 1px rgba(17, 15, 13, 0.1), inset 0 -1px 0 rgba(255, 255, 255, 0.8);
-  --slot-fill: #cdc7c2;
-  --slot-fill-shade: inset 0 1px 1.5px rgba(17, 15, 13, 0.22);
-  --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(17, 15, 13, 0.07), 0 1px 1px rgba(17, 15, 13, 0.08), 0 3px 6px -2px rgba(17, 15, 13, 0.16);
+  --block-lift: 0 0.5px 1px rgba(13, 16, 20, 0.2), 0 0.5px 3px rgba(13, 16, 20, 0.14);
+  --block-press: 0 0.5px 1px rgba(13, 16, 20, 0.2), 0 0 1.5px rgba(13, 16, 20, 0.11);
+  --key-lift: 0 0.5px 1px rgba(13, 16, 20, 0.2), 0 0.5px 3px rgba(13, 16, 20, 0.14), inset 0 -1px 0 rgba(13, 16, 20, 0.11); /* a key cap: the block's lift and a darker lower edge */
+  --slot: #e9ecf0;
+  --slot-shade: inset 0 1px 2px rgba(13, 16, 20, 0.24), inset 0 0 0 1px rgba(13, 16, 20, 0.09), inset 0 -1px 0 rgba(255, 255, 255, 0.85);
+  --slot-fill: #c7cdd6;
+  --slot-fill-shade: inset 0 1px 1.5px rgba(13, 16, 20, 0.2);
+  --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(13, 16, 20, 0.07), 0 1px 1px rgba(13, 16, 20, 0.08), 0 3px 6px -2px rgba(13, 16, 20, 0.15);
   --cap: #ffffff;
-  --cap-held: #f4f2f0;
-  --cap-lift: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(17, 15, 13, 0.08), 0 0 0 0.5px rgba(17, 15, 13, 0.24), 0 1px 1px rgba(17, 15, 13, 0.2), 0 3px 5px -1px rgba(17, 15, 13, 0.24);
-  --cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(17, 15, 13, 0.06), 0 0 0 0.5px rgba(17, 15, 13, 0.28), 0 0.5px 1px rgba(17, 15, 13, 0.24), 0 1px 2px rgba(17, 15, 13, 0.14);
-  --cap-grip: rgba(17, 15, 13, 0.24); /* the line down a cap's face */
-  --notch: rgba(17, 15, 13, 0.28);    /* a step mark under a slot */
-  --notch-home: rgba(17, 15, 13, 0.6); /* the default's mark, longer and darker */
+  --cap-held: #eef1f5;
+  --cap-lift: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(13, 16, 20, 0.08), 0 0 0 0.5px rgba(13, 16, 20, 0.22), 0 1px 1px rgba(13, 16, 20, 0.18), 0 3px 5px -1px rgba(13, 16, 20, 0.22);
+  --cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(13, 16, 20, 0.06), 0 0 0 0.5px rgba(13, 16, 20, 0.26), 0 0.5px 1px rgba(13, 16, 20, 0.22), 0 1px 2px rgba(13, 16, 20, 0.13);
+  --cap-grip: rgba(13, 16, 20, 0.24); /* the line down a cap's face */
+  --notch: rgba(13, 16, 20, 0.28);    /* a step mark under a slot */
+  --notch-home: rgba(13, 16, 20, 0.6); /* the default's mark, longer and darker */
 }
 
 /* --------------------------------------------------------------------------
@@ -747,20 +747,20 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --canvas: #0a0908;
-  --well: #11100f;             /* a step off the page: lighter, as dark surfaces rise */
-  --surface-1: #11100f;
-  --surface-2: #191715;
-  --surface-3: #201d1b;
+  --canvas: #08090b;
+  --well: #0e1013;             /* a step off the page: lighter, as dark surfaces rise */
+  --surface-1: #0e1013;
+  --surface-2: #14171b;
+  --surface-3: #1a1e24;
 
-  --line: #282421;
-  --line-strong: #38332f;
-  --line-control: #6e6762;
+  --line: #21252c;
+  --line-strong: #2f343d;
+  --line-control: #626872;
 
-  --fg: #f9f8f7;
-  --fg-muted: #cec4bd;
-  --fg-subtle: #cec4bd;
-  --fg-disabled: #6b645f;
+  --fg: #f7f8fa;
+  --fg-muted: #c2c7d0;
+  --fg-subtle: #c2c7d0;
+  --fg-disabled: #5f656f;
 
   /* Flat's neutrals (data-material="flat", below): each the stone value above at its OKLCH lightness and
      chroma 0 (proposals/flat.md). Check 11 holds them there. */
@@ -1168,21 +1168,21 @@
   --light-strength: 22%;
   --glow-strength: 40%;
   --grain-opacity: 0.04;
-  --tray: #070606;
+  --tray: #060709;
   --tray-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 2px rgba(0, 0, 0, 0.8);
-  --cut: #0d0c0b;
+  --cut: #0c0e11;
   --cut-shade: inset 0 1px 2px rgba(0, 0, 0, 0.8);
-  --block: #2a2725;
+  --block: #242830;
   --block-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0.5px 3px rgba(0, 0, 0, 0.55);
   --block-press: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0 1.5px rgba(0, 0, 0, 0.5);
   --key-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0.5px 3px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.35); /* a key cap: the block's lift and a darker lower edge */
-  --slot: #0b0a09;
+  --slot: #0a0c0f;
   --slot-shade: inset 0 1px 2px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.07);
-  --slot-fill: #3a3633;
+  --slot-fill: #323842;
   --slot-fill-shade: inset 0 1px 1.5px rgba(0, 0, 0, 0.55);
   --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(0, 0, 0, 0.6), 0 3px 6px -2px rgba(0, 0, 0, 0.7);
-  --cap: #45403c;
-  --cap-held: #3b3734;
+  --cap: #3d434e;
+  --cap-held: #333942;
   --cap-lift: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.7), 0 1px 1px rgba(0, 0, 0, 0.7), 0 3px 5px -1px rgba(0, 0, 0, 0.7);
   --cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.75), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.5);
   --cap-grip: rgba(0, 0, 0, 0.5);
@@ -1197,20 +1197,20 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --canvas: #0a0908;
-    --well: #11100f;             /* a step off the page: lighter, as dark surfaces rise */
-    --surface-1: #11100f;
-    --surface-2: #191715;
-    --surface-3: #201d1b;
+    --canvas: #08090b;
+    --well: #0e1013;             /* a step off the page: lighter, as dark surfaces rise */
+    --surface-1: #0e1013;
+    --surface-2: #14171b;
+    --surface-3: #1a1e24;
 
-    --line: #282421;
-    --line-strong: #38332f;
-    --line-control: #6e6762;
+    --line: #21252c;
+    --line-strong: #2f343d;
+    --line-control: #626872;
 
-    --fg: #f9f8f7;
-    --fg-muted: #cec4bd;
-    --fg-subtle: #cec4bd;
-    --fg-disabled: #6b645f;
+    --fg: #f7f8fa;
+    --fg-muted: #c2c7d0;
+    --fg-subtle: #c2c7d0;
+    --fg-disabled: #5f656f;
 
     /* Flat's neutrals (data-material="flat", below): each the stone value above at its OKLCH lightness and
        chroma 0 (proposals/flat.md). Check 11 holds them there. */
@@ -1618,21 +1618,21 @@
     --light-strength: 22%;
     --glow-strength: 40%;
     --grain-opacity: 0.04;
-    --tray: #070606;
+    --tray: #060709;
     --tray-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 2px rgba(0, 0, 0, 0.8);
-    --cut: #0d0c0b;
+    --cut: #0c0e11;
     --cut-shade: inset 0 1px 2px rgba(0, 0, 0, 0.8);
-    --block: #2a2725;
+    --block: #242830;
     --block-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0.5px 3px rgba(0, 0, 0, 0.55);
     --block-press: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0 1.5px rgba(0, 0, 0, 0.5);
     --key-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0.5px 3px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.35); /* a key cap: the block's lift and a darker lower edge */
-    --slot: #0b0a09;
+    --slot: #0a0c0f;
     --slot-shade: inset 0 1px 2px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.07);
-    --slot-fill: #3a3633;
+    --slot-fill: #323842;
     --slot-fill-shade: inset 0 1px 1.5px rgba(0, 0, 0, 0.55);
     --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(0, 0, 0, 0.6), 0 3px 6px -2px rgba(0, 0, 0, 0.7);
-    --cap: #45403c;
-    --cap-held: #3b3734;
+    --cap: #3d434e;
+    --cap-held: #333942;
     --cap-lift: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.7), 0 1px 1px rgba(0, 0, 0, 0.7), 0 3px 5px -1px rgba(0, 0, 0, 0.7);
     --cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.75), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.5);
     --cap-grip: rgba(0, 0, 0, 0.5);

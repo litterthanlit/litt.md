@@ -61,6 +61,11 @@ function Lead({ material, here, sub = "" }: { material: Material; here: Here; su
           Workspace
         </a>
       )}
+      {material === "press" && (
+        <a href="#press/press-agent-workspace" aria-current={here === "page" && sub === "press-agent-workspace" ? "page" : undefined} className={LINK}>
+          Workspace
+        </a>
+      )}
       <a href={`#${material}/about`} aria-current={here === "about" ? "page" : undefined} className={LINK}>
         About
       </a>
@@ -159,11 +164,13 @@ export function WorldSite({ material }: { material: Material }) {
       </section>
     );
 
-  const fullApp = material === "flat" && here === "page" && sub === "agent-workspace";
+  const fullApp =
+    (material === "flat" && here === "page" && sub === "agent-workspace") ||
+    (material === "press" && here === "page" && sub === "press-agent-workspace");
 
   if (fullApp) {
     return (
-      <div data-world={material} className="min-h-dvh w-full bg-surface-1 text-fg">
+      <div data-world={material} className={"min-h-dvh w-full text-fg " + (material === "press" ? "bg-canvas" : "bg-surface-1")}>
         <main ref={main} id="main" tabIndex={-1} className="min-h-dvh min-w-0 outline-none">
           <WorldContext.Provider value={material}>
             <SoundProvider muted={muted}>{body}</SoundProvider>
