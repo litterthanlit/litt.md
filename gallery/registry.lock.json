@@ -16,7 +16,7 @@
     },
     "activity-timeline": {
       "version": "2026.12.05",
-      "hash": "38f9425b25856036"
+      "hash": "a08d3e548a4205f4"
     },
     "agent": {
       "version": "2026.11.08",
@@ -656,7 +656,7 @@
     },
     "flat-activity-timeline": {
       "version": "2026.12.05",
-      "hash": "38f9425b25856036"
+      "hash": "a08d3e548a4205f4"
     },
     "flat-agent-diff": {
       "version": "2026.11.29",
