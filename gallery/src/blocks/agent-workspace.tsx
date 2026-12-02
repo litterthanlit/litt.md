@@ -1404,22 +1404,20 @@ function SlackCardBody({ item, onBodyChange }: { item: ReviewItem; onBodyChange:
 
 function AutomationCardBody({ item }: { item: ReviewItem }) {
   return (
-    <dl className="grid min-w-0 gap-2.5 rounded-[calc(var(--radius-surface)-4px)] bg-surface-2 p-4 text-small">
-      <div className="grid min-w-0 gap-0.5">
+    <dl className="grid min-w-0 grid-cols-1 gap-2.5 rounded-[calc(var(--radius-surface)-4px)] bg-surface-2 p-4 text-small sm:grid-cols-2">
+      <div className="grid min-w-0 gap-0.5 sm:col-span-2">
         <dt className="text-caption font-normal text-fg-muted">Name</dt>
         <dd className="font-title text-fg">{item.autoName}</dd>
       </div>
-      <div className="grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-2">
-        <div className="grid min-w-0 gap-0.5">
-          <dt className="text-caption font-normal text-fg-muted">Schedule</dt>
-          <dd className="text-fg">{item.autoSchedule}</dd>
-        </div>
-        <div className="grid min-w-0 gap-0.5">
-          <dt className="text-caption font-normal text-fg-muted">Sources</dt>
-          <dd className="text-fg">{item.autoSources}</dd>
-        </div>
+      <div className="grid min-w-0 gap-0.5">
+        <dt className="text-caption font-normal text-fg-muted">Schedule</dt>
+        <dd className="text-fg">{item.autoSchedule}</dd>
       </div>
       <div className="grid min-w-0 gap-0.5">
+        <dt className="text-caption font-normal text-fg-muted">Sources</dt>
+        <dd className="text-fg">{item.autoSources}</dd>
+      </div>
+      <div className="grid min-w-0 gap-0.5 sm:col-span-2">
         <dt className="text-caption font-normal text-fg-muted">Prompt</dt>
         <dd className="leading-relaxed text-fg">{item.autoPrompt}</dd>
       </div>
