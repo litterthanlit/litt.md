@@ -14,6 +14,7 @@ import { CustomizeProvider, useCustomize, type ThemeChoice } from "./customize-s
 import { NavPreview } from "./nav-preview";
 import { MenuButton, MobileMenu } from "./mobile-menu";
 import { SearchButton, SearchProvider } from "./search";
+import { WorldSwitcher } from "./world-switcher";
 import { MonitorIcon, MoonIcon, SunIcon } from "@/components/icons";
 
 /* The language canvas (#canvas) is not a page: it takes the whole window, and only loads when asked for. */
@@ -230,6 +231,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
             </span>
           </a>
           <div className="flex items-center gap-1 sm:gap-2">
+            <WorldSwitcher align="end" />
             <SearchButton place="header" />
             <Tooltip content="Source on GitHub">
               <a href={REPO} target="_blank" rel="noreferrer" aria-label="litt.md on GitHub" className={iconLink + " max-sm:hidden"}>

@@ -308,9 +308,53 @@ function CompactDemo() {
   );
 }
 
+const TILE_EVENTS: ActivityEvent[] = [
+  {
+    id: "tile-1",
+    group: "Today",
+    kind: "deploy",
+    title: "Production deploy live",
+    actor: "Vercel · Nick",
+    time: "15:04",
+    status: "shipped",
+    visual: STUDIO_EVENTS[0].visual,
+    sha: "3c1c04e",
+  },
+  {
+    id: "tile-2",
+    group: "Today",
+    kind: "pr",
+    title: "Merged Agent workspace",
+    actor: "Nick · GitHub",
+    time: "15:03",
+    status: "merged",
+    brand: "github",
+    visual: STUDIO_EVENTS[1].visual,
+    sha: "f3423e5",
+  },
+  {
+    id: "tile-3",
+    group: "Today",
+    kind: "release",
+    title: "Figma palette published",
+    actor: "Mara Chen · Figma",
+    time: "13:18",
+    brand: "figma",
+    visual: STUDIO_EVENTS[3].visual,
+  },
+];
+
+function TimelineTile() {
+  return (
+    <div className="w-full">
+      <ActivityTimeline events={TILE_EVENTS} density="compact" />
+    </div>
+  );
+}
+
 export default function ActivityTimelinePage() {
   return (
-    <Page meta={meta} docs={docs}>
+    <Page meta={meta} docs={docs} tile={<TimelineTile />}>
       <Stage
         title="Release & deploy stream"
         tier="expressive"

@@ -11,7 +11,7 @@
  *   only when you open a row, and expressive spring drop-in when new events arrive.
  */
 import { useId, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import {
   CheckIcon,
   ChevronRightIcon,
@@ -465,60 +465,61 @@ export function ActivityTimeline({
   };
 
   return (
-    <section
-      aria-label={title ?? "Activity timeline"}
-      className={
-        "grid w-full min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 text-fg " +
-        className
-      }
-    >
-      {(title || (filterable && presentKinds.length > 1)) && (
-        <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
-          {title && (
-            <div className="grid min-w-0 gap-0.5">
-              <div className="flex items-baseline gap-2">
-                <h2 className="truncate text-body font-title text-fg">{title}</h2>
-                <span className="shrink-0 text-caption font-title tabular-nums text-fg-subtle">
-                  <RollingNumber value={filtered.length} />
-                </span>
+    <LayoutGroup id={uid}>
+      <section
+        aria-label={title ?? "Activity timeline"}
+        className={
+          "grid w-full min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 text-fg " +
+          className
+        }
+      >
+        {(title || (filterable && presentKinds.length > 1)) && (
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+            {title && (
+              <div className="grid min-w-0 gap-0.5">
+                <div className="flex items-baseline gap-2">
+                  <h2 className="truncate text-body font-title text-fg">{title}</h2>
+                  <span className="shrink-0 text-caption font-title tabular-nums text-fg-subtle">
+                    <RollingNumber value={filtered.length} />
+                  </span>
+                </div>
+                {subtitle && <p className="truncate text-caption text-fg-muted">{subtitle}</p>}
               </div>
-              {subtitle && <p className="truncate text-caption text-fg-muted">{subtitle}</p>}
-            </div>
-          )}
+            )}
 
-          {filterable && presentKinds.length > 1 && (
-            <div role="tablist" aria-label="Filter timeline by kind" className="flex flex-wrap items-center gap-1">
-              {(["all", ...presentKinds] as const).map((tab) => {
-                const active = filter === tab;
-                const label = tab === "all" ? "All" : KIND_LABEL[tab];
-                return (
-                  <button
-                    key={tab}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setFilter(tab)}
-                    className={
-                      "litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-                      (active ? "text-surface-1" : "text-fg-muted hover:text-fg")
-                    }
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId={`${uid}-filter-pill`}
-                        transition={expressive}
-                        aria-hidden="true"
-                        className="absolute inset-0 rounded-[calc(var(--radius-surface)-8px)] bg-fg"
-                      />
-                    )}
-                    <span className="relative z-10">{label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
+            {filterable && presentKinds.length > 1 && (
+              <div role="tablist" aria-label="Filter timeline by kind" className="flex flex-wrap items-center gap-1">
+                {(["all", ...presentKinds] as const).map((tab) => {
+                  const active = filter === tab;
+                  const label = tab === "all" ? "All" : KIND_LABEL[tab];
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setFilter(tab)}
+                      className={
+                        "litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                        (active ? "text-surface-1" : "text-fg-muted hover:text-fg")
+                      }
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId={reduced ? undefined : `${uid}-filter-pill`}
+                          transition={expressive}
+                          aria-hidden="true"
+                          className="absolute inset-0 rounded-[calc(var(--radius-surface)-8px)] bg-fg"
+                        />
+                      )}
+                      <span className="relative z-10">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
 
       {groups.length === 0 ? (
         <div className="grid min-h-36 place-items-center px-6 py-10 text-center">
@@ -668,68 +669,121 @@ export function ActivityTimeline({
                           )}
 
                           {/* Smooth unfolding details drawer underneath */}
-                          <AnimatePresence initial={false}>
-                            {expandable && isOpen && (
-                              <motion.div
-                                key={`${event.id}-detail`}
-                                initial={reduced ? false : { opacity: 0, y: -6, scale: 0.99 }}
-                                animate={{ opacity: 1, y: 0, scale: 1, transition: expressive }}
-                                exit={reduced ? undefined : { opacity: 0, y: -4, scale: 0.99, transition: exit }}
-                                style={{ transformOrigin: "top center" }}
-                              >
-                                <div className="mt-2.5 grid min-w-0 gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-3.5 py-3">
-                                  {event.visual && (
-                                    <DetailVisual
-                                      visual={event.visual}
-                                      onCopyToken={(token) => onCopyRef?.(token, event)}
-                                    />
-                                  )}
+                          {expandable && isOpen && reduced ? (
+                            <div className="mt-2.5 grid min-w-0 gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-3.5 py-3">
+                              {event.visual && (
+                                <DetailVisual
+                                  visual={event.visual}
+                                  onCopyToken={(token) => onCopyRef?.(token, event)}
+                                />
+                              )}
 
-                                  {event.detail && (
-                                    <p className="text-caption leading-relaxed text-fg-muted">{event.detail}</p>
-                                  )}
+                              {event.detail && (
+                                <p className="text-caption leading-relaxed text-fg-muted">{event.detail}</p>
+                              )}
 
-                                  {event.command && (
-                                    <div className="flex min-w-0 items-start gap-2 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2.5 py-1.5 font-mono text-caption text-fg">
-                                      <TerminalIcon size={12} className="mt-0.5 shrink-0 text-fg-subtle" />
-                                      <span className="min-w-0 break-all">{event.command}</span>
-                                    </div>
-                                  )}
+                              {event.command && (
+                                <div className="flex min-w-0 items-start gap-2 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2.5 py-1.5 font-mono text-caption text-fg">
+                                  <TerminalIcon size={12} className="mt-0.5 shrink-0 text-fg-subtle" />
+                                  <span className="min-w-0 break-all">{event.command}</span>
+                                </div>
+                              )}
 
-                                  {(event.metrics || event.sha) && (
-                                    <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                                      <div className="flex flex-wrap items-center gap-3 font-mono text-caption tabular-nums">
-                                        {typeof event.metrics?.added === "number" && (
-                                          <span className="font-title text-success">+{event.metrics.added}</span>
-                                        )}
-                                        {typeof event.metrics?.removed === "number" && (
-                                          <span className="text-danger">−{event.metrics.removed}</span>
-                                        )}
-                                        {event.metrics?.duration && (
-                                          <span className="text-fg-subtle">{event.metrics.duration}</span>
-                                        )}
-                                      </div>
+                              {(event.metrics || event.sha) && (
+                                <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                                  <div className="flex flex-wrap items-center gap-3 font-mono text-caption tabular-nums">
+                                    {typeof event.metrics?.added === "number" && (
+                                      <span className="font-title text-success">+{event.metrics.added}</span>
+                                    )}
+                                    {typeof event.metrics?.removed === "number" && (
+                                      <span className="text-danger">−{event.metrics.removed}</span>
+                                    )}
+                                    {event.metrics?.duration && (
+                                      <span className="text-fg-subtle">{event.metrics.duration}</span>
+                                    )}
+                                  </div>
 
-                                      {event.sha && (
-                                        <button
-                                          type="button"
-                                          onClick={() => handleCopy(event, event.sha!)}
-                                          className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 font-mono text-caption text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                                        >
-                                          {isCopied ? (
-                                            <CheckIcon size={11} className="text-success" />
-                                          ) : (
-                                            <CopyIcon size={11} className="text-fg-subtle" />
-                                          )}
-                                          <span>{isCopied ? "Copied" : event.sha}</span>
-                                        </button>
+                                  {event.sha && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleCopy(event, event.sha!)}
+                                      className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 font-mono text-caption text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                    >
+                                      {isCopied ? (
+                                        <CheckIcon size={11} className="text-success" />
+                                      ) : (
+                                        <CopyIcon size={11} className="text-fg-subtle" />
                                       )}
-                                    </div>
+                                      <span>{isCopied ? "Copied" : event.sha}</span>
+                                    </button>
                                   )}
                                 </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
+                              )}
+                            </div>
+                          ) : (
+                            <AnimatePresence initial={false}>
+                              {expandable && isOpen && (
+                                <motion.div
+                                  key={`${event.id}-detail`}
+                                  initial={{ opacity: 0, y: -6, scale: 0.99 }}
+                                  animate={{ opacity: 1, y: 0, scale: 1, transition: expressive }}
+                                  exit={{ opacity: 0, y: -4, scale: 0.99, transition: exit }}
+                                  style={{ transformOrigin: "top center" }}
+                                >
+                                  <div className="mt-2.5 grid min-w-0 gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-3.5 py-3">
+                                    {event.visual && (
+                                      <DetailVisual
+                                        visual={event.visual}
+                                        onCopyToken={(token) => onCopyRef?.(token, event)}
+                                      />
+                                    )}
+
+                                    {event.detail && (
+                                      <p className="text-caption leading-relaxed text-fg-muted">{event.detail}</p>
+                                    )}
+
+                                    {event.command && (
+                                      <div className="flex min-w-0 items-start gap-2 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2.5 py-1.5 font-mono text-caption text-fg">
+                                        <TerminalIcon size={12} className="mt-0.5 shrink-0 text-fg-subtle" />
+                                        <span className="min-w-0 break-all">{event.command}</span>
+                                      </div>
+                                    )}
+
+                                    {(event.metrics || event.sha) && (
+                                      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                                        <div className="flex flex-wrap items-center gap-3 font-mono text-caption tabular-nums">
+                                          {typeof event.metrics?.added === "number" && (
+                                            <span className="font-title text-success">+{event.metrics.added}</span>
+                                          )}
+                                          {typeof event.metrics?.removed === "number" && (
+                                            <span className="text-danger">−{event.metrics.removed}</span>
+                                          )}
+                                          {event.metrics?.duration && (
+                                            <span className="text-fg-subtle">{event.metrics.duration}</span>
+                                          )}
+                                        </div>
+
+                                        {event.sha && (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleCopy(event, event.sha!)}
+                                            className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 font-mono text-caption text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                          >
+                                            {isCopied ? (
+                                              <CheckIcon size={11} className="text-success" />
+                                            ) : (
+                                              <CopyIcon size={11} className="text-fg-subtle" />
+                                            )}
+                                            <span>{isCopied ? "Copied" : event.sha}</span>
+                                          </button>
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          )}
                         </div>
                       </motion.li>
                     );
@@ -740,6 +794,7 @@ export function ActivityTimeline({
           ))}
         </div>
       )}
-    </section>
+      </section>
+    </LayoutGroup>
   );
 }
