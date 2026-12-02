@@ -6,16 +6,16 @@ import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "activity-timeline",
   title: "Activity timeline",
-  lede: "A chronological product stream on one white Flat paper — deploys, PRs, reviews and audit logs.",
+  lede: "A visual chronological product stream on pure white paper — deploy strips, diff bars, token swatches and audit logs.",
   order: 9.07,
   group: "Data",
   verbs: ["press", "select"],
   worlds: ["flat"],
   summary:
-    "A chronological Flat timeline for changelogs, deploys, pull requests and studio audit feeds on one pure white paper: 1px hairline vertical rail, pure-white bordered icon tiles with color inside only (never duotone, never status dots), interactive kind filters, and expandable receipts with copyable commit SHAs. It belongs to Flat.",
+    "A visual Flat timeline for changelogs, deploys, pull requests and studio audit feeds on pure white paper: a proportional cadence strip, desktop time gutter, 1px hairline vertical rail, pure-white bordered icon tiles with color inside only (zero dots, zero duotone), inline pure-2D visuals (deploy pipelines, diff bars, token swatches, milestone progress, and metric tiles), and expandable receipts with copyable SHAs. It belongs to Flat.",
   tiers: ["instant", "responsive"],
   mechanism:
-    "Nothing moves on load. Clicking an entry with a receipt opens its detail tray on Flat's responsive spring, and newly appended events glide into the top of the rail via AnimatePresence. Under reduced motion every change lands at once.",
+    "Nothing moves on load. Filtering updates the cadence strip and rolling count immediately, clicking a row opens its receipt on Flat's responsive spring, and newly logged events glide onto the rail via AnimatePresence. Under reduced motion every change lands at once.",
 };
 
 export const docs: PageDocs = {
@@ -28,32 +28,40 @@ const EVENTS: ActivityEvent[] = [
     id: "dep-1",
     group: "Today",
     kind: "deploy",
-    title: "Production deploy finished",
-    summary: "litt.md gallery · edge cache warmed in 14 regions",
+    title: "Production deploy live on littmd.vercel.app",
+    summary: "Cool-gray Press tokens, PressLoader, and non-duotone icons",
     actor: "Vercel · triggered by Nick",
-    time: "14:36",
+    time: "15:04",
     status: "shipped",
     refLabel: "v0.7.4",
-    metrics: { duration: "22.5s" },
-    command: "npx vite build gallery && vercel deploy --prod",
+    visual: {
+      type: "pipeline",
+      target: "littmd.vercel.app",
+      stages: [
+        { label: "Build", duration: "8.2s", weight: 8, tone: "blue" },
+        { label: "Checks", duration: "6.1s", weight: 6, tone: "teal" },
+        { label: "Bundle", duration: "5.4s", weight: 5, tone: "sky" },
+        { label: "Edge", duration: "2.8s", weight: 3, tone: "ink" },
+      ],
+    },
     sha: "3c1c04e",
   },
 ];
 
 <ActivityTimeline
-  title="Release stream"
-  subtitle="Production deploys, merged PRs and studio reviews"
+  title="Studio release stream"
+  subtitle="Production deploys, merged PRs and design milestones"
   events={EVENTS}
   filterable
 />`,
   use: [
-    "Product changelogs, deploy feeds, pull request streams, and workspace audit histories inside Flat apps.",
-    "When entries carry optional diffs, commands, or commit SHAs that readers inspect on demand.",
+    "Product changelogs, deploy streams, pull request histories, and design token releases inside Flat apps.",
+    "When each event carries a quick visual artifact (deploy stages, diff ratio, token swatches, or milestone progress) plus an optional expandable receipt.",
   ],
   skip: [
     "Another world's page. ActivityTimeline belongs to Flat and needs data-material=\"flat\" on <html>.",
     "Live step-by-step agent reasoning inside a chat turn. Use Agent timeline.",
-    "Comparing timing across build phases as a bar chart. Use Timeline in Press or Chart.",
+    "Comparing multi-series time data over weeks or months. Use Chart.",
   ],
   keyboard: [
     [["Tab"], "Moves across filter tabs, expandable entries, and copy-SHA controls."],
@@ -63,7 +71,7 @@ const EVENTS: ActivityEvent[] = [
     "Each date group renders a real ordered list (<ol>) named by its group heading.",
     "Status is always stated in words (Shipped, Merged, Running, Needs review, Failed) — never by color or a dot alone.",
     "Expandable rows are native buttons with aria-expanded; filter pills use tablist/tab semantics with aria-selected.",
-    "Under reduced motion, new rows and receipts appear immediately.",
+    "Command receipts wrap cleanly without keyboard-trapped horizontal scroll containers, and under reduced motion every change lands immediately.",
   ],
 };
 
@@ -73,11 +81,21 @@ const STUDIO_EVENTS: ActivityEvent[] = [
     group: "Today",
     kind: "deploy",
     title: "Production deploy live on littmd.vercel.app",
-    summary: "Cool-gray Press tokens, PressLoader, and non-duotone workspace icons",
+    summary: "Cool-gray Press tokens, PressLoader, and pure-white icon tiles",
     actor: "Vercel · triggered by Nick",
     time: "15:04",
     status: "shipped",
     refLabel: "v0.7.4",
+    visual: {
+      type: "pipeline",
+      target: "littmd.vercel.app",
+      stages: [
+        { label: "Build", duration: "8.2s", weight: 8, tone: "blue" },
+        { label: "Checks", duration: "6.1s", weight: 6, tone: "teal" },
+        { label: "Bundle", duration: "5.4s", weight: 5, tone: "sky" },
+        { label: "Edge", duration: "2.8s", weight: 3, tone: "ink" },
+      ],
+    },
     metrics: { added: 145, removed: 146, duration: "22.5s" },
     detail: "All 1,645 contrast pairs, 156 APCA text pairs, and production bundles verified clean before promoting to production.",
     command: "node skills/litt-md/scripts/check.mjs && npx vite build gallery",
@@ -94,6 +112,12 @@ const STUDIO_EVENTS: ActivityEvent[] = [
     status: "merged",
     refLabel: "PR #193",
     brand: "github",
+    visual: {
+      type: "diff",
+      added: 3240,
+      removed: 158,
+      files: ["press-loader.tsx", "press-agent-workspace.tsx", "tokens.css"],
+    },
     metrics: { added: 3240, removed: 158, duration: "2m 14s" },
     detail: "Squashed 4 commits into main and deleted remote branch press-agent-workspace.",
     command: "gh pr merge 193 --squash --delete-branch",
@@ -104,11 +128,18 @@ const STUDIO_EVENTS: ActivityEvent[] = [
     group: "Today",
     kind: "review",
     title: "Linear milestone Release 0.7 marked ready",
-    summary: "3 issues closed · Flat timeline and studio settings queued next",
+    summary: "All 3 tracked issues closed · Flat timeline and studio settings queued next",
     actor: "Dana Kim · Linear",
     time: "13:18",
     refLabel: "LIN-438",
     brand: "linear",
+    visual: {
+      type: "progress",
+      label: "Release 0.7 scope",
+      done: 3,
+      total: 3,
+      members: ["NR", "DK", "MC"],
+    },
     detail: "Signed off on 8px control radii, pure-white bordered icon tiles (color inside only), and keyboard shortcut coverage.",
   },
   {
@@ -116,23 +147,41 @@ const STUDIO_EVENTS: ActivityEvent[] = [
     group: "Yesterday",
     kind: "release",
     title: "Published Figma token frame v0.7",
-    summary: "Synced cool slate Press ramp and pure-white Flat surfaces",
+    summary: "Synced cool-gray trays, pure-white paper, and semantic data accents",
     actor: "Mara Chen · Figma",
     time: "18:45",
     refLabel: "Tokens",
     brand: "figma",
+    visual: {
+      type: "swatches",
+      items: [
+        { label: "surface-1", tone: "surface" },
+        { label: "surface-2", tone: "tray" },
+        { label: "data-blue", tone: "blue" },
+        { label: "data-sky", tone: "sky" },
+        { label: "data-teal", tone: "teal" },
+      ],
+    },
     detail: "Exported OKLCH lightness steps matching --flat-* within 0.003 L across light and dark modes.",
   },
   {
     id: "ev-sec-key",
     group: "Yesterday",
     kind: "security",
-    title: "Rotated CI deploy token for gallery workflow",
+    title: "Rotated CI deploy token & verified studio checks",
     summary: "Scoped read/write key expires in 90 days",
     actor: "Studio policy",
     time: "11:10",
     status: "warning",
     refLabel: "SEC-19",
+    visual: {
+      type: "metrics",
+      items: [
+        { label: "Contrast pairs", value: "1,645 / 1,645", tone: "success" },
+        { label: "Lint rules", value: "537 clean", tone: "success" },
+        { label: "Key TTL", value: "90 days" },
+      ],
+    },
     detail: "Previous key revoked automatically after the new secret passed smoke verification.",
   },
 ];
@@ -143,24 +192,41 @@ const EXTRA_EVENTS: ActivityEvent[] = [
     group: "Today",
     kind: "deploy",
     title: "Preview build deployed for flat-timeline-settings",
-    summary: "ActivityTimeline and FlatSettings live for visual QA",
+    summary: "Visual ActivityTimeline and FlatSettings live on Vercel Preview",
     actor: "Vercel Preview",
-    time: "Just now",
+    time: "Now",
     status: "running",
     refLabel: "PR #194",
+    visual: {
+      type: "pipeline",
+      target: "pr-194.vercel.app",
+      stages: [
+        { label: "Verify", duration: "9.1s", weight: 9, tone: "blue" },
+        { label: "Bundle", duration: "6.4s", weight: 6, tone: "sky" },
+        { label: "Preview", duration: "2.7s", weight: 3, tone: "teal" },
+      ],
+    },
     metrics: { added: 680, removed: 12, duration: "18.2s" },
     command: "npm run verify --prefix gallery",
-    sha: "9d4e21a",
+    sha: "6acdbfc",
   },
   {
     id: "ev-live-2",
     group: "Today",
     kind: "review",
     title: "Design review posted in #design-reviews",
-    summary: "Confirmed zero duotone tiles across Activity and Settings",
+    summary: "Confirmed visual cadence bars and pure-white icon tiles",
     actor: "Nick · Slack",
-    time: "Just now",
+    time: "Now",
     brand: "slack",
+    visual: {
+      type: "metrics",
+      items: [
+        { label: "Overflow (320px)", value: "0px", tone: "success" },
+        { label: "Duotone tiles", value: "0", tone: "success" },
+        { label: "Themes", value: "Light & Dark" },
+      ],
+    },
     detail: "Every icon sits inside a crisp white bordered tile with color inside only.",
   },
 ];
@@ -214,9 +280,11 @@ function StreamDemo() {
   };
 
   return (
-    <div className="grid w-full max-w-2xl gap-4">
+    <div className="grid w-full max-w-3xl gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-caption text-fg-muted">Filter by kind, expand any row for its receipt, or append a live event.</p>
+        <p className="text-caption text-fg-muted">
+          Filter by kind, inspect each inline visual artifact, click any card for its receipt, or log a live event.
+        </p>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -244,7 +312,7 @@ function StreamDemo() {
 
       <ActivityTimeline
         title="Studio release stream"
-        subtitle="Deploys, merged PRs, and design milestones"
+        subtitle="Deploys, merged PRs, design token frames and security checks"
         events={events}
         filterable
         defaultOpenId="ev-deploy-193"
@@ -255,7 +323,7 @@ function StreamDemo() {
 
 function CompactDemo() {
   return (
-    <div className="w-full max-w-2xl">
+    <div className="w-full max-w-3xl">
       <ActivityTimeline
         title="Security & CI audit"
         subtitle="Compact density for settings and ops logs"
@@ -271,11 +339,11 @@ export default function ActivityTimelinePage() {
   return (
     <Page meta={meta} docs={docs}>
       <Stage
-        title="Release & deploy stream"
+        title="Visual release & deploy stream"
         tier="responsive"
         align="start"
         code="StreamDemo"
-        caption="Pure white paper, 1px hairline rail, non-duotone icon tiles (only the icon inside carries color), filter tabs, and expandable receipts with copyable commit SHAs."
+        caption="Proportional cadence bar on top, desktop time gutter, pure-white bordered icon tiles (color inside only), and inline visual artifacts — deploy stage strips, diff ratio bars, tokenized palette swatches, milestone progress, and verification metrics."
       >
         <StreamDemo />
       </Stage>
@@ -285,7 +353,7 @@ export default function ActivityTimelinePage() {
         tier="instant"
         align="start"
         code="CompactDemo"
-        caption="Tighter spacing for security logs, key rotations, and failed CI checks — failures say Failed in words and open their error command inline."
+        caption="Tighter density for settings and security logs — failures say Failed in words and open their command receipt inline."
       >
         <CompactDemo />
       </Stage>

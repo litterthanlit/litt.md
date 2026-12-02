@@ -16,7 +16,7 @@
     },
     "activity-timeline": {
       "version": "2026.12.05",
-      "hash": "ca641946d2700558"
+      "hash": "38f9425b25856036"
     },
     "agent": {
       "version": "2026.11.08",
@@ -656,7 +656,7 @@
     },
     "flat-activity-timeline": {
       "version": "2026.12.05",
-      "hash": "ca641946d2700558"
+      "hash": "38f9425b25856036"
     },
     "flat-agent-diff": {
       "version": "2026.11.29",
@@ -828,7 +828,7 @@
     },
     "flat-settings": {
       "version": "2026.12.05",
-      "hash": "977df7748bbebc8e"
+      "hash": "9d210e0db91dd35f"
     },
     "flat-spotlight-card": {
       "version": "2026.11.27",

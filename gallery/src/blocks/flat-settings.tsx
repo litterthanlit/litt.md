@@ -453,8 +453,8 @@ export function FlatSettings({
   };
 
   const handleCopyKey = (item: ApiKeyItem) => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      void navigator.clipboard.writeText(item.secret);
+    if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      void navigator.clipboard.writeText(item.secret).catch(() => {});
     }
     setCopiedKeyId(item.id);
     toast({ title: "Copied API key", description: `${item.name} copied to clipboard.`, tone: "success" });
