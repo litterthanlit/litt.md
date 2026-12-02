@@ -1,20 +1,22 @@
 /**
  * FlatAgentWorkspace, a Flat block: a full-bleed pure-white agent studio interface with generous spacing, a whisper-soft
- * left sidebar, and litt's own signature agent craft — standing RollingNumber counts, pure 2D AgentShapes, WorkingLoader,
- * and the vertical ink AgentTimeline dissolved directly into the white workspace instead of stacked as demo cards.
+ * left sidebar, and litt's own signature agent craft — standing RollingNumber counts, compact UI-sized AgentShapes and
+ * WorkingLoader, vertical ink AgentTimeline, end-to-end PR shipping (Open PR, live CI checks, inline merge approval,
+ * merged receipt), an Activity & Process view with mid-run approval gates and monochrome command traces, continuous Chat,
+ * and unified Connectors & Usage.
  *
- * - Edge-to-edge sidebar (`bg-surface-2`, `border-r border-line`): New chat, Home (live pending count), Connectors,
- *   Pinned, Spaces, Recents, and workspace usage link at the foot.
- * - Home (default): pure white canvas (`bg-surface-1`) with generous margins and wide air between columns.
- *   - Left sticky column: standing RollingNumber figure (`4 ready`), quiet sweep summary, Run sweep trigger, clean
- *     synced review queue, and a live vertical AgentTimeline showing the sweep steps along an ink rail.
- *   - Right stream: four distinct hairline cards on pure white (PR #188 inline monochrome diff, LIN-422 release triage,
- *     inline-editable letter to Mara, and Nightly contrast & corner audit). Clicking Run sweep reveals a live pure-white
- *     sweep stage combining AgentShapes (2D Flat geometric phase marks) and WorkingLoader (diagonal square wave) synced
- *     in real time with the left AgentTimeline rail.
- * - Chat: continuous pure-white thread where live runs show AgentShapes, WorkingLoader, and AgentTimeline inline,
- *   folding cleanly once complete above the streamed prose, hairline file diff, and pinned composer.
- * - Connectors & Usage: one calm pure-white settings sheet with divided app switches and a live Usage breakdown.
+ * - Edge-to-edge sidebar (`bg-surface-2`, `border-r border-line`): New chat, Home (live pending count), Activity
+ *   (waiting/running task count), Connectors, Pinned, Spaces, Recents, and workspace usage link at the foot.
+ * - Top-right Sweep & Timeline popover: `Last sweep · 3.8s` trigger (`Sweeping 2/4` while active) holding `Run sweep` /
+ *   `Stop`, compact `AgentShapes size="sm"`, and vertical `AgentTimeline`.
+ * - Home (default): pure white canvas (`litt-paper bg-surface-1`) with a sticky standing `RollingNumber` briefing synced
+ *   to four hairline action cards — starting with an interactive PR #188 lifecycle (Open PR → live CI checks → inline
+ *   Squash & merge approval → Merged receipt), plus LIN-422 triage, editable letter to Mara, and nightly audit.
+ * - Activity: executed and live background tasks filterable by All / Waiting / Running / Done, featuring a mid-run
+ *   approval gate that pauses and resumes a multi-step pipeline live with `AgentTimeline` and monochrome `CommandTrace`.
+ * - Chat: continuous pure-white thread where live runs show compact inline `WorkingLoader size="sm"`, expandable
+ *   `AgentTimeline`, and command traces above the streamed prose, hairline file diff, and pinned composer.
+ * - Connectors & Usage: one calm pure-white settings sheet with 8px Flat switches and a live Usage breakdown.
  *
  * Needs data-material="flat" on <html>.
  */
@@ -24,20 +26,26 @@ import type { AgentDiffFile } from "@/components/agent-diff";
 import { AgentShapes, type AgentShapePhase } from "@/components/agent-shapes";
 import { AgentTimeline, type AgentTimelineStep } from "@/components/agent-timeline";
 import {
+  ActivityIcon,
   ArrowUpIcon,
   CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   ClockIcon,
   FileIcon,
+  GitBranchIcon,
   HomeIcon,
   LayersIcon,
   MailIcon,
   MessageIcon,
+  PlayIcon,
   PlusIcon,
   RetryIcon,
+  ShieldIcon,
   SidebarIcon,
   StopIcon,
+  TerminalIcon,
+  UndoIcon,
   XIcon,
   ZapIcon,
 } from "@/components/icons";
@@ -384,6 +392,281 @@ const INITIAL_THREADS: Thread[] = [
   },
 ];
 
+/* ---------- Command traces, PR checks & Activity process runs ---------- */
+
+type CommandRun = {
+  id: string;
+  cmd: string;
+  status: "running" | "passed" | "failed" | "waiting";
+  duration: string;
+  output: string[];
+};
+
+type PrStage = "draft" | "opening" | "checking" | "ready" | "confirm-merge" | "merging" | "merged";
+
+type PrCheck = {
+  id: string;
+  name: string;
+  status: "pending" | "running" | "passed";
+  duration: string;
+  cmd: string;
+  output: string[];
+};
+
+const INITIAL_PR_CHECKS: PrCheck[] = [
+  {
+    id: "verify",
+    name: "Verify tokens & lint",
+    status: "pending",
+    duration: "0.8s",
+    cmd: "npm run verify --prefix gallery",
+    output: [
+      "synced src/styles/tokens.css",
+      "generated src/generated/docs.json (144 files, 402 exports)",
+      "0 rule failures in 529 files",
+    ],
+  },
+  {
+    id: "a11y",
+    name: "Accessibility & contrast",
+    status: "pending",
+    duration: "0.9s",
+    cmd: "node skills/litt-md/scripts/check.mjs",
+    output: [
+      "1645 contrast pairs pass in both themes",
+      "156 text pairs reach APCA Lc 60",
+      "0 accessibility violations across 6 shards",
+    ],
+  },
+  {
+    id: "reflow",
+    name: "Corners & 320px reflow",
+    status: "pending",
+    duration: "0.7s",
+    cmd: "npm run test:reflow --prefix gallery",
+    output: [
+      "Mobile 390px overflow: 0",
+      "Mobile 320px overflow: 0",
+      "Concentric corners verified across all 5 radius steps",
+    ],
+  },
+];
+
+const PR_PREFLIGHT_COMMAND: CommandRun = {
+  id: "preflight-verify",
+  cmd: "node skills/litt-md/scripts/check.mjs && npm run verify --prefix gallery",
+  status: "passed",
+  duration: "3.4s",
+  output: [
+    "All token, contrast, motion, and corner checks passed.",
+    "gen-registry: 289 items, 398 files -> public/r (release 2026.12.01)",
+    "vite build: dist/ built cleanly in 21.3s",
+  ],
+};
+
+const CHAT_COMMANDS: CommandRun[] = [
+  {
+    id: "chat-verify",
+    cmd: "npm run typecheck --prefix gallery && npm run lint:litt --prefix gallery",
+    status: "passed",
+    duration: "1.4s",
+    output: ["tsc --noEmit: 0 errors", "lint:litt: 0 rule failures in 529 files"],
+  },
+  {
+    id: "chat-build",
+    cmd: "npx --prefix gallery vite build gallery",
+    status: "passed",
+    duration: "2.1s",
+    output: ["dist/assets/agent-shapes.js  11.4 kB", "dist/assets/working-loader.js  6.2 kB", "built cleanly"],
+  },
+];
+
+type ActivityStatus = "waiting" | "running" | "done" | "denied";
+
+type ActivityApproval = {
+  title: string;
+  command: string;
+  scope: string;
+};
+
+type ActivityTask = {
+  id: string;
+  title: string;
+  subtitle: string;
+  status: ActivityStatus;
+  phase: AgentShapePhase;
+  loader: LoaderStyle;
+  when: string;
+  duration: string;
+  tools: ToolBrand[];
+  steps: AgentTimelineStep[];
+  commands: CommandRun[];
+  approval?: ActivityApproval;
+};
+
+const INITIAL_ACTIVITY: ActivityTask[] = [
+  {
+    id: "release-merge",
+    title: "Publish Release 0.6 & merge PR #189",
+    subtitle: "Paused at step 3 of 5 · Waiting for your approval",
+    status: "waiting",
+    phase: "planning",
+    loader: "spinner",
+    when: "Just now",
+    duration: "2.1s",
+    tools: ["github", "linear"],
+    approval: {
+      title: "Approval required before pushing to main",
+      command: "gh pr merge 189 --squash --delete-branch && npm run gen:llms",
+      scope: "Merges 8 files into main, deletes branch flat-agent-interface, and publishes updated registry docs.",
+    },
+    steps: [
+      {
+        id: "rm-1",
+        title: "Verify tokens & contrast",
+        summary: "1,645 pairs · Light and dark",
+        status: "done",
+        time: "0.9s",
+        detail: "All 413 dark declarations match and all APCA Lc 60 text pairs passed.",
+      },
+      {
+        id: "rm-2",
+        title: "Confirm PR #189 checks",
+        summary: "GitHub · 23 checks passed",
+        status: "done",
+        time: "1.2s",
+        detail: "Accessibility, Reduced motion, Corners, and 320px Reflow all completed with zero warnings.",
+      },
+      {
+        id: "rm-3",
+        title: "Squash & merge PR #189",
+        summary: "Paused · Needs approval",
+        status: "active",
+        time: "Waiting",
+        detail: "Waiting for explicit approval before running gh pr merge 189 --squash --delete-branch.",
+      },
+      {
+        id: "rm-4",
+        title: "Deploy production preview",
+        summary: "Vercel · Gallery & registry",
+        status: "pending",
+        detail: "Builds static gallery, registry JSON endpoints, and llms.txt on main.",
+      },
+      {
+        id: "rm-5",
+        title: "Mark LIN-422 shipped",
+        summary: "Linear · Release 0.6",
+        status: "pending",
+        detail: "Links merged commit hash to LIN-422 and moves the issue to Done.",
+      },
+    ],
+    commands: [
+      {
+        id: "rm-cmd-1",
+        cmd: "node skills/litt-md/scripts/check.mjs",
+        status: "passed",
+        duration: "0.9s",
+        output: ["80 file references resolve", "1645 contrast pairs pass in both themes", "All checks passed."],
+      },
+      {
+        id: "rm-cmd-2",
+        cmd: "gh pr checks 189",
+        status: "passed",
+        duration: "1.2s",
+        output: ["Accessibility 1/6..6/6: pass", "Corners, jump 2/2 and targets: pass", "Reflow 320px: pass (23/23)"],
+      },
+      {
+        id: "rm-cmd-3",
+        cmd: "gh pr merge 189 --squash --delete-branch",
+        status: "waiting",
+        duration: "—",
+        output: ["Paused awaiting operator approval before merging into main."],
+      },
+    ],
+  },
+  {
+    id: "verify-320",
+    title: "Audit 320px reflow & concentric corners",
+    subtitle: "GitHub · 3 commands passed",
+    status: "done",
+    phase: "running",
+    loader: "wave",
+    when: "8m ago",
+    duration: "3.4s",
+    tools: ["github", "terminal"],
+    steps: [
+      {
+        id: "v320-1",
+        title: "Build production bundle",
+        summary: "Vite · 0 warnings",
+        status: "done",
+        time: "1.3s",
+        detail: "Compiled gallery bundle and cross-checked 2,475 utility classes against registry tokens.",
+      },
+      {
+        id: "v320-2",
+        title: "Inspect 390px and 320px viewports",
+        summary: "Playwright · 0px overflow",
+        status: "done",
+        time: "1.2s",
+        detail: "Verified zero horizontal scroll, zero dead row gaps, and valid definition list nesting.",
+      },
+      {
+        id: "v320-3",
+        title: "Check concentric switch & button radii",
+        summary: "8px outer · 4px inner thumb",
+        status: "done",
+        time: "0.9s",
+        detail: "Confirmed outer - inset === inner across all five surface radius settings.",
+      },
+    ],
+    commands: [
+      {
+        id: "v320-cmd-1",
+        cmd: "npm run verify --prefix gallery",
+        status: "passed",
+        duration: "1.9s",
+        output: ["typecheck: ok", "lint:litt: 0 rule failures", "lint:collisions: 0 collisions"],
+      },
+      {
+        id: "v320-cmd-2",
+        cmd: "python3 scratch/qa.py",
+        status: "passed",
+        duration: "1.5s",
+        output: ["Desktop Light Home: overflow 0, deadGaps [], badDls 0", "Mobile 390px overflow: 0", "Mobile 320px overflow: 0"],
+      },
+    ],
+  },
+  {
+    id: "morning-sweep-task",
+    title: "Studio sweep across connected apps",
+    subtitle: "Figma, GitHub, Linear · 4 items queued on Home",
+    status: "done",
+    phase: "searching",
+    loader: "wave",
+    when: "14m ago",
+    duration: "3.8s",
+    tools: ["figma", "github", "linear"],
+    steps: SWEEP_STAGES.map((stage) => ({
+      id: `init-sweep-${stage.id}`,
+      title: stage.title,
+      summary: stage.summary,
+      status: "done" as const,
+      time: stage.time,
+      detail: stage.detail,
+    })),
+    commands: [
+      {
+        id: "ms-cmd-1",
+        cmd: "litt sweep --sources figma,github,linear,mail",
+        status: "passed",
+        duration: "3.8s",
+        output: ["figma: 12 tokens in sync", "github: PR #188 ready (+63 -21)", "linear: LIN-422 triaged", "mail: 1 draft queued"],
+      },
+    ],
+  },
+];
+
 /* ---------- Token usage constants ---------- */
 
 const USED_5H = 84;
@@ -407,7 +690,7 @@ function splitPath(full: string): { dir: string; name: string } {
   return { dir: full.slice(0, idx + 1), name: full.slice(idx + 1) };
 }
 
-type View = { kind: "home" } | { kind: "connectors" } | { kind: "thread"; id: string };
+type View = { kind: "home" } | { kind: "activity" } | { kind: "connectors" } | { kind: "thread"; id: string };
 
 export type FlatAgentWorkspaceProps = {
   /** Heading level for the workspace's primary title ("h1" when rendered as the whole page, "h2" inside another page). */
@@ -459,6 +742,18 @@ function WorkspaceInner({
   const sweepTimers = useRef<number[]>([]);
   const sweepTicker = useRef<number | null>(null);
 
+  /* Interactive PR #188 lifecycle state (Open PR -> Live checks -> Inline merge approval -> Merged receipt) */
+  const [prStage, setPrStage] = useState<PrStage>("draft");
+  const [prChecks, setPrChecks] = useState<PrCheck[]>(INITIAL_PR_CHECKS);
+  const [prReceiptDismissed, setPrReceiptDismissed] = useState(false);
+  const prTimers = useRef<number[]>([]);
+
+  /* Activity / Process runs state (mid-run approval gate + executed tasks + live reruns) */
+  const [activities, setActivities] = useState<ActivityTask[]>(INITIAL_ACTIVITY);
+  const [activityFilter, setActivityFilter] = useState<string>("all");
+  const [openActivityId, setOpenActivityId] = useState<string | null>(INITIAL_ACTIVITY[0]!.id);
+  const activityTimers = useRef<number[]>([]);
+
   const [threads, setThreads] = useState<Thread[]>(INITIAL_THREADS);
   const [prompt, setPrompt] = useState("");
   const [model, setModel] = useState("opus");
@@ -479,7 +774,28 @@ function WorkspaceInner({
     }
   }, []);
 
-  useEffect(() => clearSweepTimers, [clearSweepTimers]);
+  const clearPrTimers = useCallback(() => {
+    prTimers.current.forEach((id) => window.clearTimeout(id));
+    prTimers.current = [];
+  }, []);
+
+  const clearActivityTimers = useCallback(() => {
+    activityTimers.current.forEach((id) => window.clearTimeout(id));
+    activityTimers.current = [];
+  }, []);
+
+  useEffect(
+    () => () => {
+      clearSweepTimers();
+      clearPrTimers();
+      clearActivityTimers();
+    },
+    [clearSweepTimers, clearPrTimers, clearActivityTimers],
+  );
+
+  const logActivity = useCallback((task: ActivityTask) => {
+    setActivities((all) => [task, ...all.filter((t) => t.id !== task.id)]);
+  }, []);
 
   const activeSweepStages = stagesFor(connectedIds);
 
@@ -496,6 +812,9 @@ function WorkspaceInner({
       setSweeping(false);
       setSweepIndex(list.length);
       setReviews(INITIAL_REVIEWS);
+      setPrStage("draft");
+      setPrChecks(INITIAL_PR_CHECKS);
+      setPrReceiptDismissed(false);
       setFilterMode("pending");
       setActiveReviewId(INITIAL_REVIEWS[0]!.id);
       toast({ title: `Sweep complete · ${INITIAL_REVIEWS.length} ready` });
@@ -519,11 +838,543 @@ function WorkspaceInner({
         setSweeping(false);
         setSweepIndex(list.length);
         setReviews(INITIAL_REVIEWS);
+        setPrStage("draft");
+        setPrChecks(INITIAL_PR_CHECKS);
+        setPrReceiptDismissed(false);
         setFilterMode("pending");
         setActiveReviewId(INITIAL_REVIEWS[0]!.id);
         setTurnsSent((n) => n + 1);
+        logActivity({
+          id: `sweep-${Date.now()}`,
+          title: "Studio sweep across connected apps",
+          subtitle: `${list.length} sources checked · ${INITIAL_REVIEWS.length} items ready`,
+          status: "done",
+          phase: "searching",
+          loader: "wave",
+          when: "Just now",
+          duration: "3.8s",
+          tools: ["figma", "github", "linear"],
+          steps: list.map((s) => ({
+            id: `sw-${s.id}-${Date.now()}`,
+            title: s.title,
+            summary: s.summary,
+            status: "done",
+            time: s.time,
+            detail: s.detail,
+          })),
+          commands: [
+            {
+              id: `sw-cmd-${Date.now()}`,
+              cmd: "litt sweep --sources figma,github,linear,mail",
+              status: "passed",
+              duration: "3.8s",
+              output: list.map((s) => `${s.id}: ${s.summary}`),
+            },
+          ],
+        });
         toast({ title: `Sweep complete · ${INITIAL_REVIEWS.length} ready for you` });
       }, t),
+    );
+  };
+
+  /* ---------- Interactive PR #188 lifecycle handlers ---------- */
+
+  const openPullRequest = () => {
+    clearPrTimers();
+    if (reduced) {
+      setPrChecks(INITIAL_PR_CHECKS.map((c) => ({ ...c, status: "passed" })));
+      setPrStage("ready");
+      toast({ title: "Opened PR #188 · All 3 checks passed" });
+      return;
+    }
+    setPrStage("opening");
+    setPrChecks(INITIAL_PR_CHECKS);
+    prTimers.current.push(
+      window.setTimeout(() => {
+        setPrStage("checking");
+        setPrChecks(INITIAL_PR_CHECKS.map((c, idx) => ({ ...c, status: idx === 0 ? "running" : "pending" })));
+      }, 950),
+    );
+    prTimers.current.push(
+      window.setTimeout(() => {
+        setPrChecks((all) =>
+          all.map((c, idx) => ({ ...c, status: idx === 0 ? "passed" : idx === 1 ? "running" : "pending" })),
+        );
+      }, 1750),
+    );
+    prTimers.current.push(
+      window.setTimeout(() => {
+        setPrChecks((all) =>
+          all.map((c, idx) => ({ ...c, status: idx < 2 ? "passed" : "running" })),
+        );
+      }, 2550),
+    );
+    prTimers.current.push(
+      window.setTimeout(() => {
+        setPrChecks((all) => all.map((c) => ({ ...c, status: "passed" })));
+        setPrStage("ready");
+        logActivity({
+          id: "pr-188-lifecycle",
+          title: "Opened PR #188 · Rebuild AgentShapes in pure 2D",
+          subtitle: "GitHub · 3 checks passed · Ready to merge",
+          status: "done",
+          phase: "building",
+          loader: "spinner",
+          when: "Just now",
+          duration: "2.4s",
+          tools: ["github"],
+          steps: [
+            {
+              id: "pr188-open",
+              title: "Open pull request #188",
+              summary: "flat-agent-shapes → main",
+              status: "done",
+              time: "0.9s",
+              detail: "Pushed 3 commits (+63 −21) and opened PR #188 with monochrome diff summary.",
+            },
+            ...INITIAL_PR_CHECKS.map((c) => ({
+              id: `pr188-${c.id}`,
+              title: c.name,
+              summary: "Passed",
+              status: "done" as const,
+              time: c.duration,
+              detail: c.output.join(" · "),
+            })),
+          ],
+          commands: [
+            {
+              id: "pr188-cmd-open",
+              cmd: "gh pr create --base main --head flat-agent-shapes --title \"Rebuild AgentShapes in pure 2D\"",
+              status: "passed",
+              duration: "0.9s",
+              output: ["https://github.com/litterthanlit/litt.md/pull/188", "3 checks triggered on flat-agent-shapes"],
+            },
+            ...INITIAL_PR_CHECKS.map((c) => ({
+              id: `pr188-cmd-${c.id}`,
+              cmd: c.cmd,
+              status: "passed" as const,
+              duration: c.duration,
+              output: c.output,
+            })),
+          ],
+        });
+        toast({ title: "PR #188 opened · All 3 checks passed" });
+      }, 3300),
+    );
+  };
+
+  const confirmMergePr = () => {
+    clearPrTimers();
+    const finishMerge = () => {
+      setPrStage("merged");
+      setPrReceiptDismissed(false);
+      updateReview("shapes-diff", (r) => ({ ...r, status: "done", snoozeUntil: undefined }));
+      setThreads((all) => all.map((t) => (t.id === "shapes-2d" ? { ...t, applied: true } : t)));
+      setTurnsSent((n) => n + 1);
+      logActivity({
+        id: "pr-188-lifecycle",
+        title: "Merged PR #188 into main",
+        subtitle: "GitHub · Commit 2d679ae · Branch flat-agent-shapes deleted",
+        status: "done",
+        phase: "building",
+        loader: "wave",
+        when: "Just now",
+        duration: "3.5s",
+        tools: ["github"],
+        steps: [
+          {
+            id: "pr188-open",
+            title: "Open pull request #188",
+            summary: "flat-agent-shapes → main",
+            status: "done",
+            time: "0.9s",
+          },
+          {
+            id: "pr188-ci",
+            title: "Run 3 CI checks",
+            summary: "Verify, Accessibility, 320px Reflow",
+            status: "done",
+            time: "1.5s",
+          },
+          {
+            id: "pr188-merge",
+            title: "Squash & merge into main",
+            summary: "2d679ae · Branch deleted",
+            status: "done",
+            time: "1.1s",
+            detail: "Squashed 3 commits into main (+63 −21) and cleaned up remote branch flat-agent-shapes.",
+          },
+        ],
+        commands: [
+          {
+            id: "pr188-cmd-merge",
+            cmd: "gh pr merge 188 --squash --delete-branch",
+            status: "passed",
+            duration: "1.1s",
+            output: [
+              "Squashed and merged pull request #188 (Rebuild AgentShapes in pure 2D)",
+              "Commit 2d679ae landed on main",
+              "Deleted branch flat-agent-shapes",
+            ],
+          },
+        ],
+      });
+      toast({
+        title: "Merged PR #188 into main",
+        description: "Commit 2d679ae · Branch flat-agent-shapes deleted",
+      });
+    };
+    if (reduced) {
+      finishMerge();
+      return;
+    }
+    setPrStage("merging");
+    prTimers.current.push(window.setTimeout(finishMerge, 1050));
+  };
+
+  const resetPrFlow = () => {
+    clearPrTimers();
+    setPrStage("draft");
+    setPrChecks(INITIAL_PR_CHECKS);
+    setPrReceiptDismissed(false);
+    updateReview("shapes-diff", (r) => ({ ...r, status: "pending", snoozeUntil: undefined }));
+    setFilterMode("pending");
+    setActiveReviewId("shapes-diff");
+  };
+
+  /* ---------- Activity / Process handlers (Approval Gate, Re-run, New Pipeline) ---------- */
+
+  const approveActivityTask = (taskId: string) => {
+    const target = activities.find((t) => t.id === taskId);
+    if (!target || target.status !== "waiting") return;
+    setOpenActivityId(taskId);
+    if (reduced) {
+      setActivities((all) =>
+        all.map((t) =>
+          t.id !== taskId
+            ? t
+            : {
+                ...t,
+                status: "done",
+                subtitle: "Completed · Merged PR #189 and shipped Release 0.6",
+                duration: "5.4s",
+                approval: undefined,
+                steps: t.steps.map((s) => ({ ...s, status: "done", time: s.time === "Waiting" || !s.time ? "1.1s" : s.time })),
+                commands: t.commands.map((c) =>
+                  c.status === "waiting"
+                    ? { ...c, status: "passed", duration: "1.3s", output: ["Squashed and merged PR #189", "Registry docs rebuilt"] }
+                    : c,
+                ),
+              },
+        ),
+      );
+      toast({ title: "Approved & completed · Merged PR #189" });
+      return;
+    }
+
+    setActivities((all) =>
+      all.map((t) =>
+        t.id !== taskId
+          ? t
+          : {
+              ...t,
+              status: "running",
+              phase: "building",
+              subtitle: "Step 3 of 5 · Merging PR #189 into main",
+              approval: undefined,
+              steps: t.steps.map((s, idx) =>
+                idx === 2 ? { ...s, status: "active", summary: "Running gh pr merge 189", time: "Now" } : s,
+              ),
+              commands: t.commands.map((c) =>
+                c.status === "waiting" ? { ...c, status: "running", duration: "Now" } : c,
+              ),
+            },
+      ),
+    );
+
+    activityTimers.current.push(
+      window.setTimeout(() => {
+        setActivities((all) =>
+          all.map((t) =>
+            t.id !== taskId
+              ? t
+              : {
+                  ...t,
+                  phase: "running",
+                  subtitle: "Step 4 of 5 · Deploying Vercel production preview",
+                  steps: t.steps.map((s, idx) =>
+                    idx === 2
+                      ? { ...s, status: "done", summary: "Merged · Commit 2d679ae", time: "1.3s" }
+                      : idx === 3
+                        ? { ...s, status: "active", time: "Now" }
+                        : s,
+                  ),
+                  commands: [
+                    ...t.commands.map((c) =>
+                      c.status === "running"
+                        ? {
+                            ...c,
+                            status: "passed" as const,
+                            duration: "1.3s",
+                            output: ["Squashed and merged PR #189 into main", "Deleted branch flat-agent-interface"],
+                          }
+                        : c,
+                    ),
+                    {
+                      id: `deploy-${taskId}`,
+                      cmd: "vercel deploy --prod",
+                      status: "running",
+                      duration: "Now",
+                      output: ["Building gallery and registry artifacts…"],
+                    },
+                  ],
+                },
+          ),
+        );
+      }, 1250),
+    );
+
+    activityTimers.current.push(
+      window.setTimeout(() => {
+        setActivities((all) =>
+          all.map((t) =>
+            t.id !== taskId
+              ? t
+              : {
+                  ...t,
+                  phase: "writing",
+                  subtitle: "Step 5 of 5 · Marking LIN-422 shipped",
+                  steps: t.steps.map((s, idx) =>
+                    idx === 3
+                      ? { ...s, status: "done", summary: "Live on littmd.vercel.app", time: "1.2s" }
+                      : idx === 4
+                        ? { ...s, status: "active", time: "Now" }
+                        : s,
+                  ),
+                  commands: t.commands.map((c) =>
+                    c.status === "running"
+                      ? {
+                          ...c,
+                          status: "passed",
+                          duration: "1.2s",
+                          output: ["Production deployed -> https://littmd.vercel.app", "llms-full.txt & 289 registry items synced"],
+                        }
+                      : c,
+                  ),
+                },
+          ),
+        );
+      }, 2450),
+    );
+
+    activityTimers.current.push(
+      window.setTimeout(() => {
+        setActivities((all) =>
+          all.map((t) =>
+            t.id !== taskId
+              ? t
+              : {
+                  ...t,
+                  status: "done",
+                  subtitle: "Completed · PR #189 merged, production live, LIN-422 shipped",
+                  when: "Just now",
+                  duration: "5.4s",
+                  steps: t.steps.map((s, idx) =>
+                    idx === 4 ? { ...s, status: "done", summary: "LIN-422 -> Done", time: "0.8s" } : s,
+                  ),
+                },
+          ),
+        );
+        setTurnsSent((n) => n + 1);
+        toast({ title: "Release 0.6 published · PR #189 merged" });
+      }, 3400),
+    );
+  };
+
+  const denyActivityTask = (taskId: string) => {
+    setActivities((all) =>
+      all.map((t) =>
+        t.id !== taskId
+          ? t
+          : {
+              ...t,
+              status: "denied",
+              subtitle: "Stopped at step 3 · Approval declined",
+              approval: undefined,
+              steps: t.steps.map((s, idx) =>
+                idx === 2 ? { ...s, status: "failed", summary: "Declined by operator", time: "Stopped" } : s,
+              ),
+              commands: t.commands.map((c) =>
+                c.status === "waiting"
+                  ? { ...c, status: "failed", duration: "Stopped", output: ["Skipped — operator declined merge approval."] }
+                  : c,
+              ),
+            },
+      ),
+    );
+    toast({ title: "Approval declined · Task stopped safely" });
+  };
+
+  const rerunActivityTask = (taskId: string) => {
+    const original = activities.find((t) => t.id === taskId);
+    if (!original) return;
+    if (taskId === "release-merge") {
+      setActivities((all) => all.map((t) => (t.id === taskId ? INITIAL_ACTIVITY[0]! : t)));
+      setOpenActivityId(taskId);
+      toast({ title: "Reset release pipeline to approval gate" });
+      return;
+    }
+    setOpenActivityId(taskId);
+    if (reduced) {
+      toast({ title: `Re-ran "${original.title}"` });
+      return;
+    }
+    setActivities((all) =>
+      all.map((t) =>
+        t.id !== taskId
+          ? t
+          : {
+              ...t,
+              status: "running",
+              when: "Just now",
+              subtitle: `Running ${t.steps.length} steps…`,
+              steps: t.steps.map((s, idx) => ({
+                ...s,
+                status: idx === 0 ? "active" : "pending",
+                time: idx === 0 ? "Now" : "",
+              })),
+              commands: t.commands.map((c, idx) => ({
+                ...c,
+                status: idx === 0 ? "running" : "waiting",
+                duration: idx === 0 ? "Now" : "—",
+              })),
+            },
+      ),
+    );
+    activityTimers.current.push(
+      window.setTimeout(() => {
+        setActivities((all) =>
+          all.map((t) =>
+            t.id !== taskId
+              ? t
+              : {
+                  ...t,
+                  status: "done",
+                  subtitle: original.subtitle,
+                  steps: original.steps.map((s) => ({ ...s, status: "done" })),
+                  commands: original.commands.map((c) => ({ ...c, status: "passed" })),
+                },
+          ),
+        );
+        toast({ title: `Completed · ${original.title}` });
+      }, 1700),
+    );
+  };
+
+  const launchReleasePipeline = () => {
+    const id = `run-${Date.now()}`;
+    const nextTask: ActivityTask = {
+      id,
+      title: "Verify branch & prepare PR checks",
+      subtitle: "Running 3 verification steps…",
+      status: reduced ? "done" : "running",
+      phase: "running",
+      loader: "wave",
+      when: "Just now",
+      duration: reduced ? "2.6s" : "Now",
+      tools: ["github", "terminal"],
+      steps: [
+        {
+          id: `${id}-1`,
+          title: "Run token & contrast checks",
+          summary: "1,645 contrast pairs",
+          status: reduced ? "done" : "active",
+          time: reduced ? "0.9s" : "Now",
+        },
+        {
+          id: `${id}-2`,
+          title: "Typecheck & lint 529 files",
+          summary: "0 errors · 0 collisions",
+          status: reduced ? "done" : "pending",
+          time: reduced ? "0.9s" : "",
+        },
+        {
+          id: `${id}-3`,
+          title: "Check 320px reflow & corners",
+          summary: "0px overflow across mobile",
+          status: reduced ? "done" : "pending",
+          time: reduced ? "0.8s" : "",
+        },
+      ],
+      commands: [
+        {
+          id: `${id}-cmd`,
+          cmd: "node skills/litt-md/scripts/check.mjs && npm run verify --prefix gallery",
+          status: reduced ? "passed" : "running",
+          duration: reduced ? "2.6s" : "Now",
+          output: ["All token, contrast, motion, and corner checks passed.", "0 rule failures in 529 files."],
+        },
+      ],
+    };
+    setActivities((all) => [nextTask, ...all]);
+    setActivityFilter("all");
+    setOpenActivityId(id);
+    if (reduced) {
+      toast({ title: "Verification run passed" });
+      return;
+    }
+    activityTimers.current.push(
+      window.setTimeout(() => {
+        setActivities((all) =>
+          all.map((t) =>
+            t.id !== id
+              ? t
+              : {
+                  ...t,
+                  phase: "organizing",
+                  steps: t.steps.map((s, idx) =>
+                    idx === 0 ? { ...s, status: "done", time: "0.9s" } : idx === 1 ? { ...s, status: "active", time: "Now" } : s,
+                  ),
+                },
+          ),
+        );
+      }, 900),
+    );
+    activityTimers.current.push(
+      window.setTimeout(() => {
+        setActivities((all) =>
+          all.map((t) =>
+            t.id !== id
+              ? t
+              : {
+                  ...t,
+                  phase: "building",
+                  steps: t.steps.map((s, idx) =>
+                    idx < 2 ? { ...s, status: "done", time: "0.9s" } : { ...s, status: "active", time: "Now" },
+                  ),
+                },
+          ),
+        );
+      }, 1750),
+    );
+    activityTimers.current.push(
+      window.setTimeout(() => {
+        setActivities((all) =>
+          all.map((t) =>
+            t.id !== id
+              ? t
+              : {
+                  ...t,
+                  status: "done",
+                  subtitle: "GitHub · 3 steps passed · Ready to open PR",
+                  duration: "2.6s",
+                  steps: t.steps.map((s, idx) => ({ ...s, status: "done", time: idx === 2 ? "0.8s" : "0.9s" })),
+                  commands: t.commands.map((c) => ({ ...c, status: "passed", duration: "2.6s" })),
+                },
+          ),
+        );
+        toast({ title: "Verification run passed · Ready to open PR" });
+      }, 2600),
     );
   };
 
@@ -542,7 +1393,21 @@ function WorkspaceInner({
   const pendingReviews = reviews.filter((r) => r.status === "pending");
   const snoozedReviews = reviews.filter((r) => r.status === "snoozed");
   const doneReviews = reviews.filter((r) => r.status === "done");
-  const visibleReviews = filterMode === "snoozed" ? snoozedReviews : pendingReviews;
+  const visibleReviews =
+    filterMode === "snoozed"
+      ? snoozedReviews
+      : reviews.filter((r) => r.status === "pending" || (r.id === "shapes-diff" && prStage === "merged" && !prReceiptDismissed));
+
+  const waitingActivities = activities.filter((t) => t.status === "waiting");
+  const runningActivities = activities.filter((t) => t.status === "running");
+  const filteredActivities =
+    activityFilter === "all"
+      ? activities
+      : activityFilter === "waiting"
+        ? waitingActivities
+        : activityFilter === "running"
+          ? runningActivities
+          : activities.filter((t) => t.status === "done" || t.status === "denied");
 
   useEffect(() => {
     if (visibleReviews.length > 0 && !visibleReviews.some((r) => r.id === activeReviewId)) {
@@ -560,6 +1425,10 @@ function WorkspaceInner({
     setReviews((all) => all.map((r) => (r.id === id ? change(r) : r)));
 
   const restoreReview = (id: string) => {
+    if (id === "shapes-diff") {
+      resetPrFlow();
+      return;
+    }
     updateReview(id, (r) => ({ ...r, status: "pending", snoozeUntil: undefined }));
     setFilterMode("pending");
     setActiveReviewId(id);
@@ -570,9 +1439,35 @@ function WorkspaceInner({
     const finish = () => {
       setBusyReviewId(null);
       updateReview(item.id, (r) => ({ ...r, status: "done", snoozeUntil: undefined }));
-      if (item.id === "shapes-diff") {
-        setThreads((all) => all.map((t) => (t.id === "shapes-2d" ? { ...t, applied: true } : t)));
-      }
+      logActivity({
+        id: `review-${item.id}-${Date.now()}`,
+        title: item.doneMessage,
+        subtitle: `${item.sourceTag} · Completed from Home`,
+        status: "done",
+        phase: "writing",
+        loader: "spinner",
+        when: "Just now",
+        duration: "0.4s",
+        tools: item.source === "mail" || item.source === "zap" ? ["notion"] : [item.source],
+        steps: [
+          {
+            id: `rev-${item.id}-1`,
+            title: item.title,
+            summary: item.doneMessage,
+            status: "done",
+            time: "0.4s",
+          },
+        ],
+        commands: [
+          {
+            id: `rev-cmd-${item.id}`,
+            cmd: `litt apply --item ${item.id}`,
+            status: "passed",
+            duration: "0.4s",
+            output: [item.doneMessage],
+          },
+        ],
+      });
       toast({
         title: item.doneMessage,
         action: { label: "Undo", onClick: () => restoreReview(item.id) },
@@ -595,6 +1490,10 @@ function WorkspaceInner({
   };
 
   const dismissReview = (item: ReviewItem) => {
+    if (item.id === "shapes-diff" && prStage === "merged") {
+      setPrReceiptDismissed(true);
+      return;
+    }
     updateReview(item.id, (r) => ({ ...r, status: "dismissed", snoozeUntil: undefined }));
     toast({
       title: "Dismissed from queue",
@@ -801,6 +1700,21 @@ function WorkspaceInner({
               </li>
               <li className="grid">
                 <SidebarRow
+                  active={view.kind === "activity"}
+                  icon={<ActivityIcon size={14} />}
+                  label="Activity"
+                  meta={
+                    runningActivities.length > 0
+                      ? "Running"
+                      : waitingActivities.length > 0
+                        ? `${waitingActivities.length} waiting`
+                        : String(activities.length)
+                  }
+                  onClick={() => setView({ kind: "activity" })}
+                />
+              </li>
+              <li className="grid">
+                <SidebarRow
                   active={view.kind === "connectors"}
                   icon={<LayersIcon size={14} />}
                   label="Connectors"
@@ -909,6 +1823,22 @@ function WorkspaceInner({
                 <HomeIcon size={14} />
                 <span>Home</span>
                 {pendingReviews.length > 0 && <span className="text-caption tabular-nums text-fg-subtle">{pendingReviews.length}</span>}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setView({ kind: "activity" })}
+                aria-current={view.kind === "activity" ? "page" : undefined}
+                className={
+                  "litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  (view.kind === "activity" ? "bg-surface-2 font-title text-fg" : "text-fg-muted hover:text-fg")
+                }
+              >
+                <ActivityIcon size={14} />
+                <span>Activity</span>
+                {waitingActivities.length > 0 && (
+                  <span className="text-caption tabular-nums text-fg-subtle">{waitingActivities.length}</span>
+                )}
               </button>
 
               <button
@@ -1169,9 +2099,24 @@ function WorkspaceInner({
 
                 <AnimatePresence initial={false}>
                   {visibleReviews.map((item) => {
+                    const isPrCard = item.id === "shapes-diff" && item.kind === "diff";
                     const isActive = !sweeping && item.id === activeReviewId;
                     const collapsed = Boolean(collapsedIds[item.id]);
                     const isBusy = busyReviewId === item.id;
+                    const headerTag = isPrCard
+                      ? prStage === "draft"
+                        ? "Branch ready"
+                        : prStage === "opening"
+                          ? "Opening PR…"
+                          : prStage === "checking"
+                            ? "PR #188 · Checks"
+                            : prStage === "ready" || prStage === "confirm-merge"
+                              ? "PR #188 · Ready"
+                              : prStage === "merging"
+                                ? "Merging…"
+                                : "PR #188 · Merged"
+                      : item.sourceTag;
+
                     return (
                       <motion.article
                         key={item.id}
@@ -1194,13 +2139,20 @@ function WorkspaceInner({
                         >
                           <div className="flex min-w-0 flex-1 items-center gap-2.5">
                             <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center text-fg-muted">
-                              <SourceMark source={item.source} />
+                              {isPrCard && prStage === "merged" ? <CheckIcon size={14} className="text-fg" /> : <SourceMark source={item.source} />}
                             </span>
                             <p className="min-w-0 flex-1 truncate text-small font-title text-fg">{item.title}</p>
                           </div>
 
                           <div className="flex shrink-0 items-center gap-2">
-                            <span className="hidden text-caption text-fg-subtle sm:inline">{item.sourceTag}</span>
+                            <span
+                              className={
+                                "hidden text-caption sm:inline " +
+                                (isPrCard && (prStage === "ready" || prStage === "merged") ? "font-title text-fg" : "text-fg-subtle")
+                              }
+                            >
+                              {headerTag}
+                            </span>
                             <button
                               type="button"
                               aria-expanded={!collapsed}
@@ -1219,13 +2171,22 @@ function WorkspaceInner({
                         {!collapsed && (
                           <>
                             <div className="grid min-w-0 bg-surface-1 px-6 py-5">
-                              {item.kind === "diff" && item.files && (
+                              {isPrCard && item.files ? (
+                                <PullRequestCardBody
+                                  files={item.files}
+                                  rationale={item.rationale}
+                                  stage={prStage}
+                                  checks={prChecks}
+                                  onConfirmMerge={confirmMergePr}
+                                  onCancelMerge={() => setPrStage("ready")}
+                                />
+                              ) : item.kind === "diff" && item.files ? (
                                 <DiffCardBody
                                   files={item.files}
                                   rationale={item.rationale}
                                   checksSummary={item.checksSummary}
                                 />
-                              )}
+                              ) : null}
                               {item.kind === "issue" && <IssueCardBody item={item} />}
                               {item.kind === "email" && (
                                 <EmailCardBody
@@ -1251,6 +2212,83 @@ function WorkspaceInner({
                                   >
                                     Move back to queue
                                   </button>
+                                ) : isPrCard ? (
+                                  prStage === "draft" ? (
+                                    <button
+                                      type="button"
+                                      onClick={openPullRequest}
+                                      className={
+                                        "litt-target relative inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-3.5 text-small font-title transition-[background-color,opacity,transform] duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                                        (isActive
+                                          ? "bg-fg text-surface-1 hover:opacity-90"
+                                          : "border border-line bg-surface-1 text-fg hover:bg-surface-2")
+                                      }
+                                    >
+                                      <GitBranchIcon size={13} />
+                                      <span>Open pull request</span>
+                                    </button>
+                                  ) : prStage === "opening" || prStage === "checking" || prStage === "merging" ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        clearPrTimers();
+                                        setPrStage(prStage === "merging" ? "ready" : "draft");
+                                      }}
+                                      className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                    >
+                                      <StopIcon size={10} />
+                                      <span>Stop</span>
+                                    </button>
+                                  ) : prStage === "ready" ? (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => setPrStage("confirm-merge")}
+                                        className={
+                                          "litt-target relative inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-3.5 text-small font-title transition-[background-color,opacity,transform] duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                                          (isActive
+                                            ? "bg-fg text-surface-1 hover:opacity-90"
+                                            : "border border-line bg-surface-1 text-fg hover:bg-surface-2")
+                                        }
+                                      >
+                                        <CheckIcon size={13} />
+                                        <span>Squash &amp; merge</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setOpenActivityId("pr-188-lifecycle");
+                                          setView({ kind: "activity" });
+                                        }}
+                                        className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                      >
+                                        View in Activity
+                                      </button>
+                                    </>
+                                  ) : prStage === "confirm-merge" ? (
+                                    <span className="text-caption text-fg-muted">Confirm merge above to land on main</span>
+                                  ) : (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setOpenActivityId("pr-188-lifecycle");
+                                          setView({ kind: "activity" });
+                                        }}
+                                        className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                      >
+                                        View in Activity
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={resetPrFlow}
+                                        className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                      >
+                                        <UndoIcon size={12} />
+                                        <span>Replay PR flow</span>
+                                      </button>
+                                    </>
+                                  )
                                 ) : (
                                   <button
                                     type="button"
@@ -1267,7 +2305,7 @@ function WorkspaceInner({
                                   </button>
                                 )}
 
-                                {filterMode === "pending" && (
+                                {filterMode === "pending" && (!isPrCard || prStage === "draft" || prStage === "ready") && (
                                   <Menu
                                     label={`Snooze ${item.title}`}
                                     align="start"
@@ -1296,14 +2334,16 @@ function WorkspaceInner({
                                   </Menu>
                                 )}
 
-                                <button
-                                  type="button"
-                                  aria-label={`Discuss ${item.title} in chat`}
-                                  onClick={() => discussInChat(item)}
-                                  className="litt-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                                >
-                                  <MessageIcon size={14} />
-                                </button>
+                                {(!isPrCard || prStage !== "merged") && (
+                                  <button
+                                    type="button"
+                                    aria-label={`Discuss ${item.title} in chat`}
+                                    onClick={() => discussInChat(item)}
+                                    className="litt-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                  >
+                                    <MessageIcon size={14} />
+                                  </button>
+                                )}
                               </div>
 
                               <button
@@ -1335,7 +2375,7 @@ function WorkspaceInner({
                       </span>
                       <p className="text-body font-title text-fg">Everything is clear</p>
                       <p className="text-small text-fg-muted">
-                        Your connected apps are caught up. Run a fresh sweep or start a new chat whenever you&apos;re ready.
+                        Your connected apps are caught up. Run a fresh sweep or inspect executed runs in Activity.
                       </p>
                       <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
                         <button
@@ -1348,10 +2388,10 @@ function WorkspaceInner({
                         </button>
                         <button
                           type="button"
-                          onClick={startNewChat}
+                          onClick={() => setView({ kind: "activity" })}
                           className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3.5 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         >
-                          New chat
+                          Open Activity
                         </button>
                       </div>
                     </div>
@@ -1360,6 +2400,86 @@ function WorkspaceInner({
               </section>
             </div>
           </div>
+        )}
+
+        {/* VIEW 2: ACTIVITY — LIVE PROCESS RUNS, APPROVAL GATES & EXECUTED COMMANDS */}
+        {view.kind === "activity" && (
+          <section
+            aria-label="Agent activity and executed tasks"
+            className="mx-auto w-full max-w-[48rem] flex-1 px-6 pt-8 pb-24 sm:px-10 lg:pt-14"
+          >
+            <div className="flex min-w-0 flex-wrap items-start justify-between gap-4 pb-6">
+              <div className="grid gap-1.5">
+                <Heading tabIndex={headingAs === "h1" ? -1 : undefined} className="text-h1 font-title text-fg outline-none">
+                  Activity
+                </Heading>
+                <p className="text-body text-fg-muted">
+                  {waitingActivities.length > 0
+                    ? `${activities.length} tasks tracked · ${waitingActivities.length} waiting for your approval.`
+                    : runningActivities.length > 0
+                      ? `${activities.length} tasks tracked · ${runningActivities.length} running right now.`
+                      : `${activities.length} tasks executed across your connected apps.`}
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={launchReleasePipeline}
+                  className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 transition-opacity duration-(--dur-instant) ease-litt hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  <PlayIcon size={12} />
+                  <span>Run check</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setView({ kind: "home" })}
+                  className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  Back to queue
+                </button>
+              </div>
+            </div>
+
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <Segmented
+                legend="Filter tasks"
+                size="sm"
+                value={activityFilter}
+                onValueChange={setActivityFilter}
+                options={[
+                  { value: "all", label: `All (${activities.length})` },
+                  { value: "waiting", label: "Waiting" },
+                  { value: "running", label: "Running" },
+                  { value: "done", label: "Done" },
+                ]}
+              />
+            </div>
+
+            {filteredActivities.length === 0 ? (
+              <div className="grid min-h-48 place-items-center rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 p-8 text-center">
+                <div className="grid gap-1.5">
+                  <p className="text-small font-title text-fg">No tasks in this view</p>
+                  <p className="text-caption text-fg-muted">
+                    Run a check, open a pull request on Home, or switch back to All.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="grid min-w-0 gap-4">
+                {filteredActivities.map((task) => (
+                  <ActivityTaskCard
+                    key={task.id}
+                    task={task}
+                    open={openActivityId === task.id}
+                    onToggle={() => setOpenActivityId((cur) => (cur === task.id ? null : task.id))}
+                    onApprove={() => approveActivityTask(task.id)}
+                    onDeny={() => denyActivityTask(task.id)}
+                    onRerun={() => rerunActivityTask(task.id)}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
         )}
 
         {/* VIEW 2: CONTINUOUS CHAT WITH LIVE AGENTSHAPES, WORKINGLOADER & AGENTTIMELINE */}
@@ -2002,7 +3122,7 @@ function ChatTurn({
           )}
         </div>
 
-        {/* Expanded vertical ink AgentTimeline right in the white thread */}
+        {/* Expanded vertical ink AgentTimeline + monochrome CommandTrace right in the white thread */}
         <AnimatePresence initial={false}>
           {open && steps.length > 0 && (
             <motion.div
@@ -2010,14 +3130,19 @@ function ChatTurn({
               initial={reduced ? false : { opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0, transition: small }}
               exit={reduced ? undefined : { opacity: 0, y: -4, transition: leave }}
-              className="min-w-0 rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1"
+              className="grid min-w-0 gap-3 rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 p-4 sm:p-5"
             >
               <AgentTimeline
                 title={working ? "Running steps" : "Steps taken"}
                 meta={working ? `${elapsed}s` : `${totalSec}s`}
                 steps={steps}
-                className="max-w-none!"
+                className="max-w-none! [&>[data-part=paper]]:p-0!"
               />
+              {!working && (
+                <div className="border-t border-line pt-3.5">
+                  <CommandTrace label="Executed commands" commands={CHAT_COMMANDS} />
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -2025,5 +3150,489 @@ function ChatTurn({
         {shownText && <p className="text-body leading-relaxed text-fg">{shownText}</p>}
       </div>
     </div>
+  );
+}
+
+/* ---------- Flat Monochrome Command / Process Output Block ---------- */
+
+function CommandTrace({ label, commands }: { label?: string; commands: CommandRun[] }) {
+  const { reduced } = useMotionDial();
+  const enter = useTransition("responsive");
+  const exit = useExit("responsive");
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  return (
+    <div className="grid min-w-0 gap-2">
+      {label && <p className="text-caption font-normal text-fg-subtle">{label}</p>}
+      <ul className="grid min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1">
+        {commands.map((run, idx) => {
+          const isOpen = openId === run.id;
+          const statusLabel =
+            run.status === "running"
+              ? "Running"
+              : run.status === "passed"
+                ? "Passed"
+                : run.status === "waiting"
+                  ? "Waiting"
+                  : "Stopped";
+          return (
+            <li key={run.id} className="grid min-w-0">
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setOpenId(isOpen ? null : run.id)}
+                className={
+                  "litt-target relative flex min-h-9 w-full min-w-0 cursor-pointer items-center gap-2.5 px-3 py-2 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  (idx > 0 ? "border-t border-line" : "")
+                }
+              >
+                <TerminalIcon size={13} className="shrink-0 text-fg-subtle" />
+                <span className="min-w-0 flex-1 truncate font-mono text-caption text-fg">{run.cmd}</span>
+                <span
+                  className={
+                    "shrink-0 text-caption " +
+                    (run.status === "failed"
+                      ? "font-title text-danger"
+                      : run.status === "running" || run.status === "waiting"
+                        ? "font-title text-fg"
+                        : "font-normal text-fg-muted")
+                  }
+                >
+                  {statusLabel}
+                </span>
+                <span className="hidden shrink-0 font-mono text-caption tabular-nums text-fg-subtle sm:inline">
+                  {run.duration}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={
+                    "grid size-4 shrink-0 place-items-center transition-transform duration-(--dur-instant) ease-litt " +
+                    (isOpen ? "rotate-90 text-fg" : "text-fg-subtle")
+                  }
+                >
+                  <ChevronRightIcon size={12} />
+                </span>
+              </button>
+
+              <AnimatePresence initial={false}>
+                {isOpen && run.output.length > 0 && (
+                  <motion.div
+                    key="output"
+                    initial={reduced ? false : { opacity: 0, y: -3 }}
+                    animate={{ opacity: 1, y: 0, transition: enter }}
+                    exit={reduced ? undefined : { opacity: 0, y: -3, transition: exit }}
+                    className="min-w-0 overflow-x-auto border-t border-line bg-surface-2 px-3.5 py-2.5 font-mono text-caption leading-relaxed text-fg-muted"
+                  >
+                    {run.output.map((line, i) => (
+                      <div key={i} className="min-w-0 whitespace-pre-wrap break-words">
+                        {line}
+                      </div>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/* ---------- End-to-End Pull Request Card Body (Open -> Live Checks -> Confirm Merge -> Merged) ---------- */
+
+function PullRequestCardBody({
+  files,
+  rationale,
+  stage,
+  checks,
+  onConfirmMerge,
+  onCancelMerge,
+}: {
+  files: AgentDiffFile[];
+  rationale?: string;
+  stage: PrStage;
+  checks: PrCheck[];
+  onConfirmMerge: () => void;
+  onCancelMerge: () => void;
+}) {
+  const { reduced } = useMotionDial();
+  const enter = useTransition("responsive");
+  const exit = useExit("responsive");
+  const passedCount = checks.filter((c) => c.status === "passed").length;
+
+  if (stage === "merged") {
+    return (
+      <div className="grid min-w-0 gap-4">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-4 py-3.5">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-7 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] bg-fg text-surface-1">
+              <CheckIcon size={14} />
+            </span>
+            <div className="grid min-w-0 gap-0.5">
+              <p className="text-small font-title text-fg">Merged into main</p>
+              <p className="truncate text-caption text-fg-muted">
+                PR #188 · 3 files (+63 −21) · Branch flat-agent-shapes deleted
+              </p>
+            </div>
+          </div>
+          <span className="shrink-0 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 py-0.5 font-mono text-caption text-fg">
+            2d679ae
+          </span>
+        </div>
+
+        <CommandTrace
+          commands={[
+            {
+              id: "merged-receipt-cmd",
+              cmd: "gh pr merge 188 --squash --delete-branch",
+              status: "passed",
+              duration: "1.1s",
+              output: [
+                "Squashed and merged pull request #188 (Rebuild AgentShapes in pure 2D)",
+                "Commit 2d679ae landed on main",
+                "Deleted branch flat-agent-shapes",
+              ],
+            },
+          ]}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid min-w-0 gap-4">
+      {/* Branch summary line */}
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+        <span className="flex min-w-0 items-center gap-1.5 font-mono text-caption text-fg">
+          <GitBranchIcon size={13} className="shrink-0 text-fg-muted" />
+          <span className="truncate">flat-agent-shapes</span>
+          <span aria-hidden="true" className="text-fg-subtle">
+            →
+          </span>
+          <span className="font-title">main</span>
+        </span>
+        <span className="flex shrink-0 items-baseline gap-2 font-mono text-caption tabular-nums">
+          <span className="text-fg-muted">3 files</span>
+          <span className="font-title text-fg">+63</span>
+          <span className="text-fg-muted">−21</span>
+        </span>
+      </div>
+
+      {/* Live PR progress strip while opening, checking, or merging */}
+      <AnimatePresence initial={false}>
+        {stage === "opening" && (
+          <motion.div
+            key="pr-opening"
+            initial={reduced ? false : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0, transition: enter }}
+            exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
+            className="flex min-w-0 items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-3.5 py-2.5"
+          >
+            <WorkingLoader size="sm" variant="spinner" label="Opening pull request #188 on GitHub" paused={false} />
+          </motion.div>
+        )}
+
+        {stage === "checking" && (
+          <motion.div
+            key="pr-checking"
+            initial={reduced ? false : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0, transition: enter }}
+            exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
+            className="grid min-w-0 gap-2.5"
+          >
+            <AgentShapes
+              size="sm"
+              phase="running"
+              label="Running CI checks on PR #188"
+              step={Math.min(checks.length, passedCount + 1)}
+              steps={checks.length}
+              paused={false}
+              className="border border-line"
+            />
+            <CommandTrace
+              commands={checks.map((c) => ({
+                id: c.id,
+                cmd: `${c.name} · ${c.cmd}`,
+                status: c.status === "pending" ? "waiting" : c.status,
+                duration: c.status === "passed" ? c.duration : c.status === "running" ? "Now" : "—",
+                output: c.output,
+              }))}
+            />
+          </motion.div>
+        )}
+
+        {stage === "merging" && (
+          <motion.div
+            key="pr-merging"
+            initial={reduced ? false : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0, transition: enter }}
+            exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
+            className="flex min-w-0 items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-3.5 py-2.5"
+          >
+            <WorkingLoader size="sm" variant="wave" label="Squashing & merging PR #188 into main" paused={false} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Inline Merge Approval Gate */}
+      <AnimatePresence initial={false}>
+        {stage === "confirm-merge" && (
+          <motion.div
+            key="pr-confirm"
+            initial={reduced ? false : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0, transition: enter }}
+            exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
+            className="grid min-w-0 gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 p-4"
+          >
+            <div className="flex items-center gap-2 text-small font-title text-fg">
+              <ShieldIcon size={14} className="shrink-0" />
+              <span>Confirm squash &amp; merge into main</span>
+            </div>
+            <div className="overflow-x-auto rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 py-2 font-mono text-caption text-fg">
+              gh pr merge 188 --squash --delete-branch
+            </div>
+            <p className="text-caption text-fg-muted">
+              Squashes 3 commits (+63 −21) into main and deletes remote branch flat-agent-shapes.
+            </p>
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <button
+                type="button"
+                onClick={onConfirmMerge}
+                className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 transition-opacity duration-(--dur-instant) ease-litt hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                <CheckIcon size={13} />
+                <span>Confirm merge</span>
+              </button>
+              <button
+                type="button"
+                onClick={onCancelMerge}
+                className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                Cancel
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Monochrome expandable file diff */}
+      <DiffCardBody files={files} rationale={rationale} />
+
+      {/* Pre-flight or completed CI checks trace */}
+      {stage === "draft" && <CommandTrace label="Pre-flight check" commands={[PR_PREFLIGHT_COMMAND]} />}
+      {(stage === "ready" || stage === "confirm-merge") && (
+        <CommandTrace
+          label="All 3 checks passed"
+          commands={checks.map((c) => ({
+            id: c.id,
+            cmd: `${c.name} · ${c.cmd}`,
+            status: "passed",
+            duration: c.duration,
+            output: c.output,
+          }))}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ---------- Activity Task Card (Approval Gate + Live AgentShapes + AgentTimeline + CommandTrace) ---------- */
+
+function ActivityTaskCard({
+  task,
+  open,
+  onToggle,
+  onApprove,
+  onDeny,
+  onRerun,
+}: {
+  task: ActivityTask;
+  open: boolean;
+  onToggle: () => void;
+  onApprove: () => void;
+  onDeny: () => void;
+  onRerun: () => void;
+}) {
+  const { reduced } = useMotionDial();
+  const enter = useTransition("responsive");
+  const exit = useExit("responsive");
+
+  const doneCount = task.steps.filter((s) => s.status === "done").length;
+  const activeStep = task.steps.find((s) => s.status === "active");
+  const statusWord =
+    task.status === "waiting"
+      ? "Needs approval"
+      : task.status === "running"
+        ? "Running"
+        : task.status === "denied"
+          ? "Stopped"
+          : "Done";
+
+  return (
+    <article
+      aria-label={task.title}
+      className="grid min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 text-fg"
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        className="litt-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 bg-surface-1 px-5 py-4 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <span
+            aria-hidden="true"
+            className={
+              "grid size-8 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line " +
+              (task.status === "waiting" || task.status === "running"
+                ? "bg-fg text-surface-1"
+                : "bg-surface-2 text-fg-muted")
+            }
+          >
+            {task.status === "waiting" ? (
+              <ShieldIcon size={14} />
+            ) : task.status === "running" ? (
+              <ActivityIcon size={14} />
+            ) : task.tools[0] ? (
+              <ToolLogo brand={task.tools[0]} />
+            ) : (
+              <CheckIcon size={14} />
+            )}
+          </span>
+          <div className="grid min-w-0 flex-1 gap-0.5">
+            <span className="truncate text-small font-title text-fg">{task.title}</span>
+            <span className="truncate text-caption text-fg-muted">{task.subtitle}</span>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-3">
+          <span
+            className={
+              "text-caption " +
+              (task.status === "denied"
+                ? "font-title text-danger"
+                : task.status === "waiting" || task.status === "running"
+                  ? "font-title text-fg"
+                  : "font-normal text-fg-muted")
+            }
+          >
+            {statusWord}
+          </span>
+          <span className="hidden text-caption tabular-nums text-fg-subtle sm:inline">{task.duration}</span>
+          <span
+            aria-hidden="true"
+            className={
+              "grid size-4 shrink-0 place-items-center transition-transform duration-(--dur-instant) ease-litt " +
+              (open ? "rotate-90 text-fg" : "text-fg-subtle")
+            }
+          >
+            <ChevronRightIcon size={13} />
+          </span>
+        </div>
+      </button>
+
+      {/* Live running strip */}
+      <AnimatePresence initial={false}>
+        {task.status === "running" && (
+          <motion.div
+            key="task-running"
+            initial={reduced ? false : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0, transition: enter }}
+            exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
+            className="border-t border-line bg-surface-1 px-5 py-2.5"
+          >
+            <AgentShapes
+              size="sm"
+              phase={task.phase}
+              label={activeStep?.title ?? task.subtitle}
+              step={Math.min(task.steps.length, doneCount + 1)}
+              steps={task.steps.length}
+              paused={false}
+              className="p-0!"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Mid-run Human-in-the-loop Approval Gate */}
+      <AnimatePresence initial={false}>
+        {task.status === "waiting" && task.approval && (
+          <motion.div
+            key="task-approval"
+            initial={reduced ? false : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0, transition: enter }}
+            exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
+            className="grid min-w-0 gap-3 border-t border-line bg-surface-2 px-5 py-4"
+          >
+            <div className="flex items-center gap-2 text-small font-title text-fg">
+              <ShieldIcon size={14} className="shrink-0" />
+              <span>{task.approval.title}</span>
+            </div>
+            <div className="overflow-x-auto rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 py-2 font-mono text-caption text-fg">
+              {task.approval.command}
+            </div>
+            <p className="text-caption text-fg-muted">{task.approval.scope}</p>
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <button
+                type="button"
+                onClick={onApprove}
+                className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 transition-opacity duration-(--dur-instant) ease-litt hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                <CheckIcon size={13} />
+                <span>Approve &amp; continue</span>
+              </button>
+              <button
+                type="button"
+                onClick={onDeny}
+                className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                Deny
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Expandable full process trace: vertical ink AgentTimeline + monochrome CommandTrace */}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="task-trace"
+            initial={reduced ? false : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0, transition: enter }}
+            exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
+            className="grid min-w-0 gap-4 border-t border-line bg-surface-1 px-5 py-4"
+          >
+            <AgentTimeline
+              title="Process steps"
+              meta={`${doneCount} of ${task.steps.length}`}
+              steps={task.steps}
+              className="max-w-none! [&>[data-part=paper]]:p-0!"
+            />
+
+            {task.commands.length > 0 && (
+              <div className="border-t border-line pt-4">
+                <CommandTrace label="Executed commands" commands={task.commands} />
+              </div>
+            )}
+
+            {(task.status === "done" || task.status === "denied") && (
+              <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
+                <span className="text-caption text-fg-subtle">{task.when}</span>
+                <button
+                  type="button"
+                  onClick={onRerun}
+                  className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  <RetryIcon size={11} />
+                  <span>{task.id === "release-merge" ? "Reset approval gate" : "Re-run task"}</span>
+                </button>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </article>
   );
 }
