@@ -1,21 +1,21 @@
 import { useState } from "react";
 import { ActivityTimeline, type ActivityEvent } from "@/components/activity-timeline";
-import { RetryIcon, SparkleIcon } from "@/components/icons";
+import { PlusIcon, RetryIcon } from "@/components/icons";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
   id: "activity-timeline",
   title: "Activity timeline",
-  lede: "A fun, visual Flat stream — deploy bars, diff ratios, click-to-copy swatches and 1-click cheers.",
+  lede: "A clean, expressive Flat stream — simple at a glance, with rich details unfolding underneath.",
   order: 9.07,
   group: "Data",
   verbs: ["press", "select"],
   worlds: ["flat"],
   summary:
-    "A playful, straight-to-the-point Flat timeline on pure white paper: a clickable proportional cadence bar, desktop time gutter, 1px hairline vertical rail, pure-white bordered icon tiles (color inside only — zero dots, zero duotone), chunky interactive pure-2D visuals (hoverable deploy stage bars, diff ratio strips, click-to-copy Pantone swatches, bouncy progress bars, and standing metric figures), 1-click cheer pills with a pure-2D geometric confetti burst, and expandable receipts. It belongs to Flat.",
+    "A calm, expressive Flat timeline on pure white paper: clean single-line previews anchored to a 1px vertical rail and pure-white bordered icon tiles (color inside only — zero dots, zero duotone), a gliding ink filter pill on Flat's expressive spring, rolling event count, and smooth spring-unfolding drawers underneath that reveal deploy stage bars, diff ratios, click-to-copy token swatches, metrics, and command receipts. It belongs to Flat.",
   tiers: ["instant", "responsive", "expressive"],
   mechanism:
-    "Clicking any cadence bar segment or filter tab narrows the stream immediately with a rolling count. Swatches lift on hover and copy their token on click, cheer pills pop a pure-2D geometric burst on Flat's expressive spring, and new milestones drop onto the rail smoothly. Under reduced motion everything lands at once.",
+    "Switching filters glides the ink pill across tabs on Flat's expressive spring while the count rolls cleanly. Clicking any row scales its icon tile gently, rotates the chevron, and unfolds the detail tray underneath with animated bars or swatches. Newly logged events drop smoothly onto the rail. Under reduced motion every change lands immediately.",
 };
 
 export const docs: PageDocs = {
@@ -33,7 +33,6 @@ const EVENTS: ActivityEvent[] = [
     time: "15:04",
     status: "shipped",
     refLabel: "v0.7.4",
-    cheers: 4,
     visual: {
       type: "pipeline",
       target: "littmd.vercel.app",
@@ -48,10 +47,10 @@ const EVENTS: ActivityEvent[] = [
   },
 ];
 
-<ActivityTimeline title="Ship log" events={EVENTS} filterable />`,
+<ActivityTimeline title="Release stream" events={EVENTS} filterable />`,
   use: [
-    "Product changelogs, ship logs, deploy streams, PR histories, and token drops in Flat apps.",
-    "When you want every event to scan visually in two seconds and reward small interactions (hovering stages, copying swatches, cheering a ship).",
+    "Product changelogs, ship logs, deploy streams, PR histories, and studio audit trails inside Flat apps.",
+    "When you want a calm, scannable list at rest where clicking any entry smoothly unfolds visual proof and receipts underneath.",
   ],
   skip: [
     "Another world's page. ActivityTimeline belongs to Flat and needs data-material=\"flat\" on <html>.",
@@ -59,14 +58,14 @@ const EVENTS: ActivityEvent[] = [
     "Comparing multi-series numeric trends over weeks or months. Use Chart.",
   ],
   keyboard: [
-    [["Tab"], "Moves across filter tabs, cadence segments, expandable entries, swatch buttons, and cheer pills."],
-    [["Enter", "Space"], "Filters the stream, copies a swatch token, toggles a cheer, or opens an entry's receipt."],
+    [["Tab"], "Moves across gliding filter tabs, expandable entries, swatch buttons, and copy-SHA controls."],
+    [["Enter", "Space"], "Switches filters, unfolds or collapses an entry's details, or copies a SHA or swatch token."],
   ],
   a11y: [
     "Each date group renders a real ordered list (<ol>) named by its group heading.",
     "Status is always stated in words (Shipped, Merged, Live, Review, Failed) — never by color or a dot alone.",
-    "Expandable rows use aria-expanded, cheer pills use aria-pressed, and filter tabs use tablist/tab semantics.",
-    "Under reduced motion, the confetti burst and spring drop-ins are disabled so every change lands immediately.",
+    "Expandable rows are native buttons with aria-expanded; filter pills use tablist/tab semantics with aria-selected.",
+    "Under reduced motion, the gliding pill, drawer unfold, and bar fills land immediately without animation.",
   ],
 };
 
@@ -75,12 +74,11 @@ const STUDIO_EVENTS: ActivityEvent[] = [
     id: "ev-deploy-193",
     group: "Today",
     kind: "deploy",
-    title: "Production deploy live",
+    title: "Production deploy live on littmd.vercel.app",
     actor: "Vercel · Nick",
     time: "15:04",
     status: "shipped",
     refLabel: "v0.7.4",
-    cheers: 4,
     visual: {
       type: "pipeline",
       target: "littmd.vercel.app",
@@ -99,20 +97,19 @@ const STUDIO_EVENTS: ActivityEvent[] = [
     id: "ev-pr-193",
     group: "Today",
     kind: "pr",
-    title: "Merged Press workspace & tactile loaders",
+    title: "Merged Agent workspace & tactile shortcuts",
     actor: "Nick · GitHub",
     time: "15:03",
     status: "merged",
-    refLabel: "PR #193",
+    refLabel: "PR #192",
     brand: "github",
-    cheers: 7,
     visual: {
       type: "diff",
       added: 3240,
       removed: 158,
-      files: ["press-loader.tsx", "press-agent-workspace.tsx", "tokens.css"],
+      files: ["agent-workspace.tsx", "kbd.tsx", "tokens.css"],
     },
-    command: "gh pr merge 193 --squash --delete-branch",
+    command: "gh pr merge 192 --squash --delete-branch",
     sha: "f3423e5",
   },
   {
@@ -124,7 +121,6 @@ const STUDIO_EVENTS: ActivityEvent[] = [
     time: "13:18",
     refLabel: "LIN-438",
     brand: "linear",
-    cheers: 3,
     visual: {
       type: "progress",
       label: "All 3 tracked issues closed",
@@ -132,18 +128,17 @@ const STUDIO_EVENTS: ActivityEvent[] = [
       total: 3,
       members: ["NR", "DK", "MC"],
     },
+    detail: "Signed off on 8px control radii, pure-white bordered icon tiles, and keyboard shortcut coverage.",
   },
   {
     id: "ev-figma-tokens",
     group: "Yesterday",
     kind: "release",
-    title: "Figma palette v0.7 dropped",
-    summary: "Click any swatch to copy its token",
+    title: "Figma palette v0.7 published",
     actor: "Mara Chen · Figma",
     time: "18:45",
     refLabel: "Tokens",
     brand: "figma",
-    cheers: 5,
     visual: {
       type: "swatches",
       items: [
@@ -154,6 +149,7 @@ const STUDIO_EVENTS: ActivityEvent[] = [
         { label: "data-teal", tone: "teal" },
       ],
     },
+    detail: "Click any swatch above to copy its CSS variable name.",
   },
   {
     id: "ev-sec-key",
@@ -184,7 +180,6 @@ const EXTRA_EVENTS: ActivityEvent[] = [
     time: "Now",
     status: "running",
     refLabel: "PR #194",
-    cheers: 1,
     visual: {
       type: "pipeline",
       target: "pr-194.vercel.app",
@@ -195,17 +190,16 @@ const EXTRA_EVENTS: ActivityEvent[] = [
       ],
     },
     command: "npm run verify --prefix gallery",
-    sha: "2d9ef92",
+    sha: "0e6777d",
   },
   {
     id: "ev-live-2",
     group: "Today",
     kind: "review",
-    title: "Design QA passed in #design-reviews",
+    title: "Design review cleared in #design-reviews",
     actor: "Nick · Slack",
     time: "Now",
     brand: "slack",
-    cheers: 2,
     visual: {
       type: "metrics",
       items: [
@@ -258,7 +252,7 @@ function StreamDemo() {
   const [events, setEvents] = useState<ActivityEvent[]>(STUDIO_EVENTS);
   const [cursor, setCursor] = useState(0);
 
-  const shipEvent = () => {
+  const logEvent = () => {
     const next = EXTRA_EVENTS[cursor % EXTRA_EVENTS.length];
     const unique: ActivityEvent = { ...next, id: `${next.id}-${cursor}` };
     setEvents((prev) => [unique, ...prev]);
@@ -266,25 +260,19 @@ function StreamDemo() {
   };
 
   return (
-    <div className="grid w-full max-w-3xl gap-4">
+    <div className="grid w-full max-w-2xl gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-caption text-fg-muted">
-          Filter by kind, click a deploy stage, copy a swatch, cheer a ship, or drop a new event.
+          Click any row to unfold its details, switch filters, or log a live event.
         </p>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={shipEvent}
-            className="litt-target group relative inline-flex h-8 cursor-pointer items-center gap-1.5 overflow-hidden rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3 text-caption font-title text-surface-1 transition-transform duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:active:scale-[var(--press-scale)]"
+            onClick={logEvent}
+            className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3 text-caption font-title text-surface-1 transition-[opacity,transform] duration-(--dur-instant) ease-litt hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:active:scale-[var(--press-scale)]"
           >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,color-mix(in_oklab,var(--data-blue)_32%,transparent)_0%,color-mix(in_oklab,var(--data-sky)_26%,transparent)_52%,color-mix(in_oklab,var(--data-violet)_26%,transparent)_100%)] opacity-0 transition-opacity duration-(--dur-responsive) ease-responsive group-hover:opacity-100"
-            />
-            <span className="relative z-10 inline-flex items-center gap-1.5">
-              <SparkleIcon size={12} />
-              <span>Ship event</span>
-            </span>
+            <PlusIcon size={12} />
+            <span>Log event</span>
           </button>
           {cursor > 0 && (
             <button
@@ -302,15 +290,20 @@ function StreamDemo() {
         </div>
       </div>
 
-      <ActivityTimeline title="Ship log" events={events} filterable />
+      <ActivityTimeline
+        title="Release stream"
+        subtitle="Deploys, merged PRs, design tokens and security checks"
+        events={events}
+        filterable
+      />
     </div>
   );
 }
 
 function CompactDemo() {
   return (
-    <div className="w-full max-w-3xl">
-      <ActivityTimeline title="Security & CI audit" events={COMPACT_AUDIT} density="compact" defaultOpenId="aud-2" />
+    <div className="w-full max-w-2xl">
+      <ActivityTimeline title="Security & CI audit" events={COMPACT_AUDIT} density="compact" />
     </div>
   );
 }
@@ -319,11 +312,11 @@ export default function ActivityTimelinePage() {
   return (
     <Page meta={meta} docs={docs}>
       <Stage
-        title="Visual ship log"
+        title="Release & deploy stream"
         tier="expressive"
         align="start"
         code="StreamDemo"
-        caption="No double-nested row boxes, one punchy headline per milestone, interactive color cadence bar, hoverable deploy bars, click-to-copy swatches, big metric figures, and 1-click cheer pills."
+        caption="Clean, quiet preview at rest with a gliding filter pill and rolling count. Click any row to unfold its deploy pipeline, diff ratio, token swatches, or command receipt underneath."
       >
         <StreamDemo />
       </Stage>
@@ -333,7 +326,7 @@ export default function ActivityTimelinePage() {
         tier="instant"
         align="start"
         code="CompactDemo"
-        caption="Tighter density for settings and ops logs — click any row with a receipt to inspect its command or SHA."
+        caption="Tighter density for settings and ops logs — click any row to inspect its receipt."
       >
         <CompactDemo />
       </Stage>
