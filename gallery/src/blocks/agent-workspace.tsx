@@ -2985,7 +2985,7 @@ function WorkspaceInner({
                               : isSnoozed || isDismissed
                                 ? "bg-surface-2 font-normal text-fg-subtle"
                                 : isActive
-                                  ? "bg-surface-2 font-title text-data-blue-text"
+                                  ? "font-title text-data-blue-text"
                                   : "font-normal text-fg-subtle")
                           }
                         >

@@ -64,7 +64,7 @@
     },
     "agent-workspace": {
       "version": "2026.12.04",
-      "hash": "959b189f3d1b63cc"
+      "hash": "3b25a343abc72ae1"
     },
     "app-shell": {
       "version": "2026.11.06",
@@ -1828,7 +1828,7 @@
     },
     "press-agent-workspace": {
       "version": "2026.12.04",
-      "hash": "d02be6a48a29be47"
+      "hash": "29ea09be5bbe193c"
     },
     "press-app-shell": {
       "version": "2026.11.16",

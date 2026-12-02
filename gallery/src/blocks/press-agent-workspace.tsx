@@ -1567,10 +1567,10 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                   </div>
                 </div>
 
-                {/* Recessed Warm-Stone Quick-Links Tray: only the active item rises as a top-lit stone block */}
+                {/* Recessed Cool-Gray Quick-Links Tray: only the active item rises as a top-lit block */}
                 <nav
                   aria-label="Review queue"
-                  className="mt-4 grid min-w-0 grid-cols-1 gap-1.5 rounded-surface bg-tray p-1.5 shadow-(--tray-shade) sm:grid-cols-2 xl:grid-cols-4"
+                  className="mt-4 grid min-w-0 grid-cols-1 gap-1 rounded-surface bg-tray p-1 shadow-(--tray-shade) sm:grid-cols-2 xl:grid-cols-4"
                 >
                   {reviews.map((item) => {
                     const isActive =
@@ -1598,9 +1598,9 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                           className={
                             "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-control)-2px)] " +
                             (isDone
-                              ? "bg-surface-1 text-success"
+                              ? "text-success"
                               : isActive
-                                ? "bg-surface-2"
+                                ? "bg-transparent"
                                 : "bg-surface-1")
                           }
                         >
@@ -1627,11 +1627,11 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                         </span>
                         <span
                           className={
-                            "shrink-0 rounded-[calc(var(--radius-control)-2px)] px-1.5 py-0.5 text-caption " +
+                            "shrink-0 px-1 text-caption " +
                             (isDone
                               ? "font-title text-success"
                               : isActive
-                                ? "bg-surface-2 font-title text-accent-text"
+                                ? "font-title text-accent-text"
                                 : "font-normal text-fg-subtle")
                           }
                         >
@@ -1686,7 +1686,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                           <div className="flex min-w-0 flex-1 items-center gap-3">
                             <span
                               aria-hidden="true"
-                              className="grid size-7 shrink-0 place-items-center rounded-control bg-surface-2 shadow-[var(--highlight),var(--block-lift)]"
+                              className="grid size-7 shrink-0 place-items-center rounded-control bg-surface-1 shadow-[var(--highlight),var(--block-lift)]"
                             >
                               {isPrCard && prStage === "merged" ? (
                                 <CheckIcon size={14} className="text-success" />
@@ -1903,7 +1903,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                 {visibleReviews.length === 0 && !sweeping && (
                   <div className={PRESS_RAISED_PLATE + " grid min-h-64 place-items-center p-10 text-center"}>
                     <div className="grid max-w-[34ch] justify-items-center gap-3">
-                      <span className="grid size-10 place-items-center rounded-control bg-surface-2 text-success shadow-[var(--highlight),var(--block-lift)]">
+                      <span className="grid size-10 place-items-center rounded-control bg-surface-1 text-success shadow-[var(--highlight),var(--block-lift)]">
                         <CheckIcon size={18} />
                       </span>
                       <p className="text-body font-title text-fg">Everything is clear</p>
@@ -1997,7 +1997,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                         <span
                           aria-hidden="true"
                           className={
-                            "grid size-8 shrink-0 place-items-center rounded-control bg-surface-2 shadow-[var(--highlight),var(--block-lift)] " +
+                            "grid size-8 shrink-0 place-items-center rounded-control bg-surface-1 shadow-[var(--highlight),var(--block-lift)] " +
                             (task.status === "waiting"
                               ? "text-data-amber-text"
                               : task.status === "running"
@@ -2162,7 +2162,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
                       <div className="flex items-center gap-1.5">
                         {auto.sources.map((b) => (
-                          <span key={b} className="grid size-6 place-items-center rounded-control bg-surface-2 shadow-[var(--highlight),var(--block-lift)]">
+                          <span key={b} className="grid size-6 place-items-center rounded-control bg-surface-1 shadow-[var(--highlight),var(--block-lift)]">
                             <BrandLogo brand={b} colored={auto.enabled} />
                           </span>
                         ))}
