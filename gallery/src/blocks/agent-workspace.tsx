@@ -20,11 +20,13 @@
  *
  * Needs data-material="flat" on <html>.
  */
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { AgentDiffFile } from "@/components/agent-diff";
 import { AgentShapes, type AgentShapePhase } from "@/components/agent-shapes";
 import { AgentTimeline, type AgentTimelineStep } from "@/components/agent-timeline";
+import { CommandMenu, useCommandShortcut, type CommandGroup, type CommandItem } from "@/components/command-menu";
+import { ContextBudget, type ContextSource } from "@/components/context-budget";
 import {
   ActivityIcon,
   ArrowUpIcon,
@@ -32,6 +34,7 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
   ClockIcon,
+  EditIcon,
   FileIcon,
   GitBranchIcon,
   HomeIcon,
@@ -41,8 +44,10 @@ import {
   PlayIcon,
   PlusIcon,
   RetryIcon,
+  SearchIcon,
   ShieldIcon,
   SidebarIcon,
+  SlidersIcon,
   StopIcon,
   TerminalIcon,
   UndoIcon,
@@ -667,6 +672,143 @@ const INITIAL_ACTIVITY: ActivityTask[] = [
   },
 ];
 
+/* ---------- Parallel Workers / Sub-Agents ---------- */
+
+type WorkerStatus = "idle" | "running" | "done" | "stopped";
+
+type ParallelWorker = {
+  id: string;
+  name: string;
+  branch: string;
+  task: string;
+  phase: AgentShapePhase;
+  status: WorkerStatus;
+  progress: number;
+  note?: string;
+};
+
+const INITIAL_WORKERS: ParallelWorker[] = [
+  {
+    id: "w-ui",
+    name: "UI worker",
+    branch: "flat-agent-os",
+    task: "Aligning 8px corners across Flat controls",
+    phase: "building",
+    status: "idle",
+    progress: 0,
+  },
+  {
+    id: "w-qa",
+    name: "QA worker",
+    branch: "flat-agent-os",
+    task: "Auditing 320px reflow, contrast & dead gaps",
+    phase: "searching",
+    status: "idle",
+    progress: 0,
+  },
+  {
+    id: "w-docs",
+    name: "Docs worker",
+    branch: "flat-agent-os",
+    task: "Syncing CHANGELOG.md & registry lockfile",
+    phase: "writing",
+    status: "idle",
+    progress: 0,
+  },
+];
+
+/* ---------- Automations & Autonomy Levels ---------- */
+
+type AutonomyLevel = "ask" | "draft" | "auto";
+
+type AutomationRule = {
+  id: string;
+  name: string;
+  schedule: string;
+  sources: ToolBrand[];
+  description: string;
+  enabled: boolean;
+  autonomy: AutonomyLevel;
+  lastRun: string;
+  lastResult: string;
+};
+
+const INITIAL_AUTOMATIONS: AutomationRule[] = [
+  {
+    id: "auto-sweep",
+    name: "Morning studio sweep",
+    schedule: "Weekdays · 7:00 AM",
+    sources: ["figma", "github", "linear"],
+    description: "Pulls token drift, open pull requests, and release triage into Home before you start.",
+    enabled: true,
+    autonomy: "draft",
+    lastRun: "14m ago",
+    lastResult: "4 items queued",
+  },
+  {
+    id: "auto-audit",
+    name: "Nightly contrast & corner audit",
+    schedule: "Every night · 2:00 AM",
+    sources: ["github", "terminal"],
+    description: "Runs APCA Lc 60 contrast, concentric radius, and 320px reflow checks on every open branch.",
+    enabled: true,
+    autonomy: "auto",
+    lastRun: "6h ago",
+    lastResult: "Passed · 0 issues",
+  },
+  {
+    id: "auto-ci-fix",
+    name: "CI check fixer",
+    schedule: "On failed check",
+    sources: ["github"],
+    description: "Inspects failing lint or reflow logs and prepares a focused patch for your review.",
+    enabled: true,
+    autonomy: "ask",
+    lastRun: "2d ago",
+    lastResult: "1 patch approved",
+  },
+  {
+    id: "auto-release",
+    name: "Release notes publisher",
+    schedule: "On merge to main",
+    sources: ["github", "linear", "notion"],
+    description: "Summarizes merged pull requests into studio release notes and links shipped issues.",
+    enabled: false,
+    autonomy: "ask",
+    lastRun: "Yesterday",
+    lastResult: "Draft saved",
+  },
+];
+
+/* ---------- Context Window, Studio Memory & Artifacts ---------- */
+
+const STUDIO_CONTEXT_SOURCES: ContextSource[] = [
+  { id: "ctx-skill", label: "skills/litt-md/SKILL.md", tokens: 18000, included: true },
+  { id: "ctx-tokens", label: "assets/tokens.css", tokens: 14000, included: true },
+  { id: "ctx-workspace", label: "agent-workspace.tsx", tokens: 32000, included: true },
+  { id: "ctx-claude", label: "CLAUDE.md rules", tokens: 9000, included: true },
+  { id: "ctx-changelog", label: "gallery/CHANGELOG.md", tokens: 24000, included: false },
+];
+
+const INITIAL_STUDIO_RULES: string[] = [
+  "Keep Flat pure white with 1px hairlines and 8px controls",
+  "Never push directly to main — open a pull request after verify",
+  "Verify light, dark, and 320px mobile with zero horizontal scroll",
+];
+
+type StudioArtifact = {
+  id: string;
+  title: string;
+  meta: string;
+  target: "pr" | "activity" | "thread";
+};
+
+const STUDIO_ARTIFACTS: StudioArtifact[] = [
+  { id: "art-pr", title: "PR #188 monochrome diff", meta: "3 files · +63 −21", target: "pr" },
+  { id: "art-qa", title: "320px reflow & corner QA", meta: "Passed · 0px overflow", target: "activity" },
+  { id: "art-notes", title: "Release 0.6 notes", meta: "Pinned thread", target: "thread" },
+];
+
 /* ---------- Token usage constants ---------- */
 
 const USED_5H = 84;
@@ -690,7 +832,12 @@ function splitPath(full: string): { dir: string; name: string } {
   return { dir: full.slice(0, idx + 1), name: full.slice(idx + 1) };
 }
 
-type View = { kind: "home" } | { kind: "activity" } | { kind: "connectors" } | { kind: "thread"; id: string };
+type View =
+  | { kind: "home" }
+  | { kind: "activity" }
+  | { kind: "automations" }
+  | { kind: "connectors" }
+  | { kind: "thread"; id: string };
 
 export type FlatAgentWorkspaceProps = {
   /** Heading level for the workspace's primary title ("h1" when rendered as the whole page, "h2" inside another page). */
@@ -744,15 +891,32 @@ function WorkspaceInner({
 
   /* Interactive PR #188 lifecycle state (Open PR -> Live checks -> Inline merge approval -> Merged receipt) */
   const [prStage, setPrStage] = useState<PrStage>("draft");
+  const [prFiles, setPrFiles] = useState<AgentDiffFile[]>(PATCH_FILES);
+  const [prPatchNotes, setPrPatchNotes] = useState<Record<string, string>>({});
   const [prChecks, setPrChecks] = useState<PrCheck[]>(INITIAL_PR_CHECKS);
   const [prReceiptDismissed, setPrReceiptDismissed] = useState(false);
   const prTimers = useRef<number[]>([]);
 
-  /* Activity / Process runs state (mid-run approval gate + executed tasks + live reruns) */
+  /* Activity / Process runs & Parallel Workers state */
   const [activities, setActivities] = useState<ActivityTask[]>(INITIAL_ACTIVITY);
   const [activityFilter, setActivityFilter] = useState<string>("all");
   const [openActivityId, setOpenActivityId] = useState<string | null>(INITIAL_ACTIVITY[0]!.id);
   const activityTimers = useRef<number[]>([]);
+  const [workers, setWorkers] = useState<ParallelWorker[]>(INITIAL_WORKERS);
+  const workerTimers = useRef<number[]>([]);
+
+  /* Automations & Autonomy levels */
+  const [automations, setAutomations] = useState<AutomationRule[]>(INITIAL_AUTOMATIONS);
+
+  /* Context, Studio Memory & Artifacts Drawer + ⌘K Command Menu */
+  const [contextOpen, setContextOpen] = useState(false);
+  const [contextIds, setContextIds] = useState<string[]>(() =>
+    STUDIO_CONTEXT_SOURCES.filter((s) => s.included !== false).map((s) => s.id),
+  );
+  const [studioRules, setStudioRules] = useState<string[]>(INITIAL_STUDIO_RULES);
+  const [newRuleText, setNewRuleText] = useState("");
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdOpenedBy, setCmdOpenedBy] = useState<"keyboard" | "pointer">("keyboard");
 
   const [threads, setThreads] = useState<Thread[]>(INITIAL_THREADS);
   const [prompt, setPrompt] = useState("");
@@ -764,6 +928,12 @@ function WorkspaceInner({
 
   const cardRefs = useRef<Record<string, HTMLElement | null>>({});
   const composerInputId = useId();
+  const newRuleInputId = useId();
+
+  useCommandShortcut(() => {
+    setCmdOpenedBy("keyboard");
+    setCmdOpen((open) => !open);
+  });
 
   const clearSweepTimers = useCallback(() => {
     sweepTimers.current.forEach((id) => window.clearTimeout(id));
@@ -784,18 +954,251 @@ function WorkspaceInner({
     activityTimers.current = [];
   }, []);
 
+  const clearWorkerTimers = useCallback(() => {
+    workerTimers.current.forEach((id) => window.clearTimeout(id));
+    workerTimers.current = [];
+  }, []);
+
   useEffect(
     () => () => {
       clearSweepTimers();
       clearPrTimers();
       clearActivityTimers();
+      clearWorkerTimers();
     },
-    [clearSweepTimers, clearPrTimers, clearActivityTimers],
+    [clearSweepTimers, clearPrTimers, clearActivityTimers, clearWorkerTimers],
   );
 
   const logActivity = useCallback((task: ActivityTask) => {
     setActivities((all) => [task, ...all.filter((t) => t.id !== task.id)]);
   }, []);
+
+  /* ---------- Inline Diff Comment -> Live Agent Patch ---------- */
+
+  const patchDiffLine = useCallback(
+    (fileId: string, lineIndex: number, comment: string) => {
+      const trimmed = comment.trim();
+      if (!trimmed) return;
+      const targetFile = prFiles.find((f) => f.id === fileId);
+      if (!targetFile) return;
+      const suggestedCode = trimmed.toLowerCase().includes("radius") || trimmed.includes("8px")
+        ? 'const RADIUS = "calc(var(--radius-surface) - 8px)"; // patched per review'
+        : `// review: ${trimmed}`;
+
+      setPrFiles((all) =>
+        all.map((f) => {
+          if (f.id !== fileId) return f;
+          const nextLines = [...(f.lines ?? [])];
+          nextLines.splice(lineIndex + 1, 0, { type: "add", text: suggestedCode });
+          return { ...f, added: f.added + 1, lines: nextLines };
+        }),
+      );
+      setPrPatchNotes((prev) => ({ ...prev, [fileId]: trimmed }));
+      setTurnsSent((n) => n + 1);
+      logActivity({
+        id: `patch-${fileId}-${Date.now()}`,
+        title: `Patched ${targetFile.path} from inline comment`,
+        subtitle: `PR #188 · "${trimmed}"`,
+        status: "done",
+        phase: "building",
+        loader: "spinner",
+        when: "Just now",
+        duration: "1.1s",
+        tools: ["github"],
+        steps: [
+          {
+            id: `pt-1-${Date.now()}`,
+            title: `Apply review comment on ${targetFile.path}`,
+            summary: trimmed,
+            status: "done",
+            time: "0.6s",
+          },
+          {
+            id: `pt-2-${Date.now()}`,
+            title: "Re-verify lint & types",
+            summary: "0 errors · +1 line",
+            status: "done",
+            time: "0.5s",
+          },
+        ],
+        commands: [
+          {
+            id: `pt-cmd-${Date.now()}`,
+            cmd: `litt patch ${targetFile.path} --note "${trimmed}"`,
+            status: "passed",
+            duration: "1.1s",
+            output: [`+ ${suggestedCode}`, "typecheck & lint: 0 errors"],
+          },
+        ],
+      });
+      toast({ title: `Patched ${targetFile.path}`, description: trimmed });
+    },
+    [logActivity, prFiles],
+  );
+
+  /* ---------- Parallel Background Workers ---------- */
+
+  const workersRunning = workers.some((w) => w.status === "running");
+
+  const spawnParallelWorkers = useCallback(() => {
+    clearWorkerTimers();
+    if (reduced) {
+      setWorkers(INITIAL_WORKERS.map((w) => ({ ...w, status: "done", progress: 100, note: "Completed" })));
+      toast({ title: "3 parallel workers completed" });
+      return;
+    }
+    setWorkers(INITIAL_WORKERS.map((w) => ({ ...w, status: "running", progress: 22, note: undefined })));
+
+    const schedule: Array<[number, string, Partial<ParallelWorker>]> = [
+      [750, "w-ui", { progress: 64 }],
+      [900, "w-qa", { progress: 55 }],
+      [1100, "w-docs", { progress: 48 }],
+      [1650, "w-ui", { status: "done", progress: 100, note: "8px radii aligned" }],
+      [2100, "w-qa", { progress: 84 }],
+      [2450, "w-qa", { status: "done", progress: 100, note: "0px overflow at 320px" }],
+      [2850, "w-docs", { progress: 88 }],
+      [3300, "w-docs", { status: "done", progress: 100, note: "CHANGELOG & lock synced" }],
+    ];
+
+    schedule.forEach(([ms, id, patch]) => {
+      workerTimers.current.push(
+        window.setTimeout(() => {
+          setWorkers((all) =>
+            all.map((w) => (w.id === id && w.status === "running" ? { ...w, ...patch } : w)),
+          );
+        }, ms),
+      );
+    });
+
+    workerTimers.current.push(
+      window.setTimeout(() => {
+        setTurnsSent((n) => n + 1);
+        logActivity({
+          id: `workers-${Date.now()}`,
+          title: "Parallel run converged · 3 workers finished",
+          subtitle: "UI, QA & Docs workers on flat-agent-os",
+          status: "done",
+          phase: "organizing",
+          loader: "wave",
+          when: "Just now",
+          duration: "3.3s",
+          tools: ["github", "terminal"],
+          steps: INITIAL_WORKERS.map((w) => ({
+            id: `wk-${w.id}-${Date.now()}`,
+            title: w.name,
+            summary: w.task,
+            status: "done",
+            time: "1.1s",
+          })),
+          commands: [
+            {
+              id: `wk-cmd-${Date.now()}`,
+              cmd: "litt workers run --parallel ui,qa,docs --branch flat-agent-os",
+              status: "passed",
+              duration: "3.3s",
+              output: [
+                "[ui]   8px radii aligned (1.6s)",
+                "[qa]   0px overflow at 320px, 0 dead gaps (2.4s)",
+                "[docs] CHANGELOG & registry.lock.json synced (3.3s)",
+              ],
+            },
+          ],
+        });
+        toast({ title: "3 parallel workers finished on flat-agent-os" });
+      }, 3450),
+    );
+  }, [clearWorkerTimers, logActivity, reduced]);
+
+  const stopWorker = (id: string) => {
+    setWorkers((all) => all.map((w) => (w.id === id ? { ...w, status: "stopped", note: "Stopped" } : w)));
+    toast({ title: "Worker stopped" });
+  };
+
+  const steerWorker = (id: string, instruction: string) => {
+    const trimmed = instruction.trim();
+    if (!trimmed) return;
+    setWorkers((all) =>
+      all.map((w) =>
+        w.id === id ? { ...w, task: trimmed, status: "running", progress: Math.max(35, w.progress), note: "Steered" } : w,
+      ),
+    );
+    toast({ title: "Updated worker instruction", description: trimmed });
+  };
+
+  /* ---------- Automations & Autonomy Controls ---------- */
+
+  const toggleAutomation = (id: string, enabled: boolean) => {
+    const item = automations.find((a) => a.id === id);
+    setAutomations((all) => all.map((a) => (a.id === id ? { ...a, enabled } : a)));
+    if (item) toast({ title: `${item.name} ${enabled ? "enabled" : "paused"}` });
+  };
+
+  const setAutomationAutonomy = (id: string, autonomy: AutonomyLevel) => {
+    const item = automations.find((a) => a.id === id);
+    setAutomations((all) => all.map((a) => (a.id === id ? { ...a, autonomy } : a)));
+    const label = autonomy === "ask" ? "Ask first" : autonomy === "draft" ? "Draft only" : "Auto-run";
+    if (item) toast({ title: `${item.name} · ${label}` });
+  };
+
+  const runAutomationNow = (item: AutomationRule) => {
+    setAutomations((all) =>
+      all.map((a) => (a.id === item.id ? { ...a, lastRun: "Just now", lastResult: "Triggered manually" } : a)),
+    );
+    const id = `auto-run-${item.id}-${Date.now()}`;
+    logActivity({
+      id,
+      title: item.name,
+      subtitle: `${item.autonomy === "ask" ? "Ask first" : item.autonomy === "draft" ? "Draft only" : "Auto-run"} · Triggered from Automations`,
+      status: "done",
+      phase: "running",
+      loader: "wave",
+      when: "Just now",
+      duration: "1.8s",
+      tools: item.sources,
+      steps: [
+        {
+          id: `${id}-1`,
+          title: `Run ${item.name}`,
+          summary: item.schedule,
+          status: "done",
+          time: "1.8s",
+          detail: item.description,
+        },
+      ],
+      commands: [
+        {
+          id: `${id}-cmd`,
+          cmd: `litt automation run ${item.id} --mode ${item.autonomy}`,
+          status: "passed",
+          duration: "1.8s",
+          output: [`Executed ${item.name} (${item.autonomy})`, "Completed with 0 errors"],
+        },
+      ],
+    });
+    setOpenActivityId(id);
+    setView({ kind: "activity" });
+    toast({ title: `Ran ${item.name}` });
+  };
+
+  /* ---------- Context Window & Studio Memory ---------- */
+
+  const contextTokensUsed = STUDIO_CONTEXT_SOURCES.filter((s) => contextIds.includes(s.id)).reduce(
+    (sum, s) => sum + s.tokens,
+    0,
+  );
+  const contextPct = Math.min(100, Math.round((contextTokensUsed / 128000) * 100));
+
+  const addStudioRule = () => {
+    const trimmed = newRuleText.trim();
+    if (!trimmed) return;
+    setStudioRules((all) => [trimmed, ...all]);
+    setNewRuleText("");
+    toast({ title: "Pinned rule to studio memory" });
+  };
+
+  const removeStudioRule = (idx: number) => {
+    setStudioRules((all) => all.filter((_, i) => i !== idx));
+  };
 
   const activeSweepStages = stagesFor(connectedIds);
 
@@ -1652,6 +2055,88 @@ function WorkspaceInner({
   const pinnedThreads = threads.filter((t) => t.group === "pinned");
   const spaceThreads = threads.filter((t) => t.group === "space");
   const recentThreads = threads.filter((t) => t.group === "recent");
+  const activeAutomationCount = automations.filter((a) => a.enabled).length;
+
+  const commandGroups: CommandGroup[] = useMemo(
+    () => [
+      {
+        id: "actions",
+        heading: "Quick dispatch",
+        items: [
+          { id: "act-sweep", label: "Run studio sweep", icon: <RetryIcon size={15} />, shortcut: "S" },
+          {
+            id: "act-pr",
+            label: prStage === "draft" ? "Open pull request #188" : "Inspect pull request #188",
+            icon: <GitBranchIcon size={15} />,
+          },
+          {
+            id: "act-approve",
+            label: "Approve pending release gate (PR #189)",
+            icon: <ShieldIcon size={15} />,
+            disabled: waitingActivities.length === 0,
+          },
+          { id: "act-workers", label: "Run 3 parallel workers on flat-agent-os", icon: <PlayIcon size={15} /> },
+          { id: "act-chat", label: "Start new chat", icon: <PlusIcon size={15} />, shortcut: "N" },
+          {
+            id: "act-context",
+            label: contextOpen ? "Close Context & memory panel" : "Open Context & memory panel",
+            icon: <SlidersIcon size={15} />,
+          },
+        ],
+      },
+      {
+        id: "views",
+        heading: "Workspace",
+        items: [
+          { id: "nav-home", label: "Home queue", icon: <HomeIcon size={15} /> },
+          { id: "nav-activity", label: "Activity & process runs", icon: <ActivityIcon size={15} /> },
+          { id: "nav-automations", label: "Automations & autonomy", icon: <ZapIcon size={15} /> },
+          { id: "nav-connectors", label: "Connectors & usage", icon: <LayersIcon size={15} /> },
+        ],
+      },
+      {
+        id: "threads",
+        heading: "Threads",
+        items: threads.slice(0, 5).map((t) => ({
+          id: `thread:${t.id}`,
+          label: t.title,
+          icon: <MessageIcon size={15} />,
+        })),
+      },
+    ],
+    [contextOpen, prStage, threads, waitingActivities.length],
+  );
+
+  const handleCommandSelect = (item: CommandItem) => {
+    if (item.id === "act-sweep") {
+      setView({ kind: "home" });
+      startSweep();
+    } else if (item.id === "act-pr") {
+      setView({ kind: "home" });
+      if (prStage === "draft") openPullRequest();
+    } else if (item.id === "act-approve") {
+      setView({ kind: "activity" });
+      const waiting = waitingActivities[0];
+      if (waiting) approveActivityTask(waiting.id);
+    } else if (item.id === "act-workers") {
+      setView({ kind: "activity" });
+      spawnParallelWorkers();
+    } else if (item.id === "act-chat") {
+      startNewChat();
+    } else if (item.id === "act-context") {
+      setContextOpen((v) => !v);
+    } else if (item.id === "nav-home") {
+      setView({ kind: "home" });
+    } else if (item.id === "nav-activity") {
+      setView({ kind: "activity" });
+    } else if (item.id === "nav-automations") {
+      setView({ kind: "automations" });
+    } else if (item.id === "nav-connectors") {
+      setView({ kind: "connectors" });
+    } else if (item.id.startsWith("thread:")) {
+      setView({ kind: "thread", id: item.id.slice(7) });
+    }
+  };
 
   const Heading = headingAs;
   const canSend = threadRunning || prompt.trim().length > 0;
@@ -1664,6 +2149,14 @@ function WorkspaceInner({
         className
       }
     >
+      <CommandMenu
+        open={cmdOpen}
+        onOpenChange={setCmdOpen}
+        groups={commandGroups}
+        onSelect={handleCommandSelect}
+        openedBy={cmdOpenedBy}
+      />
+
       {/* Desktop edge-to-edge whisper-soft sidebar */}
       {sidebarOpen && (
         <aside className="hidden min-w-0 border-r border-line bg-surface-2 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
@@ -1704,13 +2197,22 @@ function WorkspaceInner({
                   icon={<ActivityIcon size={14} />}
                   label="Activity"
                   meta={
-                    runningActivities.length > 0
+                    runningActivities.length > 0 || workersRunning
                       ? "Running"
                       : waitingActivities.length > 0
                         ? `${waitingActivities.length} waiting`
                         : String(activities.length)
                   }
                   onClick={() => setView({ kind: "activity" })}
+                />
+              </li>
+              <li className="grid">
+                <SidebarRow
+                  active={view.kind === "automations"}
+                  icon={<ZapIcon size={14} />}
+                  label="Automations"
+                  meta={`${activeAutomationCount}/${automations.length}`}
+                  onClick={() => setView({ kind: "automations" })}
                 />
               </li>
               <li className="grid">
@@ -1843,6 +2345,19 @@ function WorkspaceInner({
 
               <button
                 type="button"
+                onClick={() => setView({ kind: "automations" })}
+                aria-current={view.kind === "automations" ? "page" : undefined}
+                className={
+                  "litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  (view.kind === "automations" ? "bg-surface-2 font-title text-fg" : "text-fg-muted hover:text-fg")
+                }
+              >
+                <ZapIcon size={14} />
+                <span>Rules</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setView({ kind: "connectors" })}
                 aria-current={view.kind === "connectors" ? "page" : undefined}
                 className={
@@ -1852,9 +2367,6 @@ function WorkspaceInner({
               >
                 <LayersIcon size={14} />
                 <span>Apps</span>
-                <span className="text-caption tabular-nums text-fg-subtle">
-                  {connectedIds.length}/{CONNECTORS.length}
-                </span>
               </button>
 
               <button
@@ -1869,6 +2381,38 @@ function WorkspaceInner({
           </div>
 
           <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setCmdOpenedBy("pointer");
+                setCmdOpen(true);
+              }}
+              aria-label="Open quick dispatch command menu"
+              className="litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              <SearchIcon size={12} className="shrink-0" />
+              <span className="hidden sm:inline">Command</span>
+              <span className="font-mono text-caption font-normal text-fg-subtle">⌘K</span>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={contextOpen}
+              onClick={() => setContextOpen((v) => !v)}
+              className={
+                "litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                (contextOpen
+                  ? "bg-fg text-surface-1 hover:opacity-90"
+                  : "border border-line bg-surface-1 text-fg hover:bg-surface-2")
+              }
+            >
+              <SlidersIcon size={12} className="shrink-0" />
+              <span>Context</span>
+              <span className={"font-normal tabular-nums " + (contextOpen ? "opacity-75" : "text-fg-subtle")}>
+                {contextPct}%
+              </span>
+            </button>
+
             <Popover open={sweepOpen} onOpenChange={setSweepOpen}>
               <PopoverTrigger asChild>
                 <button
@@ -2171,12 +2715,14 @@ function WorkspaceInner({
                         {!collapsed && (
                           <>
                             <div className="grid min-w-0 bg-surface-1 px-6 py-5">
-                              {isPrCard && item.files ? (
+                              {isPrCard ? (
                                 <PullRequestCardBody
-                                  files={item.files}
+                                  files={prFiles}
+                                  patchNotes={prPatchNotes}
                                   rationale={item.rationale}
                                   stage={prStage}
                                   checks={prChecks}
+                                  onPatchLine={patchDiffLine}
                                   onConfirmMerge={confirmMergePr}
                                   onCancelMerge={() => setPrStage("ready")}
                                 />
@@ -2402,7 +2948,7 @@ function WorkspaceInner({
           </div>
         )}
 
-        {/* VIEW 2: ACTIVITY — LIVE PROCESS RUNS, APPROVAL GATES & EXECUTED COMMANDS */}
+        {/* VIEW 2: ACTIVITY — PARALLEL WORKERS, APPROVAL GATES & EXECUTED TASKS */}
         {view.kind === "activity" && (
           <section
             aria-label="Agent activity and executed tasks"
@@ -2416,8 +2962,8 @@ function WorkspaceInner({
                 <p className="text-body text-fg-muted">
                   {waitingActivities.length > 0
                     ? `${activities.length} tasks tracked · ${waitingActivities.length} waiting for your approval.`
-                    : runningActivities.length > 0
-                      ? `${activities.length} tasks tracked · ${runningActivities.length} running right now.`
+                    : runningActivities.length > 0 || workersRunning
+                      ? `${activities.length} tasks tracked · Workers active right now.`
                       : `${activities.length} tasks executed across your connected apps.`}
                 </p>
               </div>
@@ -2440,7 +2986,18 @@ function WorkspaceInner({
               </div>
             </div>
 
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            {/* Parallel Background Workers Panel */}
+            <div className="mb-8">
+              <ParallelWorkersPanel
+                workers={workers}
+                running={workersRunning}
+                onSpawn={spawnParallelWorkers}
+                onSteer={steerWorker}
+                onStop={stopWorker}
+              />
+            </div>
+
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <Segmented
                 legend="Filter tasks"
                 size="sm"
@@ -2479,6 +3036,89 @@ function WorkspaceInner({
                 ))}
               </div>
             )}
+          </section>
+        )}
+
+        {/* VIEW 3: AUTOMATIONS & AUTONOMY CONTROLS */}
+        {view.kind === "automations" && (
+          <section
+            aria-label="Automations and autonomy levels"
+            className="mx-auto w-full max-w-[48rem] flex-1 px-6 pt-8 pb-24 sm:px-10 lg:pt-14"
+          >
+            <div className="flex min-w-0 flex-wrap items-start justify-between gap-4 pb-8">
+              <div className="grid gap-1.5">
+                <Heading tabIndex={headingAs === "h1" ? -1 : undefined} className="text-h1 font-title text-fg outline-none">
+                  Automations
+                </Heading>
+                <p className="text-body text-fg-muted">
+                  Recurring agent jobs and how much autonomy each one holds before acting.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setView({ kind: "home" })}
+                className="litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                Back to queue
+              </button>
+            </div>
+
+            <div className="grid min-w-0 gap-4">
+              {automations.map((rule) => (
+                <article
+                  key={rule.id}
+                  aria-label={rule.name}
+                  className="grid min-w-0 gap-4 rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 p-5"
+                >
+                  <Switch
+                    align="end"
+                    checked={rule.enabled}
+                    onCheckedChange={(checked) => toggleAutomation(rule.id, checked)}
+                    className="min-w-0"
+                    label={
+                      <span className="grid min-w-0 flex-1 gap-1">
+                        <span className="flex min-w-0 flex-wrap items-center gap-2">
+                          <span className="truncate text-small font-title text-fg">{rule.name}</span>
+                          <span className="text-caption font-normal text-fg-subtle">{rule.schedule}</span>
+                        </span>
+                        <span className="text-caption font-normal text-fg-muted">{rule.description}</span>
+                      </span>
+                    }
+                  />
+
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-t border-line pt-3.5">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <span className="text-caption text-fg-subtle">Autonomy</span>
+                      <Segmented
+                        legend={`Autonomy for ${rule.name}`}
+                        size="sm"
+                        value={rule.autonomy}
+                        onValueChange={(next) => setAutomationAutonomy(rule.id, next as AutonomyLevel)}
+                        options={[
+                          { value: "ask", label: "Ask first" },
+                          { value: "draft", label: "Draft only" },
+                          { value: "auto", label: "Auto-run" },
+                        ]}
+                      />
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-2.5">
+                      <span className="hidden text-caption text-fg-subtle sm:inline">
+                        {rule.lastRun} · {rule.lastResult}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => runAutomationNow(rule)}
+                        className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      >
+                        <PlayIcon size={11} />
+                        <span>Run now</span>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
           </section>
         )}
 
@@ -2764,6 +3404,153 @@ function WorkspaceInner({
           </section>
         )}
       </div>
+
+      {/* Slide-in Context, Studio Memory & Artifacts Drawer */}
+      <AnimatePresence>
+        {contextOpen && (
+          <>
+            <motion.div
+              key="ctx-scrim"
+              aria-hidden="true"
+              initial={reduced ? false : { opacity: 0 }}
+              animate={{ opacity: 1, transition: enter }}
+              exit={reduced ? undefined : { opacity: 0, transition: exit }}
+              onClick={() => setContextOpen(false)}
+              className="fixed inset-0 z-30 bg-[color-mix(in_oklab,var(--canvas)_35%,transparent)]"
+            />
+            <motion.aside
+              key="ctx-drawer"
+              aria-label="Context, memory and artifacts"
+              initial={reduced ? false : { opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0, transition: enter }}
+              exit={reduced ? undefined : { opacity: 0, x: 24, transition: exit }}
+              className="litt-paper fixed inset-y-0 right-0 z-40 flex w-full max-w-[23rem] flex-col border-l border-line bg-surface-1 text-fg"
+            >
+              <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
+                <div className="flex min-w-0 items-center gap-2">
+                  <SlidersIcon size={14} className="shrink-0 text-fg-muted" />
+                  <p className="truncate text-small font-title text-fg">Context &amp; memory</p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close context panel"
+                  onClick={() => setContextOpen(false)}
+                  className="litt-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  <XIcon size={14} />
+                </button>
+              </div>
+
+              <div className="grid flex-1 content-start gap-7 overflow-y-auto px-5 py-5">
+                {/* Real litt Flat ContextBudget */}
+                <ContextBudget
+                  title="Active window"
+                  sources={STUDIO_CONTEXT_SOURCES}
+                  capacity={128000}
+                  includedIds={contextIds}
+                  onIncludedChange={setContextIds}
+                  className="max-w-none! p-0!"
+                />
+
+                {/* Studio Memory / Pinned Rules */}
+                <div className="grid min-w-0 gap-3 border-t border-line pt-5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-small font-title text-fg">Studio memory</p>
+                    <span className="text-caption tabular-nums text-fg-subtle">{studioRules.length} rules</span>
+                  </div>
+
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      addStudioRule();
+                    }}
+                    className="flex min-w-0 items-center gap-1.5"
+                  >
+                    <label htmlFor={newRuleInputId} className="sr-only">
+                      Pin a studio rule
+                    </label>
+                    <input
+                      id={newRuleInputId}
+                      type="text"
+                      value={newRuleText}
+                      onChange={(e) => setNewRuleText(e.target.value)}
+                      placeholder="Pin a rule for the agent…"
+                      className="h-8 min-w-0 flex-1 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption text-fg placeholder:text-fg-subtle focus:border-fg focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!newRuleText.trim()}
+                      className={
+                        "litt-target relative inline-flex h-8 shrink-0 items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-opacity duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                        (newRuleText.trim()
+                          ? "cursor-pointer bg-fg text-surface-1 hover:opacity-90"
+                          : "cursor-not-allowed bg-surface-2 text-fg-subtle")
+                      }
+                    >
+                      Pin
+                    </button>
+                  </form>
+
+                  <ul className="grid min-w-0 gap-1.5">
+                    {studioRules.map((rule, idx) => (
+                      <li
+                        key={`${idx}-${rule.slice(0, 12)}`}
+                        className="flex min-w-0 items-start justify-between gap-2 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-3 py-2 text-caption text-fg"
+                      >
+                        <span className="min-w-0 flex-1 leading-relaxed">{rule}</span>
+                        <button
+                          type="button"
+                          aria-label={`Remove rule ${idx + 1}`}
+                          onClick={() => removeStudioRule(idx)}
+                          className="grid size-5 shrink-0 cursor-pointer place-items-center text-fg-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
+                        >
+                          <XIcon size={11} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Artifacts */}
+                <div className="grid min-w-0 gap-2.5 border-t border-line pt-5">
+                  <p className="text-small font-title text-fg">Recent artifacts</p>
+                  <ul className="grid min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1">
+                    {STUDIO_ARTIFACTS.map((art, idx) => (
+                      <li key={art.id} className="grid min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setContextOpen(false);
+                            if (art.target === "pr") {
+                              setView({ kind: "home" });
+                              focusReviewCard("shapes-diff");
+                            } else if (art.target === "activity") {
+                              setOpenActivityId("verify-320");
+                              setView({ kind: "activity" });
+                            } else {
+                              setView({ kind: "thread", id: "release-06" });
+                            }
+                          }}
+                          className={
+                            "litt-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                            (idx > 0 ? "border-t border-line" : "")
+                          }
+                        >
+                          <span className="grid min-w-0 flex-1 gap-0.5">
+                            <span className="truncate text-caption font-title text-fg">{art.title}</span>
+                            <span className="truncate text-caption text-fg-muted">{art.meta}</span>
+                          </span>
+                          <ChevronRightIcon size={12} className="shrink-0 text-fg-subtle" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -2808,17 +3595,42 @@ function SidebarRow({
 
 function DiffCardBody({
   files,
+  patchNotes,
   rationale,
   checksSummary,
+  onPatchLine,
 }: {
   files: AgentDiffFile[];
+  patchNotes?: Record<string, string>;
   rationale?: string;
   checksSummary?: string;
+  onPatchLine?: (fileId: string, lineIndex: number, comment: string) => void;
 }) {
   const { reduced } = useMotionDial();
   const enter = useTransition("responsive");
   const exit = useExit("responsive");
   const [openId, setOpenId] = useState<string | null>(files[0]?.id ?? null);
+  const [commentTarget, setCommentTarget] = useState<{ fileId: string; lineIndex: number } | null>(null);
+  const [commentText, setCommentText] = useState("");
+  const [patching, setPatching] = useState(false);
+
+  const submitPatch = (fileId: string, lineIndex: number, text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || !onPatchLine) return;
+    if (reduced) {
+      onPatchLine(fileId, lineIndex, trimmed);
+      setCommentTarget(null);
+      setCommentText("");
+      return;
+    }
+    setPatching(true);
+    window.setTimeout(() => {
+      onPatchLine(fileId, lineIndex, trimmed);
+      setPatching(false);
+      setCommentTarget(null);
+      setCommentText("");
+    }, 650);
+  };
 
   return (
     <div className="grid min-w-0 gap-3.5">
@@ -2828,6 +3640,7 @@ function DiffCardBody({
         {files.map((file) => {
           const isOpen = openId === file.id;
           const { dir, name } = splitPath(file.path);
+          const patchNote = patchNotes?.[file.id];
           return (
             <li key={file.id} className="grid min-w-0">
               <button
@@ -2841,6 +3654,11 @@ function DiffCardBody({
                   <span className="min-w-0 truncate font-mono text-caption font-title text-fg">{name}</span>
                   {dir && <span className="hidden min-w-0 truncate font-mono text-caption font-normal text-fg-subtle sm:inline">{dir}</span>}
                 </span>
+                {patchNote && (
+                  <span className="hidden shrink-0 rounded-[calc(var(--radius-surface)-12px)] bg-surface-2 px-1.5 py-0.5 text-caption font-title text-fg sm:inline">
+                    Patched
+                  </span>
+                )}
                 <span className="flex shrink-0 items-baseline gap-1.5 font-mono text-caption tabular-nums">
                   <span className="font-title text-fg">+{file.added}</span>
                   <span className="font-normal text-fg-muted">−{file.removed}</span>
@@ -2866,25 +3684,119 @@ function DiffCardBody({
                     className="mt-1 mb-2 min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 py-1.5 font-mono text-caption font-normal"
                   >
                     <div className="grid min-w-0 overflow-x-auto">
-                      {file.lines.map((line, i) => (
-                        <div
-                          key={i}
-                          className={
-                            "flex min-w-0 items-baseline gap-2 px-3 py-0.5 " +
-                            (line.type === "add"
-                              ? "bg-surface-1 text-fg"
-                              : line.type === "del"
-                                ? "text-fg-subtle line-through"
-                                : "text-fg-muted")
-                          }
-                        >
-                          <span aria-hidden="true" className="w-3 shrink-0 select-none">
-                            {line.type === "add" ? "+" : line.type === "del" ? "-" : " "}
-                          </span>
-                          <span className="min-w-0 whitespace-pre-wrap break-words">{line.text}</span>
-                        </div>
-                      ))}
+                      {file.lines.map((line, i) => {
+                        const isTargeting =
+                          commentTarget?.fileId === file.id && commentTarget.lineIndex === i;
+                        return (
+                          <div key={i} className="grid min-w-0">
+                            {onPatchLine ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCommentTarget(isTargeting ? null : { fileId: file.id, lineIndex: i });
+                                  setCommentText("");
+                                }}
+                                className={
+                                  "group flex w-full min-w-0 cursor-pointer items-baseline gap-2 px-3 py-1 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+                                  (line.type === "add"
+                                    ? "bg-surface-1 text-fg"
+                                    : line.type === "del"
+                                      ? "text-fg-subtle line-through"
+                                      : "text-fg-muted")
+                                }
+                              >
+                                <span aria-hidden="true" className="w-3 shrink-0 select-none">
+                                  {line.type === "add" ? "+" : line.type === "del" ? "-" : " "}
+                                </span>
+                                <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">{line.text}</span>
+                                <span className="hidden shrink-0 items-center gap-1 font-sans text-caption text-fg-subtle opacity-0 transition-opacity duration-(--dur-instant) ease-litt group-hover:opacity-100 sm:inline-flex">
+                                  <EditIcon size={11} />
+                                  <span>Comment</span>
+                                </span>
+                              </button>
+                            ) : (
+                              <div
+                                className={
+                                  "flex min-w-0 items-baseline gap-2 px-3 py-0.5 " +
+                                  (line.type === "add"
+                                    ? "bg-surface-1 text-fg"
+                                    : line.type === "del"
+                                      ? "text-fg-subtle line-through"
+                                      : "text-fg-muted")
+                                }
+                              >
+                                <span aria-hidden="true" className="w-3 shrink-0 select-none">
+                                  {line.type === "add" ? "+" : line.type === "del" ? "-" : " "}
+                                </span>
+                                <span className="min-w-0 whitespace-pre-wrap break-words">{line.text}</span>
+                              </div>
+                            )}
+
+                            {isTargeting && (
+                              <div className="grid min-w-0 gap-2 border-y border-line bg-surface-1 px-3 py-2.5 font-sans">
+                                {patching ? (
+                                  <WorkingLoader size="sm" variant="spinner" label={`Patching ${name}`} paused={false} />
+                                ) : (
+                                  <>
+                                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                                      <input
+                                        type="text"
+                                        aria-label={`Inline review comment for ${name}`}
+                                        value={commentText}
+                                        onChange={(e) => setCommentText(e.target.value)}
+                                        onKeyDown={(e) => {
+                                          if (e.key === "Enter" && commentText.trim()) {
+                                            e.preventDefault();
+                                            submitPatch(file.id, i, commentText);
+                                          }
+                                        }}
+                                        placeholder="Ask agent to change this line…"
+                                        className="h-8 min-w-[10rem] flex-1 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption text-fg placeholder:text-fg-subtle focus:border-fg focus:outline-none"
+                                      />
+                                      <button
+                                        type="button"
+                                        disabled={!commentText.trim()}
+                                        onClick={() => submitPatch(file.id, i, commentText)}
+                                        className={
+                                          "litt-target relative inline-flex h-8 shrink-0 items-center rounded-[calc(var(--radius-surface)-8px)] px-3 text-caption font-title transition-opacity duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                                          (commentText.trim()
+                                            ? "cursor-pointer bg-fg text-surface-1 hover:opacity-90"
+                                            : "cursor-not-allowed bg-surface-2 text-fg-subtle")
+                                        }
+                                      >
+                                        Patch line
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setCommentTarget(null)}
+                                        className="litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                      >
+                                        Cancel
+                                      </button>
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <span className="text-caption text-fg-subtle">Quick:</span>
+                                      <button
+                                        type="button"
+                                        onClick={() => submitPatch(file.id, i, "Use 8px Flat radius token")}
+                                        className="litt-target relative inline-flex h-6 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] bg-surface-2 px-2 text-caption text-fg-muted hover:bg-surface-3 hover:text-fg"
+                                      >
+                                        Use 8px radius
+                                      </button>
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
+                    {onPatchLine && !commentTarget && (
+                      <p className="border-t border-line px-3 pt-1.5 font-sans text-caption text-fg-subtle">
+                        Click any line to leave an inline review comment and patch live.
+                      </p>
+                    )}
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -3243,16 +4155,20 @@ function CommandTrace({ label, commands }: { label?: string; commands: CommandRu
 
 function PullRequestCardBody({
   files,
+  patchNotes,
   rationale,
   stage,
   checks,
+  onPatchLine,
   onConfirmMerge,
   onCancelMerge,
 }: {
   files: AgentDiffFile[];
+  patchNotes?: Record<string, string>;
   rationale?: string;
   stage: PrStage;
   checks: PrCheck[];
+  onPatchLine?: (fileId: string, lineIndex: number, comment: string) => void;
   onConfirmMerge: () => void;
   onCancelMerge: () => void;
 }) {
@@ -3260,6 +4176,8 @@ function PullRequestCardBody({
   const enter = useTransition("responsive");
   const exit = useExit("responsive");
   const passedCount = checks.filter((c) => c.status === "passed").length;
+  const totalAdded = files.reduce((sum, f) => sum + f.added, 0);
+  const totalRemoved = files.reduce((sum, f) => sum + f.removed, 0);
 
   if (stage === "merged") {
     return (
@@ -3272,7 +4190,7 @@ function PullRequestCardBody({
             <div className="grid min-w-0 gap-0.5">
               <p className="text-small font-title text-fg">Merged into main</p>
               <p className="truncate text-caption text-fg-muted">
-                PR #188 · 3 files (+63 −21) · Branch flat-agent-shapes deleted
+                PR #188 · {files.length} files (+{totalAdded} −{totalRemoved}) · Branch flat-agent-shapes deleted
               </p>
             </div>
           </div>
@@ -3313,9 +4231,9 @@ function PullRequestCardBody({
           <span className="font-title">main</span>
         </span>
         <span className="flex shrink-0 items-baseline gap-2 font-mono text-caption tabular-nums">
-          <span className="text-fg-muted">3 files</span>
-          <span className="font-title text-fg">+63</span>
-          <span className="text-fg-muted">−21</span>
+          <span className="text-fg-muted">{files.length} files</span>
+          <span className="font-title text-fg">+{totalAdded}</span>
+          <span className="text-fg-muted">−{totalRemoved}</span>
         </span>
       </div>
 
@@ -3393,7 +4311,7 @@ function PullRequestCardBody({
               gh pr merge 188 --squash --delete-branch
             </div>
             <p className="text-caption text-fg-muted">
-              Squashes 3 commits (+63 −21) into main and deletes remote branch flat-agent-shapes.
+              Squashes 3 commits (+{totalAdded} −{totalRemoved}) into main and deletes remote branch flat-agent-shapes.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
               <button
@@ -3416,8 +4334,8 @@ function PullRequestCardBody({
         )}
       </AnimatePresence>
 
-      {/* Monochrome expandable file diff */}
-      <DiffCardBody files={files} rationale={rationale} />
+      {/* Monochrome expandable file diff with live inline review comments */}
+      <DiffCardBody files={files} patchNotes={patchNotes} rationale={rationale} onPatchLine={onPatchLine} />
 
       {/* Pre-flight or completed CI checks trace */}
       {stage === "draft" && <CommandTrace label="Pre-flight check" commands={[PR_PREFLIGHT_COMMAND]} />}
@@ -3634,5 +4552,188 @@ function ActivityTaskCard({
         )}
       </AnimatePresence>
     </article>
+  );
+}
+
+/* ---------- Parallel Background Workers Panel ---------- */
+
+function ParallelWorkersPanel({
+  workers,
+  running,
+  onSpawn,
+  onSteer,
+  onStop,
+}: {
+  workers: ParallelWorker[];
+  running: boolean;
+  onSpawn: () => void;
+  onSteer: (id: string, instruction: string) => void;
+  onStop: (id: string) => void;
+}) {
+  const { reduced } = useMotionDial();
+  const enter = useTransition("responsive");
+  const [steeringId, setSteeringId] = useState<string | null>(null);
+  const [steerText, setSteerText] = useState("");
+  const doneCount = workers.filter((w) => w.status === "done").length;
+
+  return (
+    <section
+      aria-label="Parallel background workers"
+      className="grid min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 text-fg"
+    >
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-2 px-5 py-3">
+        <div className="grid min-w-0 gap-0.5">
+          <p className="text-small font-title text-fg">Parallel workers</p>
+          <p className="truncate text-caption text-fg-muted">
+            {running
+              ? `${workers.filter((w) => w.status === "running").length} active on branch flat-agent-os`
+              : doneCount === workers.length
+                ? "All 3 workers converged on branch flat-agent-os"
+                : "Run UI, QA, and Docs workers concurrently on flat-agent-os"}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onSpawn}
+          disabled={running}
+          className={
+            "litt-target relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-3 text-caption font-title transition-[background-color,opacity] duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+            (running
+              ? "cursor-not-allowed bg-surface-3 text-fg-subtle"
+              : "cursor-pointer bg-fg text-surface-1 hover:opacity-90")
+          }
+        >
+          <PlayIcon size={11} />
+          <span>{running ? "Running 3 workers…" : doneCount === workers.length ? "Re-run 3 workers" : "Run 3 workers"}</span>
+        </button>
+      </div>
+
+      <div className="grid min-w-0 divide-y divide-line">
+        {workers.map((worker) => {
+          const isSteering = steeringId === worker.id;
+          const statusLabel =
+            worker.status === "running"
+              ? `${worker.progress}%`
+              : worker.status === "done"
+                ? worker.note ?? "Done"
+                : worker.status === "stopped"
+                  ? "Stopped"
+                  : "Standby";
+
+          return (
+            <div key={worker.id} className="grid min-w-0 gap-2.5 px-5 py-3.5">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                  {worker.status === "running" ? (
+                    <AgentShapes size="sm" phase={worker.phase} label={worker.name} paused={false} className="w-auto! p-0!" />
+                  ) : (
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span
+                        aria-hidden="true"
+                        className={
+                          "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] " +
+                          (worker.status === "done" ? "bg-fg text-surface-1" : "bg-surface-2 text-fg-muted")
+                        }
+                      >
+                        {worker.status === "done" ? <CheckIcon size={12} /> : <GitBranchIcon size={12} />}
+                      </span>
+                      <span className="truncate text-small font-title text-fg">{worker.name}</span>
+                    </span>
+                  )}
+                  <span className="hidden truncate font-mono text-caption text-fg-subtle sm:inline">{worker.branch}</span>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2">
+                  <span
+                    className={
+                      "text-caption tabular-nums " +
+                      (worker.status === "stopped"
+                        ? "font-title text-danger"
+                        : worker.status === "running" || worker.status === "done"
+                          ? "font-title text-fg"
+                          : "font-normal text-fg-subtle")
+                    }
+                  >
+                    {statusLabel}
+                  </span>
+
+                  {worker.status === "running" && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSteeringId(isSteering ? null : worker.id);
+                          setSteerText("");
+                        }}
+                        className="litt-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      >
+                        Steer
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Stop ${worker.name}`}
+                        onClick={() => onStop(worker.id)}
+                        className="litt-target relative grid size-7 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      >
+                        <StopIcon size={10} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <p className="truncate text-caption text-fg-muted">{worker.task}</p>
+
+              {(worker.status === "running" || worker.status === "done") && (
+                <div className="relative h-1 w-full overflow-hidden rounded-pill bg-surface-2">
+                  <motion.span
+                    aria-hidden="true"
+                    initial={reduced ? false : { clipPath: "inset(0 100% 0 0 round 999px)" }}
+                    animate={{ clipPath: `inset(0 ${(100 - Math.max(4, worker.progress)).toFixed(1)}% 0 0 round 999px)` }}
+                    transition={enter}
+                    className="block size-full bg-fg"
+                  />
+                </div>
+              )}
+
+              {isSteering && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!steerText.trim()) return;
+                    onSteer(worker.id, steerText);
+                    setSteeringId(null);
+                    setSteerText("");
+                  }}
+                  className="flex min-w-0 flex-wrap items-center gap-1.5 pt-1"
+                >
+                  <input
+                    type="text"
+                    aria-label={`Steer ${worker.name}`}
+                    value={steerText}
+                    onChange={(e) => setSteerText(e.target.value)}
+                    placeholder={`Redirect ${worker.name}…`}
+                    className="h-8 min-w-[10rem] flex-1 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption text-fg placeholder:text-fg-subtle focus:border-fg focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!steerText.trim()}
+                    className={
+                      "litt-target relative inline-flex h-8 shrink-0 items-center rounded-[calc(var(--radius-surface)-8px)] px-3 text-caption font-title " +
+                      (steerText.trim()
+                        ? "cursor-pointer bg-fg text-surface-1 hover:opacity-90"
+                        : "cursor-not-allowed bg-surface-2 text-fg-subtle")
+                    }
+                  >
+                    Send
+                  </button>
+                </form>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
