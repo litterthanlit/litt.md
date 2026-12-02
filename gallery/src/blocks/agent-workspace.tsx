@@ -822,7 +822,7 @@ const WORD_MS = 24;
 /* ---------- Subtle soft-blue Flat accents, authentic company brand colors & keyboard map ---------- */
 
 const ACTIVE_LINK_SOFT_BLUE =
-  "border-[color-mix(in_oklab,var(--data-blue)_34%,var(--line))] bg-data-blue-tint text-fg";
+  "border-[color-mix(in_oklab,var(--data-blue)_42%,var(--line))] bg-surface-1 text-fg";
 
 const REVIEW_TONE: Record<
   ReviewKind,
@@ -835,42 +835,41 @@ const REVIEW_TONE: Record<
     activeLink: ACTIVE_LINK_SOFT_BLUE,
   },
   issue: {
-    /* Linear authentic indigo-blue on whisper tint */
-    tile: "border border-[color-mix(in_oklab,var(--data-blue)_22%,var(--line))] bg-data-blue-tint text-[color-mix(in_oklab,var(--data-blue)_60%,var(--data-violet))]",
-    pill: "bg-data-blue-tint text-data-blue-text",
+    /* Linear authentic indigo-blue icon inside neutral white tile */
+    tile: "border border-line bg-surface-1 text-[color-mix(in_oklab,var(--data-blue)_60%,var(--data-violet))]",
+    pill: "border border-line bg-surface-1 text-fg-muted",
     activeLink: ACTIVE_LINK_SOFT_BLUE,
   },
   email: {
-    /* Classic soft Mail blue */
-    tile: "border border-[color-mix(in_oklab,var(--data-blue)_22%,var(--line))] bg-data-blue-tint text-data-blue-text",
-    pill: "bg-data-blue-tint text-data-blue-text",
+    /* Soft blue Mail icon inside neutral white tile */
+    tile: "border border-line bg-surface-1 text-data-blue-text",
+    pill: "border border-line bg-surface-1 text-fg-muted",
     activeLink: ACTIVE_LINK_SOFT_BLUE,
   },
   automation: {
-    /* Soft sky-blue */
-    tile: "border border-[color-mix(in_oklab,var(--data-sky)_24%,var(--line))] bg-data-sky-tint text-data-sky-text",
-    pill: "bg-data-sky-tint text-data-sky-text",
+    /* Sky-blue zap icon inside neutral white tile */
+    tile: "border border-line bg-surface-1 text-data-sky-text",
+    pill: "border border-line bg-surface-1 text-fg-muted",
     activeLink: ACTIVE_LINK_SOFT_BLUE,
   },
 };
 
-/* Authentic company tile surfaces (crisp white hairline with real brand marks) */
+/* Authentic company tile surfaces (crisp neutral hairline with colored brand mark inside — never duotone) */
 const BRAND_TINT: Record<ToolBrand, string> = {
   figma: "border border-line bg-surface-1 text-fg",
   github: "border border-line bg-surface-1 text-fg",
-  linear:
-    "border border-[color-mix(in_oklab,var(--data-blue)_22%,var(--line))] bg-data-blue-tint text-[color-mix(in_oklab,var(--data-blue)_60%,var(--data-violet))]",
+  linear: "border border-line bg-surface-1 text-[color-mix(in_oklab,var(--data-blue)_60%,var(--data-violet))]",
   notion: "border border-line bg-surface-1 text-fg",
   slack: "border border-line bg-surface-1 text-fg",
-  postgres: "border border-[color-mix(in_oklab,var(--data-blue)_22%,var(--line))] bg-data-blue-tint text-data-blue-text",
+  postgres: "border border-line bg-surface-1 text-data-blue-text",
   terminal: "border border-line bg-surface-2 text-fg",
-  browser: "border border-[color-mix(in_oklab,var(--data-sky)_22%,var(--line))] bg-data-sky-tint text-data-sky-text",
+  browser: "border border-line bg-surface-1 text-data-sky-text",
 };
 
 const WORKER_TONE: Record<string, { bar: string; chip: string }> = {
-  "w-ui": { bar: "bg-data-blue", chip: "bg-data-blue-tint text-data-blue-text" },
-  "w-qa": { bar: "bg-data-sky", chip: "bg-data-sky-tint text-data-sky-text" },
-  "w-docs": { bar: "bg-data-teal", chip: "bg-data-teal-tint text-data-teal-text" },
+  "w-ui": { bar: "bg-data-blue", chip: "border border-line bg-surface-1 text-data-blue-text" },
+  "w-qa": { bar: "bg-data-sky", chip: "border border-line bg-surface-1 text-data-sky-text" },
+  "w-docs": { bar: "bg-data-teal", chip: "border border-line bg-surface-1 text-data-teal-text" },
 };
 
 const SHORTCUT_GROUPS = [
@@ -2951,7 +2950,7 @@ function WorkspaceInner({
                           className={
                             "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-12px)] transition-transform duration-(--dur-instant) ease-litt " +
                             (isDone
-                              ? "bg-data-teal-tint text-data-teal-text"
+                              ? "border border-line bg-surface-1 text-success"
                               : isSnoozed || isDismissed
                                 ? "bg-surface-2 text-fg-subtle"
                                 : tone.tile)
@@ -2982,11 +2981,11 @@ function WorkspaceInner({
                           className={
                             "shrink-0 rounded-[calc(var(--radius-surface)-12px)] px-1.5 py-0.5 text-caption " +
                             (isDone
-                              ? "bg-data-teal-tint font-title text-data-teal-text"
+                              ? "font-title text-success"
                               : isSnoozed || isDismissed
                                 ? "bg-surface-2 font-normal text-fg-subtle"
                                 : isActive
-                                  ? "bg-surface-1 font-title text-data-blue-text"
+                                  ? "bg-surface-2 font-title text-data-blue-text"
                                   : "font-normal text-fg-subtle")
                           }
                         >
@@ -3063,7 +3062,7 @@ function WorkspaceInner({
                               className={
                                 "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-12px)] " +
                                 (isPrCard && prStage === "merged"
-                                  ? "bg-data-teal-tint text-data-teal-text"
+                                  ? "border border-line bg-surface-1 text-success"
                                   : tone.tile)
                               }
                             >
@@ -3077,7 +3076,7 @@ function WorkspaceInner({
                               className={
                                 "hidden rounded-[calc(var(--radius-surface)-12px)] px-2 py-0.5 text-caption font-title sm:inline " +
                                 (isPrCard && prStage === "merged"
-                                  ? "bg-data-teal-tint text-data-teal-text"
+                                  ? "border border-line bg-surface-1 text-success"
                                   : tone.pill)
                               }
                             >
@@ -3264,7 +3263,7 @@ function WorkspaceInner({
                     className="grid min-h-72 place-items-center rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 p-10 text-center"
                   >
                     <div className="grid max-w-[34ch] justify-items-center gap-3">
-                      <span className="grid size-10 place-items-center rounded-[calc(var(--radius-surface)-8px)] bg-data-teal-tint text-data-teal-text">
+                      <span className="grid size-10 place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 text-success">
                         <CheckIcon size={18} />
                       </span>
                       <p className="text-body font-title text-fg">Everything is clear</p>
@@ -4012,7 +4011,7 @@ function DiffCardBody({
                   {dir && <span className="hidden min-w-0 truncate font-mono text-caption font-normal text-fg-subtle sm:inline">{dir}</span>}
                 </span>
                 {patchNote && (
-                  <span className="hidden shrink-0 rounded-[calc(var(--radius-surface)-12px)] bg-data-teal-tint px-1.5 py-0.5 text-caption font-title text-data-teal-text sm:inline">
+                  <span className="hidden shrink-0 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-1.5 py-0.5 text-caption font-title text-success sm:inline">
                     Patched
                   </span>
                 )}
@@ -4563,7 +4562,7 @@ function PullRequestCardBody({
       <div className="grid min-w-0 gap-4">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-4 py-3.5">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-7 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] bg-data-teal-tint text-data-teal-text">
+            <span className="grid size-7 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 text-success">
               <CheckIcon size={14} />
             </span>
             <div className="grid min-w-0 gap-0.5">
@@ -4573,7 +4572,7 @@ function PullRequestCardBody({
               </p>
             </div>
           </div>
-          <span className="shrink-0 rounded-[calc(var(--radius-surface)-12px)] bg-data-teal-tint px-2 py-0.5 font-mono text-caption font-title text-data-teal-text">
+          <span className="shrink-0 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 py-0.5 font-mono text-caption font-title text-success">
             2d679ae
           </span>
         </div>
@@ -4779,14 +4778,14 @@ function ActivityTaskCard({
             className={
               "grid size-8 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] " +
               (task.status === "waiting"
-                ? "bg-data-amber-tint text-data-amber-text"
+                ? "border border-line bg-surface-1 text-data-amber-text"
                 : task.status === "running"
-                  ? "bg-data-blue-tint text-data-blue-text"
+                  ? "border border-line bg-surface-1 text-data-blue-text"
                   : task.status === "denied"
-                    ? "bg-surface-2 text-danger"
+                    ? "border border-line bg-surface-1 text-danger"
                     : task.tools[0]
                       ? BRAND_TINT[task.tools[0]]
-                      : "bg-data-teal-tint text-data-teal-text")
+                      : "border border-line bg-surface-1 text-success")
             }
           >
             {task.status === "waiting" ? (
@@ -5003,7 +5002,7 @@ function ParallelWorkersPanel({
                         aria-hidden="true"
                         className={
                           "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] " +
-                          (worker.status === "done" ? "bg-data-teal-tint text-data-teal-text" : tone.chip)
+                          (worker.status === "done" ? "border border-line bg-surface-1 text-success" : tone.chip)
                         }
                       >
                         {worker.status === "done" ? <CheckIcon size={12} /> : <GitBranchIcon size={12} />}

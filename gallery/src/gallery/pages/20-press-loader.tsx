@@ -8,13 +8,13 @@ import { Page, Stage, type PageDocs, type PageMeta, type PageStudy } from "../ki
 export const meta: PageMeta = {
   id: "press-loader",
   title: "Press loader",
-  lede: "Four tactile warm-stone agentic loaders built from Press trays, carved slots and top-lit blocks.",
+  lede: "Four tactile Press agentic loaders built from recessed trays, carved slots and top-lit blocks.",
   order: 1.06,
   group: "Agents",
   verbs: ["select", "watch"],
   worlds: ["press"],
   summary:
-    "Four physical agentic loaders built for Press's warm-stone instrument grammar: weighted stone keys depressing in a tray, a top-lit carriage gliding inside a carved groove, discrete Blue 4 step detents, and calibrated drafting slots. Available in full instrument (md) and inline compact (sm) trays. It belongs to Press.",
+    "Four physical agentic loaders built for Press's instrument grammar: weighted keys depressing in a cool-gray tray, a top-lit carriage gliding inside a carved groove, discrete Blue 4 step detents, and calibrated drafting slots. Available in full instrument (md) and inline compact (sm) trays. It belongs to Press.",
   tiers: ["instant", "responsive"],
   mechanism:
     "All four mechanisms run on a single shared requestAnimationFrame loop writing only transform and opacity directly to the DOM (zero per-frame React re-renders). Each stops automatically when paused, off-screen via IntersectionObserver, or under reduced motion, pre-rolling to a balanced mid-work frame when stilled.",
@@ -36,10 +36,10 @@ export const docs: PageDocs = {
 />`,
   use: [
     "Active agent reasoning, build checks, parallel worker rows and streaming chat turns inside Press interfaces.",
-    "When you want a tactile, physical warm-stone status instrument rather than a flat spinner or hardware LCD.",
+    "When you want a tactile, physical Press status instrument rather than a flat spinner or hardware LCD.",
   ],
   skip: [
-    "Another world's page. PressLoader belongs to Press's warm-stone trays, carved slots and top-lit blocks.",
+    "Another world's page. PressLoader belongs to Press's recessed trays, carved slots and top-lit blocks.",
     "Deterministic file uploads with a known percentage. Use Progress.",
     "Button busy states. Use Button's loading prop.",
   ],

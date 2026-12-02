@@ -293,7 +293,7 @@ const INITIAL_PR_FILES: DiffFile[] = [
     removed: 4,
     lines: [
       { type: "ctx", text: 'worlds: ["press"],' },
-      { type: "add", text: 'lede: "Four tactile warm-stone agentic loaders built from Press trays and carved slots.",' },
+      { type: "add", text: 'lede: "Four tactile Press agentic loaders built from recessed trays and carved slots.",' },
     ],
   },
 ];
@@ -342,7 +342,7 @@ const INITIAL_REVIEWS: ReviewItem[] = [
     title: "Add Press-native tactile agentic loaders",
     actionLabel: "Open pull request",
     status: "pending",
-    rationale: "Replaces generic spinners with four warm-stone Press mechanisms — weighted keys, carriage slot, step detents, and calibrated drafting slots.",
+    rationale: "Replaces generic spinners with four tactile Press mechanisms — weighted keys, carriage slot, step detents, and calibrated drafting slots.",
     files: INITIAL_PR_FILES,
   },
   {
@@ -354,13 +354,13 @@ const INITIAL_REVIEWS: ReviewItem[] = [
     actionLabel: "Approve update",
     status: "pending",
     issueId: "LIN-438",
-    issueTitle: "Warm stone ground with top-lit plates and recessed quick-links tray",
+    issueTitle: "Cool-gray ground with top-lit plates and recessed quick-links tray",
     issueChanges: [
       { field: "Owner", from: "Unassigned", to: "Dana Kim" },
       { field: "Milestone", from: "Next", to: "Release 0.7" },
       { field: "Status", from: "In review", to: "Ready to ship" },
     ],
-    issueNote: "Active quick link rises out of one recessed tray as a top-lit stone block; zero button outlines anywhere on screen.",
+    issueNote: "Active quick link rises out of one recessed tray as a top-lit block; zero button outlines anywhere on screen.",
   },
   {
     id: "mail-press-proof",
@@ -373,7 +373,7 @@ const INITIAL_REVIEWS: ReviewItem[] = [
     recipient: "mara@monograph.co",
     subject: "Re: Press loader feel and shadow weight",
     draftBody:
-      "Hi Mara,\n\nThe new PressLoader tray feels right at home on warm stone. Weighted stone keys handle thinking, the carriage shuttle handles builds, and step detents track CI checks.\n\nEverything runs on a single rAF loop and pauses cleanly under reduced motion.\n\nBest,",
+      "Hi Mara,\n\nThe new PressLoader tray feels right at home on Press's cool gray. Weighted keys handle thinking, the carriage shuttle handles builds, and step detents track CI checks.\n\nEverything runs on a single rAF loop and pauses cleanly under reduced motion.\n\nBest,",
   },
   {
     id: "auto-depth-audit",
@@ -1014,7 +1014,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
         { id: "s3", loader: "draft", label: "Drafting response", title: "Write answer", time: "0.8s" },
       ],
       answer:
-        "Checked the active Press components and tokens. All raised plates use top-lit shadows without button outlines, and PressLoader handles thinking, execution, verification and drafting in warm stone.",
+        "Checked the active Press components and tokens. All raised plates use top-lit shadows without button outlines, and PressLoader handles thinking, execution, verification and drafting in cool-gray trays.",
       live: true,
     };
     setThreadRunning(true);
@@ -1598,7 +1598,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                           className={
                             "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-control)-2px)] " +
                             (isDone
-                              ? "bg-data-teal-tint text-data-teal-text"
+                              ? "bg-surface-1 text-success"
                               : isActive
                                 ? "bg-surface-2"
                                 : "bg-surface-1")
@@ -1629,9 +1629,9 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                           className={
                             "shrink-0 rounded-[calc(var(--radius-control)-2px)] px-1.5 py-0.5 text-caption " +
                             (isDone
-                              ? "bg-data-teal-tint font-title text-data-teal-text"
+                              ? "font-title text-success"
                               : isActive
-                                ? "bg-accent-tint font-title text-accent-text"
+                                ? "bg-surface-2 font-title text-accent-text"
                                 : "font-normal text-fg-subtle")
                           }
                         >
@@ -1700,10 +1700,8 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                           <div className="flex shrink-0 items-center gap-2">
                             <span
                               className={
-                                "hidden rounded-control px-2 py-0.5 text-caption font-title sm:inline " +
-                                (isPrCard && prStage === "merged"
-                                  ? "bg-data-teal-tint text-data-teal-text"
-                                  : "bg-tray text-fg-muted shadow-(--tray-shade)")
+                                "hidden rounded-control bg-tray px-2 py-0.5 text-caption font-title shadow-(--tray-shade) sm:inline " +
+                                (isPrCard && prStage === "merged" ? "text-success" : "text-fg-muted")
                               }
                             >
                               {headerTag}
@@ -1905,7 +1903,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                 {visibleReviews.length === 0 && !sweeping && (
                   <div className={PRESS_RAISED_PLATE + " grid min-h-64 place-items-center p-10 text-center"}>
                     <div className="grid max-w-[34ch] justify-items-center gap-3">
-                      <span className="grid size-10 place-items-center rounded-control bg-data-teal-tint text-data-teal-text">
+                      <span className="grid size-10 place-items-center rounded-control bg-surface-2 text-success shadow-[var(--highlight),var(--block-lift)]">
                         <CheckIcon size={18} />
                       </span>
                       <p className="text-body font-title text-fg">Everything is clear</p>
@@ -1999,12 +1997,12 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                         <span
                           aria-hidden="true"
                           className={
-                            "grid size-8 shrink-0 place-items-center rounded-control shadow-[var(--highlight),var(--block-lift)] " +
+                            "grid size-8 shrink-0 place-items-center rounded-control bg-surface-2 shadow-[var(--highlight),var(--block-lift)] " +
                             (task.status === "waiting"
-                              ? "bg-data-amber-tint text-data-amber-text"
+                              ? "text-data-amber-text"
                               : task.status === "running"
-                                ? "bg-accent-tint text-accent-text"
-                                : "bg-surface-2 text-fg")
+                                ? "text-accent-text"
+                                : "text-fg")
                           }
                         >
                           {task.status === "waiting" ? (
@@ -2572,7 +2570,7 @@ function PressPrBody({
       <div className="grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-tray px-4 py-3.5 shadow-(--tray-shade)">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-7 shrink-0 place-items-center rounded-control bg-data-teal-tint text-data-teal-text">
+            <span className="grid size-7 shrink-0 place-items-center rounded-control bg-surface-1 text-success shadow-[var(--highlight),var(--block-lift)]">
               <CheckIcon size={14} />
             </span>
             <div className="grid min-w-0 gap-0.5">
@@ -2674,7 +2672,7 @@ function PressPrBody({
                 <FileIcon size={13} className="shrink-0 text-fg-subtle" />
                 <span className="min-w-0 flex-1 truncate font-mono text-caption font-title text-fg">{file.path}</span>
                 {patchNotes[file.id] && (
-                  <span className="rounded-control bg-data-teal-tint px-1.5 py-0.5 text-caption font-title text-data-teal-text">
+                  <span className="rounded-control bg-surface-2 px-1.5 py-0.5 text-caption font-title text-success">
                     Patched
                   </span>
                 )}
@@ -2868,8 +2866,8 @@ function PressWorkerRow({
               <span
                 aria-hidden="true"
                 className={
-                  "grid size-6 shrink-0 place-items-center rounded-control shadow-[var(--highlight),var(--block-lift)] " +
-                  (worker.status === "done" ? "bg-data-teal-tint text-data-teal-text" : "bg-block text-fg-muted")
+                  "grid size-6 shrink-0 place-items-center rounded-control bg-block shadow-[var(--highlight),var(--block-lift)] " +
+                  (worker.status === "done" ? "text-success" : "text-fg-muted")
                 }
               >
                 {worker.status === "done" ? <CheckIcon size={12} /> : <GitBranchIcon size={12} />}
