@@ -42,6 +42,7 @@ import {
   ZapIcon,
 } from "@/components/icons";
 import { Menu, MenuItem } from "@/components/menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { RollingNumber } from "@/components/rolling-number";
 import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/switch";
@@ -450,7 +451,8 @@ function WorkspaceInner({
   const [filterMode, setFilterMode] = useState<"pending" | "snoozed">("pending");
   const [busyReviewId, setBusyReviewId] = useState<string | null>(null);
 
-  /* Live sweep state: drives AgentShapes + WorkingLoader + AgentTimeline together */
+  /* Live sweep state: drives the top-right sweep popover (AgentShapes size="sm" + AgentTimeline) */
+  const [sweepOpen, setSweepOpen] = useState(false);
   const [sweeping, setSweeping] = useState(false);
   const [sweepIndex, setSweepIndex] = useState(SWEEP_STAGES.length);
   const [sweepElapsed, setSweepElapsed] = useState(0);
@@ -499,6 +501,7 @@ function WorkspaceInner({
       toast({ title: `Sweep complete · ${INITIAL_REVIEWS.length} ready` });
       return;
     }
+    setSweepOpen(true);
     setSweeping(true);
     setSweepIndex(0);
     setSweepElapsed(0);
@@ -868,7 +871,7 @@ function WorkspaceInner({
       )}
 
       {/* Main pure-white workspace canvas */}
-      <div className="flex min-h-dvh min-w-0 flex-col bg-surface-1">
+      <div className="litt-paper flex min-h-dvh min-w-0 flex-col bg-surface-1">
         {/* Quiet top utility corner */}
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-4 pt-3.5 pb-2 sm:px-8">
           <div className="flex min-w-0 items-center gap-1.5">
@@ -935,14 +938,103 @@ function WorkspaceInner({
             </nav>
           </div>
 
-          {topActions && <div className="flex shrink-0 items-center gap-2">{topActions}</div>}
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <Popover open={sweepOpen} onOpenChange={setSweepOpen}>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className={
+                    "litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-[background-color,color,opacity] duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                    (sweeping
+                      ? "bg-fg text-surface-1 hover:opacity-90"
+                      : "border border-line bg-surface-1 text-fg hover:bg-surface-2")
+                  }
+                >
+                  {sweeping ? (
+                    <>
+                      <span>Sweeping</span>
+                      <span className="font-normal tabular-nums opacity-75">
+                        {Math.min(activeSweepStages.length, sweepIndex + 1)}/{activeSweepStages.length}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <CheckIcon size={12} className="shrink-0 text-fg-muted" />
+                      <span>Last sweep</span>
+                      <span className="font-normal tabular-nums text-fg-subtle">3.8s</span>
+                    </>
+                  )}
+                  <ChevronDownIcon
+                    size={12}
+                    className={
+                      "shrink-0 transition-transform duration-(--dur-instant) ease-litt " +
+                      (sweeping ? "opacity-75 " : "text-fg-subtle ") +
+                      (sweepOpen ? "rotate-180" : "")
+                    }
+                  />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent label="Studio sweep" align="end" size="lg" sideOffset={8}>
+                <div className="grid min-w-0 gap-3">
+                  <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
+                    <span className="text-caption tabular-nums text-fg-subtle">
+                      {sweeping ? `Running · ${sweepElapsed}s` : "Checked 4m ago"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={sweeping ? stopSweep : startSweep}
+                      className={
+                        "litt-target relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-[background-color,opacity,transform] duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                        (sweeping
+                          ? "border border-line bg-surface-1 text-fg hover:bg-surface-2"
+                          : "bg-fg text-surface-1 hover:opacity-90")
+                      }
+                    >
+                      {sweeping ? <StopIcon size={10} /> : <RetryIcon size={11} />}
+                      <span>{sweeping ? "Stop" : "Run sweep"}</span>
+                    </button>
+                  </div>
+
+                  <AnimatePresence initial={false}>
+                    {sweeping && (
+                      <motion.div
+                        key="popover-sweep"
+                        initial={reduced ? false : { opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0, transition: enter }}
+                        exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
+                        className="min-w-0"
+                      >
+                        <AgentShapes
+                          phase={currentSweepStage.phase}
+                          label={currentSweepStage.label}
+                          step={Math.min(activeSweepStages.length, sweepIndex + 1)}
+                          steps={activeSweepStages.length}
+                          paused={false}
+                          size="sm"
+                          className="border border-line"
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <AgentTimeline
+                    title={sweeping ? "Live sweep" : "Last sweep"}
+                    meta={sweeping ? `${Math.min(activeSweepStages.length, sweepIndex + 1)} of ${activeSweepStages.length}` : "3.8s"}
+                    steps={timelineSteps}
+                    className="max-w-none! [&>[data-part=paper]]:p-0!"
+                  />
+                </div>
+              </PopoverContent>
+            </Popover>
+            {topActions}
+          </div>
         </div>
 
-        {/* VIEW 1: HOME — LITT STUDIO BRIEFING + LIVE AGENT TIMELINE + HAIRLINE STREAM */}
+        {/* VIEW 1: HOME — LITT STUDIO BRIEFING + HAIRLINE STREAM */}
         {view.kind === "home" && (
           <div className="mx-auto w-full max-w-[68rem] flex-1 px-6 pt-8 pb-24 sm:px-10 lg:px-14 lg:pt-12">
             <div className="grid min-w-0 grid-cols-1 items-start gap-12 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-16 xl:gap-20">
-              {/* Sticky left column: litt's standing RollingNumber, review queue, and vertical AgentTimeline */}
+              {/* Sticky left column: litt's standing RollingNumber and synced review queue */}
               <section aria-label="Studio briefing" className="grid min-w-0 content-start lg:sticky lg:top-12">
                 <p className="text-caption text-fg-subtle">litt studio · Tuesday</p>
 
@@ -1057,56 +1149,10 @@ function WorkspaceInner({
                     </button>
                   </div>
                 )}
-
-                {/* Real litt AgentTimeline: vertical ink progress rail with its own Run sweep control */}
-                <div className="mt-8 border-t border-line pt-5">
-                  <div className="mb-1 flex items-center justify-between gap-2">
-                    <span className="text-caption text-fg-subtle">
-                      {sweeping ? `Running · ${sweepElapsed}s` : "Checked 4m ago"}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={sweeping ? stopSweep : startSweep}
-                      className="litt-target relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                    >
-                      {sweeping ? <StopIcon size={10} /> : <RetryIcon size={11} />}
-                      <span>{sweeping ? "Stop" : "Run sweep"}</span>
-                    </button>
-                  </div>
-
-                  <AgentTimeline
-                    title={sweeping ? "Live sweep" : "Last sweep"}
-                    meta={sweeping ? `${Math.min(activeSweepStages.length, sweepIndex + 1)} of ${activeSweepStages.length}` : "3.8s"}
-                    steps={timelineSteps}
-                    className="max-w-none! -mx-4 sm:-mx-5"
-                  />
-                </div>
               </section>
 
-              {/* Right column: live AgentShapes sweep stage (when sweeping) & crisp pure-white cards */}
+              {/* Right column: crisp pure-white hairline review cards */}
               <section aria-label="Items to review" className="grid min-w-0 content-start gap-6">
-                {/* Live sweep stage: one serene pure-white AgentShapes mark synced to the left AgentTimeline */}
-                <AnimatePresence initial={false}>
-                  {sweeping && (
-                    <motion.div
-                      key="live-sweep"
-                      initial={reduced ? false : { opacity: 0, y: 10, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1, transition: arrive }}
-                      exit={reduced ? undefined : { opacity: 0, y: -6, transition: exit }}
-                      className="grid min-w-0 place-items-center rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 px-6 py-8"
-                    >
-                      <AgentShapes
-                        phase={currentSweepStage.phase}
-                        label={currentSweepStage.label}
-                        step={Math.min(activeSweepStages.length, sweepIndex + 1)}
-                        steps={activeSweepStages.length}
-                        paused={false}
-                        size="md"
-                        className="p-0!"
-                      />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
 
                 {filterMode === "snoozed" && (
                   <div className="flex items-center justify-between gap-3">
@@ -1341,8 +1387,14 @@ function WorkspaceInner({
             <div className="grid flex-1 content-start gap-8 pb-10">
               {activeThread.turns.length === 0 ? (
                 <div className="grid min-h-56 place-items-center py-10 text-center">
-                  <div className="grid justify-items-center gap-4">
-                    <AgentShapes phase="thinking" label="Ready when you are" paused size="md" className="p-0!" />
+                  <div className="grid justify-items-center gap-3.5">
+                    <AgentShapes
+                      phase="thinking"
+                      label="Ready when you are"
+                      paused
+                      size="sm"
+                      className="w-auto! border border-line bg-surface-1 px-3.5 py-2"
+                    />
                     <p className="max-w-[36ch] text-small text-fg-muted">
                       Ask the agent to inspect Figma tokens, review a diff, or draft a letter. Enabled apps in Connectors guide the run.
                     </p>
@@ -1902,17 +1954,23 @@ function ChatTurn({
       </p>
 
       <div className="grid min-w-0 gap-3">
-        {/* One focused WorkingLoader while the Chat turn is running */}
+        {/* Compact inline WorkingLoader while the Chat turn is running */}
         <AnimatePresence initial={false}>
           {working && (
             <motion.div
               key="live-loaders"
-              initial={reduced ? false : { opacity: 0, y: 6 }}
+              initial={reduced ? false : { opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0, transition: small }}
               exit={reduced ? undefined : { opacity: 0, y: -4, transition: leave }}
-              className="grid place-items-center rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 px-6 py-7"
+              className="flex min-w-0 items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3.5 py-2.5"
             >
-              <WorkingLoader variant={currentStage.loader} label={currentStage.label} seconds={elapsed} paused={false} />
+              <WorkingLoader
+                size="sm"
+                variant={currentStage.loader}
+                label={currentStage.label}
+                seconds={elapsed}
+                paused={false}
+              />
             </motion.div>
           )}
         </AnimatePresence>
@@ -1925,7 +1983,7 @@ function ChatTurn({
             onClick={() => setOpen((v) => !v)}
             className="litt-target relative -mx-2 inline-flex h-8 w-fit cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2 text-small text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            <span>{working ? `${currentStage.title} · ${elapsed}s` : `Thought for ${totalSec}s`}</span>
+            <span>{working ? (open ? "Hide steps" : "Show steps") : `Thought for ${totalSec}s`}</span>
             <ChevronRightIcon
               size={13}
               className={"transition-transform duration-(--dur-instant) ease-litt " + (open ? "rotate-90" : "")}

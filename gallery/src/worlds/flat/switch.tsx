@@ -57,26 +57,25 @@ function fingerFor(r: number) {
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-/* The button is the pill. The row's label is stretched over the whole row, so the pill sits above it (z-1) and a press
-   on it still lands on the button. It stands in the middle of the label and its description. */
+/* The track, in px: 48 by 28, the thumb 20 and 4px in, so it crosses 20. */
 const pill =
   "[--sw-travel:20px] [--x:0] " +
-  "peer relative z-1 inline-flex h-8 w-13 shrink-0 cursor-pointer touch-pan-y self-center overflow-hidden rounded-pill row-end-3 " +
+  "peer relative z-1 inline-flex h-7 w-12 shrink-0 cursor-pointer touch-pan-y self-center overflow-hidden rounded-[calc(var(--radius-surface)-8px)] row-end-3 " +
   "shadow-[inset_0_0_0_1.5px_var(--line-control)] [-webkit-tap-highlight-color:transparent] " +
   "disabled:cursor-not-allowed disabled:opacity-40 " +
   "forced-colors:border " +
   focusRing;
 
-/* The ink: a whole pill behind the circle, its right end riding with it, clipped by the pill. Faded in over the first
+/* The ink: fills behind the thumb, its right end riding with it, clipped by the track. Faded in over the first
    sixth of the way, so off is the outline alone. */
 const inkBase =
-  "pointer-events-none absolute inset-y-0 left-0 w-13 rounded-pill forced-colors:bg-[Highlight] " +
+  "pointer-events-none absolute inset-y-0 left-0 w-12 rounded-[calc(var(--radius-surface)-8px)] forced-colors:bg-[Highlight] " +
   "[translate:calc((var(--x)_-_1)*var(--sw-travel))_0] [opacity:clamp(0,calc(var(--x)*6),1)] group-data-[state=checked]/pill:opacity-100";
 const ink: Record<SwitchTone, string> = { neutral: " bg-fg", accent: " bg-accent" };
 
-/* The circle: the outline's grey when off, paper on the ink when on. Its colour changes on the instant tier. */
+/* The thumb: concentric 4px corner inside the 8px track (4px inset). Outline's grey when off, paper on ink when on. */
 const cap =
-  "pointer-events-none absolute top-1 left-1 size-6 rounded-pill forced-colors:border " +
+  "pointer-events-none absolute top-1 left-1 size-5 rounded-[calc(var(--radius-surface)-12px)] forced-colors:border " +
   "[translate:calc(var(--x)*var(--sw-travel))_0] transition-[background-color] duration-(--dur-instant) ease-litt";
 
 type Hand = { id: number; anchorX: number; anchorP: number; lastX: number; startX: number; travelPx: number; samples: [number, number][]; moved: boolean; flying: number };
