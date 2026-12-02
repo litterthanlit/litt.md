@@ -344,6 +344,7 @@ export function Page({
   study,
   tile,
   tileByWorld,
+  hideHeader = false,
   children,
 }: {
   meta: PageMeta;
@@ -361,6 +362,8 @@ export function Page({
    * draws `tile`, or with no `tile` the first stage's demo in that world, so a lead stage's `byWorld` reaches the tile.
    */
   tileByWorld?: Partial<Record<Material, ReactNode>>;
+  /** Omit the gallery title header when a full-app block supplies its own visible h1. */
+  hideHeader?: boolean;
   children: ReactNode;
 }) {
   const preview = useContext(PreviewContext);
@@ -380,14 +383,16 @@ export function Page({
   return (
     <PageIdContext.Provider value={meta.id}>
       <VariantsContext.Provider value={variants}>
-        <article aria-labelledby={`page-${meta.id}`} className="grid gap-12 pb-24">
-          {/* Stripped to the name. The lede and the tiers stay in meta: the player, the Copy prompt and docs/<page>.md read them. */}
-          <header data-arrive="head" className="grid gap-6">
-            <h1 id={`page-${meta.id}`} tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
-              {meta.title}
-            </h1>
-            <FunHint text={meta.fun} />
-          </header>
+        <article aria-labelledby={hideHeader ? undefined : `page-${meta.id}`} aria-label={hideHeader ? meta.title : undefined} className="grid gap-12 pb-24">
+          {!hideHeader && (
+            /* Stripped to the name. The lede and the tiers stay in meta: the player, the Copy prompt and docs/<page>.md read them. */
+            <header data-arrive="head" className="grid gap-6">
+              <h1 id={`page-${meta.id}`} tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
+                {meta.title}
+              </h1>
+              <FunHint text={meta.fun} />
+            </header>
+          )}
           {/* A jump to each docs section, so a phone is not fifteen screens with no way down (jump-row.tsx). */}
           {docs && <JumpRow docs={docs} />}
           {slotted}

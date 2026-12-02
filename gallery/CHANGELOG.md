@@ -4,6 +4,12 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-01 · Flat agent workspace rebuilt as a full daily review interface
+
+Rebuilt `agent-workspace` from a three-column card board into an actual Flat product interface: a collapsible sidebar, a sticky daily review briefing paired with live editable Flat paper cards (email reply, inline monochrome diff, Linear triage update, Slack draft, recurring automation) with Snooze menus and ink undo toasts, a single-column Chat view (`AgentRun`, `AgentDiff`, `PromptBox`), and a Connectors & Usage view (`ToolConnectors`, `AgentUsage`).
+
+- **changed** `agent-workspace`: rebuilt `FlatAgentWorkspace` as a full daily review and chat interface on the grey ground (`#flat/agent-workspace`), adding optional `headingAs?: "h1" | "h2"`. Every Flat agent component lives in its natural view instead of competing side-by-side on one board. Needs `data-material="flat"` on `<html>`.
+
 ## 2026-11-29 · Full Flat Agent kit, Subscribe pill, Plan card and Poll
 
 Nine curated Flat additions and upgrades: Prompt box, Tool connectors, Agent diff, monochrome-logo Tool use, vertical Agent timeline, Agent usage quota card, single-pill email Subscribe / Waitlist input, calm Plan card with a rolling price figure, and Poll redesigned with separated pill share bars.

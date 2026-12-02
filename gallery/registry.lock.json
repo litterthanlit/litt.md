@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.11.29",
+  "latest": "2026.12.01",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -63,8 +63,8 @@
       "hash": "d2da29f9c4674eb3"
     },
     "agent-workspace": {
-      "version": "2026.11.29",
-      "hash": "3aa4e04a3ce8b43a"
+      "version": "2026.12.01",
+      "hash": "573b3640b03f3dd9"
     },
     "app-shell": {
       "version": "2026.11.06",

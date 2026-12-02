@@ -4,22 +4,22 @@ import { Page, type PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "agent-workspace",
   title: "Agent workspace",
-  lede: "An agent workspace as an app: sessions, a thread you talk to, and what the agent changed.",
+  lede: "A Flat agent interface: daily review drafts, inline diffs, live chat threads, and connected apps.",
   order: 30.6,
   group: "Blocks",
   worlds: ["flat"],
-  verbs: ["type", "press", "drag"],
+  verbs: ["type", "press", "select"],
   summary:
-    "A Flat agent workspace laid out as an app on the grey ground: your sessions at the left with Usage at their foot, the open session's thread in the middle (each prompt a turn that thinks, runs its steps and writes its answer) with the composer pinned under it, and at the right what the agent changed (File changes, applied once a turn finishes) and the tools it may use (Connectors, which decide the next turn's steps). It belongs to Flat.",
+    "A full Flat agent interface on the calm grey ground: a collapsible sidebar with New chat, Home, Connectors, and Pinned or Recent threads; a sticky daily review briefing paired with live white paper cards (editable email reply, inline monochrome diff, Linear triage update, editable Slack draft, and recurring automation) with Snooze menus and ink undo toasts; a single-column Chat view built from AgentRun, AgentDiff, and PromptBox; and a Connectors view pairing ToolConnectors with AgentUsage. It belongs to Flat.",
   tiers: ["instant", "responsive", "expressive"],
   block: "agent-workspace",
 };
 
 export default function AgentWorkspacePage() {
   return (
-    <Page meta={meta}>
+    <Page meta={meta} hideHeader>
       <div className="w-full min-w-0">
-        <FlatAgentWorkspace />
+        <FlatAgentWorkspace headingAs="h1" />
       </div>
     </Page>
   );
