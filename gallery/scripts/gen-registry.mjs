@@ -1532,8 +1532,8 @@ const COPY = {
   },
   "agent-workspace": {
     title: "Flat agent workspace",
-    description: "A full Flat agent interface on the grey ground: a collapsible sidebar, a sticky daily review briefing paired with live editable Flat paper cards (email reply, inline diff, issue update, Slack reply, automation) with Snooze menus and undo toasts, a single-column Chat view (AgentRun, AgentDiff, PromptBox), and Connectors & Usage (ToolConnectors, AgentUsage).",
-    docs: "Needs data-material=\"flat\" on <html>. Import FlatAgentWorkspace from components/litt-blocks/agent-workspace and render it on a Flat page; pass headingAs=\"h1\" when it owns the page title.",
+    description: "A full-bleed Flat agent studio on pure white paper with a whisper-soft sidebar, standing RollingNumber count, live AgentShapes and WorkingLoader sweep, vertical ink AgentTimeline, crisp hairline review cards, continuous Chat, and Connectors & Usage.",
+    docs: "Needs data-material=\"flat\" on <html>. Import FlatAgentWorkspace from components/litt-blocks/agent-workspace and render it full-bleed; pass headingAs=\"h1\" and topActions when it owns the page.",
   },
   projects: {
     title: "Projects block",

@@ -1,27 +1,28 @@
 /**
- * FlatAgentWorkspace, a Flat block: a true full-bleed daily review and agent interface on pure white paper with a
- * whisper-soft left sidebar, generous whitespace, hairline structure, and zero heavy grey slabs or slapped-together
- * showcase cards.
+ * FlatAgentWorkspace, a Flat block: a full-bleed pure-white agent studio interface with generous spacing, a whisper-soft
+ * left sidebar, and litt's own signature agent craft — standing RollingNumber counts, pure 2D AgentShapes, WorkingLoader,
+ * and the vertical ink AgentTimeline dissolved directly into the white workspace instead of stacked as demo cards.
  *
- * - Edge-to-edge sidebar (`bg-surface-2`, `border-r border-line`): quiet New chat, Home (live pending count),
- *   Connectors (live connected ratio), Pinned, Spaces, Recents, and workspace usage link at the foot.
- * - Home (default): pure white canvas (`bg-surface-1`) with generous top and side breathing room, a sticky left
- *   briefing column (greeting, live summary, synced review checklist) separated by wide air from a column of crisp
- *   pure-white action cards (inline editable email reply, expandable monochrome code diff, Linear triage update,
- *   inline editable Slack reply, and suggested weekly automation). Only the active card's primary action takes the
- *   ink fill; Snooze opens Flat's floating Menu, every action confirms in a Flat ink Toast with Undo, and Discuss
- *   opens that item directly in Chat.
- * - Chat: one continuous pure-white conversation canvas with borderless streamed assistant turns, inline collapsible
- *   reasoning steps, an inline hairline file diff when files changed, and a crisp pinned composer.
- * - Connectors & Usage: one calm pure-white settings document pairing a divided app list (monochrome ToolLogo +
- *   tactile Switch) with a clean Usage section (RollingNumber + Segmented period switch + thin monochrome bar).
+ * - Edge-to-edge sidebar (`bg-surface-2`, `border-r border-line`): New chat, Home (live pending count), Connectors,
+ *   Pinned, Spaces, Recents, and workspace usage link at the foot.
+ * - Home (default): pure white canvas (`bg-surface-1`) with generous margins and wide air between columns.
+ *   - Left sticky column: standing RollingNumber figure (`4 ready`), quiet sweep summary, Run sweep trigger, clean
+ *     synced review queue, and a live vertical AgentTimeline showing the sweep steps along an ink rail.
+ *   - Right stream: four distinct hairline cards on pure white (PR #188 inline monochrome diff, LIN-422 release triage,
+ *     inline-editable letter to Mara, and Nightly contrast & corner audit). Clicking Run sweep reveals a live pure-white
+ *     sweep stage combining AgentShapes (2D Flat geometric phase marks) and WorkingLoader (diagonal square wave) synced
+ *     in real time with the left AgentTimeline rail.
+ * - Chat: continuous pure-white thread where live runs show AgentShapes, WorkingLoader, and AgentTimeline inline,
+ *   folding cleanly once complete above the streamed prose, hairline file diff, and pinned composer.
+ * - Connectors & Usage: one calm pure-white settings sheet with divided app switches and a live Usage breakdown.
  *
  * Needs data-material="flat" on <html>.
  */
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { AgentDiffFile } from "@/components/agent-diff";
-import type { AgentRunStep } from "@/components/agent-run";
+import { AgentShapes, type AgentShapePhase } from "@/components/agent-shapes";
+import { AgentTimeline, type AgentTimelineStep } from "@/components/agent-timeline";
 import {
   ArrowUpIcon,
   CheckIcon,
@@ -34,6 +35,7 @@ import {
   MailIcon,
   MessageIcon,
   PlusIcon,
+  RetryIcon,
   SidebarIcon,
   StopIcon,
   XIcon,
@@ -45,6 +47,7 @@ import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/switch";
 import { Toaster, toast } from "@/components/toast";
 import { ToolLogo, type ToolBrand } from "@/components/tool-use";
+import { WorkingLoader, type LoaderStyle } from "@/components/working-loader";
 import { useExit, useMotionDial, useTransition } from "@/motion";
 
 /* ---------- Shared workspace data ---------- */
@@ -70,27 +73,73 @@ type ConnectorItem = {
 };
 
 const CONNECTORS: ConnectorItem[] = [
-  { id: "figma", brand: "figma", name: "Figma", scope: "Read frame tokens and component specs", connected: true },
+  { id: "figma", brand: "figma", name: "Figma", scope: "Token frames and spacing specs", connected: true },
   { id: "github", brand: "github", name: "GitHub", scope: "litterthanlit/litt.md · pull requests and diffs", connected: true },
-  { id: "linear", brand: "linear", name: "Linear", scope: "Issues, launch triage and assignments", connected: true },
-  { id: "notion", brand: "notion", name: "Notion", scope: "Launch notes, meeting prep and FAQs", connected: true },
-  { id: "slack", brand: "slack", name: "Slack", scope: "#design-evals and #launch-spring", connected: false },
+  { id: "linear", brand: "linear", name: "Linear", scope: "Release triage and milestones", connected: true },
+  { id: "notion", brand: "notion", name: "Notion", scope: "Issue drafts and studio notes", connected: true },
+  { id: "slack", brand: "slack", name: "Slack", scope: "#design-reviews", connected: false },
 ];
 
 const ON_AT_START = CONNECTORS.filter((c) => c.connected).map((c) => c.id);
 
-const PLAN: (AgentRunStep & { tool?: string })[] = [
-  { id: "figma", tool: "figma", label: "Read token frames in Figma", detail: "12 tokens", duration: "0.5s" },
-  { id: "linear", tool: "linear", label: "Check LIN-422 in Linear", detail: "In progress", duration: "0.4s" },
-  { id: "edit", label: "Edit 3 components", detail: "+63 −21", duration: "0.9s" },
-  { id: "github", tool: "github", label: "Compare branch on GitHub", detail: "3 files", duration: "0.5s" },
-  { id: "notion", tool: "notion", label: "Check launch notes in Notion", detail: "Updated", duration: "0.4s" },
-  { id: "check", label: "Verify light, dark and 320px", detail: "0 issues", duration: "0.7s" },
-  { id: "slack", tool: "slack", label: "Draft update for #design-evals", detail: "Ready", duration: "0.4s" },
-];
+/* Sweep blueprint: drives AgentShapes, WorkingLoader, and AgentTimeline in lockstep. */
+type SweepStage = {
+  id: string;
+  phase: AgentShapePhase;
+  loader: LoaderStyle;
+  title: string;
+  summary: string;
+  label: string;
+  detail: string;
+  time: string;
+  tool?: string;
+};
 
-const stepsFor = (tools: string[]): AgentRunStep[] =>
-  PLAN.filter((s) => !s.tool || tools.includes(s.tool)).map(({ id, label, detail, duration }) => ({ id, label, detail, duration }));
+const SWEEP_STAGES: SweepStage[] = [
+  {
+    id: "figma",
+    phase: "searching",
+    loader: "wave",
+    title: "Inspect token frames",
+    summary: "Figma · 12 tokens checked",
+    label: "Checking Figma token frames",
+    detail: "Spacing, hairline, and type tokens match skills/litt-md/assets/tokens.css with zero drift.",
+    time: "0.7s",
+    tool: "figma",
+  },
+  {
+    id: "github",
+    phase: "organizing",
+    loader: "spinner",
+    title: "Compare PR #188",
+    summary: "GitHub · 3 files, +63 −21",
+    label: "Reviewing PR #188 diff",
+    detail: "Verified pure 2D Flat marks in agent-shapes.tsx and bolder 6px ring in working-loader.tsx.",
+    time: "1.1s",
+    tool: "github",
+  },
+  {
+    id: "linear",
+    phase: "building",
+    loader: "wave",
+    title: "Triage LIN-422",
+    summary: "Linear · Ready to ship",
+    label: "Updating release triage",
+    detail: "Matched open milestone notes to Dana Kim and moved LIN-422 from Triage to Ready to ship.",
+    time: "0.9s",
+    tool: "linear",
+  },
+  {
+    id: "mail",
+    phase: "writing",
+    loader: "typing",
+    title: "Draft letter to Mara",
+    summary: "Mail · 68 words ready",
+    label: "Drafting reply to Mara",
+    detail: "Summarized the spring issue type scale and pure-white spacing choices for mara@monograph.co.",
+    time: "1.1s",
+  },
+];
 
 const PATCH_FILES: AgentDiffFile[] = [
   {
@@ -127,11 +176,11 @@ const PATCH_FILES: AgentDiffFile[] = [
 ];
 
 const DEFAULT_ANSWER =
-  "I checked your connected apps and prepared the updated changes. Three files were modified — expand any file below to review the diff, then apply when it looks right.";
+  "Checked your connected apps and updated the files. Three files changed — expand any file below to inspect the monochrome diff, then apply when it feels right.";
 
-/* ---------- Review briefing items ---------- */
+/* ---------- Review items (litt studio voice) ---------- */
 
-type ReviewKind = "email" | "diff" | "issue" | "slack" | "automation";
+type ReviewKind = "diff" | "issue" | "email" | "automation";
 type ReviewStatus = "pending" | "done" | "snoozed" | "dismissed";
 
 type IssueField = { label: string; before: string; after: string };
@@ -146,17 +195,16 @@ type ReviewItem = {
   doneMessage: string;
   status: ReviewStatus;
   snoozeUntil?: string;
-  to?: string;
-  cc?: string;
-  subject?: string;
-  draftBody?: string;
+  rationale?: string;
+  checksSummary?: string;
   files?: AgentDiffFile[];
   issueKey?: string;
   issueTitle?: string;
   issueFields?: IssueField[];
   issueComment?: string;
-  channel?: string;
-  contextLine?: string;
+  to?: string;
+  subject?: string;
+  draftBody?: string;
   autoName?: string;
   autoSchedule?: string;
   autoSources?: string;
@@ -165,85 +213,78 @@ type ReviewItem = {
 
 const INITIAL_REVIEWS: ReviewItem[] = [
   {
-    id: "northwind-email",
-    kind: "email",
-    source: "mail",
-    sourceTag: "Reply",
-    title: "Northwind asked 3 questions after yesterday's demo",
-    actionLabel: "Send",
-    doneMessage: "Sent reply to priya@northwind.io",
-    status: "pending",
-    to: "priya@northwind.io",
-    cc: "dana@litt.design",
-    subject: "Re: Follow up questions from yesterday's demo",
-    draftBody:
-      "Hi Priya,\n\nThanks for the great questions. Quick answers:\n\n1. SSO: Okta SAML 2.0 with SCIM provisioning is included on Business.\n2. Retention: Audit logs stay for 90 days and can be exported anytime.\n3. Pricing: Starts at $180/mo for 10 seats, billed monthly or annually.\n\nHappy to jump on a 20-minute call with your systems lead before Friday.\n\nBest,\nNick",
-  },
-  {
-    id: "launch-triage",
-    kind: "issue",
-    source: "linear",
-    sourceTag: "LIN-422",
-    title: "Two launch decisions are blocking Thursday's review",
-    actionLabel: "Apply changes",
-    doneMessage: "Updated LIN-422 and assigned to Dana Kim",
-    status: "pending",
-    issueKey: "LIN-422",
-    issueTitle: "Pricing page for spring launch",
-    issueFields: [
-      { label: "Assignee", before: "Unassigned", after: "Dana Kim" },
-      { label: "Due", before: "None", after: "Thu, May 12" },
-      { label: "Status", before: "Triage", after: "In progress" },
-      { label: "Priority", before: "No priority", after: "High" },
-    ],
-    issueComment:
-      "Assigning to Dana per #launch-spring: beta opens to 50 teams and expands weekly as Priya proposed; we'll confirm in Thursday's review.",
-  },
-  {
-    id: "eval-thread",
-    kind: "slack",
-    source: "slack",
-    sourceTag: "#design-evals",
-    title: "The eval regression thread has 12 replies and no decision",
-    actionLabel: "Post reply",
-    doneMessage: "Posted summary to #design-evals",
-    status: "pending",
-    channel: "#design-evals",
-    contextLine: "Eval run accuracy dipped before Thursday's deploy",
-    draftBody:
-      "Summary so far:\n- Accuracy fell from 89% to 85% on Nov 5 after PR #3841 merged.\n- Ravi reproduced the dip on a clean branch; likely prompt-cache drift.\n\nSuggest holding the rollout until Priya confirms the eval set diff.",
-  },
-  {
     id: "shapes-diff",
     kind: "diff",
     source: "github",
     sourceTag: "PR #188",
-    title: "AgentShapes 2D rewrite is ready to apply",
-    actionLabel: "Apply patch",
-    doneMessage: "Applied 3 file changes to AgentShapes",
+    title: "Rebuild AgentShapes in pure 2D",
+    actionLabel: "Merge & apply",
+    doneMessage: "Merged PR #188 and applied 3 file changes",
     status: "pending",
+    rationale: "Removed 3D isometric transforms and unified all eight phase marks into flat 2D pills and tiles.",
+    checksSummary: "Light · Dark · 320px — Passed",
     files: PATCH_FILES,
   },
   {
-    id: "weekly-digest",
+    id: "release-triage",
+    kind: "issue",
+    source: "linear",
+    sourceTag: "LIN-422",
+    title: "Flat workspace spacing and tokens",
+    actionLabel: "Approve update",
+    doneMessage: "Updated LIN-422 and assigned to Dana Kim",
+    status: "pending",
+    issueKey: "LIN-422",
+    issueTitle: "Full-bleed white sheet and hairline rhythm",
+    issueFields: [
+      { label: "Owner", before: "Unassigned", after: "Dana Kim" },
+      { label: "Milestone", before: "Next", after: "Release 0.6" },
+      { label: "Status", before: "Triage", after: "Ready to ship" },
+    ],
+    issueComment:
+      "Whitespace carries the separation now — removed the heavy grey canvas and nested boxes so each view sits directly on white paper.",
+  },
+  {
+    id: "mara-letter",
+    kind: "email",
+    source: "mail",
+    sourceTag: "Draft",
+    title: "Reply to Mara on the spring issue",
+    actionLabel: "Send letter",
+    doneMessage: "Sent reply to mara@monograph.co",
+    status: "pending",
+    to: "mara@monograph.co",
+    subject: "Re: Spring issue spacing and type notes",
+    draftBody:
+      "Hi Mara,\n\nThanks for sending the proof. Two quick notes before Friday:\n\n1. Let the opening figure stand at 48px on its own line with generous air below it.\n2. Keep the body pure white with 1px hairlines — no grey backing behind the quotes.\n\nHappy to walk through the final pass tomorrow morning.\n\nBest,\nNick",
+  },
+  {
+    id: "nightly-audit",
     kind: "automation",
     source: "zap",
-    sourceTag: "Weekly",
-    title: "You've asked for the same launch summary 4 Mondays in a row",
-    actionLabel: "Create automation",
-    doneMessage: "Automation created: Monday launch digest",
+    sourceTag: "Nightly",
+    title: "Nightly contrast and corner audit",
+    actionLabel: "Enable check",
+    doneMessage: "Enabled nightly contrast and corner audit",
     status: "pending",
-    autoName: "Monday launch digest",
-    autoSchedule: "Mondays at 8:00 AM",
-    autoSources: "Linear, GitHub, Slack",
+    autoName: "Nightly studio sweep",
+    autoSchedule: "Weekdays at 7:00 AM",
+    autoSources: "Figma, GitHub, Linear",
     autoPrompt:
-      "Summarize open launch blockers, merged PRs, and any customer threads waiting more than 24 hours.",
+      "Verify contrast, concentric corners, and 320px reflow on every open branch and queue anything needing attention on Home.",
   },
 ];
 
 /* ---------- Chat sessions ---------- */
 
-type Turn = { id: string; request: string; steps: AgentRunStep[]; answer: string; live: boolean };
+type Turn = {
+  id: string;
+  request: string;
+  stages: SweepStage[];
+  answer: string;
+  live: boolean;
+};
+
 type Thread = {
   id: string;
   title: string;
@@ -253,22 +294,20 @@ type Thread = {
   applied: boolean;
 };
 
+const stagesFor = (tools: string[]): SweepStage[] => SWEEP_STAGES.filter((s) => !s.tool || tools.includes(s.tool));
+
 const INITIAL_THREADS: Thread[] = [
   {
-    id: "spring-launch",
-    title: "Spring launch plan",
+    id: "release-06",
+    title: "Release 0.6 notes",
     group: "pinned",
     turns: [
       {
-        id: "sl-1",
-        request: "Pull the open launch blockers across Linear and GitHub before Thursday's review",
-        steps: [
-          { id: "lin", label: "Read open issues in Linear", detail: "14 issues", duration: "0.5s" },
-          { id: "gh", label: "Check open PRs on GitHub", detail: "3 PRs", duration: "0.6s" },
-          { id: "not", label: "Cross-check launch doc in Notion", detail: "2 gaps", duration: "0.5s" },
-        ],
+        id: "r06-1",
+        request: "Pull everything ready for Release 0.6 across Figma, GitHub, and Linear",
+        stages: stagesFor(ON_AT_START).slice(0, 3),
         answer:
-          "Two items block Thursday's review: LIN-422 (pricing page owner and due date) and the eval accuracy dip in #design-evals. Both are queued on Home with ready drafts.",
+          "Three items are ready for Release 0.6: the pure 2D AgentShapes rewrite in PR #188, the white-sheet workspace spacing update in LIN-422, and Mara's spring issue notes. All are queued on Home.",
         live: false,
       },
     ],
@@ -276,19 +315,16 @@ const INITIAL_THREADS: Thread[] = [
     applied: false,
   },
   {
-    id: "weekly-priorities",
-    title: "Weekly priorities",
+    id: "spring-issue",
+    title: "Spring issue layout",
     group: "pinned",
     turns: [
       {
-        id: "wp-1",
-        request: "What needs my sign-off before Friday?",
-        steps: [
-          { id: "mail", label: "Scan customer threads", detail: "1 waiting", duration: "0.4s" },
-          { id: "gh", label: "Check PR reviews assigned to you", detail: "1 ready", duration: "0.5s" },
-        ],
+        id: "si-1",
+        request: "Check Mara's proof notes against our Flat type and spacing rules",
+        stages: [SWEEP_STAGES[0]!, SWEEP_STAGES[3]!],
         answer:
-          "1) Reply to Priya at Northwind on SSO and pricing. 2) Apply the LIN-422 assignment to Dana. 3) Review the 2D AgentShapes rewrite in PR #188.",
+          "The standing 48px figure and pure-white hairline layout match cleanly. I drafted a short reply to mara@monograph.co on Home.",
         live: false,
       },
     ],
@@ -296,36 +332,16 @@ const INITIAL_THREADS: Thread[] = [
     applied: false,
   },
   {
-    id: "space-design",
+    id: "space-systems",
     title: "Design systems",
     group: "space",
     turns: [
       {
-        id: "sd-1",
+        id: "ss-1",
         request: "Summarize what changed in Flat this week",
-        steps: [
-          { id: "fig", label: "Inspect token frames in Figma", detail: "12 tokens", duration: "0.5s" },
-          { id: "gh", label: "Read merged PRs on GitHub", detail: "4 PRs", duration: "0.5s" },
-        ],
+        stages: [SWEEP_STAGES[0]!, SWEEP_STAGES[1]!],
         answer:
-          "Four updates landed: pure 2D marks in AgentShapes, the monochrome diff review pattern, the PromptBox composer, and the daily review workspace.",
-        live: false,
-      },
-    ],
-    files: [],
-    applied: false,
-  },
-  {
-    id: "space-customers",
-    title: "Customers",
-    group: "space",
-    turns: [
-      {
-        id: "sc-1",
-        request: "Which pilot teams are waiting on a reply?",
-        steps: [{ id: "mail", label: "Check open pilot threads", detail: "1 waiting", duration: "0.4s" }],
-        answer:
-          "Northwind is waiting on answers to three questions from yesterday's demo (SSO, retention, and Business pricing). A draft reply is ready on Home.",
+          "Pure 2D marks landed in AgentShapes, WorkingLoader moved to a bolder 6px arc, and the workspace switched to a full-bleed white sheet with generous breathing room.",
         live: false,
       },
     ],
@@ -334,15 +350,15 @@ const INITIAL_THREADS: Thread[] = [
   },
   {
     id: "shapes-2d",
-    title: "Rebuild AgentShapes in 2D",
+    title: "Rebuild AgentShapes in pure 2D",
     group: "recent",
     turns: [
       {
         id: "t1",
         request: "Rebuild AgentShapes in pure 2D Flat marks and verify dark mode",
-        steps: stepsFor(ON_AT_START),
+        stages: stagesFor(ON_AT_START),
         answer:
-          "I rebuilt the eight marks as flat 2D shapes and checked them in light, dark and at 320px. Three files changed — review the diff below and apply when it looks right.",
+          "I rebuilt all eight marks as flat 2D pills and tiles and verified them in light, dark, and at 320px. Three files changed — review the diff below and apply when ready.",
         live: false,
       },
     ],
@@ -350,35 +366,15 @@ const INITIAL_THREADS: Thread[] = [
     applied: false,
   },
   {
-    id: "northwind-followup",
-    title: "Northwind demo follow-up",
+    id: "mara-thread",
+    title: "Reply to Mara on the spring issue",
     group: "recent",
     turns: [
       {
-        id: "nf-1",
-        request: "Draft answers to Priya's three questions on SSO, audit logs, and pricing",
-        steps: [
-          { id: "not", label: "Check security FAQ in Notion", detail: "Okta SAML 2.0", duration: "0.5s" },
-          { id: "draft", label: "Write concise email reply", detail: "84 words", duration: "0.6s" },
-        ],
-        answer:
-          "Drafted a reply to priya@northwind.io with Dana on Cc. You can edit and send it directly from Home.",
-        live: false,
-      },
-    ],
-    files: [],
-    applied: false,
-  },
-  {
-    id: "pricing-launch",
-    title: "Pricing page for launch",
-    group: "recent",
-    turns: [
-      {
-        id: "pl-1",
-        request: "Prepare the LIN-422 triage update for Dana",
-        steps: [{ id: "lin", label: "Read LIN-422 in Linear", detail: "Triage", duration: "0.4s" }],
-        answer: "Queued the assignee, due date, status, and priority changes for LIN-422 on Home.",
+        id: "mt-1",
+        request: "Draft concise feedback on Mara's spring issue proof",
+        stages: [SWEEP_STAGES[3]!],
+        answer: "Drafted a 68-word note covering the 48px standing figure and pure-white quote layout. Ready to edit and send on Home.",
         live: false,
       },
     ],
@@ -394,8 +390,7 @@ const CAP_5H = 200;
 const USED_WEEK = 612;
 const CAP_WEEK = 900;
 const TURN_TOKENS = 10;
-
-const WORD_MS = 28;
+const WORD_MS = 24;
 
 /* ---------- Helpers ---------- */
 
@@ -416,14 +411,14 @@ type View = { kind: "home" } | { kind: "connectors" } | { kind: "thread"; id: st
 export type FlatAgentWorkspaceProps = {
   /** Heading level for the workspace's primary title ("h1" when rendered as the whole page, "h2" inside another page). */
   headingAs?: "h1" | "h2";
-  /** Quiet utility actions rendered in the top-right corner of the main white canvas (e.g. Home/Flat link and theme toggle). */
+  /** Quiet utility actions rendered in the top-right corner of the pure-white canvas. */
   topActions?: ReactNode;
   className?: string;
 };
 
 /**
- * Full-bleed Flat agent interface: whisper-soft left sidebar, vast pure-white workspace canvas, sticky daily review
- * briefing synced to crisp bordered white action cards, continuous Chat thread, and calm Connectors & Usage settings.
+ * Full-bleed Flat agent studio: whisper-soft sidebar, pure-white canvas with generous air, standing RollingNumber count,
+ * live AgentShapes + WorkingLoader + vertical AgentTimeline sweep, hairline review cards, continuous Chat, and Connectors.
  */
 export function FlatAgentWorkspace({ headingAs = "h2", topActions, className = "" }: FlatAgentWorkspaceProps) {
   return (
@@ -443,6 +438,7 @@ function WorkspaceInner({
   className: string;
 }) {
   const { reduced } = useMotionDial();
+  const arrive = useTransition("expressive");
   const enter = useTransition("responsive");
   const exit = useExit("responsive");
 
@@ -452,6 +448,14 @@ function WorkspaceInner({
   const [activeReviewId, setActiveReviewId] = useState<string>(INITIAL_REVIEWS[0]!.id);
   const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
   const [filterMode, setFilterMode] = useState<"pending" | "snoozed">("pending");
+  const [busyReviewId, setBusyReviewId] = useState<string | null>(null);
+
+  /* Live sweep state: drives AgentShapes + WorkingLoader + AgentTimeline together */
+  const [sweeping, setSweeping] = useState(false);
+  const [sweepIndex, setSweepIndex] = useState(SWEEP_STAGES.length);
+  const [sweepElapsed, setSweepElapsed] = useState(0);
+  const sweepTimers = useRef<number[]>([]);
+  const sweepTicker = useRef<number | null>(null);
 
   const [threads, setThreads] = useState<Thread[]>(INITIAL_THREADS);
   const [prompt, setPrompt] = useState("");
@@ -463,6 +467,74 @@ function WorkspaceInner({
 
   const cardRefs = useRef<Record<string, HTMLElement | null>>({});
   const composerInputId = useId();
+
+  const clearSweepTimers = useCallback(() => {
+    sweepTimers.current.forEach((id) => window.clearTimeout(id));
+    sweepTimers.current = [];
+    if (sweepTicker.current !== null) {
+      window.clearInterval(sweepTicker.current);
+      sweepTicker.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearSweepTimers, [clearSweepTimers]);
+
+  const activeSweepStages = stagesFor(connectedIds);
+
+  const stopSweep = useCallback(() => {
+    clearSweepTimers();
+    setSweeping(false);
+    setSweepIndex(activeSweepStages.length);
+  }, [activeSweepStages.length, clearSweepTimers]);
+
+  const startSweep = () => {
+    clearSweepTimers();
+    const list = activeSweepStages;
+    if (reduced || list.length === 0) {
+      setSweeping(false);
+      setSweepIndex(list.length);
+      setReviews(INITIAL_REVIEWS);
+      setFilterMode("pending");
+      setActiveReviewId(INITIAL_REVIEWS[0]!.id);
+      toast({ title: `Sweep complete · ${INITIAL_REVIEWS.length} ready` });
+      return;
+    }
+    setSweeping(true);
+    setSweepIndex(0);
+    setSweepElapsed(0);
+    const started = Date.now();
+    sweepTicker.current = window.setInterval(() => setSweepElapsed(Math.floor((Date.now() - started) / 1000)), 250);
+
+    let t = 0;
+    list.forEach((_, idx) => {
+      sweepTimers.current.push(window.setTimeout(() => setSweepIndex(idx), t));
+      t += 1250;
+    });
+    sweepTimers.current.push(
+      window.setTimeout(() => {
+        clearSweepTimers();
+        setSweeping(false);
+        setSweepIndex(list.length);
+        setReviews(INITIAL_REVIEWS);
+        setFilterMode("pending");
+        setActiveReviewId(INITIAL_REVIEWS[0]!.id);
+        setTurnsSent((n) => n + 1);
+        toast({ title: `Sweep complete · ${INITIAL_REVIEWS.length} ready for you` });
+      }, t),
+    );
+  };
+
+  /* Build AgentTimeline steps directly from the sweep state */
+  const timelineSteps: AgentTimelineStep[] = activeSweepStages.map((stage, idx) => ({
+    id: stage.id,
+    title: stage.title,
+    summary: stage.summary,
+    status: sweeping ? (idx < sweepIndex ? "done" : idx === sweepIndex ? "active" : "pending") : "done",
+    time: sweeping ? (idx < sweepIndex ? stage.time : idx === sweepIndex ? "Now" : "") : stage.time,
+    detail: stage.detail,
+  }));
+
+  const currentSweepStage = activeSweepStages[Math.min(sweepIndex, Math.max(0, activeSweepStages.length - 1))] ?? SWEEP_STAGES[0]!;
 
   const pendingReviews = reviews.filter((r) => r.status === "pending");
   const snoozedReviews = reviews.filter((r) => r.status === "snoozed");
@@ -491,14 +563,24 @@ function WorkspaceInner({
   };
 
   const completeReview = (item: ReviewItem) => {
-    updateReview(item.id, (r) => ({ ...r, status: "done", snoozeUntil: undefined }));
-    if (item.id === "shapes-diff") {
-      setThreads((all) => all.map((t) => (t.id === "shapes-2d" ? { ...t, applied: true } : t)));
+    if (busyReviewId) return;
+    const finish = () => {
+      setBusyReviewId(null);
+      updateReview(item.id, (r) => ({ ...r, status: "done", snoozeUntil: undefined }));
+      if (item.id === "shapes-diff") {
+        setThreads((all) => all.map((t) => (t.id === "shapes-2d" ? { ...t, applied: true } : t)));
+      }
+      toast({
+        title: item.doneMessage,
+        action: { label: "Undo", onClick: () => restoreReview(item.id) },
+      });
+    };
+    if (reduced) {
+      finish();
+      return;
     }
-    toast({
-      title: item.doneMessage,
-      action: { label: "Undo", onClick: () => restoreReview(item.id) },
-    });
+    setBusyReviewId(item.id);
+    window.setTimeout(finish, 360);
   };
 
   const snoozeReview = (item: ReviewItem, when: string) => {
@@ -512,20 +594,14 @@ function WorkspaceInner({
   const dismissReview = (item: ReviewItem) => {
     updateReview(item.id, (r) => ({ ...r, status: "dismissed", snoozeUntil: undefined }));
     toast({
-      title: "Dismissed from review",
+      title: "Dismissed from queue",
       description: item.title,
       action: { label: "Undo", onClick: () => restoreReview(item.id) },
     });
   };
 
-  const resetReviews = () => {
-    setReviews(INITIAL_REVIEWS);
-    setFilterMode("pending");
-    setActiveReviewId(INITIAL_REVIEWS[0]!.id);
-    setCollapsedIds({});
-  };
-
   const focusReviewCard = (id: string) => {
+    if (sweeping) stopSweep();
     const target = reviews.find((r) => r.id === id);
     if (!target) return;
     if (target.status === "snoozed") {
@@ -543,6 +619,7 @@ function WorkspaceInner({
   };
 
   const discussInChat = (item: ReviewItem) => {
+    if (sweeping) stopSweep();
     const id = `discuss-${item.id}`;
     const existing = threads.find((t) => t.id === id);
     if (!existing) {
@@ -553,14 +630,14 @@ function WorkspaceInner({
         turns: [
           {
             id: `seed-${item.id}`,
-            request: `Walk me through "${item.title}" before I act on it.`,
-            steps: stepsFor(connectedIds).slice(0, 3),
+            request: `Walk me through "${item.title}" before I approve it.`,
+            stages: activeSweepStages.slice(0, 3),
             answer:
-              item.kind === "email"
-                ? "Priya emailed right after yesterday's demo asking about Okta SSO, audit log retention, and Business pricing. Tell me if you want to adjust the tone or offer a different call window."
-                : item.kind === "diff"
-                  ? "Three files changed to remove the 3D rotation from AgentShapes and thicken WorkingLoader's stroke. Ask if you'd like any file reverted before applying."
-                  : "I pulled the latest context from your connected apps and prepared the draft. Tell me what you'd like adjusted before I send it.",
+              item.kind === "diff"
+                ? "Removed the isometric 3D rotation from AgentShapes so every phase mark sits strictly in 2D Flat pills and tiles, and bumped WorkingLoader's arc to 6px. Ask if you want any file changed before merging."
+                : item.kind === "email"
+                  ? "Drafted a short response to mara@monograph.co covering the 48px standing figure and pure-white layout. Tell me if you want to adjust the tone or add anything else."
+                  : "Pulled the latest context from your connected apps and prepared the update. Tell me what you'd like changed before I apply it.",
             live: false,
           },
         ],
@@ -583,6 +660,7 @@ function WorkspaceInner({
   );
 
   const startNewChat = () => {
+    if (sweeping) stopSweep();
     const id = `chat-${Date.now()}`;
     setThreads((all) => [{ id, title: "New chat", group: "recent", turns: [], files: [], applied: false }, ...all]);
     setView({ kind: "thread", id });
@@ -594,7 +672,7 @@ function WorkspaceInner({
     const turn: Turn = {
       id: `turn-${Date.now()}`,
       request: trimmed,
-      steps: stepsFor(connectedIds),
+      stages: activeSweepStages,
       answer: DEFAULT_ANSWER,
       live: true,
     };
@@ -606,6 +684,14 @@ function WorkspaceInner({
     }));
     setPrompt("");
     setTurnsSent((n) => n + 1);
+  };
+
+  const replayTurn = (threadId: string, turnId: string) => {
+    if (threadRunning) return;
+    updateThread(threadId, (t) => ({
+      ...t,
+      turns: t.turns.map((turn) => (turn.id === turnId ? { ...turn, live: true } : turn)),
+    }));
   };
 
   const finishTurn = useCallback(
@@ -645,7 +731,7 @@ function WorkspaceInner({
           summary: `${USED_WEEK + spent}k of ${CAP_WEEK}k tokens`,
           reset: "Resets Mon 00:00",
           items: [
-            { label: "Daily review", amount: "294k", share: "48%" },
+            { label: "Studio sweeps", amount: "294k", share: "48%" },
             { label: "Code edits", amount: `${218 + spent}k`, share: "36%" },
             { label: "Drafting", amount: "100k", share: "16%" },
           ],
@@ -655,7 +741,7 @@ function WorkspaceInner({
           summary: `${USED_5H + spent}k of ${CAP_5H}k tokens`,
           reset: "Resets in 2h 14m",
           items: [
-            { label: "Daily review", amount: "42k", share: "50%" },
+            { label: "Studio sweeps", amount: "42k", share: "50%" },
             { label: "Code edits", amount: `${28 + spent}k`, share: "33%" },
             { label: "Drafting", amount: "14k", share: "17%" },
           ],
@@ -676,10 +762,9 @@ function WorkspaceInner({
         className
       }
     >
-      {/* Desktop full-height left sidebar: whisper-soft surface-2 with hairline edge */}
+      {/* Desktop edge-to-edge whisper-soft sidebar */}
       {sidebarOpen && (
         <aside className="hidden min-w-0 border-r border-line bg-surface-2 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
-          {/* Top action row */}
           <div className="flex items-center justify-between gap-2 px-3 pt-3.5 pb-2">
             <button
               type="button"
@@ -700,7 +785,6 @@ function WorkspaceInner({
             </button>
           </div>
 
-          {/* Scrollable nav rail */}
           <nav aria-label="Workspace" className="grid flex-1 content-start gap-5 overflow-y-auto px-2.5 py-2">
             <ul className="grid min-w-0">
               <li className="grid">
@@ -770,14 +854,13 @@ function WorkspaceInner({
             </div>
           </nav>
 
-          {/* Quiet pinned footer */}
           <div className="mt-auto border-t border-line px-3 py-2.5">
             <button
               type="button"
               onClick={() => setView({ kind: "connectors" })}
               className="litt-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1.5 text-left text-caption transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
-              <span className="truncate font-title text-fg-muted">litt.md</span>
+              <span className="truncate font-title text-fg-muted">litt studio</span>
               <span className="shrink-0 font-normal tabular-nums text-fg-subtle">{usedPct5h}% used</span>
             </button>
           </div>
@@ -786,10 +869,9 @@ function WorkspaceInner({
 
       {/* Main pure-white workspace canvas */}
       <div className="flex min-h-dvh min-w-0 flex-col bg-surface-1">
-        {/* Top utility strip: ultra-quiet, edge-aligned */}
+        {/* Quiet top utility corner */}
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-4 pt-3.5 pb-2 sm:px-8">
           <div className="flex min-w-0 items-center gap-1.5">
-            {/* Desktop sidebar re-open */}
             {!sidebarOpen && (
               <div className="hidden items-center gap-1 lg:flex">
                 <button
@@ -811,7 +893,6 @@ function WorkspaceInner({
               </div>
             )}
 
-            {/* Mobile compact nav (< lg) */}
             <nav aria-label="Workspace navigation" className="flex min-w-0 flex-wrap items-center gap-1 lg:hidden">
               <button
                 type="button"
@@ -857,38 +938,45 @@ function WorkspaceInner({
           {topActions && <div className="flex shrink-0 items-center gap-2">{topActions}</div>}
         </div>
 
-        {/* VIEW 1: HOME — AIRY TWO-COLUMN DAILY REVIEW ON PURE WHITE */}
+        {/* VIEW 1: HOME — LITT STUDIO BRIEFING + LIVE AGENT TIMELINE + HAIRLINE STREAM */}
         {view.kind === "home" && (
-          <div className="mx-auto w-full max-w-[66rem] flex-1 px-6 pt-8 pb-24 sm:px-10 lg:px-14 lg:pt-14">
-            <div className="grid min-w-0 grid-cols-1 items-start gap-12 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-16 xl:gap-20">
-              {/* Sticky left briefing column */}
-              <section aria-label="Daily briefing" className="grid min-w-0 content-start lg:sticky lg:top-14">
+          <div className="mx-auto w-full max-w-[68rem] flex-1 px-6 pt-8 pb-24 sm:px-10 lg:px-14 lg:pt-12">
+            <div className="grid min-w-0 grid-cols-1 items-start gap-12 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-16 xl:gap-20">
+              {/* Sticky left column: litt's standing RollingNumber, review queue, and vertical AgentTimeline */}
+              <section aria-label="Studio briefing" className="grid min-w-0 content-start lg:sticky lg:top-12">
+                <p className="text-caption text-fg-subtle">litt studio · Tuesday</p>
+
                 <Heading
                   tabIndex={headingAs === "h1" ? -1 : undefined}
-                  className="text-h1 font-title text-balance text-fg outline-none"
+                  className="mt-2 flex flex-wrap items-baseline gap-x-2.5 text-fg outline-none"
                 >
-                  Good afternoon, Nick
-                </Heading>
-
-                <p className="mt-3 text-body leading-relaxed text-fg-muted">
-                  {pendingReviews.length > 0 ? (
+                  {sweeping ? (
+                    <span className="text-h1 font-title text-fg">Sweeping apps</span>
+                  ) : pendingReviews.length > 0 ? (
                     <>
-                      I checked your connected apps.
-                      <br />
-                      <span className="tabular-nums text-fg">
-                        {pendingReviews.length} {pendingReviews.length === 1 ? "thing is" : "things are"}
-                      </span>{" "}
-                      ready for your review.
+                      <span className="inline-flex items-baseline text-figure-lg font-label leading-none tabular-nums text-fg">
+                        <RollingNumber value={pendingReviews.length} />
+                      </span>
+                      <span className="text-h1 font-title text-fg-muted">ready for you</span>
                     </>
                   ) : (
-                    "Everything from your connected apps is handled."
+                    <span className="text-h1 font-title text-fg">All clear</span>
                   )}
+                </Heading>
+
+                <p className="mt-2.5 text-small text-fg-muted">
+                  {sweeping
+                    ? currentSweepStage.label
+                    : pendingReviews.length > 0
+                      ? "From Figma, GitHub, Linear and Mail."
+                      : "Everything from your connected apps is handled."}
                 </p>
 
-                {/* Quiet checklist — zero gaps between rows */}
-                <ul aria-label="Review queue" className="mt-8 grid min-w-0">
+                {/* Clean synced queue — zero dead gaps between rows */}
+                <ul aria-label="Review queue" className="mt-7 grid min-w-0">
                   {reviews.map((item) => {
                     const isActive =
+                      !sweeping &&
                       item.id === activeReviewId &&
                       (item.status === "pending" || (filterMode === "snoozed" && item.status === "snoozed"));
                     const isDone = item.status === "done";
@@ -901,14 +989,14 @@ function WorkspaceInner({
                           aria-current={isActive ? "true" : undefined}
                           onClick={() => focusReviewCard(item.id)}
                           className={
-                            "litt-target relative -mx-2.5 flex min-h-11 w-[calc(100%+1.25rem)] min-w-0 cursor-pointer items-start gap-3 rounded-[calc(var(--radius-surface)-8px)] px-2.5 py-2.5 text-left transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                            "litt-target relative -mx-2.5 flex min-h-10 w-[calc(100%+1.25rem)] min-w-0 cursor-pointer items-center gap-3 rounded-[calc(var(--radius-surface)-8px)] px-2.5 py-2 text-left transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                             (isActive ? "bg-surface-2 text-fg" : "bg-transparent text-fg-muted hover:bg-surface-2 hover:text-fg")
                           }
                         >
                           <span
                             aria-hidden="true"
                             className={
-                              "mt-0.5 grid size-4 shrink-0 place-items-center " +
+                              "grid size-4 shrink-0 place-items-center " +
                               (isDone ? "text-fg" : isActive ? "text-fg" : "text-fg-subtle")
                             }
                           >
@@ -920,23 +1008,21 @@ function WorkspaceInner({
                               <SourceMark source={item.source} />
                             )}
                           </span>
-                          <span className="grid min-w-0 flex-1 gap-0.5">
+                          <span className="min-w-0 flex-1 truncate text-small">
                             <span
                               className={
-                                "text-small leading-snug " +
-                                (isDone || isDismissed
+                                isDone || isDismissed
                                   ? "font-normal text-fg-subtle line-through"
                                   : isActive
                                     ? "font-title text-fg"
-                                    : "font-normal text-fg-muted")
+                                    : "font-normal text-fg-muted"
                               }
                             >
                               {item.title}
                             </span>
-                            {isSnoozed && item.snoozeUntil && (
-                              <span className="text-caption font-normal text-fg-subtle">Snoozed · {item.snoozeUntil}</span>
-                            )}
-                            {isDismissed && <span className="text-caption font-normal text-fg-subtle">Dismissed</span>}
+                          </span>
+                          <span className="shrink-0 text-caption font-normal text-fg-subtle">
+                            {isSnoozed ? "Later" : isDismissed ? "Skipped" : item.sourceTag}
                           </span>
                         </button>
                       </li>
@@ -945,32 +1031,83 @@ function WorkspaceInner({
                 </ul>
 
                 {(snoozedReviews.length > 0 || doneReviews.length > 0 || pendingReviews.length < INITIAL_REVIEWS.length) && (
-                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
                     {snoozedReviews.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setFilterMode((m) => (m === "snoozed" ? "pending" : "snoozed"))}
-                        className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                       >
                         <ClockIcon size={12} />
                         <span className="tabular-nums">
-                          {filterMode === "snoozed" ? "Back to review" : `${snoozedReviews.length} later`}
+                          {filterMode === "snoozed" ? "Back to queue" : `${snoozedReviews.length} later`}
                         </span>
                       </button>
                     )}
                     <button
                       type="button"
-                      onClick={resetReviews}
-                      className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      onClick={() => {
+                        setReviews(INITIAL_REVIEWS);
+                        setFilterMode("pending");
+                        setActiveReviewId(INITIAL_REVIEWS[0]!.id);
+                      }}
+                      className="litt-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     >
-                      Reset review
+                      Reset queue
                     </button>
                   </div>
                 )}
+
+                {/* Real litt AgentTimeline: vertical ink progress rail with its own Run sweep control */}
+                <div className="mt-8 border-t border-line pt-5">
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <span className="text-caption text-fg-subtle">
+                      {sweeping ? `Running · ${sweepElapsed}s` : "Checked 4m ago"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={sweeping ? stopSweep : startSweep}
+                      className="litt-target relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    >
+                      {sweeping ? <StopIcon size={10} /> : <RetryIcon size={11} />}
+                      <span>{sweeping ? "Stop" : "Run sweep"}</span>
+                    </button>
+                  </div>
+
+                  <AgentTimeline
+                    title={sweeping ? "Live sweep" : "Last sweep"}
+                    meta={sweeping ? `${Math.min(activeSweepStages.length, sweepIndex + 1)} of ${activeSweepStages.length}` : "3.8s"}
+                    steps={timelineSteps}
+                    className="max-w-none! -mx-4 sm:-mx-5"
+                  />
+                </div>
               </section>
 
-              {/* Right stream of crisp pure-white hairline cards */}
+              {/* Right column: live AgentShapes sweep stage (when sweeping) & crisp pure-white cards */}
               <section aria-label="Items to review" className="grid min-w-0 content-start gap-6">
+                {/* Live sweep stage: one serene pure-white AgentShapes mark synced to the left AgentTimeline */}
+                <AnimatePresence initial={false}>
+                  {sweeping && (
+                    <motion.div
+                      key="live-sweep"
+                      initial={reduced ? false : { opacity: 0, y: 10, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1, transition: arrive }}
+                      exit={reduced ? undefined : { opacity: 0, y: -6, transition: exit }}
+                      className="grid min-w-0 place-items-center rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 px-6 py-8"
+                    >
+                      <AgentShapes
+                        phase={currentSweepStage.phase}
+                        label={currentSweepStage.label}
+                        step={Math.min(activeSweepStages.length, sweepIndex + 1)}
+                        steps={activeSweepStages.length}
+                        paused={false}
+                        size="md"
+                        className="p-0!"
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
                 {filterMode === "snoozed" && (
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-small font-title text-fg">Snoozed for later</p>
@@ -979,15 +1116,16 @@ function WorkspaceInner({
                       onClick={() => setFilterMode("pending")}
                       className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     >
-                      Back to review
+                      Back to queue
                     </button>
                   </div>
                 )}
 
                 <AnimatePresence initial={false}>
                   {visibleReviews.map((item) => {
-                    const isActive = item.id === activeReviewId;
+                    const isActive = !sweeping && item.id === activeReviewId;
                     const collapsed = Boolean(collapsedIds[item.id]);
+                    const isBusy = busyReviewId === item.id;
                     return (
                       <motion.article
                         key={item.id}
@@ -1002,7 +1140,6 @@ function WorkspaceInner({
                         aria-label={item.title}
                         className="grid min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 text-fg"
                       >
-                        {/* Whisper-soft card header bar */}
                         <div
                           className={
                             "flex min-w-0 items-center justify-between gap-3 bg-surface-2 px-5 py-3 " +
@@ -1016,34 +1153,36 @@ function WorkspaceInner({
                             <p className="min-w-0 flex-1 truncate text-small font-title text-fg">{item.title}</p>
                           </div>
 
-                          <button
-                            type="button"
-                            aria-expanded={!collapsed}
-                            aria-label={collapsed ? `Expand ${item.title}` : `Collapse ${item.title}`}
-                            onClick={() => setCollapsedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}
-                            className="litt-target relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                          >
-                            <ChevronDownIcon
-                              size={14}
-                              className={"transition-transform duration-(--dur-instant) ease-litt " + (collapsed ? "-rotate-90" : "")}
-                            />
-                          </button>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <span className="hidden text-caption text-fg-subtle sm:inline">{item.sourceTag}</span>
+                            <button
+                              type="button"
+                              aria-expanded={!collapsed}
+                              aria-label={collapsed ? `Expand ${item.title}` : `Collapse ${item.title}`}
+                              onClick={() => setCollapsedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}
+                              className="litt-target relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                            >
+                              <ChevronDownIcon
+                                size={14}
+                                className={"transition-transform duration-(--dur-instant) ease-litt " + (collapsed ? "-rotate-90" : "")}
+                              />
+                            </button>
+                          </div>
                         </div>
 
-                        {/* Pure white spacious interior */}
                         {!collapsed && (
                           <>
                             <div className="grid min-w-0 bg-surface-1 px-6 py-5">
-                              {item.kind === "email" && (
-                                <EmailCardBody
-                                  item={item}
-                                  onBodyChange={(next) => updateReview(item.id, (r) => ({ ...r, draftBody: next }))}
+                              {item.kind === "diff" && item.files && (
+                                <DiffCardBody
+                                  files={item.files}
+                                  rationale={item.rationale}
+                                  checksSummary={item.checksSummary}
                                 />
                               )}
-                              {item.kind === "diff" && item.files && <DiffCardBody files={item.files} />}
                               {item.kind === "issue" && <IssueCardBody item={item} />}
-                              {item.kind === "slack" && (
-                                <SlackCardBody
+                              {item.kind === "email" && (
+                                <EmailCardBody
                                   item={item}
                                   onBodyChange={(next) => updateReview(item.id, (r) => ({ ...r, draftBody: next }))}
                                 />
@@ -1051,7 +1190,6 @@ function WorkspaceInner({
                               {item.kind === "automation" && <AutomationCardBody item={item} />}
                             </div>
 
-                            {/* Quiet lightweight footer */}
                             <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-1 px-6 py-3.5">
                               <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                                 {filterMode === "snoozed" ? (
@@ -1065,11 +1203,12 @@ function WorkspaceInner({
                                         : "border border-line bg-surface-1 text-fg hover:bg-surface-2")
                                     }
                                   >
-                                    Move back to review
+                                    Move back to queue
                                   </button>
                                 ) : (
                                   <button
                                     type="button"
+                                    disabled={isBusy}
                                     onClick={() => completeReview(item)}
                                     className={
                                       "litt-target relative inline-flex h-8 cursor-pointer items-center justify-center rounded-[calc(var(--radius-surface)-8px)] px-3.5 text-small font-title transition-[background-color,opacity,transform] duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
@@ -1078,7 +1217,7 @@ function WorkspaceInner({
                                         : "border border-line bg-surface-1 text-fg hover:bg-surface-2")
                                     }
                                   >
-                                    {item.actionLabel}
+                                    {isBusy ? "Applying…" : item.actionLabel}
                                   </button>
                                 )}
 
@@ -1137,21 +1276,29 @@ function WorkspaceInner({
                   })}
                 </AnimatePresence>
 
-                {visibleReviews.length === 0 && (
-                  <div className="grid min-h-64 place-items-center rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 p-10 text-center">
+                {/* Serene All Clear celebration state */}
+                {visibleReviews.length === 0 && !sweeping && (
+                  <motion.div
+                    initial={reduced ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0, transition: arrive }}
+                    className="grid min-h-72 place-items-center rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 p-10 text-center"
+                  >
                     <div className="grid max-w-[34ch] justify-items-center gap-3">
-                      <CheckIcon size={18} className="text-fg" />
-                      <p className="text-body font-title text-fg">You&apos;re all caught up</p>
+                      <span className="grid size-10 place-items-center rounded-pill bg-surface-2 text-fg">
+                        <CheckIcon size={18} />
+                      </span>
+                      <p className="text-body font-title text-fg">Everything is clear</p>
                       <p className="text-small text-fg-muted">
-                        Every draft and update from your connected apps has been reviewed.
+                        Your connected apps are caught up. Run a fresh sweep or start a new chat whenever you&apos;re ready.
                       </p>
                       <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
                         <button
                           type="button"
-                          onClick={resetReviews}
-                          className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 transition-opacity duration-(--dur-instant) ease-litt hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                          onClick={startSweep}
+                          className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 transition-opacity duration-(--dur-instant) ease-litt hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         >
-                          Reset review
+                          <RetryIcon size={12} />
+                          <span>Run sweep</span>
                         </button>
                         <button
                           type="button"
@@ -1162,14 +1309,14 @@ function WorkspaceInner({
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 )}
               </section>
             </div>
           </div>
         )}
 
-        {/* VIEW 2: UNIFIED CONTINUOUS CHAT THREAD ON PURE WHITE */}
+        {/* VIEW 2: CONTINUOUS CHAT WITH LIVE AGENTSHAPES, WORKINGLOADER & AGENTTIMELINE */}
         {view.kind === "thread" && activeThread && (
           <section
             aria-label={activeThread.title}
@@ -1187,28 +1334,34 @@ function WorkspaceInner({
                 onClick={() => setView({ kind: "home" })}
                 className="litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
-                Back to review
+                Back to queue
               </button>
             </div>
 
             <div className="grid flex-1 content-start gap-8 pb-10">
               {activeThread.turns.length === 0 ? (
-                <div className="grid min-h-48 place-items-center py-12 text-center">
-                  <p className="max-w-[38ch] text-body text-fg-muted">
-                    Ask the agent to draft a reply, triage Linear issues, or update files. Your enabled apps in Connectors decide what it checks.
-                  </p>
+                <div className="grid min-h-56 place-items-center py-10 text-center">
+                  <div className="grid justify-items-center gap-4">
+                    <AgentShapes phase="thinking" label="Ready when you are" paused size="md" className="p-0!" />
+                    <p className="max-w-[36ch] text-small text-fg-muted">
+                      Ask the agent to inspect Figma tokens, review a diff, or draft a letter. Enabled apps in Connectors guide the run.
+                    </p>
+                  </div>
                 </div>
               ) : (
                 <ol aria-label="Conversation turns" className="grid min-w-0 gap-8">
                   {activeThread.turns.map((turn) => (
                     <li key={turn.id} className="grid min-w-0">
-                      <ChatTurn turn={turn} onDone={() => finishTurn(activeThread.id, turn.id)} />
+                      <ChatTurn
+                        turn={turn}
+                        onReplay={() => replayTurn(activeThread.id, turn.id)}
+                        onDone={() => finishTurn(activeThread.id, turn.id)}
+                      />
                     </li>
                   ))}
                 </ol>
               )}
 
-              {/* Inline hairline diff when this thread modified files */}
               {activeThread.files.length > 0 && !threadRunning && (
                 <div className="grid min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1">
                   <div className="flex items-center justify-between gap-3 border-b border-line bg-surface-2 px-5 py-3">
@@ -1314,7 +1467,7 @@ function WorkspaceInner({
           </section>
         )}
 
-        {/* VIEW 3: UNIFIED CONNECTORS & USAGE DOCUMENT ON PURE WHITE */}
+        {/* VIEW 3: UNIFIED CONNECTORS & USAGE SHEET ON PURE WHITE */}
         {view.kind === "connectors" && (
           <section
             aria-label="Connectors and usage"
@@ -1322,14 +1475,11 @@ function WorkspaceInner({
           >
             <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-4 pb-8">
               <div className="grid gap-1.5">
-                <Heading
-                  tabIndex={headingAs === "h1" ? -1 : undefined}
-                  className="text-h1 font-title text-fg outline-none"
-                >
+                <Heading tabIndex={headingAs === "h1" ? -1 : undefined} className="text-h1 font-title text-fg outline-none">
                   Connectors
                 </Heading>
                 <p className="text-body text-fg-muted">
-                  Apps the agent checks for your daily review and uses during chat runs.
+                  Apps the agent checks during studio sweeps and uses in chat runs.
                 </p>
               </div>
               <button
@@ -1337,7 +1487,7 @@ function WorkspaceInner({
                 onClick={() => setView({ kind: "home" })}
                 className="litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
-                Back to review
+                Back to queue
               </button>
             </div>
 
@@ -1380,12 +1530,11 @@ function WorkspaceInner({
               })}
             </ul>
 
-            {/* Quiet Usage section directly on the same calm white document */}
             <div className="mt-14 grid gap-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="grid gap-0.5">
                   <h2 className="text-body font-title text-fg">Usage</h2>
-                  <p className="text-caption text-fg-muted tabular-nums">
+                  <p className="text-caption tabular-nums text-fg-muted">
                     {activeUsage.summary} · {activeUsage.reset}
                   </p>
                 </div>
@@ -1485,107 +1634,100 @@ function SidebarRow({
 
 /* ---------- Pure-white hairline review card bodies ---------- */
 
-function EmailCardBody({ item, onBodyChange }: { item: ReviewItem; onBodyChange: (next: string) => void }) {
-  return (
-    <div className="grid min-w-0">
-      <div className="flex items-center justify-between gap-2 border-b border-line pb-3 text-caption text-fg-muted">
-        <span>Reply</span>
-        <span className="text-fg-subtle">Original</span>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-3 text-small">
-        <span className="text-fg">{item.to}</span>
-        {item.cc && <span className="text-caption text-fg-muted">Cc: {item.cc}</span>}
-      </div>
-
-      <p className="border-b border-line py-3 text-small font-title text-fg">{item.subject}</p>
-
-      <textarea
-        aria-label={`Draft reply for ${item.subject}`}
-        rows={12}
-        value={item.draftBody ?? ""}
-        onChange={(e) => onBodyChange(e.target.value)}
-        className="w-full min-w-0 resize-none rounded-none bg-transparent pt-4 text-small leading-relaxed text-fg placeholder:text-fg-subtle focus:outline-none"
-      />
-    </div>
-  );
-}
-
-function DiffCardBody({ files }: { files: AgentDiffFile[] }) {
+function DiffCardBody({
+  files,
+  rationale,
+  checksSummary,
+}: {
+  files: AgentDiffFile[];
+  rationale?: string;
+  checksSummary?: string;
+}) {
   const { reduced } = useMotionDial();
   const enter = useTransition("responsive");
   const exit = useExit("responsive");
   const [openId, setOpenId] = useState<string | null>(files[0]?.id ?? null);
 
   return (
-    <ul className="grid min-w-0">
-      {files.map((file) => {
-        const isOpen = openId === file.id;
-        const { dir, name } = splitPath(file.path);
-        return (
-          <li key={file.id} className="grid min-w-0">
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              onClick={() => setOpenId(isOpen ? null : file.id)}
-              className="litt-target relative -mx-2 flex min-h-10 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1.5 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-            >
-              <FileIcon size={13} className="shrink-0 text-fg-subtle" />
-              <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
-                <span className="min-w-0 truncate font-mono text-caption font-title text-fg">{name}</span>
-                {dir && <span className="hidden min-w-0 truncate font-mono text-caption font-normal text-fg-subtle sm:inline">{dir}</span>}
-              </span>
-              <span className="flex shrink-0 items-baseline gap-1.5 font-mono text-caption tabular-nums">
-                <span className="font-title text-fg">+{file.added}</span>
-                <span className="font-normal text-fg-muted">−{file.removed}</span>
-              </span>
-              <span
-                aria-hidden="true"
-                className={
-                  "grid size-4 shrink-0 place-items-center transition-transform duration-(--dur-instant) ease-litt " +
-                  (isOpen ? "rotate-90 text-fg" : "text-fg-subtle")
-                }
-              >
-                <ChevronRightIcon size={13} />
-              </span>
-            </button>
+    <div className="grid min-w-0 gap-3.5">
+      {rationale && <p className="text-small leading-relaxed text-fg-muted">{rationale}</p>}
 
-            <AnimatePresence initial={false}>
-              {isOpen && file.lines && (
-                <motion.div
-                  key="hunk"
-                  initial={reduced ? false : { opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0, transition: enter }}
-                  exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
-                  className="mt-1 mb-2 min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 py-1.5 font-mono text-caption font-normal"
+      <ul className="grid min-w-0">
+        {files.map((file) => {
+          const isOpen = openId === file.id;
+          const { dir, name } = splitPath(file.path);
+          return (
+            <li key={file.id} className="grid min-w-0">
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setOpenId(isOpen ? null : file.id)}
+                className="litt-target relative -mx-2 flex min-h-10 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1.5 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                <FileIcon size={13} className="shrink-0 text-fg-subtle" />
+                <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+                  <span className="min-w-0 truncate font-mono text-caption font-title text-fg">{name}</span>
+                  {dir && <span className="hidden min-w-0 truncate font-mono text-caption font-normal text-fg-subtle sm:inline">{dir}</span>}
+                </span>
+                <span className="flex shrink-0 items-baseline gap-1.5 font-mono text-caption tabular-nums">
+                  <span className="font-title text-fg">+{file.added}</span>
+                  <span className="font-normal text-fg-muted">−{file.removed}</span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={
+                    "grid size-4 shrink-0 place-items-center transition-transform duration-(--dur-instant) ease-litt " +
+                    (isOpen ? "rotate-90 text-fg" : "text-fg-subtle")
+                  }
                 >
-                  <div className="grid min-w-0 overflow-x-auto">
-                    {file.lines.map((line, i) => (
-                      <div
-                        key={i}
-                        className={
-                          "flex min-w-0 items-baseline gap-2 px-3 py-0.5 " +
-                          (line.type === "add"
-                            ? "bg-surface-1 text-fg"
-                            : line.type === "del"
-                              ? "text-fg-subtle line-through"
-                              : "text-fg-muted")
-                        }
-                      >
-                        <span aria-hidden="true" className="w-3 shrink-0 select-none">
-                          {line.type === "add" ? "+" : line.type === "del" ? "-" : " "}
-                        </span>
-                        <span className="min-w-0 whitespace-pre-wrap break-words">{line.text}</span>
-                      </div>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </li>
-        );
-      })}
-    </ul>
+                  <ChevronRightIcon size={13} />
+                </span>
+              </button>
+
+              <AnimatePresence initial={false}>
+                {isOpen && file.lines && (
+                  <motion.div
+                    key="hunk"
+                    initial={reduced ? false : { opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0, transition: enter }}
+                    exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
+                    className="mt-1 mb-2 min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 py-1.5 font-mono text-caption font-normal"
+                  >
+                    <div className="grid min-w-0 overflow-x-auto">
+                      {file.lines.map((line, i) => (
+                        <div
+                          key={i}
+                          className={
+                            "flex min-w-0 items-baseline gap-2 px-3 py-0.5 " +
+                            (line.type === "add"
+                              ? "bg-surface-1 text-fg"
+                              : line.type === "del"
+                                ? "text-fg-subtle line-through"
+                                : "text-fg-muted")
+                          }
+                        >
+                          <span aria-hidden="true" className="w-3 shrink-0 select-none">
+                            {line.type === "add" ? "+" : line.type === "del" ? "-" : " "}
+                          </span>
+                          <span className="min-w-0 whitespace-pre-wrap break-words">{line.text}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </li>
+          );
+        })}
+      </ul>
+
+      {checksSummary && (
+        <p className="flex items-center gap-2 border-t border-line pt-3 text-caption text-fg-muted">
+          <CheckIcon size={13} className="shrink-0 text-fg" />
+          <span>{checksSummary}</span>
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -1617,7 +1759,7 @@ function IssueCardBody({ item }: { item: ReviewItem }) {
 
       {item.issueComment && (
         <div className="grid gap-1 pt-4">
-          <p className="text-caption font-normal text-fg-subtle">Comment</p>
+          <p className="text-caption font-normal text-fg-subtle">Note</p>
           <p className="text-small leading-relaxed text-fg">{item.issueComment}</p>
         </div>
       )}
@@ -1625,36 +1767,23 @@ function IssueCardBody({ item }: { item: ReviewItem }) {
   );
 }
 
-function SlackCardBody({ item, onBodyChange }: { item: ReviewItem; onBodyChange: (next: string) => void }) {
+function EmailCardBody({ item, onBodyChange }: { item: ReviewItem; onBodyChange: (next: string) => void }) {
   return (
-    <div className="grid min-w-0 gap-3.5">
-      <div className="flex items-center justify-between gap-2 border-b border-line pb-3 text-caption text-fg-muted">
-        <span className="font-title text-fg">{item.channel}</span>
-        <span className="text-fg-subtle">Thread</span>
+    <div className="grid min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 text-small">
+        <span className="text-fg">{item.to}</span>
+        <span className="text-caption text-fg-subtle">Editable draft</span>
       </div>
 
-      {item.contextLine && <p className="text-small text-fg-muted">{item.contextLine}</p>}
+      <p className="border-b border-line py-3 text-small font-title text-fg">{item.subject}</p>
 
-      <div className="grid min-w-0 gap-2.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 p-4">
-        <div className="flex min-w-0 items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="grid size-5 shrink-0 place-items-center rounded-pill bg-surface-2 text-caption font-title text-fg"
-          >
-            N
-          </span>
-          <span className="text-small font-title text-fg">Nick</span>
-          <span className="text-caption font-normal text-fg-subtle">Draft, not posted</span>
-        </div>
-
-        <textarea
-          aria-label={`Draft message for ${item.channel}`}
-          rows={5}
-          value={item.draftBody ?? ""}
-          onChange={(e) => onBodyChange(e.target.value)}
-          className="w-full min-w-0 resize-none rounded-none bg-transparent text-small leading-relaxed text-fg placeholder:text-fg-subtle focus:outline-none"
-        />
-      </div>
+      <textarea
+        aria-label={`Draft letter for ${item.subject}`}
+        rows={10}
+        value={item.draftBody ?? ""}
+        onChange={(e) => onBodyChange(e.target.value)}
+        className="w-full min-w-0 resize-none rounded-none bg-transparent pt-4 text-small leading-relaxed text-fg placeholder:text-fg-subtle focus:outline-none"
+      />
     </div>
   );
 }
@@ -1682,18 +1811,26 @@ function AutomationCardBody({ item }: { item: ReviewItem }) {
   );
 }
 
-/* ---------- Seamless borderless Chat turn on pure white ---------- */
+/* ---------- Seamless Chat turn with live AgentShapes + WorkingLoader + AgentTimeline ---------- */
 
-function ChatTurn({ turn, onDone }: { turn: Turn; onDone: () => void }) {
+function ChatTurn({
+  turn,
+  onReplay,
+  onDone,
+}: {
+  turn: Turn;
+  onReplay: () => void;
+  onDone: () => void;
+}) {
   const { reduced } = useMotionDial();
   const small = useTransition("responsive");
   const leave = useExit("responsive");
   const words = turn.answer.split(/(?<=\s)/);
-  const totalSec = Math.max(1, Math.round(turn.steps.length * 0.8 + 1));
+  const totalSec = Math.max(1, Math.round(turn.stages.length * 0.9 + 1));
 
   const [open, setOpen] = useState(turn.live);
-  const [revealed, setRevealed] = useState(turn.live ? 0 : turn.steps.length);
-  const [doneSteps, setDoneSteps] = useState(turn.live ? 0 : turn.steps.length);
+  const [stepIdx, setStepIdx] = useState(turn.live ? 0 : turn.stages.length);
+  const [elapsed, setElapsed] = useState(0);
   const [streamed, setStreamed] = useState(turn.live ? 0 : words.length);
   const [working, setWorking] = useState(turn.live);
   const onDoneRef = useRef(onDone);
@@ -1702,39 +1839,59 @@ function ChatTurn({ turn, onDone }: { turn: Turn; onDone: () => void }) {
   useEffect(() => {
     if (!turn.live) {
       setWorking(false);
-      setRevealed(turn.steps.length);
-      setDoneSteps(turn.steps.length);
+      setStepIdx(turn.stages.length);
       setStreamed(words.length);
       return;
     }
     if (reduced) {
       setWorking(false);
-      setRevealed(turn.steps.length);
-      setDoneSteps(turn.steps.length);
+      setStepIdx(turn.stages.length);
       setStreamed(words.length);
       setOpen(false);
       onDoneRef.current();
       return;
     }
+    setWorking(true);
+    setOpen(true);
+    setStepIdx(0);
+    setStreamed(0);
+    setElapsed(0);
+    const started = Date.now();
+    const tick = window.setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 250);
     const timers: number[] = [];
     const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
-    let t = 500;
-    turn.steps.forEach((_, idx) => {
-      at(t, () => setRevealed(idx + 1));
-      t += 450;
-      at(t, () => setDoneSteps(idx + 1));
+
+    let t = 0;
+    turn.stages.forEach((_, idx) => {
+      at(t, () => setStepIdx(idx));
+      t += 1000;
     });
-    at(t + 200, () => {
+    at(t, () => {
+      window.clearInterval(tick);
+      setStepIdx(turn.stages.length);
       setWorking(false);
       setOpen(false);
     });
-    t += 350;
+    t += 220;
     words.forEach((_, idx) => at(t + idx * WORD_MS, () => setStreamed(idx + 1)));
     at(t + words.length * WORD_MS, () => onDoneRef.current());
-    return () => timers.forEach((id) => window.clearTimeout(id));
-    // Play live turn once on mount
+    return () => {
+      window.clearInterval(tick);
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+    // Play live turn whenever turn.live flips true
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turn.live, reduced]);
+
+  const currentStage = turn.stages[Math.min(stepIdx, Math.max(0, turn.stages.length - 1))] ?? SWEEP_STAGES[0]!;
+  const steps: AgentTimelineStep[] = turn.stages.map((s, idx) => ({
+    id: s.id,
+    title: s.title,
+    summary: s.summary,
+    status: working ? (idx < stepIdx ? "done" : idx === stepIdx ? "active" : "pending") : "done",
+    time: working ? (idx < stepIdx ? s.time : idx === stepIdx ? "Now" : "") : s.time,
+    detail: s.detail,
+  }));
 
   const shownText = words.slice(0, streamed).join("");
 
@@ -1744,38 +1901,66 @@ function ChatTurn({ turn, onDone }: { turn: Turn; onDone: () => void }) {
         {turn.request}
       </p>
 
-      <div className="grid min-w-0 gap-2.5">
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-          className="litt-target relative -mx-2 inline-flex h-8 w-fit cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2 text-small text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        >
-          <span>{working ? "Working through connected apps…" : `Thought for ${totalSec}s`}</span>
-          <ChevronRightIcon
-            size={13}
-            className={"transition-transform duration-(--dur-instant) ease-litt " + (open ? "rotate-90" : "")}
-          />
-        </button>
-
+      <div className="grid min-w-0 gap-3">
+        {/* One focused WorkingLoader while the Chat turn is running */}
         <AnimatePresence initial={false}>
-          {open && revealed > 0 && (
-            <motion.ol
+          {working && (
+            <motion.div
+              key="live-loaders"
+              initial={reduced ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0, transition: small }}
+              exit={reduced ? undefined : { opacity: 0, y: -4, transition: leave }}
+              className="grid place-items-center rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 px-6 py-7"
+            >
+              <WorkingLoader variant={currentStage.loader} label={currentStage.label} seconds={elapsed} paused={false} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Quiet disclosure + Replay trigger */}
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="litt-target relative -mx-2 inline-flex h-8 w-fit cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2 text-small text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            <span>{working ? `${currentStage.title} · ${elapsed}s` : `Thought for ${totalSec}s`}</span>
+            <ChevronRightIcon
+              size={13}
+              className={"transition-transform duration-(--dur-instant) ease-litt " + (open ? "rotate-90" : "")}
+            />
+          </button>
+
+          {!working && (
+            <button
+              type="button"
+              onClick={onReplay}
+              className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              <RetryIcon size={11} />
+              <span>Replay run</span>
+            </button>
+          )}
+        </div>
+
+        {/* Expanded vertical ink AgentTimeline right in the white thread */}
+        <AnimatePresence initial={false}>
+          {open && steps.length > 0 && (
+            <motion.div
+              key="timeline"
               initial={reduced ? false : { opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0, transition: small }}
               exit={reduced ? undefined : { opacity: 0, y: -4, transition: leave }}
-              className="grid gap-1.5 border-l border-line pl-3.5 text-small"
+              className="min-w-0 rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1"
             >
-              {turn.steps.slice(0, revealed).map((step, idx) => {
-                const finished = idx < doneSteps;
-                return (
-                  <li key={step.id} className="flex items-baseline justify-between gap-4">
-                    <span className={finished ? "text-fg-muted" : "font-title text-fg"}>{step.label}</span>
-                    <span className="shrink-0 text-caption tabular-nums text-fg-subtle">{finished ? step.detail : "…"}</span>
-                  </li>
-                );
-              })}
-            </motion.ol>
+              <AgentTimeline
+                title={working ? "Running steps" : "Steps taken"}
+                meta={working ? `${elapsed}s` : `${totalSec}s`}
+                steps={steps}
+                className="max-w-none!"
+              />
+            </motion.div>
           )}
         </AnimatePresence>
 
