@@ -4,6 +4,13 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-03 · Crisp Flat Kbd, keyboard-first studio & a dash of Flat color
+
+Unified Flat's `Kbd` caps onto crisp concentric 4px corners with a hairline border to match Flat's 8px controls, added keyboard-first navigation (`1–4`, `J`/`K`, `S`, `C`, `I`, `?`) with a `?` Shortcuts sheet in `agent-workspace`, and brought a restrained dash of semantic color and pure-2D celebration motion to Flat's pure-white studio.
+
+- **changed** `kbd`, `press-kbd`, `flat-kbd`, `device-kbd`, `plain-kbd`, `rack-kbd`, `heat-kbd`: under Flat (`data-material="flat"`), key caps use crisp concentric 4px corners (`calc(var(--radius-surface) - 12px)`) and a 1px hairline border to match Flat's 8px controls. Props and every other world are unchanged.
+- **changed** `agent-workspace`: moved the studio briefing (`litt studio`, `RollingNumber` count) and quick-links navigation bar into a pinned full-width top header above a wider scrollable review stream (with scroll-spy), added global keyboard-first navigation (`1–4` views, `J`/`K` queue stepping, `S` sweep, `C` new chat, `I` context drawer, `?` Shortcuts sheet) using real `<Kbd>` caps, refined accents to subtle soft blues paired with authentic company brand colors (5-color Figma, 4-color Slack, Linear indigo-blue, GitHub & Notion ink), added a tasteful shimmering blue-sky gradient hover sweep on primary action buttons, and added a pure-2D geometric confetti burst on PR merge and release approval. Needs `data-material="flat"` on `<html>`.
+
 ## 2026-12-02 · Full Flat Agent OS: PR shipping, inline diff patching, parallel workers, ⌘K dispatch, Automations & Context drawer
 
 Expanded `agent-workspace` into a complete Flat agent OS: interactive PR shipping (Open pull request → live CI checks → inline merge approval → Merged receipt), click-to-comment inline diff patching, concurrent parallel workers with live steering, a dedicated Activity & Process runs view with a mid-run approval gate, Automations with explicit autonomy levels (`Ask first · Draft only · Auto-run`), a global `⌘K` quick-dispatch command menu, a slide-in Context & Studio Memory drawer (`ContextBudget`), and monochrome expandable command traces (`CommandTrace`).
