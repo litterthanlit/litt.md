@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.03",
+  "latest": "2026.12.04",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -1826,6 +1826,10 @@
       "version": "2026.11.16",
       "hash": "09c6dfea8cc66216"
     },
+    "press-agent-workspace": {
+      "version": "2026.12.04",
+      "hash": "a683a8cfef573962"
+    },
     "press-app-shell": {
       "version": "2026.11.16",
       "hash": "db759722a42893f7"
@@ -2018,6 +2022,10 @@
       "version": "2026.11.23",
       "hash": "b1adcce22ae470e8"
     },
+    "press-loader": {
+      "version": "2026.12.04",
+      "hash": "f1c9d0e6744fd517"
+    },
     "press-log-view": {
       "version": "2026.11.18",
       "hash": "7565bfac238912d1"
@@ -2061,6 +2069,10 @@
     "press-popover": {
       "version": "2026.11.16",
       "hash": "0ab6515e1befac6b"
+    },
+    "press-press-loader": {
+      "version": "2026.12.04",
+      "hash": "f1c9d0e6744fd517"
     },
     "press-price": {
       "version": "2026.11.16",

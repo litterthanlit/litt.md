@@ -892,6 +892,11 @@ const COPY = {
     description: "A tactile agent autonomy selector, cut-in session budget slot and queued action approval gate on warm stone. A Press part.",
     docs: "Uses Press's default warm-stone materials. Pick Observe, Confirm or Autonomous in the recessed tray and allow or hold queued actions.",
   },
+  "press-loader": {
+    title: "Press loader",
+    description: "Four tactile warm-stone agentic loaders built from Press trays, carved slots and top-lit blocks (keys, carriage, steps and draft). A Press part.",
+    docs: "Uses Press's default warm-stone materials. Pick variant (keys, carriage, steps, draft) or pass phase, with size=\"sm\" for inline rows and paused tied to your live stream.",
+  },
   "context-budget": {
     title: "Context budget",
     description: "A framed Flat paper (or ink) context window picker pairing a 28px standing percentage, one ink bar and plain source rows. A Flat part.",
@@ -1534,6 +1539,11 @@ const COPY = {
     title: "Flat agent workspace",
     description: "A full-bleed Flat agent studio on pure white paper with a whisper-soft sidebar, standing RollingNumber count, live AgentShapes and WorkingLoader sweep, vertical ink AgentTimeline, crisp hairline review cards, continuous Chat, and Connectors & Usage.",
     docs: "Needs data-material=\"flat\" on <html>. Import FlatAgentWorkspace from components/litt-blocks/agent-workspace and render it full-bleed; pass headingAs=\"h1\" and topActions when it owns the page.",
+  },
+  "press-agent-workspace": {
+    title: "Press agent workspace",
+    description: "A full-bleed warm-stone Press agent workspace with raised top-lit plates, recessed trays, zero button outlines, tactile PressLoader mechanisms (keys, carriage, steps, draft), AutonomyGate, real company brand marks, and ⌘K / ? keyboard navigation.",
+    docs: "Uses Press's default warm-stone materials. Import PressAgentWorkspace from components/litt-blocks/press-agent-workspace and render it full-bleed; pass headingAs=\"h1\" and topActions when it owns the page.",
   },
   projects: {
     title: "Projects block",

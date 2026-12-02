@@ -4,6 +4,13 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-04 · Press agentic loaders & full-bleed Press Agent Workspace
+
+Built four Press-native tactile agentic loaders (`PressLoader`: weighted stone keys, carriage shuttle slot, Blue 4 step detents, and calibrated drafting slots) and a full-bleed warm-stone Press Agent Workspace (`#press/press-agent-workspace`) with raised top-lit plates, recessed trays, zero button outlines, authentic company brand logos, and `AutonomyGate`.
+
+- **added** `press-loader`, `press-press-loader`: Press loader, four tactile warm-stone agentic loaders built from Press recessed trays, carved slots and top-lit stone blocks (`keys` for thinking, `carriage` for building/execution, `steps` for CI/sweeps, and `draft` for streaming prose/patching) in `md` and inline `sm` trays on one shared rAF loop. Uses Press's default warm-stone materials.
+- **added** `press-agent-workspace`: full-bleed warm-stone Press agent workspace (`#press/press-agent-workspace`) with a recessed sidebar, pinned studio briefing and recessed quick-links tray (active item lifts as a top-lit block), wide raised review plates with interactive PR #194 shipping and click-to-comment live patching, concurrent parallel workers driven by live `PressLoader` mechanisms, `AutonomyGate`, authentic company brand marks, `⌘K` dispatch, `?` Shortcuts dialog, and a slide-in Context & Studio Memory panel.
+
 ## 2026-12-03 · Crisp Flat Kbd, keyboard-first studio & a dash of Flat color
 
 Unified Flat's `Kbd` caps onto crisp concentric 4px corners with a hairline border to match Flat's 8px controls, added keyboard-first navigation (`1–4`, `J`/`K`, `S`, `C`, `I`, `?`) with a `?` Shortcuts sheet in `agent-workspace`, and brought a restrained dash of semantic color and pure-2D celebration motion to Flat's pure-white studio.
