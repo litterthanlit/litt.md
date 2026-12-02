@@ -104,6 +104,9 @@ export default function SystemsPage() {
             <a href="#flat/agent-workspace" className={QUICK_LINK}>
               Flat workspace
             </a>
+            <a href="#flat/flat-analytics" className={QUICK_LINK}>
+              Flat analytics
+            </a>
             <a href="#flat/flat-settings" className={QUICK_LINK}>
               Flat settings
             </a>

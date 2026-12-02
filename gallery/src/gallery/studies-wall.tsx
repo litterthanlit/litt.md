@@ -60,6 +60,9 @@ export function FlatStudiesHome() {
           <a href="#flat/agent-workspace" className={SPACE_LINK}>
             Agent workspace
           </a>
+          <a href="#flat/flat-analytics" className={SPACE_LINK}>
+            Usage &amp; analytics
+          </a>
           <a href="#flat/flat-settings" className={SPACE_LINK}>
             Studio settings
           </a>

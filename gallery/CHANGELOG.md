@@ -4,6 +4,12 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-06 · Flat Usage & Analytics
+
+Added Flat's full-bleed usage and analytics studio (`#flat/flat-analytics`) with live brushed daily spend, standing `RollingNumber` KPIs, click-to-filter model mix, per-model `Sparkline` latency trends, interactive monthly budget guardrails, and expandable itemized invoices.
+
+- **added** `flat-analytics`: full-bleed Flat usage and analytics block (`#flat/flat-analytics`) on pure white paper with a whisper-soft left section rail, gliding window switcher (`7d` / `30d` / `90d`), interactive brushed `RangeChart` live-synced to standing `RollingNumber` KPIs, pure-2D click-to-filter model mix bar, sortable workspace spend list with authentic brand marks inside pure-white bordered tiles, `Sparkline` latency trends with expandable token splits, interactive monthly spend cap `Slider` with guardrail `Switch` controls and `AgentUsage` allowance, and expandable monthly invoices with copyable receipt IDs. Needs `data-material="flat"` on `<html>`.
+
 ## 2026-12-05 · Flat Activity Timeline & Studio Settings
 
 Expanded Flat with two flagship product surfaces built on pure white paper, 1px hairlines, 8px controls, and pure-white bordered icon tiles (color inside only, zero dots, zero duotone): `ActivityTimeline` for release changelogs, deploys, and audit feeds, and a full-bleed `FlatSettings` studio screen.

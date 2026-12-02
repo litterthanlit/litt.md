@@ -5,7 +5,7 @@
  * Uses litt's own Menu so it wears whichever world is active and keeps headers quiet at rest (no extra DOM links until
  * opened, no crowding on narrow viewports).
  */
-import { CheckIcon, ChevronDownIcon, LayersIcon, MoonIcon, SlidersIcon, SunIcon, TerminalIcon } from "@/components/icons";
+import { ChartBarIcon, CheckIcon, ChevronDownIcon, LayersIcon, MoonIcon, SlidersIcon, SunIcon, TerminalIcon } from "@/components/icons";
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from "@/components/menu";
 import { useCustomize, useDark } from "./customize-state";
 import { MATERIALS, type Material } from "./look";
@@ -15,11 +15,12 @@ export type SpaceEntry = {
   label: string;
   world: Material;
   href: string;
-  icon: "workspace" | "settings";
+  icon: "workspace" | "analytics" | "settings";
 };
 
 export const SPACES: SpaceEntry[] = [
   { id: "agent-workspace", label: "Flat · Agent workspace", world: "flat", href: "#flat/agent-workspace", icon: "workspace" },
+  { id: "flat-analytics", label: "Flat · Usage & analytics", world: "flat", href: "#flat/flat-analytics", icon: "analytics" },
   { id: "flat-settings", label: "Flat · Studio settings", world: "flat", href: "#flat/flat-settings", icon: "settings" },
   { id: "press-agent-workspace", label: "Press · Agent workspace", world: "press", href: "#press/press-agent-workspace", icon: "workspace" },
 ];
@@ -32,11 +33,15 @@ const COMPACT_BTN =
   "litt-target relative inline-flex h-8 cursor-pointer items-center gap-1 rounded-control px-2 text-caption text-fg-subtle " +
   "transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
+const COMPACT_LINK_SM =
+  "litt-target relative hidden h-8 cursor-pointer items-center gap-1 rounded-control px-2 text-caption text-fg-subtle " +
+  "transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:inline-flex";
+
 function go(hash: string) {
   window.location.hash = hash;
 }
 
-/** One quiet dropdown trigger to jump directly to any world, workspace, settings screen, or the gallery home. */
+/** One quiet dropdown trigger to jump directly to any world, workspace, analytics, settings screen, or the gallery home. */
 export function WorldSwitcher({
   current,
   activeSpace,
@@ -79,6 +84,8 @@ export function WorldSwitcher({
           icon={
             activeSpace === space.id ? (
               <CheckIcon size={12} />
+            ) : space.icon === "analytics" ? (
+              <ChartBarIcon size={12} />
             ) : space.icon === "settings" ? (
               <SlidersIcon size={12} />
             ) : (
@@ -98,13 +105,13 @@ export function WorldSwitcher({
   );
 }
 
-/** Shared top actions bar for full-bleed spaces (Flat Agent Workspace, Flat Studio Settings, Press Agent Workspace). */
+/** Shared top actions bar for full-bleed spaces (Flat Agent Workspace, Flat Usage & Analytics, Flat Studio Settings, Press Agent Workspace). */
 export function SpaceTopNav({
   material,
   activeSpace,
 }: {
   material: "flat" | "press";
-  activeSpace: "agent-workspace" | "flat-settings" | "press-agent-workspace";
+  activeSpace: "agent-workspace" | "flat-analytics" | "flat-settings" | "press-agent-workspace";
 }) {
   const dark = useDark();
   const { setTheme } = useCustomize();
@@ -113,19 +120,24 @@ export function SpaceTopNav({
   return (
     <>
       <WorldSwitcher current={material} activeSpace={activeSpace} align="end" compact />
-      <a href={`#${material}`} className={COMPACT_BTN}>
+      <a href={`#${material}`} className={COMPACT_LINK_SM}>
         {worldName}
       </a>
-      <a href={`#${material}/components`} className={COMPACT_BTN}>
+      <a href={`#${material}/components`} className={COMPACT_LINK_SM}>
         Components
       </a>
       {material === "flat" && activeSpace !== "agent-workspace" && (
-        <a href="#flat/agent-workspace" className={COMPACT_BTN}>
+        <a href="#flat/agent-workspace" className={COMPACT_LINK_SM}>
           Workspace
         </a>
       )}
+      {material === "flat" && activeSpace !== "flat-analytics" && (
+        <a href="#flat/flat-analytics" className={COMPACT_LINK_SM}>
+          Analytics
+        </a>
+      )}
       {material === "flat" && activeSpace !== "flat-settings" && (
-        <a href="#flat/flat-settings" className={COMPACT_BTN}>
+        <a href="#flat/flat-settings" className={COMPACT_LINK_SM}>
           Settings
         </a>
       )}

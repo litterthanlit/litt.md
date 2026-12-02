@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.05",
+  "latest": "2026.12.06",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -681,6 +681,10 @@
     "flat-agent-usage": {
       "version": "2026.11.29",
       "hash": "d2da29f9c4674eb3"
+    },
+    "flat-analytics": {
+      "version": "2026.12.06",
+      "hash": "d9e9012611fd2d99"
     },
     "flat-assistant-status": {
       "version": "2026.11.23",
