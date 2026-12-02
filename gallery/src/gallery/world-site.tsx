@@ -57,9 +57,14 @@ function Lead({ material, here, sub = "" }: { material: Material; here: Here; su
         Components
       </a>
       {material === "flat" && (
-        <a href="#flat/agent-workspace" aria-current={here === "page" && sub === "agent-workspace" ? "page" : undefined} className={LINK}>
-          Workspace
-        </a>
+        <>
+          <a href="#flat/agent-workspace" aria-current={here === "page" && sub === "agent-workspace" ? "page" : undefined} className={LINK}>
+            Workspace
+          </a>
+          <a href="#flat/flat-settings" aria-current={here === "page" && sub === "flat-settings" ? "page" : undefined} className={LINK}>
+            Settings
+          </a>
+        </>
       )}
       {material === "press" && (
         <a href="#press/press-agent-workspace" aria-current={here === "page" && sub === "press-agent-workspace" ? "page" : undefined} className={LINK}>
@@ -165,7 +170,7 @@ export function WorldSite({ material }: { material: Material }) {
     );
 
   const fullApp =
-    (material === "flat" && here === "page" && sub === "agent-workspace") ||
+    (material === "flat" && here === "page" && (sub === "agent-workspace" || sub === "flat-settings")) ||
     (material === "press" && here === "page" && sub === "press-agent-workspace");
 
   if (fullApp) {

@@ -4,6 +4,14 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-05 · Flat Activity Timeline & Studio Settings
+
+Expanded Flat with two flagship product surfaces built on pure white paper, 1px hairlines, 8px controls, and pure-white bordered icon tiles (color inside only, zero dots, zero duotone): `ActivityTimeline` for release changelogs, deploys, and audit feeds, and a full-bleed `FlatSettings` studio screen.
+
+- **added** `activity-timeline`, `flat-activity-timeline`: chronological Flat timeline component (`#flat/activity-timeline`) with grouped date sections, a 1px vertical hairline rail, pure-white bordered icon tiles (authentic company logos or semantic icons colored inside only), word-based status labels (zero dots), interactive kind filter tabs, comfortable/compact density, and expandable detail receipts with copyable commit SHAs. Needs `data-material="flat"` on `<html>`.
+- **added** `flat-settings`: full-bleed Flat studio settings block (`#flat/flat-settings`) with a whisper-soft left section rail, live `/` search filter, floating unsaved-changes save bar (`⌘S`), Profile & Appearance (with live theme switch), Notifications with 8px `Switch` rows, full API key lifecycle (create, reveal/mask, copy, revoke with undo), Integrations with authentic company marks, an embedded live `ActivityTimeline` security audit log, `RollingNumber` Billing card, and a slug-confirmed Danger zone. Needs `data-material="flat"` on `<html>`.
+- **changed** `press-agent-workspace`: switched the active quick-link tag ink from `text-accent-text` to `text-fg` so dark mode on `bg-block` passes WCAG AA color contrast.
+
 ## 2026-12-04 · Cool-gray Press tokens, Press agentic loaders & Press Agent Workspace
 
 Switched Press's gray undertone to a crisp cool slate-gray (`#f2f4f7` recessed trays, `#e9ecf0` carved slots, cool dark surfaces), built four Press-native tactile agentic loaders (`PressLoader`: weighted keys, carriage shuttle slot, Blue 4 step detents, and calibrated drafting slots), built a full-bleed Press Agent Workspace (`#press/press-agent-workspace`), and removed all duotone icon tiles across both Press and Flat workspaces so color lives cleanly inside neutral tiles only.
