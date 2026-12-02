@@ -159,6 +159,20 @@ export function WorldSite({ material }: { material: Material }) {
       </section>
     );
 
+  const fullApp = material === "flat" && here === "page" && sub === "agent-workspace";
+
+  if (fullApp) {
+    return (
+      <div data-world={material} className="min-h-dvh w-full bg-surface-1 text-fg">
+        <main ref={main} id="main" tabIndex={-1} className="min-h-dvh min-w-0 outline-none">
+          <WorldContext.Provider value={material}>
+            <SoundProvider muted={muted}>{body}</SoundProvider>
+          </WorldContext.Provider>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div data-world={material} className="min-h-dvh bg-canvas text-fg">
       <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">

@@ -4,11 +4,11 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
-## 2026-12-01 · Flat agent workspace rebuilt as a full daily review interface
+## 2026-12-01 · Flat agent workspace rebuilt as a full-bleed daily review interface
 
-Rebuilt `agent-workspace` from a three-column card board into an actual Flat product interface: a collapsible sidebar, a sticky daily review briefing paired with live editable Flat paper cards (email reply, inline monochrome diff, Linear triage update, Slack draft, recurring automation) with Snooze menus and ink undo toasts, a single-column Chat view (`AgentRun`, `AgentDiff`, `PromptBox`), and a Connectors & Usage view (`ToolConnectors`, `AgentUsage`).
+Rebuilt `agent-workspace` as a true full-bleed interface on pure white paper with a whisper-soft left sidebar, generous whitespace, a sticky daily review briefing synced to crisp hairline action cards (editable email reply, Linear triage update, editable Slack reply, inline monochrome diff, suggested automation) with Snooze menus and ink undo toasts, a continuous borderless Chat view, and a unified Connectors & Usage settings sheet.
 
-- **changed** `agent-workspace`: rebuilt `FlatAgentWorkspace` as a full daily review and chat interface on the grey ground (`#flat/agent-workspace`), adding optional `headingAs?: "h1" | "h2"`. Every Flat agent component lives in its natural view instead of competing side-by-side on one board. Needs `data-material="flat"` on `<html>`.
+- **changed** `agent-workspace`: rebuilt `FlatAgentWorkspace` as a full-bleed daily review and chat interface on pure white paper (`#flat/agent-workspace`), adding optional `headingAs?: "h1" | "h2"` and `topActions?: ReactNode`. Needs `data-material="flat"` on `<html>`.
 
 ## 2026-11-29 · Full Flat Agent kit, Subscribe pill, Plan card and Poll
 
