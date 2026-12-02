@@ -1560,6 +1560,11 @@ const COPY = {
     description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart behind a slide to confirm. A failed save puts a summary on top that takes focus, and a good one ends in a toast.",
     docs: "Import Settings from components/litt-blocks/settings and render it inside your app's shell, with the Toaster mounted once near your root. The saved values sit at the top of the file, and useSave stands in for your request.",
   },
+  "flat-analytics": {
+    title: "Flat usage & analytics",
+    description: "A full-bleed Flat usage and analytics studio on pure white paper with a whisper-soft left section rail, gliding window switcher (7d / 30d / 90d), standing RollingNumber KPIs synced live to a brushed RangeChart, click-to-filter pure-2D model mix bar, sortable workspace spend list with authentic brand marks inside pure-white tiles, Sparkline model latency trends, interactive monthly spend cap Slider with guardrail Switches and AgentUsage allowance, and expandable itemized invoices.",
+    docs: "Needs data-material=\"flat\" on <html>. Import FlatAnalytics from components/litt-blocks/flat-analytics and render it full-bleed; pass headingAs=\"h1\" and topActions when it owns the page.",
+  },
   "flat-settings": {
     title: "Flat studio settings",
     description: "A full-bleed Flat settings interface on pure white paper with a whisper-soft section rail, live '/' search filter, unsaved-changes bar (⌘S), Profile & Appearance, API key lifecycle (create, reveal, copy, revoke), connected apps with authentic company logos, embedded ActivityTimeline audit log, Billing, and a slug-confirmed Danger zone.",
