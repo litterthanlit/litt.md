@@ -22,9 +22,11 @@ import { MuteKey, useMuted, useMuteKey } from "./mute";
 import { SoundPage } from "./sound-page";
 import { ThemeToggle, WorldSwitcher } from "./world-switcher";
 
-const LINK =
-  "litt-target relative inline-flex h-control-sm items-center rounded-control px-2 text-small font-title text-fg-muted hover:text-fg " +
+const LINK_BASE =
+  "litt-target relative h-control-sm items-center rounded-control px-2 text-small font-title text-fg-muted hover:text-fg " +
   "aria-[current=page]:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
+const LINK = "inline-flex " + LINK_BASE;
+const CRUMB_LINK = "hidden sm:inline-flex " + LINK_BASE;
 
 /** A world's pages of the gallery's own beside about and components: Device's voices (plans/021). No page id may be one. */
 const OWN_PAGES: Partial<Record<Material, string[]>> = { device: ["sound"] };
@@ -37,48 +39,54 @@ const SLASH = (
   </span>
 );
 
-/** Unified minimal top bar: litt.md / [World ▾] (+ quiet breadcrumb on deeper sub-pages). */
+const SM_SLASH = (
+  <span aria-hidden="true" className="hidden text-small text-fg-subtle sm:inline">
+    /
+  </span>
+);
+
+/** Unified minimal top bar: litt.md / [World ▾] (+ quiet breadcrumb on deeper sub-pages from sm up so phones stay single-line). */
 function Lead({ material, here, pageTitle, ownLabel }: { material: Material; here: Here; pageTitle?: string; ownLabel?: string }) {
   const world = materialOf(material);
   return (
-    <nav aria-label={world.name} className="-mx-2 flex flex-wrap items-center gap-1">
-      <a href={routeHref("systems")} aria-label="litt.md home" className={LINK}>
+    <nav aria-label={world.name} className="-mx-2 flex min-w-0 items-center gap-1">
+      <a href={routeHref("systems")} aria-label="litt.md home" className={LINK + " shrink-0"}>
         litt.md
       </a>
       {SLASH}
       <WorldSwitcher current={material} here={here} label={world.name} activeHere={here === "home"} align="start" />
       {here === "components" && (
         <>
-          {SLASH}
-          <span aria-current="page" className="px-2 text-small font-title text-fg">
+          {SM_SLASH}
+          <span aria-current="page" className="hidden px-2 text-small font-title text-fg sm:inline">
             Components
           </span>
         </>
       )}
       {here === "about" && (
         <>
-          {SLASH}
-          <span aria-current="page" className="px-2 text-small font-title text-fg">
+          {SM_SLASH}
+          <span aria-current="page" className="hidden px-2 text-small font-title text-fg sm:inline">
             About
           </span>
         </>
       )}
       {here === "own" && ownLabel && (
         <>
-          {SLASH}
-          <span aria-current="page" className="px-2 text-small font-title text-fg">
+          {SM_SLASH}
+          <span aria-current="page" className="hidden px-2 text-small font-title text-fg sm:inline">
             {ownLabel}
           </span>
         </>
       )}
       {here === "page" && pageTitle && (
         <>
-          {SLASH}
-          <a href={routeHref(`${material}/components`)} className={LINK}>
+          {SM_SLASH}
+          <a href={routeHref(`${material}/components`)} className={CRUMB_LINK}>
             Components
           </a>
-          {SLASH}
-          <span aria-current="page" className="px-2 text-small font-title text-fg">
+          {SM_SLASH}
+          <span aria-current="page" className="hidden truncate px-2 text-small font-title text-fg sm:inline">
             {pageTitle}
           </span>
         </>

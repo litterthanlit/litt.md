@@ -121,18 +121,7 @@ const CASES = {
       return "";
     }),
   },
-  /* Rack's selected tab (Rack's player Index is hidden for now): the selected tab against another tab. */
-  "rack/tabs": {
-    clip: (b) => b,
-    arrange: (pg) => pg.evaluate(() => {
-      const tab = document.querySelector('main [role="tablist"] [role="tab"][aria-selected="true"]');
-      if (!tab) return "no selected tab on rack/tabs";
-      const other = [...tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]')].find((t) => t !== tab);
-      tab.setAttribute("data-fc", "lit");
-      other.setAttribute("data-fc", "other");
-      return "";
-    }),
-  },
+  /* Rack's player Index case is paused while world players are hidden; tabs above covers tab forced-colors. */
   "code-input": {
     clip: (b) => ({ x: b.x - 6, y: b.y - 6, width: b.width + 12, height: b.height + 12 }),
     async arrange(pg) {

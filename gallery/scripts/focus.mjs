@@ -159,9 +159,13 @@ const SCENARIOS = {
       const ok = await pg.evaluate(() => document.activeElement === document.querySelector("main h1"));
       return ok ? "" : `after Enter on the Button tile, focus is on ${await active(pg)}, not the new page's h1`;
     },
-    broken: () => addEventListener("hashchange", () => document.addEventListener("focusin", (e) => {
-      if (e.target.tagName === "H1") e.target.blur();
-    }, { once: true })),
+    broken: () => {
+      const drop = () => document.addEventListener("focusin", (e) => {
+        if (e.target.tagName === "H1") e.target.blur();
+      }, { once: true });
+      addEventListener("hashchange", drop);
+      addEventListener("litt:navigate", drop);
+    },
   },
   "sign-in": {
     context: DESKTOP,

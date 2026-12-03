@@ -406,22 +406,30 @@ if (selfTest) {
     ["a Device key's kind on Flat's studies", "kind", () => {
       document.querySelector('main [data-part="paper"]').setAttribute("data-part", "key");
     }, FLAT],
-    ["a rounded slab on Heat's player", "radius", () => {
-      document.querySelector('[data-play-object="heat"] > :nth-child(2)').style.borderRadius = "12px";
+    ["a rounded slab on Heat", "radius", () => {
+      const el = document.querySelector('[data-body="heat"]') ?? Object.assign(document.createElement("div"), { textContent: "Slab" });
+      if (!el.isConnected) { el.setAttribute("data-body", "heat"); el.style.cssText = "width: 40px; height: 40px"; document.querySelector("main").prepend(el); }
+      el.style.borderRadius = "12px";
     }, HEAT],
-    ["a drop shadow on Heat's player", "shadow", () => {
-      document.querySelector('[data-play-object="heat"] > :nth-child(2)').style.boxShadow = "0 4px 12px rgba(0, 0, 0, 0.35)";
+    ["a drop shadow on Heat", "shadow", () => {
+      const el = document.querySelector('[data-body="heat"]') ?? Object.assign(document.createElement("div"), { textContent: "Slab" });
+      if (!el.isConnected) { el.setAttribute("data-body", "heat"); el.style.cssText = "width: 40px; height: 40px"; document.querySelector("main").prepend(el); }
+      el.style.boxShadow = "0 4px 12px rgba(0, 0, 0, 0.35)";
     }, HEAT],
-    ["a drop shadow on Rack's player", "shadow", () => {
-      document.querySelector('[data-play-object="rack"] > :nth-child(2)').style.boxShadow = "0 4px 12px rgba(0, 0, 0, 0.35)";
+    ["a drop shadow on Rack", "shadow", () => {
+      const el = document.querySelector('[data-body="rack"]') ?? Object.assign(document.createElement("div"), { textContent: "Panel" });
+      if (!el.isConnected) { el.setAttribute("data-body", "rack"); el.style.cssText = "width: 40px; height: 40px"; document.querySelector("main").prepend(el); }
+      el.style.boxShadow = "0 4px 12px rgba(0, 0, 0, 0.35)";
     }, RACK],
-    ["an outlined button on Press's player", "outline", () => {
-      document.querySelector('[data-play-object="press"] button[data-body="press"]').style.border = "1px solid var(--line-strong)";
+    ["an outlined button on Press", "outline", () => {
+      const el = document.querySelector('button[data-body="press"]') ?? Object.assign(document.createElement("button"), { textContent: "Go" });
+      if (!el.isConnected) { el.setAttribute("data-body", "press"); el.style.cssText = "width: 40px; height: 32px"; document.querySelector("main").prepend(el); }
+      el.style.border = "1px solid var(--line-strong)";
     }, PRESS],
-    ["a Device kind on Press's player", "kind", () => {
+    ["a Device kind on Press", "kind", () => {
       const d = document.createElement("div");
       d.setAttribute("data-part", "lcd");
-      document.querySelector('[data-play-object="press"]').append(d);
+      document.querySelector("main").append(d);
     }, PRESS],
   ].map(([label, rule, mutate, page = DEVICE]) => [label, rule, mutate, page]);
   for (const page of [DEVICE, FLAT, HEAT, RACK, PRESS]) {
