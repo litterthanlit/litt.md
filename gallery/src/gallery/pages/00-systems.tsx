@@ -113,6 +113,9 @@ export default function SystemsPage() {
             <a href="#press/press-agent-workspace" className={QUICK_LINK}>
               Press workspace
             </a>
+            <a href="#device/device-agent-workspace" className={QUICK_LINK}>
+              Device console
+            </a>
           </div>
           <span aria-hidden="true" className="hidden h-4 w-px bg-line sm:inline-block" />
           <div className="flex flex-wrap items-center gap-1">

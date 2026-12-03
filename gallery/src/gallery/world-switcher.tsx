@@ -23,6 +23,7 @@ export const SPACES: SpaceEntry[] = [
   { id: "flat-analytics", label: "Flat · Usage & analytics", world: "flat", href: "#flat/flat-analytics", icon: "analytics" },
   { id: "flat-settings", label: "Flat · Studio settings", world: "flat", href: "#flat/flat-settings", icon: "settings" },
   { id: "press-agent-workspace", label: "Press · Agent workspace", world: "press", href: "#press/press-agent-workspace", icon: "workspace" },
+  { id: "device-agent-workspace", label: "Device · Agent console", world: "device", href: "#device/device-agent-workspace", icon: "workspace" },
 ];
 
 const NAV_BTN =
@@ -105,17 +106,17 @@ export function WorldSwitcher({
   );
 }
 
-/** Shared top actions bar for full-bleed spaces (Flat Agent Workspace, Flat Usage & Analytics, Flat Studio Settings, Press Agent Workspace). */
+/** Shared top actions bar for full-bleed spaces across Flat, Press, and Device. */
 export function SpaceTopNav({
   material,
   activeSpace,
 }: {
-  material: "flat" | "press";
-  activeSpace: "agent-workspace" | "flat-analytics" | "flat-settings" | "press-agent-workspace";
+  material: "flat" | "press" | "device";
+  activeSpace: "agent-workspace" | "flat-analytics" | "flat-settings" | "press-agent-workspace" | "device-agent-workspace";
 }) {
   const dark = useDark();
   const { setTheme } = useCustomize();
-  const worldName = material === "flat" ? "Flat" : "Press";
+  const worldName = material === "flat" ? "Flat" : material === "press" ? "Press" : "Device";
 
   return (
     <>
@@ -139,6 +140,11 @@ export function SpaceTopNav({
       {material === "flat" && activeSpace !== "flat-settings" && (
         <a href="#flat/flat-settings" className={COMPACT_LINK_SM}>
           Settings
+        </a>
+      )}
+      {material === "device" && (
+        <a href="#device/sound" className={COMPACT_LINK_SM}>
+          Sound
         </a>
       )}
       <button

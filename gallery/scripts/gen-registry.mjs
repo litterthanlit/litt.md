@@ -1550,6 +1550,11 @@ const COPY = {
     description: "A full-bleed warm-stone Press agent workspace with raised top-lit plates, recessed trays, zero button outlines, tactile PressLoader mechanisms (keys, carriage, steps, draft), AutonomyGate, real company brand marks, and ⌘K / ? keyboard navigation.",
     docs: "Uses Press's default warm-stone materials. Import PressAgentWorkspace from components/litt-blocks/press-agent-workspace and render it full-bleed; pass headingAs=\"h1\" and topActions when it owns the page.",
   },
+  "device-agent-workspace": {
+    title: "Device agent console",
+    description: "A full-bleed Device multi-agent hardware console on anodized aluminium plates with black polished bezels, smoked LCD glass, a 4-channel hardware rack with red/orange lamps, screen-blue glass selection, mechanical AgentIndicator, TapeProgress reels, SevenSegment counters, Gauge context dial, AgentDispatch deck, and hand-triggered Web Audio keys.",
+    docs: "Needs data-material=\"device\" on <html>. Import DeviceAgentWorkspace from components/litt-blocks/device-agent-workspace and render it full-bleed inside SoundProvider; pass headingAs=\"h1\" and topActions (MuteKey + SpaceTopNav) when it owns the page.",
+  },
   projects: {
     title: "Projects block",
     description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch and New project, then the rows or the cards. Every empty case says why and offers the way back.",

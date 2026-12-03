@@ -4,6 +4,12 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-07 · Device Agent Console
+
+Built Device's flagship full-bleed hardware agent console (`#device/device-agent-workspace`) from anodized aluminium plates, black polished bezels, smoked LCD glass, recessed wells, 2px-skirt keys, hardware signal lamps, TapeProgress reels, SevenSegment counters, Gauge dial, and hand-triggered Web Audio voices.
+
+- **added** `device-agent-workspace`: full-bleed Device hardware agent console (`#device/device-agent-workspace`) with a 4-channel hardware rack (red RUN/FAULT and orange WAIT lamps, 8-bar monochrome level meters, keyboard arrow navigation), a wide black-bezel smoked LCD monitor with screen-blue line selection, mechanical `AgentIndicator`, `SevenSegment` kilotoken counter, interactive write-gate approval and fault recovery, direct LCD terminal command prompt, `TapeProgress` transport reels, `Gauge` context load dial with hardware `Switch` toggles, filterable LCD event log with clipboard export, and a `Deck` view combining `AgentDispatch`, Web Audio voice audition keys, and hardware limit `Slider` controls. Needs `data-material="device"` on `<html>`.
+
 ## 2026-12-06 · Flat Usage & Analytics
 
 Added Flat's full-bleed usage and analytics studio (`#flat/flat-analytics`) with live brushed daily spend, standing `RollingNumber` KPIs, click-to-filter model mix, per-model `Sparkline` latency trends, interactive monthly budget guardrails, and expandable itemized invoices.
