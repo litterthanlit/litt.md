@@ -78,8 +78,9 @@ function FitRoom({ zone, children }: { zone?: string; children: React.ReactNode 
   return (
     <div
       ref={box}
+      inert={scale < 1 || undefined}
       data-open-zone={zone}
-      className="grid w-full min-w-0 place-items-center [&>*]:min-w-0"
+      className={"grid w-full min-w-0 place-items-center [&>*]:min-w-0" + (scale < 1 ? " pointer-events-none" : "")}
       style={scale < 1 ? { transform: `scale(${scale})` } : undefined}
     >
       {children}

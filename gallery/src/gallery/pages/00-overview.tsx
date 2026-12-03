@@ -278,7 +278,7 @@ function Hero({ count, site }: { count: string; site: PageEntry[] }) {
             A design language you can hold.
           </h1>
           <p className="max-w-[44ch] text-h1 font-normal text-balance text-fg-subtle">
-            {count} components on warm stone, lit from above. Free to install, and written down so your agent builds the same way.
+            {count} components on locked tokens, across six worlds. Free to install, and written down so your agent builds the same way.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">

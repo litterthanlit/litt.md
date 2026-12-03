@@ -306,12 +306,15 @@ function SwitcherBody({
         </ul>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5 in-[[data-material=flat]]:border-t-0">
-        <a href={routeHref("systems")} onClick={onPick} className={FOOT_LINK}>
-          All worlds &amp; studies
-        </a>
+      <div className="flex flex-wrap items-center gap-1 border-t border-line pt-2.5 in-[[data-material=flat]]:border-t-0">
         <a href={routeHref("overview")} onClick={onPick} className={FOOT_LINK}>
           Component overview
+        </a>
+        <a href={routeHref("changelog")} onClick={onPick} className={FOOT_LINK}>
+          Changelog
+        </a>
+        <a href={routeHref("ai-tools")} onClick={onPick} className={FOOT_LINK}>
+          AI tools
         </a>
       </div>
     </div>
@@ -528,6 +531,25 @@ export function WorldSwitcher({
         </AnimatePresence>
       </RadixPopover.Portal>
     </RadixPopover.Root>
+  );
+}
+
+/** One quiet ghost control to flip between light and dark, shared across WorldSite and Shell. */
+export function ThemeToggle() {
+  const dark = useDark();
+  const { setTheme } = useCustomize();
+  const label = dark ? "Switch to light theme" : "Switch to dark theme";
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      aria-label={label}
+      title={label}
+      icon={dark ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
+      onClick={() => setTheme(dark ? "light" : "dark")}
+    >
+      {dark ? "Light" : "Dark"}
+    </Button>
   );
 }
 

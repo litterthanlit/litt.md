@@ -16,6 +16,7 @@ import { memo, useCallback, useEffect, useId, useLayoutEffect, useRef, useState,
 import { Button } from "@/components/button";
 import { ArrowLeftIcon, ExpandIcon, GripIcon, MinusIcon, PlusIcon, RetryIcon } from "@/components/icons";
 import { ThemeSwitch, useTheme } from "../gallery/app";
+import { routeHref } from "../gallery/route";
 import { ITEMS, type CanvasItem } from "./registry";
 import { LIMIT, Z_MAX, Z_MIN, loadLayout, saveLayout, type Camera, type Point } from "./layout";
 
@@ -397,7 +398,7 @@ export default function LanguageCanvas() {
         className="litt-glass fixed inset-x-4 bottom-4 mx-auto flex w-fit items-center gap-1 rounded-surface p-1 max-sm:gap-0.5"
       >
         <a
-          href="#overview"
+          href={routeHref("overview")}
           className="inline-flex h-control-sm items-center gap-2 rounded-control px-3 text-small font-title max-sm:w-control-sm max-sm:justify-center max-sm:px-0 text-fg-muted transition-[color,background-color] duration-(--dur-instant) ease-litt hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <ArrowLeftIcon />
