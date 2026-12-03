@@ -34,7 +34,7 @@ const OWN_PAGES: Partial<Record<Material, string[]>> = { device: ["sound"] };
 
 type Here = "home" | "components" | "about" | "own" | "page";
 
-/** Calm world top row: Home / [World ▾] Components About (plus Sound for Device). Spaces live inside the visual popover. */
+/** Ultra-minimal world top bar (Q3-C): Home / [World ▾]; Components, About, Sound and Spaces live inside the visual popover. */
 function Lead({ material, here }: { material: Material; here: Here }) {
   const world = materialOf(material);
   return (
@@ -45,18 +45,7 @@ function Lead({ material, here }: { material: Material; here: Here }) {
       <span aria-hidden="true" className="text-small text-fg-subtle">
         /
       </span>
-      <WorldSwitcher current={material} label={world.name} activeHere={here === "home"} align="start" />
-      <a href={routeHref(`${material}/components`)} aria-current={here === "components" ? "page" : undefined} className={LINK}>
-        Components
-      </a>
-      <a href={routeHref(`${material}/about`)} aria-current={here === "about" ? "page" : undefined} className={LINK}>
-        About
-      </a>
-      {material === "device" && (
-        <a href={routeHref("device/sound")} aria-current={here === "own" ? "page" : undefined} className={LINK}>
-          Sound
-        </a>
-      )}
+      <WorldSwitcher current={material} here={here} label={world.name} activeHere={here === "home"} align="start" />
     </nav>
   );
 }

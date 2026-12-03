@@ -1,26 +1,27 @@
 /**
  * WorldSwitcher & SpaceTopNav: visual popover panel to navigate across all six worlds (Press, Flat, Device, Plain,
- * Rack, Heat) using scaled live renders of each world's Cover scene, plus full-bleed spaces and the gallery views.
+ * Rack, Heat) using purpose-built miniature UI specimens rendered in each world's real tokens and typeface, plus the
+ * active world's sub-pages (Overview, Components, About, Sound), full-bleed spaces, and gallery views.
  *
- * - Quiet at rest: a single trigger in the header (the active world's name + chevron inside a world, or "Worlds" in
- *   the gallery shell). Hovering or focusing the trigger preloads all six Cover scenes so opening is instant.
- * - Anchored floating popover on desktop (3×2 visual grid of live scaled Cover scenes + compact Spaces strip), and a
- *   bottom DialogSheet on phones (< 640px) so it stays native on touch and never overflows 320px.
+ * - Ultra-minimal top bar (Q3-C): the header keeps only Home / [World ▾] on the left and theme (plus Device mute) on
+ *   the right; the active world's pages and Spaces live cleanly inside the popover.
+ * - Anchored floating popover on desktop (3×2 visual specimen grid + active world strip + Spaces strip), and a bottom
+ *   DialogSheet on phones (< 640px) so it stays native on touch and never overflows 320px.
  * - Every destination is a real clean-path <a> link (no #).
  */
-import { Suspense, use, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import * as RadixPopover from "@radix-ui/react-popover";
 import { AnimatePresence, motion } from "motion/react";
-import { MaterialProvider, StillMotion, useDevice, useExit, useOverlayRoot, useTransition, useTravel } from "@/motion";
+import { useDevice, useExit, useOverlayRoot, useTransition, useTravel } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
 import { Button } from "@/components/button";
 import { DialogSheet } from "@/components/dialog";
 import { ChartBarIcon, ChevronDownIcon, MoonIcon, SlidersIcon, SunIcon, TerminalIcon, XIcon } from "@/components/icons";
 import { useCustomize, useDark } from "./customize-state";
-import { lookAttributes, MATERIALS, type Material, type MaterialInfo } from "./look";
+import { DEVICE_PLATE } from "./kit";
+import { lookAttributes, materialOf, MATERIALS, type Material, type MaterialInfo } from "./look";
 import { routeHref } from "./route";
-import { scenesOf } from "./systems";
 
 export type SpaceEntry = {
   id: string;
@@ -30,6 +31,8 @@ export type SpaceEntry = {
   icon: "workspace" | "analytics" | "settings";
 };
 
+export type WorldHere = "home" | "components" | "about" | "own" | "page";
+
 export const SPACES: SpaceEntry[] = [
   { id: "agent-workspace", label: "Flat · Agent workspace", world: "flat", route: "flat/agent-workspace", icon: "workspace" },
   { id: "flat-analytics", label: "Flat · Usage & analytics", world: "flat", route: "flat/flat-analytics", icon: "analytics" },
@@ -37,66 +40,148 @@ export const SPACES: SpaceEntry[] = [
   { id: "press-agent-workspace", label: "Press · Agent workspace", world: "press", route: "press/press-agent-workspace", icon: "workspace" },
 ];
 
-/** Warm every world's Cover scene chunk once on hover/focus so opening the visual switcher is immediate. */
-let warmed = false;
-function warmAllWorlds() {
-  if (warmed) return;
-  warmed = true;
-  for (const m of MATERIALS) void scenesOf(m.id);
-}
+const HEAT_STRIPES = "[background-image:repeating-linear-gradient(135deg,var(--surface-3)_0_6px,transparent_6px_12px)]";
 
-const SCENE_WIDTH = 448;
+/** Purpose-built miniature UI specimen rendered natively at card size inside each world's real tokens and typeface. */
+function WorldSpecimenThumb({ world, dark }: { world: MaterialInfo; dark: boolean }) {
+  const scope = lookAttributes({ accent: "world", material: world.id }, dark);
 
-/** Live Cover scene from systems/<world>.tsx, rendered inside the world's real tokens and scaled cleanly to the card. */
-function CoverScene({ world }: { world: MaterialInfo }) {
-  const { scenes, cover } = use(scenesOf(world.id));
-  const scene = scenes.find((s) => s.id === cover) ?? scenes[0];
-  if (!scene) return null;
-  const { Render } = scene;
-  return (
-    <MaterialProvider material={world.id}>
-      <StillMotion active>
-        <div className="grid w-full min-w-0 px-5 pt-5">
-          <Render />
+  if (world.id === "press") {
+    return (
+      <div
+        {...scope}
+        aria-hidden="true"
+        className="flex h-24 w-full flex-col justify-between overflow-hidden rounded-surface bg-canvas p-2.5 font-sans text-fg outline-1 -outline-offset-1 outline-line [--radius-control:4px] [--radius-surface:8px]"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-caption font-title text-fg-muted">Release v2.4</span>
+          <span className="shrink-0 rounded-control bg-surface-2 px-1.5 py-0.5 text-caption font-title text-accent-text outline-1 -outline-offset-1 outline-line">
+            Live
+          </span>
         </div>
-      </StillMotion>
-    </MaterialProvider>
-  );
-}
+        <div className="flex items-center gap-1.5 rounded-control bg-tray p-1 shadow-(--tray-shade)">
+          <span className="flex-1 rounded-control bg-accent py-1 text-center text-caption font-title text-accent-fg shadow-(--block-lift)">
+            Deploy
+          </span>
+          <span className="rounded-control bg-block px-2 py-1 text-caption font-title text-fg shadow-(--block-lift)">
+            Logs
+          </span>
+        </div>
+      </div>
+    );
+  }
 
-/** Clipped miniature viewport showing a world's live Cover scene at exact geometric scale. */
-function WorldCoverThumb({ world, dark }: { world: MaterialInfo; dark: boolean }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.42);
+  if (world.id === "flat") {
+    return (
+      <div
+        {...scope}
+        aria-hidden="true"
+        className="flex h-24 w-full items-center justify-center overflow-hidden rounded-surface bg-canvas p-2.5 font-sans text-fg"
+      >
+        <div className="flex w-full items-center justify-between gap-1.5 rounded-surface bg-surface-1 px-2.5 py-2">
+          <div className="grid min-w-0 leading-tight">
+            <span className="text-caption font-normal text-fg-muted">Readers</span>
+            <span className="text-h2 font-label text-fg tabular-nums leading-none">1,204</span>
+          </div>
+          <span className="shrink-0 rounded-control bg-accent px-2.5 py-1 text-caption font-title text-accent-fg">
+            Follow
+          </span>
+        </div>
+      </div>
+    );
+  }
 
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const measure = () => {
-      const w = el.clientWidth;
-      if (w > 0) setScale(Math.min(0.65, Math.max(0.24, w / SCENE_WIDTH)));
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  if (world.id === "device") {
+    return (
+      <div {...scope} aria-hidden="true" className="h-24 w-full [--radius-control:4px] [--radius-surface:8px]">
+        <div className={"flex h-full w-full flex-col justify-between overflow-hidden p-2.5 font-mono text-fg " + DEVICE_PLATE}>
+          <div className="flex items-center justify-between rounded-control bg-field px-2.5 py-1.5 outline-1 -outline-offset-1 outline-field-line">
+            <span className="text-small font-title tracking-wider text-field-ink tabular-nums">00:24</span>
+            <span className="flex items-center gap-1.5 text-caption text-field-ink-subtle">
+              <span className="inline-block size-1.5 rounded-pill bg-accent" />
+              <span>Wait</span>
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="flex-1 rounded-control bg-block py-1 text-center text-caption font-title text-fg shadow-(--key-lift)">
+              Approve
+            </span>
+            <span className="rounded-control bg-block px-2 py-1 text-caption font-title text-fg shadow-(--key-lift)">
+              Hold
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
+  if (world.id === "plain") {
+    return (
+      <div
+        {...scope}
+        aria-hidden="true"
+        className="flex h-24 w-full flex-col justify-between overflow-hidden rounded-surface bg-canvas p-2.5 font-sans text-fg outline-1 -outline-offset-1 outline-line"
+      >
+        <div className="grid gap-0.5">
+          <span className="text-caption font-normal text-fg-muted">Project</span>
+          <span className="border-b border-line-control pb-0.5 text-caption font-normal text-fg">Halo site</span>
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="border-x border-fg px-1.5 py-0.5 text-caption font-title text-fg">Start</span>
+          <span className="text-caption font-normal text-accent-text underline underline-offset-2">View docs</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (world.id === "rack") {
+    return (
+      <div
+        {...scope}
+        aria-hidden="true"
+        className="flex h-24 w-full flex-col justify-between overflow-hidden rounded-surface bg-canvas p-2 font-sans text-fg outline-1 -outline-offset-1 outline-line-strong"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-caption font-title text-fg tabular-nums">124 BPM · 3/3</span>
+          <span className="rounded-control bg-accent px-1.5 py-0.5 text-caption font-label leading-none text-accent-fg outline-1 -outline-offset-1 outline-fg">
+            On
+          </span>
+        </div>
+        <div className="grid grid-cols-3 gap-1">
+          <span className="truncate rounded-control bg-data-amber-tint px-1 py-1.5 text-center text-caption font-title text-data-amber-text outline-1 -outline-offset-1 outline-line-strong">
+            Kick
+          </span>
+          <span className="truncate rounded-control bg-data-blue-tint px-1 py-1.5 text-center text-caption font-title text-data-blue-text outline-1 -outline-offset-1 outline-line-strong">
+            Bass
+          </span>
+          <span className="truncate rounded-control bg-data-violet-tint px-1 py-1.5 text-center text-caption font-title text-data-violet-text outline-1 -outline-offset-1 outline-line-strong">
+            Lead
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  /* Heat: striped header band, square dark/sepia slab, amber bracketed selection. */
   return (
     <div
-      ref={box}
-      {...lookAttributes({ accent: "world", material: world.id }, dark)}
+      {...scope}
       aria-hidden="true"
-      inert
-      className="relative h-24 w-full overflow-hidden rounded-surface bg-canvas text-fg outline-1 -outline-offset-1 outline-line"
+      className="flex h-24 w-full flex-col justify-between overflow-hidden rounded-surface bg-canvas font-sans text-fg outline-1 -outline-offset-1 outline-line-strong"
     >
-      <div
-        className="pointer-events-none origin-top-left select-none [mask-image:linear-gradient(to_bottom,black_70%,transparent)]"
-        style={{ width: SCENE_WIDTH, height: Math.ceil(96 / scale), transform: `scale(${scale})` }}
-      >
-        <Suspense fallback={<div className="h-full w-full bg-well" />}>
-          <CoverScene world={world} />
-        </Suspense>
+      <div className={"flex items-center justify-between border-b border-line-strong px-2.5 py-1 " + HEAT_STRIPES}>
+        <span className="text-caption font-label tracking-wider text-fg-muted">Tuning</span>
+        <span className="bg-accent px-1 text-caption font-label leading-none text-accent-fg">×3</span>
+      </div>
+      <div className="grid gap-1 px-2.5 pb-2">
+        <div className="flex items-center justify-between border-x-2 border-accent bg-accent-tint px-2 py-0.5 text-caption font-label text-accent-text">
+          <span>Handling</span>
+          <span>+2</span>
+        </div>
+        <div className="flex items-center justify-between px-2 text-caption font-normal text-fg-muted">
+          <span>Nitrous</span>
+          <span>Max</span>
+        </div>
       </div>
     </div>
   );
@@ -108,6 +193,12 @@ const CARD_BASE =
 const CARD_IDLE = "hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]";
 const CARD_CURRENT =
   "bg-surface-2 outline-1 -outline-offset-1 outline-line-strong in-[[data-material=flat]]:bg-surface-3 in-[[data-material=flat]]:outline-0 forced-colors:border";
+
+const WORLD_PAGE_BASE =
+  "litt-target relative inline-flex h-control-sm items-center rounded-control px-2.5 text-caption font-title select-none [-webkit-tap-highlight-color:transparent] " +
+  "transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md ";
+const WORLD_PAGE_IDLE = "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg";
+const WORLD_PAGE_CURRENT = "bg-surface-2 text-fg in-[[data-material=flat]]:bg-surface-3 forced-colors:border";
 
 const SPACE_ROW_BASE =
   "litt-target relative flex min-h-9 min-w-0 items-center gap-2 rounded-control px-2.5 text-small select-none [-webkit-tap-highlight-color:transparent] " +
@@ -123,15 +214,27 @@ const FOOT_LINK =
 /** Shared content rendered inside both the desktop anchored popover and the phone bottom sheet. */
 function SwitcherBody({
   current,
+  here,
   activeSpace,
   dark,
   onPick,
 }: {
   current?: Material;
+  here?: WorldHere;
   activeSpace?: string;
   dark: boolean;
   onPick: () => void;
 }) {
+  const currentWorld = current ? materialOf(current) : null;
+  const worldPages: { label: string; route: string; active: boolean }[] = current
+    ? [
+        { label: "Overview", route: current, active: here === "home" && !activeSpace },
+        { label: "Components", route: `${current}/components`, active: here === "components" },
+        { label: "About", route: `${current}/about`, active: here === "about" },
+        ...(current === "device" ? [{ label: "Sound", route: "device/sound", active: here === "own" }] : []),
+      ]
+    : [];
+
   return (
     <div className="grid gap-3">
       <div className="grid gap-2">
@@ -147,7 +250,7 @@ function SwitcherBody({
                   onClick={onPick}
                   className={CARD_BASE + (isCurrent ? CARD_CURRENT : CARD_IDLE)}
                 >
-                  <WorldCoverThumb world={w} dark={dark} />
+                  <WorldSpecimenThumb world={w} dark={dark} />
                   <span className="grid min-w-0 gap-0.5 px-1 pb-0.5">
                     <span className="flex items-baseline justify-between gap-2">
                       <span className="truncate text-small font-title text-fg">{w.name}</span>
@@ -161,6 +264,23 @@ function SwitcherBody({
           })}
         </ul>
       </div>
+
+      {currentWorld && (
+        <div className="flex flex-wrap items-center gap-1 border-t border-line pt-3 in-[[data-material=flat]]:border-t-0">
+          <span className="px-2 text-caption text-fg-subtle">{currentWorld.name}</span>
+          {worldPages.map((p) => (
+            <a
+              key={p.route}
+              href={routeHref(p.route)}
+              aria-current={p.active ? "page" : undefined}
+              onClick={onPick}
+              className={WORLD_PAGE_BASE + (p.active ? WORLD_PAGE_CURRENT : WORLD_PAGE_IDLE)}
+            >
+              {p.label}
+            </a>
+          ))}
+        </div>
+      )}
 
       <div className="grid gap-1.5 border-t border-line pt-3 in-[[data-material=flat]]:border-t-0">
         <p className="px-2.5 text-caption text-fg-subtle">Spaces</p>
@@ -214,12 +334,14 @@ const NUDGE: Record<"top" | "right" | "bottom" | "left", { x?: number; y?: numbe
 function DesktopPanel({
   align,
   current,
+  here,
   activeSpace,
   dark,
   onPick,
 }: {
   align: "start" | "center" | "end";
   current?: Material;
+  here?: WorldHere;
   activeSpace?: string;
   dark: boolean;
   onPick: () => void;
@@ -269,14 +391,14 @@ function DesktopPanel({
         {...motionProps}
         style={{ transformOrigin: "var(--radix-popover-content-transform-origin)" }}
         className={
-          "litt-glass z-50 w-[min(42rem,calc(100vw-1.5rem))] max-h-[min(var(--radix-popover-content-available-height),44rem)] overflow-y-auto overscroll-contain rounded-surface p-3.5 text-fg outline-none " +
+          "litt-glass z-50 w-[min(42rem,calc(100vw-1.5rem))] max-h-[min(var(--radix-popover-content-available-height),46rem)] overflow-y-auto overscroll-contain rounded-surface p-3.5 text-fg outline-none " +
           "in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-none in-[[data-material=plain]]:outline-1 in-[[data-material=plain]]:-outline-offset-1 in-[[data-material=plain]]:outline-line-control " +
           "in-[[data-material=heat]]:rounded-none " +
           (overFloating ? "[--glass-bg:var(--surface-2)] [--glass-shadow:var(--shadow-float)] " : "") +
           FLAT_PANEL
         }
       >
-        <SwitcherBody current={current} activeSpace={activeSpace} dark={dark} onPick={onPick} />
+        <SwitcherBody current={current} here={here} activeSpace={activeSpace} dark={dark} onPick={onPick} />
       </motion.div>
     </RadixPopover.Content>
   );
@@ -292,13 +414,10 @@ const COMPACT_BTN =
   "litt-target relative inline-flex h-8 cursor-pointer items-center gap-1 rounded-control px-2 text-caption font-title text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-const COMPACT_LINK_SM =
-  "litt-target relative hidden h-8 cursor-pointer items-center gap-1 rounded-control px-2 text-caption text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:inline-flex";
-
-/** Quiet header trigger that opens the visual 2×3 / 3×2 Worlds & Spaces popover (or bottom sheet on phones). */
+/** Quiet header trigger that opens the visual 2×3 / 3×2 Worlds, active-world pages & Spaces popover (or bottom sheet on phones). */
 export function WorldSwitcher({
   current,
+  here,
   activeSpace,
   activeHere = false,
   align = "start",
@@ -306,6 +425,8 @@ export function WorldSwitcher({
   label = "Worlds",
 }: {
   current?: Material;
+  /** Active sub-page inside the current world, highlighted inside the popover's world strip. */
+  here?: WorldHere;
   activeSpace?: string;
   /** Highlight trigger in full ink when currently on this world's home. */
   activeHere?: boolean;
@@ -323,8 +444,6 @@ export function WorldSwitcher({
     <button
       type="button"
       aria-label={`Switch world or space (${label})`}
-      onPointerEnter={warmAllWorlds}
-      onFocus={warmAllWorlds}
       className={compact ? COMPACT_BTN : NAV_BTN_BASE + (activeHere || open ? NAV_BTN_ACTIVE : NAV_BTN_IDLE)}
     >
       <span>{label}</span>
@@ -340,7 +459,7 @@ export function WorldSwitcher({
 
   if (phone) {
     return (
-      <RadixDialog.Root open={open} onOpenChange={(next) => (next && warmAllWorlds(), setOpen(next))}>
+      <RadixDialog.Root open={open} onOpenChange={setOpen}>
         <RadixDialog.Trigger asChild>{triggerButton}</RadixDialog.Trigger>
         <DialogSheet open={open} onDismiss={close} described={false} className={FLAT_PANEL}>
           <div className="grid gap-3 px-4 pt-3 pb-5">
@@ -352,7 +471,7 @@ export function WorldSwitcher({
                 </Button>
               </RadixDialog.Close>
             </div>
-            <SwitcherBody current={current} activeSpace={activeSpace} dark={dark} onPick={close} />
+            <SwitcherBody current={current} here={here} activeSpace={activeSpace} dark={dark} onPick={close} />
           </div>
         </DialogSheet>
       </RadixDialog.Root>
@@ -360,18 +479,18 @@ export function WorldSwitcher({
   }
 
   return (
-    <RadixPopover.Root open={open} onOpenChange={(next) => (next && warmAllWorlds(), setOpen(next))}>
+    <RadixPopover.Root open={open} onOpenChange={setOpen}>
       <RadixPopover.Trigger asChild>{triggerButton}</RadixPopover.Trigger>
       <RadixPopover.Portal container={overlayRoot} forceMount>
         <AnimatePresence>
-          {open && <DesktopPanel align={align} current={current} activeSpace={activeSpace} dark={dark} onPick={close} />}
+          {open && <DesktopPanel align={align} current={current} here={here} activeSpace={activeSpace} dark={dark} onPick={close} />}
         </AnimatePresence>
       </RadixPopover.Portal>
     </RadixPopover.Root>
   );
 }
 
-/** Shared top actions bar for full-bleed spaces (Flat Agent Workspace, Flat Usage & Analytics, Flat Studio Settings, Press Agent Workspace). */
+/** Ultra-minimal top actions bar for full-bleed spaces: just the visual WorldSwitcher and Light/Dark toggle. */
 export function SpaceTopNav({
   material,
   activeSpace,
@@ -385,10 +504,7 @@ export function SpaceTopNav({
 
   return (
     <>
-      <WorldSwitcher current={material} activeSpace={activeSpace} label={worldName} align="end" compact />
-      <a href={routeHref(`${material}/components`)} className={COMPACT_LINK_SM}>
-        Components
-      </a>
+      <WorldSwitcher current={material} here="page" activeSpace={activeSpace} label={worldName} align="end" compact />
       <button
         type="button"
         aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
