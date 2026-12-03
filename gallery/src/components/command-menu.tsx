@@ -221,7 +221,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
         <div
           className={
             isDevice
-              ? "flex h-11 shrink-0 items-center gap-2.5 rounded-surface in-[[data-material=device]]:rounded-key bg-surface-1 px-3 shadow-[inset_0_0_0_1px_var(--line)] focus-within:shadow-[inset_0_0_0_1px_var(--line-strong)]"
+              ? "flex h-11 shrink-0 items-center gap-2.5 rounded-control bg-surface-1 px-3 shadow-[inset_0_0_0_1px_var(--line)] focus-within:shadow-[inset_0_0_0_1px_var(--line-strong)]"
               : "flex h-13 shrink-0 items-center gap-3 border-b border-[var(--glass-border)] " +
                 (coarse && onCancel ? "pl-4 pr-1" : "px-4") +
                 " in-[[data-material=flat]]:m-1 in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat]]:border-transparent in-[[data-material=flat]]:bg-surface-3" +
@@ -253,9 +253,19 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
             }
           />
           {coarse && onCancel && (
-            <Button variant="ghost" size="md" onClick={onCancel}>
-              Cancel
-            </Button>
+            isDevice ? (
+              <button
+                type="button"
+                onClick={onCancel}
+                className="litt-target relative inline-flex h-control-sm shrink-0 cursor-pointer items-center rounded-control px-2 text-small font-title text-fg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md"
+              >
+                Cancel
+              </button>
+            ) : (
+              <Button variant="ghost" size="md" onClick={onCancel}>
+                Cancel
+              </Button>
+            )
           )}
         </div>
       </div>
