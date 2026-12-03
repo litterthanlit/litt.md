@@ -190,8 +190,9 @@ export function useRoute(): string {
     /* A transition keeps the old page up while the new page's chunk loads. */
     const sync = (dropQuery: boolean) => {
       navigated = true;
+      const next = readRoute();
       claimEntry(dropQuery);
-      startTransition(() => setRoute(readRoute()));
+      startTransition(() => setRoute(next));
     };
     const onNav = () => sync(false);
     const onPopOrHash = () => sync(true);
