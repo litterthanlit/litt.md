@@ -142,6 +142,7 @@ export const worldTitle = (what: string, world: string) => `${what} · ${world} 
  */
 export function canonical(route: string): string {
   const [first, rest] = route.split(/\/(.*)/s);
+  if (first === "overview") return "flat/components";
   if (first === "playground") return rest && WORLDS.includes(rest) ? rest : "flat";
   const page = pages.find((p) => p.id === first);
   if (page && page.group && page.group !== "Worlds" && !page.world) return `${inWorld(page, "flat") ? "flat" : page.worlds![0]}/${route}`;

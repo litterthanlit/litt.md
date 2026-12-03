@@ -307,9 +307,6 @@ function SwitcherBody({
       </div>
 
       <div className="flex flex-wrap items-center gap-1 border-t border-line pt-2.5 in-[[data-material=flat]]:border-t-0">
-        <a href={routeHref("overview")} onClick={onPick} className={FOOT_LINK}>
-          Component overview
-        </a>
         <a href={routeHref("changelog")} onClick={onPick} className={FOOT_LINK}>
           Changelog
         </a>

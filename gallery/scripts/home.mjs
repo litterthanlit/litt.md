@@ -77,9 +77,9 @@ const dialogs = (pg) => pg.locator("[role=dialog]").count();
 
 /* ---------- strict worlds: nothing to customize (plans/019) ---------- */
 {
-  const { ctx, pg, errors } = await open("overview");
+  const { ctx, pg, errors } = await open("systems");
   check((await pg.locator("header").getByRole("button", { name: "Customize" }).count()) === 0, "the header offers no Customize");
-  check((await deck(pg).count()) === 0, "the overview has no deck");
+  check((await deck(pg).count()) === 0, "the home page has no deck");
   for (const e of errors) problems.push(`strict: ${e}`);
   await ctx.close();
 }
@@ -144,7 +144,7 @@ for (const [look, want] of [["press", 1], ["flat", 0]]) {
 
 /* ---------- search ---------- */
 {
-  const { ctx, pg, errors } = await open("overview");
+  const { ctx, pg, errors } = await open("systems");
   await pg.keyboard.press("Control+k");
   await pg.getByRole("dialog").waitFor();
   check((await dialogs(pg)) === 1, "Ctrl+K opens one search menu");
@@ -155,23 +155,14 @@ for (const [look, want] of [["press", 1], ["flat", 0]]) {
   await pg.getByRole("dialog").waitFor({ state: "detached" });
   check((await dialogs(pg)) === 0, "the menu closes when a page is picked");
 
-  /* Switch's page is in Flat's world, which has no gallery search: back to the overview for the header's. */
-  await pg.goto(`http://localhost:${port}/index.html#overview`, { waitUntil: "networkidle" });
+  /* Switch's page is in Flat's world, which has no gallery search: back to home for the header's. */
+  await pg.goto(`http://localhost:${port}/index.html#systems`, { waitUntil: "networkidle" });
   await pg.getByRole("button", { name: "Search" }).first().click();
   await pg.getByRole("dialog").waitFor();
   await pg.keyboard.type("dark theme");
   await pg.keyboard.press("Enter");
   await pg.waitForFunction(() => document.documentElement.dataset.theme === "dark");
   check(true, "the header's Search button opens the menu, and Dark theme there sets it");
-
-  await pg.goto(`http://localhost:${port}/index.html#overview`, { waitUntil: "networkidle" });
-  await pg.locator("[data-tile=command-menu]").scrollIntoViewIfNeeded();
-  await pg.locator("[data-tile=command-menu] button", { hasText: "Search" }).waitFor();
-  await pg.keyboard.press("Control+k");
-  await pg.getByRole("dialog").first().waitFor();
-  await pg.waitForTimeout(400);
-  check((await dialogs(pg)) === 1, "with the Command menu's tile on screen, ⌘K still opens one menu");
-  await pg.keyboard.press("Escape");
 
   /* In a world there is no gallery search: ⌘K on the Command menu's page opens only the page's demo. */
   await pg.goto(`http://localhost:${port}/index.html#flat/command-menu`, { waitUntil: "networkidle" });

@@ -151,7 +151,7 @@ const SCENARIOS = {
   tile: {
     context: DESKTOP,
     async run(pg) {
-      await open(pg, "overview");
+      await open(pg, "flat/components");
       await pg.locator('main a[href$="/button"]').first().focus();
       await pg.keyboard.press("Enter");
       await pg.waitForSelector("main h1#page-button", { timeout: 10_000 });
