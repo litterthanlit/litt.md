@@ -287,7 +287,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
                 }
               >
                 <span className="truncate">{s.heading}</span>
-                {isDevice && <span className="shrink-0 font-mono tabular-nums text-legend-quiet">{s.rows.length}</span>}
+                {isDevice && <span className="shrink-0 tabular-nums text-legend-quiet">{s.rows.length}</span>}
               </div>
               {s.rows.map((r) => (
                 <div
@@ -330,8 +330,8 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
                   {r.shortcut && !coarse && (
                     <span
                       className={
-                        "ml-auto shrink-0 pl-4 text-caption font-normal " +
-                        (isDevice ? "font-mono text-fg-subtle group-data-[active]/opt:text-select-ink/85" : "text-fg-subtle")
+                        "ml-auto shrink-0 pl-4 text-caption font-normal tabular-nums " +
+                        (isDevice ? "text-fg-subtle group-data-[active]/opt:text-select-ink/85" : "text-fg-subtle")
                       }
                     >
                       {r.shortcut}
@@ -533,11 +533,11 @@ function Body({
         >
           <motion.div
             ref={grow.ref}
-            data-part={material === "device" ? "bezel" : undefined}
+            data-part={material === "device" ? "screen" : undefined}
             className={
               material === "device"
-                ? "pointer-events-auto w-full max-w-140 origin-top rounded-surface bg-bezel p-1 shadow-(--bezel-edge) outline-none forced-colors:border " +
-                  (compact ? "flex max-h-full flex-col [--cmd-list-max:none]" : "")
+                ? "pointer-events-auto flex w-full max-w-140 origin-top flex-col overflow-hidden rounded-surface border border-line bg-cut text-fg shadow-modal outline-none forced-colors:border " +
+                  (compact ? "max-h-full [--cmd-list-max:none]" : "")
                 : "litt-glass pointer-events-auto w-full max-w-140 origin-top rounded-surface outline-none [--glass-shadow:var(--shadow-modal)] " +
                   FLAT_PANEL +
                   (compact ? " flex max-h-full flex-col [--cmd-list-max:none]" : "")
@@ -547,33 +547,17 @@ function Body({
             exit={instant ? undefined : om.switches ? { opacity: 0, transition: om.switchOut } : { opacity: 0, scale: grow.grows ? GROW : 0.98, transition: exit }}
           >
             <Dialog.Title className="sr-only">Command menu</Dialog.Title>
-            {material === "device" ? (
-              <div data-part="screen" className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-control bg-cut text-fg shadow-(--cut-shade)">
-                <CommandPanel
-                  groups={groups}
-                  query={query}
-                  onQueryChange={setQuery}
-                  initialSource={openedBy}
-                  onCancel={onClose}
-                  onSelect={(item) => {
-                    onSelect(item);
-                    onClose();
-                  }}
-                />
-              </div>
-            ) : (
-              <CommandPanel
-                groups={groups}
-                query={query}
-                onQueryChange={setQuery}
-                initialSource={openedBy}
-                onCancel={onClose}
-                onSelect={(item) => {
-                  onSelect(item);
-                  onClose();
-                }}
-              />
-            )}
+            <CommandPanel
+              groups={groups}
+              query={query}
+              onQueryChange={setQuery}
+              initialSource={openedBy}
+              onCancel={onClose}
+              onSelect={(item) => {
+                onSelect(item);
+                onClose();
+              }}
+            />
           </motion.div>
         </Dialog.Content>
       </div>

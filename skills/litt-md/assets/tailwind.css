@@ -243,4 +243,8 @@
   [data-material] {
     font-family: var(--font-sans);
   }
+  /* Device Slab: inside the continuous glass face, the player's screen frame dissolves so parts sit straight on the glass. */
+  [data-slab-screen] > [data-play-frame="screen"] {
+    background: transparent;
+  }
 }

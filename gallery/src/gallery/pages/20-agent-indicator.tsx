@@ -98,9 +98,7 @@ function SixDemo() {
   return (
     <div
       {...props}
-      data-part="plate"
-      className="grid w-full max-w-md grid-cols-1 gap-3.5 rounded-surface p-3.5 shadow-(--plate-edge) select-none forced-colors:border"
-      style={{ background: "var(--plate-face)" }}
+      className="grid w-full max-w-md grid-cols-1 gap-4 rounded-surface border border-line bg-cut p-4 select-none forced-colors:border"
     >
       {/* Active mechanism beside its smoked-glass LCD readout pill */}
       <div
@@ -115,7 +113,7 @@ function SixDemo() {
         >
           <span className="flex items-center justify-between gap-2 text-caption tabular-nums text-field-ink-subtle">
             <span className="truncate">{info.deviceName}</span>
-            <span className="shrink-0 font-mono">
+            <span className="shrink-0">
               {activeIdx + 1}/{AGENT_PHASES.length}
             </span>
           </span>

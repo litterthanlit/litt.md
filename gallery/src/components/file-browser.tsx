@@ -354,8 +354,8 @@ export function FileBrowser<T extends FileItem>({
     <div
       data-part="screen"
       className={
-        "relative grid grid-cols-1 min-w-0 overflow-hidden bg-cut text-fg " +
-        (bezel ? "rounded-control shadow-(--cut-shade)" : "rounded-surface border border-line")
+        "relative grid grid-cols-1 min-w-0 overflow-hidden rounded-surface border border-line bg-cut text-fg forced-colors:border " +
+        (bezel ? "shadow-float" : "")
       }
     >
       {/* Breadcrumb path bar */}
@@ -515,16 +515,5 @@ export function FileBrowser<T extends FileItem>({
     </div>
   );
 
-  if (!bezel) {
-    return <div className={"w-full min-w-0 " + className}>{screenContent}</div>;
-  }
-
-  return (
-    <div
-      data-part="bezel"
-      className={"w-full min-w-0 rounded-surface bg-bezel p-1 shadow-(--bezel-edge) forced-colors:border " + className}
-    >
-      {screenContent}
-    </div>
-  );
+  return <div className={"w-full min-w-0 " + className}>{screenContent}</div>;
 }
