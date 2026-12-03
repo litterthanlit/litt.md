@@ -1550,6 +1550,16 @@ const COPY = {
     description: "A full-bleed warm-stone Press agent workspace with raised top-lit plates, recessed trays, zero button outlines, tactile PressLoader mechanisms (keys, carriage, steps, draft), AutonomyGate, real company brand marks, and ⌘K / ? keyboard navigation.",
     docs: "Uses Press's default warm-stone materials. Import PressAgentWorkspace from components/litt-blocks/press-agent-workspace and render it full-bleed; pass headingAs=\"h1\" and topActions when it owns the page.",
   },
+  "file-browser": {
+    title: "File browser",
+    description: "A Device hardware file browser with a cobalt screen-blue selection bar, Quick Look split preview pane, monochrome WaveformPreview with red playhead, and tactile micro-keycap footer.",
+    docs: "Needs data-material=\"device\" on <html>. Import FileBrowser, WaveformGlyph and WaveformPreview from components/litt/file-browser.",
+  },
+  "device-agent-workspace": {
+    title: "Device agent console",
+    description: "A full-bleed Device hardware agent workstation modeled on litterthanlit/components: crisp light-glass FileBrowser with Quick Look, black-bezel CommandMenu (⌘K) with cobalt bar and LCD footer, recessed AgentIndicators well plate, hairline tape timeline, and matte-black click-wheel D-pad.",
+    docs: "Needs data-material=\"device\" on <html>. Import DeviceAgentWorkspace from components/litt-blocks/device-agent-workspace and render it full-bleed inside SoundProvider; pass headingAs=\"h1\" and topActions (MuteKey + SpaceTopNav) when it owns the page.",
+  },
   projects: {
     title: "Projects block",
     description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch and New project, then the rows or the cards. Every empty case says why and offers the way back.",

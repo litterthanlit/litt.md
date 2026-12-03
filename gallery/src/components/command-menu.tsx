@@ -51,8 +51,9 @@ import {
 } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "motion/react";
-import { useDevice, useExit, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
+import { useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
 import { GROW, useGrowFrom, useOverlayMotion } from "@/motion/deal";
+import { useSound } from "@/motion/sound";
 import { Button } from "./button";
 import { SearchIcon } from "./icons";
 import { Kbd } from "./kbd";
@@ -127,11 +128,22 @@ export type CommandPanelProps = {
   autoFocus?: boolean;
   /** Called by the Cancel button beside the field, which shows on touch screens only. CommandMenu closes with it. Leave it out and no button shows. */
   onCancel?: () => void;
+  /** Optional status readout for Device's footer LCD pill (e.g. `{ text: "Exported", detail: "take_04.wav" }`). */
+  status?: { text: string; detail?: string } | null;
 };
 
+const DEVICE_CAP_KEY =
+  "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key bg-block text-caption font-title text-fg shadow-(--key-lift) select-none " +
+  "transition-[transform,box-shadow] duration-(--dur-instant) ease-litt " +
+  "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
+
 /** Input, list and footer. The caller supplies the surface around it; CommandMenu wraps it in a dialog. */
-export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSource = "keyboard", autoFocus, onCancel }: CommandPanelProps) {
+export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSource = "keyboard", autoFocus, onCancel, status }: CommandPanelProps) {
   const { coarse } = useDevice();
+  const material = useMaterial();
+  const isDevice = material === "device";
+  const { play } = useSound();
   const uid = useId();
   const listId = `${uid}-list`;
   const { sections, flat } = useMemo(() => filter(groups, query), [groups, query]);
@@ -174,6 +186,14 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
     const next = at < 0 ? enabled[dir === 1 ? 0 : enabled.length - 1] : enabled[(at + dir + enabled.length) % enabled.length];
     setPick(next);
     setSource("keyboard");
+    if (isDevice) play("notch", { pitch: 0.94 + (next / Math.max(1, flat.length - 1)) * 0.14 });
+  };
+
+  const runActive = () => {
+    if (active && !active.disabled) {
+      if (isDevice) play("key-down");
+      onSelect(active);
+    }
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -183,51 +203,61 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
       move(e.key === "ArrowDown" ? 1 : -1);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (active && !active.disabled) onSelect(active);
+      runActive();
     } else if (e.key === "Escape" && query) {
       e.preventDefault();
       e.stopPropagation();
+      if (isDevice) play("key-up");
       onQueryChange("");
     }
   };
 
   const optionId = (item: CommandItem) => `${uid}-opt-${item.id}`;
+  const countLabel = `${flat.length} ${flat.length === 1 ? "item" : "items"}`;
 
   return (
     <>
-      <div
-        className={
-          "flex h-13 shrink-0 items-center gap-3 border-b border-[var(--glass-border)] " + (coarse && onCancel ? "pl-4 pr-1" : "px-4") +
-          " in-[[data-material=flat]]:m-1 in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat]]:border-transparent in-[[data-material=flat]]:bg-surface-3" +
-          " in-[[data-material=plain]]:border-transparent in-[[data-material=plain]]:bg-[linear-gradient(var(--line-control),var(--line-control))] in-[[data-material=plain]]:bg-[length:100%_1px] in-[[data-material=plain]]:bg-bottom in-[[data-material=plain]]:bg-no-repeat"
-        }
-      >
-        <SearchIcon className="shrink-0 text-fg-subtle" />
-        <input
-          role="combobox"
-          aria-label="Search pages, projects and actions"
-          aria-expanded={flat.length > 0}
-          aria-controls={flat.length > 0 ? listId : undefined}
-          aria-activedescendant={active ? optionId(active) : undefined}
-          aria-autocomplete="list"
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          autoFocus={autoFocus}
-          value={query}
-          placeholder={coarse && onCancel ? "Search pages and actions" : "Search pages, projects and actions"}
-          onChange={(e) => {
-            onQueryChange(e.target.value);
-            setSource("keyboard");
-          }}
-          onKeyDown={onKeyDown}
-          className="h-full min-w-0 flex-1 truncate bg-transparent text-body text-fg outline-none placeholder:text-fg-subtle pointer-coarse:text-(length:--control-text-lg) font-field"
-        />
-        {coarse && onCancel && (
-          <Button variant="ghost" size="md" onClick={onCancel}>
-            Cancel
-          </Button>
-        )}
+      <div className={isDevice ? "px-2 pt-2 pb-1.5" : ""}>
+        <div
+          className={
+            isDevice
+              ? "flex h-11 shrink-0 items-center gap-2.5 rounded-surface in-[[data-material=device]]:rounded-key bg-surface-1 px-3 shadow-[inset_0_0_0_1px_var(--line)] focus-within:shadow-[inset_0_0_0_1px_var(--line-strong)]"
+              : "flex h-13 shrink-0 items-center gap-3 border-b border-[var(--glass-border)] " +
+                (coarse && onCancel ? "pl-4 pr-1" : "px-4") +
+                " in-[[data-material=flat]]:m-1 in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat]]:border-transparent in-[[data-material=flat]]:bg-surface-3" +
+                " in-[[data-material=plain]]:border-transparent in-[[data-material=plain]]:bg-[linear-gradient(var(--line-control),var(--line-control))] in-[[data-material=plain]]:bg-[length:100%_1px] in-[[data-material=plain]]:bg-bottom in-[[data-material=plain]]:bg-no-repeat"
+          }
+        >
+          <SearchIcon className="shrink-0 text-fg-subtle" />
+          <input
+            role="combobox"
+            aria-label="Search pages, projects and actions"
+            aria-expanded={flat.length > 0}
+            aria-controls={flat.length > 0 ? listId : undefined}
+            aria-activedescendant={active ? optionId(active) : undefined}
+            aria-autocomplete="list"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            autoFocus={autoFocus}
+            value={query}
+            placeholder={coarse && onCancel ? "Search pages and actions" : "Search pages, projects and actions"}
+            onChange={(e) => {
+              onQueryChange(e.target.value);
+              setSource("keyboard");
+            }}
+            onKeyDown={onKeyDown}
+            className={
+              "h-full min-w-0 flex-1 truncate bg-transparent text-body text-fg outline-none placeholder:text-fg-subtle pointer-coarse:text-(length:--control-text-lg) " +
+              (isDevice ? "" : "font-field")
+            }
+          />
+          {coarse && onCancel && (
+            <Button variant="ghost" size="md" onClick={onCancel}>
+              Cancel
+            </Button>
+          )}
+        </div>
       </div>
 
       {flat.length > 0 ? (
@@ -239,15 +269,25 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
           {...glide.props}
           onMouseDown={(e) => e.preventDefault()}
           className={
-            "relative max-h-[var(--cmd-list-max,min(55dvh,22rem))] min-h-0 overflow-y-auto overscroll-contain p-1 in-[[data-material=flat]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
-            "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight]"
+            "relative max-h-[var(--cmd-list-max,min(55dvh,22rem))] min-h-0 overflow-y-auto overscroll-contain p-1.5 " +
+            (isDevice
+              ? "[&>[data-ring]]:rounded-surface [&>[data-ring]]:in-[[data-material=device]]:rounded-key [&>[data-ring]]:bg-select [&>[data-ring]]:shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:[&>[data-ring]]:bg-[Highlight]"
+              : "in-[[data-material=flat]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
+                "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight]")
           }
         >
           {glide.highlight}
           {sections.map((s) => (
             <div key={s.id} role="group" aria-labelledby={`${uid}-g-${s.id}`}>
-              <div id={`${uid}-g-${s.id}`} className="flex h-control-sm items-center px-3 text-caption text-fg-subtle litt-legend">
-                {s.heading}
+              <div
+                id={`${uid}-g-${s.id}`}
+                className={
+                  "flex h-control-sm items-center justify-between gap-2 px-3 text-caption text-fg-subtle " +
+                  (isDevice ? "font-title" : "litt-legend")
+                }
+              >
+                <span className="truncate">{s.heading}</span>
+                {isDevice && <span className="shrink-0 tabular-nums text-legend-quiet">{s.rows.length}</span>}
               </div>
               {s.rows.map((r) => (
                 <div
@@ -258,10 +298,23 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
                   aria-disabled={r.disabled || undefined}
                   data-active={r.index === current || undefined}
                   {...GLIDE_ROW}
-                  onClick={() => !r.disabled && onSelect(r)}
-                  className="group/opt relative flex h-control-md scroll-mt-8 scroll-mb-1 cursor-pointer items-center gap-3 rounded-control in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] px-3 text-small text-fg-muted transition-colors duration-(--dur-instant) ease-litt data-[active]:text-fg aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText] font-field"
+                  onClick={() => {
+                    if (r.disabled) return;
+                    if (isDevice) play("key-down");
+                    onSelect(r);
+                  }}
+                  className={
+                    "group/opt relative flex h-control-md scroll-mt-8 scroll-mb-1 cursor-pointer items-center gap-3 px-3 text-small transition-colors duration-(--dur-instant) ease-litt aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText] " +
+                    (isDevice
+                      ? "rounded-surface in-[[data-material=device]]:rounded-key text-fg data-[active]:text-select-ink"
+                      : "rounded-control font-field in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg")
+                  }
                 >
-                  {r.icon !== undefined && <span className="grid size-4 shrink-0 place-items-center">{r.icon}</span>}
+                  {r.icon !== undefined && (
+                    <span className={"grid size-4 shrink-0 place-items-center " + (isDevice ? "text-fg-subtle group-data-[active]/opt:text-select-ink" : "")}>
+                      {r.icon}
+                    </span>
+                  )}
                   <span className="min-w-0 truncate in-[[data-material=plain]]:overflow-visible">
                     <span className="relative block max-w-full">
                       <span
@@ -274,7 +327,17 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
                       <span className="block truncate in-[[data-material=plain]]:overflow-visible in-[[data-material=plain]]:leading-none in-[[data-material=plain]]:[text-box:trim-both_cap_alphabetic]">{r.label}</span>
                     </span>
                   </span>
-                  {r.shortcut && !coarse && <span className="ml-auto shrink-0 pl-4 text-caption font-normal text-fg-subtle">{r.shortcut}</span>}
+                  {r.shortcut && !coarse && (
+                    isDevice ? (
+                      <kbd className="ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-control bg-block px-1.5 font-sans text-caption font-title leading-none tabular-nums text-fg-muted shadow-(--plate-lift) group-data-[active]/opt:bg-block group-data-[active]/opt:text-fg forced-colors:border">
+                        {r.shortcut}
+                      </kbd>
+                    ) : (
+                      <span className="ml-auto shrink-0 pl-4 text-caption font-normal tabular-nums text-fg-subtle">
+                        {r.shortcut}
+                      </span>
+                    )
+                  )}
                 </div>
               ))}
             </div>
@@ -291,7 +354,69 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
       {/* A container query, not a viewport one: the same panel is 358 wide in the dialog and 295 in a card.
           Under 24rem the arrow hint goes first, since the Enter hint says what will happen.
           On a touch screen every hint here is a keyboard one, so the whole footer goes. */}
-      {!coarse && (
+      {!coarse && isDevice && (
+        <div
+          onMouseDown={(e) => e.preventDefault()}
+          className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-line px-2.5 py-2"
+        >
+          <div className="flex items-center gap-1.5">
+            <button type="button" tabIndex={-1} aria-label="Previous result" data-part="key" onClick={() => move(-1)} className={DEVICE_CAP_KEY + " w-7"}>
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
+                <path d="M8 12.5v-9M4.5 7 8 3.5 11.5 7" />
+              </svg>
+            </button>
+            <button type="button" tabIndex={-1} aria-label="Next result" data-part="key" onClick={() => move(1)} className={DEVICE_CAP_KEY + " w-7"}>
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
+                <path d="M8 3.5v9M4.5 9 8 12.5 11.5 9" />
+              </svg>
+            </button>
+            <button type="button" tabIndex={-1} aria-label="Run selected command" data-part="key" onClick={runActive} className={DEVICE_CAP_KEY + " w-7"}>
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
+                <path d="M12.5 3.5v5a1.5 1.5 0 0 1-1.5 1.5H3.5M6.5 7l-3 3 3 3" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label={query ? "Clear search" : "Close command menu"}
+              data-part="key"
+              onClick={() => {
+                play("key-up");
+                if (query) onQueryChange("");
+                else onCancel?.();
+              }}
+              className={DEVICE_CAP_KEY + " px-2"}
+            >
+              <span data-part="lettering" className="text-caption leading-none">
+                esc
+              </span>
+            </button>
+          </div>
+
+          <span
+            data-part="lcd"
+            className="ml-auto flex h-7 min-w-0 max-w-full items-center gap-2 rounded-control in-[[data-material=device]]:rounded-key bg-field pl-1 pr-2.5 text-caption tabular-nums text-field-ink shadow-(--lcd-edge) forced-colors:border"
+            style={{ backgroundImage: "var(--lcd)" }}
+          >
+            <span data-part="chip" className="grid size-5 shrink-0 place-items-center rounded-control bg-chip text-chip-ink">
+              {status ? (
+                <span data-part="light" className="size-2 rounded-pill bg-signal" />
+              ) : (
+                <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3 fill-none stroke-current [stroke-linecap:round] [stroke-width:1.8]">
+                  <circle cx="7" cy="7" r="4" />
+                  <path d="m10 10 3 3" />
+                </svg>
+              )}
+            </span>
+            <span className="min-w-0 truncate">
+              <span className="font-title">{status ? status.text : countLabel}</span>
+              {status?.detail && <span className="text-field-ink-subtle"> {status.detail}</span>}
+            </span>
+          </span>
+        </div>
+      )}
+
+      {!coarse && !isDevice && (
         <div className="@container shrink-0 border-t border-[var(--glass-border)] in-[[data-material=flat]]:border-transparent in-[[data-material=plain]]:border-[var(--line)]">
           <div className="flex h-10 items-center gap-4 px-4 text-caption text-fg-subtle">
             <span className="flex @max-sm:hidden">
@@ -354,6 +479,7 @@ function Body({
   const enter = useTransition("responsive");
   const exit = useExit("responsive");
   const travel = useTravel();
+  const material = useMaterial();
   const { compact } = useDevice();
   const visible = useVisibleScreen(compact);
   const [query, setQuery] = useState("");
@@ -408,9 +534,14 @@ function Body({
         >
           <motion.div
             ref={grow.ref}
+            data-part={material === "device" ? "screen" : undefined}
             className={
-              "litt-glass pointer-events-auto w-full max-w-140 origin-top rounded-surface outline-none [--glass-shadow:var(--shadow-modal)] " + FLAT_PANEL +
-              (compact ? " flex max-h-full flex-col [--cmd-list-max:none]" : "")
+              material === "device"
+                ? "pointer-events-auto flex w-full max-w-140 origin-top flex-col overflow-hidden rounded-surface border border-line bg-cut text-fg shadow-modal outline-none forced-colors:border " +
+                  (compact ? "max-h-full [--cmd-list-max:none]" : "")
+                : "litt-glass pointer-events-auto w-full max-w-140 origin-top rounded-surface outline-none [--glass-shadow:var(--shadow-modal)] " +
+                  FLAT_PANEL +
+                  (compact ? " flex max-h-full flex-col [--cmd-list-max:none]" : "")
             }
             initial={instant ? false : om.switches ? { opacity: 0 } : grow.grows ? { opacity: 0, scale: GROW } : { opacity: 0, y: -travel / 2, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1, transition: om.switches ? om.switchIn : enter }}

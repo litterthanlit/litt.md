@@ -361,7 +361,7 @@ function makeMatrix(root: HTMLElement): Sim {
 function Matrix({ live }: { live: boolean }) {
   const ref = useSim(makeMatrix, live);
   return (
-    <div ref={ref} data-part="lcd" className={LCD + " rounded-surface p-[0.16em]"}>
+    <div ref={ref} data-part="lcd" className={LCD + " p-[0.16em]"}>
       <svg viewBox="0 0 55 25" fill="currentColor" className="h-[82%] w-full">
         {DOTS.map((i) => (
           <circle key={i} cx={2.5 + 5 * (i % COLS)} cy={2.5 + 5 * Math.floor(i / COLS)} r="1.55" opacity="0.08" />
@@ -499,7 +499,7 @@ const DRAW: Record<AgentPhase, ComponentType<{ live: boolean }>> = {
 
 /* The window every mechanism sits in: LCD glass, as an Input's field is. */
 const LCD =
-  "relative flex h-full w-full items-center justify-center overflow-hidden rounded-control bg-field [background-image:var(--lcd,none)] text-field-ink " +
+  "relative flex h-full w-full items-center justify-center overflow-hidden rounded-key bg-field [background-image:var(--lcd,none)] text-field-ink " +
   "shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)]";
 
 export type AgentIndicatorProps = {

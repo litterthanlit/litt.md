@@ -24,7 +24,7 @@ import type { ButtonBodyProps, ButtonVariant } from "@/components/button";
 import { useSound } from "@/motion/sound";
 
 const base =
-  "litt-target group relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none font-title font-mono " +
+  "litt-target group relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none font-title " +
   "cursor-pointer [-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed data-loading:cursor-wait " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 

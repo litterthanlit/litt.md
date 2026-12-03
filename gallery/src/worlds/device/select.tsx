@@ -34,10 +34,10 @@ const STEPS = "steps(3, end)";
 const stepped: CSSProperties = { transitionTimingFunction: `${STEPS}` };
 
 const glass =
-  "group/readout relative flex w-full min-w-0 items-stretch gap-1 rounded-well bg-tray p-1 font-field text-field-ink " +
-  "shadow-(--tray-shade) forced-colors:border " +
+  "group/readout relative flex w-full min-w-0 items-stretch gap-1 rounded-control bg-surface-1 p-1 text-fg " +
+  "shadow-[inset_0_0_0_1px_var(--line)] forced-colors:border " +
   "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus " +
-  "data-[invalid]:shadow-[var(--tray-shade),0_0_0_2px_var(--danger)] " +
+  "data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger)] " +
   "data-[disabled]:bg-surface-2 data-[disabled]:text-fg-disabled data-[disabled]:shadow-[inset_0_0_0_1px_var(--line)]";
 
 const sizes: Record<SelectSize, string> = {
@@ -52,21 +52,21 @@ const pads: Record<SelectSize, string> = {
 };
 
 const readout =
-  "flex h-full min-w-0 flex-1 cursor-pointer items-center rounded-[calc(var(--radius-well)-4px)] bg-field [background-image:var(--lcd)] shadow-(--field-shade) text-left font-normal text-field-ink outline-none " +
-  "data-placeholder:text-field-ink-subtle pointer-coarse:text-(length:--control-text-lg) " +
+  "flex h-full min-w-0 flex-1 cursor-pointer items-center rounded-[calc(var(--radius-control)-2px)] bg-cut text-left font-normal text-fg outline-none " +
+  "data-placeholder:text-fg-subtle pointer-coarse:text-(length:--control-text-lg) " +
   "[-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-litt " +
-  "hover:bg-[color-mix(in_oklab,var(--field-ink)_8%,var(--field))] data-[state=open]:bg-[color-mix(in_oklab,var(--field-ink)_14%,var(--field))] " +
-  "disabled:cursor-not-allowed disabled:bg-transparent disabled:[background-image:none] disabled:text-fg-disabled disabled:shadow-none disabled:hover:bg-transparent";
+  "hover:bg-surface-2 data-[state=open]:bg-surface-2 " +
+  "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled disabled:hover:bg-transparent";
 
 const keys = "flex shrink-0 gap-0.5";
 const keyBox =
-  "litt-target relative grid w-10 cursor-pointer place-items-center rounded-[calc(var(--radius-well)-4px)] bg-block text-fg-muted shadow-(--key-lift) " +
+  "litt-target relative grid w-9 cursor-pointer place-items-center rounded-[calc(var(--radius-control)-2px)] bg-block text-fg-muted shadow-(--key-lift) " +
   "pointer-coarse:w-11 [-webkit-tap-highlight-color:transparent] " +
   "transition-[transform,box-shadow,color,background-color] duration-(--dur-instant) ease-litt " +
   "enabled:hover:bg-(--block-hover) enabled:hover:text-fg " +
   "enabled:active:shadow-(--block-press) enabled:active:[transform:translateY(var(--press-depth))] " +
-  "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-field-ink-subtle disabled:shadow-[inset_0_0_0_1px_var(--field-line)] " +
+  "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border";
 
 /* Small solid triangles, the way a hardware key is marked. They draw in the key's ink. */
@@ -97,17 +97,16 @@ function Key({ up, onPress, disabled }: { up?: boolean; onPress: () => void; dis
   );
 }
 
-/** Device, the trigger: an LCD readout with a pair of step keys at its end. */
+/** Device, the trigger: crisp Geist field with tactile step keys at its end. */
 export function SelectDeviceTrigger({ root, size, className, invalid, disabled, selected, placeholder, step }: SelectTriggerBodyProps) {
   return (
     <div
       data-body="device"
       data-invalid={invalid ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
-      data-part="well"
       className={[glass, sizes[size], className].join(" ")}
     >
-      <SelectPrimitive.Trigger {...root} data-part="lcd" className={[readout, pads[size]].join(" ")} style={stepped}>
+      <SelectPrimitive.Trigger {...root} className={[readout, pads[size]].join(" ")} style={stepped}>
         <span className="min-w-0 flex-1 truncate">
           <SelectPrimitive.Value placeholder={placeholder}>{selected}</SelectPrimitive.Value>
         </span>
@@ -120,22 +119,21 @@ export function SelectDeviceTrigger({ root, size, className, invalid, disabled, 
   );
 }
 
-/** Device, the list: a screen of LCD glass. Its highlight is the rows' own tint, with no glide. */
+/** Device, the list: crisp surface + 1px hairline + float shadow with cobalt selection bar. */
 export function SelectDeviceList({ root, glide, children }: SelectListBodyProps) {
   return (
     <motion.div
       {...root}
       data-body="device"
-      data-part="lcd"
       className={
         "group/list relative z-50 max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) " +
-        "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) rounded-control bg-field font-field text-field-ink outline-none " +
-        "shadow-[var(--field-shade),var(--shadow-float)] forced-colors:border"
+        "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) rounded-surface bg-cut text-fg outline-none " +
+        "border border-line shadow-float forced-colors:border"
       }
     >
       <SelectPrimitive.Viewport
         ref={glide.ref}
-        className="rounded-control p-1 overscroll-contain [scrollbar-color:var(--field-line)_transparent]! [scrollbar-width:thin]!"
+        className="rounded-surface p-1 overscroll-contain [scrollbar-color:var(--line-strong)_transparent]! [scrollbar-width:thin]!"
       >
         {children}
       </SelectPrimitive.Viewport>
@@ -144,16 +142,16 @@ export function SelectDeviceList({ root, glide, children }: SelectListBodyProps)
 }
 
 const row =
-  "relative flex h-control-md w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-[calc(var(--radius-control)-4px)] px-3 text-small outline-none " +
+  "relative flex h-control-md w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-control px-3 text-small outline-none " +
   "[-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-litt " +
-  "text-field-ink-subtle data-[state=checked]:text-field-ink " +
+  "text-fg-muted data-[state=checked]:text-fg data-[state=checked]:font-title " +
   "group-data-[quiet=false]/list:data-[highlighted]:text-select-ink group-data-[quiet=false]/list:data-[highlighted]:bg-select " +
   "forced-colors:group-data-[quiet=false]/list:data-[highlighted]:[forced-color-adjust:none] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:bg-[Highlight] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:text-[HighlightText] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:**:text-[HighlightText] " +
   "data-[disabled]:pointer-events-none data-[disabled]:opacity-40 " +
-  "pointer-coarse:active:bg-[color-mix(in_oklab,var(--field-ink)_16%,transparent)] pointer-coarse:active:text-field-ink";
+  "pointer-coarse:active:bg-surface-2 pointer-coarse:active:text-fg";
 
-const unlit = "size-1.5 rounded-pill bg-field-line forced-colors:border forced-colors:bg-transparent";
+const unlit = "size-1.5 rounded-pill bg-line-strong forced-colors:border forced-colors:bg-transparent";
 const lit = "size-1.5 rounded-pill bg-current forced-colors:bg-[Highlight]";
 
 /** Device, a row: a lamp at its start, lit on the current option, and the word in the mono. */

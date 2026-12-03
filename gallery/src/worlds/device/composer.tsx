@@ -29,28 +29,27 @@ const steps: CSSProperties = {
   transitionTimingFunction: `${STEPS}, ${STEPS}, ${STEPS}, ${STEPS}`,
 };
 
-/* The bezel carries the box's state; the text area inside is what takes focus. */
 const BEZEL =
-  "group/box relative flex flex-col overflow-hidden rounded-surface bg-tray p-0.5 shadow-(--tray-shade) " +
-  "has-[textarea:focus-visible]:shadow-[var(--tray-shade),var(--focus-ring)] " +
-  "data-[dragging]:shadow-[var(--tray-shade),0_0_0_2px_var(--focus)] " +
-  "data-[disabled]:bg-surface-2 data-[disabled]:shadow-[inset_0_0_0_1px_var(--line)] " +
+  "group/box relative flex flex-col overflow-hidden rounded-surface bg-cut border border-line " +
+  "has-[textarea:focus-visible]:border-line-strong has-[textarea:focus-visible]:shadow-(--focus-ring) " +
+  "data-[dragging]:shadow-[0_0_0_2px_var(--focus)] " +
+  "data-[disabled]:bg-surface-2 " +
   "forced-colors:border forced-colors:has-[textarea:focus-visible]:outline-2 forced-colors:has-[textarea:focus-visible]:outline-solid forced-colors:has-[textarea:focus-visible]:outline-offset-2";
 
 const GLASS =
-  "relative flex flex-col rounded-[calc(var(--radius-surface)-2px)] bg-field font-field font-normal text-field-ink shadow-(--field-shade) " +
-  "group-data-[disabled]/box:bg-transparent group-data-[disabled]/box:shadow-none forced-colors:border";
+  "relative flex flex-col bg-transparent font-normal text-fg " +
+  "group-data-[disabled]/box:bg-transparent forced-colors:border";
 
 const AREA =
-  "block w-full min-w-0 resize-none overflow-y-hidden bg-transparent pr-control-pad-md pl-1 py-3 font-field font-normal text-body text-field-ink " +
-  "outline-none placeholder:text-field-ink-subtle pointer-coarse:text-(length:--control-text-lg) " +
+  "block w-full min-w-0 resize-none overflow-y-hidden bg-transparent px-control-pad-md py-3 font-normal text-body text-fg " +
+  "outline-none placeholder:text-fg-subtle pointer-coarse:text-(length:--control-text-lg) " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled";
 
 const DROP =
-  "pointer-events-none absolute inset-0 bg-field font-field pr-control-pad-md pl-1 py-3 text-body text-field-ink-subtle " +
+  "pointer-events-none absolute inset-0 bg-cut px-control-pad-md py-3 text-body text-fg-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) opacity-0 group-data-[dragging]/box:opacity-100";
 
-/** Device, the composer: a prompt line on LCD glass in a bezel, a row of keys under it. */
+/** Device, the composer: crisp surface + 1px hairline with tactile hardware keys below. */
 export function ComposerDeviceBody({ className, disabled, dragging, big, suggestions, drop, chips, label, areaId, area, attach, tools, count, send, hint, status, coarse }: ComposerBodyProps) {
   const grow = "pointer-coarse:h-control-md max-sm:h-control-md";
   const size = big ? "md" : "sm";
@@ -60,27 +59,22 @@ export function ComposerDeviceBody({ className, disabled, dragging, big, suggest
 
       <div data-dragging={dragging ? "" : undefined} data-disabled={disabled ? "" : undefined} className={BEZEL} style={steps} {...drop}>
         <div className={GLASS}>
-          <ul role="list" aria-label="Attached files" className={"hidden flex-wrap has-[li]:flex has-[li]:px-1.5 has-[li]:pt-1.5 " + (coarse ? "gap-3" : "gap-2")}>
+          <ul role="list" aria-label="Attached files" className={"hidden flex-wrap has-[li]:flex has-[li]:px-2.5 has-[li]:pt-2.5 " + (coarse ? "gap-3" : "gap-2")}>
             <AnimatePresence initial={false}>{chips}</AnimatePresence>
           </ul>
 
-          <div className="flex items-start">
-            <span aria-hidden="true" className="shrink-0 select-none py-3 pl-control-pad-md text-body text-field-ink-subtle pointer-coarse:text-(length:--control-text-lg)">
-              &gt;
+          <div className="relative min-w-0 flex-1">
+            <label htmlFor={areaId} className="sr-only">
+              {label}
+            </label>
+            <textarea id={areaId} rows={1} className={AREA} {...area} />
+            <span aria-hidden="true" className={DROP} style={steps}>
+              Drop to attach
             </span>
-            <div className="relative min-w-0 flex-1">
-              <label htmlFor={areaId} className="sr-only">
-                {label}
-              </label>
-              <textarea id={areaId} rows={1} className={AREA} {...area} />
-              <span aria-hidden="true" className={DROP} style={steps}>
-                Drop to attach
-              </span>
-            </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 p-1.5">
+        <div className="flex items-center gap-2 border-t border-line bg-surface-1/60 px-2.5 py-2">
           {attach && (
             <>
               {attach.picker}
@@ -93,15 +87,8 @@ export function ComposerDeviceBody({ className, disabled, dragging, big, suggest
             <span
               id={count.id}
               style={steps}
-              className="flex shrink-0 items-center gap-1.5 rounded-control bg-field px-2 py-1 font-field text-caption font-normal tabular-nums text-field-ink shadow-(--field-shade) forced-colors:border"
+              className={"flex shrink-0 items-center gap-1.5 px-1.5 text-caption font-normal tabular-nums " + (count.full ? "text-danger" : "text-fg-subtle")}
             >
-              <span
-                aria-hidden="true"
-                className={
-                  "size-1.5 shrink-0 rounded-pill " +
-                  (count.full ? "bg-danger shadow-[0_0_6px_var(--danger)] forced-colors:bg-[Highlight]" : "shadow-[inset_0_0_0_1px_var(--field-ink-subtle)] forced-colors:border")
-                }
-              />
               <span className="sr-only">Characters used: </span>
               {count.used} / {count.max}
             </span>
@@ -122,8 +109,8 @@ export function ComposerDeviceBody({ className, disabled, dragging, big, suggest
       </div>
 
       {hint && (
-        <p id={hint.id} className="flex max-w-full font-field text-caption">
-          <span className="w-fit max-w-full rounded-surface bg-field px-2.5 py-1 text-field-ink-subtle shadow-(--field-shade) forced-colors:border">{hint.content}</span>
+        <p id={hint.id} className="text-caption font-normal text-fg-subtle">
+          {hint.content}
         </p>
       )}
 
@@ -133,30 +120,23 @@ export function ComposerDeviceBody({ className, disabled, dragging, big, suggest
 }
 
 const REMOVE =
-  "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-field " +
-  "hover:bg-field hover:text-field-ink " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-field " +
+  "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle " +
+  "hover:bg-surface-2 hover:text-fg " +
+  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
   "pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 forced-colors:border";
 
-/** Device, the chip: a lit cell (inverse video, a lit lamp) while it can be removed, a dark cell with a dim lamp when it cannot. */
+/** Device, the file chip: crisp hairline chip in Geist. */
 export function FileChipDeviceBody({ name, sizeText, uploading, percent, onRemove, coarse, className }: FileChipBodyProps) {
   return (
     <span
       data-body="device"
       style={steps}
       className={[
-        "inline-flex h-8 max-w-full min-w-0 items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] pl-2.5 font-field font-normal forced-colors:border",
-        onRemove ? "bg-field-ink pr-1 text-field" : "bg-field pr-2.5 text-field-ink shadow-(--field-shade)",
+        "inline-flex h-8 max-w-full min-w-0 items-center gap-2 rounded-control border border-line bg-surface-1 pl-2.5 font-normal text-fg forced-colors:border",
+        onRemove ? "pr-1" : "pr-2.5",
         className,
       ].join(" ")}
     >
-      <span
-        aria-hidden="true"
-        className={
-          "size-1.5 shrink-0 rounded-pill " +
-          (onRemove ? "bg-field shadow-[0_0_6px_var(--field)] forced-colors:bg-[Highlight]" : "shadow-[inset_0_0_0_1px_var(--field-ink-subtle)] forced-colors:border")
-        }
-      />
       <span className="min-w-0 truncate text-caption">{name}</span>
       {uploading ? (
         <>

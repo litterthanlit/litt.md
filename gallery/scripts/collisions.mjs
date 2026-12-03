@@ -409,12 +409,10 @@ function elementReader(program) {
    by that order: the class joined on for the narrower case happens to sort last. Two are not, and say so: the class
    joined on is the one that loses, so it does nothing. */
 const KNOWN = [
-  { file: "src/components/agent-indicator.tsx", wins: "rounded-surface", loses: "rounded-control", sites: 1, why: "the reel's window joins the surface radius onto the LCD's own control radius" },
   { file: "src/components/agent-indicator.tsx", wins: "flex", loses: "block", sites: 1, why: "the empty layer writes block before the LCD's flex, and block does nothing" },
   { file: "src/worlds/device/card-picker.tsx", wins: "forced-colors:border-2", loses: "forced-colors:border", sites: 1, why: "a latched plate joins its 2px forced-colors border onto the 1px every plate has" },
   { file: "src/worlds/device/input.tsx", wins: "font-mono", loses: "font-field", sites: 2, why: "mono joins font-mono onto the glass's font-field" },
   { file: "src/worlds/device/legend.tsx", wins: "forced-colors:border-2", loses: "forced-colors:border", sites: 2, why: "a shown key joins its 2px forced-colors border onto the 1px every key has" },
-  { file: "src/worlds/device/number-field.tsx", wins: "shadow-[inset_0_0_0_1px_var(--danger),var(--tray-shade)]", loses: "shadow-(--tray-shade)", sites: 1, why: "an error joins the danger line onto the well's shade" },
   { file: "src/worlds/device/option-picker.tsx", wins: "forced-colors:border-2", loses: "forced-colors:border", sites: 1, why: "the chosen key joins its 2px forced-colors border onto the 1px every key has" },
   { file: "src/worlds/device/switch.tsx", wins: "bg-surface-2", loses: "bg-block", sites: 1, why: "disabled joins the flat key's fill onto the standing key's" },
   { file: "src/worlds/device/switch.tsx", wins: "shadow-[inset_0_0_0_1px_var(--line)]", loses: "shadow-(--key-lift)", sites: 1, why: "disabled joins the flat key's line onto the standing key's lift" },

@@ -21,48 +21,40 @@ import type { TableDress } from "@/components/table";
 
 export const tableDeviceDress: TableDress = {
   region:
-    "rounded-surface border border-transparent bg-field bg-clip-padding shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)] forced-colors:border-[CanvasText]",
-  head: "border-b border-field-line bg-block text-caption font-label litt-legend",
+    "rounded-surface border border-line bg-cut bg-clip-padding forced-colors:border-[CanvasText]",
+  head: "border-b border-line bg-surface-1 text-caption font-title text-fg-subtle",
   selectHead: "",
   row:
     "group/row transition-[background-color] duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent] " +
-    "hover:bg-[color-mix(in_oklab,var(--field-ink)_10%,var(--field))] has-[:focus-visible]:bg-[color-mix(in_oklab,var(--field-ink)_10%,var(--field))] " +
-    "pointer-coarse:active:bg-[color-mix(in_oklab,var(--field-ink)_16%,var(--field))] " +
-    "data-selected:bg-[color-mix(in_oklab,var(--field-ink)_16%,var(--field))]",
-  cell:
-    "border-b border-[color-mix(in_oklab,var(--field-ink)_12%,transparent)] font-field " +
-    "first:relative first:before:absolute first:before:inset-y-0 first:before:start-1 first:before:my-auto first:before:size-1.5 first:before:rounded-pill first:before:bg-[color-mix(in_oklab,var(--field-ink)_28%,transparent)] " +
-    "group-hover/row:first:before:bg-field-ink group-hover/row:first:before:shadow-[0_0_6px_var(--field-ink)] " +
-    "group-has-[:focus-visible]/row:first:before:bg-field-ink group-has-[:focus-visible]/row:first:before:shadow-[0_0_6px_var(--field-ink)] " +
-    "group-data-selected/row:first:before:bg-field-ink group-data-selected/row:first:before:shadow-[0_0_6px_var(--field-ink)] " +
-    "pointer-coarse:group-active/row:first:before:bg-field-ink pointer-coarse:group-active/row:first:before:shadow-[0_0_6px_var(--field-ink)] " +
-    "forced-colors:first:before:[forced-color-adjust:none] forced-colors:first:before:border forced-colors:first:before:border-[CanvasText] forced-colors:first:before:bg-transparent " +
-    "forced-colors:group-hover/row:first:before:bg-[Highlight] forced-colors:group-has-[:focus-visible]/row:first:before:bg-[Highlight] forced-colors:group-data-selected/row:first:before:bg-[Highlight]",
-  primary: "text-field-ink",
-  secondary: "text-field-ink-subtle group-data-selected/row:text-field-ink pointer-coarse:group-active/row:text-field-ink",
-  skeleton: "border-b border-[color-mix(in_oklab,var(--field-ink)_12%,transparent)]",
-  bar: "rounded-control bg-[color-mix(in_oklab,var(--field-ink)_14%,transparent)]",
-  error: "border-b border-[color-mix(in_oklab,var(--field-ink)_12%,transparent)] font-field",
-  alert: "text-field-ink-subtle",
+    "hover:bg-surface-1 has-[:focus-visible]:bg-surface-1 " +
+    "pointer-coarse:active:bg-surface-2 " +
+    "data-selected:bg-surface-2",
+  cell: "border-b border-line",
+  primary: "text-fg font-title",
+  secondary: "text-fg-muted group-data-selected/row:text-fg pointer-coarse:group-active/row:text-fg",
+  skeleton: "border-b border-line",
+  bar: "rounded-control bg-surface-2",
+  error: "border-b border-line",
+  alert: "text-fg-muted",
   retry: "secondary",
-  empty: "font-field text-field-ink-subtle",
+  empty: "text-fg-subtle",
   sticky1: [
     "[&_tr>*:first-child]:sticky [&_tr>*:first-child]:start-0",
-    "[&_thead_tr>*:first-child]:z-20 [&_tbody_tr>*:first-child]:z-1 [&_tbody_tr>*:first-child]:bg-field",
+    "[&_thead_tr>*:first-child]:z-20 [&_tbody_tr>*:first-child]:z-1 [&_tbody_tr>*:first-child]:bg-cut",
     "[&_tbody_tr>*:first-child]:transition-[background-color] [&_tbody_tr>*:first-child]:duration-(--dur-instant) [&_tbody_tr>*:first-child]:ease-litt",
-    "[&_tbody_tr:hover>*:first-child]:bg-[color-mix(in_oklab,var(--field-ink)_10%,var(--field))]",
-    "[&_tbody_tr[data-selected]>*:first-child]:bg-[color-mix(in_oklab,var(--field-ink)_16%,var(--field))]",
+    "[&_tbody_tr:hover>*:first-child]:bg-surface-1",
+    "[&_tbody_tr[data-selected]>*:first-child]:bg-surface-2",
     "[&_tr>*:first-child]:after:pointer-events-none [&_tr>*:first-child]:after:absolute [&_tr>*:first-child]:after:inset-y-0 [&_tr>*:first-child]:after:end-0",
-    "[&_tr>*:first-child]:after:w-px [&_tr>*:first-child]:after:bg-field-line [&_tr>*:first-child]:after:opacity-0 data-scrolled:[&_tr>*:first-child]:after:opacity-100",
+    "[&_tr>*:first-child]:after:w-px [&_tr>*:first-child]:after:bg-line [&_tr>*:first-child]:after:opacity-0 data-scrolled:[&_tr>*:first-child]:after:opacity-100",
   ].join(" "),
   sticky2: [
     "[&_tr>*:nth-child(-n+2)]:sticky [&_tr>*:first-child]:start-0 [&_tr>*:nth-child(2)]:start-(--sticky-2)",
-    "[&_thead_tr>*:nth-child(-n+2)]:z-20 [&_tbody_tr>*:nth-child(-n+2)]:z-1 [&_tbody_tr>*:nth-child(-n+2)]:bg-field",
+    "[&_thead_tr>*:nth-child(-n+2)]:z-20 [&_tbody_tr>*:nth-child(-n+2)]:z-1 [&_tbody_tr>*:nth-child(-n+2)]:bg-cut",
     "[&_tbody_tr>*:nth-child(-n+2)]:transition-[background-color] [&_tbody_tr>*:nth-child(-n+2)]:duration-(--dur-instant) [&_tbody_tr>*:nth-child(-n+2)]:ease-litt",
-    "[&_tbody_tr:hover>*:nth-child(-n+2)]:bg-[color-mix(in_oklab,var(--field-ink)_10%,var(--field))]",
-    "[&_tbody_tr[data-selected]>*:nth-child(-n+2)]:bg-[color-mix(in_oklab,var(--field-ink)_16%,var(--field))]",
+    "[&_tbody_tr:hover>*:nth-child(-n+2)]:bg-surface-1",
+    "[&_tbody_tr[data-selected]>*:nth-child(-n+2)]:bg-surface-2",
     "[&_tr>*:nth-child(2)]:after:pointer-events-none [&_tr>*:nth-child(2)]:after:absolute [&_tr>*:nth-child(2)]:after:inset-y-0 [&_tr>*:nth-child(2)]:after:end-0",
-    "[&_tr>*:nth-child(2)]:after:w-px [&_tr>*:nth-child(2)]:after:bg-field-line [&_tr>*:nth-child(2)]:after:opacity-0 data-scrolled:[&_tr>*:nth-child(2)]:after:opacity-100",
+    "[&_tr>*:nth-child(2)]:after:w-px [&_tr>*:nth-child(2)]:after:bg-line [&_tr>*:nth-child(2)]:after:opacity-0 data-scrolled:[&_tr>*:nth-child(2)]:after:opacity-100",
   ].join(" "),
   travels: false,
 };

@@ -69,7 +69,7 @@ export function SegmentedDeviceBody({ legend, showLegend, name, value, options, 
               <span
                 style={flip}
                 className={
-                  "relative mb-0.5 flex items-center justify-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] font-field font-title forced-colors:border " +
+                  "relative mb-0.5 flex items-center justify-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] font-title forced-colors:border " +
                   look.key +
                   (off
                     ? " bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"

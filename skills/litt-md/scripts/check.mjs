@@ -290,7 +290,7 @@ const withSlots = (map) => {
       if (!/^#[0-9a-f]{6}$/i.test(map.get(`--data-${h}${tone}`) || "") && map.has(`--data-${from}${tone}`)) map.set(`--data-${h}${tone}`, map.get(`--data-${from}${tone}`));
   return map;
 };
-const THEMES = [["light", light], ["dark", dark], ["flat light", flatOf("light", light)], ["flat dark", flatOf("dark", dark)], ["device light", deviceOf(light)], ["device dark", deviceOf(dark)], ["device screen", screenOf(light)], ["plain light", plainOf(light)], ["plain dark", plainOf(dark)], ["rack light", rackOf(light)], ["rack dark", rackOf(dark)], ["heat light", heatOf(light)], ["heat dark", heatOf(dark)]].map(([t, m]) => [t, t.startsWith("flat") ? m : withSlots(new Map(m))]);
+const THEMES = [["light", light], ["dark", dark], ["flat light", flatOf("light", light)], ["flat dark", flatOf("dark", dark)], ["device light", deviceOf(light)], ["device dark", deviceOf(dark)], ["device screen light", screenOf(light)], ["device screen dark", screenOf(dark)], ["plain light", plainOf(light)], ["plain dark", plainOf(dark)], ["rack light", rackOf(light)], ["rack dark", rackOf(dark)], ["heat light", heatOf(light)], ["heat dark", heatOf(dark)]].map(([t, m]) => [t, t.startsWith("flat") ? m : withSlots(new Map(m))]);
 const pairs = [
   // [foreground, backgrounds, minimum, note]
   ["--fg", ["--canvas", "--well", "--surface-1", "--surface-2", "--surface-3", "--block"], 4.5, "text"],
@@ -323,10 +323,8 @@ let contrastChecks = 0;
 for (const [theme, map] of THEMES) {
   for (const [fgName, bgs, min, note] of pairs) {
     for (const bgName of bgs) {
-      /* Device's fill is one bright orange on the body and on its screens (v1.13), with dark words that pass 4.5:1 above;
-         on the light aluminium it is a key whose words and rim carry it, so its 3:1 against the page is not asked.
-         check 13 holds it to the screens' orange, and its focus ring keeps the deep orange's pairs (a link is the ink, check 12). */
-      if (theme === "device light" && fgName === "--accent" && min === 3) continue;
+      /* Device's orange is strictly a hardware hold/wait lamp beside its word (never a filled button on light), so its 3:1 fill against light grounds is not asked. */
+      if ((theme === "device light" || theme === "device screen light") && fgName === "--accent" && min === 3) continue;
       /* Rack's yellow is the light of a key that is on, always inside the key's 1px outline; check 15 holds that
          outline to 3:1 on the light body and panels, so the fill's own 3:1 there is not asked. */
       if (theme === "rack light" && fgName === "--accent" && min === 3) continue;
@@ -843,7 +841,7 @@ else {
   for (const n of DEVICE_HUES) if (dev.get(n) !== `var(${devName(n)})` && !(n === "--focus-pink" && dev.get(n) === "var(--device-accent-pink)")) devFails.push(`the device block maps ${n} to ${dev.get(n) ?? "nothing"}`);
   for (const [k, v] of dev) if (/(^|[\s,(])none($|[\s,)])/.test(v)) devFails.push(`device: ${k} is "${v}" (an empty shadow is 0 0 0 0 transparent)`);
   if (dev.get("--press-depth") !== "2px") devFails.push(`device: --press-depth is ${dev.get("--press-depth") ?? "unset"}, must be 2px (a key's travel)`);
-  if (dev.get("--field-font") !== "var(--font-mono)") devFails.push("device: --field-font must be var(--font-mono), the glass's type");
+  if (dev.get("--field-font") !== "var(--font-sans)") devFails.push("device: --field-font must be var(--font-sans), all Geist across UI and readouts");
   const ring = dev.get("--focus-ring") || "";
   if (!/var\(--focus\)/.test(ring) || /#|rgb/.test(ring)) devFails.push(`device: --focus-ring must restate the ring with var(--focus) (is "${ring}")`);
   for (const h of ["blue", "amber", "teal", "violet", "rose"])
@@ -869,7 +867,7 @@ for (const [theme, map] of [["light", light], ["dark", dark]]) {
     if (r < min) devFails.push(`${theme}: ${devName(f)} on ${devName(b)} is ${r.toFixed(2)}:1, needs ${min}:1 (${note})`);
   }
 }
-// The screens: panels and overlays on a Device map every screen token, the same in every theme.
+// The screens: panels and overlays on a Device map every screen token, theme-native in light and dark.
 {
   const re = /\[data-material="device"\] :is\(\.litt-raised, \.litt-glass\) \{/;
   if (css.search(re) < 0) devFails.push('tokens.css has no [data-material="device"] :is(.litt-raised, .litt-glass) block, the screens');
@@ -877,9 +875,8 @@ for (const [theme, map] of [["light", light], ["dark", dark]]) {
     const scr = decls(block(re));
     const names = [...light.keys()].filter((k) => k.startsWith("--device-screen-"));
     for (const k of names) if (scr.get(`--${k.slice(16)}`) !== `var(${k})`) devFails.push(`the screen block maps --${k.slice(16)} to ${scr.get(`--${k.slice(16)}`) ?? "nothing"}`);
-    for (const k of names) if (light.get(k) !== dark.get(k)) devFails.push(`${k} differs between the themes; a screen is the same in each`);
   }
-  if ((decls(block(devRe)).get("--font-sans") || "") !== "var(--font-choice, var(--font-mono))") devFails.push("device: --font-sans must be var(--font-choice, var(--font-mono)), Device's full mono unless a face is chosen");
+  if ((decls(block(devRe)).get("--font-sans") || "") !== 'var(--font-choice, "Geist", "Geist Sans", "Helvetica Neue", Helvetica, Arial, sans-serif)') devFails.push('device: --font-sans must be var(--font-choice, "Geist", "Geist Sans", "Helvetica Neue", Helvetica, Arial, sans-serif), all Geist across UI');
 }
 /* The recorder (plans/018; Nick, 2026-11-16): its dial in the opposite finish reads, its signal red is seen on the body
    and on a plate, the device block maps every one, and the object's corners stay soft, not round: at most 32px. */
@@ -1014,7 +1011,7 @@ console.log("Worlds (each world's own accent and face)");
     worldFails.push("tailwind.css: [data-theme], [data-material] must set font-family: var(--font-sans), so a nested world takes its face");
   for (const n of ["accent", "accent-hover", "accent-fg"])
     if (rawLight.get(`--device-${n}`) !== rawLight.get(`--device-screen-${n}`)) worldFails.push(`device light: --device-${n} is ${rawLight.get(`--device-${n}`)}, not the screens' ${rawLight.get(`--device-screen-${n}`)} (one orange, v1.13)`);
-  worldFails.length ? worldFails.forEach(fail) : ok("Press is Blue 4 in Helvetica Neue, Flat the ink in Geist, Device orange in the mono, Rack yellow in Inter, Heat amber in Saira; Blue 4 and pink restated after Flat, a chosen face wins");
+  worldFails.length ? worldFails.forEach(fail) : ok("Press is Blue 4 in Helvetica Neue, Flat the ink in Geist, Device orange in Geist + Geist Mono glass, Rack yellow in Inter, Heat amber in Saira; Blue 4 and pink restated after Flat, a chosen face wins");
 }
 
 // 15. Rack ----------------------------------------------------------------

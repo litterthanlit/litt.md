@@ -140,27 +140,27 @@ export const MATERIALS: readonly MaterialInfo[] = [
   {
     id: "device",
     name: "Device",
-    note: "Keys in wells on an aluminium plate, LCD glass behind a bezel, every word in the mono, orange only in a lamp",
+    note: "Crisp light and dark grounds with quiet panels, tactile 2px keys, recessed hardware wells, smoked mini-LCD instruments, and All Geist typography (Geist Mono for code)",
     attribute: "device",
     ownAccent: null,
     accentName: "Monochrome with orange lamps",
-    face: "Geist Mono",
-    tagline: "Hardware. Keys, wells and LCD glass, every word in the mono.",
+    face: "Geist",
+    tagline: "Hardware. Clean surfaces, All Geist, tactile keys, and the Slab.",
     audience: "Agents, terminals and tools.",
-    object: "recorder",
-    line: "Keys and glass, for agents, terminals and tools",
+    object: "slab",
+    line: "Keys, wells and pale glass, for agents, terminals and tools",
     hero: "agent",
     foundations: {
-      color: "Monochrome: the aluminium's greys and the ink, and the primary key is the ink key. Four signals, each meaning one thing: red for REC, the playhead and a fault; orange for a hand on it, as a lamp beside its word and the focus ring, never a key's fill, a link or any text; one blue for a selection on the glass. No data hues: a chart is the glass's ink at three levels.",
-      type: "Geist Mono for every word, in the three role weights. 12px labels are engraved capitals.",
-      light: "Hardware: plate, then well, then part. Every part, and every stage it stands on, starts from an aluminium plate lit on its top edge; wells are pressed into it; keys on a 2px skirt sink the whole 2px. Glass is only the LCD and the screen, each in a black bezel.",
-      shape: "Its own radii, in em of the part that wears them: plate 1.25, well 1.05, key 0.7 and chip 0.4, each the one outside it less its inset. Lamps, caps and the dial are round.",
+      color: "Monochrome: crisp #fafafa and #0a0a0a grounds with clean #ffffff / #171717 everyday surfaces, quiet #f5f5f5 / #111111 panels, 1px hairlines, and ink primary keys. Three disciplined signals: cobalt blue for screen selection bars and focus rings; red for REC, playhead and danger; orange strictly for small hardware hold lamps, never a key's fill, a link or any text. No data hues: a chart is the ink at three levels.",
+      type: "All Geist across headings, copy, controls, shortcuts and hardware readouts, with Geist Mono reserved strictly for code blocks and diffs, in the three role weights. Engraved uppercase legends appear only under hardware wells.",
+      light: "Tactile contrast on quiet surfaces: everyday controls and overlays sit clean on 1px hairlines with zero black screen bezels, while 2px-skirt keys, recessed aluminium wells, smoked mini-LCD instruments, and the Slab's brushed-metal rim and continuous pale glass carry the physical weight.",
+      shape: "Concentric radii: controls 4px, surfaces 8px, wells and plates nested cleanly so rims and keys stay aligned. Lamps, caps and the click-wheel dial are round.",
       motion: "Things are mechanisms. A set switches on in place in steps, as a display's segments light; an overlay switches on where it stands. Nothing fades or travels.",
     },
     abilities: [
-      "LCD readouts: what you type and what the machine says sit in a well behind black glass, light ink in the mono.",
-      "Keys on a skirt: every button is a key that sinks its whole 2px when pressed.",
-      "Engraved labels: 12px labels are capitals cut into the body.",
+      "The Slab: one brushed-metal rim wrapping a continuous sheet of pale glass with printed-on-glass readouts, hairline tape, and an opposite-finish click wheel.",
+      "Keys on a skirt: tactile hardware keys that sink their whole 2px on press with Web Audio detents.",
+      "Smoked mini-LCD instruments: recessed wells for seven-segment counts, tape reels, and agent mechanisms, leaving everyday UI clean and readable.",
       "Mechanisms for an agent at work: segments, a tuner, meters, a dot matrix, step lights and tape reels, moving only while tokens arrive.",
     ],
   },
@@ -386,7 +386,7 @@ function edits(look: Look): string[] {
           ? `   Rack says the depth ladder as a software instrument: grey panels on a darker grey body, keys and wells in 1px outlines, square corners, five clip colours for what you make (each a fill you see: a pastel clip with a dark mark in light, a deep clip with a bright mark in dark), yellow as its own accent (only ever a fill, the light of a switch that is on), and Inter (load it at 400, 500 and 600). Never set it from an effect.`
           : material === "heat"
           ? `   Heat says the depth ladder as a street-racing front end: black slabs at night and bleached sepia paper by day, keys as flat dark cells in 1px outlines, nothing cast or sunk, square corners, amber as its own accent (the light of what is selected: its words at night, only a fill by day with links in the ink), motion that whips in from the side, and Saira (load it at 400, 500 and 600). Never set it from an effect.`
-          : `   Device says the depth ladder in hardware, plate, then well, then part: an aluminium plate under every part, wells pressed into it, keys on a 2px skirt that sink the whole 2px, glass only for the LCD and the screen, Device's own em radii (plate 1.25, well 1.05, key 0.7, chip 0.4), and every word in Geist Mono (load it at 400, 500 and 600). It is monochrome: the primary key is the ink key. Red is REC and a fault; orange is only a lamp beside its word and the focus ring, never a key's fill, a link or any text; one blue marks a selection on the glass; a chart is the ink at three levels, with no data hues. Never set it from an effect.`,
+          : `   Device says the depth ladder in hardware on crisp light and dark grounds: brushed-aluminium plates, recessed wells, keys on a 2px skirt that sink the whole 2px, smoked LCD glass behind a bezel, Device's own em radii (plate 1.25, well 1.05, key 0.7, chip 0.4), Geist for copy and controls, and Geist Mono for LCD glass and figures (load both at 400, 500 and 600). It is monochrome: the primary key is the ink key. Red is REC and a fault; orange is only a lamp beside its word and the focus ring, never a key's fill, a link or any text; one blue marks a selection on the glass; a chart is the ink at three levels, with no data hues. Never set it from an effect.`,
         `   An element that sets its own theme (class="dark", class="light" or data-theme) needs ${attr} too.`,
       ].join("\n"),
     );

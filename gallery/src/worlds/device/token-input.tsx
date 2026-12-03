@@ -29,46 +29,22 @@ const STEPS = "steps(3, end)";
 const steps: CSSProperties = { transitionProperty: "box-shadow", transitionDuration: "var(--dur-instant)", transitionTimingFunction: `${STEPS}` };
 const stepsKey: CSSProperties = { transitionProperty: "transform,box-shadow,color,background-color", transitionDuration: "var(--dur-instant)", transitionTimingFunction: `${STEPS}` };
 
-/* The bezel. It carries the field's state through :has and data, because the element inside is the one that takes focus. */
-const WELL =
-  "relative flex w-full min-w-0 cursor-text bg-tray p-1 shadow-(--tray-shade) " +
-  "has-[input:focus-visible]:shadow-[var(--tray-shade),var(--focus-ring)] " +
-  "data-[invalid]:shadow-[var(--tray-shade),0_0_0_2px_var(--danger)] " +
-  "data-[invalid]:has-[input:focus-visible]:shadow-[var(--tray-shade),0_0_0_2px_var(--danger),var(--focus-ring)] " +
-  "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:shadow-[inset_0_0_0_1px_var(--line)] " +
+/* The field shell: clean cut surface with a 1px hairline, cobalt focus ring, and danger outline on invalid. */
+const FIELD =
+  "relative flex w-full min-w-0 cursor-text items-center rounded-control border border-line bg-cut text-fg " +
+  "has-[input:focus-visible]:border-focus has-[input:focus-visible]:shadow-(--focus-ring) " +
+  "data-[invalid]:border-danger data-[invalid]:has-[input:focus-visible]:shadow-[0_0_0_1px_var(--danger),var(--focus-ring)] " +
+  "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:text-fg-disabled " +
   "forced-colors:border forced-colors:has-[input:focus-visible]:outline-2 forced-colors:has-[input:focus-visible]:outline-solid forced-colors:has-[input:focus-visible]:outline-offset-2";
 
-/* The well's corners: Device's well radius, in em of the field's type, so it carries the type size; the glass's are the same less the 4px of well. */
-const RADIUS = {
-  sm: "rounded-well text-small",
-  md: "rounded-well text-body",
-  lg: "rounded-well text-(length:--control-text-lg)",
-};
-const WELL_SIZE = {
-  sm: "min-h-control-sm pointer-coarse:min-h-control-md",
-  md: "min-h-control-md",
-  lg: "min-h-control-lg",
+const FIELD_SIZE = {
+  sm: "min-h-control-sm px-1.5 py-0.5 text-small pointer-coarse:min-h-control-md",
+  md: "min-h-control-md px-2 py-1.5 text-body",
+  lg: "min-h-control-lg px-3 py-2 text-(length:--control-text-lg)",
 };
 
-/* The glass, concentric with the well: its radius less the 4px of well. Its air plus a 24px row of cells fills the well. */
-const glassRadius = (_size: "sm" | "md" | "lg", _coarse: boolean): CSSProperties => ({ borderRadius: "calc(var(--radius-well) - 4px)" });
-const GLASS_SIZE = {
-  sm: "px-1 py-0",
-  md: "px-2 py-1.5",
-  lg: "px-4 py-3",
-};
-const TEXT_SIZE = {
-  sm: "text-small",
-  md: "text-body",
-  lg: "text-(length:--control-text-lg)",
-};
-const GLASS =
-  "flex min-w-0 flex-1 items-center bg-field [background-image:var(--lcd)] font-field text-field-ink shadow-(--field-shade) forced-colors:border " +
-  "data-[disabled]:bg-transparent data-[disabled]:[background-image:none] data-[disabled]:shadow-none";
-
-/* The cell sits 8px in from the glass's walls (4px at sm), the key 2px in from the cell's. */
-const CELL_RADIUS = "rounded-[max(calc(var(--radius-control)-4px),min(calc(var(--radius-control)-2px),2px))]";
-const KEY_RADIUS = CELL_RADIUS;
+const CELL_RADIUS = "rounded-control";
+const KEY_RADIUS = "rounded-[max(calc(var(--radius-control)-4px),min(calc(var(--radius-control)-2px),2px))]";
 
 const REMOVE =
   "relative grid size-5 shrink-0 cursor-pointer place-items-center select-none " + KEY_RADIUS + " bg-block text-fg shadow-(--key-lift) " +
@@ -92,9 +68,9 @@ const SKIN: TokenSkin = {
   Chip: ({ disabled, children }) => (
     <span
       className={
-        "inline-flex h-6 max-w-full min-w-0 items-center gap-1 whitespace-nowrap pr-0.5 pl-2 text-caption " +
+        "inline-flex h-6 max-w-full min-w-0 items-center gap-1 whitespace-nowrap border border-line pr-0.5 pl-2 text-caption " +
         CELL_RADIUS +
-        (disabled ? " bg-surface-3 text-fg-subtle" : " bg-field-ink text-field") +
+        (disabled ? " bg-surface-2 text-fg-disabled" : " bg-surface-1 text-fg") +
         " forced-colors:border"
       }
       style={stepsKey}
@@ -105,15 +81,15 @@ const SKIN: TokenSkin = {
   text: () => "min-w-0 truncate",
   remove: REMOVE,
   Cross,
-  more: "inline-flex h-6 shrink-0 cursor-default items-center px-2 text-caption text-field-ink-subtle",
+  more: "inline-flex h-6 shrink-0 cursor-default items-center px-2 text-caption tabular-nums text-fg-subtle",
 };
 
-/** Device, LCD glass in a bezel well, the tokens as lit cells with a key each. */
+/** Device: a clean surface field with a 1px hairline, crisp surface token chips, and a tactile remove key on each. */
 export function TokenInputDeviceBody({ size, invalid, disabled, className, label, labelId, inputId, note, noteId, field, list, input, hidden, said }: TokenInputBodyProps) {
-  const { coarse } = useDevice();
+  useDevice();
   return (
     <div data-body="device" className={"grid gap-2 " + className}>
-      <label id={labelId} htmlFor={inputId} data-part="lettering" className={"litt-legend text-caption font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
+      <label id={labelId} htmlFor={inputId} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
         {label}
       </label>
 
@@ -121,36 +97,25 @@ export function TokenInputDeviceBody({ size, invalid, disabled, className, label
         ref={field.ref}
         data-invalid={invalid ? "" : undefined}
         data-disabled={disabled ? "" : undefined}
-        data-part="well"
-        className={[WELL, RADIUS[size], WELL_SIZE[size]].join(" ")}
+        className={[FIELD, FIELD_SIZE[size], "pointer-coarse:text-(length:--control-text-lg)"].join(" ")}
         style={steps}
         onMouseDown={field.onMouseDown}
         onFocus={field.onFocus}
         onBlur={field.onBlur}
       >
-        <div data-part="lcd" data-disabled={disabled ? "" : undefined} style={glassRadius(size, coarse)} className={[GLASS,GLASS_SIZE[size], TEXT_SIZE[size], "pointer-coarse:text-(length:--control-text-lg)"].join(" ")}>
-          <div className="relative flex min-w-0 flex-1 flex-wrap items-center gap-1">
-            {list(SKIN)}
-            {input}
-          </div>
+        <div className="relative flex min-w-0 flex-1 flex-wrap items-center gap-1">
+          {list(SKIN)}
+          {input}
         </div>
         {hidden}
       </div>
 
       {note && (
-        <p id={noteId} className="flex max-w-full items-center gap-2 font-field text-caption">
-          {/* The error's lamp sits on the body beside the glass, clear of the glass's curve. */}
+        <p id={noteId} className={"flex max-w-full items-center gap-2 text-caption " + (invalid ? "text-danger" : "text-fg-subtle")}>
           {invalid && (
             <span aria-hidden="true" data-part="light" className="size-1.5 shrink-0 rounded-pill bg-signal shadow-[0_0_0.45em_var(--signal)] forced-colors:bg-[Highlight]" />
           )}
-          <span
-            className={
-              "w-fit max-w-full rounded-control bg-field px-2.5 py-1 shadow-(--field-shade) forced-colors:border " +
-              (invalid ? "text-field-ink" : "text-field-ink-subtle")
-            }
-          >
-            {note}
-          </span>
+          <span>{note}</span>
         </p>
       )}
 

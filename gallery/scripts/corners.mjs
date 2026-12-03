@@ -84,14 +84,7 @@ if (!shapes.length || shapes.some((r) => !SHAPES.includes(r))) { console.error(`
 
 /* Breaks the check knows about and has not fixed yet: each prints, and none fails the run, but one that no longer happens
    does, so the entry goes when the fix lands. Anything else that rubs a curve fails as usual. */
-const KNOWN = [
-  {
-    page: "rule-builder",
-    radius: 4,
-    what: /spans <div\.@container\.rounded-\[min\(var\(--radius-control\)/,
-    why: "under Device a condition row keeps the control radius while the Select and the Input inside it are Device's readout and glass in a well at its em radius (plans/024, phase 2), so the readout is rounder than the row it fills; fixing it means a Device body for the rule builder's row",
-  },
-];
+const KNOWN = [];
 /* A known break is the part's, in whichever world it shows (an address is #<world>/<part>). */
 const knownFor = (f) => KNOWN.find((k) => k.page === f.id.split("/").pop() && k.radius === f.radius && k.what.test(f.what));
 

@@ -370,12 +370,26 @@ function RecorderOpenDemo() {
   );
 }
 
-/* The same panel body, without the dialog. A solid surface: it is not floating here. */
+/* The same panel body, without the dialog: clean surface + 1px hairline + smoked LCD status pill. */
 function RecorderPanelDemo({ initialQuery = "" }: { initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
+  const [status, setStatus] = useState<{ text: string; detail?: string } | null>(null);
   return (
-    <div className="w-full min-w-0 max-w-140 rounded-surface bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]">
-      <CommandPanel groups={TAKE_GROUPS} query={query} onQueryChange={setQuery} onSelect={() => {}} initialSource="pointer" />
+    <div
+      data-part="screen"
+      className="w-full min-w-0 max-w-140 overflow-hidden rounded-surface border border-line bg-cut text-fg shadow-float forced-colors:border"
+    >
+      <CommandPanel
+        groups={TAKE_GROUPS}
+        query={query}
+        onQueryChange={(q) => {
+          setQuery(q);
+          setStatus(null);
+        }}
+        onSelect={(item) => setStatus({ text: "Ran", detail: item.label })}
+        status={status}
+        initialSource="pointer"
+      />
     </div>
   );
 }
@@ -514,9 +528,32 @@ function SiteTypingTile() {
   );
 }
 
+function RecorderPanelTile() {
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<{ text: string; detail?: string } | null>(null);
+  return (
+    <div
+      data-part="screen"
+      className="w-full min-w-0 max-w-md overflow-hidden rounded-surface border border-line bg-cut text-fg shadow-float [--cmd-list-max:10rem] forced-colors:border"
+    >
+      <CommandPanel
+        groups={TAKE_GROUPS}
+        query={query}
+        onQueryChange={(q) => {
+          setQuery(q);
+          setStatus(null);
+        }}
+        onSelect={(item) => setStatus({ text: "Ran", detail: item.label })}
+        status={status}
+        initialSource="pointer"
+      />
+    </div>
+  );
+}
+
 export default function CommandMenuPage() {
   return (
-    <Page meta={meta} docs={docs} study={study} tileByWorld={{ flat: <SiteTypingTile /> }}>
+    <Page meta={meta} docs={docs} study={study} tileByWorld={{ flat: <SiteTypingTile />, device: <RecorderPanelTile /> }}>
       <Stage
         title="Open it"
         tier="responsive"

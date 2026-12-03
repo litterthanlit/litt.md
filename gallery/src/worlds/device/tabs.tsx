@@ -55,7 +55,7 @@ export function TabsListDeviceBody({ variant, size, className, rootProps }: Tabs
 
 const base =
   "litt-target group/tab relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none " +
-  "font-title font-mono text-caption litt-legend [-webkit-tap-highlight-color:transparent] " +
+  "font-title text-small [-webkit-tap-highlight-color:transparent] " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 

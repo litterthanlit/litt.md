@@ -83,7 +83,7 @@ export function LegendDeviceBody({ label, items, lines, className, noteId, note,
             data-part="key"
             style={detent}
             className={
-              "litt-target relative inline-flex h-9.5 grow items-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] px-2.5 font-field font-title text-caption litt-legend " +
+              "litt-target relative inline-flex h-9.5 grow items-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] px-2.5 font-title text-caption litt-legend " +
               "whitespace-nowrap select-none [-webkit-tap-highlight-color:transparent] forced-colors:border " +
               "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
               (shown ? down + (last ? " cursor-default forced-colors:border-2" : " cursor-pointer forced-colors:border-2") : up + " cursor-pointer " + held)

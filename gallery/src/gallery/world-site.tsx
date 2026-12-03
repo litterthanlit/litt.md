@@ -183,11 +183,12 @@ export function WorldSite({ material }: { material: Material }) {
 
   const fullApp =
     (material === "flat" && here === "page" && (sub === "agent-workspace" || sub === "flat-analytics" || sub === "flat-settings")) ||
-    (material === "press" && here === "page" && sub === "press-agent-workspace");
+    (material === "press" && here === "page" && sub === "press-agent-workspace") ||
+    (material === "device" && here === "page" && sub === "device-agent-workspace");
 
   if (fullApp) {
     return (
-      <div data-world={material} className={"min-h-dvh w-full text-fg " + (material === "press" ? "bg-canvas" : "bg-surface-1")}>
+      <div data-world={material} className={"min-h-dvh w-full text-fg " + (material === "flat" ? "bg-surface-1" : "bg-canvas")}>
         <main ref={main} id="main" tabIndex={-1} className="min-h-dvh min-w-0 outline-none">
           <WorldContext.Provider value={material}>
             <SoundProvider muted={muted}>{body}</SoundProvider>

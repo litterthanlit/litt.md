@@ -38,6 +38,7 @@ export const SPACES: SpaceEntry[] = [
   { id: "flat-analytics", label: "Flat · Usage & analytics", world: "flat", route: "flat/flat-analytics", icon: "analytics" },
   { id: "flat-settings", label: "Flat · Studio settings", world: "flat", route: "flat/flat-settings", icon: "settings" },
   { id: "press-agent-workspace", label: "Press · Agent workspace", world: "press", route: "press/press-agent-workspace", icon: "workspace" },
+  { id: "device-agent-workspace", label: "Device · Agent console", world: "device", route: "device/device-agent-workspace", icon: "workspace" },
 ];
 
 const HEAT_STRIPES = "[background-image:repeating-linear-gradient(135deg,var(--surface-3)_0_6px,transparent_6px_12px)]";
@@ -94,7 +95,7 @@ function WorldSpecimenThumb({ world, dark }: { world: MaterialInfo; dark: boolea
   if (world.id === "device") {
     return (
       <div {...scope} aria-hidden="true" className="h-24 w-full [--radius-control:4px] [--radius-surface:8px]">
-        <div className={"flex h-full w-full flex-col justify-between overflow-hidden p-2.5 font-mono text-fg " + DEVICE_PLATE}>
+        <div className={"flex h-full w-full flex-col justify-between overflow-hidden p-2.5 font-sans text-fg " + DEVICE_PLATE}>
           <div className="flex items-center justify-between rounded-control bg-field px-2.5 py-1.5 outline-1 -outline-offset-1 outline-field-line">
             <span className="text-small font-title tracking-wider text-field-ink tabular-nums">00:24</span>
             <span className="flex items-center gap-1.5 text-caption text-field-ink-subtle">
@@ -555,12 +556,12 @@ export function SpaceTopNav({
   material,
   activeSpace,
 }: {
-  material: "flat" | "press";
-  activeSpace: "agent-workspace" | "flat-analytics" | "flat-settings" | "press-agent-workspace";
+  material: "flat" | "press" | "device";
+  activeSpace: "agent-workspace" | "flat-analytics" | "flat-settings" | "press-agent-workspace" | "device-agent-workspace";
 }) {
   const dark = useDark();
   const { setTheme } = useCustomize();
-  const worldName = material === "flat" ? "Flat" : "Press";
+  const worldName = material === "flat" ? "Flat" : material === "press" ? "Press" : "Device";
 
   return (
     <>
