@@ -106,6 +106,9 @@ function Tape({ takes, at, selector, pick, className }: Pick<PlayObjectBodyProps
     }
     selector.onKeyDown?.(e);
   };
+  const per = 6;
+  const totalBars = n * per;
+  const head = at === null ? -1 : (at + 0.5) * per;
   return (
     <div
       {...selector}
@@ -118,30 +121,41 @@ function Tape({ takes, at, selector, pick, className }: Pick<PlayObjectBodyProps
         className
       }
     >
-      {/* The baseline, printed on the body the full width. */}
+      {/* The full-width hairline printed straight into the glass. */}
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-line" />
-      <svg aria-hidden="true" viewBox={`0 0 ${n} 20`} preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 inset-y-3 h-[calc(100%-1.5rem)] w-full overflow-visible">
-        {takes.map((t, i) => {
-          const h = 2 + level(t.id) * 4;
-          return (
-            <line
-              key={t.id}
-              x1={i + 0.5}
-              x2={i + 0.5}
-              y1={10 - h}
-              y2={10 + h}
-              stroke="currentColor"
-              strokeWidth={1}
-              vectorEffect="non-scaling-stroke"
-              className={i === at ? "text-fg" : "text-fg opacity-40"}
-            />
-          );
-        })}
+      <svg aria-hidden="true" viewBox={`0 0 ${totalBars} 20`} preserveAspectRatio="none" className="pointer-events-none absolute inset-x-6 inset-y-2.5 h-[calc(100%-1.25rem)] w-[calc(100%-3rem)] overflow-visible">
+        {takes.map((t, i) =>
+          Array.from({ length: per }, (_, j) => {
+            const idx = i * per + j;
+            const env = level(`${t.id}:${j}`);
+            const edge = j === 0 || j === per - 1 ? 0.5 : 1;
+            const h = 1 + env * edge * 5.2;
+            const inked = head >= 0 && idx <= head;
+            return (
+              <line
+                key={`${t.id}-${j}`}
+                x1={idx + 0.5}
+                x2={idx + 0.5}
+                y1={10 - h}
+                y2={10 + h}
+                stroke="currentColor"
+                strokeWidth={1.35}
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                className={inked ? "text-fg" : "text-fg opacity-20"}
+              />
+            );
+          }),
+        )}
       </svg>
-      {/* The playhead, in the signal red, on the take showing: it switches where it stands. On Home there is none. */}
+      {/* The playhead, in signal red, on the take showing. On Home there is none. */}
       {at !== null && (
-        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-px -translate-x-1/2 bg-signal forced-colors:bg-[Highlight]" style={{ left: `${((at + 0.5) / n) * 100}%` }}>
-          <span className="absolute -left-0.5 top-0 size-1.5 rounded-pill bg-signal forced-colors:bg-[Highlight]" />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-1 w-[1.5px] -translate-x-1/2 bg-signal forced-colors:bg-[Highlight]"
+          style={{ left: `calc(1.5rem + (100% - 3rem) * ${(at + 0.5) / n})` }}
+        >
+          <span className="absolute -left-[2px] top-0 size-1.5 rounded-pill bg-signal forced-colors:bg-[Highlight]" />
         </span>
       )}
     </div>
@@ -162,7 +176,7 @@ function Readout({ readout, playing, compact = false, className }: Pick<PlayObje
         className
       }
     >
-      <span className={"min-w-0 truncate font-title text-fg " + (compact ? "text-body" : "text-h2")}>
+      <span className={"min-w-0 truncate font-title text-fg " + (compact ? "text-body" : "text-h1")}>
         {readout.title}
       </span>
       <span className="flex shrink-0 items-center gap-3 tabular-nums">
@@ -175,10 +189,10 @@ function Readout({ readout, playing, compact = false, className }: Pick<PlayObje
           }
         />
         <span className="flex items-baseline gap-1.5">
-          <span className={"leading-none font-title text-fg " + (compact ? "text-h3" : "text-display")}>
+          <span className={"leading-none font-title text-fg " + (compact ? "text-h3" : "text-figure")}>
             {now}
           </span>
-          <span className={"font-normal text-fg-subtle " + (compact ? "text-small" : "text-h3")}>/ {of}</span>
+          <span className={"font-normal text-fg-subtle " + (compact ? "text-small" : "text-h2")}>/ {of}</span>
         </span>
       </span>
     </div>
@@ -221,14 +235,14 @@ function Lettered({ word, children }: { word: string; children: ReactNode }) {
   return (
     <div className="grid shrink-0 justify-items-center gap-1">
       {children}
-      <span aria-hidden="true" data-part="lettering" className="select-none font-field text-caption text-fg-subtle">
+      <span aria-hidden="true" data-part="lettering" className="select-none text-caption text-fg-subtle">
         {word}
       </span>
     </div>
   );
 }
 
-/* ---------- Mute: a latching hardware key on the deck ---------- */
+/* ---------- Mute: a quiet glass control beside the dial ---------- */
 
 function RecorderMute({ compact = false, className = "" }: { compact?: boolean; className?: string }) {
   const [muted, setMuted] = useMuted();
@@ -243,11 +257,11 @@ function RecorderMute({ compact = false, className = "" }: { compact?: boolean; 
       data-part="key"
       style={STEP}
       className={
-        "grid cursor-pointer place-items-center bg-block text-fg shadow-(--key-lift) " +
-        "hover:bg-block-hover active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-        "aria-pressed:bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] aria-pressed:shadow-(--tray-shade) aria-pressed:[transform:translateY(var(--press-depth))] " +
+        "litt-target relative grid cursor-pointer place-items-center rounded-pill transition-colors duration-(--dur-instant) ease-litt " +
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border forced-colors:aria-pressed:border-[Highlight] " +
-        (compact ? "size-11 rounded-pill" : "size-10 rounded-[calc(var(--radius-control)-2px)]")
+        (compact
+          ? "size-11 bg-block text-fg shadow-(--key-lift) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] aria-pressed:shadow-(--tray-shade)"
+          : "size-9 border border-line bg-transparent text-fg-subtle hover:bg-surface-1 hover:text-fg aria-pressed:border-line-strong aria-pressed:bg-surface-2 aria-pressed:text-fg")
       }
     >
       <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-4">
@@ -256,18 +270,8 @@ function RecorderMute({ compact = false, className = "" }: { compact?: boolean; 
       </svg>
     </button>
   );
-  /* On a phone the key keeps its word too, printed under it as Play's is (plans/audits/device.md, finding 8). */
   if (compact) return <Lettered word="Mute">{button}</Lettered>;
-  return (
-    <div className={"grid justify-items-center gap-1.5 " + className}>
-      <span data-part="well" className="inline-flex rounded-control bg-tray px-0.5 pt-0.5 pb-1 shadow-(--tray-shade) forced-colors:border">
-        {button}
-      </span>
-      <span aria-hidden="true" data-part="lettering" className="select-none font-field text-caption text-fg-subtle">
-        Mute
-      </span>
-    </div>
-  );
+  return <div className={"grid place-items-center " + className}>{button}</div>;
 }
 
 /* ---------- the dial ---------- */
@@ -485,12 +489,12 @@ function DeviceBody({ takes, at, selector, pick, step, index, everything, turn, 
           at={at}
           selector={selector}
           pick={pick}
-          className="relative z-1 col-span-full row-start-2 mx-6 mt-2 h-10 [@media(max-height:52rem)]:mt-1 [@media(max-height:52rem)]:h-9"
+          className="relative z-1 col-span-full row-start-2 mt-2 h-10 [@media(max-height:52rem)]:mt-1 [@media(max-height:52rem)]:h-9"
         />
         <Readout
           readout={readout}
           playing={playing}
-          className="relative z-1 col-start-1 row-start-3 mt-3 mb-5 ml-7 w-full max-w-xl [@media(max-height:52rem)]:mt-1 [@media(max-height:52rem)]:mb-3"
+          className="relative z-1 col-start-1 row-start-3 mt-3 mb-5 pl-8 [@media(max-height:52rem)]:mt-1 [@media(max-height:52rem)]:mb-3"
         />
         <Dial
           at={at}
@@ -500,7 +504,7 @@ function DeviceBody({ takes, at, selector, pick, step, index, everything, turn, 
           everything={everything}
           turn={turn}
           play={play}
-          className="relative z-1 col-start-3 row-start-3 mt-3 mr-7 mb-5 [@media(max-height:52rem)]:mt-1 [@media(max-height:52rem)]:mb-3"
+          className="relative z-1 col-start-3 row-start-3 mt-3 mr-8 mb-5 [@media(max-height:52rem)]:mt-1 [@media(max-height:52rem)]:mb-3"
         />
         <div data-slab-screen="" className="relative z-1 col-span-full row-start-1 flex">
           {screen}
@@ -518,12 +522,12 @@ function DeviceBody({ takes, at, selector, pick, step, index, everything, turn, 
    stands on the instant tier; under forced colors it is Highlight. A short window (the laptop's 30rem screen) sets the
    rows closer, so all twelve fit beside the window. */
 const FILE_ROW =
-  "group/row litt-target relative grid h-control-sm w-full min-w-0 cursor-pointer grid-cols-[2.5ch_minmax(0,1fr)_2.5rem] items-center gap-3 rounded-chip px-3 text-left text-small select-none " +
+  "group/row litt-target relative grid h-control-sm w-full min-w-0 cursor-pointer grid-cols-[2.5ch_minmax(0,1fr)_2.5rem] items-center gap-3 rounded-key px-3 text-left text-small select-none " +
   "[@media(max-height:52rem)]:h-7 pointer-coarse:h-control-md " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 const FILE_ROW_ON =
-  "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none]";
-const FILE_ROW_OFF = "text-fg-muted data-pointer:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] data-pointer:text-fg";
+  "bg-select text-select-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none]";
+const FILE_ROW_OFF = "text-fg-muted data-pointer:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] data-pointer:text-fg";
 
 /** How large the cued part stands in its window: as large as the window holds it at 1440 by 1000, so it is the main
     thing on the glass. A small part (a key, a figure, a gauge) stands half again its size; a conversation, which runs
@@ -532,12 +536,12 @@ const FILE_ROW_OFF = "text-fg-muted data-pointer:bg-[color-mix(in_oklab,var(--fg
     OverlayRoot, outside the zoom, at its own size. */
 const LIVE_SCALE: Record<string, PartScale> = {
   "agent-dispatch": 1,
-  "agent-indicator": 1.5,
+  "agent-indicator": 1.25,
   "seven-segment": 1.5,
   gauge: 1.5,
   "copy-button": 1.5,
   button: 1.5,
-  "command-menu": 1.5,
+  "command-menu": 1,
   slider: 1,
   "tape-progress": 1,
   message: 0.75,
@@ -553,7 +557,7 @@ function DeviceHome({ world, takes, current, list, row, everything, part, compac
     <div
       className={
         "grid h-full min-h-0 overflow-auto overscroll-contain " +
-        (compact ? "content-start gap-4 p-4" : "grid-cols-[minmax(0,20rem)_minmax(0,1fr)] gap-6 p-6 [@media(max-height:52rem)]:p-4")
+        (compact ? "content-start gap-4 p-4" : "grid-cols-[minmax(0,18.5rem)_minmax(0,1fr)] gap-7 p-7 [@media(max-height:52rem)]:p-4")
       }
     >
       <div className="flex min-h-0 min-w-0 flex-col gap-2">
@@ -593,15 +597,14 @@ function DeviceHome({ world, takes, current, list, row, everything, part, compac
         </a>
       </div>
       {!compact && cued && (
-        /* The window on the same glass: the selected take, live, parted by a crisp 1px hairline. */
-        <div data-part="window" className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-surface border border-line bg-cut/65">
-          <p className="flex min-w-0 items-center gap-3 border-b border-line px-4 py-2.5">
-            <span data-part="chip" className="inline-flex shrink-0 items-center gap-1.5 rounded-chip bg-fg px-2 py-0.5 text-caption font-label text-canvas forced-colors:border">
-              <span className="tabular-nums">{pad(current + 1)}</span> {cued.title}
-            </span>
-            <span className="min-w-0 truncate text-small text-fg-muted">{cued.lede}</span>
+        /* Frameless on the Slab glass: parted from the index list by a single 1px vertical hairline. */
+        <div data-part="window" className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] border-l border-line pl-7">
+          <p className="flex min-w-0 items-baseline gap-2.5 pb-3 text-caption text-fg-subtle">
+            <span className="shrink-0 font-title tabular-nums text-fg">{pad(current + 1)}</span>
+            <span className="shrink-0 font-title text-fg">{cued.title}</span>
+            <span className="min-w-0 truncate">{cued.lede}</span>
           </p>
-          <div className="grid min-h-0 min-w-0 justify-items-center overflow-auto overscroll-contain p-6 [align-content:safe_center] [@media(max-height:52rem)]:p-4">
+          <div className="grid min-h-0 min-w-0 justify-items-center overflow-auto overscroll-contain p-4 [align-content:safe_center]">
             {part({ scale: LIVE_SCALE[cued.id] ?? 1.25 })}
           </div>
         </div>

@@ -326,10 +326,10 @@
   --device-fg-muted: #555860;
   --device-fg-subtle: #555860;
   --device-fg-disabled: #8f939b;
-  --device-tray: #d4d7dc;
+  --device-tray: #cfd2d8;
   --device-cut: #ffffff;
   --device-block: #ffffff;
-  --device-slot: #d4d7dc;
+  --device-slot: #cfd2d8;
   --device-slot-fill: #a3a7ae;
   --device-cap: #ffffff;
   --device-cap-held: #f1f2f4;
@@ -364,7 +364,7 @@
   --device-data-rose: #5c6067;
   --device-data-rose-text: #4f535a;
   --device-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --device-tray-shade: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 1px 2px rgba(0, 0, 0, 0.14);
+  --device-tray-shade: inset 0 1px 2px rgba(0, 0, 0, 0.11), inset 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 0 rgba(255, 255, 255, 0.7);
   --device-cut-shade: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
   --device-field-shade: inset 0 1px 2px rgba(0, 0, 0, 0.5);
   --device-block-lift: inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(0, 0, 0, 0.12), 0 2px 0 0 rgba(0, 0, 0, 0.12), 0 3px 6px -2px rgba(0, 0, 0, 0.14);
@@ -387,11 +387,11 @@
   --device-object-cast: 0 1px 2px rgba(0, 0, 0, 0.06), 0 18px 36px -18px rgba(0, 0, 0, 0.18), 0 50px 90px -45px rgba(0, 0, 0, 0.22);
   --device-object-radius: 28px;
   --device-object-grain: 0;
-  /* Device's materials: brushed silver Slab rim, clean quiet #f5f5f5 stage panels with 1px hairline, smoked LCDs strictly
-     for hardware instruments, and cobalt blue (#384ecb) selection on glass. */
-  --device-frame: linear-gradient(180deg, #e0e2e6 0%, #cfd2d7 55%, #bfc3c9 100%);
-  --device-frame-edge: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.14);
-  --device-slab-glass: linear-gradient(180deg, #ffffff 0%, #f8f9fa 58%, #f1f3f5 100%);
+  /* Device's materials: pale brushed silver Slab rim, clean quiet #f5f5f5 stage panels with 1px hairline, smoked LCDs
+     strictly for hardware instruments, and royal cobalt (#4b5fd6) selection on glass. */
+  --device-frame: linear-gradient(180deg, #edeff2 0%, #e1e4e9 52%, #d4d7dd 100%);
+  --device-frame-edge: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 0 0 1px rgba(0, 0, 0, 0.07), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+  --device-slab-glass: linear-gradient(180deg, #ffffff 0%, #fbfcfd 55%, #f4f5f7 100%);
   --device-plate-face: linear-gradient(180deg, #f5f5f5 0%, #f5f5f5 100%);
   --device-plate-edge: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
   --device-plate-grain: 0;
@@ -406,7 +406,7 @@
   --device-lamp-off: rgba(0, 0, 0, 0.15);
   --device-lamp-recess: inset 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 0 rgba(255, 255, 255, 0.55);
   --device-legend-quiet: #5c6068;
-  --device-select: #384ecb;
+  --device-select: #4b5fd6;
   --device-select-ink: #ffffff;
   --device-glass-sheen: linear-gradient(158deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 38%, transparent 38.2%);
   /* Device's raised surfaces (.litt-raised) and overlays (.litt-glass): theme-native clean white surfaces with 1px
@@ -2020,6 +2020,11 @@
   --field-font: var(--font-sans);
   /* All Geist across UI, forms, tables, and hardware readouts (Geist Mono strictly for code blocks and diffs). */
   --font-sans: var(--font-choice, "Geist", "Geist Sans", "Helvetica Neue", Helvetica, Arial, sans-serif);
+  /* The Slab's printed-on-glass track numeral (03 / 25): 32px tabular Geist at the title weight. */
+  --type-figure-size: 2rem;
+  --type-figure-leading: 1;
+  --type-figure-tracking: -0.03em;
+  --type-figure-weight: var(--weight-title);
   --label-case: uppercase;
   --label-tracking: 0.08em;
   --engrave: var(--device-engrave);

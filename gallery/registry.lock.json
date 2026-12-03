@@ -35,8 +35,8 @@
       "hash": "572c3aac23298420"
     },
     "agent-indicator": {
-      "version": "2026.11.17",
-      "hash": "ff0a695ce52c48ed"
+      "version": "2026.12.07",
+      "hash": "d17073ccaf05c1d9"
     },
     "agent-run": {
       "version": "2026.11.27",
@@ -176,7 +176,7 @@
     },
     "command-menu": {
       "version": "2026.12.07",
-      "hash": "979a82aa578f8019"
+      "hash": "540d0e141adae791"
     },
     "compare": {
       "version": "2026.11.28",
@@ -235,12 +235,12 @@
       "hash": "572c3aac23298420"
     },
     "device-agent-indicator": {
-      "version": "2026.11.17",
-      "hash": "ff0a695ce52c48ed"
+      "version": "2026.12.07",
+      "hash": "d17073ccaf05c1d9"
     },
     "device-agent-workspace": {
       "version": "2026.12.07",
-      "hash": "a9bf1ada46d49d32"
+      "hash": "95f6a350a12dc05f"
     },
     "device-app-shell": {
       "version": "2026.11.16",
@@ -316,7 +316,7 @@
     },
     "device-command-menu": {
       "version": "2026.12.07",
-      "hash": "979a82aa578f8019"
+      "hash": "540d0e141adae791"
     },
     "device-composer": {
       "version": "2026.12.07",
@@ -352,7 +352,7 @@
     },
     "device-file-browser": {
       "version": "2026.12.07",
-      "hash": "c3374d6752f14e90"
+      "hash": "d1d9e1e7bb92ea87"
     },
     "device-file-changes": {
       "version": "2026.11.18",
@@ -428,7 +428,7 @@
     },
     "device-litt": {
       "version": "2026.12.07",
-      "hash": "74b6ab439e46f3db"
+      "hash": "6348c9c32de29505"
     },
     "device-log-view": {
       "version": "2026.11.18",
@@ -656,7 +656,7 @@
     },
     "file-browser": {
       "version": "2026.12.07",
-      "hash": "c3374d6752f14e90"
+      "hash": "d1d9e1e7bb92ea87"
     },
     "file-changes": {
       "version": "2026.11.18",
@@ -728,7 +728,7 @@
     },
     "flat-command-menu": {
       "version": "2026.12.07",
-      "hash": "979a82aa578f8019"
+      "hash": "540d0e141adae791"
     },
     "flat-compare": {
       "version": "2026.11.28",
@@ -796,7 +796,7 @@
     },
     "flat-litt": {
       "version": "2026.12.07",
-      "hash": "d6cc2b1b1c50697f"
+      "hash": "f0677898d81decaa"
     },
     "flat-magnetic-button": {
       "version": "2026.11.23",
@@ -1032,7 +1032,7 @@
     },
     "heat-command-menu": {
       "version": "2026.12.07",
-      "hash": "979a82aa578f8019"
+      "hash": "540d0e141adae791"
     },
     "heat-composer": {
       "version": "2026.11.19",
@@ -1140,7 +1140,7 @@
     },
     "heat-litt": {
       "version": "2026.12.07",
-      "hash": "9806283f2653fb94"
+      "hash": "d8f207b1b2f9d967"
     },
     "heat-log-view": {
       "version": "2026.11.18",
@@ -1404,7 +1404,7 @@
     },
     "litt": {
       "version": "2026.12.07",
-      "hash": "882459bbfe854dda"
+      "hash": "af1ab3c89aa5a500"
     },
     "log-view": {
       "version": "2026.11.18",
@@ -1532,7 +1532,7 @@
     },
     "plain-command-menu": {
       "version": "2026.12.07",
-      "hash": "979a82aa578f8019"
+      "hash": "540d0e141adae791"
     },
     "plain-composer": {
       "version": "2026.11.19",
@@ -1636,7 +1636,7 @@
     },
     "plain-litt": {
       "version": "2026.12.07",
-      "hash": "698459f5c63493c6"
+      "hash": "cf7255f8ed165cbd"
     },
     "plain-log-view": {
       "version": "2026.11.18",
@@ -1936,7 +1936,7 @@
     },
     "press-command-menu": {
       "version": "2026.12.07",
-      "hash": "979a82aa578f8019"
+      "hash": "540d0e141adae791"
     },
     "press-composer": {
       "version": "2026.11.19",
@@ -2048,7 +2048,7 @@
     },
     "press-litt": {
       "version": "2026.12.07",
-      "hash": "3ce2a80d48acc0d7"
+      "hash": "263c749a845ff297"
     },
     "press-loader": {
       "version": "2026.12.04",
@@ -2372,7 +2372,7 @@
     },
     "rack-command-menu": {
       "version": "2026.12.07",
-      "hash": "979a82aa578f8019"
+      "hash": "540d0e141adae791"
     },
     "rack-composer": {
       "version": "2026.11.19",
@@ -2480,7 +2480,7 @@
     },
     "rack-litt": {
       "version": "2026.12.07",
-      "hash": "0ab5b4a5f38346e2"
+      "hash": "a05a1932baed6a2b"
     },
     "rack-log-view": {
       "version": "2026.11.18",

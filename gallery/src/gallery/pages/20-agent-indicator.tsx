@@ -98,17 +98,17 @@ function SixDemo() {
   return (
     <div
       {...props}
-      className="grid w-full max-w-md grid-cols-1 gap-4 rounded-surface border border-line bg-cut p-4 select-none forced-colors:border"
+      className="grid w-full max-w-md grid-cols-1 gap-4 select-none"
     >
       {/* Active mechanism beside its smoked-glass LCD readout pill */}
       <div
         data-part="well"
-        className="flex min-w-0 items-stretch gap-2 rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
+        className="flex min-w-0 items-stretch gap-2 rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1.5 shadow-(--tray-shade) forced-colors:border"
       >
         <AgentIndicator phase={selected} label={info.line} paused={!playing} className="shrink-0 text-small" />
         <div
           data-part="lcd"
-          className="flex min-w-0 flex-1 flex-col justify-between rounded-control bg-field px-3 py-1.5 text-field-ink shadow-(--lcd-edge) forced-colors:border"
+          className="flex min-w-0 flex-1 flex-col justify-between rounded-control in-[[data-material=device]]:rounded-key bg-field px-3 py-1.5 text-field-ink shadow-(--lcd-edge) forced-colors:border"
           style={{ backgroundImage: "var(--lcd)" }}
         >
           <span className="flex items-center justify-between gap-2 text-caption tabular-nums text-field-ink-subtle">
@@ -135,11 +135,11 @@ function SixDemo() {
                 setSelected(phase);
                 play("notch");
               }}
-              className="litt-target relative flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="litt-target relative flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-surface in-[[data-material=device]]:rounded-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <span
                 data-part="well"
-                className="grid w-full place-items-center rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
+                className="grid w-full place-items-center rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1.5 shadow-(--tray-shade) forced-colors:border"
               >
                 <AgentIndicator phase={phase} paused={!playing} className="text-small" />
               </span>

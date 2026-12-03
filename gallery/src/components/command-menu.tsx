@@ -133,7 +133,7 @@ export type CommandPanelProps = {
 };
 
 const DEVICE_CAP_KEY =
-  "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control bg-block text-caption font-title text-fg shadow-(--key-lift) select-none " +
+  "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key bg-block text-caption font-title text-fg shadow-(--key-lift) select-none " +
   "transition-[transform,box-shadow] duration-(--dur-instant) ease-litt " +
   "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
@@ -221,7 +221,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
         <div
           className={
             isDevice
-              ? "flex h-11 shrink-0 items-center gap-2.5 rounded-control bg-surface-1 px-3 shadow-[inset_0_0_0_1px_var(--line)] focus-within:shadow-[inset_0_0_0_1px_var(--line-strong)]"
+              ? "flex h-11 shrink-0 items-center gap-2.5 rounded-surface bg-surface-1 px-3 shadow-[inset_0_0_0_1px_var(--line)] focus-within:shadow-[inset_0_0_0_1px_var(--line-strong)]"
               : "flex h-13 shrink-0 items-center gap-3 border-b border-[var(--glass-border)] " +
                 (coarse && onCancel ? "pl-4 pr-1" : "px-4") +
                 " in-[[data-material=flat]]:m-1 in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat]]:border-transparent in-[[data-material=flat]]:bg-surface-3" +
@@ -269,9 +269,9 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
           {...glide.props}
           onMouseDown={(e) => e.preventDefault()}
           className={
-            "relative max-h-[var(--cmd-list-max,min(55dvh,22rem))] min-h-0 overflow-y-auto overscroll-contain p-1 " +
+            "relative max-h-[var(--cmd-list-max,min(55dvh,22rem))] min-h-0 overflow-y-auto overscroll-contain p-1.5 " +
             (isDevice
-              ? "[&>[data-ring]]:bg-select [&>[data-ring]]:shadow-none forced-colors:[&>[data-ring]]:bg-[Highlight]"
+              ? "[&>[data-ring]]:rounded-surface [&>[data-ring]]:in-[[data-material=device]]:rounded-key [&>[data-ring]]:bg-select [&>[data-ring]]:shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:[&>[data-ring]]:bg-[Highlight]"
               : "in-[[data-material=flat]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
                 "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight]")
           }
@@ -304,10 +304,10 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
                     onSelect(r);
                   }}
                   className={
-                    "group/opt relative flex h-control-md scroll-mt-8 scroll-mb-1 cursor-pointer items-center gap-3 rounded-control px-3 text-small transition-colors duration-(--dur-instant) ease-litt aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText] " +
+                    "group/opt relative flex h-control-md scroll-mt-8 scroll-mb-1 cursor-pointer items-center gap-3 px-3 text-small transition-colors duration-(--dur-instant) ease-litt aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText] " +
                     (isDevice
-                      ? "text-fg data-[active]:text-select-ink"
-                      : "font-field in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg")
+                      ? "rounded-surface in-[[data-material=device]]:rounded-key text-fg data-[active]:text-select-ink"
+                      : "rounded-control font-field in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg")
                   }
                 >
                   {r.icon !== undefined && (
@@ -328,14 +328,15 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
                     </span>
                   </span>
                   {r.shortcut && !coarse && (
-                    <span
-                      className={
-                        "ml-auto shrink-0 pl-4 text-caption font-normal tabular-nums " +
-                        (isDevice ? "text-fg-subtle group-data-[active]/opt:text-select-ink/85" : "text-fg-subtle")
-                      }
-                    >
-                      {r.shortcut}
-                    </span>
+                    isDevice ? (
+                      <kbd className="ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-control bg-block px-1.5 font-sans text-caption font-title leading-none tabular-nums text-fg-muted shadow-(--plate-lift) group-data-[active]/opt:bg-block group-data-[active]/opt:text-fg forced-colors:border">
+                        {r.shortcut}
+                      </kbd>
+                    ) : (
+                      <span className="ml-auto shrink-0 pl-4 text-caption font-normal tabular-nums text-fg-subtle">
+                        {r.shortcut}
+                      </span>
+                    )
                   )}
                 </div>
               ))}
@@ -356,9 +357,9 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
       {!coarse && isDevice && (
         <div
           onMouseDown={(e) => e.preventDefault()}
-          className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-1/70 px-2.5 py-2"
+          className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-line px-2.5 py-2"
         >
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <button type="button" tabIndex={-1} aria-label="Previous result" data-part="key" onClick={() => move(-1)} className={DEVICE_CAP_KEY + " w-7"}>
               <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
                 <path d="M8 12.5v-9M4.5 7 8 3.5 11.5 7" />
@@ -394,7 +395,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
 
           <span
             data-part="lcd"
-            className="ml-auto flex h-7 min-w-0 max-w-full items-center gap-2 rounded-control bg-field pl-1 pr-2.5 text-caption tabular-nums text-field-ink shadow-(--lcd-edge) forced-colors:border"
+            className="ml-auto flex h-7 min-w-0 max-w-full items-center gap-2 rounded-control in-[[data-material=device]]:rounded-key bg-field pl-1 pr-2.5 text-caption tabular-nums text-field-ink shadow-(--lcd-edge) forced-colors:border"
             style={{ backgroundImage: "var(--lcd)" }}
           >
             <span data-part="chip" className="grid size-5 shrink-0 place-items-center rounded-control bg-chip text-chip-ink">

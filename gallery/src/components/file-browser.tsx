@@ -221,7 +221,7 @@ function MicroKey({
       onMouseDown={(e) => e.preventDefault()}
       onClick={onPress}
       className={
-        "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control bg-block text-caption font-title text-fg shadow-(--key-lift) select-none " +
+        "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key bg-block text-caption font-title text-fg shadow-(--key-lift) select-none " +
         "transition-[transform,box-shadow] duration-(--dur-instant) ease-litt " +
         "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
         "data-[pressed]:shadow-(--block-press) data-[pressed]:[transform:translateY(var(--press-depth))] " +
@@ -259,7 +259,7 @@ export function FileBrowser<T extends FileItem>({
   status,
   label = "Files",
   noun = "file",
-  bezel = true,
+  bezel: _bezel = true,
   className = "",
 }: FileBrowserProps<T>) {
   const uid = useId();
@@ -353,14 +353,11 @@ export function FileBrowser<T extends FileItem>({
   const screenContent = (
     <div
       data-part="screen"
-      className={
-        "relative grid grid-cols-1 min-w-0 overflow-hidden rounded-surface border border-line bg-cut text-fg forced-colors:border " +
-        (bezel ? "shadow-float" : "")
-      }
+      className="relative grid grid-cols-1 min-w-0 bg-transparent text-fg"
     >
       {/* Breadcrumb path bar */}
       {path.length > 0 && (
-        <nav aria-label="Path" className="flex h-10 min-w-0 items-center gap-2 border-b border-line px-3.5 text-caption text-fg-subtle">
+        <nav aria-label="Path" className="flex h-10 min-w-0 items-center gap-2 border-b border-line px-2 text-caption text-fg-subtle">
           <FolderGlyph />
           <ol className="flex min-w-0 items-center gap-1.5 overflow-hidden">
             {path.map((seg, i) => (
@@ -382,7 +379,7 @@ export function FileBrowser<T extends FileItem>({
         </nav>
       )}
 
-      {/* Split body: file list + Quick Look preview */}
+      {/* Split body: file list + Quick Look preview parted by a single 1px hairline */}
       <div
         className={
           "grid min-w-0 " +
@@ -397,7 +394,7 @@ export function FileBrowser<T extends FileItem>({
           aria-activedescendant={selected ? optionId(selected) : undefined}
           tabIndex={0}
           onKeyDown={handleKeyDown}
-          className="relative min-w-0 overflow-y-auto py-1 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+          className="relative min-w-0 overflow-y-auto py-1.5 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
         >
           {total > 0 ? (
             <div className="relative min-w-0" style={{ height: listHeight }}>
@@ -406,7 +403,7 @@ export function FileBrowser<T extends FileItem>({
                 <div
                   aria-hidden="true"
                   className={
-                    "pointer-events-none absolute inset-x-1.5 top-0 rounded-control bg-select forced-colors:bg-[Highlight] " +
+                    "pointer-events-none absolute inset-x-1 top-0 rounded-surface in-[[data-material=device]]:rounded-key bg-select shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:bg-[Highlight] " +
                     (reduced ? "" : "transition-[transform] duration-(--dur-responsive) ease-responsive")
                   }
                   style={barStyle}
@@ -428,8 +425,8 @@ export function FileBrowser<T extends FileItem>({
                       onOpen?.(item);
                     }}
                     className={
-                      "absolute inset-x-0 flex cursor-pointer items-center gap-2.5 px-3.5 select-none transition-colors duration-(--dur-instant) ease-litt " +
-                      (isSel ? "text-select-ink forced-colors:text-[HighlightText]" : "hover:bg-surface-2/60")
+                      "absolute inset-x-0 flex cursor-pointer items-center gap-2.5 px-3 select-none transition-colors duration-(--dur-instant) ease-litt " +
+                      (isSel ? "text-select-ink forced-colors:text-[HighlightText]" : "hover:bg-fg/[0.035]")
                     }
                     style={{ top: i * ROW_PX, height: ROW_PX }}
                   >
@@ -445,19 +442,19 @@ export function FileBrowser<T extends FileItem>({
           )}
         </div>
 
-        {/* Quick Look split preview pane (parted by a single 1px hairline) */}
+        {/* Quick Look split preview pane: no extra fill, parted by a single 1px hairline */}
         {previewing && selected && (
           <div
             data-part="face"
-            className="grid grid-cols-1 min-w-0 border-t border-line bg-cut sm:border-t-0 sm:border-l"
+            className="grid grid-cols-1 min-w-0 border-t border-line bg-transparent sm:border-t-0 sm:border-l"
           >
             {renderPreview(selected)}
           </div>
         )}
       </div>
 
-      {/* Footer: tactile micro-keycaps + quiet tabular readout with status lamp */}
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-1/60 px-3 py-2">
+      {/* Footer: transparent ground with a single 1px hairline, sculpted micro-keycaps & quiet tabular readout */}
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-line px-1 pt-2.5 pb-1">
         <div className="flex items-center gap-1.5">
           <MicroKey
             cap="up"
@@ -493,8 +490,8 @@ export function FileBrowser<T extends FileItem>({
             aria-hidden="true"
             data-part="light"
             className={
-              "inline-block size-2 shrink-0 rounded-pill shadow-(--lamp-recess) forced-colors:border " +
-              (isPlayingTake || previewing ? "bg-signal" : "bg-lamp-off")
+              "inline-block size-2 shrink-0 rounded-pill forced-colors:border " +
+              (isPlayingTake || previewing ? "bg-signal shadow-[0_0_6px_var(--signal)]" : "bg-lamp-off shadow-(--lamp-recess)")
             }
           />
           {status ? (
