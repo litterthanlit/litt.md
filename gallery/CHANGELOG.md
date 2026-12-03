@@ -4,6 +4,15 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-09 · Device Hardware Kit: WaveformPlayer, ClickWheel, EventTape & Frameless AgentDispatch
+
+Added three new `components`-aligned Device hardware instruments (`WaveformPlayer`, `ClickWheel`, and `EventTape`) and reworked `AgentDispatch` onto the same frameless hairline + recessed-well grammar so every tile on `/device` belongs to one cohesive world.
+
+- **added** `waveform-player`, `device-waveform-player`: frameless Device waveform scrubber (`/device/waveform-player`) parted by 1px hairlines, with 1:1 pointer and keyboard scrubbing, a transform-driven signal-red playhead, sculpted micro-keycap transport and speed controls with Web Audio detents, and a compact smoked-LCD timecode pill. Needs `data-material="device"` on `<html>`.
+- **added** `click-wheel`, `device-click-wheel`: matte-black circular D-pad and rotary jog dial (`/device/click-wheel`) in a brushed collar with 4-way cardinal detents, 24-degree angular drag scrubbing (`notch` Web Audio ticks), a center latch button, and a printed-on-glass tabular readout. Needs `data-material="device"` on `<html>`.
+- **added** `event-tape`, `device-event-tape`: frameless Device chronological command and agent stream log (`/device/event-tape`) parted by 1px hairlines, with All Geist verbs and filters (`All`, `Runs`, `Gates`), Geist Mono command targets and expandable output receipts, inline write-gate approval, cobalt keyboard selection, micro-keycaps, and a compact smoked-LCD status pill. Needs `data-material="device"` on `<html>`.
+- **changed** `agent-dispatch`, `device-agent-dispatch`: dropped the old boxed aluminium plate, thick black screen bezel, and forced uppercase header in favor of a frameless All Geist hairline header, smoked LCD recessed cleanly in a 4px-inset well, recessed channel keys, and tactile steering actions. Props are unchanged.
+
 ## 2026-12-08 · Device Components Rework, Slab Player & Agent Console
 
 Reworked Device to match `litterthanlit/components` end to end — crisp `#fafafa` / `#0a0a0a` grounds, quiet `#f5f5f5` / `#111111` stage panels, clean `#ffffff` / `#171717` everyday surfaces and overlays parted by 1px hairlines (reserving smoked black LCDs strictly for hardware instruments), zero black screen bezels, All Geist typography across UI and readouts (Geist Mono strictly for code blocks and diffs), cobalt blue selection bars and focus rings, orange strictly for small hardware hold lamps, the Slab player (`/device`), and a full-bleed Slab hardware agent workstation (`/device/device-agent-workspace`).

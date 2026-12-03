@@ -1555,6 +1555,21 @@ const COPY = {
     description: "A Device hardware file browser with a cobalt screen-blue selection bar, Quick Look split preview pane, monochrome WaveformPreview with red playhead, and tactile micro-keycap footer.",
     docs: "Needs data-material=\"device\" on <html>. Import FileBrowser, WaveformGlyph and WaveformPreview from components/litt/file-browser.",
   },
+  "waveform-player": {
+    title: "Waveform player",
+    description: "A frameless Device waveform scrubber with 1:1 pointer drag, a knife-thin signal-red playhead, sculpted micro-keycap transport controls, playback speed toggle, and a compact smoked-LCD timecode pill.",
+    docs: "Needs data-material=\"device\" on <html>. Import WaveformPlayer from components/litt/waveform-player.",
+  },
+  "click-wheel": {
+    title: "Click wheel",
+    description: "A matte-black circular D-pad and rotary jog dial in a brushed collar with 4-way cardinal detents, angular drag scrubbing with Web Audio notch ticks, a center latch key, and a printed-on-glass tabular readout.",
+    docs: "Needs data-material=\"device\" on <html>. Import ClickWheel from components/litt/click-wheel.",
+  },
+  "event-tape": {
+    title: "Event tape",
+    description: "A frameless Device chronological command and agent event log parted by 1px hairlines, with inline kind filters, cobalt keyboard selection, expandable Geist Mono receipts with gate approval, micro-keycaps, and a smoked-LCD status pill.",
+    docs: "Needs data-material=\"device\" on <html>. Import EventTape from components/litt/event-tape.",
+  },
   "device-agent-workspace": {
     title: "Device agent console",
     description: "A full-bleed Device hardware agent workstation modeled on litterthanlit/components: crisp light-glass FileBrowser with Quick Look, black-bezel CommandMenu (⌘K) with cobalt bar and LCD footer, recessed AgentIndicators well plate, hairline tape timeline, and matte-black click-wheel D-pad.",

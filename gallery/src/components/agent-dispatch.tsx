@@ -1,14 +1,14 @@
 /**
  * AgentDispatch, a Device part (plans/024, Device; taste/litt-principles.md, Device): a four-channel hardware agent
- * monitor and transport console built from Device's aluminium plate, black bezel, smoked LCD glass, recessed wells,
- * 2px-skirt keys and hardware lamps.
+ * monitor and transport console reworked onto Device's clean components-aligned frameless hairline grammar.
  *
- * - Plate, well, part: every element carries its Device `data-part` kind (`plate`, `bezel`, `lcd`, `chip`, `well`,
- *   `key`, `light`, `lettering`). Radii nest strictly on litt's scale (`rounded-surface` 8px around 4px padding and
- *   `rounded-control` 4px inside).
- * - Colour rule: monochrome aluminium, black glass (`--lcd`) and light mono ink (`--field-ink`), plus Device's three
+ * - Frameless hairlines + recessed LCD: sits directly on the host stage/glass (zero outer heavy bezel or boxed plate),
+ *   with a sentence-case All Geist header above a smoked LCD instrument recessed inside a single 4px-inset aluminium
+ *   well (`rounded-surface` 8px around `p-1` 4px and `rounded-control` 4px inside—exact concentric geometry), plus a
+ *   recessed channel-key well and tactile action footer below.
+ * - Colour rule: monochrome surfaces, smoked black glass (`--lcd`) and light ink (`--field-ink`), plus Device's three
  *   signals only where they belong: red (`--signal`) in a `light` lamp for an active or faulted channel, orange
- *   (`--accent`) in a `light` lamp only while a channel waits for your OK, and Device's one screen blue (`--select`,
+ *   (`--accent`) in a `light` lamp only while a channel waits for your OK, and Device's cobalt screen blue (`--select`,
  *   `--select-ink`) on the selected row of glass. Zero data hues and zero orange fills, borders or text.
  * - Sound (plan 021): keys click (`key-down`, `key-up`) and channel switches tick (`notch`) through `useSound()`,
  *   only under Device and only in answer to a hand.
@@ -38,7 +38,7 @@ export type AgentChannel = {
 };
 
 export type AgentDispatchProps = {
-  /** Hardware plate legend printed in engraved capitals via CSS. Defaults to "Agent dispatch · 4 ch". */
+  /** Header title printed in All Geist. Defaults to "Agent dispatch · 4 ch". */
   label?: string;
   /** Channels displayed in the LCD window and addressed by the hardware keys. */
   channels?: AgentChannel[];
@@ -50,7 +50,7 @@ export type AgentDispatchProps = {
   onSelectChannel?: (id: string) => void;
   /** Called when the operator toggles hold/resume or approves a waiting channel. */
   onChannelStatusChange?: (id: string, status: ChannelStatus) => void;
-  /** Extra classes on the outer plate. */
+  /** Extra classes on the outer container. */
   className?: string;
 };
 
@@ -71,21 +71,23 @@ const STATUS_META: Record<ChannelStatus, { word: string; chip: string; glyph: st
 };
 
 const deviceKeyBase =
-  "litt-target relative flex h-control-sm min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2.5 text-caption font-title text-fg select-none " +
+  "litt-target relative flex h-control-sm min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2.5 text-caption font-title select-none " +
   "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-litt " +
   "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
-const deviceKey = deviceKeyBase + " bg-block shadow-(--key-lift)";
+const deviceKey = deviceKeyBase + " bg-block text-fg shadow-(--key-lift) hover:bg-(--block-hover) forced-colors:border";
 
-/** Recessed hardware lamp: red for REC/Fault, orange only when waiting on your OK, else monochrome ink or off. */
-function Lamp({ status }: { status: ChannelStatus }) {
+/** Recessed hardware lamp: red for REC/Fault, orange only when waiting on your OK, else off. */
+function Lamp({ status, inverted = false }: { status: ChannelStatus; inverted?: boolean }) {
   const fill =
     status === "waiting"
       ? "bg-accent"
       : status === "fault" || status === "running"
         ? "bg-signal"
-        : "bg-lamp-off";
+        : inverted
+          ? "bg-canvas/35"
+          : "bg-lamp-off";
   return (
     <span
       aria-hidden="true"
@@ -95,7 +97,7 @@ function Lamp({ status }: { status: ChannelStatus }) {
   );
 }
 
-/** Device's four-channel multi-agent hardware console: aluminium plate, LCD glass, channel keys and signal lamps. */
+/** Frameless Device four-channel multi-agent hardware console: hairline header, recessed smoked LCD, channel well, and tactile keys. */
 export function AgentDispatch({
   label = "Agent dispatch · 4 ch",
   channels: initialChannels = DEFAULT_AGENT_CHANNELS,
@@ -188,28 +190,26 @@ export function AgentDispatch({
   return (
     <div
       data-body="device"
-      data-part="plate"
-      className={"grid w-full max-w-md min-w-0 gap-3 rounded-surface p-3 text-fg shadow-(--plate-edge) forced-colors:border " + className}
-      style={{ background: "var(--plate-face)" }}
+      className={"grid w-full max-w-md min-w-0 gap-3 text-fg " + className}
     >
-      {/* Engraved plate header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-        <span id={titleId} data-part="lettering" className="litt-legend text-caption font-label text-fg">
+      {/* Clean hairline header in All Geist */}
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2">
+        <span id={titleId} className="text-small font-title text-fg">
           {label}
         </span>
-        <span data-part="lettering" className="font-mono text-caption font-normal tabular-nums text-legend-quiet">
+        <span className="text-caption font-normal tabular-nums text-fg-subtle">
           {runningCount} run · {waitingCount} wait
         </span>
       </div>
 
-      {/* Black polished bezel holding smoked LCD glass */}
+      {/* Recessed aluminium well holding smoked LCD glass (no thick black bezel) */}
       <div
-        data-part="bezel"
-        className="rounded-surface bg-bezel p-1 shadow-(--bezel-edge) forced-colors:border"
+        data-part="well"
+        className="rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
       >
         <div
           data-part="lcd"
-          className="grid gap-2.5 rounded-control bg-field p-3 font-mono text-field-ink shadow-(--lcd-edge)"
+          className="grid gap-2.5 rounded-control bg-field p-3 text-field-ink shadow-(--lcd-edge)"
           style={{ backgroundImage: "var(--lcd)" }}
         >
           {/* LCD top bar: hardware chip + selected channel + frame timecode */}
@@ -226,12 +226,12 @@ export function AgentDispatch({
                 CH {active.slot} · {active.name}
               </span>
             </div>
-            <span className="shrink-0 text-caption font-normal tabular-nums text-lcd-dim">
+            <span className="shrink-0 font-mono text-caption font-normal tabular-nums text-lcd-dim">
               {active.timecode}
             </span>
           </div>
 
-          {/* 4-channel readout list on glass; active channel highlighted in Device's selection blue */}
+          {/* 4-channel readout list on glass; active channel highlighted in Device's cobalt selection blue */}
           <div className="grid gap-1" role="list" aria-labelledby={titleId}>
             {channels.map((ch) => {
               const selected = ch.id === active.id;
@@ -249,7 +249,9 @@ export function AgentDispatch({
                   }
                 >
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className={"shrink-0 font-normal tabular-nums " + (selected ? "text-select-ink" : "opacity-80")}>{ch.slot}</span>
+                    <span className={"shrink-0 font-normal tabular-nums " + (selected ? "text-select-ink" : "opacity-80")}>
+                      {ch.slot}
+                    </span>
                     <span className="truncate font-title">{ch.name}</span>
                     <span className={"shrink-0 font-normal " + (selected ? "text-select-ink" : "text-lcd-dim")}>
                       ({meta.word})
@@ -284,7 +286,7 @@ export function AgentDispatch({
 
           {/* Selected channel task line */}
           <div className="flex min-w-0 items-center justify-between gap-2 border-t border-field-line pt-2 text-caption">
-            <span className={"truncate font-normal " + (active.status === "fault" ? "text-danger" : "text-lcd-dim")}>
+            <span className={"truncate font-mono font-normal " + (active.status === "fault" ? "text-danger" : "text-lcd-dim")}>
               {active.task}
             </span>
           </div>
@@ -309,41 +311,48 @@ export function AgentDispatch({
               aria-checked={selected}
               tabIndex={selected ? 0 : -1}
               data-part="key"
-              onPointerDown={() => play("key-down")}
-              onPointerUp={() => play("key-up")}
               onClick={() => selectChannel(ch)}
               className={
                 deviceKeyBase +
                 (selected
-                  ? " bg-surface-3 shadow-(--block-press) [transform:translateY(var(--press-depth))] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
-                  : " bg-block shadow-(--key-lift)")
+                  ? " bg-surface-2 text-fg shadow-(--block-press) [transform:translateY(var(--press-depth))] forced-colors:border-2"
+                  : " bg-block text-fg shadow-(--key-lift) hover:bg-(--block-hover) forced-colors:border")
               }
             >
               <Lamp status={ch.status} />
-              <span className="truncate font-mono tabular-nums">CH {ch.slot}</span>
+              <span className="truncate tabular-nums">CH {ch.slot}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Hardware transport / steering keys in a recessed well */}
-      <div data-part="well" className="grid grid-cols-2 gap-1 rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border">
+      {/* Tactile steering keys parted by a quiet hairline */}
+      <div className="grid grid-cols-2 gap-2 border-t border-line pt-2.5">
         <button
           type="button"
           data-part="key"
-          onPointerDown={() => play("key-down")}
-          onPointerUp={() => play("key-up")}
+          onPointerDown={(e) => {
+            if (e.button === 0) play("key-down");
+          }}
+          onPointerUp={(e) => {
+            if (e.button === 0) play("key-up");
+          }}
           onClick={approveOrRetry}
-          className={deviceKey}
+          className={deviceKeyBase + " bg-fg text-canvas shadow-(--key-lift) forced-colors:border"}
         >
-          <Lamp status={active.status === "waiting" ? "waiting" : active.status === "fault" ? "fault" : "paused"} />
+          <Lamp status={active.status} inverted />
           <span className="truncate">{primaryActionLabel}</span>
         </button>
+
         <button
           type="button"
           data-part="key"
-          onPointerDown={() => play("key-down")}
-          onPointerUp={() => play("key-up")}
+          onPointerDown={(e) => {
+            if (e.button === 0) play("key-down");
+          }}
+          onPointerUp={(e) => {
+            if (e.button === 0) play("key-up");
+          }}
           onClick={toggleHold}
           className={deviceKey}
         >
