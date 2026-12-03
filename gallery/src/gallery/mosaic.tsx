@@ -30,6 +30,7 @@ import { ArrowRightIcon, XIcon } from "@/components/icons";
 import { arriveFrom, boxesOf } from "./arrival";
 import { PreviewContext } from "./kit";
 import type { PageEntry } from "./registry";
+import { routeHref } from "./route";
 
 /** The faces of the pieces, in the grid's order (the page's stage order). */
 const facesIn = (grid: HTMLElement) => [...grid.querySelectorAll<HTMLElement>("[data-piece-face]")];
@@ -254,7 +255,7 @@ function Layer({ page, tile, returnTo, onClosed }: MosaicProps) {
             <p className="ml-auto hidden text-caption text-fg-subtle pointer-fine:block">Drag down, press Esc or click outside to close</p>
             <div className="ml-auto flex items-center gap-2 pointer-fine:ml-0">
               <a
-                href={`#${page.id}`}
+                href={routeHref(page.id)}
                 /* The page opens out of the mosaic: each of its stages grows out of its piece here (arrival.tsx). */
                 onClick={() => grid.current && arriveFrom(page.id, { each: boxesOf(facesIn(grid.current)) })}
                 className={

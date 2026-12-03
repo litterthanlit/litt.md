@@ -29,7 +29,7 @@ import { useDevice } from "@/motion";
 import { useCustomize } from "../customize-state";
 import { PreviewContext } from "../kit";
 import { lookAttributes, materialOf, MATERIALS, type Material } from "../look";
-import { isPlayerRoute, takeAddress, takeOfRoute, worldTitle } from "../route";
+import { isPlayerRoute, NAV_EVENT, readRoute, routeHref, takeAddress, takeOfRoute, worldTitle } from "../route";
 import { bare } from "./bodies/bare";
 import type { PlayObjectBody, PlayObjectBodyProps, PlayObjectHomeProps } from "./body";
 import { PlayScreen } from "./screen";
@@ -59,7 +59,7 @@ function bodyOf(material: Material): Promise<PlayObjectBody> {
 
 /** The place the address names among the takes: the take's index, or null for Index. */
 function takeOfAddress(takes: Take[]): number | null {
-  const i = takes.findIndex((t) => t.id === takeOfRoute(location.hash));
+  const i = takes.findIndex((t) => t.id === takeOfRoute(readRoute()));
   return i < 0 ? null : i;
 }
 
@@ -129,22 +129,24 @@ function Loaded({ material, dark, lead, actions }: Props) {
      Only while the address is this player's: a link away (Page) has already put its own address in. */
   const takeId = at === null ? null : (takes[at]?.id ?? null);
   useEffect(() => {
-    if (!isPlayerRoute(location.hash, material)) return;
+    if (!isPlayerRoute(readRoute(), material)) return;
     const want = takeAddress(material, takeId);
-    if (location.hash !== want) history.replaceState(history.state, "", `${location.pathname}${location.search}${want}`);
+    if (location.pathname !== want) history.replaceState(history.state, "", `${want}${location.search}`);
   }, [material, takeId]);
-  /* And read back when the address moves under the player: the world's name in the top row (#<world>) opens Index. A
+  /* And read back when the address moves under the player: the world's name in the top row (/<world>) opens Index. A
      move of the address is a hand's pick, as any other: through go, so Play stops (the top row is outside the screen,
      whose hand stops it), Index's current row is the take just left, and the change is said. Through a ref, so the
      listener never reads a stale place. */
   const picked = useRef<(to: number | null) => void>(() => {});
   useEffect(() => {
     const read = () => {
-      if (isPlayerRoute(location.hash, material)) picked.current(takeOfAddress(takes));
+      if (isPlayerRoute(readRoute(), material)) picked.current(takeOfAddress(takes));
     };
+    window.addEventListener(NAV_EVENT, read);
     window.addEventListener("hashchange", read);
     window.addEventListener("popstate", read);
     return () => {
+      window.removeEventListener(NAV_EVENT, read);
       window.removeEventListener("hashchange", read);
       window.removeEventListener("popstate", read);
     };
@@ -211,7 +213,7 @@ function Loaded({ material, dark, lead, actions }: Props) {
   useEffect(() => {
     document.title = worldTitle(titled, world.name);
   }, [titled, world.name]);
-  const here = take ? `#${material}/${take.id}` : `#${material}/about`;
+  const here = routeHref(take ? `${material}/${take.id}` : `${material}/about`);
 
   const bodyProps: PlayObjectBodyProps = {
     world,
@@ -231,7 +233,7 @@ function Loaded({ material, dark, lead, actions }: Props) {
     pick: go,
     step: (by) => ({ type: "button", tabIndex: -1, "aria-label": by > 0 ? "Next" : "Previous", onClick: () => go(along(by)) }),
     index: { type: "button", tabIndex: -1, "aria-label": "Index", "data-play-to": "index", onClick: () => go(null) },
-    everything: { href: `#${material}/components`, tabIndex: -1, "aria-label": `Every component in ${world.name}` },
+    everything: { href: routeHref(`${material}/components`), tabIndex: -1, "aria-label": `Every component in ${world.name}` },
     turn: (by) => go(along(by)),
     play: { type: "button", "aria-label": "Play", "aria-pressed": playing, onClick: () => setPlaying((p) => !p) },
     readout: {
@@ -279,7 +281,7 @@ function Loaded({ material, dark, lead, actions }: Props) {
               rows.current[to]?.focus();
             },
           }),
-          everything: { href: `#${material}/components`, "data-play-everything": "", children: `Every component, ${total} in ${shelves.length} groups` },
+          everything: { href: routeHref(`${material}/components`), "data-play-everything": "", children: `Every component, ${total} in ${shelves.length} groups` },
           part: ({ scale = 1, className = "" } = {}) =>
             livePart ? (
               <div key={cued.id} data-play-live={cued.id} aria-label={`${cued.title}, live`} role="group" className={"grid w-full min-w-0 justify-items-center " + className}>
@@ -385,7 +387,7 @@ function Rail({ material, takes, total, at, open }: { material: Material; takes:
           </li>
         ))}
       </ul>
-      <a href={`#${material}/components`} className={RAIL_ROW + " mt-auto justify-between gap-2"}>
+      <a href={routeHref(`${material}/components`)} className={RAIL_ROW + " mt-auto justify-between gap-2"}>
         Every component
         <span className="text-caption tabular-nums">{total}</span>
       </a>
@@ -439,7 +441,7 @@ function HomeView({ material, takes, total, groups, open }: { material: Material
         </ul>
       </nav>
       <a
-        href={`#${material}/components`}
+        href={routeHref(`${material}/components`)}
         data-play-everything=""
         className={"litt-target relative justify-self-start rounded-control text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " + FLAT_HOME.everything}
       >

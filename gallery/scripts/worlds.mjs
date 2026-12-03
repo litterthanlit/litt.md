@@ -116,9 +116,10 @@ const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 const server = http.createServer((req, res) => {
   if (req.url.startsWith("/favicon")) { res.writeHead(204); return res.end(); }
   const p = path.join(dist, decodeURIComponent(req.url.split("?")[0]).replace(/\/$/, "/index.html"));
-  if (!p.startsWith(dist) || !fs.existsSync(p)) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "content-type": types[path.extname(p)] || "application/octet-stream" });
-  fs.createReadStream(p).pipe(res);
+  const file = p.startsWith(dist) && fs.existsSync(p) && !fs.statSync(p).isDirectory() ? p : !path.extname(p) ? path.join(dist, "index.html") : null;
+  if (!file) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { "content-type": types[path.extname(file)] || "application/octet-stream" });
+  fs.createReadStream(file).pipe(res);
 }).listen(0);
 const port = server.address().port;
 const base = `http://localhost:${port}/index.html`;
@@ -228,7 +229,7 @@ async function audit(world, size, scheme, mutate) {
   const want = FOUNDATIONS.map(([key, label]) => ({ label, text: world.foundations[key] }));
   const same = r.cards.length === 5 && want.every((w, i) => r.cards[i].label === w.label && r.cards[i].text === w.text);
   claim("Foundations is five cards, Color, Type, Light, Shape, Motion, each with the world's line from look.ts", same ? null : `${where}: cards ${JSON.stringify(r.cards.map((c) => c.label))} (want ${want.map((w) => w.label).join(", ")}), text ${r.cards.every((c, i) => c.text === want[i]?.text) ? "matches" : "differs from look.ts"}`);
-  const parts = ownParts(world).map((id) => `#${world.id}/${id}`);
+  const parts = ownParts(world).map((id) => `/${world.id}/${id}`);
   const got = r.onlyHere;
   const sameSet = got && got.parts.length === parts.length && parts.every((h) => got.parts.includes(h));
   claim("a world page has an Only here section listing the world's abilities from look.ts and exactly its own parts", got && got.abilities.join("|") === world.abilities.join("|") && sameSet ? null : `${where}: ${got ? `abilities ${got.abilities.length} (want ${world.abilities.length}, ${got.abilities.join("|") === world.abilities.join("|") ? "same text" : "text differs from look.ts"}), parts ${JSON.stringify(got.parts)} (want ${JSON.stringify(parts)})` : "no section#only-here[data-only-here]"}`);
@@ -331,36 +332,35 @@ for (const world of WORLDS) {
       const others = ["press", "flat", "device", "plain", "rack", "heat"].filter((w) => w !== id);
       const hrefs = [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
       return {
-        foreign: hrefs.filter((h) => h.startsWith("#") && others.some((w) => h === `#${w}` || h.startsWith(`#${w}/`))),
-        home: hrefs.includes("https://www.litt.design/systems/"),
+        foreign: hrefs.filter((h) => others.some((w) => h === `/${w}` || h.startsWith(`/${w}/`) || h === `#${w}` || h.startsWith(`#${w}/`))),
+        home: hrefs.includes("/") || hrefs.includes("/systems/") || hrefs.includes("https://www.litt.design/systems/"),
         header: !!document.querySelector("header nav[aria-label=Components], [role=group][aria-labelledby=nav-worlds]"),
         material: document.documentElement.dataset.material ?? "press",
       };
     }, world.id);
-    const where = `#${world.id}${sub}`;
-    claim("a world's pages link to no other world, and Home is the way out", r.foreign.length === 0 && r.home ? null : `${where}: links to ${JSON.stringify(r.foreign)}, Home ${r.home ? "present" : "missing"}`);
+    const where = `/${world.id}${sub}`;
+    claim("a world's pages link to no other world at rest, and Home is the way out", r.foreign.length === 0 && r.home ? null : `${where}: links to ${JSON.stringify(r.foreign)}, Home ${r.home ? "present" : "missing"}`);
     claim("a world's pages draw no gallery sidebar, and wear only their world", !r.header && r.material === world.id ? null : `${where}: gallery nav ${r.header}, material ${r.material}`);
     for (const e of errors) claim("a world page throws nothing", `${where}: ${e}`);
     await ctx.close();
   }
 }
 
-/* ---------- the phone's menu ---------- */
+/* ---------- the phone's world switcher sheet ---------- */
 {
-  const { ctx, pg } = await open("overview", { width: 390, height: 844 });
-  await pg.locator("header").getByRole("button", { name: "Menu" }).tap();
-  const panel = pg.locator("#gallery-menu");
+  const { ctx, pg } = await open("systems", { width: 390, height: 844 });
+  await pg.locator("header button[aria-label^='Switch world']").first().tap();
+  const panel = pg.locator("[role=dialog]");
   await panel.waitFor();
   const menu = await panel.evaluate((el) => {
-    const worlds = el.querySelector("section[aria-labelledby=menu-worlds]");
-    const parts = el.querySelector("section[aria-labelledby=menu-components]");
+    const worlds = el.querySelector('ul[aria-label="Worlds"]');
+    const spaces = el.querySelector('ul[aria-label="Spaces"]');
     return {
-      hrefs: worlds ? [...worlds.querySelectorAll("a")].map((a) => a.getAttribute("href")) : [],
-      before: !!worlds && !!parts && !!(worlds.compareDocumentPosition(parts) & Node.DOCUMENT_POSITION_FOLLOWING),
-      groupsAbove: [...el.querySelectorAll("button[id^=menu-group-]")].filter((b) => worlds && b.compareDocumentPosition(worlds) & Node.DOCUMENT_POSITION_FOLLOWING).length,
+      hrefs: worlds ? [...worlds.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")) : [],
+      before: !!worlds && !!spaces && !!(worlds.compareDocumentPosition(spaces) & Node.DOCUMENT_POSITION_FOLLOWING),
     };
   });
-  claim("the phone menu lists Worlds with a row per world (#press, #flat, #device, #plain, #rack, #heat) before any component group", menu.hrefs.join(",") === WORLDS.map((w) => `#${w.id}`).join(",") && menu.before && menu.groupsAbove === 0 ? null : `menu: ${JSON.stringify(menu)}`);
+  claim("the phone switcher sheet lists all six worlds (/press, /flat, /device, /plain, /rack, /heat) before Spaces", menu.hrefs.join(",") === WORLDS.map((w) => `/${w.id}`).join(",") && menu.before ? null : `sheet: ${JSON.stringify(menu)}`);
   await ctx.close();
 }
 
@@ -379,7 +379,7 @@ for (const size of SIZES) {
     })),
     wide: document.documentElement.scrollWidth > innerWidth,
   }));
-  const want = WORLDS.map((w) => `#${w.id}`);
+  const want = WORLDS.map((w) => `/${w.id}`);
   const ok = r.cards.map((c) => c.href).join(",") === want.join(",") && r.cards.every((c, i) => c.name.startsWith(WORLDS[i].name) && c.name.includes(WORLDS[i].line) && c.cover && c.focusables === 1);
   claim("the Systems page is a card per world, in order, each a link to its page named by the system and its line, over its cover scene out of reach", ok ? null : `${size.label}: ${JSON.stringify(r.cards)}`);
   claim("the Systems page does not scroll sideways", r.wide ? `${size.label}: the page scrolls sideways` : null);

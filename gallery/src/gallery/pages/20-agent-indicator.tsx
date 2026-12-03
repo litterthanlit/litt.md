@@ -103,7 +103,7 @@ function SixDemo() {
       {/* Active mechanism beside its smoked-glass LCD readout pill */}
       <div
         data-part="well"
-        className="flex min-w-0 items-stretch gap-2 rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1.5 shadow-(--tray-shade) forced-colors:border"
+        className="flex min-w-0 items-stretch gap-2 rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1 text-small shadow-(--tray-shade) forced-colors:border"
       >
         <AgentIndicator phase={selected} label={info.line} paused={!playing} className="shrink-0 text-small" />
         <div
@@ -139,7 +139,7 @@ function SixDemo() {
             >
               <span
                 data-part="well"
-                className="grid w-full place-items-center rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1.5 shadow-(--tray-shade) forced-colors:border"
+                className="grid w-full place-items-center rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1 text-small shadow-(--tray-shade) forced-colors:border"
               >
                 <AgentIndicator phase={phase} paused={!playing} className="text-small" />
               </span>

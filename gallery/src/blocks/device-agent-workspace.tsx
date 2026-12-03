@@ -513,7 +513,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
             <div
               data-part="screen"
               data-slab-screen=""
-              className="relative grid grid-cols-1 min-w-0 overflow-hidden rounded-surface text-fg shadow-(--cut-shade)"
+              className="relative grid grid-cols-1 min-w-0 overflow-hidden rounded-surface in-[[data-material=device]]:rounded-[calc(var(--radius-plate)-8px)] text-fg shadow-(--cut-shade)"
               style={{ background: "var(--slab-glass)" }}
             >
               <span
@@ -617,7 +617,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                         {/* Active mechanism beside horizontal smoked-glass LCD readout */}
                         <div
                           data-part="well"
-                          className="flex min-w-0 items-stretch gap-2 rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1.5 shadow-(--tray-shade) forced-colors:border"
+                          className="flex min-w-0 items-stretch gap-2 rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1 text-small shadow-(--tray-shade) forced-colors:border"
                         >
                           <AgentIndicator
                             phase={phase}
@@ -659,7 +659,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                               >
                                 <span
                                   data-part="well"
-                                  className="grid w-full place-items-center rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1.5 shadow-(--tray-shade) forced-colors:border"
+                                  className="grid w-full place-items-center rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1 text-caption shadow-(--tray-shade) forced-colors:border"
                                 >
                                   <AgentIndicator phase={p} paused={!streaming || !on} className="text-caption" />
                                 </span>

@@ -3,6 +3,7 @@ import { Tag } from "@/components/tag";
 import { CodeBlock } from "../docs/code-block";
 import { pages } from "../registry";
 import { PageTitle, type PageMeta } from "../kit";
+import { routeHref } from "../route";
 import changelog from "../../generated/changelog.json";
 
 export const meta: PageMeta = {
@@ -46,7 +47,7 @@ function Item({ name }: { name: string }) {
   const body = <span className="font-mono text-small">{name}</span>;
   if (!pageIds.has(name)) return <span className="text-fg">{body}</span>;
   return (
-    <a href={`#${name}`} className="rounded-control text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-(--dur-instant) ease-litt hover:decoration-fg">
+    <a href={routeHref(name)} className="rounded-control text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-(--dur-instant) ease-litt hover:decoration-fg">
       {body}
     </a>
   );

@@ -82,9 +82,9 @@ const selfTest = args.includes("--self-test");
 const greyscale = get("greyscale", null);
 /* Every world has an object of its own (plans/018, phase 2 & 4). */
 const OBJECTS = ["press", "flat", "device", "plain", "rack", "heat"];
-/* Players hidden for now: #flat is the Flat studies' wall (studies-wall.tsx; Nick, 2026-11-28), so Flat's player is
-   not opened. Its set is still checked, and its body stays in play-object/ for when it comes back. */
-const HIDDEN = new Set(["flat"]);
+/* Players hidden for now: every world currently opens on its 3-column wall (studies-wall.tsx), so the players are
+   not mounted. Every world's set is still checked, and every body stays in play-object/ for when they come back. */
+const HIDDEN = new Set(["press", "flat", "device", "plain", "rack", "heat"]);
 /* A string only the recorder's body ships, so --self-test can keep that chunk from loading. */
 const RECORDER_MARK = "data-recorder-dial";
 /* How much of Heat's screen the pursuit meter covers, at least (plans/audits/heat-fixes.md, finding 7): 13.8% at
@@ -116,9 +116,10 @@ const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 const server = http.createServer((req, res) => {
   if (req.url.startsWith("/favicon")) { res.writeHead(204); return res.end(); }
   const p = path.join(dist, decodeURIComponent(req.url.split("?")[0]).replace(/\/$/, "/index.html"));
-  if (!p.startsWith(dist) || !fs.existsSync(p)) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "content-type": types[path.extname(p)] || "application/octet-stream" });
-  fs.createReadStream(p).pipe(res);
+  const file = p.startsWith(dist) && fs.existsSync(p) && !fs.statSync(p).isDirectory() ? p : !path.extname(p) ? path.join(dist, "index.html") : null;
+  if (!file) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { "content-type": types[path.extname(file)] || "application/octet-stream" });
+  fs.createReadStream(file).pipe(res);
 }).listen(0);
 const base = `http://localhost:${server.address().port}/index.html`;
 
@@ -390,11 +391,11 @@ async function pictures(dir) {
 
 if (greyscale) await pictures(greyscale);
 
-/* The Playground's old addresses open the players (plans/019): #playground/device opens #device, #playground the gallery's. */
-for (const [from, to] of [["playground/device", "#device"], ["playground", "#flat"]]) {
+/* The Playground's old addresses open the worlds cleanly (plans/019): #playground/device opens /device, #playground /flat. */
+for (const [from, to] of [["playground/device", "/device"], ["playground", "/flat"]]) {
   const { ctx, pg } = await open(from);
-  const hash = await pg.evaluate(() => location.hash);
-  claim("the Playground's old addresses open the players", hash === to ? null : `#${from} stays on ${hash}, wants ${to}`);
+  const pathname = await pg.evaluate(() => location.pathname);
+  claim("the Playground's old addresses open the worlds", pathname === to ? null : `#${from} stays on ${pathname}, wants ${to}`);
   await ctx.close();
 }
 
@@ -803,7 +804,7 @@ for (const [world, id, attribute] of RUN) {
    the second leaves Index whole at rest but swallows Down on its rows before the contract hears it, so neither the lit
    row nor the live part moves (read by the same check the players run, under the name "Device, Down kept"). */
 let recorderIndex = false;
-if (selfTest) {
+if (selfTest && RUN.some(([, id]) => id === "device")) {
   const { ctx, pg } = await open("device", { recorder: true });
   await inView(pg);
   recorderIndex = (await pg.locator(`${FRAME} [data-play-take=home][data-play-home=body]`).count()) > 0;
@@ -872,12 +873,19 @@ for (const [name, fails] of claims) {
   }
 }
 if (selfTest) {
+  const setCaught = (claims.get("every part in a world's set (takes.ts) is in that world, twelve to a set (Flat's, its studies, 12 to 36)") ?? []).some((f) => f.startsWith("heat:"));
+  if (!setCaught) console.error("playground --self-test: Heat's set named a part Heat does not have, and the check missed it.");
+  const tracksCaught = (claims.get(TRACKS_CLAIM) ?? []).some((f) => f.includes("seven-segment"));
+  if (!tracksCaught) console.error("playground --self-test: a part in Rack's set that no track on its Index names, and the check missed it.");
+  if (!RUN.length) {
+    if (!setCaught || !tracksCaught) process.exit(1);
+    console.log("playground --self-test: all players hidden; static set and Rack track breaks are caught.");
+    process.exit(0);
+  }
   const caught = (claims.get("what a take opens stays on the screen, in its world") ?? []).some((f) => / · Dialog: /.test(f));
   const bareCaught = (claims.get("the object is the world's own, or bare for a world not drawn yet") ?? []).some((f) => f.startsWith("Device:"));
   if (!caught) console.error("playground --self-test: the Dialog take's dialog escaped to <body>, and the check missed it.");
   if (!bareCaught) console.error("playground --self-test: Device drew bare with the recorder kept from loading, and the check missed it.");
-  const setCaught = (claims.get("every part in a world's set (takes.ts) is in that world, twelve to a set (Flat's, its studies, 12 to 36)") ?? []).some((f) => f.startsWith("heat:"));
-  if (!setCaught) console.error("playground --self-test: Heat's set named a part Heat does not have, and the check missed it.");
   const tileCaught = (claims.get("Index's Every component opens the world's gallery view: a tile for every component in the world, each naming a link to its page there") ?? []).some((f) => f.startsWith("Device:"));
   if (!tileCaught) console.error("playground --self-test: a tile went missing from Device's gallery view, and the check missed it.");
   const homeCaught = (claims.get("on every player exactly one control is named Home, the way out") ?? []).some((f) => f.startsWith("Device:"));
@@ -911,8 +919,6 @@ if (selfTest) {
   const addressCaught = (claims.get("the take is in the address, written in place as you step, and Back from its page returns to it") ?? []).some((f) => f.startsWith("Device:"));
   if (!addressCaught) console.error("playground --self-test: Device's player kept its take out of the address, and the check missed it.");
   const namesCaught = (claims.get(NAMES_CLAIM) ?? []).some((f) => f.startsWith("Device"));
-  const tracksCaught = (claims.get(TRACKS_CLAIM) ?? []).some((f) => f.includes("seven-segment"));
-  if (!tracksCaught) console.error("playground --self-test: a part in Rack's set that no track on its Index names, and the check missed it.");
   if (!namesCaught) console.error("playground --self-test: Device's selector named Components, like the link beside it, and the check missed it.");
   const nameCaught = (claims.get("the world's name in the top row stops Play, opens Index on the take just left, and says so") ?? []).some((f) => f.startsWith("Heat:"));
   if (!nameCaught) console.error("playground --self-test: Play left running on Heat after the world's name opened Index, and the check missed it.");

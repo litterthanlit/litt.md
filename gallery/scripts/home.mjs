@@ -49,9 +49,10 @@ const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 const server = http.createServer((req, res) => {
   if (req.url.startsWith("/favicon")) { res.writeHead(204); return res.end(); }
   const p = path.join(dist, decodeURIComponent(req.url.split("?")[0]).replace(/\/$/, "/index.html"));
-  if (!p.startsWith(dist) || !fs.existsSync(p)) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "content-type": types[path.extname(p)] || "application/octet-stream" });
-  fs.createReadStream(p).pipe(res);
+  const file = p.startsWith(dist) && fs.existsSync(p) && !fs.statSync(p).isDirectory() ? p : !path.extname(p) ? path.join(dist, "index.html") : null;
+  if (!file) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { "content-type": types[path.extname(file)] || "application/octet-stream" });
+  fs.createReadStream(file).pipe(res);
 }).listen(0);
 const port = server.address().port;
 
@@ -76,9 +77,9 @@ const dialogs = (pg) => pg.locator("[role=dialog]").count();
 
 /* ---------- strict worlds: nothing to customize (plans/019) ---------- */
 {
-  const { ctx, pg, errors } = await open("overview");
+  const { ctx, pg, errors } = await open("systems");
   check((await pg.locator("header").getByRole("button", { name: "Customize" }).count()) === 0, "the header offers no Customize");
-  check((await deck(pg).count()) === 0, "the overview has no deck");
+  check((await deck(pg).count()) === 0, "the home page has no deck");
   for (const e of errors) problems.push(`strict: ${e}`);
   await ctx.close();
 }
@@ -143,34 +144,25 @@ for (const [look, want] of [["press", 1], ["flat", 0]]) {
 
 /* ---------- search ---------- */
 {
-  const { ctx, pg, errors } = await open("overview");
+  const { ctx, pg, errors } = await open("systems");
   await pg.keyboard.press("Control+k");
   await pg.getByRole("dialog").waitFor();
   check((await dialogs(pg)) === 1, "Ctrl+K opens one search menu");
   await pg.keyboard.type("switch");
   await pg.keyboard.press("Enter");
-  await pg.waitForFunction(() => location.hash === "#flat/switch");
-  check(true, "typing switch and Enter opens the Switch page, in the gallery's world (#flat/switch)");
+  await pg.waitForFunction(() => location.pathname === "/flat/switch");
+  check(true, "typing switch and Enter opens the Switch page, in the gallery's world (/flat/switch)");
   await pg.getByRole("dialog").waitFor({ state: "detached" });
   check((await dialogs(pg)) === 0, "the menu closes when a page is picked");
 
-  /* Switch's page is in Flat's world, which has no gallery search: back to the overview for the header's. */
-  await pg.goto(`http://localhost:${port}/index.html#overview`, { waitUntil: "networkidle" });
+  /* Switch's page is in Flat's world, which has no gallery search: back to home for the header's. */
+  await pg.goto(`http://localhost:${port}/index.html#systems`, { waitUntil: "networkidle" });
   await pg.getByRole("button", { name: "Search" }).first().click();
   await pg.getByRole("dialog").waitFor();
   await pg.keyboard.type("dark theme");
   await pg.keyboard.press("Enter");
   await pg.waitForFunction(() => document.documentElement.dataset.theme === "dark");
   check(true, "the header's Search button opens the menu, and Dark theme there sets it");
-
-  await pg.goto(`http://localhost:${port}/index.html#overview`, { waitUntil: "networkidle" });
-  await pg.locator("[data-tile=command-menu]").scrollIntoViewIfNeeded();
-  await pg.locator("[data-tile=command-menu] button", { hasText: "Search" }).waitFor();
-  await pg.keyboard.press("Control+k");
-  await pg.getByRole("dialog").first().waitFor();
-  await pg.waitForTimeout(400);
-  check((await dialogs(pg)) === 1, "with the Command menu's tile on screen, ⌘K still opens one menu");
-  await pg.keyboard.press("Escape");
 
   /* In a world there is no gallery search: ⌘K on the Command menu's page opens only the page's demo. */
   await pg.goto(`http://localhost:${port}/index.html#flat/command-menu`, { waitUntil: "networkidle" });
@@ -192,7 +184,7 @@ for (const [look, want] of [["press", 1], ["flat", 0]]) {
   await pg.getByRole("dialog").waitFor();
   await pg.keyboard.type("toast");
   await pg.keyboard.press("Enter");
-  await pg.waitForFunction(() => location.hash === "#flat/toast");
+  await pg.waitForFunction(() => location.pathname === "/flat/toast");
   check(true, "on a phone, the header's search icon opens the menu and a pick opens the page");
   for (const e of errors) problems.push(`phone: ${e}`);
   await ctx.close();

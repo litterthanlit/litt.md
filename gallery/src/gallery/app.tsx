@@ -2,22 +2,21 @@
  * The gallery shell: glass header, page list and the page. Nothing is customized (plans/019): each world shows its
  * own look, and every other page the gallery's.
  */
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { MotionDialProvider, useFun } from "@/motion";
-import { funPages, inWorld, pageRuns, pages, prefetchPages, worlds, type PageEntry } from "./registry";
-import { useRoute } from "./route";
+import { funPages, inWorld, pageRuns, pages, prefetchPages, type PageEntry } from "./registry";
+import { routeHref, useRoute } from "./route";
 import { Arrival, useLinkOrigins } from "./arrival";
-import { Tooltip, TooltipProvider } from "@/components/tooltip";
+import { TooltipProvider } from "@/components/tooltip";
 import { Avatar } from "@/components/avatar";
 import { Segmented } from "@/components/segmented";
 import { CustomizeProvider, useCustomize, type ThemeChoice } from "./customize-state";
 import { NavPreview } from "./nav-preview";
-import { MenuButton, MobileMenu } from "./mobile-menu";
 import { SearchButton, SearchProvider } from "./search";
-import { WorldSwitcher } from "./world-switcher";
+import { ThemeToggle, WorldSwitcher } from "./world-switcher";
 import { MonitorIcon, MoonIcon, SunIcon } from "@/components/icons";
 
-/* The language canvas (#canvas) is not a page: it takes the whole window, and only loads when asked for. */
+/* The language canvas (/canvas) is not a page: it takes the whole window, and only loads when asked for. */
 const LanguageCanvas = lazy(() => import("../canvas/canvas"));
 
 const THEMES = [
@@ -32,9 +31,7 @@ export function useTheme(): [ThemeChoice, (t: ThemeChoice) => void] {
   return [theme, setTheme];
 }
 
-/* litt's own Segmented: a quiet track with the chosen segment raised in it, and native radios underneath.
-   In the header, icons on a phone, where three words would crowd the wordmark; the word stays for screen readers.
-   In the menu (`full`), the whole width with icons and words. */
+/** Segmented theme switch used by the Language Canvas toolbar. */
 export function ThemeSwitch({ theme, onChange, full = false }: { theme: ThemeChoice; onChange: (t: ThemeChoice) => void; full?: boolean }) {
   return (
     <Segmented
@@ -73,14 +70,21 @@ function GitHubMark({ className = "" }: { className?: string }) {
   );
 }
 
-const iconLink =
-  "grid size-control-sm shrink-0 place-items-center rounded-control text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:size-control-md";
+const BREADCRUMB_LINK =
+  "litt-target relative inline-flex h-control-sm items-center rounded-control px-2 text-small font-title text-fg-muted hover:text-fg " +
+  "aria-[current=page]:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
+
+const SLASH = (
+  <span aria-hidden="true" className="text-small text-fg-subtle">
+    /
+  </span>
+);
 
 /**
  * A route change that took the focused element with it (a tile on the overview, say) hands focus to the new page's
  * title, so the keyboard and a screen reader start there, not at the top of the document. It mounts beside the page,
- * inside its Suspense boundary, so it runs once the page's chunk has landed: a hash change can commit the fallback
- * first. A sidebar link keeps its focus, and the menu places focus itself.
+ * inside its Suspense boundary, so it runs once the page's chunk has landed: a route change can commit the fallback
+ * first. A sidebar link keeps its focus.
  */
 function FocusOnArrival({ main }: { main: RefObject<HTMLElement | null> }) {
   useEffect(() => {
@@ -103,32 +107,6 @@ function Shell({ page }: { page: PageEntry | undefined }) {
   const inFun = funPages.filter((p) => inWorld(p, look.material));
   const runs: { group?: string; pages: PageEntry[] }[] = pageRuns(pages.filter((p) => inWorld(p, look.material))).filter((r) => r.group !== "Worlds");
   if (fun && inFun.length) runs.splice(runs[0]?.group ? 0 : 1, 0, { group: "Fun", pages: inFun });
-  const [theme, setTheme] = useTheme();
-  const [menu, setMenu] = useState(false);
-  const menuButton = useRef<HTMLButtonElement>(null);
-  /* Esc and the button give focus back to the button; a link moves it to the page it opened. The focus moves once
-     the menu has closed, because the page is inert until then and would refuse it. */
-  const focusAfter = useRef<"button" | "main" | null>(null);
-  const closeMenu = useCallback((restore: boolean) => {
-    focusAfter.current = restore ? "button" : "main";
-    setMenu(false);
-  }, []);
-  useEffect(() => {
-    if (menu || !focusAfter.current) return;
-    (focusAfter.current === "button" ? menuButton.current : mainRef.current)?.focus({ preventScroll: true });
-    focusAfter.current = null;
-  }, [menu]);
-
-  /* While the menu covers the page, the page under it is inert and does not scroll; the header stays live. */
-  useEffect(() => {
-    if (!menu) return;
-    const root = document.documentElement;
-    const before = root.style.overflow;
-    root.style.overflow = "hidden";
-    return () => {
-      root.style.overflow = before;
-    };
-  }, [menu]);
 
   /* The page the gallery opened on keeps the document's focus; every page after it may take it (FocusOnArrival). */
   const [firstPage] = useState(page?.id);
@@ -143,13 +121,10 @@ function Shell({ page }: { page: PageEntry | undefined }) {
   /* A name under the pointer or in focus is about to be opened: its chunk starts now. A miss just loads on open. */
   const warm = (p: PageEntry) => void p.preload().catch(() => {});
 
-  /* The current page wears the segmented control's selected segment: surface-1, the hairline and the
-     top highlight. The others take the header's hover fill. In the sidebar the fill bleeds 12px past
-     the text, so names stay aligned with the group headings. A component's name previews it on hover. */
   const navLink = (p: PageEntry, compact = false) => (
     <a
       key={p.id}
-      href={`#${p.id}`}
+      href={routeHref(p.id)}
       aria-current={p.id === page?.id ? "page" : undefined}
       data-preview={compact || !p.group ? undefined : p.id}
       onPointerEnter={() => warm(p)}
@@ -168,46 +143,10 @@ function Shell({ page }: { page: PageEntry | undefined }) {
     </a>
   );
 
-  /* A world is the way in, not a component: its name and its line, marked when the gallery is in it (aria-current
-     "true") or its page is open ("page"). Rows touch, so a pointer never crosses dead space between two. */
-  const worldLink = (w: (typeof worlds)[number]) => {
-    const here = w.page.id === page?.id;
-    const current = look.material === w.id;
-    return (
-      <a
-        key={w.id}
-        href={`#${w.id}`}
-        aria-current={here ? "page" : current ? "true" : undefined}
-        onPointerEnter={() => warm(w.page)}
-        onFocus={() => warm(w.page)}
-        className={
-          "-mx-3 flex min-h-8 items-center gap-2 rounded-control px-3 py-1.5 select-none [-webkit-tap-highlight-color:transparent] pointer-coarse:min-h-11 " +
-          "transition-[background-color,color] duration-(--dur-instant) ease-litt " +
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-          (here ? "bg-block text-fg shadow-(--block-lift) forced-colors:border" : "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg " + (current ? "text-fg" : "text-fg-subtle"))
-        }
-      >
-        <span className="grid min-w-0 flex-1">
-          <span className="text-small">{w.name}</span>
-          <span className="text-caption font-normal text-fg-subtle">{w.tagline}</span>
-        </span>
-        {current && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-pill bg-fg forced-color-adjust-none" />}
-      </a>
-    );
-  };
-  /* The worlds sit above the component groups: after the site's own pages, before the first group. */
-  const worldsAt = runs.findIndex((r) => r.group);
-  const worldsBlock = worlds.length > 0 && (
-    <div key="worlds" role="group" aria-labelledby="nav-worlds" className="grid border-t border-line py-4">
-      <p className="pb-2 text-caption">
-        <span id="nav-worlds" className="text-fg-muted">Worlds</span>
-      </p>
-      {worlds.map(worldLink)}
-    </div>
-  );
+  const isHome = !page || page.id === pages[0]?.id;
 
   return (
-    <div className="relative min-h-svh">
+    <div className="relative min-h-svh bg-canvas text-fg">
       <button
         type="button"
         onClick={() => mainRef.current?.focus()}
@@ -216,101 +155,78 @@ function Shell({ page }: { page: PageEntry | undefined }) {
         Skip to content
       </button>
 
-      {/* Full-bleed, so no corners: .litt-glass carries the surface radius. */}
-      <header className="litt-glass sticky top-[env(safe-area-inset-top,0px)] z-30 rounded-none in-[[data-material=flat]]:[--glass-border:transparent] in-[[data-material=flat]]:[--glass-shadow:0_0_0_0_transparent]">
-        <div className="mx-auto flex h-16 max-w-wide items-center justify-between gap-4 px-gutter">
-          {/* The wordmark sits in a segmented control's anatomy: the quiet track at the surface radius with
-              the 4px inset, and one raised segment at the control radius, as tall as the theme switch at the
-              other end of the bar, so the two ends match. */}
-          <a
-            href={`#${pages[0]?.id ?? ""}`}
-            className="inline-grid h-control-sm rounded-surface bg-[color-mix(in_oklab,var(--fg)_5%,transparent)] p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:rounded-control in-[[data-material=flat]]:bg-block in-[[data-material=flat]]:p-0 in-[[data-material=flat]]:shadow-none select-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md"
-          >
-            <span className="grid place-items-center rounded-control bg-surface-1 px-control-pad-sm text-small font-title text-fg shadow-[inset_0_0_0_1px_var(--line),var(--highlight)] in-[[data-material=flat]]:bg-transparent in-[[data-material=flat]]:shadow-none">
-              <span className="litt-trim">litt.md</span>
-            </span>
-          </a>
-          <div className="flex items-center gap-1 sm:gap-2">
-            <WorldSwitcher align="end" />
-            <SearchButton place="header" />
-            <Tooltip content="Source on GitHub">
-              <a href={REPO} target="_blank" rel="noreferrer" aria-label="litt.md on GitHub" className={iconLink + " max-sm:hidden"}>
-                <GitHubMark />
-              </a>
-            </Tooltip>
-            <Tooltip content={`Made by ${MAKER.name}, ${MAKER.handle}`}>
-              <a href={MAKER.href} target="_blank" rel="noreferrer" aria-label={`Made by ${MAKER.name}, ${MAKER.handle} on X`} className={iconLink + " max-sm:hidden"}>
-                <Avatar name={MAKER.name} src={MAKER.photo} size="sm" decorative />
-              </a>
-            </Tooltip>
-            <span aria-hidden="true" className="mx-1 h-5 w-px bg-line max-sm:hidden in-[[data-material=flat]]:hidden" />
-            {/* On a phone the theme and GitHub live in the menu, so the bar keeps the wordmark, Customize and the menu. */}
-            <div className="max-sm:hidden">
-              <ThemeSwitch theme={theme} onChange={setTheme} />
-            </div>
-            <MenuButton open={menu} onToggle={() => (menu ? closeMenu(true) : setMenu(true))} ref={menuButton} />
-          </div>
-        </div>
-      </header>
-
-
-      <MobileMenu
-        open={menu}
-        onClose={closeMenu}
-        current={page}
-        theme={<ThemeSwitch theme={theme} onChange={setTheme} full />}
-        links={[
-          { label: "Source on GitHub", href: REPO, detail: "litterthanlit/litt.md", lead: <GitHubMark className="text-fg-subtle" /> },
-          { label: `Made by ${MAKER.name}`, href: MAKER.href, detail: MAKER.handle, lead: <Avatar name={MAKER.name} src={MAKER.photo} size="sm" decorative /> },
-        ]}
-      />
-
-      {/* A wall page (the overview) is its own way in, so it takes the sidebar's column too. */}
-      <div inert={menu} className={"relative mx-auto grid max-w-wide gap-x-12 px-gutter " + (page?.wall ? "" : "lg:grid-cols-[176px_minmax(0,1fr)]")}>
-        <nav aria-label="Components" className={page?.wall ? "hidden" : "hidden lg:block"}>
-          <NavPreview className="h-full">
-            {/* Its own scroller, so a short window still reaches the last group. It reaches 12px past the
-                column on each side, so the selected fill and the focus ring are never clipped. */}
-            {/* Each group is its own segment: a hairline above it, its name and count, then its pages. */}
-            <div className="sticky top-16 -mx-3 grid max-h-[calc(100svh-4rem)] content-start overflow-y-auto px-3 pt-24 pb-12 [scrollbar-width:none]">
-              {worldsAt < 0 && worldsBlock}
-              {runs.flatMap((run, i) => [
-                ...(i === worldsAt ? [worldsBlock] : []),
-                run.group ? (
-                  <div key={run.group} role="group" aria-labelledby={`nav-${run.group}`} className="grid border-t border-line py-4 in-[[data-material=flat]]:border-t-0">
-                    <p className="flex items-baseline justify-between pb-2 text-caption">
-                      <span id={`nav-${run.group}`} className="text-fg-muted">{run.group}</span>
-                      <span aria-hidden="true" className="font-normal text-fg-subtle tabular-nums">{run.pages.length}</span>
-                    </p>
-                    {run.pages.map((p) => navLink(p))}
-                  </div>
-                ) : (
-                  <div key={run.pages[0]!.id} className="grid border-t border-line py-4 first:border-t-0 first:pt-0 in-[[data-material=flat]]:border-t-0">
-                    {run.pages.map((p) => navLink(p))}
-                  </div>
-                ),
-              ])}
-            </div>
-          </NavPreview>
-        </nav>
-
-        <main id="main" ref={mainRef} tabIndex={-1} className="min-w-0 pt-16 outline-none lg:pt-24">
-          {/* Holds the page's room while its chunk loads, so the footer does not jump. */}
-          <Suspense fallback={<div aria-hidden="true" className="min-h-svh" />}>
-            {page ? (
+      {/* Unified minimal top bar matching WorldSite: litt.md / Flat ▾ (+ breadcrumb) on the left, Search + ThemeToggle on the right. */}
+      <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">
+        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <nav aria-label="Gallery" className="-mx-2 flex flex-wrap items-center gap-1">
+            <a href={routeHref(pages[0]?.id ?? "")} aria-label="litt.md home" className={BREADCRUMB_LINK}>
+              litt.md
+            </a>
+            {SLASH}
+            <WorldSwitcher
+              current="flat"
+              here={isHome ? "home" : undefined}
+              label="Flat"
+              activeHere={isHome}
+              align="start"
+            />
+            {!isHome && page && (
               <>
-                <page.Component key={page.id} />
-                {moved && <FocusOnArrival key={`focus-${page.id}`} main={mainRef} />}
-                <Arrival key={`arrive-${page.id}`} route={page.id} main={mainRef} />
+                {SLASH}
+                <span aria-current="page" className="px-2 text-small font-title text-fg">
+                  {page.title}
+                </span>
               </>
-            ) : (
-              <p>No pages yet.</p>
             )}
-          </Suspense>
-        </main>
+          </nav>
+          <div className="flex items-center gap-1">
+            <SearchButton place="header" />
+            <ThemeToggle />
+          </div>
+        </header>
+
+        {/* A wall page (systems, overview) is its own way in, so it takes the sidebar's column too. */}
+        <div className={"relative grid gap-x-12 " + (page?.wall ? "" : "lg:grid-cols-[176px_minmax(0,1fr)]")}>
+          <nav aria-label="Components" className={page?.wall ? "hidden" : "hidden lg:block"}>
+            <NavPreview className="h-full">
+              <div className="sticky top-6 -mx-3 grid max-h-[calc(100svh-3rem)] content-start overflow-y-auto px-3 pb-12 [scrollbar-width:none]">
+                {runs.map((run) =>
+                  run.group ? (
+                    <div key={run.group} role="group" aria-labelledby={`nav-${run.group}`} className="grid border-t border-line py-4 in-[[data-material=flat]]:border-t-0">
+                      <p className="flex items-baseline justify-between pb-2 text-caption">
+                        <span id={`nav-${run.group}`} className="text-fg-muted">{run.group}</span>
+                        <span aria-hidden="true" className="font-normal text-fg-subtle tabular-nums">{run.pages.length}</span>
+                      </p>
+                      {run.pages.map((p) => navLink(p))}
+                    </div>
+                  ) : (
+                    <div key={run.pages[0]!.id} className="grid border-t border-line py-4 first:border-t-0 first:pt-0 in-[[data-material=flat]]:border-t-0">
+                      {run.pages.map((p) => navLink(p))}
+                    </div>
+                  ),
+                )}
+              </div>
+            </NavPreview>
+          </nav>
+
+          <main id="main" ref={mainRef} tabIndex={-1} className="min-w-0 outline-none">
+            {/* Holds the page's room while its chunk loads, so the footer does not jump. */}
+            <Suspense fallback={<div aria-hidden="true" className="min-h-svh" />}>
+              {page ? (
+                <>
+                  <page.Component key={page.id} />
+                  {moved && <FocusOnArrival key={`focus-${page.id}`} main={mainRef} />}
+                  <Arrival key={`arrive-${page.id}`} route={page.id} main={mainRef} />
+                </>
+              ) : (
+                <p>No pages yet.</p>
+              )}
+            </Suspense>
+          </main>
+        </div>
       </div>
 
-      <footer inert={menu} className="border-t border-line in-[[data-material=flat]]:border-t-0">
+      <footer className="border-t border-line in-[[data-material=flat]]:border-t-0">
         <div className="mx-auto flex max-w-wide flex-wrap items-center justify-between gap-4 px-gutter py-8 text-caption text-fg-subtle">
           <a href={MAKER.href} target="_blank" rel="noreferrer" className="group flex items-center gap-2 transition-colors duration-(--dur-instant) ease-litt hover:text-fg">
             <Avatar name={MAKER.name} src={MAKER.photo} size="sm" decorative />

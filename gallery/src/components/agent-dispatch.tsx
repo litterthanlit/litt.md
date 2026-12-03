@@ -249,7 +249,7 @@ export function AgentDispatch({
                   }
                 >
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className="shrink-0 font-normal tabular-nums opacity-80">{ch.slot}</span>
+                    <span className={"shrink-0 font-normal tabular-nums " + (selected ? "text-select-ink" : "opacity-80")}>{ch.slot}</span>
                     <span className="truncate font-title">{ch.name}</span>
                     <span className={"shrink-0 font-normal " + (selected ? "text-select-ink" : "text-lcd-dim")}>
                       ({meta.word})

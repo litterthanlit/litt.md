@@ -13,6 +13,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { deal, useDealMotion, type Box, type DealSource } from "@/motion/deal";
+import { routeFromHref } from "./route";
 
 /* A click and its page can be a chunk's load apart; a source older than this is from something else. */
 const FRESH_MS = 3000;
@@ -35,9 +36,10 @@ export function useLinkOrigins() {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href^="#"]');
-      const route = link?.getAttribute("href")?.slice(1);
-      if (!link || !route || link.target) return;
+      const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]");
+      if (!link || link.target) return;
+      const route = routeFromHref(link.getAttribute("href"));
+      if (!route) return;
       arriveFrom(route, { toward: link.getBoundingClientRect() });
     };
     document.addEventListener("click", onClick, true);

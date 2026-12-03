@@ -38,8 +38,8 @@ const LINK =
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
 export function JumpRow({ docs }: { docs: PageDocs }) {
-  /* The page's own address, so the link names where it is; the click never writes it. */
-  const here = location.hash || "#";
+  /* The page's own clean address, so the link names where it is without a #; the click scrolls and focuses. */
+  const here = location.pathname + location.search;
   return (
     <nav aria-label="On this page" data-jump="" className="-mt-6 min-w-0">
       <ul className="-ml-2 flex overflow-x-auto overscroll-x-contain">

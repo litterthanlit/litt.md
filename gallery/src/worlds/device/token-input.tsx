@@ -44,9 +44,10 @@ const FIELD_SIZE = {
 };
 
 const CELL_RADIUS = "rounded-control";
+const KEY_RADIUS = "rounded-[max(calc(var(--radius-control)-4px),min(calc(var(--radius-control)-2px),2px))]";
 
 const REMOVE =
-  "relative grid size-5 shrink-0 cursor-pointer place-items-center select-none " + CELL_RADIUS + " bg-block text-fg shadow-(--key-lift) " +
+  "relative grid size-5 shrink-0 cursor-pointer place-items-center select-none " + KEY_RADIUS + " bg-block text-fg shadow-(--key-lift) " +
   "hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-none disabled:hover:bg-surface-2 " +

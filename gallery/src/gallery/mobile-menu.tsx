@@ -33,6 +33,7 @@ import { useCustomize } from "./customize-state";
 import { PAGE_GROUPS, type PageGroup } from "./kit";
 import type { MaterialInfo } from "./look";
 import { funPages, inWorld, pages, worlds, type PageEntry } from "./registry";
+import { routeHref } from "./route";
 
 /** Two lines, the menu glyph. */
 const MenuGlyph = ({ className = "" }: { className?: string }) => (
@@ -112,7 +113,7 @@ const rowCurrent = "bg-block text-fg shadow-(--block-lift) in-[[data-material=fl
 function PageRow({ page, current, size }: { page: PageEntry; current: boolean; size: "lg" | "md" }) {
   if (size === "md") {
     return (
-      <a href={`#${page.id}`} aria-current={current ? "page" : undefined} className={rowBase + "h-control-md text-body " + (current ? rowCurrent : rowIdle)}>
+      <a href={routeHref(page.id)} aria-current={current ? "page" : undefined} className={rowBase + "h-control-md text-body " + (current ? rowCurrent : rowIdle)}>
         <span className="truncate">{page.title}</span>
       </a>
     );
@@ -122,7 +123,7 @@ function PageRow({ page, current, size }: { page: PageEntry; current: boolean; s
      R3's raised segment, for this menu only; the language keeps both. */
   return (
     <a
-      href={`#${page.id}`}
+      href={routeHref(page.id)}
       aria-current={current ? "page" : undefined}
       className={
         "flex h-13 items-center rounded-control px-3 text-[28px] leading-[34px] font-title select-none [-webkit-tap-highlight-color:transparent] " + // litt-allow: Nick's 28px exception for the gallery menu
@@ -140,7 +141,7 @@ function PageRow({ page, current, size }: { page: PageEntry; current: boolean; s
 function WorldRow({ world, current, here }: { world: MaterialInfo & { page: PageEntry }; current: boolean; here: boolean }) {
   return (
     <a
-      href={`#${world.id}`}
+      href={routeHref(world.id)}
       aria-current={here ? "page" : current ? "true" : undefined}
       className={rowBase + "min-h-control-md py-2 " + (here ? rowCurrent : rowIdle)}
     >

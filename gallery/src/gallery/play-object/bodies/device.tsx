@@ -178,7 +178,7 @@ function Readout({ readout, playing, compact = false, className }: Pick<PlayObje
     >
       <span className={"min-w-0 truncate font-title text-fg " + (compact ? "text-body" : "text-h1")}>
         {readout.title}
-      </span>
+      </span>{" "}
       <span className="flex shrink-0 items-center gap-3 tabular-nums">
         <span
           aria-hidden="true"
@@ -191,7 +191,7 @@ function Readout({ readout, playing, compact = false, className }: Pick<PlayObje
         <span className="flex items-baseline gap-1.5">
           <span className={"leading-none font-title text-fg " + (compact ? "text-h3" : "text-figure")}>
             {now}
-          </span>
+          </span>{" "}
           <span className={"font-normal text-fg-subtle " + (compact ? "text-small" : "text-h2")}>/ {of}</span>
         </span>
       </span>

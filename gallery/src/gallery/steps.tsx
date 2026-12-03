@@ -2,6 +2,7 @@ import { Button } from "@/components/button";
 import { CheckIcon, CopyIcon } from "@/components/icons";
 import { CopyStatus, useCopy } from "./docs/copy";
 import { materialOf, type Material } from "./look";
+import { routeHref } from "./route";
 
 export const ORIGIN = "https://littmd.vercel.app";
 
@@ -95,7 +96,7 @@ export function Start({ material }: { material?: Material }) {
       <p className="text-small text-fg-subtle">
         Cursor, VS Code and Codex:{" "}
         <a
-          href="#ai"
+          href={routeHref("ai")}
           className="rounded-control text-accent-text underline decoration-[color-mix(in_oklab,var(--accent-text)_40%,transparent)] underline-offset-2 transition-colors duration-(--dur-instant) ease-litt hover:decoration-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           AI tools

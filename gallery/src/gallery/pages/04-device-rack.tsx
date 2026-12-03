@@ -48,7 +48,7 @@ const SYNTH_MACROS: DeviceMacro[] = [
 ];
 
 const SYNTH_PRESETS: DevicePreset[] = [
-  { name: "Glass pad", values: { wave: 48, detune: 14, attack: 18, release: 62 } },
+  { name: "Warm pad", values: { wave: 48, detune: 14, attack: 18, release: 62 } },
   { name: "Pluck", values: { wave: 82, detune: 6, attack: 2, release: 24 } },
   { name: "Sub drone", values: { wave: 12, detune: 28, attack: 64, release: 90 } },
 ];
