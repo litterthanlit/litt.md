@@ -142,6 +142,7 @@ export const worldTitle = (what: string, world: string) => `${what} · ${world} 
  */
 export function canonical(route: string): string {
   const [first, rest] = route.split(/\/(.*)/s);
+  if (first === "overview") return "flat/components";
   if (first === "playground") return rest && WORLDS.includes(rest) ? rest : "flat";
   const page = pages.find((p) => p.id === first);
   if (page && page.group && page.group !== "Worlds" && !page.world) return `${inWorld(page, "flat") ? "flat" : page.worlds![0]}/${route}`;
@@ -190,8 +191,9 @@ export function useRoute(): string {
     /* A transition keeps the old page up while the new page's chunk loads. */
     const sync = (dropQuery: boolean) => {
       navigated = true;
+      const next = readRoute();
       claimEntry(dropQuery);
-      startTransition(() => setRoute(readRoute()));
+      startTransition(() => setRoute(next));
     };
     const onNav = () => sync(false);
     const onPopOrHash = () => sync(true);

@@ -18,7 +18,7 @@ const args = process.argv.slice(2);
 const get = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const all = (k) => args.flatMap((a, i) => (a === `--${k}` ? [args[i + 1]] : []));
 const dist = path.resolve(get("dist", "dist"));
-const page = get("page", "overview");
+const page = get("page", "systems");
 const out = path.resolve(get("out", ".agent-shots"));
 const wait = Number(get("wait", "500"));
 const look = get("look", "");
