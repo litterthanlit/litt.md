@@ -162,7 +162,7 @@ const SCENARIOS = {
     broken: () => {
       const drop = () => document.addEventListener("focusin", (e) => {
         if (e.target.tagName === "H1") e.target.blur();
-      }, { once: true });
+      });
       addEventListener("hashchange", drop);
       addEventListener("litt:navigate", drop);
     },
