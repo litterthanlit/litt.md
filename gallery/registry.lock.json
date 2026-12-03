@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.06",
+  "latest": "2026.12.07",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -831,8 +831,8 @@
       "hash": "801436fb7d32fa1e"
     },
     "flat-settings": {
-      "version": "2026.12.05",
-      "hash": "9d210e0db91dd35f"
+      "version": "2026.12.07",
+      "hash": "4052863e4adddee7"
     },
     "flat-spotlight-card": {
       "version": "2026.11.27",

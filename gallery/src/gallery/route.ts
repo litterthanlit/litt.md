@@ -1,51 +1,133 @@
-/** Hash routing: #button, #playground. The hash is the page id. */
+/** Clean path routing: /flat, /device/button, /overview (or /systems/flat when mounted under litt.design/systems/). Legacy #... URLs redirect cleanly. */
 import { startTransition, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { lookSearch } from "./look";
 import { inWorld, pages } from "./registry";
 
-/** The page a visit with no hash opens: the one the path ends in, so litt.design/systems/ opens Systems, or the first. */
-function homePage(): string {
-  const last = location.pathname.split("/").filter(Boolean).pop();
-  return pages.find((p) => p.id === last)?.id ?? pages[0]?.id ?? "";
+const WORLDS = ["press", "flat", "device", "plain", "rack", "heat"];
+const STATIC_PREFIXES = ["/assets/", "/r/", "/docs/", "/plates/"];
+const STATIC_EXT = /\.(?:json|md|txt|jpg|jpeg|png|webp|svg|ico|js|mjs|css|woff2?)$/i;
+export const NAV_EVENT = "litt:navigate";
+
+/** Returns "/systems" when mounted under litt.design/systems or /systems/..., otherwise "". */
+export function basePrefix(pathname = location.pathname, hostname = location.hostname): string {
+  if (pathname.startsWith("/systems/") || (pathname === "/systems" && /(^|\.)litt\.design$/i.test(hostname))) {
+    return "/systems";
+  }
+  return "";
 }
 
-/** The page id in the URL hash, or the home page. A malformed hash falls back instead of throwing. */
-export function readHash(): string {
-  let raw = location.hash.replace(/^#/, "");
+/** The home page id: Systems (pages[0]). */
+function homePage(): string {
+  return pages[0]?.id ?? "systems";
+}
+
+/** Clean path href for any gallery route (no #). Home resolves to "/" (or "/systems/" when mounted under /systems). */
+export function routeHref(route: string): string {
+  const clean = route.replace(/^#/, "").replace(/^\/+/, "").replace(/\/+$/, "");
+  const prefix = basePrefix();
+  if (!clean || clean === homePage()) return prefix ? `${prefix}/` : "/";
+  return `${prefix}/${clean}`;
+}
+
+/** Whether a string looks like a known gallery route (world, page, playground, or canvas). */
+function isKnownRoute(raw: string): boolean {
+  const first = raw.split("/")[0] ?? "";
+  return WORLDS.includes(first) || first === "playground" || first === "canvas" || pages.some((p) => p.id === first);
+}
+
+/** Strips basePrefix, leading/trailing slashes and index.html from a pathname. */
+function pathToRaw(pathname: string): string {
+  const prefix = basePrefix(pathname);
+  const stripped = prefix && pathname.startsWith(prefix) ? pathname.slice(prefix.length) : pathname;
+  let clean = stripped.replace(/^\/+/, "").replace(/\/+$/, "");
+  if (clean === "index.html") clean = "";
   try {
-    raw = decodeURIComponent(raw);
+    clean = decodeURIComponent(clean);
   } catch {
-    raw = "";
+    clean = "";
   }
-  const route = raw || homePage();
+  return clean;
+}
+
+/** Parses an internal <a href> into its canonical route id, or null for external/static/hash-only links. */
+export function routeFromHref(href: string | null | undefined): string | null {
+  if (!href) return null;
+  if (href.startsWith("#")) {
+    const raw = href.slice(1).replace(/^\/+/, "");
+    return raw && isKnownRoute(raw) ? canonical(raw) : null;
+  }
+  if (/^(?:mailto:|tel:|javascript:)/i.test(href)) return null;
+  let url: URL;
+  try {
+    url = new URL(href, location.origin);
+  } catch {
+    return null;
+  }
+  if (url.origin !== location.origin) return null;
+  const p = url.pathname;
+  const prefix = basePrefix(p);
+  const rel = prefix && p.startsWith(prefix) ? p.slice(prefix.length) || "/" : p;
+  if (STATIC_PREFIXES.some((s) => rel.startsWith(s)) || STATIC_EXT.test(rel)) return null;
+  const raw = pathToRaw(p);
+  return canonical(raw || homePage());
+}
+
+/** The current route from the clean pathname (automatically upgrading legacy #... URLs to clean paths). */
+export function readRoute(): string {
+  const pathRaw = pathToRaw(location.pathname);
+  let hashRaw = "";
+  if (location.hash.length > 1) {
+    try {
+      hashRaw = decodeURIComponent(location.hash.slice(1)).replace(/^\/+/, "").replace(/\/+$/, "");
+    } catch {
+      hashRaw = "";
+    }
+  }
+
+  /* Legacy #... URLs (e.g. #flat/button, #device, #button) upgrade cleanly in place to path URLs. */
+  if (hashRaw && (!pathRaw || pathRaw === homePage() || isKnownRoute(hashRaw))) {
+    const now = canonical(hashRaw);
+    const target = routeHref(now) + location.search;
+    if (location.pathname + location.search + location.hash !== target) {
+      history.replaceState(history.state, "", target);
+    }
+    return now;
+  }
+
+  const route = pathRaw || homePage();
   const now = canonical(route);
-  if (now !== route) history.replaceState(history.state, "", `${location.pathname}${location.search}#${now}`);
+  const wantPath = routeHref(now);
+  if (now !== route || location.pathname.endsWith("/index.html")) {
+    const target = wantPath + location.search;
+    if (location.pathname + location.search !== target) {
+      history.replaceState(history.state, "", target);
+    }
+  }
   return now;
 }
 
-const WORLDS = ["press", "flat", "device", "plain", "rack", "heat"];
+/** Backwards-compatible alias for readRoute. */
+export const readHash = readRoute;
 
 /**
- * The player's take in its address (plans/audits/shared-fixes.md, S2): #<world> is the player on Index, and
- * #<world>/take/<id> the player on that take, written with replaceState as the hand steps (so Back never fills with
- * steps) and read on load, so Back from a part's page returns to the take it was opened from. The world stays the first
- * part of the address, so worldOfHash (look.ts), index.html's hand copy of it, canonical and routes.mjs read it as they
- * read any page in the world; a page id is one part with no slash, and no page id may be `take` (test:playground), so
- * neither can be taken for the other.
+ * The player's take in its address (plans/audits/shared-fixes.md, S2): /<world> is the player on Index, and
+ * /<world>/take/<id> the player on that take, written with replaceState as the hand steps (so Back never fills with
+ * steps) and read on load, so Back from a part's page returns to the take it was opened from.
  */
 export const TAKE = "take";
 /** The take a player address names: "flat/take/poll" is "poll"; "flat" and any other address name none. */
 export function takeOfRoute(route: string): string | null {
-  const [, seg, id, ...rest] = route.replace(/^#/, "").split("/");
+  const clean = route.replace(/^#/, "").replace(/^\/+/, "").replace(/^systems(?:\/|$)/, "");
+  const [, seg, id, ...rest] = clean.split("/");
   return seg === TAKE && id && !rest.length ? id : null;
 }
-/** Whether an address is this world's player, on Index or on a take. */
+/** Whether an address is this world's home/player route, on Index or on a take. */
 export const isPlayerRoute = (route: string, world: string) => {
-  const r = route.replace(/^#/, "");
+  const r = route.replace(/^#/, "").replace(/^\/+/, "").replace(/^systems(?:\/|$)/, "");
   return r === world || (r.startsWith(`${world}/${TAKE}/`) && takeOfRoute(r) !== null);
 };
-/** The player's address on a take, or on Index (null). */
-export const takeAddress = (world: string, id: string | null) => (id ? `#${world}/${TAKE}/${id}` : `#${world}`);
+/** The player's clean address on a take, or on Index (null). */
+export const takeAddress = (world: string, id: string | null) => routeHref(id ? `${world}/${TAKE}/${id}` : world);
 
 /** The gallery's own name, last in every title. */
 export const GALLERY_NAME = "litt.md Gallery";
@@ -54,9 +136,9 @@ export const GALLERY_NAME = "litt.md Gallery";
 export const worldTitle = (what: string, world: string) => `${what} · ${world} · ${GALLERY_NAME}`;
 
 /**
- * Where an older address lives now (plans/019): each world is closed, so a component's page is in a world. #button
- * opens #flat/button (the gallery's own world), or the first world the part is in when Flat does not hold it (#slider
- * opens #press/slider); #playground/device opens Device's player, #playground the gallery's.
+ * Where an older address lives now (plans/019): each world is closed, so a component's page is in a world. /button
+ * opens /flat/button (the gallery's own world), or the first world the part is in when Flat does not hold it (/slider
+ * opens /press/slider); /playground/device opens Device, /playground opens Flat.
  */
 export function canonical(route: string): string {
   const [first, rest] = route.split(/\/(.*)/s);
@@ -73,7 +155,7 @@ const SEEN = "littSeen";
 function claimEntry(dropQuery: boolean) {
   const state: unknown = history.state;
   if (state && typeof state === "object" && SEEN in state) return;
-  const url = dropQuery ? location.pathname + lookSearch(location.search) + location.hash : location.href;
+  const url = dropQuery ? location.pathname + lookSearch(location.search) : location.pathname + location.search;
   history.replaceState({ ...(state && typeof state === "object" ? state : {}), [SEEN]: true }, "", url);
 }
 
@@ -81,27 +163,61 @@ let navigated = false;
 /** Whether this visit has moved from the page it opened on: a page that arrives then takes focus, a first load never. */
 export const hasNavigated = () => navigated;
 
+/** Programmatic SPA navigation to a clean path route (no #). */
+export function navigate(route: string, opts?: { replace?: boolean; preserveQuery?: boolean }) {
+  const clean = route.replace(/^#/, "").replace(/^\/+/, "").replace(/\/+$/, "");
+  const now = canonical(clean || homePage());
+  const search = opts?.preserveQuery ? location.search : lookSearch(location.search);
+  const url = routeHref(now) + search;
+  const currentUrl = location.pathname + location.search + location.hash;
+  navigated = true;
+  if (url !== currentUrl) {
+    if (opts?.replace) {
+      const state: unknown = history.state;
+      history.replaceState({ ...(state && typeof state === "object" ? state : {}), [SEEN]: true }, "", url);
+    } else {
+      history.pushState({ [SEEN]: true }, "", url);
+    }
+  }
+  window.dispatchEvent(new CustomEvent(NAV_EVENT));
+}
+
 /** The current route. Navigating scrolls back to the top, as a new page would. */
 export function useRoute(): string {
-  const [route, setRoute] = useState(readHash);
+  const [route, setRoute] = useState(readRoute);
   useEffect(() => {
     claimEntry(false);
     /* A transition keeps the old page up while the new page's chunk loads. */
-    const onHash = () => {
+    const sync = (dropQuery: boolean) => {
       navigated = true;
-      claimEntry(true);
-      startTransition(() => setRoute(readHash()));
+      claimEntry(dropQuery);
+      startTransition(() => setRoute(readRoute()));
     };
-    window.addEventListener("hashchange", onHash);
-    /* Back to an entry whose query differs fires only popstate, not hashchange. */
-    window.addEventListener("popstate", onHash);
+    const onNav = () => sync(false);
+    const onPopOrHash = () => sync(true);
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]");
+      if (!link || link.target || link.hasAttribute("download")) return;
+      const href = link.getAttribute("href");
+      const target = routeFromHref(href);
+      if (!target) return;
+      e.preventDefault();
+      navigate(target);
+    };
+    window.addEventListener(NAV_EVENT, onNav);
+    window.addEventListener("popstate", onPopOrHash);
+    window.addEventListener("hashchange", onPopOrHash);
+    document.addEventListener("click", onClick);
     return () => {
-      window.removeEventListener("hashchange", onHash);
-      window.removeEventListener("popstate", onHash);
+      window.removeEventListener(NAV_EVENT, onNav);
+      window.removeEventListener("popstate", onPopOrHash);
+      window.removeEventListener("hashchange", onPopOrHash);
+      document.removeEventListener("click", onClick);
     };
   }, []);
 
-  /* Scroll when the new page is on screen, not when the hash changes, so the old page never jumps. */
+  /* Scroll when the new page is on screen, not when the URL changes, so the old page never jumps. */
   const shown = useRef(route);
   useLayoutEffect(() => {
     if (shown.current === route) return;

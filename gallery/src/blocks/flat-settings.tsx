@@ -649,7 +649,7 @@ export function FlatSettings({
                 <Kbd>?</Kbd>
               </button>
               <a
-                href="#flat/agent-workspace"
+                href="/flat/agent-workspace"
                 className="litt-target relative flex h-8 items-center justify-between rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 <span>Open workspace</span>

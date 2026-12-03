@@ -1,12 +1,11 @@
 /**
- * The landing page (litt.design/systems/, #systems; Nick, 2026-11-28: "make the Flat studies the landing page"): the
+ * The landing page (litt.design/systems/, /; Nick, 2026-11-28: "make the Flat studies the landing page"): the
  * Flat studies as a wall, then the six worlds.
  *
- * - The wall is studies-wall.tsx, as Flat's home (#flat) draws it: the 23 studies in the studies page's order and its
- *   three-column grid, each Flat's own self-running tile, opening in Flat's viewer.
- * - The worlds follow, as before: each card is the system at work (its cover scene, live in its own world but out of
- *   reach), its name and its one line, opening the system's player. So every world's Home still lands on a page that
- *   shows all the worlds.
+ * - The wall is studies-wall.tsx, as Flat's home (/flat) draws it: the studies in order in the three-column grid, each
+ *   Flat's own self-running tile opening in the focus viewer.
+ * - The worlds follow: each card is the system at work (its cover scene, live in its own world but out of reach), its
+ *   name and its one line, opening that world's wall.
  * The page runs the whole width with no sidebar (meta.wall).
  */
 import { Suspense, use } from "react";
@@ -15,6 +14,7 @@ import type { PageMeta } from "../kit";
 import { StudiesWall } from "../studies-wall";
 import { useCustomize, useDark } from "../customize-state";
 import { lookAttributes, MATERIALS, type MaterialInfo } from "../look";
+import { routeHref } from "../route";
 import { scenesOf } from "../systems";
 
 export const meta: PageMeta = {
@@ -64,7 +64,7 @@ function Card({ world }: { world: MaterialInfo }) {
         <Cover world={world} />
       </Suspense>
       <a
-        href={`#${world.id}`}
+        href={routeHref(world.id)}
         className={
           "flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-control select-none [-webkit-tap-highlight-color:transparent] " +
           "after:absolute after:inset-0 after:rounded-surface focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-focus"
@@ -79,62 +79,25 @@ function Card({ world }: { world: MaterialInfo }) {
   );
 }
 
-const QUICK_LINK =
-  "litt-target relative inline-flex h-8 items-center rounded-control border border-line bg-surface-1 px-2.5 text-caption font-title text-fg " +
-  "transition-colors duration-(--dur-instant) ease-litt hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
-
-const QUICK_SUB =
-  "litt-target relative inline-flex h-8 items-center rounded-control px-2.5 text-caption font-title text-fg-muted " +
-  "transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
-
 export default function SystemsPage() {
   return (
     <article aria-labelledby="page-systems" className="grid w-full gap-12 pt-8 pb-24">
-      <header data-arrive="head" className="mx-auto grid w-full max-w-310 gap-5">
-        <div className="grid gap-2">
-          <h1 id="page-systems" tabIndex={-1} className="text-h1 text-fg outline-none">
-            {meta.title}
-          </h1>
-          <p className="max-w-[52ch] text-body text-fg-muted">{meta.lede}</p>
-        </div>
-
-        <nav aria-label="Worlds and spaces" className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="pr-1 text-caption text-fg-subtle">Spaces</span>
-            <a href="#flat/agent-workspace" className={QUICK_LINK}>
-              Flat workspace
-            </a>
-            <a href="#flat/flat-analytics" className={QUICK_LINK}>
-              Flat analytics
-            </a>
-            <a href="#flat/flat-settings" className={QUICK_LINK}>
-              Flat settings
-            </a>
-            <a href="#press/press-agent-workspace" className={QUICK_LINK}>
-              Press workspace
-            </a>
-          </div>
-          <span aria-hidden="true" className="hidden h-4 w-px bg-line sm:inline-block" />
-          <div className="flex flex-wrap items-center gap-1">
-            <span className="pr-1 text-caption text-fg-subtle">Worlds</span>
-            {MATERIALS.map((m) => (
-              <a key={m.id} href={`#${m.id}`} className={QUICK_SUB}>
-                {m.name}
-              </a>
-            ))}
-          </div>
-        </nav>
+      <header data-arrive="head" className="mx-auto grid w-full max-w-310 gap-2">
+        <h1 id="page-systems" tabIndex={-1} className="text-h1 text-fg outline-none">
+          {meta.title}
+        </h1>
+        <p className="max-w-[52ch] text-body text-fg-muted">{meta.lede}</p>
       </header>
       <StudiesWall />
       <section aria-labelledby="systems-worlds" className="mx-auto grid w-full max-w-184 gap-8 pt-6">
         <h2 id="systems-worlds" className="text-h2 text-fg">
           Six worlds, one set of parts
         </h2>
-      <ul aria-label="Systems" className="grid gap-14">
-        {MATERIALS.map((m) => (
-          <Card key={m.id} world={m} />
-        ))}
-      </ul>
+        <ul aria-label="Systems" className="grid gap-14">
+          {MATERIALS.map((m) => (
+            <Card key={m.id} world={m} />
+          ))}
+        </ul>
       </section>
     </article>
   );

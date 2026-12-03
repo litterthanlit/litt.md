@@ -128,7 +128,7 @@ export function DocsSections({ docs, needs }: { docs: PageDocs; needs?: string }
   /* Use when, Skip when and Accessibility in this world's own words (listIn), or the shared lists. */
   const own = useContext(WorldContext);
   /* A page in a world installs that world's own items, which draw what the page shows. */
-  const world = worldPageOf(location.hash);
+  const world = worldPageOf(location.pathname, location.hash);
   const note = world ? null : lookNote(look);
 
   return (

@@ -4,6 +4,12 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-07 · Clean Path URLs
+
+Switched the gallery from hash URLs to clean path URLs (no `#` prefix).
+
+- **changed** `flat-settings`: updated the sidebar workspace link from `#flat/agent-workspace` to clean path `/flat/agent-workspace`.
+
 ## 2026-12-06 · Flat Usage & Analytics
 
 Added Flat's full-bleed usage and analytics studio (`#flat/flat-analytics`) with live brushed daily spend, standing `RollingNumber` KPIs, click-to-filter model mix, per-model `Sparkline` latency trends, interactive monthly budget guardrails, and expandable itemized invoices.

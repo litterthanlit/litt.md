@@ -49,9 +49,10 @@ const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 const server = http.createServer((req, res) => {
   if (req.url.startsWith("/favicon")) { res.writeHead(204); return res.end(); }
   const p = path.join(dist, decodeURIComponent(req.url.split("?")[0]).replace(/\/$/, "/index.html"));
-  if (!p.startsWith(dist) || !fs.existsSync(p)) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "content-type": types[path.extname(p)] || "application/octet-stream" });
-  fs.createReadStream(p).pipe(res);
+  const file = p.startsWith(dist) && fs.existsSync(p) && !fs.statSync(p).isDirectory() ? p : !path.extname(p) ? path.join(dist, "index.html") : null;
+  if (!file) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { "content-type": types[path.extname(file)] || "application/octet-stream" });
+  fs.createReadStream(file).pipe(res);
 }).listen(0);
 const port = server.address().port;
 
@@ -149,8 +150,8 @@ for (const [look, want] of [["press", 1], ["flat", 0]]) {
   check((await dialogs(pg)) === 1, "Ctrl+K opens one search menu");
   await pg.keyboard.type("switch");
   await pg.keyboard.press("Enter");
-  await pg.waitForFunction(() => location.hash === "#flat/switch");
-  check(true, "typing switch and Enter opens the Switch page, in the gallery's world (#flat/switch)");
+  await pg.waitForFunction(() => location.pathname === "/flat/switch");
+  check(true, "typing switch and Enter opens the Switch page, in the gallery's world (/flat/switch)");
   await pg.getByRole("dialog").waitFor({ state: "detached" });
   check((await dialogs(pg)) === 0, "the menu closes when a page is picked");
 
@@ -192,7 +193,7 @@ for (const [look, want] of [["press", 1], ["flat", 0]]) {
   await pg.getByRole("dialog").waitFor();
   await pg.keyboard.type("toast");
   await pg.keyboard.press("Enter");
-  await pg.waitForFunction(() => location.hash === "#flat/toast");
+  await pg.waitForFunction(() => location.pathname === "/flat/toast");
   check(true, "on a phone, the header's search icon opens the menu and a pick opens the page");
   for (const e of errors) problems.push(`phone: ${e}`);
   await ctx.close();

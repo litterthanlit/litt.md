@@ -79,7 +79,7 @@ const body = html.slice(html.indexOf("<body>"), html.indexOf('<div id="root">'))
 const scripts = [...body.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 /** What index.html's scripts paint before the app: the data-accent on <body> (none is the world's own) and the
     data-material on <html> (undefined is Press). */
-function paint(search, saved, hash = "") {
+function paint(search, saved, pathname = "/", hash = "") {
   const dataset = {}, rootDataset = {};
   const document = {
     body: { dataset, style: { setProperty() {} } },
@@ -88,27 +88,56 @@ function paint(search, saved, hash = "") {
     createElement: () => ({ setAttribute() {} }),
   };
   const localStorage = { getItem: (k) => (k === "litt-gallery:customize" && saved ? JSON.stringify(saved) : null) };
-  const context = vm.createContext({ document, localStorage, location: { search, hash }, URLSearchParams });
+  const context = vm.createContext({ document, localStorage, location: { search, pathname, hash }, URLSearchParams });
   for (const s of scripts) vm.runInContext(s, context);
   return `${dataset.accent ?? "none"}/${rootDataset.material ?? "press"}`;
 }
 /* Each world is closed (plans/019): whatever was saved or linked, the first paint is the address's world, in its own
-   accent (no data-accent), and every other page the gallery's, Flat. look.ts's worldOfHash says which. */
-const modelOf = (hash) => `none/${L.worldOfHash(hash)}`;
+   accent (no data-accent), and every other page the gallery's, Flat. look.ts's worldOfPath says which. */
+const modelOf = (pathname, hash) => `none/${L.worldOfPath(pathname, hash)}`;
 const saves = [null, { accent: "pink" }, { accent: "blue4", material: "press" }, { accent: "mono", material: "device" }, { material: "heat" }, { radius: 28, face: { id: "x", stack: "serif" } }];
 const links = ["", ...L.LOOKS.map((l) => `?look=${L.encodeLook(l)}`), "?look=blue4", "?look=PINK", "?look=pink-fun-x"];
-const hashes = ["", "#overview", "#press", "#flat", "#device", "#plain", "#rack", "#heat", "#device/button", "#flat/take/poll", "#rack/select", "#playground/device", "#button", "#heat-x", "#devices"];
+const locations = [
+  ["/", ""],
+  ["/overview", ""],
+  ["/press", ""],
+  ["/flat", ""],
+  ["/device", ""],
+  ["/plain", ""],
+  ["/rack", ""],
+  ["/heat", ""],
+  ["/device/button", ""],
+  ["/systems/device/button", ""],
+  ["/systems/press", ""],
+  ["/flat/take/poll", ""],
+  ["/rack/select", ""],
+  ["/playground/device", ""],
+  ["/button", ""],
+  ["/heat-x", ""],
+  ["/devices", ""],
+  ["/", "#press"],
+  ["/", "#device/button"],
+  ["/", "#rack/select"],
+];
 check(scripts.length >= 1, `index.html paints with ${scripts.length} scripts before #root`);
 let firstPaintOk = 0;
-for (const hash of hashes)
+for (const [pathname, hash] of locations)
   for (const saved of saves)
     for (const search of links) {
-      const got = paint(search, saved, hash), want = modelOf(hash);
+      const got = paint(search, saved, pathname, hash), want = modelOf(pathname, hash);
       if (got === want) firstPaintOk++;
-      else check(false, `${hash || "no hash"} with "${search}" and ${saved ? JSON.stringify(saved) : "nothing"} saved paints ${want} (index.html: ${got})`);
+      else check(false, `${pathname}${hash} with "${search}" and ${saved ? JSON.stringify(saved) : "nothing"} saved paints ${want} (index.html: ${got})`);
     }
-check(firstPaintOk === hashes.length * saves.length * links.length, `${firstPaintOk} first paints, every one the address's world in its own accent, whatever was saved or linked`);
-check(L.worldOfHash("#device/button") === "device" && L.worldOfHash("#devices") === "flat" && L.worldOfHash("") === "flat" && L.worldOfHash("#press") === "press", "worldOfHash reads the world from the address's first part, and Flat elsewhere");
+check(firstPaintOk === locations.length * saves.length * links.length, `${firstPaintOk} first paints, every one the address's world in its own accent, whatever was saved or linked`);
+check(
+  L.worldOfPath("/device/button", "") === "device" &&
+    L.worldOfPath("/systems/device/button", "") === "device" &&
+    L.worldOfHash("#device/button") === "device" &&
+    L.worldOfHash("#devices") === "flat" &&
+    L.worldOfHash("") === "flat" &&
+    L.worldOfHash("#press") === "press",
+  "worldOfPath and worldOfHash read the world from clean paths, /systems/* paths, and legacy hashes, defaulting to Flat",
+);
 
 /* ---------- the accents tokens.css answers ---------- */
 const answered = new Set([...read("../skills/litt-md/assets/tokens.css").matchAll(/\[data-accent="([^"]+)"\]/g)].map((m) => m[1]));

@@ -12,6 +12,7 @@ import { Toaster } from "@/components/toast";
 import { materialOf, type Material } from "./look";
 import { shelvesOf } from "./play-object/takes";
 import { ViewerHost, openViewer } from "./flat-viewer";
+import { routeHref } from "./route";
 import { TALL, WallTile } from "./wall-tile";
 
 const JUMP =
@@ -26,7 +27,7 @@ export function WorldGallery({ material }: { material: Material }) {
   /* Flat's view opens a tile large in its viewer and steps through every tile on it (plans/026, the Flat studies). */
   const flat = material === "flat";
   const all = shelves.flatMap((s) => s.pages);
-  const hrefOf = (p: { id: string }) => `#${material}/${p.id}`;
+  const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
   const sectionId = (k: number) => `${id}-group-${k}`;
   const titleId = (k: number) => `${id}-group-${k}-title`;
   return (
@@ -40,8 +41,8 @@ export function WorldGallery({ material }: { material: Material }) {
             {shelves.map((s, k) => (
               <li key={s.group}>
                 <a
-                  href={`#${material}/components`}
-                  /* Scroll to the group and put focus on its title, without writing the hash (the hash is the route). */
+                  href={routeHref(`${material}/components`)}
+                  /* Scroll to the group and put focus on its title without navigating. */
                   onClick={(e) => {
                     e.preventDefault();
                     document.getElementById(sectionId(k))?.scrollIntoView({ block: "start" });

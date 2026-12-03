@@ -22,6 +22,7 @@ import { AppFrame } from "./kit";
 import { lookSetup, materialOf, type Material } from "./look";
 import { onlyIn } from "./registry";
 import { CopyButton } from "./docs/copy";
+import { routeHref } from "./route";
 import { ORIGIN, Start, toStart } from "./steps";
 import { scenesOf, type Scene } from "./systems";
 
@@ -159,7 +160,7 @@ function Rail({ material, anchors }: { material: Material; anchors: Anchor[] }) 
             {anchors.map((a) => (
               <li key={a.id}>
                 <a
-                  href={`#${material}/about`}
+                  href={routeHref(`${material}/about`)}
                   onClick={(e) => {
                     e.preventDefault();
                     goTo(a);
@@ -215,7 +216,7 @@ function OnlyHere({ material }: { material: Material }) {
         <ul data-only-here-parts aria-label={`Parts of ${world.name}`} className="-mx-3 flex flex-wrap gap-1">
           {parts.map((p) => (
             <li key={p.id}>
-              <a href={`#${material}/${p.id}`} className={LINK}>
+              <a href={routeHref(`${material}/${p.id}`)} className={LINK}>
                 {p.title}
               </a>
             </li>
@@ -329,8 +330,8 @@ export function World({ material }: { material: Material }) {
         <Button variant="primary" onClick={toStart}>
           Install
         </Button>
-        <a href={`#${material}`} className={LINK + " h-control-md"}>
-          Open the {world.object}
+        <a href={routeHref(material)} className={LINK + " h-control-md"}>
+          Explore {world.name}
         </a>
       </div>
     </header>

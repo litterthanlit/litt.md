@@ -158,7 +158,7 @@ function pageMarkdown(page, cp, look) {
   const parts = [
     `# ${meta.title}`,
     `> ${meta.summary}`,
-    `Part of litt.md, Nick's design language, as a shadcn registry for React and Tailwind CSS v4. Version: ${versions}. Live demo: ${ORIGIN}/#${meta.id}. Source: ${REPO}/blob/main/${componentDocs[first].file}. Changes: ${ORIGIN}/changelog.md.`,
+    `Part of litt.md, Nick's design language, as a shadcn registry for React and Tailwind CSS v4. Version: ${versions}. Live demo: ${ORIGIN}/${meta.id}. Source: ${REPO}/blob/main/${componentDocs[first].file}. Changes: ${ORIGIN}/changelog.md.`,
     "## Install",
     "```bash\n" + cp.installCommands(comps) + "\n```",
     ...(own ? [own.attribute ? `Needs \`data-material="${own.attribute}"\` on \`<html>\`.` : "Needs no data-material attribute: Press is the default."] : []),
@@ -202,10 +202,10 @@ function worldsDoc(look, pages) {
       [
         `### ${m.name}`,
         `${m.tagline} ${m.audience}`,
-        `${m.attribute ? `\`data-material="${m.attribute}"\` on \`<html>\`.` : "No attribute. It is what tokens.css ships."} Gallery: ${ORIGIN}/#${m.id}`,
+        `${m.attribute ? `\`data-material="${m.attribute}"\` on \`<html>\`.` : "No attribute. It is what tokens.css ships."} Gallery: ${ORIGIN}/${m.id}`,
         `Install: \`npx shadcn@latest add ${ORIGIN}/r/${m.id}/<part>.json\` brings a part with ${m.name}'s body alone, and \`${ORIGIN}/r/${m.id}/litt.json\` ${m.name}'s tokens alone. Index: ${ORIGIN}/r/${m.id}/registry.json.`,
         foundations(m.foundations),
-        `Only here:\n\n${bullets([...m.abilities, ...pages.filter((p) => p.meta.worlds?.length === 1 && p.meta.worlds[0] === m.id).map((p) => `[${p.meta.title}](${ORIGIN}/#${p.meta.id}): ${p.meta.summary}`)])}`,
+        `Only here:\n\n${bullets([...m.abilities, ...pages.filter((p) => p.meta.worlds?.length === 1 && p.meta.worlds[0] === m.id).map((p) => `[${p.meta.title}](${ORIGIN}/${p.meta.id}): ${p.meta.summary}`)])}`,
       ].join("\n\n"),
     ),
   ].join("\n\n");
@@ -217,7 +217,7 @@ function llmsTxt(pages, cp, look) {
   const sections = [
     "# litt.md",
     "> Nick's design language for web and product UI as a shadcn registry: React and Tailwind CSS v4 components on locked tokens. Technical precision, lit from above: an 8px grid, hairlines, Geist at 14px in three weights by role, warm stone neutrals, glass only on floating surfaces, and quick motion with one expressive moment per view.",
-    `Every page below is Markdown with the install command, a usage example, the props, the keyboard and what it guarantees for accessibility. The gallery itself is ${ORIGIN} (each page at /#<page>), the registry index is ${ORIGIN}/r/registry.json, and the changes, release by release with migration steps, are at ${ORIGIN}/changelog.md.`,
+    `Every page below is Markdown with the install command, a usage example, the props, the keyboard and what it guarantees for accessibility. The gallery itself is ${ORIGIN} (each page at /<page>), the registry index is ${ORIGIN}/r/registry.json, and the changes, release by release with migration steps, are at ${ORIGIN}/changelog.md.`,
     "## Install",
     [
       "Install one component with the shadcn CLI. It brings its dependencies and litt's tokens, every one prefixed with litt, so nothing in the project changes:",
@@ -228,7 +228,7 @@ function llmsTxt(pages, cp, look) {
         `One world only: every world has its own install, \`npx shadcn@latest add ${ORIGIN}/r/<world>/button.json\`, which brings that world's body alone and its tokens from \`${ORIGIN}/r/<world>/litt.json\` (worlds: ${look.MATERIALS.map((m) => m.id).join(", ")}; each has an index at r/<world>/registry.json). The items above bring every world's body.`,
         "Optional: `npx shadcn@latest add https://littmd.vercel.app/r/base-styles.json` for litt's fonts, heading weights and focus ring across the whole app.",
         `Every installed file names its release in its first lines (\`// @litt/button ${lock.latest}\`). To update, read the changelog since then and install again with \`--overwrite\`.`,
-        "In an AI tool: with the @litt registry in components.json, shadcn's MCP server (`npx shadcn@latest mcp init --client claude`, or cursor, vscode, codex) can search litt, read each item and its `<name>-demo` example (`npx shadcn@latest view @litt/button-demo`), and install it. Setup for each tool: " + `${ORIGIN}/#ai.`,
+        "In an AI tool: with the @litt registry in components.json, shadcn's MCP server (`npx shadcn@latest mcp init --client claude`, or cursor, vscode, codex) can search litt, read each item and its `<name>-demo` example (`npx shadcn@latest view @litt/button-demo`), and install it. Setup for each tool: " + `${ORIGIN}/ai.`,
         `For the whole design language (taste, tokens, build and critique workflows), install the Claude Code plugin: \`claude plugin marketplace add litterthanlit/litt.md\`, then \`claude plugin install litt-md@litt\`. Source: ${REPO}.`,
       ]),
     ].join("\n\n"),
@@ -257,14 +257,14 @@ function llmsTxt(pages, cp, look) {
     sections.push(
       "## Blocks",
       "Whole screens composed from the components, each one registry item (`registry:block`) that installs the components it uses into `components/litt/` and the screen itself into `components/litt-blocks/<name>.tsx`. Unlike the components, the screen is yours to change: replace the sample data at the top of the file, keep the layout, and never reinstall it over your edits. Start from a block when a task asks for a screen like one of these.\n\n" +
-        blocks.map((p) => `- [${p.meta.title}](${ORIGIN}/#${p.meta.id}): ${p.meta.summary} Install: ${code(cp.installCommand(p.meta.block))}`).join("\n"),
+        blocks.map((p) => `- [${p.meta.title}](${ORIGIN}/${p.meta.id}): ${p.meta.summary} Install: ${code(cp.installCommand(p.meta.block))}`).join("\n"),
     );
   }
   if (demos.length) {
     sections.push(
       "## Patterns",
       "Pages that compose the components into whole screens. They are demos in the gallery, not registry items.\n\n" +
-        demos.map((p) => `- [${p.meta.title}](${ORIGIN}/#${p.meta.id}): ${p.meta.summary}`).join("\n"),
+        demos.map((p) => `- [${p.meta.title}](${ORIGIN}/${p.meta.id}): ${p.meta.summary}`).join("\n"),
     );
   }
   sections.push("## Optional", `- [Changelog](${ORIGIN}/changelog.md): every release, with an install line per item and migration steps.\n- [Everything in one file](${ORIGIN}/llms-full.txt)`);

@@ -82,9 +82,9 @@ const selfTest = args.includes("--self-test");
 const greyscale = get("greyscale", null);
 /* Every world has an object of its own (plans/018, phase 2 & 4). */
 const OBJECTS = ["press", "flat", "device", "plain", "rack", "heat"];
-/* Players hidden for now: #flat is the Flat studies' wall (studies-wall.tsx; Nick, 2026-11-28), so Flat's player is
-   not opened. Its set is still checked, and its body stays in play-object/ for when it comes back. */
-const HIDDEN = new Set(["flat"]);
+/* Players hidden for now: every world currently opens on its 3-column wall (studies-wall.tsx), so the players are
+   not mounted. Every world's set is still checked, and every body stays in play-object/ for when they come back. */
+const HIDDEN = new Set(["press", "flat", "device", "plain", "rack", "heat"]);
 /* A string only the recorder's body ships, so --self-test can keep that chunk from loading. */
 const RECORDER_MARK = "data-recorder-dial";
 /* How much of Heat's screen the pursuit meter covers, at least (plans/audits/heat-fixes.md, finding 7): 13.8% at
@@ -116,9 +116,10 @@ const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 const server = http.createServer((req, res) => {
   if (req.url.startsWith("/favicon")) { res.writeHead(204); return res.end(); }
   const p = path.join(dist, decodeURIComponent(req.url.split("?")[0]).replace(/\/$/, "/index.html"));
-  if (!p.startsWith(dist) || !fs.existsSync(p)) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "content-type": types[path.extname(p)] || "application/octet-stream" });
-  fs.createReadStream(p).pipe(res);
+  const file = p.startsWith(dist) && fs.existsSync(p) && !fs.statSync(p).isDirectory() ? p : !path.extname(p) ? path.join(dist, "index.html") : null;
+  if (!file) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { "content-type": types[path.extname(file)] || "application/octet-stream" });
+  fs.createReadStream(file).pipe(res);
 }).listen(0);
 const base = `http://localhost:${server.address().port}/index.html`;
 
@@ -390,11 +391,11 @@ async function pictures(dir) {
 
 if (greyscale) await pictures(greyscale);
 
-/* The Playground's old addresses open the players (plans/019): #playground/device opens #device, #playground the gallery's. */
-for (const [from, to] of [["playground/device", "#device"], ["playground", "#flat"]]) {
+/* The Playground's old addresses open the worlds cleanly (plans/019): #playground/device opens /device, #playground /flat. */
+for (const [from, to] of [["playground/device", "/device"], ["playground", "/flat"]]) {
   const { ctx, pg } = await open(from);
-  const hash = await pg.evaluate(() => location.hash);
-  claim("the Playground's old addresses open the players", hash === to ? null : `#${from} stays on ${hash}, wants ${to}`);
+  const pathname = await pg.evaluate(() => location.pathname);
+  claim("the Playground's old addresses open the worlds", pathname === to ? null : `#${from} stays on ${pathname}, wants ${to}`);
   await ctx.close();
 }
 
