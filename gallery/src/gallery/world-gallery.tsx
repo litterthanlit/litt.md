@@ -24,8 +24,6 @@ export function WorldGallery({ material }: { material: Material }) {
   const world = materialOf(material);
   const shelves = shelvesOf(material);
   const id = useId();
-  /* Flat's view opens a tile large in its viewer and steps through every tile on it (plans/026, the Flat studies). */
-  const flat = material === "flat";
   const all = shelves.flatMap((s) => s.pages);
   const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
   const sectionId = (k: number) => `${id}-group-${k}`;
@@ -70,14 +68,14 @@ export function WorldGallery({ material }: { material: Material }) {
                     page={p}
                     href={hrefOf(p)}
                     heading="h3"
-                    onOpen={flat ? (tile, button) => openViewer({ pages: all, at: all.indexOf(p), hrefOf, tile, returnTo: button ?? tile }) : undefined}
+                    onOpen={(tile, button) => openViewer({ pages: all, at: all.indexOf(p), hrefOf, tile, returnTo: button ?? tile })}
                   />
                 </li>
               ))}
             </ul>
           </section>
         ))}
-        {flat && <ViewerHost />}
+        <ViewerHost />
       </Toaster>
     </article>
   );

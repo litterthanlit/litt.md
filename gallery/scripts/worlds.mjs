@@ -229,7 +229,7 @@ async function audit(world, size, scheme, mutate) {
   const want = FOUNDATIONS.map(([key, label]) => ({ label, text: world.foundations[key] }));
   const same = r.cards.length === 5 && want.every((w, i) => r.cards[i].label === w.label && r.cards[i].text === w.text);
   claim("Foundations is five cards, Color, Type, Light, Shape, Motion, each with the world's line from look.ts", same ? null : `${where}: cards ${JSON.stringify(r.cards.map((c) => c.label))} (want ${want.map((w) => w.label).join(", ")}), text ${r.cards.every((c, i) => c.text === want[i]?.text) ? "matches" : "differs from look.ts"}`);
-  const parts = ownParts(world).map((id) => `#${world.id}/${id}`);
+  const parts = ownParts(world).map((id) => `/${world.id}/${id}`);
   const got = r.onlyHere;
   const sameSet = got && got.parts.length === parts.length && parts.every((h) => got.parts.includes(h));
   claim("a world page has an Only here section listing the world's abilities from look.ts and exactly its own parts", got && got.abilities.join("|") === world.abilities.join("|") && sameSet ? null : `${where}: ${got ? `abilities ${got.abilities.length} (want ${world.abilities.length}, ${got.abilities.join("|") === world.abilities.join("|") ? "same text" : "text differs from look.ts"}), parts ${JSON.stringify(got.parts)} (want ${JSON.stringify(parts)})` : "no section#only-here[data-only-here]"}`);
@@ -346,22 +346,21 @@ for (const world of WORLDS) {
   }
 }
 
-/* ---------- the phone's menu ---------- */
+/* ---------- the phone's world switcher sheet ---------- */
 {
   const { ctx, pg } = await open("overview", { width: 390, height: 844 });
-  await pg.locator("header").getByRole("button", { name: "Menu" }).tap();
-  const panel = pg.locator("#gallery-menu");
+  await pg.locator("header button[aria-label^='Switch world']").first().tap();
+  const panel = pg.locator("[role=dialog]");
   await panel.waitFor();
   const menu = await panel.evaluate((el) => {
-    const worlds = el.querySelector("section[aria-labelledby=menu-worlds]");
-    const parts = el.querySelector("section[aria-labelledby=menu-components]");
+    const worlds = el.querySelector('ul[aria-label="Worlds"]');
+    const spaces = el.querySelector('ul[aria-label="Spaces"]');
     return {
-      hrefs: worlds ? [...worlds.querySelectorAll("a")].map((a) => a.getAttribute("href")) : [],
-      before: !!worlds && !!parts && !!(worlds.compareDocumentPosition(parts) & Node.DOCUMENT_POSITION_FOLLOWING),
-      groupsAbove: [...el.querySelectorAll("button[id^=menu-group-]")].filter((b) => worlds && b.compareDocumentPosition(worlds) & Node.DOCUMENT_POSITION_FOLLOWING).length,
+      hrefs: worlds ? [...worlds.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")) : [],
+      before: !!worlds && !!spaces && !!(worlds.compareDocumentPosition(spaces) & Node.DOCUMENT_POSITION_FOLLOWING),
     };
   });
-  claim("the phone menu lists Worlds with a row per world (/press, /flat, /device, /plain, /rack, /heat) before any component group", menu.hrefs.join(",") === WORLDS.map((w) => `/${w.id}`).join(",") && menu.before && menu.groupsAbove === 0 ? null : `menu: ${JSON.stringify(menu)}`);
+  claim("the phone switcher sheet lists all six worlds (/press, /flat, /device, /plain, /rack, /heat) before Spaces", menu.hrefs.join(",") === WORLDS.map((w) => `/${w.id}`).join(",") && menu.before ? null : `sheet: ${JSON.stringify(menu)}`);
   await ctx.close();
 }
 

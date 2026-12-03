@@ -28,6 +28,16 @@ export const meta: PageMeta = {
   tiers: [],
 };
 
+const SPACE_LINK =
+  "litt-target relative inline-flex h-8 items-center rounded-control border border-line bg-surface-1 px-2.5 text-caption font-title text-fg " +
+  "transition-colors duration-(--dur-instant) ease-litt hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
+const FLAT_SPACES = [
+  { label: "Agent workspace", route: "flat/agent-workspace" },
+  { label: "Usage & analytics", route: "flat/flat-analytics" },
+  { label: "Studio settings", route: "flat/flat-settings" },
+];
+
 /** A system's cover scene in its own world, its top on the stage. It is a picture of the system here: inert, hidden from a screen reader, which hears the card's name and line. */
 function Cover({ world }: { world: MaterialInfo }) {
   const { scenes, cover } = use(scenesOf(world.id));
@@ -36,12 +46,13 @@ function Cover({ world }: { world: MaterialInfo }) {
   const scene = scenes.find((s) => s.id === cover) ?? scenes[0];
   if (!scene) return null;
   const { Render } = scene;
+  const resetRadii = world.id === "press" || world.id === "device" ? " [--radius-control:4px] [--radius-surface:8px]" : "";
   return (
     <div
       {...lookAttributes({ accent: look.accent, material: world.id }, dark)}
       aria-hidden="true"
       inert
-      className="h-88 min-w-0 overflow-hidden rounded-surface bg-canvas text-fg outline-1 -outline-offset-1 outline-line"
+      className={"h-88 min-w-0 overflow-hidden rounded-surface bg-canvas font-sans text-fg outline-1 -outline-offset-1 outline-line" + resetRadii}
     >
       <MaterialProvider material={world.id}>
         {/* The top of the scene, as the top of a screen: it fades out into the stage where the card ends. */}
@@ -81,12 +92,21 @@ function Card({ world }: { world: MaterialInfo }) {
 
 export default function SystemsPage() {
   return (
-    <article aria-labelledby="page-systems" className="grid w-full gap-12 pt-8 pb-24">
-      <header data-arrive="head" className="mx-auto grid w-full max-w-310 gap-2">
-        <h1 id="page-systems" tabIndex={-1} className="text-h1 text-fg outline-none">
-          {meta.title}
-        </h1>
-        <p className="max-w-[52ch] text-body text-fg-muted">{meta.lede}</p>
+    <article aria-labelledby="page-systems" className="grid w-full gap-10 pb-24">
+      <header data-arrive="head" className="mx-auto grid w-full max-w-310 gap-4">
+        <div className="grid gap-2">
+          <h1 id="page-systems" tabIndex={-1} className="text-h1 text-fg outline-none">
+            {meta.title}
+          </h1>
+          <p className="max-w-[54ch] text-body text-fg-muted">{meta.lede}</p>
+        </div>
+        <nav aria-label="Flat spaces" className="flex flex-wrap items-center gap-2">
+          {FLAT_SPACES.map((s) => (
+            <a key={s.route} href={routeHref(s.route)} className={SPACE_LINK}>
+              {s.label}
+            </a>
+          ))}
+        </nav>
       </header>
       <StudiesWall />
       <section aria-labelledby="systems-worlds" className="mx-auto grid w-full max-w-184 gap-8 pt-6">

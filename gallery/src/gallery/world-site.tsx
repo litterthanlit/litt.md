@@ -10,9 +10,6 @@
  * - /device/sound: Device's four voices, to hear and tune by ear (sound-page.tsx, plans/021), a page of the gallery's own.
  */
 import { Suspense, useEffect, useRef, type ReactNode } from "react";
-import { Button } from "@/components/button";
-import { MoonIcon, SunIcon } from "@/components/icons";
-import { useCustomize, useDark } from "./customize-state";
 import { materialOf, type Material } from "./look";
 import { WorldWallHome } from "./studies-wall";
 import { inWorld, pages } from "./registry";
@@ -23,7 +20,7 @@ import { WorldGallery } from "./world-gallery";
 import { SoundProvider } from "@/motion/sound";
 import { MuteKey, useMuted, useMuteKey } from "./mute";
 import { SoundPage } from "./sound-page";
-import { WorldSwitcher } from "./world-switcher";
+import { ThemeToggle, WorldSwitcher } from "./world-switcher";
 
 const LINK =
   "litt-target relative inline-flex h-control-sm items-center rounded-control px-2 text-small font-title text-fg-muted hover:text-fg " +
@@ -34,38 +31,59 @@ const OWN_PAGES: Partial<Record<Material, string[]>> = { device: ["sound"] };
 
 type Here = "home" | "components" | "about" | "own" | "page";
 
-/** Ultra-minimal world top bar (Q3-C): Home / [World ▾]; Components, About, Sound and Spaces live inside the visual popover. */
-function Lead({ material, here }: { material: Material; here: Here }) {
+const SLASH = (
+  <span aria-hidden="true" className="text-small text-fg-subtle">
+    /
+  </span>
+);
+
+/** Unified minimal top bar: litt.md / [World ▾] (+ quiet breadcrumb on deeper sub-pages). */
+function Lead({ material, here, pageTitle, ownLabel }: { material: Material; here: Here; pageTitle?: string; ownLabel?: string }) {
   const world = materialOf(material);
   return (
     <nav aria-label={world.name} className="-mx-2 flex flex-wrap items-center gap-1">
-      <a href={routeHref("systems")} className={LINK}>
-        Home
+      <a href={routeHref("systems")} aria-label="litt.md home" className={LINK}>
+        litt.md
       </a>
-      <span aria-hidden="true" className="text-small text-fg-subtle">
-        /
-      </span>
+      {SLASH}
       <WorldSwitcher current={material} here={here} label={world.name} activeHere={here === "home"} align="start" />
+      {here === "components" && (
+        <>
+          {SLASH}
+          <span aria-current="page" className="px-2 text-small font-title text-fg">
+            Components
+          </span>
+        </>
+      )}
+      {here === "about" && (
+        <>
+          {SLASH}
+          <span aria-current="page" className="px-2 text-small font-title text-fg">
+            About
+          </span>
+        </>
+      )}
+      {here === "own" && ownLabel && (
+        <>
+          {SLASH}
+          <span aria-current="page" className="px-2 text-small font-title text-fg">
+            {ownLabel}
+          </span>
+        </>
+      )}
+      {here === "page" && pageTitle && (
+        <>
+          {SLASH}
+          <a href={routeHref(`${material}/components`)} className={LINK}>
+            Components
+          </a>
+          {SLASH}
+          <span aria-current="page" className="px-2 text-small font-title text-fg">
+            {pageTitle}
+          </span>
+        </>
+      )}
     </nav>
-  );
-}
-
-/** One ghost control to flip between light and dark without adding chrome or an accent fill. */
-function ThemeToggle() {
-  const dark = useDark();
-  const { setTheme } = useCustomize();
-  const label = dark ? "Switch to light theme" : "Switch to dark theme";
-  return (
-    <Button
-      size="sm"
-      variant="ghost"
-      aria-label={label}
-      title={label}
-      icon={dark ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
-      onClick={() => setTheme(dark ? "light" : "dark")}
-    >
-      {dark ? "Light" : "Dark"}
-    </Button>
   );
 }
 
@@ -97,6 +115,7 @@ export function WorldSite({ material }: { material: Material }) {
   const [muted, setMuted] = useMuted();
   const sounds = material === "device";
   useMuteKey(muted, setMuted, sounds);
+  const ownLabel = own ? sub.charAt(0).toUpperCase() + sub.slice(1) : undefined;
 
   /* Every address names itself in the tab. */
   const named =
@@ -109,7 +128,7 @@ export function WorldSite({ material }: { material: Material }) {
         : here === "components"
           ? "Components"
           : here === "own"
-            ? sub.charAt(0).toUpperCase() + sub.slice(1)
+            ? ownLabel ?? sub
             : page
               ? page.title
               : `Not in ${world.name}`;
@@ -164,7 +183,7 @@ export function WorldSite({ material }: { material: Material }) {
     <div data-world={material} className="min-h-dvh bg-canvas text-fg">
       <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">
         <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <Lead material={material} here={here} />
+          <Lead material={material} here={here} pageTitle={page?.title} ownLabel={ownLabel} />
           <div className="flex flex-wrap items-center gap-1">
             {sounds && <MuteKey muted={muted} setMuted={setMuted} />}
             <ThemeToggle />
