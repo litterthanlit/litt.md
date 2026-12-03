@@ -108,6 +108,10 @@ export type RangeChartProps = {
   height?: number;
   /** Makes the chart unavailable: flat, skipped by Tab, and deaf to the pointer. */
   disabled?: boolean;
+  /** Called with the bar index under the pointer (or null when leaving/dragging). */
+  onBarHover?: (index: number | null) => void;
+  /** Custom value formatter for the bar hover readout pill (defaults to locale number + unit). */
+  formatBarValue?: (value: number, bar: RangeChartBar) => string;
   /** Extra classes for the chart, such as a width. */
   className?: string;
 };
@@ -331,6 +335,8 @@ export function RangeChart({
   locale = "en-GB",
   height = 96,
   disabled = false,
+  onBarHover,
+  formatBarValue,
   className = "",
 }: RangeChartProps) {
   const id = useId();
@@ -377,6 +383,7 @@ export function RangeChart({
   const faceB = useRef<HTMLSpanElement>(null);
   const sliders = useRef<Record<"from" | "to" | "move", HTMLSpanElement | null>>({ from: null, to: null, move: null });
   const [held, setHeld] = useState<"start" | "end" | "both" | null>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
   const [status, setStatus] = useState("");
 
   const report = (next: Range) => {
@@ -662,7 +669,10 @@ export function RangeChart({
         {segs.length > 0 && (
           <LayoutGroup id={id}>
             <div
-              className="grid h-control-sm rounded-control bg-tray p-0.5 shadow-(--tray-shade) pointer-coarse:h-control-md forced-colors:border"
+              className={
+                "grid h-control-sm rounded-control bg-tray p-0.5 shadow-(--tray-shade) transition-opacity duration-(--dur-instant) ease-litt pointer-coarse:h-control-md forced-colors:border " +
+                (hovered !== null && !held && !disabled ? "opacity-0" : "opacity-100")
+              }
               style={{ gridTemplateColumns: columns }}
             >
               {lead > 0 && <span aria-hidden="true" />}
@@ -709,9 +719,79 @@ export function RangeChart({
         <div
           ref={plotRef}
           data-no-drag=""
-          onPointerDown={onPointerDown}
+          onPointerDown={(e) => {
+            if (hovered !== null) {
+              setHovered(null);
+              onBarHover?.(null);
+            }
+            onPointerDown(e);
+          }}
+          onPointerMove={(e) => {
+            if (disabled || held || e.pointerType === "touch" || !geo.heights.length || plotW <= 0) return;
+            const rect = plotRef.current?.getBoundingClientRect();
+            if (!rect) return;
+            const localY = e.clientY - rect.top;
+            if (localY < 0 || localY > height + 8) {
+              if (hovered !== null) {
+                setHovered(null);
+                onBarHover?.(null);
+              }
+              return;
+            }
+            const slot = geo.group * geo.perBar;
+            if (slot <= 0) return;
+            const k = Math.max(0, Math.min(geo.heights.length - 1, Math.floor((e.clientX - rect.left) / slot)));
+            if (k !== hovered) {
+              setHovered(k);
+              onBarHover?.(Math.min(n - 1, k * geo.group));
+            }
+          }}
+          onPointerLeave={() => {
+            if (hovered !== null) {
+              setHovered(null);
+              onBarHover?.(null);
+            }
+          }}
           className={"relative touch-pan-y select-none " + (disabled ? "cursor-not-allowed" : "cursor-crosshair")}
         >
+          {hovered !== null && !held && !disabled && geo.heights[hovered] !== undefined && (() => {
+            const slot = geo.group * geo.perBar;
+            const cx = Math.round(hovered * slot + slot / 2);
+            const fromIdx = hovered * geo.group;
+            const toIdx = Math.min(n - 1, (hovered + 1) * geo.group - 1);
+            const barSum = (prefix[toIdx + 1] ?? 0) - (prefix[fromIdx] ?? 0);
+            const barObj = bars[fromIdx];
+            if (!barObj) return null;
+            const barLabel = fromIdx === toIdx ? barObj.label : `${barObj.label} – ${bars[toIdx]?.label ?? ""}`;
+            const valText = formatBarValue
+              ? formatBarValue(barSum, barObj)
+              : `${fmt.format(barSum)}${unitFor(barSum) ? ` ${unitFor(barSum)}` : ""}`;
+            const pillHalf = 64;
+            const pillX = Math.max(pillHalf, Math.min(Math.max(pillHalf, plotW - pillHalf), cx));
+            return (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 w-px bg-line-strong"
+                  style={{ left: cx, height }}
+                />
+                <motion.div
+                  aria-hidden="true"
+                  initial={false}
+                  animate={{ x: pillX, opacity: 1 }}
+                  transition={responsive}
+                  className="pointer-events-none absolute top-0 left-0 z-10"
+                >
+                  <span className="inline-flex -translate-x-1/2 -translate-y-[calc(100%+0.375rem)] items-baseline whitespace-nowrap rounded-control border border-line bg-surface-1 px-2 py-0.5 text-caption font-title tabular-nums text-fg">
+                    <span className="text-fg-subtle">{barLabel}</span>
+                    <span className="px-1.5 text-fg-subtle">·</span>
+                    <span>{valText}</span>
+                  </span>
+                </motion.div>
+              </>
+            );
+          })()}
+
           <svg role="img" aria-label={summary} height={height} className="block w-full" shapeRendering="crispEdges">
             {geo.heights.map((h, k) => {
               const hp = h > 0 ? Math.max(2, Math.round(h * height)) : 0;
@@ -719,6 +799,8 @@ export function RangeChart({
               const slot = geo.group * geo.perBar;
               const x = Math.round(k * slot + (slot - geo.barW) / 2);
               const on = lit(k, shown);
+              const isHover = hovered === k && !held && !disabled;
+              const dimmedByHover = hovered !== null && !held && !disabled && !isHover;
               return (
                 <rect
                   key={k}
@@ -732,9 +814,15 @@ export function RangeChart({
                   style={FROM_BASE}
                   className={
                     "transition-[fill] duration-(--dur-instant) ease-litt " +
-                    (on
-                      ? (disabled ? "fill-fg-muted" : "fill-fg") + " forced-colors:fill-[CanvasText]"
-                      : "fill-[color-mix(in_oklab,var(--fg)_55%,transparent)] forced-colors:fill-[GrayText]")
+                    (isHover
+                      ? "fill-data-blue forced-colors:fill-[Highlight]"
+                      : on
+                        ? (disabled
+                            ? "fill-fg-muted"
+                            : dimmedByHover
+                              ? "fill-[color-mix(in_oklab,var(--fg)_36%,transparent)]"
+                              : "fill-fg") + " forced-colors:fill-[CanvasText]"
+                        : "fill-[color-mix(in_oklab,var(--fg)_22%,transparent)] forced-colors:fill-[GrayText]")
                   }
                 />
               );

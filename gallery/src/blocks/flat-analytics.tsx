@@ -328,6 +328,10 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
   const [windowKey, setWindowKey] = useState<WindowKey>("30d");
   const [metric, setMetric] = useState<MetricMode>("spend");
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
+  const [hoveredModel, setHoveredModel] = useState<string | null>(null);
+  const [hoveredDayIdx, setHoveredDayIdx] = useState<number | null>(null);
+  const [hoveredWorkspace, setHoveredWorkspace] = useState<string | null>(null);
+  const [hoveredSplit, setHoveredSplit] = useState<"input" | "cached" | "output" | null>(null);
   const [sortBy, setSortBy] = useState<SortKey>("cost");
 
   /* Brushed RangeChart selection; null means full window. */
@@ -522,13 +526,21 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                 }}
                 className={
                   "litt-target relative flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-left text-small font-title transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-                  (active ? "bg-surface-1 text-fg" : "text-fg-muted hover:bg-surface-3/60 hover:text-fg")
+                  (active ? "text-fg" : "text-fg-muted hover:bg-surface-3/60 hover:text-fg")
                 }
               >
-                <span className={active ? "text-fg" : "text-fg-subtle"}>
+                {active && (
+                  <motion.span
+                    layoutId={reduced ? undefined : `${uid}-nav-pill`}
+                    transition={expressive}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-[calc(var(--radius-surface)-8px)] bg-surface-1"
+                  />
+                )}
+                <span className={"relative z-10 " + (active ? "text-fg" : "text-fg-subtle")}>
                   <NavGlyph icon={item.icon} />
                 </span>
-                <span className="truncate">{item.label}</span>
+                <span className="relative z-10 truncate">{item.label}</span>
               </button>
             );
           })}
@@ -536,7 +548,14 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
       </div>
 
       <div className="grid gap-3 border-t border-line pt-4">
-        <div className="grid gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 p-3">
+        <button
+          type="button"
+          onClick={() => {
+            setSection("budgets");
+            setMobileNavOpen(false);
+          }}
+          className="litt-target group relative grid w-full cursor-pointer gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 p-3 text-left transition-colors duration-(--dur-instant) ease-litt hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
           <div className="flex items-baseline justify-between gap-2 text-caption">
             <span className="font-title text-fg">Monthly cap</span>
             <span className={"font-mono tabular-nums " + (nearCap ? "font-title text-danger" : "text-fg-muted")}>
@@ -550,10 +569,10 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
               className={"block h-full w-full origin-left rounded-pill " + (nearCap ? "bg-danger" : "bg-fg")}
             />
           </div>
-          <span className="text-caption tabular-nums text-fg-subtle">
-            ${currentMonthSpend.toLocaleString()} of ${monthlyCap.toLocaleString()}
+          <span className="text-caption tabular-nums text-fg-subtle group-hover:text-fg-muted">
+            ${currentMonthSpend.toLocaleString()} of ${monthlyCap.toLocaleString()} · ${projectedMonthSpend.toLocaleString()} est.
           </span>
-        </div>
+        </button>
 
         <button
           type="button"
@@ -742,11 +761,23 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                   <section aria-label="Daily usage trend" className="grid min-w-0 gap-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="grid gap-0.5">
-                        <h2 className="text-body font-title text-fg">
-                          {metric === "spend" ? "Daily spend" : "Daily token volume"}
-                        </h2>
+                        <div className="flex flex-wrap items-baseline gap-2.5">
+                          <h2 className="text-body font-title text-fg">
+                            {metric === "spend" ? "Daily spend" : "Daily token volume"}
+                          </h2>
+                          {hoveredDayIdx !== null && series[hoveredDayIdx] && (() => {
+                            const pt = series[hoveredDayIdx]!;
+                            const avg = Math.max(1, Math.round(series.reduce((a, s) => a + s.spend, 0) / series.length));
+                            const diffPct = Math.round(((pt.spend - avg) / avg) * 100);
+                            return (
+                              <span className="font-mono text-caption tabular-nums text-data-blue-text">
+                                {pt.label} · ${pt.spend} · {(pt.tokensK / 1000).toFixed(1)}M tok ({diffPct >= 0 ? `+${diffPct}%` : `${diffPct}%`} vs avg)
+                              </span>
+                            );
+                          })()}
+                        </div>
                         <p className="text-caption text-fg-muted">
-                          Brush a stretch to filter figures and breakdown live.
+                          Hover any bar to inspect that day, or brush a stretch to filter live.
                         </p>
                       </div>
 
@@ -781,10 +812,18 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                                 onClick={() => setMetric(tab.id)}
                                 className={
                                   "litt-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-12px)] px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-                                  (active ? "bg-surface-1 text-fg" : "text-fg-muted hover:text-fg")
+                                  (active ? "text-fg" : "text-fg-muted hover:text-fg")
                                 }
                               >
-                                {tab.label}
+                                {active && (
+                                  <motion.span
+                                    layoutId={reduced ? undefined : `${uid}-metric-pill`}
+                                    transition={expressive}
+                                    aria-hidden="true"
+                                    className="absolute inset-0 rounded-[calc(var(--radius-surface)-12px)] bg-surface-1"
+                                  />
+                                )}
+                                <span className="relative z-10">{tab.label}</span>
                               </button>
                             );
                           })}
@@ -800,86 +839,161 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                         axis={chartAxis}
                         value={activeRange}
                         onValueChange={(next) => setCustomRange(next)}
+                        onBarHover={setHoveredDayIdx}
+                        formatBarValue={(v) => (metric === "spend" ? `$${v}` : `${v}M tok`)}
                         unit={metric === "spend" ? "USD" : "M tokens"}
                       />
                     </div>
                   </section>
 
-                  {/* Model mix: pure-2D proportion bar + click-to-filter rows */}
+                  {/* Model mix: interactive pure-2D proportion bar with hover readout + click-to-filter rows */}
                   <section aria-label="Spend by model" className="grid min-w-0 gap-4">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h2 className="text-body font-title text-fg">Model mix</h2>
-                      <span className="text-caption text-fg-subtle">
-                        {activeModelObj ? `Filtered to ${activeModelObj.name}` : "Click any model to filter"}
-                      </span>
-                    </div>
+                    {(() => {
+                      const focusModelId = hoveredModel ?? selectedModel;
+                      const focusModel = MODELS.find((m) => m.id === focusModelId) ?? null;
+                      const baseSpend = totals.spend / (activeModelObj ? activeModelObj.share : 1);
+                      const baseTokens = totals.tokensM / (activeModelObj ? activeModelObj.share : 1);
+                      const focusSpend = focusModel ? Math.max(1, Math.round(baseSpend * focusModel.share)) : 0;
+                      const focusTokens = focusModel ? Math.max(0.1, Math.round(baseTokens * focusModel.share * 10) / 10) : 0;
 
-                    <div className="grid min-w-0 gap-4 rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 p-4 sm:p-5">
-                      <div aria-hidden="true" className="flex h-2.5 w-full min-w-0 gap-1 overflow-hidden">
-                        {MODELS.map((m, idx) => {
-                          const dimmed = selectedModel !== null && selectedModel !== m.id;
-                          return (
-                            <motion.span
-                              key={m.id}
-                              initial={reduced ? false : { scaleX: 0 }}
-                              animate={{
-                                scaleX: 1,
-                                opacity: dimmed ? 0.22 : 1,
-                                transition: { ...expressive, delay: idx * stagger },
-                              }}
-                              style={{ flexGrow: m.share }}
-                              className={"h-full min-w-[0.5rem] origin-left rounded-[calc(var(--radius-surface)-12px)] " + m.barClass}
-                            />
-                          );
-                        })}
-                      </div>
+                      /* Compute horizontal center (%) of the hovered/focused segment for the gliding callout pill. */
+                      let focusCenterPct = 50;
+                      if (focusModel) {
+                        let acc = 0;
+                        for (const m of MODELS) {
+                          if (m.id === focusModel.id) {
+                            focusCenterPct = Math.max(14, Math.min(86, (acc + m.share / 2) * 100));
+                            break;
+                          }
+                          acc += m.share;
+                        }
+                      }
 
-                      <div className="grid min-w-0 divide-y divide-line">
-                        {MODELS.map((m) => {
-                          const isSelected = selectedModel === m.id;
-                          const modelSpend = Math.max(
-                            1,
-                            Math.round((totals.spend / (activeModelObj ? activeModelObj.share : 1)) * m.share),
-                          );
-                          const modelTokens = Math.max(
-                            0.1,
-                            Math.round((totals.tokensM / (activeModelObj ? activeModelObj.share : 1)) * m.share * 10) / 10,
-                          );
-                          return (
-                            <button
-                              key={m.id}
-                              type="button"
-                              aria-pressed={isSelected}
-                              onClick={() => setSelectedModel(isSelected ? null : m.id)}
-                              className={
-                                "litt-target relative -mx-2 flex min-h-11 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] px-2 py-2 text-left transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-                                (isSelected ? "bg-surface-2" : "hover:bg-surface-2/60")
-                              }
+                      return (
+                        <>
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <h2 className="text-body font-title text-fg">Model mix</h2>
+                            <span className="font-mono text-caption tabular-nums text-fg-subtle">
+                              {focusModel
+                                ? `${focusModel.name} · $${focusSpend} (${Math.round(focusModel.share * 100)}%) · ${focusTokens}M tok`
+                                : "Hover or click a bar to inspect"}
+                            </span>
+                          </div>
+
+                          <div className="grid min-w-0 gap-4 rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 p-4 sm:p-5">
+                            {/* Interactive 4-segment bar with floating hover callout */}
+                            <div
+                              className="relative pt-1"
+                              onPointerLeave={() => setHoveredModel(null)}
                             >
-                              <div className="flex min-w-0 items-center gap-3">
-                                <span
+                              {hoveredModel && focusModel && (
+                                <div
                                   aria-hidden="true"
-                                  className={"h-5 w-1 shrink-0 rounded-pill " + m.barClass}
-                                />
-                                <div className="grid min-w-0">
-                                  <span className="truncate text-small font-title text-fg">{m.name}</span>
-                                  <span className="truncate text-caption text-fg-subtle">{m.family}</span>
+                                  style={{ left: `${focusCenterPct}%` }}
+                                  className="pointer-events-none absolute -top-8 z-10 -translate-x-1/2"
+                                >
+                                  <motion.div
+                                    layout={reduced ? false : "position"}
+                                    initial={reduced ? false : { opacity: 0, y: 4, scale: 0.96 }}
+                                    animate={{ opacity: 1, y: 0, scale: 1, transition: expressive }}
+                                    className="whitespace-nowrap rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 py-1 text-caption font-title tabular-nums text-fg"
+                                  >
+                                    <span>{focusModel.name}</span>
+                                    <span className="px-1.5 text-fg-subtle">·</span>
+                                    <span>${focusSpend}</span>
+                                    <span className="pl-1.5 font-normal text-fg-subtle">{Math.round(focusModel.share * 100)}%</span>
+                                  </motion.div>
                                 </div>
-                              </div>
+                              )}
 
-                              <div className="flex shrink-0 items-baseline gap-4 font-mono text-caption tabular-nums">
-                                <span className="hidden text-fg-subtle sm:inline">{modelTokens}M tok</span>
-                                <span className="text-fg-subtle">{Math.round(m.share * 100)}%</span>
-                                <span className="min-w-[3.5rem] text-right font-title text-fg">${modelSpend}</span>
+                              <div role="group" aria-label="Model spend proportion bar" className="flex h-6 w-full min-w-0 items-center gap-1">
+                                {MODELS.map((m, idx) => {
+                                  const isFocused = focusModelId === m.id;
+                                  const isSelected = selectedModel === m.id;
+                                  const dimmed = focusModelId !== null && !isFocused;
+                                  const segSpend = Math.max(1, Math.round(baseSpend * m.share));
+                                  return (
+                                    <button
+                                      key={m.id}
+                                      type="button"
+                                      aria-label={`${m.name}: $${segSpend} (${Math.round(m.share * 100)}%)`}
+                                      aria-pressed={isSelected}
+                                      onPointerEnter={() => setHoveredModel(m.id)}
+                                      onFocus={() => setHoveredModel(m.id)}
+                                      onBlur={() => setHoveredModel((cur) => (cur === m.id ? null : cur))}
+                                      onClick={() => setSelectedModel(isSelected ? null : m.id)}
+                                      style={{ flexGrow: m.share }}
+                                      className="flex h-6 min-w-6 cursor-pointer items-center rounded-[calc(var(--radius-surface)-12px)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                    >
+                                      <motion.span
+                                        aria-hidden="true"
+                                        initial={reduced ? false : { scaleX: 0 }}
+                                        animate={{
+                                          scaleX: 1,
+                                          scaleY: isFocused ? 1.4 : 1,
+                                          opacity: dimmed ? 0.25 : 1,
+                                          transition: { ...expressive, delay: idx * stagger },
+                                        }}
+                                        className={"block h-2.5 w-full origin-left rounded-[calc(var(--radius-surface)-12px)] " + m.barClass}
+                                      />
+                                    </button>
+                                  );
+                                })}
                               </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
+                            </div>
+
+                            <div className="grid min-w-0 divide-y divide-line">
+                              {MODELS.map((m) => {
+                                const isSelected = selectedModel === m.id;
+                                const isFocused = focusModelId === m.id;
+                                const dimmed = focusModelId !== null && !isFocused;
+                                const modelSpend = Math.max(1, Math.round(baseSpend * m.share));
+                                const modelTokens = Math.max(0.1, Math.round(baseTokens * m.share * 10) / 10);
+                                return (
+                                  <button
+                                    key={m.id}
+                                    type="button"
+                                    aria-pressed={isSelected}
+                                    onPointerEnter={() => setHoveredModel(m.id)}
+                                    onPointerLeave={() => setHoveredModel((cur) => (cur === m.id ? null : cur))}
+                                    onFocus={() => setHoveredModel(m.id)}
+                                    onBlur={() => setHoveredModel((cur) => (cur === m.id ? null : cur))}
+                                    onClick={() => setSelectedModel(isSelected ? null : m.id)}
+                                    className={
+                                      "litt-target relative -mx-2 flex min-h-11 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] px-2 py-2 text-left transition-[background-color,opacity] duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                                      (isFocused ? "bg-surface-2" : "hover:bg-surface-2/60") +
+                                      (dimmed ? " opacity-55" : "")
+                                    }
+                                  >
+                                    <div className="flex min-w-0 items-center gap-3">
+                                      <motion.span
+                                        aria-hidden="true"
+                                        animate={{ scaleY: isFocused ? 1.25 : 1, scaleX: isFocused ? 1.25 : 1 }}
+                                        transition={expressive}
+                                        className={"h-5 w-1 shrink-0 rounded-pill " + m.barClass}
+                                      />
+                                      <div className="grid min-w-0">
+                                        <span className="truncate text-small font-title text-fg">{m.name}</span>
+                                        <span className="truncate text-caption text-fg-subtle">{m.family}</span>
+                                      </div>
+                                    </div>
+
+                                    <div className="flex shrink-0 items-baseline gap-4 font-mono text-caption tabular-nums">
+                                      <span className="hidden text-fg-subtle sm:inline">{modelTokens}M tok</span>
+                                      <span className="text-fg-subtle">{Math.round(m.share * 100)}%</span>
+                                      <span className="min-w-[3.5rem] text-right font-title text-fg">${modelSpend}</span>
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </>
+                      );
+                    })()}
                   </section>
 
-                  {/* Workspace breakdown: sortable hairline list with neutral-tile ToolLogos */}
+                  {/* Workspace breakdown: sortable hairline list with spring reordering & hover share meters */}
                   <section aria-label="Spend by workspace" className="grid min-w-0 gap-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h2 className="text-body font-title text-fg">Workspaces</h2>
@@ -895,10 +1009,20 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                               onClick={() => setSortBy(k)}
                               className={
                                 "litt-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2 font-title transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-                                (active ? "bg-surface-2 text-fg" : "text-fg-muted hover:text-fg")
+                                (active ? "text-fg" : "text-fg-muted hover:text-fg")
                               }
                             >
-                              {k === "cost" ? "Cost" : k === "tokens" ? "Tokens" : "Runs"}
+                              {active && (
+                                <motion.span
+                                  layoutId={reduced ? undefined : `${uid}-sort-pill`}
+                                  transition={expressive}
+                                  aria-hidden="true"
+                                  className="absolute inset-0 rounded-[calc(var(--radius-surface)-8px)] bg-surface-2"
+                                />
+                              )}
+                              <span className="relative z-10">
+                                {k === "cost" ? "Cost" : k === "tokens" ? "Tokens" : "Runs"}
+                              </span>
                             </button>
                           );
                         })}
@@ -906,32 +1030,62 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                     </div>
 
                     <div className="grid min-w-0 divide-y divide-line overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1">
-                      {workspaceRows.map((ws) => (
-                        <div
-                          key={ws.id}
-                          className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:flex-nowrap"
-                        >
-                          <div className="flex min-w-0 items-center gap-3">
-                            <span
-                              aria-hidden="true"
-                              className="grid size-7 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1"
+                      {(() => {
+                        const wsTotal = Math.max(1, workspaceRows.reduce((a, w) => a + w.cost, 0));
+                        return workspaceRows.map((ws) => {
+                          const isHover = hoveredWorkspace === ws.id;
+                          const share = ws.cost / wsTotal;
+                          return (
+                            <motion.div
+                              key={ws.id}
+                              layout={reduced ? false : "position"}
+                              transition={expressive}
+                              onPointerEnter={() => setHoveredWorkspace(ws.id)}
+                              onPointerLeave={() => setHoveredWorkspace((cur) => (cur === ws.id ? null : cur))}
+                              className={
+                                "relative grid min-w-0 gap-2 px-4 py-3.5 transition-colors duration-(--dur-instant) ease-litt " +
+                                (isHover ? "bg-surface-2/60" : "bg-surface-1")
+                              }
                             >
-                              <ToolLogo brand={ws.brand} />
-                            </span>
-                            <div className="grid min-w-0">
-                              <span className="truncate text-small font-title text-fg">{ws.name}</span>
-                              <span className="truncate text-caption text-fg-subtle">{ws.detail}</span>
-                            </div>
-                          </div>
+                              <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 sm:flex-nowrap">
+                                <div className="flex min-w-0 items-center gap-3">
+                                  <motion.span
+                                    aria-hidden="true"
+                                    animate={{ scale: isHover ? 1.07 : 1 }}
+                                    transition={expressive}
+                                    className="grid size-7 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1"
+                                  >
+                                    <ToolLogo brand={ws.brand} />
+                                  </motion.span>
+                                  <div className="grid min-w-0">
+                                    <span className="truncate text-small font-title text-fg">{ws.name}</span>
+                                    <span className="truncate text-caption text-fg-subtle">{ws.detail}</span>
+                                  </div>
+                                </div>
 
-                          <div className="flex shrink-0 items-baseline gap-4 font-mono text-caption tabular-nums">
-                            <span className="hidden text-fg-subtle md:inline">{ws.runs.toLocaleString()} runs</span>
-                            <span className="hidden text-success sm:inline">{ws.cachePct}% cached</span>
-                            <span className="text-fg-muted">{ws.tokensM}M</span>
-                            <span className="min-w-[3.5rem] text-right font-title text-fg">${ws.cost}</span>
-                          </div>
-                        </div>
-                      ))}
+                                <div className="flex shrink-0 items-baseline gap-4 font-mono text-caption tabular-nums">
+                                  <span className="hidden text-fg-subtle md:inline">{ws.runs.toLocaleString()} runs</span>
+                                  <span className="hidden text-success sm:inline">{ws.cachePct}% cached</span>
+                                  <span className="text-fg-muted">{ws.tokensM}M</span>
+                                  <span className="min-w-[3.5rem] text-right font-title text-fg">${ws.cost}</span>
+                                </div>
+                              </div>
+
+                              <div aria-hidden="true" className="h-1 w-full overflow-hidden rounded-pill bg-surface-2">
+                                <motion.span
+                                  initial={false}
+                                  animate={{
+                                    scaleX: Math.max(0.04, share),
+                                    opacity: isHover ? 1 : 0.45,
+                                    transition: expressive,
+                                  }}
+                                  className={"block h-full w-full origin-left rounded-pill " + (isHover ? "bg-data-blue" : "bg-fg")}
+                                />
+                              </div>
+                            </motion.div>
+                          );
+                        });
+                      })()}
                     </div>
                   </section>
                 </div>
@@ -949,38 +1103,74 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                   <div className="grid min-w-0 divide-y divide-line overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1">
                     {MODELS.map((m) => {
                       const isOpen = openModelId === m.id;
+                      const splitParts: { key: "input" | "cached" | "output"; label: string; pct: number; barClass: string; hint: string }[] = [
+                        { key: "input", label: "Input", pct: m.split.input, barClass: "bg-fg", hint: m.inputRate },
+                        { key: "cached", label: "Cached", pct: m.split.cached, barClass: m.barClass, hint: "90% cache discount" },
+                        ...(m.split.output > 0
+                          ? [{ key: "output" as const, label: "Output", pct: m.split.output, barClass: "bg-fg-subtle", hint: m.outputRate }]
+                          : []),
+                      ];
+                      const activeSplit = splitParts.find((p) => p.key === hoveredSplit) ?? null;
+
                       const detailBlock = (
-                        <div className="mt-3 grid min-w-0 gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-3.5 py-3">
+                        <div
+                          className="mt-3 grid min-w-0 gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-3.5 py-3"
+                          onPointerLeave={() => setHoveredSplit(null)}
+                        >
                           <div className="flex flex-wrap items-baseline justify-between gap-2 text-caption">
-                            <span className="font-title text-fg">Token split</span>
+                            <span className="font-title text-fg">
+                              {activeSplit ? `${activeSplit.label} · ${activeSplit.pct}% (${activeSplit.hint})` : "Token split"}
+                            </span>
                             <div className="flex flex-wrap items-baseline gap-3 font-mono tabular-nums text-fg-muted">
-                              <span>Input {m.split.input}%</span>
-                              <span className="text-success">Cached {m.split.cached}%</span>
-                              {m.split.output > 0 && <span>Output {m.split.output}%</span>}
+                              {splitParts.map((part) => (
+                                <span
+                                  key={part.key}
+                                  className={
+                                    "transition-colors duration-(--dur-instant) ease-litt " +
+                                    (hoveredSplit === part.key
+                                      ? "font-title text-fg"
+                                      : part.key === "cached"
+                                        ? "text-success"
+                                        : "text-fg-muted")
+                                  }
+                                >
+                                  {part.label} {part.pct}%
+                                </span>
+                              ))}
                             </div>
                           </div>
-                          <div aria-hidden="true" className="flex h-2 w-full min-w-0 gap-1 overflow-hidden">
-                            <motion.span
-                              initial={reduced ? false : { scaleX: 0 }}
-                              animate={{ scaleX: 1, transition: expressive }}
-                              style={{ flexGrow: m.split.input }}
-                              className="h-full origin-left rounded-[calc(var(--radius-surface)-12px)] bg-fg"
-                            />
-                            <motion.span
-                              initial={reduced ? false : { scaleX: 0 }}
-                              animate={{ scaleX: 1, transition: { ...expressive, delay: stagger } }}
-                              style={{ flexGrow: m.split.cached }}
-                              className={"h-full origin-left rounded-[calc(var(--radius-surface)-12px)] " + m.barClass}
-                            />
-                            {m.split.output > 0 && (
-                              <motion.span
-                                initial={reduced ? false : { scaleX: 0 }}
-                                animate={{ scaleX: 1, transition: { ...expressive, delay: stagger * 2 } }}
-                                style={{ flexGrow: m.split.output }}
-                                className="h-full origin-left rounded-[calc(var(--radius-surface)-12px)] bg-fg-subtle"
-                              />
-                            )}
+
+                          <div role="group" aria-label={`${m.name} token split bar`} className="flex h-6 w-full min-w-0 items-center gap-1">
+                            {splitParts.map((part, idx) => {
+                              const isPartHover = hoveredSplit === part.key;
+                              const dimmed = hoveredSplit !== null && !isPartHover;
+                              return (
+                                <button
+                                  key={part.key}
+                                  type="button"
+                                  aria-label={`${part.label}: ${part.pct}% (${part.hint})`}
+                                  onPointerEnter={() => setHoveredSplit(part.key)}
+                                  onFocus={() => setHoveredSplit(part.key)}
+                                  onBlur={() => setHoveredSplit((cur) => (cur === part.key ? null : cur))}
+                                  style={{ flexGrow: part.pct }}
+                                  className="flex h-6 min-w-6 cursor-pointer items-center rounded-[calc(var(--radius-surface)-12px)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                >
+                                  <motion.span
+                                    aria-hidden="true"
+                                    initial={reduced ? false : { scaleX: 0 }}
+                                    animate={{
+                                      scaleX: 1,
+                                      scaleY: isPartHover ? 1.45 : 1,
+                                      opacity: dimmed ? 0.28 : 1,
+                                      transition: { ...expressive, delay: idx * stagger },
+                                    }}
+                                    className={"block h-2 w-full origin-left rounded-[calc(var(--radius-surface)-12px)] " + part.barClass}
+                                  />
+                                </button>
+                              );
+                            })}
                           </div>
+
                           <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-fg-subtle">
                             <span className="font-mono tabular-nums">
                               Input {m.inputRate} · Output {m.outputRate}

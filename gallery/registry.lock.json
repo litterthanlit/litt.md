@@ -483,8 +483,8 @@
       "hash": "55f372924afbc79f"
     },
     "device-range-chart": {
-      "version": "2026.11.23",
-      "hash": "a92fac940c89ff00"
+      "version": "2026.12.06",
+      "hash": "36186c86be4df8fc"
     },
     "device-resizable": {
       "version": "2026.11.16",
@@ -684,7 +684,7 @@
     },
     "flat-analytics": {
       "version": "2026.12.06",
-      "hash": "d9e9012611fd2d99"
+      "hash": "95d6142a08cc03a7"
     },
     "flat-assistant-status": {
       "version": "2026.11.23",
@@ -1191,8 +1191,8 @@
       "hash": "56c4ba87dc4b6e8a"
     },
     "heat-range-chart": {
-      "version": "2026.11.23",
-      "hash": "a92fac940c89ff00"
+      "version": "2026.12.06",
+      "hash": "36186c86be4df8fc"
     },
     "heat-resizable": {
       "version": "2026.11.16",
@@ -1683,8 +1683,8 @@
       "hash": "4cc5d2bb58545260"
     },
     "plain-range-chart": {
-      "version": "2026.11.23",
-      "hash": "a92fac940c89ff00"
+      "version": "2026.12.06",
+      "hash": "36186c86be4df8fc"
     },
     "plain-resizable": {
       "version": "2026.11.16",
@@ -2103,8 +2103,8 @@
       "hash": "4cc5d2bb58545260"
     },
     "press-range-chart": {
-      "version": "2026.11.23",
-      "hash": "a92fac940c89ff00"
+      "version": "2026.12.06",
+      "hash": "36186c86be4df8fc"
     },
     "press-release-rail": {
       "version": "2026.11.21",
@@ -2527,8 +2527,8 @@
       "hash": "4cc5d2bb58545260"
     },
     "rack-range-chart": {
-      "version": "2026.11.23",
-      "hash": "a92fac940c89ff00"
+      "version": "2026.12.06",
+      "hash": "36186c86be4df8fc"
     },
     "rack-resizable": {
       "version": "2026.11.16",
@@ -2667,8 +2667,8 @@
       "hash": "033401331cff1fb6"
     },
     "range-chart": {
-      "version": "2026.11.23",
-      "hash": "a92fac940c89ff00"
+      "version": "2026.12.06",
+      "hash": "36186c86be4df8fc"
     },
     "reaction-bar": {
       "version": "2026.11.23",
