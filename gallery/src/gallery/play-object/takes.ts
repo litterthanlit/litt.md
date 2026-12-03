@@ -30,7 +30,7 @@ const SET: Record<Material, string[]> = {
   press: ["autonomy-gate", "deploy-status", "env-switch", "release-rail", "stat", "button", "switch", "segmented", "slider", "input", "select", "menu"],
   /* Flat's is the curated Flat studies, newly added at the top for review (CLAUDE.md), then the studies in order. */
   flat: ["activity-timeline", "prompt-box", "tool-connectors", "agent-diff", "tool-use", "agent-timeline", "agent-usage", "agent-shapes", "working-loader", "assistant-status", "subscribe-pill", "plan-card", "poll", "compare", "audio-player", "calendar", "heatmap", "gradient-keys", "agent-status", "command-menu", "fader", "switch", "code-input", "ticker", "step-sequencer", "knob", "tape-progress", "vu-meter", "agent-run", "spotlight-card", "toast-stack", "hold-confirm", "stat", "copy-button"],
-  device: ["waveform-player", "click-wheel", "event-tape", "agent-dispatch", "file-browser", "command-menu", "agent-indicator", "composer", "tool-call", "seven-segment", "tape-progress", "switch"],
+  device: ["patch-gate", "context-meter", "tool-rack", "prompt-deck", "event-tape", "agent-dispatch", "agent-indicator", "file-browser", "command-menu", "waveform-player", "click-wheel", "seven-segment"],
   plain: ["agent-transcript", "form", "input", "select", "checkbox", "button", "table", "details", "callout", "breadcrumb", "tabs", "dialog"],
   rack: ["agent-chain", "clip-launcher", "device-rack", "step-sequencer", "slider", "curve-editor", "pad", "time-scrubber", "inspector", "number-field", "segmented", "switch"],
   heat: ["agent-throttle", "pursuit-meter", "lap-timer", "tune-menu", "menu", "tabs", "segmented", "button", "slider", "stat", "progress", "toast"],
