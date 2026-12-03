@@ -4,6 +4,7 @@ import { Button } from "@/components/button";
 import { Segmented } from "@/components/segmented";
 import { Thinking } from "@/components/thinking";
 import { useMotionDial } from "@/motion";
+import { useSound } from "@/motion/sound";
 import { Page, Stage, type PageDocs, type PageMeta, type PageStudy } from "../kit";
 
 export const meta: PageMeta = {
@@ -78,31 +79,95 @@ function useHand() {
   };
 }
 
-/** One mechanism with its name under it. The window is a button: hover plays it, a press holds it playing. */
-function Mechanism({ phase, words }: { phase: AgentPhase; words: string }) {
-  const { playing, held, props } = useHand();
-  return (
-    <div className="grid justify-items-center gap-2">
-      <button
-        type="button"
-        aria-pressed={held}
-        aria-label={`Play ${words.toLowerCase()}`}
-        {...props}
-        className="cursor-pointer rounded-control text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-      >
-        <AgentIndicator phase={phase} paused={!playing} />
-      </button>
-      <span className="text-caption text-fg-subtle">{words}</span>
-    </div>
-  );
-}
+const MECHANISM_INFO: Record<AgentPhase, { deviceName: string; line: string }> = {
+  thinking: { deviceName: "Segments", line: "Thinking it through" },
+  searching: { deviceName: "Tuner", line: "Searching 12 sources" },
+  reading: { deviceName: "Meters", line: "Reading take_04.wav" },
+  reasoning: { deviceName: "Matrix", line: "Weighing 3 takes" },
+  running: { deviceName: "Chase", line: "Running 8 steps" },
+  writing: { deviceName: "Reels", line: "Writing session notes" },
+};
 
 function SixDemo() {
+  const [selected, setSelected] = useState<AgentPhase>("searching");
+  const { playing, props } = useHand();
+  const { play } = useSound();
+  const activeIdx = Math.max(0, AGENT_PHASES.findIndex((p) => p.phase === selected));
+  const info = MECHANISM_INFO[selected];
+
   return (
-    <div className="flex flex-wrap justify-center gap-x-8 gap-y-6">
-      {AGENT_PHASES.map(({ phase, words }) => (
-        <Mechanism key={phase} phase={phase} words={words} />
-      ))}
+    <div
+      {...props}
+      data-part="plate"
+      className="grid w-full max-w-md grid-cols-1 gap-3.5 rounded-surface p-3.5 shadow-(--plate-edge) select-none forced-colors:border"
+      style={{ background: "var(--plate-face)" }}
+    >
+      {/* Active mechanism beside its smoked-glass LCD readout pill */}
+      <div
+        data-part="well"
+        className="flex min-w-0 items-stretch gap-2 rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
+      >
+        <AgentIndicator phase={selected} label={info.line} paused={!playing} className="shrink-0 text-small" />
+        <div
+          data-part="lcd"
+          className="flex min-w-0 flex-1 flex-col justify-between rounded-control bg-field px-3 py-1.5 font-mono text-field-ink shadow-(--lcd-edge) forced-colors:border"
+          style={{ backgroundImage: "var(--lcd)" }}
+        >
+          <span className="flex items-center justify-between gap-2 text-caption tabular-nums text-field-ink-subtle">
+            <span className="truncate">{info.deviceName}</span>
+            <span className="shrink-0">
+              {activeIdx + 1}/{AGENT_PHASES.length}
+            </span>
+          </span>
+          <span className="truncate text-small font-title text-field-ink">{info.line}</span>
+        </div>
+      </div>
+
+      {/* 3x2 recessed well selector */}
+      <div role="radiogroup" aria-label="Agent indicator mechanism" className="grid grid-cols-2 gap-x-2.5 gap-y-3 sm:grid-cols-3">
+        {AGENT_PHASES.map(({ phase, words }) => {
+          const on = phase === selected;
+          return (
+            <button
+              key={phase}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => {
+                setSelected(phase);
+                play("notch");
+              }}
+              className="litt-target relative flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              <span
+                data-part="well"
+                className="grid w-full place-items-center rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
+              >
+                <AgentIndicator phase={phase} paused={!playing} className="text-small" />
+              </span>
+              <span className="flex max-w-full items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  data-part="light"
+                  className={
+                    "inline-block size-1.5 shrink-0 rounded-pill forced-colors:border " +
+                    (on ? "bg-lamp-on" : "bg-lamp-off")
+                  }
+                />
+                <span
+                  data-part="lettering"
+                  className={
+                    "litt-legend truncate text-caption font-label " +
+                    (on ? "text-fg" : "text-legend-quiet")
+                  }
+                >
+                  {words}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

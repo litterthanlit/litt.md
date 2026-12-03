@@ -7,13 +7,13 @@ import { SpaceTopNav } from "../world-switcher";
 export const meta: PageMeta = {
   id: "device-agent-workspace",
   title: "Device agent console",
-  lede: "A full-bleed Device hardware agent console: aluminium plates, black-bezel LCD glass, 4-channel rack, reels, and Web Audio keys.",
+  lede: "A full-bleed Device hardware workstation: light-glass FileBrowser, ⌘K CommandMenu, recessed AgentIndicators, tape timeline, and click-wheel deck.",
   order: 30.95,
   group: "Blocks",
   worlds: ["device"],
   verbs: ["press", "select", "type"],
   summary:
-    "A full-bleed Device multi-agent hardware console built on anodized aluminium plates, black polished bezels, smoked LCD glass, recessed wells, 2px-skirt keys, red and orange hardware lamps, screen-blue glass selection, mechanical AgentIndicator, TapeProgress reels, SevenSegment counters, Gauge context dial, AgentDispatch deck, and hand-triggered Web Audio feedback. It belongs to Device.",
+    "A full-bleed Device hardware agent workstation modeled on litterthanlit/components: a machined aluminium frame around a crisp light-glass screen with a frameless FileBrowser and Quick Look previews, a black-bezel CommandMenu (⌘K) with cobalt selection and LCD status footer, recessed 3x2 AgentIndicator wells, compact smoked-LCD readout, hairline tape timeline with red playhead, and circular click-wheel D-pad. It belongs to Device.",
   tiers: ["instant", "responsive"],
   block: "device-agent-workspace",
 };

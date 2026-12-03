@@ -1,25 +1,24 @@
 /**
- * DeviceAgentWorkspace: a full-bleed Device multi-agent hardware console built from anodized aluminium plates,
- * black bezels, smoked LCD glass, recessed wells, 2px-skirt keys, hardware signal lamps, mechanical AgentIndicator,
- * TapeProgress reels, SevenSegment counters, Gauge context dial, and Web Audio tactile feedback.
+ * DeviceAgentWorkspace: a full-bleed Device hardware agent workstation modeled on litterthanlit/components.
  *
- * Rules (litt.md, Device):
- * - Plate, well, bezel, glass: every surface carries its Device `data-part` kind (`plate`, `well`, `bezel`, `lcd`,
- *   `chip`, `key`, `light`, `lettering`). Corners nest strictly on litt's scale (`rounded-surface` 8px around `p-1`
- *   4px padding and `rounded-control` 4px inside).
- * - Monochrome aluminium & black LCD glass with Device's three hardware signals only where they belong:
- *   red (`bg-signal`) in a lamp for RUN/FAULT, orange (`bg-accent`) in a lamp only when waiting on operator OK,
- *   and screen blue (`bg-select text-select-ink`) on the selected row inside LCD glass. Zero data hues, zero green,
- *   zero orange fills/borders/text.
- * - No motion and no sound on initial load (R4): mechanisms hold crisp rest states until a hand presses a key,
- *   selects a channel, flips a switch, or submits a command.
+ * - Bright light-glass screen (`bg-cut`) inside a machined aluminium frame (`data-part="frame"`), parted by 1px
+ *   hairlines: FileBrowser with cobalt screen-blue selection & Quick Look split pane, components-style CommandMenu
+ *   (`⌘K`) with tactile micro-keycaps & tiny smoked-black LCD status pill, recessed AgentIndicators well plate,
+ *   compact smoked-LCD agent gate readout, hairline tape timeline with thin red playhead, and a circular matte-black
+ *   click-wheel D-pad in an aluminium collar.
+ * - Strict Device material contract: monochrome aluminium greys & crisp glass, red (`bg-signal`) for playhead/REC/fault,
+ *   orange (`bg-accent`) strictly inside `data-part="light"` when waiting on operator approval, and screen blue
+ *   (`bg-select text-select-ink`) on active rows. Zero data hues, zero green, zero orange fills/borders/text.
+ * - R4: silent and still at rest. Web Audio voices and indicator mechanisms run only in response to a hand.
  */
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { AgentDispatch } from "@/components/agent-dispatch";
-import { AgentIndicator, type AgentPhase } from "@/components/agent-indicator";
+import { AGENT_PHASES, AgentIndicator, type AgentPhase } from "@/components/agent-indicator";
 import { Button } from "@/components/button";
+import { CommandMenu, CommandPanel, useCommandShortcut, type CommandGroup, type CommandItem } from "@/components/command-menu";
+import { FileBrowser, WaveformGlyph, WaveformPreview, type FileItem, type FileStatus } from "@/components/file-browser";
 import { Gauge } from "@/components/gauge";
-import { CheckIcon, CopyIcon, PlayIcon, RetryIcon, StopIcon, TerminalIcon } from "@/components/icons";
+import { CodeIcon, FileIcon, PlayIcon, RetryIcon, SearchIcon, SlidersIcon, TerminalIcon } from "@/components/icons";
 import { SevenSegment } from "@/components/seven-segment";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
@@ -28,138 +27,133 @@ import { Toaster, toast } from "@/components/toast";
 import { useMotionDial } from "@/motion";
 import { useSound, type VoiceName } from "@/motion/sound";
 
-type ViewMode = "console" | "logs" | "deck";
-type ChStatus = "running" | "waiting" | "paused" | "fault";
+type ViewMode = "files" | "command" | "agents";
+type GateStatus = "waiting" | "running" | "done" | "paused";
 
-type LcdLine = {
-  id: string;
-  tag: string;
+type DiffRow = {
+  kind: "ctx" | "add" | "rem";
   text: string;
-  note: string;
 };
 
-type ConsoleChannel = {
-  id: string;
-  slot: string;
-  name: string;
-  status: ChStatus;
+type SessionFile = FileItem & {
+  kind: "code" | "audio";
+  folder: string;
+  spec: string;
   phase: AgentPhase;
-  task: string;
-  target: string;
-  level: number;
-  progress: number;
-  tokensK: number;
-  timecode: string;
-  lines: LcdLine[];
+  seed: number;
+  playhead?: number;
+  diff?: DiffRow[];
+  gatePending?: boolean;
 };
 
-type LogEntry = {
-  id: string;
-  timecode: string;
-  slot: string;
-  channel: string;
-  event: string;
-  detail: string;
+const MECHANISM_META: Record<AgentPhase, { deviceName: string; line: string }> = {
+  thinking: { deviceName: "Segments", line: "Mapping component tree" },
+  searching: { deviceName: "Tuner", line: "Searching 12 sources" },
+  reading: { deviceName: "Meters", line: "Reading take_1191.wav" },
+  reasoning: { deviceName: "Matrix", line: "Weighing 3 layout cuts" },
+  running: { deviceName: "Chase", line: "Running 8 verify steps" },
+  writing: { deviceName: "Reels", line: "Editing button.tsx" },
 };
 
-const INITIAL_CHANNELS: ConsoleChannel[] = [
+const INITIAL_FILES: SessionFile[] = [
   {
-    id: "ch1",
-    slot: "01",
-    name: "Planner",
-    status: "running",
-    phase: "reasoning",
-    task: "Map route graph · 14 files",
-    target: "gallery/src/gallery/route.ts",
-    level: 5,
-    progress: 64,
-    tokensK: 428,
-    timecode: "00M 42S 11F",
-    lines: [
-      { id: "p1", tag: "DONE", text: "Scan world routes across 6 materials", note: "146 route entries verified in 0.4s" },
-      { id: "p2", tag: "DONE", text: "Check full-bleed space boundaries", note: "Matched world-site.tsx contract" },
-      { id: "p3", tag: "NEXT", text: "Wire Device workspace into WorldSwitcher", note: "Adds 1-click access from every world header" },
-      { id: "p4", tag: "HOLD", text: "Verify 320px reflow on all views", note: "Queued after channel 02 write completes" },
-      { id: "p5", tag: "HOLD", text: "Run registry lockfile cross-check", note: "Final step before PR handoff" },
-    ],
-  },
-  {
-    id: "ch2",
-    slot: "02",
-    name: "Coder",
-    status: "waiting",
+    id: "button",
+    name: "button.tsx",
+    kind: "code",
+    folder: "gallery/src/worlds/device",
+    meta: "+38 -11",
+    spec: "TypeScript · 2px key skirt · awaiting approval",
     phase: "writing",
-    task: "Approve write: 2 files (+38 -11)",
-    target: "gallery/src/worlds/device/button.tsx",
-    level: 3,
-    progress: 48,
-    tokensK: 314,
-    timecode: "00M 19S 04F",
-    lines: [
-      { id: "d1", tag: "FILE", text: "gallery/src/worlds/device/button.tsx", note: "2px key travel skirt & Web Audio trigger" },
-      { id: "d2", tag: "CTX ", text: "  const { play } = useSound();", note: "Line 68 · unchanged context" },
-      { id: "d3", tag: "REM ", text: "- if (!quiet && e.button === 0) play(\"key-down\");", note: "Old check skipped synthetic keyboard triggers" },
-      { id: "d4", tag: "ADD ", text: "+ if (!quiet && !e.defaultPrevented && e.button === 0) play(\"key-down\");", note: "Guards cancelled pointer events cleanly" },
-      { id: "d5", tag: "ADD ", text: "+ if (!quiet && !e.repeat && (e.key === \"Enter\" || e.key === \" \")) play(\"key-down\");", note: "Restores hardware key click on keyboard press" },
-      { id: "d6", tag: "GATE", text: "Operator approval required before writing disk", note: "Press APPROVE WRITE below to commit patch" },
+    seed: 101,
+    gatePending: true,
+    diff: [
+      { kind: "ctx", text: "const { play } = useSound();" },
+      { kind: "rem", text: "- if (!quiet && e.button === 0) play(\"key-down\");" },
+      { kind: "add", text: "+ if (!quiet && !e.defaultPrevented && e.button === 0) play(\"key-down\");" },
+      { kind: "add", text: "+ if (!quiet && !e.repeat && (e.key === \"Enter\" || e.key === \" \")) play(\"key-down\");" },
     ],
   },
   {
-    id: "ch3",
-    slot: "03",
-    name: "Verifier",
-    status: "paused",
+    id: "command-menu",
+    name: "command-menu.tsx",
+    kind: "code",
+    folder: "gallery/src/components",
+    meta: "+94 -18",
+    spec: "TypeScript · black bezel · cobalt bar · LCD footer",
+    phase: "running",
+    seed: 204,
+    diff: [
+      { kind: "ctx", text: "const isDevice = material === \"device\";" },
+      { kind: "add", text: "+ \"[&>[data-ring]]:bg-select\"" },
+      { kind: "add", text: "+ <span data-part=\"lcd\" className=\"bg-field text-field-ink\">" },
+    ],
+  },
+  {
+    id: "file-browser",
+    name: "file-browser.tsx",
+    kind: "code",
+    folder: "gallery/src/components",
+    meta: "+248",
+    spec: "TypeScript · Quick Look split pane · micro-keycaps",
+    phase: "reasoning",
+    seed: 309,
+    diff: [
+      { kind: "add", text: "+ export function FileBrowser<T extends FileItem>(props) {" },
+      { kind: "add", text: "+   clipPath: `inset(${y}px 6px ... round var(--radius-control))`" },
+      { kind: "ctx", text: "  /* Parted by 1px hairlines on light glass */" },
+    ],
+  },
+  {
+    id: "take-1191",
+    name: "take_1191.wav",
+    kind: "audio",
+    folder: "Library / Session 12",
+    meta: "0:03",
+    lengthSec: 3,
+    spec: "0:03 · 48 kHz · 24 bit · Mono",
     phase: "reading",
-    task: "Hold before suite execution",
-    target: "gallery/scripts/materials.mjs",
-    level: 1,
-    progress: 25,
-    tokensK: 162,
-    timecode: "00M 08S 22F",
-    lines: [
-      { id: "v1", tag: "PASS", text: "typecheck · tsc --noEmit (0 errors)", note: "All 405 registry files type-checked" },
-      { id: "v2", tag: "WAIT", text: "lint:litt · Device rules & corner scale", note: "Pending channel resume" },
-      { id: "v3", tag: "WAIT", text: "test:materials · monochrome + lamp audit", note: "Checks OKLCH chroma <= 0.035 off-signal" },
-      { id: "v4", tag: "WAIT", text: "test:sound · hand-only Web Audio gate", note: "Confirms zero audio before first hand event" },
+    seed: 1191,
+    playhead: 0.14,
+  },
+  {
+    id: "agent-indicator",
+    name: "agent-indicator.tsx",
+    kind: "code",
+    folder: "gallery/src/components",
+    meta: "+62 -14",
+    spec: "TypeScript · 6 hardware mechanisms · recessed wells",
+    phase: "searching",
+    seed: 412,
+    diff: [
+      { kind: "ctx", text: "const MECHANISMS = [Segments, Tuner, Meters, Matrix, Chase, Reels];" },
+      { kind: "add", text: "+ <AgentIndicator phase={selected} paused={!playing} />" },
     ],
   },
   {
-    id: "ch4",
-    slot: "04",
-    name: "Indexer",
-    status: "fault",
-    phase: "searching",
-    task: "Timeout on AST symbol cache",
-    target: "gallery/scripts/gen-docs.mjs",
-    level: 0,
-    progress: 12,
-    tokensK: 89,
-    timecode: "00M 31S 17F",
-    lines: [
-      { id: "f1", tag: "ERR ", text: "AST cache lock exceeded 4000ms threshold", note: "Stale lockfile left by interrupted run" },
-      { id: "f2", tag: "PATH", text: "gallery/src/generated/docs.json", note: "Safe to rebuild from source" },
-      { id: "f3", tag: "ACT ", text: "Press RETRY CHANNEL to clear lock and re-index", note: "Clears fault lamp and resumes symbol scan" },
-    ],
+    id: "take-1192",
+    name: "take_1192.wav",
+    kind: "audio",
+    folder: "Library / Session 12",
+    meta: "0:07",
+    lengthSec: 7,
+    spec: "0:07 · 48 kHz · 24 bit · Mono",
+    phase: "thinking",
+    seed: 1192,
+    playhead: 0.36,
   },
 ];
 
-const INITIAL_LOGS: LogEntry[] = [
-  { id: "l1", timecode: "00M 42S 11F", slot: "01", channel: "Planner", event: "STEP", detail: "Mapped 146 routes across 6 worlds" },
-  { id: "l2", timecode: "00M 31S 17F", slot: "04", channel: "Indexer", event: "FAULT", detail: "AST symbol cache lock timeout (4000ms)" },
-  { id: "l3", timecode: "00M 19S 04F", slot: "02", channel: "Coder", event: "WAIT", detail: "Write gate open for button.tsx (+38 -11)" },
-  { id: "l4", timecode: "00M 08S 22F", slot: "03", channel: "Verifier", event: "HOLD", detail: "Held verification suite pending CH 02 write" },
+const VIEW_TABS: { id: ViewMode; label: string }[] = [
+  { id: "files", label: "Files" },
+  { id: "command", label: "Command" },
+  { id: "agents", label: "Agents" },
 ];
 
-const STATUS_WORD: Record<ChStatus, string> = {
-  running: "RUN",
-  waiting: "WAIT",
-  paused: "HOLD",
-  fault: "FAULT",
+const VIEW_TITLES: Record<ViewMode, string> = {
+  files: "File Browser",
+  command: "Command Menu",
+  agents: "Agent Deck",
 };
-
-const QUICK_CMDS = ["run checks", "inspect diff", "reset ch"];
-
-const BARS = 8;
 
 const KEY_BASE =
   "litt-target relative inline-flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-control text-caption font-title font-mono select-none " +
@@ -167,19 +161,28 @@ const KEY_BASE =
   "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
-/** Recessed hardware lamp: red for RUN/FAULT, orange only when WAIT (operator hand needed), else off. */
-function Lamp({ status }: { status: ChStatus }) {
-  const fill =
+/** Deterministic tick heights for the hairline tape timeline. */
+function tickLevel(i: number) {
+  let x = Math.imul((i + 7) ^ 0x9e3779b1, 0x85ebca6b) >>> 0;
+  x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0;
+  return 0.25 + (((x ^ (x >>> 16)) >>> 0) / 4294967296) * 0.75;
+}
+
+/** Recessed hardware signal lamp: orange only when waiting on operator OK, red for active/running, else off. */
+function SignalLamp({ status }: { status: GateStatus }) {
+  const tone =
     status === "waiting"
       ? "bg-accent"
-      : status === "fault" || status === "running"
+      : status === "running"
         ? "bg-signal"
-        : "bg-lamp-off";
+        : status === "done"
+          ? "bg-lamp-on"
+          : "bg-lamp-off";
   return (
     <span
       aria-hidden="true"
       data-part="light"
-      className={"inline-block size-2 shrink-0 rounded-pill shadow-(--lamp-recess) forced-colors:border " + fill}
+      className={"inline-block size-2 shrink-0 rounded-pill shadow-(--lamp-recess) forced-colors:border " + tone}
     />
   );
 }
@@ -187,33 +190,40 @@ function Lamp({ status }: { status: ChStatus }) {
 export type DeviceAgentWorkspaceProps = {
   /** Heading level for the instrument title so gallery pages render one h1. */
   headingAs?: "h1" | "h2";
-  /** Optional MuteKey, WorldSwitcher, and theme controls in the top aluminium bezel. */
+  /** Optional MuteKey and SpaceTopNav rendered in the top anodized bezel. */
   topActions?: ReactNode;
   className?: string;
 };
 
-/** Full-bleed Device hardware agent console: aluminium plates, black-bezel smoked LCD glass, 4-channel rack, transport reels, and Web Audio keys. */
+/** Full-bleed Device hardware agent workstation built directly from components-repo patterns: light-glass FileBrowser, CommandMenu (⌘K), recessed AgentIndicators, and bottom tape + click-wheel deck. */
 export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className = "" }: DeviceAgentWorkspaceProps) {
   const uid = useId();
   const { reduced } = useMotionDial();
   const { play } = useSound();
 
-  const [view, setView] = useState<ViewMode>("console");
-  const [channels, setChannels] = useState<ConsoleChannel[]>(INITIAL_CHANNELS);
-  const [selectedId, setSelectedId] = useState<string>("ch2");
-  const [selectedLineId, setSelectedLineId] = useState<string>("d4");
-  const [logs, setLogs] = useState<LogEntry[]>(INITIAL_LOGS);
-  const [logFilter, setLogFilter] = useState<string>("all");
-  const [command, setCommand] = useState("");
-  const [liveStatus, setLiveStatus] = useState("CH 02 CODER · WAITING FOR OPERATOR OK");
-  const [streaming, setStreaming] = useState(false);
-  const [copiedLog, setCopiedLog] = useState(false);
+  const [view, setView] = useState<ViewMode>("files");
+  const [files, setFiles] = useState<SessionFile[]>(INITIAL_FILES);
+  const [selectedFileId, setSelectedFileId] = useState<string>("button");
+  const [previewing, setPreviewing] = useState<boolean>(true);
+  const [fileStatus, setFileStatus] = useState<FileStatus | null>(null);
+
+  const [phase, setPhase] = useState<AgentPhase>("writing");
+  const [gateStatus, setGateStatus] = useState<GateStatus>("waiting");
+  const [streaming, setStreaming] = useState<boolean>(false);
+  const [tokensK, setTokensK] = useState<number>(314);
+  const [progress, setProgress] = useState<number>(48);
+
+  /* Command Menu state (inline Command view + global ⌘K dialog) */
+  const [cmdOpen, setCmdOpen] = useState<boolean>(false);
+  const [cmdOpenedBy, setCmdOpenedBy] = useState<"keyboard" | "pointer">("keyboard");
+  const [cmdQuery, setCmdQuery] = useState<string>("");
+  const [cmdStatus, setCmdStatus] = useState<{ text: string; detail?: string } | null>(null);
 
   /* Hardware switches & deck sliders */
-  const [autoReads, setAutoReads] = useState(true);
-  const [strictSandbox, setStrictSandbox] = useState(true);
-  const [ctxLimit, setCtxLimit] = useState(64);
-  const [maxParallel, setMaxParallel] = useState(3);
+  const [autoReads, setAutoReads] = useState<boolean>(true);
+  const [strictSandbox, setStrictSandbox] = useState<boolean>(true);
+  const [ctxLimit, setCtxLimit] = useState<number>(64);
+  const [maxParallel, setMaxParallel] = useState<number>(3);
 
   const timerRef = useRef<number | null>(null);
   useEffect(() => {
@@ -222,231 +232,213 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
     };
   }, []);
 
-  const active = channels.find((c) => c.id === selectedId) ?? channels[0]!;
-  const activeLine = active.lines.find((l) => l.id === selectedLineId) ?? active.lines[0];
-  const waitingCount = channels.filter((c) => c.status === "waiting").length;
-  const runningCount = channels.filter((c) => c.status === "running").length;
-  const faultCount = channels.filter((c) => c.status === "fault").length;
-  const masterStatus: ChStatus = faultCount > 0 ? "fault" : waitingCount > 0 ? "waiting" : runningCount > 0 ? "running" : "paused";
+  useCommandShortcut(() => {
+    setCmdOpenedBy("keyboard");
+    setCmdOpen((o) => !o);
+  });
 
-  const ctxLoad = Math.min(98, Math.round((channels.reduce((acc, c) => acc + c.tokensK, 0) / (ctxLimit * 28)) * 100));
+  const selectedIdx = Math.max(0, files.findIndex((f) => f.id === selectedFileId));
+  const selectedFile = files[selectedIdx] ?? files[0]!;
+  const phaseIdx = Math.max(0, AGENT_PHASES.findIndex((p) => p.phase === phase));
+  const phaseInfo = MECHANISM_META[phase];
+  const ctxLoad = Math.min(96, Math.round((tokensK / (ctxLimit * 9)) * 100));
 
-  function pushLog(ch: ConsoleChannel, event: string, detail: string) {
-    const entry: LogEntry = {
-      id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      timecode: ch.timecode,
-      slot: ch.slot,
-      channel: ch.name,
-      event,
-      detail,
-    };
-    setLogs((prev) => [entry, ...prev]);
-  }
-
-  function pulseStream(durationMs: number, onFinish?: () => void) {
+  function pulseMechanism(ms: number, onEnd?: () => void) {
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     if (reduced) {
-      onFinish?.();
+      onEnd?.();
       return;
     }
     setStreaming(true);
     timerRef.current = window.setTimeout(() => {
       setStreaming(false);
-      onFinish?.();
-    }, durationMs);
+      onEnd?.();
+    }, ms);
   }
 
-  function selectChannel(ch: ConsoleChannel) {
-    setSelectedId(ch.id);
-    setSelectedLineId(ch.lines[0]?.id ?? "");
+  function selectFile(id: string) {
+    const next = files.find((f) => f.id === id);
+    if (!next) return;
+    setSelectedFileId(id);
+    setPhase(next.phase);
+    setFileStatus(null);
+  }
+
+  function stepFile(delta: number) {
+    const next = files[(selectedIdx + delta + files.length) % files.length]!;
+    play("notch", { pitch: 0.94 + (((selectedIdx + delta + files.length) % files.length) / Math.max(1, files.length - 1)) * 0.14 });
+    selectFile(next.id);
+  }
+
+  function stepView(delta: number) {
+    const idx = VIEW_TABS.findIndex((t) => t.id === view);
+    const next = VIEW_TABS[(idx + delta + VIEW_TABS.length) % VIEW_TABS.length]!;
     play("notch");
-    setLiveStatus(`CH ${ch.slot} ${ch.name.toUpperCase()} · ${STATUS_WORD[ch.status]} · ${ch.task}`);
+    setView(next.id);
   }
 
-  function onChannelKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    const idx = channels.findIndex((c) => c.id === active.id);
-    const fwd = e.key === "ArrowDown" || e.key === "ArrowRight";
-    const back = e.key === "ArrowUp" || e.key === "ArrowLeft";
-    const next = fwd ? (idx + 1) % channels.length : back ? (idx - 1 + channels.length) % channels.length : -1;
-    if (next < 0) return;
-    e.preventDefault();
-    const target = channels[next]!;
-    selectChannel(target);
-    e.currentTarget.querySelectorAll<HTMLElement>("[role=radio]")[next]?.focus();
-  }
-
-  function patchChannel(id: string, updater: (c: ConsoleChannel) => ConsoleChannel) {
-    setChannels((prev) => prev.map((c) => (c.id === id ? updater(c) : c)));
-  }
-
-  function handlePrimaryTransport() {
-    if (active.status === "waiting") {
-      patchChannel(active.id, (c) => ({
-        ...c,
-        status: "running",
-        phase: "running",
-        level: 7,
-        progress: Math.min(100, c.progress + 34),
-        tokensK: c.tokensK + 42,
-        task: "Applying verified patch to disk",
-        lines: c.lines.map((l) =>
-          l.tag === "GATE"
-            ? { ...l, tag: "PASS", text: "Patch committed cleanly · 2 files written", note: "Verified by hardware gate" }
-            : l,
-        ),
-      }));
-      pushLog(active, "APPROVE", `Committed patch on ${active.target}`);
-      setLiveStatus(`CH ${active.slot} APPROVED · WRITING PATCH`);
-      toast({ title: `CH ${active.slot} ${active.name}: write approved` });
-      pulseStream(1100, () => {
-        patchChannel(active.id, (c) => ({
-          ...c,
-          progress: 100,
-          level: 2,
-          task: "Patch written · ready for verification",
-        }));
-      });
-      return;
-    }
-
-    if (active.status === "fault") {
-      patchChannel(active.id, (c) => ({
-        ...c,
-        status: "running",
-        phase: "searching",
-        level: 6,
-        progress: 58,
-        tokensK: c.tokensK + 28,
-        task: "Rebuilding AST symbol cache",
-        lines: [
-          { id: "f1-ok", tag: "DONE", text: "Cleared stale AST cache lockfile", note: "Lock released in 18ms" },
-          { id: "f2-ok", tag: "RUN ", text: "Scanning 146 component exports", note: "No errors detected" },
-          { id: "f3-ok", tag: "NEXT", text: "Write fresh docs.json snapshot", note: "Completes automatically" },
-        ],
-      }));
-      setSelectedLineId("f2-ok");
-      pushLog(active, "RETRY", "Cleared fault lock and restarted AST indexer");
-      setLiveStatus(`CH ${active.slot} RETRYING · FAULT CLEARED`);
-      toast({ title: `CH ${active.slot} fault cleared` });
-      pulseStream(900);
-      return;
-    }
-
-    if (active.status === "paused") {
-      patchChannel(active.id, (c) => ({
-        ...c,
-        status: "running",
-        phase: "running",
-        level: 6,
-        progress: Math.min(100, c.progress + 45),
-        tokensK: c.tokensK + 36,
-        task: "Running Device material & audio suite",
-        lines: c.lines.map((l) =>
-          l.tag === "WAIT" ? { ...l, tag: "PASS", note: "Verified with 0 findings" } : l,
-        ),
-      }));
-      pushLog(active, "RESUME", "Executed hardware verification suite");
-      setLiveStatus(`CH ${active.slot} RESUMED · SUITE PASSING`);
-      toast({ title: `CH ${active.slot} ${active.name} resumed` });
-      pulseStream(1000);
-      return;
-    }
-
-    /* Running: advance step */
-    patchChannel(active.id, (c) => ({
-      ...c,
-      level: Math.min(8, c.level + 1),
-      progress: Math.min(100, c.progress + 18),
-      tokensK: c.tokensK + 24,
-      task: c.progress + 18 >= 100 ? "Channel sequence complete" : "Advancing active step",
-    }));
-    pushLog(active, "STEP", `Advanced ${active.name} to ${Math.min(100, active.progress + 18)}%`);
-    setLiveStatus(`CH ${active.slot} STEPPED · ${Math.min(100, active.progress + 18)}%`);
-    pulseStream(750);
-  }
-
-  function handleHoldOrReset() {
-    if (active.status === "running") {
-      patchChannel(active.id, (c) => ({ ...c, status: "paused", level: 1, task: "Held by operator" }));
-      pushLog(active, "HOLD", `Operator paused ${active.name}`);
-      setLiveStatus(`CH ${active.slot} HELD`);
-      setStreaming(false);
-    } else {
-      const fresh = INITIAL_CHANNELS.find((c) => c.id === active.id);
-      if (!fresh) return;
-      patchChannel(active.id, () => fresh);
-      setSelectedLineId(fresh.lines[0]?.id ?? "");
-      pushLog(active, "RESET", `Reset ${active.name} to baseline`);
-      setLiveStatus(`CH ${active.slot} RESET`);
-      setStreaming(false);
-    }
-  }
-
-  function handleAbort() {
-    patchChannel(active.id, (c) => ({
-      ...c,
-      status: "paused",
-      level: 0,
-      task: "Aborted by operator · disk untouched",
-    }));
-    pushLog(active, "ABORT", `Halted ${active.name} without writing`);
-    setLiveStatus(`CH ${active.slot} ABORTED`);
-    setStreaming(false);
-    toast({ title: `CH ${active.slot} halted safely` });
-  }
-
-  function runTerminalCommand(raw: string) {
-    const text = raw.trim();
-    if (!text) return;
+  function approveWrite() {
     play("key-down");
-    const newId = `cmd-${Date.now()}`;
-    patchChannel(active.id, (c) => ({
-      ...c,
-      tokensK: c.tokensK + 12,
-      progress: Math.min(100, c.progress + 8),
-      lines: [
-        ...c.lines.slice(-5),
-        {
-          id: newId,
-          tag: "CMD ",
-          text: `> ${text} -> ok (0.3s)`,
-          note: `Executed on CH ${c.slot} ${c.name} in strict sandbox`,
-        },
-      ],
-    }));
-    setSelectedLineId(newId);
-    pushLog(active, "CMD", `> ${text}`);
-    setLiveStatus(`CH ${active.slot} EXECUTED: ${text}`);
-    setCommand("");
-    pulseStream(650);
+    setGateStatus("running");
+    setPhase("running");
+    setTokensK((t) => t + 42);
+    setProgress(84);
+    setFiles((prev) =>
+      prev.map((f) =>
+        f.id === "button"
+          ? {
+              ...f,
+              gatePending: false,
+              spec: "TypeScript · 2px key skirt · patch written",
+              diff: [
+                { kind: "ctx", text: "const { play } = useSound();" },
+                { kind: "add", text: "+ if (!quiet && !e.defaultPrevented && e.button === 0) play(\"key-down\");" },
+                { kind: "add", text: "+ if (!quiet && !e.repeat && (e.key === \"Enter\" || e.key === \" \")) play(\"key-down\");" },
+                { kind: "ctx", text: "/* Committed cleanly · 0 lint findings */" },
+              ],
+            }
+          : f,
+      ),
+    );
+    setFileStatus({ text: "Approved", detail: "button.tsx" });
+    setCmdStatus({ text: "Approved", detail: "button.tsx" });
+    toast({ title: "Approved write on button.tsx" });
+    pulseMechanism(1100, () => {
+      setGateStatus("done");
+      setProgress(100);
+    });
   }
 
-  function handleCommandSubmit(e: FormEvent) {
-    e.preventDefault();
-    runTerminalCommand(command);
+  function resetSession() {
+    play("key-up");
+    setFiles(INITIAL_FILES);
+    setSelectedFileId("button");
+    setPhase("writing");
+    setGateStatus("waiting");
+    setStreaming(false);
+    setTokensK(314);
+    setProgress(48);
+    setFileStatus({ text: "Reset", detail: "Session 12" });
+    setCmdStatus({ text: "Reset", detail: "Session 12" });
   }
 
-  function handleCopyLogs() {
-    const dump = logs.map((l) => `[${l.timecode}] CH ${l.slot} ${l.channel} ${l.event}: ${l.detail}`).join("\n");
-    if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-      void navigator.clipboard.writeText(dump).catch(() => {});
+  function stepTask() {
+    if (gateStatus === "waiting") {
+      approveWrite();
+      return;
     }
-    setCopiedLog(true);
-    toast({ title: "Copied hardware log to clipboard" });
-    window.setTimeout(() => setCopiedLog(false), 1400);
+    play("key-down");
+    setGateStatus("running");
+    setTokensK((t) => t + 18);
+    setProgress((p) => Math.min(100, p + 16));
+    setCmdStatus({ text: "Stepped", detail: selectedFile.name });
+    pulseMechanism(850, () => setGateStatus("done"));
   }
 
-  const primaryLabel =
-    active.status === "waiting"
-      ? "Approve write"
-      : active.status === "fault"
-        ? "Retry channel"
-        : active.status === "paused"
-          ? "Resume"
-          : "Step task";
+  const fileItems = useMemo(
+    () =>
+      files.map((f) => ({
+        ...f,
+        icon: f.kind === "audio" ? <WaveformGlyph seed={f.seed} /> : <CodeIcon size={15} />,
+      })),
+    [files],
+  );
 
-  const filteredLogs = logFilter === "all" ? logs : logs.filter((l) => l.slot === logFilter);
+  const commandGroups: CommandGroup[] = useMemo(
+    () => [
+      {
+        id: "actions",
+        heading: "Actions",
+        items: [
+          {
+            id: "act-approve",
+            label: gateStatus === "waiting" ? "Approve write on button.tsx" : "Step active verification",
+            icon: <PlayIcon size={15} />,
+            shortcut: "↵",
+          },
+          {
+            id: "act-quicklook",
+            label: previewing ? "Close Quick Look preview" : "Open Quick Look preview",
+            icon: <FileIcon size={15} />,
+            shortcut: "Space",
+          },
+          {
+            id: "act-reset",
+            label: "Reset session state",
+            icon: <RetryIcon size={15} />,
+            shortcut: "R",
+          },
+          {
+            id: "act-agents",
+            label: "Open Agent Deck & limits",
+            icon: <SlidersIcon size={15} />,
+            shortcut: "G A",
+          },
+        ],
+      },
+      {
+        id: "files",
+        heading: "Session files",
+        items: files.map((f) => ({
+          id: `file-${f.id}`,
+          label: f.name,
+          icon: f.kind === "audio" ? <WaveformGlyph seed={f.seed} /> : <CodeIcon size={15} />,
+          shortcut: f.meta,
+        })),
+      },
+      {
+        id: "phases",
+        heading: "Indicators",
+        items: AGENT_PHASES.map(({ phase: p, words }) => ({
+          id: `phase-${p}`,
+          label: `${words} · ${MECHANISM_META[p].deviceName}`,
+          icon: <TerminalIcon size={15} />,
+        })),
+      },
+    ],
+    [files, gateStatus, previewing],
+  );
+
+  function handleCommandSelect(item: CommandItem) {
+    if (item.id === "act-approve") {
+      stepTask();
+      return;
+    }
+    if (item.id === "act-quicklook") {
+      setPreviewing((p) => !p);
+      setView("files");
+      setCmdStatus({ text: previewing ? "Closed" : "Preview", detail: selectedFile.name });
+      return;
+    }
+    if (item.id === "act-reset") {
+      resetSession();
+      return;
+    }
+    if (item.id === "act-agents") {
+      setView("agents");
+      setCmdStatus({ text: "Opened", detail: "Agent Deck" });
+      return;
+    }
+    if (item.id.startsWith("file-")) {
+      const fid = item.id.slice(5);
+      selectFile(fid);
+      setPreviewing(true);
+      setView("files");
+      setCmdStatus({ text: "Loaded", detail: item.label });
+      return;
+    }
+    if (item.id.startsWith("phase-")) {
+      const p = item.id.slice(6) as AgentPhase;
+      setPhase(p);
+      setCmdStatus({ text: "Switched", detail: MECHANISM_META[p].deviceName });
+      pulseMechanism(900);
+    }
+  }
+
   const Heading = headingAs;
+  const gateWord = gateStatus === "waiting" ? "WAIT" : gateStatus === "running" ? "RUN" : gateStatus === "done" ? "DONE" : "HOLD";
+  const countNum = String(selectedIdx + 1).padStart(2, "0");
+  const countTotal = String(files.length).padStart(2, "0");
 
   return (
     <Toaster>
@@ -460,7 +452,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
           <div className="mx-auto flex w-full max-w-wide flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-center gap-3">
               <div className="flex items-center gap-2">
-                <Lamp status={masterStatus} />
+                <SignalLamp status={gateStatus} />
                 <Heading tabIndex={-1} data-part="lettering" className="litt-legend text-caption font-label text-fg outline-none">
                   litt · field-01
                 </Heading>
@@ -470,16 +462,10 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
               <div
                 data-part="well"
                 role="tablist"
-                aria-label="Console view"
+                aria-label="Workspace view"
                 className="inline-flex items-center gap-1 rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
               >
-                {(
-                  [
-                    { id: "console", label: "Console" },
-                    { id: "logs", label: "Logs" },
-                    { id: "deck", label: "Deck" },
-                  ] as const
-                ).map((tab) => {
+                {VIEW_TABS.map((tab) => {
                   const isActive = view === tab.id;
                   return (
                     <button
@@ -495,9 +481,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                       className={
                         KEY_BASE +
                         " h-7 px-2.5 " +
-                        (isActive
-                          ? "bg-fg text-canvas shadow-(--block-press)"
-                          : "bg-block text-fg shadow-(--key-lift)")
+                        (isActive ? "bg-fg text-canvas shadow-(--block-press)" : "bg-block text-fg shadow-(--key-lift)")
                       }
                     >
                       {tab.label}
@@ -507,537 +491,576 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
               </div>
             </div>
 
-            {topActions && <div className="flex flex-wrap items-center gap-1">{topActions}</div>}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                data-part="key"
+                onClick={(e) => {
+                  play("key-down");
+                  setCmdOpenedBy(e.detail === 0 ? "keyboard" : "pointer");
+                  setCmdOpen(true);
+                }}
+                className={KEY_BASE + " h-8 bg-block px-2.5 text-fg shadow-(--key-lift)"}
+              >
+                <SearchIcon size={13} />
+                <span>Command</span>
+                <span className="text-fg-subtle">⌘K</span>
+              </button>
+              {topActions}
+            </div>
           </div>
         </header>
 
-        <div className="mx-auto grid w-full max-w-wide grid-cols-1 min-w-0 flex-1 content-start gap-5 px-4 py-5 sm:px-6 sm:py-6">
-          {/* ===================== CONSOLE VIEW ===================== */}
-          {view === "console" && (
-            <div className="grid grid-cols-1 min-w-0 gap-5 lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]">
-              {/* LEFT HARDWARE RACK: 4-Channel Bank + Transport & Context */}
-              <div className="grid grid-cols-1 min-w-0 content-start gap-5">
-                {/* 4-Channel Bank Plate */}
-                <section
-                  aria-labelledby={`${uid}-channels`}
-                  data-part="plate"
-                  className="grid grid-cols-1 min-w-0 gap-3 rounded-surface p-3.5 shadow-(--plate-edge) forced-colors:border"
-                  style={{ background: "var(--plate-face)" }}
-                >
-                  <div className="flex items-center justify-between gap-2 px-0.5">
-                    <span id={`${uid}-channels`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
-                      Channels · 04
-                    </span>
-                    <span data-part="lettering" className="text-caption tabular-nums text-legend-quiet">
-                      {runningCount} run · {waitingCount} wait · {faultCount} flt
-                    </span>
-                  </div>
+        {/* Main hardware slab: machined aluminium frame around a crisp bright glass screen */}
+        <div className="mx-auto grid w-full max-w-wide grid-cols-1 min-w-0 flex-1 content-start px-3 py-4 sm:px-6 sm:py-6">
+          <div
+            data-part="frame"
+            className="grid grid-cols-1 min-w-0 rounded-surface p-1 shadow-(--frame-edge) forced-colors:border"
+            style={{ background: "var(--frame)" }}
+          >
+            <div
+              data-part="screen"
+              className="grid grid-cols-1 min-w-0 overflow-hidden rounded-control bg-cut text-fg shadow-(--cut-shade)"
+            >
+              {/* ======================== STAGE BODY ======================== */}
+              <div className="grid grid-cols-1 min-w-0 p-4 sm:p-6">
+                {/* ---------- FILES VIEW (Default: FileBrowser + AgentIndicators + Gate) ---------- */}
+                {view === "files" && (
+                  <div className="grid grid-cols-1 min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.95fr)]">
+                    {/* Left primary: frameless FileBrowser right on the light glass screen */}
+                    <section aria-labelledby={`${uid}-files-hd`} className="grid grid-cols-1 min-w-0 gap-2.5">
+                      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                        <span id={`${uid}-files-hd`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
+                          Session files · Quick Look
+                        </span>
+                        <span data-part="lettering" className="text-caption text-legend-quiet">
+                          ↑ ↓ select · space preview
+                        </span>
+                      </div>
 
-                  <div
-                    data-part="well"
-                    role="radiogroup"
-                    aria-labelledby={`${uid}-channels`}
-                    onKeyDown={onChannelKeyDown}
-                    className="grid grid-cols-1 min-w-0 gap-1 rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
-                  >
-                    {channels.map((ch) => {
-                      const isSel = ch.id === active.id;
-                      return (
-                        <button
-                          key={ch.id}
-                          type="button"
-                          role="radio"
-                          data-part="key"
-                          aria-checked={isSel}
-                          tabIndex={isSel ? 0 : -1}
-                          onClick={() => selectChannel(ch)}
-                          className={
-                            "litt-target relative grid grid-cols-1 min-w-0 cursor-pointer gap-1.5 rounded-control px-3 py-2.5 text-left select-none " +
-                            "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-litt " +
-                            "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-                            "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
-                            (isSel
-                              ? "bg-fg text-canvas shadow-(--block-press)"
-                              : "bg-block text-fg shadow-(--key-lift)")
+                      <FileBrowser
+                        path={["Library", "Session 12"]}
+                        items={fileItems}
+                        value={selectedFile.id}
+                        onChange={selectFile}
+                        previewing={previewing}
+                        onPreviewChange={setPreviewing}
+                        onOpen={(item) => {
+                          setPreviewing(true);
+                          setFileStatus({ text: "Opened", detail: item.name });
+                        }}
+                        status={fileStatus}
+                        noun="file"
+                        bezel={false}
+                        renderPreview={(item) => {
+                          if (item.kind === "audio") {
+                            return (
+                              <WaveformPreview
+                                seed={item.seed}
+                                name={item.name}
+                                spec={item.spec}
+                                playhead={item.playhead}
+                              />
+                            );
                           }
-                        >
-                          <div className="flex min-w-0 items-center justify-between gap-2">
-                            <div className="flex min-w-0 items-center gap-2">
-                              <Lamp status={ch.status} />
-                              <span className="shrink-0 text-caption tabular-nums opacity-75">{ch.slot}</span>
-                              <span className="truncate text-small font-title">{ch.name}</span>
-                            </div>
-                            <span className="shrink-0 text-caption font-title tabular-nums">
-                              {STATUS_WORD[ch.status]}
-                            </span>
-                          </div>
-
-                          <div className="flex min-w-0 items-center justify-between gap-3">
-                            <span className="truncate text-caption opacity-80">{ch.task}</span>
-                            <span aria-hidden="true" className="flex shrink-0 items-end gap-0.5">
-                              {Array.from({ length: BARS }).map((_, b) => (
-                                <span
-                                  key={b}
-                                  className={
-                                    "block h-2.5 w-1 rounded-none " +
-                                    (b < ch.level
-                                      ? isSel
-                                        ? "bg-canvas"
-                                        : "bg-fg"
-                                      : isSel
-                                        ? "bg-canvas/25"
-                                        : "bg-line")
-                                  }
-                                />
-                              ))}
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-
-                {/* Transport Reel Plate */}
-                <section
-                  aria-labelledby={`${uid}-transport`}
-                  data-part="plate"
-                  className="grid grid-cols-1 min-w-0 gap-3.5 rounded-surface p-3.5 shadow-(--plate-edge) forced-colors:border"
-                  style={{ background: "var(--plate-face)" }}
-                >
-                  <div className="flex items-center justify-between gap-2 px-0.5">
-                    <span id={`${uid}-transport`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
-                      Transport · Reel
-                    </span>
-                    <span data-part="lettering" className="text-caption tabular-nums text-legend-quiet">
-                      CH {active.slot} · {active.progress}%
-                    </span>
-                  </div>
-
-                  <TapeProgress
-                    label={`Channel ${active.slot} progress`}
-                    hideLabel
-                    value={active.progress}
-                    max={100}
-                    status={active.status === "fault" ? "failed" : active.progress >= 100 ? "done" : "active"}
-                    message={active.task}
-                  />
-                </section>
-              </div>
-
-              {/* RIGHT MAIN MONITOR: Smoked LCD Glass + Hardware Action Keys + Safety & Context Plate */}
-              <div className="grid grid-cols-1 min-w-0 content-start gap-5">
-                <section
-                  aria-labelledby={`${uid}-monitor`}
-                  data-part="plate"
-                  className="grid grid-cols-1 min-w-0 gap-3 rounded-surface p-3.5 shadow-(--plate-edge) forced-colors:border"
-                  style={{ background: "var(--plate-face)" }}
-                >
-                  {/* Engraved monitor legend */}
-                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 px-0.5">
-                    <span id={`${uid}-monitor`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
-                      Monitor · CH {active.slot} {active.name}
-                    </span>
-                    <span data-part="lettering" className="max-w-full truncate text-caption text-legend-quiet">
-                      {active.target}
-                    </span>
-                  </div>
-
-                  {/* Black polished bezel + smoked LCD glass */}
-                  <div
-                    data-part="bezel"
-                    className="min-w-0 rounded-surface bg-bezel p-1 shadow-(--bezel-edge) forced-colors:border"
-                  >
-                    <div
-                      data-part="lcd"
-                      className="grid grid-cols-1 min-w-0 gap-3.5 rounded-control bg-field p-3 font-mono text-field-ink shadow-(--lcd-edge) sm:p-4"
-                      style={{ backgroundImage: "var(--lcd)" }}
-                    >
-                      {/* LCD telemetry header */}
-                      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2.5 border-b border-field-line pb-3">
-                        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-                          <span
-                            data-part="chip"
-                            className="inline-flex shrink-0 items-center gap-1.5 rounded-control bg-chip px-2 py-0.5 text-caption font-label text-chip-ink forced-colors:border"
-                          >
-                            <Lamp status={active.status} />
-                            <span>
-                              CH {active.slot} · {STATUS_WORD[active.status]}
-                            </span>
-                          </span>
-                          <AgentIndicator
-                            phase={active.phase}
-                            paused={!streaming}
-                            label={`${active.name} ${active.phase}`}
-                            className="text-caption"
-                          />
-                        </div>
-
-                        <div className="flex min-w-0 items-center gap-3">
-                          <span className="hidden text-caption tabular-nums text-field-ink-subtle sm:inline">
-                            {active.timecode}
-                          </span>
-                          <div className="flex items-baseline gap-1">
-                            <SevenSegment value={active.tokensK} digits={4} label="Channel kilotokens" className="text-caption sm:text-small" />
-                            <span className="text-caption text-field-ink-subtle">k</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Selectable monochrome lines inside LCD glass (screen blue selection) */}
-                      <div role="listbox" aria-label={`Channel ${active.slot} output lines`} className="grid grid-cols-1 min-w-0 gap-1">
-                        {active.lines.map((line) => {
-                          const isSelected = line.id === activeLine?.id;
                           return (
-                            <button
-                              key={line.id}
-                              type="button"
-                              role="option"
-                              aria-selected={isSelected}
-                              onClick={() => {
-                                setSelectedLineId(line.id);
-                                play("notch");
-                              }}
-                              className={
-                                "litt-target relative flex w-full min-w-0 cursor-pointer items-baseline gap-2.5 rounded-control px-2.5 py-2 text-left text-caption select-none " +
-                                "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
-                                (isSelected
-                                  ? "bg-select text-select-ink forced-colors:border-2"
-                                  : "text-field-ink hover:bg-field-ink/10")
-                              }
-                            >
-                              <span
-                                className={
-                                  "shrink-0 font-title tabular-nums " +
-                                  (isSelected ? "text-select-ink" : "text-field-ink-subtle")
-                                }
-                              >
-                                {line.tag}
-                              </span>
-                              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{line.text}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
+                            <div className="grid grid-cols-1 min-w-0 content-between gap-3.5 p-4">
+                              <div className="grid grid-cols-1 min-w-0 gap-2">
+                                <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                                  <span className="truncate text-small font-title text-fg">{item.name}</span>
+                                  <span className="shrink-0 text-caption tabular-nums text-fg-subtle">{item.meta}</span>
+                                </div>
+                                <span className="truncate text-caption text-fg-subtle">{item.spec}</span>
 
-                      {/* Inspector footer inside LCD glass */}
-                      {activeLine && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-field-line pt-2.5 text-caption text-field-ink-subtle">
-                          <span className="min-w-0 truncate">INSPECT · {activeLine.note}</span>
-                          <span className="shrink-0 tabular-nums">
-                            {active.progress}% · {active.tokensK}k tok
+                                <div className="mt-1 grid grid-cols-1 min-w-0 gap-1 border-t border-line pt-2.5 font-mono text-caption">
+                                  {(item.diff ?? []).map((row, idx) => (
+                                    <div
+                                      key={idx}
+                                      className={
+                                        "min-w-0 rounded-control px-2 py-1 [overflow-wrap:anywhere] " +
+                                        (row.kind === "add"
+                                          ? "border-l-2 border-fg bg-surface-1 text-fg"
+                                          : row.kind === "rem"
+                                            ? "border-l-2 border-signal bg-surface-1/60 text-fg-subtle"
+                                            : "text-fg-subtle")
+                                      }
+                                    >
+                                      {row.text}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between gap-2 border-t border-line pt-2.5 text-caption text-fg-subtle">
+                                <span>{item.gatePending ? "Gate · awaiting approval on CH 02" : "Clean · synced to workspace"}</span>
+                                <span className="shrink-0 tabular-nums">{item.folder.split("/").pop()}</span>
+                              </div>
+                            </div>
+                          );
+                        }}
+                      />
+                    </section>
+
+                    {/* Right companion column: AgentIndicators recessed well plate + compact LCD gate */}
+                    <div className="grid grid-cols-1 min-w-0 gap-5">
+                      {/* AgentIndicators plate (matching components/agent-indicators.tsx) */}
+                      <section
+                        aria-labelledby={`${uid}-indicators-hd`}
+                        data-part="plate"
+                        className="grid grid-cols-1 min-w-0 gap-3.5 rounded-surface p-3.5 shadow-(--plate-edge) forced-colors:border"
+                        style={{ background: "var(--plate-face)" }}
+                      >
+                        <div className="flex min-w-0 items-center justify-between gap-2 px-0.5">
+                          <span id={`${uid}-indicators-hd`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
+                            Agent indicators
+                          </span>
+                          <span data-part="lettering" className="text-caption tabular-nums text-legend-quiet">
+                            {phaseIdx + 1} / {AGENT_PHASES.length}
                           </span>
                         </div>
-                      )}
 
-                      {/* Direct LCD command prompt */}
-                      <form onSubmit={handleCommandSubmit} className="grid grid-cols-1 min-w-0 gap-2 border-t border-field-line pt-3">
-                        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap">
-                          <label htmlFor={`${uid}-cmd`} className="sr-only">
-                            Command for channel {active.slot}
-                          </label>
-                          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-control border border-field-line bg-bezel/50 px-2.5 py-1.5">
-                            <TerminalIcon size={13} className="shrink-0 text-field-ink-subtle" />
-                            <input
-                              id={`${uid}-cmd`}
-                              type="text"
-                              value={command}
-                              onChange={(e) => setCommand(e.target.value)}
-                              placeholder={`Dispatch command to CH ${active.slot} ${active.name}...`}
-                              className="w-full min-w-0 bg-transparent text-caption text-field-ink placeholder:text-field-ink-subtle focus:outline-none"
-                            />
-                          </div>
-                          <button
-                            type="submit"
-                            data-part="key"
-                            className="litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-control bg-chip px-3 text-caption font-title text-chip-ink transition-opacity duration-(--dur-instant) ease-litt hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        {/* Active mechanism beside horizontal smoked-glass LCD readout */}
+                        <div
+                          data-part="well"
+                          className="flex min-w-0 items-stretch gap-2 rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
+                        >
+                          <AgentIndicator
+                            phase={phase}
+                            label={phaseInfo.line}
+                            paused={!streaming}
+                            className="shrink-0 text-small"
+                          />
+                          <div
+                            data-part="lcd"
+                            className="flex min-w-0 flex-1 flex-col justify-between rounded-control bg-field px-3 py-1.5 text-field-ink shadow-(--lcd-edge) forced-colors:border"
+                            style={{ backgroundImage: "var(--lcd)" }}
                           >
-                            Send
-                          </button>
+                            <span className="flex items-center justify-between gap-2 text-caption tabular-nums text-field-ink-subtle">
+                              <span className="truncate">{phaseInfo.deviceName}</span>
+                              <span className="shrink-0">
+                                {phaseIdx + 1}/{AGENT_PHASES.length}
+                              </span>
+                            </span>
+                            <span className="truncate text-small font-title text-field-ink">{phaseInfo.line}</span>
+                          </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-caption text-field-ink-subtle">Quick:</span>
-                          {QUICK_CMDS.map((q) => (
+                        {/* 3x2 recessed mechanism wells */}
+                        <div role="radiogroup" aria-label="Agent indicator phase" className="grid grid-cols-2 gap-x-2 gap-y-2.5 sm:grid-cols-3">
+                          {AGENT_PHASES.map(({ phase: p, words }) => {
+                            const on = p === phase;
+                            return (
+                              <button
+                                key={p}
+                                type="button"
+                                role="radio"
+                                aria-checked={on}
+                                onClick={() => {
+                                  setPhase(p);
+                                  play("notch");
+                                  pulseMechanism(950);
+                                }}
+                                className="litt-target relative flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                              >
+                                <span
+                                  data-part="well"
+                                  className="grid w-full place-items-center rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
+                                >
+                                  <AgentIndicator phase={p} paused={!streaming || !on} className="text-caption" />
+                                </span>
+                                <span className="flex max-w-full items-center gap-1.5">
+                                  <span
+                                    aria-hidden="true"
+                                    data-part="light"
+                                    className={
+                                      "inline-block size-1.5 shrink-0 rounded-pill forced-colors:border " +
+                                      (on ? "bg-lamp-on" : "bg-lamp-off")
+                                    }
+                                  />
+                                  <span
+                                    data-part="lettering"
+                                    className={
+                                      "litt-legend truncate text-caption font-label " +
+                                      (on ? "text-fg" : "text-legend-quiet")
+                                    }
+                                  >
+                                    {words}
+                                  </span>
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </section>
+
+                      {/* Compact Agent Status LCD & Hardware Switches Plate */}
+                      <section
+                        aria-labelledby={`${uid}-gate-hd`}
+                        data-part="plate"
+                        className="grid grid-cols-1 min-w-0 gap-3.5 rounded-surface p-3.5 shadow-(--plate-edge) forced-colors:border"
+                        style={{ background: "var(--plate-face)" }}
+                      >
+                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 px-0.5">
+                          <span id={`${uid}-gate-hd`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
+                            Agent readout · CH 02
+                          </span>
+                          <span data-part="lettering" className="text-caption tabular-nums text-legend-quiet">
+                            {progress}% · {ctxLimit}k cap
+                          </span>
+                        </div>
+
+                        <div data-part="well" className="rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border">
+                          <div
+                            data-part="lcd"
+                            className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-control bg-field px-3 py-2.5 text-field-ink shadow-(--lcd-edge) forced-colors:border"
+                            style={{ backgroundImage: "var(--lcd)" }}
+                          >
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <span
+                                data-part="chip"
+                                className="inline-flex shrink-0 items-center gap-1.5 rounded-control bg-chip px-2 py-0.5 text-caption font-label text-chip-ink"
+                              >
+                                <SignalLamp status={gateStatus} />
+                                <span>{gateWord}</span>
+                              </span>
+                              <span className="truncate text-caption text-field-ink-subtle">00M 19S 04F</span>
+                            </div>
+                            <div className="flex items-baseline gap-1">
+                              <SevenSegment value={tokensK} digits={4} label="Session kilotokens" className="text-caption" />
+                              <span className="text-caption text-field-ink-subtle">k</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex min-w-0 flex-wrap items-center gap-2">
+                          <Button variant="primary" size="sm" icon={<PlayIcon size={13} />} onClick={stepTask}>
+                            {gateStatus === "waiting" ? "Approve write" : "Step task"}
+                          </Button>
+                          <Button variant="secondary" size="sm" onClick={resetSession}>
+                            Reset
+                          </Button>
+                        </div>
+
+                        <div className="grid grid-cols-1 min-w-0 gap-2.5 border-t border-line pt-3">
+                          <Switch label="Auto-approve reads" checked={autoReads} onCheckedChange={setAutoReads} />
+                          <Switch label="Strict sandbox" checked={strictSandbox} onCheckedChange={setStrictSandbox} />
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                )}
+
+                {/* ---------- COMMAND VIEW (Full components-style CommandMenu showcase) ---------- */}
+                {view === "command" && (
+                  <div className="grid grid-cols-1 min-w-0 justify-items-center gap-4 py-2">
+                    <div className="flex w-full max-w-xl min-w-0 flex-wrap items-center justify-between gap-2">
+                      <span data-part="lettering" className="litt-legend text-caption font-label text-fg">
+                        Command palette · ⌘K
+                      </span>
+                      <span data-part="lettering" className="text-caption text-legend-quiet">
+                        Type to filter · ↵ runs · esc clears
+                      </span>
+                    </div>
+
+                    <div
+                      data-part="bezel"
+                      className="w-full max-w-xl min-w-0 rounded-surface bg-bezel p-1 shadow-(--bezel-edge) forced-colors:border"
+                    >
+                      <div data-part="screen" className="overflow-hidden rounded-control bg-cut text-fg shadow-(--cut-shade)">
+                        <CommandPanel
+                          groups={commandGroups}
+                          query={cmdQuery}
+                          onQueryChange={(q) => {
+                            setCmdQuery(q);
+                            setCmdStatus(null);
+                          }}
+                          onSelect={handleCommandSelect}
+                          status={cmdStatus}
+                          initialSource="pointer"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* ---------- AGENTS VIEW (AgentDispatch + Reels + Voice Audition + Limits) ---------- */}
+                {view === "agents" && (
+                  <div className="grid grid-cols-1 min-w-0 items-start gap-6 lg:grid-cols-2">
+                    <div className="grid grid-cols-1 min-w-0 gap-5">
+                      <AgentDispatch label="Standalone dispatch · 4 ch" className="max-w-none" />
+                      <section
+                        aria-labelledby={`${uid}-reels-hd`}
+                        data-part="plate"
+                        className="grid grid-cols-1 min-w-0 gap-3 rounded-surface p-3.5 shadow-(--plate-edge) forced-colors:border"
+                        style={{ background: "var(--plate-face)" }}
+                      >
+                        <div className="flex items-center justify-between gap-2 px-0.5">
+                          <span id={`${uid}-reels-hd`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
+                            Transport · Reel
+                          </span>
+                          <span data-part="lettering" className="text-caption tabular-nums text-legend-quiet">
+                            {progress}%
+                          </span>
+                        </div>
+                        <TapeProgress
+                          label="Session progress"
+                          hideLabel
+                          value={progress}
+                          max={100}
+                          status={progress >= 100 ? "done" : "active"}
+                          message={selectedFile.spec}
+                        />
+                      </section>
+                    </div>
+
+                    <div className="grid grid-cols-1 min-w-0 gap-5">
+                      <section
+                        aria-labelledby={`${uid}-voices-hd`}
+                        data-part="plate"
+                        className="grid grid-cols-1 min-w-0 gap-3.5 rounded-surface p-4 shadow-(--plate-edge) forced-colors:border"
+                        style={{ background: "var(--plate-face)" }}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span id={`${uid}-voices-hd`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
+                            Voice audition · Web Audio
+                          </span>
+                          <span data-part="lettering" className="text-caption text-legend-quiet">
+                            Hand-triggered only
+                          </span>
+                        </div>
+
+                        <div
+                          data-part="well"
+                          className="grid grid-cols-2 gap-1 rounded-surface bg-tray p-1 shadow-(--tray-shade) sm:grid-cols-4 forced-colors:border"
+                        >
+                          {(
+                            [
+                              { voice: "key-down", label: "Key" },
+                              { voice: "notch", label: "Notch" },
+                              { voice: "switch", label: "Switch" },
+                              { voice: "digit", label: "Digit" },
+                            ] as { voice: VoiceName; label: string }[]
+                          ).map((v) => (
                             <button
-                              key={q}
+                              key={v.voice}
                               type="button"
-                              onClick={() => runTerminalCommand(q)}
-                              className="litt-target relative inline-flex h-7 cursor-pointer items-center rounded-control bg-field-ink/10 px-2 text-caption text-field-ink-subtle hover:bg-field-ink/20 hover:text-field-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                              data-part="key"
+                              onClick={() => play(v.voice)}
+                              className={KEY_BASE + " h-10 bg-block px-2.5 text-fg shadow-(--key-lift)"}
                             >
-                              {q}
+                              {v.label}
                             </button>
                           ))}
                         </div>
-                      </form>
-                    </div>
-                  </div>
+                      </section>
 
-                  {/* Hardware Transport Action Keys on the aluminium plate below the bezel */}
-                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 pt-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        icon={active.status === "fault" ? <RetryIcon size={13} /> : <PlayIcon size={13} />}
-                        onClick={handlePrimaryTransport}
+                      <section
+                        aria-labelledby={`${uid}-limits-hd`}
+                        data-part="plate"
+                        className="grid grid-cols-1 min-w-0 gap-5 rounded-surface p-4 shadow-(--plate-edge) forced-colors:border"
+                        style={{ background: "var(--plate-face)" }}
                       >
-                        {primaryLabel}
-                      </Button>
-                      <Button variant="secondary" size="sm" onClick={handleHoldOrReset}>
-                        {active.status === "running" ? "Hold" : "Reset"}
-                      </Button>
-                      <Button
-                        variant="danger"
-                        size="sm"
-                        icon={<StopIcon size={13} />}
-                        disabled={active.status === "paused"}
-                        onClick={handleAbort}
-                      >
-                        Abort
-                      </Button>
-                    </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span id={`${uid}-limits-hd`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
+                            Hardware limits
+                          </span>
+                          <span data-part="lettering" className="text-caption tabular-nums text-legend-quiet">
+                            {ctxLoad}% load
+                          </span>
+                        </div>
 
-                    <p aria-live="polite" data-part="lettering" className="max-w-full truncate text-caption text-legend-quiet">
-                      {liveStatus}
-                    </p>
-                  </div>
-                </section>
+                        <div className="justify-self-center">
+                          <Gauge
+                            label="Context"
+                            value={ctxLoad}
+                            min={0}
+                            max={100}
+                            valueText={`${ctxLoad}% of ${ctxLimit}k context ceiling`}
+                            figure={`${ctxLoad}%`}
+                            size={160}
+                          />
+                        </div>
 
-                {/* Context & Safety Switches Plate (balances left rack height and gives Gauge + Switches generous room) */}
-                <section
-                  aria-labelledby={`${uid}-safety`}
-                  data-part="plate"
-                  className="grid grid-cols-1 min-w-0 gap-3.5 rounded-surface p-3.5 shadow-(--plate-edge) forced-colors:border"
-                  style={{ background: "var(--plate-face)" }}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-                    <span id={`${uid}-safety`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
-                      Context · Safety
-                    </span>
-                    <span data-part="lettering" className="text-caption tabular-nums text-legend-quiet">
-                      {ctxLimit}k ceiling · {maxParallel} ch max
-                    </span>
-                  </div>
+                        <Slider
+                          label="Context ceiling"
+                          min={32}
+                          max={200}
+                          step={16}
+                          value={ctxLimit}
+                          onValueChange={setCtxLimit}
+                          minLabel="32k"
+                          maxLabel="200k"
+                          formatValue={(v) => `${v}k tok`}
+                        />
 
-                  <div className="grid grid-cols-1 min-w-0 items-center gap-5 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-                    <div className="justify-self-center sm:justify-self-start">
-                      <Gauge
-                        label="Context"
-                        value={ctxLoad}
-                        min={0}
-                        max={100}
-                        valueText={`${ctxLoad}% of ${ctxLimit}k context ceiling`}
-                        figure={`${ctxLoad}%`}
-                        size={160}
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 min-w-0 gap-3">
-                      <Switch
-                        label="Auto-approve reads"
-                        checked={autoReads}
-                        onCheckedChange={(v) => {
-                          setAutoReads(v);
-                          pushLog(active, "SWITCH", `Auto-approve reads ${v ? "ON" : "OFF"}`);
-                        }}
-                      />
-                      <Switch
-                        label="Strict sandbox"
-                        checked={strictSandbox}
-                        onCheckedChange={(v) => {
-                          setStrictSandbox(v);
-                          pushLog(active, "SWITCH", `Strict sandbox ${v ? "ON" : "OFF"}`);
-                        }}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-end">
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => {
-                          setView("deck");
-                          play("notch");
-                        }}
-                      >
-                        Tune limits
-                      </Button>
+                        <Slider
+                          label="Concurrent channels"
+                          min={1}
+                          max={4}
+                          step={1}
+                          value={maxParallel}
+                          onValueChange={setMaxParallel}
+                          minLabel="1 ch"
+                          maxLabel="4 ch"
+                          formatValue={(v) => `${v} active`}
+                        />
+                      </section>
                     </div>
                   </div>
-                </section>
-              </div>
-            </div>
-          )}
-
-          {/* ===================== LOGS VIEW ===================== */}
-          {view === "logs" && (
-            <section
-              aria-labelledby={`${uid}-logs-title`}
-              data-part="plate"
-              className="grid grid-cols-1 min-w-0 gap-3.5 rounded-surface p-4 shadow-(--plate-edge) forced-colors:border"
-              style={{ background: "var(--plate-face)" }}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span id={`${uid}-logs-title`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
-                    Hardware event log · {filteredLogs.length}
-                  </span>
-                  <div
-                    data-part="well"
-                    role="tablist"
-                    aria-label="Filter logs by channel"
-                    className="inline-flex flex-wrap items-center gap-1 rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
-                  >
-                    {["all", "01", "02", "03", "04"].map((slot) => {
-                      const isSel = logFilter === slot;
-                      return (
-                        <button
-                          key={slot}
-                          type="button"
-                          role="tab"
-                          data-part="key"
-                          aria-selected={isSel}
-                          onClick={() => {
-                            setLogFilter(slot);
-                            play("notch");
-                          }}
-                          className={
-                            KEY_BASE +
-                            " h-7 px-2 " +
-                            (isSel ? "bg-fg text-canvas shadow-(--block-press)" : "bg-block text-fg shadow-(--key-lift)")
-                          }
-                        >
-                          {slot === "all" ? "All" : `CH ${slot}`}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={copiedLog ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
-                  onClick={handleCopyLogs}
-                >
-                  {copiedLog ? "Copied" : "Copy log"}
-                </Button>
+                )}
               </div>
 
-              <div data-part="bezel" className="min-w-0 rounded-surface bg-bezel p-1 shadow-(--bezel-edge) forced-colors:border">
-                <div
-                  data-part="lcd"
-                  className="grid grid-cols-1 min-w-0 divide-y divide-field-line rounded-control bg-field p-4 font-mono text-caption text-field-ink shadow-(--lcd-edge)"
-                  style={{ backgroundImage: "var(--lcd)" }}
-                >
-                  {filteredLogs.map((entry) => (
-                    <div key={entry.id} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5 first:pt-0 last:pb-0">
-                      <div className="flex min-w-0 flex-wrap items-baseline gap-2.5">
-                        <span className="shrink-0 tabular-nums text-field-ink-subtle">{entry.timecode}</span>
-                        <span
-                          data-part="chip"
-                          className="shrink-0 rounded-control bg-chip px-1.5 py-0.5 text-caption font-label text-chip-ink"
-                        >
-                          CH {entry.slot}
-                        </span>
-                        <span className="font-title text-field-ink">{entry.event}</span>
-                        <span className="min-w-0 break-words text-field-ink-subtle">{entry.detail}</span>
-                      </div>
-                      <span className="shrink-0 text-field-ink-subtle">{entry.channel}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-          )}
-
-          {/* ===================== DECK VIEW ===================== */}
-          {view === "deck" && (
-            <div className="grid grid-cols-1 min-w-0 items-start gap-5 lg:grid-cols-2">
-              <div className="grid grid-cols-1 min-w-0 justify-items-center">
-                <AgentDispatch label="Standalone dispatch · 4 ch" className="max-w-none" />
-              </div>
-
-              <div className="grid grid-cols-1 min-w-0 gap-5">
-                <section
-                  aria-labelledby={`${uid}-voices`}
-                  data-part="plate"
-                  className="grid grid-cols-1 min-w-0 gap-3.5 rounded-surface p-4 shadow-(--plate-edge) forced-colors:border"
-                  style={{ background: "var(--plate-face)" }}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span id={`${uid}-voices`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
-                      Voice audition · Web Audio
-                    </span>
-                    <span data-part="lettering" className="text-caption text-legend-quiet">
-                      Hand-triggered only
-                    </span>
-                  </div>
-
-                  <div data-part="well" className="grid grid-cols-2 gap-1 rounded-surface bg-tray p-1 shadow-(--tray-shade) sm:grid-cols-4 forced-colors:border">
-                    {(
-                      [
-                        { voice: "key-down", label: "Key" },
-                        { voice: "notch", label: "Notch" },
-                        { voice: "switch", label: "Switch" },
-                        { voice: "digit", label: "Digit" },
-                      ] as { voice: VoiceName; label: string }[]
-                    ).map((v) => (
+              {/* ======================== SIGNATURE HAIRLINE TAPE TIMELINE ======================== */}
+              <div
+                data-part="tape"
+                className="relative flex h-11 min-w-0 items-center border-t border-line bg-cut px-4 sm:px-6"
+              >
+                <span aria-hidden="true" className="pointer-events-none absolute inset-x-4 top-1/2 h-px bg-line sm:inset-x-6" />
+                <div role="tablist" aria-label="Session timeline" className="relative z-10 grid w-full grid-cols-6 items-center">
+                  {files.map((f, i) => {
+                    const isCurrent = f.id === selectedFile.id;
+                    const barCount = 5;
+                    return (
                       <button
-                        key={v.voice}
+                        key={f.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isCurrent}
+                        aria-label={`Jump to ${f.name}`}
+                        onClick={() => {
+                          play("notch", { pitch: 0.94 + (i / Math.max(1, files.length - 1)) * 0.14 });
+                          selectFile(f.id);
+                        }}
+                        className="litt-target relative flex h-9 cursor-pointer items-center justify-around px-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                      >
+                        {Array.from({ length: barCount }, (_, b) => {
+                          const h = Math.round(4 + tickLevel(i * 7 + b) * 10);
+                          return (
+                            <span
+                              key={b}
+                              aria-hidden="true"
+                              className={
+                                "block w-px rounded-none " +
+                                (i <= selectedIdx ? "bg-fg" : "bg-line-strong")
+                              }
+                              style={{ height: h }}
+                            />
+                          );
+                        })}
+                        {isCurrent && (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-y-1 left-1/2 w-px -translate-x-1/2 bg-signal"
+                          >
+                            <span className="absolute -left-0.5 top-0 size-1.5 rounded-pill bg-signal" />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* ======================== SIGNATURE BOTTOM HARDWARE DECK ======================== */}
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-4 border-t border-line bg-surface-1/50 px-5 py-4 sm:px-7">
+                <div className="grid min-w-0 gap-0.5">
+                  <span className="truncate text-h3 font-title text-fg">{VIEW_TITLES[view]}</span>
+                  <span className="truncate text-caption text-fg-subtle">
+                    {selectedFile.name} · {selectedFile.spec}
+                  </span>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-5">
+                  {/* Tabular track counter */}
+                  <div className="flex items-center gap-2.5 tabular-nums">
+                    <SignalLamp status={gateStatus} />
+                    <span className="flex items-baseline gap-1">
+                      <span className="text-h2 font-title text-fg">{countNum}</span>
+                      <span className="text-small text-fg-subtle">/ {countTotal}</span>
+                    </span>
+                  </div>
+
+                  {/* Circular tactile click-wheel D-pad in machined aluminium collar */}
+                  <div
+                    data-part="collar"
+                    className="grid size-24 shrink-0 place-items-center rounded-pill bg-tray p-1.5 shadow-(--tray-shade) forced-colors:border"
+                  >
+                    <div
+                      data-part="cap"
+                      className="relative grid size-full place-items-center rounded-pill bg-dial text-dial-ink shadow-(--dial-lift) select-none forced-colors:border"
+                    >
+                      <button
+                        type="button"
+                        aria-label="Previous file"
+                        onClick={() => stepFile(-1)}
+                        className="absolute top-1.5 left-1/2 grid size-6 -translate-x-1/2 cursor-pointer place-items-center rounded-pill text-dial-ink opacity-75 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-focus"
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 10 10" className="size-2 fill-current">
+                          <polygon points="5,2 8.5,7.5 1.5,7.5" />
+                        </svg>
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-label="Next file"
+                        onClick={() => stepFile(1)}
+                        className="absolute bottom-1.5 left-1/2 grid size-6 -translate-x-1/2 cursor-pointer place-items-center rounded-pill text-dial-ink opacity-75 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-focus"
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 10 10" className="size-2 fill-current">
+                          <polygon points="5,8 8.5,2.5 1.5,2.5" />
+                        </svg>
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-label="Previous mode"
+                        onClick={() => stepView(-1)}
+                        className="absolute left-1.5 top-1/2 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-pill text-dial-ink opacity-75 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-focus"
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 10 10" className="size-2 fill-current">
+                          <polygon points="2,5 7.5,1.5 7.5,8.5" />
+                        </svg>
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-label="Next mode"
+                        onClick={() => stepView(1)}
+                        className="absolute right-1.5 top-1/2 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-pill text-dial-ink opacity-75 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-focus"
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 10 10" className="size-2 fill-current">
+                          <polygon points="8,5 2.5,1.5 2.5,8.5" />
+                        </svg>
+                      </button>
+
+                      {/* Center transport key */}
+                      <button
                         type="button"
                         data-part="key"
-                        onClick={() => {
-                          play(v.voice);
-                          setLiveStatus(`AUDITIONED VOICE · ${v.label.toUpperCase()}`);
-                        }}
-                        className={KEY_BASE + " h-10 px-2.5 bg-block text-fg shadow-(--key-lift)"}
+                        aria-label={gateStatus === "waiting" ? "Approve write" : "Step active task"}
+                        onClick={stepTask}
+                        className="grid size-9 cursor-pointer place-items-center rounded-pill bg-dial text-dial-ink shadow-(--dial-lift) transition-[transform,box-shadow] duration-(--dur-instant) ease-litt active:shadow-(--dial-press) active:[transform:translateY(var(--press-depth))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
                       >
-                        {v.label}
+                        <svg aria-hidden="true" viewBox="0 0 12 12" className="size-2.5 translate-x-px fill-current">
+                          <polygon points="3,2 10,6 3,10" />
+                        </svg>
                       </button>
-                    ))}
+                    </div>
                   </div>
-                </section>
-
-                <section
-                  aria-labelledby={`${uid}-tuning`}
-                  data-part="plate"
-                  className="grid grid-cols-1 min-w-0 gap-5 rounded-surface p-4 shadow-(--plate-edge) forced-colors:border"
-                  style={{ background: "var(--plate-face)" }}
-                >
-                  <span id={`${uid}-tuning`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
-                    Hardware limits
-                  </span>
-
-                  <Slider
-                    label="Context ceiling"
-                    min={32}
-                    max={200}
-                    step={16}
-                    value={ctxLimit}
-                    onValueChange={setCtxLimit}
-                    minLabel="32k"
-                    maxLabel="200k"
-                    formatValue={(v) => `${v}k tok`}
-                  />
-
-                  <Slider
-                    label="Concurrent channels"
-                    min={1}
-                    max={4}
-                    step={1}
-                    value={maxParallel}
-                    onValueChange={setMaxParallel}
-                    minLabel="1 ch"
-                    maxLabel="4 ch"
-                    formatValue={(v) => `${v} active`}
-                  />
-                </section>
+                </div>
               </div>
             </div>
-          )}
+          </div>
         </div>
+
+        {/* Global ⌘K hardware Command Menu dialog */}
+        <CommandMenu
+          open={cmdOpen}
+          onOpenChange={setCmdOpen}
+          groups={commandGroups}
+          openedBy={cmdOpenedBy}
+          onSelect={handleCommandSelect}
+        />
       </div>
     </Toaster>
   );
