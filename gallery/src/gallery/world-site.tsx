@@ -9,7 +9,7 @@
  * - /<world>/about: the world's system page (world.tsx): its scenes, foundations, Only here and Install.
  * - /device/sound: Device's four voices, to hear and tune by ear (sound-page.tsx, plans/021), a page of the gallery's own.
  */
-import { Suspense, useEffect, useRef, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { materialOf, type Material } from "./look";
 import { WorldWallHome } from "./studies-wall";
 import { inWorld, pages } from "./registry";
@@ -107,6 +107,15 @@ function useFocusOnArrival(route: string) {
   return main;
 }
 
+/** Runs inside Suspense after a lazy component page's chunk lands so focus moves from main onto its h1. */
+function FocusPageTitle({ main }: { main: RefObject<HTMLElement | null> }) {
+  useEffect(() => {
+    if (!hasNavigated()) return;
+    main.current?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
+  }, [main]);
+  return null;
+}
+
 export function WorldSite({ material }: { material: Material }) {
   const route = useRoute();
   const sub = route.split("/").slice(1).join("/");
@@ -152,7 +161,8 @@ export function WorldSite({ material }: { material: Material }) {
   else if (page)
     body = (
       <Suspense fallback={null}>
-        <page.Component />
+        <page.Component key={page.id} />
+        <FocusPageTitle key={`focus-${page.id}`} main={main} />
       </Suspense>
     );
   else
