@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.08",
+  "latest": "2026.12.09",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -31,8 +31,8 @@
       "hash": "884dcf0d72b3aa8f"
     },
     "agent-dispatch": {
-      "version": "2026.12.08",
-      "hash": "d8a2187b45c99290"
+      "version": "2026.12.09",
+      "hash": "d45a9e8ffed98487"
     },
     "agent-indicator": {
       "version": "2026.12.08",
@@ -146,6 +146,10 @@
       "version": "2026.11.19",
       "hash": "7222ff7d39f40f70"
     },
+    "click-wheel": {
+      "version": "2026.12.09",
+      "hash": "dcce3d05fcc8e313"
+    },
     "clip-launcher": {
       "version": "2026.11.21",
       "hash": "2a91b4ee92c46952"
@@ -231,8 +235,8 @@
       "hash": "09c6dfea8cc66216"
     },
     "device-agent-dispatch": {
-      "version": "2026.12.08",
-      "hash": "d8a2187b45c99290"
+      "version": "2026.12.09",
+      "hash": "d45a9e8ffed98487"
     },
     "device-agent-indicator": {
       "version": "2026.12.08",
@@ -294,6 +298,10 @@
       "version": "2026.11.19",
       "hash": "c760b7b224fe845e"
     },
+    "device-click-wheel": {
+      "version": "2026.12.09",
+      "hash": "dcce3d05fcc8e313"
+    },
     "device-code-block": {
       "version": "2026.11.16",
       "hash": "941606ce76eb027f"
@@ -349,6 +357,10 @@
     "device-dot-plot": {
       "version": "2026.11.18",
       "hash": "5348914944485c67"
+    },
+    "device-event-tape": {
+      "version": "2026.12.09",
+      "hash": "f30b2fae1be39a41"
     },
     "device-file-browser": {
       "version": "2026.12.08",
@@ -634,6 +646,10 @@
       "version": "2026.11.18",
       "hash": "033401331cff1fb6"
     },
+    "device-waveform-player": {
+      "version": "2026.12.09",
+      "hash": "7d8fec91dcbe6c4d"
+    },
     "dialog": {
       "version": "2026.11.15",
       "hash": "8615d3ab119d5ef0"
@@ -649,6 +665,10 @@
     "env-switch": {
       "version": "2026.11.21",
       "hash": "0a07ceedc0353720"
+    },
+    "event-tape": {
+      "version": "2026.12.09",
+      "hash": "f30b2fae1be39a41"
     },
     "fader": {
       "version": "2026.11.27",
@@ -2889,6 +2909,10 @@
     "vu-meter": {
       "version": "2026.11.27",
       "hash": "f616f1917dfd22b7"
+    },
+    "waveform-player": {
+      "version": "2026.12.09",
+      "hash": "7d8fec91dcbe6c4d"
     },
     "working-loader": {
       "version": "2026.12.01",

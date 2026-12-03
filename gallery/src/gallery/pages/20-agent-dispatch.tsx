@@ -4,13 +4,13 @@ import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "agent-dispatch",
   title: "Agent dispatch",
-  lede: "A four-channel hardware agent console with LCD glass, lamps and tactile keys.",
+  lede: "A frameless four-channel hardware agent console with recessed smoked LCD glass, signal lamps, and tactile keys.",
   order: 1.05,
   group: "Agents",
   verbs: ["select", "press", "watch"],
   worlds: ["device"],
   summary:
-    "Four parallel agent channels monitored on a machined aluminium plate: a black bezel holds smoked LCD glass showing each channel's state in parentheses, monochrome token-burst meters, a hardware chip and frame timecode; recessed wells beneath hold 2px-skirt keys and recessed signal lamps where orange lights only for a channel waiting on your OK. It belongs to Device.",
+    "Four parallel agent channels monitored cleanly on Device's stage: a sentence-case All Geist hairline header above smoked LCD glass recessed in an aluminium well showing each channel's state in words, cobalt selection bar, monochrome token-burst meters, and frame timecode; recessed channel keys and tactile steering actions sit below with orange strictly in the waiting lamp. It belongs to Device.",
   tiers: ["instant"],
   mechanism:
     "Channel selection is one roving radiogroup tab stop in a recessed well; arrow keys and Home or End step channels and highlight the chosen line on LCD glass in Device's selection blue. Keys sink on press and trigger synthesized clicks through useSound() while Device sound is unmuted. Approving, holding or retrying updates the channel's chip, lamp and meter in place with zero motion on load.",
