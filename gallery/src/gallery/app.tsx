@@ -5,7 +5,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { MotionDialProvider, useFun } from "@/motion";
 import { funPages, inWorld, pageRuns, pages, prefetchPages, worlds, type PageEntry } from "./registry";
-import { useRoute } from "./route";
+import { routeHref, useRoute } from "./route";
 import { Arrival, useLinkOrigins } from "./arrival";
 import { Tooltip, TooltipProvider } from "@/components/tooltip";
 import { Avatar } from "@/components/avatar";
@@ -149,7 +149,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
   const navLink = (p: PageEntry, compact = false) => (
     <a
       key={p.id}
-      href={`#${p.id}`}
+      href={routeHref(p.id)}
       aria-current={p.id === page?.id ? "page" : undefined}
       data-preview={compact || !p.group ? undefined : p.id}
       onPointerEnter={() => warm(p)}
@@ -176,7 +176,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
     return (
       <a
         key={w.id}
-        href={`#${w.id}`}
+        href={routeHref(w.id)}
         aria-current={here ? "page" : current ? "true" : undefined}
         onPointerEnter={() => warm(w.page)}
         onFocus={() => warm(w.page)}
@@ -223,7 +223,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
               the 4px inset, and one raised segment at the control radius, as tall as the theme switch at the
               other end of the bar, so the two ends match. */}
           <a
-            href={`#${pages[0]?.id ?? ""}`}
+            href={routeHref(pages[0]?.id ?? "")}
             className="inline-grid h-control-sm rounded-surface bg-[color-mix(in_oklab,var(--fg)_5%,transparent)] p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:rounded-control in-[[data-material=flat]]:bg-block in-[[data-material=flat]]:p-0 in-[[data-material=flat]]:shadow-none select-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md"
           >
             <span className="grid place-items-center rounded-control bg-surface-1 px-control-pad-sm text-small font-title text-fg shadow-[inset_0_0_0_1px_var(--line),var(--highlight)] in-[[data-material=flat]]:bg-transparent in-[[data-material=flat]]:shadow-none">

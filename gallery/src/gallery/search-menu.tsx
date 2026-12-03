@@ -12,6 +12,7 @@ import { PAGE_GROUPS } from "./kit";
 import { pages } from "./registry";
 import { useCustomize, type ThemeChoice } from "./customize-state";
 import { inWorld } from "./registry";
+import { navigate } from "./route";
 
 type Action = { id: string; label: string; icon?: CommandItem["icon"]; run: () => void };
 
@@ -38,7 +39,7 @@ export default function SearchMenu({ open, onOpenChange, openedBy }: { open: boo
   const select = (item: CommandItem) => {
     const action = actions.find((a) => a.id === item.id);
     if (action) action.run();
-    else location.hash = item.id;
+    else navigate(item.id);
   };
 
   return <CommandMenu open={open} onOpenChange={onOpenChange} groups={groups} onSelect={select} openedBy={openedBy} />;

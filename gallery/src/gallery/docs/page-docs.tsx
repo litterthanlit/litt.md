@@ -40,7 +40,7 @@ function Actions({ meta, docs }: { meta: Pick<PageMeta, "id" | "title" | "summar
   const { look } = useCustomize();
   /* Built during render, so the click handler already holds the text. It must not await. */
   const prompt = useMemo(
-    () => buildPrompt({ meta, docs, components, lookStep: lookStep(look, SITE), world: worldPageOf(location.hash) }),
+    () => buildPrompt({ meta, docs, components, lookStep: lookStep(look, SITE), world: worldPageOf(location.pathname, location.hash) }),
     [meta, docs, components, look],
   );
 

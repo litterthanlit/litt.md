@@ -16,7 +16,8 @@ import { LIMITS, PILL } from "@/motion/rules";
 
 /* Rack opens square (tokens.css): its --radius-control, one of SHAPES. */
 const RACK_RADIUS = 2;
-import { GALLERY_LOOK, materialOf, worldOfHash, type Look } from "./look";
+import { GALLERY_LOOK, materialOf, worldOfPath, type Look } from "./look";
+import { NAV_EVENT } from "./route";
 import { useTypefaces, type Typeface } from "./typeface";
 
 /**
@@ -81,12 +82,14 @@ export function CustomizeProvider({ children }: { children: ReactNode }) {
   };
 
   /* The world the address is in, and nothing else. */
-  const [material, setMaterial] = useState(() => worldOfHash(location.hash));
+  const [material, setMaterial] = useState(() => worldOfPath(location.pathname, location.hash));
   useEffect(() => {
-    const read = () => setMaterial(worldOfHash(location.hash));
+    const read = () => setMaterial(worldOfPath(location.pathname, location.hash));
+    window.addEventListener(NAV_EVENT, read);
     window.addEventListener("hashchange", read);
     window.addEventListener("popstate", read);
     return () => {
+      window.removeEventListener(NAV_EVENT, read);
       window.removeEventListener("hashchange", read);
       window.removeEventListener("popstate", read);
     };

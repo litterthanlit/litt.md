@@ -2,6 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+  /* Resolve relative assets (./assets/*, ./nick.jpg, ./plates/*) from the app root on nested clean paths (/flat/button)
+     and from /systems/ when mounted under litt.design/systems/. */
+  (function () {
+    var p = location.pathname;
+    var mounted = p.indexOf("/systems/") === 0 || (p === "/systems" && /(^|\.)litt\.design$/i.test(location.hostname));
+    var b = document.createElement("base");
+    b.href = mounted ? "/systems/" : "/";
+    document.head.appendChild(b);
+  })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>litt.md Gallery</title>
 <meta name="description" content="The litt.md components gallery: every component on the locked v0.5 motion and shape tokens, documented and installable, plus a Playground for trying other values.">
@@ -21,12 +32,15 @@
 </head>
 <body>
 <script>
-  /* Each world is closed (plans/019): a page in a world, #device or #device/button, opens in that world alone, in its
-     own accent, face, shape and motion, whatever was once saved or linked; every other page in the gallery's, Flat.
-     So the first paint writes only the material, on <html> like data-theme. The rule is worldOfHash in
-     src/gallery/look.ts, and scripts/test-look.mjs runs this copy against it. */
+  /* Each world is closed (plans/019): a page in a world, /device or /device/button (or legacy #device/button, or under
+     /systems/device/button), opens in that world alone, in its own accent, face, shape and motion, whatever was once
+     saved or linked; every other page in the gallery's, Flat. The rule is worldOfPath in src/gallery/look.ts, and
+     scripts/test-look.mjs runs this copy against it. */
   (function () {
-    var w = /^#(press|flat|device|plain|rack|heat)(?:\/|$)/.exec(location.hash);
+    var r = /^(press|flat|device|plain|rack|heat)(?:\/|$)/;
+    var p = (location.pathname || "").replace(/^\/+/, "").replace(/^systems(?:\/|$)/, "");
+    var h = (location.hash || "").replace(/^#/, "").replace(/^\/+/, "").replace(/^systems(?:\/|$)/, "");
+    var w = r.exec(p) || r.exec(h);
     var m = w ? w[1] : "flat";
     delete document.body.dataset.accent;
     if (m === "press") delete document.documentElement.dataset.material;

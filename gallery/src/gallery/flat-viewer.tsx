@@ -10,11 +10,11 @@
  *   motion it appears at once.
  * - Esc and Close put it away, and focus goes back to what opened it. Radix Dialog is the accessibility layer.
  */
-import { Suspense, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Suspense, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { Button } from "@/components/button";
 import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, XIcon } from "@/components/icons";
-import { lineIn, PreviewContext } from "./kit";
+import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
 import { SelfRunProvider } from "./self-run";
 import type { PageEntry } from "./registry";
 
@@ -23,7 +23,7 @@ type Opened = {
   pages: PageEntry[];
   /** The one it opens on. */
   at: number;
-  /** Where its page lives: `#flat/<id>`. */
+  /** Where its page lives: `/flat/<id>` or `/<world>/<id>`. */
   hrefOf: (page: PageEntry) => string;
   /** The tile it grows out of. */
   tile: HTMLElement;
@@ -44,7 +44,7 @@ export function openViewer(next: Opened) {
   emit();
 }
 
-/** True while Flat's viewer is open, so the wall's tiles behind it can hold still. */
+/** True while the focus viewer is open, so the wall's tiles behind it can hold still. */
 export function useViewerOpen(): boolean {
   return useSyncExternalStore(
     subscribe,
@@ -78,6 +78,7 @@ export function ViewerHost() {
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClosed: () => void }) {
+  const world = useContext(WorldContext) ?? "flat";
   const [at, setAt] = useState(first);
   const page = pages[at]!;
   const sheet = useRef<HTMLDivElement>(null);
@@ -97,7 +98,8 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
     });
   }, [tile]);
 
-  const line = lineIn(page, "lede", "flat");
+  const line = lineIn(page, "lede", world);
+  const device = world === "device";
   return (
     <RadixDialog.Root open modal onOpenChange={(open) => !open && onClosed()}>
       <RadixDialog.Portal>
@@ -131,9 +133,13 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
             </div>
           </div>
           <div className="grid min-h-0 place-items-center px-4 py-6 sm:px-8">
-            <div key={page.id} className="grid w-full max-w-4xl min-w-0 place-items-center [&>*]:min-w-0">
+            <div
+              key={page.id}
+              data-part={device ? "plate" : undefined}
+              className={"grid w-full max-w-4xl min-w-0 place-items-center [&>*]:min-w-0 " + (device ? DEVICE_PLATE + " p-8" : "")}
+            >
               <PreviewContext.Provider value="tile">
-                <SelfRunProvider on>
+                <SelfRunProvider on={world === "flat"}>
                   <Suspense fallback={null}>
                     <page.Component />
                   </Suspense>

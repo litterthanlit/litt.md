@@ -57,6 +57,10 @@
         { "type": "header", "key": "accept", "value": "(.*)text/markdown(.*)" }
       ],
       "destination": "/llms.txt"
+    },
+    {
+      "source": "/((?!assets/|r/|docs/|plates/|llms\\.txt|llms-full\\.txt|changelog\\.md|nick\\.jpg|index\\.html).*)",
+      "destination": "/index.html"
     }
   ]
 }

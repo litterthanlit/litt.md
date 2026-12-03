@@ -263,18 +263,30 @@ export const accentAttribute = (accent: Accent, material: Material) => accentOf(
 /** What the gallery opens in, and what Reset goes back to: Flat's own, so a visitor meets the material before the color. */
 export const GALLERY_LOOK: Look = { accent: "world", material: "flat", fun: false };
 /**
- * The world an address is in (plans/019): each world is closed, so a page in it, #device or #device/button, shows only
- * Device, in its own accent, face, shape and Calm, whatever was saved or linked. Every other page is the gallery's,
- * Flat. index.html paints the first frame from a hand copy of this, which test:look runs against it.
+ * The world an address is in (plans/019): each world is closed, so a page in it, /device or /device/button (or legacy
+ * #device/button, or /systems/device/button), shows only Device, in its own accent, face, shape and Calm, whatever was
+ * saved or linked. Every other page is the gallery's, Flat. index.html paints the first frame from a hand copy of this,
+ * which test:look runs against it.
  */
+function firstSegment(pathnameOrHash: string): string {
+  const clean = pathnameOrHash.replace(/^#/, "").replace(/^\/+/, "").replace(/^systems(?:\/|$)/, "");
+  return clean.split("/")[0] ?? "";
+}
 export function worldOfHash(hash: string): Material {
-  const first = hash.replace(/^#/, "").split("/")[0];
+  const first = firstSegment(hash);
   return (["press", "flat", "device", "plain", "rack", "heat"] as const).find((m) => m === first) ?? GALLERY_LOOK.material;
 }
-/** The world a page's address is in (#device/button is Device's), or null for a page of the gallery's own. */
-export function worldPageOf(hash: string): MaterialInfo | null {
-  const first = hash.replace(/^#/, "").split("/")[0];
-  return MATERIALS.find((m) => m.id === first) ?? null;
+/** The world a location (pathname + fallback hash) is in, handling root paths, /systems/* mount paths, and legacy hashes. */
+export function worldOfPath(pathname: string, hash = ""): Material {
+  const fromPath = firstSegment(pathname);
+  const hit = (["press", "flat", "device", "plain", "rack", "heat"] as const).find((m) => m === fromPath);
+  if (hit) return hit;
+  return worldOfHash(hash);
+}
+/** The world a page's address is in (/device/button or #device/button is Device's), or null for a page of the gallery's own. */
+export function worldPageOf(pathOrHash: string, hash = ""): MaterialInfo | null {
+  const fromPrimary = firstSegment(pathOrHash);
+  return MATERIALS.find((m) => m.id === fromPrimary) ?? (hash ? MATERIALS.find((m) => m.id === firstSegment(hash)) ?? null : null);
 }
 /** What the registry installs: tokens.css with no attribute (Press, Blue 4), and no <FunMode>. */
 export const REGISTRY_LOOK: Look = { accent: "world", material: "press", fun: false };

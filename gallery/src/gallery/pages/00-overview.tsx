@@ -55,6 +55,7 @@ import { MosaicHost, openMosaic, pressTile } from "../mosaic";
 import { arriveFrom } from "../arrival";
 import { SearchButton } from "../search";
 import { VERBS, type PageMeta, type Verb } from "../kit";
+import { routeHref } from "../route";
 import { TALL, useNear, WallTile } from "../wall-tile";
 
 export const meta: PageMeta = {
@@ -76,7 +77,7 @@ function HomeHero() {
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <h2 id="home-hero-title" className="text-h2 text-fg">
           <a
-            href={`#${world.id}`}
+            href={routeHref(world.id)}
             className="rounded-control transition-colors duration-(--dur-instant) ease-litt hover:text-fg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {world.name}
@@ -105,7 +106,7 @@ function Tile({ page }: { page: PageEntry }) {
   return (
     <WallTile
       page={page}
-      href={`#${page.id}`}
+      href={routeHref(page.id)}
       onOpen={(tile, button) => openMosaic({ page, tile, returnTo: button })}
       onFollow={(tile) => {
         /* The page opens out of this tile, as its mosaic does (arrival.tsx). */
@@ -217,7 +218,7 @@ function Screen({ page }: { page: PageEntry }) {
         {near && width > 0 && <Miniature page={page} width={width} height={SCREEN_H} still />}
       </div>
       <a
-        href={`#${page.id}`}
+        href={routeHref(page.id)}
         className={
           "flex h-control-sm items-center px-4 pb-3 text-small text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
           "transition-colors duration-(--dur-instant) ease-litt group-hover/tile:text-fg pointer-coarse:h-control-md " +
@@ -290,7 +291,7 @@ function Hero({ count, site }: { count: string; site: PageEntry[] }) {
             {site.map((p) => (
               <a
                 key={p.id}
-                href={`#${p.id}`}
+                href={routeHref(p.id)}
                 className={
                   "flex h-control-sm items-center rounded-control px-3 text-small text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
                   "transition-colors duration-(--dur-instant) ease-litt hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:h-control-md " +
