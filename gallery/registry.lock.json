@@ -176,7 +176,7 @@
     },
     "command-menu": {
       "version": "2026.12.08",
-      "hash": "e8f65fcf4fd0ce07"
+      "hash": "e6208919a4eb5c17"
     },
     "compare": {
       "version": "2026.11.28",
@@ -316,7 +316,7 @@
     },
     "device-command-menu": {
       "version": "2026.12.08",
-      "hash": "e8f65fcf4fd0ce07"
+      "hash": "e6208919a4eb5c17"
     },
     "device-composer": {
       "version": "2026.12.08",
@@ -728,7 +728,7 @@
     },
     "flat-command-menu": {
       "version": "2026.12.08",
-      "hash": "e8f65fcf4fd0ce07"
+      "hash": "e6208919a4eb5c17"
     },
     "flat-compare": {
       "version": "2026.11.28",
@@ -1032,7 +1032,7 @@
     },
     "heat-command-menu": {
       "version": "2026.12.08",
-      "hash": "e8f65fcf4fd0ce07"
+      "hash": "e6208919a4eb5c17"
     },
     "heat-composer": {
       "version": "2026.11.19",
@@ -1532,7 +1532,7 @@
     },
     "plain-command-menu": {
       "version": "2026.12.08",
-      "hash": "e8f65fcf4fd0ce07"
+      "hash": "e6208919a4eb5c17"
     },
     "plain-composer": {
       "version": "2026.11.19",
@@ -1936,7 +1936,7 @@
     },
     "press-command-menu": {
       "version": "2026.12.08",
-      "hash": "e8f65fcf4fd0ce07"
+      "hash": "e6208919a4eb5c17"
     },
     "press-composer": {
       "version": "2026.11.19",
@@ -2372,7 +2372,7 @@
     },
     "rack-command-menu": {
       "version": "2026.12.08",
-      "hash": "e8f65fcf4fd0ce07"
+      "hash": "e6208919a4eb5c17"
     },
     "rack-composer": {
       "version": "2026.11.19",
