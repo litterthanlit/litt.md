@@ -110,12 +110,12 @@ function SixDemo() {
         <AgentIndicator phase={selected} label={info.line} paused={!playing} className="shrink-0 text-small" />
         <div
           data-part="lcd"
-          className="flex min-w-0 flex-1 flex-col justify-between rounded-control bg-field px-3 py-1.5 font-mono text-field-ink shadow-(--lcd-edge) forced-colors:border"
+          className="flex min-w-0 flex-1 flex-col justify-between rounded-control bg-field px-3 py-1.5 text-field-ink shadow-(--lcd-edge) forced-colors:border"
           style={{ backgroundImage: "var(--lcd)" }}
         >
           <span className="flex items-center justify-between gap-2 text-caption tabular-nums text-field-ink-subtle">
             <span className="truncate">{info.deviceName}</span>
-            <span className="shrink-0">
+            <span className="shrink-0 font-mono">
               {activeIdx + 1}/{AGENT_PHASES.length}
             </span>
           </span>

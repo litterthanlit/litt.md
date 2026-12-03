@@ -247,7 +247,10 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
               setSource("keyboard");
             }}
             onKeyDown={onKeyDown}
-            className="h-full min-w-0 flex-1 truncate bg-transparent text-body text-fg outline-none placeholder:text-fg-subtle pointer-coarse:text-(length:--control-text-lg) font-field"
+            className={
+              "h-full min-w-0 flex-1 truncate bg-transparent text-body text-fg outline-none placeholder:text-fg-subtle pointer-coarse:text-(length:--control-text-lg) " +
+              (isDevice ? "" : "font-field")
+            }
           />
           {coarse && onCancel && (
             <Button variant="ghost" size="md" onClick={onCancel}>
@@ -276,9 +279,15 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
           {glide.highlight}
           {sections.map((s) => (
             <div key={s.id} role="group" aria-labelledby={`${uid}-g-${s.id}`}>
-              <div id={`${uid}-g-${s.id}`} className="flex h-control-sm items-center justify-between gap-2 px-3 text-caption text-fg-subtle litt-legend">
+              <div
+                id={`${uid}-g-${s.id}`}
+                className={
+                  "flex h-control-sm items-center justify-between gap-2 px-3 text-caption text-fg-subtle " +
+                  (isDevice ? "font-title" : "litt-legend")
+                }
+              >
                 <span className="truncate">{s.heading}</span>
-                {isDevice && <span className="shrink-0 tabular-nums text-legend-quiet">{s.rows.length}</span>}
+                {isDevice && <span className="shrink-0 font-mono tabular-nums text-legend-quiet">{s.rows.length}</span>}
               </div>
               {s.rows.map((r) => (
                 <div
@@ -295,10 +304,10 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
                     onSelect(r);
                   }}
                   className={
-                    "group/opt relative flex h-control-md scroll-mt-8 scroll-mb-1 cursor-pointer items-center gap-3 rounded-control px-3 text-small transition-colors duration-(--dur-instant) ease-litt aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText] font-field " +
+                    "group/opt relative flex h-control-md scroll-mt-8 scroll-mb-1 cursor-pointer items-center gap-3 rounded-control px-3 text-small transition-colors duration-(--dur-instant) ease-litt aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText] " +
                     (isDevice
                       ? "text-fg data-[active]:text-select-ink"
-                      : "in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg")
+                      : "font-field in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg")
                   }
                 >
                   {r.icon !== undefined && (
@@ -322,7 +331,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
                     <span
                       className={
                         "ml-auto shrink-0 pl-4 text-caption font-normal " +
-                        (isDevice ? "text-fg-subtle group-data-[active]/opt:text-select-ink/85" : "text-fg-subtle")
+                        (isDevice ? "font-mono text-fg-subtle group-data-[active]/opt:text-select-ink/85" : "text-fg-subtle")
                       }
                     >
                       {r.shortcut}

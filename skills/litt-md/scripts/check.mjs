@@ -879,7 +879,7 @@ for (const [theme, map] of [["light", light], ["dark", dark]]) {
     for (const k of names) if (scr.get(`--${k.slice(16)}`) !== `var(${k})`) devFails.push(`the screen block maps --${k.slice(16)} to ${scr.get(`--${k.slice(16)}`) ?? "nothing"}`);
     for (const k of names) if (light.get(k) !== dark.get(k)) devFails.push(`${k} differs between the themes; a screen is the same in each`);
   }
-  if ((decls(block(devRe)).get("--font-sans") || "") !== "var(--font-choice, var(--font-mono))") devFails.push("device: --font-sans must be var(--font-choice, var(--font-mono)), Device's full mono unless a face is chosen");
+  if ((decls(block(devRe)).get("--font-sans") || "") !== 'var(--font-choice, "Geist", "Geist Sans", "Helvetica Neue", Helvetica, Arial, sans-serif)') devFails.push('device: --font-sans must be var(--font-choice, "Geist", "Geist Sans", "Helvetica Neue", Helvetica, Arial, sans-serif), Geist for readable UI with --field-font in the mono');
 }
 /* The recorder (plans/018; Nick, 2026-11-16): its dial in the opposite finish reads, its signal red is seen on the body
    and on a plate, the device block maps every one, and the object's corners stay soft, not round: at most 32px. */
@@ -1014,7 +1014,7 @@ console.log("Worlds (each world's own accent and face)");
     worldFails.push("tailwind.css: [data-theme], [data-material] must set font-family: var(--font-sans), so a nested world takes its face");
   for (const n of ["accent", "accent-hover", "accent-fg"])
     if (rawLight.get(`--device-${n}`) !== rawLight.get(`--device-screen-${n}`)) worldFails.push(`device light: --device-${n} is ${rawLight.get(`--device-${n}`)}, not the screens' ${rawLight.get(`--device-screen-${n}`)} (one orange, v1.13)`);
-  worldFails.length ? worldFails.forEach(fail) : ok("Press is Blue 4 in Helvetica Neue, Flat the ink in Geist, Device orange in the mono, Rack yellow in Inter, Heat amber in Saira; Blue 4 and pink restated after Flat, a chosen face wins");
+  worldFails.length ? worldFails.forEach(fail) : ok("Press is Blue 4 in Helvetica Neue, Flat the ink in Geist, Device orange in Geist + Geist Mono glass, Rack yellow in Inter, Heat amber in Saira; Blue 4 and pink restated after Flat, a chosen face wins");
 }
 
 // 15. Rack ----------------------------------------------------------------

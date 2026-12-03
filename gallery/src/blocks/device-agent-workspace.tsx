@@ -442,18 +442,14 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
 
   return (
     <Toaster>
-      <div data-body="device" className={"flex min-h-dvh w-full min-w-0 flex-col bg-canvas font-mono text-fg " + className}>
-        {/* Top anodized aluminium bezel strip */}
-        <header
-          data-part="plate"
-          className="sticky top-0 z-20 border-b border-line px-4 py-2.5 shadow-(--plate-edge) sm:px-6"
-          style={{ background: "var(--plate-face)" }}
-        >
+      <div data-body="device" className={"flex min-h-dvh w-full min-w-0 flex-col bg-canvas text-fg " + className}>
+        {/* Top crisp canvas header strip */}
+        <header className="sticky top-0 z-20 border-b border-line bg-canvas px-4 py-2.5 sm:px-6">
           <div className="mx-auto flex w-full max-w-wide flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-center gap-3">
               <div className="flex items-center gap-2">
                 <SignalLamp status={gateStatus} />
-                <Heading tabIndex={-1} data-part="lettering" className="litt-legend text-caption font-label text-fg outline-none">
+                <Heading tabIndex={-1} className="text-small font-title text-fg outline-none">
                   litt · field-01
                 </Heading>
               </div>
@@ -480,7 +476,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                       }}
                       className={
                         KEY_BASE +
-                        " h-7 px-2.5 " +
+                        " h-7 px-3 " +
                         (isActive ? "bg-fg text-canvas shadow-(--block-press)" : "bg-block text-fg shadow-(--key-lift)")
                       }
                     >
@@ -500,11 +496,11 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                   setCmdOpenedBy(e.detail === 0 ? "keyboard" : "pointer");
                   setCmdOpen(true);
                 }}
-                className={KEY_BASE + " h-8 bg-block px-2.5 text-fg shadow-(--key-lift)"}
+                className={KEY_BASE + " h-8 bg-block px-3 text-fg shadow-(--key-lift)"}
               >
                 <SearchIcon size={13} />
                 <span>Command</span>
-                <span className="text-fg-subtle">⌘K</span>
+                <span className="font-mono text-fg-subtle">⌘K</span>
               </button>
               {topActions}
             </div>
@@ -523,17 +519,17 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
               className="grid grid-cols-1 min-w-0 overflow-hidden rounded-control bg-cut text-fg shadow-(--cut-shade)"
             >
               {/* ======================== STAGE BODY ======================== */}
-              <div className="grid grid-cols-1 min-w-0 p-4 sm:p-6">
+              <div className="grid grid-cols-1 min-w-0 p-5 sm:p-7">
                 {/* ---------- FILES VIEW (Default: FileBrowser + AgentIndicators + Gate) ---------- */}
                 {view === "files" && (
-                  <div className="grid grid-cols-1 min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.95fr)]">
+                  <div className="grid grid-cols-1 min-w-0 items-start gap-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.95fr)]">
                     {/* Left primary: frameless FileBrowser right on the light glass screen */}
-                    <section aria-labelledby={`${uid}-files-hd`} className="grid grid-cols-1 min-w-0 gap-2.5">
+                    <section aria-labelledby={`${uid}-files-hd`} className="grid grid-cols-1 min-w-0 gap-3">
                       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                        <span id={`${uid}-files-hd`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
-                          Session files · Quick Look
+                        <span id={`${uid}-files-hd`} className="text-small font-title text-fg">
+                          Session files
                         </span>
-                        <span data-part="lettering" className="text-caption text-legend-quiet">
+                        <span className="text-caption text-fg-subtle">
                           ↑ ↓ select · space preview
                         </span>
                       </div>
@@ -568,7 +564,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                               <div className="grid grid-cols-1 min-w-0 gap-2">
                                 <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                                   <span className="truncate text-small font-title text-fg">{item.name}</span>
-                                  <span className="shrink-0 text-caption tabular-nums text-fg-subtle">{item.meta}</span>
+                                  <span className="shrink-0 font-mono text-caption tabular-nums text-fg-subtle">{item.meta}</span>
                                 </div>
                                 <span className="truncate text-caption text-fg-subtle">{item.spec}</span>
 
@@ -593,7 +589,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
 
                               <div className="flex items-center justify-between gap-2 border-t border-line pt-2.5 text-caption text-fg-subtle">
                                 <span>{item.gatePending ? "Gate · awaiting approval on CH 02" : "Clean · synced to workspace"}</span>
-                                <span className="shrink-0 tabular-nums">{item.folder.split("/").pop()}</span>
+                                <span className="shrink-0 font-mono tabular-nums">{item.folder.split("/").pop()}</span>
                               </div>
                             </div>
                           );
@@ -601,20 +597,15 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                       />
                     </section>
 
-                    {/* Right companion column: AgentIndicators recessed well plate + compact LCD gate */}
-                    <div className="grid grid-cols-1 min-w-0 gap-5">
-                      {/* AgentIndicators plate (matching components/agent-indicators.tsx) */}
-                      <section
-                        aria-labelledby={`${uid}-indicators-hd`}
-                        data-part="plate"
-                        className="grid grid-cols-1 min-w-0 gap-3.5 rounded-surface p-3.5 shadow-(--plate-edge) forced-colors:border"
-                        style={{ background: "var(--plate-face)" }}
-                      >
-                        <div className="flex min-w-0 items-center justify-between gap-2 px-0.5">
-                          <span id={`${uid}-indicators-hd`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
+                    {/* Right companion column: AgentIndicators recessed wells + compact LCD gate directly on clean glass */}
+                    <div className="grid grid-cols-1 min-w-0 gap-6 lg:border-l lg:border-line lg:pl-7">
+                      {/* AgentIndicators (recessed aluminium wells sitting cleanly on the glass screen, after image_2.png) */}
+                      <section aria-labelledby={`${uid}-indicators-hd`} className="grid grid-cols-1 min-w-0 gap-3.5">
+                        <div className="flex min-w-0 items-center justify-between gap-2">
+                          <span id={`${uid}-indicators-hd`} className="text-small font-title text-fg">
                             Agent indicators
                           </span>
-                          <span data-part="lettering" className="text-caption tabular-nums text-legend-quiet">
+                          <span className="font-mono text-caption tabular-nums text-fg-subtle">
                             {phaseIdx + 1} / {AGENT_PHASES.length}
                           </span>
                         </div>
@@ -637,7 +628,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                           >
                             <span className="flex items-center justify-between gap-2 text-caption tabular-nums text-field-ink-subtle">
                               <span className="truncate">{phaseInfo.deviceName}</span>
-                              <span className="shrink-0">
+                              <span className="shrink-0 font-mono">
                                 {phaseIdx + 1}/{AGENT_PHASES.length}
                               </span>
                             </span>
@@ -646,7 +637,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                         </div>
 
                         {/* 3x2 recessed mechanism wells */}
-                        <div role="radiogroup" aria-label="Agent indicator phase" className="grid grid-cols-2 gap-x-2 gap-y-2.5 sm:grid-cols-3">
+                        <div role="radiogroup" aria-label="Agent indicator phase" className="grid grid-cols-2 gap-x-2.5 gap-y-3 sm:grid-cols-3">
                           {AGENT_PHASES.map(({ phase: p, words }) => {
                             const on = p === phase;
                             return (
@@ -693,18 +684,13 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                         </div>
                       </section>
 
-                      {/* Compact Agent Status LCD & Hardware Switches Plate */}
-                      <section
-                        aria-labelledby={`${uid}-gate-hd`}
-                        data-part="plate"
-                        className="grid grid-cols-1 min-w-0 gap-3.5 rounded-surface p-3.5 shadow-(--plate-edge) forced-colors:border"
-                        style={{ background: "var(--plate-face)" }}
-                      >
-                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 px-0.5">
-                          <span id={`${uid}-gate-hd`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
+                      {/* Compact Agent Status LCD & Hardware Switches */}
+                      <section aria-labelledby={`${uid}-gate-hd`} className="grid grid-cols-1 min-w-0 gap-3.5 border-t border-line pt-5">
+                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                          <span id={`${uid}-gate-hd`} className="text-small font-title text-fg">
                             Agent readout · CH 02
                           </span>
-                          <span data-part="lettering" className="text-caption tabular-nums text-legend-quiet">
+                          <span className="font-mono text-caption tabular-nums text-fg-subtle">
                             {progress}% · {ctxLimit}k cap
                           </span>
                         </div>
@@ -718,16 +704,16 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                             <div className="flex min-w-0 items-center gap-2.5">
                               <span
                                 data-part="chip"
-                                className="inline-flex shrink-0 items-center gap-1.5 rounded-control bg-chip px-2 py-0.5 text-caption font-label text-chip-ink"
+                                className="inline-flex shrink-0 items-center gap-1.5 rounded-control bg-chip px-2 py-0.5 font-mono text-caption font-label text-chip-ink"
                               >
                                 <SignalLamp status={gateStatus} />
                                 <span>{gateWord}</span>
                               </span>
-                              <span className="truncate text-caption text-field-ink-subtle">00M 19S 04F</span>
+                              <span className="truncate font-mono text-caption text-field-ink-subtle">00M 19S 04F</span>
                             </div>
                             <div className="flex items-baseline gap-1">
                               <SevenSegment value={tokensK} digits={4} label="Session kilotokens" className="text-caption" />
-                              <span className="text-caption text-field-ink-subtle">k</span>
+                              <span className="font-mono text-caption text-field-ink-subtle">k</span>
                             </div>
                           </div>
                         </div>
@@ -754,10 +740,10 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                 {view === "command" && (
                   <div className="grid grid-cols-1 min-w-0 justify-items-center gap-4 py-2">
                     <div className="flex w-full max-w-xl min-w-0 flex-wrap items-center justify-between gap-2">
-                      <span data-part="lettering" className="litt-legend text-caption font-label text-fg">
-                        Command palette · ⌘K
+                      <span className="text-small font-title text-fg">
+                        Command palette · <span className="font-mono text-fg-subtle">⌘K</span>
                       </span>
-                      <span data-part="lettering" className="text-caption text-legend-quiet">
+                      <span className="text-caption text-fg-subtle">
                         Type to filter · ↵ runs · esc clears
                       </span>
                     </div>
@@ -785,20 +771,15 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
 
                 {/* ---------- AGENTS VIEW (AgentDispatch + Reels + Voice Audition + Limits) ---------- */}
                 {view === "agents" && (
-                  <div className="grid grid-cols-1 min-w-0 items-start gap-6 lg:grid-cols-2">
-                    <div className="grid grid-cols-1 min-w-0 gap-5">
+                  <div className="grid grid-cols-1 min-w-0 items-start gap-7 lg:grid-cols-2">
+                    <div className="grid grid-cols-1 min-w-0 gap-6">
                       <AgentDispatch label="Standalone dispatch · 4 ch" className="max-w-none" />
-                      <section
-                        aria-labelledby={`${uid}-reels-hd`}
-                        data-part="plate"
-                        className="grid grid-cols-1 min-w-0 gap-3 rounded-surface p-3.5 shadow-(--plate-edge) forced-colors:border"
-                        style={{ background: "var(--plate-face)" }}
-                      >
-                        <div className="flex items-center justify-between gap-2 px-0.5">
-                          <span id={`${uid}-reels-hd`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
+                      <section aria-labelledby={`${uid}-reels-hd`} className="grid grid-cols-1 min-w-0 gap-3 border-t border-line pt-5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span id={`${uid}-reels-hd`} className="text-small font-title text-fg">
                             Transport · Reel
                           </span>
-                          <span data-part="lettering" className="text-caption tabular-nums text-legend-quiet">
+                          <span className="font-mono text-caption tabular-nums text-fg-subtle">
                             {progress}%
                           </span>
                         </div>
@@ -813,18 +794,13 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                       </section>
                     </div>
 
-                    <div className="grid grid-cols-1 min-w-0 gap-5">
-                      <section
-                        aria-labelledby={`${uid}-voices-hd`}
-                        data-part="plate"
-                        className="grid grid-cols-1 min-w-0 gap-3.5 rounded-surface p-4 shadow-(--plate-edge) forced-colors:border"
-                        style={{ background: "var(--plate-face)" }}
-                      >
+                    <div className="grid grid-cols-1 min-w-0 gap-6 lg:border-l lg:border-line lg:pl-7">
+                      <section aria-labelledby={`${uid}-voices-hd`} className="grid grid-cols-1 min-w-0 gap-3.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span id={`${uid}-voices-hd`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
+                          <span id={`${uid}-voices-hd`} className="text-small font-title text-fg">
                             Voice audition · Web Audio
                           </span>
-                          <span data-part="lettering" className="text-caption text-legend-quiet">
+                          <span className="text-caption text-fg-subtle">
                             Hand-triggered only
                           </span>
                         </div>
@@ -854,17 +830,12 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                         </div>
                       </section>
 
-                      <section
-                        aria-labelledby={`${uid}-limits-hd`}
-                        data-part="plate"
-                        className="grid grid-cols-1 min-w-0 gap-5 rounded-surface p-4 shadow-(--plate-edge) forced-colors:border"
-                        style={{ background: "var(--plate-face)" }}
-                      >
+                      <section aria-labelledby={`${uid}-limits-hd`} className="grid grid-cols-1 min-w-0 gap-5 border-t border-line pt-5">
                         <div className="flex items-center justify-between gap-2">
-                          <span id={`${uid}-limits-hd`} data-part="lettering" className="litt-legend text-caption font-label text-fg">
+                          <span id={`${uid}-limits-hd`} className="text-small font-title text-fg">
                             Hardware limits
                           </span>
-                          <span data-part="lettering" className="text-caption tabular-nums text-legend-quiet">
+                          <span className="font-mono text-caption tabular-nums text-fg-subtle">
                             {ctxLoad}% load
                           </span>
                         </div>

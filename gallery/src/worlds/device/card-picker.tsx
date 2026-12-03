@@ -99,7 +99,7 @@ export function CardPickerDeviceBody({ legend, hideLegend, disabled, className, 
               <span aria-hidden="true" className="relative z-1 grid h-8 w-full place-items-center">
                 {o.picture}
               </span>
-              <span className="litt-trim litt-legend relative z-1 max-w-full font-field font-title">{o.label}</span>
+              <span className="litt-trim litt-legend relative z-1 max-w-full font-title">{o.label}</span>
             </>
           ) : (
             <>
@@ -109,7 +109,7 @@ export function CardPickerDeviceBody({ legend, hideLegend, disabled, className, 
                 </span>
               )}
               <span className="relative z-1 grid min-w-0 flex-1 gap-1">
-                <span id={`${id}-label`} className={"font-field text-body font-title " + (off ? "text-fg-disabled" : "text-fg")}>
+                <span id={`${id}-label`} className={"text-body font-title " + (off ? "text-fg-disabled" : "text-fg")}>
                   {o.label}
                 </span>
                 {o.description && (
@@ -119,7 +119,7 @@ export function CardPickerDeviceBody({ legend, hideLegend, disabled, className, 
                 )}
               </span>
               {o.detail && (
-                <span id={`${id}-detail`} className={"relative z-1 shrink-0 font-field text-body font-title tabular-nums " + arrange.detail + (off ? " text-fg-disabled" : " text-fg")}>
+                <span id={`${id}-detail`} className={"relative z-1 shrink-0 text-body font-title tabular-nums " + arrange.detail + (off ? " text-fg-disabled" : " text-fg")}>
                   {o.detail}
                 </span>
               )}
