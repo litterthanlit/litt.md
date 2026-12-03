@@ -391,10 +391,10 @@ function DesktopPanel({
         {...motionProps}
         style={{ transformOrigin: "var(--radix-popover-content-transform-origin)" }}
         className={
-          "litt-glass z-50 w-[min(42rem,calc(100vw-1.5rem))] max-h-[min(var(--radix-popover-content-available-height),46rem)] overflow-y-auto overscroll-contain rounded-surface p-3.5 text-fg outline-none " +
+          "litt-glass z-50 w-[min(42rem,calc(100vw-1.5rem))] max-h-[min(var(--radix-popover-content-available-height),46rem)] overflow-y-auto overscroll-contain rounded-surface p-3.5 text-fg outline-none [--glass-shadow:var(--shadow-modal)] " +
           "in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-none in-[[data-material=plain]]:outline-1 in-[[data-material=plain]]:-outline-offset-1 in-[[data-material=plain]]:outline-line-control " +
           "in-[[data-material=heat]]:rounded-none " +
-          (overFloating ? "[--glass-bg:var(--surface-2)] [--glass-shadow:var(--shadow-float)] " : "") +
+          (overFloating ? "[--glass-bg:var(--surface-2)] " : "") +
           FLAT_PANEL
         }
       >
@@ -413,6 +413,8 @@ const NAV_BTN_ACTIVE = "text-fg";
 const COMPACT_BTN =
   "litt-target relative inline-flex h-8 cursor-pointer items-center gap-1 rounded-control px-2 text-caption font-title text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
+const BACKDROP_SCRIM = "fixed inset-0 z-40 bg-[color-mix(in_oklab,var(--canvas)_55%,transparent)] backdrop-blur-md";
 
 /** Quiet header trigger that opens the visual 2×3 / 3×2 Worlds, active-world pages & Spaces popover (or bottom sheet on phones). */
 export function WorldSwitcher({
@@ -438,6 +440,8 @@ export function WorldSwitcher({
   const dark = useDark();
   const { compact: phone } = useDevice();
   const overlayRoot = useOverlayRoot();
+  const fadeIn = useTransition("instant");
+  const fadeOut = useExit("instant");
   const close = useCallback(() => setOpen(false), []);
 
   const triggerButton = (
@@ -461,6 +465,21 @@ export function WorldSwitcher({
     return (
       <RadixDialog.Root open={open} onOpenChange={setOpen}>
         <RadixDialog.Trigger asChild>{triggerButton}</RadixDialog.Trigger>
+        <RadixDialog.Portal container={overlayRoot} forceMount>
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                key="phone-blur"
+                data-switcher-backdrop=""
+                aria-hidden="true"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, transition: fadeIn }}
+                exit={{ opacity: 0, transition: fadeOut }}
+                className="pointer-events-none fixed inset-0 z-40 backdrop-blur-md"
+              />
+            )}
+          </AnimatePresence>
+        </RadixDialog.Portal>
         <DialogSheet open={open} onDismiss={close} described={false} className={FLAT_PANEL}>
           <div className="grid gap-3 px-4 pt-3 pb-5">
             <div className="flex items-center justify-between gap-2">
@@ -483,7 +502,29 @@ export function WorldSwitcher({
       <RadixPopover.Trigger asChild>{triggerButton}</RadixPopover.Trigger>
       <RadixPopover.Portal container={overlayRoot} forceMount>
         <AnimatePresence>
-          {open && <DesktopPanel align={align} current={current} here={here} activeSpace={activeSpace} dark={dark} onPick={close} />}
+          {open && (
+            <motion.div
+              key="backdrop"
+              data-switcher-backdrop=""
+              aria-hidden="true"
+              onClick={close}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: fadeIn }}
+              exit={{ opacity: 0, transition: fadeOut }}
+              className={BACKDROP_SCRIM}
+            />
+          )}
+          {open && (
+            <DesktopPanel
+              key="panel"
+              align={align}
+              current={current}
+              here={here}
+              activeSpace={activeSpace}
+              dark={dark}
+              onPick={close}
+            />
+          )}
         </AnimatePresence>
       </RadixPopover.Portal>
     </RadixPopover.Root>
