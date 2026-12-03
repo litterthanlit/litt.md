@@ -272,7 +272,7 @@ export function EventTape({
         aria-labelledby={`${uid}-title`}
         aria-activedescendant={active ? `${uid}-opt-${active.id}` : undefined}
         onKeyDown={onListKeyDown}
-        className="grid min-w-0 gap-0.5 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="grid min-w-0 gap-0 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         {visible.length === 0 ? (
           <p className="px-2 py-4 text-small text-fg-subtle">No matching events.</p>

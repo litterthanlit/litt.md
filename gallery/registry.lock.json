@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.09",
+  "latest": "2026.12.10",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -198,6 +198,10 @@
       "version": "2026.11.12",
       "hash": "c1a658e43874c0f3"
     },
+    "context-meter": {
+      "version": "2026.12.10",
+      "hash": "f390ca158932d5c7"
+    },
     "copy-button": {
       "version": "2026.11.27",
       "hash": "52195a872c7e775f"
@@ -334,6 +338,10 @@
       "version": "2026.11.16",
       "hash": "c1a658e43874c0f3"
     },
+    "device-context-meter": {
+      "version": "2026.12.10",
+      "hash": "f390ca158932d5c7"
+    },
     "device-copy-button": {
       "version": "2026.11.27",
       "hash": "e47fe32606bb705a"
@@ -359,8 +367,8 @@
       "hash": "5348914944485c67"
     },
     "device-event-tape": {
-      "version": "2026.12.09",
-      "hash": "f30b2fae1be39a41"
+      "version": "2026.12.10",
+      "hash": "8eedbb3aef8154b6"
     },
     "device-file-browser": {
       "version": "2026.12.08",
@@ -478,6 +486,10 @@
       "version": "2026.11.16",
       "hash": "36eb406550c7bc62"
     },
+    "device-patch-gate": {
+      "version": "2026.12.10",
+      "hash": "67f18177abfc8e3e"
+    },
     "device-plan": {
       "version": "2026.11.18",
       "hash": "df73f4f043b78b69"
@@ -497,6 +509,10 @@
     "device-progress": {
       "version": "2026.11.23",
       "hash": "4cc5d2bb58545260"
+    },
+    "device-prompt-deck": {
+      "version": "2026.12.10",
+      "hash": "1685a63c7e3d6791"
     },
     "device-rack": {
       "version": "2026.11.21",
@@ -634,6 +650,10 @@
       "version": "2026.11.18",
       "hash": "c0b324ad42f88be3"
     },
+    "device-tool-rack": {
+      "version": "2026.12.10",
+      "hash": "83c5ed6ffdb8bde5"
+    },
     "device-tooltip": {
       "version": "2026.11.16",
       "hash": "e4b624627724b189"
@@ -667,8 +687,8 @@
       "hash": "0a07ceedc0353720"
     },
     "event-tape": {
-      "version": "2026.12.09",
-      "hash": "f30b2fae1be39a41"
+      "version": "2026.12.10",
+      "hash": "8eedbb3aef8154b6"
     },
     "fader": {
       "version": "2026.11.27",
@@ -1465,6 +1485,10 @@
     "pagination": {
       "version": "2026.11.19",
       "hash": "b0b6c256c0c0276b"
+    },
+    "patch-gate": {
+      "version": "2026.12.10",
+      "hash": "67f18177abfc8e3e"
     },
     "plain-accordion": {
       "version": "2026.11.18",
@@ -2298,6 +2322,10 @@
       "version": "2026.11.29",
       "hash": "73d5f55b0fc4d14e"
     },
+    "prompt-deck": {
+      "version": "2026.12.10",
+      "hash": "1685a63c7e3d6791"
+    },
     "pursuit-meter": {
       "version": "2026.11.20",
       "hash": "56c4ba87dc4b6e8a"
@@ -2881,6 +2909,10 @@
     "tool-connectors": {
       "version": "2026.11.29",
       "hash": "993f71b07da835fe"
+    },
+    "tool-rack": {
+      "version": "2026.12.10",
+      "hash": "83c5ed6ffdb8bde5"
     },
     "tool-use": {
       "version": "2026.11.29",

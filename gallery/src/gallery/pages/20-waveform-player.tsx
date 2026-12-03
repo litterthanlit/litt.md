@@ -10,7 +10,7 @@ export const meta: PageMeta = {
   worlds: ["device"],
   verbs: ["drag", "press", "watch"],
   summary:
-    "Scrub and play voice notes, agent audio takes, or field recordings on a clean frameless screen parted by 1px hairlines. Drag anywhere along the monochrome waveform or step with arrow keys to move the knife-thin red playhead; sculpted 2px-skirt micro-keycaps control transport and speed beside a compact smoked-LCD timecode pill. Built for Device.",
+    "Scrub and play voice notes, agent audio takes, or field recordings on a clean frameless screen parted by 1px hairlines. Drag anywhere along the monochrome waveform or step with arrow keys to move the knife-thin red playhead; sculpted 2px-skirt micro-keycaps control transport and speed beside a compact smoked-LCD timecode readout. Built for Device.",
   tiers: ["instant"],
   mechanism:
     "The waveform is a native slider with 1:1 pointer capture and keyboard scrubbing (1s per arrow, 5s with Shift, Space to play or pause). The red playhead moves strictly by transform inside a clipped track. Nothing moves or sounds on load; playback and Web Audio detents run only in answer to a hand.",
@@ -28,7 +28,7 @@ export const docs: PageDocs = {
     "Pairing a direct-manipulation monochrome waveform scrubber with sculpted hardware transport keys and an LCD timecode readout.",
   ],
   skip: [
-    "Flat or Press pages—use Flat's AudioPlayer for pure-2D paper audio clips.",
+    "Minimal single-track audio cards without hardware transport keys—use AudioPlayer.",
     "Non-audio indeterminate progress—use TapeProgress or Progress.",
   ],
   keyboard: [

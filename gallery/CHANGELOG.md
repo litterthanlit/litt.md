@@ -4,6 +4,16 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-10 · Device Agentic Kit: PatchGate, ContextMeter, ToolRack & PromptDeck
+
+Expanded Device with four dedicated agentic hardware instruments (`PatchGate`, `ContextMeter`, `ToolRack`, and `PromptDeck`) built on the frameless hairline + recessed-well + smoked-LCD grammar, and removed dead row gaps in `EventTape`.
+
+- **added** `patch-gate`, `device-patch-gate`: frameless Device multi-file agent diff review and approval gate (`/device/patch-gate`) with keyboard-navigable cobalt file selection, monochrome Geist Mono diff hunks, orange waiting signal lamp, tactile Approve/Hold/Revert keys, and smoked-LCD readout. Needs `data-material="device"` on `<html>`.
+- **added** `context-meter`, `device-context-meter`: frameless Device context-window and token-budget instrument (`/device/context-meter`) with a 24-segment smoked-LCD bar meter inside a concentric aluminium well, interactive bucket share highlighting in cobalt, 85%+ red ceiling warning, and one-key trace compaction. Needs `data-material="device"` on `<html>`.
+- **added** `tool-rack`, `device-tool-rack`: frameless Device agent tool and MCP permission matrix (`/device/tool-rack`) with recessed lamps (orange strictly for Ask), Geist Mono scopes, concentric 3-way `Off` / `Ask` / `Auto` hardware selector wells, `Safe mode` and `Lock all` keys, and smoked-LCD armed readout. Needs `data-material="device"` on `<html>`.
+- **added** `prompt-deck`, `device-prompt-deck`: frameless Device agent prompt console (`/device/prompt-deck`) with removable Geist Mono file chips, borderless All Geist multiline input (`Enter` dispatches, `Shift+Enter` newline), recessed 3-key `Fast` / `Balanced` / `Deep` effort well, tactile Dispatch/Stop key, and smoked-LCD run readout. Needs `data-material="device"` on `<html>`.
+- **changed** `event-tape`, `device-event-tape`: removed 2px inter-row dead space (`gap-0`) in the clickable event listbox so pointer hover and clicks never fall between rows.
+
 ## 2026-12-09 · Device Hardware Kit: WaveformPlayer, ClickWheel, EventTape & Frameless AgentDispatch
 
 Added three new `components`-aligned Device hardware instruments (`WaveformPlayer`, `ClickWheel`, and `EventTape`) and reworked `AgentDispatch` onto the same frameless hairline + recessed-well grammar so every tile on `/device` belongs to one cohesive world.

@@ -1557,7 +1557,7 @@ const COPY = {
   },
   "waveform-player": {
     title: "Waveform player",
-    description: "A frameless Device waveform scrubber with 1:1 pointer drag, a knife-thin signal-red playhead, sculpted micro-keycap transport controls, playback speed toggle, and a compact smoked-LCD timecode pill.",
+    description: "A frameless Device waveform scrubber with 1:1 pointer drag, a knife-thin signal-red playhead, sculpted micro-keycap transport controls, playback speed toggle, and a compact smoked-LCD timecode readout.",
     docs: "Needs data-material=\"device\" on <html>. Import WaveformPlayer from components/litt/waveform-player.",
   },
   "click-wheel": {
@@ -1567,8 +1567,28 @@ const COPY = {
   },
   "event-tape": {
     title: "Event tape",
-    description: "A frameless Device chronological command and agent event log parted by 1px hairlines, with inline kind filters, cobalt keyboard selection, expandable Geist Mono receipts with gate approval, micro-keycaps, and a smoked-LCD status pill.",
+    description: "A frameless Device chronological command and agent event log parted by 1px hairlines, with inline kind filters, cobalt keyboard selection, expandable Geist Mono receipts with gate approval, micro-keycaps, and a smoked-LCD status readout.",
     docs: "Needs data-material=\"device\" on <html>. Import EventTape from components/litt/event-tape.",
+  },
+  "patch-gate": {
+    title: "Patch gate",
+    description: "A frameless Device multi-file agent diff review and approval gate parted by 1px hairlines, with cobalt keyboard file selection, monochrome Geist Mono hunks, an orange waiting lamp, tactile Approve/Hold keys, and a compact smoked-LCD readout.",
+    docs: "Needs data-material=\"device\" on <html>. Import PatchGate from components/litt/patch-gate.",
+  },
+  "context-meter": {
+    title: "Context meter",
+    description: "A frameless Device context-window instrument with a 24-segment monochrome smoked-LCD bar meter inside a concentric aluminium well, interactive bucket selection highlighted in cobalt, high-water red ceiling warning, and one-key trace compaction.",
+    docs: "Needs data-material=\"device\" on <html>. Import ContextMeter from components/litt/context-meter.",
+  },
+  "tool-rack": {
+    title: "Tool rack",
+    description: "A frameless Device agent tool and MCP permission matrix with recessed signal lamps, Geist Mono capability scopes, concentric 3-way Off/Ask/Auto selector wells, Safe mode and Lock all keys, and a smoked-LCD armed readout.",
+    docs: "Needs data-material=\"device\" on <html>. Import ToolRack from components/litt/tool-rack.",
+  },
+  "prompt-deck": {
+    title: "Prompt deck",
+    description: "A frameless Device agent prompt console with removable Geist Mono context file chips, a borderless All Geist multiline input, a recessed 3-key Fast/Balanced/Deep effort well, tactile Dispatch/Stop key, and a smoked-LCD run readout.",
+    docs: "Needs data-material=\"device\" on <html>. Import PromptDeck from components/litt/prompt-deck.",
   },
   "device-agent-workspace": {
     title: "Device agent console",
