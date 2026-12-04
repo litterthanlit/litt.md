@@ -448,7 +448,7 @@ export function WorldSwitcher({
   const triggerButton = (
     <button
       type="button"
-      aria-label={`Switch world or space (${label})`}
+      aria-label={`${label}, switch world or space`}
       className={compact ? COMPACT_BTN : NAV_BTN_BASE + (activeHere || open ? NAV_BTN_ACTIVE : NAV_BTN_IDLE)}
     >
       <span>{label}</span>

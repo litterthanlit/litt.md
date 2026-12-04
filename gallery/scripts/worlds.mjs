@@ -349,7 +349,7 @@ for (const world of WORLDS) {
 /* ---------- the phone's world switcher sheet ---------- */
 {
   const { ctx, pg } = await open("systems", { width: 390, height: 844 });
-  await pg.locator("header button[aria-label^='Switch world']").first().tap();
+  await pg.locator("header button[aria-label*='switch world or space']").first().tap();
   const panel = pg.locator("[role=dialog]");
   await panel.waitFor();
   const menu = await panel.evaluate((el) => {
