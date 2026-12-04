@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.11",
+  "latest": "2026.12.12",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -383,8 +383,8 @@
       "hash": "5348914944485c67"
     },
     "device-event-tape": {
-      "version": "2026.12.10",
-      "hash": "8eedbb3aef8154b6"
+      "version": "2026.12.12",
+      "hash": "8b467c7b4b51ac82"
     },
     "device-file-browser": {
       "version": "2026.12.08",
@@ -475,8 +475,8 @@
       "hash": "37d4718106f094ae"
     },
     "device-memory-bank": {
-      "version": "2026.12.11",
-      "hash": "140c60a5d2905540"
+      "version": "2026.12.12",
+      "hash": "0f1813514b5caa98"
     },
     "device-menu": {
       "version": "2026.11.19",
@@ -711,8 +711,8 @@
       "hash": "0a07ceedc0353720"
     },
     "event-tape": {
-      "version": "2026.12.10",
-      "hash": "8eedbb3aef8154b6"
+      "version": "2026.12.12",
+      "hash": "8b467c7b4b51ac82"
     },
     "fader": {
       "version": "2026.11.27",
@@ -1483,8 +1483,8 @@
       "hash": "37d4718106f094ae"
     },
     "memory-bank": {
-      "version": "2026.12.11",
-      "hash": "140c60a5d2905540"
+      "version": "2026.12.12",
+      "hash": "0f1813514b5caa98"
     },
     "menu": {
       "version": "2026.11.19",
