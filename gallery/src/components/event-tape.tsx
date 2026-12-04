@@ -1,15 +1,9 @@
 /**
- * EventTape: a frameless Device chronological command & agent event log modeled on litterthanlit/components.
- *
- * - Hairline architecture: top strip with All Geist title and quiet kind filters (`All`, `Runs`, `Gates`), a
- *   keyboard-navigable listbox wearing Device's cobalt screen-blue selection bar (`bg-select text-select-ink`),
- *   an expandable Geist Mono receipt tray parted by 1px hairlines, and sculpted `↑ ↓ ↵` micro-keycaps beside a
- *   compact smoked-LCD live status pill.
- * - Typography & color discipline: All Geist for verbs, filters, statuses, and counts; Geist Mono strictly for
- *   command strings, paths, and log output. Orange (`bg-accent`) lives strictly in the tiny waiting signal lamp;
- *   red (`bg-signal`) strictly in running/fault lamps; every state is also spoken in words.
- * - Sound & R4: completely silent and still at rest. Every arrow press, row pick, filter change, and gate approval
- *   triggers Device's `notch` / `key-down` Web Audio detents only in response to a hand.
+ * EventTape: a Device event log printed on a strip of tape. Each event is a frame between sprocket holes, read in
+ * order left to right, and the tape runs past a fixed red read head: the frame under the head is the one selected,
+ * and its command, output and any gate wait under the deck. Arrows advance the tape a frame at a time; the strip
+ * moves only when a hand moves it, and not at all under reduced motion. Orange lives only in the lamp of a waiting
+ * gate. Silent and still at rest (R4).
  */
 import { useId, useState, type KeyboardEvent } from "react";
 import { useSound } from "@/motion/sound";
@@ -121,31 +115,38 @@ const STATUS_WORD: Record<EventTapeStatus, string> = {
   failed: "Failed",
 };
 
-const MICRO_KEY =
-  "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key " +
-  "bg-block text-caption font-title text-fg shadow-(--key-lift) select-none " +
+const FRAME_REM = 8;
+
+const HEAD_MARKS = ["top-0", "bottom-0"] as const;
+
+const KEY =
+  "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control text-caption font-title select-none pointer-coarse:h-11 " +
   "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-litt " +
-  "hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
+  "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
-function EventLamp({ status, selected }: { status: EventTapeStatus; selected: boolean }) {
-  const tone = selected
-    ? "bg-select-ink"
-    : status === "waiting"
-      ? "bg-accent"
-      : status === "running" || status === "failed"
-        ? "bg-signal"
-        : "bg-lamp-on";
-  return (
-    <span
-      aria-hidden="true"
-      data-part="light"
-      className={"inline-block size-1.5 shrink-0 rounded-pill forced-colors:border " + tone}
-    />
-  );
+const KEY_TONE = {
+  quiet: "bg-block text-fg shadow-(--key-lift) hover:bg-(--block-hover)",
+  primary: "bg-fg text-canvas shadow-(--key-lift)",
+} as const;
+
+const LAMP_TONE: Record<EventTapeStatus, string> = {
+  done: "bg-lamp-on",
+  running: "bg-signal",
+  waiting: "bg-accent",
+  failed: "bg-signal",
+};
+
+const SPROCKETS = {
+  backgroundImage: "repeating-linear-gradient(90deg, var(--slot) 0 6px, transparent 6px 16px)",
+  backgroundPosition: "5px 0",
+} as const;
+
+function Sprockets() {
+  return <span aria-hidden="true" className="block h-1.5 shrink-0" style={SPROCKETS} />;
 }
 
-/** Frameless Device chronological command & agent event log with cobalt keyboard selection and smoked-LCD status pill. */
+/** A Device event log printed on tape: frames run past a fixed read head, and the frame under it is the one selected. */
 export function EventTape({
   title = "Event tape",
   entries: initialEntries = DEFAULT_EVENT_TAPE,
@@ -162,22 +163,24 @@ export function EventTape({
   const [filter, setFilter] = useState<FilterKey>("all");
   const [selectedId, setSelectedId] = useState(defaultSelectedId);
   const [expanded, setExpanded] = useState(defaultExpanded);
-  const [statusNote, setStatusNote] = useState<string | null>(null);
   const [live, setLive] = useState("");
 
   const visible = entries.filter((e) => (filter === "all" ? true : e.kind === filter));
   const activeIdx = Math.max(0, visible.findIndex((e) => e.id === selectedId));
-  const active = visible[activeIdx] ?? visible[0];
+  const active = visible[activeIdx];
   const waitingCount = entries.filter((e) => e.status === "waiting").length;
 
   function selectIndex(nextIdx: number) {
-    if (visible.length === 0) return;
-    const clamped = Math.min(visible.length - 1, Math.max(0, nextIdx));
-    const item = visible[clamped]!;
+    const item = visible[nextIdx];
+    if (!item) return;
     setSelectedId(item.id);
-    setStatusNote(null);
     play("notch");
     setLive(`${item.verb} ${item.target}, ${STATUS_WORD[item.status]}.`);
+  }
+
+  function step(by: number) {
+    const n = visible.length;
+    if (n > 0) selectIndex((activeIdx + by + n) % n);
   }
 
   function approveActive() {
@@ -191,70 +194,64 @@ export function EventTape({
     };
     setEntries((prev) => prev.map((e) => (e.id === active.id ? updated : e)));
     onApprove?.(updated);
-    setStatusNote(`Approved · ${active.verb}`);
     setLive(`Approved ${active.target}.`);
   }
 
   function toggleExpanded() {
     play("key-down");
-    setExpanded((e) => {
-      const next = !e;
-      setLive(next ? "Showing event output." : "Hid event output.");
-      return next;
-    });
+    const next = !expanded;
+    setExpanded(next);
+    setLive(next ? "Showing event output." : "Hid event output.");
   }
 
-  function onListKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+  function onTapeKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     if (visible.length === 0) return;
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      selectIndex((activeIdx + 1) % visible.length);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      selectIndex((activeIdx - 1 + visible.length) % visible.length);
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      selectIndex(0);
-    } else if (e.key === "End") {
-      e.preventDefault();
-      selectIndex(visible.length - 1);
-    } else if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      toggleExpanded();
-    }
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") step(1);
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") step(-1);
+    else if (e.key === "Home") selectIndex(0);
+    else if (e.key === "End") selectIndex(visible.length - 1);
+    else if (e.key === "Enter" || e.key === " ") toggleExpanded();
+    else return;
+    e.preventDefault();
   }
-
-  const lcdSummary =
-    statusNote ??
-    (waitingCount > 0
-      ? `${visible.length} events · ${waitingCount} wait`
-      : `${visible.length} ${visible.length === 1 ? "event" : "events"}`);
 
   return (
-    <div data-body="device" className={"grid w-full max-w-xl min-w-0 gap-2.5 text-fg " + className}>
-      {/* Top hairline bar: title + quiet kind filters */}
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
-        <span id={`${uid}-title`} className="text-small font-title text-fg">
-          {title}
-        </span>
-        <div role="tablist" aria-label="Filter events" className="inline-flex items-center gap-1">
+    <div data-body="device" className={"grid w-full max-w-xl min-w-0 gap-3 text-fg " + className}>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex min-w-0 items-baseline gap-2">
+          <span id={`${uid}-title`} className="text-small font-title text-fg">
+            {title}
+          </span>
+          <span className="text-caption tabular-nums text-fg-subtle">
+            {visible.length} {visible.length === 1 ? "event" : "events"}
+            {waitingCount > 0 && ` · ${waitingCount} waiting`}
+          </span>
+        </div>
+        <div
+          role="group"
+          aria-label="Filter events"
+          data-part="well"
+          className="grid grid-cols-3 gap-0.5 rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
+        >
           {FILTERS.map((f) => {
             const on = filter === f.id;
             return (
               <button
                 key={f.id}
                 type="button"
-                role="tab"
-                aria-selected={on}
+                data-part="key"
+                aria-pressed={on}
                 onClick={() => {
                   setFilter(f.id);
                   play("notch");
-                  setLive(`Showing ${f.label.toLowerCase()} events.`);
+                  const first = entries.find((e) => f.id === "all" || e.kind === f.id);
+                  if (first && f.id !== "all" && active?.kind !== f.id) setSelectedId(first.id);
+                  setLive(`Showing ${f.label.toLowerCase()}.`);
                 }}
                 className={
-                  "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control px-2 text-caption font-title select-none pointer-coarse:h-11 pointer-coarse:min-w-11 " +
-                  "transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-                  (on ? "bg-fg text-canvas" : "text-fg-subtle hover:bg-surface-2 hover:text-fg")
+                  "litt-target relative inline-flex h-6 cursor-pointer items-center justify-center rounded-control px-2 text-caption font-title select-none pointer-coarse:h-11 " +
+                  "transition-[background-color,box-shadow] duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  (on ? "bg-block text-fg shadow-(--key-lift) forced-colors:border" : "text-fg-subtle hover:text-fg")
                 }
               >
                 {f.label}
@@ -264,75 +261,121 @@ export function EventTape({
         </div>
       </div>
 
-      {/* Keyboard-navigable event listbox with cobalt screen-blue selection bar */}
-      <div
-        role="listbox"
-        tabIndex={0}
-        aria-label={label}
-        aria-labelledby={`${uid}-title`}
-        aria-activedescendant={active ? `${uid}-opt-${active.id}` : undefined}
-        onKeyDown={onListKeyDown}
-        className="grid min-w-0 gap-0 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-      >
-        {visible.length === 0 ? (
-          <p className="px-2 py-4 text-small text-fg-subtle">No matching events.</p>
-        ) : (
-          visible.map((entry, idx) => {
-            const selected = active?.id === entry.id;
-            return (
+      <div data-part="well" className="min-w-0 rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border">
+        <div data-part="window" className="relative overflow-hidden rounded-control bg-slot shadow-(--slot-shade)">
+          <div
+            role="listbox"
+            tabIndex={0}
+            aria-label={label}
+            aria-labelledby={`${uid}-title`}
+            aria-orientation="horizontal"
+            aria-activedescendant={active ? `${uid}-opt-${active.id}` : undefined}
+            onKeyDown={onTapeKeyDown}
+            className="rounded-control py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+          >
+            {visible.length === 0 ? (
+              <p className="px-3 py-6 text-center text-small text-fg-subtle">No events on this tape.</p>
+            ) : (
               <div
-                key={entry.id}
-                id={`${uid}-opt-${entry.id}`}
-                role="option"
-                aria-selected={selected}
-                onClick={() => {
-                  if (selected) toggleExpanded();
-                  else selectIndex(idx);
-                }}
-                className={
-                  "flex min-h-9 min-w-0 cursor-pointer items-center justify-between gap-3 rounded-control in-[[data-material=device]]:rounded-key px-2.5 py-1.5 select-none pointer-coarse:min-h-11 " +
-                  "transition-colors duration-(--dur-instant) ease-litt " +
-                  (selected
-                    ? "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
-                    : "text-fg hover:bg-surface-2")
-                }
+                data-part="tape"
+                className="ml-[50%] flex w-max flex-col gap-1 bg-block py-1 shadow-(--key-lift) transition-transform duration-(--dur-responsive) ease-responsive motion-reduce:transition-none forced-colors:border"
+                style={{ transform: `translateX(-${(activeIdx + 0.5) * FRAME_REM}rem)` }}
               >
-                <div className="flex min-w-0 items-center gap-2">
-                  <EventLamp status={entry.status} selected={selected} />
-                  <span className={"shrink-0 text-small " + (selected ? "font-title text-select-ink" : "font-title text-fg")}>
-                    {entry.verb}
-                  </span>
-                  <span className={"min-w-0 truncate font-mono text-caption " + (selected ? "text-select-ink" : "text-fg-muted")}>
-                    {entry.target}
-                  </span>
+                <Sprockets />
+                <div className="flex">
+                  {visible.map((entry, idx) => {
+                    const selected = active?.id === entry.id;
+                    return (
+                      <div
+                        key={entry.id}
+                        id={`${uid}-opt-${entry.id}`}
+                        role="option"
+                        aria-selected={selected}
+                        onClick={() => (selected ? toggleExpanded() : selectIndex(idx))}
+                        style={{ width: `${FRAME_REM}rem` }}
+                        className={
+                          "grid shrink-0 cursor-pointer gap-1 border-r border-line px-2.5 py-1.5 select-none first:border-l " +
+                          "transition-colors duration-(--dur-instant) ease-litt " +
+                          (selected ? "forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]" : "hover:bg-(--block-hover)")
+                        }
+                      >
+                        <span className="font-mono text-caption tabular-nums text-fg-subtle">
+                          {entry.timecode?.slice(0, 7) ?? `#${idx + 1}`}
+                        </span>
+                        <span className={"truncate text-small " + (selected ? "font-title text-fg" : "text-fg-muted")}>{entry.verb}</span>
+                        <span className="flex items-center gap-1.5 text-caption text-fg-muted">
+                          <span
+                            aria-hidden="true"
+                            data-part="light"
+                            className={"inline-block size-1.5 shrink-0 rounded-pill forced-colors:border " + LAMP_TONE[entry.status]}
+                          />
+                          <span className={entry.status === "failed" ? "text-danger" : ""}>{STATUS_WORD[entry.status]}</span>
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
-                <span
-                  className={
-                    "shrink-0 text-caption tabular-nums " +
-                    (selected ? "text-select-ink" : entry.status === "failed" ? "text-danger" : "text-fg-subtle")
-                  }
-                >
-                  {entry.duration ?? STATUS_WORD[entry.status]}
-                </span>
+                <Sprockets />
               </div>
-            );
-          })
-        )}
-      </div>
-
-      {/* Inline receipt pane for the active event */}
-      {expanded && active && (
-        <div className="grid min-w-0 gap-2 border-t border-line pt-2.5">
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <span className="text-caption font-title text-fg">
-              {active.verb} · {STATUS_WORD[active.status]}
-            </span>
-            {active.timecode && (
-              <span className="font-mono text-caption tabular-nums text-fg-subtle">{active.timecode}</span>
             )}
           </div>
-          {active.output && active.output.length > 0 && (
-            <div className="grid min-w-0 gap-1 rounded-control border border-line bg-surface-1 px-2.5 py-2 font-mono text-caption text-fg-muted">
+          {HEAD_MARKS.map((edge) => (
+            <span
+              key={edge}
+              aria-hidden="true"
+              className={"pointer-events-none absolute left-1/2 h-5 w-0.5 -translate-x-1/2 bg-signal forced-colors:bg-[CanvasText] " + edge}
+            />
+          ))}
+        </div>
+      </div>
+
+      {active && (
+        <div className="grid min-w-0 gap-2">
+          <div className="flex min-w-0 items-center justify-between gap-3">
+            <p className="min-w-0 truncate text-small">
+              <span className="font-title">{active.verb}</span>{" "}
+              <span className="font-mono text-caption text-fg-muted">{active.target}</span>
+            </p>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                data-part="key"
+                tabIndex={-1}
+                aria-label="Previous event"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => step(-1)}
+                className={KEY + " " + KEY_TONE.quiet + " w-7 pointer-coarse:w-11"}
+              >
+                <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
+                  <path d="M10 3.5 5.5 8l4.5 4.5" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                data-part="key"
+                tabIndex={-1}
+                aria-label="Next event"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => step(1)}
+                className={KEY + " " + KEY_TONE.quiet + " w-7 pointer-coarse:w-11"}
+              >
+                <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
+                  <path d="M6 3.5 10.5 8 6 12.5" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                data-part="key"
+                aria-expanded={expanded}
+                onClick={toggleExpanded}
+                className={KEY + " " + KEY_TONE.quiet + " min-w-16 px-2.5"}
+              >
+                {expanded ? "Hide" : "Output"}
+              </button>
+            </div>
+          </div>
+          {expanded && active.output && active.output.length > 0 && (
+            <div className="grid min-w-0 gap-1 border-l border-line-strong pl-3 font-mono text-caption text-fg-muted">
               {active.output.map((line, i) => (
                 <div key={i} className="truncate">
                   {line}
@@ -341,78 +384,14 @@ export function EventTape({
             </div>
           )}
           {active.status === "waiting" && (
-            <div className="flex items-center gap-2 pt-0.5">
-              <button
-                type="button"
-                data-part="key"
-                onClick={approveActive}
-                className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control in-[[data-material=device]]:rounded-key bg-fg px-3 text-caption font-title text-canvas select-none pointer-coarse:h-11 transition-transform duration-(--dur-instant) ease-litt active:[transform:translateY(var(--press-depth))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
-              >
+            <div>
+              <button type="button" data-part="key" onClick={approveActive} className={KEY + " " + KEY_TONE.primary + " px-2.5"}>
                 Approve write
               </button>
             </div>
           )}
         </div>
       )}
-
-      {/* Footer hairline: micro-keycaps + compact smoked-LCD status pill */}
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            data-part="key"
-            tabIndex={-1}
-            aria-label="Previous event"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => selectIndex((activeIdx - 1 + visible.length) % Math.max(1, visible.length))}
-            className={MICRO_KEY + " w-7 px-0"}
-          >
-            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
-              <path d="M8 12.5v-9M4.5 7 8 3.5 11.5 7" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            data-part="key"
-            tabIndex={-1}
-            aria-label="Next event"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => selectIndex((activeIdx + 1) % Math.max(1, visible.length))}
-            className={MICRO_KEY + " w-7 px-0"}
-          >
-            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
-              <path d="M8 3.5v9M4.5 9 8 12.5 11.5 9" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            data-part="key"
-            tabIndex={-1}
-            aria-label={expanded ? "Hide output" : "Inspect output"}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={toggleExpanded}
-            className={MICRO_KEY + " min-w-14 px-2.5"}
-          >
-            {expanded ? "hide" : "inspect"}
-          </button>
-        </div>
-
-        <span
-          data-part="lcd"
-          className="inline-flex shrink-0 items-center gap-2 rounded-control bg-field px-2.5 py-1 text-caption tabular-nums text-field-ink shadow-(--lcd-edge) forced-colors:border"
-          style={{ backgroundImage: "var(--lcd)" }}
-        >
-          <span
-            aria-hidden="true"
-            data-part="light"
-            className={
-              "inline-block size-1.5 shrink-0 rounded-pill forced-colors:border " +
-              (waitingCount > 0 ? "bg-accent" : "bg-field-ink/50")
-            }
-          />
-          <span>{lcdSummary}</span>
-        </span>
-      </div>
 
       <span role="status" aria-live="polite" className="sr-only">
         {live}
