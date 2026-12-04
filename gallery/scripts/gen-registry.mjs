@@ -1590,6 +1590,26 @@ const COPY = {
     description: "A frameless Device agent prompt console with removable Geist Mono context file chips, a borderless All Geist multiline input, a recessed 3-key Fast/Balanced/Deep effort well, tactile Dispatch/Stop key, and a smoked-LCD run readout.",
     docs: "Needs data-material=\"device\" on <html>. Import PromptDeck from components/litt/prompt-deck.",
   },
+  "agent-orchestrator": {
+    title: "Agent orchestrator",
+    description: "A frameless Device parent-to-subagent orchestration deck with 1px hairline branches, recessed worker lamps, cobalt keyboard selection, inline Geist Mono handoff notes, tactile Approve/Pause/Resume/Spawn keys, and a smoked-LCD run readout.",
+    docs: "Needs data-material=\"device\" on <html>. Import AgentOrchestrator from components/litt/agent-orchestrator.",
+  },
+  "schedule-deck": {
+    title: "Schedule deck",
+    description: "A frameless Device 7-column calendar and recurring agent cron scheduler with cobalt active day, recessed job lamps, sculpted month-step and Run/Pause keys, and a smoked-LCD next-run countdown.",
+    docs: "Needs data-material=\"device\" on <html>. Import ScheduleDeck from components/litt/schedule-deck.",
+  },
+  "checkpoint-rail": {
+    title: "Checkpoint rail",
+    description: "A frameless Device time-travel snapshot tape and rollback rail with a transform-driven signal-red HEAD needle, cobalt snapshot list, Geist Mono commit delta, and tactile Restore and Fork keys.",
+    docs: "Needs data-material=\"device\" on <html>. Import CheckpointRail from components/litt/checkpoint-rail.",
+  },
+  "memory-bank": {
+    title: "Memory bank",
+    description: "A frameless Device persistent agent memory and workspace rules cartridge list with scope filter tabs, cobalt keyboard selection, recessed review lamps, Confirm/Pin/Mute/Forget/Undo keys, and a smoked-LCD slot count.",
+    docs: "Needs data-material=\"device\" on <html>. Import MemoryBank from components/litt/memory-bank.",
+  },
   "device-agent-workspace": {
     title: "Device agent console",
     description: "A full-bleed Device hardware agent workstation modeled on litterthanlit/components: crisp light-glass FileBrowser with Quick Look, black-bezel CommandMenu (⌘K) with cobalt bar and LCD footer, recessed AgentIndicators well plate, hairline tape timeline, and matte-black click-wheel D-pad.",

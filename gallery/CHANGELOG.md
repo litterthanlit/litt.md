@@ -4,6 +4,15 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-11 · Device Agentic Wave 2: AgentOrchestrator, ScheduleDeck, CheckpointRail & MemoryBank
+
+Expanded Device's agentic suite with four more frameless hardware instruments (`AgentOrchestrator`, `ScheduleDeck`, `CheckpointRail`, and `MemoryBank`), placing all four at the top of `/device`'s 12-piece wall.
+
+- **added** `agent-orchestrator`, `device-agent-orchestrator`: frameless Device parent-to-subagent orchestration deck (`/device/agent-orchestrator`) with 1px hairline branch connectors, recessed lamps, cobalt keyboard selection, inline Geist Mono handoff notes, `Approve handoff` / `Pause` / `Resume` / `+ Spawn` hardware keys, and a smoked-LCD run readout. Needs `data-material="device"` on `<html>`.
+- **added** `schedule-deck`, `device-schedule-deck`: frameless Device 7-column calendar and recurring agent cron scheduler (`/device/schedule-deck`) with cobalt active day, recessed scheduled-job lamps (orange strictly for approval-gated jobs), sculpted month-step and `Run` / `Pause` keys, and a smoked-LCD next-run countdown. Needs `data-material="device"` on `<html>`.
+- **added** `checkpoint-rail`, `device-checkpoint-rail`: frameless Device time-travel snapshot tape and rollback rail (`/device/checkpoint-rail`) with a transform-driven signal-red HEAD needle, cobalt snapshot list, Geist Mono commit delta, and tactile `Restore` and `Fork` hardware keys. Needs `data-material="device"` on `<html>`.
+- **added** `memory-bank`, `device-memory-bank`: frameless Device persistent agent memory and workspace rules cartridge list (`/device/memory-bank`) with scope filter tabs (`All` / `Global` / `Repo` / `Session`), cobalt keyboard selection, `Confirm` / `Pin` / `Mute` / `Forget` / `Undo` hardware keys, and a smoked-LCD slot readout. Needs `data-material="device"` on `<html>`.
+
 ## 2026-12-10 · Device Agentic Kit: PatchGate, ContextMeter, ToolRack & PromptDeck
 
 Expanded Device with four dedicated agentic hardware instruments (`PatchGate`, `ContextMeter`, `ToolRack`, and `PromptDeck`) built on the frameless hairline + recessed-well + smoked-LCD grammar, and removed dead row gaps in `EventTape`.
