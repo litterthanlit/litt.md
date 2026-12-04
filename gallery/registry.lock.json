@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.10",
+  "latest": "2026.12.11",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -37,6 +37,10 @@
     "agent-indicator": {
       "version": "2026.12.08",
       "hash": "d17073ccaf05c1d9"
+    },
+    "agent-orchestrator": {
+      "version": "2026.12.11",
+      "hash": "8a995ec3d143ff5a"
     },
     "agent-run": {
       "version": "2026.11.27",
@@ -146,6 +150,10 @@
       "version": "2026.11.19",
       "hash": "7222ff7d39f40f70"
     },
+    "checkpoint-rail": {
+      "version": "2026.12.11",
+      "hash": "bd16aee16d1430e1"
+    },
     "click-wheel": {
       "version": "2026.12.09",
       "hash": "dcce3d05fcc8e313"
@@ -246,6 +254,10 @@
       "version": "2026.12.08",
       "hash": "d17073ccaf05c1d9"
     },
+    "device-agent-orchestrator": {
+      "version": "2026.12.11",
+      "hash": "8a995ec3d143ff5a"
+    },
     "device-agent-workspace": {
       "version": "2026.12.08",
       "hash": "2b2182302f33782f"
@@ -301,6 +313,10 @@
     "device-checkbox": {
       "version": "2026.11.19",
       "hash": "c760b7b224fe845e"
+    },
+    "device-checkpoint-rail": {
+      "version": "2026.12.11",
+      "hash": "bd16aee16d1430e1"
     },
     "device-click-wheel": {
       "version": "2026.12.09",
@@ -458,6 +474,10 @@
       "version": "2026.11.16",
       "hash": "37d4718106f094ae"
     },
+    "device-memory-bank": {
+      "version": "2026.12.11",
+      "hash": "140c60a5d2905540"
+    },
     "device-menu": {
       "version": "2026.11.19",
       "hash": "561520f972fe5f35"
@@ -541,6 +561,10 @@
     "device-run-list": {
       "version": "2026.11.16",
       "hash": "803190ce5ea8b47d"
+    },
+    "device-schedule-deck": {
+      "version": "2026.12.11",
+      "hash": "ab9c0fde46bc52b8"
     },
     "device-scroll-area": {
       "version": "2026.11.16",
@@ -1457,6 +1481,10 @@
     "media": {
       "version": "2026.11.06",
       "hash": "37d4718106f094ae"
+    },
+    "memory-bank": {
+      "version": "2026.12.11",
+      "hash": "140c60a5d2905540"
     },
     "menu": {
       "version": "2026.11.19",
@@ -2761,6 +2789,10 @@
     "run-list": {
       "version": "2026.11.15",
       "hash": "803190ce5ea8b47d"
+    },
+    "schedule-deck": {
+      "version": "2026.12.11",
+      "hash": "ab9c0fde46bc52b8"
     },
     "scroll-area": {
       "version": "2026.11.06",
