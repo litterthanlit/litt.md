@@ -1610,6 +1610,36 @@ const COPY = {
     description: "A frameless Device persistent agent memory and workspace rules cartridge list with scope filter tabs, cobalt keyboard selection, recessed review lamps, Confirm/Pin/Mute/Forget/Undo keys, and a smoked-LCD slot count.",
     docs: "Needs data-material=\"device\" on <html>. Import MemoryBank from components/litt/memory-bank.",
   },
+  "operator-switcher": {
+    title: "Operator switcher",
+    description: "A frameless Device user, workspace, and agent-account switcher with cobalt keyboard selection, recessed presence lamps, Switch and Lock hardware keys, and a smoked-LCD session readout.",
+    docs: "Needs data-material=\"device\" on <html>. Import OperatorSwitcher from components/litt/operator-switcher.",
+  },
+  "team-roster": {
+    title: "Team roster",
+    description: "A frameless Device workspace user and agent seat directory with All/Humans/Agents/Invited filter tabs, a concentric 3-way Viewer/Member/Admin role well, + Invite and Revoke/Undo keys, and a smoked-LCD seat readout.",
+    docs: "Needs data-material=\"device\" on <html>. Import TeamRoster from components/litt/team-roster.",
+  },
+  "approval-chain": {
+    title: "Approval chain",
+    description: "A frameless Device multi-user sign-off and escalation rail with recessed blocking lamps, cobalt reviewer selection, Sign off/Request change/Reset hardware keys, and a smoked-LCD quorum readout.",
+    docs: "Needs data-material=\"device\" on <html>. Import ApprovalChain from components/litt/approval-chain.",
+  },
+  "api-key-vault": {
+    title: "API key vault",
+    description: "A frameless Device scoped operator and service-agent token vault with masked Geist Mono keys, Reveal/Copy/Rotate/Revoke/Undo and + New key controls, and a smoked-LCD active readout.",
+    docs: "Needs data-material=\"device\" on <html>. Import ApiKeyVault from components/litt/api-key-vault.",
+  },
+  "quota-deck": {
+    title: "Quota deck",
+    description: "A frameless Device per-user and per-agent monthly spend quota instrument with a 20-segment smoked-LCD meter inside a concentric aluminium well, cobalt share highlighting, −/+ cap steppers, and a Hard cap latch.",
+    docs: "Needs data-material=\"device\" on <html>. Import QuotaDeck from components/litt/quota-deck.",
+  },
+  "eval-bench": {
+    title: "Eval bench",
+    description: "A frameless Device agent evaluation and regression bench with All/Failed/Passed filter tabs, a recessed smoked-LCD pass-rate bar, Geist Mono failure traces, and Re-run failed and Reset hardware keys.",
+    docs: "Needs data-material=\"device\" on <html>. Import EvalBench from components/litt/eval-bench.",
+  },
   "device-agent-workspace": {
     title: "Device agent console",
     description: "A full-bleed Device hardware agent workstation modeled on litterthanlit/components: crisp light-glass FileBrowser with Quick Look, black-bezel CommandMenu (⌘K) with cobalt bar and LCD footer, recessed AgentIndicators well plate, hairline tape timeline, and matte-black click-wheel D-pad.",
