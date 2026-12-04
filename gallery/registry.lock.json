@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.11",
+  "latest": "2026.12.12",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -74,9 +74,17 @@
       "version": "2026.12.04",
       "hash": "3b25a343abc72ae1"
     },
+    "api-key-vault": {
+      "version": "2026.12.12",
+      "hash": "4d3bb96c383bfd1c"
+    },
     "app-shell": {
       "version": "2026.11.06",
       "hash": "db759722a42893f7"
+    },
+    "approval-chain": {
+      "version": "2026.12.12",
+      "hash": "a5bc123d6a2d5e16"
     },
     "assistant-status": {
       "version": "2026.11.23",
@@ -262,9 +270,17 @@
       "version": "2026.12.08",
       "hash": "2b2182302f33782f"
     },
+    "device-api-key-vault": {
+      "version": "2026.12.12",
+      "hash": "4d3bb96c383bfd1c"
+    },
     "device-app-shell": {
       "version": "2026.11.16",
       "hash": "db759722a42893f7"
+    },
+    "device-approval-chain": {
+      "version": "2026.12.12",
+      "hash": "a5bc123d6a2d5e16"
     },
     "device-avatar": {
       "version": "2026.11.18",
@@ -382,6 +398,10 @@
       "version": "2026.11.18",
       "hash": "5348914944485c67"
     },
+    "device-eval-bench": {
+      "version": "2026.12.12",
+      "hash": "e1caaba370a9fef5"
+    },
     "device-event-tape": {
       "version": "2026.12.10",
       "hash": "8eedbb3aef8154b6"
@@ -494,6 +514,10 @@
       "version": "2026.12.08",
       "hash": "08c8d4043ece55f6"
     },
+    "device-operator-switcher": {
+      "version": "2026.12.12",
+      "hash": "91e4ea3aef3b5801"
+    },
     "device-option-picker": {
       "version": "2026.11.16",
       "hash": "ba67a4bbfc913a7b"
@@ -533,6 +557,10 @@
     "device-prompt-deck": {
       "version": "2026.12.10",
       "hash": "1685a63c7e3d6791"
+    },
+    "device-quota-deck": {
+      "version": "2026.12.12",
+      "hash": "f42a292c86a7a455"
     },
     "device-rack": {
       "version": "2026.11.21",
@@ -650,6 +678,10 @@
       "version": "2026.11.27",
       "hash": "e605c2e7d43901ab"
     },
+    "device-team-roster": {
+      "version": "2026.12.12",
+      "hash": "f52dbdb9e5dbb568"
+    },
     "device-thinking": {
       "version": "2026.11.18",
       "hash": "9519bceec5f6a586"
@@ -709,6 +741,10 @@
     "env-switch": {
       "version": "2026.11.21",
       "hash": "0a07ceedc0353720"
+    },
+    "eval-bench": {
+      "version": "2026.12.12",
+      "hash": "e1caaba370a9fef5"
     },
     "event-tape": {
       "version": "2026.12.10",
@@ -1501,6 +1537,10 @@
     "number-field": {
       "version": "2026.12.08",
       "hash": "60dbc1762c293cc1"
+    },
+    "operator-switcher": {
+      "version": "2026.12.12",
+      "hash": "91e4ea3aef3b5801"
     },
     "option-picker": {
       "version": "2026.11.19",
@@ -2358,6 +2398,10 @@
       "version": "2026.11.20",
       "hash": "56c4ba87dc4b6e8a"
     },
+    "quota-deck": {
+      "version": "2026.12.12",
+      "hash": "f42a292c86a7a455"
+    },
     "rack-accordion": {
       "version": "2026.11.18",
       "hash": "1e5aae2c79bd5196"
@@ -2905,6 +2949,10 @@
     "team": {
       "version": "2026.11.03",
       "hash": "c2266b62f761178d"
+    },
+    "team-roster": {
+      "version": "2026.12.12",
+      "hash": "f52dbdb9e5dbb568"
     },
     "thinking": {
       "version": "2026.11.18",

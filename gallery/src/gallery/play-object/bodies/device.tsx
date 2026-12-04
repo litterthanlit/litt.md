@@ -535,6 +535,12 @@ const FILE_ROW_OFF = "text-fg-muted data-pointer:bg-[color-mix(in_oklab,var(--fg
     The command menu's tile is a key, its Search trigger (126px tall at 1.5); the panel it opens goes to the screen's
     OverlayRoot, outside the zoom, at its own size. */
 const LIVE_SCALE: Record<string, PartScale> = {
+  "operator-switcher": 1,
+  "team-roster": 1,
+  "approval-chain": 1,
+  "api-key-vault": 1,
+  "quota-deck": 1,
+  "eval-bench": 1,
   "agent-orchestrator": 1,
   "schedule-deck": 1,
   "checkpoint-rail": 1,

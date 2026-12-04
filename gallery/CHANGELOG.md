@@ -4,6 +4,17 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-12 · Device Team, Access & Eval Kit: OperatorSwitcher, TeamRoster, ApprovalChain, ApiKeyVault, QuotaDeck & EvalBench
+
+Expanded Device with six team, access-control, quota, and evaluation hardware instruments (`OperatorSwitcher`, `TeamRoster`, `ApprovalChain`, `ApiKeyVault`, `QuotaDeck`, and `EvalBench`), placing all six at the top of `/device`'s 12-piece wall.
+
+- **added** `operator-switcher`, `device-operator-switcher`: frameless Device user, workspace, and agent-account switcher (`/device/operator-switcher`) with cobalt keyboard selection, monochrome monograms, recessed presence lamps, `Switch` and `Lock` hardware keys, and a smoked-LCD session readout. Needs `data-material="device"` on `<html>`.
+- **added** `team-roster`, `device-team-roster`: frameless Device workspace user and agent seat directory (`/device/team-roster`) with `All` / `Humans` / `Agents` / `Invited` filter tabs, a concentric 3-way `Viewer` / `Member` / `Admin` hardware role well, `+ Invite` and `Revoke` / `Undo` keys, and a smoked-LCD seat counter. Needs `data-material="device"` on `<html>`.
+- **added** `approval-chain`, `device-approval-chain`: frameless Device multi-user sign-off and escalation rail (`/device/approval-chain`) with recessed blocking lamps, cobalt reviewer selection, `Sign off` / `Request change` / `Reset` hardware keys, and a smoked-LCD quorum readout. Needs `data-material="device"` on `<html>`.
+- **added** `api-key-vault`, `device-api-key-vault`: frameless Device scoped operator and service-agent token vault (`/device/api-key-vault`) with masked Geist Mono keys, `Reveal` / `Copy` / `Rotate` / `Revoke` (`Undo`) and `+ New key` hardware controls, and a smoked-LCD active readout. Needs `data-material="device"` on `<html>`.
+- **added** `quota-deck`, `device-quota-deck`: frameless Device per-user and per-agent spend quota instrument (`/device/quota-deck`) with a 20-segment smoked-LCD meter inside a concentric 4px-inset well, cobalt share highlighting, `−` / `+` monthly cap steppers, and a latching `Hard cap` key. Needs `data-material="device"` on `<html>`.
+- **added** `eval-bench`, `device-eval-bench`: frameless Device agent evaluation and regression bench (`/device/eval-bench`) with `All` / `Failed` / `Passed` filter tabs, a recessed smoked-LCD pass-rate bar, Geist Mono failure traces, and `Re-run failed` and `Reset` hardware keys. Needs `data-material="device"` on `<html>`.
+
 ## 2026-12-11 · Device Agentic Wave 2: AgentOrchestrator, ScheduleDeck, CheckpointRail & MemoryBank
 
 Expanded Device's agentic suite with four more frameless hardware instruments (`AgentOrchestrator`, `ScheduleDeck`, `CheckpointRail`, and `MemoryBank`), placing all four at the top of `/device`'s 12-piece wall.
