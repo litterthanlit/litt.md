@@ -120,11 +120,15 @@ const ok = (msg) => console.log(`  ✓ ${msg}`);
 const fail = (msg) => { failures.push(msg); console.log(`  ✗ ${msg}`); };
 const warn = (msg) => { warnings.push(msg); console.log(`  ! ${msg}`); };
 
+const listDocs = (dir) => {
+  const full = path.join(skillDir, dir);
+  return fs.existsSync(full) ? fs.readdirSync(full).filter((f) => f.endsWith(".md")).map((f) => `${dir}/${f}`) : [];
+};
 const ruleDocs = [
-  "SKILL.md", "taste/profile.md", "taste/litt-principles.md",
-  ...fs.readdirSync(path.join(skillDir, "workflows")).map((f) => `workflows/${f}`),
-  ...fs.readdirSync(path.join(skillDir, "system")).map((f) => `system/${f}`),
-].filter((f) => f.endsWith(".md"));
+  ...["SKILL.md", "taste/profile.md", "taste/litt-principles.md"].filter((f) => fs.existsSync(path.join(skillDir, f))),
+  ...listDocs("workflows"),
+  ...listDocs("system"),
+];
 
 // 1. Links ---------------------------------------------------------------
 console.log("Links");
@@ -720,19 +724,33 @@ motionFails.length ? motionFails.forEach(fail) : ok(`instant ${durTokens.get("--
 
 // 10. Frontmatter ---------------------------------------------------------
 console.log("SKILL.md frontmatter");
-const fm = read("SKILL.md").match(/^---\n([\s\S]*?)\n---/);
-if (!fm) fail("SKILL.md has no frontmatter");
-else {
-  const name = (fm[1].match(/^name:\s*(.+)$/m) || [])[1]?.trim();
-  const desc = (fm[1].match(/^description:\s*(.+)$/m) || [])[1]?.trim() || "";
-  const keys = [...fm[1].matchAll(/^([\w-]+):/gm)].map((m) => m[1]);
+const skillsRoot = path.resolve(skillDir, "..");
+const skillFiles = fs.existsSync(skillsRoot)
+  ? fs.readdirSync(skillsRoot, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && fs.existsSync(path.join(skillsRoot, d.name, "SKILL.md")))
+      .map((d) => ({ rel: `${d.name}/SKILL.md`, abs: path.join(skillsRoot, d.name, "SKILL.md") }))
+  : [];
+if (!skillFiles.length) {
+  ok("skipped (no SKILL.md present)");
+} else {
   const allowed = ["name", "description", "license", "allowed-tools", "metadata", "compatibility"];
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name || "") || name.length > 64) fail(`name "${name}" must be kebab-case, at most 64 characters`);
-  if (desc.length > 1024) fail(`description is ${desc.length} characters (max 1024)`);
-  if (/[<>]/.test(desc)) fail("description contains angle brackets");
-  const extra = keys.filter((k) => !allowed.includes(k));
-  if (extra.length) fail(`frontmatter keys not allowed on claude.ai: ${extra.join(", ")}`);
-  if (!failures.some((f) => f.startsWith("name") || f.startsWith("description") || f.startsWith("frontmatter"))) ok(`name "${name}", description ${desc.length}/1024 characters`);
+  const fmOk = [];
+  for (const s of skillFiles) {
+    const raw = fs.readFileSync(s.abs, "utf8");
+    const fm = raw.match(/^---\n([\s\S]*?)\n---/);
+    if (!fm) { fail(`${s.rel} has no frontmatter`); continue; }
+    const name = (fm[1].match(/^name:\s*(.+)$/m) || [])[1]?.trim();
+    const desc = (fm[1].match(/^description:\s*(.+)$/m) || [])[1]?.trim() || "";
+    const keys = [...fm[1].matchAll(/^([\w-]+):/gm)].map((m) => m[1]);
+    let bad = false;
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name || "") || name.length > 64) { fail(`${s.rel} name "${name}" must be kebab-case, at most 64 characters`); bad = true; }
+    if (desc.length > 1024) { fail(`${s.rel} description is ${desc.length} characters (max 1024)`); bad = true; }
+    if (/[<>]/.test(desc)) { fail(`${s.rel} description contains angle brackets`); bad = true; }
+    const extra = keys.filter((k) => !allowed.includes(k));
+    if (extra.length) { fail(`${s.rel} frontmatter keys not allowed on claude.ai: ${extra.join(", ")}`); bad = true; }
+    if (!bad) fmOk.push(`name "${name}" (${desc.length}/1024)`);
+  }
+  if (fmOk.length === skillFiles.length) ok(fmOk.join("; "));
 }
 
 // 11. Flat ----------------------------------------------------------------
@@ -1182,6 +1200,32 @@ console.log("Sound (Device's voice)");
     }
   }
   soundFails.length ? soundFails.forEach(fail) : ok(`sound: ${voices.size} voices in Device's block, each a pitch in Hz, a length at most ${SOUND_LENGTH_MAX}ms and a level at most ${SOUND_LEVEL_MAX} dBFS`);
+}
+
+// 18. Retired P# rule IDs -------------------------------------------------
+console.log("Retired rule IDs (R# only)");
+{
+  const repoRoot = path.resolve(skillDir, "../..");
+  const docsToScan = [
+    ...ruleDocs.map((d) => ({ label: d, abs: path.join(skillDir, d) })),
+    ...["README.md", ".claude/CLAUDE.md"]
+      .filter((f) => fs.existsSync(path.join(repoRoot, f)))
+      .map((f) => ({ label: f, abs: path.join(repoRoot, f) })),
+    ...skillFiles
+      .filter((s) => path.resolve(s.abs) !== path.resolve(path.join(skillDir, "SKILL.md")))
+      .map((s) => ({ label: `skills/${s.rel}`, abs: s.abs })),
+  ];
+  const retiredFails = [];
+  for (const { label, abs } of docsToScan) {
+    let text = fs.readFileSync(abs, "utf8");
+    if (label === "taste/profile.md") text = text.split(/\n## Changelog\b/)[0];
+    const lines = text.split("\n");
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].match(/\bP(?:#|\d+\b)/g);
+      if (m) retiredFails.push(`${label}:${i + 1} uses retired rule ID ${m.join(", ")} (use R#)`);
+    }
+  }
+  retiredFails.length ? retiredFails.forEach(fail) : ok(`no retired P# rule IDs in ${docsToScan.length} active doc(s)`);
 }
 
 console.log(failures.length ? `\n${failures.length} check(s) failed.` : `\nAll checks passed${warnings.length ? ` (${warnings.length} warning(s))` : ""}.`);

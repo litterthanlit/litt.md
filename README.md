@@ -12,7 +12,7 @@ Open [`skills/litt-md/assets/specimen.html`](skills/litt-md/assets/specimen.html
 skills/litt-md/
 ├── SKILL.md            router: which files to read for build / critique / check / interview / audit / log / distill
 ├── taste/              YOURS: changes as your taste develops
-│   ├── profile.md      P# rules with checks, dos and don'ts, open questions, changelog
+│   ├── profile.md      R# rules with checks, dos and don'ts, open questions, changelog
 │   ├── litt-principles.md  the reasons behind the rules: what every world shares, each world's own, what a body keeps
 │   ├── journal.md      append-only log of reactions
 │   └── inspirations.md audited references: Steal / Reject
@@ -107,7 +107,7 @@ The components are a shadcn registry, so shadcn's own MCP server can search them
 1. **React.** Every "love this" or "too much glow" becomes one dated journal entry.
 2. **Interview.** Sessions turn open questions into checkable rules.
 3. **Audit.** Measured references and your own work feed `inspirations.md`. If an audit contradicts a rule, it becomes a question for you; it never changes the rule silently.
-4. **Distill.** Three or more consistent reactions become a new `P#` rule. You approve it, and the profile's version and provenance line go up.
+4. **Distill.** Three or more consistent reactions become a new `R#` rule. You approve it, and the profile's version and provenance line go up.
 5. **Propagate.** A changed value goes into `tokens.css` first, then the specimen and docs. `check.mjs` keeps them honest.
 
 ## Develop

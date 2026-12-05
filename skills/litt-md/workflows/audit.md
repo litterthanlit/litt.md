@@ -24,7 +24,7 @@ Nick's own work is weighted higher than references: it shows what Nick actually 
    - shadows (glows or drop shadows?);
    - transition durations and easing;
    - Framer `--token-*` variables if present.
-4. **Judge against the profile.** For each notable pattern decide **Steal** (it supports or extends a rule; link P# or mark "new"), **Reject** (it breaks a rule or decision; say which), or **Question** (it challenges a decision in a way worth asking Nick about).
+4. **Judge against the profile.** For each notable pattern decide **Steal** (it supports or extends a rule; link R# or mark "new"), **Reject** (it breaks a rule or decision; say which), or **Question** (it challenges a decision in a way worth asking Nick about).
 5. **Write the entry** in `taste/inspirations.md`, under "Audited references", newest first, using the template at the top of that file. A measured entry replaces any `secondhand` seed for the same site: keep the seed's Steal/Reject only where the measurement confirms it.
 6. **Journal.** Add one journal entry per meaningful pattern (`source: audit:<slug>` or `own-work:<slug>`) with a rule candidate where there is one. Follow `workflows/evolve.md`.
 7. **Contradictions become questions.** If a reference Nick loves (or Nick's own work) contradicts a fixed decision, don't change the decision. Add a `Q#` to the profile and ask Nick at the end of the audit.
@@ -34,7 +34,7 @@ Nick's own work is weighted higher than references: it shows what Nick actually 
 ## Audit: <name>
 **In one line:** <what makes it work>
 **Measured:** <3–5 key numbers>
-**Steal:** <2–3 items, with P# links>
+**Steal:** <2–3 items, with R# links>
 **Reject:** <1–2 items and why>
 **Questions for you:** <this-or-that questions raised by contradictions>
 ```

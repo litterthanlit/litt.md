@@ -34,7 +34,7 @@ Run this when Nick reacts to anything visual: "love this", "too heavy", "more li
    - `rule candidate` is a checkable sentence, or `-`.
    - `status` starts as `open`.
    - `source` is one of `chat`, `critique`, `interview`, `audit:<slug>`, `own-work:<slug>`.
-2. Before writing, check whether this reaction contradicts a P# rule. If it does, say so and ask whether it is an exception or the rule is changing. Record the answer.
+2. Before writing, check whether this reaction contradicts an R# rule. If it does, say so and ask whether it is an exception or the rule is changing. Record the answer.
 3. Confirm in one line: "Logged: motion · dislike springy hovers (3rd similar entry, ready to distill)."
 
 ## 3. Distill
@@ -43,9 +43,9 @@ Run this when Nick asks ("distill the journal", "update my rules"), or offer it 
 
 1. Group the `open` entries by `area`, then by direction.
 2. **Promote** a group of three or more consistent entries (with no unresolved contradiction) to a rule:
-   - Give it the next free `P#`, a short title, one sentence of rule, and a **Check** line.
+   - Give it the next free `R#`, a short title, one sentence of rule, and a **Check** line.
    - Add it to "Signature rules" in `taste/profile.md`, or to "Do / Don't" if it's narrower.
-   - Set those entries' status to `→ P#`. This is the one allowed edit to old journal lines, and it changes only the status field.
+   - Set those entries' status to `→ R#`. This is the one allowed edit to old journal lines, and it changes only the status field.
 3. **Contradictions** (entries pulling in opposite directions) become a `Q#` in "Open questions", and their entries get `→ Q#`.
 4. **Changed rules:** if new evidence overturns an existing rule, rewrite it and note the change in the profile's Changelog with the entries that caused it.
 5. **Provenance:** update the line at the top of `profile.md`, bumping the minor version and recounting:

@@ -18,7 +18,7 @@ Use this when Nick wants to work on their taste ("interview me", "let's refine t
 
 Follow `workflows/evolve.md` (the write-back protocol). In short:
 1. Every answer becomes one journal entry: `verdict: chose X over Y`, `why` in Nick's words, `source: interview`.
-2. An answer that **settles an open question** moves into the profile right away, as a new rule `P#` with a **Check** line or as a row in Fixed decisions. Then delete the `Q#` and set the entry's status to `→ P#` or `→ decision`.
+2. An answer that **settles an open question** moves into the profile right away, as a new rule `R#` with a **Check** line or as a row in Fixed decisions. Then delete the `Q#` and set the entry's status to `→ R#` or `→ decision`.
 3. An answer that **contradicts an existing rule** doesn't overwrite it silently. Ask: "This conflicts with R3 (glass is earned). Update the rule, or is this an exception?" Then record what Nick decides.
 4. Answers that are **preferences, not yet rules**, stay `open` in the journal until distill finds three consistent entries.
 
@@ -67,7 +67,7 @@ Use these as starting points. Adapt the previews to Nick's current work.
 ## Closing a session
 
 End with a three-line summary for Nick:
-- **New rules:** P# titles added or changed
+- **New rules:** R# titles added or changed
 - **Settled:** Q# closed
 - **Still open:** what to ask next time
 

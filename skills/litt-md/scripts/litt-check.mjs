@@ -153,6 +153,7 @@ function score(dirs) {
   });
   const root = roots.length === 1 && fs.statSync(roots[0]).isDirectory() ? roots[0] : process.cwd();
   const files = [...new Set(roots.flatMap((p) => (fs.statSync(p).isDirectory() ? walk(p) : [p])))];
+  if (!files.length) throw new UsageError(`no UI files found in ${dirs.join(", ")}`);
   const own = files.filter((f) => !isLitt(f));
   const rel = (f) => path.relative(root, f).split(path.sep).join("/");
   /* The files that style anything: a stylesheet, or code with a class list or a style. A file of helpers has no
@@ -320,9 +321,16 @@ function selfTest() {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 
-  /* The gate. */
+  /* The gate and empty directories. */
   const gate = (min) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--json", "--min", String(min), path.join(fixtures, "host-dirty.tsx")], { encoding: "utf8" }).status;
   expect(gate(0) === 0 && gate(99) === 1, "--min exits 0 at or over the score and 1 under it");
+  const emptyTmp = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || "/tmp"), "litt-check-empty-"));
+  try {
+    const emptyRes = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--min", "90", emptyTmp], { encoding: "utf8" });
+    expect(emptyRes.status === 2, "an empty directory with zero UI files exits 2 instead of scoring 100");
+  } finally {
+    fs.rmSync(emptyTmp, { recursive: true, force: true });
+  }
 
   console.log(problems.length ? `\nlitt check self-test: ${problems.length} problem(s).` : "\nlitt check self-test: the scorer agrees with the lint fixtures.");
   return problems.length ? 1 : 0;

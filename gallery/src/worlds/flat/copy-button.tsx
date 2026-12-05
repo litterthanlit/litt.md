@@ -45,6 +45,7 @@ export function CopyButtonFlatBody({ label, shown, state, onPress, className }: 
   const line = state === "idle" ? "command" : state;
   return (
     <span
+      data-body="flat"
       className={
         "inline-flex h-13 w-full max-w-md min-w-0 items-center gap-3 rounded-pill bg-surface-1 ps-6 pe-2 text-fg select-none forced-colors:border sm:h-15 " +
         className
