@@ -202,6 +202,11 @@ export function checkSetsIntegrity(takesTsSrc, parsedPages) {
   if (!sets.length) return ["takes.ts: SET has no world entries"];
 
   for (const [world, ids] of sets) {
+    if (world === "flat") {
+      if (ids.length < 12 || ids.length > 36) fails.push(`SET.flat: expected 12..36 curated studies, got ${ids.length}`);
+    } else if (ids.length !== 12) {
+      fails.push(`SET.${world}: expected 12 parts, got ${ids.length}`);
+    }
     if (new Set(ids).size !== ids.length) fails.push(`SET.${world}: contains duplicate component ids`);
     for (const id of ids) {
       const p = parsedPages.get(id);
@@ -213,6 +218,56 @@ export function checkSetsIntegrity(takesTsSrc, parsedPages) {
         fails.push(`SET.${world}: "${id}" restricts worlds to [${p.worlds.join(", ")}]`);
       }
     }
+  }
+  return fails;
+}
+
+export function checkPlainNoBoxChrome(plainFiles) {
+  const fails = [];
+  const boxRe = /(?<![:\w-])border(?![-\w])/;
+  const surfaceRe = /(?<![:\w-])(bg-surface-[123]|shadow-(?:float|modal|glow|tooltip)|backdrop-blur|litt-(?:raised|glass|paper))(?![-\w])/;
+  for (const { file, src } of plainFiles) {
+    src.split("\n").forEach((line, i) => {
+      if (/^\s*(?:\/\*|\*|\/\/)/.test(line) || line.includes("litt-allow")) return;
+      if (boxRe.test(line)) fails.push(`${file}:${i + 1}: Plain uses standalone 4-sided "border" box; use directional rules (border-t / border-y)`);
+      const m = surfaceRe.exec(line);
+      if (m) fails.push(`${file}:${i + 1}: Plain uses "${m[1]}"; Plain has no elevated or blurred surface chrome`);
+    });
+  }
+  return fails;
+}
+
+export function checkClassNameConcatSafety(files) {
+  const fails = [];
+  for (const { file, src } of files) {
+    const codeLines = src.split("\n").filter((l) => !/^\s*(?:\/\*|\*|\/\/)/.test(l) && !l.includes("litt-allow"));
+    const code = codeLines.join("\n");
+    const hasOptional = /\bclassName\?\s*:\s*string/.test(code);
+    const hasRawConcat = /(?:\+\s*className\b|\$\{\s*className\s*\})/.test(code);
+    const hasDefault = /\bclassName\s*=\s*["'`]/.test(code);
+    const hasGuard = /\bclassName\s*(?:\?\?|&&|\?(?!\s*:))|\bcn\(/.test(code);
+    if (hasOptional && hasRawConcat && !hasDefault && !hasGuard) {
+      fails.push(`${file}: optional className?: string concatenated without = "" default or guard`);
+    }
+    codeLines.forEach((line) => {
+      if (/["'][^"']*[^\s"']["']\s*\+\s*className\b/.test(line)) {
+        fails.push(`${file}: string literal concatenated with className without trailing whitespace`);
+      }
+    });
+  }
+  return fails;
+}
+
+export function checkDeviceAccentDiscipline(deviceFiles) {
+  const fails = [];
+  const accentRe = /\b(?:text-accent|fill-accent|stroke-accent|border-accent)\b|bg-\[var\(--accent\)\]|background(?:Color)?\s*:\s*["']var\(--accent\)["']/;
+  for (const { file, src } of deviceFiles) {
+    src.split("\n").forEach((line, i) => {
+      if (/^\s*(?:\/\*|\*|\/\/)/.test(line) || line.includes("litt-allow")) return;
+      if (accentRe.test(line)) {
+        fails.push(`${file}:${i + 1}: Device restricts orange --accent strictly to indicator lamps (data-part="light")`);
+      }
+    });
   }
   return fails;
 }
@@ -364,6 +419,24 @@ function readRealInputs() {
 function runAll() {
   const d = readRealInputs();
   const pageResult = checkPageMetadata(d.pageFiles, d.reservedIds, d.ownPagesObj);
+  const plainFiles = [
+    ...d.worldFiles.filter((w) => w.world === "plain"),
+    ...d.componentFiles.filter((c) => {
+      const p = pageResult.parsedPages.get(c.part);
+      return p?.worlds?.length === 1 && p.worlds[0] === "plain";
+    }),
+  ];
+  const deviceFiles = [
+    ...new Map(
+      [
+        ...d.worldFiles.filter((w) => w.world === "device"),
+        ...d.componentFiles.filter((c) => {
+          const p = pageResult.parsedPages.get(c.part);
+          return (p?.worlds?.length === 1 && p.worlds[0] === "device") || /data-body=["']device["']/.test(c.src);
+        }),
+      ].map((x) => [x.file, x]),
+    ).values(),
+  ];
   const checks = [
     ["plugin root layout", checkPluginLayout({ rootEntries: d.rootEntries, hasClaudeMd: d.hasClaudeMd, hasEvals: d.hasEvals })],
     ["vercel config parity", checkVercelParity(d.rootVercel, d.galleryVercel)],
@@ -373,6 +446,9 @@ function runAll() {
     ["page metadata & routing contract", pageResult.fails],
     ["SET integrity", checkSetsIntegrity(d.takesTsSrc, pageResult.parsedPages)],
     ["world bodies & boundaries", checkWorldBodiesAndBoundaries({ componentFiles: d.componentFiles, worldFiles: d.worldFiles })],
+    ["Plain no-box chrome", checkPlainNoBoxChrome(plainFiles)],
+    ["className concat safety", checkClassNameConcatSafety([...d.componentFiles, ...d.worldFiles])],
+    ["Device non-lamp accent discipline", checkDeviceAccentDiscipline(deviceFiles)],
     ["single react-focus-scope version", checkSingleFocusScopeVersion(d.lockJson)],
     ["motion module cycle guard", checkMotionCycleGuard(d.motionIndexSrc)],
     ["eval task schemas", checkEvalTasks(d.evalTasks)],
@@ -385,10 +461,13 @@ function runAll() {
       console.log(`  ✓ ${label}`);
     }
   }
-  return failures;
+  return { failures, count: checks.length };
 }
 
 function runSelfTest() {
+  const ids13 = Array.from({ length: 13 }, (_, i) => `p${i}`);
+  const samplePages = new Map(ids13.map((id) => [id, { id, group: "Controls", world: null, worlds: null }]));
+  const fmtList = (arr) => arr.map((id) => `"${id}"`).join(", ");
   const tests = [
     ["forbidden root entry", checkPluginLayout({ rootEntries: ["CLAUDE.md", "bin"], hasClaudeMd: true, hasEvals: true }).length === 2],
     ["vercel header drift", checkVercelParity({ installCommand: "npm ci --prefix gallery", buildCommand: "npm run verify --prefix gallery", outputDirectory: "gallery/dist", headers: [] }, { installCommand: "npm ci", buildCommand: "npm run verify", outputDirectory: "dist", headers: [{ source: "/x" }] }).length === 1],
@@ -396,8 +475,28 @@ function runSelfTest() {
     ["SOUND_LIMITS drift", checkSoundLimitsParity("SOUND_LIMITS = { level: -10, length: 120 }", "SOUND_LEVEL_MAX = -12, SOUND_LENGTH_MAX = 120").length === 1],
     ["OWN_PAGES drift", checkOwnPagesParity('const OWN_PAGES = { device: ["sound"] };', 'export const OWN_PAGES = { device: ["sound", "extra"] };').length === 1],
     ["reserved id & non-playground tune", checkPageMetadata([{ filename: "99-about.tsx", src: 'export const meta = {\n  id: "about",\n  tune: true,\n};\nexport const study = {};' }], ["about"], { device: ["sound"] }).fails.length === 3],
-    ["SET invalid part", checkSetsIntegrity('const SET = {\n  device: ["nonexistent"],\n};', new Map()).length === 1],
+    ["SET invalid part", checkSetsIntegrity(`const SET = {\n  device: [${fmtList([...ids13.slice(0, 11), "nonexistent"])}],\n};`, samplePages).length === 1],
+    ["SET wrong world count", checkSetsIntegrity(`const SET = {\n  device: [${fmtList(ids13)}],\n  flat: [${fmtList(ids13.slice(0, 11))}],\n};`, samplePages).length === 2],
     ["world body boundary & missing data-body", checkWorldBodiesAndBoundaries({ componentFiles: [{ part: "btn", file: "src/components/btn.tsx", src: 'import "@/gallery/kit";' }], worldFiles: [{ world: "flat", part: "btn", file: "src/worlds/flat/btn.tsx", src: "<button />" }] }).length === 3],
+    [
+      "Plain 4-sided box / surface chrome",
+      checkPlainNoBoxChrome([{ file: "bad.tsx", src: '<div className="border border-line-control bg-surface-1 p-4" />' }]).length === 2 &&
+        checkPlainNoBoxChrome([{ file: "good.tsx", src: '<div className="border-y border-line-control forced-colors:border" />' }]).length === 0,
+    ],
+    [
+      "unguarded className concat",
+      checkClassNameConcatSafety([
+        { file: "bad.tsx", src: 'type P = { className?: string };\nexport function B({ className }: P) { return <div className={"rounded-none" + className} />; }' },
+        { file: "good.tsx", src: 'type P = { className?: string };\nexport function B({ className = "" }: P) { return <div className={"rounded-none " + className} />; }' },
+      ]).length === 2,
+    ],
+    [
+      "Device accent outside lamp",
+      checkDeviceAccentDiscipline([
+        { file: "src/worlds/device/bad.tsx", src: '<span className="bg-[var(--accent)]" />\n<span className="text-accent" />' },
+        { file: "src/worlds/device/good.tsx", src: '<span data-part="light" className="bg-accent" />' },
+      ]).length === 2,
+    ],
     ["duplicate focus-scope", checkSingleFocusScopeVersion({ packages: { "a/@radix-ui/react-focus-scope": { version: "1.1.0" }, "b/@radix-ui/react-focus-scope": { version: "1.2.0" } } }).length === 1],
     ["motion ./drag re-export", checkMotionCycleGuard('export * from "./drag";').length === 1],
     ["eval task wait < max(frames)", checkEvalTasks([{ file: "bad/task.json", data: { name: "x", app: "vite", prompt: "hi", expect: { items: [] }, shots: [{ name: "a", frames: [100, 200], wait: 150 }], look: "ok" } }]).length === 1],
@@ -407,18 +506,18 @@ function runSelfTest() {
     console.log(`  ${ok ? "✓" : "✗"} self-test: ${name}`);
     if (!ok) bad++;
   }
-  return bad;
+  return { bad, count: tests.length };
 }
 
 if (process.argv.includes("--self-test")) {
-  const bad = runSelfTest();
+  const { bad, count } = runSelfTest();
   if (bad) process.exit(1);
-  console.log("invariants self-test: all 11 fault injections caught.");
+  console.log(`invariants self-test: all ${count} fault injections caught.`);
 } else {
-  const failures = runAll();
+  const { failures, count } = runAll();
   if (failures.length) {
     console.error(`\ninvariants: ${failures.length} failure(s).`);
     process.exit(1);
   }
-  console.log("invariants: all 11 checks passed.");
+  console.log(`invariants: all ${count} checks passed.`);
 }
