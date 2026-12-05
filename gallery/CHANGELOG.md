@@ -4,6 +4,12 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-12 · Mechanical invariants and Flat data-body
+
+Added `data-body="flat"` markers to the remaining Flat world body roots and wired repository-level invariant checks into `verify`.
+
+- **fixed** `copy-button`, `flat-copy-button`, `step-sequencer`, `flat-step-sequencer`, `tape-progress`, `flat-tape-progress`: mark Flat body roots with `data-body="flat"`.
+
 ## 2026-12-11 · Device Agentic Wave 2: AgentOrchestrator, ScheduleDeck, CheckpointRail & MemoryBank
 
 Expanded Device's agentic suite with four more frameless hardware instruments (`AgentOrchestrator`, `ScheduleDeck`, `CheckpointRail`, and `MemoryBank`), placing all four at the top of `/device`'s 12-piece wall.
