@@ -193,7 +193,7 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
   const template = { gridTemplateColumns: `minmax(3.2em, 4em) repeat(${cols.length}, minmax(0, 1fr))` };
 
   return (
-    <div ref={root} role="group" aria-label={typeof title === "string" ? title : "Step sequencer"} className={"w-full max-w-xl min-w-0 " + className}>
+    <div ref={root} data-body="flat" role="group" aria-label={typeof title === "string" ? title : "Step sequencer"} className={"w-full max-w-xl min-w-0 " + className}>
       <div className="litt-paper grid gap-3 rounded-surface bg-surface-1 p-4 text-fg select-none forced-colors:border sm:p-5">
         <div className="flex items-center gap-2">
           <div

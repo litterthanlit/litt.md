@@ -37,6 +37,7 @@ const args = process.argv.slice(2);
 const get = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const dist = path.resolve(get("dist", "dist"));
 const only = (get("only", "") || "").split(",").filter(Boolean);
+const buttonsRoute = get("buttons", "");
 const selfTest = args.includes("--self-test");
 
 const roots = [process.env.A11Y_TOOLS, path.join(here, ".."), "/opt/node22/lib"].filter(Boolean);
@@ -249,7 +250,44 @@ const SCENARIOS = {
   "cls-button": cls("button"),
   "cls-table": cls("table"),
 };
-const names = Object.keys(SCENARIOS).filter((n) => !only.length || only.includes(n));
+
+function buttonsScenario(route) {
+  return {
+    context: DESKTOP,
+    async run(pg) {
+      await open(pg, route);
+      const stage = pg.locator('main [data-stage], main section [role="tabpanel"], main section');
+      const root = (await stage.count()) ? stage.first() : pg.locator("main");
+      const buttons = root.locator('button:not([role="tab"])');
+      const count = Math.min(8, await buttons.count());
+      if (!count) return `#${route}: no buttons found`;
+      let tested = 0;
+      for (let i = 0; i < count; i++) {
+        if (i >= (await buttons.count())) break;
+        const btn = buttons.nth(i);
+        const ready = await btn.evaluate((el) => !el.disabled && el.getClientRects().length > 0 && !el.closest("[hidden],[inert]"));
+        if (!ready) continue;
+        const label = await btn.evaluate((el) => (el.textContent || el.getAttribute("aria-label") || "button").trim().slice(0, 32));
+        tested++;
+        await btn.focus();
+        await pg.keyboard.press("Enter");
+        await pg.waitForTimeout(150);
+        const dropped = await pg.evaluate(() => !document.activeElement || document.activeElement === document.body);
+        if (dropped) return `#${route}: Enter on "${label}" dropped focus to the body`;
+      }
+      return tested ? "" : `#${route}: no visible enabled buttons found`;
+    },
+    broken: () => {
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest?.("main button");
+        if (btn) setTimeout(() => { btn.disabled = true; }, 20);
+      }, true);
+    },
+  };
+}
+
+if (buttonsRoute) SCENARIOS[`buttons:${buttonsRoute}`] = buttonsScenario(buttonsRoute);
+const names = buttonsRoute ? [`buttons:${buttonsRoute}`] : Object.keys(SCENARIOS).filter((n) => !only.length || only.includes(n));
 if (!names.length) { console.error("No scenarios matched."); process.exit(1); }
 
 const browser = await chromium.launch();

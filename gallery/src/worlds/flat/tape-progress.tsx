@@ -74,7 +74,7 @@ export function TapeProgressFlatBody({ label, value, max = 100, valueText, statu
   }, [share, reduced]);
 
   return (
-    <div className={"litt-paper grid w-full max-w-sm min-w-0 gap-4 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border " + className}>
+    <div data-body="flat" className={"litt-paper grid w-full max-w-sm min-w-0 gap-4 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border " + className}>
       <div className={hideLabel ? "sr-only" : "flex min-w-0 items-baseline justify-between gap-4"}>
         <span className="grid min-w-0 gap-0.5">
           <span id={labelId} className="truncate text-body font-label">

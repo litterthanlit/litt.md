@@ -4,12 +4,16 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
-## 2026-12-12 · Device: MemoryBank and EventTape get their own shapes
+## 2026-12-12 · Device: MemoryBank and EventTape get their own shapes; mechanical invariants and Flat data-body
 
 MemoryBank and EventTape no longer share the list-and-blue-bar template with the rest of Device's agent parts. Props are unchanged.
 
 - **changed** `memory-bank`, `device-memory-bank`: redrawn as a bank of cartridges. A recessed well holds one position per unit of `capacity`; a stored memory is a cartridge standing in its slot with its slot number, lamp, rule and scope, and a free position is an empty slot, so how full the bank is shows at a glance. The selected cartridge wears the selection outline and its whole rule and keys sit under the well. Scope filters are a recessed well of keys and dim the cartridges outside the scope instead of hiding them. The LCD slot readout is gone: the slots are the readout.
 - **changed** `event-tape`, `device-event-tape`: redrawn as a strip of tape. Events are frames between sprocket holes, read left to right, and the strip runs past a fixed red read head; the frame under it is the selected one, and its command, output and gate wait under the deck. Left and Right step the tape (Up and Down still do), and the strip moves only for a hand, never under reduced motion. Filters are a recessed well of keys, and the LCD status pill is gone.
+
+Added `data-body="flat"` markers to the remaining Flat world body roots and wired repository-level invariant checks into `verify`.
+
+- **fixed** `copy-button`, `flat-copy-button`, `step-sequencer`, `flat-step-sequencer`, `tape-progress`, `flat-tape-progress`: mark Flat body roots with `data-body="flat"`.
 
 ## 2026-12-11 · Device Agentic Wave 2: AgentOrchestrator, ScheduleDeck, CheckpointRail & MemoryBank
 

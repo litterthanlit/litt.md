@@ -4,6 +4,8 @@ import { lookSearch } from "./look";
 import { inWorld, pages } from "./registry";
 
 const WORLDS = ["press", "flat", "device", "plain", "rack", "heat"];
+export const RESERVED_PAGE_IDS = ["components", "about", "take"] as const;
+export type ReservedPageId = (typeof RESERVED_PAGE_IDS)[number];
 const STATIC_PREFIXES = ["/assets/", "/r/", "/docs/", "/plates/"];
 const STATIC_EXT = /\.(?:json|md|txt|jpg|jpeg|png|webp|svg|ico|js|mjs|css|woff2?)$/i;
 export const NAV_EVENT = "litt:navigate";

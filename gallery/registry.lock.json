@@ -211,8 +211,8 @@
       "hash": "f390ca158932d5c7"
     },
     "copy-button": {
-      "version": "2026.11.27",
-      "hash": "52195a872c7e775f"
+      "version": "2026.12.12",
+      "hash": "4b416ada83fec750"
     },
     "curve-editor": {
       "version": "2026.11.18",
@@ -803,8 +803,8 @@
       "hash": "f30961de58ed75c3"
     },
     "flat-copy-button": {
-      "version": "2026.11.27",
-      "hash": "e34315246ceeefda"
+      "version": "2026.12.12",
+      "hash": "3a8dc4f48db7238f"
     },
     "flat-dialog": {
       "version": "2026.11.16",
@@ -919,8 +919,8 @@
       "hash": "3f89b9d02dd4837a"
     },
     "flat-step-sequencer": {
-      "version": "2026.11.27",
-      "hash": "3e776ea1930090cd"
+      "version": "2026.12.12",
+      "hash": "a786108cfa2ecf5a"
     },
     "flat-streak": {
       "version": "2026.11.23",
@@ -939,8 +939,8 @@
       "hash": "ccb00afcbf2dec4b"
     },
     "flat-tape-progress": {
-      "version": "2026.11.27",
-      "hash": "4708953b7af46d4e"
+      "version": "2026.12.12",
+      "hash": "23e1f358cd1b77e0"
     },
     "flat-ticker": {
       "version": "2026.11.27",
@@ -2863,8 +2863,8 @@
       "hash": "e936fa049ab202dd"
     },
     "step-sequencer": {
-      "version": "2026.11.27",
-      "hash": "c102388dc80276bd"
+      "version": "2026.12.12",
+      "hash": "97a3f25a84ae69f2"
     },
     "steps": {
       "version": "2026.11.06",
@@ -2899,8 +2899,8 @@
       "hash": "1e9183b7d271bf08"
     },
     "tape-progress": {
-      "version": "2026.11.27",
-      "hash": "4b7db33b1dd495f2"
+      "version": "2026.12.12",
+      "hash": "f76d0ba3a799a311"
     },
     "team": {
       "version": "2026.11.03",
