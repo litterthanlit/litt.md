@@ -4,6 +4,14 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-13 · Device: two finishes, Screen and Silver
+
+Device now has two finishes. Screen is the white face it wears today. Silver, `data-finish="silver"` on `<html>`, sets Device's parts in the components repo's player body: a bead-blasted plate with its grain, wells cut into it, keys on a 2px skirt of the darker metal and screens in a black bezel. Silver is light only; under a dark theme both finishes draw the dark values.
+
+- **changed** `litt`, `press-litt`, `flat-litt`, `device-litt`, `plain-litt`, `rack-litt`, `heat-litt`: the Silver finish's values, and `--window-rim`, the bezel round a Device screen (none on Screen, a black rim on Silver).
+- **changed** `base-styles`: follows the tokens.
+- **changed** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`: `useFinish()` reads Device's finish from `<html>`, for a body that draws another object on each finish.
+
 ## 2026-12-12 · Device: MemoryBank and EventTape get their own shapes; mechanical invariants and Flat data-body
 
 MemoryBank and EventTape no longer share the list-and-blue-bar template with the rest of Device's agent parts. Props are unchanged.

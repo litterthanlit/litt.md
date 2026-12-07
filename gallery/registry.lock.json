@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.12",
+  "latest": "2026.12.13",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -99,8 +99,8 @@
       "hash": "e37a0c21ecb32d72"
     },
     "base-styles": {
-      "version": "2026.11.23",
-      "hash": "880bc06eb4cb9f79"
+      "version": "2026.12.13",
+      "hash": "8c591a35177a2c85"
     },
     "breadcrumb": {
       "version": "2026.11.06",
@@ -463,8 +463,8 @@
       "hash": "dd147264254ab4bb"
     },
     "device-litt": {
-      "version": "2026.12.08",
-      "hash": "382307fa60fd5c36"
+      "version": "2026.12.13",
+      "hash": "8101fc3e3310f627"
     },
     "device-log-view": {
       "version": "2026.11.18",
@@ -487,8 +487,8 @@
       "hash": "8967a4bc22675a71"
     },
     "device-motion": {
-      "version": "2026.11.21",
-      "hash": "7001f5fb0c0621bd"
+      "version": "2026.12.13",
+      "hash": "38847d8e5c157595"
     },
     "device-number-field": {
       "version": "2026.12.08",
@@ -859,8 +859,8 @@
       "hash": "6131170027b856a8"
     },
     "flat-litt": {
-      "version": "2026.12.08",
-      "hash": "22edd2b208056230"
+      "version": "2026.12.13",
+      "hash": "d4e426d0a3751018"
     },
     "flat-magnetic-button": {
       "version": "2026.11.23",
@@ -871,8 +871,8 @@
       "hash": "561520f972fe5f35"
     },
     "flat-motion": {
-      "version": "2026.11.21",
-      "hash": "7001f5fb0c0621bd"
+      "version": "2026.12.13",
+      "hash": "38847d8e5c157595"
     },
     "flat-plan-card": {
       "version": "2026.11.29",
@@ -1203,8 +1203,8 @@
       "hash": "dd147264254ab4bb"
     },
     "heat-litt": {
-      "version": "2026.12.08",
-      "hash": "a82ffaf382e81850"
+      "version": "2026.12.13",
+      "hash": "cf29cddab660b8f7"
     },
     "heat-log-view": {
       "version": "2026.11.18",
@@ -1223,8 +1223,8 @@
       "hash": "8967a4bc22675a71"
     },
     "heat-motion": {
-      "version": "2026.11.21",
-      "hash": "7001f5fb0c0621bd"
+      "version": "2026.12.13",
+      "hash": "38847d8e5c157595"
     },
     "heat-number-field": {
       "version": "2026.12.08",
@@ -1467,8 +1467,8 @@
       "hash": "dd147264254ab4bb"
     },
     "litt": {
-      "version": "2026.12.08",
-      "hash": "0a80de37a6dbaece"
+      "version": "2026.12.13",
+      "hash": "714cef99d6199171"
     },
     "log-view": {
       "version": "2026.11.18",
@@ -1495,8 +1495,8 @@
       "hash": "8967a4bc22675a71"
     },
     "motion": {
-      "version": "2026.11.21",
-      "hash": "7001f5fb0c0621bd"
+      "version": "2026.12.13",
+      "hash": "38847d8e5c157595"
     },
     "number-field": {
       "version": "2026.12.08",
@@ -1707,8 +1707,8 @@
       "hash": "dd147264254ab4bb"
     },
     "plain-litt": {
-      "version": "2026.12.08",
-      "hash": "4ed552f8c81ad9e3"
+      "version": "2026.12.13",
+      "hash": "d44fd63605ee4e1c"
     },
     "plain-log-view": {
       "version": "2026.11.18",
@@ -1727,8 +1727,8 @@
       "hash": "8967a4bc22675a71"
     },
     "plain-motion": {
-      "version": "2026.11.21",
-      "hash": "7001f5fb0c0621bd"
+      "version": "2026.12.13",
+      "hash": "38847d8e5c157595"
     },
     "plain-number-field": {
       "version": "2026.12.08",
@@ -2119,8 +2119,8 @@
       "hash": "dd147264254ab4bb"
     },
     "press-litt": {
-      "version": "2026.12.08",
-      "hash": "47c5cbc1cc2c5858"
+      "version": "2026.12.13",
+      "hash": "3dc01b44cbbfba92"
     },
     "press-loader": {
       "version": "2026.12.04",
@@ -2143,8 +2143,8 @@
       "hash": "8967a4bc22675a71"
     },
     "press-motion": {
-      "version": "2026.11.21",
-      "hash": "7001f5fb0c0621bd"
+      "version": "2026.12.13",
+      "hash": "38847d8e5c157595"
     },
     "press-number-field": {
       "version": "2026.12.08",
@@ -2555,8 +2555,8 @@
       "hash": "dd147264254ab4bb"
     },
     "rack-litt": {
-      "version": "2026.12.08",
-      "hash": "ba40dba575594ea1"
+      "version": "2026.12.13",
+      "hash": "6514dac7c9092d36"
     },
     "rack-log-view": {
       "version": "2026.11.18",
@@ -2575,8 +2575,8 @@
       "hash": "8967a4bc22675a71"
     },
     "rack-motion": {
-      "version": "2026.11.21",
-      "hash": "7001f5fb0c0621bd"
+      "version": "2026.12.13",
+      "hash": "38847d8e5c157595"
     },
     "rack-number-field": {
       "version": "2026.12.08",

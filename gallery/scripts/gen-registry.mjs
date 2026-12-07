@@ -448,6 +448,9 @@ function aliasSelector(selector) {
     if (part === "[data-theme]") return `${part}, .dark, .light`;
     if (part === ':root:not([data-theme="light"])') return ':root:not([data-theme="light"], .light)';
     if (!part.includes("data-theme")) return part;
+    /* Device's Silver finish: light only, so it names the dark theme it steps aside for. */
+    const not = /^(:root\[data-finish="silver"\]):not\((\[data-theme(?:="dark")?\])\)$/.exec(part);
+    if (not) return `${not[1]}:not(${not[2]}, .dark${not[2] === "[data-theme]" ? ", .light" : ""})`;
     return fail(`tokens.css: the selector "${part}" mentions data-theme in a form gen-registry.mjs does not alias to .dark/.light; teach aliasSelector()`);
   }).join(", ");
 }
