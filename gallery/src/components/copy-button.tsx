@@ -3,8 +3,9 @@
  * Flat studies, Copy button). In Device and Flat (components.md, "Copy button").
  *
  * - One contract, two bodies: this file is the contract (the clipboard, the state, the hold and the status) and
- *   Device's body (PressBody, below, the default). worlds/flat/copy-button.tsx is Flat's: the command in a white
- *   pill and an ink circle that copies it, the line swapping to "Copied to clipboard" (byWorld).
+ *   Device's Silver body (CopyButtonPressBody, below, the default). worlds/flat/copy-button.tsx is Flat's: the command in a white
+ *   pill and an ink circle that copies it, the line swapping to "Copied to clipboard" (byWorld). Device's,
+ *   worlds/device/copy-button.tsx, draws this body on its Silver finish and a white field with a blue key on Screen.
  *
  * - Anatomy: a key (2.9em square: its face --block, its skirt and rim --key-lift) beside a line of LCD glass (--field,
  *   --field-ink, --field-shade) that shows the command in the mono, after a prompt in --field-ink-subtle. The key is
@@ -30,6 +31,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { animate } from "motion/react";
 import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { CopyButtonDeviceBody } from "@/worlds/device/copy-button";
 import { CopyButtonFlatBody } from "@/worlds/flat/copy-button";
 
 export type CopyButtonProps = {
@@ -191,7 +193,7 @@ function copyBySelection(text: string): boolean {
 const glyph = "col-start-1 row-start-1 size-4 transition-[opacity,scale] duration-(--dur-responsive) ease-responsive";
 
 /** The default body, Device's: a key beside an LCD line that shows the command and decodes it back in after the copy. */
-function PressBody({ label, shown, state, onPress, className }: CopyButtonBodyProps) {
+export function CopyButtonPressBody({ label, shown, state, onPress, className }: CopyButtonBodyProps) {
   const { reduced } = useMotionDial();
   const move = useTransition("responsive");
 
@@ -337,7 +339,7 @@ export function CopyButton({ text, label = "Copy command", command, rehearse, cl
     latestCopied.current(false);
   }, [rehearse]);
 
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: CopyButtonFlatBody });
+  const Body = byWorld(useMaterial(), { press: CopyButtonPressBody, flat: CopyButtonFlatBody, device: CopyButtonDeviceBody });
   return (
     <>
       <Body label={label} shown={command ?? text} state={state} onPress={press} className={className} />

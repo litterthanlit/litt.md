@@ -748,9 +748,9 @@
   --device-slot: #b9bcc2;
   --device-slot-shade: inset 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 0 0 1px rgba(0, 0, 0, 0.07), 0 1px 0 rgba(255, 255, 255, 0.55);
   --device-block: #f7f8f9;
-  --device-block-lift: inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(0, 0, 0, 0.14), 0 2px 0 0 #a3a7ae, 0 5px 12px -4px rgba(0, 0, 0, 0.2);
-  --device-key-lift: inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(0, 0, 0, 0.14), 0 2px 0 0 #a3a7ae, 0 5px 12px -4px rgba(0, 0, 0, 0.2);
-  --device-block-press: inset 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.16), 0 0 0 0 #a3a7ae, 0 1px 2px -1px rgba(0, 0, 0, 0.14);
+  --device-block-lift: inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(0, 0, 0, 0.14), 0 2px 0 0 #a3a7ae, 0 3px 6px -2px rgba(0, 0, 0, 0.18);
+  --device-key-lift: inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(0, 0, 0, 0.14), 0 2px 0 0 #a3a7ae, 0 3px 6px -2px rgba(0, 0, 0, 0.18);
+  --device-block-press: inset 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.16), 0 0 0 0 #a3a7ae, 0 1px 2px -1px rgba(0, 0, 0, 0.14);
   --device-plate-face: linear-gradient(180deg, #d9dce0 0%, #cdd0d5 55%, #c0c3c9 100%);
   --device-plate-edge: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
   --device-plate-grain: 1;
@@ -921,6 +921,7 @@
   --device-legend-quiet: #9a9ea6;
   --device-select: #384ecb;
   --device-select-ink: #ffffff;
+  --device-window-rim: 0 0 0 0 transparent;
   --device-glass-sheen: linear-gradient(158deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 38%, transparent 38.2%);
   /* Device's raised surfaces (.litt-raised) and overlays (.litt-glass) in dark mode: crisp #171717 surface + 1px hairline. */
   --device-screen-canvas: #171717;
@@ -1372,6 +1373,7 @@
     --device-legend-quiet: #9a9ea6;
     --device-select: #384ecb;
     --device-select-ink: #ffffff;
+    --device-window-rim: 0 0 0 0 transparent;
     --device-glass-sheen: linear-gradient(158deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 38%, transparent 38.2%);
     /* Device's raised surfaces (.litt-raised) and overlays (.litt-glass) in dark mode: crisp #171717 surface + 1px hairline. */
     --device-screen-canvas: #171717;

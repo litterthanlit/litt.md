@@ -13,11 +13,15 @@
  *   caret: its pane takes the focus line and ring, and nothing blinks.
  * - Focus: the next cell takes the --focus line and ring. An error puts the --danger line on every pane. Disabled
  *   lies flat: --surface-2, the --line hairline, the segments in --fg-disabled.
+ * - On the Screen finish (no data-finish on <html>) the panes are white cells instead (the Device studies): a figure is
+ *   set in the field font in the ink, an empty cell is blank, and the next cell takes the --focus ring. The seven
+ *   segments are Silver's, the player's own glass.
  * - Forced colors drops shadows, so each pane gets a real border, the current one an outline, and the segments follow
  *   the system text color with their dim ones still at 10%.
  */
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { CodeInputBodyProps } from "@/components/code-input";
+import { useFinish } from "@/motion";
 import { useSound } from "@/motion/sound";
 
 /* The figure's numbers, in its own units (the same as the Seven-segment part's). */
@@ -89,6 +93,8 @@ export function CodeInputDeviceBody({ length, cellHeight, code, at, focused, dis
     prev.current = code.length;
   }, [code, disabled, play]);
 
+  if (useFinish() === "screen") return <WhiteCells length={length} cellHeight={cellHeight} code={code} at={at} focused={focused} disabled={disabled} error={error} />;
+
   return (
     <div aria-hidden="true" data-body="device" className="flex w-full gap-2">
       {Array.from({ length }, (_, i) => {
@@ -118,6 +124,39 @@ export function CodeInputDeviceBody({ length, cellHeight, code, at, focused, dis
             }
           >
             {figure ? <Figure char={char} /> : <span className="font-field text-body font-title">{char}</span>}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The Screen finish: a white cell per character, the figure in the ink, the next one ringed in the focus blue. */
+function WhiteCells({ length, cellHeight, code, at, focused, disabled, error }: Omit<CodeInputBodyProps, "type">) {
+  return (
+    <div aria-hidden="true" data-body="device" className="flex w-full gap-2">
+      {Array.from({ length }, (_, i) => {
+        const current = focused && !disabled && i === at;
+        return (
+          <span
+            key={i}
+            className={
+              pane +
+              " " +
+              cellHeight +
+              (length === 6 && i === 3 ? " ml-2" : "") +
+              (current ? " forced-colors:outline-2 forced-colors:outline-offset-2 forced-colors:outline-[Highlight]" : "") +
+              (disabled
+                ? " bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"
+                : " bg-block text-fg " +
+                  (error
+                    ? "shadow-[inset_0_0_0_2px_var(--danger)]"
+                    : current
+                      ? "shadow-[inset_0_0_0_2px_var(--focus)]"
+                      : "shadow-[inset_0_0_0_1px_var(--line-strong)]"))
+            }
+          >
+            <span className="font-field text-h4 font-title tabular-nums">{code[i] ?? ""}</span>
           </span>
         );
       })}

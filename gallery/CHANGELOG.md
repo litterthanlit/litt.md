@@ -16,6 +16,8 @@ Device now has two finishes. Screen is the white face it wears today. Silver, `d
 - **changed** `agent-run`, `flat-agent-run`: picks its Device body under `data-material="device"`.
 - **added** `device-ticker`: Ticker under Device: notifications on one LCD line, each typed in behind a block cursor, with a Heads up or Alert chip, the count on the plate and two keys to step through the queue. Same props.
 - **changed** `ticker`, `flat-ticker`: picks its Device body under `data-material="device"`.
+- **changed** `code-input`, `device-code-input`: Device's code input has a face per finish. Silver keeps the seven-segment LCD panes; Screen draws a white cell per character with the figure in the ink and the next cell ringed in the focus blue.
+- **changed** `copy-button`, `flat-copy-button`, `device-copy-button`: Device's copy button has a face per finish. Silver keeps the key beside the LCD line and its glitch wave; Screen puts the command on a white field and copies with one blue key whose glyph turns to a check and whose word turns to Copied for the hold.
 - **changed** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`: `useFinish()` reads Device's finish from `<html>`, for a body that draws another object on each finish.
 
 ## 2026-12-12 · Device: MemoryBank and EventTape get their own shapes; mechanical invariants and Flat data-body

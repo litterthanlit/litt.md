@@ -37,7 +37,7 @@ function Mark({ state }: { state: "wait" | "run" | "done" }) {
       {state === "done" ? (
         <path d="M3.5 8.5l3 3 6-7" />
       ) : state === "run" ? (
-        <circle cx="8" cy="8" r="5" strokeDasharray="11 21" className="origin-center animate-spin motion-reduce:animate-none" />
+        <circle cx="8" cy="8" r="5" strokeDasharray="11 21" className="origin-center animate-spin motion-reduce:animate-none" /* litt-allow: the loading spinner */ />
       ) : (
         <circle cx="8" cy="8" r="5" className="opacity-40" />
       )}
