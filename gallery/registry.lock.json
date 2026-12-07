@@ -48,7 +48,7 @@
     },
     "agent-shapes": {
       "version": "2026.12.13",
-      "hash": "389600b442790e35"
+      "hash": "619118f3971ac0c7"
     },
     "agent-status": {
       "version": "2026.11.23",
@@ -264,7 +264,7 @@
     },
     "device-agent-shapes": {
       "version": "2026.12.13",
-      "hash": "54b08060f3903dab"
+      "hash": "8bfb5f7f42db9688"
     },
     "device-agent-workspace": {
       "version": "2026.12.08",

@@ -245,7 +245,7 @@ export function AgentShapesDeviceBody({ phase, label, step, steps, paused = fals
       <div data-part="screen" aria-hidden="true" className="relative aspect-[16/7] min-w-0 overflow-hidden rounded-well [background:var(--slab-glass)] shadow-[var(--window-rim),inset_0_0_0_1px_var(--line)]">
         <canvas ref={canvas} className="absolute inset-0 size-full text-fg" />
       </div>
-      <div data-part="tape" aria-hidden="true" className="relative h-6 min-w-0">
+      <div data-part="tape" aria-hidden="true" className="relative h-6 min-w-0 overflow-hidden">
         <span className="absolute inset-x-0 top-1/2 h-px bg-line" />
         <span className="absolute inset-x-3 inset-y-0 flex items-center justify-between">
           {Array.from({ length: ticks + 1 }, (_, i) => (

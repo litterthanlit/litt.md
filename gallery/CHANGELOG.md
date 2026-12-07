@@ -12,6 +12,7 @@ Device now has two finishes. Screen is the white face it wears today. Silver, `d
 - **changed** `base-styles`: follows the tokens.
 - **added** `device-agent-shapes`: AgentShapes under Device, after the Visualizer: the phase as a halftone form on a dot-matrix screen (a breathing ring, a sweeping band, tiles stepping round, two masses in orbit, a changing outline, stacking bars, a travelling wave, lines filling in), a tape of ticks with the red head on the current step, and the sentence and step figure printed below. Same props; it draws only while `paused` is false.
 - **changed** `agent-shapes`, `flat-agent-shapes`: picks its Device body under `data-material="device"`.
+- **changed** `device-agent-shapes`: the tape clips its playhead, so the part never scrolls sideways at the ends of a run.
 - **added** `device-agent-run`: AgentRun under Device: the steps as rows on a screen with the selection bar on the one running, the answer printed on the glass under them, and an LCD with the phase chip, the clock in tenths and a segment per step beside a Run again key. Same props.
 - **changed** `agent-run`, `flat-agent-run`: picks its Device body under `data-material="device"`.
 - **added** `device-ticker`: Ticker under Device: notifications on one LCD line, each typed in behind a block cursor, with a Heads up or Alert chip, the count on the plate and two keys to step through the queue. Same props.
