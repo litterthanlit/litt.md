@@ -1,5 +1,6 @@
 /**
- * AgentShapes, a Flat part (skills/litt-md/taste/litt-principles.md, Flat; the Flat studies, Agent shapes): one
+ * AgentShapes, a Flat part with a Device body (worlds/device/agent-shapes.tsx, the Visualizer's dot-matrix screen)
+ * (skills/litt-md/taste/litt-principles.md, Flat; the Flat studies, Agent shapes): one
  * pure 2D geometric Flat mark that follows an agent's run, on a white paper with the step in words and how far along
  * it is.
  *
@@ -25,7 +26,8 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { useMotionDial, useTransition } from "@/motion";
+import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { AgentShapesDeviceBody } from "@/worlds/device/agent-shapes";
 
 export type AgentShapePhase = "thinking" | "searching" | "organizing" | "reasoning" | "planning" | "building" | "running" | "writing";
 
@@ -386,7 +388,13 @@ const SHAPES: Record<AgentShapePhase, Build> = {
 const GLYPH = { sm: 28, md: 76, lg: 120 } as const;
 
 /** One pure 2D Flat geometric mark following an agent's run, with the step in words and how far along it is. A Flat part. */
-export function AgentShapes({ phase, label, step, steps, paused = false, size = "md", className = "" }: AgentShapesProps) {
+/** The agent's phase as a mark: Flat's pure 2D marks on paper, or under Device the Visualizer's dot-matrix screen. */
+export function AgentShapes(props: AgentShapesProps) {
+  const Body = byWorld(useMaterial(), { press: AgentShapesFlatBody, device: AgentShapesDeviceBody });
+  return <Body {...props} />;
+}
+
+function AgentShapesFlatBody({ phase, label, step, steps, paused = false, size = "md", className = "" }: AgentShapesProps) {
   const { reduced } = useMotionDial();
   const arrive = useTransition("expressive");
   const settle = useTransition("responsive");

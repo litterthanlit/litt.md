@@ -43,12 +43,12 @@
       "hash": "8a995ec3d143ff5a"
     },
     "agent-run": {
-      "version": "2026.11.27",
-      "hash": "d98ef73580431615"
+      "version": "2026.12.13",
+      "hash": "7e58098a59a65261"
     },
     "agent-shapes": {
-      "version": "2026.12.01",
-      "hash": "ca1ff2b94c65f3f1"
+      "version": "2026.12.13",
+      "hash": "389600b442790e35"
     },
     "agent-status": {
       "version": "2026.11.23",
@@ -257,6 +257,14 @@
     "device-agent-orchestrator": {
       "version": "2026.12.11",
       "hash": "8a995ec3d143ff5a"
+    },
+    "device-agent-run": {
+      "version": "2026.12.13",
+      "hash": "856bbb7d6f65eacb"
+    },
+    "device-agent-shapes": {
+      "version": "2026.12.13",
+      "hash": "54b08060f3903dab"
     },
     "device-agent-workspace": {
       "version": "2026.12.08",
@@ -654,6 +662,10 @@
       "version": "2026.11.18",
       "hash": "9519bceec5f6a586"
     },
+    "device-ticker": {
+      "version": "2026.12.13",
+      "hash": "7ec83e6991f84742"
+    },
     "device-time-scrubber": {
       "version": "2026.11.21",
       "hash": "11b17c3190eaf8d6"
@@ -739,12 +751,12 @@
       "hash": "884dcf0d72b3aa8f"
     },
     "flat-agent-run": {
-      "version": "2026.11.27",
-      "hash": "d98ef73580431615"
+      "version": "2026.12.13",
+      "hash": "4aa9fb79adb04ff2"
     },
     "flat-agent-shapes": {
-      "version": "2026.12.01",
-      "hash": "ca1ff2b94c65f3f1"
+      "version": "2026.12.13",
+      "hash": "5c38cb4562accdcb"
     },
     "flat-agent-status": {
       "version": "2026.11.23",
@@ -943,8 +955,8 @@
       "hash": "23e1f358cd1b77e0"
     },
     "flat-ticker": {
-      "version": "2026.11.27",
-      "hash": "666a007a8551d2e2"
+      "version": "2026.12.13",
+      "hash": "19d2f7245acaa187"
     },
     "flat-toast": {
       "version": "2026.11.16",
@@ -2911,8 +2923,8 @@
       "hash": "9519bceec5f6a586"
     },
     "ticker": {
-      "version": "2026.11.27",
-      "hash": "666a007a8551d2e2"
+      "version": "2026.12.13",
+      "hash": "b9a288e255c029bc"
     },
     "time-scrubber": {
       "version": "2026.11.21",

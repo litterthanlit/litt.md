@@ -1,5 +1,5 @@
 /**
- * AgentRun, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): one assistant turn on a writer's draft, start
+ * AgentRun, a Flat part with a Device body (worlds/device/agent-run.tsx) (skills/litt-md/taste/litt-principles.md, Flat): one assistant turn on a writer's draft, start
  * to finish, on one white paper.
  *
  * - Your request sits in a grey bubble. The assistant thinks with a live timer, runs its steps one by one (a turning
@@ -12,7 +12,8 @@
  */
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useExit, useMotionDial, useTransition } from "@/motion";
+import { byWorld, useExit, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { AgentRunDeviceBody } from "@/worlds/device/agent-run";
 
 export type AgentRunStep = {
   id: string;
@@ -68,8 +69,14 @@ function stepMs(step: AgentRunStep): number {
   return Number.isFinite(s) ? Math.min(4000, Math.max(300, s * 1000)) : 900;
 }
 
+/** One assistant turn: Flat's paper with its fold, or under Device an instrument with a screen, an LCD and a key. */
+export function AgentRun(props: AgentRunProps) {
+  const Body = byWorld(useMaterial(), { press: AgentRunFlatBody, device: AgentRunDeviceBody });
+  return <Body {...props} />;
+}
+
 /** Flat's agent turn: a request bubble, steps that fold into "Thought for", and the answer written in behind a caret. */
-export function AgentRun({
+function AgentRunFlatBody({
   title = "Spring issue",
   request = DEFAULT_RUN_REQUEST,
   steps = DEFAULT_RUN_STEPS,

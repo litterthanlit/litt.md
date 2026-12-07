@@ -1,6 +1,6 @@
 /**
- * Self-running demos (plans/026, phase 3; taste v1.22, R4): a Flat tile on `#flat/components` and the component open
- * in Flat's viewer run their demo by themselves, as the Flat studies do, until a hand arrives. This is the gallery's,
+ * Self-running demos (plans/026, phase 3; taste v1.22, R4): a Flat or Device tile on its world's wall and the component
+ * open in the viewer run their demo by themselves, as the Flat studies do, until a hand arrives. This is the gallery's,
  * never a shipped part's: a component never moves on its own. A demo calls `useSelfRun` with one step and an interval;
  * nothing runs unless a `SelfRunProvider` says so (the Flat wall's tiles and Flat's viewer), and nothing runs under
  * reduced motion, while the demo is off screen or while the tab is hidden, nor while <html> carries data-hold-self-run
@@ -15,7 +15,7 @@ import { useMotionDial } from "@/motion";
 
 const SelfRunContext = createContext(false);
 
-/** Lets the demos inside it run by themselves. Only the Flat wall's tiles and Flat's viewer mount one. */
+/** Lets the demos inside it run by themselves. Only Flat's and Device's wall tiles and their viewer mount one. */
 export function SelfRunProvider({ on, children }: { on: boolean; children: ReactNode }) {
   return <SelfRunContext.Provider value={on}>{children}</SelfRunContext.Provider>;
 }
