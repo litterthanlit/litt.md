@@ -1,5 +1,6 @@
 import { CheckpointRail, type SessionCheckpoint } from "@/components/checkpoint-rail";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
+import { GhostCycle } from "../self-run";
 
 export const meta: PageMeta = {
   id: "checkpoint-rail",
@@ -59,7 +60,7 @@ function HotfixRailDemo() {
 
 export default function CheckpointRailPage() {
   return (
-    <Page meta={meta} docs={docs} tile={<SessionRailDemo />}>
+    <Page meta={meta} docs={docs} tile={<GhostCycle selector="[role=option]"><SessionRailDemo /></GhostCycle>}>
       <Stage
         title="Session snapshot tape and rollback"
         tier="instant"

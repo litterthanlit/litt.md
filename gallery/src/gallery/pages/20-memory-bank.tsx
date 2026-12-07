@@ -1,5 +1,6 @@
 import { MemoryBank, type MemoryEntry } from "@/components/memory-bank";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
+import { GhostCycle } from "../self-run";
 
 export const meta: PageMeta = {
   id: "memory-bank",
@@ -59,7 +60,7 @@ function RepoRulesDemo() {
 
 export default function MemoryBankPage() {
   return (
-    <Page meta={meta} docs={docs} tile={<StudioMemoryDemo />}>
+    <Page meta={meta} docs={docs} tile={<GhostCycle selector="[role=option]"><StudioMemoryDemo /></GhostCycle>}>
       <Stage
         title="Studio memory bank with pending review"
         tier="instant"

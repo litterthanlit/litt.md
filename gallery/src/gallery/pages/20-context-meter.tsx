@@ -1,5 +1,6 @@
 import { ContextMeter, type ContextBucket } from "@/components/context-meter";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
+import { GhostCycle } from "../self-run";
 
 export const meta: PageMeta = {
   id: "context-meter",
@@ -60,7 +61,7 @@ function HighLoadContextDemo() {
 
 export default function ContextMeterPage() {
   return (
-    <Page meta={meta} docs={docs} tile={<StandardContextDemo />}>
+    <Page meta={meta} docs={docs} tile={<GhostCycle selector="[role=option]"><StandardContextDemo /></GhostCycle>}>
       <Stage
         title="Context budget and bucket compaction"
         tier="instant"

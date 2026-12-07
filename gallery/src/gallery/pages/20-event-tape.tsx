@@ -1,5 +1,6 @@
 import { EventTape, type EventTapeEntry } from "@/components/event-tape";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
+import { GhostCycle } from "../self-run";
 
 export const meta: PageMeta = {
   id: "event-tape",
@@ -90,7 +91,7 @@ function CleanBuildDemo() {
 
 export default function EventTapePage() {
   return (
-    <Page meta={meta} docs={docs} tile={<CompactTileDemo />}>
+    <Page meta={meta} docs={docs} tile={<GhostCycle selector="[role=option]"><CompactTileDemo /></GhostCycle>}>
       <Stage
         title="Agent run stream with approval gate"
         tier="instant"

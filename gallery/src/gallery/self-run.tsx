@@ -104,3 +104,30 @@ export function ghostMove(root: HTMLElement, fx: number, fy: number) {
 export function ghostLeave(root: HTMLElement) {
   root.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, composed: true, relatedTarget: null, pointerType: "mouse", isPrimary: true }));
 }
+
+/**
+ * Presses the nth item matching `selector` inside `root` (counting round), as a hand's click would: for a part that keeps
+ * its own selection. The click is not trusted, so it never stops the run.
+ */
+export function ghostPress(root: HTMLElement, selector: string, n: number) {
+  const items = root.querySelectorAll<HTMLElement>(selector);
+  if (items.length) items[n % items.length]!.click();
+}
+
+/** A tile that steps through its part's own items by itself: every `every` ms it presses the next `selector` match. */
+export function GhostCycle({ selector, every = 2400, first = 1200, children }: { selector: string; every?: number; first?: number; children: ReactNode }) {
+  const root = useRef<HTMLDivElement | null>(null);
+  const { ref: runRef } = useSelfRun((n) => root.current && ghostPress(root.current, selector, n + 1), { every, first });
+  const ref = useCallback(
+    (el: HTMLDivElement | null) => {
+      root.current = el;
+      runRef(el);
+    },
+    [runRef],
+  );
+  return (
+    <div ref={ref} className="grid w-full justify-items-center">
+      {children}
+    </div>
+  );
+}

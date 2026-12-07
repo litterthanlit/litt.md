@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FileBrowser, WaveformGlyph, WaveformPreview, type FileItem } from "@/components/file-browser";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
+import { useSelfRun } from "../self-run";
 
 export const meta: PageMeta = {
   id: "file-browser",
@@ -81,9 +82,16 @@ function SessionBrowserDemo() {
   const [selected, setSelected] = useState("1191");
   const [previewing, setPreviewing] = useState(true);
   const [opened, setOpened] = useState<{ text: string; detail?: string } | null>(null);
+  const run = useSelfRun(
+    (n) => {
+      setSelected(SESSION_TAKES[(n + 4) % SESSION_TAKES.length]!.id);
+      setOpened(null);
+    },
+    { every: 2200, first: 1200 },
+  );
 
   return (
-    <div className="w-full max-w-xl">
+    <div ref={run.ref} className="w-full max-w-xl">
       <FileBrowser
         path={["Library", "Session 12"]}
         items={SESSION_TAKES}
