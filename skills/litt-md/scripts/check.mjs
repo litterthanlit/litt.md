@@ -160,7 +160,7 @@ const decls = (body) => {
 };
 const rawLight = decls(block(/:root,\s*\[data-theme="light"\]\s*\{/));
 const rawDark = decls(block(/\n\[data-theme="dark"\]\s*\{/));
-const darkMedia = decls(block(/:root:not\(\[data-theme="light"\]\)\s*\{/));
+const darkMedia = decls(block(/:root:not\(\[data-theme="light"\]\)(?:,\s*:root\[data-finish="silver"\]:not\(\[data-theme\]\))?\s*\{/));
 /* A theme token may name another in the same block (--accent is var(--accent-blue), Press's own): the checks read the value. */
 const resolve = (map) => {
   const out = new Map(map);

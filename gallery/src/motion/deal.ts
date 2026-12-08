@@ -112,6 +112,25 @@ export function useMaterial(): Material {
   return framed ?? page;
 }
 
+/** Device's two finishes: Screen, the white face (the default), and Silver, the player's metal body. */
+export type Finish = "screen" | "silver";
+const readFinish = (): Finish =>
+  typeof document !== "undefined" && document.documentElement.dataset.finish === "silver" ? "silver" : "screen";
+const watchFinish = (change: () => void) => {
+  const mo = new MutationObserver(change);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-finish"] });
+  return () => mo.disconnect();
+};
+
+/**
+ * Device's finish, from data-finish on <html>: "silver" sets the parts in the player's metal body, anything else is the
+ * Screen finish. The tokens follow the attribute by CSS alone; a body reads this only where the two finishes draw a
+ * different object (the code input's seven segments on Silver, white cells on Screen). Screen on the server.
+ */
+export function useFinish(): Finish {
+  return useSyncExternalStore(watchFinish, readFinish, (): Finish => "screen");
+}
+
 /**
  * One contract, three bodies (proposals/worlds.md, Bodies): a part a hand touches keeps one contract and has a body per
  * material, picked here. Press is the default body and lives in the part's own file; Flat's and Device's live in

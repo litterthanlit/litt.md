@@ -1,19 +1,20 @@
 import { EventTape, type EventTapeEntry } from "@/components/event-tape";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
+import { GhostCycle } from "../self-run";
 
 export const meta: PageMeta = {
   id: "event-tape",
   title: "Event tape",
-  lede: "A frameless Device command and agent stream log with cobalt keyboard selection and a smoked-LCD status readout.",
+  lede: "An agent's events printed on tape, running past a read head that picks the one you are reading.",
   order: 1.04,
   group: "Agents",
   worlds: ["device"],
   verbs: ["select", "press", "watch"],
   summary:
-    "Inspect a chronological stream of agent reads, edits, verification runs, and approval gates parted only by 1px hairlines. Arrow keys move Device's cobalt screen-blue selection bar across rows; Enter or Space expands the Geist Mono command receipt inline, where pending gates can be approved with one key press. Built for Device.",
+    "Inspect a chronological stream of agent reads, edits, verification runs and approval gates. Each event is a frame on a strip of tape between sprocket holes, and the strip runs past a fixed red read head: the frame under the head is the selected one. Its command, output and any pending gate sit under the deck, where a waiting write is approved with one key. Built for Device.",
   tiers: ["instant"],
   mechanism:
-    "The event list is a single-tab-stop listbox using aria-activedescendant. Verbs, filters, and durations stay in All Geist while commands, file paths, and log lines render in Geist Mono. Sculpted micro-keycaps at the foot mirror keyboard navigation beside a compact smoked-LCD status readout.",
+    "The tape is a single-tab-stop listbox using aria-activedescendant. A step slides the strip one frame under the head on the responsive curve, only for a hand and never under reduced motion. Verbs and statuses stay in All Geist while commands, paths and log lines render in Geist Mono.",
 };
 
 export const docs: PageDocs = {
@@ -32,7 +33,7 @@ export const docs: PageDocs = {
     "Browsing static files with Quick Look previews—use FileBrowser.",
   ],
   keyboard: [
-    [["ArrowUp", "ArrowDown"], "Moves the cobalt selection bar through the visible events."],
+    [["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"], "Advances or rewinds the tape one frame under the read head."],
     [["Home", "End"], "Jumps to the first or last event in the filtered list."],
     [["Enter", "Space"], "Toggles the inline monospace receipt pane for the selected event."],
   ],
@@ -90,13 +91,13 @@ function CleanBuildDemo() {
 
 export default function EventTapePage() {
   return (
-    <Page meta={meta} docs={docs} tile={<CompactTileDemo />}>
+    <Page meta={meta} docs={docs} tile={<GhostCycle selector="[role=option]"><CompactTileDemo /></GhostCycle>}>
       <Stage
         title="Agent run stream with approval gate"
         tier="instant"
         size="lg"
         code="LiveTapeDemo"
-        caption="Filter between All, Runs, and Gates, arrow through entries with cobalt selection, and approve the waiting write gate inline."
+        caption="Filter between All, Runs, and Gates, step the tape under the read head, and approve the waiting write gate inline."
       >
         <LiveTapeDemo />
       </Stage>
@@ -106,7 +107,7 @@ export default function EventTapePage() {
         tier="instant"
         size="lg"
         code="CleanBuildDemo"
-        caption="When no gates are waiting, the smoked-LCD footer settles quietly on the event count."
+        caption="When no gates are waiting, no lamp on the tape is orange."
       >
         <CleanBuildDemo />
       </Stage>

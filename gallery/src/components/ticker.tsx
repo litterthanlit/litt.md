@@ -1,5 +1,5 @@
 /**
- * Ticker, a Flat part (the Flat studies, Ticker; after the components repo's ticker): notifications as one line, a
+ * Ticker, a Flat part with a Device body (worlds/device/ticker.tsx) (the Flat studies, Ticker; after the components repo's ticker): notifications as one line, a
  * white pill on the grey ground that types each message as it arrives.
  *
  * - The pill: white paper (`bg-surface-1`, no edge and nothing cast) at the pill radius, 52px tall (60 from sm). In it
@@ -24,7 +24,8 @@
  */
 import { animate, motion, useAnimate } from "motion/react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { useMotionDial, useTransition } from "@/motion";
+import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { TickerDeviceBody } from "@/worlds/device/ticker";
 
 export type TickerTone = "info" | "warn" | "alert";
 
@@ -56,7 +57,13 @@ const HOLD = 1000; // ms a long message holds at its end before it glides back
 
 type Phase = "typing" | "dwell" | "hold" | "rest";
 
-export function Ticker({ messages, label = "Notifications", emptyLabel = "You're all caught up", className = "" }: TickerProps) {
+/** Notifications as one line: Flat's white pill that types, or under Device an LCD strip with a count and two keys. */
+export function Ticker(props: TickerProps) {
+  const Body = byWorld(useMaterial(), { press: TickerFlatBody, device: TickerDeviceBody });
+  return <Body {...props} />;
+}
+
+function TickerFlatBody({ messages, label = "Notifications", emptyLabel = "You're all caught up", className = "" }: TickerProps) {
   const { reduced } = useMotionDial();
   const pop = useTransition("expressive");
   const glide = useTransition("responsive");

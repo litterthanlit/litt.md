@@ -18,6 +18,7 @@ import { WorldContext } from "./kit";
 import { World } from "./world";
 import { WorldGallery } from "./world-gallery";
 import { SoundProvider } from "@/motion/sound";
+import { FinishKey, useFinishSync } from "./finish";
 import { MuteKey, useMuted, useMuteKey } from "./mute";
 import { SoundPage } from "./sound-page";
 import { ThemeToggle, WorldSwitcher } from "./world-switcher";
@@ -132,6 +133,7 @@ export function WorldSite({ material }: { material: Material }) {
   const [muted, setMuted] = useMuted();
   const sounds = material === "device";
   useMuteKey(muted, setMuted, sounds);
+  useFinishSync();
   const ownLabel = own ? sub.charAt(0).toUpperCase() + sub.slice(1) : undefined;
 
   /* Every address names itself in the tab. */
@@ -204,6 +206,7 @@ export function WorldSite({ material }: { material: Material }) {
         <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Lead material={material} here={here} pageTitle={page?.title} ownLabel={ownLabel} />
           <div className="flex flex-wrap items-center gap-1">
+            {sounds && <FinishKey />}
             {sounds && <MuteKey muted={muted} setMuted={setMuted} />}
             <ThemeToggle />
           </div>

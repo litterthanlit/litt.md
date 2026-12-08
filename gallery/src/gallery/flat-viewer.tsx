@@ -139,7 +139,7 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
               className={"grid w-full max-w-4xl min-w-0 place-items-center [&>*]:min-w-0 " + (device ? DEVICE_PLATE + " p-8" : "")}
             >
               <PreviewContext.Provider value="tile">
-                <SelfRunProvider on={world === "flat"}>
+                <SelfRunProvider on={world === "flat" || world === "device"}>
                   <Suspense fallback={null}>
                     <page.Component />
                   </Suspense>

@@ -63,7 +63,7 @@ export type FileBrowserProps<T extends FileItem> = {
   label?: string;
   /** Singular noun used for the count readout ("take" -> "6 takes"). */
   noun?: string;
-  /** Wrap inside Device's black polished bezel (`true`), or sit frameless on a host light screen (`false`). */
+  /** Sit on the screen's glass in its window (`true`): a hairline on Screen, the black bezel on Silver. `false` sits frameless on a host's own screen. */
   bezel?: boolean;
   className?: string;
 };
@@ -259,7 +259,7 @@ export function FileBrowser<T extends FileItem>({
   status,
   label = "Files",
   noun = "file",
-  bezel: _bezel = true,
+  bezel = true,
   className = "",
 }: FileBrowserProps<T>) {
   const uid = useId();
@@ -512,5 +512,15 @@ export function FileBrowser<T extends FileItem>({
     </div>
   );
 
-  return <div className={"w-full min-w-0 " + className}>{screenContent}</div>;
+  return (
+    <div
+      className={
+        "w-full min-w-0 " +
+        (bezel ? "overflow-hidden rounded-surface in-[[data-material=device]]:rounded-well [background:var(--slab-glass)] shadow-[var(--window-rim),inset_0_0_0_1px_var(--line)] forced-colors:border " : "") +
+        className
+      }
+    >
+      {screenContent}
+    </div>
+  );
 }

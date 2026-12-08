@@ -11,9 +11,18 @@ export const meta: PageMeta = {
   order: 1.001,
   group: "Agents",
   verbs: ["select", "watch"],
-  worlds: ["flat"],
+  worlds: ["flat", "device"],
+  ledeByWorld: {
+    device: "An agent's phase as a halftone form on a dot-matrix screen.",
+  },
   summary:
     "Eight pure 2D Flat geometric marks that follow an agent's run on white paper — built from solid pills, circles and rounded tiles in ink and grey (radial pills for thinking, scan tracks for searching, 2x2 sorting tiles for organizing, balance bars for reasoning, morphing pill for planning, flat bricks for building, parting tiles for running and prose pills for writing). Under it sits the step in one sentence and short ink progress pills. It belongs to Flat.",
+  summaryByWorld: {
+    device: "The agent's phase drawn on a dot-matrix screen, after the Visualizer: each phase lights the dots as its own halftone form (a breathing ring for thinking, a sweeping band for searching, four tiles stepping round for organizing, two masses in orbit for reasoning, a changing outline for planning, stacking bars for building, a travelling wave for running, lines filling from the left for writing). A tape of ticks runs under the screen with the red head on the current step, and the step's sentence and its figure are printed below.",
+  },
+  movesByWorld: {
+    device: "Nothing moves until you say the work does: the screen draws only while paused is false, which an app ties to its run. Every form starts mid-work, so paused it holds a frame that looks busy. A new phase fades its form in over the old one, and the red head steps to the next tick on the responsive tier. Under reduced motion each phase is one still frame and nothing fades.",
+  },
   tiers: ["responsive", "expressive"],
   mechanism:
     "Nothing moves until you say the work does: the shape runs only while paused is false, which an app ties to its run, and here only after Play or a pick. Every shape starts mid-work, so paused it holds a frame that looks busy. A new phase grows in from 82% on Flat's expressive spring, the sentence rises 4px into place, and a band of ink sweeps across it while the work runs. Under reduced motion nothing moves and the sentence stands in the ink.",
@@ -35,6 +44,25 @@ export const docs: PageDocs = {
     "A writing assistant's phase in a line of text. Use AssistantStatus, a pill that fits a composer.",
     "A whole run with its time, actions and tools. Use AgentStatus.",
   ],
+  useByWorld: {
+    device: [
+      "Showing an agent's run step by step, where each step is a different kind of work and a reader should see which.",
+      "A long run with a known number of steps: pass step and steps, and the red head and the figure say how far along it is.",
+    ],
+  },
+  skipByWorld: {
+    device: [
+      "A writing assistant's phase in a line of text. Use AssistantStatus, which fits a composer.",
+      "A whole run with its time, actions and tools. Use AgentStatus.",
+    ],
+  },
+  a11yByWorld: {
+    device: [
+      "The part is role=\"status\" named by the sentence and, with steps, \"step 3 of 8\", so the screen is never the only word.",
+      "The screen, the tape and the lettering are hidden from a screen reader, so the status is read once, by its name, when it changes.",
+      "Under reduced motion every phase is one still frame and nothing fades.",
+    ],
+  },
   keyboard: [[["Tab"], "The paper is a status and takes no focus; the demo's phase picks are a radio group."]],
   a11y: [
     "The paper is role=\"status\" named by the sentence and, with steps, \"step 3 of 8\", so the shape is never the only word.",
@@ -134,7 +162,7 @@ function RunDemo({ play = 0 }: { play?: number }) {
   );
 }
 
-/** On Flat's wall the agent works through its phases by itself, until a hand arrives; anywhere else it holds. */
+/** On Flat's and Device's walls the agent works through its phases by itself, until a hand arrives; anywhere else it holds. */
 function ShapesTile() {
   const [at, setAt] = useState(1);
   const run = useSelfRun((n) => setAt((n + 2) % N), { every: TURN });

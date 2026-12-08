@@ -23,6 +23,8 @@
     try {
       var t = localStorage.getItem("litt-gallery:theme");
       if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      /* Device's finish (src/gallery/finish.tsx): Silver sets the parts in the player's metal body. */
+      if (localStorage.getItem("litt-gallery:finish") === "silver") document.documentElement.setAttribute("data-finish", "silver");
     } catch (e) {}
   })();
 </script>

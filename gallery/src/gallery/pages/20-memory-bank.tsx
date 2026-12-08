@@ -1,19 +1,20 @@
 import { MemoryBank, type MemoryEntry } from "@/components/memory-bank";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
+import { GhostCycle } from "../self-run";
 
 export const meta: PageMeta = {
   id: "memory-bank",
   title: "Memory bank",
-  lede: "A frameless Device persistent agent memory and rules cartridge deck with scope filters, hardware keys, and smoked-LCD slot count.",
+  lede: "A bank of memory cartridges: one slot for each memory the agent can keep, so how full it is shows at a glance.",
   order: 0.95,
   group: "Agents",
   worlds: ["device"],
   verbs: ["select", "press"],
   summary:
-    "Inspect, confirm, pin, mute, or forget persistent agent memories and workspace rules between crisp 1px hairlines. Scope tabs filter Global, Repo, and Session cartridges; orange lights strictly in the recessed lamp of a suggested memory waiting for confirmation, while tactile Confirm, Pin, Mute, Forget, and Undo keys sit beside a smoked-LCD slot readout. Built for Device.",
+    "Inspect, confirm, pin, mute, or forget the rules an agent keeps between sessions. A recessed well holds one slot per unit of capacity: each stored memory is a cartridge standing in its slot with its number, lamp, rule and scope, and each free slot stays empty, so the bank's fullness is drawn rather than printed. The scope keys dim the cartridges outside the scope and leave every slot where it is. Orange lights only in the lamp of a memory waiting for review. Built for Device.",
   tiers: ["instant"],
   mechanism:
-    "Stored memories form a single-tab-stop listbox with zero dead space between rows and cobalt keyboard selection. Forgetting any memory reveals an inline Undo hardware key immediately so nothing is lost on a mispress; all changes announce once politely.",
+    "The cartridges form a single-tab-stop listbox; arrows step the selection outline from slot to slot and the selected rule's full text and keys sit under the well. Forgetting a memory empties its slot and shows an Undo key at once, so nothing is lost on a mispress; every change announces once politely.",
 };
 
 export const docs: PageDocs = {
@@ -32,12 +33,12 @@ export const docs: PageDocs = {
     "Arming or gating executable tools and MCP servers—use ToolRack.",
   ],
   keyboard: [
-    [["ArrowUp", "ArrowDown"], "Steps the cobalt selection bar through the visible memory cartridges."],
+    [["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"], "Steps the selection from cartridge to cartridge in the current scope."],
     [["Home", "End"], "Jumps to the first or last visible memory."],
-    [["Tab"], "Moves across scope filter tabs, the memory listbox, and Confirm / Pin / Mute / Forget keys."],
+    [["Tab"], "Moves across the scope keys, the bank, and the Confirm, Pin, Mute and Forget keys."],
   ],
   a11y: [
-    "Native listbox with aria-activedescendant keeps memory browsing to one Tab stop.",
+    "The bank is one listbox with aria-activedescendant, so browsing it is one Tab stop; empty slots are hidden from assistive tech and the slot count is printed in words.",
     "Every memory state (Pinned, Active, Review, Muted) is spoken in words beside its recessed lamp.",
     "Confirming, pinning, muting, forgetting, and undoing announce politely in a live status region.",
   ],
@@ -59,7 +60,7 @@ function RepoRulesDemo() {
 
 export default function MemoryBankPage() {
   return (
-    <Page meta={meta} docs={docs} tile={<StudioMemoryDemo />}>
+    <Page meta={meta} docs={docs} tile={<GhostCycle selector="[role=option]"><StudioMemoryDemo /></GhostCycle>}>
       <Stage
         title="Studio memory bank with pending review"
         tier="instant"
@@ -75,7 +76,7 @@ export default function MemoryBankPage() {
         tier="instant"
         size="lg"
         code="RepoRulesDemo"
-        caption="When no memories await review, the smoked-LCD slot readout settles quietly on monochrome ink."
+        caption="When no memories await review, no lamp is orange."
       >
         <RepoRulesDemo />
       </Stage>

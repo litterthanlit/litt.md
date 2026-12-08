@@ -408,6 +408,8 @@
   --device-legend-quiet: #5c6068;
   --device-select: #3c50cf;
   --device-select-ink: #ffffff;
+  /* A screen's bezel: none on the Screen finish, a black rim round the glass on Silver (below). */
+  --device-window-rim: 0 0 0 0 transparent;
   --device-glass-sheen: linear-gradient(158deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 38%, transparent 38.2%);
   /* Device's raised surfaces (.litt-raised) and overlays (.litt-glass): theme-native clean white surfaces with 1px
      hairlines in light mode (and #171717 in dark mode), matching litterthanlit/components. */
@@ -732,6 +734,30 @@
   --notch-home: rgba(13, 16, 20, 0.6); /* the default's mark, longer and darker */
 }
 
+/* Device's Silver finish (Nick, 2026-12-07: "split them in themes"): data-finish="silver" on <html> sets Device's parts
+   in the components repo's player body. The plate is bead-blasted aluminium with its grain, a well is cut into it, a key
+   stands on a 2px skirt of the darker metal, and a screen sits in a black bezel (--window-rim). Without the attribute
+   Device wears its Screen finish, the white face above. Light only: under a dark theme both finishes are the dark
+   values, so the prefers-color-scheme block below names this selector again to win it back. */
+:root[data-finish="silver"]:not([data-theme="dark"]) {
+  --device-fg-muted: #45484e;
+  --device-fg-subtle: #45484e;
+  --device-legend-quiet: #45484e;
+  --device-tray: #c2c5cb;
+  --device-tray-shade: inset 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 0 rgba(255, 255, 255, 0.55);
+  --device-slot: #b9bcc2;
+  --device-slot-shade: inset 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 0 0 1px rgba(0, 0, 0, 0.07), 0 1px 0 rgba(255, 255, 255, 0.55);
+  --device-block: #f7f8f9;
+  --device-block-lift: inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(0, 0, 0, 0.14), 0 2px 0 0 #a3a7ae, 0 3px 6px -2px rgba(0, 0, 0, 0.18);
+  --device-key-lift: inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(0, 0, 0, 0.14), 0 2px 0 0 #a3a7ae, 0 3px 6px -2px rgba(0, 0, 0, 0.18);
+  --device-block-press: inset 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.16), 0 0 0 0 #a3a7ae, 0 1px 2px -1px rgba(0, 0, 0, 0.14);
+  --device-plate-face: linear-gradient(180deg, #d9dce0 0%, #cdd0d5 55%, #c0c3c9 100%);
+  --device-plate-edge: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --device-plate-grain: 1;
+  --device-engrave: 0 1px 0 rgba(255, 255, 255, 0.55);
+  --device-window-rim: 0 0 0 0.32em #0d0d0e;
+}
+
 /* --------------------------------------------------------------------------
    Dark theme: explicit attribute
    -------------------------------------------------------------------------- */
@@ -895,6 +921,7 @@
   --device-legend-quiet: #9a9ea6;
   --device-select: #384ecb;
   --device-select-ink: #ffffff;
+  --device-window-rim: 0 0 0 0 transparent;
   --device-glass-sheen: linear-gradient(158deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 38%, transparent 38.2%);
   /* Device's raised surfaces (.litt-raised) and overlays (.litt-glass) in dark mode: crisp #171717 surface + 1px hairline. */
   --device-screen-canvas: #171717;
@@ -1185,7 +1212,8 @@
    Dark theme: system preference (must stay identical to the block above)
    -------------------------------------------------------------------------- */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme="light"]),
+  :root[data-finish="silver"]:not([data-theme]) {
     color-scheme: dark;
 
     --canvas: #08090b;
@@ -1345,6 +1373,7 @@
     --device-legend-quiet: #9a9ea6;
     --device-select: #384ecb;
     --device-select-ink: #ffffff;
+    --device-window-rim: 0 0 0 0 transparent;
     --device-glass-sheen: linear-gradient(158deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 38%, transparent 38.2%);
     /* Device's raised surfaces (.litt-raised) and overlays (.litt-glass) in dark mode: crisp #171717 surface + 1px hairline. */
     --device-screen-canvas: #171717;
@@ -2059,6 +2088,7 @@
   --legend-quiet: var(--device-legend-quiet);
   --select: var(--device-select);
   --select-ink: var(--device-select-ink);
+  --window-rim: var(--device-window-rim);
   /* The glass over a screen (plans/024, phase 4): a sheen where the light catches it. */
   --glass-sheen: var(--device-glass-sheen);
   /* Device's em radii (R9's exception, Nick, 2026-11-17: "all yes"): the reference's nesting, in em of the part's own

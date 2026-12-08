@@ -11,10 +11,19 @@ export const meta: PageMeta = {
   order: 1.002,
   group: "Feedback",
   verbs: ["watch", "press"],
-  worlds: ["flat"],
+  worlds: ["flat", "device"],
+  ledeByWorld: {
+    device: "Notifications on one LCD line, typed in as they arrive.",
+  },
   summary:
     "Notifications as one line: a white pill on the grey ground that types each message as it arrives, with how many there are and two grey circles to step through them. A message that fits stays a moment; a long one slides with its caret, holds at its end and glides back. A warning leads with Heads up and an alert with Alert, in words. A hand pauses it. It belongs to Flat.",
   tiers: ["instant", "responsive", "expressive"],
+  summaryByWorld: {
+    device: "Notifications as one line on an LCD: each message types in behind a block cursor as it arrives, the count is printed on the plate, and two keys step back and on through the queue. A warning leads with a Heads up chip and an alert with an Alert chip, in words. A hand pauses it.",
+  },
+  movesByWorld: {
+    device: "Nothing moves on load: messages already there show whole. A new one types on at 42 characters a second behind a block cursor, holding its end in view; it stays two seconds and a little per character, then the next takes its place, and a long one then shows from its start, cut with an ellipsis. Hover, focus or a press holds everything where it is. Under reduced motion each message shows whole.",
+  },
   mechanism:
     "Nothing moves on load: messages already there show whole. A new one gives the pill a little pop on Flat's expressive spring and types on at 42 characters a second behind a caret. A message that fits stays two seconds and a little per character, then the next takes its place; a long one keeps the caret in view as it types, holds a second at its end, and glides back to its start on the responsive spring when nothing comes after it. Hover, focus or a press holds everything where it is. Under reduced motion each message shows whole and nothing slides.",
 };
@@ -35,6 +44,21 @@ export const docs: PageDocs = {
     "Something that needs an action or a decision. Use a toast with an action, or a dialog.",
     "One confirmation after a press. Use Toast.",
   ],
+  skipByWorld: {
+    device: [
+      "Something that needs an action or a decision. Use a toast with an action, or a dialog.",
+      "One confirmation after a press. Use Toast.",
+    ],
+  },
+  a11yByWorld: {
+    device: [
+      "The line is a group named Notifications and described by the current message in full, with its place in the queue (\"Notification 2 of 4: Heads up: Storage is 88% full\").",
+      "Each new message is said once in a polite status; the typing is hidden from a screen reader.",
+      "A warning or an alert says so in words on a chip before the message, so the tone never rests on a colour.",
+      "Hover, focus or a press holds it still (WCAG 2.2.2), and leaving goes on from where it was.",
+      "Under reduced motion each message shows whole and nothing types.",
+    ],
+  },
   keyboard: [
     [["Tab"], "Moves focus to the line, which holds it still."],
     [["←", "→"], "Steps to the previous or next notification."],

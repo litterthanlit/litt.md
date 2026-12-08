@@ -4,7 +4,30 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
-## 2026-12-12 · Mechanical invariants and Flat data-body
+## 2026-12-13 · Device: two finishes, Screen and Silver
+
+Device now has two finishes. Screen is the white face it wears today. Silver, `data-finish="silver"` on `<html>`, sets Device's parts in the components repo's player body: a bead-blasted plate with its grain, wells cut into it, keys on a 2px skirt of the darker metal and screens in a black bezel. Silver is light only; under a dark theme both finishes draw the dark values.
+
+- **changed** `litt`, `press-litt`, `flat-litt`, `device-litt`, `plain-litt`, `rack-litt`, `heat-litt`: the Silver finish's values, and `--window-rim`, the bezel round a Device screen (none on Screen, a black rim on Silver).
+- **changed** `base-styles`: follows the tokens.
+- **added** `device-agent-shapes`: AgentShapes under Device, after the Visualizer: the phase as a halftone form on a dot-matrix screen (a breathing ring, a sweeping band, tiles stepping round, two masses in orbit, a changing outline, stacking bars, a travelling wave, lines filling in), a tape of ticks with the red head on the current step, and the sentence and step figure printed below. Same props; it draws only while `paused` is false.
+- **changed** `agent-shapes`, `flat-agent-shapes`: picks its Device body under `data-material="device"`.
+- **changed** `device-agent-shapes`: the tape clips its playhead, so the part never scrolls sideways at the ends of a run.
+- **added** `device-agent-run`: AgentRun under Device: the steps as rows on a screen with the selection bar on the one running, the answer printed on the glass under them, and an LCD with the phase chip, the clock in tenths and a segment per step beside a Run again key. Same props.
+- **changed** `agent-run`, `flat-agent-run`: picks its Device body under `data-material="device"`.
+- **added** `device-ticker`: Ticker under Device: notifications on one LCD line, each typed in behind a block cursor, with a Heads up or Alert chip, the count on the plate and two keys to step through the queue. Same props.
+- **changed** `ticker`, `flat-ticker`: picks its Device body under `data-material="device"`.
+- **changed** `code-input`, `device-code-input`: Device's code input has a face per finish. Silver keeps the seven-segment LCD panes; Screen draws a white cell per character with the figure in the ink and the next cell ringed in the focus blue.
+- **changed** `copy-button`, `flat-copy-button`, `device-copy-button`: Device's copy button has a face per finish. Silver keeps the key beside the LCD line and its glitch wave; Screen puts the command on a white field and copies with one blue key whose glyph turns to a check and whose word turns to Copied for the hold.
+- **changed** `file-browser`, `device-file-browser`: `bezel` (default `true`) now does what it says: the browser sits on the screen's white glass in its window, a hairline round it on Screen and the black bezel on Silver. `bezel={false}` keeps it frameless on a host's own screen, as before.
+- **changed** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`: `useFinish()` reads Device's finish from `<html>`, for a body that draws another object on each finish.
+
+## 2026-12-12 · Device: MemoryBank and EventTape get their own shapes; mechanical invariants and Flat data-body
+
+MemoryBank and EventTape no longer share the list-and-blue-bar template with the rest of Device's agent parts. Props are unchanged.
+
+- **changed** `memory-bank`, `device-memory-bank`: redrawn as a bank of cartridges. A recessed well holds one position per unit of `capacity`; a stored memory is a cartridge standing in its slot with its slot number, lamp, rule and scope, and a free position is an empty slot, so how full the bank is shows at a glance. The selected cartridge wears the selection outline and its whole rule and keys sit under the well. Scope filters are a recessed well of keys and dim the cartridges outside the scope instead of hiding them. The LCD slot readout is gone: the slots are the readout.
+- **changed** `event-tape`, `device-event-tape`: redrawn as a strip of tape. Events are frames between sprocket holes, read left to right, and the strip runs past a fixed red read head; the frame under it is the selected one, and its command, output and gate wait under the deck. Left and Right step the tape (Up and Down still do), and the strip moves only for a hand, never under reduced motion. Filters are a recessed well of keys, and the LCD status pill is gone.
 
 Added `data-body="flat"` markers to the remaining Flat world body roots and wired repository-level invariant checks into `verify`.
 

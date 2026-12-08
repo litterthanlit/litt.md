@@ -1,5 +1,6 @@
 import { AgentDispatch, type AgentChannel } from "@/components/agent-dispatch";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
+import { GhostCycle } from "../self-run";
 
 export const meta: PageMeta = {
   id: "agent-dispatch",
@@ -69,7 +70,7 @@ export default function AgentDispatchPage() {
     <Page
       meta={meta}
       docs={docs}
-      tile={<AgentDispatch label="Agent dispatch · 4 ch" defaultSelectedId="ch2" />}
+      tile={<GhostCycle selector="[role=radio]"><DispatchDemo /></GhostCycle>}
     >
       <Stage
         title="Multi-channel dispatch"

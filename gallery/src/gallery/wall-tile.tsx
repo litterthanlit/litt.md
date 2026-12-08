@@ -124,11 +124,12 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   const line = wallMode ? lineIn(page, "lede", world) : "";
   if (wallMode) {
     /* Flat's efficient wall tile, adapted to each world's own material: a 280px stage (260px on a phone) with the
-       component centred and scaled to fit, and under it the name and one-line lede in that world's words. Under Device,
+       component centred and scaled to fit, and under it the name and one-line lede in that world's words. Flat's and
+       Device's tiles run their demo by themselves (self-run.tsx), as the studies do; the other worlds' hold still. Under Device,
        the tile itself wears the aluminium plate (data-part="plate") to satisfy Device's material rules. */
     const content = near && (
       <FitRoom zone={zone}>
-        {flat ? (
+        {flat || device ? (
           <SelfRunProvider on={!viewerOpen}>
             <PageTile page={page} />
           </SelfRunProvider>

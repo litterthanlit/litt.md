@@ -10,9 +10,18 @@ export const meta: PageMeta = {
   order: 1.07,
   group: "Agents",
   verbs: ["press", "watch"],
-  worlds: ["flat"],
+  worlds: ["flat", "device"],
+  ledeByWorld: {
+    device: "Steps on a screen under one bar, the answer on the glass, the clock on the LCD.",
+  },
   summary:
     "One assistant turn on a writer's draft, on a white paper: your request in a grey bubble, the steps it ran folded into \"Thought for 4s\", and its answer. Run again plays the turn from the start. It belongs to Flat.",
+  summaryByWorld: {
+    device: "One assistant turn as an instrument: your request lettered above a screen, a row per step with its mark, result and time, the answer printed on the glass under them, and an LCD with the phase, the clock and a segment per step beside a Run again key.",
+  },
+  movesByWorld: {
+    device: "At rest it is the finished turn and nothing moves on load. Run again thinks while the clock counts in tenths, then runs each step: the selection bar moves onto its row on the responsive tier, its arc turns, and it ends in a check with its result and time while its segment on the LCD lights. Then the answer comes in word by word behind a caret. Under reduced motion Run again finishes at once.",
+  },
   tiers: ["instant", "responsive", "expressive"],
   mechanism:
     "At rest it is the finished turn, folded, and nothing moves on load. Run again thinks with a live timer, then runs each step: a turning ring that becomes an ink circle with a check on the expressive spring, its result beside it. Then the steps fold into \"Thought for\" and the answer comes in word by word behind a caret. The fold opens and closes from its own button. Under reduced motion Run again finishes at once.",
@@ -36,6 +45,25 @@ export const docs: PageDocs = {
     "A multi-agent pipeline with editable parameters. Use Plan or RunList.",
     "A long chronological audit log of every tool payload. Use LogView.",
   ],
+  skipByWorld: {
+    device: [
+      "A multi-agent pipeline with editable parameters. Use Plan or RunList.",
+      "A long chronological audit log of every tool payload. Use LogView.",
+    ],
+  },
+  useByWorld: {
+    device: [
+      "Showing what a writing or research assistant did before it answered, step by step, with how long it took.",
+      "A turn a reader may play again, to watch which step takes the time.",
+    ],
+  },
+  a11yByWorld: {
+    device: [
+      "The turn is a named section, aria-busy while it runs; each step says its state in words (waiting, running, done) beside its mark.",
+      "A polite status region says each phase once (Thinking, each step, Answer ready with the answer), not every word.",
+      "Run again is a real button, disabled while the turn runs; the LCD's chip says the phase in a word.",
+    ],
+  },
   keyboard: [
     [["Tab"], "Moves between the Thought for line, which folds the steps, and Run again."],
     [["Enter", "Space"], "Folds or unfolds the steps, or plays the turn again from the start."],
@@ -70,7 +98,7 @@ function OpenStepsDemo() {
   );
 }
 
-/** On Flat's wall the turn plays itself again every few seconds, until a hand arrives. */
+/** On Flat's and Device's walls the turn plays itself again every few seconds, until a hand arrives. */
 function RunTile() {
   const [replay, setReplay] = useState(0);
   const run = useSelfRun((n) => setReplay(n + 1), { every: 9000, first: 800 });

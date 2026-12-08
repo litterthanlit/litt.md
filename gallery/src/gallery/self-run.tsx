@@ -1,6 +1,6 @@
 /**
- * Self-running demos (plans/026, phase 3; taste v1.22, R4): a Flat tile on `#flat/components` and the component open
- * in Flat's viewer run their demo by themselves, as the Flat studies do, until a hand arrives. This is the gallery's,
+ * Self-running demos (plans/026, phase 3; taste v1.22, R4): a Flat or Device tile on its world's wall and the component
+ * open in the viewer run their demo by themselves, as the Flat studies do, until a hand arrives. This is the gallery's,
  * never a shipped part's: a component never moves on its own. A demo calls `useSelfRun` with one step and an interval;
  * nothing runs unless a `SelfRunProvider` says so (the Flat wall's tiles and Flat's viewer), and nothing runs under
  * reduced motion, while the demo is off screen or while the tab is hidden, nor while <html> carries data-hold-self-run
@@ -15,7 +15,7 @@ import { useMotionDial } from "@/motion";
 
 const SelfRunContext = createContext(false);
 
-/** Lets the demos inside it run by themselves. Only the Flat wall's tiles and Flat's viewer mount one. */
+/** Lets the demos inside it run by themselves. Only Flat's and Device's wall tiles and their viewer mount one. */
 export function SelfRunProvider({ on, children }: { on: boolean; children: ReactNode }) {
   return <SelfRunContext.Provider value={on}>{children}</SelfRunContext.Provider>;
 }
@@ -103,4 +103,31 @@ export function ghostMove(root: HTMLElement, fx: number, fy: number) {
 /** Takes the ghost pointer away from `root`, as a mouse leaving it would. */
 export function ghostLeave(root: HTMLElement) {
   root.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, composed: true, relatedTarget: null, pointerType: "mouse", isPrimary: true }));
+}
+
+/**
+ * Presses the nth item matching `selector` inside `root` (counting round), as a hand's click would: for a part that keeps
+ * its own selection. The click is not trusted, so it never stops the run.
+ */
+export function ghostPress(root: HTMLElement, selector: string, n: number) {
+  const items = root.querySelectorAll<HTMLElement>(selector);
+  if (items.length) items[n % items.length]!.click();
+}
+
+/** A tile that steps through its part's own items by itself: every `every` ms it presses the next `selector` match. */
+export function GhostCycle({ selector, every = 2400, first = 1200, children }: { selector: string; every?: number; first?: number; children: ReactNode }) {
+  const root = useRef<HTMLDivElement | null>(null);
+  const { ref: runRef } = useSelfRun((n) => root.current && ghostPress(root.current, selector, n + 1), { every, first });
+  const ref = useCallback(
+    (el: HTMLDivElement | null) => {
+      root.current = el;
+      runRef(el);
+    },
+    [runRef],
+  );
+  return (
+    <div ref={ref} className="grid w-full justify-items-center">
+      {children}
+    </div>
+  );
 }
