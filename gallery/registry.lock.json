@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.13",
+  "latest": "2026.12.14",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -99,7 +99,7 @@
       "hash": "e37a0c21ecb32d72"
     },
     "base-styles": {
-      "version": "2026.12.13",
+      "version": "2026.12.14",
       "hash": "8c591a35177a2c85"
     },
     "breadcrumb": {
@@ -471,8 +471,8 @@
       "hash": "dd147264254ab4bb"
     },
     "device-litt": {
-      "version": "2026.12.13",
-      "hash": "64b4690522bcd9e6"
+      "version": "2026.12.14",
+      "hash": "1f335e1c0710a557"
     },
     "device-log-view": {
       "version": "2026.11.18",
@@ -871,8 +871,8 @@
       "hash": "6131170027b856a8"
     },
     "flat-litt": {
-      "version": "2026.12.13",
-      "hash": "02cb7d5aa58146dd"
+      "version": "2026.12.14",
+      "hash": "b8f100e98759fb55"
     },
     "flat-magnetic-button": {
       "version": "2026.11.23",
@@ -985,6 +985,10 @@
     "flat-working-loader": {
       "version": "2026.12.01",
       "hash": "9f75f1b2259b99bf"
+    },
+    "flat-worktree-merge": {
+      "version": "2026.12.14",
+      "hash": "1be45d147fa2bb9c"
     },
     "form": {
       "version": "2026.11.06",
@@ -1215,8 +1219,8 @@
       "hash": "dd147264254ab4bb"
     },
     "heat-litt": {
-      "version": "2026.12.13",
-      "hash": "ad4e0489a8b04fe0"
+      "version": "2026.12.14",
+      "hash": "e93fe8d36f0ce6ce"
     },
     "heat-log-view": {
       "version": "2026.11.18",
@@ -1479,8 +1483,8 @@
       "hash": "dd147264254ab4bb"
     },
     "litt": {
-      "version": "2026.12.13",
-      "hash": "40bf58dafa93cfd4"
+      "version": "2026.12.14",
+      "hash": "5c073a981cf7f433"
     },
     "log-view": {
       "version": "2026.11.18",
@@ -1719,8 +1723,8 @@
       "hash": "dd147264254ab4bb"
     },
     "plain-litt": {
-      "version": "2026.12.13",
-      "hash": "191ebec9e93f162a"
+      "version": "2026.12.14",
+      "hash": "502b0ca35a96a985"
     },
     "plain-log-view": {
       "version": "2026.11.18",
@@ -2131,8 +2135,8 @@
       "hash": "dd147264254ab4bb"
     },
     "press-litt": {
-      "version": "2026.12.13",
-      "hash": "08268085a11b7001"
+      "version": "2026.12.14",
+      "hash": "5ca0771dda5898db"
     },
     "press-loader": {
       "version": "2026.12.04",
@@ -2567,8 +2571,8 @@
       "hash": "dd147264254ab4bb"
     },
     "rack-litt": {
-      "version": "2026.12.13",
-      "hash": "e794323995d3c079"
+      "version": "2026.12.14",
+      "hash": "cb814a19febe9c8e"
     },
     "rack-log-view": {
       "version": "2026.11.18",
@@ -2993,6 +2997,10 @@
     "working-loader": {
       "version": "2026.12.01",
       "hash": "9f75f1b2259b99bf"
+    },
+    "worktree-merge": {
+      "version": "2026.12.14",
+      "hash": "1be45d147fa2bb9c"
     }
   }
 }

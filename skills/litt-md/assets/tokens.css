@@ -272,6 +272,10 @@
   --flat-fg-muted: #676767;
   --flat-fg-subtle: #676767;
   --flat-fg-disabled: #9e9e9e;
+  /* Flat's two jewel tones (Nick, 2026-12-10): emerald for a good result, crimson for a fault. They only ever color words
+     and small marks, never a fill or a row; the emerald is a step under #059669 so a 12px word keeps 4.5:1 on paper. */
+  --flat-success: #047857;
+  --flat-danger: #c81e2b;
   /* Flat's ground and paper (v1.17, plans/024): the grey everything sits on, and the white a card, a field or a pill
      is. Each is one of the neutrals above, so check 11 holds it at chroma 0. */
   --flat-ground: var(--flat-surface-3);
@@ -793,6 +797,8 @@
   --flat-fg-muted: #c6c6c6;
   --flat-fg-subtle: #c6c6c6;
   --flat-fg-disabled: #656565;
+  --flat-success: #3ec58f;
+  --flat-danger: #f2566b;
   /* Flat's ground and paper (v1.17, plans/024): the grey everything sits on, and the black a card, a field or a pill
      is. Each is one of the neutrals above, so check 11 holds it at chroma 0. They stand 1.1:1 apart; the words carry
      them. */
@@ -1245,6 +1251,8 @@
     --flat-fg-muted: #c6c6c6;
     --flat-fg-subtle: #c6c6c6;
     --flat-fg-disabled: #656565;
+    --flat-success: #3ec58f;
+    --flat-danger: #f2566b;
     /* Flat's ground and paper (v1.17, plans/024): the grey everything sits on, and the black a card, a field or a pill
        is. Each is one of the neutrals above, so check 11 holds it at chroma 0. They stand 1.1:1 apart; the words carry
        them. */
@@ -1810,6 +1818,8 @@
   --line-control: var(--flat-line-control);
   --fg: var(--flat-fg);
   --fg-muted: var(--flat-fg-muted);
+  --success: var(--flat-success);
+  --danger: var(--flat-danger);
   --fg-subtle: var(--flat-fg-subtle);
   --fg-disabled: var(--flat-fg-disabled);
 

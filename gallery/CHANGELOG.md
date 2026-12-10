@@ -4,6 +4,14 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-14 · Flat: Worktree merge, and two jewel tones
+
+Flat's first workspace part for parallel agents: three worktrees of one branch, a line each, settled and held together into one merge. Flat also gets its own emerald and crimson for good and bad results, used only on words and small marks.
+
+- **added** `worktree-merge`, `flat-worktree-merge`: WorktreeMerge, a Flat part. One line per worktree (a turning ring while its agent runs, then a check; its path, `+add −del` and time). A worktree that overlaps the target opens in place on a two-line diff; pointing at Rebase or Keep current previews the line it would write, and choosing one calls `onResolve`. Once all are ready, `Hold to merge` fills with ink while the rows pull together under the hold, springing apart if let go early; held to the end they fold into one commit card with two layers peeking under it, which fans the worktrees back out when pressed.
+- **changed** `litt`, `press-litt`, `flat-litt`, `device-litt`, `plain-litt`, `rack-litt`, `heat-litt`: `--flat-success` (emerald) and `--flat-danger` (crimson), which Flat now uses for `--success` and `--danger` in light and dark.
+- **changed** `base-styles`: follows the tokens.
+
 ## 2026-12-13 · Device: two finishes, Screen and Silver
 
 Device now has two finishes. Screen is the white face it wears today. Silver, `data-finish="silver"` on `<html>`, sets Device's parts in the components repo's player body: a bead-blasted plate with its grain, wells cut into it, keys on a 2px skirt of the darker metal and screens in a black bezel. Silver is light only; under a dark theme both finishes draw the dark values.
