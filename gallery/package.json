@@ -23,6 +23,7 @@
     "predev": "npm run -s sync:tokens && npm run -s gen:docs && npm run -s gen:llms",
     "prebuild": "npm run -s sync:tokens && npm run -s gen:docs && npm run -s gen:registry && npm run -s gen:llms",
     "shot": "node scripts/shot.mjs",
+    "record": "node scripts/record-take.mjs",
     "test:registry": "node scripts/test-registry.mjs",
     "test:agents": "node scripts/test-agents.mjs",
     "test:a11y": "node scripts/a11y.mjs",

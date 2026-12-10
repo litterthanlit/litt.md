@@ -13,8 +13,9 @@
 import { Suspense, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { Button } from "@/components/button";
-import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, XIcon } from "@/components/icons";
+import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, ExpandIcon, XIcon } from "@/components/icons";
 import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
+import { takeAddress } from "./route";
 import { SelfRunProvider } from "./self-run";
 import type { PageEntry } from "./registry";
 
@@ -149,21 +150,38 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
           </div>
           <div className="mx-auto grid max-w-xl justify-items-center gap-2 px-4 pb-[max(var(--space-8),env(safe-area-inset-bottom,0px))] text-center">
             {line && <p className="text-small text-fg-muted">{line}</p>}
-            <a
-              href={hrefOf(page)}
-              onClick={() => {
-                opened = null;
-                emit();
-              }}
-              className={
-                "litt-target relative flex h-control-sm items-center gap-2 rounded-control px-3 text-small font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
-                "transition-colors duration-(--dur-instant) ease-litt hover:text-fg pointer-coarse:h-control-md " +
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              }
-            >
-              Open page
-              <ArrowRightIcon />
-            </a>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <a
+                href={takeAddress(world, page.id)}
+                onClick={() => {
+                  opened = null;
+                  emit();
+                }}
+                className={
+                  "litt-target relative flex h-control-sm items-center gap-2 rounded-control px-3 text-small font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
+                  "transition-colors duration-(--dur-instant) ease-litt hover:text-fg pointer-coarse:h-control-md " +
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                }
+              >
+                <ExpandIcon />
+                Showcase
+              </a>
+              <a
+                href={hrefOf(page)}
+                onClick={() => {
+                  opened = null;
+                  emit();
+                }}
+                className={
+                  "litt-target relative flex h-control-sm items-center gap-2 rounded-control px-3 text-small font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
+                  "transition-colors duration-(--dur-instant) ease-litt hover:text-fg pointer-coarse:h-control-md " +
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                }
+              >
+                Open page
+                <ArrowRightIcon />
+              </a>
+            </div>
           </div>
         </RadixDialog.Content>
       </RadixDialog.Portal>
