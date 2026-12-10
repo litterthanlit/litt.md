@@ -12,8 +12,9 @@ import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, 
 import { DeviceProvider, StillMotion, useFun, type Tier } from "@/motion";
 import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
-import { ChevronDownIcon, SparkleIcon } from "@/components/icons";
+import { ChevronDownIcon, ExpandIcon, SparkleIcon } from "@/components/icons";
 import type { Material } from "./look";
+import { takeAddress } from "./route";
 import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from "@/components/tabs";
 import { JumpRow } from "./jump-row";
 
@@ -381,11 +382,26 @@ export function Page({
     <PageIdContext.Provider value={meta.id}>
       <VariantsContext.Provider value={variants}>
         <article aria-labelledby={`page-${meta.id}`} className="grid gap-12 pb-24">
-          {/* Stripped to the name. The lede and the tiers stay in meta: the player, the Copy prompt and docs/<page>.md read them. */}
+          {/* Stripped to the name (plus a quiet Showcase entry when viewed inside a world). */}
           <header data-arrive="head" className="grid gap-6">
-            <h1 id={`page-${meta.id}`} tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
-              {meta.title}
-            </h1>
+            <div className="flex flex-wrap items-baseline justify-between gap-4">
+              <h1 id={`page-${meta.id}`} tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
+                {meta.title}
+              </h1>
+              {world && meta.group && meta.group !== "Worlds" && !meta.world && !meta.block && (
+                <a
+                  href={takeAddress(world, meta.id)}
+                  className={
+                    "litt-target relative -mx-2 inline-flex h-control-sm shrink-0 items-center gap-2 rounded-control px-2 text-small font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
+                    "transition-colors duration-(--dur-instant) ease-litt hover:text-fg pointer-coarse:h-control-md " +
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  }
+                >
+                  <ExpandIcon />
+                  Showcase
+                </a>
+              )}
+            </div>
             <FunHint text={meta.fun} />
           </header>
           {/* A jump to each docs section, so a phone is not fifteen screens with no way down (jump-row.tsx). */}

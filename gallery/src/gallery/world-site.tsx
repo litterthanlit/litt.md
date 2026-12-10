@@ -13,8 +13,9 @@ import { Suspense, useEffect, useRef, type ReactNode, type RefObject } from "rea
 import { materialOf, type Material } from "./look";
 import { WorldWallHome } from "./studies-wall";
 import { inWorld, pages } from "./registry";
-import { hasNavigated, isPlayerRoute, routeHref, useRoute, worldTitle } from "./route";
+import { hasNavigated, isPlayerRoute, routeHref, takeOfRoute, useRoute, worldTitle } from "./route";
 import { WorldContext } from "./kit";
+import { ShowcaseView } from "./showcase";
 import { World } from "./world";
 import { WorldGallery } from "./world-gallery";
 import { SoundProvider } from "@/motion/sound";
@@ -120,11 +121,16 @@ function FocusPageTitle({ main }: { main: RefObject<HTMLElement | null> }) {
 export function WorldSite({ material }: { material: Material }) {
   const route = useRoute();
   const sub = route.split("/").slice(1).join("/");
+  const takeId = takeOfRoute(route);
+  const takePage = takeId
+    ? pages.find((p) => p.id === takeId && p.group && p.group !== "Worlds" && !p.world && inWorld(p, material))
+    : undefined;
   const own = !!sub && !!OWN_PAGES[material]?.includes(sub);
-  /* Every world currently lands on its curated 3-column wall while the players stay hidden in play-object/. */
-  const homeWall = isPlayerRoute(route, material);
+  /* Every world currently lands on its curated 3-column wall while the players stay hidden in play-object/.
+     /<world>/take/<id> opens that component directly in Showcase Mode. */
+  const homeWall = !takeId && isPlayerRoute(route, material);
   const page =
-    sub && !homeWall && sub !== "about" && sub !== "components" && !own
+    sub && !takeId && !homeWall && sub !== "about" && sub !== "components" && !own
       ? pages.find((p) => p.id === sub && p.group && p.group !== "Worlds" && !p.world && inWorld(p, material))
       : undefined;
   const here: Here = homeWall ? "home" : sub === "about" ? "about" : sub === "components" ? "components" : own ? "own" : "page";
@@ -137,8 +143,11 @@ export function WorldSite({ material }: { material: Material }) {
   const ownLabel = own ? sub.charAt(0).toUpperCase() + sub.slice(1) : undefined;
 
   /* Every address names itself in the tab. */
-  const named =
-    here === "home"
+  const named = takeId
+    ? takePage
+      ? `${takePage.title} · Showcase`
+      : `Not in ${world.name}`
+    : here === "home"
       ? material === "flat"
         ? "Studies"
         : "Set"
@@ -154,6 +163,18 @@ export function WorldSite({ material }: { material: Material }) {
   useEffect(() => {
     document.title = worldTitle(named, world.name);
   }, [named, world.name]);
+
+  if (takeId && takePage) {
+    return (
+      <div data-world={material} className="min-h-dvh w-full bg-canvas text-fg">
+        <WorldContext.Provider value={material}>
+          <SoundProvider muted={muted}>
+            <ShowcaseView material={material} page={takePage} muted={muted} setMuted={setMuted} />
+          </SoundProvider>
+        </WorldContext.Provider>
+      </div>
+    );
+  }
 
   let body: ReactNode;
   if (here === "home") body = <WorldWallHome material={material} />;
@@ -174,7 +195,7 @@ export function WorldSite({ material }: { material: Material }) {
           Not in {world.name}
         </h1>
         <p className="text-body text-fg-muted">
-          There is no {sub} in {world.name}.{" "}
+          There is no {takeId ?? sub} in {world.name}.{" "}
           <a href={routeHref(material)} className="underline underline-offset-4">
             Back to {world.name}
           </a>

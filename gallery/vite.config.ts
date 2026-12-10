@@ -118,7 +118,7 @@ function pagePreload(): Plugin {
           return f.slice(dir.length, -3);
         };
         const names = Object.fromEntries(Object.entries(files).map(([id, own]) => [id, own.map(name)]));
-        const script = `(function(){var m=${JSON.stringify(names)};var p="",h="";try{p=decodeURIComponent(location.pathname).replace(/^\\/+|\\/+$|^index\\.html$/g,"").replace(/^systems(?:\\/|$)/,"");h=decodeURIComponent(location.hash.slice(1)).replace(/^\\/+|\\/+$/g,"")}catch(e){}(m[p]||m[p.split("/")[0]]||m[h]||m[h.split("/")[0]]||m[${JSON.stringify(first.id)}]).forEach(function(f){var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=${JSON.stringify(base + dir)}+f+".js";document.head.appendChild(l)})})();`;
+        const script = `(function(){var m=${JSON.stringify(names)};var p="",h="";try{p=decodeURIComponent(location.pathname).replace(/^\\/+|\\/+$|^index\\.html$/g,"").replace(/^systems(?:\\/|$)/,"");h=decodeURIComponent(location.hash.slice(1)).replace(/^\\/+|\\/+$/g,"")}catch(e){}var a=m[p]||m[p.split("/")[0]]||m[h]||m[h.split("/")[0]]||m[${JSON.stringify(first.id)}];var tail=(p||h).split("/").pop();var b=tail&&m[tail]&&m[tail]!==a?m[tail]:[];var seen={};a.concat(b).forEach(function(f){if(seen[f])return;seen[f]=1;var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=${JSON.stringify(base + dir)}+f+".js";document.head.appendChild(l)})})();`;
         /* Before the first stylesheet: a script after one waits for it, and the fonts' is a round trip to Google. */
         const at = /<link\b[^>]*rel="stylesheet"/.exec(html)?.index ?? html.indexOf("</head>");
         return `${html.slice(0, at)}<script>${script}</script>\n${html.slice(at)}`;
