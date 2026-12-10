@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WorktreeMerge, type Worktree, type WorktreeOverlap } from "@/components/worktree-merge";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
-import { useSelfRun } from "../self-run";
+import { heldStill, useSelfRun } from "../self-run";
 
 export const meta: PageMeta = {
   id: "worktree-merge",
@@ -93,7 +93,7 @@ function worktreesAt({ t, resolved }: Sim): Worktree[] {
   ];
 }
 
-/** The agents' run as a clock: it ticks until every worktree has stopped, and starts over on `restart`. */
+/** The agents' run as a clock: it ticks until every worktree has stopped, stands still while a page check holds the wall, and starts over on `restart`. */
 function useMergeSim() {
   const [sim, setSim] = useState<Sim>({ t: 0, resolved: null });
   const [run, setRun] = useState(0);
@@ -102,6 +102,10 @@ function useMergeSim() {
     start.current = performance.now();
     setSim({ t: 0, resolved: null });
     const id = window.setInterval(() => {
+      if (heldStill()) {
+        start.current += 100;
+        return;
+      }
       setSim((s) => {
         const t = performance.now() - start.current;
         const end = Math.max(3600, s.resolved ? s.resolved.at + 1300 : 0);
