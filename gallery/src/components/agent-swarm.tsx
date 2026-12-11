@@ -5,14 +5,17 @@
  * - One line per agent: a mark (an open ring while it waits its turn, a turning ring while it works, a check once it
  *   has reported), its name, the tool call it is on and the tokens it has spent. A call that comes back the same again
  *   and again says `Looping` in crimson, with how many times, and a Stop pill on its own line.
- * - What the agents find sits under them, one line per finding with how many agents back it. A report flies out of its
- *   agent's line into its finding: a new claim opens a line, a claim already there rolls its count up (`×2` in emerald,
- *   since agreement is the good news).
+ * - What the agents find sits under them, one line per finding with how many agents back it. A report lifts off its
+ *   agent's line (the one shadow in the part, only while it flies) and sets down on its finding: a new claim opens a
+ *   line, a claim already there rolls its count up. Once two agents agree, the count turns emerald, the claim takes
+ *   full ink and its line rises to the top; a claim one agent backs stays a shade lighter.
+ * - Pointing at a finding lights the agents behind it and fades the rest; pointing at an agent lights its findings.
+ * - The header tells the run in a word: Searching, Converging once two agents agree, Answered.
  * - `Answer now` stops whoever is still working. Pointing at it (or focusing it) shows who that would be first: their
  *   rings turn to stops and their lines fade. The answer takes the action's place, with what it rests on.
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { animate, AnimatePresence, motion, useMotionValue } from "motion/react";
+import { animate, AnimatePresence, motion, useMotionValue, useTransform } from "motion/react";
 import { CheckIcon, WarningIcon } from "@/components/icons";
 import { useExit, useMotionDial, useTransition } from "@/motion";
 
@@ -130,6 +133,8 @@ export function AgentSwarm({
 
   const [live, setLive] = useState("");
   const [preview, setPreview] = useState(false);
+  /* What the pointer is on: an agent lights its findings, a finding lights its agents. */
+  const [hot, setHot] = useState<{ agent?: string; finding?: string } | null>(null);
 
   /* Reports already on the page. What is there on the first render was there before: nothing flies on load. */
   const seen = useRef<Set<string> | null>(null);
@@ -199,15 +204,23 @@ export function AgentSwarm({
 
   const total = agents.reduce((sum, a) => sum + a.tokens, 0);
   const active = agents.filter(working);
-  const doneCount = agents.filter((a) => a.state === "done").length;
   const canAnswer = !answered && findings.length > 0;
   const stopping = preview && canAnswer ? active.filter((a) => a.state !== "queued") : [];
   const stops = new Set(stopping.map((a) => a.id));
 
+  /* Findings as they stand on the page: a report in flight has not landed yet. Agreement rises to the top. */
+  const shown = findings
+    .map((f, i) => ({ f, i, landed: f.by.filter((agentId) => !inFlight.has(pair(f.id, agentId))) }))
+    .sort((a, b) => b.landed.length - a.landed.length || a.i - b.i);
+  const agreed = shown.some((s) => s.landed.length > 1);
+  const hotFinding = hot?.finding ? findings.find((f) => f.id === hot.finding) : undefined;
+
   const status = answered
     ? { word: "Answered", tone: "text-success" }
     : active.length
-      ? { word: `${doneCount} of ${agents.length} reported`, tone: "text-fg-muted" }
+      ? agreed
+        ? { word: "Converging", tone: "text-fg" }
+        : { word: "Searching", tone: "text-fg-muted" }
       : { word: "Ready to answer", tone: "text-fg" };
   const tally = stopping.length
     ? `Stops ${stopping.length} ${stopping.length === 1 ? "agent" : "agents"}`
@@ -237,6 +250,8 @@ export function AgentSwarm({
               key={a.id}
               agent={a}
               stopping={stops.has(a.id)}
+              dim={Boolean(hotFinding && !hotFinding.by.includes(a.id))}
+              onPoint={(on) => setHot(on ? { agent: a.id } : null)}
               reduced={reduced}
               callRef={(el) => {
                 if (el) calls.current.set(a.id, el);
@@ -252,14 +267,15 @@ export function AgentSwarm({
 
         {findings.length > 0 && (
           <ul aria-label="Findings" className="grid min-w-0 grid-cols-1">
-            {findings.map((f) => {
-              const landed = f.by.filter((agentId) => !inFlight.has(pair(f.id, agentId)));
+            {shown.map(({ f, landed }) => {
               return (
                 <FindingLine
                   key={f.id}
                   finding={f}
                   count={landed.length}
                   names={landed.map(nameOf)}
+                  dim={Boolean(hot?.agent && !f.by.includes(hot.agent))}
+                  onPoint={(on) => setHot(on ? { finding: f.id } : null)}
                   reduced={reduced}
                   claimRef={(el) => {
                     if (el) claims.current.set(f.id, el);
@@ -337,16 +353,7 @@ export function AgentSwarm({
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10">
           <AnimatePresence>
             {flyers.map((f) => (
-              <motion.span
-                key={f.key}
-                initial={{ x: f.from.x, y: f.from.y, opacity: 0, scale: 0.96 }}
-                animate={{ x: f.to.x, y: f.to.y, opacity: 1, scale: 1, transition: expressive }}
-                exit={{ opacity: 0, transition: leave }}
-                onAnimationComplete={() => land(f.key)}
-                className="absolute top-0 left-0 max-w-[calc(100%-5rem)] truncate rounded-pill bg-block px-2 text-caption font-normal leading-6 text-fg"
-              >
-                {f.claim}
-              </motion.span>
+              <Report key={f.key} flyer={f} onLand={land} />
             ))}
           </AnimatePresence>
         </div>
@@ -355,16 +362,55 @@ export function AgentSwarm({
   );
 }
 
+/**
+ * A report in flight: it leaves its agent's line and sets down on its finding on the expressive spring. Halfway there it
+ * is lifted most (a touch larger, on the float shadow), so it reads as picked up and put down.
+ */
+function Report({ flyer: f, onLand }: { flyer: Flyer; onLand: (key: string) => void }) {
+  const expressive = useTransition("expressive");
+  const x = useMotionValue(f.from.x);
+  const y = useMotionValue(f.from.y);
+  const span = f.to.y - f.from.y || 1;
+  const lift = useTransform(y, (v) => Math.sin(Math.PI * Math.min(1, Math.max(0, (v - f.from.y) / span))));
+  const scale = useTransform(lift, (l) => 1 + 0.04 * l);
+  const opacity = useMotionValue(0);
+  useEffect(() => {
+    const moves = [animate(x, f.to.x, expressive), animate(y, f.to.y, expressive), animate(opacity, 1, expressive)];
+    let gone = false;
+    Promise.all(moves.map((m) => m.finished)).then(() => !gone && onLand(f.key));
+    return () => {
+      gone = true;
+      moves.forEach((m) => m.stop());
+    };
+    // One flight per report.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <motion.span
+      style={{ x, y, scale, opacity }}
+      exit={{ opacity: 0 }}
+      className="absolute top-0 left-0 grid max-w-[calc(100%-5rem)] origin-left"
+    >
+      <motion.span aria-hidden="true" style={{ opacity: lift }} className="absolute inset-0 rounded-pill shadow-float" />
+      <span className="relative truncate rounded-pill bg-block px-2 text-caption font-normal leading-6 text-fg">{f.claim}</span>
+    </motion.span>
+  );
+}
+
 /** One agent on one line: mark, name, the call it is on, and its tokens (or, looping, the repeats and a Stop). */
 function AgentLine({
   agent: a,
   stopping,
+  dim,
+  onPoint,
   reduced,
   callRef,
   onStop,
 }: {
   agent: SwarmAgent;
   stopping: boolean;
+  dim: boolean;
+  onPoint: (on: boolean) => void;
   reduced: boolean;
   callRef: (el: HTMLElement | null) => void;
   onStop: () => void;
@@ -374,9 +420,11 @@ function AgentLine({
   const quiet = a.state === "queued" || a.state === "stopped" || stopping;
   return (
     <li
+      onPointerEnter={() => onPoint(true)}
+      onPointerLeave={() => onPoint(false)}
       className={
         "flex h-9 min-w-0 items-center gap-2.5 text-caption font-normal transition-opacity duration-(--dur-instant) ease-litt " +
-        (stopping ? "opacity-50" : "")
+        (stopping || dim ? "opacity-40" : "")
       }
     >
       <span aria-hidden="true" className="grid size-3.5 shrink-0 place-items-center">
@@ -415,7 +463,16 @@ function AgentLine({
           </button>
         </>
       ) : (
-        <span className="w-11 shrink-0 text-right tabular-nums text-fg-muted">{formatTokens(a.tokens)}</span>
+        <span className="w-11 shrink-0 text-right tabular-nums text-fg-muted">
+          {a.state === "queued" ? (
+            <>
+              <span aria-hidden="true" className="text-fg-subtle">—</span>
+              <span className="sr-only">no tokens yet</span>
+            </>
+          ) : (
+            formatTokens(a.tokens)
+          )}
+        </span>
       )}
     </li>
   );
@@ -426,21 +483,30 @@ function FindingLine({
   finding: f,
   count,
   names,
+  dim,
+  onPoint,
   reduced,
   claimRef,
 }: {
   finding: SwarmFinding;
   count: number;
   names: string[];
+  dim: boolean;
+  onPoint: (on: boolean) => void;
   reduced: boolean;
   claimRef: (el: HTMLElement | null) => void;
 }) {
   const responsive = useTransition("responsive");
+  const expressive = useTransition("expressive");
   const agreed = count > 1;
   return (
     <motion.li
-      animate={{ opacity: count ? 1 : 0, transition: responsive }}
+      layout={reduced ? false : "position"}
+      animate={{ opacity: !count ? 0 : dim ? 0.4 : 1, transition: responsive }}
+      transition={expressive}
       initial={false}
+      onPointerEnter={() => onPoint(true)}
+      onPointerLeave={() => onPoint(false)}
       className="flex min-h-9 min-w-0 items-baseline gap-2.5 py-2 text-caption font-normal"
     >
       <span
@@ -455,7 +521,10 @@ function FindingLine({
         </Swap>
         <span className="sr-only"> {count === 1 ? "agent" : "agents"}:</span>
       </span>
-      <span ref={claimRef} className="min-w-0 flex-1 break-words text-fg">
+      <span
+        ref={claimRef}
+        className={"min-w-0 flex-1 break-words transition-colors duration-(--dur-instant) ease-litt " + (agreed ? "text-fg" : "text-fg-muted")}
+      >
         {f.claim}
       </span>
       <span className="hidden shrink-0 text-fg-muted @sm:inline">{names.join(", ")}</span>

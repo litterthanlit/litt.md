@@ -4,6 +4,13 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-16 · Flat: Checkpoint rewind, and a swarm that converges
+
+A third Flat workspace part, for undoing an agent's last turns, and Agent swarm made to show agreement as it happens.
+
+- **added** `checkpoint-rewind`, `flat-checkpoint-rewind`: CheckpointRewind, a Flat part. One line per checkpoint (when, its mark, `Edited`, `Ran`, `Created` or `Deleted` and the path or command, `+add −del` or a test run's result). An ink Now line under the newest turn follows the hand 1:1 when dragged; each turn it passes dims and turns its mark back, and the footer says what undoing them would do, deleted files brought back included. It springs to the nearest turn on release and is a slider on the keyboard. Rewind calls `onRewind` and Redo calls `onRedo`.
+- **changed** `agent-swarm`, `flat-agent-swarm`: a report lifts off on the float shadow while it flies; a claim two agents back rises to the top of the findings and takes full ink, while one agent's claim stays a shade lighter; pointing at a finding fades the agents that did not report it, and pointing at an agent fades its other findings; the header says Searching, Converging or Answered; a queued agent shows a dash for its tokens.
+
 ## 2026-12-15 · Flat: Agent swarm
 
 Flat's second workspace part for parallel agents: one question fanned out to five agents, and what they find converging into one answer.

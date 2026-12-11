@@ -905,9 +905,14 @@ const COPY = {
     description: "A framed Flat paper (or ink) context window picker pairing a 28px standing percentage, one ink bar and plain source rows. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass title, sources and capacity; tapping any source tag attaches or excludes it.",
   },
+  "checkpoint-rewind": {
+    title: "Checkpoint rewind",
+    description: "An agent's turns as checkpoints, a line each on one Flat paper, and a Now line you pull back up through them: each turn it passes dims and turns its mark back, the footer says what undoing them would do, and Rewind and Redo apply it. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass checkpoints oldest first; drag Now or use the arrow keys on it, then restore on onRewind and reapply on onRedo.",
+  },
   "agent-swarm": {
     title: "Agent swarm",
-    description: "One question fanned out to parallel agents, a line each on one Flat paper: reports fly into the findings below and roll a claim's count up as agents agree, a looping agent says so and offers Stop, and Answer now previews who it stops before it answers. A Flat part.",
+    description: "One question fanned out to parallel agents, a line each on one Flat paper: reports lift off into the findings below, a claim two agents back rises to the top in full ink, pointing at a finding lights its agents, a looping agent says so and offers Stop, and Answer now previews who it stops before it answers. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass agents and findings from your run, stop an agent on onStop and answer on onAnswer by setting answer; reports fly from an agent's line to its finding as new ids appear in a finding's by.",
   },
   "worktree-merge": {

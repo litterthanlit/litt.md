@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["press", "hover", "watch"],
   worlds: ["flat"],
   summary:
-    "Five agents take one question, a line each on one white paper: the agent, the tool call it is on and the tokens it has spent. What they find gathers under them, each claim with how many agents back it. One agent keeps making the same call; its line says Looping and offers Stop. Answer now stops whoever is still working and answers from the findings. It belongs to Flat.",
+    "Five agents take one question, a line each on one white paper: the agent, the tool call it is on and the tokens it has spent. What they find gathers under them, each claim with how many agents back it; once two agree, the claim rises to the top in full ink and the header turns from Searching to Converging. One agent keeps making the same call; its line says Looping and offers Stop. Pointing at a finding lights the agents behind it. Answer now stops whoever is still working and answers from the findings. It belongs to Flat.",
   tiers: ["instant", "responsive", "expressive"],
   mechanism:
-    "Queued agents start in turn, their open rings swapping for turning ones on a small blur spring, and each call crosses to the next as the agent moves on. A report flies out of its agent's line into the findings on the expressive spring: a new claim opens a line and the action steps down under it, and a claim already there rolls its count up, turning emerald once two agents agree. Pointing at Answer now turns the rings it would stop into stops and fades their lines; pressing it lands the answer in the action's place. Under reduced motion nothing flies and every change lands at once.",
+    "Queued agents start in turn, their open rings swapping for turning ones on a small blur spring, and each call crosses to the next as the agent moves on. A report lifts off its agent's line onto the float shadow, a touch larger at the top of its arc, and sets down flat on its finding on the expressive spring: a new claim opens a line and the action glides down under it, and a claim already there rolls its count up. At two the count turns emerald, the claim takes full ink and its line glides to the top. Pointing at a finding fades the agents that did not back it, and pointing at an agent fades the findings it did not report. Pointing at Answer now turns the rings it would stop into stops and fades their lines; pressing it lands the answer in the action's place. Under reduced motion nothing flies and every change lands at once.",
 };
 
 export const docs: PageDocs = {
@@ -47,7 +47,7 @@ export const docs: PageDocs = {
   ],
   a11y: [
     "Each agent's line says its state in words to a screen reader (Queued, Working, Looping, Reported, Stopped), never by its mark alone.",
-    "Each finding says how many agents back it and which, in words.",
+    "Each finding says how many agents back it and which, in words; lighting agents by pointing adds nothing a screen reader does not already hear.",
     "Answer now stays focusable before the first finding, marked aria-disabled and described by what it waits on.",
     "A new finding, an agreement, an agent starting to loop, a stop and the answer each announce once in a polite status region.",
   ],
@@ -165,11 +165,14 @@ const fire = (el: Element | null | undefined, type: string) =>
   el?.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true, pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, relatedTarget: null }));
 const byText = (root: HTMLElement, text: string) => [...root.querySelectorAll("button")].find((b) => b.textContent?.trim() === text);
 
-/** The hand's cues, in ms on the run's clock: stop the loop, point at Answer now, press it. */
+/** The hand's cues, in ms on the run's clock: stop the loop, point at a finding, point at Answer now, press it. */
+const byClaim = (root: HTMLElement, text: string) => [...root.querySelectorAll("li")].find((li) => li.textContent?.includes(text));
 const CUES: [number, (root: HTMLElement) => void][] = [
   [6400, (r) => byText(r, "Stop")?.click()],
-  [7300, (r) => fire(byText(r, "Answer now"), "pointerover")],
-  [8600, (r) => byText(r, "Answer now")?.click()],
+  [7000, (r) => fire(byClaim(r, "has no index"), "pointerover")],
+  [8000, (r) => fire(byClaim(r, "has no index"), "pointerout")],
+  [8400, (r) => fire(byText(r, "Answer now"), "pointerover")],
+  [9600, (r) => byText(r, "Answer now")?.click()],
 ];
 
 /** The take: the simulated swarm, and on the wall and in Showcase Mode, the ghost hand playing it. */

@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.15",
+  "latest": "2026.12.16",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -55,8 +55,8 @@
       "hash": "7fcda55d30df2671"
     },
     "agent-swarm": {
-      "version": "2026.12.15",
-      "hash": "ac3b7413d350807c"
+      "version": "2026.12.16",
+      "hash": "5c082581556e6d6a"
     },
     "agent-throttle": {
       "version": "2026.11.22",
@@ -157,6 +157,10 @@
     "checkpoint-rail": {
       "version": "2026.12.11",
       "hash": "bd16aee16d1430e1"
+    },
+    "checkpoint-rewind": {
+      "version": "2026.12.16",
+      "hash": "4325577e1a9daadc"
     },
     "click-wheel": {
       "version": "2026.12.09",
@@ -767,8 +771,8 @@
       "hash": "7fcda55d30df2671"
     },
     "flat-agent-swarm": {
-      "version": "2026.12.15",
-      "hash": "ac3b7413d350807c"
+      "version": "2026.12.16",
+      "hash": "5c082581556e6d6a"
     },
     "flat-agent-timeline": {
       "version": "2026.11.29",
@@ -805,6 +809,10 @@
     "flat-checkbox": {
       "version": "2026.11.16",
       "hash": "6dcb5cdcc86506e1"
+    },
+    "flat-checkpoint-rewind": {
+      "version": "2026.12.16",
+      "hash": "4325577e1a9daadc"
     },
     "flat-code-input": {
       "version": "2026.11.23",
