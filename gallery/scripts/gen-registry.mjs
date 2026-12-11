@@ -907,7 +907,7 @@ const COPY = {
   },
   "checkpoint-rewind": {
     title: "Checkpoint rewind",
-    description: "An agent's turns as checkpoints, a line each on one Flat paper, and a Now line you pull back up through them: each turn it passes dims and turns its mark back, the footer says what undoing them would do, and Rewind and Redo apply it. A Flat part.",
+    description: "An agent's turns as checkpoints, a line each on one Flat paper, and a Now line you pull back up through them: a figure says how many turns a rewind undoes, each turn it passes turns muted and struck through and turns its mark back, the turn it lands on takes the one tint, the footer names what comes back, and Rewind and Redo apply it. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass checkpoints oldest first; drag Now or use the arrow keys on it, then restore on onRewind and reapply on onRedo.",
   },
   "agent-swarm": {

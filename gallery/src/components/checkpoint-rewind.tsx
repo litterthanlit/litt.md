@@ -2,12 +2,16 @@
  * CheckpointRewind, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): an agent's turns on one white paper,
  * and a line marked Now that you pull back up through them to undo what came after.
  *
- * - One line per checkpoint: when, its mark, what the agent did (`Edited`, `Ran`, `Created`, `Deleted` and the path or
- *   command), what it changed (`+add −del`, or a test run's result in a word) and when.
- * - The Now line sits under the newest checkpoint. Dragged, it follows the hand 1:1; every turn it passes dims and its
- *   mark turns back a full circle, and the footer counts what undoing them would do, files it would bring back
- *   included. Let go and it springs to the nearest turn. On the keyboard it is a slider: arrows step a turn at a time.
- * - Rewind removes the undone turns and Redo brings them back.
+ * - One figure leads (R11): how many turns a rewind would undo, and beside it the session's change in lines, before →
+ *   after ("157 → 69").
+ * - One 14px line per checkpoint: when, its mark, what the agent did (`Edited`, `Ran`, `Created`, `Deleted` and the
+ *   path or command), and what it changed (`+add −del`, or a test run's result in a word).
+ * - The Now line sits under the newest checkpoint. Dragged, it follows the hand 1:1; every turn it passes turns muted
+ *   and struck through (R12, never faded) and its mark turns back a full circle. The turn it would land on is the
+ *   answer: the part's one tinted row (R13). Let go and it springs to the nearest turn. On the keyboard it is a
+ *   slider: arrows step a turn at a time.
+ * - The footer names what a rewind brings back or takes away; Rewind removes the undone turns and Redo brings them
+ *   back.
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
@@ -61,15 +65,16 @@ const PRESSABLE =
 const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const fileName = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 
-/** What undoing `turns` would do: lines back and gone, files brought back and files taken away. */
+/** What undoing `turns` would do: files brought back and files taken away. */
 function undoOf(turns: Checkpoint[]) {
   return {
-    back: turns.reduce((n, c) => n + c.removed, 0),
-    gone: turns.reduce((n, c) => n + c.added, 0),
     restores: turns.filter((c) => c.kind === "delete").map((c) => fileName(c.target)),
     removes: turns.filter((c) => c.kind === "create").map((c) => fileName(c.target)),
   };
 }
+
+/** The session's change in lines: every line added or removed by these turns. */
+const linesOf = (turns: Checkpoint[]) => turns.reduce((n, c) => n + c.added + c.removed, 0);
 
 /** Flat's rewind through an agent's checkpoints: pull Now up through the turns, then rewind or redo. */
 export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = CHECKPOINTS, onRewind, onRedo, className = "" }: CheckpointRewindProps) {
@@ -171,6 +176,14 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
 
   const u = undoOf(undone);
   const rewound = shown < checkpoints.length;
+  const linesNow = linesOf(checkpoints.slice(0, shown));
+  const linesAfter = linesOf(checkpoints.slice(0, cut));
+  const lastGood = [...checkpoints.slice(0, shown)].reverse().find((c) => c.result?.good);
+  const figure = undoing
+    ? { label: "Rewind undoes", n: undoing, unit: undoing === 1 ? "turn" : "turns" }
+    : rewound
+      ? { label: "Undone", n: checkpoints.length - shown, unit: checkpoints.length - shown === 1 ? "turn" : "turns" }
+      : { label: "Checkpoints", n: checkpoints.length, unit: "" };
   const status = undoing
     ? { id: `back${cut}`, word: `Back to ${keep ? keep.at : "the start"}`, tone: "text-fg" }
     : rewound
@@ -195,11 +208,33 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
           </Swap>
         </header>
 
+        <div className="flex min-w-0 items-end justify-between gap-4">
+          <div className="grid min-w-0 gap-0.5">
+            <span className="text-caption font-normal text-fg-muted">{figure.label}</span>
+            <Swap id={`${figure.label}${figure.n}`} className="text-figure tabular-nums text-fg" reduced={reduced}>
+              {figure.n}
+              {figure.unit && <span className="text-small font-normal text-fg-muted"> {figure.unit}</span>}
+            </Swap>
+          </div>
+          <div className="grid shrink-0 justify-items-end gap-0.5 text-right">
+            <span className="text-caption font-normal text-fg-muted">Lines changed</span>
+            <Swap id={`l${linesAfter}`} className="text-small font-title tabular-nums text-fg" reduced={reduced}>
+              {undoing ? (
+                <>
+                  <span className="text-fg-muted">{linesNow} →</span> {linesAfter}
+                </>
+              ) : (
+                <>{linesNow}</>
+              )}
+            </Swap>
+          </div>
+        </div>
+
         <div ref={list} className="relative grid min-w-0 grid-cols-1">
           <ol aria-label="Checkpoints" className="grid min-w-0 grid-cols-1">
             <AnimatePresence initial={false} mode="popLayout">
               {checkpoints.slice(0, shown).map((c, i) => (
-                <CheckpointLine key={c.id} checkpoint={c} index={i} y={y} undone={i >= cut} reduced={reduced} leave={leave} />
+                <CheckpointLine key={c.id} checkpoint={c} index={i} y={y} undone={i >= cut} answer={(undoing > 0 || rewound) && i === cut - 1} reduced={reduced} leave={leave} />
               ))}
             </AnimatePresence>
           </ol>
@@ -248,22 +283,36 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
         </div>
 
         <motion.div ref={footer} style={{ y: footerY }} className="flex min-w-0 items-center justify-between gap-3">
-          <Swap id={undoing ? `u${undoing}` : rewound ? "rewound" : "all"} className="min-w-0 text-caption font-normal text-fg-muted tabular-nums" reduced={reduced} wrap>
+          <Swap id={undoing ? `u${undoing}` : rewound ? "rewound" : "all"} className="min-w-0 text-small font-normal text-fg tabular-nums" reduced={reduced} wrap>
             {undoing ? (
-              <>
-                Undo {plural(undoing, "turn")}
-                {(u.back > 0 || u.gone > 0) && (
-                  <>
-                    {" · "}
-                    <span className="text-success">+{u.back}</span> <span className="text-danger">−{u.gone}</span>
-                  </>
-                )}
-                {u.restores.length > 0 && <> · brings back {u.restores.join(", ")}</>}
-              </>
+              u.restores.length || u.removes.length ? (
+                <>
+                  {u.restores.length > 0 && (
+                    <>
+                      <span className="text-fg-muted">Brings back </span>
+                      <span className="font-mono">{u.restores.join(", ")}</span>
+                    </>
+                  )}
+                  {u.restores.length > 0 && u.removes.length > 0 && <span className="text-fg-muted"> · </span>}
+                  {u.removes.length > 0 && (
+                    <>
+                      <span className="text-fg-muted">Removes </span>
+                      <span className="font-mono">{u.removes.join(", ")}</span>
+                    </>
+                  )}
+                </>
+              ) : (
+                <span className="text-fg-muted">Every file stays</span>
+              )
             ) : rewound ? (
-              <>{plural(checkpoints.length - shown, "turn")} undone</>
+              <span className="text-fg-muted">Redo brings {checkpoints.length - shown === 1 ? "it" : "them"} back</span>
+            ) : lastGood ? (
+              <>
+                <span className="text-fg-muted">Last good run </span>
+                {lastGood.at}
+              </>
             ) : (
-              <>{plural(checkpoints.length, "checkpoint")}</>
+              <span className="text-fg-muted">No passing run yet</span>
             )}
           </Swap>
           {rewound && !undoing ? (
@@ -306,12 +355,15 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
   );
 }
 
-/** One checkpoint on one line. As the Now line passes it, it dims and its mark turns back a full circle, 1:1. */
+/** One checkpoint on one line. As the Now line passes it, its mark turns back a full circle, 1:1, and once past it
+    the line turns muted and struck through: still readable, at 4.5:1 or better (R12). The answer is the part's one
+    tinted line (R13): the turn a rewind would land on. */
 function CheckpointLine({
   checkpoint: c,
   index,
   y,
   undone,
+  answer,
   reduced,
   leave,
 }: {
@@ -319,35 +371,40 @@ function CheckpointLine({
   index: number;
   y: MotionValue<number>;
   undone: boolean;
+  answer: boolean;
   reduced: boolean;
   leave: ReturnType<typeof useExit>;
 }) {
   const passed = useTransform(y, (v) => Math.min(1, Math.max(0, ((index + 1) * ROW - v) / ROW)));
-  const opacity = useTransform(passed, (p) => 1 - 0.62 * p);
   const rotate = useTransform(passed, (p) => (reduced ? 0 : -360 * p));
   const Mark = { edit: EditIcon, run: TerminalIcon, create: PlusIcon, delete: TrashIcon }[c.kind];
+  const ink = undone ? "text-fg-muted" : "text-fg";
   return (
     <motion.li
-      style={{ opacity }}
       exit={reduced ? undefined : { opacity: 0, y: -6, transition: leave }}
-      className="flex h-9 min-w-0 items-center gap-2.5 text-caption font-normal"
+      {...(answer ? { "data-answer": "" } : {})}
+      className={
+        "-mx-2 flex h-9 min-w-0 items-center gap-2.5 rounded-[calc(var(--radius-surface)-12px)] px-2 text-small font-normal transition-colors duration-(--dur-instant) ease-litt " +
+        (answer ? "bg-surface-3" : "bg-transparent")
+      }
     >
-      <span className="w-10 shrink-0 text-fg-muted tabular-nums">{c.at}</span>
+      <span className="w-11 shrink-0 text-fg-muted tabular-nums">{c.at}</span>
       <motion.span aria-hidden="true" style={{ rotate }} className="grid size-3.5 shrink-0 place-items-center text-fg-muted">
-        <Mark size={12} />
+        <Mark size={13} />
       </motion.span>
       <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
-        <span className="shrink-0 text-fg-muted">{VERB[c.kind]}</span>
-        <span className="min-w-0 truncate font-mono text-fg">{c.target}</span>
+        <span className="sr-only @sm:not-sr-only @sm:shrink-0 @sm:text-fg-muted">{VERB[c.kind]}</span>
+        <span className={"min-w-0 truncate font-mono transition-colors duration-(--dur-instant) ease-litt " + ink + (undone ? " line-through" : "")}>{c.target}</span>
       </span>
       {undone && <span className="sr-only">, to be undone</span>}
+      {answer && <span className="sr-only">, rewinds to here</span>}
       <span className="flex shrink-0 items-baseline gap-1.5 font-mono tabular-nums">
         {c.result ? (
-          <span className={"font-sans font-title " + (c.result.good ? "text-success" : "text-danger")}>{c.result.text}</span>
+          <span className={"font-sans font-title " + (undone ? "text-fg-muted" : c.result.good ? "text-success" : "text-danger")}>{c.result.text}</span>
         ) : (
           <>
-            {c.added > 0 && <span className="text-success">+{c.added}</span>}
-            {c.removed > 0 && <span className="text-danger">−{c.removed}</span>}
+            {c.added > 0 && <span className={undone ? "text-fg-muted" : "text-success"}>+{c.added}</span>}
+            {c.removed > 0 && <span className={undone ? "text-fg-muted" : "text-danger"}>−{c.removed}</span>}
           </>
         )}
       </span>

@@ -4,6 +4,15 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-17 · Legible, then lively: R11 to R14
+
+Four rules from the readability review (SKILL.md R11–R14): one anchor figure per part, dimmed text in the muted ink and never faded, one answer row per part, and motion that is calm at rest and alive in the hand. The three Flat workspace parts are rebuilt to them.
+
+- **changed** `litt`, `press-litt`, `flat-litt`, `device-litt`, `plain-litt`, `rack-litt`, `heat-litt`: `--type-figure-size` is 28px in every world (it was the 18px h1 step outside Flat and Device), with a ratio leading and -0.03em tracking, so a part's one figure stands above its rows (R11). Flat and Device keep their own figure sizes.
+- **changed** `checkpoint-rewind`, `flat-checkpoint-rewind`: a figure leads (how many turns a rewind undoes) beside the session's change in lines, before → after ("157 → 69"). Lines are 14px. A turn the Now line passes turns muted and struck through instead of fading, and the turn it would land on is the part's one tinted row (`data-answer`). The footer names what comes back or goes ("Brings back cache.ts"), not `+66 −22`.
+- **changed** `agent-swarm`, `flat-agent-swarm`: a figure leads (how many agents agree on the strongest claim, of all of them) beside the tokens. Lines are 14px. Counts read in words ("2 agree"), the top agreed claim is the one tinted row, and pointing at an agent or a claim turns the rest muted instead of fading them; agents Answer now would stop strike through.
+- **changed** `worktree-merge`, `flat-worktree-merge`: a figure leads (worktrees ready, of all of them, then how many landed) beside the lines they change. Lines, the overlap diff and its ways are 14px; the header says the overlap or the running agents in a word, and the commit card counts its worktrees in words.
+
 ## 2026-12-16 · Flat: Checkpoint rewind, and a swarm that converges
 
 A third Flat workspace part, for undoing an agent's last turns, and Agent swarm made to show agreement as it happens.

@@ -2,7 +2,9 @@
  * WorktreeMerge, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): parallel agent worktrees landing on one
  * branch, on one white paper.
  *
- * - One line per worktree: a mark (a turning ring while its agent runs, a check once it is ready), its path, its
+ * - One figure leads (R11): how many worktrees are ready, of all of them, beside the lines they change; once merged,
+ *   how many landed.
+ * - One 14px line per worktree: a mark (a turning ring while its agent runs, a check once it is ready), its path, its
  *   `+add −del` and how long the agent took. Words and small marks carry the two jewel tones (--success, --danger);
  *   rows and fills stay grey.
  * - A worktree that overlaps the branch opens in place: a two-line diff and the ways to settle it. Pointing at a way
@@ -222,9 +224,13 @@ export function WorktreeMerge({
 
   const status = merged
     ? { word: "Merged", tone: "text-success" }
-    : overlapping.length || running.length
-      ? { word: `${worktrees.length - running.length - overlapping.length} of ${worktrees.length} ready`, tone: "text-fg-muted" }
-      : { word: "Ready", tone: "text-fg" };
+    : overlapping.length
+      ? { word: `${overlapping.length} ${overlapping.length === 1 ? "overlap" : "overlaps"}`, tone: "text-danger" }
+      : running.length
+        ? { word: "Agents running", tone: "text-fg" }
+        : { word: "Ready", tone: "text-fg" };
+  const readyCount = worktrees.length - running.length - overlapping.length;
+  const lines = worktrees.reduce((n, w) => n + w.added + w.removed, 0);
   const pillLabel = overlapping.length
     ? "Settle the overlap to merge"
     : running.length
@@ -240,7 +246,7 @@ export function WorktreeMerge({
         data-part="paper"
         className="litt-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border"
       >
-        <header className="flex min-w-0 items-center justify-between gap-3 text-caption">
+        <header className="flex min-w-0 items-center justify-between gap-3 text-small">
           <h3 id={titleId} className="flex min-w-0 items-center gap-1.5 font-mono font-normal">
             <GitBranchIcon size={13} className="shrink-0 text-fg-muted" aria-hidden="true" />
             <span className="min-w-0 truncate text-fg">{branch}</span>
@@ -252,6 +258,22 @@ export function WorktreeMerge({
             {status.word}
           </SwapText>
         </header>
+
+        <div className="flex min-w-0 items-end justify-between gap-4">
+          <div className="grid min-w-0 gap-0.5">
+            <span className="text-caption font-normal text-fg-muted">{merged ? "Landed on " + target : "Ready to merge"}</span>
+            <SwapText id={merged ? "landed" : `r${readyCount}`} className="text-figure tabular-nums text-fg" reduced={reduced}>
+              {merged ? worktrees.length : readyCount}
+              <span className="text-small font-normal text-fg-muted">
+                {merged ? (worktrees.length === 1 ? " worktree" : " worktrees") : ` of ${worktrees.length}`}
+              </span>
+            </SwapText>
+          </div>
+          <div className="grid shrink-0 justify-items-end gap-0.5 text-right">
+            <span className="text-caption font-normal text-fg-muted">Lines changed</span>
+            <span className="text-small font-title tabular-nums text-fg">{lines}</span>
+          </div>
+        </div>
 
         <div className="relative grid min-w-0 grid-cols-1">
           <AnimatePresence initial={false} mode="popLayout">
@@ -481,7 +503,7 @@ function OverlapPanel({
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-2 px-2 pb-2">
-      <div role="group" aria-label={`Line ${overlap.line}`} className="grid min-w-0 grid-cols-1 gap-0.5 font-mono text-caption font-normal">
+      <div role="group" aria-label={`Line ${overlap.line}`} className="grid min-w-0 grid-cols-1 gap-0.5 font-mono text-small font-normal">
         <p className="flex min-w-0 items-baseline gap-2">
           <span aria-hidden="true" className="w-2 shrink-0 text-danger">−</span>
           <span className="sr-only">{target} has: </span>
@@ -505,7 +527,7 @@ function OverlapPanel({
             onClick={() => onResolve(c)}
             className={
               PRESSABLE +
-              " inline-flex h-8 cursor-pointer items-center rounded-pill px-3 text-caption font-title transition-[background-color,color,transform] duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)] " +
+              " inline-flex h-8 cursor-pointer items-center rounded-pill px-3 text-small font-title transition-[background-color,color,transform] duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)] " +
               (preview === c.id ? "bg-surface-1 text-fg" : "text-fg-muted hover:text-fg")
             }
           >
@@ -522,7 +544,7 @@ function RowLine({ worktree: w, reduced, trailing }: { worktree: Worktree; reduc
   const { dir, name } = splitPath(w.path);
   const word = w.state === "running" ? "Running" : w.state === "overlap" ? "Overlap" : "Ready";
   return (
-    <span className="flex h-9 min-w-0 items-center gap-2.5 text-caption font-normal">
+    <span className="flex h-9 min-w-0 items-center gap-2.5 text-small font-normal">
       <span aria-hidden="true" className="grid size-3.5 shrink-0 place-items-center">
         <SwapMark state={w.state} reduced={reduced} />
       </span>
@@ -546,7 +568,7 @@ function RowLine({ worktree: w, reduced, trailing }: { worktree: Worktree; reduc
           <SwapText id={`d${w.removed}`} reduced={reduced} className="text-danger">
             −{w.removed}
           </SwapText>
-          <span className="w-12 text-right text-fg-muted">{formatElapsed(w.elapsed)}</span>
+          <span className="w-14 text-right text-fg-muted">{formatElapsed(w.elapsed)}</span>
         </span>
       )}
       {trailing && (
@@ -661,14 +683,14 @@ function CommitCard({
         onPointerLeave={() => setHover(false)}
         className={
           PRESSABLE +
-          " flex h-11 min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-4px)] bg-block px-3 text-left text-caption font-normal transition-transform duration-(--dur-instant) ease-litt motion-safe:active:scale-[0.99]"
+          " flex h-11 min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-4px)] bg-block px-3 text-left text-small font-normal transition-transform duration-(--dur-instant) ease-litt motion-safe:active:scale-[0.99]"
         }
       >
         <CheckIcon size={13} className="shrink-0 text-success" aria-hidden="true" />
         <span className="shrink-0 font-mono text-fg">{commit}</span>
         <span className="min-w-0 flex-1 truncate text-fg-muted">Merge {branch}</span>
-        <span className="shrink-0 rounded-pill bg-surface-1 px-1.5 font-title text-fg tabular-nums" aria-label={`${count} worktrees`}>
-          +{count}
+        <span className="shrink-0 text-fg-muted tabular-nums">
+          {count} {count === 1 ? "worktree" : "worktrees"}
         </span>
         <ChevronRightIcon size={12} aria-hidden="true" className={"shrink-0 text-fg-muted transition-transform duration-(--dur-instant) ease-litt " + (fanned ? "rotate-90" : "")} />
       </button>

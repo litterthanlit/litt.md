@@ -2,17 +2,19 @@
  * AgentSwarm, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): one question fanned out to parallel agents,
  * and what they find converging into one answer, on one white paper.
  *
- * - One line per agent: a mark (an open ring while it waits its turn, a turning ring while it works, a check once it
- *   has reported), its name, the tool call it is on and the tokens it has spent. A call that comes back the same again
- *   and again says `Looping` in crimson, with how many times, and a Stop pill on its own line.
- * - What the agents find sits under them, one line per finding with how many agents back it. A report lifts off its
- *   agent's line (the one shadow in the part, only while it flies) and sets down on its finding: a new claim opens a
- *   line, a claim already there rolls its count up. Once two agents agree, the count turns emerald, the claim takes
- *   full ink and its line rises to the top; a claim one agent backs stays a shade lighter.
- * - Pointing at a finding lights the agents behind it and fades the rest; pointing at an agent lights its findings.
+ * - One figure leads (R11): how many agents agree on the strongest claim, of all of them, beside the tokens spent.
+ * - One 14px line per agent: a mark (an open ring while it waits its turn, a turning ring while it works, a check once
+ *   it has reported), its name, the tool call it is on and the tokens it has spent. A call that comes back the same
+ *   again and again says `Looping` in crimson, with how many times, and a Stop pill.
+ * - What the agents find sits under them, one line per finding with how many agents back it in words ("2 agree"). A
+ *   report lifts off its agent's line (the one shadow in the part, only while it flies) and sets down on its finding:
+ *   a new claim opens a line, a claim already there rolls its count up. Once two agents agree, the count turns
+ *   emerald, the claim takes full ink and its line rises to the top as the answer, the part's one tinted line (R13).
+ * - Pointing at a finding keeps the agents behind it in ink and turns the rest muted; pointing at an agent does the
+ *   same to the findings. Nothing fades (R12).
  * - The header tells the run in a word: Searching, Converging once two agents agree, Answered.
  * - `Answer now` stops whoever is still working. Pointing at it (or focusing it) shows who that would be first: their
- *   rings turn to stops and their lines fade. The answer takes the action's place, with what it rests on.
+ *   rings turn to stops and their names strike through. The answer takes the action's place, with what it rests on.
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from "motion/react";
@@ -224,7 +226,12 @@ export function AgentSwarm({
       : { word: "Ready to answer", tone: "text-fg" };
   const tally = stopping.length
     ? `Stops ${stopping.length} ${stopping.length === 1 ? "agent" : "agents"}`
-    : `${formatTokens(total)} tokens`;
+    : active.length
+      ? `${active.length} still working`
+      : "Every agent has reported";
+  /* The figure (R11): the most agents behind one claim, of all of them. The top agreed claim is the answer (R13). */
+  const most = shown.reduce((m, s) => Math.max(m, s.landed.length), 0);
+  const answerId = agreed ? shown[0]!.f.id : undefined;
 
   return (
     <div className={"@container w-full max-w-md min-w-0 " + className}>
@@ -243,6 +250,20 @@ export function AgentSwarm({
             {status.word}
           </Swap>
         </header>
+
+        <div className="flex min-w-0 items-end justify-between gap-4">
+          <div className="grid min-w-0 gap-0.5">
+            <span className="text-caption font-normal text-fg-muted">Agents agree</span>
+            <Swap id={`m${most}`} className="text-figure tabular-nums text-fg" reduced={reduced}>
+              {most}
+              <span className="text-small font-normal text-fg-muted"> of {agents.length}</span>
+            </Swap>
+          </div>
+          <div className="grid shrink-0 justify-items-end gap-0.5 text-right">
+            <span className="text-caption font-normal text-fg-muted">Tokens</span>
+            <span className="text-small font-title tabular-nums text-fg">{formatTokens(total)}</span>
+          </div>
+        </div>
 
         <ul aria-label="Agents" className="grid min-w-0 grid-cols-1">
           {agents.map((a) => (
@@ -275,6 +296,7 @@ export function AgentSwarm({
                   count={landed.length}
                   names={landed.map(nameOf)}
                   dim={Boolean(hot?.agent && !f.by.includes(hot.agent))}
+                  answer={f.id === answerId}
                   onPoint={(on) => setHot(on ? { finding: f.id } : null)}
                   reduced={reduced}
                   claimRef={(el) => {
@@ -307,7 +329,7 @@ export function AgentSwarm({
                 exit={reduced ? undefined : { opacity: 0, transition: leave }}
                 className="flex min-w-0 items-center justify-between gap-3"
               >
-                <Swap id={stopping.length ? `stops${stopping.length}` : "tokens"} className="min-w-0 text-caption font-normal text-fg-muted tabular-nums" reduced={reduced}>
+                <Swap id={tally} className="min-w-0 text-small font-normal text-fg-muted tabular-nums" reduced={reduced}>
                   {tally}
                 </Swap>
                 <button
@@ -417,20 +439,19 @@ function AgentLine({
 }) {
   const shown = stopping ? "stopped" : a.state;
   const word = { queued: "Queued", running: "Working", looping: "Looping", done: "Reported", stopped: "Stopped" }[a.state];
-  const quiet = a.state === "queued" || a.state === "stopped" || stopping;
+  const quiet = a.state === "queued" || a.state === "stopped" || stopping || dim;
   return (
-    <li
-      onPointerEnter={() => onPoint(true)}
-      onPointerLeave={() => onPoint(false)}
-      className={
-        "flex h-9 min-w-0 items-center gap-2.5 text-caption font-normal transition-opacity duration-(--dur-instant) ease-litt " +
-        (stopping || dim ? "opacity-40" : "")
-      }
-    >
+    <li onPointerEnter={() => onPoint(true)} onPointerLeave={() => onPoint(false)} className="flex h-9 min-w-0 items-center gap-2.5 text-small font-normal">
       <span aria-hidden="true" className="grid size-3.5 shrink-0 place-items-center">
         <SwapMark state={shown} reduced={reduced} />
       </span>
-      <span className={"w-14 shrink-0 truncate font-title " + (quiet ? "text-fg-muted" : "text-fg")}>{a.name}</span>
+      <span
+        className={
+          "w-16 shrink-0 truncate font-title transition-colors duration-(--dur-instant) ease-litt " + (quiet ? "text-fg-muted" : "text-fg") + (stopping ? " line-through" : "")
+        }
+      >
+        {a.name}
+      </span>
       <span className="sr-only">, {word}, </span>
       <span ref={callRef} className="grid min-w-0 flex-1 grid-cols-1">
         <Swap id={a.state === "queued" ? "queued" : a.call} truncate className="font-mono text-fg-muted" reduced={reduced}>
@@ -439,16 +460,16 @@ function AgentLine({
       </span>
       {a.state === "looping" ? (
         <>
+          <span aria-hidden="true" className="shrink-0 font-title text-danger">
+            Looping
+          </span>
           <span className="shrink-0 tabular-nums text-fg-muted">
-            <span aria-hidden="true">×</span>
             <span className="sr-only">, </span>
             <Swap id={`r${a.repeats ?? 0}`} reduced={reduced}>
               {a.repeats ?? 0}
             </Swap>
-            <span className="sr-only"> times</span>
-          </span>
-          <span aria-hidden="true" className="shrink-0 font-title text-danger">
-            Looping
+            <span className="hidden @sm:inline"> times</span>
+            <span className="sr-only @sm:hidden"> times</span>
           </span>
           <button
             type="button"
@@ -463,7 +484,7 @@ function AgentLine({
           </button>
         </>
       ) : (
-        <span className="w-11 shrink-0 text-right tabular-nums text-fg-muted">
+        <span className="w-12 shrink-0 text-right tabular-nums text-fg-muted">
           {a.state === "queued" ? (
             <>
               <span aria-hidden="true" className="text-fg-subtle">—</span>
@@ -478,12 +499,14 @@ function AgentLine({
   );
 }
 
-/** One finding on one line: how many agents back it, the claim, and who. */
+/** One finding on one line: how many agents back it, the claim, and who. The top agreed claim is the answer, the
+    part's one tinted line (R13); a claim not behind the agent pointed at turns muted, never faded (R12). */
 function FindingLine({
   finding: f,
   count,
   names,
   dim,
+  answer,
   onPoint,
   reduced,
   claimRef,
@@ -492,6 +515,7 @@ function FindingLine({
   count: number;
   names: string[];
   dim: boolean;
+  answer: boolean;
   onPoint: (on: boolean) => void;
   reduced: boolean;
   claimRef: (el: HTMLElement | null) => void;
@@ -502,28 +526,28 @@ function FindingLine({
   return (
     <motion.li
       layout={reduced ? false : "position"}
-      animate={{ opacity: !count ? 0 : dim ? 0.4 : 1, transition: responsive }}
+      animate={{ opacity: count ? 1 : 0, transition: responsive }}
       transition={expressive}
       initial={false}
       onPointerEnter={() => onPoint(true)}
       onPointerLeave={() => onPoint(false)}
-      className="flex min-h-9 min-w-0 items-baseline gap-2.5 py-2 text-caption font-normal"
+      {...(answer ? { "data-answer": "" } : {})}
+      className={
+        "-mx-2 flex min-h-9 min-w-0 items-baseline gap-2.5 rounded-[calc(var(--radius-surface)-12px)] px-2 py-2 text-small font-normal transition-colors duration-(--dur-instant) ease-litt " +
+        (answer ? "bg-surface-3" : "bg-transparent")
+      }
     >
-      <span
-        className={
-          "inline-flex min-w-8 shrink-0 justify-center rounded-pill bg-block px-1.5 font-title tabular-nums leading-5 " +
-          (agreed ? "text-success" : "text-fg-muted")
-        }
-      >
-        <span aria-hidden="true">×</span>
+      <span className={"w-16 shrink-0 font-title tabular-nums " + (agreed && !dim ? "text-success" : "text-fg-muted")}>
         <Swap id={`n${count}`} reduced={reduced} rise>
           {count}
         </Swap>
-        <span className="sr-only"> {count === 1 ? "agent" : "agents"}:</span>
+        <span> {agreed ? "agree" : "agent"}</span>
+        <span className="sr-only">:</span>
       </span>
+      {answer && <span className="sr-only">Leading answer: </span>}
       <span
         ref={claimRef}
-        className={"min-w-0 flex-1 break-words transition-colors duration-(--dur-instant) ease-litt " + (agreed ? "text-fg" : "text-fg-muted")}
+        className={"min-w-0 flex-1 break-words transition-colors duration-(--dur-instant) ease-litt " + (agreed && !dim ? "text-fg" : "text-fg-muted")}
       >
         {f.claim}
       </span>

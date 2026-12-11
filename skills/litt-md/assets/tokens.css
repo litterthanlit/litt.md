@@ -72,11 +72,12 @@
   --type-caption-leading: 1rem;  /* 16 */
   --type-caption-tracking: -0.005em;
 
-  /* The one figure per object (a stat's value, a timer). The h1 step in every world but Flat, whose block sets it
-     above the ceiling: fun at rest is a figure that stands up (R8's exception, v1.17). */
-  --type-figure-size: var(--type-h1-size);
-  --type-figure-leading: var(--type-h1-leading);
-  --type-figure-tracking: var(--type-h1-tracking);
+  /* The one figure per object (a stat's value, a timer): the anchor a two-second scan lands on (R11, v1.24, after
+     the readability review). 28px in every world, above the 18px ceiling for this step alone; Flat and Device set
+     their own. Its leading is a ratio, so it grows with the reader's text size. */
+  --type-figure-size: 1.75rem;     /* 28 */
+  --type-figure-leading: 1.1;
+  --type-figure-tracking: -0.03em;
   /* Flat's large figure (v1.22); every other world keeps the one figure step. */
   --type-figure-lg-size: var(--type-figure-size);
   /* The big steps' weight: the title weight in every world but Flat, whose block sets its page title and its figure
