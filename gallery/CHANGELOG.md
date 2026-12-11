@@ -4,6 +4,12 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-15 · Flat: Agent swarm
+
+Flat's second workspace part for parallel agents: one question fanned out to five agents, and what they find converging into one answer.
+
+- **added** `agent-swarm`, `flat-agent-swarm`: AgentSwarm, a Flat part. One line per agent (an open ring while queued, a turning ring while it works, a check once it reports; its name, the tool call it is on and its tokens). A report flies from its agent's line into the findings below: a new claim opens a line, and a claim already there rolls its count up, emerald once two agents agree. An agent repeating one call says `Looping` with its count and a Stop pill that calls `onStop`. `Answer now` calls `onAnswer`; pointing at or focusing it first turns the rings it would stop into stops. The answer lands in its place with what it rests on.
+
 ## 2026-12-14 · Flat: Worktree merge, and two jewel tones
 
 Flat's first workspace part for parallel agents: three worktrees of one branch, a line each, settled and held together into one merge. Flat also gets its own emerald and crimson for good and bad results, used only on words and small marks.

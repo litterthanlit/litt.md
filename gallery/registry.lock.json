@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.14",
+  "latest": "2026.12.15",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -53,6 +53,10 @@
     "agent-status": {
       "version": "2026.11.23",
       "hash": "7fcda55d30df2671"
+    },
+    "agent-swarm": {
+      "version": "2026.12.15",
+      "hash": "302445bb8680f727"
     },
     "agent-throttle": {
       "version": "2026.11.22",
@@ -761,6 +765,10 @@
     "flat-agent-status": {
       "version": "2026.11.23",
       "hash": "7fcda55d30df2671"
+    },
+    "flat-agent-swarm": {
+      "version": "2026.12.15",
+      "hash": "302445bb8680f727"
     },
     "flat-agent-timeline": {
       "version": "2026.11.29",

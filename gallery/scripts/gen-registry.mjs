@@ -905,6 +905,11 @@ const COPY = {
     description: "A framed Flat paper (or ink) context window picker pairing a 28px standing percentage, one ink bar and plain source rows. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass title, sources and capacity; tapping any source tag attaches or excludes it.",
   },
+  "agent-swarm": {
+    title: "Agent swarm",
+    description: "One question fanned out to parallel agents, a line each on one Flat paper: reports fly into the findings below and roll a claim's count up as agents agree, a looping agent says so and offers Stop, and Answer now previews who it stops before it answers. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass agents and findings from your run, stop an agent on onStop and answer on onAnswer by setting answer; reports fly from an agent's line to its finding as new ids appear in a finding's by.",
+  },
   "worktree-merge": {
     title: "Worktree merge",
     description: "Parallel agent worktrees landing on one branch, a line each on one Flat paper: an overlap opens in place with a two-line diff and a previewed fix, and holding the merge pulls the rows together into one stacked commit. A Flat part.",
