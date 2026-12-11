@@ -50,7 +50,7 @@ export type AgentSwarmProps = {
   agents?: SwarmAgent[];
   /** What they have found, in the order the claims first came in. */
   findings?: SwarmFinding[];
-  /** The answer, once there is one. Setting it ends the swarm. */
+  /** The answer, once there is one. Setting it ends the swarm. Leave it out while the agents work. */
   answer?: string;
   /** Fires when a looping agent's Stop is pressed. The host stops it and reports it back as `stopped`. */
   onStop?: (agentId: string) => void;
@@ -105,13 +105,17 @@ const working = (a: SwarmAgent) => a.state === "queued" || a.state === "running"
 /** Flat's swarm of parallel agents on one question: live lines, findings that fly in and agree, and an answer. */
 export function AgentSwarm({
   question = "Why is checkout slow on retry?",
-  agents = SWARM_AGENTS,
-  findings = SWARM_FINDINGS,
-  answer = SWARM_ANSWER,
+  agents: given,
+  findings: givenFindings,
+  answer: givenAnswer,
   onStop,
   onAnswer,
   className = "",
 }: AgentSwarmProps) {
+  /* The sample run fills in only when no agents are passed: a host's run with no answer yet has none. */
+  const agents = given ?? SWARM_AGENTS;
+  const findings = givenFindings ?? (given ? [] : SWARM_FINDINGS);
+  const answer = given ? givenAnswer : (givenAnswer ?? SWARM_ANSWER);
   const { reduced } = useMotionDial();
   const responsive = useTransition("responsive");
   const expressive = useTransition("expressive");
