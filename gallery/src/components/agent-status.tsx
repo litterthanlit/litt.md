@@ -99,7 +99,7 @@ function sayFor(state: AgentRunState, line: string) {
 type Light = "off" | "passed" | "here" | "fault";
 
 const PILL: Record<Light, string> = {
-  off: "border-line-control text-fg-muted",
+  off: "border-transparent text-fg-muted",
   passed: "border-transparent bg-block text-fg",
   here: "border-transparent bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
   fault: "border-transparent bg-block text-danger",

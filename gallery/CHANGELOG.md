@@ -4,6 +4,18 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-18 · Flat agent parts, legible first
+
+The R11–R14 pass reaches the rest of Flat's agent parts. Where a count leads, it becomes the part's one figure; rows and their times are 14px; counts read in words.
+
+- **changed** `agent-diff`, `flat-agent-diff`: a figure leads (lines added) beside the lines removed, and the header counts files. File names, counts and the diff well are 14px, and each count says "added" or "removed" to a screen reader. A removed line in the well is muted ink, struck through.
+- **changed** `tool-use`, `flat-tool-use`: a figure leads (calls done, of all of them). The header says Running, Done or how many failed, and each call's status is 14px.
+- **changed** `agent-timeline`, `flat-agent-timeline`, `agent-workspace`: a figure leads (steps done, of all of them). The header word says Running, Done or Stopped, and step times and notes are 14px. The workspace's Command button now names its visible text to a screen reader.
+- **changed** `tool-connectors`, `flat-tool-connectors`: the "2 of 3 on" count is 14px.
+- **changed** `agent-status`, `flat-agent-status`: a phase not reached yet is muted text with no outline, so Flat stays borderless.
+- **changed** `agent-shapes`, `flat-agent-shapes`: the step count reads "4 of 8" at 14px instead of "4/8".
+- **changed** `agent-usage`, `flat-agent-usage`: the summary and each share are 14px.
+
 ## 2026-12-17 · Legible, then lively: R11 to R14
 
 Four rules from the readability review (SKILL.md R11–R14): one anchor figure per part, dimmed text in the muted ink and never faded, one answer row per part, and motion that is calm at rest and alive in the hand. The three Flat workspace parts are rebuilt to them.

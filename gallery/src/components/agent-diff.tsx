@@ -99,13 +99,20 @@ export function AgentDiff({
           <p id={titleId} className="min-w-0 truncate text-body font-title text-fg">
             {title}
           </p>
-          <span className="flex shrink-0 items-baseline gap-2 text-caption tabular-nums">
-            <span className="font-normal text-fg-muted">
-              {files.length} {files.length === 1 ? "file" : "files"}
-            </span>
-            <span className="font-title text-fg">+{totalAdd}</span>
-            <span className="font-normal text-fg-muted">-{totalDel}</span>
+          <span className="shrink-0 text-small font-normal tabular-nums text-fg-muted">
+            {files.length} {files.length === 1 ? "file" : "files"}
           </span>
+        </div>
+
+        <div className="flex min-w-0 items-end justify-between gap-4">
+          <div className="grid min-w-0 gap-0.5">
+            <span className="text-caption font-normal text-fg-muted">Lines added</span>
+            <span className="text-figure tabular-nums text-fg">{totalAdd}</span>
+          </div>
+          <div className="grid shrink-0 justify-items-end gap-0.5 text-right">
+            <span className="text-caption font-normal text-fg-muted">Removed</span>
+            <span className="text-small font-title tabular-nums text-fg">{totalDel}</span>
+          </div>
         </div>
 
         <ul className="grid min-w-0 grid-cols-1">
@@ -127,13 +134,19 @@ export function AgentDiff({
                 </span>
 
                 <span className="flex min-w-0 flex-1 items-baseline gap-1 text-left">
-                  <span className="min-w-0 truncate font-mono text-caption font-title text-fg">{name}</span>
-                  {dir && <span className="hidden min-w-0 truncate font-mono text-caption font-normal text-fg-subtle @xs:inline">{dir}</span>}
+                  <span className="min-w-0 truncate font-mono text-small font-title text-fg">{name}</span>
+                  {dir && <span className="hidden min-w-0 truncate font-mono text-small font-normal text-fg-subtle @xs:inline">{dir}</span>}
                 </span>
 
-                <span className="flex shrink-0 items-baseline gap-1.5 font-mono text-caption tabular-nums">
-                  <span className="font-title text-fg">+{file.added}</span>
-                  <span className="font-normal text-fg-muted">-{file.removed}</span>
+                <span className="flex shrink-0 items-baseline gap-1.5 font-mono text-small tabular-nums">
+                  <span className="font-title text-fg">
+                    +{file.added}
+                    <span className="sr-only"> added</span>
+                  </span>
+                  <span className="font-normal text-fg-muted">
+                    −{file.removed}
+                    <span className="sr-only"> removed</span>
+                  </span>
                 </span>
 
                 {hasLines && (
@@ -174,7 +187,7 @@ export function AgentDiff({
                       initial={reduced ? false : { opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0, transition: enter }}
                       exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
-                      className="mt-1 mb-1.5 min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] bg-block py-1.5 font-mono text-caption font-normal"
+                      className="mt-1 mb-1.5 min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] bg-block py-1.5 font-mono text-small font-normal"
                     >
                       <div className="grid min-w-0 grid-cols-1 overflow-x-auto">
                         {file.lines.map((line, idx) => (
@@ -185,12 +198,12 @@ export function AgentDiff({
                               (line.type === "add"
                                 ? "bg-surface-1 text-fg"
                                 : line.type === "del"
-                                  ? "text-fg-subtle line-through"
+                                  ? "text-fg-muted line-through"
                                   : "text-fg-muted")
                             }
                           >
                             <span aria-hidden="true" className="w-3 shrink-0 select-none">
-                              {line.type === "add" ? "+" : line.type === "del" ? "-" : " "}
+                              {line.type === "add" ? "+" : line.type === "del" ? "−" : " "}
                             </span>
                             <span className="min-w-0 whitespace-pre-wrap break-words">{line.text}</span>
                           </div>
@@ -212,7 +225,7 @@ export function AgentDiff({
                 Changes applied
               </span>
             ) : (
-              <span className="truncate text-caption font-normal text-fg-muted">Ready to apply</span>
+              <span className="truncate text-small font-normal text-fg-muted">Ready to apply</span>
             )}
 
             <div className="flex shrink-0 items-center gap-2">

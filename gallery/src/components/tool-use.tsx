@@ -139,7 +139,9 @@ export function ToolUse({
   const activeOpen = controlledOpen !== undefined ? controlledOpen : ownOpen;
 
   const runningCount = items.filter((i) => i.status === "running").length;
-  const headerWord = runningCount > 0 ? "Running" : `${items.length} ${items.length === 1 ? "call" : "calls"}`;
+  const doneCount = items.filter((i) => i.status === "done").length;
+  const failedCount = items.filter((i) => i.status === "failed").length;
+  const headerWord = runningCount > 0 ? "Running" : failedCount > 0 ? `${failedCount} failed` : "Done";
 
   const toggle = (id: string) => {
     const next = activeOpen === id ? null : id;
@@ -158,8 +160,21 @@ export function ToolUse({
           <p id={titleId} className="min-w-0 truncate text-body font-title text-fg">
             {title}
           </p>
-          <span className={"shrink-0 text-caption tabular-nums " + (runningCount > 0 ? "font-title text-fg" : "font-normal text-fg-muted")}>
+          <span
+            className={
+              "shrink-0 text-small tabular-nums " +
+              (failedCount > 0 && runningCount === 0 ? "font-title text-danger" : runningCount > 0 ? "font-title text-fg" : "font-normal text-fg-muted")
+            }
+          >
             {headerWord}
+          </span>
+        </div>
+
+        <div className="grid min-w-0 gap-0.5">
+          <span className="text-caption font-normal text-fg-muted">Calls done</span>
+          <span className="text-figure tabular-nums text-fg">
+            {doneCount}
+            <span className="text-small font-normal text-fg-muted"> of {items.length}</span>
           </span>
         </div>
 
@@ -195,7 +210,7 @@ export function ToolUse({
 
                 <span
                   className={
-                    "shrink-0 text-caption tabular-nums " +
+                    "shrink-0 text-small tabular-nums " +
                     (item.status === "failed"
                       ? "font-title text-danger"
                       : item.status === "running"
@@ -244,9 +259,9 @@ export function ToolUse({
                       initial={reduced ? false : { opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0, transition: enter }}
                       exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
-                      className="mt-1 mb-1.5 ml-8 min-w-0 overflow-x-auto rounded-[calc(var(--radius-surface)-4px)] bg-block px-3 py-2.5 font-mono text-caption font-normal text-fg @sm:ml-9 @sm:px-3.5"
+                      className="mt-1 mb-1.5 ml-8 min-w-0 overflow-x-auto rounded-[calc(var(--radius-surface)-4px)] bg-block px-3 py-2.5 font-mono text-small font-normal text-fg @sm:ml-9 @sm:px-3.5"
                     >
-                      <pre className="m-0 whitespace-pre-wrap break-words font-mono text-caption font-normal text-fg">{item.detail}</pre>
+                      <pre className="m-0 whitespace-pre-wrap break-words font-mono text-small font-normal text-fg">{item.detail}</pre>
                     </motion.div>
                   )}
                 </AnimatePresence>
