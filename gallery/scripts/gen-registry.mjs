@@ -905,6 +905,21 @@ const COPY = {
     description: "A framed Flat paper (or ink) context window picker pairing a 28px standing percentage, one ink bar and plain source rows. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass title, sources and capacity; tapping any source tag attaches or excludes it.",
   },
+  "checkpoint-rewind": {
+    title: "Checkpoint rewind",
+    description: "An agent's turns as checkpoints, a line each on one Flat paper, and a Now line you pull back up through them: a figure says how many turns a rewind undoes, each turn it passes turns muted and struck through and turns its mark back, the turn it lands on takes the one tint, the footer names what comes back, and Rewind and Redo apply it. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass checkpoints oldest first; drag Now or use the arrow keys on it, then restore on onRewind and reapply on onRedo.",
+  },
+  "agent-swarm": {
+    title: "Agent swarm",
+    description: "One question fanned out to parallel agents, a line each on one Flat paper: reports lift off into the findings below, a claim two agents back rises to the top in full ink, pointing at a finding lights its agents, a looping agent says so and offers Stop, and Answer now previews who it stops before it answers. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass agents and findings from your run, stop an agent on onStop and answer on onAnswer by setting answer; reports fly from an agent's line to its finding as new ids appear in a finding's by.",
+  },
+  "worktree-merge": {
+    title: "Worktree merge",
+    description: "Parallel agent worktrees landing on one branch, a line each on one Flat paper: an overlap opens in place with a two-line diff and a previewed fix, and holding the merge pulls the rows together into one stacked commit. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass worktrees from your agents and re-run one on onResolve; hold the pill by pointer, touch, or Space/Enter to merge, and press the commit to fan its worktrees out.",
+  },
   "hold-confirm": {
     title: "Hold to confirm",
     description: "A framed Flat paper publishing card where holding the pill fills one ink bar alongside a live 28px percentage readout, then settles with one-tap Undo. A Flat part.",

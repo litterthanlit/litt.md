@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.13",
+  "latest": "2026.12.17",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -54,6 +54,10 @@
       "version": "2026.11.23",
       "hash": "7fcda55d30df2671"
     },
+    "agent-swarm": {
+      "version": "2026.12.17",
+      "hash": "7ab1d0a558f5f6da"
+    },
     "agent-throttle": {
       "version": "2026.11.22",
       "hash": "60205db5e2559310"
@@ -99,7 +103,7 @@
       "hash": "e37a0c21ecb32d72"
     },
     "base-styles": {
-      "version": "2026.12.13",
+      "version": "2026.12.14",
       "hash": "8c591a35177a2c85"
     },
     "breadcrumb": {
@@ -153,6 +157,10 @@
     "checkpoint-rail": {
       "version": "2026.12.11",
       "hash": "bd16aee16d1430e1"
+    },
+    "checkpoint-rewind": {
+      "version": "2026.12.17",
+      "hash": "df97927d09148917"
     },
     "click-wheel": {
       "version": "2026.12.09",
@@ -471,8 +479,8 @@
       "hash": "dd147264254ab4bb"
     },
     "device-litt": {
-      "version": "2026.12.13",
-      "hash": "64b4690522bcd9e6"
+      "version": "2026.12.17",
+      "hash": "7fea8c0927749e46"
     },
     "device-log-view": {
       "version": "2026.11.18",
@@ -762,6 +770,10 @@
       "version": "2026.11.23",
       "hash": "7fcda55d30df2671"
     },
+    "flat-agent-swarm": {
+      "version": "2026.12.17",
+      "hash": "7ab1d0a558f5f6da"
+    },
     "flat-agent-timeline": {
       "version": "2026.11.29",
       "hash": "dc469f41c4842527"
@@ -797,6 +809,10 @@
     "flat-checkbox": {
       "version": "2026.11.16",
       "hash": "6dcb5cdcc86506e1"
+    },
+    "flat-checkpoint-rewind": {
+      "version": "2026.12.17",
+      "hash": "df97927d09148917"
     },
     "flat-code-input": {
       "version": "2026.11.23",
@@ -871,8 +887,8 @@
       "hash": "6131170027b856a8"
     },
     "flat-litt": {
-      "version": "2026.12.13",
-      "hash": "02cb7d5aa58146dd"
+      "version": "2026.12.17",
+      "hash": "1cde992d4622d0d5"
     },
     "flat-magnetic-button": {
       "version": "2026.11.23",
@@ -985,6 +1001,10 @@
     "flat-working-loader": {
       "version": "2026.12.01",
       "hash": "9f75f1b2259b99bf"
+    },
+    "flat-worktree-merge": {
+      "version": "2026.12.17",
+      "hash": "cefe4668e2474a1d"
     },
     "form": {
       "version": "2026.11.06",
@@ -1215,8 +1235,8 @@
       "hash": "dd147264254ab4bb"
     },
     "heat-litt": {
-      "version": "2026.12.13",
-      "hash": "ad4e0489a8b04fe0"
+      "version": "2026.12.17",
+      "hash": "eb9c7c9542fe3d79"
     },
     "heat-log-view": {
       "version": "2026.11.18",
@@ -1479,8 +1499,8 @@
       "hash": "dd147264254ab4bb"
     },
     "litt": {
-      "version": "2026.12.13",
-      "hash": "40bf58dafa93cfd4"
+      "version": "2026.12.17",
+      "hash": "51e6269dd6bbf319"
     },
     "log-view": {
       "version": "2026.11.18",
@@ -1719,8 +1739,8 @@
       "hash": "dd147264254ab4bb"
     },
     "plain-litt": {
-      "version": "2026.12.13",
-      "hash": "191ebec9e93f162a"
+      "version": "2026.12.17",
+      "hash": "41731e04ba433b19"
     },
     "plain-log-view": {
       "version": "2026.11.18",
@@ -2131,8 +2151,8 @@
       "hash": "dd147264254ab4bb"
     },
     "press-litt": {
-      "version": "2026.12.13",
-      "hash": "08268085a11b7001"
+      "version": "2026.12.17",
+      "hash": "a6a11d457680ec6d"
     },
     "press-loader": {
       "version": "2026.12.04",
@@ -2567,8 +2587,8 @@
       "hash": "dd147264254ab4bb"
     },
     "rack-litt": {
-      "version": "2026.12.13",
-      "hash": "e794323995d3c079"
+      "version": "2026.12.17",
+      "hash": "69e0844fda90a1aa"
     },
     "rack-log-view": {
       "version": "2026.11.18",
@@ -2993,6 +3013,10 @@
     "working-loader": {
       "version": "2026.12.01",
       "hash": "9f75f1b2259b99bf"
+    },
+    "worktree-merge": {
+      "version": "2026.12.17",
+      "hash": "cefe4668e2474a1d"
     }
   }
 }

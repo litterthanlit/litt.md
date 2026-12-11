@@ -240,6 +240,8 @@ function lintGallery(files, root, full = false) {
       for (const line of new Set(unpositionedTargets(text))) if (!lines[line - 1].includes("litt-allow")) fails.push({ file: rel(f), line, rule: "other", message: TARGET_MESSAGE });
       for (const k of lintDots(f, text, false, true, (kind, line, message) => (kind === "warn" ? warns : fails).push({ file: rel(f), line, rule: "other", message }))) dotsSeen.add(k);
     }
+    if (!f.endsWith(".css")) for (const x of extraAnswers(text)) fails.push({ file: rel(f), line: x, rule: "other", message: "a second data-answer (R13): one answer row per part carries the tint; mark the rest in words" });
+    if (!f.endsWith(".css")) for (const x of fadedText(text)) if (!text.split("\n")[x.line - 1].includes("litt-allow")) fails.push({ file: rel(f), line: x.line, rule: "type", message: x.message });
     for (const m of text.matchAll(MOTION_PROPS)) {
       const start = m.index + m[0].length;
       const body = text.slice(start, text.indexOf("}}", start));
@@ -516,6 +518,40 @@ function scanSource(text, css) {
    ${...} in a template) is not judged, since what it joins is out of sight. */
 const POSITIONED = new Set(["relative", "absolute", "fixed", "sticky"]);
 const POSITION_VARIANTS = new Set(["pointer-coarse"]); // the ::before only grows on a coarse pointer
+/* R12: text at rest is dimmed with --fg-muted, never faded with opacity (faded muted text falls to 1.7:1). A static
+   opacity-N under 70 (no variant before it; a secondary figure at 75–85% on an ink fill keeps its contrast) on a text element is flagged: disabled:, hover:, data-*: and the other
+   variants are state, and opacity-0 is enter and exit. Marks are skipped: aria-hidden, a fill (bg-*), a sized or
+   absolute shape. A text element is a text tag (span, p, li, td, a…) or one that sets a text size or weight. */
+const TEXT_TAGS = /^(?:motion\.)?(?:p|span|li|dd|dt|td|th|h[1-6]|label|a|output|time|strong|b|em|small|code)$/;
+function fadedText(text) {
+  const out = [];
+  for (const m of text.matchAll(/(?<![\w:/[\]-])opacity-([1-9]|[1-6]\d)(?![\w%.-])/g)) {
+    const before = text.slice(0, m.index);
+    const lineText = before.slice(before.lastIndexOf("\n") + 1);
+    if (/^\s*(\/\/|\*|\/\*)/.test(lineText)) continue;
+    const open = [...before.matchAll(/<([a-zA-Z][\w.]*)(?=[\s>\/])/g)].pop();
+    if (!open) continue;
+    const tag = text.slice(open.index, text.indexOf(">", m.index) + 1 || m.index + 40);
+    if (/aria-hidden/.test(tag) || /(?<![\w:-])(bg-[\w-]+|size-\d|w-px|h-px|absolute)(?![\w-])/.test(tag)) continue;
+    const texty = TEXT_TAGS.test(open[1]) || /(?<![\w:-])(text-(caption|body|small|reading|h[1-4]|figure|display)|font-(normal|title|label))(?![\w-])/.test(tag);
+    if (texty) out.push({ line: before.split("\n").length, message: `opacity-${m[1]} on text at rest (R12): dim with text-fg-muted (struck through when superseded); opacity is for disabled controls and enter/exit` });
+  }
+  return out;
+}
+
+/* R13: the answer row is marked data-answer and takes the part's one tint; a part has one. Every data-answer after
+   the first written in a file is flagged (a JSX attribute, outside comments). */
+function extraAnswers(text) {
+  const lines = [];
+  for (const m of text.matchAll(/(?<![\w-])data-answer(?![\w-])/g)) {
+    const before = text.slice(0, m.index);
+    const lineText = before.slice(before.lastIndexOf("\n") + 1);
+    if (/^\s*(\/\/|\*|\/\*)/.test(lineText) || !/<[a-zA-Z]/.test(text.slice(text.lastIndexOf("<", m.index), m.index + 1))) continue;
+    lines.push(before.split("\n").length);
+  }
+  return lines.slice(1);
+}
+
 function unpositionedTargets(text) {
   const sc = scanSource(text, false);
   const litById = new Map(sc.lits.map((l) => [l.lit, l]));
@@ -1046,6 +1082,7 @@ function selfTest() {
   check("dots-clean.flat.tsx", "gallery");
   check("dots-host-dirty.flat.tsx", "host");
   check("dots-stamped-dirty.tsx", "host");
+  check("legible-dirty.tsx", "gallery");
 
   // The shipped components are the reference for good host code: they must lint clean in host mode.
   // (The motion engine is exempt: it writes the springs the hooks hand out.) Skipped when the registry is not built.

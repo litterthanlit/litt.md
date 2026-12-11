@@ -4,6 +4,36 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-17 · Legible, then lively: R11 to R14
+
+Four rules from the readability review (SKILL.md R11–R14): one anchor figure per part, dimmed text in the muted ink and never faded, one answer row per part, and motion that is calm at rest and alive in the hand. The three Flat workspace parts are rebuilt to them.
+
+- **changed** `litt`, `press-litt`, `flat-litt`, `device-litt`, `plain-litt`, `rack-litt`, `heat-litt`: `--type-figure-size` is 28px in every world (it was the 18px h1 step outside Flat and Device), with a ratio leading and -0.03em tracking, so a part's one figure stands above its rows (R11). Flat and Device keep their own figure sizes.
+- **changed** `checkpoint-rewind`, `flat-checkpoint-rewind`: a figure leads (how many turns a rewind undoes) beside the session's change in lines, before → after ("157 → 69"). Lines are 14px. A turn the Now line passes turns muted and struck through instead of fading, and the turn it would land on is the part's one tinted row (`data-answer`). The footer names what comes back or goes ("Brings back cache.ts"), not `+66 −22`.
+- **changed** `agent-swarm`, `flat-agent-swarm`: a figure leads (how many agents agree on the strongest claim, of all of them) beside the tokens. Lines are 14px. Counts read in words ("2 agree"), the top agreed claim is the one tinted row, and pointing at an agent or a claim turns the rest muted instead of fading them; agents Answer now would stop strike through.
+- **changed** `worktree-merge`, `flat-worktree-merge`: a figure leads (worktrees ready, of all of them, then how many landed) beside the lines they change. Lines, the overlap diff and its ways are 14px; the header says the overlap or the running agents in a word, and the commit card counts its worktrees in words.
+
+## 2026-12-16 · Flat: Checkpoint rewind, and a swarm that converges
+
+A third Flat workspace part, for undoing an agent's last turns, and Agent swarm made to show agreement as it happens.
+
+- **added** `checkpoint-rewind`, `flat-checkpoint-rewind`: CheckpointRewind, a Flat part. One line per checkpoint (when, its mark, `Edited`, `Ran`, `Created` or `Deleted` and the path or command, `+add −del` or a test run's result). An ink Now line under the newest turn follows the hand 1:1 when dragged; each turn it passes dims and turns its mark back, and the footer says what undoing them would do, deleted files brought back included. It springs to the nearest turn on release and is a slider on the keyboard. Rewind calls `onRewind` and Redo calls `onRedo`.
+- **changed** `agent-swarm`, `flat-agent-swarm`: a report lifts off on the float shadow while it flies; a claim two agents back rises to the top of the findings and takes full ink, while one agent's claim stays a shade lighter; pointing at a finding fades the agents that did not report it, and pointing at an agent fades its other findings; the header says Searching, Converging or Answered; a queued agent shows a dash for its tokens.
+
+## 2026-12-15 · Flat: Agent swarm
+
+Flat's second workspace part for parallel agents: one question fanned out to five agents, and what they find converging into one answer.
+
+- **added** `agent-swarm`, `flat-agent-swarm`: AgentSwarm, a Flat part. One line per agent (an open ring while queued, a turning ring while it works, a check once it reports; its name, the tool call it is on and its tokens). A report flies from its agent's line into the findings below: a new claim opens a line, and a claim already there rolls its count up, emerald once two agents agree. An agent repeating one call says `Looping` with its count and a Stop pill that calls `onStop`. `Answer now` calls `onAnswer`; pointing at or focusing it first turns the rings it would stop into stops. The answer lands in its place with what it rests on.
+
+## 2026-12-14 · Flat: Worktree merge, and two jewel tones
+
+Flat's first workspace part for parallel agents: three worktrees of one branch, a line each, settled and held together into one merge. Flat also gets its own emerald and crimson for good and bad results, used only on words and small marks.
+
+- **added** `worktree-merge`, `flat-worktree-merge`: WorktreeMerge, a Flat part. One line per worktree (a turning ring while its agent runs, then a check; its path, `+add −del` and time). A worktree that overlaps the target opens in place on a two-line diff; pointing at Rebase or Keep current previews the line it would write, and choosing one calls `onResolve`. Once all are ready, `Hold to merge` fills with ink while the rows pull together under the hold, springing apart if let go early; held to the end they fold into one commit card with two layers peeking under it, which fans the worktrees back out when pressed.
+- **changed** `litt`, `press-litt`, `flat-litt`, `device-litt`, `plain-litt`, `rack-litt`, `heat-litt`: `--flat-success` (emerald) and `--flat-danger` (crimson), which Flat now uses for `--success` and `--danger` in light and dark.
+- **changed** `base-styles`: follows the tokens.
+
 ## 2026-12-13 · Device: two finishes, Screen and Silver
 
 Device now has two finishes. Screen is the white face it wears today. Silver, `data-finish="silver"` on `<html>`, sets Device's parts in the components repo's player body: a bead-blasted plate with its grain, wells cut into it, keys on a 2px skirt of the darker metal and screens in a black bezel. Silver is light only; under a dark theme both finishes draw the dark values.

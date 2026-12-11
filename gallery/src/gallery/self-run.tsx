@@ -26,6 +26,9 @@ const HANDS = ["pointerdown", "keydown", "focusin"] as const;
 /** On <html>, holds every self-run where it is: a page check that reads the wall at rest sets it (a11y.mjs). */
 const HOLD = "data-hold-self-run";
 
+/** Whether a page check is holding every demo still: a demo's own clock (a simulated run) stops while it is. */
+export const heldStill = () => document.documentElement.hasAttribute(HOLD);
+
 /**
  * Runs `step` every `every` ms (the first after `first`), with the count of steps taken so far, until a hand arrives.
  * Returns the ref for the demo's root, which is where a hand is listened for, and whether the run is going.
@@ -62,7 +65,7 @@ export function useSelfRun<T extends HTMLElement = HTMLDivElement>(
       timer = window.setTimeout(() => {
         timer = 0;
         if (!visible) return;
-        if (!document.hidden && !document.documentElement.hasAttribute(HOLD)) latest.current(count.current++);
+        if (!document.hidden && !heldStill()) latest.current(count.current++);
         schedule(every);
       }, delay);
     };
