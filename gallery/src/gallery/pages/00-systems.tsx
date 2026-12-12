@@ -17,7 +17,7 @@ import { Segmented } from "@/components/segmented";
 import { SelectField } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
-import { Tabs, TabsList, TabsTrigger } from "@/components/tabs";
+import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from "@/components/tabs";
 import { ArrowRightIcon } from "@/components/icons";
 import type { PageMeta } from "../kit";
 import { useCustomize, useDark } from "../customize-state";
@@ -232,6 +232,16 @@ function Hero() {
   );
 }
 
+/** One figure in the sample screen: its label over it, in the world's figure type. */
+function Figure({ label, value }: { label: string; value: string }) {
+  return (
+    <p className="grid gap-1">
+      <span className="text-small text-fg-muted">{label}</span>
+      <span className="text-figure text-fg tabular-nums">{value}</span>
+    </p>
+  );
+}
+
 /* The grid's order: the hero's, so a reader meets the worlds in the same order twice. */
 const GRID_ORDER: readonly Material[] = ["flat", "press", "plain", "device", "rack", "heat"];
 const GRID_STEP_MS = 2000;
@@ -294,25 +304,27 @@ function WorldGrid() {
               <MaterialProvider material={id}>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   <div className={tile + " lg:col-span-2"}>
+                    {/* Real tabs: each opens its own figure, so every tab controls a panel that exists. */}
                     <Tabs defaultValue="overview">
                       <TabsList aria-label="Sample screen">
                         <TabsTrigger value="overview">Overview</TabsTrigger>
                         <TabsTrigger value="runs">Runs</TabsTrigger>
                         <TabsTrigger value="settings">Settings</TabsTrigger>
                       </TabsList>
+                      <div className="flex flex-wrap items-end justify-between gap-4 pt-5">
+                        <TabsPanels>
+                          <TabsPanel value="overview"><Figure label="Spent today" value="$4.38" /></TabsPanel>
+                          <TabsPanel value="runs"><Figure label="Runs today" value="12" /></TabsPanel>
+                          <TabsPanel value="settings"><Figure label="Daily budget" value="$20.00" /></TabsPanel>
+                        </TabsPanels>
+                        <Segmented
+                          legend="Range"
+                          showLegend={false}
+                          defaultValue="day"
+                          options={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }, { value: "month", label: "Month" }]}
+                        />
+                      </div>
                     </Tabs>
-                    <div className="flex flex-wrap items-end justify-between gap-4">
-                      <p className="grid gap-1">
-                        <span className="text-small text-fg-muted">Spent today</span>
-                        <span className="text-figure text-fg tabular-nums">$4.38</span>
-                      </p>
-                      <Segmented
-                        legend="Range"
-                        showLegend={false}
-                        defaultValue="day"
-                        options={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }, { value: "month", label: "Month" }]}
-                      />
-                    </div>
                   </div>
                   <div className={tile}>
                     <TextField label="Agent" defaultValue="checkout-fixer" />
