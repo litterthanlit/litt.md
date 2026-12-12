@@ -1,42 +1,48 @@
 /**
- * The landing page (litt.design/systems/, /; Nick, 2026-11-28: "make the Flat studies the landing page"): the
- * Flat studies as a wall, then the six worlds.
+ * The landing page (litt.design/systems/, /): an open typographic statement whose inline "component" button shifts live
+ * across all six worlds, followed by the Flat studies wall and the six world cover cards.
  *
- * - The wall is studies-wall.tsx, as Flat's home (/flat) draws it: the studies in order in the three-column grid, each
- *   Flat's own self-running tile opening in the focus viewer.
- * - The worlds follow: each card is the system at work (its cover scene, live in its own world but out of reach), its
- *   name and its one line, opening that world's wall.
- * The page runs the whole width with no sidebar (meta.wall).
+ * - Clicking the inline component button or picking a world stops auto-cycling permanently (R4: the hand always wins).
+ * - Under prefers-reduced-motion, auto-cycling never starts and every transition resolves at rest.
+ * - The page runs the whole width with no sidebar (meta.wall).
  */
-import { Suspense, use } from "react";
-import { MaterialProvider } from "@/motion";
+import { Suspense, use, useCallback, useEffect, useState } from "react";
+import { MaterialProvider, useMotionDial } from "@/motion";
+import { Button } from "@/components/button";
+import { ArrowUpRightIcon } from "@/components/icons";
 import type { PageMeta } from "../kit";
 import { StudiesWall } from "../studies-wall";
 import { useCustomize, useDark } from "../customize-state";
-import { lookAttributes, MATERIALS, type MaterialInfo } from "../look";
+import { lookAttributes, MATERIALS, type Material, type MaterialInfo } from "../look";
 import { routeHref } from "../route";
 import { scenesOf } from "../systems";
 
 export const meta: PageMeta = {
   id: "systems",
-  title: "Flat",
-  lede: "Small studies in motion, feedback and touch. Open one to use it; six worlds below.",
+  title: "One gallery, different component",
+  lede: "Six design systems over the same React components. Click the component to switch worlds.",
   order: 0,
   wall: true,
   summary:
     "Press, Flat, Device, Plain, Rack and Heat, each a design system of its own: its material, its type, its light and its motion, over the same components. Open one to see it at work and install it.",
-  tiers: [],
+  tiers: ["instant"],
 };
 
-const SPACE_LINK =
-  "litt-target relative inline-flex h-8 items-center rounded-control border border-line bg-surface-1 px-2.5 text-caption font-title text-fg " +
-  "transition-colors duration-(--dur-instant) ease-litt hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+/* Lead with Flat, then Device, Press, Plain, Rack and Heat for the hero cycle. */
+const HERO_ORDER: readonly Material[] = ["flat", "device", "press", "plain", "rack", "heat"];
+const HERO_WORLDS: readonly MaterialInfo[] = HERO_ORDER.map((id) => MATERIALS.find((m) => m.id === id)!);
+const CYCLE_MS = 2200;
 
-const FLAT_SPACES = [
-  { label: "Agent workspace", route: "flat/agent-workspace" },
-  { label: "Usage & analytics", route: "flat/flat-analytics" },
-  { label: "Studio settings", route: "flat/flat-settings" },
-];
+const WORLD_TAB =
+  "litt-target relative inline-flex items-center rounded-control text-small font-title select-none cursor-pointer " +
+  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-litt " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
+const OPEN_LINK =
+  "litt-target relative inline-flex items-center gap-1 rounded-control text-small font-title text-fg select-none " +
+  "[-webkit-tap-highlight-color:transparent] underline decoration-line underline-offset-4 " +
+  "transition-colors duration-(--dur-instant) ease-litt hover:decoration-fg " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** A system's cover scene in its own world, its top on the stage. It is a picture of the system here: inert, hidden from a screen reader, which hears the card's name and line. */
 function Cover({ world }: { world: MaterialInfo }) {
@@ -90,24 +96,100 @@ function Card({ world }: { world: MaterialInfo }) {
   );
 }
 
+function Hero() {
+  const { look } = useCustomize();
+  const dark = useDark();
+  const { reduced } = useMotionDial();
+  const [index, setIndex] = useState(0);
+  const [touched, setTouched] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+
+  const active = HERO_WORLDS[index]!;
+  const resetRadii = active.id === "press" || active.id === "device" ? " [--radius-control:4px] [--radius-surface:8px]" : "";
+
+  const pick = useCallback((nextIndex: number) => {
+    const wrapped = (nextIndex + HERO_WORLDS.length) % HERO_WORLDS.length;
+    setTouched(true);
+    setIndex(wrapped);
+    setAnnouncement(`Showing ${HERO_WORLDS[wrapped]!.name} world.`);
+  }, []);
+
+  useEffect(() => {
+    if (reduced || touched) return;
+    const id = window.setInterval(() => {
+      setIndex((i) => (i + 1) % HERO_WORLDS.length);
+    }, CYCLE_MS);
+    return () => window.clearInterval(id);
+  }, [reduced, touched]);
+
+  return (
+    <header data-arrive="head" className="mx-auto grid w-full max-w-184 gap-8 py-10 sm:py-20">
+      <h1 id="page-systems" tabIndex={-1} className="grid gap-2 text-display text-fg outline-none">
+        <span>One gallery,</span>
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-3">
+          <span>different</span>
+          <span
+            {...lookAttributes({ accent: look.accent, material: active.id }, dark)}
+            className={"inline-flex items-center font-sans" + resetRadii}
+          >
+            <MaterialProvider material={active.id}>
+              <Button
+                size="lg"
+                variant="primary"
+                onClick={() => pick(index + 1)}
+                aria-label={`Component button in ${active.name}. Activate to switch world.`}
+              >
+                component
+              </Button>
+            </MaterialProvider>
+          </span>
+        </span>
+      </h1>
+
+      <div className="grid gap-5">
+        <p className="max-w-[54ch] text-body text-fg-muted">
+          <span className="font-title text-fg">{active.name}</span> · {active.tagline}
+        </p>
+
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div role="group" aria-label="Preview a world" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {HERO_WORLDS.map((w, i) => {
+              const on = i === index;
+              return (
+                <button
+                  key={w.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => pick(i)}
+                  className={
+                    WORLD_TAB +
+                    (on ? " text-fg underline decoration-fg underline-offset-4" : " text-fg-muted hover:text-fg")
+                  }
+                >
+                  {w.name}
+                </button>
+              );
+            })}
+          </div>
+
+          <a href={routeHref(active.id)} className={OPEN_LINK}>
+            <span>Open {active.name}</span>
+            <ArrowUpRightIcon aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      <span role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </span>
+    </header>
+  );
+}
+
 export default function SystemsPage() {
   return (
     <article aria-labelledby="page-systems" className="grid w-full gap-10 pb-24">
-      <header data-arrive="head" className="mx-auto grid w-full max-w-310 gap-4">
-        <div className="grid gap-2">
-          <h1 id="page-systems" tabIndex={-1} className="text-h1 text-fg outline-none">
-            {meta.title}
-          </h1>
-          <p className="max-w-[54ch] text-body text-fg-muted">{meta.lede}</p>
-        </div>
-        <nav aria-label="Flat spaces" className="flex flex-wrap items-center gap-2">
-          {FLAT_SPACES.map((s) => (
-            <a key={s.route} href={routeHref(s.route)} className={SPACE_LINK}>
-              {s.label}
-            </a>
-          ))}
-        </nav>
-      </header>
+      <Hero />
       <StudiesWall />
       <section aria-labelledby="systems-worlds" className="mx-auto grid w-full max-w-184 gap-8 pt-6">
         <h2 id="systems-worlds" className="text-h2 text-fg">
