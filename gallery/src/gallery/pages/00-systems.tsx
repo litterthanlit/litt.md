@@ -1,19 +1,23 @@
 /**
- * The landing page (litt.design/systems/, /): an open typographic statement whose inline "component" button shifts live
- * across all six worlds, followed by the Flat studies wall and the six world cover cards.
+ * The landing page (litt.design/systems/, /): "Every [part] has a world view.", then one screen cut from world to world
+ * (WorldGrid), then the Flat studies wall and the six world cover cards.
  *
  * - The slot in the headline holds a real part from a real world and rotates through LINEUP over and over. It holds
  *   still under a hand or focus, behind the Pause button, off screen or in a hidden tab (R4, WCAG 2.2.2), and never
  *   rotates under reduced motion, where "Next part" steps it by hand.
  * - The page runs the whole width with no sidebar (meta.wall).
  */
-import { Suspense, use, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, use, useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { MaterialProvider, useMotionDial, useTransition } from "@/motion";
 import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
+import { TextField } from "@/components/input";
 import { Segmented } from "@/components/segmented";
+import { SelectField } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/components/tabs";
 import { ArrowRightIcon } from "@/components/icons";
 import type { PageMeta } from "../kit";
 import { StudiesWall } from "../studies-wall";
@@ -121,30 +125,27 @@ function Card({ world }: { world: MaterialInfo }) {
   );
 }
 
-function Hero() {
-  const { look } = useCustomize();
-  const dark = useDark();
+/**
+ * A rotation through `length` steps, one every `stepMs`, over and over. It stops for any reason a person could have:
+ * a hand or focus on the thing (spread `hold` on it), the Pause button (`paused`), the thing off screen or in a hidden
+ * tab, and reduced motion, under which it never runs. `ref` goes on the element whose visibility counts.
+ */
+function useCycle<E extends HTMLElement>(length: number, stepMs: number) {
   const { reduced } = useMotionDial();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
   const [away, setAway] = useState(false);
-  const stage = useRef<HTMLSpanElement>(null);
+  const ref = useRef<E>(null);
 
-  const spec = LINEUP[index]!;
-  const world = worldOf(spec.world);
-  const resetRadii = spec.world === "press" || spec.world === "device" ? " [--radius-control:4px] [--radius-surface:8px]" : "";
-
-  /* Rotation runs over and over, and stops for any reason a person could have: a hand on the part (held), the pause
-     button, the page out of view or in a hidden tab, and reduced motion. */
   useEffect(() => {
     if (reduced || paused || held || away) return;
-    const id = window.setTimeout(() => setIndex((i) => (i + 1) % LINEUP.length), STEP_MS);
+    const id = window.setTimeout(() => setIndex((i) => (i + 1) % length), stepMs);
     return () => window.clearTimeout(id);
-  }, [reduced, paused, held, away, index]);
+  }, [reduced, paused, held, away, index, length, stepMs]);
 
   useEffect(() => {
-    const el = stage.current;
+    const el = ref.current;
     if (!el) return;
     let offscreen = false;
     const sync = () => setAway(offscreen || document.hidden);
@@ -154,11 +155,27 @@ function Hero() {
     return () => { io.disconnect(); document.removeEventListener("visibilitychange", sync); };
   }, []);
 
+  const hold = {
+    onPointerEnter: () => setHeld(true),
+    onPointerLeave: () => setHeld(false),
+    onFocus: () => setHeld(true),
+    onBlur: (e: FocusEvent<HTMLElement>) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false); },
+  };
+  return { ref, index, setIndex, next: () => setIndex((i) => (i + 1) % length), paused, setPaused, hold, reduced };
+}
+
+function Hero() {
+  const { look } = useCustomize();
+  const dark = useDark();
+  const { ref: stage, index, next, paused, setPaused, hold, reduced } = useCycle<HTMLSpanElement>(LINEUP.length, STEP_MS);
+
+  const spec = LINEUP[index]!;
+  const world = worldOf(spec.world);
+  const resetRadii = spec.world === "press" || spec.world === "device" ? " [--radius-control:4px] [--radius-surface:8px]" : "";
+
   /* Each part arrives, fading up from a little below, on the responsive tier (nothing under reduced motion).
      Nothing leaves: the old part is simply gone, so the swap never doubles the line. */
   const enter = useTransition("responsive");
-
-  const next = () => setIndex((i) => (i + 1) % LINEUP.length);
 
   return (
     <header data-arrive="head" className="mx-auto grid w-full max-w-184 gap-8 py-10 sm:py-20">
@@ -169,10 +186,7 @@ function Hero() {
               it holds the rotation still until it lets go. */}
           <span
             ref={stage}
-            onPointerEnter={() => setHeld(true)}
-            onPointerLeave={() => setHeld(false)}
-            onFocus={() => setHeld(true)}
-            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false); }}
+            {...hold}
             {...lookAttributes({ accent: look.accent, material: spec.world }, dark)}
             className={"inline-flex h-16 items-center font-sans text-body" + resetRadii}
           >
@@ -219,10 +233,125 @@ function Hero() {
   );
 }
 
+/* The grid's order: the hero's, so a reader meets the worlds in the same order twice. */
+const GRID_ORDER: readonly Material[] = ["flat", "press", "plain", "device", "rack", "heat"];
+const GRID_STEP_MS = 2000;
+
+/**
+ * One screen made only of parts every world draws in its own body (no fallbacks to Press), cut from world to world
+ * every two seconds. The cut is the point: the band takes the next world's ground, type and parts all at once, the
+ * way Rack cuts, and nothing eases between them. A cut every 2s is far under three flashes a second (WCAG 2.3.1).
+ */
+function WorldGrid() {
+  const { look } = useCustomize();
+  const dark = useDark();
+  const { ref, index, setIndex, paused, setPaused, hold, reduced } = useCycle<HTMLElement>(GRID_ORDER.length, GRID_STEP_MS);
+  const world = worldOf(GRID_ORDER[index]!);
+  const tile = "grid content-start gap-5 rounded-surface bg-surface-1 p-5 sm:p-6";
+
+  return (
+    <section aria-labelledby="systems-grid" ref={ref} className="mx-auto grid w-full max-w-310 gap-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
+        <h2 id="systems-grid" className="text-h2 text-fg">
+          One screen, <span className="text-fg-muted">in {world.name}</span>
+        </h2>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div role="group" aria-label="Show the screen in" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {GRID_ORDER.map((id, i) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={i === index}
+                onClick={() => { setIndex(i); setPaused(true); }}
+                className={WORLD_TAB + (i === index ? " text-fg underline decoration-fg underline-offset-4" : " text-fg-muted hover:text-fg")}
+              >
+                {worldOf(id).name}
+              </button>
+            ))}
+          </div>
+          {!reduced && (
+            <button type="button" aria-pressed={paused} onClick={() => setPaused((v) => !v)} className={WORLD_TAB + " text-fg-muted hover:text-fg"}>
+              {paused ? "Play" : "Pause"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* All six worlds are drawn in one stacked cell and only the current one shows, so the band is always as tall as
+          its tallest world and nothing below it moves on a cut. The hidden ones are inert, out of the tab order and the
+          accessibility tree. Each band's ground, type and radii come from lookAttributes, so a cut takes it all. */}
+      <div {...hold} className="grid">
+        {GRID_ORDER.map((id, i) => {
+          const on = i === index;
+          const radii = id === "press" || id === "device" ? " [--radius-control:4px] [--radius-surface:8px]" : "";
+          return (
+            <div
+              key={id}
+              inert={!on}
+              aria-hidden={!on}
+              {...lookAttributes({ accent: look.accent, material: id }, dark)}
+              className={"[grid-area:1/1] rounded-surface bg-canvas p-4 font-sans text-fg sm:p-8" + radii + (on ? "" : " invisible")}
+            >
+              <MaterialProvider material={id}>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className={tile + " lg:col-span-2"}>
+                    <Tabs defaultValue="overview">
+                      <TabsList aria-label="Sample screen">
+                        <TabsTrigger value="overview">Overview</TabsTrigger>
+                        <TabsTrigger value="runs">Runs</TabsTrigger>
+                        <TabsTrigger value="settings">Settings</TabsTrigger>
+                      </TabsList>
+                    </Tabs>
+                    <div className="flex flex-wrap items-end justify-between gap-4">
+                      <p className="grid gap-1">
+                        <span className="text-small text-fg-muted">Spent today</span>
+                        <span className="text-figure text-fg tabular-nums">$4.38</span>
+                      </p>
+                      <Segmented
+                        legend="Range"
+                        showLegend={false}
+                        defaultValue="day"
+                        options={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }, { value: "month", label: "Month" }]}
+                      />
+                    </div>
+                  </div>
+                  <div className={tile}>
+                    <TextField label="Agent" defaultValue="checkout-fixer" />
+                    <SelectField
+                      label="Model"
+                      defaultValue="smart"
+                      options={[{ value: "fast", label: "Fast" }, { value: "smart", label: "Smart" }]}
+                    />
+                  </div>
+                  <div className={tile}>
+                    <Switch label="Retry on failure" defaultChecked align="end" />
+                    <Switch label="Notify me" align="end" />
+                  </div>
+                  <div className={tile}>
+                    <Checkbox label="Run tests first" defaultChecked />
+                    <Checkbox label="Open a pull request" />
+                  </div>
+                  <div className={tile}>
+                    <div className="flex flex-wrap gap-3">
+                      <Button variant="primary">Deploy</Button>
+                      <Button>Cancel</Button>
+                    </div>
+                  </div>
+                </div>
+              </MaterialProvider>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export default function SystemsPage() {
   return (
     <article aria-labelledby="page-systems" className="grid w-full gap-10 pb-24">
       <Hero />
+      <WorldGrid />
       <StudiesWall />
       <section aria-labelledby="systems-worlds" className="mx-auto grid w-full max-w-184 gap-8 pt-6">
         <h2 id="systems-worlds" className="text-h2 text-fg">
