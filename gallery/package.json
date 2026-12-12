@@ -52,7 +52,9 @@
     "test:shards": "node scripts/test-shards.mjs",
     "test:invariants": "node scripts/test-invariants.mjs",
     "check:registry": "node scripts/check-registry.mjs",
-    "verify": "npm run -s sync:tokens && npm run -s gen:docs && npm run -s gen:registry && npm run -s gen:llms && npm run -s check:registry && npm run -s typecheck && npm run -s lint:litt && npm run -s test:lint && npm run -s lint:collisions && npm run -s test:collisions && npm run -s test:check && npm run -s test:look && npm run -s test:rules && npm run -s test:agent-headers && npm run -s test:shards && npm run -s test:shards -- --self-test && npm run -s test:invariants && npm run -s test:invariants -- --self-test",
+    "test:ci": "cd .. && node gallery/scripts/ci-plan.mjs --self-test && node gallery/scripts/ci-timings.mjs --self-test && node gallery/scripts/ci-audit.mjs --self-test",
+    "verify:source": "npm run -s typecheck && npm run -s lint:litt && npm run -s test:lint && npm run -s lint:collisions && npm run -s test:collisions && npm run -s test:check && npm run -s test:look && npm run -s test:rules && npm run -s test:agent-headers && npm run -s test:shards && npm run -s test:shards -- --self-test && npm run -s test:invariants && npm run -s test:invariants -- --self-test && npm run -s test:ci",
+    "verify": "npm run -s prebuild && npm run -s check:registry && npm run -s verify:source",
     "test:check": "node ../skills/litt-md/scripts/litt-check.mjs --self-test"
   },
   "dependencies": {

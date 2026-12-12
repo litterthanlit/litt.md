@@ -87,8 +87,20 @@ npm run test:registry --prefix gallery -- --app both --items button,form,inspect
 
 ## Gallery CI
 
-Code PRs run verification, a production build, runtime regressions and homepage checks. Accessibility, reduced motion, phone reflow and touch targets run on a sample across all six worlds plus routes matched by changed page files, components, blocks and world overrides. Shared styles and indirect dependencies can affect other pages.
+Code PRs generate the gallery once, then run registry checks, source verification and the production build in parallel on a single runner. Every code run checks runtime regressions and the homepage.
 
-For a broad change, choose **Actions → Gallery → Run workflow** and select the branch to check every page before merging. The full suite also runs on code pushes to `main`, when a PR selects more than 48 routes, or when CI cannot determine the diff. All 19 browser jobs use the same build. GitHub retains it for one day, so rerun all jobs if the artifact has expired.
+- **Focused changes** get accessibility, reduced motion, phone reflow and touch checks across all six worlds and on affected pages. Selection follows TypeScript imports back to consuming components, blocks and pages. It also reads the components documented on each page.
+- **Shared or uncertain changes** get the full suite. This includes tokens, CSS, routing, scripts, dependencies, workflow changes, deleted or unmapped sources, unavailable diffs and selections over 48 routes. The changelog and registry lock can accompany a focused change.
+- **Documentation only** runs skill checks and repository invariants on PRs. Changes confined to the root README, LICENSE, proposals, evals or the skill’s taste directory skip the push workflow.
 
-Changes confined to the root README, LICENSE, proposals, evals or the skill’s taste directory run the skill and invariant checks on PRs and skip the push workflow.
+### Before merging
+
+Marking a draft ready for review triggers a full run for that revision. To keep full checks on subsequent commits, apply the `full-ci` label. You can also select a branch under **Actions → Gallery → Run workflow**. The workflow handles merge queue events and runs in full on code pushes to `main`.
+
+A targeted result covers the selected pages only. Dynamic dependencies can escape static selection. Check that the latest revision passed the full run before merging. The workflow itself cannot enforce a merge rule. On a protected branch require both `check` and `Gallery coverage` and use a merge queue where available. GitHub treats skipped jobs as passing, so those checks alone cannot force a targeted PR through the full suite.
+
+### Timing and coverage
+
+All 19 browser jobs share one build and one snapshot of page weights. The coverage job verifies that the accessibility and reduced-motion shards each reported every route exactly once. Successful full pushes to `main` cache the average of each old and new duration for the next run. New pages start at the median. Cache misses use the checked-in `gallery/scripts/page-costs.json`. Artifacts expire after one day, so rerun the whole workflow if they have expired.
+
+From the repo root, run `npm run test:ci --prefix gallery` to exercise selection, coverage and timing checks locally. With an authenticated GitHub CLI, `node gallery/scripts/ci-audit.mjs 150` reports median and 95th percentile timings for successful first attempts, separating legacy runs from the current workflow. It also counts failures and cancellations. Runner-minutes round each job up and estimate usage only. After five comparable runs the report warns if the median exceeds 20 seconds for docs, three minutes for targeted PRs or seven minutes for full runs.

@@ -31,7 +31,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { routes } from "./routes.mjs";
-import { costsOf, parseShard, recordCosts, shardOf } from "./shard.mjs";
+import { costsOf, parseShard, recordCosts, reportShard, shardOf } from "./shard.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -305,6 +305,7 @@ if (selfTest) {
   process.exit(0);
 }
 
+if (!found.length && args.includes("--shard")) reportShard("motion", shard, seconds);
 if (!found.length) {
   console.log(`reduced motion${shards > 1 ? ` (shard ${shard}/${shards})` : ""}: ${pages.length} pages, ${actions} loads and clicks on the desktop and a phone, nothing moved.`);
   process.exit(0);

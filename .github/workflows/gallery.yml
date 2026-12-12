@@ -3,7 +3,9 @@ name: Gallery
 on:
   pull_request:
     # Closing a PR cancels any remaining work on its merge ref.
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened, ready_for_review, labeled, closed]
+  merge_group:
+    types: [checks_requested]
   push:
     branches: [main]
     # A docs-only push should not cancel a running full check of the previous merge.
@@ -19,17 +21,22 @@ permissions:
   contents: read
 
 concurrency:
-  group: gallery-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  # Ignore unrelated label events without canceling a running PR check.
+  group: gallery-${{ github.event_name }}-${{ github.event.action == 'labeled' && github.event.label.name != 'full-ci' && github.run_id || github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   check:
-    if: github.event.action != 'closed'
+    if: github.event.action != 'closed' && (github.event.action != 'labeled' || github.event.label.name == 'full-ci')
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      FULL_SUITE: ${{ github.event.action == 'ready_for_review' || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
     # Pinned with Playwright in .github/actions/gallery-browser (1.56.1 needs Ubuntu 24.04).
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
       mode: ${{ steps.plan.outputs.mode }}
+      timing_key: ${{ steps.snapshot.outputs.key }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -41,50 +48,75 @@ jobs:
           node-version: 22
           package-manager-cache: false
 
-      - name: Select checks
-        id: plan
-        shell: bash
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          node gallery/scripts/ci-plan.mjs --self-test
-          node gallery/scripts/ci-plan.mjs | tee -a "$GITHUB_OUTPUT"
+      - name: Check for documentation-only changes
+        id: preflight
+        run: node gallery/scripts/ci-plan.mjs --preflight >> "$GITHUB_OUTPUT"
 
       - name: litt.md checks
         run: node skills/litt-md/scripts/check.mjs
 
       - name: Repository invariants
-        if: steps.plan.outputs.mode == 'docs'
+        if: steps.preflight.outputs.docs == 'true'
         run: node gallery/scripts/test-invariants.mjs
 
       - uses: actions/cache@v5
-        if: steps.plan.outputs.mode != 'docs'
+        if: steps.preflight.outputs.docs != 'true'
         with:
           path: ~/.npm
           key: gallery-npm-${{ runner.os }}-${{ hashFiles('gallery/package-lock.json') }}
 
       - name: Install
-        if: steps.plan.outputs.mode != 'docs'
+        if: steps.preflight.outputs.docs != 'true'
         run: npm ci --prefer-offline --no-audit --no-fund --prefix gallery
 
-      - name: Verify
+      - name: Select checks
+        id: plan
+        shell: bash
+        run: |
+          node gallery/scripts/ci-plan.mjs | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+
+      # Restore once. Every shard receives these exact weights with its build,
+      # even if a newer main run publishes timings mid-run.
+      - name: Identify timing snapshot
+        id: snapshot
+        if: steps.plan.outputs.mode == 'full'
+        run: echo "key=gallery-times-v1-${{ hashFiles('gallery/scripts/page-costs.json') }}-" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache/restore@v5
+        if: steps.plan.outputs.mode == 'full'
+        with:
+          path: gallery/scripts/page-costs.json
+          key: ${{ steps.snapshot.outputs.key }}${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ steps.snapshot.outputs.key }}
+
+      - name: Verify and build
         if: steps.plan.outputs.mode != 'docs'
-        run: npm run verify --prefix gallery
+        shell: bash
+        run: |
+          # Generate once. The registry check, source checks and Vite then read
+          # independent inputs. Reap all three and propagate every failure.
+          npm run prebuild --prefix gallery
+          npm run check:registry --prefix gallery &
+          registry=$!
+          npm run verify:source --prefix gallery &
+          source_checks=$!
+          npm --ignore-scripts run build --prefix gallery &
+          bundle=$!
+          status=0
+          wait "$registry" || { echo "::error::Registry verification failed"; status=1; }
+          wait "$source_checks" || { echo "::error::Source verification failed"; status=1; }
+          wait "$bundle" || { echo "::error::Build failed"; status=1; }
+          exit "$status"
 
       - name: Registry lock is committed
-        if: steps.plan.outputs.mode != 'docs'
+        if: steps.preflight.outputs.docs != 'true'
         run: git diff --exit-code -- gallery/registry.lock.json || (echo "::error::registry.lock.json changed in verify. Run npm run gen:registry --prefix gallery and commit it." && exit 1)
 
-      # verify already ran prebuild. ci-plan checks that the scripts still agree.
-      - name: Build once
-        if: steps.plan.outputs.mode != 'docs'
-        run: npm --ignore-scripts run build --prefix gallery
-
       - uses: ./.github/actions/gallery-browser
-        if: steps.plan.outputs.mode != 'docs'
+        if: steps.preflight.outputs.docs != 'true'
 
       - name: Runtime regressions
-        if: steps.plan.outputs.mode != 'docs'
+        if: steps.preflight.outputs.docs != 'true'
         run: npm run test:runtime --prefix gallery
         env:
           A11Y_TOOLS: ${{ runner.temp }}/a11y
@@ -105,7 +137,9 @@ jobs:
         if: steps.plan.outputs.mode == 'full'
         with:
           name: gallery-dist
-          path: gallery/dist
+          path: |
+            gallery/dist
+            gallery/scripts/page-costs.json
           if-no-files-found: error
           compression-level: 1
           retention-days: 1
@@ -123,19 +157,19 @@ jobs:
         include:
           # test:shards checks that each weighted suite covers every route once.
           # axe on every page, light and dark, desktop and phone, six tabs at once, dealt by weight across six shards.
-          - { name: "Accessibility 1/6", run: "npm run test:a11y --prefix gallery -- --shard 1/6" }
-          - { name: "Accessibility 2/6", run: "npm run test:a11y --prefix gallery -- --shard 2/6" }
-          - { name: "Accessibility 3/6", run: "npm run test:a11y --prefix gallery -- --shard 3/6" }
-          - { name: "Accessibility 4/6", run: "npm run test:a11y --prefix gallery -- --shard 4/6" }
-          - { name: "Accessibility 5/6", run: "npm run test:a11y --prefix gallery -- --shard 5/6" }
-          - { name: "Accessibility 6/6", run: "npm run test:a11y --prefix gallery -- --shard 6/6" }
+          - { timed: true, name: "Accessibility 1/6", run: "npm run test:a11y --prefix gallery -- --shard 1/6" }
+          - { timed: true, name: "Accessibility 2/6", run: "npm run test:a11y --prefix gallery -- --shard 2/6" }
+          - { timed: true, name: "Accessibility 3/6", run: "npm run test:a11y --prefix gallery -- --shard 3/6" }
+          - { timed: true, name: "Accessibility 4/6", run: "npm run test:a11y --prefix gallery -- --shard 4/6" }
+          - { timed: true, name: "Accessibility 5/6", run: "npm run test:a11y --prefix gallery -- --shard 5/6" }
+          - { timed: true, name: "Accessibility 6/6", run: "npm run test:a11y --prefix gallery -- --shard 6/6" }
           # Nothing moves on any page or overlay, desktop and phone, dealt by weight. The self-test runs with motion allowed and must
           # see motion, so a check that has gone blind fails too; it loads only the four pages it judges.
-          - { name: "Reduced motion 1/5", run: "npm run test:motion --prefix gallery -- --shard 1/5 && npm run test:motion --prefix gallery -- --self-test" }
-          - { name: "Reduced motion 2/5", run: "npm run test:motion --prefix gallery -- --shard 2/5" }
-          - { name: "Reduced motion 3/5", run: "npm run test:motion --prefix gallery -- --shard 3/5" }
-          - { name: "Reduced motion 4/5", run: "npm run test:motion --prefix gallery -- --shard 4/5" }
-          - { name: "Reduced motion 5/5", run: "npm run test:motion --prefix gallery -- --shard 5/5" }
+          - { timed: true, name: "Reduced motion 1/5", run: "npm run test:motion --prefix gallery -- --shard 1/5 && npm run test:motion --prefix gallery -- --self-test" }
+          - { timed: true, name: "Reduced motion 2/5", run: "npm run test:motion --prefix gallery -- --shard 2/5" }
+          - { timed: true, name: "Reduced motion 3/5", run: "npm run test:motion --prefix gallery -- --shard 3/5" }
+          - { timed: true, name: "Reduced motion 4/5", run: "npm run test:motion --prefix gallery -- --shard 4/5" }
+          - { timed: true, name: "Reduced motion 5/5", run: "npm run test:motion --prefix gallery -- --shard 5/5" }
           # Pair the shorter suites with the longer ones. Only worlds and corners
           # import gallery dependencies (TypeScript and esbuild respectively).
           - name: Reflow, forced colors and worlds
@@ -208,9 +242,50 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: gallery-dist
-          path: gallery/dist
+          path: gallery
       - uses: ./.github/actions/gallery-browser
       - name: ${{ matrix.name }}
         run: ${{ matrix.run }}
         env:
           A11Y_TOOLS: ${{ runner.temp }}/a11y
+          GALLERY_TIMINGS: ${{ runner.temp }}/measurements
+      - uses: actions/upload-artifact@v6
+        if: matrix.timed
+        with:
+          name: measurements-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/measurements
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  coverage:
+    name: Gallery coverage
+    needs: [check, pages]
+    if: "!cancelled() && needs.check.outputs.mode == 'full'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require a successful build and all browser jobs
+        env:
+          CHECK: ${{ needs.check.result }}
+          PAGES: ${{ needs.pages.result }}
+        run: test "$CHECK" = success && test "$PAGES" = success
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: measurements-*
+          path: ${{ runner.temp }}/measurements
+      - name: Verify actual coverage and smooth page timings
+        shell: bash
+        run: node gallery/scripts/ci-timings.mjs "$RUNNER_TEMP/measurements" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: gallery/scripts/page-costs.json
+          key: ${{ needs.check.outputs.timing_key }}${{ github.run_id }}-${{ github.run_attempt }}
