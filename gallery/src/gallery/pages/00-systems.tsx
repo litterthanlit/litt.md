@@ -1,6 +1,6 @@
 /**
  * The landing page (litt.design/systems/, /): "Every [part] has a world view.", then one screen cut from world to world
- * (WorldGrid), then the Flat studies wall and the six world cover cards.
+ * (WorldGrid), then the six world cover cards. Flat's studies wall lives on /flat, not here.
  *
  * - The slot in the headline holds a real part from a real world and rotates through LINEUP over and over. It holds
  *   still under a hand or focus, behind the Pause button, off screen or in a hidden tab (R4, WCAG 2.2.2), and never
@@ -20,7 +20,6 @@ import { Switch } from "@/components/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/tabs";
 import { ArrowRightIcon } from "@/components/icons";
 import type { PageMeta } from "../kit";
-import { StudiesWall } from "../studies-wall";
 import { useCustomize, useDark } from "../customize-state";
 import { lookAttributes, MATERIALS, type Material, type MaterialInfo } from "../look";
 import { routeHref } from "../route";
@@ -352,7 +351,6 @@ export default function SystemsPage() {
     <article aria-labelledby="page-systems" className="grid w-full gap-10 pb-24">
       <Hero />
       <WorldGrid />
-      <StudiesWall />
       <section aria-labelledby="systems-worlds" className="mx-auto grid w-full max-w-184 gap-8 pt-6">
         <h2 id="systems-worlds" className="text-h2 text-fg">
           Six worlds, one set of parts
