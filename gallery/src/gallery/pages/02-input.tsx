@@ -23,9 +23,6 @@ export const docs: PageDocs = {
   components: ["input"],
   exports: ["TextField", "Input", "Textarea"],
   usage: `import { Input, TextField, Textarea } from "@/components/input";
-import { MaterialProvider } from "@/motion";
-import { useCustomize, useDark } from "../customize-state";
-import { lookAttributes, MATERIALS } from "../look";
 import { Button } from "@/components/button";
 
 <TextField label="Project name" help="Shown in the dashboard." value={name} onChange={(e) => setName(e.target.value)} />

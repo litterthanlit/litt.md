@@ -42,13 +42,23 @@ function copyWithSelection(text: string): boolean {
  * `copy(text)` must be called straight from a click handler with text that is already
  * in hand. Safari drops the user gesture across an await, so nothing is awaited first.
  */
-export function useCopy(): [CopyState, (text: string) => void] {
+export function useCopy(resetKey?: string): [CopyState, (text: string) => void] {
   const [state, setState] = useState<CopyState>("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const request = useRef(0);
+  useEffect(() => {
+    setState("idle");
+    return () => {
+      // Ignore a clipboard promise that finishes after navigation or a newer request.
+      request.current++;
+      clearTimeout(timer.current);
+    };
+  }, [resetKey]);
 
   const copy = useCallback((text: string) => {
+    const id = ++request.current;
     const settle = (next: CopyState) => {
+      if (id !== request.current) return;
       setState(next);
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setState("idle"), FEEDBACK_MS);

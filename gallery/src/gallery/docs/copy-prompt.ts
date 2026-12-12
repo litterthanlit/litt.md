@@ -23,12 +23,50 @@ export const registryUrl = (item: string) => REGISTRY_URL.replace("{name}", item
 export const worldRegistryUrl = (world: string, item: string) => `${SITE}/r/${world}/${item}.json`;
 /** One component, one command. The stems are the registry's item names; with a world, that world's install. */
 export const installCommand = (stem: string, world?: string) => `npx shadcn@latest add ${world ? worldRegistryUrl(world, stem) : registryUrl(stem)}`;
-/** One line per component, skipping any that another one already brings in as a dependency (Menu brings its icons). */
-export const installCommands = (components: Pick<ComponentDoc, "stem" | "file" | "files">[], world?: string) =>
-  components
+/** Registry stems imported by a formatted usage snippet (components/litt/* and lib/litt/shopify*, glide). */
+export function usageComponentStems(usage: string): string[] {
+  const stems: string[] = [];
+  for (const m of usage.matchAll(/from\s+["']@\/(?:components\/litt\/|lib\/litt\/(?!motion(?:["'\/])))([a-z0-9-]+)["']/g)) {
+    const stem = m[1]!;
+    if (!stems.includes(stem)) stems.push(stem);
+  }
+  return stems;
+}
+
+/**
+ * The unique registry stems needed to install a page's components and run its Usage snippet,
+ * skipping any stem whose file is already bundled as a dependency by another listed component.
+ */
+export function installStems(
+  components: ComponentDoc[],
+  docs?: Pick<PageDocs, "usage" | "exports">,
+): string[] {
+  const base = components
     .filter((c) => !components.some((o) => o !== c && o.files.includes(c.file)))
-    .map((c) => installCommand(c.stem, world))
-    .join("\n");
+    .map((c) => c.stem);
+  if (!docs) return base;
+  const snippet = usageSnippet(docs, components);
+  const bundled = new Set(components.flatMap((c) => c.files));
+  for (const stem of usageComponentStems(snippet)) {
+    if (base.includes(stem)) continue;
+    if (bundled.has(`gallery/src/components/${stem}.tsx`)) continue;
+    base.push(stem);
+  }
+  return base;
+}
+
+/** One line per component, skipping any that another one already brings in as a dependency (Menu brings its icons). */
+export const installCommands = (
+  components: ComponentDoc[],
+  world?: string,
+  docs?: Pick<PageDocs, "usage" | "exports">,
+) => installStems(components, docs).map((stem) => installCommand(stem, world)).join("\n");
+
+/** Short-form @litt install command for all stems needed by the page and its usage example. */
+export const shortInstallCommand = (
+  components: ComponentDoc[],
+  docs?: Pick<PageDocs, "usage" | "exports">,
+) => `npx shadcn@latest add ${installStems(components, docs).map((s) => `@litt/${s}`).join(" ")}`;
 
 /** The world a page is installed for: its id, its name and the data-material it needs on <html> (none for Press). */
 export type InstallWorld = { id: string; name: string; attribute: string | null };
@@ -52,14 +90,16 @@ export function documentedExports(docs: Pick<PageDocs, "exports">, components: C
   });
 }
 
-const uses = (code: string, name: string) => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(code);
+const uses = (code: string, name: string) => new RegExp(`(?<![\\w$])(?:(?<!\\.)|(?<=\\.\\.\\.))${name}(?![\\w$])`).test(code);
 
 /**
  * The gallery's own files import each other as "@/components/button" and "@/motion". The shadcn install puts the same
- * files in components/litt and lib/litt, so a reader who installs with shadcn imports from there.
+ * files in components/litt and lib/litt (with shopify, shopify-cart and glide under lib/litt), so a reader who installs
+ * with shadcn imports from there.
  */
 export const installedImports = (code: string) =>
   code
+    .replace(/(from\s+["'])@\/components\/(shopify(?:-cart)?|glide)(["'])/g, "$1@/lib/litt/$2$3")
     .replace(/(from\s+["'])@\/components\/(?!litt\/)/g, "$1@/components/litt/")
     .replace(/(from\s+["'])@\/motion(["'\/])/g, "$1@/lib/litt/motion$2");
 
@@ -67,13 +107,16 @@ export const installedImports = (code: string) =>
  * The usage snippet as a project that installed with shadcn writes it, with the import line the author left out.
  * Authors who write their own imports keep them, with the install paths.
  */
-export function usageSnippet(docs: PageDocs, components: ComponentDoc[]): string {
+export function usageSnippet(docs: Pick<PageDocs, "usage" | "exports">, components: ComponentDoc[]): string {
   const usage = docs.usage.trim();
   if (/^import\s/m.test(usage)) return installedImports(usage);
   const imports = components
     .map((c) => ({ stem: c.stem, names: documentedExports(docs, [c]).filter((e) => uses(usage, e.name)).map((e) => e.name) }))
     .filter((c) => c.names.length)
-    .map((c) => `import { ${c.names.join(", ")} } from "@/components/litt/${c.stem}";`);
+    .map((c) => {
+      const base = /^(?:shopify(?:-cart)?|glide)$/.test(c.stem) ? "@/lib/litt" : "@/components/litt";
+      return `import { ${c.names.join(", ")} } from "${base}/${c.stem}";`;
+    });
   return imports.length ? imports.join("\n") + "\n\n" + usage : usage;
 }
 
@@ -91,30 +134,31 @@ export type PromptInput = {
   meta: { title: string; summary: string; id?: string };
   docs: PageDocs;
   components: ComponentDoc[];
+  sources: ComponentDoc[];
   /** The "Match the look" step's text (look.ts lookStep), for a page shown in a look the registry does not install. */
   lookStep?: string | null;
   /** A page in a world installs that world's own items, so the look needs no step of its own. */
   world?: InstallWorld | null;
 };
 
-export function buildPrompt({ meta, docs, components, lookStep, world }: PromptInput): string {
-  const files = filesToCopy(components);
-  const packages = packagesToInstall(components);
+export function buildPrompt({ meta, docs, components, sources, lookStep, world }: PromptInput): string {
+  const files = filesToCopy(sources);
+  const packages = packagesToInstall(sources);
   const names = documentedExports(docs, components).map((e) => e.name);
 
-  const first = components[0]?.stem ?? "button";
+  const shortCmd = shortInstallCommand(components, docs);
   const steps = [
     `Install with shadcn\n` +
       `The project needs shadcn set up (a components.json) and Tailwind CSS v4. Run this in the project root:\n` +
-      `${installCommands(components, world?.id)}\n` +
+      `${installCommands(components, world?.id, docs)}\n` +
       `It adds the files in components/litt and lib/litt, the npm packages they need, and litt's tokens in the global CSS. ` +
       (world ? `${worldInstallWords(world)} ` : "") +
       `Every token is prefixed with litt (--litt-accent, bg-litt-surface-1, rounded-litt-control), so none of it collides with the project's own. ` +
       `Nothing else in the project changes. If a command asks to overwrite a file, say no and tell me.\n` +
       `For litt's fonts, heading weights and focus ring across the whole app, also run: npx shadcn@latest add ${registryUrl("base-styles")}\n` +
       (world
-        ? `For every world's body in one install instead: ${installCommand(first)}.`
-        : `With ${REGISTRIES_ENTRY} in components.json, the same install is npx shadcn@latest add @litt/${first}.`),
+        ? `For every world's body in one install instead: ${installCommands(components, undefined, docs)}.`
+        : `With ${REGISTRIES_ENTRY} in components.json, the same install is ${shortCmd}.`),
 
     ...(lookStep && !world ? [`Match the look\n${lookStep}`] : []),
 
@@ -123,7 +167,7 @@ export function buildPrompt({ meta, docs, components, lookStep, world }: PromptI
 
     `Fallback: copy the files by hand\n` +
       `Use this only when shadcn is not an option. These are the gallery's own files, so they use the plain token names (bg-surface-1, --accent) and import each other with "@/". ` +
-      `In the usage above, import from "@/components/${first}" instead of "@/components/litt/${first}".\n\n` +
+      `In Usage, map "@/components/litt/" to "@/components/", "@/lib/litt/motion" to "@/motion" and the remaining "@/lib/litt/" imports to "@/components/".\n\n` +
       `Tokens. The files read litt.md's design tokens. If the project does not have them yet, copy these two files into its styles folder, and import tailwind.css from the global CSS. It imports tokens.css and Tailwind itself, so the project needs Tailwind CSS v4.\n` +
       `${rawUrl("skills/litt-md/assets/tokens.css")}\n${rawUrl("skills/litt-md/assets/tailwind.css")}\n` +
       `Load Geist at 400, 500 and 600, and Geist Mono at 400: ${FONTS_URL}\n\n` +
@@ -153,11 +197,11 @@ export function buildPrompt({ meta, docs, components, lookStep, world }: PromptI
     `House rules (the gallery's lint fails the build on these). The names below are the plain ones. A project installed with shadcn writes them with the litt prefix: bg-litt-surface-1, rounded-litt-control, text-litt-small, duration-(--litt-dur-instant) with ease-litt, --litt-accent.\n` +
       list([
         `Weight by role: text at 400, titles, buttons and tabs at 500 (font-title), 12px labels at 600 (font-label, which text-caption carries). Headings h1 to h4 carry 500 on their own. A caption that is a value (a reading, a count, a key) adds font-normal. Never font-medium, font-semibold or font-bold.`, // litt-allow: names the banned classes in prose
-        `Tokens only. No hex, no raw or quoted colors. Colors: canvas, surface-1 to surface-3, fg, fg-muted, fg-subtle, fg-disabled, line, line-strong, line-control, accent, accent-fg, accent-hover, accent-tint, focus, danger, success, warning.`,
-        `Radii: only rounded-control, rounded-surface or rounded-pill, nothing else.`,
-        `Type: text-display, text-h1 to text-h4, text-reading, text-body, text-small, text-caption. Nothing above 18px: display and h1 are 18, the rest 14, 13 and 12. Fonts: Geist for everything, numbers in tabular figures (tabular-nums), and Geist Mono for code and terminal output only.`,
-        `Motion goes through the tier tokens. Only transform, opacity and color fades animate. Pair each duration with its ease: duration-(--dur-instant) with ease-litt, duration-(--dur-responsive) with ease-responsive, duration-(--dur-expressive) with ease-expressive. No transition-all and no literal durations or easings.`, // litt-allow: names the banned class in prose
-        `One accent fill per view, on the primary action.`,
+        `Tokens only. No hex, no raw or quoted colors. Colors: canvas, surface-1 to surface-3, fg, fg-muted, fg-subtle, fg-disabled, line, line-strong, line-control, accent, accent-fg, accent-hover, accent-tint, focus, danger, success, warning. Dim text with fg-muted (never opacity below 70% at rest).`,
+        `Radii: only rounded-control, rounded-surface or rounded-pill, nothing else (Device adds rounded-plate, -well, -key and -chip).`,
+        `Type: text-display, text-h1 to text-h4, text-figure (28px anchor, once per part), text-reading, text-body, text-small, text-caption. Each world sets its own face (--font-sans: Helvetica Neue in Press, Geist in Flat and Device, system sans in Plain, Inter in Rack) and scale (Flat's display/h1 is 34px); numbers use tabular-nums, and Geist Mono is for code and terminal output only.`,
+        `Motion goes through the tier tokens. Pair each duration with its ease: duration-(--dur-instant) with ease-litt, duration-(--dur-responsive) with ease-responsive, duration-(--dur-expressive) with ease-expressive. No transition-all and no literal durations or easings.`, // litt-allow: names the banned class in prose
+        `One accent fill per view on the primary action, and at most one tinted answer row (data-answer) per part, never behind an error.`,
       ]),
   );
 

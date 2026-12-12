@@ -160,10 +160,10 @@ function pageMarkdown(page, cp, look) {
     `> ${meta.summary}`,
     `Part of litt.md, Nick's design language, as a shadcn registry for React and Tailwind CSS v4. Version: ${versions}. Live demo: ${ORIGIN}/${meta.id}. Source: ${REPO}/blob/main/${componentDocs[first].file}. Changes: ${ORIGIN}/changelog.md.`,
     "## Install",
-    "```bash\n" + cp.installCommands(comps) + "\n```",
+    "```bash\n" + cp.installCommands(comps, undefined, docs) + "\n```",
     ...(own ? [own.attribute ? `Needs \`data-material="${own.attribute}"\` on \`<html>\`.` : "Needs no data-material attribute: Press is the default."] : []),
-    worldInstalls(meta, first, look),
-    `Every token it brings is prefixed with litt (\`--litt-accent\`, \`bg-litt-surface-1\`), so nothing in the project changes. With ${code(cp.REGISTRIES_ENTRY)} in components.json the same install is \`npx shadcn@latest add @litt/${first}\`. For litt's fonts, heading weights and focus ring across the whole app, also add ${code(cp.registryUrl("base-styles"))}.`,
+    worldInstalls(meta, cp.installStems(comps, docs), look),
+    `Every token it brings is prefixed with litt (\`--litt-accent\`, \`bg-litt-surface-1\`), so nothing in the project changes. With ${code(cp.REGISTRIES_ENTRY)} in components.json the same install is \`${cp.shortInstallCommand(comps, docs)}\`. For litt's fonts, heading weights and focus ring across the whole app, also add ${code(cp.registryUrl("base-styles"))}.`,
     "## Usage",
     "```tsx\n" + cp.usageSnippet(docs, comps) + "\n```",
     "## Use it when",
@@ -187,9 +187,13 @@ function pageMarkdown(page, cp, look) {
 }
 
 /** A part's install per world (gen-registry.mjs): r/<world>/<part>.json, with that world's body alone. */
-function worldInstalls(meta, first, look) {
+function worldInstalls(meta, stems, look) {
   const worlds = look.MATERIALS.filter((m) => !meta.worlds || meta.worlds.includes(m.id));
-  return `Each world ${worlds.length === 1 ? "it belongs to" : "it is in"} has its own install, with that world's body alone and that world's tokens: ${worlds.map((m) => `${m.name} \`${ORIGIN}/r/${m.id}/${first}.json\``).join(", ")}.${worlds.some((m) => m.attribute) ? ` Put that world's data-material on \`<html>\`${worlds.some((m) => !m.attribute) ? " (Press needs none)" : ""}.` : ""}`;
+  const urls = worlds.map((m) => {
+    const items = stems.map((stem) => code(`${ORIGIN}/r/${m.id}/${stem}.json`));
+    return `${m.name} ${items.join(" + ")}`;
+  });
+  return `For a single world, install all the items listed for it. ${urls.join(", ")}.${worlds.some((m) => m.attribute) ? ` Put that world's data-material on \`<html>\`${worlds.some((m) => !m.attribute) ? " (Press needs none)" : ""}.` : ""}`;
 }
 
 /** Each material is a world: a page in the gallery with one line, an audience and five foundations (look.ts owns the words). */

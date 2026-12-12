@@ -27,8 +27,7 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["stat"],
   exports: ["Stat", "StatGroup"],
-  usage: `import { Sparkline } from "@/components/sparkline";
-import { Stat, StatGroup } from "@/components/stat";
+  usage: `import { Stat, StatGroup } from "@/components/stat";
 
 // A row of tiles. The group measures its own width: two across, four across from 40rem.
 <StatGroup>
@@ -41,13 +40,13 @@ import { Stat, StatGroup } from "@/components/stat";
 // Say the direction in words. The tone says whether it is good or bad news, which is not the same thing.
 <Stat label="Failed deploys" value={3} delta="Up 2 on last week" tone="bad" />
 
-// A trend sits at the foot of the tile, under the delta. Pass a Sparkline, and keep the figure above it.
+// A trend sits at the foot of the tile. Pass a React node, for example a summary of the last week.
 <Stat
   label="Deploys this week"
   value={38}
   delta="Up 12% on last week"
   tone="good"
-  trend={<Sparkline label="Deploys per day, last 14 days" values={deploys} hue="blue" />}
+  trend="Last week: 34"
 />`,
   use: [
     "One number is the point of the tile: how many, how long, how much. Four to eight of them sit at the top of a dashboard.",

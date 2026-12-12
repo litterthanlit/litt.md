@@ -86,8 +86,8 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
   const hintId = useId();
 
   /* `shown` turns are on the page; the Now line sits under the first `cut` of them. */
-  const [shown, setShown] = useState(checkpoints.length);
-  const [cut, setCut] = useState(checkpoints.length);
+  const [rawShown, setShown] = useState(checkpoints.length);
+  const [rawCut, setCut] = useState(checkpoints.length);
   const [live, setLive] = useState("");
   const [dragging, setDragging] = useState(false);
   const y = useMotionValue(checkpoints.length * ROW);
@@ -95,19 +95,24 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
   const footer = useRef<HTMLDivElement | null>(null);
   const settle = useRef<ReturnType<typeof animate> | null>(null);
 
+  const shown = Math.min(rawShown, checkpoints.length);
+  const cut = Math.min(rawCut, shown);
   const undoing = shown - cut;
   const undone = checkpoints.slice(cut, shown);
-  const keep = checkpoints[cut - 1];
+  const keep = cut > 0 ? checkpoints[cut - 1] : undefined;
 
   const moveTo = useCallback(
     (to: number, say = true) => {
+      // Redo restores the full list in this render. The old visible length is no longer its limit.
+      const clamped = Math.max(0, Math.min(checkpoints.length, to));
       settle.current?.stop();
-      setCut(to);
-      if (reduced) y.set(to * ROW);
-      else settle.current = animate(y, to * ROW, expressive);
+      setCut(clamped);
+      if (reduced) y.set(clamped * ROW);
+      else settle.current = animate(y, clamped * ROW, expressive);
       if (!say) return;
-      const n = shown - to;
-      setLive(n === 0 ? "At the latest checkpoint." : `Undo ${plural(n, "turn")}, back to ${to ? checkpoints[to - 1]!.at : "the start"}.`);
+      const n = shown - clamped;
+      const landed = clamped > 0 ? checkpoints[clamped - 1] : undefined;
+      setLive(n === 0 ? "At the latest checkpoint." : `Undo ${plural(n, "turn")}, back to ${landed ? landed.at : "the start"}.`);
     },
     [checkpoints, expressive, reduced, shown, y],
   );
@@ -144,6 +149,45 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
     },
     [unlisten],
   );
+
+  /* Reconcile selected checkpoint by stable ID, clamp indices and reset drag position whenever history changes. */
+  const prevHistory = useRef<{ ids: string[]; shown: number; cutId: string | null }>({
+    ids: checkpoints.map((c) => c.id),
+    shown: checkpoints.length,
+    cutId: checkpoints.at(-1)?.id ?? null,
+  });
+  useLayoutEffect(() => {
+    const prev = prevHistory.current;
+    const ids = checkpoints.map((c) => c.id);
+    const sameList = ids.length === prev.ids.length && ids.every((id, i) => id === prev.ids[i]);
+    if (sameList) {
+      prev.shown = shown;
+      prev.cutId = cut > 0 ? checkpoints[cut - 1]?.id ?? null : null;
+      return;
+    }
+    if (grab.current) {
+      grab.current = null;
+      setDragging(false);
+      unlisten();
+    }
+    settle.current?.stop();
+    // Follow the tip while live. A preview or a rewind stays anchored to the last turn kept.
+    const wasLive = prev.shown === prev.ids.length;
+    const visibleId = prev.ids[prev.shown - 1];
+    const visibleAt = visibleId === undefined ? -1 : ids.indexOf(visibleId);
+    const nextShown = wasLive || (prev.shown > 0 && visibleAt < 0) ? ids.length : visibleAt + 1;
+    const keptAt = prev.cutId === null ? -1 : ids.indexOf(prev.cutId);
+    const atTip = wasLive && prev.cutId === (visibleId ?? null);
+    const nextCut = atTip || (prev.cutId !== null && keptAt < 0) ? nextShown : Math.min(keptAt + 1, nextShown);
+    setShown(nextShown);
+    setCut(nextCut);
+    y.set(nextCut * ROW);
+    prevHistory.current = {
+      ids,
+      shown: nextShown,
+      cutId: nextCut > 0 ? checkpoints[nextCut - 1]?.id ?? null : null,
+    };
+  }, [checkpoints, cut, shown, unlisten, y]);
 
   const rewind = () => {
     if (!undoing) return;

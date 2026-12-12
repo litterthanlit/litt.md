@@ -12,7 +12,7 @@ import { lookStep, materialOf, worldPageOf } from "../look";
 import { pages } from "../registry";
 import { useRoute } from "../route";
 import { CopyButton, ghostSm } from "./copy";
-import { buildPrompt, markdownUrl, SITE, sourceUrl } from "./copy-prompt";
+import { buildPrompt, installStems, markdownUrl, SITE, sourceUrl } from "./copy-prompt";
 import { DocsSections as Sections } from "./sections";
 
 /** A wrong stem in `docs.components` should say so on the page, not blank the whole gallery. */
@@ -40,7 +40,12 @@ function Actions({ meta, docs }: { meta: Pick<PageMeta, "id" | "title" | "summar
   const { look } = useCustomize();
   /* Built during render, so the click handler already holds the text. It must not await. */
   const prompt = useMemo(
-    () => buildPrompt({ meta, docs, components, lookStep: lookStep(look, SITE), world: worldPageOf(location.pathname, location.hash) }),
+    () => buildPrompt({
+      meta, docs, components,
+      sources: installStems(components, docs).map(componentDoc),
+      lookStep: lookStep(look, SITE),
+      world: worldPageOf(location.pathname, location.hash),
+    }),
     [meta, docs, components, look],
   );
 

@@ -17,7 +17,7 @@ import { componentDoc } from "../docs-data";
 import { lookNote, lookSetup, worldPageOf } from "../look";
 import { CodeBlock } from "./code-block";
 import { CopyButton } from "./copy";
-import { documentedExports, installCommand, installCommands, REGISTRIES_ENTRY, SITE, usageSnippet, worldInstallWords } from "./copy-prompt";
+import { documentedExports, installCommands, REGISTRIES_ENTRY, shortInstallCommand, SITE, usageSnippet, worldInstallWords } from "./copy-prompt";
 import { PropsTable } from "./props-table";
 
 /* A title takes focus after a jump from the row under the h1 (jump-row.tsx), so it has tabindex -1, as the h1 does. */
@@ -134,7 +134,7 @@ export function DocsSections({ docs, needs }: { docs: PageDocs; needs?: string }
   return (
     <div className="grid gap-12 border-t border-line pt-12 in-[[data-material=flat]]:border-t-0">
       <Section id="install" title="Install">
-        <CodeBlock code={installCommands(components, world?.id)} lang="shell" label="Install command" />
+        <CodeBlock code={installCommands(components, world?.id, docs)} lang="shell" label="Install command" />
         {needs && <p className="max-w-[65ch] text-small text-fg-subtle">{needs}</p>}
         {world && <p className="max-w-[65ch] text-small text-fg-subtle [overflow-wrap:anywhere]">{worldInstallWords(world)}</p>}
         {/* The gallery can show a look the registry does not install, so the command alone would not give you this page. */}
@@ -149,14 +149,14 @@ export function DocsSections({ docs, needs }: { docs: PageDocs; needs?: string }
         <p className="max-w-[65ch] text-small text-fg-subtle [overflow-wrap:anywhere]">
           {world ? (
             <>
-              Every world's body in one install instead: <span className={mono}>{installCommand(components[0]!.stem)}</span>, or{" "}
-              <span className={mono}>npx shadcn@latest add @litt/{components[0]!.stem}</span> with <span className={mono}>{REGISTRIES_ENTRY}</span> in
+              Every world's body in one install instead: <span className="whitespace-pre-line font-mono text-fg-muted">{installCommands(components, undefined, docs)}</span>, or{" "}
+              <span className={mono}>{shortInstallCommand(components, docs)}</span> with <span className={mono}>{REGISTRIES_ENTRY}</span> in
               components.json.
             </>
           ) : (
             <>
               Prefer short names? Put <span className={mono}>{REGISTRIES_ENTRY}</span> in components.json, then run{" "}
-              <span className={mono}>npx shadcn@latest add @litt/{components[0]!.stem}</span>.
+              <span className={mono}>{shortInstallCommand(components, docs)}</span>.
             </>
           )}{" "}
           Installed tokens carry a litt prefix, like <span className={mono}>--litt-accent</span> and{" "}

@@ -43,47 +43,66 @@ const write = (key: string, value: string | null) => {
 
 /** Keeps one Shopify cart for everything inside it. Put it near the root; read it with useShopifyCart(). */
 export function ShopifyCart({ storefront, storageKey = "litt-shopify-cart", children }: ShopifyCartProps) {
+  // A different storage key is a different cart, even while the old store has requests in flight.
+  return <CartSession key={storageKey} storefront={storefront} storageKey={storageKey}>{children}</CartSession>;
+}
+
+type Edit = (items: CartItem[]) => CartItem[];
+
+function CartSession({ storefront, storageKey, children }: Required<ShopifyCartProps>) {
   const [cart, setCart] = useState<StorefrontCart | null>(null);
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [edits, setEdits] = useState<Edit[]>([]);
   const [pending, setPending] = useState(0);
   const idRef = useRef<string | null>(null);
+  const queueRef = useRef<Promise<void> | null>(null);
 
   const settle = useCallback(
     (next: StorefrontCart | null) => {
       setCart(next);
-      setItems(next ? toCartItems(next) : []);
       idRef.current = next?.id ?? null;
-      write(storageKey, next?.id ?? null);
+      write(storageKey, idRef.current);
     },
     [storageKey],
   );
 
-  /* Runs a change. On a refusal, the cart goes back to what Shopify has. */
-  const run = useCallback(
-    async (change: () => Promise<StorefrontCart | null>) => {
-      setPending((n) => n + 1);
-      try {
-        settle(await change());
-      } catch (error) {
-        if (idRef.current) {
-          const now = await getCart(storefront, idRef.current).then((c) => ({ c }), () => null);
-          if (now) settle(now.c);
-        }
-        throw error;
-      } finally {
-        setPending((n) => n - 1);
-      }
-    },
-    [settle, storefront],
-  );
-
-  /* The cart from an earlier visit, if Shopify still has it. */
-  useEffect(() => {
-    const id = read(storageKey);
-    if (!id) return;
-    idRef.current = id;
-    getCart(storefront, id).then(settle, () => settle(null));
+  // A child's mount effect can add before this provider's effect. Both start the same restore.
+  const restore = useCallback(() => {
+    if (!queueRef.current) {
+      const id = read(storageKey);
+      idRef.current = id;
+      // Only a confirmed missing cart clears its ID. A network failure leaves it available for retry.
+      queueRef.current = id ? getCart(storefront, id).then(settle, () => {}) : Promise.resolve();
+    }
+    return queueRef.current;
   }, [storefront, storageKey, settle]);
+
+  useEffect(() => {
+    void restore();
+  }, [restore]);
+
+  // Keep later optimistic edits visible when an earlier request settles.
+  const items = useMemo(() => edits.reduce((list, edit) => edit(list), cart ? toCartItems(cart) : []), [cart, edits]);
+  const run = useCallback(
+    (change: () => Promise<StorefrontCart | null>, edit?: Edit): Promise<void> => {
+      setPending((n) => n + 1);
+      if (edit) setEdits((list) => [...list, edit]);
+      const result = restore().then(async () => {
+        try {
+          settle(await change());
+        } catch (error) {
+          if (idRef.current) await getCart(storefront, idRef.current).then(settle, () => {});
+          throw error;
+        } finally {
+          if (edit) setEdits((list) => list.filter((e) => e !== edit));
+          setPending((n) => n - 1);
+        }
+      });
+      // Report failures to the caller without blocking subsequent changes.
+      queueRef.current = result.catch(() => {});
+      return result;
+    },
+    [restore, settle, storefront],
+  );
 
   const state = useMemo<CartState>(() => {
     const addLines = (lines: CartLineInput[]) => (idRef.current ? addCartLines(storefront, idRef.current, lines) : createCart(storefront, lines));
@@ -94,14 +113,16 @@ export function ShopifyCart({ storefront, storageKey = "litt-shopify-cart", chil
       checkoutUrl: cart?.checkoutUrl,
       pending: pending > 0,
       add: ({ variantId, quantity = 1 }) => run(() => addLines([{ merchandiseId: variantId, quantity }])),
-      update: (id, quantity) => {
-        setItems((list) => list.map((i) => (i.id === id ? { ...i, quantity } : i)));
-        return run(() => updateCartLines(storefront, idRef.current!, [{ id, quantity }]));
-      },
-      remove: (id) => {
-        setItems((list) => list.filter((i) => i.id !== id));
-        return run(() => removeCartLines(storefront, idRef.current!, [id]));
-      },
+      update: (id, quantity) =>
+        run(
+          () => updateCartLines(storefront, idRef.current!, [{ id, quantity }]),
+          (list) => list.map((i) => (i.id === id ? { ...i, quantity } : i)),
+        ),
+      remove: (id) =>
+        run(
+          () => removeCartLines(storefront, idRef.current!, [id]),
+          (list) => list.filter((i) => i.id !== id),
+        ),
       /* Shopify keeps its own order, so a restored line comes back at the end. */
       restore: (item) => run(() => addLines([{ merchandiseId: item.variantId, quantity: item.quantity }])),
     };

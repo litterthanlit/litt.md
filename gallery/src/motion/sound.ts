@@ -87,18 +87,28 @@ type ToneLayer = { at?: number; type?: OscillatorType; freq: number; freqTo?: nu
 class Voice {
   private nodes: AudioNode[] = [];
   private last: AudioScheduledSourceNode | null = null;
+  private ctx: BaseAudioContext;
+  private t0: number;
+  private f: number;
+  private k: number;
+  private offset: () => number;
   end = 0;
   readonly output: GainNode;
 
   constructor(
-    private ctx: BaseAudioContext,
+    ctx: BaseAudioContext,
     destination: AudioNode,
-    private t0: number,
-    private f: number,
-    private k: number,
+    t0: number,
+    f: number,
+    k: number,
     gain: number,
-    private offset: () => number,
+    offset: () => number,
   ) {
+    this.ctx = ctx;
+    this.t0 = t0;
+    this.f = f;
+    this.k = k;
+    this.offset = offset;
     this.output = ctx.createGain();
     this.output.gain.value = gain;
     this.output.connect(destination);

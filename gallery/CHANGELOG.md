@@ -4,6 +4,15 @@ Every change to the litt registry at https://littmd.vercel.app/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-18.1 · Consumer install & runtime fixes
+
+Fixes for fresh Vite and Next.js consumer installs, doc example imports, and mid-interaction state races.
+
+- **fixed** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`: replaced TypeScript constructor parameter properties in `Voice` (`sound.ts`) with explicit fields so installed components compile under `erasableSyntaxOnly` (fresh Vite templates).
+- **fixed** `shopify-cart`, `press-shopify-cart`, `device-shopify-cart`, `plain-shopify-cart`, `rack-shopify-cart`, `heat-shopify-cart`: serialized cart creation, initial restore and line mutations through a per-cart promise queue so rapid adds never create duplicate carts or drop items.
+- **fixed** `worktree-merge`, `flat-worktree-merge`: cancel in-flight hold animation and pending commit timeout immediately when readiness drops or the target branch changes, and re-verify state before calling `onMerge`.
+- **fixed** `checkpoint-rewind`, `flat-checkpoint-rewind`: reconcile selected checkpoint by stable ID, clamp indices and reset drag position whenever the checkpoint list shrinks, appends or replaces.
+
 ## 2026-12-18 · Flat agent parts, legible first
 
 The R11–R14 pass reaches the rest of Flat's agent parts. Where a count leads, it becomes the part's one figure; rows and their times are 14px; counts read in words.

@@ -2,19 +2,49 @@
  * The gallery shell: glass header, page list and the page. Nothing is customized (plans/019): each world shows its
  * own look, and every other page the gallery's.
  */
-import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { MotionDialProvider, useFun } from "@/motion";
-import { funPages, inWorld, pageRuns, pages, prefetchPages, type PageEntry } from "./registry";
+import { funPages, inWorld, pageRuns, pages, prefetchPage, type PageEntry } from "./registry";
 import { routeHref, useRoute } from "./route";
 import { Arrival, useLinkOrigins } from "./arrival";
 import { TooltipProvider } from "@/components/tooltip";
 import { Avatar } from "@/components/avatar";
+import { Button } from "@/components/button";
 import { Segmented } from "@/components/segmented";
 import { CustomizeProvider, useCustomize, type ThemeChoice } from "./customize-state";
 import { NavPreview } from "./nav-preview";
 import { SearchButton, SearchProvider } from "./search";
 import { ThemeToggle, WorldSwitcher } from "./world-switcher";
 import { MonitorIcon, MoonIcon, SunIcon } from "@/components/icons";
+
+/** Catches failed lazy-chunk loads or route render errors so a dropped script never leaves a blank screen. */
+class PageErrorBoundary extends Component<{ resetKey: string; children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override componentDidUpdate(prev: { resetKey: string }) {
+    if (this.state.failed && prev.resetKey !== this.props.resetKey) {
+      this.setState({ failed: false });
+    }
+  }
+  override render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div role="alert" className="mx-auto grid max-w-reading gap-4 px-gutter py-16 text-body text-fg">
+        <h1 className="text-h2 font-title text-fg">This page could not load</h1>
+        <p className="text-body text-fg-muted">
+          A script for this view failed to download. Check your connection and reload the page.
+        </p>
+        <div>
+          <Button size="sm" variant="secondary" onClick={() => window.location.reload()}>
+            Reload page
+          </Button>
+        </div>
+      </div>
+    );
+  }
+}
 
 /* The language canvas (/canvas) is not a page: it takes the whole window, and only loads when asked for. */
 const LanguageCanvas = lazy(() => import("../canvas/canvas"));
@@ -119,7 +149,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
   }, [page]);
 
   /* A name under the pointer or in focus is about to be opened: its chunk starts now. A miss just loads on open. */
-  const warm = (p: PageEntry) => void p.preload().catch(() => {});
+  const warm = (p: PageEntry) => prefetchPage(p);
 
   const navLink = (p: PageEntry, compact = false) => (
     <a
@@ -211,17 +241,19 @@ function Shell({ page }: { page: PageEntry | undefined }) {
 
           <main id="main" ref={mainRef} tabIndex={-1} className="min-w-0 outline-none">
             {/* Holds the page's room while its chunk loads, so the footer does not jump. */}
-            <Suspense fallback={<div aria-hidden="true" className="min-h-svh" />}>
-              {page ? (
-                <>
-                  <page.Component key={page.id} />
-                  {moved && <FocusOnArrival key={`focus-${page.id}`} main={mainRef} />}
-                  <Arrival key={`arrive-${page.id}`} route={page.id} main={mainRef} />
-                </>
-              ) : (
-                <p>No pages yet.</p>
-              )}
-            </Suspense>
+            <PageErrorBoundary resetKey={page?.id ?? ""}>
+              <Suspense fallback={<div aria-hidden="true" className="min-h-svh" />}>
+                {page ? (
+                  <>
+                    <page.Component key={page.id} />
+                    {moved && <FocusOnArrival key={`focus-${page.id}`} main={mainRef} />}
+                    <Arrival key={`arrive-${page.id}`} route={page.id} main={mainRef} />
+                  </>
+                ) : (
+                  <p>No pages yet.</p>
+                )}
+              </Suspense>
+            </PageErrorBoundary>
           </main>
         </div>
       </div>
@@ -251,10 +283,6 @@ export function App() {
   const route = useRoute();
   /* A world owns the routes under it: #device/button is Button's page, in Device. */
   const page = pages.find((p) => p.id === route || route.startsWith(`${p.id}/`)) ?? pages[0];
-  /* The other pages' chunks wait until the first page's has landed, so they never slow the page that was asked for. */
-  useEffect(() => {
-    page?.preload().then(prefetchPages, prefetchPages);
-  }, []);
   return (
     /* One provider for the whole gallery, so the 300ms tooltip skip window carries across pages.
        It writes no CSS variables unless the page sets `tune`. */
@@ -262,15 +290,19 @@ export function App() {
       <CustomizeProvider>
         <TooltipProvider>
           {route === "canvas" ? (
-            <Suspense fallback={null}>
-              <LanguageCanvas />
-            </Suspense>
+            <PageErrorBoundary resetKey={route}>
+              <Suspense fallback={null}>
+                <LanguageCanvas />
+              </Suspense>
+            </PageErrorBoundary>
           ) : page?.world ? (
             /* A world is closed (plans/019): its pages draw no gallery header, sidebar or search, only the world, and
                the player's Menu finds what is in it. */
-            <Suspense fallback={null}>
-              <page.Component />
-            </Suspense>
+            <PageErrorBoundary resetKey={route}>
+              <Suspense fallback={null}>
+                <page.Component />
+              </Suspense>
+            </PageErrorBoundary>
           ) : (
             <SearchProvider pageId={page?.id}>
               <Shell page={page} />
