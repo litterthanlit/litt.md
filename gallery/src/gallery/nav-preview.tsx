@@ -14,11 +14,11 @@
  * - Surface: solid surface-1 at the surface radius with --shadow-float (R3). Not glass:
  *   a demo inside it can carry glass of its own.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { useExit, useTransition, useTravel } from "@/motion";
-import { pages, type PageEntry } from "./registry";
+import { canPrefetch, pages, type PageEntry } from "./registry";
 import { Miniature } from "./miniature";
 
 /* The panel, and the stage the demo is laid out on before it is scaled to fit. */
@@ -40,7 +40,7 @@ export function NavPreview({ className, children }: { className?: string; childr
   const place = (link: HTMLElement): Shown | null => {
     const page = pages.find((p) => p.id === link.dataset.preview);
     const nav = ref.current?.getBoundingClientRect();
-    if (!page || !nav) return null;
+    if (!page || !nav || !canPrefetch()) return null;
     const box = link.getBoundingClientRect();
     const y = Math.min(Math.max(box.top + box.height / 2 - H / 2, HEADER + 16), window.innerHeight - H - 16);
     return { page, x: nav.right + GAP, y };
@@ -99,6 +99,17 @@ export function NavPreview({ className, children }: { className?: string; childr
   );
 }
 
+// A failed hover preview lives outside the route boundary. Keep the sidebar and current page usable.
+class PreviewBoundary extends Component<{ children: ReactNode }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override render() {
+    return this.state.failed ? <p className="grid h-full place-items-center text-small text-fg-muted">Preview unavailable</p> : this.props.children;
+  }
+}
+
 function Panel({ shown }: { shown: Shown }) {
   const enter = useTransition("responsive");
   const exit = useExit("responsive");
@@ -114,7 +125,9 @@ function Panel({ shown }: { shown: Shown }) {
       animate={{ opacity: 1, x: shown.x, y: shown.y, transition: enter }}
       exit={{ opacity: 0, transition: exit }}
     >
-      <Miniature key={shown.page.id} page={shown.page} width={W} height={H} inset={INSET} />
+      <PreviewBoundary key={shown.page.id}>
+        <Miniature page={shown.page} width={W} height={H} inset={INSET} />
+      </PreviewBoundary>
     </motion.div>
   );
 }

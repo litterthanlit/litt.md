@@ -77,7 +77,7 @@ export function ToolConnectors({
           <p id={titleId} className="min-w-0 truncate text-body font-title text-fg">
             {title}
           </p>
-          <span className="shrink-0 text-caption font-normal tabular-nums text-fg-muted">{countWord}</span>
+          <span className="shrink-0 text-small font-normal tabular-nums text-fg-muted">{countWord}</span>
         </div>
 
         <ul className="grid min-w-0 grid-cols-1 gap-1 in-[.flat-stage]:gap-0.5">

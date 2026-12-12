@@ -149,7 +149,7 @@ export function DocsSections({ docs, needs }: { docs: PageDocs; needs?: string }
         <p className="max-w-[65ch] text-small text-fg-subtle [overflow-wrap:anywhere]">
           {world ? (
             <>
-              Every world's body in one install instead: <span className={mono}>{installCommands(components, undefined, docs)}</span>, or{" "}
+              Every world's body in one install instead: <span className="whitespace-pre-line font-mono text-fg-muted">{installCommands(components, undefined, docs)}</span>, or{" "}
               <span className={mono}>{shortInstallCommand(components, docs)}</span> with <span className={mono}>{REGISTRIES_ENTRY}</span> in
               components.json.
             </>

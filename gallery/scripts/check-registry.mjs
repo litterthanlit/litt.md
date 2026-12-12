@@ -58,6 +58,7 @@ if (!items.size || !pages.length) throw new Error("check-registry: missing gener
 
 let failures = 0;
 let aliasFailures = 0;
+let worldChecks = 0;
 for (const page of pages) {
   const md = read(path.join(docs, page));
   const install = md.split("## Install")[1]?.split("## Usage")[0];
@@ -86,12 +87,28 @@ for (const page of pages) {
       .split(/\s+/)
       .map((item) => item.slice("@litt/".length)),
   );
-  if (aliases.length) {
-    const short = installed(aliases);
-    const lost = [...imports].filter((name) => targets.has(name) && !short.has(name));
-    if (lost.length) {
-      aliasFailures++;
-      console.error(`${page}: unresolved in @litt short form: ${lost.join(", ")}`);
+  if (!aliases.length) throw new Error(`check-registry: no @litt install in ${page}`);
+  const short = installed(aliases);
+  const lost = [...imports].filter((name) => !short.has(name));
+  if (lost.length) {
+    aliasFailures++;
+    console.error(`${page}: unresolved in @litt short form: ${lost.join(", ")}`);
+  }
+
+  // Check each world's links independently. A universal install can mask a missing single-world dependency.
+  const worlds = new Map();
+  for (const [, world, stem] of install.matchAll(/https?:\/\/[^/]+\/r\/([\w-]+)\/([\w-]+)\.json/g)) {
+    if (!worlds.has(world)) worlds.set(world, []);
+    worlds.get(world).push(`${world}/${stem}`);
+  }
+  if (!worlds.size) throw new Error(`check-registry: no single-world install in ${page}`);
+  for (const [world, names] of worlds) {
+    const provided = installed(names);
+    const missing = [...imports].filter((name) => !provided.has(name));
+    worldChecks++;
+    if (missing.length) {
+      failures++;
+      console.error(`${page}: unresolved in ${world} install: ${missing.join(", ")}`);
     }
   }
 }
@@ -140,7 +157,7 @@ try {
     );
   }
   console.log(
-    `check-registry: ${pages.length} docs (${failures} install, ${aliasFailures} short-form issues), ${items.size} registry items / ${roots.length} TS files (${errors.length} diagnostics)`,
+    `check-registry: ${pages.length} docs, ${worldChecks} world installs (${failures} install, ${aliasFailures} short-form issues), ${items.size} registry items / ${roots.length} TS files (${errors.length} diagnostics)`,
   );
   if (failures || aliasFailures || errors.length) process.exitCode = 1;
 } finally {

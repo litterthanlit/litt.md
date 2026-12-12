@@ -141,7 +141,8 @@ export function ShowcaseView({
   const [dragging, setDragging] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
   const [touched, setTouched] = useState(false);
-  const [copyState, copyText] = useCopy();
+  const link = location.href;
+  const [copyState, copyText] = useCopy(link);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const [worldOpen, setWorldOpen] = useState(false);
   const [frameEl, setFrameEl] = useState<HTMLDivElement | null>(null);
@@ -159,8 +160,12 @@ export function ShowcaseView({
   useEffect(() => {
     setTouched(false);
     setReplayKey(0);
-    setFailedUrl(null);
   }, [material, page.id]);
+
+  useEffect(() => {
+    setFailedUrl(null);
+    setStatusNote("");
+  }, [link]);
 
   useEffect(() => {
     if (copyState === "copied") {

@@ -511,8 +511,8 @@ function AgentShapesFlatBody({ phase, label, step, steps, paused = false, size =
                 </span>
               ))}
             </span>
-            <span className="text-caption whitespace-nowrap text-fg-muted tabular-nums">
-              {step}/{steps}
+            <span className="text-small whitespace-nowrap text-fg-muted tabular-nums">
+              {step} of {steps}
             </span>
           </span>
         )}

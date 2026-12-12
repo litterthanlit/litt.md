@@ -6,7 +6,7 @@
  *
  * The format is strict, so a typo fails the build instead of shipping a wrong version:
  *
- *   ## 2026-10-19 · Staples, agent UI, versions      one release per date, newest first; its version is 2026.10.19
+ *   ## 2026-10-19 · Staples, agent UI, versions      newest first; append .1, .2, etc. for later releases on the same day
  *
  *   Optional paragraphs: what the release is about.
  *
@@ -72,7 +72,7 @@ export function parseChangelog(text, where = "CHANGELOG.md") {
       const date = `${y}-${m}-${d}`;
       if (Number.isNaN(Date.parse(date + "T00:00:00Z")) || new Date(date + "T00:00:00Z").toISOString().slice(0, 10) !== date) fail(n, `${date} is not a date`);
       const version = rev ? `${y}.${m}.${d}.${rev}` : `${y}.${m}.${d}`;
-      release = { version, date: rev ? `${date}.${rev}` : date, title: title.trim(), intro: [], entries: [] };
+      release = { version, date, title: title.trim(), intro: [], entries: [] };
       releases.push(release);
       continue;
     }

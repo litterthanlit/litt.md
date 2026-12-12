@@ -13,7 +13,7 @@
  *   hand. Let go early and they spring apart; hold to the end and they fold into one stacked commit, which opens back
  *   out into its worktrees when pressed.
  */
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { ArrowRightIcon, CheckIcon, ChevronRightIcon, GitBranchIcon, WarningIcon } from "@/components/icons";
 import { useExit, useMotionDial, useTransition } from "@/motion";
@@ -115,7 +115,7 @@ export function WorktreeMerge({
 
   const overlapping = worktrees.filter((w) => w.state === "overlap");
   const running = worktrees.filter((w) => w.state === "running");
-  const ready = overlapping.length === 0 && running.length === 0;
+  const ready = worktrees.length > 0 && overlapping.length === 0 && running.length === 0;
 
   const [merged, setMerged] = useState(false);
   const [fanned, setFanned] = useState(false);
@@ -144,10 +144,8 @@ export function WorktreeMerge({
   const progress = useMotionValue(0);
   const [holding, setHolding] = useState(false);
   const holdingRef = useRef(false);
-  const readyRef = useRef(ready);
-  const targetRef = useRef(target);
-  readyRef.current = ready;
-  targetRef.current = target;
+  const mergeKey = JSON.stringify([branch, target, commit, worktrees.map((w) => w.id)]);
+  const latest = useRef({ ready, mergeKey, onMerge });
   const raf = useRef<number | null>(null);
   const last = useRef<number | null>(null);
   const lit = useRef<number | null>(null);
@@ -179,31 +177,31 @@ export function WorktreeMerge({
     stopLoop();
     holdingRef.current = false;
     setHolding(false);
-    if (!readyRef.current) {
+    if (!latest.current.ready) {
       progress.set(0);
       return;
     }
-    const mergeTarget = targetRef.current;
+    const heldKey = latest.current.mergeKey;
     progress.set(1);
     lit.current = window.setTimeout(
       () => {
         lit.current = null;
-        if (!readyRef.current || targetRef.current !== mergeTarget) {
+        if (!latest.current.ready || latest.current.mergeKey !== heldKey) {
           progress.set(0);
           return;
         }
         setMerged(true);
         setFanned(false);
-        setLive(`Merged ${worktrees.length} worktrees into ${mergeTarget} as ${commit}.`);
-        onMerge?.();
+        setLive(`Merged ${worktrees.length} worktrees into ${target} as ${commit}.`);
+        latest.current.onMerge?.();
       },
       reduced ? 0 : LIT_MS,
     );
-  }, [commit, onMerge, progress, reduced, stopLoop, worktrees.length]);
+  }, [commit, progress, reduced, stopLoop, target, worktrees.length]);
 
   const tick = useCallback(
     (now: number) => {
-      if (!readyRef.current || !holdingRef.current) {
+      if (!latest.current.ready || !holdingRef.current) {
         cancelPending(true);
         return;
       }
@@ -241,19 +239,21 @@ export function WorktreeMerge({
     }
   }, [expressive, progress, stopLoop]);
 
-  /* Cancel an in-flight hold or pending commit immediately if readiness drops or the merge target changes. */
-  const prevTarget = useRef(target);
-  useEffect(() => {
-    const targetChanged = prevTarget.current !== target;
-    prevTarget.current = target;
-    if (!ready || targetChanged) {
-      if (holdingRef.current || lit.current !== null || progress.get() > 0) {
-        cancelPending(!targetChanged);
-      }
+  // Cancel before the next animation frame or timeout can act on a different set of worktrees.
+  useLayoutEffect(() => {
+    const changed = latest.current.mergeKey !== mergeKey;
+    latest.current = { ready, mergeKey, onMerge };
+    if (changed) {
+      setMerged(false);
+      setFanned(false);
+      setLive("");
+      cancelPending(false);
+    } else if (!ready && (holdingRef.current || lit.current !== null)) {
+      cancelPending(true);
     }
-  }, [cancelPending, progress, ready, target]);
+  }, [cancelPending, mergeKey, onMerge, ready]);
 
-  useEffect(
+  useLayoutEffect(
     () => () => {
       stopLoop();
       settle.current?.stop();
@@ -273,14 +273,14 @@ export function WorktreeMerge({
       ? { word: `${overlapping.length} ${overlapping.length === 1 ? "overlap" : "overlaps"}`, tone: "text-danger" }
       : running.length
         ? { word: "Agents running", tone: "text-fg" }
-        : { word: "Ready", tone: "text-fg" };
+        : { word: ready ? "Ready" : "No worktrees", tone: "text-fg" };
   const readyCount = worktrees.length - running.length - overlapping.length;
   const lines = worktrees.reduce((n, w) => n + w.added + w.removed, 0);
   const pillLabel = overlapping.length
     ? "Settle the overlap to merge"
     : running.length
       ? `Waiting on ${running.length} ${running.length === 1 ? "worktree" : "worktrees"}`
-      : "Hold to merge";
+      : ready ? "Hold to merge" : "Waiting for worktrees";
   const seconds = (holdMs / 1000).toFixed(1).replace(/\.0$/, "");
 
   return (

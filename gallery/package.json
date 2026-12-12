@@ -37,6 +37,7 @@
     "test:corners": "node scripts/corners.mjs",
     "test:gaps": "node scripts/gaps.mjs",
     "test:shopify": "node scripts/test-shopify.mjs",
+    "test:runtime": "node scripts/test-runtime.mjs",
     "test:wall": "node scripts/wall.mjs",
     "test:home": "node scripts/home.mjs",
     "test:worlds": "node scripts/worlds.mjs",
@@ -47,10 +48,11 @@
     "test:study": "node scripts/study.mjs",
     "test:look": "node scripts/test-look.mjs",
     "test:rules": "node scripts/test-rules.mjs",
+    "test:agent-headers": "node scripts/test-agent-headers.mjs",
     "test:shards": "node scripts/test-shards.mjs",
     "test:invariants": "node scripts/test-invariants.mjs",
     "check:registry": "node scripts/check-registry.mjs",
-    "verify": "npm run -s sync:tokens && npm run -s gen:docs && npm run -s gen:registry && npm run -s gen:llms && npm run -s check:registry && npm run -s typecheck && npm run -s lint:litt && npm run -s test:lint && npm run -s lint:collisions && npm run -s test:collisions && npm run -s test:check && npm run -s test:look && npm run -s test:rules && npm run -s test:shards && npm run -s test:shards -- --self-test && npm run -s test:invariants && npm run -s test:invariants -- --self-test",
+    "verify": "npm run -s sync:tokens && npm run -s gen:docs && npm run -s gen:registry && npm run -s gen:llms && npm run -s check:registry && npm run -s typecheck && npm run -s lint:litt && npm run -s test:lint && npm run -s lint:collisions && npm run -s test:collisions && npm run -s test:check && npm run -s test:look && npm run -s test:rules && npm run -s test:agent-headers && npm run -s test:shards && npm run -s test:shards -- --self-test && npm run -s test:invariants && npm run -s test:invariants -- --self-test",
     "test:check": "node ../skills/litt-md/scripts/litt-check.mjs --self-test"
   },
   "dependencies": {

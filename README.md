@@ -77,6 +77,8 @@ npm run verify --prefix gallery
 npm run build --prefix gallery
 ```
 
+Run `npm run test:runtime --prefix gallery` to check rewind, merge cancellation and cart updates against a simulated store. This uses Playwright and Chromium. Set `A11Y_TOOLS` to the project containing Playwright if installed separately, and `CHROMIUM_PATH` to use a system browser.
+
 To verify fresh Vite and Next.js consumer installs end to end (requires Playwright + Chromium):
 
 ```bash

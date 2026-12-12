@@ -63,7 +63,7 @@ function Items({ names }: { names: string[] }): ReactNode {
 }
 
 function ReleaseSection({ release }: { release: Release }) {
-  const id = `release-${release.date}`;
+  const id = `release-${release.version.replaceAll(".", "-")}`;
   const when = new Date(release.date + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   return (
     <section aria-labelledby={id} className="grid content-start gap-4">

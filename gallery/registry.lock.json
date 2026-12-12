@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.17.1",
+  "latest": "2026.12.18.1",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -27,8 +27,8 @@
       "hash": "6e6a4b12f09d025c"
     },
     "agent-diff": {
-      "version": "2026.11.29",
-      "hash": "884dcf0d72b3aa8f"
+      "version": "2026.12.18",
+      "hash": "35bbeb80b06189f1"
     },
     "agent-dispatch": {
       "version": "2026.12.09",
@@ -47,12 +47,12 @@
       "hash": "ccb7e5ec76dcfc23"
     },
     "agent-shapes": {
-      "version": "2026.12.13",
-      "hash": "619118f3971ac0c7"
+      "version": "2026.12.18",
+      "hash": "fd6f2db4d8edd0f5"
     },
     "agent-status": {
-      "version": "2026.11.23",
-      "hash": "7fcda55d30df2671"
+      "version": "2026.12.18",
+      "hash": "dd7f18075ceb3cfb"
     },
     "agent-swarm": {
       "version": "2026.12.17",
@@ -63,20 +63,20 @@
       "hash": "60205db5e2559310"
     },
     "agent-timeline": {
-      "version": "2026.11.29",
-      "hash": "dc469f41c4842527"
+      "version": "2026.12.18",
+      "hash": "0ae56672fe7e60db"
     },
     "agent-transcript": {
       "version": "2026.11.22",
       "hash": "4478049e9eb8d751"
     },
     "agent-usage": {
-      "version": "2026.11.29",
-      "hash": "d2da29f9c4674eb3"
+      "version": "2026.12.18",
+      "hash": "9d3291e74e9ac67e"
     },
     "agent-workspace": {
-      "version": "2026.12.04",
-      "hash": "3b25a343abc72ae1"
+      "version": "2026.12.18",
+      "hash": "faa8ae44a4545956"
     },
     "app-shell": {
       "version": "2026.11.06",
@@ -159,8 +159,8 @@
       "hash": "bd16aee16d1430e1"
     },
     "checkpoint-rewind": {
-      "version": "2026.12.17.1",
-      "hash": "fe6fd6372b5d3008"
+      "version": "2026.12.18.1",
+      "hash": "69f25153bd4bc3ff"
     },
     "click-wheel": {
       "version": "2026.12.09",
@@ -503,7 +503,7 @@
       "hash": "8967a4bc22675a71"
     },
     "device-motion": {
-      "version": "2026.12.17.1",
+      "version": "2026.12.18.1",
       "hash": "c52a7c1ec16d9994"
     },
     "device-number-field": {
@@ -603,8 +603,8 @@
       "hash": "18bfba74da1d4e27"
     },
     "device-shopify-cart": {
-      "version": "2026.12.17.1",
-      "hash": "1fa27676138c2e70"
+      "version": "2026.12.18.1",
+      "hash": "60cd747ff83c79ff"
     },
     "device-slide-confirm": {
       "version": "2026.11.16",
@@ -755,32 +755,32 @@
       "hash": "b31909d03d6e690b"
     },
     "flat-agent-diff": {
-      "version": "2026.11.29",
-      "hash": "884dcf0d72b3aa8f"
+      "version": "2026.12.18",
+      "hash": "35bbeb80b06189f1"
     },
     "flat-agent-run": {
       "version": "2026.12.13",
       "hash": "4aa9fb79adb04ff2"
     },
     "flat-agent-shapes": {
-      "version": "2026.12.13",
-      "hash": "5c38cb4562accdcb"
+      "version": "2026.12.18",
+      "hash": "86fd2d42992b0bee"
     },
     "flat-agent-status": {
-      "version": "2026.11.23",
-      "hash": "7fcda55d30df2671"
+      "version": "2026.12.18",
+      "hash": "dd7f18075ceb3cfb"
     },
     "flat-agent-swarm": {
       "version": "2026.12.17",
       "hash": "7ab1d0a558f5f6da"
     },
     "flat-agent-timeline": {
-      "version": "2026.11.29",
-      "hash": "dc469f41c4842527"
+      "version": "2026.12.18",
+      "hash": "0ae56672fe7e60db"
     },
     "flat-agent-usage": {
-      "version": "2026.11.29",
-      "hash": "d2da29f9c4674eb3"
+      "version": "2026.12.18",
+      "hash": "9d3291e74e9ac67e"
     },
     "flat-analytics": {
       "version": "2026.12.06",
@@ -811,8 +811,8 @@
       "hash": "6dcb5cdcc86506e1"
     },
     "flat-checkpoint-rewind": {
-      "version": "2026.12.17.1",
-      "hash": "fe6fd6372b5d3008"
+      "version": "2026.12.18.1",
+      "hash": "69f25153bd4bc3ff"
     },
     "flat-code-input": {
       "version": "2026.11.23",
@@ -899,7 +899,7 @@
       "hash": "561520f972fe5f35"
     },
     "flat-motion": {
-      "version": "2026.12.17.1",
+      "version": "2026.12.18.1",
       "hash": "c52a7c1ec16d9994"
     },
     "flat-plan-card": {
@@ -983,12 +983,12 @@
       "hash": "4a63c05afa4c0f5d"
     },
     "flat-tool-connectors": {
-      "version": "2026.11.29",
-      "hash": "993f71b07da835fe"
+      "version": "2026.12.18",
+      "hash": "dbb1b4078aa0cc73"
     },
     "flat-tool-use": {
-      "version": "2026.11.29",
-      "hash": "86b65d8ef1dc40cc"
+      "version": "2026.12.18",
+      "hash": "307c7a420257ca32"
     },
     "flat-tooltip": {
       "version": "2026.11.16",
@@ -1003,8 +1003,8 @@
       "hash": "9f75f1b2259b99bf"
     },
     "flat-worktree-merge": {
-      "version": "2026.12.17.1",
-      "hash": "e0983162bfb0733b"
+      "version": "2026.12.18.1",
+      "hash": "89c5b3bca24c716c"
     },
     "form": {
       "version": "2026.11.06",
@@ -1255,7 +1255,7 @@
       "hash": "8967a4bc22675a71"
     },
     "heat-motion": {
-      "version": "2026.12.17.1",
+      "version": "2026.12.18.1",
       "hash": "c52a7c1ec16d9994"
     },
     "heat-number-field": {
@@ -1339,8 +1339,8 @@
       "hash": "18bfba74da1d4e27"
     },
     "heat-shopify-cart": {
-      "version": "2026.12.17.1",
-      "hash": "1fa27676138c2e70"
+      "version": "2026.12.18.1",
+      "hash": "60cd747ff83c79ff"
     },
     "heat-slide-confirm": {
       "version": "2026.11.19",
@@ -1527,7 +1527,7 @@
       "hash": "8967a4bc22675a71"
     },
     "motion": {
-      "version": "2026.12.17.1",
+      "version": "2026.12.18.1",
       "hash": "c52a7c1ec16d9994"
     },
     "number-field": {
@@ -1759,7 +1759,7 @@
       "hash": "8967a4bc22675a71"
     },
     "plain-motion": {
-      "version": "2026.12.17.1",
+      "version": "2026.12.18.1",
       "hash": "c52a7c1ec16d9994"
     },
     "plain-number-field": {
@@ -1839,8 +1839,8 @@
       "hash": "18bfba74da1d4e27"
     },
     "plain-shopify-cart": {
-      "version": "2026.12.17.1",
-      "hash": "1fa27676138c2e70"
+      "version": "2026.12.18.1",
+      "hash": "60cd747ff83c79ff"
     },
     "plain-slide-confirm": {
       "version": "2026.11.16",
@@ -2175,7 +2175,7 @@
       "hash": "8967a4bc22675a71"
     },
     "press-motion": {
-      "version": "2026.12.17.1",
+      "version": "2026.12.18.1",
       "hash": "c52a7c1ec16d9994"
     },
     "press-number-field": {
@@ -2263,8 +2263,8 @@
       "hash": "18bfba74da1d4e27"
     },
     "press-shopify-cart": {
-      "version": "2026.12.17.1",
-      "hash": "1fa27676138c2e70"
+      "version": "2026.12.18.1",
+      "hash": "60cd747ff83c79ff"
     },
     "press-slide-confirm": {
       "version": "2026.11.16",
@@ -2607,7 +2607,7 @@
       "hash": "8967a4bc22675a71"
     },
     "rack-motion": {
-      "version": "2026.12.17.1",
+      "version": "2026.12.18.1",
       "hash": "c52a7c1ec16d9994"
     },
     "rack-number-field": {
@@ -2687,8 +2687,8 @@
       "hash": "18bfba74da1d4e27"
     },
     "rack-shopify-cart": {
-      "version": "2026.12.17.1",
-      "hash": "1fa27676138c2e70"
+      "version": "2026.12.18.1",
+      "hash": "60cd747ff83c79ff"
     },
     "rack-slide-confirm": {
       "version": "2026.11.16",
@@ -2851,8 +2851,8 @@
       "hash": "18bfba74da1d4e27"
     },
     "shopify-cart": {
-      "version": "2026.12.17.1",
-      "hash": "1fa27676138c2e70"
+      "version": "2026.12.18.1",
+      "hash": "60cd747ff83c79ff"
     },
     "sign-in": {
       "version": "2026.11.03",
@@ -2971,16 +2971,16 @@
       "hash": "c0b324ad42f88be3"
     },
     "tool-connectors": {
-      "version": "2026.11.29",
-      "hash": "993f71b07da835fe"
+      "version": "2026.12.18",
+      "hash": "dbb1b4078aa0cc73"
     },
     "tool-rack": {
       "version": "2026.12.10",
       "hash": "83c5ed6ffdb8bde5"
     },
     "tool-use": {
-      "version": "2026.11.29",
-      "hash": "86b65d8ef1dc40cc"
+      "version": "2026.12.18",
+      "hash": "307c7a420257ca32"
     },
     "tooltip": {
       "version": "2026.11.15",
@@ -3015,8 +3015,8 @@
       "hash": "9f75f1b2259b99bf"
     },
     "worktree-merge": {
-      "version": "2026.12.17.1",
-      "hash": "e0983162bfb0733b"
+      "version": "2026.12.18.1",
+      "hash": "89c5b3bca24c716c"
     }
   }
 }

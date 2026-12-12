@@ -148,7 +148,7 @@ export function AgentUsage({
             />
           </div>
 
-          <p className="text-caption font-normal tabular-nums text-fg-muted">{shown.summary}</p>
+          <p className="text-small font-normal tabular-nums text-fg-muted">{shown.summary}</p>
         </div>
 
         {!compact && shown.items.length > 0 && (
@@ -158,7 +158,7 @@ export function AgentUsage({
                 <span className="min-w-0 truncate text-fg">{item.label}</span>
                 <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
                   <span className="font-title text-fg">{item.amount}</span>
-                  {item.share !== undefined && <span className="w-8 text-right text-caption font-normal text-fg-muted">{item.share}%</span>}
+                  {item.share !== undefined && <span className="w-10 text-right font-normal text-fg-muted">{item.share}%</span>}
                 </span>
               </li>
             ))}

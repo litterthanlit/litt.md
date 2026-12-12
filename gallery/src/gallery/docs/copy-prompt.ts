@@ -38,14 +38,14 @@ export function usageComponentStems(usage: string): string[] {
  * skipping any stem whose file is already bundled as a dependency by another listed component.
  */
 export function installStems(
-  components: Pick<ComponentDoc, "stem" | "file" | "files">[],
+  components: ComponentDoc[],
   docs?: Pick<PageDocs, "usage" | "exports">,
 ): string[] {
   const base = components
     .filter((c) => !components.some((o) => o !== c && o.files.includes(c.file)))
     .map((c) => c.stem);
   if (!docs) return base;
-  const snippet = usageSnippet(docs as PageDocs, components as ComponentDoc[]);
+  const snippet = usageSnippet(docs, components);
   const bundled = new Set(components.flatMap((c) => c.files));
   for (const stem of usageComponentStems(snippet)) {
     if (base.includes(stem)) continue;
@@ -57,14 +57,14 @@ export function installStems(
 
 /** One line per component, skipping any that another one already brings in as a dependency (Menu brings its icons). */
 export const installCommands = (
-  components: Pick<ComponentDoc, "stem" | "file" | "files">[],
+  components: ComponentDoc[],
   world?: string,
   docs?: Pick<PageDocs, "usage" | "exports">,
 ) => installStems(components, docs).map((stem) => installCommand(stem, world)).join("\n");
 
 /** Short-form @litt install command for all stems needed by the page and its usage example. */
 export const shortInstallCommand = (
-  components: Pick<ComponentDoc, "stem" | "file" | "files">[],
+  components: ComponentDoc[],
   docs?: Pick<PageDocs, "usage" | "exports">,
 ) => `npx shadcn@latest add ${installStems(components, docs).map((s) => `@litt/${s}`).join(" ")}`;
 
@@ -107,7 +107,7 @@ export const installedImports = (code: string) =>
  * The usage snippet as a project that installed with shadcn writes it, with the import line the author left out.
  * Authors who write their own imports keep them, with the install paths.
  */
-export function usageSnippet(docs: PageDocs, components: ComponentDoc[]): string {
+export function usageSnippet(docs: Pick<PageDocs, "usage" | "exports">, components: ComponentDoc[]): string {
   const usage = docs.usage.trim();
   if (/^import\s/m.test(usage)) return installedImports(usage);
   const imports = components
@@ -134,18 +134,18 @@ export type PromptInput = {
   meta: { title: string; summary: string; id?: string };
   docs: PageDocs;
   components: ComponentDoc[];
+  sources: ComponentDoc[];
   /** The "Match the look" step's text (look.ts lookStep), for a page shown in a look the registry does not install. */
   lookStep?: string | null;
   /** A page in a world installs that world's own items, so the look needs no step of its own. */
   world?: InstallWorld | null;
 };
 
-export function buildPrompt({ meta, docs, components, lookStep, world }: PromptInput): string {
-  const files = filesToCopy(components);
-  const packages = packagesToInstall(components);
+export function buildPrompt({ meta, docs, components, sources, lookStep, world }: PromptInput): string {
+  const files = filesToCopy(sources);
+  const packages = packagesToInstall(sources);
   const names = documentedExports(docs, components).map((e) => e.name);
 
-  const first = components[0]?.stem ?? "button";
   const shortCmd = shortInstallCommand(components, docs);
   const steps = [
     `Install with shadcn\n` +
@@ -167,7 +167,7 @@ export function buildPrompt({ meta, docs, components, lookStep, world }: PromptI
 
     `Fallback: copy the files by hand\n` +
       `Use this only when shadcn is not an option. These are the gallery's own files, so they use the plain token names (bg-surface-1, --accent) and import each other with "@/". ` +
-      `In the usage above, import from "@/components/${first}" instead of "@/components/litt/${first}".\n\n` +
+      `In Usage, map "@/components/litt/" to "@/components/", "@/lib/litt/motion" to "@/motion" and the remaining "@/lib/litt/" imports to "@/components/".\n\n` +
       `Tokens. The files read litt.md's design tokens. If the project does not have them yet, copy these two files into its styles folder, and import tailwind.css from the global CSS. It imports tokens.css and Tailwind itself, so the project needs Tailwind CSS v4.\n` +
       `${rawUrl("skills/litt-md/assets/tokens.css")}\n${rawUrl("skills/litt-md/assets/tailwind.css")}\n` +
       `Load Geist at 400, 500 and 600, and Geist Mono at 400: ${FONTS_URL}\n\n` +

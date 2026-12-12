@@ -283,10 +283,6 @@ export function App() {
   const route = useRoute();
   /* A world owns the routes under it: #device/button is Button's page, in Device. */
   const page = pages.find((p) => p.id === route || route.startsWith(`${p.id}/`)) ?? pages[0];
-  /* Only warm the asked-for page; other pages prefetch on hover or focus instead of downloading the whole gallery. */
-  useEffect(() => {
-    void page?.preload().catch(() => {});
-  }, [page]);
   return (
     /* One provider for the whole gallery, so the 300ms tooltip skip window carries across pages.
        It writes no CSS variables unless the page sets `tune`. */

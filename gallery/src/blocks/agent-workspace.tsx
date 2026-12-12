@@ -2713,11 +2713,11 @@ function WorkspaceInner({
                 setCmdOpenedBy("pointer");
                 setCmdOpen(true);
               }}
-              aria-label="Open quick dispatch command menu"
               className="litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <SearchIcon size={12} className="shrink-0" />
-              <span className="hidden sm:inline">Command</span>
+              <span className="sr-only">Open quick dispatch </span>
+              <span className="sr-only sm:not-sr-only">Command</span>
               <Kbd>⌘K</Kbd>
             </button>
 
