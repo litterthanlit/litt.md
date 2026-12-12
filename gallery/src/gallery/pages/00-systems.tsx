@@ -2,14 +2,17 @@
  * The landing page (litt.design/systems/, /): an open typographic statement whose inline "component" button shifts live
  * across all six worlds, followed by the Flat studies wall and the six world cover cards.
  *
- * - Clicking the inline component button or picking a world stops auto-cycling permanently (R4: the hand always wins).
- * - Under prefers-reduced-motion, auto-cycling never starts and every transition resolves at rest.
+ * - On load the button runs one pass through the six worlds and comes to rest on Flat (R13: calm at rest). Clicking the
+ *   button or picking a world ends the pass at once (R4: the hand always wins).
+ * - Under prefers-reduced-motion the pass never starts.
+ * - Every tagline is laid out in one stacked cell, so the cell is as tall as the longest one and nothing below it moves
+ *   as the world changes.
  * - The page runs the whole width with no sidebar (meta.wall).
  */
 import { Suspense, use, useCallback, useEffect, useState } from "react";
 import { MaterialProvider, useMotionDial } from "@/motion";
 import { Button } from "@/components/button";
-import { ArrowUpRightIcon } from "@/components/icons";
+import { ArrowRightIcon } from "@/components/icons";
 import type { PageMeta } from "../kit";
 import { StudiesWall } from "../studies-wall";
 import { useCustomize, useDark } from "../customize-state";
@@ -28,10 +31,11 @@ export const meta: PageMeta = {
   tiers: ["instant"],
 };
 
-/* Lead with Flat, then Device, Press, Plain, Rack and Heat for the hero cycle. */
-const HERO_ORDER: readonly Material[] = ["flat", "device", "press", "plain", "rack", "heat"];
+/* Flat first and last, and no two neighbours alike: in light, Flat and Device are both a black key, so they never meet. */
+const HERO_ORDER: readonly Material[] = ["flat", "press", "plain", "device", "rack", "heat"];
 const HERO_WORLDS: readonly MaterialInfo[] = HERO_ORDER.map((id) => MATERIALS.find((m) => m.id === id)!);
-const CYCLE_MS = 2200;
+/* Six steps of 1.5s: the pass is back on Flat at 9s, which is also the length of the clip. */
+const CYCLE_MS = 1500;
 
 const WORLD_TAB =
   "litt-target relative inline-flex items-center rounded-control text-small font-title select-none cursor-pointer " +
@@ -114,17 +118,21 @@ function Hero() {
     setAnnouncement(`Showing ${HERO_WORLDS[wrapped]!.name} world.`);
   }, []);
 
+  /* One pass: each step schedules the next, and the step that lands back on Flat schedules nothing. */
+  const [step, setStep] = useState(0);
   useEffect(() => {
-    if (reduced || touched) return;
-    const id = window.setInterval(() => {
+    if (reduced || touched || step === HERO_WORLDS.length) return;
+    const id = window.setTimeout(() => {
+      setStep((n) => n + 1);
       setIndex((i) => (i + 1) % HERO_WORLDS.length);
     }, CYCLE_MS);
-    return () => window.clearInterval(id);
-  }, [reduced, touched]);
+    return () => window.clearTimeout(id);
+  }, [reduced, touched, step]);
 
   return (
     <header data-arrive="head" className="mx-auto grid w-full max-w-184 gap-8 py-10 sm:py-20">
-      <h1 id="page-systems" tabIndex={-1} className="grid gap-2 text-display text-fg outline-none">
+      {/* The heading's name is the sentence; the button inside it keeps its own name for whoever reaches it. */}
+      <h1 id="page-systems" tabIndex={-1} aria-label="One gallery, different component" className="grid gap-2 text-display text-fg outline-none">
         <span>One gallery,</span>
         <span className="flex flex-wrap items-center gap-x-3 gap-y-3">
           <span>different</span>
@@ -137,7 +145,7 @@ function Hero() {
                 size="lg"
                 variant="primary"
                 onClick={() => pick(index + 1)}
-                aria-label={`Component button in ${active.name}. Activate to switch world.`}
+                aria-label={`component, in ${active.name}. Show the next world`}
               >
                 component
               </Button>
@@ -147,9 +155,13 @@ function Hero() {
       </h1>
 
       <div className="grid gap-5">
-        <p className="max-w-[54ch] text-body text-fg-muted">
-          <span className="font-title text-fg">{active.name}</span> · {active.tagline}
-        </p>
+        <div className="grid max-w-[54ch] text-body text-fg-muted">
+          {HERO_WORLDS.map((w, i) => (
+            <p key={w.id} aria-hidden={i !== index} className={"[grid-area:1/1]" + (i === index ? "" : " invisible")}>
+              <span className="font-title text-fg">{w.name}</span> · {w.tagline}
+            </p>
+          ))}
+        </div>
 
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <div role="group" aria-label="Preview a world" className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -174,7 +186,7 @@ function Hero() {
 
           <a href={routeHref(active.id)} className={OPEN_LINK}>
             <span>Open {active.name}</span>
-            <ArrowUpRightIcon aria-hidden="true" />
+            <ArrowRightIcon aria-hidden="true" />
           </a>
         </div>
       </div>
