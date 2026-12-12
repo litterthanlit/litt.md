@@ -86,8 +86,8 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
   const hintId = useId();
 
   /* `shown` turns are on the page; the Now line sits under the first `cut` of them. */
-  const [shown, setShown] = useState(checkpoints.length);
-  const [cut, setCut] = useState(checkpoints.length);
+  const [rawShown, setShown] = useState(checkpoints.length);
+  const [rawCut, setCut] = useState(checkpoints.length);
   const [live, setLive] = useState("");
   const [dragging, setDragging] = useState(false);
   const y = useMotionValue(checkpoints.length * ROW);
@@ -95,19 +95,23 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
   const footer = useRef<HTMLDivElement | null>(null);
   const settle = useRef<ReturnType<typeof animate> | null>(null);
 
+  const shown = Math.min(rawShown, checkpoints.length);
+  const cut = Math.min(rawCut, shown);
   const undoing = shown - cut;
   const undone = checkpoints.slice(cut, shown);
-  const keep = checkpoints[cut - 1];
+  const keep = cut > 0 ? checkpoints[cut - 1] : undefined;
 
   const moveTo = useCallback(
     (to: number, say = true) => {
+      const clamped = Math.max(0, Math.min(shown, to));
       settle.current?.stop();
-      setCut(to);
-      if (reduced) y.set(to * ROW);
-      else settle.current = animate(y, to * ROW, expressive);
+      setCut(clamped);
+      if (reduced) y.set(clamped * ROW);
+      else settle.current = animate(y, clamped * ROW, expressive);
       if (!say) return;
-      const n = shown - to;
-      setLive(n === 0 ? "At the latest checkpoint." : `Undo ${plural(n, "turn")}, back to ${to ? checkpoints[to - 1]!.at : "the start"}.`);
+      const n = shown - clamped;
+      const landed = clamped > 0 ? checkpoints[clamped - 1] : undefined;
+      setLive(n === 0 ? "At the latest checkpoint." : `Undo ${plural(n, "turn")}, back to ${landed ? landed.at : "the start"}.`);
     },
     [checkpoints, expressive, reduced, shown, y],
   );
@@ -144,6 +148,41 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
     },
     [unlisten],
   );
+
+  /* Reconcile selected checkpoint by stable ID, clamp indices and reset drag position whenever history changes. */
+  const prevHistory = useRef<{ ids: string[]; shown: number; cutId: string | null }>({
+    ids: checkpoints.map((c) => c.id),
+    shown: checkpoints.length,
+    cutId: checkpoints.at(-1)?.id ?? null,
+  });
+  useEffect(() => {
+    const prev = prevHistory.current;
+    const ids = checkpoints.map((c) => c.id);
+    const sameList = ids.length === prev.ids.length && ids.every((id, i) => id === prev.ids[i]);
+    if (sameList) {
+      prev.shown = shown;
+      prev.cutId = cut > 0 ? checkpoints[cut - 1]?.id ?? null : null;
+      return;
+    }
+    if (grab.current) {
+      grab.current = null;
+      setDragging(false);
+      unlisten();
+    }
+    settle.current?.stop();
+    const wasAtEnd = prev.shown >= prev.ids.length;
+    const nextShown = wasAtEnd ? checkpoints.length : Math.min(prev.shown, checkpoints.length);
+    const keptAt = prev.cutId ? ids.indexOf(prev.cutId) : -1;
+    const nextCut = keptAt >= 0 && keptAt < nextShown ? keptAt + 1 : Math.min(rawCut, nextShown);
+    setShown(nextShown);
+    setCut(nextCut);
+    y.set(nextCut * ROW);
+    prevHistory.current = {
+      ids,
+      shown: nextShown,
+      cutId: nextCut > 0 ? checkpoints[nextCut - 1]?.id ?? null : null,
+    };
+  }, [checkpoints, cut, rawCut, shown, unlisten, y]);
 
   const rewind = () => {
     if (!undoing) return;

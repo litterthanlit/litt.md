@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.17",
+  "latest": "2026.12.17.1",
   "items": {
     "accordion": {
       "version": "2026.11.18",
@@ -159,8 +159,8 @@
       "hash": "bd16aee16d1430e1"
     },
     "checkpoint-rewind": {
-      "version": "2026.12.17",
-      "hash": "df97927d09148917"
+      "version": "2026.12.17.1",
+      "hash": "fe6fd6372b5d3008"
     },
     "click-wheel": {
       "version": "2026.12.09",
@@ -503,8 +503,8 @@
       "hash": "8967a4bc22675a71"
     },
     "device-motion": {
-      "version": "2026.12.13",
-      "hash": "38847d8e5c157595"
+      "version": "2026.12.17.1",
+      "hash": "c52a7c1ec16d9994"
     },
     "device-number-field": {
       "version": "2026.12.08",
@@ -603,8 +603,8 @@
       "hash": "18bfba74da1d4e27"
     },
     "device-shopify-cart": {
-      "version": "2026.11.16",
-      "hash": "737cb6f880409b60"
+      "version": "2026.12.17.1",
+      "hash": "1fa27676138c2e70"
     },
     "device-slide-confirm": {
       "version": "2026.11.16",
@@ -811,8 +811,8 @@
       "hash": "6dcb5cdcc86506e1"
     },
     "flat-checkpoint-rewind": {
-      "version": "2026.12.17",
-      "hash": "df97927d09148917"
+      "version": "2026.12.17.1",
+      "hash": "fe6fd6372b5d3008"
     },
     "flat-code-input": {
       "version": "2026.11.23",
@@ -899,8 +899,8 @@
       "hash": "561520f972fe5f35"
     },
     "flat-motion": {
-      "version": "2026.12.13",
-      "hash": "38847d8e5c157595"
+      "version": "2026.12.17.1",
+      "hash": "c52a7c1ec16d9994"
     },
     "flat-plan-card": {
       "version": "2026.11.29",
@@ -1003,8 +1003,8 @@
       "hash": "9f75f1b2259b99bf"
     },
     "flat-worktree-merge": {
-      "version": "2026.12.17",
-      "hash": "cefe4668e2474a1d"
+      "version": "2026.12.17.1",
+      "hash": "e0983162bfb0733b"
     },
     "form": {
       "version": "2026.11.06",
@@ -1255,8 +1255,8 @@
       "hash": "8967a4bc22675a71"
     },
     "heat-motion": {
-      "version": "2026.12.13",
-      "hash": "38847d8e5c157595"
+      "version": "2026.12.17.1",
+      "hash": "c52a7c1ec16d9994"
     },
     "heat-number-field": {
       "version": "2026.12.08",
@@ -1339,8 +1339,8 @@
       "hash": "18bfba74da1d4e27"
     },
     "heat-shopify-cart": {
-      "version": "2026.11.16",
-      "hash": "737cb6f880409b60"
+      "version": "2026.12.17.1",
+      "hash": "1fa27676138c2e70"
     },
     "heat-slide-confirm": {
       "version": "2026.11.19",
@@ -1527,8 +1527,8 @@
       "hash": "8967a4bc22675a71"
     },
     "motion": {
-      "version": "2026.12.13",
-      "hash": "38847d8e5c157595"
+      "version": "2026.12.17.1",
+      "hash": "c52a7c1ec16d9994"
     },
     "number-field": {
       "version": "2026.12.08",
@@ -1759,8 +1759,8 @@
       "hash": "8967a4bc22675a71"
     },
     "plain-motion": {
-      "version": "2026.12.13",
-      "hash": "38847d8e5c157595"
+      "version": "2026.12.17.1",
+      "hash": "c52a7c1ec16d9994"
     },
     "plain-number-field": {
       "version": "2026.12.08",
@@ -1839,8 +1839,8 @@
       "hash": "18bfba74da1d4e27"
     },
     "plain-shopify-cart": {
-      "version": "2026.11.16",
-      "hash": "737cb6f880409b60"
+      "version": "2026.12.17.1",
+      "hash": "1fa27676138c2e70"
     },
     "plain-slide-confirm": {
       "version": "2026.11.16",
@@ -2175,8 +2175,8 @@
       "hash": "8967a4bc22675a71"
     },
     "press-motion": {
-      "version": "2026.12.13",
-      "hash": "38847d8e5c157595"
+      "version": "2026.12.17.1",
+      "hash": "c52a7c1ec16d9994"
     },
     "press-number-field": {
       "version": "2026.12.08",
@@ -2263,8 +2263,8 @@
       "hash": "18bfba74da1d4e27"
     },
     "press-shopify-cart": {
-      "version": "2026.11.16",
-      "hash": "737cb6f880409b60"
+      "version": "2026.12.17.1",
+      "hash": "1fa27676138c2e70"
     },
     "press-slide-confirm": {
       "version": "2026.11.16",
@@ -2607,8 +2607,8 @@
       "hash": "8967a4bc22675a71"
     },
     "rack-motion": {
-      "version": "2026.12.13",
-      "hash": "38847d8e5c157595"
+      "version": "2026.12.17.1",
+      "hash": "c52a7c1ec16d9994"
     },
     "rack-number-field": {
       "version": "2026.12.08",
@@ -2687,8 +2687,8 @@
       "hash": "18bfba74da1d4e27"
     },
     "rack-shopify-cart": {
-      "version": "2026.11.16",
-      "hash": "737cb6f880409b60"
+      "version": "2026.12.17.1",
+      "hash": "1fa27676138c2e70"
     },
     "rack-slide-confirm": {
       "version": "2026.11.16",
@@ -2851,8 +2851,8 @@
       "hash": "18bfba74da1d4e27"
     },
     "shopify-cart": {
-      "version": "2026.10.24",
-      "hash": "737cb6f880409b60"
+      "version": "2026.12.17.1",
+      "hash": "1fa27676138c2e70"
     },
     "sign-in": {
       "version": "2026.11.03",
@@ -3015,8 +3015,8 @@
       "hash": "9f75f1b2259b99bf"
     },
     "worktree-merge": {
-      "version": "2026.12.17",
-      "hash": "cefe4668e2474a1d"
+      "version": "2026.12.17.1",
+      "hash": "e0983162bfb0733b"
     }
   }
 }

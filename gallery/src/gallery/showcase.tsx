@@ -31,6 +31,7 @@ import {
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { Toaster } from "@/components/toast";
 import { FinishKey } from "./finish";
+import { useCopy } from "./docs/copy";
 import { DEVICE_PLATE, lineIn, PreviewContext, type Verb } from "./kit";
 import { MATERIALS, materialOf, type Material } from "./look";
 import { MuteKey } from "./mute";
@@ -140,14 +141,14 @@ export function ShowcaseView({
   const [dragging, setDragging] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
   const [touched, setTouched] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copyState, copyText] = useCopy();
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const [worldOpen, setWorldOpen] = useState(false);
   const [frameEl, setFrameEl] = useState<HTMLDivElement | null>(null);
   const [statusNote, setStatusNote] = useState("");
 
   const titleRef = useRef<HTMLHeadingElement>(null);
   const dragRef = useRef<{ startX: number; startW: number } | null>(null);
-  const copyTimer = useRef<number>(0);
 
   /* Ordered list of components in this world (curated set first, then the rest) for Prev / Next stepping. */
   const worldPages = useMemo(() => shelvesOf(material).flatMap((s) => s.pages), [material]);
@@ -158,9 +159,18 @@ export function ShowcaseView({
   useEffect(() => {
     setTouched(false);
     setReplayKey(0);
+    setFailedUrl(null);
   }, [material, page.id]);
 
-  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
+  useEffect(() => {
+    if (copyState === "copied") {
+      setFailedUrl(null);
+      setStatusNote("Showcase link copied");
+    } else if (copyState === "failed") {
+      setFailedUrl(location.href);
+      setStatusNote("Copy failed. Select the URL and copy it by hand.");
+    }
+  }, [copyState]);
 
   const setFrame = useCallback((next: ShowcaseFrame) => {
     setFrameState(next);
@@ -190,13 +200,8 @@ export function ShowcaseView({
   }, [page.title]);
 
   const copyLink = useCallback(() => {
-    const url = location.href;
-    void navigator.clipboard?.writeText(url).catch(() => {});
-    setCopied(true);
-    setStatusNote("Showcase link copied");
-    window.clearTimeout(copyTimer.current);
-    copyTimer.current = window.setTimeout(() => setCopied(false), 1600);
-  }, []);
+    copyText(location.href);
+  }, [copyText]);
 
   /* Keyboard shortcuts: H toggles chrome, Esc restores chrome, R replays, [ / ] steps components.
      Ignored while typing in any editable control inside the showcased component. */
@@ -573,13 +578,27 @@ export function ShowcaseView({
             <Button
               size="sm"
               variant="ghost"
-              icon={copied ? <CheckIcon /> : <LinkIcon />}
+              icon={copyState === "copied" ? <CheckIcon /> : <LinkIcon />}
               onClick={copyLink}
               title={`Copy ${takeAddress(material, page.id)}`}
             >
-              <span className="max-sm:sr-only">{copied ? "Copied" : "Copy link"}</span>
+              <span className="max-sm:sr-only">
+                {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy link"}
+              </span>
             </Button>
           </div>
+          {failedUrl && (
+            <div className="mt-2 flex items-center justify-center gap-2">
+              <input
+                type="text"
+                readOnly
+                value={failedUrl}
+                aria-label="Showcase link"
+                onFocus={(e) => e.currentTarget.select()}
+                className="h-control-sm w-full max-w-sm rounded-control border border-line-control bg-surface-1 px-control-pad-sm text-small text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              />
+            </div>
+          )}
         </footer>
       ) : (
         <div aria-hidden="true" />

@@ -55,27 +55,23 @@ export function settled(): Promise<void> {
   }));
 }
 
-/* How many chunks download at once. A few, so a page opened meanwhile is not queued behind a hundred fetches. */
-const LANES = 4;
-let prefetching = false;
+const prefetched = new Set<string>();
+
+/** Whether background chunk warming is appropriate on the current connection. */
+export function canPrefetch(): boolean {
+  const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !(net?.saveData || /2g/.test(net?.effectiveType ?? ""));
+}
 
 /**
- * Fetch the other pages' chunks, so navigating stays instant. Once the page you came for is up and the visit has
- * settled, a few at a time in sidebar order, and never on a saved-data or 2G connection, where that page is all you pay
- * for. Starts once per visit.
+ * Warm a single page's chunk on hover, focus or viewport intent, respecting Save-Data and 2G connections.
+ * Never downloads the rest of the gallery in the background while the visitor sits idle.
  */
-export function prefetchPages(): void {
-  if (prefetching) return;
-  prefetching = true;
-  const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (net?.saveData || /2g/.test(net?.effectiveType ?? "")) return;
-  const queue = pages.map((p) => p.preload);
-  const next = (): Promise<void> => {
-    const load = queue.shift();
-    return load ? load().catch(() => {}).then(next) : Promise.resolve(); // best effort: a miss just loads on open
-  };
-  void settled().then(() => {
-    for (let i = 0; i < LANES; i++) void next();
+export function prefetchPage(page: Pick<PageEntry, "id" | "preload">): void {
+  if (!canPrefetch() || prefetched.has(page.id)) return;
+  prefetched.add(page.id);
+  void page.preload().catch(() => {
+    prefetched.delete(page.id);
   });
 }
 

@@ -214,7 +214,7 @@ function codeOnly(src: string): string {
 }
 
 const uses = (code: string, name: string) =>
-  new RegExp(`(?<![\\w$.])${name.replace(/[$]/g, "\\$&")}(?![\\w$])`).test(codeOnly(code));
+  new RegExp(`(?<![\\w$])(?:(?<!\\.)|(?<=\\.\\.\\.))${name.replace(/[$]/g, "\\$&")}(?![\\w$])`).test(codeOnly(code));
 
 /** One import line with only the names the code uses, or null when it uses none. */
 function trimImport(imp: Import, code: string): string | null {

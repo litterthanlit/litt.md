@@ -47,6 +47,7 @@ export function ShopifyCart({ storefront, storageKey = "litt-shopify-cart", chil
   const [items, setItems] = useState<CartItem[]>([]);
   const [pending, setPending] = useState(0);
   const idRef = useRef<string | null>(null);
+  const queueRef = useRef<Promise<unknown>>(Promise.resolve());
 
   const settle = useCallback(
     (next: StorefrontCart | null) => {
@@ -58,31 +59,52 @@ export function ShopifyCart({ storefront, storageKey = "litt-shopify-cart", chil
     [storageKey],
   );
 
-  /* Runs a change. On a refusal, the cart goes back to what Shopify has. */
+  /* Runs mutations one at a time so simultaneous adds never create two carts or clobber a restore.
+     On a refusal, the cart goes back to what Shopify has and the caller receives the rejection. */
   const run = useCallback(
-    async (change: () => Promise<StorefrontCart | null>) => {
-      setPending((n) => n + 1);
-      try {
-        settle(await change());
-      } catch (error) {
-        if (idRef.current) {
-          const now = await getCart(storefront, idRef.current).then((c) => ({ c }), () => null);
-          if (now) settle(now.c);
+    (change: () => Promise<StorefrontCart | null>): Promise<void> => {
+      const task = async () => {
+        setPending((n) => n + 1);
+        try {
+          settle(await change());
+        } catch (error) {
+          if (idRef.current) {
+            const now = await getCart(storefront, idRef.current).then((c) => ({ c }), () => null);
+            if (now) settle(now.c);
+          }
+          throw error;
+        } finally {
+          setPending((n) => n - 1);
         }
-        throw error;
-      } finally {
-        setPending((n) => n - 1);
-      }
+      };
+      const result = queueRef.current.then(task, task);
+      queueRef.current = result.catch(() => {});
+      return result;
     },
     [settle, storefront],
   );
 
-  /* The cart from an earlier visit, if Shopify still has it. */
+  /* The cart from an earlier visit, if Shopify still has it. Queued so an immediate add waits for restore. */
   useEffect(() => {
+    let active = true;
     const id = read(storageKey);
     if (!id) return;
     idRef.current = id;
-    getCart(storefront, id).then(settle, () => settle(null));
+    const restoreTask = async () => {
+      if (!active || idRef.current !== id) return;
+      await getCart(storefront, id).then(
+        (next) => {
+          if (active) settle(next);
+        },
+        () => {
+          if (active) settle(null);
+        },
+      );
+    };
+    queueRef.current = queueRef.current.then(restoreTask, restoreTask);
+    return () => {
+      active = false;
+    };
   }, [storefront, storageKey, settle]);
 
   const state = useMemo<CartState>(() => {

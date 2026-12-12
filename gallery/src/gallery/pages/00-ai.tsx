@@ -101,7 +101,7 @@ export default function AiToolsPage() {
 
       <p className="max-w-[60ch] text-reading text-fg-muted">
         shadcn's MCP server lets an AI tool browse a registry, read its items and install them. litt is a shadcn registry, so two pastes and your agent
-        knows every component, with a working example for each. No account and no key.
+        knows every component, with standalone working demos alongside the registry items. No account and no key.
       </p>
 
       <Step n={1} title="Add the registry to components.json">

@@ -26,8 +26,21 @@ import { fileURLToPath } from "node:url";
 export const CHANGELOG_FILE = path.resolve(process.env.LITT_CHANGELOG_FILE || path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "CHANGELOG.md"));
 export const KINDS = ["added", "changed", "fixed", "breaking", "removed"];
 
-const RELEASE = /^## (\d{4})-(\d{2})-(\d{2}) · (\S.*)$/;
+const RELEASE = /^## (\d{4})-(\d{2})-(\d{2})(?:\.(\d+))? · (\S.*)$/;
 const ENTRY = /^- \*\*([a-z]+)\*\* ((?:`[a-z0-9-]+`(?:, )?)+): (\S.*)$/;
+
+/** Compare release versions numerically by dot-separated segment: positive when a is newer. */
+export function compareVersions(a, b) {
+  if (a === b) return 0;
+  const pa = a.split(".").map(Number);
+  const pb = b.split(".").map(Number);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (diff !== 0) return diff > 0 ? 1 : -1;
+  }
+  return 0;
+}
 
 /**
  * Parse the changelog text. Returns { intro, releases: [{ version, date, title, intro, entries: [{ kind, items, text, migrate? }] }] },
@@ -55,14 +68,15 @@ export function parseChangelog(text, where = "CHANGELOG.md") {
     if (head) {
       flushPara();
       entry = null;
-      const [, y, m, d, title] = head;
+      const [, y, m, d, rev, title] = head;
       const date = `${y}-${m}-${d}`;
       if (Number.isNaN(Date.parse(date + "T00:00:00Z")) || new Date(date + "T00:00:00Z").toISOString().slice(0, 10) !== date) fail(n, `${date} is not a date`);
-      release = { version: `${y}.${m}.${d}`, date, title: title.trim(), intro: [], entries: [] };
+      const version = rev ? `${y}.${m}.${d}.${rev}` : `${y}.${m}.${d}`;
+      release = { version, date: rev ? `${date}.${rev}` : date, title: title.trim(), intro: [], entries: [] };
       releases.push(release);
       continue;
     }
-    if (line.startsWith("#")) fail(n, 'a release heading reads "## YYYY-MM-DD · Title"');
+    if (line.startsWith("#")) fail(n, 'a release heading reads "## YYYY-MM-DD · Title" (or "## YYYY-MM-DD.N · Title")');
     if (line.startsWith("- ")) {
       flushPara();
       if (!release) fail(n, "an entry comes after a release heading");
@@ -92,7 +106,9 @@ export function parseChangelog(text, where = "CHANGELOG.md") {
 
   if (!releases.length) fail(lines.length - 1, "there is no release");
   for (let i = 1; i < releases.length; i++) {
-    if (releases[i].date >= releases[i - 1].date) throw new Error(`${where}: releases go newest first, one per date (${releases[i - 1].date} then ${releases[i].date})`);
+    if (compareVersions(releases[i].version, releases[i - 1].version) >= 0) {
+      throw new Error(`${where}: releases go newest first (${releases[i - 1].version} then ${releases[i].version})`);
+    }
   }
   for (const r of releases) if (!r.entries.length) throw new Error(`${where}: the ${r.date} release has no entries`);
   return { intro, releases };
@@ -130,6 +146,3 @@ export function itemVersions(changelog, itemNames) {
   if (missing.length) throw new Error(`CHANGELOG.md: no release names ${missing.join(", ")}. Add an "added" entry under today's release.`);
   return versions;
 }
-
-/** Compare release versions: a positive number when a is newer. */
-export const compareVersions = (a, b) => (a === b ? 0 : a > b ? 1 : -1);

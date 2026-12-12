@@ -144,6 +144,10 @@ export function WorktreeMerge({
   const progress = useMotionValue(0);
   const [holding, setHolding] = useState(false);
   const holdingRef = useRef(false);
+  const readyRef = useRef(ready);
+  const targetRef = useRef(target);
+  readyRef.current = ready;
+  targetRef.current = target;
   const raf = useRef<number | null>(null);
   const last = useRef<number | null>(null);
   const lit = useRef<number | null>(null);
@@ -155,25 +159,54 @@ export function WorktreeMerge({
     last.current = null;
   }, []);
 
+  const cancelPending = useCallback(
+    (animateBack: boolean) => {
+      stopLoop();
+      if (lit.current !== null) {
+        window.clearTimeout(lit.current);
+        lit.current = null;
+      }
+      holdingRef.current = false;
+      setHolding(false);
+      settle.current?.stop();
+      if (animateBack && !reduced && progress.get() > 0) settle.current = animate(progress, 0, expressive);
+      else progress.set(0);
+    },
+    [expressive, progress, reduced, stopLoop],
+  );
+
   const complete = useCallback(() => {
     stopLoop();
     holdingRef.current = false;
     setHolding(false);
+    if (!readyRef.current) {
+      progress.set(0);
+      return;
+    }
+    const mergeTarget = targetRef.current;
     progress.set(1);
     lit.current = window.setTimeout(
       () => {
         lit.current = null;
+        if (!readyRef.current || targetRef.current !== mergeTarget) {
+          progress.set(0);
+          return;
+        }
         setMerged(true);
         setFanned(false);
-        setLive(`Merged ${worktrees.length} worktrees into ${target} as ${commit}.`);
+        setLive(`Merged ${worktrees.length} worktrees into ${mergeTarget} as ${commit}.`);
         onMerge?.();
       },
       reduced ? 0 : LIT_MS,
     );
-  }, [commit, onMerge, progress, reduced, stopLoop, target, worktrees.length]);
+  }, [commit, onMerge, progress, reduced, stopLoop, worktrees.length]);
 
   const tick = useCallback(
     (now: number) => {
+      if (!readyRef.current || !holdingRef.current) {
+        cancelPending(true);
+        return;
+      }
       const dt = Math.min(64, now - (last.current ?? now));
       last.current = now;
       const next = Math.min(1, progress.get() + dt / holdMs);
@@ -181,7 +214,7 @@ export function WorktreeMerge({
       if (next >= 1) complete();
       else raf.current = requestAnimationFrame(tick);
     },
-    [complete, holdMs, progress],
+    [cancelPending, complete, holdMs, progress],
   );
 
   const startHold = useCallback(() => {
@@ -207,6 +240,18 @@ export function WorktreeMerge({
       settle.current = animate(progress, 0, expressive);
     }
   }, [expressive, progress, stopLoop]);
+
+  /* Cancel an in-flight hold or pending commit immediately if readiness drops or the merge target changes. */
+  const prevTarget = useRef(target);
+  useEffect(() => {
+    const targetChanged = prevTarget.current !== target;
+    prevTarget.current = target;
+    if (!ready || targetChanged) {
+      if (holdingRef.current || lit.current !== null || progress.get() > 0) {
+        cancelPending(!targetChanged);
+      }
+    }
+  }, [cancelPending, progress, ready, target]);
 
   useEffect(
     () => () => {
