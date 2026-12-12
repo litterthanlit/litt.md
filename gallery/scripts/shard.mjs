@@ -70,3 +70,14 @@ export function recordCosts(check, measured) {
   const out = Object.fromEntries(Object.keys(all).sort().map((k) => [k, all[k]]));
   fs.writeFileSync(COSTS_FILE, JSON.stringify(out, null, 2) + "\n");
 }
+
+// Do not write to the snapshot used to dispatch this build. Each job emits its
+// own measurements and only the old weights for pages that it visited.
+export function reportShard(suite, shard, seconds) {
+  const dir = process.env.GALLERY_TIMINGS;
+  if (!dir) return;
+  const costs = costsOf(suite);
+  const previous = Object.fromEntries(Object.keys(seconds).map(page => [page, costs[page]]));
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, suite + "-" + shard + ".json"), JSON.stringify({ suite, previous, seconds }), { flag: "wx" });
+}

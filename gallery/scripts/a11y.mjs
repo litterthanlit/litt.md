@@ -24,7 +24,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { openVariants, routes } from "./routes.mjs";
-import { costsOf, parseShard, recordCosts, shardOf } from "./shard.mjs";
+import { costsOf, parseShard, recordCosts, reportShard, shardOf } from "./shard.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -148,6 +148,7 @@ server.close();
 if (args.includes("--record-costs")) recordCosts("a11y", seconds);
 console.log(`a11y: ${Math.round((performance.now() - started) / 1000)}s for ${pages.length} pages; slowest ${Object.entries(seconds).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([p, s]) => `${p} ${s.toFixed(1)}s`).join(", ")}.`);
 
+if (!found.length && args.includes("--shard")) reportShard("a11y", shard, seconds);
 if (!found.length) {
   console.log(`a11y${shards > 1 ? ` (shard ${shard}/${shards})` : ""}: ${pages.length} pages, ${runs} runs (light and dark, desktop and phone), no violations.`);
   process.exit(0);
