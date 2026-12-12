@@ -64,7 +64,7 @@
     },
     "agent-timeline": {
       "version": "2026.12.18",
-      "hash": "a4aaa0b9d5574fac"
+      "hash": "0ae56672fe7e60db"
     },
     "agent-transcript": {
       "version": "2026.11.22",
@@ -776,7 +776,7 @@
     },
     "flat-agent-timeline": {
       "version": "2026.12.18",
-      "hash": "a4aaa0b9d5574fac"
+      "hash": "0ae56672fe7e60db"
     },
     "flat-agent-usage": {
       "version": "2026.12.18",
@@ -988,7 +988,7 @@
     },
     "flat-tool-use": {
       "version": "2026.12.18",
-      "hash": "ad0f24b4edc32e75"
+      "hash": "307c7a420257ca32"
     },
     "flat-tooltip": {
       "version": "2026.11.16",
@@ -2980,7 +2980,7 @@
     },
     "tool-use": {
       "version": "2026.12.18",
-      "hash": "ad0f24b4edc32e75"
+      "hash": "307c7a420257ca32"
     },
     "tooltip": {
       "version": "2026.11.15",

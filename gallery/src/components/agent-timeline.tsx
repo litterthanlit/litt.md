@@ -35,7 +35,7 @@ export type AgentTimelineStep = {
 export type AgentTimelineProps = {
   /** Run or task title, e.g. "Ship pricing card". */
   title?: string;
-  /** Optional quiet meta word on the right of the header, e.g. "4.6s". Defaults to Running, Done or Stopped; the step count is the figure below. */
+  /** Optional text on the right of the header, e.g. "4.6s". Defaults to the run status or "No steps" for an empty timeline. */
   meta?: string;
   /** Ordered list of steps in the run. */
   steps: AgentTimelineStep[];
@@ -75,7 +75,11 @@ export function AgentTimeline({
   const doneCount = steps.filter((s) => s.status === "done").length;
   const hasFailed = steps.some((s) => s.status === "failed");
   const allDone = steps.length > 0 && doneCount === steps.length;
-  const headerMeta = meta ?? (hasFailed ? "Stopped" : allDone ? "Done" : "Running");
+  let status = "No steps";
+  if (hasFailed) status = "Stopped";
+  else if (allDone) status = "Done";
+  else if (steps.some((s) => s.status === "active")) status = "Running";
+  else if (steps.length > 0) status = "Pending";
 
   const toggle = (id: string) => {
     const next = activeOpen === id ? null : id;
@@ -100,7 +104,7 @@ export function AgentTimeline({
               (hasFailed ? "font-title text-danger" : allDone ? "font-title text-fg" : "font-normal text-fg-muted")
             }
           >
-            {headerMeta}
+            {meta ?? status}
           </span>
         </div>
 

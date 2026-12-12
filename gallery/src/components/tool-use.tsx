@@ -141,7 +141,11 @@ export function ToolUse({
   const runningCount = items.filter((i) => i.status === "running").length;
   const doneCount = items.filter((i) => i.status === "done").length;
   const failedCount = items.filter((i) => i.status === "failed").length;
-  const headerWord = runningCount > 0 ? "Running" : failedCount > 0 ? `${failedCount} failed` : "Done";
+  let headerWord = "No calls";
+  if (runningCount > 0) headerWord = "Running";
+  else if (failedCount > 0) headerWord = `${failedCount} failed`;
+  else if (doneCount < items.length) headerWord = "Queued";
+  else if (items.length > 0) headerWord = "Done";
 
   const toggle = (id: string) => {
     const next = activeOpen === id ? null : id;
