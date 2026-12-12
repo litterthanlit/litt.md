@@ -17,20 +17,26 @@ export const WORLD_IDS = ["press", "flat", "device", "plain", "rack", "heat"];
 /** A world's pages of the gallery's own beside about and components (OWN_PAGES in world-site.tsx): Device's voices. */
 export const OWN_PAGES = { device: ["sound"] };
 
-/** Each page's id, group, world (for a world page) and worlds (for a part in fewer than all), in file order. */
+/** Route metadata in file order, with the source file and documented components for PR checks. */
 export function pageMetas() {
   return fs
     .readdirSync(PAGES_DIR)
     .filter((f) => /^\d+-.+\.tsx$/.test(f))
     .sort()
     .flatMap((f) => {
-      const meta = /export\s+const\s+meta\b[\s\S]*?\n\};?/.exec(fs.readFileSync(path.join(PAGES_DIR, f), "utf8"))?.[0] ?? "";
+      const source = fs.readFileSync(path.join(PAGES_DIR, f), "utf8");
+      const components = /\bcomponents:\s*\[([^\]]*)\]/.exec(source)?.[1] ?? "";
+      const meta = /export\s+const\s+meta\b[\s\S]*?\n\};?/.exec(source)?.[0] ?? "";
       const id = /\bid:\s*"([^"]+)"/.exec(meta)?.[1];
       if (!id) return [];
       const group = /\bgroup:\s*"([^"]+)"/.exec(meta)?.[1];
       const world = /\bworld:\s*"([^"]+)"/.exec(meta)?.[1];
       const worlds = /\bworlds:\s*\[([^\]]*)\]/.exec(meta)?.[1];
-      return [{ id, group, world, worlds: worlds ? [...worlds.matchAll(/"([^"]+)"/g)].map((m) => m[1]) : null }];
+      return [{
+        id, file: f, group, world,
+        components: [...components.matchAll(/"([^"]+)"/g)].map((m) => m[1]),
+        worlds: worlds ? [...worlds.matchAll(/"([^"]+)"/g)].map((m) => m[1]) : null,
+      }];
     });
 }
 

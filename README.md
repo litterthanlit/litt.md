@@ -84,3 +84,11 @@ To verify fresh Vite and Next.js consumer installs end to end (requires Playwrig
 ```bash
 npm run test:registry --prefix gallery -- --app both --items button,form,inspector-demo --scenarios each
 ```
+
+## Gallery CI
+
+Code PRs run verification, a production build, runtime regressions and homepage checks. Accessibility, reduced motion, phone reflow and touch targets run on a sample across all six worlds plus routes matched by changed page files, components, blocks and world overrides. Shared styles and indirect dependencies can affect other pages.
+
+For a broad change, choose **Actions → Gallery → Run workflow** and select the branch to check every page before merging. The full suite also runs on code pushes to `main`, when a PR selects more than 48 routes, or when CI cannot determine the diff. All 19 browser jobs use the same build. GitHub retains it for one day, so rerun all jobs if the artifact has expired.
+
+Changes confined to the root README, LICENSE, proposals, evals or the skill’s taste directory run the skill and invariant checks on PRs and skip the push workflow.

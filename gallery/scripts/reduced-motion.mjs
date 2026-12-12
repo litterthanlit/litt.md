@@ -38,12 +38,14 @@ const args = process.argv.slice(2);
 const get = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const dist = path.resolve(get("dist", "dist"));
 const { shard, shards } = parseShard(get("shard", "1/1"));
-const CONCURRENCY = Number(get("concurrency", "4"));
 const MAX_TRIGGERS = Number(get("triggers", "8"));
 /* --self-test runs with motion allowed and must find motion, so a check that has gone blind fails too. */
 const selfTest = args.includes("--self-test");
-/* The self-test judges only the pages where motion is certain, so it loads only those unless --pages says otherwise. */
-const SURE_TO_MOVE = ["dialog", "menu", "toast", "list"];
+// Keep enough CPU free to sample consecutive frames (<50ms apart) in the positive control.
+const CONCURRENCY = Number(get("concurrency", selfTest ? "2" : "4"));
+// Exact addresses keep the positive control to four pages. Bare component names
+// expand to all worlds and never equal the addresses reported by the sampler.
+const SURE_TO_MOVE = ["press/dialog", "press/menu", "press/toast", "press/list"];
 const only = (get("pages", "") || (selfTest ? SURE_TO_MOVE.join(",") : "")).split(",").filter(Boolean);
 
 /* Dealt by weight (shard.mjs), longest first, so no shard stacks up the heavy pages. */
@@ -239,8 +241,12 @@ async function checkPage(ctx, id, label) {
        like any trigger, so their triggers are pressed too. */
     const variants = pg.locator('main button[data-variants][aria-expanded="false"]');
     if (await variants.count()) {
+      // Lazy docs can shift the disclosure on a busy runner. Scroll and wait for
+      // stability before starting the short observation window around the click.
+      const button = variants.first();
+      await button.scrollIntoViewIfNeeded({ timeout: 5000 });
       const opening = pg.evaluate(() => window.__litt.watch(400));
-      await variants.first().click({ timeout: 2000 });
+      await button.click({ timeout: 5000 });
       report("after Variants", await opening);
       report("after Variants", await pg.evaluate(() => window.__litt.durations()));
       actions++;
@@ -292,7 +298,7 @@ console.log(`reduced motion: ${Math.round((performance.now() - started) / 1000)}
 if (selfTest) {
   // Only the frame sampler counts here: every page has instant transitions, so the duration check alone would always "see" motion.
   const moved = new Set(found.filter((f) => / moved through \d+ values$/.test(f.what)).map((f) => f.page));
-  const want = pages.filter((id) => SURE_TO_MOVE.includes(id));
+  const want = get("pages", "") ? pages : SURE_TO_MOVE;
   const blind = want.filter((id) => !moved.has(id));
   console.log(`reduced motion self-test: with motion allowed, motion was seen on ${moved.size} of ${pages.length} pages.`);
   if (blind.length) { console.log(`✗ no motion seen on ${blind.join(", ")}, where it is certain: the check has gone blind.`); process.exit(1); }

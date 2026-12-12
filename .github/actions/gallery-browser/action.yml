@@ -1,0 +1,49 @@
+name: Gallery browser
+description: Install headless Chromium and axe outside the gallery dependencies
+runs:
+  using: composite
+  steps:
+    # The browser and the system packages Playwright installs, per runner image (a new image may carry newer
+    # libraries, so it resolves them afresh) and Playwright version. Move the key's version with the one below.
+    - name: Playwright cache key
+      id: pw
+      shell: bash
+      run: echo "key=playwright-1.56.1-axe-4.10.3-shell-debs3-$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/cache@v5
+      with:
+        path: |
+          ${{ runner.temp }}/a11y
+          ~/.cache/ms-playwright
+          ~/playwright-debs
+        key: ${{ steps.pw.outputs.key }}
+
+    # Playwright and axe-core stay out of the gallery's package.json, so Vercel never installs them. The system
+    # packages Playwright lists are fetched into ~/playwright-debs with --download-only on a cold cache, and every job
+    # installs them from there with dpkg -i (apt-get install ./x.deb fetches from the mirror anyway whenever its lists
+    # carry the same version). Then every package is checked, and the mirror is used only if one is still missing.
+    - name: Install Playwright and axe-core
+      shell: bash
+      run: |
+        PW="$RUNNER_TEMP/a11y/node_modules/.bin/playwright"
+        if [[ ! -x "$PW" || ! -f "$RUNNER_TEMP/a11y/node_modules/axe-core/axe.min.js" ]]; then
+          npm install --prefer-offline --no-audit --no-fund --prefix "$RUNNER_TEMP/a11y" --no-save --no-package-lock playwright@1.56.1 axe-core@4.10.3
+        fi
+        PKGS=$("$PW" install-deps --dry-run chromium | sed -n 's/.*--no-install-recommends \([^"]*\)".*/\1/p')
+        test -n "$PKGS" || { echo "::error::could not read Playwright's package list"; exit 1; }
+        missing() { for p in $PKGS; do [ "$(dpkg-query -W -f='${Status}' "$p" 2> /dev/null)" = "install ok installed" ] || echo "$p"; done; }
+        if ! ls ~/playwright-debs/*.deb > /dev/null 2>&1 && [ -n "$(missing)" ]; then
+          mkdir -p ~/playwright-debs/partial
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends --download-only -o Dir::Cache::Archives="$HOME/playwright-debs/" $PKGS
+          sudo rm -rf ~/playwright-debs/partial ~/playwright-debs/lock
+          sudo chown -R "$USER" ~/playwright-debs
+        fi
+        # --auto-deconfigure: a cached .deb newer than the image's (libasound2-data over libasound2t64) may replace it in
+        # the same run. If dpkg still fails, what it left unconfigured counts as missing below and comes from the mirror.
+        if ls ~/playwright-debs/*.deb > /dev/null 2>&1; then
+          sudo dpkg -i --auto-deconfigure ~/playwright-debs/*.deb || echo "::warning::dpkg could not install every cached .deb"
+        fi
+        MISSING=$(missing)
+        if [ -n "$MISSING" ]; then echo "::warning::not in the cache, from the mirror: $(echo $MISSING)"; "$PW" install-deps chromium; fi
+        "$PW" install --only-shell chromium
