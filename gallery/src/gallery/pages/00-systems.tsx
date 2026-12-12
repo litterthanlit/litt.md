@@ -2,16 +2,18 @@
  * The landing page (litt.design/systems/, /): an open typographic statement whose inline "component" button shifts live
  * across all six worlds, followed by the Flat studies wall and the six world cover cards.
  *
- * - On load the button runs one pass through the six worlds and comes to rest on Flat (R13: calm at rest). Clicking the
- *   button or picking a world ends the pass at once (R4: the hand always wins).
- * - Under prefers-reduced-motion the pass never starts.
- * - Every tagline is laid out in one stacked cell, so the cell is as tall as the longest one and nothing below it moves
- *   as the world changes.
+ * - The slot in the headline holds a real part from a real world and rotates through LINEUP over and over. It holds
+ *   still under a hand or focus, behind the Pause button, off screen or in a hidden tab (R4, WCAG 2.2.2), and never
+ *   rotates under reduced motion, where "Next part" steps it by hand.
  * - The page runs the whole width with no sidebar (meta.wall).
  */
-import { Suspense, use, useCallback, useEffect, useState } from "react";
-import { MaterialProvider, useMotionDial } from "@/motion";
+import { Suspense, use, useEffect, useRef, useState, type ReactNode } from "react";
+import { motion } from "motion/react";
+import { MaterialProvider, useMotionDial, useTransition } from "@/motion";
 import { Button } from "@/components/button";
+import { Segmented } from "@/components/segmented";
+import { Slider } from "@/components/slider";
+import { Switch } from "@/components/switch";
 import { ArrowRightIcon } from "@/components/icons";
 import type { PageMeta } from "../kit";
 import { StudiesWall } from "../studies-wall";
@@ -22,8 +24,8 @@ import { scenesOf } from "../systems";
 
 export const meta: PageMeta = {
   id: "systems",
-  title: "One gallery, different component",
-  lede: "Six design systems over the same React components. Click the component to switch worlds.",
+  title: "Every part has a world view",
+  lede: "Six design systems over the same React components. The part in the headline is real: try it.",
   order: 0,
   wall: true,
   summary:
@@ -31,11 +33,30 @@ export const meta: PageMeta = {
   tiers: ["instant"],
 };
 
-/* Flat first and last, and no two neighbours alike: in light, Flat and Device are both a black key, so they never meet. */
-const HERO_ORDER: readonly Material[] = ["flat", "press", "plain", "device", "rack", "heat"];
-const HERO_WORLDS: readonly MaterialInfo[] = HERO_ORDER.map((id) => MATERIALS.find((m) => m.id === id)!);
-/* Six steps of 1.5s: the pass is back on Flat at 9s, which is also the length of the clip. */
-const CYCLE_MS = 1500;
+/* The slot's lineup: a different part in a different world each time, so the line shows both axes. A part repeats only
+   across worlds (Button in Press and Plain, Switch in Flat and Heat), which is the point. */
+type Specimen = { world: Material; part: string; Render: () => ReactNode };
+const LINEUP: readonly Specimen[] = [
+  { world: "flat", part: "Switch", Render: () => <Switch label={<span className="sr-only">Sample switch</span>} defaultChecked /> },
+  { world: "press", part: "Button", Render: () => <Button size="lg" variant="primary">Deploy</Button> },
+  { world: "plain", part: "Button", Render: () => <Button size="lg" variant="primary">Ship it</Button> },
+  {
+    world: "device",
+    part: "Segmented",
+    Render: () => (
+      <Segmented
+        legend="Sample range"
+        showLegend={false}
+        defaultValue="week"
+        options={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }, { value: "month", label: "Month" }]}
+      />
+    ),
+  },
+  { world: "rack", part: "Slider", Render: () => <Slider label={<span className="sr-only">Sample level</span>} defaultValue={64} className="w-48" /> },
+  { world: "heat", part: "Switch", Render: () => <Switch label={<span className="sr-only">Sample switch</span>} tone="accent" defaultChecked /> },
+];
+const worldOf = (id: Material) => MATERIALS.find((m) => m.id === id)!;
+const STEP_MS = 2400;
 
 const WORLD_TAB =
   "litt-target relative inline-flex items-center rounded-control text-small font-title select-none cursor-pointer " +
@@ -105,95 +126,95 @@ function Hero() {
   const dark = useDark();
   const { reduced } = useMotionDial();
   const [index, setIndex] = useState(0);
-  const [touched, setTouched] = useState(false);
-  const [announcement, setAnnouncement] = useState("");
+  const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [away, setAway] = useState(false);
+  const stage = useRef<HTMLSpanElement>(null);
 
-  const active = HERO_WORLDS[index]!;
-  const resetRadii = active.id === "press" || active.id === "device" ? " [--radius-control:4px] [--radius-surface:8px]" : "";
+  const spec = LINEUP[index]!;
+  const world = worldOf(spec.world);
+  const resetRadii = spec.world === "press" || spec.world === "device" ? " [--radius-control:4px] [--radius-surface:8px]" : "";
 
-  const pick = useCallback((nextIndex: number) => {
-    const wrapped = (nextIndex + HERO_WORLDS.length) % HERO_WORLDS.length;
-    setTouched(true);
-    setIndex(wrapped);
-    setAnnouncement(`Showing ${HERO_WORLDS[wrapped]!.name} world.`);
+  /* Rotation runs over and over, and stops for any reason a person could have: a hand on the part (held), the pause
+     button, the page out of view or in a hidden tab, and reduced motion. */
+  useEffect(() => {
+    if (reduced || paused || held || away) return;
+    const id = window.setTimeout(() => setIndex((i) => (i + 1) % LINEUP.length), STEP_MS);
+    return () => window.clearTimeout(id);
+  }, [reduced, paused, held, away, index]);
+
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    let offscreen = false;
+    const sync = () => setAway(offscreen || document.hidden);
+    const io = new IntersectionObserver(([e]) => { offscreen = !e!.isIntersecting; sync(); });
+    io.observe(el);
+    document.addEventListener("visibilitychange", sync);
+    return () => { io.disconnect(); document.removeEventListener("visibilitychange", sync); };
   }, []);
 
-  /* One pass: each step schedules the next, and the step that lands back on Flat schedules nothing. */
-  const [step, setStep] = useState(0);
-  useEffect(() => {
-    if (reduced || touched || step === HERO_WORLDS.length) return;
-    const id = window.setTimeout(() => {
-      setStep((n) => n + 1);
-      setIndex((i) => (i + 1) % HERO_WORLDS.length);
-    }, CYCLE_MS);
-    return () => window.clearTimeout(id);
-  }, [reduced, touched, step]);
+  /* Each part arrives, fading up from a little below, on the responsive tier (nothing under reduced motion).
+     Nothing leaves: the old part is simply gone, so the swap never doubles the line. */
+  const enter = useTransition("responsive");
+
+  const next = () => setIndex((i) => (i + 1) % LINEUP.length);
 
   return (
     <header data-arrive="head" className="mx-auto grid w-full max-w-184 gap-8 py-10 sm:py-20">
-      {/* The heading's name is the sentence; the button inside it keeps its own name for whoever reaches it. */}
-      <h1 id="page-systems" tabIndex={-1} aria-label="One gallery, different component" className="grid gap-2 text-display text-fg outline-none">
-        <span>One gallery,</span>
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-3">
-          <span>different</span>
+      <h1 id="page-systems" tabIndex={-1} aria-label="Every part has a world view." className="grid gap-2 text-display text-fg outline-none">
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <span>Every</span>
+          {/* The slot holds a real, working part, in a box of one height so the line under it never moves. A hand on
+              it holds the rotation still until it lets go. */}
           <span
-            {...lookAttributes({ accent: look.accent, material: active.id }, dark)}
-            className={"inline-flex items-center font-sans" + resetRadii}
+            ref={stage}
+            onPointerEnter={() => setHeld(true)}
+            onPointerLeave={() => setHeld(false)}
+            onFocus={() => setHeld(true)}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false); }}
+            {...lookAttributes({ accent: look.accent, material: spec.world }, dark)}
+            className={"inline-flex h-16 items-center font-sans text-body" + resetRadii}
           >
-            <MaterialProvider material={active.id}>
-              <Button
-                size="lg"
-                variant="primary"
-                onClick={() => pick(index + 1)}
-                aria-label={`component, in ${active.name}. Show the next world`}
-              >
-                component
-              </Button>
-            </MaterialProvider>
+            <motion.span
+              key={index}
+              className="inline-flex"
+              initial={reduced ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={enter}
+            >
+              <MaterialProvider material={spec.world}>
+                <spec.Render />
+              </MaterialProvider>
+            </motion.span>
           </span>
         </span>
+        <span>has a world view.</span>
       </h1>
 
-      <div className="grid gap-5">
-        <div className="grid max-w-[54ch] text-body text-fg-muted">
-          {HERO_WORLDS.map((w, i) => (
-            <p key={w.id} aria-hidden={i !== index} className={"[grid-area:1/1]" + (i === index ? "" : " invisible")}>
-              <span className="font-title text-fg">{w.name}</span> · {w.tagline}
+      <div className="grid gap-3">
+        {/* Every caption sits in one stacked cell, as tall as the longest, so the controls beside it never move. */}
+        <div className="grid max-w-[54ch] text-body text-fg-muted" aria-live={paused || reduced ? "polite" : "off"}>
+          {LINEUP.map((item, i) => (
+            <p key={i} aria-hidden={i !== index} className={"[grid-area:1/1]" + (i === index ? "" : " invisible")}>
+              <span className="font-title text-fg">{item.part}</span>, in {worldOf(item.world).name} · {worldOf(item.world).tagline}
             </p>
           ))}
         </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <div role="group" aria-label="Preview a world" className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {HERO_WORLDS.map((w, i) => {
-              const on = i === index;
-              return (
-                <button
-                  key={w.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => pick(i)}
-                  className={
-                    WORLD_TAB +
-                    (on ? " text-fg underline decoration-fg underline-offset-4" : " text-fg-muted hover:text-fg")
-                  }
-                >
-                  {w.name}
-                </button>
-              );
-            })}
-          </div>
-
-          <a href={routeHref(active.id)} className={OPEN_LINK}>
-            <span>Open {active.name}</span>
+        <div className="flex items-center gap-5">
+          {reduced ? (
+            <button type="button" onClick={next} className={WORLD_TAB + " text-fg-muted hover:text-fg"}>Next part</button>
+          ) : (
+            <button type="button" aria-pressed={paused} onClick={() => setPaused((v) => !v)} className={WORLD_TAB + " text-fg-muted hover:text-fg"}>
+              {paused ? "Play" : "Pause"}
+            </button>
+          )}
+          <a href={routeHref(world.id)} className={OPEN_LINK}>
+            <span>Open {world.name}</span>
             <ArrowRightIcon aria-hidden="true" />
           </a>
         </div>
       </div>
-
-      <span role="status" aria-live="polite" className="sr-only">
-        {announcement}
-      </span>
     </header>
   );
 }
