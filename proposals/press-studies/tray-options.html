@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Press Tray Options</title>
+<style>
+/* Press light tokens (tokens.css) plus five candidate treatments for what is sunken: the tray, the slot.
+   Today a sunken thing in light draws a dark 1px ring all round (rgba 0.18) and a shade from the top. In dark the
+   same ring is white at 7%, so it reads as a lit lip; in light it reads as a drawn grey outline. */
+:root {
+  --canvas: #ffffff; --well: #fcfbfa; --surface-1: #ffffff; --line: #e8e4e1;
+  --fg: #110f0d; --fg-muted: #6d6661; --block: #ffffff;
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --block-lift: 0 0.5px 1px rgba(17, 15, 13, 0.22), 0 0.5px 3px rgba(17, 15, 13, 0.16);
+  --data: #2d90e9; --data-soft: #9dbbe0;
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --canvas: #0a0908; --well: #11100f; --surface-1: #11100f; --line: #24211f; --fg: #f9f8f7; --fg-muted: #a8a09a; --block: #2a2725;
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --block-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0.5px 3px rgba(0, 0, 0, 0.55);
+  --data: #4fa3f0; --data-soft: #2c4a6b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --canvas: #0a0908; --well: #11100f; --surface-1: #11100f; --line: #24211f; --fg: #f9f8f7; --fg-muted: #a8a09a; --block: #2a2725;
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --block-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0.5px 3px rgba(0, 0, 0, 0.55);
+  --data: #4fa3f0; --data-soft: #2c4a6b; color-scheme: dark }
+
+/* The options, light. Each sets the tray, the slot and their shades. */
+/* Cool grey, lit from above, no ring; A to C step its strength down. */
+.opt { --tray-shade: inset 0 1.5px 3px rgba(20,24,32,0.16), inset 0 -1px 0 rgba(255,255,255,1);
+       --slot-shade: inset 0 1.5px 2.5px rgba(20,24,32,0.18), inset 0 -1px 0 rgba(255,255,255,1); --tray: #edf0f4; --slot: #e6eaf0 }
+.opt-b, .opt-d, .opt-e { --tray: #f2f4f7; --slot: #eef1f5; --tray-shade: inset 0 1px 2.5px rgba(20,24,32,0.11), inset 0 -1px 0 #fff;
+         --slot-shade: inset 0 1px 2px rgba(20,24,32,0.12), inset 0 -1px 0 #fff }
+.opt-c { --tray: #f6f7f9; --slot: #f3f5f8; --tray-shade: inset 0 1px 2px rgba(20,24,32,0.08), inset 0 -1px 0 #fff;
+         --slot-shade: inset 0 1px 1.5px rgba(20,24,32,0.09), inset 0 -1px 0 #fff }
+/* D: a tray only where there is a choice to make. The agents sit on the card; the bars are a chart, so no slots. */
+.opt-d .team, .opt-e .team { background: none; box-shadow: none; padding: 0 }
+.opt-d .bars, .opt-e .bars { align-items: end; box-shadow: inset 0 -1px 0 var(--line); padding-bottom: 1px }
+.opt-d .bar, .opt-e .bar { background: none; box-shadow: none; overflow: visible; display: flex; align-items: end; height: 100% }
+.opt-d .bar i, .opt-e .bar i { position: static; width: 100%; border-radius: 3px 3px 0 0 }
+/* E: no trays at all. The chosen segment is a raised block on the card; the rest are plain words. */
+.opt-e .seg { background: none; box-shadow: none; padding: 0; gap: 4px }
+/* Dark is the same in every option: today's values, which read fine. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .opt {
+  --tray: #070606; --tray-shade: inset 0 0 0 1px rgba(255,255,255,0.07), inset 0 1px 2px rgba(0,0,0,0.8);
+  --slot: #0b0a09; --slot-shade: inset 0 1px 2px rgba(0,0,0,0.9), inset 0 0 0 1px rgba(255,255,255,0.05), inset 0 -1px 0 rgba(255,255,255,0.07) } }
+:root[data-theme="dark"] .opt {
+  --tray: #070606; --tray-shade: inset 0 0 0 1px rgba(255,255,255,0.07), inset 0 1px 2px rgba(0,0,0,0.8);
+  --slot: #0b0a09; --slot-shade: inset 0 1px 2px rgba(0,0,0,0.9), inset 0 0 0 1px rgba(255,255,255,0.05), inset 0 -1px 0 rgba(255,255,255,0.07) }
+
+*, *::before, *::after { box-sizing: border-box }
+body { margin: 0; background: var(--canvas); color: var(--fg); font: 400 14px/22px var(--font); letter-spacing: -0.006em; -webkit-font-smoothing: antialiased;
+  padding: 48px max(16px, env(safe-area-inset-right)) 80px max(16px, env(safe-area-inset-left)) }
+main { max-width: 1160px; margin: 0 auto; display: grid; gap: 32px }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 24px }
+h1 { margin: 0; font-size: 18px; line-height: 28px; font-weight: 500; letter-spacing: -0.015em }
+.lede { margin: 4px 0 0; color: var(--fg-muted); max-width: 62ch }
+.key { height: 32px; padding: 0 12px; border: 0; border-radius: 4px; background: var(--block); box-shadow: var(--highlight), var(--block-lift); font: 500 13px var(--font); color: var(--fg); cursor: pointer }
+.key:active { transform: scale(0.98) }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)) }
+.opt { background: var(--surface-1); border-radius: 8px; box-shadow: var(--highlight), 0 0 0 1px var(--line); padding: 20px; display: grid; gap: 20px; align-content: start }
+.opt h2 { margin: 0; font-size: 14px; font-weight: 500 }
+.opt h2 span { color: var(--fg-muted); font-weight: 400 }
+.opt p { margin: 0; color: var(--fg-muted); font-size: 13px; line-height: 20px }
+.rec { font-size: 12px; font-weight: 600; color: var(--fg) }
+
+/* Sample 1: a segmented tray. */
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: 2px; border-radius: 6px; background: var(--tray); box-shadow: var(--tray-shade) }
+.seg span { height: 30px; display: grid; place-items: center; font-size: 13px; color: var(--fg-muted); border-radius: 4px }
+.seg span.on { background: var(--block); box-shadow: var(--highlight), var(--block-lift); color: var(--fg); font-weight: 500 }
+/* Sample 2: the agents' tray. */
+.team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 8px; background: var(--tray); box-shadow: var(--tray-shade) }
+.agent { display: grid; justify-items: center; gap: 6px; padding: 8px 4px; border-radius: 4px; font-size: 12px; font-weight: 500 }
+.agent.on { background: var(--block); box-shadow: var(--highlight), var(--block-lift) }
+.glyph { width: 44px; height: 44px; border-radius: 6px; background: var(--tray); box-shadow: var(--tray-shade); padding: 5px; display: grid; gap: 3px }
+.glyph i { display: block; background: var(--block); border-radius: 2px; box-shadow: var(--highlight), var(--block-lift) }
+.g-plan { grid-template-rows: repeat(3, 1fr) } .g-plan i:nth-child(1) { width: 100% } .g-plan i:nth-child(2) { width: 62% } .g-plan i:nth-child(3) { width: 82% }
+.g-res { place-items: center } .g-res i { width: 10px; height: 10px }
+.g-code { grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr 1fr; } .g-code i:nth-child(-n+0) {} .g-code .sp { grid-column: span 2 }
+.g-rev { grid-template-columns: repeat(3, 1fr) }
+/* Sample 3: usage slots. */
+.bars { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; height: 110px; align-items: stretch }
+.bar { position: relative; overflow: hidden; border-radius: 3px; background: var(--slot); box-shadow: var(--slot-shade) }
+.bar i { position: absolute; inset: auto 0 0 0; background: var(--data-soft); border-radius: 0 0 3px 3px }
+.bar.cur i { background: var(--data) }
+.foot { color: var(--fg-muted); font-size: 13px; max-width: 70ch }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>How much sunken, and where</h1>
+      <p class="lede">Cool grey at three strengths, then two ways of using fewer trays. Press&rsquo;s rule (R3) is that a choice sits in a tray and what fills sits in a slot; it never asks for a tray around everything. Dark is unchanged.</p>
+    </div>
+    <button class="key" type="button" id="theme">Dark</button>
+  </header>
+  <div class="grid" id="grid"></div>
+  <p class="foot">D is what the rules actually ask for: a usage chart&rsquo;s bars are data, not meters filling toward a limit, so they need no slot, and a row of agents only needs a tray if picking one is the point.</p>
+</main>
+<script>
+const opts = [
+  ["opt-a", "A", "Cool grey", "Last round's pick: a slate grey, lit from above, no ring."],
+  ["opt-b", "B", "Cool grey, lighter", "The same grey at about two thirds the strength. Still reads as sunken, much less grey."],
+  ["opt-c", "C", "Cool grey, faintest", "Nearly white; only the shade says it dips. Pretty, but on a phone in daylight it may vanish."],
+  ["opt-d", "D", "A tray only for a choice", "B's tray kept where you pick one of several (the segments, each agent's glyph). The agents sit on the card, and the bars are a chart, so they stand on a baseline, not in slots.", true],
+  ["opt-e", "E", "No trays", "Nothing sunken: the chosen segment is a raised block on the card. Breaks R3 (choices sit in a tray) and loses Press's depth."],
+];
+const glyphs = `
+  <span class="glyph g-plan"><i></i><i></i><i></i></span>`;
+const team = (on) => `<div class="team">
+  <div class="agent"><span class="glyph g-plan"><i></i><i></i><i></i></span>Planner</div>
+  <div class="agent on"><span class="glyph g-res"><i></i></span>Researcher</div>
+  <div class="agent"><span class="glyph g-code"><i></i><i class="sp"></i><i></i><i class="sp"></i><i class="sp"></i></span>Coder</div>
+  <div class="agent"><span class="glyph g-rev">${"<i></i>".repeat(9)}</span>Reviewer</div></div>`;
+const hs = [48, 60, 72, 62, 80, 34, 30, 74, 86, 90];
+const bars = `<div class="bars" aria-hidden="true">${hs.map((h, i) => `<span class="bar${i === 2 ? " cur" : ""}"><i style="height:${h}%"></i></span>`).join("")}</div>`;
+document.getElementById("grid").innerHTML = opts.map(([c, k, name, line, rec]) => `
+  <section class="opt ${c}" aria-label="Option ${k}, ${name}">
+    <h2>${k} <span>${name}</span></h2>
+    <div class="seg" aria-hidden="true"><span class="on">Wakatake</span><span>Ai</span><span>Sakura</span></div>
+    ${team()}
+    ${bars}
+    <p>${line}</p>${rec ? '<span class="rec">My pick</span>' : ""}
+  </section>`).join("");
+const t = document.getElementById("theme");
+const dark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+const paint = () => (t.textContent = dark() ? "Light" : "Dark");
+t.addEventListener("click", () => { document.documentElement.dataset.theme = dark() ? "light" : "dark"; paint(); });
+paint();
+</script>
+</body>
+</html>
