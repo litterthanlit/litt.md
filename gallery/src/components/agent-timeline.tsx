@@ -35,7 +35,7 @@ export type AgentTimelineStep = {
 export type AgentTimelineProps = {
   /** Run or task title, e.g. "Ship pricing card". */
   title?: string;
-  /** Optional quiet meta word on the right of the header, e.g. "4.6s" or "3 of 4". Defaults to step progress. */
+  /** Optional text on the right of the header, e.g. "4.6s". Defaults to the run status or "No steps" for an empty timeline. */
   meta?: string;
   /** Ordered list of steps in the run. */
   steps: AgentTimelineStep[];
@@ -75,7 +75,11 @@ export function AgentTimeline({
   const doneCount = steps.filter((s) => s.status === "done").length;
   const hasFailed = steps.some((s) => s.status === "failed");
   const allDone = steps.length > 0 && doneCount === steps.length;
-  const headerMeta = meta ?? (hasFailed ? "Stopped" : allDone ? "Done" : `${Math.min(steps.length, doneCount + 1)} of ${steps.length}`);
+  let status = "No steps";
+  if (hasFailed) status = "Stopped";
+  else if (allDone) status = "Done";
+  else if (steps.some((s) => s.status === "active")) status = "Running";
+  else if (steps.length > 0) status = "Pending";
 
   const toggle = (id: string) => {
     const next = activeOpen === id ? null : id;
@@ -96,11 +100,19 @@ export function AgentTimeline({
           </p>
           <span
             className={
-              "shrink-0 text-caption tabular-nums " +
+              "shrink-0 text-small tabular-nums " +
               (hasFailed ? "font-title text-danger" : allDone ? "font-title text-fg" : "font-normal text-fg-muted")
             }
           >
-            {headerMeta}
+            {meta ?? status}
+          </span>
+        </div>
+
+        <div className="grid min-w-0 gap-0.5">
+          <span className="text-caption font-normal text-fg-muted">Steps done</span>
+          <span className="text-figure tabular-nums text-fg">
+            {doneCount}
+            <span className="text-small font-normal text-fg-muted"> of {steps.length}</span>
           </span>
         </div>
 
@@ -127,7 +139,7 @@ export function AgentTimeline({
                     {timeLabel && (
                       <span
                         className={
-                          "text-caption tabular-nums " +
+                          "text-small tabular-nums " +
                           (step.status === "failed"
                             ? "font-title text-danger"
                             : step.status === "active"
@@ -211,7 +223,7 @@ export function AgentTimeline({
                         initial={reduced ? false : { opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0, transition: enter }}
                         exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
-                        className="mt-1.5 min-w-0 rounded-[calc(var(--radius-surface)-4px)] bg-block px-3 py-2 text-caption font-normal text-fg"
+                        className="mt-1.5 min-w-0 rounded-[calc(var(--radius-surface)-4px)] bg-block px-3 py-2 text-small font-normal text-fg"
                       >
                         {step.detail}
                       </motion.div>
