@@ -1,5 +1,5 @@
 /**
- * Projects: a studio's projects, as rows or cards, filtered by status. A block: a whole screen built from the litt
+ * Projects: a studio's projects, as rows or cards, filtered by status. A block: a whole screen built from the matter
  * parts, to copy and make your own. Swap the sample projects at the top for yours (the Project shape is the list's);
  * the toolbar, the views and the empty states stay.
  *
@@ -28,7 +28,7 @@ const PROJECTS: Project[] = [
   { id: "atlas", name: "Atlas portfolio", client: "Ines Ortega", deploy: "Preview ready", status: "review", updated: "2026-10-18", description: "A photographer's portfolio on a tight grid.", tags: ["Site"], cover: "type" },
   { id: "lumen", name: "Lumen docs", client: "Marlow Labs", deploy: "Preview ready", status: "review", updated: "2026-10-15", description: "Docs with search and versioned pages.", tags: ["Docs"], cover: "system" },
   { id: "kassa", name: "Kassa pitch deck", client: "Kassa", deploy: "No deploy yet", status: "draft", updated: "2025-09-12", description: "A seed deck, and the motion for its demo.", tags: ["Deck", "Motion"], cover: "motion" },
-  { id: "template", name: "Case study template", client: "Litt Templates", deploy: "No deploy yet", status: "draft", updated: "2026-10-02", description: "A template for long case studies.", tags: ["Template"], cover: "template" },
+  { id: "template", name: "Case study template", client: "Matter Templates", deploy: "No deploy yet", status: "draft", updated: "2026-10-02", description: "A template for long case studies.", tags: ["Template"], cover: "template" },
 ];
 
 const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];

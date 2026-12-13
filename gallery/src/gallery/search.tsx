@@ -1,5 +1,5 @@
 /**
- * Search: ⌘K, or the Search button in the header and on the overview, opens litt's own Command menu over every page
+ * Search: ⌘K, or the Search button in the header and on the overview, opens Matter UI's own Command menu over every page
  * of the gallery and a few of the Customize choices.
  *
  * - One menu for the whole gallery, owned here and mounted by the shell. Its code (search-menu.tsx) loads the first

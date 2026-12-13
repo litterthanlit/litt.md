@@ -50,13 +50,13 @@ export const docs: PageDocs = {
 };
 
 function SubscribeDemo() {
-  return <SubscribePill placeholder="nick@litt.design" actionLabel="Join" confirmedLabel="You're on the list" />;
+  return <SubscribePill placeholder="nick@matterui.dev" actionLabel="Join" confirmedLabel="You're on the list" />;
 }
 
 /** Self-running tile: silently rehearses idle -> filled -> confirmed check until a hand arrives. */
 const RUN_STEPS: { step: "idle" | "typing" | "done"; email?: string }[] = [
-  { step: "typing", email: "nick@litt.design" },
-  { step: "done", email: "nick@litt.design" },
+  { step: "typing", email: "nick@matterui.dev" },
+  { step: "done", email: "nick@matterui.dev" },
   { step: "idle" },
 ];
 
@@ -65,7 +65,7 @@ function SubscribeTile() {
   const run = useSelfRun((n) => setStepIdx((n + 1) % RUN_STEPS.length), { every: 2100, first: 1100 });
   return (
     <div ref={run.ref} className="grid w-full justify-items-center">
-      <SubscribePill placeholder="nick@litt.design" actionLabel="Join" confirmedLabel="You're on the list" rehearse={RUN_STEPS[stepIdx]} />
+      <SubscribePill placeholder="nick@matterui.dev" actionLabel="Join" confirmedLabel="You're on the list" rehearse={RUN_STEPS[stepIdx]} />
     </div>
   );
 }

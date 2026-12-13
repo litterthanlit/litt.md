@@ -24,7 +24,7 @@ import type { ButtonBodyProps, ButtonVariant } from "@/components/button";
 import { useSound } from "@/motion/sound";
 
 const base =
-  "litt-target group relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none font-title " +
+  "matter-target group relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none font-title " +
   "cursor-pointer [-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed data-loading:cursor-wait " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
@@ -106,14 +106,14 @@ export function ButtonDeviceBody({ variant, iconOnly, sizeClass, shapeClass, blo
         data-part={ghost ? undefined : "key"}
         className={
           "pointer-events-none absolute inset-0 bg-(--key) shadow-(--key-edge) " + round + " " +
-          "transition-[background-color,translate] duration-(--dur-instant) ease-litt " +
+          "transition-[background-color,translate] duration-(--dur-instant) ease-matter " +
           (ghost ? "" : down + " ") +
           "forced-colors:border"
         }
       />
       <span
         className={
-          "relative inline-flex items-center justify-center gap-control transition-[translate] duration-(--dur-instant) ease-litt " +
+          "relative inline-flex items-center justify-center gap-control transition-[translate] duration-(--dur-instant) ease-matter " +
           (ghost ? downHalf : down)
         }
       >

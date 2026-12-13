@@ -137,7 +137,7 @@ export function HoverCardTrigger({ children }: HoverCardTriggerProps) {
 
 const WIDTH = { sm: "w-64", md: "w-80" } as const;
 /** What a card must not be glass over: any glass surface, and any popover. */
-const FLOATING = ".litt-glass, [data-popover-surface]";
+const FLOATING = ".matter-glass, [data-popover-surface]";
 
 /** Flat: the glass becomes a solid surface-1 card with the float shadow and no hairline. */
 const FLAT_PANEL =
@@ -263,7 +263,7 @@ function Surface({
           "relative z-50 max-w-(--radix-popover-content-available-width) rounded-surface outline-none " +
           "origin-(--radix-popover-content-transform-origin) data-[state=closed]:pointer-events-none " +
           WIDTH[size] +
-          (flat ? " bg-surface-2 shadow-float in-[[data-material=flat]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)]" : " litt-glass " + FLAT_PANEL)
+          (flat ? " bg-surface-2 shadow-float in-[[data-material=flat]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)]" : " matter-glass " + FLAT_PANEL)
         }
         initial={{ opacity: 0, scale: om.grow }}
         animate={{ opacity: placed ? 1 : 0, scale: placed ? 1 : om.grow, transition: enter }}

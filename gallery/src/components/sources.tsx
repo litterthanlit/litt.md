@@ -246,7 +246,7 @@ export function Sources({ sources, children }: SourcesProps) {
 /** The flat 16px chip with the number, shared by the mark and the row's lead so they read as one thing. Rest or lit, never both. */
 const CHIP =
   "inline-flex h-4 min-w-4 items-center justify-center rounded-control px-1 text-caption font-normal leading-none tabular-nums " +
-  "transition-colors duration-(--dur-instant) ease-litt forced-colors:border forced-colors:border-[CanvasText]";
+  "transition-colors duration-(--dur-instant) ease-matter forced-colors:border forced-colors:border-[CanvasText]";
 const CHIP_REST = "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] text-fg-muted in-[[data-material=flat]]:bg-surface-1";
 const CHIP_LIT = "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] text-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
 const chip = (lit: boolean) => CHIP + " " + (lit ? CHIP_LIT : CHIP_REST);
@@ -302,11 +302,11 @@ export function Citation({ source, quote, className = "" }: CitationProps) {
   const ctx = useContext(SourcesContext);
   const parsed = ctx?.byId.get(source);
   if (!ctx) {
-    warnOnce("outside:" + source, `litt: <Citation source="${source}"> sits outside a Sources and draws nothing.`);
+    warnOnce("outside:" + source, `matter: <Citation source="${source}"> sits outside a Sources and draws nothing.`);
     return null;
   }
   if (!parsed) {
-    warnOnce("unknown:" + source, `litt: <Citation source="${source}"> names no source in its Sources and draws nothing.`);
+    warnOnce("unknown:" + source, `matter: <Citation source="${source}"> names no source in its Sources and draws nothing.`);
     return null;
   }
   return <Mark source={parsed} quote={quote} store={ctx.store} className={className} />;
@@ -436,7 +436,7 @@ export function SourceList({ sources, label = "Sources", hideLabel = false, clas
   const labelId = useId();
   const own = useMemo(() => (sources ? parseSources(sources) : null), [sources]);
   if (!ctx) {
-    warnOnce("list-outside", "litt: <SourceList> sits outside a Sources and draws nothing.");
+    warnOnce("list-outside", "matter: <SourceList> sits outside a Sources and draws nothing.");
     return null;
   }
   const rows = own ?? ctx.list;
@@ -445,7 +445,7 @@ export function SourceList({ sources, label = "Sources", hideLabel = false, clas
   return (
     <div
       className={
-        "litt-paper grid min-w-0 font-sans whitespace-normal in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:p-2 " +
+        "matter-paper grid min-w-0 font-sans whitespace-normal in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:p-2 " +
         "in-[[data-material=flat]]:forced-colors:border " +
         className
       }
@@ -468,7 +468,7 @@ export function SourceList({ sources, label = "Sources", hideLabel = false, clas
 const ROW =
   "-ms-2 grid min-h-11 grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 rounded-control px-2 py-1 text-start " +
   "in-[[data-material=flat]]:ms-0 in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] " +
-  "transition-colors duration-(--dur-instant) ease-litt";
+  "transition-colors duration-(--dur-instant) ease-matter";
 const ROW_LINK =
   "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [-webkit-tap-highlight-color:transparent]";

@@ -1,5 +1,5 @@
 /**
- * Product: one product's page, for a store. A block: a whole page built from the litt parts, to copy and make your
+ * Product: one product's page, for a store. A block: a whole page built from the Matter UI parts, to copy and make your
  * own. Swap the product at the top for yours (or for one the shopify item's toProduct maps from your store); the
  * layout stays.
  *
@@ -66,10 +66,10 @@ const RED_SUN: Scene = { sky: "sienna", glow: "mistyrose", ground: "linen", core
 
 /** The frames: the product's own colors, from your store (Shopify gives a swatch's color as hex). */
 const FRAMES = [
-  { value: "Black", color: "#1f1d1b" }, // litt-allow: user data, a frame's color
-  { value: "Natural oak", color: "#c9a57d" }, // litt-allow: user data
-  { value: "Walnut", color: "#5e3d2b" }, // litt-allow: user data
-  { value: "White", color: "#f1eee8" }, // litt-allow: user data
+  { value: "Black", color: "#1f1d1b" }, // matter-allow: user data, a frame's color
+  { value: "Natural oak", color: "#c9a57d" }, // matter-allow: user data
+  { value: "Walnut", color: "#5e3d2b" }, // matter-allow: user data
+  { value: "White", color: "#f1eee8" }, // matter-allow: user data
 ];
 const SIZES = [
   { value: "A3", price: 100 },

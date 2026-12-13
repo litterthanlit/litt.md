@@ -16,7 +16,7 @@ function changedFiles(base) {
   }
 }
 
-const docs = /^(README\.md$|LICENSE$|proposals\/|evals\/|skills\/litt-md\/taste\/)/;
+const docs = /^(README\.md$|LICENSE$|proposals\/|evals\/|skills\/matter-ui\/taste\/)/;
 const part = /^gallery\/src\/(?:(?:components|blocks)|worlds\/[^/]+|gallery\/pages)\/[^/]+\.tsx?$/;
 const metadata = /^gallery\/(CHANGELOG\.md|registry\.lock\.json)$/;
 const full = { mode: "full" };
@@ -107,7 +107,7 @@ if (process.argv[2] === "--self-test") {
   const local = "gallery/src/components/checkpoint-rewind.tsx";
   assert.equal(await plan(pr, [local], true), full);
   for (const shared of ["gallery/src/app.css", "gallery/src/gallery/route.ts", "gallery/package-lock.json",
-    "skills/litt-md/assets/tokens.css", "gallery/scripts/a11y.mjs", ".github/workflows/gallery.yml",
+    "skills/matter-ui/assets/tokens.css", "gallery/scripts/a11y.mjs", ".github/workflows/gallery.yml",
     "gallery/src/components/deleted-file.tsx", "gallery/vite.config.ts"]) {
     assert.equal(await plan(pr, [local, shared]), full, shared);
   }

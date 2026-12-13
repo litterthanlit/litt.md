@@ -1,7 +1,7 @@
 /**
  * File drop, the Flat body (proposals/worlds.md, Bodies; material.md, 7): ground, then paper, then part.
  *
- * - The area is a sheet of paper on the grey ground (--surface-1, marked litt-paper and data-part="paper", 16px
+ * - The area is a sheet of paper on the grey ground (--surface-1, marked matter-paper and data-part="paper", 16px
  *   corners), with no edge and nothing cast, as every Flat card is. On it, centred: an ink circle holding the up arrow,
  *   the words in ink at the title weight, the hint in grey under them, and the choose pill. Inside paper the pill is
  *   the grey bubble (--block), so it reads as the one thing to press.
@@ -29,7 +29,7 @@ export function FileDropFlatBody({ area, words, hint, hintId, dragging, disabled
       data-body="flat"
       data-part="paper"
       className={
-        "litt-paper grid justify-items-center gap-4 rounded-surface p-6 text-center forced-colors:border sm:p-8 " +
+        "matter-paper grid justify-items-center gap-4 rounded-surface p-6 text-center forced-colors:border sm:p-8 " +
         (disabled ? "cursor-not-allowed bg-surface-2" : "cursor-pointer bg-surface-1") +
         (dragging ? " outline-2 -outline-offset-2 outline-solid outline-fg forced-colors:outline-[Highlight]" : "")
       }

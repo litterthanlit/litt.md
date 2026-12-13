@@ -34,8 +34,8 @@
  *   when onCancel is given; CommandMenu always gives it. The field keeps the focus, as it
  *   is the first thing in the dialog that takes it, because typing is the point. Both
  *   signals come from useDevice, so <DeviceProvider mode="phone"> previews them.
- * - Device: under data-material="device" the search and the results set in the mono (font-field) and the group labels are engraved (litt-legend).
- * - Plain: the panel is the page inside its line (litt-glass). The search has one 1px --line-control rule under the words, drawn
+ * - Device: under data-material="device" the search and the results set in the mono (font-field) and the group labels are engraved (matter-legend).
+ * - Plain: the panel is the page inside its line (matter-glass). The search has one 1px --line-control rule under the words, drawn
  *   as a background so the text never moves. Rows are grey words; the row under the keys is --fg with four corner brackets
  *   round its label, and the glide's wash and ring are removed. The footer keeps a 1px --line top rule.
  */
@@ -133,8 +133,8 @@ export type CommandPanelProps = {
 };
 
 const DEVICE_CAP_KEY =
-  "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key bg-block text-caption font-title text-fg shadow-(--key-lift) select-none " +
-  "transition-[transform,box-shadow] duration-(--dur-instant) ease-litt " +
+  "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key bg-block text-caption font-title text-fg shadow-(--key-lift) select-none " +
+  "transition-[transform,box-shadow] duration-(--dur-instant) ease-matter " +
   "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
@@ -257,7 +257,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
               <button
                 type="button"
                 onClick={onCancel}
-                className="litt-target relative inline-flex h-control-sm shrink-0 cursor-pointer items-center rounded-control px-2 text-small font-title text-fg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md"
+                className="matter-target relative inline-flex h-control-sm shrink-0 cursor-pointer items-center rounded-control px-2 text-small font-title text-fg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md"
               >
                 Cancel
               </button>
@@ -293,7 +293,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
                 id={`${uid}-g-${s.id}`}
                 className={
                   "flex h-control-sm items-center justify-between gap-2 px-3 text-caption text-fg-subtle " +
-                  (isDevice ? "font-title" : "litt-legend")
+                  (isDevice ? "font-title" : "matter-legend")
                 }
               >
                 <span className="truncate">{s.heading}</span>
@@ -314,7 +314,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
                     onSelect(r);
                   }}
                   className={
-                    "group/opt relative flex h-control-md scroll-mt-8 scroll-mb-1 cursor-pointer items-center gap-3 px-3 text-small transition-colors duration-(--dur-instant) ease-litt aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText] " +
+                    "group/opt relative flex h-control-md scroll-mt-8 scroll-mb-1 cursor-pointer items-center gap-3 px-3 text-small transition-colors duration-(--dur-instant) ease-matter aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText] " +
                     (isDevice
                       ? "rounded-surface in-[[data-material=device]]:rounded-key text-fg data-[active]:text-select-ink"
                       : "rounded-control font-field in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg")
@@ -549,7 +549,7 @@ function Body({
               material === "device"
                 ? "pointer-events-auto flex w-full max-w-140 origin-top flex-col overflow-hidden rounded-surface border border-line bg-cut text-fg shadow-modal outline-none forced-colors:border " +
                   (compact ? "max-h-full [--cmd-list-max:none]" : "")
-                : "litt-glass pointer-events-auto w-full max-w-140 origin-top rounded-surface outline-none [--glass-shadow:var(--shadow-modal)] " +
+                : "matter-glass pointer-events-auto w-full max-w-140 origin-top rounded-surface outline-none [--glass-shadow:var(--shadow-modal)] " +
                   FLAT_PANEL +
                   (compact ? " flex max-h-full flex-col [--cmd-list-max:none]" : "")
             }

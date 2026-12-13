@@ -237,7 +237,7 @@ function Mark({ status, pop, className }: { status: RunStatus; pop: boolean; cla
   useLayoutEffect(() => () => landing.current?.stop(), []);
   const look = STATUS[status];
   return (
-    <span ref={ref} aria-hidden="true" className={"flex h-5 items-center transition-colors duration-(--dur-instant) ease-litt " + look.markTone + className}>
+    <span ref={ref} aria-hidden="true" className={"flex h-5 items-center transition-colors duration-(--dur-instant) ease-matter " + look.markTone + className}>
       <StatusIcon status={look.mark} />
     </span>
   );
@@ -247,7 +247,7 @@ function Mark({ status, pop, className }: { status: RunStatus; pop: boolean; cla
 const ROW =
   "relative z-1 grid h-14 w-full cursor-pointer grid-cols-[1rem_minmax(0,1fr)] content-center items-start gap-x-3 rounded-control px-3 " +
   "text-left no-underline select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-litt pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
+  "transition-colors duration-(--dur-instant) ease-matter pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "group-data-coarse/runs:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
@@ -256,7 +256,7 @@ const ROW =
 const ROOM = "pr-10 pointer-coarse:pr-13 group-data-coarse/runs:pr-13";
 
 const VERB_SLOT =
-  "absolute top-1/2 right-1 z-2 -translate-y-1/2 opacity-0 transition-opacity duration-(--dur-instant) ease-litt " +
+  "absolute top-1/2 right-1 z-2 -translate-y-1/2 opacity-0 transition-opacity duration-(--dur-instant) ease-matter " +
   "group-hover/run:opacity-100 group-focus-within/run:opacity-100 pointer-coarse:opacity-100 group-data-coarse/runs:opacity-100";
 
 /** Motion's own instant transition, which it uses under reduced motion: the layout jumps and nothing moves. */
@@ -454,7 +454,7 @@ export function RunList({
                     transition={rowMove}
                     initial={byHand ? { opacity: 0 } : false}
                     animate={{ opacity: 1, transition: enter }}
-                    className="flex h-8 items-center px-3 text-caption text-fg-subtle litt-legend"
+                    className="flex h-8 items-center px-3 text-caption text-fg-subtle matter-legend"
                   >
                     {group.heading}
                   </motion.p>
@@ -478,7 +478,7 @@ export function RunList({
                       <>
                         <Mark status={run.status} pop={arrived.has(run)} className={lit} />
                         <span className="grid min-w-0">
-                          <span className={"truncate text-small font-title transition-colors duration-(--dur-instant) ease-litt " + look.titleTone + lit}>
+                          <span className={"truncate text-small font-title transition-colors duration-(--dur-instant) ease-matter " + look.titleTone + lit}>
                             {run.title}
                           </span>
                           <span className={"flex min-w-0 items-baseline gap-3 text-caption font-normal text-fg-subtle" + lit}>

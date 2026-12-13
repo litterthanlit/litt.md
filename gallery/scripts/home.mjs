@@ -79,6 +79,10 @@ const dialogs = (pg) => pg.locator("[role=dialog]").count();
 {
   const { ctx, pg, errors } = await open("systems");
   check((await pg.locator("header").getByRole("button", { name: "Customize" }).count()) === 0, "the header offers no Customize");
+  const wordmark = pg.getByRole("link", { name: "Matter UI home" }).locator(".matter-wordmark");
+  check(await wordmark.isVisible() && (await wordmark.innerText()) === "Matter UI", "the home link shows the Matter UI wordmark");
+  const mark = await pg.evaluate(() => document.querySelector('link[rel="icon"]')?.href);
+  check(mark?.endsWith("/matter-ui-mark.svg") && (await pg.request.get(mark)).ok(), "the Matter UI favicon is served");
   check((await deck(pg).count()) === 0, "the home page has no deck");
   for (const e of errors) problems.push(`strict: ${e}`);
   await ctx.close();
@@ -86,7 +90,7 @@ const dialogs = (pg) => pg.locator("[role=dialog]").count();
 {
   /* A look once saved, or a link's, changes nothing: the gallery is Flat in its own accent, and nothing is written. */
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await ctx.addInitScript(() => localStorage.setItem("litt-gallery:customize", JSON.stringify({ accent: "pink", material: "press", fun: true, radius: 0 })));
+  await ctx.addInitScript(() => localStorage.setItem("matter-gallery:customize", JSON.stringify({ accent: "pink", material: "press", fun: true, radius: 0 })));
   const pg = await ctx.newPage();
   const errors = [];
   pg.on("pageerror", (e) => errors.push(e.message));
@@ -109,6 +113,8 @@ const dialogs = (pg) => pg.locator("[role=dialog]").count();
 /* ---------- a hovered Select's placeholder keeps 4.5:1 (R3, --block-hover) ---------- */
 for (const look of ["press", "flat"]) {
   const { ctx, pg, errors } = await open(`${look}/select`);
+  // A lazy world page can finish loading after network idle. Wait before checking its collapsed variants.
+  await pg.locator("main button[data-variants]").first().waitFor();
   await openVariants(pg); // the placeholder's stage is a variant now, under the page's Variants (plans/024 phase 0)
   const trigger = pg.locator("main").getByRole("combobox").filter({ hasText: "Choose a region" }).first();
   await trigger.hover();

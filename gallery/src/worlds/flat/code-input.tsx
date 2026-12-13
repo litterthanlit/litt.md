@@ -36,7 +36,7 @@ export function CodeInputFlatBody({ length, code, at, focused, disabled, error }
             key={i}
             className={
               "relative grid aspect-5/6 min-w-9 place-items-center overflow-hidden rounded-surface text-figure-lg tabular-nums " +
-              "transition-[box-shadow,color] duration-(--dur-instant) ease-litt forced-colors:border " +
+              "transition-[box-shadow,color] duration-(--dur-instant) ease-matter forced-colors:border " +
               /* Forced colors drop the ring (a box-shadow), so the current cell takes an outline there. */
               (current ? "shadow-[inset_0_0_0_2px_var(--fg)] forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight] " : "") +
               (disabled ? "bg-surface-3 text-fg-disabled" : error ? "bg-cut text-danger" : "bg-cut text-fg")

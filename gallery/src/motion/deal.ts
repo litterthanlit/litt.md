@@ -27,7 +27,7 @@
  *   Flat    things come from where you touched them: a set deals out of what opened it, an overlay grows out of its
  *           opener from 0.9, and both go back into it.
  *   Press   things have weight: a set settles into place from half of --travel above, one after another, on the
- *           expressive spring, and an overlay rises and settles from --press-scale, as litt always has. Nothing flies.
+ *           expressive spring, and an overlay rises and settles from --press-scale, as matter always has. Nothing flies.
  *   Device  things are mechanisms: a set switches on in place in three short steps on the instant tier, one after
  *           another like segments lighting, and an overlay switches on and off with no growth and no slide.
  *   Plain   nothing moves: a set and an overlay are there at once, as reduced motion has it (useMotionDial is held
@@ -78,7 +78,7 @@ export type DealMotion = {
   material: Material;
 };
 
-/** litt's materials, each with its own motion language. */
+/** Matter UI's materials, each with its own motion language. */
 export type Material = "press" | "flat" | "device" | "plain" | "rack" | "heat";
 
 const readMaterial = (): Material => {
@@ -187,7 +187,7 @@ const center = (r: Box) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }
 const dist = (a: Box, b: Box) => Math.hypot(center(a).x - center(b).x, center(a).y - center(b).y);
 
 /* The animations a deal or a gather runs, named so a gather can stop a deal's without touching anyone else's. */
-const ID = "litt-deal";
+const ID = "matter-deal";
 const ours = (el: Element) => el.getAnimations().filter((a) => a.id === ID);
 const done = (anims: Animation[]) =>
   Promise.all(anims.map((a) => a.finished)).then(
@@ -398,7 +398,7 @@ export function gather(
 
 /** The scale an overlay grows from when it comes out of its trigger, under Flat. */
 export const GROW = 0.9;
-/* Press grows from --press-scale, as litt's overlays always have. */
+/* Press grows from --press-scale, as Matter UI's overlays always have. */
 const PRESS_GROW = 0.98;
 
 /** How an overlay (a menu, a popover, a dialog) enters and leaves under the current material. */

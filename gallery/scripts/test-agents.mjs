@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Agent test for litt.md: gives Claude a fresh app and a task, then grades the result with litt's own checks.
+ * Agent test for Matter UI: gives Claude a fresh app and a task, then grades the result with Matter UI's own checks.
  * It proves the skill and the registry work together: that Claude, asked for real UI in a real project, loads
- * the litt-md skill, installs litt's components instead of hand-making copies, stays on litt's tokens and
+ * the matter-ui skill, installs Matter UI's components instead of hand-making copies, stays on Matter UI's tokens and
  * motion tiers, and ships a page that builds, loads and looks right.
  *
  *   node gallery/scripts/test-agents.mjs [--tasks a,b] [--app vite|next] [--model sonnet] [--runs 1]
@@ -15,10 +15,10 @@
  *   --runs       how many times to run each task, one after the other (default 1; agents vary)
  *   --registry   where the agent installs from. A built registry directory (default gallery/public/r): it is
  *                copied into the run folder, served on localhost, and the host's components.json gets
- *                "registries": { "@litt": "http://localhost:<port>/r/{name}.json" } (everything else in it is
- *                kept). Or a deployed registry URL such as https://littmd.vercel.app/r: nothing is served and
+ *                "registries": { "@matter": "http://localhost:<port>/r/{name}.json" } (everything else in it is
+ *                kept). Or a deployed registry URL such as https://matterui.dev/r: nothing is served and
  *                components.json is left alone, which is what a stranger's project looks like.
- *   --no-skill   the baseline arm: the same task without the litt-md plugin, to see what the skill changes.
+ *   --no-skill   the baseline arm: the same task without the matter-ui plugin, to see what the skill changes.
  *                The skill check is skipped; the rest still run.
  *   --no-self-shots  do not let the agent take its own screenshots. By default it may run agent-shot.mjs after a
  *                build (the build workflow's self-critique step); runs before 15 October 2026 could not, so use
@@ -27,20 +27,20 @@
  *                An optional model follows (default opus, so the judge is not the model it grades). Without it
  *                `look` is skipped.
  *   --max-budget-usd  cap on one agent run, over the task's own max_budget_usd
- *   --work       the root of the host template cache (default <os tmpdir>/litt-registry-test, shared with
+ *   --work       the root of the host template cache (default <os tmpdir>/matter-registry-test, shared with
  *                test-registry.mjs, so the templates are built once)
- *   --out        where run folders go (default <os tmpdir>/litt-agent-test)
+ *   --out        where run folders go (default <os tmpdir>/matter-agent-test)
  *   --keep       keep each run's app/node_modules (it is removed otherwise; everything else is always kept)
- *   --report     prepend a section for this run to a markdown report ("litt agent test: findings, newest first")
+ *   --report     prepend a section for this run to a markdown report ("matter agent test: findings, newest first")
  *   --json       write everything about the run (checks, files, cost, versions) to this file
- *   --fake-agent run `node <script> <task>` in the host dir instead of Claude, with env LITT_AGENT_PROMPT,
- *                LITT_AGENT_REGISTRY (the registry base URL) and LITT_AGENT_LITT (@litt in local mode, else the
+ *   --fake-agent run `node <script> <task>` in the host dir instead of Claude, with env MATTER_AGENT_PROMPT,
+ *                MATTER_AGENT_REGISTRY (the registry base URL) and MATTER_AGENT_MATTER (@matter in local mode, else the
  *                base URL). Its stdout is read as Claude's stream-json, and the environment passes through (for
- *                evals/agents/fake-agent.mjs, LITT_FAKE_BAD=1 asks for the bad variant). This is how the harness
+ *                evals/agents/fake-agent.mjs, MATTER_FAKE_BAD=1 asks for the bad variant). This is how the harness
  *                is tested for free.
  *
- * Environment: LITT_AGENT_TASKS_DIR (another tasks folder), LITT_AGENT_GRADER (another grader module),
- * LITT_AGENT_CLAUDE (another claude binary). Intended for testing the harness itself.
+ * Environment: MATTER_AGENT_TASKS_DIR (another tasks folder), MATTER_AGENT_GRADER (another grader module),
+ * MATTER_AGENT_CLAUDE (another claude binary). Intended for testing the harness itself.
  *
  * Each run, in <out>/run-<time>/<task>-<app>-<n>/:
  *   app/               a copy of the cached host template (Vite 8 or Next 16, Tailwind 4, shadcn init), cwd of the agent
@@ -86,7 +86,7 @@ import { launchChromium } from "./test-registry.smoke.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const galleryDir = path.resolve(here, "..");
 const repoDir = path.resolve(galleryDir, "..");
-const PROD_ORIGIN = "https://littmd.vercel.app";
+const PROD_ORIGIN = "https://matterui.dev";
 const DEFAULT_CHECKS = ["skill", "registry", "composed", "tokens", "motion", "tsc", "build", "page", "look"];
 
 const NONINTERACTIVE = "You are running non-interactively. Nobody can answer questions, so make reasonable assumptions and finish the task in this project.";
@@ -128,7 +128,7 @@ const defaultAllowedTools = (selfShots = true) => [
   "Bash(npx tsc:*)",
   "Bash(ls:*)",
   "Bash(cat:*)",
-  `Bash(node ${repoDir}/skills/litt-md/scripts/check.mjs:*)`,
+  `Bash(node ${repoDir}/skills/matter-ui/scripts/check.mjs:*)`,
   ...(selfShots ? [`Bash(node ${agentShot()}:*)`] : []),
 ];
 
@@ -185,8 +185,8 @@ function parseArgs(argv) {
   if (!Number.isInteger(o.runs) || o.runs < 1) throw new Error("--runs must be a whole number of 1 or more");
   if (o.maxBudget !== null && !(o.maxBudget > 0)) throw new Error("--max-budget-usd must be a number above 0");
   if (o.fakeAgent && !fs.existsSync(o.fakeAgent)) throw new Error(`--fake-agent ${o.fakeAgent}: no such file`);
-  o.work ??= path.join(os.tmpdir(), "litt-registry-test");
-  o.out ??= path.join(os.tmpdir(), "litt-agent-test");
+  o.work ??= path.join(os.tmpdir(), "matter-registry-test");
+  o.out ??= path.join(os.tmpdir(), "matter-agent-test");
   return o;
 }
 
@@ -426,9 +426,9 @@ async function runAgentProcess(o, spec) {
   if (fake) {
     cmd = process.execPath;
     args = [fake.script, fake.task];
-    env = { ...BASE_ENV, LITT_AGENT_PROMPT: prompt, LITT_AGENT_REGISTRY: fake.registryBase, LITT_AGENT_LITT: fake.litt };
+    env = { ...BASE_ENV, MATTER_AGENT_PROMPT: prompt, MATTER_AGENT_REGISTRY: fake.registryBase, MATTER_AGENT_MATTER: fake.matter };
   } else {
-    cmd = process.env.LITT_AGENT_CLAUDE || "claude";
+    cmd = process.env.MATTER_AGENT_CLAUDE || "claude";
     args = [
       "-p",
       prompt,
@@ -515,7 +515,7 @@ function refusedByClaude(t) {
 /* ------------------------------------------------------------------ tasks (C1) */
 
 function loadTasks(opts) {
-  const dir = process.env.LITT_AGENT_TASKS_DIR ? path.resolve(process.env.LITT_AGENT_TASKS_DIR) : path.join(repoDir, "evals", "agents");
+  const dir = process.env.MATTER_AGENT_TASKS_DIR ? path.resolve(process.env.MATTER_AGENT_TASKS_DIR) : path.join(repoDir, "evals", "agents");
   if (!fs.existsSync(dir)) throw new Error(`no tasks folder at ${dir}`);
   const all = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
@@ -585,7 +585,7 @@ async function setupRegistry(opts, runDir) {
   }
   if (!fs.existsSync(path.join(opts.registry, "registry.json")))
     throw new Error(
-      `no registry at ${opts.registry} (registry.json is missing).\n  Run: npm run gen:registry --prefix gallery\n  or pass --registry <built dir> or --registry https://littmd.vercel.app/r`,
+      `no registry at ${opts.registry} (registry.json is missing).\n  Run: npm run gen:registry --prefix gallery\n  or pass --registry <built dir> or --registry https://matterui.dev/r`,
     );
   // A snapshot, so a generator run during the test cannot change the registry halfway through.
   const copy = path.join(runDir, "registry");
@@ -599,14 +599,14 @@ async function setupRegistry(opts, runDir) {
   return { mode: "local", base: `http://localhost:${served.port}/r`, source: opts.registry, fingerprint, items: names, server: served.server, requests: served.requests };
 }
 
-/** The litt items a host has installed, read from its files (the same rule the grader uses). */
+/** The matter items a host has installed, read from its files (the same rule the grader uses). */
 function installedItems(files) {
   const out = new Set();
   for (const f of files) {
-    const m = /(?:^|\/)components\/litt\/([^/]+)\.tsx?$/.exec(f);
+    const m = /(?:^|\/)components\/matter\/([^/]+)\.tsx?$/.exec(f);
     if (m) out.add(m[1]);
-    else if (/(?:^|\/)lib\/litt\/motion\//.test(f)) out.add("motion");
-    else if (/(?:^|\/)lib\/litt\/glide\.tsx?$/.test(f)) out.add("glide");
+    else if (/(?:^|\/)lib\/matter\/motion\//.test(f)) out.add("motion");
+    else if (/(?:^|\/)lib\/matter\/glide\.tsx?$/.test(f)) out.add("glide");
   }
   return [...out].sort();
 }
@@ -614,7 +614,7 @@ function installedItems(files) {
 /* ------------------------------------------------------------------ one run */
 
 async function loadGrader() {
-  const file = process.env.LITT_AGENT_GRADER ? path.resolve(process.env.LITT_AGENT_GRADER) : path.join(here, "test-agents.grade.mjs");
+  const file = process.env.MATTER_AGENT_GRADER ? path.resolve(process.env.MATTER_AGENT_GRADER) : path.join(here, "test-agents.grade.mjs");
   if (!fs.existsSync(file)) throw new Error(`the grader module is missing: ${file}`);
   const mod = await import(pathToFileURL(file).href);
   if (typeof mod.grade !== "function") throw new Error(`${file} does not export grade()`);
@@ -636,7 +636,7 @@ async function runOne({ opts, task, app, n, runDir, tpl, registry, grader, getBr
     name,
     dir: runPath,
     verdict: "error",
-    arm: opts.noSkill ? "without the litt-md skill" : "with the litt-md skill",
+    arm: opts.noSkill ? "without the matter-ui skill" : "with the matter-ui skill",
     agent: null,
     installedItems: [],
     files: { added: [], modified: [], removed: [] },
@@ -654,7 +654,7 @@ async function runOne({ opts, task, app, n, runDir, tpl, registry, grader, getBr
     if (registry.mode === "local") {
       const cjFile = path.join(appDir, "components.json");
       const cj = readJson(cjFile);
-      cj.registries = { ...cj.registries, "@litt": `${registry.base}/{name}.json` };
+      cj.registries = { ...cj.registries, "@matter": `${registry.base}/{name}.json` };
       writeJson(cjFile, cj);
     }
     const before = snapshot(appDir);
@@ -664,7 +664,7 @@ async function runOne({ opts, task, app, n, runDir, tpl, registry, grader, getBr
     L(
       opts.fakeAgent
         ? `fake agent ${shortPath(opts.fakeAgent)}`
-        : `agent: claude -p, model ${opts.model}, ${opts.noSkill ? "no skill" : "with the litt-md plugin"}, ${opts.selfShots ? "own screenshots allowed" : "no own screenshots"}, up to ${task.max_turns} turns, ${fmtDur(timeoutMs)}, $${budget}`,
+        : `agent: claude -p, model ${opts.model}, ${opts.noSkill ? "no skill" : "with the matter-ui plugin"}, ${opts.selfShots ? "own screenshots allowed" : "no own screenshots"}, up to ${task.max_turns} turns, ${fmtDur(timeoutMs)}, $${budget}`,
     );
     const agentStart = Date.now();
     const transcript = await runAgentProcess(opts, {
@@ -680,7 +680,7 @@ async function runOne({ opts, task, app, n, runDir, tpl, registry, grader, getBr
       allowedTools: defaultAllowedTools(opts.selfShots),
       appendSystemPrompt: opts.selfShots ? `${NONINTERACTIVE} ${SELF_SHOTS()}` : NONINTERACTIVE,
       log: (m) => L(m),
-      fake: opts.fakeAgent ? { script: opts.fakeAgent, task: task.name, registryBase: registry.base, litt: registry.mode === "local" ? "@litt" : registry.base } : null,
+      fake: opts.fakeAgent ? { script: opts.fakeAgent, task: task.name, registryBase: registry.base, matter: registry.mode === "local" ? "@matter" : registry.base } : null,
     });
     const stderrText = (() => {
       try {
@@ -699,8 +699,8 @@ async function runOne({ opts, task, app, n, runDir, tpl, registry, grader, getBr
       rec.problems.push(problem);
       L(`  ${problem}`);
     }
-    if (!opts.fakeAgent && !opts.noSkill && transcript.init && !transcript.init.plugins.some((p) => /litt-md/.test(p))) {
-      const m = `the litt-md plugin did not load (plugins: ${transcript.init.plugins.join(", ") || "none"})`;
+    if (!opts.fakeAgent && !opts.noSkill && transcript.init && !transcript.init.plugins.some((p) => /matter-ui/.test(p))) {
+      const m = `the matter-ui plugin did not load (plugins: ${transcript.init.plugins.join(", ") || "none"})`;
       rec.problems.push(m);
       L(`  ${m}`);
     }
@@ -732,7 +732,7 @@ async function runOne({ opts, task, app, n, runDir, tpl, registry, grader, getBr
       model: transcript.init?.model ?? null,
       version: transcript.init?.version ?? null,
       plugins: transcript.init?.plugins ?? [],
-      litMdLoaded: !!transcript.init?.plugins.some((p) => /litt-md/.test(p)),
+      matterUiLoaded: !!transcript.init?.plugins.some((p) => /matter-ui/.test(p)),
       skillsUsed: transcript.skills,
       toolCalls: transcript.toolCalls.length,
       addCommands: transcript.bash.filter((b) => /shadcn/.test(b)),
@@ -745,7 +745,7 @@ async function runOne({ opts, task, app, n, runDir, tpl, registry, grader, getBr
     const diff = diffSnapshots(before, after);
     rec.files = diff;
     rec.installedItems = installedItems(after.keys());
-    L(`files: +${diff.added.length} added, ~${diff.modified.length} modified, -${diff.removed.length} removed; litt items installed: ${rec.installedItems.join(", ") || "none"}`);
+    L(`files: +${diff.added.length} added, ~${diff.modified.length} modified, -${diff.removed.length} removed; matter items installed: ${rec.installedItems.join(", ") || "none"}`);
 
     // the grader's view of the world (C3)
     let judgeSeq = 0;
@@ -860,17 +860,17 @@ function writeReport(file, summary) {
   const lines = [];
   lines.push(`## ${stamp} - ${verdict}`);
   lines.push("");
-  const loaded = recs.filter((r) => r.agent?.litMdLoaded).length;
+  const loaded = recs.filter((r) => r.agent?.matterUiLoaded).length;
   if (opts.fakeAgent) lines.push(`Arm: **fake agent** (\`${shortPath(opts.fakeAgent)}\`), no Claude was run. This tests the harness, not the skill.`);
-  else if (opts.noSkill) lines.push(`Arm: **without the litt-md skill** (baseline). The plugin was not loaded${loaded ? ` (but it showed up in ${loaded} run(s))` : ""}; the skill check is skipped.`);
-  else lines.push(`Arm: **with the litt-md skill** (plugin directory = this repo; it loaded in ${loaded} of ${recs.length} run(s)).`);
+  else if (opts.noSkill) lines.push(`Arm: **without the matter-ui skill** (baseline). The plugin was not loaded${loaded ? ` (but it showed up in ${loaded} run(s))` : ""}; the skill check is skipped.`);
+  else lines.push(`Arm: **with the matter-ui skill** (plugin directory = this repo; it loaded in ${loaded} of ${recs.length} run(s)).`);
   lines.push("");
   const cv = [...new Set(recs.map((r) => r.agent?.version).filter(Boolean))];
   const cm = [...new Set(recs.map((r) => r.agent?.model).filter(Boolean))];
-  lines.push(`Claude Code ${cv.join(", ") || "n/a"}, model ${cm.join(", ") || opts.model + " (requested)"}. litt.md ${commit}.`);
+  lines.push(`Claude Code ${cv.join(", ") || "n/a"}, model ${cm.join(", ") || opts.model + " (requested)"}. Matter UI ${commit}.`);
   lines.push(`Hosts: ${Object.entries(versions).map(([a, v]) => `${a}: ${v.summary}`).join(" | ")}. The agent runs \`npx shadcn@latest\`; the host pins shadcn ${versions[Object.keys(versions)[0]]?.all?.shadcn ?? "?"}.`);
   lines.push(
-    `Registry: ${registry.mode === "local" ? `local snapshot of ${registry.source} (served on localhost, \`@litt\` registered in components.json)` : `deployed, ${registry.source} (components.json untouched)`}; ${registry.items.length} items, fingerprint ${registry.fingerprint}.`,
+    `Registry: ${registry.mode === "local" ? `local snapshot of ${registry.source} (served on localhost, \`@matter\` registered in components.json)` : `deployed, ${registry.source} (components.json untouched)`}; ${registry.items.length} items, fingerprint ${registry.fingerprint}.`,
   );
   const cost = recs.reduce((s, r) => s + (r.agent?.costUsd ?? 0) + r.judgeCostUsd, 0);
   lines.push(`Judge: ${opts.judge ? opts.judge : "off"}. Runs per task: ${opts.runs}. Cost ${usd(cost)}. Runtime ${fmtDur(totalMs)}. Run folder: ${runDir}`);
@@ -891,7 +891,7 @@ function writeReport(file, summary) {
     );
   }
   const section = lines.join("\n");
-  const title = "# litt agent test: findings, newest first\n\n";
+  const title = "# matter agent test: findings, newest first\n\n";
   const existing = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
   const body = existing.startsWith("# ") ? existing.replace(/^# [^\n]*\n\n?/, "") : existing;
   ensureDir(path.dirname(file));
@@ -944,12 +944,12 @@ async function main() {
   try {
     registry = await setupRegistry(opts, runDir);
     commit = await gitCommit();
-    console.log("litt agent test");
-    console.log(`  arm        ${opts.fakeAgent ? "fake agent (no Claude)" : opts.noSkill ? "WITHOUT the litt-md skill (baseline)" : "with the litt-md skill"}`);
+    console.log("matter agent test");
+    console.log(`  arm        ${opts.fakeAgent ? "fake agent (no Claude)" : opts.noSkill ? "WITHOUT the matter-ui skill (baseline)" : "with the matter-ui skill"}`);
     console.log(
       `  registry   ${registry.mode}: ${registry.source} (${registry.items.length} items, fingerprint ${registry.fingerprint}${registry.mode === "local" ? `, served at ${registry.base}` : ", components.json untouched"})`,
     );
-    console.log(`  litt.md    ${commit}`);
+    console.log(`  Matter UI    ${commit}`);
     console.log(`  model      ${opts.fakeAgent ? "n/a" : opts.model}${opts.judge ? `   judge ${opts.judge}` : "   judge off"}`);
     console.log(`  tasks      ${plan.map((p) => `${p.task.name} (${p.app})${opts.runs > 1 ? " x" + opts.runs : ""}`).filter((v, i, a) => a.indexOf(v) === i).join(", ")}`);
     console.log(`  grader     ${shortPath(grader.file)}`);
@@ -1027,8 +1027,8 @@ async function main() {
       exit,
       setupError,
       abortReason,
-      arm: opts.fakeAgent ? "fake agent" : opts.noSkill ? "without the litt-md skill" : "with the litt-md skill",
-      litt: commit,
+      arm: opts.fakeAgent ? "fake agent" : opts.noSkill ? "without the matter-ui skill" : "with the matter-ui skill",
+      matter: commit,
       model: opts.model,
       judge: opts.judge,
       claudeVersions: [...new Set(recs.map((r) => r.agent?.version).filter(Boolean))],

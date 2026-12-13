@@ -64,7 +64,7 @@ export const docs: PageDocs = {
     "The steps are a checklist the person ticks off. Use a Checkbox group, because nothing here takes input.",
     "The events happen over days or months and each has a long description. Use a List, which has room for a title and a line.",
     "You need to compare many runs, or see the trend of one number over time. Use a Chart, or a Table when the numbers matter more than the shape.",
-    "You want a step to animate while it works: a spinner, a pulse, a bar that fills. Litt does not animate a status. A running step is a half-filled circle and the words say the rest.",
+    "You want a step to animate while it works: a spinner, a pulse, a bar that fills. Matter does not animate a status. A running step is a half-filled circle and the words say the rest.",
     "More than five phases. The hues are five and never repeat, so a longer run groups its phases or leaves some without a hue.",
   ],
   a11y: [

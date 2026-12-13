@@ -35,7 +35,7 @@ const EVENTS: ActivityEvent[] = [
     refLabel: "v0.7.4",
     visual: {
       type: "pipeline",
-      target: "littmd.vercel.app",
+      target: "matterui.dev",
       stages: [
         { label: "Build", duration: "8.2s", weight: 8, tone: "blue" },
         { label: "Checks", duration: "6.1s", weight: 6, tone: "teal" },
@@ -74,14 +74,14 @@ const STUDIO_EVENTS: ActivityEvent[] = [
     id: "ev-deploy-193",
     group: "Today",
     kind: "deploy",
-    title: "Production deploy live on littmd.vercel.app",
+    title: "Production deploy live on matterui.dev",
     actor: "Vercel · Nick",
     time: "15:04",
     status: "shipped",
     refLabel: "v0.7.4",
     visual: {
       type: "pipeline",
-      target: "littmd.vercel.app",
+      target: "matterui.dev",
       stages: [
         { label: "Build", duration: "8.2s", weight: 8, tone: "blue" },
         { label: "Checks", duration: "6.1s", weight: 6, tone: "teal" },
@@ -90,7 +90,7 @@ const STUDIO_EVENTS: ActivityEvent[] = [
       ],
     },
     metrics: { duration: "22.5s" },
-    command: "node skills/litt-md/scripts/check.mjs && npx vite build gallery",
+    command: "node skills/matter-ui/scripts/check.mjs && npx vite build gallery",
     sha: "3c1c04e",
   },
   {
@@ -269,7 +269,7 @@ function StreamDemo() {
           <button
             type="button"
             onClick={logEvent}
-            className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3 text-caption font-title text-surface-1 transition-[opacity,transform] duration-(--dur-instant) ease-litt hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:active:scale-[var(--press-scale)]"
+            className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3 text-caption font-title text-surface-1 transition-[opacity,transform] duration-(--dur-instant) ease-matter hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:active:scale-[var(--press-scale)]"
           >
             <PlusIcon size={12} />
             <span>Log event</span>
@@ -281,7 +281,7 @@ function StreamDemo() {
                 setEvents(STUDIO_EVENTS);
                 setCursor(0);
               }}
-              className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <RetryIcon size={12} />
               <span>Reset</span>

@@ -47,7 +47,7 @@ function visibleRows(items: TreeNode[], open: Set<string>, level = 1, parent: st
 
 const ROW =
   "relative flex h-8 min-w-0 cursor-pointer items-center gap-2 rounded-control pr-2 text-small select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,color] duration-(--dur-instant) ease-litt pointer-coarse:h-11";
+  "transition-[background-color,color] duration-(--dur-instant) ease-matter pointer-coarse:h-11";
 
 /* The focus ring sits on the focused item's own row only: items nest, so a group-focus-visible ring would also light
    every row inside an open branch. The row is the item's one direct div; its children are in a ul. */

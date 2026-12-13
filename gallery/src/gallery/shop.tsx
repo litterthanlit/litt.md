@@ -9,12 +9,12 @@ import { BLUE_HOUR, BUDS, DUSK_TIDE, GRAPHITE, OPEN_WATER, RED_SUN, SILK, SPRIG,
 
 export const eur = (amount: number): Money => ({ amount, currencyCode: "EUR" });
 
-/** The frames, with their wood's color: the product's own colors, so they are data, not litt's. */
+/** The frames, with their wood's color: the product's own colors, so they are data, not Matter UI's. */
 export const FRAMES = [
-  { value: "Black", color: "#1f1d1b" }, // litt-allow: user data, a frame's color
-  { value: "Natural oak", color: "#c9a57d" }, // litt-allow: user data
-  { value: "Walnut", color: "#5e3d2b" }, // litt-allow: user data
-  { value: "White", color: "#f1eee8" }, // litt-allow: user data
+  { value: "Black", color: "#1f1d1b" }, // matter-allow: user data, a frame's color
+  { value: "Natural oak", color: "#c9a57d" }, // matter-allow: user data
+  { value: "Walnut", color: "#5e3d2b" }, // matter-allow: user data
+  { value: "White", color: "#f1eee8" }, // matter-allow: user data
 ];
 export const frameColor = (name: string) => FRAMES.find((f) => f.value === name)?.color;
 

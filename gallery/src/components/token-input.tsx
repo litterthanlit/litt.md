@@ -118,7 +118,7 @@ export type TokenInputBodyProps = {
 const FIELD =
   "relative flex w-full min-w-0 cursor-text bg-field font-field font-normal text-field-ink " +
   "shadow-[var(--slot-shade),var(--field-shade)] " +
-  "transition-[box-shadow] duration-(--dur-instant) ease-litt " +
+  "transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[input:focus-visible]:shadow-[var(--slot-shade),var(--field-shade),var(--focus-ring)] " +
   "data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger),var(--slot-shade),var(--field-shade)] " +
   "data-[invalid]:has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--danger),var(--slot-shade),var(--field-shade),var(--focus-ring)] " +
@@ -155,7 +155,7 @@ const TEXT_SIZE = {
 const CORNER = "rounded-[max(calc(var(--radius-control)-4px),min(calc(var(--radius-control)-2px),2px))]";
 const REMOVE =
   "relative grid size-5 shrink-0 cursor-pointer place-items-center " + CORNER + " bg-block text-fg-muted shadow-[var(--highlight),var(--block-lift)] " +
-  "transition-[color,transform,box-shadow] duration-(--dur-instant) ease-litt hover:bg-(--block-hover) hover:text-fg " +
+  "transition-[color,transform,box-shadow] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) hover:text-fg " +
   "active:shadow-[var(--highlight),var(--block-press)] active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
   "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled disabled:shadow-none disabled:hover:bg-transparent disabled:hover:text-fg-disabled " +

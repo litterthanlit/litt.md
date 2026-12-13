@@ -7,7 +7,7 @@
  *   (thinking, a plan, tool calls, the answer, its actions) are children of one Message and sit --space-3 apart.
  * - Flat: the agent's answer (MessageText) is a grey bubble at the surface radius and the person's turn an ink bubble
  *   with --canvas text and no hairline (flat-pill.md, rules 3 and 4).
- * - The person's turn is a bubble: right-aligned, `.litt-raised` at the surface radius, padding --space-3 and
+ * - The person's turn is a bubble: right-aligned, `.matter-raised` at the surface radius, padding --space-3 and
  *   --space-4, text in --fg, at most 80% of the column (85% on compact screens) and 32rem. No tail and no accent
  *   fill: the accent stays on Send. Files the person sent sit above it.
  * - Who is speaking: the side says it. Each turn is an `article` named by a heading that is visually hidden ("You",
@@ -71,11 +71,11 @@ type ConversationContextValue = {
 const ConversationContext = createContext<ConversationContextValue | null>(null);
 
 export type ConversationProps = {
-  /** What the region is called for screen readers, such as "Conversation with Litt". Required, because it is a landmark. */
+  /** What the region is called for screen readers, such as "Conversation with Matter". Required, because it is a landmark. */
   label: string;
   /** True while the agent answers. It sets aria-busy on the region and makes the live region say the turn started and ended. */
   busy?: boolean;
-  /** The agent's name, used in the live region ("Litt is answering", "Litt answered") and as the hidden heading of its turns. */
+  /** The agent's name, used in the live region ("Matter is answering", "Matter answered") and as the hidden heading of its turns. */
   agentName?: string;
   /** Extra classes for the whole conversation. Give it a height (h-96, or flex-1 min-h-0 in a column), because the region scrolls inside it. */
   className?: string;
@@ -92,7 +92,7 @@ const NEAR_FOOT = 2;
  * A chat's scrolling region and its centered column. It keeps the newest line in view while the answer grows, until the
  * reader scrolls up, and then offers "Jump to latest". Put Message elements inside it, and mark it busy while the agent answers.
  */
-export function Conversation({ label, busy = false, agentName = "Litt", className = "", children, ref }: ConversationProps) {
+export function Conversation({ label, busy = false, agentName = "Matter", className = "", children, ref }: ConversationProps) {
   const scroller = useRef<HTMLDivElement | null>(null);
   const column = useRef<HTMLDivElement>(null);
   const stuck = useRef(true);
@@ -298,7 +298,7 @@ export function Message({
 
   const person = from === "user";
   const Heading = `h${headingLevel}` as "h3";
-  const hidden = person ? "You" : (conversation?.agentName ?? "Litt");
+  const hidden = person ? "You" : (conversation?.agentName ?? "Matter");
   const words = error === true ? "The answer stopped." : error;
 
   const header =
@@ -336,7 +336,7 @@ export function Message({
             {attachments && <div className="flex max-w-full flex-wrap justify-end gap-2">{attachments}</div>}
             <div
               className={
-                "litt-raised px-4 py-3 text-body text-fg whitespace-pre-wrap [overflow-wrap:anywhere] " +
+                "matter-raised px-4 py-3 text-body text-fg whitespace-pre-wrap [overflow-wrap:anywhere] " +
                 "in-[[data-material=flat]]:bg-fg in-[[data-material=flat]]:text-canvas in-[[data-material=flat]]:shadow-none " +
                 "in-[[data-material=flat]]:forced-colors:border " +
                 (compact ? "max-w-[min(85%,32rem)]" : "max-w-[min(80%,32rem)]")
@@ -376,7 +376,7 @@ export function Message({
                 className={
                   /* The first icon lines up with the text's edge, so the hover fill hangs out into the gutter. */
                   "-ms-2 pointer-coarse:-ms-3.5 group-data-coarse/turn:-ms-3.5 " +
-                  "opacity-0 transition-[opacity] duration-(--dur-instant) ease-litt " +
+                  "opacity-0 transition-[opacity] duration-(--dur-instant) ease-matter " +
                   "group-hover/turn:opacity-100 group-focus-within/turn:opacity-100 group-last/turn:opacity-100 " +
                   "group-data-latest/turn:opacity-100 group-data-coarse/turn:opacity-100 pointer-coarse:opacity-100"
                 }
@@ -394,7 +394,7 @@ export function Message({
 /* ----------------------------------------------------------------- message text */
 
 /* What a markdown renderer puts inside an answer. Every rule is a descendant selector, so any renderer works, and each
-   color, size and radius is a litt token. Weights are set here by role (R8), so an app without the base styles gets them too. */
+   color, size and radius is a matter token. Weights are set here by role (R8), so an app without the base styles gets them too. */
 const PROSE = [
   "flex min-w-0 max-w-(--measure) flex-col gap-3 text-body [&>*]:min-w-0 [&_p]:text-pretty",
   /* Headings: the body size at the title weight in --fg. Weight and ink are the hierarchy, as everywhere (R8). */
@@ -430,7 +430,7 @@ export type MessageTextProps = {
 };
 
 /**
- * The prose of an answer: a column of at most 68ch with the markdown elements styled in litt's tokens. Give it your renderer's
+ * The prose of an answer: a column of at most 68ch with the markdown elements styled in Matter UI's tokens. Give it your renderer's
  * output, or a string for one paragraph.
  */
 export function MessageText({ children, className = "" }: MessageTextProps) {

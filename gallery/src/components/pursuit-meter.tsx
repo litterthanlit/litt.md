@@ -1,5 +1,5 @@
 /**
- * PursuitMeter, a Heat part (proposals/heat.md; taste/litt-principles.md, Heat): the street-racing pursuit condition
+ * PursuitMeter, a Heat part (proposals/heat.md; taste/matter-principles.md, Heat): the street-racing pursuit condition
  * and heat-level readout — Heat's namesake control.
  *
  * - Framed as a square black slab (`rounded-none border border-line-strong bg-canvas`) banded top and bottom with
@@ -172,7 +172,7 @@ export function PursuitMeter({
                     <span
                       key={i}
                       className={
-                        "h-2.5 flex-1 transition-colors duration-(--dur-instant) ease-litt " +
+                        "h-2.5 flex-1 transition-colors duration-(--dur-instant) ease-matter " +
                         (lit
                           ? dangerBar
                             ? "bg-danger forced-colors:bg-[Highlight]"

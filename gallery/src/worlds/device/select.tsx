@@ -55,15 +55,15 @@ const readout =
   "flex h-full min-w-0 flex-1 cursor-pointer items-center rounded-[calc(var(--radius-control)-2px)] bg-cut text-left font-normal text-fg outline-none " +
   "data-placeholder:text-fg-subtle pointer-coarse:text-(length:--control-text-lg) " +
   "[-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-litt " +
+  "transition-colors duration-(--dur-instant) ease-matter " +
   "hover:bg-surface-2 data-[state=open]:bg-surface-2 " +
   "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled disabled:hover:bg-transparent";
 
 const keys = "flex shrink-0 gap-0.5";
 const keyBox =
-  "litt-target relative grid w-9 cursor-pointer place-items-center rounded-[calc(var(--radius-control)-2px)] bg-block text-fg-muted shadow-(--key-lift) " +
+  "matter-target relative grid w-9 cursor-pointer place-items-center rounded-[calc(var(--radius-control)-2px)] bg-block text-fg-muted shadow-(--key-lift) " +
   "pointer-coarse:w-11 [-webkit-tap-highlight-color:transparent] " +
-  "transition-[transform,box-shadow,color,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[transform,box-shadow,color,background-color] duration-(--dur-instant) ease-matter " +
   "enabled:hover:bg-(--block-hover) enabled:hover:text-fg " +
   "enabled:active:shadow-(--block-press) enabled:active:[transform:translateY(var(--press-depth))] " +
   "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
@@ -144,7 +144,7 @@ export function SelectDeviceList({ root, glide, children }: SelectListBodyProps)
 const row =
   "relative flex h-control-md w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-control px-3 text-small outline-none " +
   "[-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-litt " +
+  "transition-colors duration-(--dur-instant) ease-matter " +
   "text-fg-muted data-[state=checked]:text-fg data-[state=checked]:font-title " +
   "group-data-[quiet=false]/list:data-[highlighted]:text-select-ink group-data-[quiet=false]/list:data-[highlighted]:bg-select " +
   "forced-colors:group-data-[quiet=false]/list:data-[highlighted]:[forced-color-adjust:none] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:bg-[Highlight] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:text-[HighlightText] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:**:text-[HighlightText] " +

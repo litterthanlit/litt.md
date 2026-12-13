@@ -1,5 +1,5 @@
 /**
- * MagneticButton, a Flat part (skills/litt-md/taste/litt-principles.md, Flat; proposals/flat-studies, Magnetic button):
+ * MagneticButton, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat; proposals/flat-studies, Magnetic button):
  * the view's one ink pill with a little gravity. As a pointer comes near, the pill leans toward it, and its words ride
  * half as far again, so the pill seems to reach for the hand.
  *
@@ -109,11 +109,11 @@ export function MagneticButton({
         aria-pressed={pressed}
         {...button}
         className={
-          "litt-target group/magnet relative inline-flex h-12 min-w-0 cursor-pointer items-center justify-center rounded-pill px-6 text-body font-label select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-40 forced-colors:border " +
+          "matter-target group/magnet relative inline-flex h-12 min-w-0 cursor-pointer items-center justify-center rounded-pill px-6 text-body font-label select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-40 forced-colors:border " +
           (pressed ? "bg-block text-fg hover:bg-(--block-hover)" : "bg-fg text-canvas hover:opacity-90")
         }
       >
-        <span className="inline-flex transition-transform duration-(--dur-instant) ease-litt group-active/magnet:scale-97">
+        <span className="inline-flex transition-transform duration-(--dur-instant) ease-matter group-active/magnet:scale-97">
           <motion.span style={{ x: labelX, y: labelY }} className="inline-flex items-center gap-2">
             {children}
           </motion.span>

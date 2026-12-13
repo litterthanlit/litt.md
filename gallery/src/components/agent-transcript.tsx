@@ -1,5 +1,5 @@
 /**
- * AgentTranscript, a Plain part (proposals/plain.md; taste/litt-principles.md, Plain): a document-native agent ledger
+ * AgentTranscript, a Plain part (proposals/plain.md; taste/matter-principles.md, Plain): a document-native agent ledger
  * and checkpoint control built strictly from Plain's grammar — black words on white paper, 1px rules, link blue
  * inline actions, four 4px corner brackets on the active filter, and zero motion.
  *
@@ -99,7 +99,7 @@ const STATE_WORD: Record<TranscriptStepState, string> = {
 };
 
 const linkButton =
-  "litt-target relative inline-flex cursor-pointer items-center text-caption font-normal text-accent-text underline underline-offset-2 " +
+  "matter-target relative inline-flex cursor-pointer items-center text-caption font-normal text-accent-text underline underline-offset-2 " +
   "hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 function formatTok(n: number): string {
@@ -199,7 +199,7 @@ export function AgentTranscript({
                 tabIndex={active ? 0 : -1}
                 onClick={() => setFilter(f.id)}
                 className={
-                  "litt-target relative inline-flex h-control-sm cursor-pointer items-center px-2.5 text-caption select-none " +
+                  "matter-target relative inline-flex h-control-sm cursor-pointer items-center px-2.5 text-caption select-none " +
                   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
                   (active
                     ? "font-title text-fg forced-colors:outline-2 forced-colors:outline-[Highlight]"

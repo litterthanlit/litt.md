@@ -59,7 +59,7 @@ const [steps, setSteps] = useState<PlanStep[]>([
     "You want to show what each step did, with its input and output. Use Tool call.",
     "It is one file or one job filling up, such as an upload. Use Progress.",
     "The run is a deploy with phases and timings to compare. Use Timeline.",
-    "You want the ring to spin while the agent works. Litt does not animate a status: the ring moves only when the figure does, and the words say the rest.",
+    "You want the ring to spin while the agent works. Matter does not animate a status: the ring moves only when the figure does, and the words say the rest.",
   ],
   keyboard: [
     [["Tab"], "Moves to the actions and Hide while the card is open, or to the block while it is folded."],
@@ -210,12 +210,12 @@ function DockedDemo() {
   const [open, setOpen] = useState(false);
   return (
     <div className="grid w-full max-w-xl gap-6">
-      <p className="litt-raised ml-auto max-w-[80%] px-4 py-3 text-body text-fg">Publish the Halo site once the new case study images are in.</p>
+      <p className="matter-raised ml-auto max-w-[80%] px-4 py-3 text-body text-fg">Publish the Halo site once the new case study images are in.</p>
       <p className="text-body text-fg-muted">On it. The run sits on the box, so you can keep writing.</p>
       {/* Writing folds the run away; the block opens it again. */}
       <div className="grid gap-2" onFocusCapture={(e) => e.target instanceof HTMLTextAreaElement && setOpen(false)}>
         <RunCard title="Publishing the Halo site" steps={HALO} progress={0.52} open={open} onOpenChange={setOpen} />
-        <Composer placeholder="Message Litt" label="Message Litt" className="w-full" />
+        <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
       </div>
     </div>
   );
@@ -250,7 +250,7 @@ function PhoneDemo() {
       <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
         <DeviceProvider mode="phone">
           <div className="grid gap-6">
-            <p className="litt-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg">Make me a world with two islands and a few towns.</p>
+            <p className="matter-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg">Make me a world with two islands and a few towns.</p>
             <div className="grid gap-3">
               <p className="text-body text-fg-muted">Here it comes. I am placing the towns.</p>
               <RunCard title="Creating your world" steps={worldSteps(1)} progress={WORLD_PROGRESS[1]} preview={<WorldPreview at={1} />} />
@@ -272,7 +272,7 @@ function RunTile() {
   );
 }
 
-/* ---------- Device's own (plans/024, phase 3): Litt mixes a take, offloads a card and exports a scene ---------- */
+/* ---------- Device's own (plans/024, phase 3): Matter mixes a take, offloads a card and exports a scene ---------- */
 
 const MIX = [
   { id: "level", label: "Levelling the channels" },
@@ -359,12 +359,12 @@ function OffloadDockedDemo() {
   const [open, setOpen] = useState(false);
   return (
     <div className="grid w-full max-w-xl gap-6">
-      <p className="litt-raised ml-auto max-w-[80%] px-4 py-3 text-body text-fg">Offload Card A once the last take is in.</p>
+      <p className="matter-raised ml-auto max-w-[80%] px-4 py-3 text-body text-fg">Offload Card A once the last take is in.</p>
       <p className="text-body text-fg-muted">On it. The run sits on the box, so you can keep writing.</p>
       {/* Writing folds the run away; the block opens it again. */}
       <div className="grid gap-2" onFocusCapture={(e) => e.target instanceof HTMLTextAreaElement && setOpen(false)}>
         <RunCard title="Offloading Card A" steps={CARD_A} progress={0.52} open={open} onOpenChange={setOpen} />
-        <Composer placeholder="Message Litt" label="Message Litt" className="w-full" />
+        <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
       </div>
     </div>
   );
@@ -399,7 +399,7 @@ function MixPhoneDemo() {
       <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
         <DeviceProvider mode="phone">
           <div className="grid gap-6">
-            <p className="litt-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg">Mix take_04 with the boom up and the lavs under it.</p>
+            <p className="matter-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg">Mix take_04 with the boom up and the lavs under it.</p>
             <div className="grid gap-3">
               <p className="text-body text-fg-muted">Here it comes. I am rendering the mix.</p>
               <RunCard title="Mixing take_04" steps={mixSteps(1)} progress={MIX_PROGRESS[1]} preview={<MixPreview at={1} />} />
@@ -419,7 +419,7 @@ function MixRunTile() {
   );
 }
 
-/* ---------- Flat's own (plans/024, phase 3): Litt lays out the spring series page ---------- */
+/* ---------- Flat's own (plans/024, phase 3): Matter lays out the spring series page ---------- */
 
 const SERIES_PAGE = [
   { id: "gather", label: "Gathering the six pictures" },
@@ -487,16 +487,16 @@ export default function RunCardPage() {
             title: "A series page in progress",
             code: "SeriesPageDemo",
             caption:
-              "Litt is making the spring series page in three steps, and the preview shows the pictures as far as it has got. Press Next step and the run moves on: the step's mark swaps at once, the figure rolls on the responsive tier, and the ring lights its next ticks at once. Press Hide and the steps leave on the exit token, then the card becomes a raised block: the ring travels from the end of the header to the start of the block, and the title, the words and the figure glide to their seats, on the responsive tier. The height snaps. Press the block and it all goes back, the steps dropping in a quarter of the travel token.",
+              "Matter is making the spring series page in three steps, and the preview shows the pictures as far as it has got. Press Next step and the run moves on: the step's mark swaps at once, the figure rolls on the responsive tier, and the ring lights its next ticks at once. Press Hide and the steps leave on the exit token, then the card becomes a raised block: the ring travels from the end of the header to the start of the block, and the title, the words and the figure glide to their seats, on the responsive tier. The height snaps. Press the block and it all goes back, the steps dropping in a quarter of the travel token.",
           },
           device: {
             demo: <MixDemo />,
             code: "MixDemo",
             caption:
-              "Litt is mixing take_04 in three steps, and the preview draws the waveform as far as it has rendered. Press Next step and the run moves on: the step's mark swaps at once, the figure rolls on the responsive tier, and the ring lights its next ticks at once. Press Hide and the steps leave on the exit token, then the card becomes a raised block: the ring travels from the end of the header to the start of the block, and the title, the words and the figure glide to their seats, on the responsive tier. The height snaps. Press the block and it all goes back, the steps dropping in a quarter of the travel token.",
+              "Matter is mixing take_04 in three steps, and the preview draws the waveform as far as it has rendered. Press Next step and the run moves on: the step's mark swaps at once, the figure rolls on the responsive tier, and the ring lights its next ticks at once. Press Hide and the steps leave on the exit token, then the card becomes a raised block: the ring travels from the end of the header to the start of the block, and the title, the words and the figure glide to their seats, on the responsive tier. The height snaps. Press the block and it all goes back, the steps dropping in a quarter of the travel token.",
           },
         }}
-        caption="Litt is creating a world in three steps. Press Next step and the run moves on: the step's mark swaps at once, the figure rolls on the responsive tier, and the ring lights its next ticks at once. Press Hide and the steps leave on the exit token, then the card becomes a raised block: the ring travels from the end of the header to the start of the block, and the title, the words and the figure glide to their seats, on the responsive tier. The height snaps. Press the block and it all goes back, the steps dropping in a quarter of the travel token."
+        caption="Matter is creating a world in three steps. Press Next step and the run moves on: the step's mark swaps at once, the figure rolls on the responsive tier, and the ring lights its next ticks at once. Press Hide and the steps leave on the exit token, then the card becomes a raised block: the ring travels from the end of the header to the start of the block, and the title, the words and the figure glide to their seats, on the responsive tier. The height snaps. Press the block and it all goes back, the steps dropping in a quarter of the travel token."
       >
         <WorldDemo />
       </Stage>

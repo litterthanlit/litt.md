@@ -229,8 +229,8 @@ function PressBody({ legend, showLegend, name, value, options, size, block, disa
               key={o.value}
               data-chosen={selected ? "" : undefined}
               className={
-                "litt-target relative z-1 grid h-full select-none place-items-center rounded-[calc(var(--radius-control)-2px)] font-title " +
-                "transition-colors duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent] " +
+                "matter-target relative z-1 grid h-full select-none place-items-center rounded-[calc(var(--radius-control)-2px)] font-title " +
+                "transition-colors duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
                 look.segment +
                 (off
                   ? " cursor-not-allowed text-fg-disabled"
@@ -248,7 +248,7 @@ function PressBody({ legend, showLegend, name, value, options, size, block, disa
                   select(o.value);
                 }}
               />
-              <span className="litt-trim relative">{o.label}</span>
+              <span className="matter-trim relative">{o.label}</span>
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 rounded-[calc(var(--radius-control)-2px)] peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-focus"

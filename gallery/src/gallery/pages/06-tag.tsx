@@ -65,7 +65,7 @@ export const docs: PageDocs = {
 
 const WORK = [
   { name: "Founder landing", client: "Marlow Labs", tags: ["Framer", "Landing"] },
-  { name: "Framer template 14", client: "Litt Templates", tags: ["Template", "Framer"] },
+  { name: "Framer template 14", client: "Matter Templates", tags: ["Template", "Framer"] },
   { name: "Type foundry site", client: "Grotta Type", tags: ["Site", "Type", "Research"] },
 ];
 

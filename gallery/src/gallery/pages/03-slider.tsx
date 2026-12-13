@@ -50,7 +50,7 @@ export const docs: PageDocs = {
 
 <Slider
   label="Animation speed"
-  help="How fast page transitions run on litt.design."
+  help="How fast page transitions run on matterui.dev."
   min={0.5}
   max={2}
   step={0.1}
@@ -270,13 +270,13 @@ function SpeedDemo() {
     <div className="grid w-full max-w-sm gap-4">
       <Slider
         label="Animation speed"
-        help="How fast page transitions and hover effects run on litt.design."
+        help="How fast page transitions and hover effects run on matterui.dev."
         min={0.5}
         max={2}
         step={0.1}
         value={speed}
         onValueChange={setSpeed}
-        onValueCommit={(v) => setSaved(`Saved ${formatSpeed(v)} for litt.design.`)}
+        onValueCommit={(v) => setSaved(`Saved ${formatSpeed(v)} for matterui.dev.`)}
         marks={[0.5, 1.5, 2]}
         home={1}
         minLabel="Slower"
@@ -289,7 +289,7 @@ function SpeedDemo() {
           disabled={speed === 1}
           onClick={() => {
             setSpeed(1);
-            setSaved(`Saved ${formatSpeed(1)} for litt.design.`);
+            setSaved(`Saved ${formatSpeed(1)} for matterui.dev.`);
           }}
         >
           Reset to 1.0x

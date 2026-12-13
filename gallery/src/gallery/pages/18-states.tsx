@@ -107,7 +107,7 @@ function FirstProject() {
 
 function DeploysCard() {
   return (
-    <section aria-label="Deploys" className="litt-raised grid content-start self-start rounded-surface">
+    <section aria-label="Deploys" className="matter-raised grid content-start self-start rounded-surface">
       <h3 className="border-b border-line in-[[data-material=flat]]:border-transparent px-6 py-4 text-small text-fg">Deploys</h3>
       <div className="p-6">
         <Empty bare title="No deploys yet." action={<Button iconRight={<ArrowUpRightIcon />}>Open in Framer</Button>}>
@@ -129,7 +129,7 @@ function EmptyDemo() {
 
 /* -------------------------------------------------------------- loading */
 
-const LIST_BOX = "litt-paper w-full max-w-3xl rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none";
+const LIST_BOX = "matter-paper w-full max-w-3xl rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none";
 const SAMPLE = PROJECTS.slice(0, 5);
 
 /** One row at ProjectList's size: 64px tall, 16px sides, the name and client, a status tag and a date. */
@@ -177,7 +177,7 @@ function LoadingListDemo() {
 /** One card at ProjectCard's size: a cover at 8 to 5, a name and a line of text, and two tags. */
 function CardSkeleton() {
   return (
-    <div className="litt-raised flex h-full flex-col rounded-surface p-1">
+    <div className="matter-raised flex h-full flex-col rounded-surface p-1">
       <Skeleton radius="cover" className="aspect-[8/5] shrink-0" />
       <div className="grid gap-1 px-3 pt-4">
         <Skeleton text="body" className="w-3/5" />
@@ -239,7 +239,7 @@ function DeployFailed() {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] litt-paper in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none"
+      className="flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none"
     >
       {phase === "retrying" ? (
         <>
@@ -271,7 +271,7 @@ function SyncFailed() {
   }, [trying]);
 
   return (
-    <section aria-label="Framer sync" className="litt-raised grid rounded-surface">
+    <section aria-label="Framer sync" className="matter-raised grid rounded-surface">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-line in-[[data-material=flat]]:border-transparent px-6 py-4">
         <h3 className="text-small text-fg">Framer sync</h3>
         <p className="text-caption text-fg-subtle">Last synced 12 min ago</p>
@@ -350,7 +350,7 @@ function FirstMix() {
 
 function ExportsCard() {
   return (
-    <section aria-label="Exports" className="litt-raised grid content-start self-start rounded-surface">
+    <section aria-label="Exports" className="matter-raised grid content-start self-start rounded-surface">
       <h3 className="border-b border-line in-[[data-material=flat]]:border-transparent px-6 py-4 text-small text-fg">Exports</h3>
       <div className="p-6">
         <Empty bare title="No exports yet." action={<Button iconRight={<ArrowUpRightIcon />}>Open the library</Button>}>
@@ -431,7 +431,7 @@ function ExportFailed() {
   }
   // The retry hands over to a status line in the same panel. A Button's loading look would vanish on this surface-2 fill.
   return (
-    <div role="status" className="flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] litt-paper in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none">
+    <div role="status" className="flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none">
       {phase === "retrying" ? (
         <>
           <span className="text-fg-subtle">
@@ -462,7 +462,7 @@ function StudioSyncFailed() {
   }, [trying]);
 
   return (
-    <section aria-label="Studio sync" className="litt-raised grid rounded-surface">
+    <section aria-label="Studio sync" className="matter-raised grid rounded-surface">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-line in-[[data-material=flat]]:border-transparent px-6 py-4">
         <h3 className="text-small text-fg">Studio sync</h3>
         <p className="text-caption text-fg-subtle">Last synced 12 min ago</p>
@@ -531,7 +531,7 @@ function FirstPost() {
 
 function ReadersCard() {
   return (
-    <section aria-label="Readers" className="litt-raised grid content-start self-start rounded-surface">
+    <section aria-label="Readers" className="matter-raised grid content-start self-start rounded-surface">
       <h3 className="border-b border-line in-[[data-material=flat]]:border-transparent px-6 py-4 text-small text-fg">Readers</h3>
       <div className="p-6">
         <Empty bare title="No readers yet." action={<Button icon={<CopyIcon />}>Copy the sign-up link</Button>}>

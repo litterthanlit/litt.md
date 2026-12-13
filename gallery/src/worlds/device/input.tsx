@@ -10,7 +10,7 @@
  *   rings it in --danger (and keeps the focus ring on focus). They switch in three steps on the instant tier, never a
  *   fade, and the box never moves. Disabled lies flat: a surface-2 well with a hairline and dimmed glass.
  * - A textarea is the same well and glass with a taller pane; its height comes from rows and it resizes vertically.
- * - The label is engraved on the body above the well (litt-legend: capitals, tracked, --engrave). The hint is a dim
+ * - The label is engraved on the body above the well (matter-legend: capitals, tracked, --engrave). The hint is a dim
  *   LCD line under it (--field, --field-ink-subtle). An error replaces it on the same glass, its words in --field-ink
  *   beside a lamp in --danger. The lamp never says the error alone: the words do, and aria-invalid and
  *   aria-describedby on the control say it to a screen reader.

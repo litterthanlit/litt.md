@@ -82,9 +82,9 @@ function formatTime(seconds: number): string {
 }
 
 const MICRO_KEY =
-  "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key " +
+  "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key " +
   "bg-block text-caption font-title text-fg shadow-(--key-lift) select-none pointer-coarse:h-11 pointer-coarse:min-w-11 " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
   "hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "aria-pressed:shadow-(--block-press) aria-pressed:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
@@ -295,7 +295,7 @@ export function WaveformPlayer({
         onPointerCancel={onPointerUp}
         onPointerLeave={() => setHoverIdx(null)}
         onKeyDown={onSliderKeyDown}
-        className="litt-target relative h-16 w-full min-w-0 cursor-ew-resize touch-none overflow-hidden rounded-control py-1 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="matter-target relative h-16 w-full min-w-0 cursor-ew-resize touch-none overflow-hidden rounded-control py-1 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         <svg
           aria-hidden="true"
@@ -330,7 +330,7 @@ export function WaveformPlayer({
           className="pointer-events-none absolute inset-y-0 right-0 left-0"
           style={{
             transform: `translateX(${(ratio * 100).toFixed(3)}%)`,
-            transition: draggingRef.current || playing || reduced ? "none" : "transform var(--dur-instant) var(--ease-litt)",
+            transition: draggingRef.current || playing || reduced ? "none" : "transform var(--dur-instant) var(--ease-matter)",
           }}
         >
           <span className="absolute inset-y-0 left-0 w-[1.5px] -translate-x-1/2 bg-signal forced-colors:bg-[Highlight]">

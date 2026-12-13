@@ -10,7 +10,7 @@ import type { NumberFieldBodyProps } from "@/components/number-field";
 /* The pill: the Input's floor with no line, the ring and the danger ring as its only edges. */
 const pill =
   "relative flex w-full min-w-0 items-center rounded-pill bg-field p-1 font-field text-field-ink " +
-  "transition-[box-shadow] duration-(--dur-instant) ease-litt " +
+  "transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[input:focus-visible]:shadow-(--focus-ring) " +
   "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:text-fg-disabled " +
   "forced-colors:border forced-colors:has-[input:focus-visible]:outline-2 forced-colors:has-[input:focus-visible]:outline-solid forced-colors:has-[input:focus-visible]:outline-offset-2";
@@ -21,8 +21,8 @@ const pillInvalid = " shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)]";
 
 /* A word on the pill: a round target, no fill until the pointer is over it. At its bound it is grey and light. */
 const word =
-  "litt-target relative grid shrink-0 place-items-center rounded-pill font-title select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,color] duration-(--dur-instant) ease-litt " +
+  "matter-target relative grid shrink-0 place-items-center rounded-pill font-title select-none [-webkit-tap-highlight-color:transparent] " +
+  "transition-[background-color,color] duration-(--dur-instant) ease-matter " +
   "enabled:cursor-pointer enabled:bg-transparent enabled:text-fg enabled:hover:bg-(--block-hover) " +
   "disabled:cursor-not-allowed disabled:font-normal disabled:text-fg-disabled";
 

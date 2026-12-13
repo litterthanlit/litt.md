@@ -1,5 +1,5 @@
 /**
- * ToastStack, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): a site's notifications, what happened while
+ * ToastStack, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): a site's notifications, what happened while
  * you were writing, under the ink pill that sends them.
  *
  * - Each notice is a white paper that floats: its title and one quiet line, and a grey circle to dismiss it. No dot.
@@ -147,7 +147,7 @@ export function ToastStack({ defaultNotices = DEFAULT_NOTICES, visible = 3, arri
         type="button"
         data-part="pill"
         onClick={() => send()}
-        className="litt-target relative inline-flex h-10 cursor-pointer items-center rounded-pill bg-fg px-5 text-body font-title text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-litt hover:opacity-90 motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+        className="matter-target relative inline-flex h-10 cursor-pointer items-center rounded-pill bg-fg px-5 text-body font-title text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-matter hover:opacity-90 motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
       >
         Send notification
       </button>
@@ -180,7 +180,7 @@ export function ToastStack({ defaultNotices = DEFAULT_NOTICES, visible = 3, arri
                   animate={{ opacity: hidden ? 0 : 1, y, scale }}
                   exit={reduced ? undefined : { opacity: 0, y: y - 8, scale: 0.96, transition: exit }}
                   transition={spring}
-                  className="litt-paper absolute inset-x-0 top-0 origin-top overflow-hidden rounded-surface bg-surface-1 shadow-float forced-colors:border"
+                  className="matter-paper absolute inset-x-0 top-0 origin-top overflow-hidden rounded-surface bg-surface-1 shadow-float forced-colors:border"
                   style={{
                     zIndex: notices.length - i,
                     height: clipped ? front : undefined,
@@ -203,7 +203,7 @@ export function ToastStack({ defaultNotices = DEFAULT_NOTICES, visible = 3, arri
                       aria-label={`Dismiss: ${item.title}`}
                       onClick={() => dismiss(item)}
                       className={
-                        "litt-target relative -mt-0.5 grid size-7 shrink-0 cursor-pointer place-items-center rounded-pill bg-transparent text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:bg-block hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus " +
+                        "matter-target relative -mt-0.5 grid size-7 shrink-0 cursor-pointer place-items-center rounded-pill bg-transparent text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:bg-block hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus " +
                         // Tucked behind the front notice, a dismiss would take its taps: it waits until the stack fans out.
                         (clipped ? "invisible" : "")
                       }

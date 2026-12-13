@@ -1,8 +1,8 @@
 /**
- * AgentDiff, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): compact file changes and monochrome diff
+ * AgentDiff, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): compact file changes and monochrome diff
  * review on one white paper.
  *
- * - Ground, then paper, then part: one white paper (.litt-paper, rounded-surface, no outline and nothing cast).
+ * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
  * - Monochrome craft: additions read in crisp ink (`text-fg font-label`), removals read quiet (`text-fg-muted` with a
  *   clean strikethrough inside the diff well) — zero rainbow syntax clutter.
  * - Tapping any file opens its diff hunk in a quiet grey bubble on Flat's responsive transition; optional footer lets
@@ -93,7 +93,7 @@ export function AgentDiff({
       <section
         aria-labelledby={titleId}
         data-part="paper"
-        className="litt-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4"
+        className="matter-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4"
       >
         <div className="flex min-w-0 items-baseline justify-between gap-3">
           <p id={titleId} className="min-w-0 truncate text-body font-title text-fg">
@@ -126,7 +126,7 @@ export function AgentDiff({
                 <span
                   aria-hidden="true"
                   className={
-                    "grid size-8 shrink-0 place-items-center rounded-pill transition-colors duration-(--dur-instant) ease-litt " +
+                    "grid size-8 shrink-0 place-items-center rounded-pill transition-colors duration-(--dur-instant) ease-matter " +
                     "bg-block text-fg"
                   }
                 >
@@ -153,7 +153,7 @@ export function AgentDiff({
                   <span
                     aria-hidden="true"
                     className={
-                      "grid size-4 shrink-0 place-items-center transition-transform duration-(--dur-instant) ease-litt " +
+                      "grid size-4 shrink-0 place-items-center transition-transform duration-(--dur-instant) ease-matter " +
                       (isOpen ? "rotate-90 text-fg" : "text-fg-subtle")
                     }
                   >
@@ -170,7 +170,7 @@ export function AgentDiff({
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => toggle(file.id)}
-                    className="litt-target relative -mx-2 flex min-h-11 min-w-0 w-[calc(100%+1rem)] cursor-pointer items-center gap-2.5 rounded-pill px-2 py-1.5 transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-block motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] @sm:gap-3"
+                    className="matter-target relative -mx-2 flex min-h-11 min-w-0 w-[calc(100%+1rem)] cursor-pointer items-center gap-2.5 rounded-pill px-2 py-1.5 transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-block motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] @sm:gap-3"
                   >
                     {rowInner}
                   </button>
@@ -233,7 +233,7 @@ export function AgentDiff({
                 <button
                   type="button"
                   onClick={onRevert}
-                  className="litt-target relative inline-flex h-9 cursor-pointer items-center justify-center rounded-pill bg-block px-3.5 text-small font-title text-fg transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-surface-3 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
+                  className="matter-target relative inline-flex h-9 cursor-pointer items-center justify-center rounded-pill bg-block px-3.5 text-small font-title text-fg transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-surface-3 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
                 >
                   Revert
                 </button>
@@ -242,7 +242,7 @@ export function AgentDiff({
                 <button
                   type="button"
                   onClick={onApply}
-                  className="litt-target relative inline-flex h-9 cursor-pointer items-center justify-center rounded-pill bg-fg px-4 text-small font-title text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-litt hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
+                  className="matter-target relative inline-flex h-9 cursor-pointer items-center justify-center rounded-pill bg-fg px-4 text-small font-title text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-matter hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
                 >
                   Apply
                 </button>

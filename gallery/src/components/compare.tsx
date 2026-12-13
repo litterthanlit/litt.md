@@ -1,8 +1,8 @@
 /**
- * Compare, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): scrub a tactile ink handle across two frames
+ * Compare, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): scrub a tactile ink handle across two frames
  * on one white paper.
  *
- * - Ground, then paper, then part: one white paper (.litt-paper, rounded-surface, p-3, no edge and nothing cast) holding
+ * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, p-3, no edge and nothing cast) holding
  *   a concentric rounded stage (calc(var(--radius-surface) - 12px)).
  * - Two layered frames: `before` sits on the left, `after` on the right, revealed by a GPU-composited clip-path driven
  *   from one MotionValue so dragging tracks 1:1 and clicking, arrow keys or controlled sweeps glide on Flat's responsive
@@ -158,7 +158,7 @@ export function Compare({
         role="group"
         aria-labelledby={regionId}
         data-part="paper"
-        className="litt-paper rounded-surface bg-surface-1 p-3 text-fg select-none forced-colors:border"
+        className="matter-paper rounded-surface bg-surface-1 p-3 text-fg select-none forced-colors:border"
       >
         <span id={regionId} className="sr-only">
           {label}
@@ -220,8 +220,8 @@ export function Compare({
               onKeyDown={onKeyDown}
               data-part="pill"
               className={
-                "litt-target pointer-events-auto absolute top-1/2 left-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-pill bg-fg text-canvas shadow-float " +
-                "transition-transform duration-(--dur-instant) ease-litt @sm:size-10 " +
+                "matter-target pointer-events-auto absolute top-1/2 left-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-pill bg-fg text-canvas shadow-float " +
+                "transition-transform duration-(--dur-instant) ease-matter @sm:size-10 " +
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
                 (pressed ? "motion-safe:scale-[var(--press-scale)]" : "")
               }

@@ -521,7 +521,7 @@ function SiteTypingTile() {
   }, { every: 180, first: 900 });
   return (
     <div ref={run.ref} className="grid w-full min-w-0 justify-items-center">
-      <div className="litt-paper w-full min-w-0 max-w-md rounded-surface bg-surface-1 [--cmd-list-max:9.5rem] forced-colors:border">
+      <div className="matter-paper w-full min-w-0 max-w-md rounded-surface bg-surface-1 [--cmd-list-max:9.5rem] forced-colors:border">
         <CommandPanel groups={SITE_GROUPS} query={query} onQueryChange={setQuery} initialSource="pointer" onSelect={() => setQuery("")} />
       </div>
     </div>

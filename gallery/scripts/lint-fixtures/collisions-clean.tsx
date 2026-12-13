@@ -54,7 +54,7 @@ export function Clean({ tone, on, off, picked, size, active, hidden, n, classNam
       {/* The same class twice, and a class glued to a value that is not known. */}
       <span className={cx("flex", active && "flex")} />
       <span className={`text-fg-subtle text-fg${n} ${className}`} />
-      <span className={"flex " + (hidden ? "hidden" : "")} /* litt-allow: a fixture line, to show the exemption */ />
+      <span className={"flex " + (hidden ? "hidden" : "")} /* matter-allow: a fixture line, to show the exemption */ />
     </div>
   );
 }

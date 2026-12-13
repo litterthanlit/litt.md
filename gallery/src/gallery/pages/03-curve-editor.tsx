@@ -43,7 +43,7 @@ const [ease, setEase] = useState<CubicBezier>([0.2, 0.7, 0.3, 1]);
   ],
   skip: [
     "A spring. Springs are time and bounce; use Spring editor.",
-    "Your own interface's motion. litt's easings are tokens, and its components read the tiers from the motion hooks, never from an editor.",
+    "Your own interface's motion. Matter UI's easings are tokens, and its components read the tiers from the motion hooks, never from an editor.",
     "A few named easings. Use Segmented and keep the curves in code.",
     "Keyframes or steps(). A cubic Bézier is one curve from start to end.",
   ],
@@ -65,7 +65,7 @@ const [ease, setEase] = useState<CubicBezier>([0.2, 0.7, 0.3, 1]);
   ],
 };
 
-/* The person's own easings, shown as starting points. They are content being edited, never litt's motion. */
+/* The person's own easings, shown as starting points. They are content being edited, never Matter UI's motion. */
 const PRESETS: { value: string; label: string; curve: CubicBezier }[] = [
   { value: "out", label: "Ease out", curve: [0.2, 0.7, 0.3, 1] },
   { value: "in-out", label: "In and out", curve: [0.65, 0, 0.35, 1] },

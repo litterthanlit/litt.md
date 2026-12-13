@@ -59,12 +59,12 @@ function Actions({ meta, docs }: { meta: Pick<PageMeta, "id" | "title" | "summar
         aria-label="Source on GitHub, opens in a new tab"
         className={ghostSm}
       >
-        <span className="litt-trim">Source</span>
+        <span className="matter-trim">Source</span>
         <ArrowUpRightIcon />
       </a>
       {/* The same page for agents (scripts/gen-llms.mjs). A path of its own, because the gallery routes by hash. */}
       <a href={markdownUrl(meta.id).replace(/^https:\/\/[^/]+/, "")} aria-label="This page as Markdown, for coding agents" className={ghostSm}>
-        <span className="litt-trim">Markdown</span>
+        <span className="matter-trim">Markdown</span>
       </a>
     </div>
   );

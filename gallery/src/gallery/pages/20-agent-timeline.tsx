@@ -57,7 +57,7 @@ const RUN_STEPS: AgentTimelineStep[] = [
   {
     id: "read",
     title: "Inspect Flat design tokens",
-    summary: "Read tokens.css and litt-principles.md",
+    summary: "Read tokens.css and matter-principles.md",
     status: "done",
     time: "0.6s",
     detail: "Matched Flat v1.22 paper, pill and ink contrast rules across light and dark themes.",
@@ -86,7 +86,7 @@ const RUN_STEPS: AgentTimelineStep[] = [
 ];
 
 const FAILED_STEPS: AgentTimelineStep[] = [
-  { id: "lint", title: "Run litt rules & typecheck", summary: "516 files clean", status: "done", time: "1.4s" },
+  { id: "lint", title: "Run Matter UI rules & typecheck", summary: "516 files clean", status: "done", time: "1.4s" },
   {
     id: "build",
     title: "Verify production bundle",
@@ -105,7 +105,7 @@ function TimelineDemo() {
 /** Self-running tile: walks the active ink step circle down 3 concise steps until a hand arrives. */
 function tileStepsFor(stage: number): AgentTimelineStep[] {
   const base = [
-    { id: "1", title: "Read Flat tokens", summary: "4 files inspected", time: "0.6s", detail: "tokens.css + litt-principles.md" },
+    { id: "1", title: "Read Flat tokens", summary: "4 files inspected", time: "0.6s", detail: "tokens.css + matter-principles.md" },
     { id: "2", title: "Build component", summary: "Zero lint or collision issues", time: "1.8s", detail: "plan-card.tsx + gallery page" },
     { id: "3", title: "Verify screenshots", summary: "Light, dark and 390px", time: "1.1s", detail: "0px overflow across all viewports" },
   ];

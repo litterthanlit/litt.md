@@ -3,7 +3,7 @@
  * compare like for like. Controls; data (a StatGroup over a LineChart and a short Table, as the Dashboard block arranges
  * them); and a picture and words (the top of the Case study block, with a long exposure in place of the grey hero
  * plate). Each frame's root is a data-material="flat" element that sets its look as custom properties
- * (flat-look-data.ts), so every litt part inside reads it. An overlay a part opens (the select's list) is drawn
+ * (flat-look-data.ts), so every matter part inside reads it. An overlay a part opens (the select's list) is drawn
  * outside the frame and keeps the page's look.
  *
  * Three things here are not tokens a part reads, and the proposal names each: the chosen segment's tint and the

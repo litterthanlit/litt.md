@@ -1,5 +1,5 @@
 /**
- * ContextBudget, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): how full a writing assistant's context
+ * ContextBudget, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): how full a writing assistant's context
  * window is, on one white paper on the grey ground.
  *
  * - A quiet title over one standing figure (the share used, `text-figure`), one ink bar for that share, and the
@@ -113,7 +113,7 @@ export function ContextBudget({
   return (
     <div
       data-part="paper"
-      className={"litt-paper grid w-full max-w-sm min-w-0 gap-4 rounded-surface bg-surface-1 p-6 text-fg forced-colors:border " + className}
+      className={"matter-paper grid w-full max-w-sm min-w-0 gap-4 rounded-surface bg-surface-1 p-6 text-fg forced-colors:border " + className}
     >
       {/* A quiet title over the one standing figure */}
       <header className="grid gap-1">
@@ -170,8 +170,8 @@ export function ContextBudget({
               data-part="pill"
               onClick={() => toggleSource(src)}
               className={
-                "litt-target relative inline-flex h-control-sm max-w-full min-w-0 cursor-pointer items-center gap-2 rounded-pill px-3 text-small select-none " +
-                "[-webkit-tap-highlight-color:transparent] transition-[background-color,color,transform] duration-(--dur-instant) ease-litt motion-safe:active:scale-97 " +
+                "matter-target relative inline-flex h-control-sm max-w-full min-w-0 cursor-pointer items-center gap-2 rounded-pill px-3 text-small select-none " +
+                "[-webkit-tap-highlight-color:transparent] transition-[background-color,color,transform] duration-(--dur-instant) ease-matter motion-safe:active:scale-97 " +
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
                 (on ? ON_PILL : OFF_PILL)
               }
@@ -194,7 +194,7 @@ export function ContextBudget({
             type="button"
             data-part="pill"
             onClick={trimOrRestore}
-            className="litt-target relative -mr-3 inline-flex h-control-sm cursor-pointer items-center rounded-pill bg-transparent px-3 text-small font-title text-fg transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="matter-target relative -mr-3 inline-flex h-control-sm cursor-pointer items-center rounded-pill bg-transparent px-3 text-small font-title text-fg transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {activeSources.length === sources.length ? "Trim largest" : "Attach all"}
           </button>

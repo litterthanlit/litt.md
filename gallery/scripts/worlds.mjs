@@ -20,7 +20,7 @@
  * - Foundations is not five cards labelled Color, Type, Light, Shape and Motion, or a card's text is not the world's
  *   line in src/gallery/look.ts (read from that file, so the prose lives once),
  * - a page in a world (#<world>, #<world>/about, #<world>/components, #<world>/button) links to another world, has no
- *   Home link (litt.design/systems/), draws the gallery's sidebar, or wears another world,
+ *   Home link (matterui.dev/systems/), draws the gallery's sidebar, or wears another world,
  * - the phone's menu does not list Worlds with a row per world before the first component group,
  * - a world page scrolls sideways at 390 or at 320,
  * - a world page has no Only here section (section#only-here[data-only-here]), or its abilities are not the world's
@@ -31,7 +31,7 @@
  *   scrolls sideways,
  * - public/llms.txt lacks a Worlds section with Press, Flat and Device, or lists a world page as a component's docs,
  * - two addresses in routes() share a document.title, or one but systems (the gallery's own front page) is titled
- *   with the gallery's name alone (plans/audits/shared-fixes.md, S1: "Button · Press · litt.md Gallery").
+ *   with the gallery's name alone (plans/audits/shared-fixes.md, S1: "Button · Press · Matter UI Gallery").
  * - a world's page (its main, at every size and theme) or its Copy prompt (read back from the clipboard at 1440, where
  *   the rail shows) says a thing that world may not claim (NOT_CLAIMS below: Device is not "orange as its own accent",
  *   not "As Press" in shape, and has no "dark LCD screens for panels and overlays", plans/audits/device.md, finding 2).
@@ -76,7 +76,7 @@ if (!fs.existsSync(path.join(dist, "index.html"))) {
 async function loadLook() {
   const src = fs.readFileSync(path.join(here, "..", "src", "gallery", "look.ts"), "utf8");
   const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "litt-worlds-")), "look.mjs");
+  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "matter-worlds-")), "look.mjs");
   fs.writeFileSync(tmp, js);
   try {
     return await import(pathToFileURL(tmp).href);
@@ -247,7 +247,7 @@ const SIZES = [{ width: 1440, height: 900, label: "1440" }, { width: 390, height
 const TITLE_CLAIM = "no two addresses share a title, and none in a world is the bare gallery name";
 async function titles(list, broken = false) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
-  if (broken) await ctx.addInitScript(() => Object.defineProperty(Document.prototype, "title", { get: () => "litt.md Gallery", set() {}, configurable: true }));
+  if (broken) await ctx.addInitScript(() => Object.defineProperty(Document.prototype, "title", { get: () => "Matter UI Gallery", set() {}, configurable: true }));
   const pg = await ctx.newPage();
   await pg.goto(`${base}#${list[0]}`, { waitUntil: "networkidle" });
   const seen = new Map();
@@ -258,7 +258,7 @@ async function titles(list, broken = false) {
     await pg.waitForTimeout(30);
     const title = await pg.evaluate(() => document.title);
     last = title;
-    if (title === "litt.md Gallery" && route !== "systems") claim(TITLE_CLAIM, `#${route} is titled "${title}"`);
+    if (title === "Matter UI Gallery" && route !== "systems") claim(TITLE_CLAIM, `#${route} is titled "${title}"`);
     seen.set(title, [...(seen.get(title) ?? []), route]);
   }
   for (const [title, at] of seen) if (at.length > 1) claim(TITLE_CLAIM, `"${title}" on ${at.length} addresses: ${at.slice(0, 4).map((r) => `#${r}`).join(", ")}`);
@@ -333,7 +333,7 @@ for (const world of WORLDS) {
       const hrefs = [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
       return {
         foreign: hrefs.filter((h) => others.some((w) => h === `/${w}` || h.startsWith(`/${w}/`) || h === `#${w}` || h.startsWith(`#${w}/`))),
-        home: hrefs.includes("/") || hrefs.includes("/systems/") || hrefs.includes("https://www.litt.design/systems/"),
+        home: hrefs.includes("/") || hrefs.includes("/systems/") || hrefs.includes("https://matterui.dev/systems/"),
         header: !!document.querySelector("header nav[aria-label=Components], [role=group][aria-labelledby=nav-worlds]"),
         material: document.documentElement.dataset.material ?? "press",
       };

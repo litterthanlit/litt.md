@@ -1,5 +1,5 @@
 /**
- * SubscribePill, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): join a newsletter or waitlist on one
+ * SubscribePill, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): join a newsletter or waitlist on one
  * white pill, with an ink submit button that morphs into a self-drawing check on confirmation.
  *
  * - Sibling to Copy button and Ticker: one white pill (bg-surface-1, rounded-pill, h-13 sm:h-15, no edge and nothing
@@ -96,7 +96,7 @@ export function SubscribePill({
         noValidate
         onSubmit={handleSubmit}
         data-part="paper"
-        className="litt-paper relative flex h-13 w-full min-w-0 items-center gap-2 rounded-pill bg-surface-1 ps-5 pe-1.5 text-fg forced-colors:border @sm:h-15 @sm:ps-6 @sm:pe-2"
+        className="matter-paper relative flex h-13 w-full min-w-0 items-center gap-2 rounded-pill bg-surface-1 ps-5 pe-1.5 text-fg forced-colors:border @sm:h-15 @sm:ps-6 @sm:pe-2"
       >
         <div className="relative grid h-full min-w-0 flex-1 items-center overflow-hidden">
           <AnimatePresence initial={false}>
@@ -150,7 +150,7 @@ export function SubscribePill({
             data-part="pill"
             aria-label="Subscribe another email"
             onClick={reset}
-            className="litt-target relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-pill bg-fg text-canvas transition-transform duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border @sm:size-11 [-webkit-tap-highlight-color:transparent]"
+            className="matter-target relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-pill bg-fg text-canvas transition-transform duration-(--dur-instant) ease-matter motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border @sm:size-11 [-webkit-tap-highlight-color:transparent]"
           >
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4.5">
               <motion.path
@@ -165,7 +165,7 @@ export function SubscribePill({
           <button
             type="submit"
             data-part="pill"
-            className="litt-target relative inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-fg px-4 text-small font-label text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-litt hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border @sm:h-11 @sm:px-5 [-webkit-tap-highlight-color:transparent]"
+            className="matter-target relative inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-fg px-4 text-small font-label text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-matter hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border @sm:h-11 @sm:px-5 [-webkit-tap-highlight-color:transparent]"
           >
             {actionLabel}
           </button>

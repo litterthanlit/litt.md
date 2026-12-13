@@ -187,13 +187,13 @@ export function TabsList({ className = "", ...rest }: ComponentPropsWithoutRef<t
 }
 
 /** Concentric with the track: control radius minus the 2px inset. */
-const FILL_RADIUS = "rounded-[calc(var(--radius-control)-2px)]"; // litt-allow: concentric inside the segmented track's 2px inset
+const FILL_RADIUS = "rounded-[calc(var(--radius-control)-2px)]"; // matter-allow: concentric inside the segmented track's 2px inset
 
 /* isolate: the faces sit at -z-10 inside the tab, behind the label and the focus ring. The chosen tab is above its
    neighbours (z-10), so its face glides over them whichever way it goes. */
 const triggerBase =
-  "litt-target group/tab relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none font-title " +
-  "text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:text-fg data-[state=active]:z-10 data-[state=active]:text-fg " +
+  "matter-target group/tab relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none font-title " +
+  "text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg data-[state=active]:z-10 data-[state=active]:text-fg " +
   "[-webkit-tap-highlight-color:transparent] enabled:pointer-coarse:active:text-fg " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
@@ -253,7 +253,7 @@ function PressTriggerBody({ value, variant, shapeClass, active, enter, className
           (underline
             ? "absolute inset-x-0 top-1 bottom-0.5 -z-10 rounded-t-control bg-tray shadow-(--tray-shade) forced-colors:border group-hover/tab:bg-[color-mix(in_oklab,var(--tray),var(--fg)_4%)] group-active/tab:translate-y-(--press-depth) "
             : "absolute inset-0 -z-10 bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] group-hover/tab:bg-[color-mix(in_oklab,var(--block),var(--tray)_30%)] " + FILL_RADIUS + " ") +
-          "transition-colors duration-(--dur-instant) ease-litt"
+          "transition-colors duration-(--dur-instant) ease-matter"
         }
       />
       {active && (
@@ -269,7 +269,7 @@ function PressTriggerBody({ value, variant, shapeClass, active, enter, className
           }
         />
       )}
-      <span className={"litt-trim relative" + (underline && !active ? " translate-y-0.5" : "")}>{children}</span>
+      <span className={"matter-trim relative" + (underline && !active ? " translate-y-0.5" : "")}>{children}</span>
     </TabsPrimitive.Trigger>
   );
 }

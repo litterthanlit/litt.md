@@ -10,13 +10,13 @@ import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "tune",
   title: "Tune",
-  lede: "One line that tunes a component against litt's rules.",
+  lede: "One line that tunes a component against Matter UI's rules.",
   order: 4.07,
   group: "Tools",
   worlds: ["press", "device", "plain", "rack", "heat"],
   verbs: ["drag", "press"],
   summary:
-    "One call gives a component typed live values and an Inspector to tune them in. Each builder is a litt rule: a corner is checked against litt's corners, a space against the spacing scale and a spring against its tier, with a Fits or Change row each as you drag. Values come back as litt's own token var()s while they sit on a token, so the shipped component follows the theme. Copy tokens writes them with litt's names, versions keep the takes, and the panels show only in development unless you turn them on. The panel's chevrons turn on the responsive tier; nothing animates a height.",
+    "One call gives a component typed live values and an Inspector to tune them in. Each builder is a Matter UI rule: a corner is checked against Matter UI's corners, a space against the spacing scale and a spring against its tier, with a Fits or Change row each as you drag. Values come back as Matter UI's own token var()s while they sit on a token, so the shipped component follows the theme. Copy tokens writes them with Matter UI's names, versions keep the takes, and the panels show only in development unless you turn them on. The panel's chevrons turn on the responsive tier; nothing animates a height.",
   tiers: ["responsive"],
 };
 
@@ -24,13 +24,13 @@ export const docs: PageDocs = {
   components: ["tune"],
   exports: ["useTune", "TuneRoot"],
   usage: `// Once, around the app (Next.js app/layout.tsx, Vite main.tsx)
-import { TuneRoot } from "@/components/litt/tune";
+import { TuneRoot } from "@/components/matter/tune";
 <TuneRoot>{children}</TuneRoot>
 
 // Any component: one call
-import { useTune } from "@/components/litt/tune";
+import { useTune } from "@/components/matter/tune";
 const card = useTune("Plan card", (t) => ({
-  radius: t.radius("surface"),            // a CSS length: litt's surface radius token while it sits there, else "12px"
+  radius: t.radius("surface"),            // a CSS length: Matter UI's surface radius token while it sits there, else "12px"
   padding: t.space(24),                   // a CSS length: the spacing token while on the scale, else "20px"
   size: t.choice(["sm", "md"], "sm"),     // "sm" | "md"
   float: t.toggle(false),                 // boolean
@@ -43,13 +43,13 @@ const card = useTune("Plan card", (t) => ({
 <div style={{ borderRadius: card.radius, padding: card.padding }}>…</div>`,
   use: [
     "You are building one component and want it to feel right by dragging, not by editing numbers and reloading. One call gives the values and the panel.",
-    "The values must keep to litt. A corner, a space or a spring says Fits or Change as you drag, and once they fit, the component holds litt's own tokens.",
-    "The result has to leave the browser. Copy tokens writes CSS custom properties that hold litt's token names, and the Props comment lists the choices that belong in the call.",
+    "The values must follow Matter UI. A corner, a space or a spring says Fits or Change as you drag, and once they fit, the component holds Matter UI's own tokens.",
+    "The result has to leave the browser. Copy tokens writes CSS custom properties that hold Matter UI's token names, and the Props comment lists the choices that belong in the call.",
     "Many copies of one component, such as a list of cards, should follow one panel. Give them the same name.",
   ],
   skip: [
     "A panel for tuning anything other than the component in your code, such as a settings screen. Use an Inspector, with the controls you place yourself.",
-    "litt's own motion and radii. They are tokens in tokens.css; tune them on the Playground and lock them there.",
+    "Matter UI's own motion and radii. They are tokens in tokens.css; tune them on the Playground and lock them there.",
     "Code you ship. The panels hide in production, but the code still ships wherever tune is imported. Once the values fit, paste the tokens and remove the call.",
   ],
   keyboard: [
@@ -59,7 +59,7 @@ const card = useTune("Plan card", (t) => ({
   ],
   a11y: [
     "Each panel is the Inspector: a region named by the name you pass to useTune, with its fold button, version list, Rules and Tokens as the Inspector page describes.",
-    "Every control is a litt control with its label: the key in words, or the label you pass.",
+    "Every control is a Matter UI control with its label: the key in words, or the label you pass.",
     "Each rule row starts with the field's label and says Fits or Change in words.",
     "With the panels hidden, nothing is drawn and nothing is announced; the component renders with its defaults.",
   ],
@@ -303,16 +303,16 @@ export default function TunePage() {
             demo: <SupporterDemo />,
             code: "SupporterDemo",
             caption:
-              "The supporter card on a small site's letter page. One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to 8px and the padding to 24px and every row fits, and the card now holds litt's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with litt's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app.",
+              "The supporter card on a small site's letter page. One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to 8px and the padding to 24px and every row fits, and the card now holds Matter UI's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with Matter UI's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app.",
           },
           device: {
             demo: <BackupPlanDemo />,
             code: "BackupPlanDemo",
             caption:
-              "A recorder's backup plan, as its app sells it. One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to 8px and the padding to 24px and every row fits, and the card now holds litt's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with litt's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app.",
+              "A recorder's backup plan, as its app sells it. One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to 8px and the padding to 24px and every row fits, and the card now holds Matter UI's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with Matter UI's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app.",
           },
         }}
-        caption="One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to 8px and the padding to 24px and every row fits, and the card now holds litt's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with litt's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app: top right, or across the bottom on a phone, folded."
+        caption="One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to 8px and the padding to 24px and every row fits, and the card now holds Matter UI's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with Matter UI's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app: top right, or across the bottom on a phone, folded."
       >
         <PlanCardDemo />
       </Stage>

@@ -1,5 +1,5 @@
 /**
- * Checkbox and radio, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): flat square checkbox cells and
+ * Checkbox and radio, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): flat square checkbox cells and
  * flat ring radios, zero cast, zero sink, lit in amber (`--accent-text`) with four 5px corner brackets when checked.
  *
  * - Checkbox: flat square dark cell (`rounded-none border border-line-control bg-block`). Checked or mixed, four 5px
@@ -16,7 +16,7 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 
 const inputBase =
   "peer relative z-1 col-start-1 row-start-1 m-0 size-5 shrink-0 cursor-pointer appearance-none self-start border border-line-control bg-block " +
-  "transition-[border-color,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[border-color,background-color] duration-(--dur-instant) ease-matter " +
   "enabled:group-hover/choice:border-fg enabled:group-hover/choice:bg-(--block-hover) " +
   "aria-invalid:border-danger " +
   "disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 " +
@@ -26,7 +26,7 @@ const inputBase =
 /* Four 5px amber corner brackets on a checked/mixed checkbox. */
 const brackets =
   "pointer-events-none relative z-1 col-start-1 row-start-1 size-5 self-start opacity-0 bg-no-repeat text-accent-text " +
-  "transition-opacity duration-(--dur-instant) ease-litt " +
+  "transition-opacity duration-(--dur-instant) ease-matter " +
   "peer-checked:opacity-100 peer-indeterminate:opacity-100 peer-disabled:opacity-0 " +
   "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
   "[background-size:5px_2px,2px_5px,5px_2px,2px_5px,5px_2px,2px_5px,5px_2px,2px_5px] " +
@@ -34,12 +34,12 @@ const brackets =
 
 const mark =
   "pointer-events-none relative z-1 col-start-1 row-start-1 grid size-5 place-items-center self-start text-accent-text opacity-0 " +
-  "transition-opacity duration-(--dur-instant) ease-litt " +
+  "transition-opacity duration-(--dur-instant) ease-matter " +
   "peer-disabled:text-fg-disabled forced-colors:text-[CanvasText]";
 
 const dot =
   "pointer-events-none relative z-1 col-start-1 row-start-1 m-1.5 size-2 self-start rounded-pill bg-accent-text opacity-0 " +
-  "transition-opacity duration-(--dur-instant) ease-litt peer-checked:opacity-100 " +
+  "transition-opacity duration-(--dur-instant) ease-matter peer-checked:opacity-100 " +
   "peer-disabled:bg-fg-disabled forced-colors:bg-[CanvasText]";
 
 /** Heat's body: flat square checkbox with amber corner brackets, and flat circular radio with amber dot. */

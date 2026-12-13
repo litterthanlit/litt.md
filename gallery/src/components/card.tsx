@@ -5,7 +5,7 @@
  *
  * - Flat: paper on the grey ground, with no ring and no shadow (v1.17; a bleed cover loses its stand-in hairline too); the
  *   inset cover stays concentric.
- * - Surface (components.md, Card): `.litt-raised`. The surface radius, surface-1, an inset hairline and the
+ * - Surface (components.md, Card): `.matter-raised`. The surface radius, surface-1, an inset hairline and the
  *   top highlight, and no outer shadow (R3). Never glass (R3), never an accent rail.
  * - Padding follows the cover. A plain card pads space-6. With an inset cover the card pads space-1 (4px),
  *   the cover takes the control radius (4 + 4 = 8, so the corners nest) and CardBody pads space-4 above and
@@ -19,12 +19,12 @@
  *   An unlinked card has no hover. Touch loses nothing, because hover reveals nothing.
  * - Focus by modality: :focus-visible on the link draws the 2px focus ring around the whole card, at a 2px
  *   offset, and the link's own outline is removed so the two never stack.
- * - Light: `lit` adds `.litt-lit .litt-grain` as the card's own top light. It is optional and static (R2).
+ * - Light: `lit` adds `.matter-lit .matter-grain` as the card's own top light. It is optional and static (R2).
  *   The page already has one light source (R2), so use it on one card, not on a set.
  * - Ink (`tone="ink"`, Flat's ink card, v1.17 call 4): at most one per view, the ink as a rounded square holding one
  *   live thing (a Stat, a live run, a timer). Black on a light page, white on a dark one, with no ring and no shadow;
  *   its words are the paper's color and its one color is the first data hue, on its data only, so give what it holds
- *   no tone and no link. It is `.litt-ink` (tokens.css), which does nothing outside Flat: in every other world an ink
+ *   no tone and no link. It is `.matter-ink` (tokens.css), which does nothing outside Flat: in every other world an ink
  *   card is that world's own card, unchanged.
  * - Motion: none of its own. The entrance cascade for a set of cards belongs to the page (see List and cards).
  */
@@ -45,8 +45,8 @@ const cardPadding: Record<CoverStyle, string> = {
 };
 
 const card =
-  "litt-raised group/card relative flex min-w-0 flex-col rounded-surface " +
-  "transition-[background-color] duration-(--dur-instant) ease-litt " +
+  "matter-raised group/card relative flex min-w-0 flex-col rounded-surface " +
+  "transition-[background-color] duration-(--dur-instant) ease-matter " +
   "has-[[data-card-link]]:hover:bg-surface-2";
 
 export type CardProps = HTMLAttributes<HTMLElement> & {
@@ -70,7 +70,7 @@ export function Card({ as: Tag = "article", cover, lit = false, tone, className 
   return (
     <CoverContext.Provider value={style}>
       <Tag
-        className={[card, cardPadding[style], lit ? "litt-lit litt-grain" : "", tone === "ink" ? "litt-ink" : "", className].join(" ")}
+        className={[card, cardPadding[style], lit ? "matter-lit matter-grain" : "", tone === "ink" ? "matter-ink" : "", className].join(" ")}
         {...rest}
       >
         {children}
@@ -123,11 +123,11 @@ export function CardCover({ children, ratio = "8/5", lit = false, className = ""
       data-card-cover=""
       className={[
         "relative shrink-0 overflow-hidden bg-surface-2",
-        "transition-[background-color] duration-(--dur-instant) ease-litt",
+        "transition-[background-color] duration-(--dur-instant) ease-matter",
         "group-has-[[data-card-link]]/card:group-hover/card:bg-surface-3",
         coverShape[style],
         ratios[ratio],
-        lit ? "litt-lit litt-grain" : "",
+        lit ? "matter-lit matter-grain" : "",
         className,
       ].join(" ")}
     >

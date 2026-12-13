@@ -163,7 +163,7 @@ function PressBody({ label, confirmedLabel, done, disabled, track, box, band, wo
         {...thumb}
         className={
           "relative grid h-full w-12 shrink-0 touch-none place-items-center rounded-[calc(var(--radius-control)-4px)] [-webkit-tap-highlight-color:transparent] " +
-          "transition-[translate,background-color] duration-(--dur-instant) ease-litt " +
+          "transition-[translate,background-color] duration-(--dur-instant) ease-matter " +
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
           (disabled
             ? "cursor-not-allowed bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"

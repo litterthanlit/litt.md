@@ -283,7 +283,7 @@ export const study: PageStudy = {
   },
 };
 
-/* ---------- Device's own (plans/024, phase 3): Litt thinks about an export, a scene and a hum ---------- */
+/* ---------- Device's own (plans/024, phase 3): Matter thinks about an export, a scene and a hum ---------- */
 
 const EXPORT_REASONING = [
   "The export log stops at the write step. The render finished in 31 seconds and the file was never opened on Card B, which usually means the card is full and the mix is fine.",
@@ -472,7 +472,7 @@ export default function ThinkingPage() {
             ),
             code: "OpensThoughtDemo",
             caption:
-              "Litt thinks about why fewer readers opened this week's letter. The row reads Thinking with a clock that counts whole seconds, and nothing else moves: no shimmer, no pulse. The reasoning streams in with no fade per word. When the thought ends the clock stops, the row reads Thought for, and the body closes by itself as the answer starts. The body fades in and travels a little on the responsive tier, and its height snaps.",
+              "Matter thinks about why fewer readers opened this week's letter. The row reads Thinking with a clock that counts whole seconds, and nothing else moves: no shimmer, no pulse. The reasoning streams in with no fade per word. When the thought ends the clock stops, the row reads Thought for, and the body closes by itself as the answer starts. The body fades in and travels a little on the responsive tier, and its height snaps.",
           },
           device: {
             demo: (
@@ -482,10 +482,10 @@ export default function ThinkingPage() {
             ),
             code: "ExportThoughtDemo",
             caption:
-              "Litt thinks about an export that keeps failing. The row reads Thinking with a clock that counts whole seconds, and nothing else moves: no shimmer, no pulse. The reasoning streams in with no fade per word. When the thought ends the clock stops, the row reads Thought for, and the body closes by itself as the answer starts. The body fades in and travels a little on the responsive tier, and its height snaps.",
+              "Matter thinks about an export that keeps failing. The row reads Thinking with a clock that counts whole seconds, and nothing else moves: no shimmer, no pulse. The reasoning streams in with no fade per word. When the thought ends the clock stops, the row reads Thought for, and the body closes by itself as the answer starts. The body fades in and travels a little on the responsive tier, and its height snaps.",
           },
         }}
-        caption="Litt thinks about a failed deploy. The row reads Thinking with a clock that counts whole seconds, and nothing else moves: no shimmer, no pulse. The reasoning streams in with no fade per word. When the thought ends the clock stops, the row reads Thought for, and the body closes by itself as the answer starts. The body fades in and travels a little on the responsive tier, and its height snaps."
+        caption="Matter thinks about a failed deploy. The row reads Thinking with a clock that counts whole seconds, and nothing else moves: no shimmer, no pulse. The reasoning streams in with no fade per word. When the thought ends the clock stops, the row reads Thought for, and the body closes by itself as the answer starts. The body fades in and travels a little on the responsive tier, and its height snaps."
       >
         <div key={liveKey} className="w-full">
           <LiveDemo />

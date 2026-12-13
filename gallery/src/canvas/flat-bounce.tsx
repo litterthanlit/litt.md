@@ -13,7 +13,7 @@
  * - FlatBounceResponsive: Flat's responsive spring at bounce 0 (today) and 0.08, on the real Flat switch and the Flat
  *   segmented control's body, which takes its glide as a prop.
  *
- * Every value sits in the canvas as a candidate (litt-allow), the picked one included: it duplicates the token on
+ * Every value sits in the canvas as a candidate (matter-allow), the picked one included: it duplicates the token on
  * purpose, so the comparison stays as Nick saw it. Nothing moves on load: a press on a cell, its Replay, a row's or the whole grid's starts it.
  * Under reduced motion nothing moves: deal() resolves at once, the dialog skips its entrance, the frames set no
  * variables (so the switch inherits tokens.css's zeros) and the glide takes no time.
@@ -31,15 +31,15 @@ import { deal, GROW, useDealMotion, type Box, type DealMotion } from "@/motion/d
 import { curve, overshoot, toCss, type Spring } from "@/motion/spring";
 
 /** The bounces under comparison, the other worlds' cap first. */
-export const BOUNCES = [0.12, 0.2, 0.28, 0.36, 0.45] as const; // litt-allow: candidate bounces (plans/023, phase 1)
+export const BOUNCES = [0.12, 0.2, 0.28, 0.36, 0.45] as const; // matter-allow: candidate bounces (plans/023, phase 1)
 /** The visual times under comparison, in seconds, today's first. */
-export const TIMES = [0.35, 0.42] as const; // litt-allow: candidate visual times (plans/023, phase 1)
+export const TIMES = [0.35, 0.42] as const; // matter-allow: candidate visual times (plans/023, phase 1)
 /** The responsive spring's bounce, today and the candidate. */
-export const RESPONSIVE_BOUNCES = [0, 0.08] as const; // litt-allow: candidate responsive bounce (plans/023, phase 1)
+export const RESPONSIVE_BOUNCES = [0, 0.08] as const; // matter-allow: candidate responsive bounce (plans/023, phase 1)
 /** Nick's pick (2026-11-16), now Flat's --spring-expressive: a bounce from BOUNCES at a time from TIMES. */
-export const PICK = { time: 0.35, bounce: 0.28 } as const; // litt-allow: the picked candidate, as tokens.css now has it for Flat
+export const PICK = { time: 0.35, bounce: 0.28 } as const; // matter-allow: the picked candidate, as tokens.css now has it for Flat
 /** Nick's pick for the responsive spring: no bounce on small moves. */
-export const RESPONSIVE_PICK = 0; // litt-allow: the picked responsive bounce, as tokens.css has it
+export const RESPONSIVE_PICK = 0; // matter-allow: the picked responsive bounce, as tokens.css has it
 
 const ms = (s: number) => `${Math.round(s * 1000)}ms`;
 const pct = (n: number) => (n < 0.0001 ? "not at all" : n < 0.005 ? "under 1%" : `${Math.round(n * 100)}%`);

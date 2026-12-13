@@ -24,7 +24,7 @@ export const docs: PageDocs = {
 import { Header } from "@/components/header";
 
 <Header
-  wordmark={<a href="/">Litt Studio</a>}
+  wordmark={<a href="/">Matter Studio</a>}
   navLabel="Main"
   links={[
     { label: "Work", href: "/work", current: true },
@@ -38,7 +38,7 @@ import { Header } from "@/components/header";
 // With a router, draw the links with its Link and navigate from the menu too.
 // In Next.js these are functions, so build the header in a "use client" file.
 <Header
-  wordmark={<Link href="/">Litt Studio</Link>}
+  wordmark={<Link href="/">Matter Studio</Link>}
   links={links}
   renderLink={(link, props) => <Link href={link.href} {...props} />}
   onNavigate={(link) => router.push(link.href)}
@@ -170,7 +170,7 @@ function useStartUnderBar(frame: RefObject<HTMLElement | null>) {
 }
 
 const WORK: { name: string; client: string; cover: CoverName }[] = [
-  { name: "litt.design v3", client: "Litt Studio", cover: "system" },
+  { name: "matterui.dev v3", client: "Matter Studio", cover: "system" },
   { name: "Gallery identity", client: "Halden Gallery", cover: "identity" },
   { name: "Founder landing", client: "Marlow Labs", cover: "landing" },
   { name: "Type foundry site", client: "Grotta Type", cover: "type" },
@@ -194,7 +194,7 @@ function StudioPage() {
         <p className="text-caption text-fg-subtle">Independent design studio</p>
         <h3 className="text-h1 text-fg text-balance">Framer sites that feel finished on day one.</h3>
         <p className="text-reading text-fg-muted">
-          Litt Studio designs and builds sites, identities and launch pages for teams that care how it all fits together.
+          Matter Studio designs and builds sites, identities and launch pages for teams that care how it all fits together.
         </p>
       </div>
 
@@ -203,7 +203,7 @@ function StudioPage() {
         <ul data-under-glass className="grid gap-6 @min-[32rem]:grid-cols-2 @min-[48rem]:grid-cols-4">
           {WORK.map((w) => (
             <li key={w.name} className="grid gap-3">
-              <div className="litt-raised relative aspect-[8/5] overflow-hidden bg-surface-2">
+              <div className="matter-raised relative aspect-[8/5] overflow-hidden bg-surface-2">
                 <ProjectCover name={w.cover} />
               </div>
               <div className="grid gap-1">
@@ -244,7 +244,7 @@ function StudioPage() {
         <p className="text-reading text-fg-muted">
           A few lines are enough: what it is, who it is for and when you would like it live.
         </p>
-        <p className="text-small text-fg-subtle">hello@litt.design</p>
+        <p className="text-small text-fg-subtle">hello@matterui.dev</p>
       </div>
     </div>
   );
@@ -257,9 +257,9 @@ function DesktopDemo() {
   const router = useDemoRouter("/work");
   useStartUnderBar(frame);
   return (
-    <Frame ref={frame} label="Litt Studio home page" className="h-120">
+    <Frame ref={frame} label="Matter Studio home page" className="h-120">
       <Header
-        wordmark={<a href="/work" onClick={router.home}>Litt Studio</a>}
+        wordmark={<a href="/work" onClick={router.home}>Matter Studio</a>}
         navLabel="Studio site"
         navFrom="sm"
         links={router.links}
@@ -280,9 +280,9 @@ function PhoneDemo() {
     /* The frame is phone-wide, and the header measures the frame, not the window. --gutter is
        the 16px page gutter a phone has, because the window's own is wider. */
     <div className="mx-auto w-full max-w-sm [--gutter:var(--space-4)]">
-      <Frame ref={frame} label="Litt Studio home page, phone" className="h-136">
+      <Frame ref={frame} label="Matter Studio home page, phone" className="h-136">
         <Header
-          wordmark={<a href="/work" onClick={router.home}>Litt Studio</a>}
+          wordmark={<a href="/work" onClick={router.home}>Matter Studio</a>}
           navLabel="Studio site, phone"
           links={router.links}
           onNavigate={router.onNavigate}
@@ -314,7 +314,7 @@ function CurrentDemo() {
 
   return (
     <div className="grid w-full gap-4">
-      <Frame ref={frame} onScroll={follow} label="Litt Studio home page, with jump links" className="h-120">
+      <Frame ref={frame} onScroll={follow} label="Matter Studio home page, with jump links" className="h-120">
         <Header
           wordmark={
             <a
@@ -324,7 +324,7 @@ function CurrentDemo() {
                 frame.current?.scrollTo({ top: 0 });
               }}
             >
-              Litt Studio
+              Matter Studio
             </a>
           }
           navLabel="Studio site, jump links"
@@ -360,9 +360,9 @@ function HeaderTile() {
   const router = useDemoRouter("/work");
   useStartUnderBar(frame);
   return (
-    <Frame ref={frame} label="Litt Studio home page" className="h-80">
+    <Frame ref={frame} label="Matter Studio home page" className="h-80">
       <Header
-        wordmark={<a href="/work" onClick={router.home}>Litt Studio</a>}
+        wordmark={<a href="/work" onClick={router.home}>Matter Studio</a>}
         navLabel="Studio site"
         navFrom="sm"
         links={router.links}
@@ -470,7 +470,7 @@ function LibraryPage() {
         <ul data-under-glass className="grid gap-6 @min-[32rem]:grid-cols-2 @min-[48rem]:grid-cols-4">
           {TAKES.map((t) => (
             <li key={t.name} className="grid gap-3">
-              <div className="litt-raised relative aspect-[8/5] overflow-hidden bg-surface-2">
+              <div className="matter-raised relative aspect-[8/5] overflow-hidden bg-surface-2">
                 <Waveform seed={t.seed} />
               </div>
               <div className="grid gap-1">
@@ -708,7 +708,7 @@ function SitePage() {
             const plate = SERIES[i % SERIES.length]!;
             return (
               <li key={p.name} className="grid gap-3">
-                <div className="litt-raised relative aspect-[8/5] overflow-hidden bg-surface-2">
+                <div className="matter-raised relative aspect-[8/5] overflow-hidden bg-surface-2">
                   <img src={plate.src} srcSet={plate.srcSet} sizes="16rem" alt={plate.alt} className="absolute inset-0 size-full object-cover" />
                 </div>
                 <div className="grid gap-1">
@@ -926,7 +926,7 @@ export default function HeaderPage() {
             code: "LibraryPhoneDemo",
           },
         }}
-        caption="On a phone the nav stays behind the menu button. It does not shrink or wrap, and the button opens litt's Menu beside it, which stays anchored because its rows are already big enough for a finger. The bar stays at the top of the screen, below the safe-area inset on a notched phone, and never hides as the page scrolls. On a touch screen the links and the button are 44px tall and a pressed link fills. A check marks the page you are on, and the action stays in the bar. The header measures the frame, not the window, so this is what a phone sees."
+        caption="On a phone the nav stays behind the menu button. It does not shrink or wrap, and the button opens Matter UI's Menu beside it, which stays anchored because its rows are already big enough for a finger. The bar stays at the top of the screen, below the safe-area inset on a notched phone, and never hides as the page scrolls. On a touch screen the links and the button are 44px tall and a pressed link fills. A check marks the page you are on, and the action stays in the bar. The header measures the frame, not the window, so this is what a phone sees."
       >
         <DeviceProvider mode="phone">
           <PhoneDemo />

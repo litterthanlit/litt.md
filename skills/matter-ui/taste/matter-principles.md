@@ -1,4 +1,4 @@
-# litt principles
+# matter principles
 
 Design judgment in two layers: a shared floor every world keeps, and each world's specific visual grammar, material vocabulary, and voice. Read before creating a new world-specific component or implementing a world body. Values live strictly in `assets/tokens.css`.
 
@@ -8,7 +8,7 @@ Design judgment in two layers: a shared floor every world keeps, and each world'
 2. **A hand always wins (R4).** Any drag/press follows 1:1 and cancels ambient demos permanently. Reduced motion resolves at rest immediately.
 3. **Subtraction (R6, R7).** One accent fill per view; remove redundant badges, repeated labels, or extra boxes.
 4. **Say states in words (R5).** Labels and statuses use clear sentence-case words paired with accessible hidden qualifiers when tone matters (`", good news"`, `", bad news"`).
-5. **Native accessibility.** Real button/link/listbox/dl roles, single tab stop per composite widget, visible focus rings, polite live announcements on state transitions, 44px coarse touch targets (`litt-target relative`), 320px reflow, and 200% text-zoom safety.
+5. **Native accessibility.** Real button/link/listbox/dl roles, single tab stop per composite widget, visible focus rings, polite live announcements on state transitions, 44px coarse touch targets (`matter-target relative`), 320px reflow, and 200% text-zoom safety.
 6. **Craft without explanation.** Ship clean product patterns with real domain data and units (`s`, `%`, `dB`, `kHz`), never placeholder copy or callout badges telling people what to admire.
 7. **Easy, then felt (R10).** Two-second clarity first; emotional resonance comes from the world's material precision.
 8. **Legible first (R11, R12).** One `text-figure` anchor per part, 13–14px rows, before → after wording, and dimmed text in `--fg-muted` (never opacity), struck through when superseded.
@@ -22,12 +22,12 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 ## Each world's own grammar
 
 ### Press (default — product UI, settings, dashboards)
-- **Material & depth:** Warm stone neutrals, subtle 1px hairlines, `.litt-raised` blocks with top edge `--highlight` and ≤ 3px vertical cast; sunken `--tray`/`--cut`/`--slot` recesses for choices and inputs; frosted `--litt-glass` reserved strictly for floating overlays.
+- **Material & depth:** Warm stone neutrals, subtle 1px hairlines, `.matter-raised` blocks with top edge `--highlight` and ≤ 3px vertical cast; sunken `--tray`/`--cut`/`--slot` recesses for choices and inputs; frosted `--matter-glass` reserved strictly for floating overlays.
 - **Type & accent:** Helvetica Neue via `--font-sans`, Blue 4 accent (`--accent`), sizes capped at 18px h1.
 - **Motion:** Weighted responsive settle (`bounce: 0`), subtle 0.5px press sink, zero gratuitous travel.
 
 ### Flat (editorial, marketing, small sites)
-- **Material & depth:** Neutral `--flat-ground` canvas/well with flat white/black `--flat-paper` cards (zero shadows or borders on in-flow surfaces; `.litt-paper`), pill controls, grey `--surface-3` selected bubbles inside paper, outline-only unchecked controls, and `--shadow-float` reserved strictly for overlays. Zero status dots, hardware metaphors, or divider rules. Strictly borderless: a result groups in one borderless `--surface-3` well, and the answer row takes a `--surface-3` tint (R13).
+- **Material & depth:** Neutral `--flat-ground` canvas/well with flat white/black `--flat-paper` cards (zero shadows or borders on in-flow surfaces; `.matter-paper`), pill controls, grey `--surface-3` selected bubbles inside paper, outline-only unchecked controls, and `--shadow-float` reserved strictly for overlays. Zero status dots, hardware metaphors, or divider rules. Strictly borderless: a result groups in one borderless `--surface-3` well, and the answer row takes a `--surface-3` tint (R13).
 - **Type & accent:** Geist (`15px` reading body, `34px` weight-600 h1), monochrome ink accent (`--fg`), up to one large 600-weight figure per object (`28px` grouped, `44px` standalone `text-figure-lg`).
 - **Motion:** Playful expressive bounce (`0.28`) for arrivals/rolling digit tickers from the interaction origin; `0` bounce on exits and small moves; `0.96` press scale.
 - **Voice:** Small site, newsletter, subscriber, post/issue stories (`"Subscribers"`, `"Up 64 on last week"`).
@@ -39,7 +39,7 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
   - **Red (`--signal` / `--danger`):** REC/tripped lamps and fault text/indicators.
   - **Cobalt (`--select` / `--select-ink`):** Active selection highlight inside screen/listbox rows. It is also the one answer row's tint (R13); the ink confirm key is not an accent fill, so the two coexist under R6.
   - **Zero data hues** (no green/teal/violet/amber bars outside standard lamp red/orange).
-- **Typography & sound:** All Geist (`--font-sans`) across UI, labels, and readouts; `--font-mono` reserved strictly for code/diffs/paths. `.litt-legend` sets engraved tracked capitals via CSS while keeping sentence-case DOM strings. `useSound()` fires synthesized key/notch/switch clicks only inside Device and strictly within 300ms of a trusted pointer/key event.
+- **Typography & sound:** All Geist (`--font-sans`) across UI, labels, and readouts; `--font-mono` reserved strictly for code/diffs/paths. `.matter-legend` sets engraved tracked capitals via CSS while keeping sentence-case DOM strings. `useSound()` fires synthesized key/notch/switch clicks only inside Device and strictly within 300ms of a trusted pointer/key event.
 - **Voice:** Concise desk-level precision; avoid Press/Flat hardware buzzwords (`cast`, `raised`, `tray`, `pill`, `stone`, `thrown`, `glide`, `lean`, `half a pixel`, or naming other worlds).
 
 ### Plain (documents, admin, forms, dense clarity)

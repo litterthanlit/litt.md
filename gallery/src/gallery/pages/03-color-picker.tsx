@@ -43,7 +43,7 @@ const [brand, setBrand] = useState<string | null>(null);
     "Save when the person lets go. Use onValueCommit, not onValueChange, which fires on every move of a thumb.",
   ],
   skip: [
-    "Colors of the interface itself. litt's colors live in tokens.css; a theme switch is Segmented.",
+    "Colors of the interface itself. Matter UI's colors live in tokens.css; a theme switch is Segmented.",
     "A few named colors, such as the five data hues. Use Segmented or Select with the names.",
     "A color with transparency. This picks opaque colors; alpha is not part of the value.",
     "Exact values in another space, such as OKLCH or CMYK for print. This speaks hex.",
@@ -71,16 +71,16 @@ const [brand, setBrand] = useState<string | null>(null);
   ],
 };
 
-/* The swatches and starting colors are the person's data, so they are written as hex. litt-allow on each line says so. */
+/* The swatches and starting colors are the person's data, so they are written as hex. matter-allow on each line says so. */
 const PALETTE: ColorSwatch[] = [
-  { label: "Atelier blue", value: "#2f5bd3" }, // litt-allow: user data, a brand palette
-  { label: "Nord teal", value: "#1d5c5a" }, // litt-allow: user data
-  { label: "Clay", value: "#c2643f" }, // litt-allow: user data
-  { label: "Ochre", value: "#d9a441" }, // litt-allow: user data
-  { label: "Moss", value: "#5b7a3a" }, // litt-allow: user data
-  { label: "Plum", value: "#6b3d6e" }, // litt-allow: user data
-  { label: "Studio ink", value: "#1c1b19" }, // litt-allow: user data
-  { label: "Paper", value: "#f4efe6" }, // litt-allow: user data
+  { label: "Atelier blue", value: "#2f5bd3" }, // matter-allow: user data, a brand palette
+  { label: "Nord teal", value: "#1d5c5a" }, // matter-allow: user data
+  { label: "Clay", value: "#c2643f" }, // matter-allow: user data
+  { label: "Ochre", value: "#d9a441" }, // matter-allow: user data
+  { label: "Moss", value: "#5b7a3a" }, // matter-allow: user data
+  { label: "Plum", value: "#6b3d6e" }, // matter-allow: user data
+  { label: "Studio ink", value: "#1c1b19" }, // matter-allow: user data
+  { label: "Paper", value: "#f4efe6" }, // matter-allow: user data
 ];
 
 /** A quiet status line beside a field, so each stage shows what it did. */
@@ -95,7 +95,7 @@ function Status({ children }: { children: string }) {
 /* ---------------------------------------------------------- a brand color */
 
 function BrandColorDemo() {
-  const [brand, setBrand] = useState<string | null>("#2f5bd3"); // litt-allow: user data
+  const [brand, setBrand] = useState<string | null>("#2f5bd3"); // matter-allow: user data
   const [sent, setSent] = useState("");
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -136,7 +136,7 @@ function BrandColorDemo() {
 /* ---------------------------------------------------------- the panel on its own */
 
 function CoverColorDemo() {
-  const [cover, setCover] = useState("#1d5c5a"); // litt-allow: user data
+  const [cover, setCover] = useState("#1d5c5a"); // matter-allow: user data
   const [saved, setSaved] = useState("");
   return (
     <div className="flex w-full max-w-xl flex-wrap items-start gap-8">
@@ -166,7 +166,7 @@ function CoverColorDemo() {
 
 /* ---------------------------------------------------------- states */
 
-const CLIENT = "#c2643f"; // litt-allow: user data
+const CLIENT = "#c2643f"; // matter-allow: user data
 
 function StatesDemo() {
   const [accent, setAccent] = useState<string | null>(null);
@@ -209,14 +209,14 @@ function BrandTile() {
 
 /** Track colours, clear of the recorder's red, orange and blue: those are its signals (Device's colour rule). */
 const TRACK_COLOURS: ColorSwatch[] = [
-  { label: "Teal", value: "#1d5c5a" }, // litt-allow: user data, a track's colour
-  { label: "Moss", value: "#5b7a3a" }, // litt-allow: user data
-  { label: "Ochre", value: "#d9a441" }, // litt-allow: user data
-  { label: "Plum", value: "#6b3d6e" }, // litt-allow: user data
-  { label: "Sage", value: "#8fa58a" }, // litt-allow: user data
-  { label: "Sand", value: "#c9b48a" }, // litt-allow: user data
-  { label: "Graphite", value: "#3a3a3c" }, // litt-allow: user data
-  { label: "Chalk", value: "#ece9e2" }, // litt-allow: user data
+  { label: "Teal", value: "#1d5c5a" }, // matter-allow: user data, a track's colour
+  { label: "Moss", value: "#5b7a3a" }, // matter-allow: user data
+  { label: "Ochre", value: "#d9a441" }, // matter-allow: user data
+  { label: "Plum", value: "#6b3d6e" }, // matter-allow: user data
+  { label: "Sage", value: "#8fa58a" }, // matter-allow: user data
+  { label: "Sand", value: "#c9b48a" }, // matter-allow: user data
+  { label: "Graphite", value: "#3a3a3c" }, // matter-allow: user data
+  { label: "Chalk", value: "#ece9e2" }, // matter-allow: user data
 ];
 
 /** Channel 1's strip on the recorder's screen, in the track's colour with ink picked to read on it. */
@@ -232,7 +232,7 @@ function ChannelStrip({ colour }: { colour: string }) {
 }
 
 function TrackColourDemo() {
-  const [colour, setColour] = useState<string | null>("#1d5c5a"); // litt-allow: user data
+  const [colour, setColour] = useState<string | null>("#1d5c5a"); // matter-allow: user data
   const [sent, setSent] = useState("");
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -263,7 +263,7 @@ function TrackColourDemo() {
 }
 
 function ExportCoverDemo() {
-  const [cover, setCover] = useState("#5b7a3a"); // litt-allow: user data
+  const [cover, setCover] = useState("#5b7a3a"); // matter-allow: user data
   const [saved, setSaved] = useState("");
   return (
     <div className="flex w-full max-w-xl flex-wrap items-start gap-8">
@@ -291,7 +291,7 @@ function ExportCoverDemo() {
   );
 }
 
-const SCENE_COLOUR = "#d9a441"; // litt-allow: user data
+const SCENE_COLOUR = "#d9a441"; // matter-allow: user data
 
 function LabelStatesDemo() {
   const [label, setLabel] = useState<string | null>(null);

@@ -300,7 +300,7 @@ function Loaded({ material, dark, lead, actions }: Props) {
       : null;
 
   const LINK =
-    "litt-target relative inline-flex h-control-sm items-center rounded-control px-control-pad-sm text-small font-title text-fg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
+    "matter-target relative inline-flex h-control-sm items-center rounded-control px-control-pad-sm text-small font-title text-fg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
 
   return (
     <div {...lookAttributes({ accent: look.accent, material }, dark)} data-play-object={body.name} className="grid min-w-0 gap-4 bg-transparent">
@@ -343,7 +343,7 @@ function Loaded({ material, dark, lead, actions }: Props) {
             <HomeView material={material} takes={takes} total={total} groups={shelves.length} open={go} />
           )}
           {details && (
-            <section id={`${id}-details`} aria-label={`About ${take ? take.title : world.name}`} className="litt-raised absolute inset-x-4 bottom-4 grid gap-2 rounded-surface p-5 text-fg">
+            <section id={`${id}-details`} aria-label={`About ${take ? take.title : world.name}`} className="matter-raised absolute inset-x-4 bottom-4 grid gap-2 rounded-surface p-5 text-fg">
               <h2 className="text-body text-fg">{take ? take.title : world.name}</h2>
               <p className="text-small text-fg-muted">{take ? take.lede : `${world.tagline} ${world.audience}`}</p>
               <a href={here} className="text-small text-accent-text underline underline-offset-4">
@@ -362,7 +362,7 @@ function Loaded({ material, dark, lead, actions }: Props) {
 }
 
 const RAIL_ROW =
-  "litt-target relative flex h-control-sm w-full cursor-pointer items-center rounded-control px-2 text-left text-small " +
+  "matter-target relative flex h-control-sm w-full cursor-pointer items-center rounded-control px-2 text-left text-small " +
   "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
 
 /**
@@ -396,7 +396,7 @@ function Rail({ material, takes, total, at, open }: { material: Material; takes:
 }
 
 const ROW =
-  "litt-target relative grid w-full cursor-pointer content-start gap-0.5 rounded-control px-3 py-2 text-left in-[[data-material=flat]]:gap-1 in-[[data-material=flat]]:py-3 " +
+  "matter-target relative grid w-full cursor-pointer content-start gap-0.5 rounded-control px-3 py-2 text-left in-[[data-material=flat]]:gap-1 in-[[data-material=flat]]:py-3 " +
   "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
 /**
@@ -443,7 +443,7 @@ function HomeView({ material, takes, total, groups, open }: { material: Material
       <a
         href={routeHref(`${material}/components`)}
         data-play-everything=""
-        className={"litt-target relative justify-self-start rounded-control text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " + FLAT_HOME.everything}
+        className={"matter-target relative justify-self-start rounded-control text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " + FLAT_HOME.everything}
       >
         Every component, {total} in {groups} groups
       </a>

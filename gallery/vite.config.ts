@@ -7,10 +7,10 @@ import { fileURLToPath } from "node:url";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
-// The footer names the litt.md version the tokens come from. Read it from the
-// tokens.css header ("litt.md tokens · v0.5") so it can never drift.
-const littVersion = /tokens\s*·\s*v([\d.]+)/.exec(fs.readFileSync(here("../skills/litt-md/assets/tokens.css"), "utf8"))?.[1];
-if (!littVersion) throw new Error("skills/litt-md/assets/tokens.css: no 'tokens · vX.Y' header to read the version from");
+// The footer names the Matter UI version the tokens come from. Read it from the
+// tokens.css header ("Matter UI tokens · v0.5") so it can never drift.
+const matterVersion = /tokens\s*·\s*v([\d.]+)/.exec(fs.readFileSync(here("../skills/matter-ui/assets/tokens.css"), "utf8"))?.[1];
+if (!matterVersion) throw new Error("skills/matter-ui/assets/tokens.css: no 'tokens · vX.Y' header to read the version from");
 const gallery = JSON.parse(fs.readFileSync(here("./package.json"), "utf8")) as { version: string };
 
 // The `{ … }` that starts at src[start], found by counting braces (strings and comments skipped).
@@ -59,7 +59,7 @@ function readPageMeta(file: string): Meta {
 // Pages are written as before: `export const meta` plus a default component.
 function pageMeta(): Plugin {
   return {
-    name: "litt-page-meta",
+    name: "matter-page-meta",
     enforce: "pre",
     load(id) {
       if (!/\.tsx\?(?:.*&)?page-meta(?:&|$)/.test(id)) return null;
@@ -81,7 +81,7 @@ const PAGES = here("./src/gallery/pages/");
 function pagePreload(): Plugin {
   let base = "/";
   return {
-    name: "litt-page-preload",
+    name: "matter-page-preload",
     configResolved(config) {
       base = config.base;
     },
@@ -128,7 +128,7 @@ function pagePreload(): Plugin {
 }
 
 // base "./": the gallery routes by hash, so every URL it loads is relative to its one document. That lets the same
-// build serve the root of its Vercel deployment and litt.design/systems/, a zone of Nick's site (a trailing slash
+// build serve the root of its Vercel deployment and matterui.dev/systems/, a zone of Nick's site (a trailing slash
 // there, so "./assets/" lands under it).
 export default defineConfig({
   base: "./",
@@ -148,7 +148,7 @@ export default defineConfig({
     },
   },
   define: {
-    __LITT_MD_VERSION__: JSON.stringify(littVersion),
+    __MATTER_UI_VERSION__: JSON.stringify(matterVersion),
     __GALLERY_VERSION__: JSON.stringify(gallery.version),
   },
 });

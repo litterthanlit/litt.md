@@ -1,6 +1,6 @@
 /**
  * Collection: a store's products as a grid, for a shop's front page or a category. A block: a whole page built from
- * the litt parts, to copy and make your own. Swap the products at the top for yours (or for the ones the shopify
+ * the Matter UI parts, to copy and make your own. Swap the products at the top for yours (or for the ones the shopify
  * item's toProduct maps from a collection); the layout stays.
  *
  * The title and the count as one line in two inks, the cart at the end. A filter row: what to show as a Segmented
@@ -41,7 +41,7 @@ function framed(s: Scene, wood: string) {
   return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='800' height='1000' viewBox='0 0 800 1000'>${body}</svg>`)}`;
 }
 
-const OAK = "#c9a57d"; // litt-allow: user data, a frame's color
+const OAK = "#c9a57d"; // matter-allow: user data, a frame's color
 const eur = (amount: number): Money => ({ amount, currencyCode: "EUR" });
 
 type Mood = "warm" | "cool";

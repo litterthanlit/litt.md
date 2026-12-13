@@ -1,7 +1,7 @@
 /**
  * ActivityTimeline: a calm, simple Flat timeline with crisp motion and character on pure white paper.
  *
- * Rules (litt.md, Flat):
+ * Rules (Matter UI, Flat):
  * - Clean, quiet preview at rest: pure white paper (`bg-surface-1`), 1px hairlines (`border-line`),
  *   a 1px vertical rail behind 28px pure-white bordered icon tiles (color inside only — zero duotone,
  *   zero dots), one headline + ref, one meta line, and word-based status + tabular time on the right.
@@ -334,7 +334,7 @@ function DetailVisual({
                   setCopiedSwatch((cur) => (cur === sw.label ? null : cur));
                 }, 1300);
               }}
-              className="litt-target relative grid min-w-0 cursor-pointer overflow-hidden rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 text-left transition-[transform,border-color] duration-(--dur-instant) ease-litt hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[var(--press-scale)]"
+              className="matter-target relative grid min-w-0 cursor-pointer overflow-hidden rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 text-left transition-[transform,border-color] duration-(--dur-instant) ease-matter hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[var(--press-scale)]"
             >
               <span
                 aria-hidden="true"
@@ -500,7 +500,7 @@ export function ActivityTimeline({
                       aria-selected={active}
                       onClick={() => setFilter(tab)}
                       className={
-                        "litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                        "matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                         (active ? "text-surface-1" : "text-fg-muted hover:text-fg")
                       }
                     >
@@ -529,7 +529,7 @@ export function ActivityTimeline({
               <button
                 type="button"
                 onClick={() => setFilter("all")}
-                className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 Show all
               </button>
@@ -575,7 +575,7 @@ export function ActivityTimeline({
                             animate={{ scale: isOpen ? 1.06 : 1 }}
                             transition={expressive}
                             className={
-                              "relative z-10 grid size-7 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] border bg-surface-1 transition-colors duration-(--dur-instant) ease-litt " +
+                              "relative z-10 grid size-7 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] border bg-surface-1 transition-colors duration-(--dur-instant) ease-matter " +
                               (isOpen
                                 ? "border-[color-mix(in_oklab,var(--data-blue)_48%,var(--line))]"
                                 : "border-line")
@@ -593,7 +593,7 @@ export function ActivityTimeline({
                               type="button"
                               aria-expanded={isOpen}
                               onClick={() => setOpenId(isOpen ? null : event.id)}
-                              className="litt-target group relative -mx-2 -my-1 flex min-h-9 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-start justify-between gap-2.5 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                              className="matter-target group relative -mx-2 -my-1 flex min-h-9 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-start justify-between gap-2.5 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                             >
                               <div className="grid min-w-0 flex-1 gap-0.5 pt-0.5">
                                 <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -707,7 +707,7 @@ export function ActivityTimeline({
                                     <button
                                       type="button"
                                       onClick={() => handleCopy(event, event.sha!)}
-                                      className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 font-mono text-caption text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                      className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 font-mono text-caption text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                     >
                                       {isCopied ? (
                                         <CheckIcon size={11} className="text-success" />
@@ -767,7 +767,7 @@ export function ActivityTimeline({
                                           <button
                                             type="button"
                                             onClick={() => handleCopy(event, event.sha!)}
-                                            className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 font-mono text-caption text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                            className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 font-mono text-caption text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                           >
                                             {isCopied ? (
                                               <CheckIcon size={11} className="text-success" />

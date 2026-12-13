@@ -2,14 +2,14 @@
  * Button: the reference component. Read this before writing another one.
  *
  * - Slightly rounded, three sizes on the shared control scale (R9). Labels sit in
- *   .litt-trim, so side padding equals the visible air at sm and md. lg runs wider
+ *   .matter-trim, so side padding equals the visible air at sm and md. lg runs wider
  *   (--button-pad-lg), so a short label never makes a square block.
  * - The label is at the title weight (R8, font-title). State changes color and fill only; the
  *   box never moves or resizes (loading keeps the label mounted at opacity 0).
  * - Loading is busy, not disabled: the button keeps its variant's look and its focus (a disabled button drops focus
  *   to the page), and a click does nothing, a submit's included, until it ends. It does not sink while it waits.
  * - Material (R3), Press's body: a block standing on the surface, raised once, by its cast, with no outline around it
- *   (litt-principles.md, Press: the boards of 26 October 2026). A secondary block is --block with its cast
+ *   (matter-principles.md, Press: the boards of 26 October 2026). A secondary block is --block with its cast
  *   (--block-lift); the primary is the accent with its lit top edge and its glow. A press sinks it: the cast tightens
  *   (--block-press), the face takes its hover fill and the label drops --press-depth (half a pixel), all at once, never
  *   faded (R2). Ghost lies flat, and so does a disabled button: --surface-2 inside a 1px --line, nothing to push.
@@ -36,7 +36,7 @@
  *   sink's timing changes; fills keep the instant tier. Still CSS, no script per press. Reduced motion turns it off.
  * - Flat (proposals/flat-pill.md): the secondary is a grey pill with no cast (the tokens), icon-only is a grey circle,
  *   a ghost is words alone, and a disabled button is a grey fill with --fg-disabled words and no hairline.
- * - Corners: rounded-control (4px in litt.md v0.5). Icon-only buttons are
+ * - Corners: rounded-control (4px in Matter UI v0.5). Icon-only buttons are
  *   round (pill) and need an aria-label.
  * - Bodies (proposals/worlds.md): this file is the contract (props, the real <button>, aria-busy and aria-disabled,
  *   the sizes, the label, the spinner) and Press's body. It resolves them once into ButtonBodyProps and picks a body
@@ -76,8 +76,8 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const base =
-  "litt-target group relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title " +
-  "cursor-pointer transition-[background-color,color] duration-(--dur-instant) ease-litt " +
+  "matter-target group relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title " +
+  "cursor-pointer transition-[background-color,color] duration-(--dur-instant) ease-matter " +
   "[-webkit-tap-highlight-color:transparent] " +
   "disabled:cursor-not-allowed data-loading:cursor-wait " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
@@ -135,12 +135,12 @@ const disabledLook =
 /* One child is the label. Several (an icon and a word) sit in the row: text runs are trimmed labels, elements sit as they are. */
 function label(children: ReactNode): ReactNode {
   const parts = Children.toArray(children);
-  if (parts.length < 2) return parts.length ? <span className="litt-trim">{children}</span> : null;
+  if (parts.length < 2) return parts.length ? <span className="matter-trim">{children}</span> : null;
   const out: ReactNode[] = [];
   let text = "";
   const flush = () => {
     const t = text.trim();
-    if (t) out.push(<span key={`label-${out.length}`} className="litt-trim">{t}</span>);
+    if (t) out.push(<span key={`label-${out.length}`} className="matter-trim">{t}</span>);
     text = "";
   };
   for (const part of parts) {
@@ -188,7 +188,7 @@ function PressBody({ variant, size, iconOnly, shapeClass, blockClass, className,
     >
       <span
         className={
-          "inline-flex items-center justify-center transition-[background-color,color,translate] duration-(--dur-instant) ease-litt " +
+          "inline-flex items-center justify-center transition-[background-color,color,translate] duration-(--dur-instant) ease-matter " +
           "group-[:enabled:not([data-loading]):active]:translate-y-(--press-depth)"
         }
         style={fun}
@@ -257,7 +257,7 @@ export function Button({
     >
       <span
         className={
-          "inline-flex items-center gap-control transition-opacity duration-(--dur-instant) ease-litt " +
+          "inline-flex items-center gap-control transition-opacity duration-(--dur-instant) ease-matter " +
           "[&>svg]:size-4 [&>svg]:shrink-0 " +
           (loading ? "opacity-0" : "opacity-100")
         }
@@ -279,7 +279,7 @@ export function Spinner({
   size?: number;
 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" className="animate-spin" /* litt-allow: spinner */>
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" className="animate-spin" /* matter-allow: spinner */>
       <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeOpacity=".25" strokeWidth="1.5" />
       <path d="M14.25 8A6.25 6.25 0 0 0 8 1.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>

@@ -62,7 +62,7 @@ const PROJECTS: Project[] = [
   { id: "atlas", name: "Atlas portfolio", client: "Ines Ortega", deploy: "Preview ready", status: "review", updated: "2026-10-18", description: "A photographer's portfolio.", tags: ["Site"], cover: "type" },
   { id: "lumen", name: "Lumen docs", client: "Marlow Labs", deploy: "Preview ready", status: "review", updated: "2026-10-15", description: "Docs with search.", tags: ["Docs"], cover: "system" },
   { id: "kassa", name: "Kassa pitch deck", client: "Kassa", deploy: "No deploy yet", status: "draft", updated: "2025-09-12", description: "A seed deck.", tags: ["Deck"], cover: "motion" },
-  { id: "template", name: "Case study template", client: "Litt Templates", deploy: "No deploy yet", status: "draft", updated: "2026-10-02", description: "For long case studies.", tags: ["Template"], cover: "template" },
+  { id: "template", name: "Case study template", client: "Matter Templates", deploy: "No deploy yet", status: "draft", updated: "2026-10-02", description: "For long case studies.", tags: ["Template"], cover: "template" },
 ];
 
 function SelectDemo() {

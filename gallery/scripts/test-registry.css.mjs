@@ -1,5 +1,5 @@
 /**
- * Helper for test-registry.mjs: read a global stylesheet and find litt blocks that were
+ * Helper for test-registry.mjs: read a global stylesheet and find matter blocks that were
  * written twice, the failure you get when a second `shadcn add` appends instead of merging.
  *
  * A tiny CSS reader, not a validator. It splits statements (`@import "x";`), blocks
@@ -86,34 +86,34 @@ export function serialize(node) {
   return `${node.prelude}{${node.children.map(serialize).join("")}}`;
 }
 
-const isLitt = (node) => /litt/i.test(serialize(node));
+const isMatter = (node) => /matter/i.test(serialize(node));
 
 /**
  * Problems in a stylesheet that point at a block being added more than once:
  *   - the same statement twice at one level (`@import "x"` twice),
  *   - two identical blocks side by side,
- *   - two blocks with the same prelude that both mention litt,
- *   - one block declaring a --litt-* property more than once.
- * Returns {problems: string[], stats: {littBlocks, littDecls}}.
+ *   - two blocks with the same prelude that both mention matter,
+ *   - one block declaring a --matter-* property more than once.
+ * Returns {problems: string[], stats: {matterBlocks, matterDecls}}.
  */
-export function findDuplicateLittBlocks(src) {
+export function findDuplicateMatterBlocks(src) {
   const problems = [];
-  const stats = { littBlocks: 0, littDecls: 0 };
+  const stats = { matterBlocks: 0, matterDecls: 0 };
   const short = (s) => (s.length > 90 ? s.slice(0, 87) + "..." : s);
 
   const walk = (nodes, where) => {
     const stmts = new Map();
     const blocksBySerial = new Map();
-    const littByPrelude = new Map();
+    const matterByPrelude = new Map();
     for (const n of nodes) {
       if (n.kind === "stmt") {
         stmts.set(n.text, (stmts.get(n.text) ?? 0) + 1);
       } else if (n.kind === "block") {
         const serial = serialize(n);
         blocksBySerial.set(serial, (blocksBySerial.get(serial) ?? 0) + 1);
-        if (isLitt(n)) {
-          stats.littBlocks++;
-          littByPrelude.set(n.prelude, (littByPrelude.get(n.prelude) ?? 0) + 1);
+        if (isMatter(n)) {
+          stats.matterBlocks++;
+          matterByPrelude.set(n.prelude, (matterByPrelude.get(n.prelude) ?? 0) + 1);
         }
         walk(n.children, `${where}${where ? " > " : ""}${n.prelude}`);
       }
@@ -121,21 +121,21 @@ export function findDuplicateLittBlocks(src) {
     for (const [text, count] of stmts) if (count > 1) problems.push(`${where || "top level"}: "${short(text)}" appears ${count} times`);
     for (const [serial, count] of blocksBySerial)
       if (count > 1) problems.push(`${where || "top level"}: identical block appears ${count} times: ${short(serial)}`);
-    for (const [prelude, count] of littByPrelude) {
-      // Identical copies are reported above; here, different blocks that share a prelude and both carry litt rules.
+    for (const [prelude, count] of matterByPrelude) {
+      // Identical copies are reported above; here, different blocks that share a prelude and both carry matter rules.
       const identical = [...blocksBySerial].some(([s, c]) => c > 1 && s.startsWith(prelude + "{"));
       if (count > 1 && !identical)
         problems.push(
-          `${where || "top level"}: ${count} separate "${short(prelude)}" blocks both carry litt rules (a second add appended instead of merging)`,
+          `${where || "top level"}: ${count} separate "${short(prelude)}" blocks both carry matter rules (a second add appended instead of merging)`,
         );
     }
 
-    // Declarations: a --litt-* property repeated inside one block.
+    // Declarations: a --matter-* property repeated inside one block.
     const decls = nodes.filter((n) => n.kind === "decl");
     const seenProps = new Map();
     for (const d of decls) {
-      if (!d.prop.startsWith("--litt-")) continue;
-      stats.littDecls++;
+      if (!d.prop.startsWith("--matter-")) continue;
+      stats.matterDecls++;
       seenProps.set(d.prop, (seenProps.get(d.prop) ?? 0) + 1);
     }
     for (const [prop, count] of seenProps) if (count > 1) problems.push(`${where || "top level"}: ${prop} declared ${count} times in one block`);

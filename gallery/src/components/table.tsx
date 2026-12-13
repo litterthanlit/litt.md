@@ -10,7 +10,7 @@
  *   data-body. Every dress keeps the row's height: cells pad space-3 and space-4 with a 1px rule under them (drawn
  *   or clear), so a row is the same height in every world, and a world draws its row inside it.
  * - Every world: cells use the small size; numbers and dates are caption size, right-aligned, with tabular figures. The
- *   header row is sticky and opaque, caption size at the label weight (R8), fg-subtle, through litt-legend. Hover
+ *   header row is sticky and opaque, caption size at the label weight (R8), fg-subtle, through matter-legend. Hover
  *   never moves anything, and on a coarse pointer a held row shows what hover would; the OS tap flash is off.
  * - Press, below: slats in a tray. The region is a tray (--tray, --tray-shade, the surface radius, drawn inside a clear
  *   1px border so the box keeps its size); the header a raised rail (--block, --block-lift) 4px in along its top;
@@ -153,7 +153,7 @@ const SLAT =
   "relative overflow-hidden border-b border-transparent " +
   "before:absolute before:-z-1 before:top-0.5 before:bottom-px before:-start-4 before:-end-4 before:rounded-[calc(var(--radius-surface)-4px)] before:bg-block " +
   "first:before:start-1 last:before:end-1 only:before:start-1 only:before:end-1 " +
-  "before:transition-[box-shadow] before:duration-(--dur-instant) before:ease-litt forced-colors:before:border";
+  "before:transition-[box-shadow] before:duration-(--dur-instant) before:ease-matter forced-colors:before:border";
 
 /** Press: slats in a tray under a raised rail. */
 const pressDress: TableDress = {
@@ -162,7 +162,7 @@ const pressDress: TableDress = {
   /* The rail: each header cell is the tray (opaque, so rows pass under it) with the rail's face 4px in from its top and
      its foot, standing on --block-lift. The cell clips the face's ends, as a slat's. */
   head:
-    "overflow-hidden border-b border-transparent bg-tray text-caption font-label litt-legend " +
+    "overflow-hidden border-b border-transparent bg-tray text-caption font-label matter-legend " +
     "before:absolute before:-z-1 before:top-1 before:bottom-1 before:-start-4 before:-end-4 before:rounded-[calc(var(--radius-surface)-4px)] before:bg-block before:shadow-(--block-lift) " +
     "first:before:start-1 last:before:end-1 only:before:start-1 only:before:end-1 forced-colors:before:border",
   selectHead: "",
@@ -264,7 +264,7 @@ export type TableProps = {
 /* Once resized, every cell clips to its column and ends in an ellipsis. */
 const FIXED = "table-fixed [&_td]:overflow-hidden [&_td]:text-ellipsis [&_th]:overflow-hidden [&_th]:text-ellipsis";
 
-const COLUMNS_STORE = (id: string) => `litt-table-columns:${id}`;
+const COLUMNS_STORE = (id: string) => `matter-table-columns:${id}`;
 
 /** A table in its own scroll region. Compose it from TableHeader and TableBody. */
 export function Table({
@@ -966,7 +966,7 @@ function ColumnHandle({ name, minWidth }: { name: string; minWidth: number }) {
       <span
         aria-hidden="true"
         className={
-          "absolute inset-y-2 end-0 w-px bg-line-strong opacity-0 transition-[opacity,background-color] duration-(--dur-instant) ease-litt " +
+          "absolute inset-y-2 end-0 w-px bg-line-strong opacity-0 transition-[opacity,background-color] duration-(--dur-instant) ease-matter " +
           "group-hover/head:opacity-100 group-focus-visible/edge:opacity-100 group-data-dragging/edge:bg-fg-subtle group-data-dragging/edge:opacity-100"
         }
       />
@@ -1059,10 +1059,10 @@ export function TableHead({
       type="button"
       onClick={onSort}
       className={[
-        "flex h-control-md w-full cursor-pointer items-center gap-1 px-4 text-caption litt-legend",
+        "flex h-control-md w-full cursor-pointer items-center gap-1 px-4 text-caption matter-legend",
         // Numbers sit flush right, so the icon goes to the left of the label to keep the label above the figures.
         numeric ? "flex-row-reverse" : "",
-        "transition-[background-color,color] duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent]",
+        "transition-[background-color,color] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent]",
         "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]",
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
         sort === "none" ? "text-fg-subtle hover:text-fg pointer-coarse:active:text-fg" : "text-fg",

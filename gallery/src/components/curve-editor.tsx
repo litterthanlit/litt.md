@@ -51,7 +51,7 @@ export type CurveEditorProps = {
   onValueChange?: (value: CubicBezier) => void;
   /** Called with the final curve when a drag is released, or right after a key moves a handle. Use it to save. */
   onValueCommit?: (value: CubicBezier) => void;
-  /** How long the preview's dot takes to cross, in ms. Defaults to 600, the longest a litt motion may take to settle. */
+  /** How long the preview's dot takes to cross, in ms. Defaults to 600, the longest a matter motion may take to settle. */
   duration?: number;
   /** Draws this curve dashed under the one being edited, so people can see where Reset goes. Double-click the well to go back to it. */
   defaultMark?: CubicBezier;
@@ -121,7 +121,7 @@ const end = "pointer-events-none absolute size-1.5 -translate-x-1/2 -translate-y
 function Preview({ curve, duration, run, disabled }: { curve: CubicBezier; duration: number; run: number; disabled?: boolean }) {
   const { reduced } = useMotionDial();
   const still = useTransition("instant");
-  const own: Transition = { type: "tween", duration: duration / 1000, ease: curve }; // litt-allow: the preview runs on the curve being edited
+  const own: Transition = { type: "tween", duration: duration / 1000, ease: curve }; // matter-allow: the preview runs on the curve being edited
   return (
     <div aria-hidden="true" className="relative h-3 min-w-0 flex-1">
       <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-line-strong" />

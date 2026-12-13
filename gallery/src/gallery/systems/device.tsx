@@ -198,7 +198,7 @@ function Ask() {
   return (
     <div className="grid min-w-0 gap-3">
       <Sources sources={SOURCES}>
-        <Message from="agent" name="Litt">
+        <Message from="agent" name="Matter">
           <MessageText>
             <p>
               The build failed on a font import. <code>next/font</code> self-hosts the files, so I dropped the
@@ -211,7 +211,7 @@ function Ask() {
       {sent ? <p className="font-mono text-small text-fg-muted">Sent: {sent}</p> : null}
       <Composer
         label="Reply to the agent"
-        placeholder="Reply to Litt"
+        placeholder="Reply to Matter"
         defaultValue="Why not keep @fontsource and pin the version?"
         files={files}
         onRemoveFile={(f) => setFiles((fs) => fs.filter((x) => x.id !== f.id))}

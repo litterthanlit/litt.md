@@ -23,12 +23,12 @@ import { MaterialProvider, useMotionDial } from "@/motion";
 import { toCss, type Spring } from "@/motion/spring";
 
 /** Today's values, as tokens.css locks them (visual time and bounce; the instant tween in ms). */
-export const TODAY = { instant: 100, responsive: { time: 0.2, bounce: 0 }, expressive: { time: 0.35, bounce: 0.12 } }; // litt-allow: today's motion, for comparison
+export const TODAY = { instant: 100, responsive: { time: 0.2, bounce: 0 }, expressive: { time: 0.35, bounce: 0.12 } }; // matter-allow: today's motion, for comparison
 /**
  * The snappy candidate: the instant tier 100 to 70ms, the responsive spring 200 to 140ms, the expressive 350 to 240ms.
  * The expressive bounce is already at the ceiling (0.12), so it cannot take more; responsive stays at 0, as it must.
  */
-export const SNAPPY = { instant: 70, responsive: { time: 0.14, bounce: 0 }, expressive: { time: 0.24, bounce: 0.12 } }; // litt-allow: candidate motion (proposals/flat-colour.md)
+export const SNAPPY = { instant: 70, responsive: { time: 0.14, bounce: 0 }, expressive: { time: 0.24, bounce: 0.12 } }; // matter-allow: candidate motion (proposals/flat-colour.md)
 const EXIT = 0.75;
 
 const exitMs = (s: Spring) => Math.round(Math.round(s.time * 1000) * EXIT);

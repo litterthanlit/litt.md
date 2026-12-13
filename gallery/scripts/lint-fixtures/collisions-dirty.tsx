@@ -14,7 +14,7 @@ declare function cx(...parts: unknown[]): string;
 const pill =
   "relative inline-flex h-6.5 w-11 shrink-0 items-center overflow-hidden rounded-control p-[3px] " +
   "bg-transparent shadow-[inset_0_0_0_1.5px_var(--line-control)] group-data-[state=checked]/pill:bg-fg group-data-[state=checked]/pill:shadow-none " +
-  "transition-[background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[background-color] duration-(--dur-instant) ease-matter " +
   "group-enabled/pill:group-hover/switch:group-data-[state=checked]/pill:bg-[color-mix(in_oklab,var(--fg)_86%,var(--canvas))] " +
   "group-disabled/pill:bg-surface-2 group-disabled/pill:opacity-40 group-disabled/pill:shadow-[inset_0_0_0_1px_var(--line)] group-disabled/pill:group-data-[state=checked]/pill:bg-fg group-disabled/pill:group-data-[state=checked]/pill:shadow-none " +
   "forced-colors:border forced-colors:p-px";

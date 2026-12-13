@@ -21,7 +21,7 @@
  *   fg-subtle, and never shrink, so a folded group still reads what each call did. The target is cut first.
  * - Group: ToolCallGroup folds a run of calls under one row (the caller's summary, or "4 tool calls"). It is open while
  *   `running`, and closes itself when `running` goes false unless the reader toggled it. Its calls are a list.
- * - Approval: ToolApproval is a litt-raised panel in the flow (never glass, R3): a title (body, the title weight, fg), the command in mono on
+ * - Approval: ToolApproval is a matter-raised panel in the flow (never glass, R3): a title (body, the title weight, fg), the command in mono on
  *   surface-2 at the control radius, one line in fg-subtle, an optional "always allow" Checkbox, then md actions, Allow
  *   (primary, the view's one accent fill because the Composer's Send is disabled while it waits) and Deny (ghost). It does
  *   not take focus when it appears: the person may be reading. A polite live region says "Waiting for your approval:
@@ -106,7 +106,7 @@ const InGroup = createContext(false);
 /* Flat: a call (or a run of them) is paper on the ground with no frame, rows part by space (flat-pill.md, rules 4 and 5;
    v1.17). */
 const CARD =
-  "litt-paper in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:px-4 in-[[data-material=flat]]:py-1 " +
+  "matter-paper in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:px-4 in-[[data-material=flat]]:py-1 " +
   "in-[[data-material=flat]]:[[data-tool-call]+&]:mt-1 in-[[data-material=flat]]:forced-colors:border ";
 
 const ROW =
@@ -116,7 +116,7 @@ const ROW_BUTTON =
   "[-webkit-tap-highlight-color:transparent]";
 /* Only a row that opens something brightens: a plain row has nothing to answer. A press does the same on a finger. */
 const BRIGHTEN =
-  "transition-colors duration-(--dur-instant) ease-litt group-hover/row:text-fg pointer-coarse:group-active/row:text-fg";
+  "transition-colors duration-(--dur-instant) ease-matter group-hover/row:text-fg pointer-coarse:group-active/row:text-fg";
 
 /** The chevron's slot, always 16px wide at the row's end so the times line up. It turns a quarter when open. */
 function Chevron({ show, open }: { show: boolean; open: boolean }) {
@@ -124,12 +124,12 @@ function Chevron({ show, open }: { show: boolean; open: boolean }) {
     <span
       aria-hidden="true"
       className={
-        "grid size-4 shrink-0 place-items-center text-fg-subtle transition-colors duration-(--dur-instant) ease-litt " +
+        "grid size-4 shrink-0 place-items-center text-fg-subtle transition-colors duration-(--dur-instant) ease-matter " +
         "group-hover/row:text-fg-muted pointer-coarse:group-active/row:text-fg-muted"
       }
     >
       {show && (
-        <ChevronRightIcon className={"transition-[rotate] duration-(--dur-instant) ease-litt " + (open ? "rotate-90" : "rotate-0")} />
+        <ChevronRightIcon className={"transition-[rotate] duration-(--dur-instant) ease-matter " + (open ? "rotate-90" : "rotate-0")} />
       )}
     </span>
   );
@@ -477,7 +477,7 @@ export function ToolApproval({
         {said}
       </div>
       {decision === "pending" ? (
-        <div role="group" aria-labelledby={titleId} className="litt-raised grid gap-3 p-4">
+        <div role="group" aria-labelledby={titleId} className="matter-raised grid gap-3 p-4">
           <p id={titleId} className="text-body font-title text-fg">
             {title}
           </p>

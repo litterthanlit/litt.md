@@ -34,16 +34,16 @@ import { ProjectFilters, ProjectGrid, ProjectList, type Project, type ProjectFil
 // Required: id, name, client, status and updated. The rest are optional, and what is missing is left out.
 const projects: Project[] = [
   {
-    id: "litt-design-v3", // unique: the React key, and what selection tracks
-    name: "litt.design v3",
-    client: "Litt Studio",
+    id: "matter-design-v3", // unique: the React key, and what selection tracks
+    name: "matterui.dev v3",
+    client: "Matter Studio",
     deploy: "Deployed 2 days ago", // optional: last deploy, in words
     status: "live", // "live" | "review" | "draft" | "idea"
     updated: "2026-10-10", // an ISO date shows as "10 Oct"; any other label ("2024") shows as written
-    description: "The studio site on litt.md.", // optional: one line on the card
+    description: "The studio site on Matter UI.", // optional: one line on the card
     tags: ["Framer", "Site"], // optional
     cover: "system", // optional: a CoverName (see list-cover.tsx); without one the card has no cover
-    href: "/work/litt-design-v3", // optional: the row becomes a link
+    href: "/work/matter-design-v3", // optional: the row becomes a link
   },
 ];
 
@@ -95,7 +95,7 @@ const FRESH: Pick<Project, "name" | "client" | "description" | "tags">[] = [
   { name: "Portfolio rebuild", client: "Ines Ortega", description: "A quieter case-study layout.", tags: ["Framer", "Site"] },
   { name: "Pitch deck site", client: "Kassa", description: "The seed deck as one page.", tags: ["Landing"] },
   { name: "Docs site", client: "Marlow Labs", description: "Guides and a changelog.", tags: ["Docs", "Site"] },
-  { name: "Case study template", client: "Litt Templates", description: "One long page, six blocks.", tags: ["Template"] },
+  { name: "Case study template", client: "Matter Templates", description: "One long page, six blocks.", tags: ["Template"] },
 ];
 
 function EntranceDemo() {

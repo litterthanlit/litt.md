@@ -267,8 +267,8 @@ const CELL = "aspect-square w-full";
 const ROW = "grid grid-cols-[repeat(7,minmax(0,2.5rem))] pointer-coarse:grid-cols-[repeat(7,minmax(0,2.75rem))]";
 
 const dayBase =
-  "litt-target relative grid size-full place-items-center rounded-control in-[[data-material=flat]]:rounded-pill text-small tabular-nums select-none " +
-  "[-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-(--dur-instant) ease-litt " +
+  "matter-target relative grid size-full place-items-center rounded-control in-[[data-material=flat]]:rounded-pill text-small tabular-nums select-none " +
+  "[-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
 /** One day as it is drawn and read. */
@@ -656,7 +656,7 @@ const field =
   "[-webkit-tap-highlight-color:transparent] " +
   "shadow-(--block-lift) enabled:active:shadow-(--block-press) data-[state=open]:shadow-(--block-press) " +
   "hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " +
-  "transition-[background-color,color,translate] duration-(--dur-instant) ease-litt " +
+  "transition-[background-color,color,translate] duration-(--dur-instant) ease-matter " +
   "active:translate-y-(--press-depth) disabled:active:translate-y-0 data-[state=open]:translate-y-(--press-depth) " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger),var(--block-lift)] " +
@@ -682,7 +682,7 @@ const sizes: Record<DatePickerSize, string> = {
 
 const presetRow =
   "flex h-9 w-full cursor-pointer items-center whitespace-nowrap rounded-control px-3 text-left text-small " +
-  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-litt " +
+  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
   "hover:text-fg pointer-coarse:active:text-fg " +
   HOVER +
   " " +

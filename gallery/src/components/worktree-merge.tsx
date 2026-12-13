@@ -1,5 +1,5 @@
 /**
- * WorktreeMerge, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): parallel agent worktrees landing on one
+ * WorktreeMerge, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): parallel agent worktrees landing on one
  * branch, on one white paper.
  *
  * - One figure leads (R11): how many worktrees are ready, of all of them, beside the lines they change; once merged,
@@ -93,7 +93,7 @@ const ROW = 36;
 const PULL = 0.72;
 const LIT_MS = 160;
 const PRESSABLE =
-  "litt-target relative [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "matter-target relative [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
 /** Flat's merge of parallel agent worktrees into one branch: live rows, an inline overlap, and a hold that folds them. */
 export function WorktreeMerge({
@@ -289,7 +289,7 @@ export function WorktreeMerge({
         aria-labelledby={titleId}
         data-body="flat"
         data-part="paper"
-        className="litt-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border"
+        className="matter-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border"
       >
         <header className="flex min-w-0 items-center justify-between gap-3 text-small">
           <h3 id={titleId} className="flex min-w-0 items-center gap-1.5 font-mono font-normal">
@@ -364,7 +364,7 @@ export function WorktreeMerge({
                 key="rows"
                 style={{ marginBottom: gather }}
                 aria-label="Worktrees"
-                exit={reduced ? undefined : { opacity: 0, filter: "blur(2px)", transition: leave }} // litt-allow: the blur swap (Nick, 2026-12-10)
+                exit={reduced ? undefined : { opacity: 0, filter: "blur(2px)", transition: leave }} // matter-allow: the blur swap (Nick, 2026-12-10)
                 className="grid min-w-0 grid-cols-1"
               >
                 {worktrees.map((w, i) => (
@@ -497,7 +497,7 @@ function WorktreeRow({
   return (
     <div
       className={
-        "-mx-2 grid w-[calc(100%+1rem)] min-w-0 grid-cols-1 rounded-[calc(var(--radius-surface)-4px)] transition-[background-color] duration-(--dur-instant) ease-litt " +
+        "-mx-2 grid w-[calc(100%+1rem)] min-w-0 grid-cols-1 rounded-[calc(var(--radius-surface)-4px)] transition-[background-color] duration-(--dur-instant) ease-matter " +
         (open ? "bg-block" : "")
       }
     >
@@ -508,11 +508,11 @@ function WorktreeRow({
         onClick={onToggle}
         className={
           PRESSABLE +
-          " grid min-w-0 cursor-pointer grid-cols-1 rounded-pill px-2 text-left transition-[background-color] duration-(--dur-instant) ease-litt " +
+          " grid min-w-0 cursor-pointer grid-cols-1 rounded-pill px-2 text-left transition-[background-color] duration-(--dur-instant) ease-matter " +
           (open ? "" : "hover:bg-block")
         }
       >
-        <RowLine worktree={worktree} reduced={reduced} trailing={<ChevronRightIcon size={12} className={"transition-transform duration-(--dur-instant) ease-litt " + (open ? "rotate-90" : "")} />} />
+        <RowLine worktree={worktree} reduced={reduced} trailing={<ChevronRightIcon size={12} className={"transition-transform duration-(--dur-instant) ease-matter " + (open ? "rotate-90" : "")} />} />
       </button>
       <AnimatePresence initial={false} mode="popLayout">
         {open && (
@@ -572,7 +572,7 @@ function OverlapPanel({
             onClick={() => onResolve(c)}
             className={
               PRESSABLE +
-              " inline-flex h-8 cursor-pointer items-center rounded-pill px-3 text-small font-title transition-[background-color,color,transform] duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)] " +
+              " inline-flex h-8 cursor-pointer items-center rounded-pill px-3 text-small font-title transition-[background-color,color,transform] duration-(--dur-instant) ease-matter motion-safe:active:scale-[var(--press-scale)] " +
               (preview === c.id ? "bg-surface-1 text-fg" : "text-fg-muted hover:text-fg")
             }
           >
@@ -633,13 +633,13 @@ function SwapMark({ state, reduced }: { state: Worktree["state"]; reduced: boole
     <AnimatePresence initial={false} mode="popLayout">
       <motion.span
         key={state}
-        initial={reduced ? false : { opacity: 0, scale: 0.5, filter: "blur(3px)" }} // litt-allow: the blur swap (Nick, 2026-12-10)
-        animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: enter }} // litt-allow: the blur swap (Nick, 2026-12-10)
-        exit={reduced ? undefined : { opacity: 0, scale: 0.6, filter: "blur(3px)", transition: leave }} // litt-allow: the blur swap (Nick, 2026-12-10)
+        initial={reduced ? false : { opacity: 0, scale: 0.5, filter: "blur(3px)" }} // matter-allow: the blur swap (Nick, 2026-12-10)
+        animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: enter }} // matter-allow: the blur swap (Nick, 2026-12-10)
+        exit={reduced ? undefined : { opacity: 0, scale: 0.6, filter: "blur(3px)", transition: leave }} // matter-allow: the blur swap (Nick, 2026-12-10)
         className="grid place-items-center"
       >
         {state === "running" ? (
-          <svg width={12} height={12} viewBox="0 0 12 12" fill="none" className="animate-spin text-fg-muted motion-reduce:animate-none" /* litt-allow: the loading spinner */>
+          <svg width={12} height={12} viewBox="0 0 12 12" fill="none" className="animate-spin text-fg-muted motion-reduce:animate-none" /* matter-allow: the loading spinner */>
             <circle cx="6" cy="6" r="4.75" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1.5" />
             <path d="M6 1.25a4.75 4.75 0 0 1 4.75 4.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
@@ -674,9 +674,9 @@ function SwapText({
       <AnimatePresence initial={false} mode="popLayout">
         <motion.span
           key={id}
-          initial={reduced ? false : { opacity: 0, y: 4, filter: "blur(2px)" }} // litt-allow: the blur swap (Nick, 2026-12-10)
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: enter }} // litt-allow: the blur swap (Nick, 2026-12-10)
-          exit={reduced ? undefined : { opacity: 0, y: -4, filter: "blur(2px)", transition: leave }} // litt-allow: the blur swap (Nick, 2026-12-10)
+          initial={reduced ? false : { opacity: 0, y: 4, filter: "blur(2px)" }} // matter-allow: the blur swap (Nick, 2026-12-10)
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: enter }} // matter-allow: the blur swap (Nick, 2026-12-10)
+          exit={reduced ? undefined : { opacity: 0, y: -4, filter: "blur(2px)", transition: leave }} // matter-allow: the blur swap (Nick, 2026-12-10)
           className={block ? "min-w-0 break-words" : "whitespace-nowrap"}
         >
           {children}
@@ -728,7 +728,7 @@ function CommitCard({
         onPointerLeave={() => setHover(false)}
         className={
           PRESSABLE +
-          " flex h-11 min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-4px)] bg-block px-3 text-left text-small font-normal transition-transform duration-(--dur-instant) ease-litt motion-safe:active:scale-[0.99]"
+          " flex h-11 min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-4px)] bg-block px-3 text-left text-small font-normal transition-transform duration-(--dur-instant) ease-matter motion-safe:active:scale-[0.99]"
         }
       >
         <CheckIcon size={13} className="shrink-0 text-success" aria-hidden="true" />
@@ -737,7 +737,7 @@ function CommitCard({
         <span className="shrink-0 text-fg-muted tabular-nums">
           {count} {count === 1 ? "worktree" : "worktrees"}
         </span>
-        <ChevronRightIcon size={12} aria-hidden="true" className={"shrink-0 text-fg-muted transition-transform duration-(--dur-instant) ease-litt " + (fanned ? "rotate-90" : "")} />
+        <ChevronRightIcon size={12} aria-hidden="true" className={"shrink-0 text-fg-muted transition-transform duration-(--dur-instant) ease-matter " + (fanned ? "rotate-90" : "")} />
       </button>
     </div>
   );

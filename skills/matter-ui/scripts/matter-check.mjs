@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /**
- * litt check: how litt is an app? One score out of 100, by category, with every finding and its fix.
+ * matter check: how closely does an app follow Matter UI? One score out of 100, by category, with every finding and its fix.
  *
- *   node litt-check.mjs [dir...]          score the app's code (default: the current folder)
- *   node litt-check.mjs --json [dir...]   print one JSON object and nothing else
- *   node litt-check.mjs --min 75 [dir...] exit 1 when the score is under 75 (a gate for CI)
- *   node litt-check.mjs --all [dir...]    list every file and finding, not the worst 8 files
- *   node litt-check.mjs --self-test       check the scorer against the lint fixtures (needs the litt.md repo)
+ *   node matter-check.mjs [dir...]          score the app's code (default: the current folder)
+ *   node matter-check.mjs --json [dir...]   print one JSON object and nothing else
+ *   node matter-check.mjs --min 75 [dir...] exit 1 when the score is under 75 (a gate for CI)
+ *   node matter-check.mjs --all [dir...]    list every file and finding, not the worst 8 files
+ *   node matter-check.mjs --self-test       check the scorer against the lint fixtures (needs the Matter UI repo)
  *
- * What it reads: lint-litt.mjs in host mode (beside this file) over the app's .ts, .tsx, .js, .jsx and .css files,
- * skipping node_modules, build output and the installed litt components themselves. So the score says how far the
- * app's own code is from litt's rules: an app that never installed litt scores low on color and shape on purpose.
+ * What it reads: lint-matter.mjs in host mode (beside this file) over the app's .ts, .tsx, .js, .jsx and .css files,
+ * skipping node_modules, build output and the installed matter components themselves. So the score says how far the
+ * app's own code is from Matter UI's rules: an app that never installed matter scores low on color and shape on purpose.
  * Plus one thing the lint cannot see file by file: whether the app's own motion stops under reduced motion.
  *
  * The score: five categories and their mean. Each styled file (a stylesheet, or code with a class list or a style;
@@ -18,7 +18,7 @@
  * file cost the most; a category is the mean over the styled files. So a score reads as how much of the app follows
  * that rule, a big app with a few bad files still scores high, and fixing any file moves it.
  *   motion          tiers, eases, literal timings, transition-all, layout animation, loops
- *   color           raw hex and color functions, palette and shadcn colors instead of litt tokens
+ *   color           raw hex and color functions, palette and shadcn colors instead of matter tokens
  *   shape           radii off the scale, shadows with an offset
  *   type            sizes off the scale, weights off the roles
  *   reduced motion  0 or 100: the app moves, and nothing stops it under prefers-reduced-motion
@@ -33,7 +33,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const LINT = path.join(here, "lint-litt.mjs");
+const LINT = path.join(here, "lint-matter.mjs");
 
 /** The lint's rules, in the score's categories. "other" is warnings only. */
 const CATEGORY = { motion: "motion", color: "color", radius: "shape", shadow: "shape", type: "type", weight: "type" };
@@ -43,7 +43,7 @@ const SHOWN_FILES = 8;
 const SHOWN_PER_FILE = 6;
 
 /**
- * A file named for a part litt ships is often a hand-rolled one: point at the item that does it already. Each value
+ * A file named for a part matter ships is often a hand-rolled one: point at the item that does it already. Each value
  * is a registry item name (the self-test checks them against gallery/registry.lock.json).
  */
 const PARTS = [
@@ -108,14 +108,14 @@ const walk = (dir) =>
     return CODE.test(d.name) ? [p] : [];
   });
 
-/** litt's own installed files (components/litt, lib/litt and the blocks in components/litt-blocks): they are litt,
+/** Matter UI's own installed files (components/matter, lib/matter and the blocks in components/matter-blocks): they are matter,
     so they say nothing about the app. */
-const isLitt = (f) => /[\\/](?:components[\\/]litt(?:-blocks)?|lib[\\/]litt)[\\/]/.test(f);
+const isMatter = (f) => /[\\/](?:components[\\/]matter(?:-blocks)?|lib[\\/]matter)[\\/]/.test(f);
 
 /**
  * Does the app move, and does it stop under reduced motion? It moves when its own code has a transition, an
  * animation, keyframes or a motion library. It stops when anything honours the preference: a prefers-reduced-motion
- * query, Tailwind's motion-reduce: or motion-safe:, useReducedMotion, MotionConfig's reducedMotion, or litt's tokens
+ * query, Tailwind's motion-reduce: or motion-safe:, useReducedMotion, MotionConfig's reducedMotion, or Matter UI's tokens
  * (they zero every duration under reduced motion, so motion on them stops).
  */
 function reducedMotion(files) {
@@ -124,9 +124,9 @@ function reducedMotion(files) {
   for (const f of files) {
     const text = fs.readFileSync(f, "utf8");
     if (!guard) {
-      if (/prefers-reduced-motion|motion-(?:reduce|safe):|useReducedMotion|reducedMotion\s*=|--litt-dur-/.test(text)) guard = f;
+      if (/prefers-reduced-motion|motion-(?:reduce|safe):|useReducedMotion|reducedMotion\s*=|--matter-dur-/.test(text)) guard = f;
     }
-    if (!moves && !isLitt(f)) {
+    if (!moves && !isMatter(f)) {
       const css = /\.css$/.test(f);
       const m = css
         ? /(?:^|[\s;{])(?:transition(?:-property|-duration)?\s*:\s*(?!none)|animation(?:-name)?\s*:\s*(?!none)|@keyframes\s)/m.exec(text)
@@ -154,17 +154,17 @@ function score(dirs) {
   const root = roots.length === 1 && fs.statSync(roots[0]).isDirectory() ? roots[0] : process.cwd();
   const files = [...new Set(roots.flatMap((p) => (fs.statSync(p).isDirectory() ? walk(p) : [p])))];
   if (!files.length) throw new UsageError(`no UI files found in ${dirs.join(", ")}`);
-  const own = files.filter((f) => !isLitt(f));
+  const own = files.filter((f) => !isMatter(f));
   const rel = (f) => path.relative(root, f).split(path.sep).join("/");
   /* The files that style anything: a stylesheet, or code with a class list or a style. A file of helpers has no
-     say in how litt the app looks, so it neither helps nor hurts the score. */
+     say in how well the app follows Matter UI, so it neither helps nor hurts the score. */
   const styled = own.filter((f) => /\.css$/.test(f) || /\bclass(?:Name)?\s*=|\bstyle\s*=\s*\{|\bcn\(|\bclsx\(|\bcva\(/.test(fs.readFileSync(f, "utf8"))).map(rel);
 
   let fails = [];
   let warns = [];
   if (own.length) {
     const r = spawnSync(process.execPath, [LINT, "--host", "--json", "--root", root, ...own], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-    if (r.status === 2 || !r.stdout.trim()) throw new Error(`lint-litt.mjs did not run: ${(r.stderr || r.stdout).trim().split("\n")[0]}`);
+    if (r.status === 2 || !r.stdout.trim()) throw new Error(`lint-matter.mjs did not run: ${(r.stderr || r.stdout).trim().split("\n")[0]}`);
     ({ fails, warns } = JSON.parse(r.stdout));
   }
 
@@ -186,7 +186,7 @@ function score(dirs) {
       file: rel(rm.moves.file),
       line: rm.moves.line,
       what: "the app moves, and nothing stops it under reduced motion",
-      fix: "add @media (prefers-reduced-motion: reduce) for your own transitions, or move them onto litt's tokens (var(--litt-dur-…)), which stop by themselves",
+      fix: "add @media (prefers-reduced-motion: reduce) for your own transitions, or move them onto Matter UI's tokens (var(--matter-dur-…)), which stop by themselves",
       part: null,
     });
   }
@@ -234,7 +234,7 @@ function score(dirs) {
   };
 }
 
-const verdictFor = (s) => (s >= 90 ? "litt" : s >= 75 ? "close" : s >= 50 ? "needs work" : "far from litt");
+const verdictFor = (s) => (s >= 90 ? "matter" : s >= 75 ? "close" : s >= 50 ? "needs work" : "far from matter");
 
 /* ------------------------------------------------------------------ output */
 
@@ -242,7 +242,7 @@ function print(r, all) {
   const bar = (s) => "█".repeat(Math.round(s / 10)) + "░".repeat(10 - Math.round(s / 10));
   const near = path.relative(process.cwd(), r.root);
   const where = !near ? "." : near.startsWith("..") ? r.root : near; // a folder elsewhere reads better as its own path
-  console.log(`litt check · ${r.styledFiles} styled files of ${r.ownFiles} in ${where}${r.files > r.ownFiles ? ` (litt's own ${r.files - r.ownFiles} skipped)` : ""}`);
+  console.log(`Matter UI check · ${r.styledFiles} styled files of ${r.ownFiles} in ${where}${r.files > r.ownFiles ? ` (Matter UI's own ${r.files - r.ownFiles} skipped)` : ""}`);
   console.log(`\nScore ${r.score} / 100 (${r.verdict})\n`);
   for (const c of CATEGORIES) {
     const { score: s, findings: n, files } = r.categories[c];
@@ -250,7 +250,7 @@ function print(r, all) {
     console.log(`  ${c.padEnd(15)} ${String(s).padStart(3)}  ${bar(s)}  ${note}`);
   }
   if (!r.findings.length) {
-    console.log("\nNothing to fix: this is litt.");
+    console.log("\nNothing to fix: this is matter.");
     return;
   }
   console.log("\nMost common, fix these in bulk:");
@@ -259,7 +259,7 @@ function print(r, all) {
   const files = all ? r.worst : r.worst.slice(0, SHOWN_FILES);
   console.log(`\nWorst files first:`);
   for (const w of files) {
-    console.log(`\n  ${w.file}  (${w.findings.length})${w.part ? `  or install @litt/${w.part}: npx shadcn@latest add @litt/${w.part}` : ""}`);
+    console.log(`\n  ${w.file}  (${w.findings.length})${w.part ? `  or install @matter/${w.part}: npx shadcn@latest add @matter/${w.part}` : ""}`);
     const list = all ? w.findings : w.findings.slice(0, SHOWN_PER_FILE);
     for (const f of list) console.log(`    ✗ ${String(f.line).padStart(4)}  [${f.category}] ${f.what}`);
     if (list.length < w.findings.length) console.log(`    … ${w.findings.length - list.length} more here`);
@@ -275,7 +275,7 @@ function selfTest() {
   const repo = path.resolve(here, "../../..");
   const fixtures = path.join(repo, "gallery", "scripts", "lint-fixtures");
   const lock = path.join(repo, "gallery", "registry.lock.json");
-  if (!fs.existsSync(fixtures) || !fs.existsSync(lock)) throw new UsageError("--self-test needs the litt.md repo around the skill");
+  if (!fs.existsSync(fixtures) || !fs.existsSync(lock)) throw new UsageError("--self-test needs the Matter UI repo around the skill");
   const problems = [];
   const expect = (ok, what) => {
     console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`);
@@ -297,10 +297,10 @@ function selfTest() {
   expect(!wrong.length, `file names map to parts: ${named.map(([f, w]) => `${path.basename(f, path.extname(f))} → ${w ?? "none"}`).join(", ")}${wrong.length ? ` (wrong: ${wrong.map(([f]) => `${f} gave ${partFor(f)}`).join(", ")})` : ""}`);
 
   /* Reduced motion, on throwaway apps. */
-  const tmp = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || "/tmp"), "litt-check-"));
+  const tmp = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || "/tmp"), "matter-check-"));
   try {
-    fs.writeFileSync(path.join(tmp, "app.css"), ".card { transition: transform var(--litt-dur-instant) var(--litt-ease-out); }\n");
-    expect(score([tmp]).categories["reduced motion"].score === 100, "motion on litt's tokens counts as guarded");
+    fs.writeFileSync(path.join(tmp, "app.css"), ".card { transition: transform var(--matter-dur-instant) var(--matter-ease-out); }\n");
+    expect(score([tmp]).categories["reduced motion"].score === 100, "motion on Matter UI's tokens counts as guarded");
     fs.writeFileSync(path.join(tmp, "app.css"), ".card { transition: transform 200ms ease-out; }\n");
     const bare = score([tmp]);
     expect(bare.categories["reduced motion"].score === 0, "a bare transition with no guard costs the reduced motion category");
@@ -308,15 +308,15 @@ function selfTest() {
     expect(score([tmp]).categories["reduced motion"].score === 100, "a prefers-reduced-motion query guards it");
     fs.rmSync(path.join(tmp, "app.css"));
     fs.rmSync(path.join(tmp, "guard.css"));
-    fs.writeFileSync(path.join(tmp, "page.tsx"), "export const Page = () => <p className=\"text-litt-body text-litt-fg\">Hello</p>;\n");
+    fs.writeFileSync(path.join(tmp, "page.tsx"), "export const Page = () => <p className=\"text-matter-body text-matter-fg\">Hello</p>;\n");
     const still = score([tmp]);
-    expect(still.score === 100 && still.verdict === "litt", "an app that does not move and follows the rules scores 100");
-    for (const dir of ["components/litt", "components/litt-blocks", "lib/litt"]) {
+    expect(still.score === 100 && still.verdict === "matter", "an app that does not move and follows the rules scores 100");
+    for (const dir of ["components/matter", "components/matter-blocks", "lib/matter"]) {
       fs.mkdirSync(path.join(tmp, dir), { recursive: true });
       fs.writeFileSync(path.join(tmp, dir, "part.tsx"), "export const P = () => <p className=\"text-sm rounded-md bg-zinc-900\">x</p>;\n");
     }
     const skipped = score([tmp]);
-    expect(skipped.score === 100 && skipped.ownFiles === 1, "litt's own installed files (components/litt, components/litt-blocks, lib/litt) are skipped");
+    expect(skipped.score === 100 && skipped.ownFiles === 1, "Matter UI's own installed files (components/matter, components/matter-blocks, lib/matter) are skipped");
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -324,7 +324,7 @@ function selfTest() {
   /* The gate and empty directories. */
   const gate = (min) => spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--json", "--min", String(min), path.join(fixtures, "host-dirty.tsx")], { encoding: "utf8" }).status;
   expect(gate(0) === 0 && gate(99) === 1, "--min exits 0 at or over the score and 1 under it");
-  const emptyTmp = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || "/tmp"), "litt-check-empty-"));
+  const emptyTmp = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || "/tmp"), "matter-check-empty-"));
   try {
     const emptyRes = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--min", "90", emptyTmp], { encoding: "utf8" });
     expect(emptyRes.status === 2, "an empty directory with zero UI files exits 2 instead of scoring 100");
@@ -332,7 +332,7 @@ function selfTest() {
     fs.rmSync(emptyTmp, { recursive: true, force: true });
   }
 
-  console.log(problems.length ? `\nlitt check self-test: ${problems.length} problem(s).` : "\nlitt check self-test: the scorer agrees with the lint fixtures.");
+  console.log(problems.length ? `\nmatter check self-test: ${problems.length} problem(s).` : "\nmatter check self-test: the scorer agrees with the lint fixtures.");
   return problems.length ? 1 : 0;
 }
 
@@ -351,6 +351,6 @@ try {
     process.exitCode = o.min !== null && r.score < o.min ? 1 : 0;
   }
 } catch (e) {
-  console.error(e instanceof UsageError ? `litt-check: ${e.message}\nusage: node litt-check.mjs [--json] [--min N] [--all] [dir...] | --self-test` : e.stack ?? String(e));
+  console.error(e instanceof UsageError ? `matter-check: ${e.message}\nusage: node matter-check.mjs [--json] [--min N] [--all] [dir...] | --self-test` : e.stack ?? String(e));
   process.exitCode = 2;
 }

@@ -1,7 +1,7 @@
 /**
- * Calendar, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): book a day and a timeslot on one white paper.
+ * Calendar, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): book a day and a timeslot on one white paper.
  *
- * - Ground, then paper, then part: one white paper (.litt-paper, rounded-surface, no outline and nothing cast).
+ * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
  * - Days are circles on a 7-column grid: unavailable days are quiet and disabled, open days are the ink on paper,
  *   today (when not chosen) sits in the grey bubble (no dot), and the chosen day is an ink circle.
  * - Timeslots sit beside the month at @md and up (under it on a narrow stage or phone): grey bubble pills that turn
@@ -117,8 +117,8 @@ function monthWeeks({ year, month }: YM): (string | null)[][] {
 }
 
 const CIRCLE_NAV =
-  "litt-target relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-pill bg-block text-fg " +
-  "transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-(--block-hover) " +
+  "matter-target relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-pill bg-block text-fg " +
+  "transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) " +
   "motion-safe:active:scale-[var(--press-scale)] disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]";
 
@@ -331,7 +331,7 @@ export function Calendar({
       <section
         aria-labelledby={headingId}
         data-part="paper"
-        className="litt-paper rounded-surface bg-surface-1 p-4 text-fg forced-colors:border in-[.flat-stage]:p-3.5 @md:p-5"
+        className="matter-paper rounded-surface bg-surface-1 p-4 text-fg forced-colors:border in-[.flat-stage]:p-3.5 @md:p-5"
       >
         <AnimatePresence mode="wait" initial={false}>
           {booked ? (
@@ -365,7 +365,7 @@ export function Calendar({
                   type="button"
                   data-part="pill"
                   onClick={edit}
-                  className="litt-target relative inline-flex h-10 cursor-pointer items-center rounded-pill bg-block px-5 text-small font-label text-fg transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-(--block-hover) motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
+                  className="matter-target relative inline-flex h-10 cursor-pointer items-center rounded-pill bg-block px-5 text-small font-label text-fg transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
                 >
                   Change time
                 </button>
@@ -438,7 +438,7 @@ export function Calendar({
                               aria-current={isToday ? "date" : undefined}
                               onClick={() => open && pickDay(iso)}
                               className={
-                                "relative grid size-7 place-items-center rounded-pill text-small tabular-nums transition-[background-color,color,transform] duration-(--dur-instant) ease-litt " +
+                                "relative grid size-7 place-items-center rounded-pill text-small tabular-nums transition-[background-color,color,transform] duration-(--dur-instant) ease-matter " +
                                 "@md:size-9 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                                 (chosen
                                   ? "cursor-pointer bg-fg font-label text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
@@ -495,8 +495,8 @@ export function Calendar({
                           tabIndex={chosen || (!selectedSlot && idx === 0) ? 0 : -1}
                           onClick={() => pickSlot(s)}
                           className={
-                            "litt-target relative flex h-9 cursor-pointer items-center justify-center rounded-pill px-2 text-small font-label tabular-nums " +
-                            "transition-[background-color,color,transform] duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)] " +
+                            "matter-target relative flex h-9 cursor-pointer items-center justify-center rounded-pill px-2 text-small font-label tabular-nums " +
+                            "transition-[background-color,color,transform] duration-(--dur-instant) ease-matter motion-safe:active:scale-[var(--press-scale)] " +
                             "@md:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                             (chosen
                               ? "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
@@ -519,8 +519,8 @@ export function Calendar({
                     disabled={!selectedSlot}
                     onClick={confirm}
                     className={
-                      "litt-target relative flex h-10 w-full items-center justify-center rounded-pill px-4 text-small font-label tabular-nums " +
-                      "transition-[opacity,transform] duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)] " +
+                      "matter-target relative flex h-10 w-full items-center justify-center rounded-pill px-4 text-small font-label tabular-nums " +
+                      "transition-[opacity,transform] duration-(--dur-instant) ease-matter motion-safe:active:scale-[var(--press-scale)] " +
                       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                       (selectedSlot
                         ? "cursor-pointer bg-fg text-canvas hover:opacity-90"

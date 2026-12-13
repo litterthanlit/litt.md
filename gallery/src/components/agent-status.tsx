@@ -1,9 +1,9 @@
 /**
- * AgentStatus, a Flat part (skills/litt-md/taste/litt-principles.md, Flat; proposals/flat-studies, Agent status): an
+ * AgentStatus, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat; proposals/flat-studies, Agent status): an
  * agent's run as one white paper. The task and its state in words, the time the run has been live as the one large
  * figure, what it is doing now, three pills for the phases it passes through, and only the actions that apply.
  *
- * - Paper on the grey ground (`litt-paper bg-surface-1 rounded-surface`, no outline and nothing cast). The head is the
+ * - Paper on the grey ground (`matter-paper bg-surface-1 rounded-surface`, no outline and nothing cast). The head is the
  *   task in the ink at the label weight with the state after it in words ("Thinking", "Needs your OK", "Didn't
  *   finish" in danger's words); no dot, no badge.
  * - The time (`text-figure-lg`, tabular): minutes, seconds and tenths while the run is live; it holds while a call
@@ -213,7 +213,7 @@ export function AgentStatus({ task, state, step, tokens = 0, elapsed = 0, onRun,
         e.stopPropagation();
         if (!e.repeat) onStop?.();
       }}
-      className={"litt-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg select-none sm:gap-4 sm:p-6 forced-colors:border " + className}
+      className={"matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg select-none sm:gap-4 sm:p-6 forced-colors:border " + className}
     >
       <div aria-hidden="true" className="flex min-w-0 items-baseline gap-3">
         <span className="min-w-0 flex-1 truncate text-body font-label">{task}</span>
@@ -224,7 +224,7 @@ export function AgentStatus({ task, state, step, tokens = 0, elapsed = 0, onRun,
         <div className="flex items-baseline gap-3">
           <p
             ref={timeRef}
-            className={"m-0 text-figure-lg tabular-nums transition-colors duration-(--dur-instant) ease-litt " + (waiting || state === "stopped" ? "text-fg-muted" : "text-fg")}
+            className={"m-0 text-figure-lg tabular-nums transition-colors duration-(--dur-instant) ease-matter " + (waiting || state === "stopped" ? "text-fg-muted" : "text-fg")}
           />
           {state !== "ready" && tokens > 0 && <span className="ms-auto text-small whitespace-nowrap tabular-nums text-fg-muted">{`${thousands(tokens)} tokens`}</span>}
         </div>
@@ -255,7 +255,7 @@ export function AgentStatus({ task, state, step, tokens = 0, elapsed = 0, onRun,
           <span
             key={p.key}
             className={
-              "grid h-8 min-w-0 flex-1 basis-0 place-items-center truncate rounded-pill border-[1.5px] px-2 text-caption font-label transition-colors duration-(--dur-instant) ease-litt sm:text-small " +
+              "grid h-8 min-w-0 flex-1 basis-0 place-items-center truncate rounded-pill border-[1.5px] px-2 text-caption font-label transition-colors duration-(--dur-instant) ease-matter sm:text-small " +
               PILL[lightOf(p.key)]
             }
           >
@@ -279,7 +279,7 @@ export function AgentStatus({ task, state, step, tokens = 0, elapsed = 0, onRun,
           initial={grow ? { scale: 0.85, opacity: 0.85 } : false}
           animate={{ scale: 1, opacity: 1 }}
           transition={arrive}
-          className="litt-target relative inline-flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-pill bg-fg px-5 text-body font-label text-canvas [-webkit-tap-highlight-color:transparent] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+          className="matter-target relative inline-flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-pill bg-fg px-5 text-body font-label text-canvas [-webkit-tap-highlight-color:transparent] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
         >
           {goLabel}
         </motion.button>
@@ -293,7 +293,7 @@ export function AgentStatus({ task, state, step, tokens = 0, elapsed = 0, onRun,
             if (e.relatedTarget) focused.current = null;
           }}
           onClick={() => onStop?.()}
-          className="litt-target relative inline-flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-pill bg-block px-5 text-body font-label text-fg [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-litt hover:bg-(--block-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+          className="matter-target relative inline-flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-pill bg-block px-5 text-body font-label text-fg [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter hover:bg-(--block-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
         >
           Stop
         </button>

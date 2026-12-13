@@ -2,7 +2,7 @@
  * Flat, three directions (flat-directions.tsx): what each direction does to the same screen, scoped to a frame by
  * data-flat-dir. The palettes are custom properties the frame sets from flat-directions-data.ts (--soft-*, --soft-deep-*,
  * --pop-*, --pop-mark-*, --block-*), so no colour is written here; every other value is a token, re-mapped. The few
- * values no token holds (a rounder surface, the figure-size headline's room) carry litt-allow as candidates. Plain CSS is
+ * values no token holds (a rounder surface, the figure-size headline's room) carry matter-allow as candidates. Plain CSS is
  * unlayered, so these win over the components' utilities and over tokens.css's own Flat rules (in @layer base).
  */
 
@@ -52,7 +52,7 @@
 /* ---------------------------------------------------------------- A · soft colour */
 
 [data-flat-dir="soft"] {
-  --radius-surface: 28px; /* litt-allow: candidate, a rounder surface for the soft direction */
+  --radius-surface: 28px; /* matter-allow: candidate, a rounder surface for the soft direction */
 }
 [data-flat-dir="soft"] [data-dir-screen] {
   gap: var(--space-12);
@@ -122,7 +122,7 @@
 /* ---------------------------------------------------------------- C · playful */
 
 [data-flat-dir="playful"] {
-  --radius-surface: 32px; /* litt-allow: candidate, a chunkier surface for the playful direction */
+  --radius-surface: 32px; /* matter-allow: candidate, a chunkier surface for the playful direction */
 }
 [data-flat-dir="playful"] [data-dir-headline] {
   font-size: var(--type-figure-size);

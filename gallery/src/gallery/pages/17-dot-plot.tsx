@@ -61,7 +61,7 @@ export const docs: PageDocs = {
     "You follow change over time. Use a LineChart.",
     "The exact numbers matter more than the shape. Use a Table.",
     "You have fewer than about thirty values. A dot per value is easy to count, but a list or a bar chart says it more plainly.",
-    "You need more than one distribution on one axis, or a continuous density curve. Litt draws one set of dots and has no area.",
+    "You need more than one distribution on one axis, or a continuous density curve. Matter draws one set of dots and has no area.",
   ],
   keyboard: [
     [["Tab"], "Moves to the plot as one stop, on the bin that holds the median. Tab again leaves it."],

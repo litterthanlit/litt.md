@@ -2,7 +2,7 @@
  * DitherCards, a Flat part (the Flat studies, Dither card): a row of project cards on the grey ground, each a white
  * paper with its picture, a creature (a butterfly, a jellyfish, a bloom) in three-tone ordered dither drawn in the ink.
  *
- * - A card: white paper (`litt-paper bg-surface-1 rounded-surface`), its picture square at the top in the ink on the
+ * - A card: white paper (`matter-paper bg-surface-1 rounded-surface`), its picture square at the top in the ink on the
  *   paper, its name under it. It is a link to the project. Under the row the up card's name, year and line are said in
  *   words: the name at the figure size from 35rem up.
  * - The picture: a WebGL field drawn at half resolution and shown pixelated, so the dither's dots stay crisp. It reads
@@ -301,9 +301,9 @@ function Card({ project, up, newTab, onHand }: { project: DitherProject; up: "ha
         onFocus={(e) => e.currentTarget.matches(":focus-visible") && onHand(true, true)}
         onBlur={() => onHand(false, true)}
         onPointerDown={(e) => field.current?.ring(e.clientX, e.clientY)}
-        className="litt-paper group/card grid gap-2 rounded-surface bg-surface-1 p-2 pb-3 text-fg no-underline select-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus forced-colors:border sm:gap-3 sm:p-3 sm:pb-4 [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]"
+        className="matter-paper group/card grid gap-2 rounded-surface bg-surface-1 p-2 pb-3 text-fg no-underline select-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus forced-colors:border sm:gap-3 sm:p-3 sm:pb-4 [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]"
       >
-        <span className="grid gap-2 transition-[scale] duration-(--dur-instant) ease-litt group-active/card:scale-[var(--press-scale)] sm:gap-3">
+        <span className="grid gap-2 transition-[scale] duration-(--dur-instant) ease-matter group-active/card:scale-[var(--press-scale)] sm:gap-3">
           <span
             aria-hidden="true"
             onPointerMove={(e) => field.current?.hand(e.clientX, e.clientY, true)}

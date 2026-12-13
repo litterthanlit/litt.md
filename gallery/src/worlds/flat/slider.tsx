@@ -21,9 +21,9 @@ import type { CSSProperties } from "react";
 import type { SliderBodyProps } from "@/components/slider";
 
 /* The root is the track: a 28px pill, with 8px above and below it so the row keeps the control's 44px, and a touch
-   target (litt-target) that grows it to 44px for a finger. */
+   target (matter-target) that grows it to 44px for a finger. */
 const rootLook =
-  "litt-target group relative my-2 block h-7 min-w-0 cursor-grab touch-pan-y select-none rounded-pill bg-slot shadow-none " +
+  "matter-target group relative my-2 block h-7 min-w-0 cursor-grab touch-pan-y select-none rounded-pill bg-slot shadow-none " +
   "[--sl-pad:14px] pl-(--sl-pad) data-held:cursor-grabbing " +
   "data-disabled:cursor-not-allowed data-disabled:bg-surface-2 forced-colors:border";
 /* The ink's window: the track's own shape, so the fill takes its round ends. */
@@ -35,7 +35,7 @@ const fillTravel = "absolute inset-y-0";
 const fillLook =
   "bg-fg group-data-disabled:bg-[color-mix(in_oklab,var(--fg)_14%,transparent)] forced-colors:bg-[Highlight]";
 const glides = " transition-transform duration-(--dur-responsive) ease-responsive";
-const capBox = "absolute top-1 -right-2.5 size-5 origin-center transition-[scale] duration-(--dur-instant) ease-litt";
+const capBox = "absolute top-1 -right-2.5 size-5 origin-center transition-[scale] duration-(--dur-instant) ease-matter";
 const capFace =
   "absolute inset-0 rounded-pill bg-surface-1 forced-colors:border forced-colors:bg-[Canvas] group-data-disabled:bg-surface-1";
 /* One knob rings itself when the root has keyboard focus; on a range the focused knob rings itself (cap.ring). */

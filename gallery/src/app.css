@@ -1,4 +1,24 @@
-@import "./styles/litt.css";
+@import "./styles/matter.css";
+
+/* The wordmark stays the same across all six world typefaces. */
+.matter-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+  font-family: "Helvetica Neue", Helvetica, "Neue Haas Grotesk", Arial, sans-serif;
+  font-weight: var(--weight-title);
+  letter-spacing: -0.015em;
+  color: var(--fg);
+}
+.matter-wordmark::before {
+  content: "";
+  width: var(--space-4);
+  height: var(--space-4);
+  background: currentColor;
+  mask: url("/matter-ui-mark.svg") center / contain no-repeat;
+  forced-color-adjust: none;
+}
 
 @layer base {
   /* body's canvas and face, the world's (tokens.css); a face chosen in Customize is --font-choice on <html>,
@@ -66,7 +86,7 @@
   --field: var(--surface-1);
   --block-hover: color-mix(in oklab, var(--surface-1), var(--flat-fg) 2.5%);
 }
-[data-material="flat"] :is(.flat-sheet, .flat-screen [data-play-take]) :is(.litt-raised, .litt-glass, .litt-paper) {
+[data-material="flat"] :is(.flat-sheet, .flat-screen [data-play-take]) :is(.matter-raised, .matter-glass, .matter-paper) {
   --block: light-dark(var(--flat-paper), var(--flat-surface-3));
   --cut: var(--block);
   --slot: var(--block);

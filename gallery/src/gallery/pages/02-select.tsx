@@ -145,7 +145,7 @@ function AccountFormDemo() {
     <form onSubmit={send} className="grid w-full max-w-sm gap-6">
       <SelectField label="Role" name="role" options={ROLES} defaultValue="designer" help="Sets what you see in the studio." />
       <TextField label="Full name" name="name" autoComplete="name" defaultValue="Mara Lindqvist" />
-      <TextField label="Work email" name="email" type="email" autoComplete="email" defaultValue="mara@litt.design" />
+      <TextField label="Work email" name="email" type="email" autoComplete="email" defaultValue="mara@matterui.dev" />
       <div className="grid gap-3">
         <Button variant="primary" type="submit">
           Save account
@@ -260,7 +260,7 @@ function InviteDemo() {
         </DialogTrigger>
         <DialogContent
           title="Invite a teammate"
-          description="They get an email with a link to the litt.design workspace."
+          description="They get an email with a link to the matterui.dev workspace."
           footer={
             <>
               <DialogClose asChild>

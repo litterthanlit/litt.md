@@ -1,5 +1,5 @@
 /**
- * The Slider's Heat body (proposals/heat.md; taste/litt-principles.md, Heat): a row of gold/amber dashed bars in a
+ * The Slider's Heat body (proposals/heat.md; taste/matter-principles.md, Heat): a row of gold/amber dashed bars in a
  * square channel, lit up to the value (or between both caps for a range), as in the racing menu's Audio settings.
  *
  * - 16 crisp square dashes inside a flat dark channel (`bg-tray border border-line`), lit in `--accent-text` (amber at
@@ -21,13 +21,13 @@ const rootLook =
 
 const channel =
   "pointer-events-none absolute top-2.5 flex h-6 items-center gap-1 rounded-none border border-line bg-tray px-1.5 " +
-  "transition-[border-color] duration-(--dur-instant) ease-litt " +
+  "transition-[border-color] duration-(--dur-instant) ease-matter " +
   "group-hover:border-line-strong group-data-held:border-line-strong " +
   "group-data-disabled:bg-surface-2 group-data-disabled:border-line forced-colors:border";
 
 const brackets =
   "pointer-events-none absolute -inset-px opacity-0 bg-no-repeat text-accent-text " +
-  "transition-opacity duration-(--dur-instant) ease-litt " +
+  "transition-opacity duration-(--dur-instant) ease-matter " +
   "group-data-held:opacity-100 group-has-[:focus-visible]:opacity-100 group-data-disabled:opacity-0 " +
   "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
   "[background-size:6px_2px,2px_6px,6px_2px,2px_6px,6px_2px,2px_6px,6px_2px,2px_6px] " +
@@ -67,7 +67,7 @@ export function SliderHeat({ range, caps, notches, held, shown, disabled, plateR
             <span
               key={i}
               className={
-                "h-2.5 flex-1 transition-colors duration-(--dur-instant) ease-litt " +
+                "h-2.5 flex-1 transition-colors duration-(--dur-instant) ease-matter " +
                 (lit
                   ? "bg-accent-text forced-colors:bg-[Highlight]"
                   : "bg-line-strong group-data-disabled:bg-line")

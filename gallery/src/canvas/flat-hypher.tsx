@@ -285,7 +285,7 @@ const DIFFERENCES: { choice: HypherChoice; title: string; line: string; dark?: b
   {
     choice: "buttons",
     title: "B · Controls are rounded rectangles, the secondary outlined",
-    line: "Controls take litt's 6px step and surfaces 10px (concentric), not the pill; the secondary is paper with a hairline. Flat today: the pill, a white secondary.",
+    line: "Controls take Matter UI's 6px step and surfaces 10px (concentric), not the pill; the secondary is paper with a hairline. Flat today: the pill, a white secondary.",
     render: () => (
       <div className="grid gap-4">
         <Actions />

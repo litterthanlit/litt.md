@@ -1,10 +1,10 @@
 /* Lint fixture (not shipped): a pricing card styled the careless way, as a stylesheet an agent
-   might add next to its page. `node scripts/lint-litt.mjs --self-test` lints it in host mode.
+   might add next to its page. `node scripts/lint-matter.mjs --self-test` lints it in host mode.
    Every line that ends in `expect: <rule>` in a comment must fail exactly that rule. The comment
    itself may name border-radius: 12px or font-weight: 700 without tripping anything. */
 .tier {
   border-radius: 12px; /* expect: radius */
-  box-shadow: 0 4px 12px var(--litt-line); /* expect: shadow */
+  box-shadow: 0 4px 12px var(--matter-line); /* expect: shadow */
   font-weight: 700; /* expect: weight */
   font-size: 14px; /* expect: type */
   color: #333333; /* expect: color */
@@ -19,24 +19,24 @@
   font-weight: 500;
 }
 .tier-roles small {
-  font-weight: var(--litt-weight-label);
+  font-weight: var(--matter-weight-label);
 }
 .tier-pairing {
-  transition: opacity var(--litt-dur-responsive) var(--litt-ease-out); /* expect: motion */
+  transition: opacity var(--matter-dur-responsive) var(--matter-ease-out); /* expect: motion */
 }
 .tier-ok {
-  border-radius: var(--litt-radius-surface);
-  box-shadow: var(--litt-shadow-float), 0 0 0 1px var(--litt-line);
+  border-radius: var(--matter-radius-surface);
+  box-shadow: var(--matter-shadow-float), 0 0 0 1px var(--matter-line);
   font-weight: 400;
-  font-size: var(--litt-type-body-size);
-  color: var(--litt-fg);
-  background: color-mix(in oklab, var(--litt-fg) 6%, transparent);
-  transition: background-color var(--litt-dur-instant) var(--litt-ease-out), transform var(--litt-dur-responsive) var(--litt-ease-responsive);
+  font-size: var(--matter-type-body-size);
+  color: var(--matter-fg);
+  background: color-mix(in oklab, var(--matter-fg) 6%, transparent);
+  transition: background-color var(--matter-dur-instant) var(--matter-ease-out), transform var(--matter-dur-responsive) var(--matter-ease-responsive);
 }
 .tier-apply {
-  @apply rounded-lg bg-litt-surface-1; /* expect: radius */
+  @apply rounded-lg bg-matter-surface-1; /* expect: radius */
 }
 .tier-apply-ok {
-  @apply rounded-litt-surface bg-litt-surface-1 text-litt-body font-normal shadow-litt-float;
+  @apply rounded-matter-surface bg-matter-surface-1 text-matter-body font-normal shadow-matter-float;
 }
 @keyframes rise { from { opacity: 0 } to { opacity: 1 } }

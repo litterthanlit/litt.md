@@ -108,7 +108,7 @@ if (finish === "silver") {
   await ctx.addInitScript(() => {
     document.documentElement.dataset.finish = "silver";
     try {
-      localStorage.setItem("litt-gallery:finish", "silver");
+      localStorage.setItem("matter-gallery:finish", "silver");
     } catch {
       /* ignore */
     }

@@ -1,5 +1,5 @@
 /**
- * DeployStatus, a Press part (plans/024, Press; taste/litt-principles.md, Press): a minimal tactile deployment
+ * DeployStatus, a Press part (plans/024, Press; taste/matter-principles.md, Press): a minimal tactile deployment
  * pipeline sitting directly on Press's warm stone ground — depth alone says what is live and what is waiting.
  *
  * - Recessed tray (`bg-tray shadow-(--tray-shade)`) holds the ordered deploy stages (`Build`, `Checks`, `Edge`,
@@ -52,8 +52,8 @@ export const DEFAULT_STAGES: DeployStage[] = [
 ];
 
 const keyCls =
-  "litt-target relative inline-flex h-control-sm cursor-pointer items-center justify-center rounded-control bg-block px-3 text-caption font-title text-fg select-none " +
-  "shadow-[var(--highlight),var(--block-lift)] transition-[background-color,box-shadow,transform] duration-(--dur-instant) ease-litt " +
+  "matter-target relative inline-flex h-control-sm cursor-pointer items-center justify-center rounded-control bg-block px-3 text-caption font-title text-fg select-none " +
+  "shadow-[var(--highlight),var(--block-lift)] transition-[background-color,box-shadow,transform] duration-(--dur-instant) ease-matter " +
   "hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-none " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
@@ -141,7 +141,7 @@ export function DeployStatus({
               aria-current={current ? "step" : undefined}
               className={
                 "flex h-control-sm min-w-0 items-center justify-center rounded-[calc(var(--radius-control)-2px)] px-2 text-caption select-none forced-colors:border " +
-                "transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-litt " +
+                "transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-matter " +
                 (raised
                   ? "bg-block font-title text-fg shadow-[var(--highlight),var(--block-lift)]"
                   : "bg-transparent font-normal text-fg-subtle")

@@ -81,13 +81,13 @@ const components = {
 
 /* ---------------------------------------------------------------- data
 
-   Litt is fixing the Halo build: src/styles/fonts.css imports a Fontsource package that is not installed, and the fix is
-   to load Geist through next/font instead. The sources are what Litt read on the way. */
+   Matter is fixing the Halo build: src/styles/fonts.css imports a Fontsource package that is not installed, and the fix is
+   to load Geist through next/font instead. The sources are what Matter read on the way. */
 
 const FONTS_CSS: Source = {
   id: "fonts-css",
   title: "src/styles/fonts.css",
-  url: "https://github.com/litt-studio/halo-site/blob/main/src/styles/fonts.css",
+  url: "https://github.com/matter-studio/halo-site/blob/main/src/styles/fonts.css",
   site: "halo-site",
   kind: "file",
   passage: '@import "@fontsource/geist-sans/400.css";\n@import "@fontsource/geist-mono/400.css";',
@@ -191,7 +191,7 @@ function Markdown({ children }: { children: string }) {
 function CitedDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Litt is fixing the failing Halo build</p>
+      <p className="text-small text-fg-subtle">Matter is fixing the failing Halo build</p>
       <Sources sources={SOURCES}>
         <MessageText>
           <p>
@@ -218,7 +218,7 @@ function CitedDemo() {
 function SearchDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Litt is fixing the failing Halo build</p>
+      <p className="text-small text-fg-subtle">Matter is fixing the failing Halo build</p>
       <Sources sources={CITED}>
         <ToolCall
           action="Searched"
@@ -260,7 +260,7 @@ function PhoneDemo() {
   return (
     <DeviceProvider mode="phone">
       <div className="w-full min-w-0 max-w-[22.375rem]">
-        <div role="region" aria-label="Litt on a phone" className="grid gap-3 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
+        <div role="region" aria-label="Matter on a phone" className="grid gap-3 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
           <Sources sources={CITED}>
             <ToolCall
               action="Searched"
@@ -321,7 +321,7 @@ function SourcesTile() {
   );
 }
 
-/* ---------- Device's own (plans/024, phase 3): Litt answers why take_04 clips, from the take, the manual and the report ---------- */
+/* ---------- Device's own (plans/024, phase 3): Matter answers why take_04 clips, from the take, the manual and the report ---------- */
 
 const TAKE_04: Source = {
   id: "take-04",
@@ -384,7 +384,7 @@ The take was recorded in 32-bit float [3](#cite-float), so the peak can be broug
 function TakeCitedDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Litt is looking into take_04</p>
+      <p className="text-small text-fg-subtle">Matter is looking into take_04</p>
       <Sources sources={TAKE_SOURCES}>
         <MessageText>
           <p>
@@ -409,7 +409,7 @@ function TakeCitedDemo() {
 function TakeSearchDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Litt is looking into take_04</p>
+      <p className="text-small text-fg-subtle">Matter is looking into take_04</p>
       <Sources sources={TAKE_CITED}>
         <ToolCall
           action="Searched"
@@ -451,7 +451,7 @@ function TakePhoneDemo() {
   return (
     <DeviceProvider mode="phone">
       <div className="w-full min-w-0 max-w-[22.375rem]">
-        <div role="region" aria-label="Litt on a phone" className="grid gap-3 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
+        <div role="region" aria-label="Matter on a phone" className="grid gap-3 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
           <Sources sources={TAKE_CITED}>
             <ToolCall
               action="Searched"
@@ -527,7 +527,7 @@ const LETTER_SOURCES: Source[] = [ISSUE_13, LETTER_PICTURES, FULL_SIZE];
 function LetterCitedDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Litt is looking at why issue 13's pictures look soft</p>
+      <p className="text-small text-fg-subtle">Matter is looking at why issue 13's pictures look soft</p>
       <Sources sources={LETTER_SOURCES}>
         <MessageText>
           <p>
@@ -580,16 +580,16 @@ export default function SourcesPage() {
             title: "Why the pictures look soft",
             code: "LetterCitedDemo",
             caption:
-              "Each claim ends in a quiet numbered chip, and the same numbers lead the rows under the answer. Rest on a chip: its row lights, and so does the other chip that cites the same page. Run the pointer down the list and the chips in the text light in turn. The light is color only, on the instant tier, and nothing moves. Rest a little longer and the card grows from the chip on the responsive tier: the site, the title, the passage and when Litt read it. The first mark of the settings page quotes the line that claim leans on. The chip is a link to the source, and so is the row.",
+              "Each claim ends in a quiet numbered chip, and the same numbers lead the rows under the answer. Rest on a chip: its row lights, and so does the other chip that cites the same page. Run the pointer down the list and the chips in the text light in turn. The light is color only, on the instant tier, and nothing moves. Rest a little longer and the card grows from the chip on the responsive tier: the site, the title, the passage and when Matter read it. The first mark of the settings page quotes the line that claim leans on. The chip is a link to the source, and so is the row.",
           },
           device: {
             demo: <TakeCitedDemo />,
             code: "TakeCitedDemo",
             caption:
-              "Each claim ends in a quiet numbered chip, and the same numbers lead the rows under the answer. Rest on a chip: its row lights, and so does the other chip that cites the same page. Run the pointer down the list and the chips in the text light in turn. The light is a tone only, on the instant tier, and nothing moves. Rest a little longer and the card grows from the chip on the responsive tier: the site, the title, the passage and when Litt read it. The second mark of the 32-bit float page quotes the line that claim leans on. The chip is a link to the source, and so is the row.",
+              "Each claim ends in a quiet numbered chip, and the same numbers lead the rows under the answer. Rest on a chip: its row lights, and so does the other chip that cites the same page. Run the pointer down the list and the chips in the text light in turn. The light is a tone only, on the instant tier, and nothing moves. Rest a little longer and the card grows from the chip on the responsive tier: the site, the title, the passage and when Matter read it. The second mark of the 32-bit float page quotes the line that claim leans on. The chip is a link to the source, and so is the row.",
           },
         }}
-        caption="Each claim ends in a quiet numbered chip, and the same numbers lead the rows under the answer. Rest on a chip: its row lights, and so does the other chip that cites the same page. Run the pointer down the list and the chips in the text light in turn. The light is color only, on the instant tier, and nothing moves. Rest a little longer and the card grows from the chip on the responsive tier: the site, the title, the passage and when Litt read it. The second mark of the geist page quotes the line that claim leans on. The chip is a link to the source, as citations are everywhere, and so is the row."
+        caption="Each claim ends in a quiet numbered chip, and the same numbers lead the rows under the answer. Rest on a chip: its row lights, and so does the other chip that cites the same page. Run the pointer down the list and the chips in the text light in turn. The light is color only, on the instant tier, and nothing moves. Rest a little longer and the card grows from the chip on the responsive tier: the site, the title, the passage and when Matter read it. The second mark of the geist page quotes the line that claim leans on. The chip is a link to the source, as citations are everywhere, and so is the row."
       >
         <CitedDemo />
       </Stage>

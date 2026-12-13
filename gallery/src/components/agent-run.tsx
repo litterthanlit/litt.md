@@ -1,5 +1,5 @@
 /**
- * AgentRun, a Flat part with a Device body (worlds/device/agent-run.tsx) (skills/litt-md/taste/litt-principles.md, Flat): one assistant turn on a writer's draft, start
+ * AgentRun, a Flat part with a Device body (worlds/device/agent-run.tsx) (skills/matter-ui/taste/matter-principles.md, Flat): one assistant turn on a writer's draft, start
  * to finish, on one white paper.
  *
  * - Your request sits in a grey bubble. The assistant thinks with a live timer, runs its steps one by one (a turning
@@ -189,7 +189,7 @@ function AgentRunFlatBody({
       aria-label={title}
       aria-busy={busy}
       data-part="paper"
-      className={"litt-paper grid w-full max-w-md min-w-0 rounded-surface bg-surface-1 px-5 pt-4 pb-5 text-body text-fg forced-colors:border " + className}
+      className={"matter-paper grid w-full max-w-md min-w-0 rounded-surface bg-surface-1 px-5 pt-4 pb-5 text-body text-fg forced-colors:border " + className}
     >
       {request && (
         <p
@@ -210,7 +210,7 @@ function AgentRunFlatBody({
           aria-disabled={busy || undefined}
           onClick={() => !busy && setOpen((v) => !v)}
           className={
-            "litt-target relative flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-pill px-2 py-1.5 text-left transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+            "matter-target relative flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-pill px-2 py-1.5 text-left transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
             (busy ? "cursor-default" : "cursor-pointer hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]")
           }
         >
@@ -227,7 +227,7 @@ function AgentRunFlatBody({
                 height={14}
                 viewBox="0 0 16 16"
                 aria-hidden="true"
-                className={"shrink-0 text-fg-subtle transition-transform duration-(--dur-instant) ease-litt " + (open ? "rotate-90" : "")}
+                className={"shrink-0 text-fg-subtle transition-transform duration-(--dur-instant) ease-matter " + (open ? "rotate-90" : "")}
               >
                 <path d="m6 4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -239,7 +239,7 @@ function AgentRunFlatBody({
             type="button"
             data-part="pill"
             onClick={() => run()}
-            className="litt-target relative mr-2 inline-flex h-9 shrink-0 cursor-pointer items-center rounded-pill bg-block px-4 text-small font-title text-fg transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-(--block-hover) motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+            className="matter-target relative mr-2 inline-flex h-9 shrink-0 cursor-pointer items-center rounded-pill bg-block px-4 text-small font-title text-fg transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
           >
             Run again
           </button>
@@ -281,7 +281,7 @@ function AgentRunFlatBody({
                           </svg>
                         </motion.span>
                       ) : (
-                        <svg width={20} height={20} viewBox="0 0 20 20" fill="none" className="absolute inset-0 animate-spin motion-reduce:animate-none">{/* litt-allow: the loading spinner */}
+                        <svg width={20} height={20} viewBox="0 0 20 20" fill="none" className="absolute inset-0 animate-spin motion-reduce:animate-none">{/* matter-allow: the loading spinner */}
                           <circle cx="10" cy="10" r="7.5" stroke="var(--surface-3)" strokeWidth="2.5" />
                           <path d="M17.5 10A7.5 7.5 0 0 0 10 2.5" stroke="var(--fg)" strokeWidth="2.5" strokeLinecap="round" />
                         </svg>

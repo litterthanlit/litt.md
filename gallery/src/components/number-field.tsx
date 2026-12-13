@@ -55,7 +55,7 @@ export type NumberFieldSize = "sm" | "md" | "lg";
 const FIELD =
   "relative flex w-full min-w-0 items-center rounded-control bg-field font-field font-normal text-field-ink " +
   "shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)] " +
-  "transition-[box-shadow] duration-(--dur-instant) ease-litt " +
+  "transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--focus),var(--field-shade),var(--focus-ring)] " +
   "data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade)] " +
   "data-[invalid]:has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade),var(--focus-ring)] " +
@@ -109,8 +109,8 @@ const CUT = FIELD;
    Tailwind's translate-y-* sets; the cast swaps at once (R2). At its bound a half lies flat (no lift, no fill,
    --fg-disabled) in the socket the block leaves, so the end that cannot move reads as such. */
 const HALF =
-  "litt-target relative grid h-full aspect-square shrink-0 place-items-center select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,color,translate] duration-(--dur-instant) ease-litt " +
+  "matter-target relative grid h-full aspect-square shrink-0 place-items-center select-none [-webkit-tap-highlight-color:transparent] " +
+  "transition-[background-color,color,translate] duration-(--dur-instant) ease-matter " +
   "enabled:cursor-pointer enabled:bg-block enabled:text-fg enabled:shadow-(--block-lift) enabled:forced-colors:border " +
   "enabled:hover:bg-(--block-hover) " +
   "enabled:active:shadow-(--block-press) enabled:active:translate-y-(--press-depth) " +

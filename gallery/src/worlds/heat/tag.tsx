@@ -1,5 +1,5 @@
 /**
- * Tag, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): a sharp square telemetry badge.
+ * Tag, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a sharp square telemetry badge.
  *
  * - Square corners (`rounded-none`), zero cast, crisp 1px edges.
  * - Status tags sit in a flat dark cell (`bg-block border border-line`) with a 4px square status indicator bar before

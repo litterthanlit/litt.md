@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Consumer-side registry check: verifies that every documented Install command (both full URLs and
- * the @litt/* short form) provides every module imported by its Usage snippet, and compiles every
+ * the @matter/* short form) provides every module imported by its Usage snippet, and compiles every
  * generated registry item across all worlds with strict TypeScript + erasableSyntaxOnly (matching
  * fresh Vite and Next.js consumer apps).
  *
@@ -81,18 +81,18 @@ for (const page of pages) {
     console.error(`${page}: unresolved in full Install command: ${missing.join(", ")}`);
   }
 
-  const aliases = [...install.matchAll(/npx shadcn@latest add ((?:@litt\/[\w/-]+\s*)+)/g)].flatMap((m) =>
+  const aliases = [...install.matchAll(/npx shadcn@latest add ((?:@matter\/[\w/-]+\s*)+)/g)].flatMap((m) =>
     m[1]
       .trim()
       .split(/\s+/)
-      .map((item) => item.slice("@litt/".length)),
+      .map((item) => item.slice("@matter/".length)),
   );
-  if (!aliases.length) throw new Error(`check-registry: no @litt install in ${page}`);
+  if (!aliases.length) throw new Error(`check-registry: no @matter install in ${page}`);
   const short = installed(aliases);
   const lost = [...imports].filter((name) => !short.has(name));
   if (lost.length) {
     aliasFailures++;
-    console.error(`${page}: unresolved in @litt short form: ${lost.join(", ")}`);
+    console.error(`${page}: unresolved in @matter short form: ${lost.join(", ")}`);
   }
 
   // Check each world's links independently. A universal install can mask a missing single-world dependency.
@@ -113,7 +113,7 @@ for (const page of pages) {
   }
 }
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "litt-consumer-"));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "matter-consumer-"));
 try {
   const roots = [];
   for (const [id, item] of items) {

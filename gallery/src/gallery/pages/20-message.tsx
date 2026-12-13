@@ -26,7 +26,7 @@ export const docs: PageDocs = {
 
 // The conversation scrolls inside its own height. Mark it busy while the agent answers.
 <div className="flex h-dvh flex-col">
-  <Conversation label="Conversation with Litt" busy={answering} className="flex-1">
+  <Conversation label="Conversation with Matter" busy={answering} className="flex-1">
     <Message from="user">Why did the Halo site build fail this morning?</Message>
 
     <Message
@@ -61,7 +61,7 @@ export const docs: PageDocs = {
     "A chat between a person and an agent, where the answers are long and the newest turn sits at the foot.",
     "The agent works for a while and shows parts of its turn: thinking, a plan, tool calls and then the answer. They are children of one Message, so the turn is one article.",
     "The answer streams in. The conversation follows the newest line until the reader scrolls up, and Jump to latest brings them back.",
-    "You have a markdown renderer and want its output to look like litt. MessageText styles the elements and needs no library.",
+    "You have a markdown renderer and want its output to look like matter. MessageText styles the elements and needs no library.",
     "A turn can fail. The error line says so and puts Retry beside the words.",
   ],
   skip: [
@@ -79,11 +79,11 @@ export const docs: PageDocs = {
   a11y: [
     "The conversation is a landmark region named by its label, and it takes focus so a keyboard can scroll it. It is aria-busy while busy is on.",
     "Each turn is an article named by its heading: \"You\", or the agent's name. The heading is visually hidden unless you pass a name, and then the name is the heading. Pass headingLevel to fit the page, and offset the headings your markdown renderer produces so they sit below it.",
-    "A polite live region says \"Litt is answering\" when busy turns on and \"Litt answered\" when it turns off, or \"Litt stopped answering\" when a turn reports an error. The words never reach it, so a screen reader is not read to while the answer streams. Read the answer by moving to it.",
+    "A polite live region says \"Matter is answering\" when busy turns on and \"Matter answered\" when it turns off, or \"Matter stopped answering\" when a turn reports an error. The words never reach it, so a screen reader is not read to while the answer streams. Read the answer by moving to it.",
     "Copy is named \"Copy\" and swaps to a check, and a polite status says \"Copied\", or \"Could not copy\" when the browser refuses. Retry is named \"Retry\". Each has a tooltip, and the row is a group named by its label.",
     "The actions are hidden only until hover, and they show on focus-within, so a keyboard never lands on a control it cannot see. On a coarse pointer they always show and are 44px, as are Retry and Jump to latest.",
     "An error line is words with a 16px icon: the words say it stopped, and the icon's color is only a second signal. The icon is hidden from assistive tech.",
-    "Links in MessageText are underlined as well as colored. Strong text steps to the title weight and fg, never bold, and emphasis steps the color only, because litt has no italic, so write words that carry the meaning without it.",
+    "Links in MessageText are underlined as well as colored. Strong text steps to the title weight and fg, never bold, and emphasis steps the color only, because Matter UI has no italic, so write words that carry the meaning without it.",
     "A pre in MessageText wraps its lines, so it never becomes a scroll area a keyboard cannot reach. Use CodeBlock for code that is long, or that the reader will copy.",
     "A turn that arrives fades in once and rises half of the travel token. Reduced motion removes the movement and the fade through the motion hooks.",
     "You still need to label each conversation, keep the label unique on the page, and write the answer so that it reads in order.",
@@ -224,7 +224,7 @@ const WORD_MS = 60;
 function ThreadDemo() {
   const [names, setNames] = useState(false);
   const person = (who: string) => (names ? { name: who, avatar: <Avatar name={who} size="sm" decorative /> } : {});
-  const litt = names ? { name: "Litt", avatar: <Avatar name="Litt" size="sm" hue="neutral" decorative /> } : {};
+  const matter = names ? { name: "Matter", avatar: <Avatar name="Matter" size="sm" hue="neutral" decorative /> } : {};
   return (
     <div className="grid w-full gap-6">
       <Switch label="Show names" checked={names} onCheckedChange={setNames} />
@@ -233,13 +233,13 @@ function ThreadDemo() {
           <Message from="user" {...person("Ines Duarte")}>
             Why did the Halo site build fail this morning?
           </Message>
-          <Message {...litt} actions={<MessageActions copyText={markdownOf(ANSWER)} onRetry={noop} />}>
+          <Message {...matter} actions={<MessageActions copyText={markdownOf(ANSWER)} onRetry={noop} />}>
             <Answer blocks={ANSWER} />
           </Message>
           <Message from="user" {...person("Nick")}>
             Compress the loop and run the build again.
           </Message>
-          <Message {...litt} actions={<MessageActions copyText={markdownOf(DONE)} onRetry={noop} />}>
+          <Message {...matter} actions={<MessageActions copyText={markdownOf(DONE)} onRetry={noop} />}>
             <p className="text-small text-fg-subtle">The thinking and tool call rows sit here.</p>
             <Answer blocks={DONE} />
           </Message>
@@ -253,7 +253,7 @@ function ThreadDemo() {
 function TakeThreadDemo() {
   const [names, setNames] = useState(false);
   const person = (who: string) => (names ? { name: who, avatar: <Avatar name={who} size="sm" decorative /> } : {});
-  const litt = names ? { name: "Litt", avatar: <Avatar name="Litt" size="sm" hue="neutral" decorative /> } : {};
+  const matter = names ? { name: "Matter", avatar: <Avatar name="Matter" size="sm" hue="neutral" decorative /> } : {};
   return (
     <div className="grid w-full gap-6">
       <Switch label="Show names" checked={names} onCheckedChange={setNames} />
@@ -262,13 +262,13 @@ function TakeThreadDemo() {
           <Message from="user" {...person("Ines Duarte")}>
             Why does take_04 clip at 00M 41S?
           </Message>
-          <Message {...litt} actions={<MessageActions copyText={markdownOf(TAKE_ANSWER)} onRetry={noop} />}>
+          <Message {...matter} actions={<MessageActions copyText={markdownOf(TAKE_ANSWER)} onRetry={noop} />}>
             <Answer blocks={TAKE_ANSWER} />
           </Message>
           <Message from="user" {...person("Nick")}>
             Swap in the safety track and normalize it.
           </Message>
-          <Message {...litt} actions={<MessageActions copyText={markdownOf(TAKE_DONE)} onRetry={noop} />}>
+          <Message {...matter} actions={<MessageActions copyText={markdownOf(TAKE_DONE)} onRetry={noop} />}>
             <p className="text-small text-fg-subtle">The thinking and tool call rows sit here.</p>
             <Answer blocks={TAKE_DONE} />
           </Message>
@@ -446,7 +446,7 @@ function EmptyDemo() {
   return (
     <div className="grid w-full gap-4">
       <Frame className="h-72">
-        <Conversation label="A new conversation with Litt" className="flex-1">
+        <Conversation label="A new conversation with Matter" className="flex-1">
           <Empty
             bare
             action={
@@ -459,7 +459,7 @@ function EmptyDemo() {
               </div>
             }
           >
-            Ask Litt about a build, a deploy or a client's site, and the answer shows up here.
+            Ask Matter about a build, a deploy or a client's site, and the answer shows up here.
           </Empty>
         </Conversation>
       </Frame>
@@ -741,7 +741,7 @@ function TakeEmptyDemo() {
   return (
     <div className="grid w-full gap-4">
       <Frame className="h-72">
-        <Conversation label="A new conversation with Litt" className="flex-1">
+        <Conversation label="A new conversation with Matter" className="flex-1">
           <Empty
             bare
             action={
@@ -754,7 +754,7 @@ function TakeEmptyDemo() {
               </div>
             }
           >
-            Ask Litt about a take, a card or a scene, and the answer shows up here.
+            Ask Matter about a take, a card or a scene, and the answer shows up here.
           </Empty>
         </Conversation>
       </Frame>
@@ -882,7 +882,7 @@ const BOUNCE_DONE: Block[] = [{ p: ["Done. Tomas gets issue 13 now, and issue 14
 function LetterThreadDemo() {
   const [names, setNames] = useState(false);
   const person = (who: string) => (names ? { name: who, avatar: <Avatar name={who} size="sm" decorative /> } : {});
-  const litt = names ? { name: "Litt", avatar: <Avatar name="Litt" size="sm" hue="neutral" decorative /> } : {};
+  const matter = names ? { name: "Matter", avatar: <Avatar name="Matter" size="sm" hue="neutral" decorative /> } : {};
   return (
     <div className="grid w-full gap-6">
       <Switch label="Show names" checked={names} onCheckedChange={setNames} />
@@ -891,13 +891,13 @@ function LetterThreadDemo() {
           <Message from="user" {...person("Nick")}>
             Why did three readers not get issue 13?
           </Message>
-          <Message {...litt} actions={<MessageActions copyText={markdownOf(BOUNCE_ANSWER)} onRetry={noop} />}>
+          <Message {...matter} actions={<MessageActions copyText={markdownOf(BOUNCE_ANSWER)} onRetry={noop} />}>
             <Answer blocks={BOUNCE_ANSWER} />
           </Message>
           <Message from="user" {...person("Nick")}>
             Move Tomas to his new address and send it to him again.
           </Message>
-          <Message {...litt} actions={<MessageActions copyText={markdownOf(BOUNCE_DONE)} onRetry={noop} />}>
+          <Message {...matter} actions={<MessageActions copyText={markdownOf(BOUNCE_DONE)} onRetry={noop} />}>
             <p className="text-small text-fg-subtle">The thinking and tool call rows sit here.</p>
             <Answer blocks={BOUNCE_DONE} />
           </Message>
@@ -920,7 +920,7 @@ export default function MessagePage() {
         size="lg"
         code="ThreadDemo"
         byWorld={{ flat: { demo: <LetterThreadDemo />, title: "A thread about the letter", code: "LetterThreadDemo" }, device: { demo: <TakeThreadDemo />, title: "A thread about a take", code: "TakeThreadDemo" } }}
-        caption="Litt's words sit on the page in fg-muted with no bubble, and the person's turn is a raised bubble on the right. The actions under the latest answer are always there. Hover the older answer, or tab into it, to see its actions. Turn on names to see the optional heading and sm avatar. Nothing moves when the thread loads."
+        caption="Matter's words sit on the page in fg-muted with no bubble, and the person's turn is a raised bubble on the right. The actions under the latest answer are always there. Hover the older answer, or tab into it, to see its actions. Turn on names to see the optional heading and sm avatar. Nothing moves when the thread loads."
       >
         <ThreadDemo />
       </Stage>
@@ -941,7 +941,7 @@ export default function MessagePage() {
             code: "TakeStreamDemo",
           },
         }}
-        caption="Replay it. Litt's turn arrives once, fading in and rising by half of the travel token on the responsive tier. Then the words appear as they come, with no caret, no fade per word and no shimmer, and nothing moves. The region is busy while it streams, and a polite status says the turn started and ended, never the words. The actions appear when the answer ends."
+        caption="Replay it. Matter's turn arrives once, fading in and rising by half of the travel token on the responsive tier. Then the words appear as they come, with no caret, no fade per word and no shimmer, and nothing moves. The region is busy while it streams, and a polite status says the turn started and ended, never the words. The actions appear when the answer ends."
       >
         <div key={streamKey} className="w-full">
           <StreamDemo replayed={streamKey > 0} />
@@ -980,10 +980,10 @@ export default function MessagePage() {
             ),
             code: "OffloadErrorDemo",
             caption:
-              "Replay it. The answer streams a few words and then the connection drops. The line under the text says so: the alert icon in red, the colour Device keeps for a fault, the words in fg-muted and a Retry button. Only the icon takes the colour, and a polite status says Litt stopped answering. A stopped turn has no actions. Retry streams the answer again, and the actions come back when it ends.",
+              "Replay it. The answer streams a few words and then the connection drops. The line under the text says so: the alert icon in red, the colour Device keeps for a fault, the words in fg-muted and a Retry button. Only the icon takes the colour, and a polite status says Matter stopped answering. A stopped turn has no actions. Retry streams the answer again, and the actions come back when it ends.",
           },
         }}
-        caption="Replay it. The answer streams a few words and then the connection drops. The line under the text says so: the alert icon in danger, the words in fg-muted and a Retry button. Only the icon takes the status color, and a polite status says Litt stopped answering. A stopped turn has no actions. Retry streams the answer again, and the actions come back when it ends."
+        caption="Replay it. The answer streams a few words and then the connection drops. The line under the text says so: the alert icon in danger, the words in fg-muted and a Retry button. Only the icon takes the status color, and a polite status says Matter stopped answering. A stopped turn has no actions. Retry streams the answer again, and the actions come back when it ends."
       >
         <div key={errorKey} className="w-full">
           <ErrorDemo replayed={errorKey > 0} />
@@ -1005,7 +1005,7 @@ export default function MessagePage() {
             code: "TakeEmptyDemo",
           },
         }}
-        caption="One sentence on what Litt can do, then suggestions as secondary sm buttons, left-aligned in the column like the Empty state. In the app the Composer owns the suggestions, and a click puts the prompt in its field so it can be edited before it is sent."
+        caption="One sentence on what Matter can do, then suggestions as secondary sm buttons, left-aligned in the column like the Empty state. In the app the Composer owns the suggestions, and a click puts the prompt in its field so it can be edited before it is sent."
       >
         <div key={emptyKey} className="w-full">
           <EmptyDemo />

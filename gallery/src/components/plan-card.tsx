@@ -1,8 +1,8 @@
 /**
- * PlanCard, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): one calm pricing card on white paper with a
+ * PlanCard, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): one calm pricing card on white paper with a
  * Monthly/Yearly pill switch, the price as the one standing rolling figure, quiet included lines and one ink CTA pill.
  *
- * - Ground, then paper, then part: one white paper (.litt-paper, rounded-surface, no outline and nothing cast).
+ * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
  * - One standing figure: the price rolls cleanly via RollingNumber when switching between Monthly and Yearly, paired
  *   with one quiet billing note underneath.
  * - Restrained hierarchy: no ribbons, no crossed-out hype prices, no decorative badges, no status dots.
@@ -103,7 +103,7 @@ export function PlanCard({
       <section
         aria-labelledby={titleId}
         data-part="paper"
-        className="litt-paper grid gap-5 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border in-[.flat-stage]:gap-3.5 in-[.flat-stage]:p-4"
+        className="matter-paper grid gap-5 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border in-[.flat-stage]:gap-3.5 in-[.flat-stage]:p-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <p id={titleId} className="text-body font-label text-fg">
@@ -161,8 +161,8 @@ export function PlanCard({
           aria-pressed={isSelected}
           onClick={handleSelect}
           className={
-            "litt-target relative flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-pill px-4 text-small font-label " +
-            "transition-[background-color,color,opacity,transform] duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)] " +
+            "matter-target relative flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-pill px-4 text-small font-label " +
+            "transition-[background-color,color,opacity,transform] duration-(--dur-instant) ease-matter motion-safe:active:scale-[var(--press-scale)] " +
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border in-[.flat-stage]:hidden [-webkit-tap-highlight-color:transparent] " +
             (isSelected ? "bg-block text-fg hover:bg-(--block-hover)" : "bg-fg text-canvas hover:opacity-90")
           }

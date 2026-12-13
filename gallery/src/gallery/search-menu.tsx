@@ -1,5 +1,5 @@
 /**
- * The gallery's search menu (search.tsx opens it): litt's Command menu over every component in the sidebar's groups,
+ * The gallery's search menu (search.tsx opens it): Matter UI's Command menu over every component in the sidebar's groups,
  * then the site's own pages and a few of the Customize choices as actions. It loads the first time someone searches.
  *
  * - A page's row is its title, so it matches what people call a component; picking it opens the page by its hash.

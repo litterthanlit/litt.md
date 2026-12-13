@@ -1,6 +1,6 @@
 /**
  * Case study: one project told as a page, for a studio's or a photographer's site. A block: a whole page built from
- * the litt parts, to copy and make your own. Swap the project, the words and the images at the top for yours; the
+ * the Matter UI parts, to copy and make your own. Swap the project, the words and the images at the top for yours; the
  * layout stays.
  *
  * Where the page sits, then the title and its line as one sentence in two inks. A wide hero image, the facts in a row

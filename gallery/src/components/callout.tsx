@@ -3,9 +3,9 @@
  * "Try H to snooze" or "Your Framer plan renews in 3 days".
  *
  * - Flat: a grey card (surface-3) with no hairline.
- * - Surface (components.md, Callout): `.litt-raised`, because it sits in the flow. Never glass (R3),
+ * - Surface (components.md, Callout): `.matter-raised`, because it sits in the flow. Never glass (R3),
  *   no shadow (R3), and never a left rail, a tinted background or a colored border. A status that
- *   colored the whole box would turn a note into an alarm, and a rail is the one thing litt bans.
+ *   colored the whole box would turn a note into an alarm, and a rail is the one thing matter bans.
  * - Anatomy: a 16px icon at the start, aligned with the title's first line; the title (body, fg);
  *   an optional description (small, fg-subtle); an optional `action` at the end (an sm secondary
  *   Button or a Kbd); and, with `onDismiss`, an icon-only ghost close button at the top end.
@@ -85,7 +85,7 @@ export function Callout({
   const closeAt = action ? "col-start-4 @max-[28rem]:col-start-3" : "col-start-3";
   return (
     <div role={role} className={`@container ${className}`} {...rest}>
-      <div className={`litt-raised in-[[data-material=flat]]:shadow-none grid items-start gap-x-3 p-4 ${cols}`}>
+      <div className={`matter-raised in-[[data-material=flat]]:shadow-none grid items-start gap-x-3 p-4 ${cols}`}>
         <span className={`flex h-[1lh] items-center text-body [&>svg]:size-4 [&>svg]:shrink-0 ${COLOR[tone]}`}>
           {icon ?? ICON[tone]}
         </span>

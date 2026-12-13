@@ -47,8 +47,8 @@ const press =
   "enabled:pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] enabled:pointer-coarse:active:text-fg";
 
 const trigger =
-  "litt-target relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none rounded-pill font-title " +
-  "text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:text-fg data-[state=active]:text-fg " +
+  "matter-target relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none rounded-pill font-title " +
+  "text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:text-fg data-[state=active]:text-fg " +
   press + " " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
@@ -65,7 +65,7 @@ export function TabsTriggerFlatBody({ value, active, shapeClass, enter, classNam
           className="absolute inset-0 -z-10 rounded-pill bg-block forced-colors:border-2 forced-colors:border-[Highlight] forced-colors:bg-transparent forced-colors:[forced-color-adjust:none]"
         />
       )}
-      <span className="litt-trim relative">{children}</span>
+      <span className="matter-trim relative">{children}</span>
     </TabsPrimitive.Trigger>
   );
 }

@@ -1,6 +1,6 @@
 /**
  * What a body gets from the object's contract (contract.tsx), and what it gives back. A body only draws: it spreads
- * what it is handed and adds no role, key or state of its own (plans/018, Constraints; litt-principles.md, Where a
+ * what it is handed and adds no role, key or state of its own (plans/018, Constraints; matter-principles.md, Where a
  * world is free).
  */
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ComponentType, HTMLAttributes, ReactNode, Ref } from "react";
@@ -63,7 +63,7 @@ export type PlayObjectBodyProps = {
  * The rules a body keeps, which test:playground checks on every body with its own Index:
  * - Spread `list` on one element (a nav) holding every row, and `row(i)` on each row's button, in the set's order.
  *   A row's text is the take's title (its accessible name); anything else in it (a line, a chevron, brackets) is
- *   aria-hidden. Rows touch, with no gap between them (test:gaps), and the button is `litt-target relative`.
+ *   aria-hidden. Rows touch, with no gap between them (test:gaps), and the button is `matter-target relative`.
  * - Call `part()` once per render, in one place; on a phone it returns null unless the body says `phonePart: "above"`,
  *   and then the body draws it above the list. Exactly one row is current at a time (`data-current`, set by `row`).
  * - Spread `everything` (its `children` are its words) on one link.
@@ -79,7 +79,7 @@ export type PlayObjectBodyProps = {
  *           <ul className="grid">
  *             {takes.map((t, i) => (
  *               <li key={t.id} className="grid">
- *                 <button {...row(i)} className={"litt-target relative h-control-sm px-3 text-left " + (i === current ? "text-fg" : i === pointer ? "text-fg-muted" : "text-fg-subtle")}>
+ *                 <button {...row(i)} className={"matter-target relative h-control-sm px-3 text-left " + (i === current ? "text-fg" : i === pointer ? "text-fg-muted" : "text-fg-subtle")}>
  *                   {t.title}
  *                 </button>
  *               </li>

@@ -41,7 +41,7 @@ export function overshoot(spring: Spring) {
 /**
  * A CSS linear() easing that reproduces the spring, plus its settle duration in ms.
  *
- * litt.md's check.mjs wants the list to start at 0 and end at exactly 1, and a
+ * Matter UI's check.mjs wants the list to start at 0 and end at exactly 1, and a
  * bounce-0 spring never passes 1. The solver is a fixed-step integration, so
  * the last sample lands a hair off the target and a critically damped spring
  * can creep a hair past it. Both are numerical noise, so they are corrected

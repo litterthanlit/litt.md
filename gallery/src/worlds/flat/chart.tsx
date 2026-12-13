@@ -1,5 +1,5 @@
 /**
- * Chart, Flat's body (skills/litt-md/taste/litt-principles.md, Flat; proposals/flat-pill.md): airy shapes on the ground
+ * Chart, Flat's body (skills/matter-ui/taste/matter-principles.md, Flat; proposals/flat-pill.md): airy shapes on the ground
  * with no gridlines and no baseline rule.
  *
  * - No lines between things: horizontal gridlines and the baseline hairline are gone, leaving crisp tabular value labels
@@ -20,7 +20,7 @@ const LABEL_GAP = 8;
 const MAX_CAPSULE = 12;
 const PART_GAP = 3;
 const EDGE = "stroke-[color-mix(in_oklab,var(--fg)_55%,transparent)]";
-const COLOUR = "transition-[fill] duration-(--dur-instant) ease-litt";
+const COLOUR = "transition-[fill] duration-(--dur-instant) ease-matter";
 const BAND = "fill-[color-mix(in_oklab,var(--fg)_5%,transparent)]";
 
 const round = (n: number) => Math.round(n * 100) / 100;

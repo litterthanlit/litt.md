@@ -46,7 +46,7 @@ export function CardPickerRackBody({ legend, hideLegend, disabled, className, na
         <label
           key={o.value}
           className={
-            "relative select-none transition-colors duration-(--dur-instant) ease-litt " +
+            "relative select-none transition-colors duration-(--dur-instant) ease-matter " +
             look.corner + " " + look.plate + (size === "lg" ? " " + arrange.card : "") + " " +
             "[-webkit-tap-highlight-color:transparent] " +
             (off ? "cursor-not-allowed text-fg-disabled " + flat : "cursor-pointer " + (on ? "text-fg " + picked : "text-fg-subtle hover:text-fg " + (invalid ? danger : standing)))
@@ -70,7 +70,7 @@ export function CardPickerRackBody({ legend, hideLegend, disabled, className, na
               <span aria-hidden="true" className="relative z-1 grid h-8 w-full place-items-center">
                 {o.picture}
               </span>
-              <span className="litt-trim relative z-1 max-w-full font-title">{o.label}</span>
+              <span className="matter-trim relative z-1 max-w-full font-title">{o.label}</span>
             </>
           ) : (
             <>
