@@ -28,8 +28,9 @@ export type Take = {
  */
 const SET: Record<Material, string[]> = {
   press: ["autonomy-gate", "deploy-status", "env-switch", "release-rail", "stat", "button", "switch", "segmented", "slider", "input", "select", "menu"],
-  /* Flat opens with a mix of gestures and visual styles across the three masonry columns. */
-  flat: ["crew-run", "crew-swarm", "crew-approval", "crew-context", "crew-changes", "crew-composer", "crew-status", "checkpoint-rewind", "gradient-keys", "audio-player", "knob", "agent-swarm", "compare", "calendar", "step-sequencer", "plan-card", "prompt-box", "heatmap", "hold-confirm", "worktree-merge", "activity-timeline", "tool-connectors", "agent-diff", "tool-use", "agent-timeline", "agent-usage", "agent-shapes", "working-loader", "assistant-status", "subscribe-pill", "poll", "agent-status", "command-menu", "fader", "switch", "code-input"],
+  /* Flat opens with variety (Astra's review, 2026-12-13): each row of three mixes a thing to touch, a picture or an
+     instrument and at most one agent part, and the masonry places them in reading order (left, centre, right). */
+  flat: ["crew-run", "fling-ruler", "gradient-keys", "card-toss", "crew-approval", "audio-player", "checkpoint-rewind", "scrub-wave", "knob", "compare", "crew-swarm", "step-sequencer", "calendar", "plan-card", "crew-composer", "heatmap", "prompt-box", "hold-confirm", "crew-context", "fader", "agent-swarm", "switch", "crew-changes", "worktree-merge", "code-input", "activity-timeline", "crew-status", "tool-connectors", "agent-diff", "tool-use", "agent-timeline", "agent-usage", "working-loader", "subscribe-pill", "poll", "command-menu"],
   device: ["agent-shapes", "agent-run", "code-input", "copy-button", "ticker", "file-browser", "command-menu", "memory-bank", "event-tape", "context-meter", "checkpoint-rail", "agent-dispatch"],
   plain: ["agent-transcript", "form", "input", "select", "checkbox", "button", "table", "details", "callout", "breadcrumb", "tabs", "dialog"],
   rack: ["agent-chain", "clip-launcher", "device-rack", "step-sequencer", "slider", "curve-editor", "pad", "time-scrubber", "inspector", "number-field", "segmented", "switch"],
