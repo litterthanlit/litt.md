@@ -8,7 +8,7 @@
  * component and contract props in the world's words; a world without one draws the shared demo.
  * Text spacing follows foundations.md (Type, Text spacing).
  */
-import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, Suspense, useContext, useId, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, Suspense, useContext, useEffect, useId, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
 import { DeviceProvider, StillMotion, useFun, type Tier } from "@/motion";
 import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
@@ -293,6 +293,26 @@ function onlyStages(children: ReactNode): ReactNode[] {
   return out;
 }
 
+/**
+ * What the flat viewer (flat-viewer.tsx) reads off a page to offer Customize, Code and Install: the page's docs, and
+ * the props of its <TryIt>, which is where a page declares its controls. No second place to declare them.
+ */
+export type Inspected = { docs?: PageDocs; tryIt?: import("./docs/try-it").TryItProps };
+/** Set by the viewer around the tile it draws: a page under it reports what it declares once, as it mounts. */
+export const InspectContext = createContext<((found: Inspected) => void) | null>(null);
+
+/** The props of the first <TryIt> among a page's children, through fragments and wrappers as firstDemo looks. */
+function findTryIt(children: ReactNode): Inspected["tryIt"] {
+  for (const child of Children.toArray(children)) {
+    if (!isValidElement<{ children?: ReactNode }>(child)) continue;
+    if (child.type === TryIt) return child.props as Inspected["tryIt"];
+    if (child.props.children === undefined) continue;
+    const found = findTryIt(child.props.children);
+    if (found) return found;
+  }
+  return undefined;
+}
+
 /** Which page a Stage sits in, so its Code tab can find the page file. */
 const PageIdContext = createContext<string | null>(null);
 
@@ -368,6 +388,11 @@ export function Page({
   const world = useContext(WorldContext);
   const [open, setOpen] = useState(false);
   const base = useId();
+  const inspect = useContext(InspectContext);
+  /* The viewer's tile asks what the page declares, once. The page's own children are the source, so nothing is declared twice. */
+  useEffect(() => {
+    if (inspect && preview === "tile") inspect({ docs, tryIt: findTryIt(children) });
+  }, []);
   if (preview === "mosaic") return <>{onlyStages(children)}</>;
   if (preview === "tile") {
     const own = world ? tileByWorld?.[world] : undefined;
