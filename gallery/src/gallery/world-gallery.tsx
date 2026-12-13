@@ -1,13 +1,9 @@
 /**
- * A world's gallery view (#<world>/components): every component in the world, live, as the overview's wall draws them
- * (wall-tile.tsx). The world's set leads under "In the set", followed by the remaining groups in the gallery's order
- * (PAGE_GROUPS) deduplicated so each component appears once, each a section under its h2 with the wall's two columns of
- * tiles, and a row of jump links leads to them. A tile's name opens its page in the world (#<world>/<id>). Nothing here
- * links out of the world (plans/019). Quiet (plans/024, phase 0): no counts; a tile is the object and its name. Under Flat
- * (plans/026) a tile also carries its line, and opens large in Flat's viewer (flat-viewer.tsx), which steps through the
- * view.
+ * Depth groups the full collection with search and category filters. The
+ * other worlds lead with their curated set and jump links to each shelf.
  */
 import { useId } from "react";
+import { DepthCatalog } from "./depth-catalog";
 import { Toaster } from "@/components/toast";
 import { materialOf, type Material } from "./look";
 import { shelvesOf } from "./play-object/takes";
@@ -21,6 +17,11 @@ const JUMP =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 export function WorldGallery({ material }: { material: Material }) {
+  if (material === "flat") return <DepthCatalog />;
+  return <GroupedGallery material={material} />;
+}
+
+function GroupedGallery({ material }: { material: Material }) {
   const world = materialOf(material);
   const shelves = shelvesOf(material);
   const id = useId();
