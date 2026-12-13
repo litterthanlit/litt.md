@@ -192,8 +192,9 @@ function measure(within) {
       const gx = (ix - ox) * sx;
       const gy = (iy - oy) * sy;
       /* Exact: an inner corner that starts inside the outer corner's curve takes the outer radius less the inset, so the
-         two share one center (foundations.md, Concentric). With two insets, the larger one. */
-      if (!roundBySize && gx >= -0.5 && gy >= -0.5 && gx < R && gy < R) {
+         two share one center (foundations.md, Concentric). With two insets, the larger one. An inset as large as the
+         radius, give or take half a pixel (a zoomed part rounds it), starts past the curve. */
+      if (!roundBySize && gx >= -0.5 && gy >= -0.5 && gx < R - 0.5 && gy < R - 0.5) {
         const want = Math.max(0, R - Math.max(gx, gy));
         if (Math.abs(r - want) > TOLERANCE && (!off || Math.abs(r - want) > Math.abs(off.r - off.want))) off = { r, want, R, inset: Math.max(gx, gy) };
       }
