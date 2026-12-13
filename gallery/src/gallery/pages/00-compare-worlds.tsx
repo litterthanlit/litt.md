@@ -235,7 +235,7 @@ export default function CompareWorldsPage() {
           <div className="w-full sm:w-fit">
             <Segmented
               legend="World"
-              size="sm"
+              size="md"
               block
               value={state.world}
               onValueChange={(world) => patch({ world })}
