@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   verbs: ["watch"],
   worlds: ["flat"],
   summary:
-    "How many weeks or days a run has lasted, on a white paper: the count as one large number with a status word beside it, and a pill for each week or day below. Each one done is the ink and a missed one stays grey. The current one is outlined until you log it, and logging it again takes it back. It belongs to Flat.",
+    "How many weeks or days a run has lasted, on a white paper: the count as one large number with a status word beside it, and a pill for each week or day below. Each one done is the ink and a missed one stays grey. The current one is outlined until you log it, and logging it again takes it back. It belongs to Depth.",
   tiers: ["responsive", "expressive"],
   mechanism:
     "Done pills are the ink and missed ones the grey bubble. The current slot is a native button with aria-pressed, drawn as a 1.5px outline while open; logging it fills it with the ink and pops it back from the press on the expressive spring (350ms), and taking it back settles on the responsive spring with no bounce. The figure counts on without moving, and a polite status region announces the new streak. Reduced motion updates at once.",
@@ -37,11 +37,11 @@ export const docs: PageDocs = {
   ]}
 />`,
   use: [
-    "A recurring site, newsletter or reading habit under Flat: consecutive issues published, days read, drafts finished.",
+    "A recurring site, newsletter or reading habit under Depth: consecutive issues published, days read, drafts finished.",
     "A quiet reward where the run reads at a glance: a row of ink with no gaps.",
   ],
   skip: [
-    "Another world's page. Streak is drawn in Flat's paper, pills and standing figure; it needs data-material=\"flat\" on <html>.",
+    "Another world's page. Streak is drawn in Depth's paper, pills and standing figure; it needs data-material=\"flat\" on <html>.",
     "A dense calendar of months of history. Use Heatmap.",
     "A live job or upload with a known percentage. Use Progress.",
   ],

@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["press"],
   worlds: ["flat"],
   summary:
-    "A compact file-changes and patch review card on one white Flat paper: touched files with tabular line counts, an expandable monochrome diff well (added lines in crisp ink on paper, removed lines muted with strikethrough), and optional Revert and Apply actions. It belongs to Flat.",
+    "A compact file-changes and patch review card on one white Depth paper: touched files with tabular line counts, an expandable monochrome diff well (added lines in crisp ink on paper, removed lines muted with strikethrough), and optional Revert and Apply actions. It belongs to Depth.",
   tiers: ["instant", "responsive"],
   mechanism:
-    "Nothing moves on load. Clicking a file flips its icon badge to full ink, turns its chevron a quarter turn, and opens its monochrome diff hunk on Flat's responsive transition. Under reduced motion every hunk opens and closes at once.",
+    "Nothing moves on load. Clicking a file flips its icon badge to full ink, turns its chevron a quarter turn, and opens its monochrome diff hunk on Depth's responsive transition. Under reduced motion every hunk opens and closes at once.",
 };
 
 export const docs: PageDocs = {
@@ -42,10 +42,10 @@ export const docs: PageDocs = {
 />`,
   use: [
     "Reviewing the exact files and hunks an agent edited before applying or opening a pull request.",
-    "Showing readable diffs in Flat without noisy multi-hue syntax highlighting.",
+    "Showing readable diffs in Depth without noisy multi-hue syntax highlighting.",
   ],
   skip: [
-    "Another world's page. AgentDiff belongs to Flat's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. AgentDiff belongs to Depth's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
     "Side-by-side full-repository code review. Use a dedicated diff viewer.",
   ],
   keyboard: [

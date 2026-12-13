@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   verbs: ["select", "press"],
   worlds: ["flat"],
   summary:
-    "How far through a long post a reader is, on a white paper: the title and the minutes left, the percent read as one large number, a bar of chapters to jump between, the ink up to where they are, and the current chapter's name under it. It belongs to Flat.",
+    "How far through a long post a reader is, on a white paper: the title and the minutes left, the percent read as one large number, a bar of chapters to jump between, the ink up to where they are, and the current chapter's name under it. It belongs to Depth.",
   tiers: ["instant", "responsive"],
   mechanism:
     "Each chapter is a button on the bar, a grey track with an ink fill. Choosing one fills every chapter up to it from the left and empties those past it, on the responsive spring (a small move, never a bounce); the figure simply changes, and a polite live region announces the progress. Nothing moves on load.",
@@ -28,11 +28,11 @@ export const docs: PageDocs = {
   defaultChapterIndex={2}
 />`,
   use: [
-    "Beside or atop long-form essays, multi-part guides and portfolio stories under Flat.",
+    "Beside or atop long-form essays, multi-part guides and portfolio stories under Depth.",
     "Where readers want to see the time left and jump straight to any chapter.",
   ],
   skip: [
-    "Another world's page. ReadingProgress is drawn in Flat's paper, ink and standing figure; it needs data-material=\"flat\" on <html>.",
+    "Another world's page. ReadingProgress is drawn in Depth's paper, ink and standing figure; it needs data-material=\"flat\" on <html>.",
     "A background upload or task meter. Use Progress.",
     "A multi-step form wizard with validation. Use Tabs or Breadcrumb.",
   ],

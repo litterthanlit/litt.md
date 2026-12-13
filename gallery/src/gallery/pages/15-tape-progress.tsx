@@ -44,7 +44,7 @@ export const docs: PageDocs = {
   },
   skipByWorld: {
     flat: [
-      "Another world's page. This body is Flat's white paper and ink pill; it needs data-material=\"flat\" on <html>.",
+      "Another world's page. This body is Depth's white paper and ink pill; it needs data-material=\"flat\" on <html>.",
       "A wait with no end in sight. Put the loading state on the button that started it.",
       "A quantity that stands still, such as storage used. That is a Meter.",
     ],

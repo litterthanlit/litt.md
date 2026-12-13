@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["press"],
   worlds: ["flat"],
   summary:
-    "A row of project cards on the grey ground, each a white paper with its picture, a butterfly, a jellyfish or a bloom in three-tone ordered dither drawn in the ink, and its name. The card under your hand lifts and its picture quickens; under the row its name, year and line are said in words. It belongs to Flat.",
+    "A row of project cards on the grey ground, each a white paper with its picture, a butterfly, a jellyfish or a bloom in three-tone ordered dither drawn in the ink, and its name. The card under your hand lifts and its picture quickens; under the row its name, year and line are said in words. It belongs to Depth.",
   tiers: ["instant", "responsive", "expressive"],
   mechanism:
-    "Nothing moves on its own: each picture holds one frame. The card under the hand or with focus lifts on Flat's expressive spring and its picture quickens and brightens toward the pointer; a press rings out from where you pressed and shrinks the card a little. The line under the row rises into place. Under reduced motion each picture is drawn once, a card lifts at once, and nothing rings.",
+    "Nothing moves on its own: each picture holds one frame. The card under the hand or with focus lifts on Depth's expressive spring and its picture quickens and brightens toward the pointer; a press rings out from where you pressed and shrinks the card a little. The line under the row rises into place. Under reduced motion each picture is drawn once, a card lifts at once, and nothing rings.",
 };
 
 export const docs: PageDocs = {
@@ -34,7 +34,7 @@ export const docs: PageDocs = {
     "Three to four cards in a row: the creature is the card's art, and the line under the row says what each one is.",
   ],
   skip: [
-    "Another world's page. DitherCards belongs to Flat's grey ground and white paper, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. DitherCards belongs to Depth's grey ground and white paper, and needs data-material=\"flat\" on <html>.",
     "Many projects. Use a grid of cards; three or four pictures that move are the most a row should hold.",
     "Real photographs or screenshots. Use a card with its image.",
   ],

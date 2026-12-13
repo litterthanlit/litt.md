@@ -19,7 +19,7 @@ export const meta: PageMeta = {
     "What an agent is doing, said by a mechanism in a small LCD window: two seven-segment figures chasing for thinking, a tuner for searching, stereo meters for reading, a dot matrix for reasoning, step lights for running, tape reels for writing. It moves only while tokens arrive, and it needs data-material=\"device\".",
   tiers: ["instant"],
   mechanism:
-    "No hand moves this; the stream does. Pass the phase and the window draws its mechanism, already rolled 1.2 seconds ahead so it is never seen at rest. It runs only while paused is false, which you tie to tokens arriving, and it stops off screen. All of them share one animation loop that stops when none is live. A new phase fades in over the old one in 150 milliseconds, in the same cell, and nothing else transitions. Every frame writes attributes, never React state. Press and Flat have no such hardware: it is a Device part and needs data-material=\"device\". Under reduced motion each mechanism rolls once and holds that frame.",
+    "No hand moves this; the stream does. Pass the phase and the window draws its mechanism, already rolled 1.2 seconds ahead so it is never seen at rest. It runs only while paused is false, which you tie to tokens arriving, and it stops off screen. All of them share one animation loop that stops when none is live. A new phase fades in over the old one in 150 milliseconds, in the same cell, and nothing else transitions. Every frame writes attributes, never React state. Press and Depth have no such hardware: it is a Device part and needs data-material=\"device\". Under reduced motion each mechanism rolls once and holds that frame.",
 };
 
 export const docs: PageDocs = {
@@ -44,7 +44,7 @@ export const docs: PageDocs = {
     "A status line, a run card or a header that needs one small live signal at the font size around it.",
   ],
   skip: [
-    "Press or Flat. There the clock is the only signal, and a mechanism with a lit lamp is wrong on paper or a flat page. Leave the indicator out.",
+    "Press or Depth. There the clock is the only signal, and a mechanism with a lit lamp is wrong on paper or a flat page. Leave the indicator out.",
     "A wait with no stream behind it. It moves only while tokens arrive, so a spinner's job is not its job. Use Loading or Skeleton.",
     "Progress that has an end. Use Progress, or Tape progress under Device.",
     "What the agent did, such as a file it read. Use Tool call.",

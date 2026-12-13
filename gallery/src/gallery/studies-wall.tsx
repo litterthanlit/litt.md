@@ -131,7 +131,7 @@ export function WorldWallHome({ material }: { material: Material }) {
         <a href={routeHref("flat/components")}><GridIcon />All components</a>
       </header>
       <WorldWall material={material} filter={filter} />
-      <nav className="flat-spaces" aria-label="Flat examples">
+      <nav className="flat-spaces" aria-label="Depth examples">
         {spaces.map(s => <a key={s.route} href={routeHref(s.route)}>{s.label}<ArrowUpRightIcon /></a>)}
       </nav>
     </article>

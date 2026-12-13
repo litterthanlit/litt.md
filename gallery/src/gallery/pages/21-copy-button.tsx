@@ -20,7 +20,7 @@ export const meta: PageMeta = {
   },
   tiers: ["instant", "responsive"],
   movesByWorld: {
-    flat: "A press shrinks the ink circle to 0.96 on the instant tier. The copy glyph crossfades to a check on the responsive tier, and the check draws itself after a beat. The command leaves upward with no bounce while Copied to clipboard rises into its place on Flat's expressive spring; 1800ms later they swap back the same way, the command arriving from below. One thing moves at a time. Reduced motion swaps the line at once and draws nothing.",
+    flat: "A press shrinks the ink circle to 0.96 on the instant tier. The copy glyph crossfades to a check on the responsive tier, and the check draws itself after a beat. The command leaves upward with no bounce while Copied to clipboard rises into its place on Depth's expressive spring; 1800ms later they swap back the same way, the command arriving from below. One thing moves at a time. Reduced motion swaps the line at once and draws nothing.",
   },
   mechanism:
     "A press sinks the key the whole 2px onto its skirt, at once. The copy glyph crossfades to a check on the responsive tier, and the check draws in after a beat. The command leaves the glass from the right as scrambled display glyphs, each character glitching 140 to 340ms, and the line says Copied for 1800ms. Then the command decodes back in from the left. The whole wave takes at most 520ms, and a hidden character keeps its width, so the line never moves. A second press mid-wave reverses it where it is. Reduced motion swaps the glyphs at once and draws nothing.",
@@ -39,7 +39,7 @@ export const docs: PageDocs = {
   useByWorld: {
     flat: [
       "A command or snippet someone will paste into a terminal: an install line, a curl call, a deploy command.",
-      "Under Flat, on the grey ground, where the white pill reads as the one thing to copy. It needs data-material=\"flat\" on <html> to look like itself.",
+      "Under Depth, on the grey ground, where the white pill reads as the one thing to copy. It needs data-material=\"flat\" on <html> to look like itself.",
     ],
   },
   use: [

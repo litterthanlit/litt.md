@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["press", "drag"],
   worlds: ["flat"],
   summary:
-    "A compact audio player on one white Flat paper: an ink Play/Pause circle, the track title, tabular elapsed and total time, and a scrubbable bar waveform in ink over grey bubbles. Pass any audio URL or drive it from your own player. It belongs to Flat.",
+    "A compact audio player on one white Depth paper: an ink Play/Pause circle, the track title, tabular elapsed and total time, and a scrubbable bar waveform in ink over grey bubbles. Pass any audio URL or drive it from your own player. It belongs to Depth.",
   tiers: ["instant", "responsive"],
   mechanism:
-    "Nothing moves on load. Pressing Play swaps the icon on Flat's responsive spring and advances the ink across the waveform bars; dragging or clicking anywhere on the bars scrubs 1:1 with pointer capture, and pressing the Play circle shrinks it to 0.96. Under reduced motion every change lands at once.",
+    "Nothing moves on load. Pressing Play swaps the icon on Depth's responsive spring and advances the ink across the waveform bars; dragging or clicking anywhere on the bars scrubs 1:1 with pointer capture, and pressing the Play circle shrinks it to 0.96. Under reduced motion every change lands at once.",
 };
 
 export const docs: PageDocs = {
@@ -34,7 +34,7 @@ export const docs: PageDocs = {
     "Pairing a quiet waveform with a clean title and tabular time, without chrome or playback clutter.",
   ],
   skip: [
-    "Another world's page. AudioPlayer belongs to Flat's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. AudioPlayer belongs to Depth's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
     "Long-form podcast apps that need queues, chapter lists, speed controls or volume mixers.",
     "Live microphone metering. Use VU meter.",
   ],

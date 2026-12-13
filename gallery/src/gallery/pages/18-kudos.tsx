@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   verbs: ["press"],
   worlds: ["flat"],
   summary:
-    "A cheer for a post, a picture series or an issue, on a white paper. The pill is the ink until a reader gives kudos, then the grey bubble with the heart filled and how many of five they gave beside it; the total rolls up with each one. One more at the most clears the reader's kudos, so it can always be undone. It belongs to Flat.",
+    "A cheer for a post, a picture series or an issue, on a white paper. The pill is the ink until a reader gives kudos, then the grey bubble with the heart filled and how many of five they gave beside it; the total rolls up with each one. One more at the most clears the reader's kudos, so it can always be undone. It belongs to Depth.",
   tiers: ["instant", "responsive"],
   mechanism:
     "A native button counts the reader's kudos from zero up to max (five by default). The first turns the pill from the ink to the grey bubble and fills the heart; each one rolls the changed digits of the total (Rolling number, on the responsive spring, never a bounce) and writes how many of max the reader has given beside the pill. The pill gives a little under the finger. Nothing floats. Reduced motion updates the count at once.",
@@ -28,11 +28,11 @@ export const docs: PageDocs = {
 // With the total as the large figure above the pill.
 <Kudos count={142} subject="Dusk tide" prominent />`,
   use: [
-    "At the foot of a post, photo series or newsletter issue under Flat, where a reader wants to cheer without writing a comment.",
+    "At the foot of a post, photo series or newsletter issue under Depth, where a reader wants to cheer without writing a comment.",
     "A light signal, given up to five times, where the count going up is the reward.",
   ],
   skip: [
-    "Another world's page. Kudos is drawn in Flat's paper, pills and large figure; it needs data-material=\"flat\" on <html>.",
+    "Another world's page. Kudos is drawn in Depth's paper, pills and large figure; it needs data-material=\"flat\" on <html>.",
     "A single on/off bookmark or save action. Use Button with aria-pressed or Switch.",
     "A numeric quantity in a form. Use NumberField.",
   ],

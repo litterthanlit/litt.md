@@ -7,7 +7,7 @@ import { useSelfRun } from "../self-run";
 export const meta: PageMeta = {
   id: "agent-shapes",
   title: "Agent shapes",
-  lede: "Pure 2D Flat marks for how an agent works.",
+  lede: "Pure 2D Depth marks for how an agent works.",
   order: 1.001,
   group: "Agents",
   verbs: ["select", "watch"],
@@ -16,7 +16,7 @@ export const meta: PageMeta = {
     device: "An agent's phase as a halftone form on a dot-matrix screen.",
   },
   summary:
-    "Eight pure 2D Flat geometric marks that follow an agent's run on white paper — built from solid pills, circles and rounded tiles in ink and grey (radial pills for thinking, scan tracks for searching, 2x2 sorting tiles for organizing, balance bars for reasoning, morphing pill for planning, flat bricks for building, parting tiles for running and prose pills for writing). Under it sits the step in one sentence and short ink progress pills. It belongs to Flat.",
+    "Eight pure 2D Depth geometric marks that follow an agent's run on white paper — built from solid pills, circles and rounded tiles in ink and grey (radial pills for thinking, scan tracks for searching, 2x2 sorting tiles for organizing, balance bars for reasoning, morphing pill for planning, flat bricks for building, parting tiles for running and prose pills for writing). Under it sits the step in one sentence and short ink progress pills. It belongs to Depth.",
   summaryByWorld: {
     device: "The agent's phase drawn on a dot-matrix screen, after the Visualizer: each phase lights the dots as its own halftone form (a breathing ring for thinking, a sweeping band for searching, four tiles stepping round for organizing, two masses in orbit for reasoning, a changing outline for planning, stacking bars for building, a travelling wave for running, lines filling from the left for writing). A tape of ticks runs under the screen with the red head on the current step, and the step's sentence and its figure are printed below.",
   },
@@ -25,7 +25,7 @@ export const meta: PageMeta = {
   },
   tiers: ["responsive", "expressive"],
   mechanism:
-    "Nothing moves until you say the work does: the shape runs only while paused is false, which an app ties to its run, and here only after Play or a pick. Every shape starts mid-work, so paused it holds a frame that looks busy. A new phase grows in from 82% on Flat's expressive spring, the sentence rises 4px into place, and a band of ink sweeps across it while the work runs. Under reduced motion nothing moves and the sentence stands in the ink.",
+    "Nothing moves until you say the work does: the shape runs only while paused is false, which an app ties to its run, and here only after Play or a pick. Every shape starts mid-work, so paused it holds a frame that looks busy. A new phase grows in from 82% on Depth's expressive spring, the sentence rises 4px into place, and a band of ink sweeps across it while the work runs. Under reduced motion nothing moves and the sentence stands in the ink.",
 };
 
 export const docs: PageDocs = {
@@ -40,7 +40,7 @@ export const docs: PageDocs = {
     "A long run with a known number of steps: pass step and steps, and the pills say how far along it is.",
   ],
   skip: [
-    "Another world's page. AgentShapes belongs to Flat's grey ground and white paper, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. AgentShapes belongs to Depth's grey ground and white paper, and needs data-material=\"flat\" on <html>.",
     "A writing assistant's phase in a line of text. Use AssistantStatus, a pill that fits a composer.",
     "A whole run with its time, actions and tools. Use AgentStatus.",
   ],

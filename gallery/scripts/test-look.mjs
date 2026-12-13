@@ -102,6 +102,8 @@ const locations = [
   ["/overview", ""],
   ["/press", ""],
   ["/flat", ""],
+  ["/depth", ""],
+  ["/systems/depth/button", "#device"],
   ["/device", ""],
   ["/plain", ""],
   ["/rack", ""],
@@ -138,6 +140,11 @@ check(
     L.worldOfHash("#press") === "press",
   "worldOfPath and worldOfHash read the world from clean paths, /systems/* paths, and legacy hashes, defaulting to Flat",
 );
+
+for (const [id, path] of [["flat", "depth"], ["flat/button", "depth/button"], ["flat/flat-settings", "depth/studio-settings"], ["flat/flat-analytics", "depth/usage-analytics"], ["flat/settings", "depth/settings"], ["press/button", "press/button"]]) {
+  check(L.publicRoute(id) === path && L.internalRoute(path) === id, `route round trip for ${path}`);
+}
+check(L.worldPageOf("/systems/depth/button")?.name === "Depth", "Depth resolves under the systems mount");
 
 /* ---------- the accents tokens.css answers ---------- */
 const answered = new Set([...read("../skills/matter-ui/assets/tokens.css").matchAll(/\[data-accent="([^"]+)"\]/g)].map((m) => m[1]));
@@ -181,7 +188,7 @@ for (const look of L.LOOKS) {
 }
 check(L.lookInApp({ accent: "pink", material: "press", fun: true }) === 'In your app: data-accent="pink" on <html>, and <FunMode> around the app.', "the panel says Pink and fun mode's edits in one line");
 check(L.lookInApp({ accent: "pink", material: "flat", fun: true }) === 'In your app: data-accent="pink" and data-material="flat" on <html>, and <FunMode> around the app.', "the panel says all three edits in one line");
-check(L.lookNote(L.GALLERY_LOOK) === "This page shows Monochrome, flat material, calm motion. The registry installs Blue 4 and press material.", "the Install note names the material");
+check(L.lookNote(L.GALLERY_LOOK) === "This page shows Monochrome, depth material, calm motion. The registry installs Blue 4 and press material.", "the Install note names the material");
 
 for (const p of passed) console.log(`✓ ${p}`);
 if (problems.length) {

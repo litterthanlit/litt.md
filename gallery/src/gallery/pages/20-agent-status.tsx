@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["press", "watch"],
   worlds: ["flat"],
   summary:
-    "One agent run on a white paper: the task and its state in words, the time the run has been live as the one large figure, what it is doing now, three pills for the phases it passes through, and only the actions that apply (Run, Stop, Allow, Try again). It belongs to Flat.",
+    "One agent run on a white paper: the task and its state in words, the time the run has been live as the one large figure, what it is doing now, three pills for the phases it passes through, and only the actions that apply (Run, Stop, Allow, Try again). It belongs to Depth.",
   tiers: ["instant", "expressive"],
   mechanism:
-    "Nothing moves until you press Run. The clock counts in tenths only while the run is live, holds while a call waits on your OK, and starts from 0 on a new run. Each new line of what it is doing rises in on Flat's expressive spring while the old one leaves up with no bounce. The phase pills change color at once: outlined until reached, grey once passed, ink while it is there. Allow grows in beside Stop when a call needs your OK. Under reduced motion the clock shows whole seconds and the lines change in place.",
+    "Nothing moves until you press Run. The clock counts in tenths only while the run is live, holds while a call waits on your OK, and starts from 0 on a new run. Each new line of what it is doing rises in on Depth's expressive spring while the old one leaves up with no bounce. The phase pills change color at once: outlined until reached, grey once passed, ink while it is there. Allow grows in beside Stop when a call needs your OK. Under reduced motion the clock shows whole seconds and the lines change in place.",
 };
 
 export const docs: PageDocs = {
@@ -37,7 +37,7 @@ export const docs: PageDocs = {
     "When how long it has been working matters as much as what it is doing, so the time is the figure.",
   ],
   skip: [
-    "Another world's page. AgentStatus belongs to Flat's grey ground, white paper and ink pills, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. AgentStatus belongs to Depth's grey ground, white paper and ink pills, and needs data-material=\"flat\" on <html>.",
     "A whole turn with its steps and the answer it wrote. Use AgentRun.",
     "Many runs at once. Use RunList.",
     "Only a word for what it is doing, inline. Use AssistantStatus.",

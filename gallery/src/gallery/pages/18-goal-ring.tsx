@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   verbs: ["press"],
   worlds: ["flat"],
   summary:
-    "One goal you can count on a white paper: an ink ring that fills as you get closer, the count standing inside it, the goal's name beneath, and grey − and + circles to step it. It belongs to Flat.",
+    "One goal you can count on a white paper: an ink ring that fills as you get closer, the count standing inside it, the goal's name beneath, and grey − and + circles to step it. It belongs to Depth.",
   tiers: ["instant", "expressive"],
   mechanism:
     "An SVG ring maps the count over the target to its strokeDashoffset, stroked in the ink over a grey track. The − and + circles beneath step the count, and the ring and the figure follow on the expressive spring, announcing each step once. Nothing moves until a hand steps it.",
@@ -30,11 +30,11 @@ export const docs: PageDocs = {
   defaultValue={18}
 />`,
   use: [
-    "Personal sites, portfolios, creator dashboards and reading logs under Flat.",
+    "Personal sites, portfolios, creator dashboards and reading logs under Depth.",
     "One goal you can count, such as books read, issues sent or readers reached.",
   ],
   skip: [
-    "Another world's page. GoalRing uses Flat's paper, large figure, ink ring and grey circles; it needs data-material=\"flat\" on <html>.",
+    "Another world's page. GoalRing uses Depth's paper, large figure, ink ring and grey circles; it needs data-material=\"flat\" on <html>.",
     "A live hardware or telemetry meter. Use Gauge.",
     "A multi-series comparison. Use Chart.",
   ],

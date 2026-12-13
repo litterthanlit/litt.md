@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["drag"],
   worlds: ["flat"],
   summary:
-    "A before-and-after comparison on one white Flat paper: two layered frames separated by a crisp seam and a scrubbable ink handle. Quiet corner pills name each side and step out of the way before the divider reaches them. It belongs to Flat.",
+    "A before-and-after comparison on one white Depth paper: two layered frames separated by a crisp seam and a scrubbable ink handle. Quiet corner pills name each side and step out of the way before the divider reaches them. It belongs to Depth.",
   tiers: ["instant", "responsive"],
   mechanism:
-    "Nothing moves on load. Dragging tracks the pointer 1:1 across the frame; clicking a spot, using arrow keys or double-clicking to center glides the divider on Flat's responsive spring. Pressing the handle shrinks it to 0.96. Under reduced motion every move lands at once.",
+    "Nothing moves on load. Dragging tracks the pointer 1:1 across the frame; clicking a spot, using arrow keys or double-clicking to center glides the divider on Depth's responsive spring. Pressing the handle shrinks it to 0.96. Under reduced motion every move lands at once.",
 };
 
 export const docs: PageDocs = {
@@ -34,7 +34,7 @@ export const docs: PageDocs = {
     "Comparing a monochrome draft, wireframe or raw exposure against its finished render.",
   ],
   skip: [
-    "Another world's page. Compare belongs to Flat's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. Compare belongs to Depth's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
     "Two frames with different crops or aspect ratios — misaligned edges make scrubbing noisy.",
     "Comparing three or more states at once. Use a segmented control or cover picker instead.",
   ],

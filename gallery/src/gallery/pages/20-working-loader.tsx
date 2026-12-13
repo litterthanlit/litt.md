@@ -13,10 +13,10 @@ export const meta: PageMeta = {
   verbs: ["select", "watch"],
   worlds: ["flat"],
   summary:
-    "How a writing assistant says it is working, large on a white paper: the words shimmering, a wave of nine small squares, an arc stepping round its ring or three pills typing in a bubble, with what it is doing in words and how long it has been at it. It belongs to Flat.",
+    "How a writing assistant says it is working, large on a white paper: the words shimmering, a wave of nine small squares, an arc stepping round its ring or three pills typing in a bubble, with what it is doing in words and how long it has been at it. It belongs to Depth.",
   tiers: ["instant", "expressive"],
   mechanism:
-    "Nothing moves until you say the work does: the loader runs only while paused is false, which an app ties to its stream, and here only after Play or a pick. Each style is one motion: a band of ink crosses the words, the squares swell along the diagonal, the arc steps a tenth of a turn, the pills hop in turn. A new style arrives on Flat's expressive spring, rising in from 8px below. Paused, it holds the frame it is on, and the time stops with it. Under reduced motion nothing moves: the words stand in the muted ink and the squares, arc and pills stand still.",
+    "Nothing moves until you say the work does: the loader runs only while paused is false, which an app ties to its stream, and here only after Play or a pick. Each style is one motion: a band of ink crosses the words, the squares swell along the diagonal, the arc steps a tenth of a turn, the pills hop in turn. A new style arrives on Depth's expressive spring, rising in from 8px below. Paused, it holds the frame it is on, and the time stops with it. Under reduced motion nothing moves: the words stand in the muted ink and the squares, arc and pills stand still.",
 };
 
 export const docs: PageDocs = {
@@ -31,7 +31,7 @@ export const docs: PageDocs = {
     "A wait of a few seconds or more, where how long it has been at it reassures.",
   ],
   skip: [
-    "Another world's page. WorkingLoader belongs to Flat's paper, ink and grey bubble, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. WorkingLoader belongs to Depth's paper, ink and grey bubble, and needs data-material=\"flat\" on <html>.",
     "Which phase of several it is in. Use AssistantStatus.",
     "A button that is busy. Use Button's loading.",
     "Progress you can measure. Use Progress.",

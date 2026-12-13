@@ -15,7 +15,7 @@ export const meta: PageMeta = {
   verbs: ["select"],
   summary:
     "One choice shown as cards: tiles of a picture over a word, or cards with a title, a line and a price. The picked one shows it in more than color.",
-  fun: "Pick another card in Flat: the grey bubble springs to it and settles a hair past its mark.",
+  fun: "Pick another card in Depth: the grey bubble springs to it and settles a hair past its mark.",
   tiers: ["instant", "responsive"],
 };
 
@@ -391,7 +391,7 @@ export default function CardPickerPage() {
         tier="responsive"
         size="lg"
         code="OnboardingDemo"
-        caption="Nothing is picked until the person answers, because a question must not answer itself. Continue with nothing picked sets the error, which replaces the hint, outlines the tray in the danger color (Flat has no tray, so the words say it) and marks every radio invalid; a pick clears it. Four cards sit two by two once each gets 12rem, and four across from 48rem."
+        caption="Nothing is picked until the person answers, because a question must not answer itself. Continue with nothing picked sets the error, which replaces the hint, outlines the tray in the danger color (Depth has no tray, so the words say it) and marks every radio invalid; a pick clears it. Four cards sit two by two once each gets 12rem, and four across from 48rem."
         byWorld={{
           device: {
             demo: <FirstRunDemo />,

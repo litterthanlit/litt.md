@@ -392,7 +392,7 @@ async function pictures(dir) {
 if (greyscale) await pictures(greyscale);
 
 /* The Playground's old addresses open the worlds cleanly (plans/019): #playground/device opens /device, #playground /flat. */
-for (const [from, to] of [["playground/device", "/device"], ["playground", "/flat"]]) {
+for (const [from, to] of [["playground/device", "/device"], ["playground", "/depth"]]) {
   const { ctx, pg } = await open(from);
   const pathname = await pg.evaluate(() => location.pathname);
   claim("the Playground's old addresses open the worlds", pathname === to ? null : `#${from} stays on ${pathname}, wants ${to}`);

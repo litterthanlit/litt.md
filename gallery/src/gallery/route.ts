@@ -1,6 +1,6 @@
-/** Clean path routing: /flat, /device/button, /overview (or /systems/flat when mounted under matterui.dev/systems/). Legacy #... URLs redirect cleanly. */
+/** Clean path routing: /depth, /device/button, /overview (or /systems/depth when mounted under matterui.dev/systems/). Legacy #... URLs redirect cleanly. */
 import { startTransition, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { lookSearch } from "./look";
+import { internalRoute, lookSearch, publicRoute } from "./look";
 import { inWorld, pages } from "./registry";
 
 const WORLDS = ["press", "flat", "device", "plain", "rack", "heat"];
@@ -28,12 +28,12 @@ export function routeHref(route: string): string {
   const clean = route.replace(/^#/, "").replace(/^\/+/, "").replace(/\/+$/, "");
   const prefix = basePrefix();
   if (!clean || clean === homePage()) return prefix ? `${prefix}/` : "/";
-  return `${prefix}/${clean}`;
+  return `${prefix}/${publicRoute(clean)}`;
 }
 
 /** Whether a string looks like a known gallery route (world, page, playground, or canvas). */
 function isKnownRoute(raw: string): boolean {
-  const first = raw.split("/")[0] ?? "";
+  const first = internalRoute(raw).split("/")[0] ?? "";
   return WORLDS.includes(first) || first === "playground" || first === "canvas" || pages.some((p) => p.id === first);
 }
 
@@ -99,7 +99,7 @@ export function readRoute(): string {
   const route = pathRaw || homePage();
   const now = canonical(route);
   const wantPath = routeHref(now);
-  if (now !== route || location.pathname.endsWith("/index.html")) {
+  if (now !== route || wantPath !== location.pathname) {
     const target = wantPath + location.search;
     if (location.pathname + location.search !== target) {
       history.replaceState(history.state, "", target);
@@ -139,10 +139,11 @@ export const worldTitle = (what: string, world: string) => `${what} · ${world} 
 
 /**
  * Where an older address lives now (plans/019): each world is closed, so a component's page is in a world. /button
- * opens /flat/button (the gallery's own world), or the first world the part is in when Flat does not hold it (/slider
- * opens /press/slider); /playground/device opens Device, /playground opens Flat.
+ * opens /depth/button (the gallery's own world), or the first world the part is in when Depth does not hold it (/slider
+ * opens /press/slider); /playground/device opens Device, /playground opens Depth.
  */
 export function canonical(route: string): string {
+  route = internalRoute(route);
   const [first, rest] = route.split(/\/(.*)/s);
   if (first === "overview") return "flat/components";
   if (first === "playground") return rest && WORLDS.includes(rest) ? rest : "flat";

@@ -321,7 +321,7 @@ export default function PaginationPage() {
               "1,240 takes in the library, 62 pages, fold to the first, the last and the neighbours of the current page, with an ellipsis for the gaps. The current page is a latched key and carries aria-current. Move to page 3 or page 60 and the run reshapes at the end.",
           },
         }}
-        caption="62 pages fold to the first, the last and the neighbours of the current page, with an ellipsis for the gaps. The current page is the raised block (a grey bubble under Flat, a latched key under Device) and carries aria-current. Move to page 3 or page 60 and the run reshapes at the end."
+        caption="62 pages fold to the first, the last and the neighbours of the current page, with an ellipsis for the gaps. The current page is the raised block (a grey bubble under Depth, a latched key under Device) and carries aria-current. Move to page 3 or page 60 and the run reshapes at the end."
       >
         <LongRunDemo />
       </Stage>

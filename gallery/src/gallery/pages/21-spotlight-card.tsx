@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   verbs: ["hover"],
   worlds: ["flat"],
   summary:
-    "A white paper with one large figure, and a big grey bubble that rides under the pointer inside it, held 4px in so the paper keeps its white rim. Cards in a group read the one pointer, so the bubble crosses the gap between them. It belongs to Flat.",
+    "A white paper with one large figure, and a big grey bubble that rides under the pointer inside it, held 4px in so the paper keeps its white rim. Cards in a group read the one pointer, so the bubble crosses the gap between them. It belongs to Depth.",
   tiers: ["instant"],
   mechanism:
     "Move a mouse over the paper and a grey circle appears under the words and follows it: the pointer's place goes straight to CSS variables, so nothing renders as it moves. The circle fades and grows in on the instant tier, and swells a little while you press. In a group every card reads the same pointer, so one circle crosses from paper to paper. A touch shows nothing, and under reduced motion the circle appears and leaves at once.",
@@ -32,7 +32,7 @@ export const docs: PageDocs = {
     "A portfolio or newsletter page with room to play, where a hand on the cards should feel answered.",
   ],
   skip: [
-    "Another world's page. SpotlightCard belongs to Flat's paper and grey bubble, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. SpotlightCard belongs to Depth's paper and grey bubble, and needs data-material=\"flat\" on <html>.",
     "A dense dashboard of many figures. Use Stat: a bubble on every card is noise.",
     "A card a reader presses to open. The bubble follows the pointer, not a press; use Card.",
   ],

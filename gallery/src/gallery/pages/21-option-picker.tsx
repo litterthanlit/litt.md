@@ -132,7 +132,7 @@ export default function OptionPickerPage() {
         tier="instant"
         align="start"
         code="KindsDemo"
-        caption="Values with no swatch are words, in blocks or pills by world. Values with a color are chips; in Press the check is black or white, whichever reads on that color, and in Flat the chosen circle is ringed in ink. A sold-out value steps back and stays pickable."
+        caption="Values with no swatch are words, in blocks or pills by world. Values with a color are chips; in Press the check is black or white, whichever reads on that color, and in Depth the chosen circle is ringed in ink. A sold-out value steps back and stays pickable."
       >
         <KindsDemo />
       </Stage>
