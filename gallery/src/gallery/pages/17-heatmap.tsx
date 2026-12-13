@@ -484,6 +484,7 @@ function ReadsTile() {
       <div className="flex justify-center">
         <Heatmap
           label="Reads by hour, Mon to Thu"
+          hue="teal"
           rows={FLAT_WEEKS.this.rows.slice(0, 4)}
           columns={FLAT_SLOTS}
           columnTicks={FLAT_TICKS}

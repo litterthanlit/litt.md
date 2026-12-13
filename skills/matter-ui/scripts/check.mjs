@@ -512,6 +512,7 @@ const DEVICE_RADII_EM = { "--radius-plate": 1.25, "--radius-well": 1.05, "--radi
 const deviceBlockRe = /:root\[data-material="device"\],\s*\[data-material="device"\]\s*\{(?=\s*--canvas)/;
 const tokenPx = (n) => Number((strip(css).match(new RegExp(`(?<![\\w-])${n}\\s*:\\s*(\\d+)px\\s*;`)) || [])[1]);
 const [rc, rs, rp] = [tokenPx("--radius-control"), tokenPx("--radius-surface"), tokenPx("--radius-pill")];
+if (tokenPx("--flat-panel-radius") !== 26) radiusFails.push("tokens.css: the Flat decision panel radius must be 26px");
 if (rc !== 4) radiusFails.push(`tokens.css: --radius-control is ${rc || "missing"}, must be 4px`);
 if (rs !== rc + 4) radiusFails.push(`tokens.css: --radius-surface is ${rs || "missing"}, must be control + the 4px inset (8px)`);
 if (rp !== 999) radiusFails.push(`tokens.css: --radius-pill is ${rp || "missing"}, must be 999px`);
@@ -520,6 +521,9 @@ const okRounded = /^!?rounded(?:-(?:t|r|b|l|s|e|tl|tr|bl|br|ss|se|es|ee))?-(?:co
 for (const f of assetFiles) {
   const text = strip(read(f));
   for (const m of text.matchAll(/border(?:-[a-z]+)*-radius\s*:\s*([^;}"]+)/g)) {
+    // The decision panel follows smaller custom shapes and caps the default pill at 26px.
+    if (m[1].trim() === "min(var(--flat-panel-radius), var(--radius-control))" &&
+        /\[data-material="flat"\] \[data-decision-panel\]\s*\{\s*$/.test(text.slice(0, m.index))) continue;
     /* A block set 2px into a control takes the control radius less that inset (the Shape decision). */
     if (m[1].replace(/!important/, "").trim() === "calc(var(--radius-control) - 2px)") continue;
     const bad = m[1].replace(/!important/, "").trim().split(/\s+/).filter((v) => !allowedRadius.has(v));
@@ -784,10 +788,22 @@ else {
     }
   /* Paper has no edge (v1.17): the raised surface's ring is transparent under Flat. */
   if (flat.get("--raised-line") !== "transparent") flatFails.push(`flat: --raised-line is ${flat.get("--raised-line") ?? "unset"}, must be transparent (paper has no ring)`);
+  // Only these roles can cast. Pin the geometry so a third elevation or a glow fails.
+  const allowedDepth = new Map([
+    ["--flat-button-lift", ["0 1px 3px", "0 0 0 1px", "inset 0 1px"]],
+    ["--flat-button-press", ["inset 0 1px 3px"]],
+    ["--flat-panel-lift", ["0 0 0 1px", "0 2px 4px -2px", "0 12px 24px -14px", "inset 0 1px"]],
+  ]);
+  for (const [role, geometry] of allowedDepth) {
+    const layers = splitLayers(flat.get(role) || "");
+    if (layers.length !== geometry.length || layers.some((layer, i) =>
+      !layer.trim().startsWith(geometry[i] + " ") || !/^(?:rgb|var)\(/.test(layer.trim().slice(geometry[i].length + 1))))
+      flatFails.push(`flat: ${role} must keep the approved shadow layers`);
+  }
   for (const [k, v] of flat) {
     if (k !== "--light" && /(^|[\s,(])none($|[\s,)])/.test(v)) flatFails.push(`flat: ${k} is "${v}" (an empty shadow is 0 0 0 0 transparent; none voids a comma list)`);
     if (!/^--(?:highlight|[\w-]+-(?:shade|lift|press))$/.test(k)) continue;
-    // Nothing casts and nothing is lit: every layer has no offset and no blur, so it is empty or a ring.
+    if (allowedDepth.has(k)) continue;
     for (const layer of splitLayers(v)) {
       const nums = layer.replace(/var\([^)]*\)|(?:rgba?|color-mix)\([^()]*(\([^()]*\)[^()]*)*\)|\b(?:inset|transparent)\b/g, "").trim().split(/\s+/).filter(Boolean).map(parseFloat);
       const [x = 0, y = 0, blur = 0] = nums;
@@ -837,7 +853,7 @@ else {
     }
   }
 }
-flatFails.length ? flatFails.forEach(fail) : ok(`flat: ${FLAT_NEUTRALS.length} neutrals at chroma 0 in both themes, mapped last, nothing casts, lit or sinks; the ink card's words and data hue pass on its face`);
+flatFails.length ? flatFails.forEach(fail) : ok(`flat: ${FLAT_NEUTRALS.length} neutrals at chroma 0 in both themes, mapped last, only panels and buttons have depth; the ink card's words and data hue pass on its face`);
 
 // 12. Device --------------------------------------------------------------
 console.log('Device (data-material="device")');

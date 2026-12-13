@@ -1785,12 +1785,9 @@
 }
 
 /* --------------------------------------------------------------------------
-   Flat (R3, proposals/flat.md): data-material="flat" on <html> says the depth
-   ladder by fill alone, on neutral greys. Grey is the ground (v1.17, plans/024):
-   the canvas is --flat-ground, and paper (a card, a field, a pill, a block) is
-   --flat-paper on it with no ring, no shadow and no highlight, since on grey the
-   fill is the edge. Nothing casts, catches the light or sinks; only what floats
-   keeps its glass and glow. An empty shadow is
+   Flat (R3): neutral ground, matte paper and a single soft lift on cards.
+   Buttons share a shallow top light. Nested surfaces, fields and ink stay unlit.
+   An empty shadow is
    0 0 0 0 transparent, never none, since components put these in comma lists.
    Last in the file, so on an element with both attributes it wins on order; the
    derived tokens that read a neutral are restated, as pink's are.
@@ -1799,6 +1796,19 @@
 [data-material="flat"] {
   /* The ground and paper: the canvas is the grey ground, and a part shown on its own stands on it too. */
   --canvas: var(--flat-ground);
+  /* One elevation for a standalone panel. Only tangible actions take a lit face.
+     Ink remains the general accent so ordinary text and fields stay neutral. */
+  --flat-action: #1059c7;
+  --flat-action-hover: #0d50b4;
+  --flat-action-fg: #fff;
+  --flat-decision-size: 1.3125rem;
+  --flat-panel-radius: 26px;
+  --flat-edge: light-dark(rgb(30 34 55 / 7%), rgb(255 255 255 / 8%));
+  --flat-button-light: linear-gradient(rgb(255 255 255 / 10%), rgb(12 19 44 / 5%));
+  --flat-button-lift: 0 1px 3px rgb(0 0 0 / 13%), 0 0 0 1px var(--flat-edge), inset 0 1px var(--flat-edge);
+  --flat-panel-lift: 0 0 0 1px var(--flat-edge), 0 2px 4px -2px rgb(0 0 0 / 12%),
+      0 12px 24px -14px rgb(24 30 55 / 16%), inset 0 1px rgb(255 255 255 / 9%);
+  --flat-button-press: inset 0 1px 3px rgb(0 0 0 / 14%);
   --well: var(--flat-ground);
   --surface-1: var(--flat-paper);
   /* Its data hues, a step deeper in light for the grey ground. */
@@ -3076,4 +3086,46 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/* Keep the Flat geometry with its material. Other world installs omit these rules. */
+[data-material="flat"] [data-decision-title] {
+  font-size: var(--flat-decision-size);
+  line-height: 1.25;
+}
+[data-material="flat"] [data-decision-panel] {
+  border-radius: min(var(--flat-panel-radius), var(--radius-control));
+}
+[data-material="flat"] [data-card-surface="paper"]:not(:is(.matter-raised, .matter-glass, .matter-paper) *) {
+  box-shadow: var(--flat-panel-lift);
+}
+
+/* Gallery artwork and preview backgrounds. Shared controls use the Flat tokens above. */
+[data-material="flat"] .flat-home,
+[data-material="flat"] [data-flat-viewer],
+[data-material="flat"] [data-flat-study] {
+  --flat-study-mark-base: linear-gradient(130deg,#2886ff,#1244ce);
+  --flat-study-mark-middle: linear-gradient(130deg,#76c6ff,#2983fc);
+  --flat-study-mark-top: linear-gradient(130deg,#c1edff,#5eb3ff);
+  --flat-study-filters: light-dark(#e5e6eb,#28282e);
+  --flat-study-selected: light-dark(white,#494950);
+  --flat-study-photo-edge: light-dark(oklch(0 0 0 / .1),oklch(1 0 0 / .1));
+  --flat-study-icon-shadow: rgb(0 0 0 / .13);
+  --flat-study-folder-shadow: rgb(0 95 255 / .16);
+  --flat-study-note-1: #ff6138;
+  --flat-study-note-2: #ff8035;
+  --flat-study-note-3: #ffac19;
+  --flat-study-note-4: #39bf91;
+  --flat-study-note-5: #21b7dc;
+  --flat-study-note-6: #248aff;
+  --flat-study-note-7: #685eff;
+  --flat-study-note-8: #af59ee;
+  --flat-study-ground: light-dark(#f2f2f5, #121214);
+  --flat-study-paper: light-dark(#fff, #202023);
+  --flat-study-well: light-dark(#f2f3f6, #303035);
+  --flat-study-ink: light-dark(#202024, #f8f8fa);
+  --flat-study-muted: light-dark(#595a61, #bcbcc4);
+  --flat-study-progress: light-dark(#1364db, #72aeff);
+  --flat-study-track: light-dark(#d5d7de, #505057);
+  --flat-study-thumb: linear-gradient(white, #f2f3f6);
 }

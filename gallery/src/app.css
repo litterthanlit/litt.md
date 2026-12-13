@@ -1,4 +1,6 @@
 @import "./styles/matter.css";
+@import "./flat-studies.css";
+@import "./gallery/flat/objects.css";
 
 /* The wordmark stays the same across all six world typefaces. */
 .matter-wordmark {
@@ -56,7 +58,7 @@
    tile is held by its object and its name, and under a pointer that can hover the ground darkens a step of ink, the
    same 3% the studies use. Nothing outlines it and nothing moves. Outside Flat it does nothing. */
 @media (hover: hover) {
-  [data-material="flat"] .flat-stage:hover {
+  [data-material="flat"] .flat-stage:not(.flat-object):hover {
     background-color: color-mix(in oklab, var(--well), var(--fg) 3%);
   }
 }

@@ -317,6 +317,13 @@ export function useTransition(tier: Tier): Transition {
   return { type: "spring", visualDuration: sp.time * k, bounce: sp.bounce };
 }
 
+// Keep the configured visual duration and the zero-duration reduced-motion branch.
+export function usePanelEnter(tier: "expressive" | "responsive") {
+  const world = useMaterial();
+  const opening = useTransition(tier);
+  return world === "flat" && opening.type === "spring" ? { ...opening, bounce: 0 } : opening;
+}
+
 /** The exit transition for a tier: quicker than the enter, a plain ease-out tween, never a bounce. */
 export function useExit(tier: Tier): Transition {
   const { dial, locked, slow, reduced, tuning } = useMotionDial();

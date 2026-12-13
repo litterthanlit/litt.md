@@ -284,7 +284,7 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
           </ol>
 
           {/* Now: an ink line across the list under the last turn kept, its grip over the times between two lines. */}
-          <motion.div style={{ y }} className="pointer-events-none absolute inset-x-0 top-0 h-0">
+          <motion.div style={{ y }} data-rewind-line="" className="pointer-events-none absolute inset-x-0 top-0 h-0">
             <span aria-hidden="true" className="absolute top-[-0.75px] right-0 left-0 h-[1.5px] rounded-pill bg-fg forced-colors:bg-[CanvasText]" />
             <span
               role="slider"

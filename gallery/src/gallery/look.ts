@@ -33,7 +33,7 @@ export type AccentInfo = {
 export const ACCENTS: readonly AccentInfo[] = [
   { id: "world", name: "The world's own", note: "Blue 4 on Press, the ink on Flat, the ink and an orange lamp on Device, link blue on Plain, yellow on Rack, amber on Heat", attribute: null },
   { id: "blue4", name: "Blue 4", note: "Matter's cobalt, Press's own", attribute: "blue" },
-  { id: "mono", name: "Monochrome", short: "Mono", note: "The primary action in the ink, Flat's own", attribute: "mono" },
+  { id: "mono", name: "Monochrome", short: "Mono", note: "Ink for controls and selections", attribute: "mono" },
   { id: "pink", name: "Pink", note: "A hot raspberry at Blue 4's weight", attribute: "pink" },
 ];
 export const accentOf = (id: Accent) => ACCENTS.find((a) => a.id === id)!;
@@ -113,28 +113,28 @@ export const MATERIALS: readonly MaterialInfo[] = [
   {
     id: "flat",
     name: "Flat",
-    note: "Grey fills and hairlines, nothing casts",
+    note: "Matte cards and softly lit actions",
     attribute: "flat",
     ownAccent: "mono",
     accentName: "Monochrome",
     face: "Geist",
-    tagline: "Grey is the ground. Nothing casts.",
+    tagline: "Quiet surfaces. Clear actions.",
     audience: "Sites, portfolios and reading. What the gallery opens in.",
     object: "page",
     line: "Grey and quiet, for sites, portfolios and reading",
     hero: "case-study",
     foundations: {
-      color: "The same neutrals at chroma 0: a grey ground with white paper and the ink on it, nothing warm. Its own accent is the ink, so the primary action is black on white. A status is its word after a small circle in its color. A project may ask for Blue 4 or pink; the data hues are a step deeper in light, for the grey ground.",
-      type: "Geist in three weights by role: text 400, titles 500, 12px labels 600. Nothing above 18px but one figure per object, at 40px.",
-      light: "None. The depth ladder is said by fill alone: grey is the ground, and paper sits on it with no edge.",
-      shape: "As Press: 4px, 8px and the pill, concentric.",
-      motion: "Things come from where you touched them. A set deals out of what opened it and gathers back; an overlay grows from its opener. Where something lands it bounces a little more than in any other world; small moves and exits never bounce.",
+      color: "Blue marks the primary button. Neutral ink carries the labels, and status always has a word. Explicit accent choices take precedence.",
+      type: "Geist at 15px for reading, 14px for supporting detail and 21px for a decision.",
+      light: "A soft shadow separates a standalone card from its background. Only primary and secondary buttons catch a top light.",
+      shape: "Use 16px corners on dense cards and up to 26px on a standalone panel. Keep nested corners concentric.",
+      motion: "Press for 100ms. Glide between choices in about 200ms. A dialog opens from its trigger in about 350ms and closes in 150ms.",
     },
     abilities: [
-      "Soft focus on a hand: a swap you cause arrives out of focus and settles, never on scroll.",
-      "Deal and gather: a set comes out of what you touched and goes back into it.",
-      "The pill: one shape for every control, a circle for a one-symbol key.",
-      "No lines between things: grey is the ground, and paper has no edge.",
+      "A button compresses under the pointer and returns on release.",
+      "The selection moves while the labels stay still.",
+      "A decision opens from its trigger without a bounce.",
+      "With reduced motion, labels and shading show the new state immediately.",
     ],
   },
   {

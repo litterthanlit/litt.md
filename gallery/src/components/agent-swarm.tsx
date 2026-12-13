@@ -266,8 +266,9 @@ export function AgentSwarm({
         </div>
 
         <ul aria-label="Agents" className="grid min-w-0 grid-cols-1">
-          {agents.map((a) => (
+          {agents.map((a, index) => (
             <AgentLine
+              index={index}
               key={a.id}
               agent={a}
               stopping={stops.has(a.id)}
@@ -419,8 +420,26 @@ function Report({ flyer: f, onLand }: { flyer: Flyer; onLand: (key: string) => v
   );
 }
 
-/** One agent on one line: mark, name, the call it is on, and its tokens (or, looping, the repeats and a Stop). */
+const GLYPHS = [
+  { color: "fill-data-blue", path: "M16 1a5 5 0 0 1 5 6 5 5 0 0 1 6 6 5 5 0 0 1 0 8 5 5 0 0 1-6 6 5 5 0 0 1-10 0 5 5 0 0 1-6-6 5 5 0 0 1 0-8 5 5 0 0 1 6-6 5 5 0 0 1 5-6M16 11a5 5 0 1 0 0 10 5 5 0 0 0 0-10" },
+  { color: "fill-data-violet", path: "M1 9 16 1l15 8-15 8ZM1 16l4-2 11 6 11-6 4 2-15 8ZM1 23l4-2 11 6 11-6 4 2-15 8Z" },
+  { color: "fill-data-teal", path: "M4 5h10v22H4a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3M18 5h10a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H18Z" },
+  { color: "fill-data-amber", path: "M9 5h6L7 27H1Zm9 0h6l-8 22h-6Zm9 0h5l-8 22h-5Z" },
+  { color: "fill-data-rose", path: "M2 5h28v6H2zm0 9h22v6H2zm0 9h15v6H2z" },
+];
+
+/** The glyph identifies the worker. Its separate state mark changes as each call settles. */
+function AgentGlyph({ index, quiet }: { index: number; quiet: boolean }) {
+  const glyph = GLYPHS[index % GLYPHS.length]!;
+  return (
+    <svg aria-hidden="true" className={"size-6 shrink-0 " + (quiet ? "fill-fg-muted" : glyph.color)} viewBox="0 0 32 32">
+      <path d={glyph.path} fillRule="evenodd" />
+    </svg>
+  );
+}
+
 function AgentLine({
+  index,
   agent: a,
   stopping,
   dim,
@@ -429,6 +448,7 @@ function AgentLine({
   callRef,
   onStop,
 }: {
+  index: number;
   agent: SwarmAgent;
   stopping: boolean;
   dim: boolean;
@@ -441,22 +461,21 @@ function AgentLine({
   const word = { queued: "Queued", running: "Working", looping: "Looping", done: "Reported", stopped: "Stopped" }[a.state];
   const quiet = a.state === "queued" || a.state === "stopped" || stopping || dim;
   return (
-    <li onPointerEnter={() => onPoint(true)} onPointerLeave={() => onPoint(false)} className="flex h-9 min-w-0 items-center gap-2.5 text-small font-normal">
+    <li onPointerEnter={() => onPoint(true)} onPointerLeave={() => onPoint(false)} className="flex min-h-14 min-w-0 items-center gap-2 py-1 text-small font-normal">
+      <AgentGlyph index={index} quiet={quiet} />
+      <div className="grid min-w-0 flex-1 gap-0.5">
+        <span className={"truncate font-title " + (quiet ? "text-fg-muted" : "text-fg") + (stopping ? " line-through" : "")}>
+          {a.name}
+        </span>
+        <span className="sr-only">, {word}, </span>
+        <span ref={callRef} title={a.call} className="grid min-w-0 grid-cols-1">
+          <Swap id={a.state === "queued" ? "queued" : a.call} truncate className="font-mono text-caption text-fg-muted" reduced={reduced}>
+            {a.state === "queued" ? "Queued" : a.call}
+          </Swap>
+        </span>
+      </div>
       <span aria-hidden="true" className="grid size-3.5 shrink-0 place-items-center">
         <SwapMark state={shown} reduced={reduced} />
-      </span>
-      <span
-        className={
-          "w-16 shrink-0 truncate font-title transition-colors duration-(--dur-instant) ease-matter " + (quiet ? "text-fg-muted" : "text-fg") + (stopping ? " line-through" : "")
-        }
-      >
-        {a.name}
-      </span>
-      <span className="sr-only">, {word}, </span>
-      <span ref={callRef} className="grid min-w-0 flex-1 grid-cols-1">
-        <Swap id={a.state === "queued" ? "queued" : a.call} truncate className="font-mono text-fg-muted" reduced={reduced}>
-          {a.state === "queued" ? "Queued" : a.call}
-        </Swap>
       </span>
       {a.state === "looping" ? (
         <>

@@ -138,9 +138,14 @@ function makeField(canvas: HTMLCanvasElement, first: CoverStops, seed: number, s
   gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERTEX));
   gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAGMENT));
   gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return none;
+  for (const shader of gl.getAttachedShaders(prog) ?? []) gl.deleteShader(shader);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    gl.deleteProgram(prog);
+    return none;
+  }
   gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  const vertices = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const aPos = gl.getAttribLocation(prog, "aPos");
   gl.enableVertexAttribArray(aPos);
@@ -226,7 +231,10 @@ function makeField(canvas: HTMLCanvasElement, first: CoverStops, seed: number, s
     destroy() {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      // Strict Mode can reuse this canvas immediately. Release only this field's resources.
+      gl.deleteBuffer(vertices);
+      gl.useProgram(null);
+      gl.deleteProgram(prog);
     },
   };
 }
@@ -269,8 +277,14 @@ export function GradientKeys({ covers, value, defaultValue, onValueChange, label
     const el = canvas.current;
     if (!el || !cover) return;
     const f = makeField(el, cover.stops, cover.seed ?? 2, () => reducedNow.current);
+    // Keep the CSS cover visible if the browser reclaims a WebGL context on the wall.
+    const fallback = () => { el.style.visibility = "hidden"; };
+    if (!f.ok) fallback();
+    else el.style.visibility = "";
+    el.addEventListener("webglcontextlost", fallback);
     field.current = f;
     return () => {
+      el.removeEventListener("webglcontextlost", fallback);
       f.destroy();
       field.current = null;
     };
@@ -334,7 +348,7 @@ export function GradientKeys({ covers, value, defaultValue, onValueChange, label
             className="min-w-0"
           >
             <p className="truncate text-figure leading-none">{cover.name}</p>
-            {cover.line && <p className="mt-1 truncate text-small text-fg-muted">{cover.line}</p>}
+            {cover.line && <p className="mt-1 text-small text-fg-muted">{cover.line}</p>}
           </motion.div>
           <div role="radiogroup" aria-label={label} className="flex shrink-0 items-center gap-0.5 sm:gap-1">
             {covers.map((c, i) => {

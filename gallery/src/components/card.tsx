@@ -3,7 +3,7 @@
  * build or an invoice. It is a few small parts you compose: Card, CardCover, CardBody, CardTitle,
  * CardDescription and CardLink.
  *
- * - Flat: paper on the grey ground, with no ring and no shadow (v1.17; a bleed cover loses its stand-in hairline too); the
+ * - Flat: matte paper with a soft shadow on standalone cards (v1.17; a bleed cover loses its stand-in hairline too); the
  *   inset cover stays concentric.
  * - Surface (components.md, Card): `.matter-raised`. The surface radius, surface-1, an inset hairline and the
  *   top highlight, and no outer shadow (R3). Never glass (R3), never an accent rail.
@@ -70,6 +70,7 @@ export function Card({ as: Tag = "article", cover, lit = false, tone, className 
   return (
     <CoverContext.Provider value={style}>
       <Tag
+        data-card-surface={tone === "ink" ? "ink" : "paper"}
         className={[card, cardPadding[style], lit ? "matter-lit matter-grain" : "", tone === "ink" ? "matter-ink" : "", className].join(" ")}
         {...rest}
       >

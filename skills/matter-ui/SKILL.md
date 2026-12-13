@@ -24,6 +24,12 @@ Skill directory: `${CLAUDE_SKILL_DIR}`. Paths below are relative to it.
 | Review screenshot, URL, or code | **critique** | `taste/matter-principles.md` |
 | Score app code with script | **check** | `scripts/matter-check.mjs` |
 
+## Flat decisions
+
+Keep the ground neutral. Give standalone cards one soft shadow. Nested groups and ink cards stay matte. Light only the primary and secondary button faces. Use blue by default for a primary button and honor explicit accent choices. Keep dense cards at 16px, allow up to 26px on decision panels, and set decision titles at 21px over a 15px body.
+
+Flat controls compress to 96% in 100ms. Selections glide in about 200ms and can reverse immediately. Centered dialogs open from 98% in about 350ms with zero bounce and close in 150ms. Reserve the expressive overshoot below for occasional celebrations. Reduced motion shows each state immediately.
+
 ## Judgment summary (R1–R14)
 
 - **R1 Precise instruments:** Zero ornament. Every state (default, hover, pressed, focus, disabled, empty, loading, error) is intentional. Native semantics and ARIA always beat clickable divs.
