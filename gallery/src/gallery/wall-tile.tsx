@@ -98,7 +98,7 @@ function FitRoom({ zone, children }: { zone?: string; children: React.ReactNode 
   );
 }
 
-export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2", layout, bare = false }: {
+export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2", layout, bare = false, fill = false }: {
   page: PageEntry;
   /** Where the tile's name goes: the page, in its world. */
   href: string;
@@ -113,6 +113,9 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
    * live on the component's own page). The name stays a
    * heading and a link for a screen reader and the keyboard, and shows as a small label only while the link has focus. */
   bare?: boolean;
+  /** Bare, the box fills the grid cell it is given (a bento wall sets its size) instead of its own fixed height, with
+   * more room around the part. */
+  fill?: boolean;
 }) {
   const button = useRef<HTMLButtonElement>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -228,7 +231,11 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         onFocus={flat ? undefined : (e) => !e.target.closest("[data-tile-foot]") && wake()}
         onClick={onOpen && ((e) => (e.target as HTMLElement).hasAttribute("data-open-zone") && ref.current && onOpen(ref.current, button.current))}
         data-open-zone={zone}
-        className={"group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center" + (bare ? " relative" : " gap-y-2.5")}
+        className={
+          "group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center" +
+          /* Filling its cell, the tile's one row is the cell's height, so the box under the part stretches to it. */
+          (fill ? " relative h-full grid-rows-[minmax(0,1fr)]" : bare ? " relative content-start" : " content-start gap-y-2.5")
+        }
       >
         <div
           inert={!settled}
@@ -239,7 +246,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
             "@container col-span-2 flex min-w-0 items-center justify-center overflow-hidden rounded-surface p-4 " +
             /* Bare, the box is Flat's grey ground in every world, on the home's white (black) page. */
             (bare ? "bg-(--flat-ground) " : "bg-well ") +
-            (bare ? "h-90 max-[720px]:h-75" : "h-70 max-[720px]:h-65")
+            (fill ? "h-full sm:p-10" : bare ? "h-90 max-[720px]:h-75" : "h-70 max-[720px]:h-65")
           }
         >
           {content}
