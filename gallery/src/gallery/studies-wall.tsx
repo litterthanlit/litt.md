@@ -4,15 +4,19 @@
  */
 import { useLayoutEffect, useRef } from "react";
 import { Toaster } from "@/components/toast";
+import { useMemo } from "react";
+import { DiscoveryBar, NoMatches, openRandom, useDiscovery } from "./discovery";
 import { WorldContext } from "./kit";
 import { ViewerHost, openViewer } from "./flat-viewer";
 import { materialOf, type Material } from "./look";
 import { shelvesOf } from "./play-object/takes";
 import { routeHref } from "./route";
+import type { PageEntry } from "./registry";
 import { WallTile } from "./wall-tile";
 
 const setOf = (material: Material) => shelvesOf(material)[0]?.pages ?? [];
 
+<<<<<<< HEAD
 // Short grid tracks let each study span just its own height plus the gutter.
 // Measure the unstretched items so changing their spans never changes the measurement.
 const TRACK = 4;
@@ -45,6 +49,14 @@ export function WorldWall({ material, heading = "h2" }: { material: Material; he
   const flat = material === "flat";
   const list = useMasonry(flat);
   const all = setOf(material);
+=======
+/**
+ * A world's curated set as a 3-column wall of live tiles opening in the focus viewer. `pages` is the part of the set to
+ * draw (the discovery row's filters), and `saveable` gives each tile a heart.
+ */
+export function WorldWall({ material, heading = "h2", pages, saveable }: { material: Material; heading?: "h2" | "h3"; pages?: PageEntry[]; saveable?: boolean }) {
+  const all = pages ?? setOf(material);
+>>>>>>> worktree-agent-a697be3dcd351ce90
   const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
   const world = materialOf(material);
   return (
@@ -68,6 +80,7 @@ export function WorldWall({ material, heading = "h2" }: { material: Material; he
                 href={hrefOf(p)}
                 heading={heading}
                 layout="wall"
+                saveable={saveable}
                 onOpen={(tile, button) => openViewer({ pages: all, at: i, hrefOf, tile, returnTo: button ?? tile })}
               />
             </li>
@@ -113,7 +126,14 @@ const WORLD_SPACES: Partial<Record<Material, { label: string; route: string }[]>
 export function WorldWallHome({ material }: { material: Material }) {
   const world = materialOf(material);
   const spaces = WORLD_SPACES[material] ?? [];
+<<<<<<< HEAD
   const flat = material === "flat";
+=======
+  const set = useMemo(() => setOf(material), [material]);
+  const discovery = useDiscovery(set);
+  const shown = useMemo(() => discovery.pass(set), [discovery.pass, set]);
+  const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
+>>>>>>> worktree-agent-a697be3dcd351ce90
   const titleId = `${material}-wall-title`;
   return (
     <article aria-labelledby={titleId} className={flat ? "@container grid gap-6 pb-24" : "grid gap-10 pb-24"}>
@@ -133,8 +153,9 @@ export function WorldWallHome({ material }: { material: Material }) {
             ))}
           </nav>
         )}
+        <DiscoveryBar discovery={discovery} shown={shown.length} onRandom={(button) => openRandom({ material, list: shown, hrefOf, from: button })} />
       </header>
-      <WorldWall material={material} />
+      {shown.length ? <WorldWall material={material} pages={shown} saveable /> : <NoMatches discovery={discovery} />}
     </article>
   );
 }

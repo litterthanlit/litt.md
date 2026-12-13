@@ -5,10 +5,13 @@
  * tiles, and a row of jump links leads to them. A tile's name opens its page in the world (#<world>/<id>). Nothing here
  * links out of the world (plans/019). Quiet (plans/024, phase 0): no counts; a tile is the object and its name. Under Flat
  * (plans/026) a tile also carries its line, and opens large in Flat's viewer (flat-viewer.tsx), which steps through the
- * view.
+ * view. Above the groups sits the discovery row (discovery.tsx): Search, a category, the interactions, Recently added,
+ * Saved and Random. A filter keeps the sections and the two-column masonry, hides the sections and tiles that do not
+ * pass, and is written to the address.
  */
-import { useId } from "react";
+import { useId, useMemo } from "react";
 import { Toaster } from "@/components/toast";
+import { DiscoveryBar, NoMatches, openRandom, useDiscovery } from "./discovery";
 import { materialOf, type Material } from "./look";
 import { shelvesOf } from "./play-object/takes";
 import { ViewerHost, openViewer } from "./flat-viewer";
@@ -22,8 +25,13 @@ const JUMP =
 
 export function WorldGallery({ material }: { material: Material }) {
   const world = materialOf(material);
-  const shelves = shelvesOf(material);
+  const everything = shelvesOf(material);
   const id = useId();
+  const discovery = useDiscovery(everything.flatMap((s) => s.pages));
+  const shelves = useMemo(
+    () => everything.map((s) => ({ ...s, pages: discovery.pass(s.pages) })).filter((s) => s.pages.length),
+    [everything, discovery.pass],
+  );
   const all = shelves.flatMap((s) => s.pages);
   const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
   const sectionId = (k: number) => `${id}-group-${k}`;
@@ -34,6 +42,11 @@ export function WorldGallery({ material }: { material: Material }) {
         <h1 id={`${id}-title`} tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
           Every component in {world.name}
         </h1>
+        <DiscoveryBar
+          discovery={discovery}
+          shown={all.length}
+          onRandom={(button) => openRandom({ material, list: all, hrefOf, from: button })}
+        />
         <nav aria-label="Groups" className="-mx-3">
           <ul className="flex flex-wrap">
             {shelves.map((s, k) => (
@@ -56,6 +69,7 @@ export function WorldGallery({ material }: { material: Material }) {
         </nav>
       </header>
       <Toaster>
+        {!shelves.length && <NoMatches discovery={discovery} />}
         {shelves.map((s, k) => (
           <section key={s.group} id={sectionId(k)} aria-labelledby={titleId(k)} className="grid scroll-mt-6 gap-6">
             <h2 id={titleId(k)} tabIndex={-1} className="text-small font-title text-fg-muted outline-none">
@@ -68,6 +82,7 @@ export function WorldGallery({ material }: { material: Material }) {
                     page={p}
                     href={hrefOf(p)}
                     heading="h3"
+                    saveable
                     onOpen={(tile, button) => openViewer({ pages: all, at: all.indexOf(p), hrefOf, tile, returnTo: button ?? tile })}
                   />
                 </li>
