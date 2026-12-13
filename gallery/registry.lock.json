@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.21",
+  "latest": "2026.12.22",
   "items": {
     "accordion": {
       "version": "2026.12.18.2",
@@ -115,8 +115,8 @@
       "hash": "c5a193ac555f14e4"
     },
     "button": {
-      "version": "2026.12.18.2",
-      "hash": "c15b2b935f495f1f"
+      "version": "2026.12.22",
+      "hash": "2bd0c0a3e600ce19"
     },
     "calendar": {
       "version": "2026.12.20",
@@ -223,8 +223,8 @@
       "hash": "c04ff5f87dd161a0"
     },
     "crew-approval": {
-      "version": "2026.12.21",
-      "hash": "860bf34a31301fc2"
+      "version": "2026.12.22",
+      "hash": "bf49fb8b0aaf1c99"
     },
     "crew-changes": {
       "version": "2026.12.21",
@@ -239,16 +239,16 @@
       "hash": "785a14e1c49d7d39"
     },
     "crew-run": {
-      "version": "2026.12.21",
-      "hash": "1312645346581b15"
+      "version": "2026.12.22",
+      "hash": "32356c421a0037dc"
     },
     "crew-status": {
-      "version": "2026.12.21",
-      "hash": "de69bdf46a273181"
+      "version": "2026.12.22",
+      "hash": "fa921e1871ac8a15"
     },
     "crew-swarm": {
-      "version": "2026.12.21",
-      "hash": "2620f76bf41bb9ea"
+      "version": "2026.12.22",
+      "hash": "4b717f3883125b53"
     },
     "curve-editor": {
       "version": "2026.12.18.2",
@@ -511,8 +511,8 @@
       "hash": "9da591d7a0d7cd57"
     },
     "device-matter": {
-      "version": "2026.12.19",
-      "hash": "5b2309f876014f4c"
+      "version": "2026.12.22",
+      "hash": "20df0f23d9ccb2f6"
     },
     "device-media": {
       "version": "2026.12.18.2",
@@ -823,8 +823,8 @@
       "hash": "02c77681dd684af9"
     },
     "flat-button": {
-      "version": "2026.12.18.2",
-      "hash": "ff34971b620f4d8a"
+      "version": "2026.12.22",
+      "hash": "ae4d0de9c0bdf721"
     },
     "flat-calendar": {
       "version": "2026.12.20",
@@ -863,8 +863,8 @@
       "hash": "d94244d73992d6e0"
     },
     "flat-crew-approval": {
-      "version": "2026.12.21",
-      "hash": "860bf34a31301fc2"
+      "version": "2026.12.22",
+      "hash": "bf49fb8b0aaf1c99"
     },
     "flat-crew-changes": {
       "version": "2026.12.21",
@@ -879,16 +879,16 @@
       "hash": "785a14e1c49d7d39"
     },
     "flat-crew-run": {
-      "version": "2026.12.21",
-      "hash": "1312645346581b15"
+      "version": "2026.12.22",
+      "hash": "32356c421a0037dc"
     },
     "flat-crew-status": {
-      "version": "2026.12.21",
-      "hash": "de69bdf46a273181"
+      "version": "2026.12.22",
+      "hash": "fa921e1871ac8a15"
     },
     "flat-crew-swarm": {
-      "version": "2026.12.21",
-      "hash": "2620f76bf41bb9ea"
+      "version": "2026.12.22",
+      "hash": "4b717f3883125b53"
     },
     "flat-dialog": {
       "version": "2026.12.18.2",
@@ -947,8 +947,8 @@
       "hash": "9b76801619b0265d"
     },
     "flat-matter": {
-      "version": "2026.12.19",
-      "hash": "005e68933d233f46"
+      "version": "2026.12.22",
+      "hash": "9c9c14fae6b71d7f"
     },
     "flat-menu": {
       "version": "2026.12.18.2",
@@ -1295,8 +1295,8 @@
       "hash": "9da591d7a0d7cd57"
     },
     "heat-matter": {
-      "version": "2026.12.19",
-      "hash": "493f26748a2b5ba3"
+      "version": "2026.12.22",
+      "hash": "6361566fc9e49e40"
     },
     "heat-media": {
       "version": "2026.12.18.2",
@@ -1563,8 +1563,8 @@
       "hash": "9b76801619b0265d"
     },
     "matter": {
-      "version": "2026.12.19",
-      "hash": "15207fffaee24e2c"
+      "version": "2026.12.22",
+      "hash": "aa63c5f65b1009a1"
     },
     "media": {
       "version": "2026.12.18.2",
@@ -1799,8 +1799,8 @@
       "hash": "9da591d7a0d7cd57"
     },
     "plain-matter": {
-      "version": "2026.12.19",
-      "hash": "f997367a161b5543"
+      "version": "2026.12.22",
+      "hash": "f20d33b1cbfd1d9a"
     },
     "plain-media": {
       "version": "2026.12.18.2",
@@ -2215,8 +2215,8 @@
       "hash": "9da591d7a0d7cd57"
     },
     "press-matter": {
-      "version": "2026.12.19",
-      "hash": "9b9b52750df7159a"
+      "version": "2026.12.22",
+      "hash": "4939a87bbbfa09ea"
     },
     "press-media": {
       "version": "2026.12.18.2",
@@ -2647,8 +2647,8 @@
       "hash": "9da591d7a0d7cd57"
     },
     "rack-matter": {
-      "version": "2026.12.19",
-      "hash": "105ec8f3ae84f2be"
+      "version": "2026.12.22",
+      "hash": "dc71afc9a07d6a04"
     },
     "rack-media": {
       "version": "2026.12.18.2",

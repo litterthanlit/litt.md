@@ -3,6 +3,7 @@
  * worn in the agent's hue. The task and the agent's status, the time it has been at it as the one large figure, the
  * phases it passes through, and each step as it lands.
  *
+ * - Colour is light (v1.25): while it works its paper glows in the agent's hue, and amber while it waits on you.
  * - Paper on the grey ground (`matter-paper bg-surface-1 rounded-surface`). The head is the task at the label weight and
  *   a CrewStatus, with the wave in the agent's hue while it works.
  * - The figure is the time you pass (`elapsed`, whole seconds), drawn by CrewFigure: each new second rolls in on the
@@ -81,6 +82,7 @@ export function CrewRun({ task, agent, state, elapsed, phases, phase, steps, onS
       aria-label={task}
       data-part="paper"
       data-state={state}
+      data-lit={working ? agent.hue : state === "waiting" ? "ask" : undefined}
       onKeyDown={(e) => {
         if (e.key !== "Escape" || !working) return;
         e.preventDefault();

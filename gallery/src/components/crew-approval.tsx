@@ -3,6 +3,7 @@
  * it runs something. The command, where and who asked, the risk in words, and three answers with the usual one in the
  * pop.
  *
+ * - Colour is light (v1.25): while it waits for an answer its paper glows amber, and the glow goes once you answer.
  * - Paper on the grey ground. The head asks the question and says "Needs you" in warning's words until it is answered.
  * - The command sits in a grey well in the mono face; under it, where it runs and the agent that asked, its name in its
  *   own hue.
@@ -64,6 +65,7 @@ export function CrewApproval({ question = "Run this command?", command, where, a
         e.stopPropagation();
         onAnswer?.("deny");
       }}
+      data-lit={answer ? undefined : "ask"}
       className={"matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}
     >
       <div className="flex min-w-0 items-center justify-between gap-3">

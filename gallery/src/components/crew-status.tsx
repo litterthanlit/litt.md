@@ -172,7 +172,7 @@ export const CREW_BUTTON =
   "matter-target relative inline-flex min-w-0 cursor-pointer items-center justify-center rounded-pill text-body font-label transition-[background-color,transform] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
 /** The pop: the one accent action in the view (R6). */
-export const CREW_PRIMARY = CREW_BUTTON + " h-9 px-4 bg-accent text-accent-fg hover:bg-accent-hover";
+export const CREW_PRIMARY = CREW_BUTTON + " matter-lit h-9 px-4 bg-accent text-accent-fg hover:bg-accent-hover";
 
 /** A quiet action: the grey block. */
-export const CREW_QUIET = CREW_BUTTON + " h-9 px-4 bg-block text-fg hover:bg-(--block-hover)";
+export const CREW_QUIET = CREW_BUTTON + " matter-lit-quiet h-9 px-4 bg-block text-fg hover:bg-(--block-hover)";

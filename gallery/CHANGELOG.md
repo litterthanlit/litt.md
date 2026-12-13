@@ -4,6 +4,17 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-22 · Flat, lit
+
+Colour is light: at rest Flat is paper and ink, and an agent's paper glows in its hue only while it works, amber while it waits on you. Filled buttons hold light from above.
+
+- **changed** `crew-run`, `flat-crew-run`: its paper glows in the agent's hue while it works, and amber while it waits on you. Flat only.
+- **changed** `crew-approval`, `flat-crew-approval`: its paper glows amber until you answer. Flat only.
+- **changed** `crew-swarm`, `flat-crew-swarm`: one agent at work lights its paper in that agent's hue, and one waiting on you lights it amber; several at once stay plain. Flat only.
+- **changed** `crew-status`, `flat-crew-status`: the crew's Allow and quiet buttons hold light like Flat's buttons. Flat only.
+- **changed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`: the stylesheet adds Flat's lit paper (`data-lit` on `.matter-paper`, a rim and a bloom in the agent's hue, or amber for `ask`) and lit buttons (`.matter-lit`, `.matter-lit-quiet`). Outside Flat they do nothing.
+- **changed** `button`, `flat-button`: under Flat, primary and secondary buttons are lit from above, a fill a few percent lighter at the top with a hairline of highlight. Disabled buttons stay flat.
+
 ## 2026-12-21 · New Flat: the crew
 
 Flat's agent parts get their oomph: each agent of a crew keeps one hue across every part, work shows as a small wave of squares only while it runs, and each part has one figure that rolls.

@@ -1,12 +1,12 @@
 /**
- * Button, Flat's body (proposals/worlds.md, Bodies; proposals/flat-pill.md): a pill drawn by fill alone. Nothing casts,
- * catches the light or keeps a hairline, so the press shows in the fill: a step darker under the hand (hover, and the
- * finger's press on a touch screen).
+ * Button, Flat's body (proposals/worlds.md, Bodies; proposals/flat-pill.md): a pill drawn by its fill, lit from above
+ * (v1.25), with no ring. The press shows in the fill: a step darker under the hand (hover, and the finger's press on a
+ * touch screen).
  *
  * - Every button takes the control radius, which Flat opens at the pill (the one shape for what a hand touches), and
- *   follows a shape the Customize panel asks for. Primary is an ink pill (the accent fill where an accent is set), a step softer under the hand, with no
- *   glow and no highlight (Flat has no light, R2). Secondary is a grey pill (--block is --surface-3 under Flat),
- *   icon-only a grey circle. Ghost is words alone: no fill, even under the hand, which only brings the words to --fg.
+ *   follows a shape the Customize panel asks for. Primary is an ink pill (the accent fill where an accent is set), a step softer under the hand, and it
+ *   holds light (v1.25, Flat, lit; R2): a fill a few percent lighter at the top and a top hairline (.matter-lit). Secondary is a grey pill (--block is --surface-3 under Flat),
+ *   icon-only a grey circle, lit the same way in a quieter step (.matter-lit-quiet). Ghost is words alone: no fill, even under the hand, which only brings the words to --fg.
  *   Danger is the grey pill with red words; in a dialog's footer it is the confirm, the one red fill.
  * - A press shrinks the pill to --press-scale (0.96 under Flat, v1.22, as the Flat studies' do) on the instant tier; a
  *   disabled or busy button stays put, and reduced motion sets the scale to 1.
@@ -25,8 +25,8 @@ const base =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-accent-fg hover:bg-accent-hover enabled:pointer-coarse:active:bg-accent-hover",
-  secondary: "bg-block text-fg forced-colors:border hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover)",
+  primary: "matter-lit bg-accent text-accent-fg hover:bg-accent-hover enabled:pointer-coarse:active:bg-accent-hover",
+  secondary: "matter-lit-quiet bg-block text-fg forced-colors:border hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover)",
   ghost: "bg-transparent text-fg-muted hover:text-fg enabled:pointer-coarse:active:text-fg",
   danger:
     "bg-block text-danger forced-colors:border hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " +

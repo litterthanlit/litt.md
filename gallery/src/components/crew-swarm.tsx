@@ -2,6 +2,8 @@
  * CrewSwarm, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat; v1.25): a crew of agents working one task
  * together, each in its own hue, with how many tasks are done as the one figure.
  *
+ * - Colour is light (v1.25): one agent at work lights the paper in its hue, one waiting on you lights it amber, and a
+ *   crew of several at work stays plain, since the bars already say who.
  * - Paper on the grey ground. The head names the swarm and says how many are working, with the wave in the first
  *   working agent's hue; "All done" in success's words once every agent is done.
  * - A row per agent, hairlines between (Flat's grouped list): its avatar in its hue, its name, what it is doing in the
@@ -41,10 +43,12 @@ export function CrewSwarm({ title = "Swarm", members, done, total, className = "
   const grow = useTransition("responsive");
   const working = members.filter((m) => m.state === "working");
   const allDone = members.length > 0 && members.every((m) => m.state === "done");
+  /* Colour is light (v1.25): one agent at work lights the paper in its hue, and one waiting on you lights it amber. */
+  const lit = members.some((m) => m.state === "waiting") ? "ask" : working.length === 1 ? working[0].hue : undefined;
   const head: CrewState = working.length ? "working" : allDone ? "done" : members.some((m) => m.state === "waiting") ? "waiting" : "queued";
 
   return (
-    <div role="group" aria-label={title} data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 rounded-surface bg-surface-1 py-2 text-fg forced-colors:border " + className}>
+    <div role="group" aria-label={title} data-part="paper" data-lit={lit} className={"matter-paper grid w-full max-w-md min-w-0 rounded-surface bg-surface-1 py-2 text-fg forced-colors:border " + className}>
       <div className="flex min-w-0 items-center justify-between gap-3 px-4 pt-2 pb-1 sm:px-5">
         <span className="min-w-0 truncate text-body font-label">{title}</span>
         <CrewStatus state={head} hue={working[0]?.hue}>
