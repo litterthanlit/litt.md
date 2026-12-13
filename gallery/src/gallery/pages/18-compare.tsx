@@ -94,29 +94,29 @@ function StudioFinalFrame() {
   return (
     <div
       className="relative size-full"
-      style={{ background: "linear-gradient(155deg, #efe7da 0%, #d8cbb6 52%, #b9a489 100%)" }} // litt-allow: artwork, warm paper print backdrop
+      style={{ background: "linear-gradient(155deg, #efe7da 0%, #d8cbb6 52%, #b9a489 100%)" }} // matter-allow: artwork, warm paper print backdrop
     >
       <svg viewBox="0 0 640 400" className="block size-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
           <linearGradient id={`${uid}-hill-back`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#3b6e4e" /* litt-allow: artwork, bamboo hill */ />
-            <stop offset="100%" stopColor="#234330" /* litt-allow: artwork, deep bamboo */ />
+            <stop offset="0%" stopColor="#3b6e4e" /* matter-allow: artwork, bamboo hill */ />
+            <stop offset="100%" stopColor="#234330" /* matter-allow: artwork, deep bamboo */ />
           </linearGradient>
           <linearGradient id={`${uid}-hill-front`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#1e3529" /* litt-allow: artwork, foreground ridge */ />
-            <stop offset="100%" stopColor="#13211a" /* litt-allow: artwork, shadow ridge */ />
+            <stop offset="0%" stopColor="#1e3529" /* matter-allow: artwork, foreground ridge */ />
+            <stop offset="100%" stopColor="#13211a" /* matter-allow: artwork, shadow ridge */ />
           </linearGradient>
           <linearGradient id={`${uid}-arch`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#faf6ef" /* litt-allow: artwork, sunlit plaster */ />
-            <stop offset="100%" stopColor="#e3d7c3" /* litt-allow: artwork, shaded plaster */ />
+            <stop offset="0%" stopColor="#faf6ef" /* matter-allow: artwork, sunlit plaster */ />
+            <stop offset="100%" stopColor="#e3d7c3" /* matter-allow: artwork, shaded plaster */ />
           </linearGradient>
           <linearGradient id={`${uid}-inner`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#27476e" /* litt-allow: artwork, twilight indigo */ />
-            <stop offset="100%" stopColor="#6993b2" /* litt-allow: artwork, horizon sky */ />
+            <stop offset="0%" stopColor="#27476e" /* matter-allow: artwork, twilight indigo */ />
+            <stop offset="100%" stopColor="#6993b2" /* matter-allow: artwork, horizon sky */ />
           </linearGradient>
         </defs>
         {/* Warm sun disc */}
-        <circle cx="430" cy="128" r="52" fill="#e58f4e" /* litt-allow: artwork, warm sun */ />
+        <circle cx="430" cy="128" r="52" fill="#e58f4e" /* matter-allow: artwork, warm sun */ />
         {/* Layered hills */}
         <path d="M 0 310 Q 175 180 315 268 T 640 226 L 640 400 L 0 400 Z" fill={`url(#${uid}-hill-back)`} />
         <path d="M 0 348 Q 220 245 415 318 T 640 296 L 640 400 L 0 400 Z" fill={`url(#${uid}-hill-front)`} />
@@ -124,7 +124,7 @@ function StudioFinalFrame() {
         <path d="M 192 330 V 188 A 88 88 0 0 1 368 188 V 330 Z" fill={`url(#${uid}-arch)`} />
         <path d="M 224 330 V 196 A 56 56 0 0 1 336 196 V 330 Z" fill={`url(#${uid}-inner)`} />
         {/* Ground shadow bar */}
-        <rect x="156" y="330" width="328" height="6" rx="3" fill="#13211a" fillOpacity="0.28" /* litt-allow: artwork, ground line */ />
+        <rect x="156" y="330" width="328" height="6" rx="3" fill="#13211a" fillOpacity="0.28" /* matter-allow: artwork, ground line */ />
       </svg>
     </div>
   );

@@ -178,7 +178,7 @@ export function PromptDeck({
               type="button"
               data-part="key"
               onClick={attachSampleFile}
-              className="litt-target relative inline-flex h-6 cursor-pointer items-center rounded-control border border-line bg-cut px-2 text-caption font-title text-fg-muted select-none pointer-coarse:h-11 hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+              className="matter-target relative inline-flex h-6 cursor-pointer items-center rounded-control border border-line bg-cut px-2 text-caption font-title text-fg-muted select-none pointer-coarse:h-11 hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
             >
               + File
             </button>
@@ -241,8 +241,8 @@ export function PromptDeck({
                   setLive(`Effort set to ${item.label}.`);
                 }}
                 className={
-                  "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control px-2.5 text-caption font-title select-none pointer-coarse:h-11 " +
-                  "transition-[transform,box-shadow,background-color,color] duration-(--dur-instant) ease-litt " +
+                  "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control px-2.5 text-caption font-title select-none pointer-coarse:h-11 " +
+                  "transition-[transform,box-shadow,background-color,color] duration-(--dur-instant) ease-matter " +
                   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
                   (selected
                     ? "bg-block text-fg shadow-(--key-lift) forced-colors:border-2"
@@ -261,8 +261,8 @@ export function PromptDeck({
           disabled={!running && value.trim().length === 0}
           onClick={running ? stopRun : dispatch}
           className={
-            "litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control in-[[data-material=device]]:rounded-key px-3 text-caption font-title shadow-(--key-lift) select-none pointer-coarse:h-11 " +
-            "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-litt " +
+            "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control in-[[data-material=device]]:rounded-key px-3 text-caption font-title shadow-(--key-lift) select-none pointer-coarse:h-11 " +
+            "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
             "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
             "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-none " +
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +

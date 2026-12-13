@@ -118,7 +118,7 @@ function TileDemo() {
       <div className="grid w-48">
         <Stat label="Sites live" value={14} delta="Up 2 on last month" tone="good" />
       </div>
-      <div className="litt-raised w-80 min-w-0 max-w-full rounded-surface p-4">
+      <div className="matter-raised w-80 min-w-0 max-w-full rounded-surface p-4">
         <Breakdown
           layout="legend"
           label="Storage"

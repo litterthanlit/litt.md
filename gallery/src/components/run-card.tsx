@@ -4,7 +4,7 @@
  * (components.md, "Run card"). The steps are a Plan's; the card is the frame a run gets when it is the thing on
  * screen, and the block is the same run put aside while you keep working.
  *
- * - Anatomy, open: a flat card in the flow (litt-raised at the surface radius, padded 16px; never glass, R3) that fills
+ * - Anatomy, open: a flat card in the flow (matter-raised at the surface radius, padded 16px; never glass, R3) that fills
  *   its container. A header row: the title (body, the title weight, --fg) over the words (small, --fg-muted), then the
  *   ring, the figure (body, --fg, tabular), the caller's `actions` and Hide (a ghost button with a chevron, 44px on a
  *   finger). On a narrow card (a container query) the header is two rows: the title and the buttons, then the ring,
@@ -139,7 +139,7 @@ const litFor = (share: number) => (share <= 0 ? 0 : share >= 1 ? TICKS : Math.mi
 const REST = "stroke-[color-mix(in_oklab,var(--fg)_12%,transparent)] forced-colors:stroke-[GrayText]";
 const LIT = "stroke-fg forced-colors:stroke-[CanvasText]";
 const LIT_FAILED = "stroke-danger forced-colors:stroke-[CanvasText]";
-const TICK_FADE = "transition-colors duration-(--dur-instant) ease-litt";
+const TICK_FADE = "transition-colors duration-(--dur-instant) ease-matter";
 
 /** The ring: `lit` ticks in --fg (--danger when the run failed) and the rest at 12%. Decorative. */
 function Ring({ lit, failed }: { lit: number; failed: boolean }) {
@@ -159,7 +159,7 @@ function Ring({ lit, failed }: { lit: number; failed: boolean }) {
 const BLOCK =
   "group/block flex h-control-md w-fit max-w-full cursor-pointer items-center gap-3 rounded-control bg-block pr-control-pad-sm pl-2 text-left " +
   "shadow-(--block-lift) select-none [-webkit-tap-highlight-color:transparent] forced-colors:border " +
-  "transition-[background-color,translate] duration-(--dur-instant) ease-litt " +
+  "transition-[background-color,translate] duration-(--dur-instant) ease-matter " +
   "hover:bg-(--block-hover) pointer-coarse:active:bg-(--block-hover) " +
   "active:translate-y-(--press-depth) active:shadow-(--block-press) " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
@@ -283,7 +283,7 @@ export function RunCard({
             role="group"
             aria-labelledby={titleId}
             className={
-              "litt-raised @container grid gap-4 p-4 in-[[data-material=flat]]:shadow-none in-[[data-material=flat]]:forced-colors:border " +
+              "matter-raised @container grid gap-4 p-4 in-[[data-material=flat]]:shadow-none in-[[data-material=flat]]:forced-colors:border " +
               className
             }
           >
@@ -369,7 +369,7 @@ export function RunCard({
             {figureBox("")}
             <span
               className={
-                "flex shrink-0 items-center gap-1 text-small font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt " +
+                "flex shrink-0 items-center gap-1 text-small font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter " +
                 "group-hover/block:text-fg pointer-coarse:group-active/block:text-fg"
               }
             >

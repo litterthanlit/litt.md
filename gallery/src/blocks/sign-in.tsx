@@ -1,5 +1,5 @@
 /**
- * Sign in: the page someone meets before the app. A block: a whole screen built from the litt parts, to copy and make
+ * Sign in: the page someone meets before the app. A block: a whole screen built from the Matter UI parts, to copy and make
  * your own. Swap `signIn` for your auth call and the links for your routes; the layout and the words stay.
  *
  * The wordmark at the top, then one left-aligned column: a title in two inks, email and password, Sign in, and a
@@ -16,7 +16,7 @@ import { Heading, Main } from "@/components/framed";
 
 /* ----------------------------------------------------------------- data */
 
-const PRODUCT = "litt.design";
+const PRODUCT = "matterui.dev";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** The links on the page. Point them at your own routes. */
@@ -55,14 +55,14 @@ function signIn(fields: Fields): Promise<{ ok: true } | { ok: false; message: st
 /* ----------------------------------------------------------------- the screen */
 
 const link =
-  "rounded-control text-small text-accent-text underline-offset-4 transition-colors duration-(--dur-instant) ease-litt hover:underline " +
+  "rounded-control text-small text-accent-text underline-offset-4 transition-colors duration-(--dur-instant) ease-matter hover:underline " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 /* A link inside a sentence is underlined, so it never depends on color alone to read as a link. */
 const inlineLink =
-  "rounded-control text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-(--dur-instant) ease-litt hover:decoration-fg " +
+  "rounded-control text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-(--dur-instant) ease-matter hover:decoration-fg " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 const quietLink =
-  "rounded-control text-small text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:text-fg " +
+  "rounded-control text-small text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 export function SignIn() {

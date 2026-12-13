@@ -22,8 +22,8 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const tokens = fs.readFileSync(path.join(root, "..", "skills", "litt-md", "assets", "tokens.css"), "utf8");
-const checkMjs = fs.readFileSync(path.join(root, "..", "skills", "litt-md", "scripts", "check.mjs"), "utf8");
+const tokens = fs.readFileSync(path.join(root, "..", "skills", "matter-ui", "assets", "tokens.css"), "utf8");
+const checkMjs = fs.readFileSync(path.join(root, "..", "skills", "matter-ui", "scripts", "check.mjs"), "utf8");
 
 /* rules.ts imports spring.ts and tokens.ts, so it runs bundled. esbuild comes with Vite. */
 const bundle = await build({ entryPoints: [path.join(root, "src", "motion", "rules.ts")], bundle: true, format: "esm", platform: "neutral", write: false, logLevel: "silent" });
@@ -47,7 +47,7 @@ check(R.LIMITS.control === control, `LIMITS.control is --radius-control: ${R.LIM
 for (const corner of [0, control, surface, pill]) check(R.cornerRule(corner, "Corner").ok, `cornerRule fits ${corner}px`);
 /* check.mjs: there are no other radii, "no 6, 12 or 16". */
 for (const corner of [2, 6, 12, 16, 24]) check(!R.cornerRule(corner, "Corner").ok, `cornerRule turns down ${corner}px`);
-check(R.cornerRule(pill, "Corner").text === `Corner on litt's corners, 0, ${control}px, ${surface}px or the pill: the pill`, `cornerRule says the pill in words: "${R.cornerRule(pill, "Corner").text}"`);
+check(R.cornerRule(pill, "Corner").text === `Corner on Matter UI's corners, 0, ${control}px, ${surface}px or the pill: the pill`, `cornerRule says the pill in words: "${R.cornerRule(pill, "Corner").text}"`);
 
 /* R9's exception: Device's em radii, read from Device's block in tokens.css. */
 const devBlock = /:root\[data-material="device"\],\s*\[data-material="device"\]\s*\{(?=\s*--canvas)([\s\S]*?)\n\}/.exec(tokens)?.[1] ?? "";

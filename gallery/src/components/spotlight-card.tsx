@@ -1,8 +1,8 @@
 /**
- * SpotlightCard, a Flat part (skills/litt-md/taste/litt-principles.md, Flat; proposals/flat-studies, Spotlight card):
+ * SpotlightCard, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat; proposals/flat-studies, Spotlight card):
  * a white paper with one large figure, and a grey bubble that rides under the pointer inside it.
  *
- * - Paper on the grey ground (`litt-paper bg-surface-1 rounded-surface`, no outline and nothing cast): a title, the
+ * - Paper on the grey ground (`matter-paper bg-surface-1 rounded-surface`, no outline and nothing cast): a title, the
  *   figure at the large figure size (`text-figure-lg`, the figure is the whole object; `text-figure` in a group under
  *   28rem, where the cards still stand side by side, as the studies' do) and a quiet line under it.
  * - The light is a shape, not a glow: a big grey circle (`bg-surface-3`, Flat's bubble) under the words, held 4px in
@@ -112,7 +112,7 @@ export function SpotlightCard({ title, figure, label, children, className = "" }
       data-part="paper"
       {...(register ? {} : own)}
       className={
-        "litt-paper group/spot relative isolate min-w-0 rounded-surface bg-surface-1 text-fg [--spot-x:50%] [--spot-y:-40%] forced-colors:border " +
+        "matter-paper group/spot relative isolate min-w-0 rounded-surface bg-surface-1 text-fg [--spot-x:50%] [--spot-y:-40%] forced-colors:border " +
         className
       }
     >
@@ -120,7 +120,7 @@ export function SpotlightCard({ title, figure, label, children, className = "" }
       <span aria-hidden="true" className="pointer-events-none absolute inset-1 -z-10 overflow-hidden rounded-[calc(var(--radius-surface)-4px)]">
         <span
           data-part="bubble"
-          className="absolute top-[calc(var(--spot-y)-4px)] left-[calc(var(--spot-x)-4px)] -mt-30 -ml-30 size-60 scale-80 rounded-pill bg-surface-3 opacity-0 transition-[opacity,transform] duration-(--dur-instant) ease-litt group-data-lit/spot:scale-100 group-data-lit/spot:opacity-100 group-data-lit/spot:group-data-pressed/spot:scale-125 @md:-mt-37.5 @md:-ml-37.5 @md:size-75 forced-colors:hidden"
+          className="absolute top-[calc(var(--spot-y)-4px)] left-[calc(var(--spot-x)-4px)] -mt-30 -ml-30 size-60 scale-80 rounded-pill bg-surface-3 opacity-0 transition-[opacity,transform] duration-(--dur-instant) ease-matter group-data-lit/spot:scale-100 group-data-lit/spot:opacity-100 group-data-lit/spot:group-data-pressed/spot:scale-125 @md:-mt-37.5 @md:-ml-37.5 @md:size-75 forced-colors:hidden"
         />
       </span>
       <article aria-labelledby={titleId} className="grid min-h-40 min-w-0 content-between gap-5 p-4 @md:min-h-52 @md:gap-7 @md:p-6">

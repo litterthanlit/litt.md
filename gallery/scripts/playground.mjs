@@ -139,8 +139,8 @@ const browser = await chromium.launch();
 
 async function open(hash, { theme, scale = 1, viewport = { width: 1440, height: 1000 }, recorder = false } = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, reducedMotion: "reduce" });
-  await ctx.addInitScript(() => localStorage.setItem("litt-gallery:customize", JSON.stringify({ accent: "blue4" })));
-  if (theme) await ctx.addInitScript((t) => localStorage.setItem("litt-gallery:theme", t), theme);
+  await ctx.addInitScript(() => localStorage.setItem("matter-gallery:customize", JSON.stringify({ accent: "blue4" })));
+  if (theme) await ctx.addInitScript((t) => localStorage.setItem("matter-gallery:theme", t), theme);
   if (selfTest && !recorder)
     await ctx.route(/\.js$/, async (route) => {
       /* A request still in flight when its context closes is let go. */
@@ -379,7 +379,7 @@ async function pictures(dir) {
     for (const theme of ["light", "dark"]) {
       const cells = shots[kind][theme].map(([w, f]) => `<figure><img src="data:image/png;base64,${fs.readFileSync(f).toString("base64")}"><figcaption>${w}</figcaption></figure>`).join("");
       const pg = await browser.newPage({ viewport: { width: 2400, height: 1000 }, deviceScaleFactor: 1 });
-      await pg.setContent(`<style>body{margin:0;padding:32px;background:${theme === "dark" ? "#111" : "#eee"};color:${theme === "dark" ? "#ccc" : "#333"};font:14px sans-serif}main{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}figure{margin:0}img{display:block;width:100%}figcaption{margin-top:8px}</style><main>${cells}</main>`); // litt-allow: the sheet's own page, never shipped
+      await pg.setContent(`<style>body{margin:0;padding:32px;background:${theme === "dark" ? "#111" : "#eee"};color:${theme === "dark" ? "#ccc" : "#333"};font:14px sans-serif}main{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}figure{margin:0}img{display:block;width:100%}figcaption{margin-top:8px}</style><main>${cells}</main>`); // matter-allow: the sheet's own page, never shipped
       await pg.locator("main").screenshot({ path: path.join(dir, `sheet-${kind}-${theme}.png`) });
       await pg.close();
     }

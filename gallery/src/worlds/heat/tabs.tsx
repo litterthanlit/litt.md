@@ -1,12 +1,12 @@
 /**
- * Tabs, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): a flat square menu strip whose active tab
+ * Tabs, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a flat square menu strip whose active tab
  * snaps into four 8px amber corner brackets with `‹ label ›` chevrons. Nothing slides.
  *
  * - Underline: a row of flat square cells sitting on a 1px `--line` rule; unselected tabs stay quiet in `--fg-muted`,
  *   and the active tab takes `--surface-1`, `--accent-text` and four 8px amber corner brackets.
  * - Segmented: one square bordered slab (`bg-canvas border border-line`) divided by 1px rules, the active cell lit in
  *   `--block` with `--accent-text` and four 8px corner brackets.
- * - Instant cuts only (`duration-(--dur-instant) ease-litt`), forced colors keeps borders and Highlight.
+ * - Instant cuts only (`duration-(--dur-instant) ease-matter`), forced colors keeps borders and Highlight.
  * - The contract (value, variant, size, roles, roving focus, arrow keys) is tabs.tsx's.
  */
 import * as TabsPrimitive from "@radix-ui/react-tabs";
@@ -42,8 +42,8 @@ export function TabsListHeatBody({ variant, size, className, rootProps }: TabsLi
 }
 
 const base =
-  "litt-target relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none whitespace-nowrap select-none font-title " +
-  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-litt " +
+  "matter-target relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none whitespace-nowrap select-none font-title " +
+  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
@@ -77,7 +77,7 @@ export function TabsTriggerHeatBody({ value, variant, size, active, className, t
     >
       {active && <span aria-hidden="true" className={brackets} />}
       {active && <span aria-hidden="true">‹</span>}
-      <span className="litt-trim relative">{children}</span>
+      <span className="matter-trim relative">{children}</span>
       {active && <span aria-hidden="true">›</span>}
     </TabsPrimitive.Trigger>
   );

@@ -27,7 +27,7 @@ export function SlideConfirmRackBody({ label, confirmedLabel, done, disabled, tr
       data-body="rack"
       data-no-drag=""
       className={
-        "relative isolate flex w-full items-center overflow-hidden rounded-control p-1 select-none transition-colors duration-(--dur-instant) ease-litt forced-colors:border " +
+        "relative isolate flex w-full items-center overflow-hidden rounded-control p-1 select-none transition-colors duration-(--dur-instant) ease-matter forced-colors:border " +
         (done ? "bg-fg shadow-(--slot-shade) " : disabled ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] " : "bg-slot shadow-(--slot-shade) ") +
         track
       }
@@ -49,7 +49,7 @@ export function SlideConfirmRackBody({ label, confirmedLabel, done, disabled, tr
         {...thumb}
         className={
           "relative grid h-full w-12 shrink-0 touch-none place-items-center rounded-[calc(var(--radius-control)-4px)] [-webkit-tap-highlight-color:transparent] " +
-          "transition-[background-color,box-shadow] duration-(--dur-instant) ease-litt " +
+          "transition-[background-color,box-shadow] duration-(--dur-instant) ease-matter " +
           "focus-visible:outline-2 focus-visible:outline-offset-2 forced-colors:border " +
           (done ? "focus-visible:outline-canvas " : "focus-visible:outline-focus ") +
           (disabled

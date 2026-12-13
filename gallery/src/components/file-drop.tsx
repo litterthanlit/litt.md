@@ -213,7 +213,7 @@ function PressBody({ area, words, hint, hintId, dragging, disabled, chooseLabel,
     >
       <div
         className={
-          "flex flex-wrap items-center gap-4 rounded-[calc(var(--radius-surface)-4px)] p-4 transition-[background-color,box-shadow] duration-(--dur-instant) ease-litt forced-colors:border sm:flex-nowrap sm:p-5 " +
+          "flex flex-wrap items-center gap-4 rounded-[calc(var(--radius-surface)-4px)] p-4 transition-[background-color,box-shadow] duration-(--dur-instant) ease-matter forced-colors:border sm:flex-nowrap sm:p-5 " +
           (disabled
             ? "bg-surface-3"
             : dragging
@@ -253,7 +253,7 @@ function PressBody({ area, words, hint, hintId, dragging, disabled, chooseLabel,
 /* Press: the list is a tray, and each file stands in it as a slat. Flat: rows parted by space on a sheet of paper. Device: lines of glass. Rack: one panel of thin rows. */
 const listLook = {
   press: "gap-1 rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border ",
-  flat: "litt-paper gap-1 rounded-surface bg-surface-1 px-5 py-3 forced-colors:border ",
+  flat: "matter-paper gap-1 rounded-surface bg-surface-1 px-5 py-3 forced-colors:border ",
   device: "gap-2 ",
   rack: "overflow-hidden rounded-surface border border-line-strong bg-surface-1 [&>li:last-child]:border-b-0 ",
   heat: "overflow-hidden rounded-none border border-line-strong bg-canvas ",

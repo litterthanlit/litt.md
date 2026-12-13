@@ -1,5 +1,5 @@
 /**
- * AutonomyGate, a Press part (plans/024, Press; taste/litt-principles.md, Press): a tactile agent autonomy selector
+ * AutonomyGate, a Press part (plans/024, Press; taste/matter-principles.md, Press): a tactile agent autonomy selector
  * and queued-action approval gate built from Press's warm stone recessed trays, raised blocks and cut-in budget slot.
  *
  * - Sits directly on Press's warm stone ground with no outer card wrapper.
@@ -80,8 +80,8 @@ const SCOPE_WORD: Record<GateAction["scope"], string> = {
 };
 
 const pressKey =
-  "litt-target relative inline-flex h-control-sm cursor-pointer items-center justify-center rounded-control bg-block px-3 text-caption font-title text-fg select-none " +
-  "shadow-[var(--highlight),var(--block-lift)] transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-litt " +
+  "matter-target relative inline-flex h-control-sm cursor-pointer items-center justify-center rounded-control bg-block px-3 text-caption font-title text-fg select-none " +
+  "shadow-[var(--highlight),var(--block-lift)] transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-matter " +
   "hover:bg-surface-2 active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
@@ -198,8 +198,8 @@ export function AutonomyGate({
               data-part={selected ? "block" : "tray"}
               onClick={() => setMode(lvl)}
               className={
-                "litt-target relative flex h-control-sm min-w-0 cursor-pointer items-center justify-center rounded-[calc(var(--radius-control)-2px)] px-2.5 text-caption select-none " +
-                "transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-litt " +
+                "matter-target relative flex h-control-sm min-w-0 cursor-pointer items-center justify-center rounded-[calc(var(--radius-control)-2px)] px-2.5 text-caption select-none " +
+                "transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-matter " +
                 "active:[transform:translateY(var(--press-depth))] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
                 (selected
                   ? "bg-block font-title text-fg shadow-[var(--highlight),var(--block-lift)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
@@ -235,7 +235,7 @@ export function AutonomyGate({
         >
           <div
             data-part="fill"
-            className="h-full w-full origin-left bg-slot-fill shadow-(--slot-fill-shade) transition-transform duration-(--dur-instant) ease-litt forced-colors:bg-[Highlight]"
+            className="h-full w-full origin-left bg-slot-fill shadow-(--slot-fill-shade) transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[Highlight]"
             style={{ transform: `scaleX(${usedClamped / safeBudget})` }}
           />
         </div>
@@ -279,7 +279,7 @@ export function AutonomyGate({
                   type="button"
                   data-part="tray"
                   onClick={() => decide("held")}
-                  className="litt-target relative inline-flex h-control-sm cursor-pointer items-center justify-center rounded-control px-2.5 text-caption font-normal text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border"
+                  className="matter-target relative inline-flex h-control-sm cursor-pointer items-center justify-center rounded-control px-2.5 text-caption font-normal text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border"
                 >
                   Hold
                 </button>

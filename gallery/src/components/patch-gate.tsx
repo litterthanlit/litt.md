@@ -85,7 +85,7 @@ export const DEFAULT_PATCH_FILES: PatchFile[] = [
     lines: [
       { kind: "ctx", text: "  test(\"refreshes rotated cookie on first 401\", async () => {" },
       { kind: "add", text: "+   const res = await fetchWithSession(\"/api/runs\");" },
-      { kind: "add", text: "+   expect(res.headers.get(\"set-cookie\")).toContain(\"litt_sid=\");" },
+      { kind: "add", text: "+   expect(res.headers.get(\"set-cookie\")).toContain(\"matter_sid=\");" },
     ],
   },
 ];
@@ -97,9 +97,9 @@ const DECISION_META: Record<PatchDecision, { word: string; code: string }> = {
 };
 
 const MICRO_KEY =
-  "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key " +
+  "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key " +
   "bg-block text-caption font-title text-fg shadow-(--key-lift) select-none pointer-coarse:h-11 pointer-coarse:min-w-11 " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
   "hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
@@ -217,7 +217,7 @@ export function PatchGate({
               onClick={() => selectIdx(idx)}
               className={
                 "flex min-h-9 min-w-0 cursor-pointer items-center justify-between gap-3 rounded-control in-[[data-material=device]]:rounded-key px-2.5 py-1.5 select-none pointer-coarse:min-h-11 " +
-                "transition-colors duration-(--dur-instant) ease-litt " +
+                "transition-colors duration-(--dur-instant) ease-matter " +
                 (selected
                   ? "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
                   : "text-fg hover:bg-surface-2")
@@ -291,7 +291,7 @@ export function PatchGate({
                 type="button"
                 data-part="key"
                 onClick={() => setDecision("approved")}
-                className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control in-[[data-material=device]]:rounded-key bg-fg px-3 text-caption font-title text-canvas shadow-(--key-lift) select-none pointer-coarse:h-11 transition-[transform,box-shadow] duration-(--dur-instant) ease-litt active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+                className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control in-[[data-material=device]]:rounded-key bg-fg px-3 text-caption font-title text-canvas shadow-(--key-lift) select-none pointer-coarse:h-11 transition-[transform,box-shadow] duration-(--dur-instant) ease-matter active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
               >
                 <span aria-hidden="true" data-part="light" className="inline-block size-1.5 shrink-0 rounded-pill bg-accent forced-colors:border" />
                 <span>Approve patch</span>

@@ -1,5 +1,5 @@
 /**
- * The landing page (litt.design/systems/, /; Nick, 2026-11-28: "make the Flat studies the landing page"): the
+ * The landing page (matterui.dev/systems/, /; Nick, 2026-11-28: "make the Flat studies the landing page"): the
  * Flat studies as a wall, then the six worlds.
  *
  * - The wall is studies-wall.tsx, as Flat's home (/flat) draws it: the studies in order in the three-column grid, each
@@ -29,8 +29,8 @@ export const meta: PageMeta = {
 };
 
 const SPACE_LINK =
-  "litt-target relative inline-flex h-8 items-center rounded-control border border-line bg-surface-1 px-2.5 text-caption font-title text-fg " +
-  "transition-colors duration-(--dur-instant) ease-litt hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "matter-target relative inline-flex h-8 items-center rounded-control border border-line bg-surface-1 px-2.5 text-caption font-title text-fg " +
+  "transition-colors duration-(--dur-instant) ease-matter hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 const FLAT_SPACES = [
   { label: "Agent workspace", route: "flat/agent-workspace" },
@@ -81,7 +81,7 @@ function Card({ world }: { world: MaterialInfo }) {
           "after:absolute after:inset-0 after:rounded-surface focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-focus"
         }
       >
-        <span className="text-small font-title text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--dur-instant) ease-litt group-hover:decoration-line">
+        <span className="text-small font-title text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--dur-instant) ease-matter group-hover:decoration-line">
           {world.name}
         </span>
         <span className="text-small text-fg-muted">{world.line}</span>

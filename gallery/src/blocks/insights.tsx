@@ -1,5 +1,5 @@
 /**
- * Insights: a studio's inbox and build insights, in the data colors. A block: a whole screen built from the litt parts,
+ * Insights: a studio's inbox and build insights, in the data colors. A block: a whole screen built from the Matter UI parts,
  * to copy and make your own. Swap the sample data at the top for yours; the panels and their words stay.
  *
  * Seven raised panels, one idea each: a dot plot of reply times, a bar list of shortcuts, a mail rule, a voice pad, a
@@ -102,7 +102,7 @@ function Panel({ title, tag, wide = false, children }: { title: string; tag: Rea
   return (
     <section
       aria-labelledby={id}
-      className={"litt-raised grid min-w-0 content-start gap-6 rounded-surface p-6 max-sm:p-4" + (wide ? " @min-[56rem]:col-span-2" : "")}
+      className={"matter-raised grid min-w-0 content-start gap-6 rounded-surface p-6 max-sm:p-4" + (wide ? " @min-[56rem]:col-span-2" : "")}
     >
       <header className="flex items-center gap-3">
         <h3 id={id} className="text-body text-fg">

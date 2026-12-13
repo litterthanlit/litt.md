@@ -18,8 +18,8 @@
 import type { ButtonBodyProps, ButtonVariant } from "@/components/button";
 
 const base =
-  "litt-target relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title " +
-  "cursor-pointer transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-litt " +
+  "matter-target relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title " +
+  "cursor-pointer transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-matter " +
   "[-webkit-tap-highlight-color:transparent] " +
   "disabled:cursor-not-allowed data-loading:cursor-wait " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";

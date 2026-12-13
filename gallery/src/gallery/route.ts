@@ -1,4 +1,4 @@
-/** Clean path routing: /flat, /device/button, /overview (or /systems/flat when mounted under litt.design/systems/). Legacy #... URLs redirect cleanly. */
+/** Clean path routing: /flat, /device/button, /overview (or /systems/flat when mounted under matterui.dev/systems/). Legacy #... URLs redirect cleanly. */
 import { startTransition, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { lookSearch } from "./look";
 import { inWorld, pages } from "./registry";
@@ -8,11 +8,11 @@ export const RESERVED_PAGE_IDS = ["components", "about", "take"] as const;
 export type ReservedPageId = (typeof RESERVED_PAGE_IDS)[number];
 const STATIC_PREFIXES = ["/assets/", "/r/", "/docs/", "/plates/"];
 const STATIC_EXT = /\.(?:json|md|txt|jpg|jpeg|png|webp|svg|ico|js|mjs|css|woff2?)$/i;
-export const NAV_EVENT = "litt:navigate";
+export const NAV_EVENT = "matter:navigate";
 
-/** Returns "/systems" when mounted under litt.design/systems or /systems/..., otherwise "". */
+/** Returns "/systems" when mounted under matterui.dev/systems or /systems/..., otherwise "". */
 export function basePrefix(pathname = location.pathname, hostname = location.hostname): string {
-  if (pathname.startsWith("/systems/") || (pathname === "/systems" && /(^|\.)litt\.design$/i.test(hostname))) {
+  if (pathname.startsWith("/systems/") || (pathname === "/systems" && /(^|\.)matterui\.dev$/i.test(hostname))) {
     return "/systems";
   }
   return "";
@@ -132,8 +132,8 @@ export const isPlayerRoute = (route: string, world: string) => {
 export const takeAddress = (world: string, id: string | null) => routeHref(id ? `${world}/${TAKE}/${id}` : world);
 
 /** The gallery's own name, last in every title. */
-export const GALLERY_NAME = "litt.md Gallery";
-/** A world address's tab title: the part or page, then the world, then the gallery ("Button · Press · litt.md Gallery"),
+export const GALLERY_NAME = "Matter UI Gallery";
+/** A world address's tab title: the part or page, then the world, then the gallery ("Button · Press · Matter UI Gallery"),
     so a tab, a bookmark, the history list and a screen reader's page announcement tell them apart (WCAG 2.4.2). */
 export const worldTitle = (what: string, world: string) => `${what} · ${world} · ${GALLERY_NAME}`;
 
@@ -154,7 +154,7 @@ export function canonical(route: string): string {
 /* A page's query string (the Table page keeps its filters there) belongs to that page's history entry. A link to
    another page carries the query along, so a new entry drops it, all but a look from a link (look.ts), which belongs to
    the visit; an entry seen before is marked, and keeps its own, so Back brings the filters back with the page. */
-const SEEN = "littSeen";
+const SEEN = "matterSeen";
 function claimEntry(dropQuery: boolean) {
   const state: unknown = history.state;
   if (state && typeof state === "object" && SEEN in state) return;

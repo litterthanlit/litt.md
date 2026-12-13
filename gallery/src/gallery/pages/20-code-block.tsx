@@ -42,7 +42,7 @@ export const docs: PageDocs = {
     "The input and output of one tool call. Use ToolCall, which shows them under its own row.",
     "A key or a shortcut. Use Kbd.",
     "Code the reader edits. This is a read-only block, so use a code editor.",
-    "A language other than tsx, ts, jsx or js that needs colors. It shows as plain mono, because litt does not ship a rainbow theme.",
+    "A language other than tsx, ts, jsx or js that needs colors. It shows as plain mono, because Matter UI does not ship a rainbow theme.",
   ],
   keyboard: [
     [["Tab"], "Moves to the Copy button, then to the code. The code takes focus so it can be scrolled."],
@@ -108,7 +108,7 @@ const BUILD_LOG = [
   "> Build failed because of webpack errors",
 ].join("\n");
 
-/* The fix Litt made. The first character of each line is its sign. */
+/* The fix Matter made. The first character of each line is its sign. */
 const FIX = [
   "@@ -1,9 +1,9 @@",
   " import type { Metadata } from \"next\";",
@@ -194,7 +194,7 @@ function PhoneDemo() {
   return (
     <DeviceProvider mode="phone">
       <div className="mx-auto grid w-full min-w-0 max-w-sm gap-4 rounded-surface bg-canvas p-4 shadow-[inset_0_0_0_1px_var(--line-strong)]">
-        <p className="text-body text-fg-muted">Litt fixed the font import in app/layout.tsx. The build passes now.</p>
+        <p className="text-body text-fg-muted">Matter fixed the font import in app/layout.tsx. The build passes now.</p>
         <CodeBlock lang="diff" filename="app/layout.tsx" label="Fix for the missing font on a phone" code={FIX} />
         <CodeBlock lang="ts" filename="headers.ts" label="A long line from headers.ts on a phone" code={LONG_LINE} />
       </div>
@@ -436,7 +436,7 @@ export default function CodeBlockPage() {
               "The export stopped because Card B was full, and the agent pointed exports at the library. The sign carries the status, removed lines step back to fg-subtle, and both kinds sit on a faint band that runs the full width. A screen reader hears Added or Removed before each changed line. Copy gives the diff as it was written.",
           },
         }}
-        caption="The build failed on a font file that was missing, and Litt swapped it for the Google font. The sign carries the status color, removed lines step back to fg-subtle, and both kinds sit on a faint band that runs the full width. A screen reader hears Added or Removed before each changed line. Copy gives the diff as it was written."
+        caption="The build failed on a font file that was missing, and Matter swapped it for the Google font. The sign carries the status color, removed lines step back to fg-subtle, and both kinds sit on a faint band that runs the full width. A screen reader hears Added or Removed before each changed line. Copy gives the diff as it was written."
       >
         <DiffDemo />
       </Stage>

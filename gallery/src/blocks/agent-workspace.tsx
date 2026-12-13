@@ -1,6 +1,6 @@
 /**
  * FlatAgentWorkspace, a Flat block: a full-bleed pure-white agent studio interface with generous spacing, a whisper-soft
- * left sidebar, and litt's own signature agent craft — standing RollingNumber counts, compact UI-sized AgentShapes and
+ * left sidebar, and Matter UI's own signature agent craft — standing RollingNumber counts, compact UI-sized AgentShapes and
  * WorkingLoader, vertical ink AgentTimeline, end-to-end PR shipping (Open PR, live CI checks, inline merge approval,
  * merged receipt), an Activity & Process view with mid-run approval gates and monochrome command traces, continuous Chat,
  * and unified Connectors & Usage.
@@ -9,7 +9,7 @@
  *   (waiting/running task count), Connectors, Pinned, Spaces, Recents, and workspace usage link at the foot.
  * - Top-right Sweep & Timeline popover: `Last sweep · 3.8s` trigger (`Sweeping 2/4` while active) holding `Run sweep` /
  *   `Stop`, compact `AgentShapes size="sm"`, and vertical `AgentTimeline`.
- * - Home (default): pure white canvas (`litt-paper bg-surface-1`) with a sticky standing `RollingNumber` briefing synced
+ * - Home (default): pure white canvas (`matter-paper bg-surface-1`) with a sticky standing `RollingNumber` briefing synced
  *   to four hairline action cards — starting with an interactive PR #188 lifecycle (Open PR → live CI checks → inline
  *   Squash & merge approval → Merged receipt), plus LIN-422 triage, editable letter to Mara, and nightly audit.
  * - Activity: executed and live background tasks filterable by All / Waiting / Running / Done, featuring a mid-run
@@ -89,7 +89,7 @@ type ConnectorItem = {
 
 const CONNECTORS: ConnectorItem[] = [
   { id: "figma", brand: "figma", name: "Figma", scope: "Token frames and spacing specs", connected: true },
-  { id: "github", brand: "github", name: "GitHub", scope: "litterthanlit/litt.md · pull requests and diffs", connected: true },
+  { id: "github", brand: "github", name: "GitHub", scope: "litterthanlit/matter-ui · pull requests and diffs", connected: true },
   { id: "linear", brand: "linear", name: "Linear", scope: "Release triage and milestones", connected: true },
   { id: "notion", brand: "notion", name: "Notion", scope: "Issue drafts and studio notes", connected: true },
   { id: "slack", brand: "slack", name: "Slack", scope: "#design-reviews", connected: false },
@@ -118,7 +118,7 @@ const SWEEP_STAGES: SweepStage[] = [
     title: "Inspect token frames",
     summary: "Figma · 12 tokens checked",
     label: "Checking Figma token frames",
-    detail: "Spacing, hairline, and type tokens match skills/litt-md/assets/tokens.css with zero drift.",
+    detail: "Spacing, hairline, and type tokens match skills/matter-ui/assets/tokens.css with zero drift.",
     time: "0.7s",
     tool: "figma",
   },
@@ -193,7 +193,7 @@ const PATCH_FILES: AgentDiffFile[] = [
 const DEFAULT_ANSWER =
   "Checked your connected apps and updated the files. Three files changed — expand any file below to inspect the monochrome diff, then apply when it feels right.";
 
-/* ---------- Review items (litt studio voice) ---------- */
+/* ---------- Review items (matter studio voice) ---------- */
 
 type ReviewKind = "diff" | "issue" | "email" | "automation";
 type ReviewStatus = "pending" | "done" | "snoozed" | "dismissed";
@@ -437,7 +437,7 @@ const INITIAL_PR_CHECKS: PrCheck[] = [
     name: "Accessibility & contrast",
     status: "pending",
     duration: "0.9s",
-    cmd: "node skills/litt-md/scripts/check.mjs",
+    cmd: "node skills/matter-ui/scripts/check.mjs",
     output: [
       "1645 contrast pairs pass in both themes",
       "156 text pairs reach APCA Lc 60",
@@ -460,7 +460,7 @@ const INITIAL_PR_CHECKS: PrCheck[] = [
 
 const PR_PREFLIGHT_COMMAND: CommandRun = {
   id: "preflight-verify",
-  cmd: "node skills/litt-md/scripts/check.mjs && npm run verify --prefix gallery",
+  cmd: "node skills/matter-ui/scripts/check.mjs && npm run verify --prefix gallery",
   status: "passed",
   duration: "3.4s",
   output: [
@@ -473,10 +473,10 @@ const PR_PREFLIGHT_COMMAND: CommandRun = {
 const CHAT_COMMANDS: CommandRun[] = [
   {
     id: "chat-verify",
-    cmd: "npm run typecheck --prefix gallery && npm run lint:litt --prefix gallery",
+    cmd: "npm run typecheck --prefix gallery && npm run lint:matter --prefix gallery",
     status: "passed",
     duration: "1.4s",
-    output: ["tsc --noEmit: 0 errors", "lint:litt: 0 rule failures in 529 files"],
+    output: ["tsc --noEmit: 0 errors", "lint:matter: 0 rule failures in 529 files"],
   },
   {
     id: "chat-build",
@@ -569,7 +569,7 @@ const INITIAL_ACTIVITY: ActivityTask[] = [
     commands: [
       {
         id: "rm-cmd-1",
-        cmd: "node skills/litt-md/scripts/check.mjs",
+        cmd: "node skills/matter-ui/scripts/check.mjs",
         status: "passed",
         duration: "0.9s",
         output: ["80 file references resolve", "1645 contrast pairs pass in both themes", "All checks passed."],
@@ -632,7 +632,7 @@ const INITIAL_ACTIVITY: ActivityTask[] = [
         cmd: "npm run verify --prefix gallery",
         status: "passed",
         duration: "1.9s",
-        output: ["typecheck: ok", "lint:litt: 0 rule failures", "lint:collisions: 0 collisions"],
+        output: ["typecheck: ok", "lint:matter: 0 rule failures", "lint:collisions: 0 collisions"],
       },
       {
         id: "v320-cmd-2",
@@ -664,7 +664,7 @@ const INITIAL_ACTIVITY: ActivityTask[] = [
     commands: [
       {
         id: "ms-cmd-1",
-        cmd: "litt sweep --sources figma,github,linear,mail",
+        cmd: "matter sweep --sources figma,github,linear,mail",
         status: "passed",
         duration: "3.8s",
         output: ["figma: 12 tokens in sync", "github: PR #188 ready (+63 -21)", "linear: LIN-422 triaged", "mail: 1 draft queued"],
@@ -784,7 +784,7 @@ const INITIAL_AUTOMATIONS: AutomationRule[] = [
 /* ---------- Context Window, Studio Memory & Artifacts ---------- */
 
 const STUDIO_CONTEXT_SOURCES: ContextSource[] = [
-  { id: "ctx-skill", label: "skills/litt-md/SKILL.md", tokens: 18000, included: true },
+  { id: "ctx-skill", label: "skills/matter-ui/SKILL.md", tokens: 18000, included: true },
   { id: "ctx-tokens", label: "assets/tokens.css", tokens: 14000, included: true },
   { id: "ctx-workspace", label: "agent-workspace.tsx", tokens: 32000, included: true },
   { id: "ctx-claude", label: "CLAUDE.md rules", tokens: 9000, included: true },
@@ -970,7 +970,7 @@ function MagicButton({
       disabled={disabled}
       onClick={onClick}
       className={
-        "group litt-target relative inline-flex h-8 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-[calc(var(--radius-surface)-8px)] px-3.5 text-small font-title transition-[background-color,border-color,color,opacity,transform] duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+        "group matter-target relative inline-flex h-8 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-[calc(var(--radius-surface)-8px)] px-3.5 text-small font-title transition-[background-color,border-color,color,opacity,transform] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
         (disabled
           ? "cursor-not-allowed bg-surface-3 text-fg-subtle "
           : primary
@@ -1209,7 +1209,7 @@ function WorkspaceInner({
         commands: [
           {
             id: `pt-cmd-${Date.now()}`,
-            cmd: `litt patch ${targetFile.path} --note "${trimmed}"`,
+            cmd: `matter patch ${targetFile.path} --note "${trimmed}"`,
             status: "passed",
             duration: "1.1s",
             output: [`+ ${suggestedCode}`, "typecheck & lint: 0 errors"],
@@ -1278,7 +1278,7 @@ function WorkspaceInner({
           commands: [
             {
               id: `wk-cmd-${Date.now()}`,
-              cmd: "litt workers run --parallel ui,qa,docs --branch flat-agent-os",
+              cmd: "matter workers run --parallel ui,qa,docs --branch flat-agent-os",
               status: "passed",
               duration: "3.3s",
               output: [
@@ -1353,7 +1353,7 @@ function WorkspaceInner({
       commands: [
         {
           id: `${id}-cmd`,
-          cmd: `litt automation run ${item.id} --mode ${item.autonomy}`,
+          cmd: `matter automation run ${item.id} --mode ${item.autonomy}`,
           status: "passed",
           duration: "1.8s",
           output: [`Executed ${item.name} (${item.autonomy})`, "Completed with 0 errors"],
@@ -1453,7 +1453,7 @@ function WorkspaceInner({
           commands: [
             {
               id: `sw-cmd-${Date.now()}`,
-              cmd: "litt sweep --sources figma,github,linear,mail",
+              cmd: "matter sweep --sources figma,github,linear,mail",
               status: "passed",
               duration: "3.8s",
               output: list.map((s) => `${s.id}: ${s.summary}`),
@@ -1535,7 +1535,7 @@ function WorkspaceInner({
               cmd: "gh pr create --base main --head flat-agent-shapes --title \"Rebuild AgentShapes in pure 2D\"",
               status: "passed",
               duration: "0.9s",
-              output: ["https://github.com/litterthanlit/litt.md/pull/188", "3 checks triggered on flat-agent-shapes"],
+              output: ["https://github.com/litterthanlit/matter-ui/pull/188", "3 checks triggered on flat-agent-shapes"],
             },
             ...INITIAL_PR_CHECKS.map((c) => ({
               id: `pr188-cmd-${c.id}`,
@@ -1735,7 +1735,7 @@ function WorkspaceInner({
                   subtitle: "Step 5 of 5 · Marking LIN-422 shipped",
                   steps: t.steps.map((s, idx) =>
                     idx === 3
-                      ? { ...s, status: "done", summary: "Live on littmd.vercel.app", time: "1.2s" }
+                      ? { ...s, status: "done", summary: "Live on matterui.dev", time: "1.2s" }
                       : idx === 4
                         ? { ...s, status: "active", time: "Now" }
                         : s,
@@ -1746,7 +1746,7 @@ function WorkspaceInner({
                           ...c,
                           status: "passed",
                           duration: "1.2s",
-                          output: ["Production deployed -> https://littmd.vercel.app", "llms-full.txt & 289 registry items synced"],
+                          output: ["Production deployed -> https://matterui.dev", "llms-full.txt & 289 registry items synced"],
                         }
                       : c,
                   ),
@@ -1899,7 +1899,7 @@ function WorkspaceInner({
       commands: [
         {
           id: `${id}-cmd`,
-          cmd: "node skills/litt-md/scripts/check.mjs && npm run verify --prefix gallery",
+          cmd: "node skills/matter-ui/scripts/check.mjs && npm run verify --prefix gallery",
           status: reduced ? "passed" : "running",
           duration: reduced ? "2.6s" : "Now",
           output: ["All token, contrast, motion, and corner checks passed.", "0 rule failures in 529 files."],
@@ -2051,7 +2051,7 @@ function WorkspaceInner({
         commands: [
           {
             id: `rev-cmd-${item.id}`,
-            cmd: `litt apply --item ${item.id}`,
+            cmd: `matter apply --item ${item.id}`,
             status: "passed",
             duration: "0.4s",
             output: [item.doneMessage],
@@ -2474,7 +2474,7 @@ function WorkspaceInner({
             <button
               type="button"
               onClick={startNewChat}
-              className="litt-target relative inline-flex h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative inline-flex h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <PlusIcon size={14} className="shrink-0 text-fg-muted" />
               <span className="truncate">New chat</span>
@@ -2484,7 +2484,7 @@ function WorkspaceInner({
               type="button"
               aria-label="Hide sidebar"
               onClick={() => setSidebarOpen(false)}
-              className="litt-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <SidebarIcon size={15} />
             </button>
@@ -2595,7 +2595,7 @@ function WorkspaceInner({
             <button
               type="button"
               onClick={() => setShortcutsOpen(true)}
-              className="litt-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1.5 text-left text-caption transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1.5 text-left text-caption transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <span className="truncate font-normal text-fg-muted">Shortcuts</span>
               <Kbd>?</Kbd>
@@ -2603,9 +2603,9 @@ function WorkspaceInner({
             <button
               type="button"
               onClick={() => setView({ kind: "connectors" })}
-              className="litt-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1.5 text-left text-caption transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1.5 text-left text-caption transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
-              <span className="truncate font-title text-fg-muted">litt studio</span>
+              <span className="truncate font-title text-fg-muted">matter studio</span>
               <span className="shrink-0 font-normal tabular-nums text-fg-subtle">{usedPct5h}% used</span>
             </button>
           </div>
@@ -2613,7 +2613,7 @@ function WorkspaceInner({
       )}
 
       {/* Main pure-white workspace canvas */}
-      <div className="litt-paper flex min-h-dvh min-w-0 flex-col bg-surface-1">
+      <div className="matter-paper flex min-h-dvh min-w-0 flex-col bg-surface-1">
         {/* Quiet top utility corner */}
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-4 pt-3.5 pb-2 sm:px-8">
           <div className="flex min-w-0 items-center gap-1.5">
@@ -2623,14 +2623,14 @@ function WorkspaceInner({
                   type="button"
                   aria-label="Show sidebar"
                   onClick={() => setSidebarOpen(true)}
-                  className="litt-target relative grid size-8 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="matter-target relative grid size-8 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   <SidebarIcon size={15} />
                 </button>
                 <button
                   type="button"
                   onClick={startNewChat}
-                  className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   <PlusIcon size={13} />
                   <span>New chat</span>
@@ -2644,7 +2644,7 @@ function WorkspaceInner({
                 onClick={() => setView({ kind: "home" })}
                 aria-current={view.kind === "home" ? "page" : undefined}
                 className={
-                  "litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                   (view.kind === "home" ? "bg-surface-2 font-title text-fg" : "text-fg-muted hover:text-fg")
                 }
               >
@@ -2658,7 +2658,7 @@ function WorkspaceInner({
                 onClick={() => setView({ kind: "activity" })}
                 aria-current={view.kind === "activity" ? "page" : undefined}
                 className={
-                  "litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                   (view.kind === "activity" ? "bg-surface-2 font-title text-fg" : "text-fg-muted hover:text-fg")
                 }
               >
@@ -2674,7 +2674,7 @@ function WorkspaceInner({
                 onClick={() => setView({ kind: "automations" })}
                 aria-current={view.kind === "automations" ? "page" : undefined}
                 className={
-                  "litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                   (view.kind === "automations" ? "bg-surface-2 font-title text-fg" : "text-fg-muted hover:text-fg")
                 }
               >
@@ -2687,7 +2687,7 @@ function WorkspaceInner({
                 onClick={() => setView({ kind: "connectors" })}
                 aria-current={view.kind === "connectors" ? "page" : undefined}
                 className={
-                  "litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                   (view.kind === "connectors" ? "bg-surface-2 font-title text-fg" : "text-fg-muted hover:text-fg")
                 }
               >
@@ -2698,7 +2698,7 @@ function WorkspaceInner({
               <button
                 type="button"
                 onClick={startNewChat}
-                className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 <PlusIcon size={13} />
                 <span>New</span>
@@ -2713,7 +2713,7 @@ function WorkspaceInner({
                 setCmdOpenedBy("pointer");
                 setCmdOpen(true);
               }}
-              className="litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <SearchIcon size={12} className="shrink-0" />
               <span className="sr-only">Open quick dispatch </span>
@@ -2726,7 +2726,7 @@ function WorkspaceInner({
               aria-pressed={contextOpen}
               onClick={() => setContextOpen((v) => !v)}
               className={
-                "litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                "matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                 (contextOpen
                   ? "bg-fg text-surface-1 hover:opacity-90"
                   : "border border-line bg-surface-1 text-fg hover:bg-surface-2")
@@ -2744,7 +2744,7 @@ function WorkspaceInner({
                 <button
                   type="button"
                   className={
-                    "litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-[background-color,color,opacity] duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                    "matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-[background-color,color,opacity] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                     (sweeping
                       ? "bg-fg text-surface-1 hover:opacity-90"
                       : "border border-line bg-surface-1 text-fg hover:bg-surface-2")
@@ -2767,7 +2767,7 @@ function WorkspaceInner({
                   <ChevronDownIcon
                     size={12}
                     className={
-                      "shrink-0 transition-transform duration-(--dur-instant) ease-litt " +
+                      "shrink-0 transition-transform duration-(--dur-instant) ease-matter " +
                       (sweeping ? "opacity-75 " : "text-fg-subtle ") +
                       (sweepOpen ? "rotate-180" : "")
                     }
@@ -2784,7 +2784,7 @@ function WorkspaceInner({
                       type="button"
                       onClick={sweeping ? stopSweep : startSweep}
                       className={
-                        "litt-target relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-[background-color,opacity,transform] duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                        "matter-target relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-[background-color,opacity,transform] duration-(--dur-instant) ease-matter motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                         (sweeping
                           ? "border border-line bg-surface-1 text-fg hover:bg-surface-2"
                           : "bg-fg text-surface-1 hover:opacity-90")
@@ -2841,7 +2841,7 @@ function WorkspaceInner({
               <div className="mx-auto w-full max-w-[74rem] px-5 pt-4 pb-4 sm:px-10 lg:px-12">
                 <div className="flex min-w-0 flex-wrap items-end justify-between gap-4">
                   <div className="grid min-w-0 gap-1">
-                    <p className="text-caption text-fg-subtle">litt studio · Tuesday</p>
+                    <p className="text-caption text-fg-subtle">matter studio · Tuesday</p>
 
                     <Heading
                       tabIndex={headingAs === "h1" ? -1 : undefined}
@@ -2877,7 +2877,7 @@ function WorkspaceInner({
                           <button
                             type="button"
                             onClick={() => setFilterMode((m) => (m === "snoozed" ? "pending" : "snoozed"))}
-                            className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                            className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                           >
                             <ClockIcon size={12} />
                             <span className="tabular-nums">
@@ -2892,7 +2892,7 @@ function WorkspaceInner({
                             setFilterMode("pending");
                             setActiveReviewId(INITIAL_REVIEWS[0]!.id);
                           }}
-                          className="litt-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                          className="matter-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         >
                           Reset queue
                         </button>
@@ -2909,7 +2909,7 @@ function WorkspaceInner({
                       <button
                         type="button"
                         onClick={() => setShortcutsOpen(true)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 transition-colors duration-(--dur-instant) ease-litt hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
+                        className="inline-flex cursor-pointer items-center gap-1.5 transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
                       >
                         <Kbd>?</Kbd>
                         <span>shortcuts</span>
@@ -2939,7 +2939,7 @@ function WorkspaceInner({
                         aria-current={isActive ? "true" : undefined}
                         onClick={() => focusReviewCard(item.id)}
                         className={
-                          "litt-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] border px-2.5 py-2 text-left transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                          "matter-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] border px-2.5 py-2 text-left transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                           (isActive
                             ? tone.activeLink
                             : "border-line bg-surface-1 text-fg-muted hover:bg-surface-2 hover:text-fg")
@@ -2948,7 +2948,7 @@ function WorkspaceInner({
                         <span
                           aria-hidden="true"
                           className={
-                            "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-12px)] transition-transform duration-(--dur-instant) ease-litt " +
+                            "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-12px)] transition-transform duration-(--dur-instant) ease-matter " +
                             (isDone
                               ? "border border-line bg-surface-1 text-success"
                               : isSnoozed || isDismissed
@@ -3007,7 +3007,7 @@ function WorkspaceInner({
                     <button
                       type="button"
                       onClick={() => setFilterMode("pending")}
-                      className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     >
                       Back to queue
                     </button>
@@ -3087,11 +3087,11 @@ function WorkspaceInner({
                               aria-expanded={!collapsed}
                               aria-label={collapsed ? `Expand ${item.title}` : `Collapse ${item.title}`}
                               onClick={() => setCollapsedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}
-                              className="litt-target relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                              className="matter-target relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                             >
                               <ChevronDownIcon
                                 size={14}
-                                className={"transition-transform duration-(--dur-instant) ease-litt " + (collapsed ? "-rotate-90" : "")}
+                                className={"transition-transform duration-(--dur-instant) ease-matter " + (collapsed ? "-rotate-90" : "")}
                               />
                             </button>
                           </div>
@@ -3147,7 +3147,7 @@ function WorkspaceInner({
                                         clearPrTimers();
                                         setPrStage(prStage === "merging" ? "ready" : "draft");
                                       }}
-                                      className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                      className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                     >
                                       <StopIcon size={10} />
                                       <span>Stop</span>
@@ -3164,7 +3164,7 @@ function WorkspaceInner({
                                           setOpenActivityId("pr-188-lifecycle");
                                           setView({ kind: "activity" });
                                         }}
-                                        className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                        className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                       >
                                         View in Activity
                                       </button>
@@ -3185,7 +3185,7 @@ function WorkspaceInner({
                                       <button
                                         type="button"
                                         onClick={resetPrFlow}
-                                        className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                        className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                       >
                                         <UndoIcon size={12} />
                                         <span>Replay PR flow</span>
@@ -3206,7 +3206,7 @@ function WorkspaceInner({
                                       <button
                                         type="button"
                                         aria-label={`Snooze ${item.title}`}
-                                        className="litt-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                        className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                       >
                                         <ClockIcon size={15} />
                                       </button>
@@ -3232,7 +3232,7 @@ function WorkspaceInner({
                                     type="button"
                                     aria-label={`Discuss ${item.title} in chat`}
                                     onClick={() => discussInChat(item)}
-                                    className="litt-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                    className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                   >
                                     <MessageIcon size={14} />
                                   </button>
@@ -3243,7 +3243,7 @@ function WorkspaceInner({
                                 type="button"
                                 aria-label={`Dismiss ${item.title}`}
                                 onClick={() => dismissReview(item)}
-                                className="litt-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                               >
                                 <XIcon size={14} />
                               </button>
@@ -3278,7 +3278,7 @@ function WorkspaceInner({
                         <button
                           type="button"
                           onClick={() => setView({ kind: "activity" })}
-                          className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3.5 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                          className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3.5 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         >
                           Open Activity
                         </button>
@@ -3318,7 +3318,7 @@ function WorkspaceInner({
                 <button
                   type="button"
                   onClick={() => setView({ kind: "home" })}
-                  className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   Back to queue
                 </button>
@@ -3396,7 +3396,7 @@ function WorkspaceInner({
               <button
                 type="button"
                 onClick={() => setView({ kind: "home" })}
-                className="litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 Back to queue
               </button>
@@ -3448,7 +3448,7 @@ function WorkspaceInner({
                       <button
                         type="button"
                         onClick={() => runAutomationNow(rule)}
-                        className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                       >
                         <PlayIcon size={11} />
                         <span>Run now</span>
@@ -3477,7 +3477,7 @@ function WorkspaceInner({
               <button
                 type="button"
                 onClick={() => setView({ kind: "home" })}
-                className="litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 Back to queue
               </button>
@@ -3538,7 +3538,7 @@ function WorkspaceInner({
                             updateThread(activeThread.id, (t) => ({ ...t, applied: false }));
                             toast({ title: "Reverted file changes" });
                           }}
-                          className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                          className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         >
                           Revert
                         </button>
@@ -3549,7 +3549,7 @@ function WorkspaceInner({
                             updateThread(activeThread.id, (t) => ({ ...t, applied: true }));
                             toast({ title: `Applied changes to ${activeThread.files.length} files` });
                           }}
-                          className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                          className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         >
                           Apply changes
                         </button>
@@ -3607,7 +3607,7 @@ function WorkspaceInner({
                   aria-label={threadRunning ? "Stop response" : "Send message"}
                   onClick={() => (threadRunning ? stopTurn() : sendPrompt(prompt))}
                   className={
-                    "litt-target relative grid size-8 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] transition-[background-color,color,opacity] duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                    "matter-target relative grid size-8 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] transition-[background-color,color,opacity] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                     (canSend ? "cursor-pointer bg-fg text-surface-1 hover:opacity-90" : "cursor-not-allowed bg-surface-2 text-fg-subtle")
                   }
                 >
@@ -3636,7 +3636,7 @@ function WorkspaceInner({
               <button
                 type="button"
                 onClick={() => setView({ kind: "home" })}
-                className="litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 Back to queue
               </button>
@@ -3665,7 +3665,7 @@ function WorkspaceInner({
                             animate={reduced ? undefined : { scale: on ? 1 : 0.96 }}
                             transition={enter}
                             className={
-                              "grid size-9 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] transition-colors duration-(--dur-instant) ease-litt " +
+                              "grid size-9 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] transition-colors duration-(--dur-instant) ease-matter " +
                               (on ? BRAND_TINT[item.brand] : "border border-line bg-surface-2 text-fg-subtle opacity-70")
                             }
                           >
@@ -3765,7 +3765,7 @@ function WorkspaceInner({
               initial={reduced ? false : { opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0, transition: enter }}
               exit={reduced ? undefined : { opacity: 0, x: 24, transition: exit }}
-              className="litt-paper fixed inset-y-0 right-0 z-40 flex w-full max-w-[23rem] flex-col border-l border-line bg-surface-1 text-fg"
+              className="matter-paper fixed inset-y-0 right-0 z-40 flex w-full max-w-[23rem] flex-col border-l border-line bg-surface-1 text-fg"
             >
               <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
                 <div className="flex min-w-0 items-center gap-2">
@@ -3776,14 +3776,14 @@ function WorkspaceInner({
                   type="button"
                   aria-label="Close context panel"
                   onClick={() => setContextOpen(false)}
-                  className="litt-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   <XIcon size={14} />
                 </button>
               </div>
 
               <div className="grid flex-1 content-start gap-7 overflow-y-auto px-5 py-5">
-                {/* Real litt Flat ContextBudget */}
+                {/* Real matter Flat ContextBudget */}
                 <ContextBudget
                   title="Active window"
                   sources={STUDIO_CONTEXT_SOURCES}
@@ -3822,7 +3822,7 @@ function WorkspaceInner({
                       type="submit"
                       disabled={!newRuleText.trim()}
                       className={
-                        "litt-target relative inline-flex h-8 shrink-0 items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-opacity duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                        "matter-target relative inline-flex h-8 shrink-0 items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-opacity duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                         (newRuleText.trim()
                           ? "cursor-pointer bg-fg text-surface-1 hover:opacity-90"
                           : "cursor-not-allowed bg-surface-2 text-fg-subtle")
@@ -3873,7 +3873,7 @@ function WorkspaceInner({
                             }
                           }}
                           className={
-                            "litt-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                            "matter-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                             (idx > 0 ? "border-t border-line" : "")
                           }
                         >
@@ -3919,7 +3919,7 @@ function SidebarRow({
       aria-current={active ? "page" : undefined}
       onClick={onClick}
       className={
-        "litt-target relative flex min-h-9 min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 py-1.5 text-left transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+        "matter-target relative flex min-h-9 min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 py-1.5 text-left transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
         (active ? "bg-surface-3 font-title text-fg" : "bg-transparent font-normal text-fg-muted hover:bg-surface-3 hover:text-fg")
       }
     >
@@ -4003,7 +4003,7 @@ function DiffCardBody({
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => setOpenId(isOpen ? null : file.id)}
-                className="litt-target relative -mx-2 flex min-h-10 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1.5 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative -mx-2 flex min-h-10 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1.5 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 <FileIcon size={13} className="shrink-0 text-fg-subtle" />
                 <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
@@ -4022,7 +4022,7 @@ function DiffCardBody({
                 <span
                   aria-hidden="true"
                   className={
-                    "grid size-4 shrink-0 place-items-center transition-transform duration-(--dur-instant) ease-litt " +
+                    "grid size-4 shrink-0 place-items-center transition-transform duration-(--dur-instant) ease-matter " +
                     (isOpen ? "rotate-90 text-fg" : "text-fg-subtle")
                   }
                 >
@@ -4053,7 +4053,7 @@ function DiffCardBody({
                                   setCommentText("");
                                 }}
                                 className={
-                                  "group flex w-full min-w-0 cursor-pointer items-baseline gap-2 px-3 py-1 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+                                  "group flex w-full min-w-0 cursor-pointer items-baseline gap-2 px-3 py-1 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
                                   (line.type === "add"
                                     ? "bg-surface-1 text-fg"
                                     : line.type === "del"
@@ -4075,7 +4075,7 @@ function DiffCardBody({
                                   {line.type === "add" ? "+" : line.type === "del" ? "-" : " "}
                                 </span>
                                 <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">{line.text}</span>
-                                <span className="hidden shrink-0 items-center gap-1 font-sans text-caption text-fg-subtle opacity-0 transition-opacity duration-(--dur-instant) ease-litt group-hover:opacity-100 sm:inline-flex">
+                                <span className="hidden shrink-0 items-center gap-1 font-sans text-caption text-fg-subtle opacity-0 transition-opacity duration-(--dur-instant) ease-matter group-hover:opacity-100 sm:inline-flex">
                                   <EditIcon size={11} />
                                   <span>Comment</span>
                                 </span>
@@ -4134,7 +4134,7 @@ function DiffCardBody({
                                         disabled={!commentText.trim()}
                                         onClick={() => submitPatch(file.id, i, commentText)}
                                         className={
-                                          "litt-target relative inline-flex h-8 shrink-0 items-center rounded-[calc(var(--radius-surface)-8px)] px-3 text-caption font-title transition-opacity duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                                          "matter-target relative inline-flex h-8 shrink-0 items-center rounded-[calc(var(--radius-surface)-8px)] px-3 text-caption font-title transition-opacity duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                                           (commentText.trim()
                                             ? "cursor-pointer bg-fg text-surface-1 hover:opacity-90"
                                             : "cursor-not-allowed bg-surface-2 text-fg-subtle")
@@ -4145,7 +4145,7 @@ function DiffCardBody({
                                       <button
                                         type="button"
                                         onClick={() => setCommentTarget(null)}
-                                        className="litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                        className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                       >
                                         Cancel
                                       </button>
@@ -4155,7 +4155,7 @@ function DiffCardBody({
                                       <button
                                         type="button"
                                         onClick={() => submitPatch(file.id, i, "Use 8px Flat radius token")}
-                                        className="litt-target relative inline-flex h-6 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] bg-surface-2 px-2 text-caption text-fg-muted hover:bg-surface-3 hover:text-fg"
+                                        className="matter-target relative inline-flex h-6 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] bg-surface-2 px-2 text-caption text-fg-muted hover:bg-surface-3 hover:text-fg"
                                       >
                                         Use 8px radius
                                       </button>
@@ -4389,12 +4389,12 @@ function ChatTurn({
             type="button"
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="litt-target relative -mx-2 inline-flex h-8 w-fit cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2 text-small text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="matter-target relative -mx-2 inline-flex h-8 w-fit cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2 text-small text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             <span>{working ? (open ? "Hide steps" : "Show steps") : `Thought for ${totalSec}s`}</span>
             <ChevronRightIcon
               size={13}
-              className={"transition-transform duration-(--dur-instant) ease-litt " + (open ? "rotate-90" : "")}
+              className={"transition-transform duration-(--dur-instant) ease-matter " + (open ? "rotate-90" : "")}
             />
           </button>
 
@@ -4402,7 +4402,7 @@ function ChatTurn({
             <button
               type="button"
               onClick={onReplay}
-              className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <RetryIcon size={11} />
               <span>Replay run</span>
@@ -4470,7 +4470,7 @@ function CommandTrace({ label, commands }: { label?: string; commands: CommandRu
                 aria-expanded={isOpen}
                 onClick={() => setOpenId(isOpen ? null : run.id)}
                 className={
-                  "litt-target relative flex min-h-9 w-full min-w-0 cursor-pointer items-center gap-2.5 px-3 py-2 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative flex min-h-9 w-full min-w-0 cursor-pointer items-center gap-2.5 px-3 py-2 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                   (idx > 0 ? "border-t border-line" : "")
                 }
               >
@@ -4496,7 +4496,7 @@ function CommandTrace({ label, commands }: { label?: string; commands: CommandRu
                 <span
                   aria-hidden="true"
                   className={
-                    "grid size-4 shrink-0 place-items-center transition-transform duration-(--dur-instant) ease-litt " +
+                    "grid size-4 shrink-0 place-items-center transition-transform duration-(--dur-instant) ease-matter " +
                     (isOpen ? "rotate-90 text-fg" : "text-fg-subtle")
                   }
                 >
@@ -4699,7 +4699,7 @@ function PullRequestCardBody({
               <button
                 type="button"
                 onClick={onCancelMerge}
-                className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 Cancel
               </button>
@@ -4770,7 +4770,7 @@ function ActivityTaskCard({
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        className="litt-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 bg-surface-1 px-5 py-4 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="matter-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 bg-surface-1 px-5 py-4 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <span
@@ -4823,7 +4823,7 @@ function ActivityTaskCard({
           <span
             aria-hidden="true"
             className={
-              "grid size-4 shrink-0 place-items-center transition-transform duration-(--dur-instant) ease-litt " +
+              "grid size-4 shrink-0 place-items-center transition-transform duration-(--dur-instant) ease-matter " +
               (open ? "rotate-90 text-fg" : "text-fg-subtle")
             }
           >
@@ -4881,7 +4881,7 @@ function ActivityTaskCard({
               <button
                 type="button"
                 onClick={onDeny}
-                className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 Deny
               </button>
@@ -4919,7 +4919,7 @@ function ActivityTaskCard({
                 <button
                   type="button"
                   onClick={onRerun}
-                  className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   <RetryIcon size={11} />
                   <span>{task.id === "release-merge" ? "Reset approval gate" : "Re-run task"}</span>
@@ -5037,7 +5037,7 @@ function ParallelWorkersPanel({
                           setSteeringId(isSteering ? null : worker.id);
                           setSteerText("");
                         }}
-                        className="litt-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        className="matter-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                       >
                         Steer
                       </button>
@@ -5045,7 +5045,7 @@ function ParallelWorkersPanel({
                         type="button"
                         aria-label={`Stop ${worker.name}`}
                         onClick={() => onStop(worker.id)}
-                        className="litt-target relative grid size-7 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        className="matter-target relative grid size-7 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                       >
                         <StopIcon size={10} />
                       </button>
@@ -5091,7 +5091,7 @@ function ParallelWorkersPanel({
                     type="submit"
                     disabled={!steerText.trim()}
                     className={
-                      "litt-target relative inline-flex h-8 shrink-0 items-center rounded-[calc(var(--radius-surface)-8px)] px-3 text-caption font-title " +
+                      "matter-target relative inline-flex h-8 shrink-0 items-center rounded-[calc(var(--radius-surface)-8px)] px-3 text-caption font-title " +
                       (steerText.trim()
                         ? "cursor-pointer bg-fg text-surface-1 hover:opacity-90"
                         : "cursor-not-allowed bg-surface-2 text-fg-subtle")
@@ -5138,7 +5138,7 @@ function ShortcutsSheet({ open, onClose }: { open: boolean; onClose: () => void 
             initial={reduced ? false : { opacity: 0, y: 10, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1, transition: enter }}
             exit={reduced ? undefined : { opacity: 0, y: 6, scale: 0.98, transition: exit }}
-            className="litt-paper relative z-10 grid w-full max-w-[33rem] overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 text-fg"
+            className="matter-paper relative z-10 grid w-full max-w-[33rem] overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 text-fg"
           >
             <div className="flex items-center justify-between gap-3 border-b border-line bg-surface-2 px-5 py-3.5">
               <div className="grid gap-0.5">
@@ -5149,7 +5149,7 @@ function ShortcutsSheet({ open, onClose }: { open: boolean; onClose: () => void 
                 type="button"
                 aria-label="Close keyboard shortcuts"
                 onClick={onClose}
-                className="litt-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 <XIcon size={14} />
               </button>

@@ -1,7 +1,7 @@
 /**
  * ScrollArea: a region that scrolls inside the page, such as a log, a long list in a fixed-height card or a side
  * panel. Never the page itself (components.md, Scroll area; decision 21). Built on Radix ScrollArea: the scrolling
- * stays native (wheel, touch, keyboard, momentum), and only the scrollbar is litt's.
+ * stays native (wheel, touch, keyboard, momentum), and only the scrollbar is Matter UI's.
  *
  * - Thumb: 6px at the control radius, fg 24%, fg 40% while its strip is hovered or dragged (instant tier, color
  *   only). It sits on a transparent track with 2px of inset, so the hit area is 10px, and it overlays the content.
@@ -30,12 +30,12 @@ const NONE: Edges = { top: false, bottom: false, left: false, right: false, scro
 const same = (a: Edges, b: Edges) => (Object.keys(a) as (keyof Edges)[]).every((k) => a[k] === b[k]);
 
 /* Classes once the area is armed (see the header): before that, a change snaps. */
-const FADE = "transition-opacity duration-(--dur-instant) ease-litt ";
-const TINT = "transition-colors duration-(--dur-instant) ease-litt ";
+const FADE = "transition-opacity duration-(--dur-instant) ease-matter ";
+const TINT = "transition-colors duration-(--dur-instant) ease-matter ";
 
 const THUMB =
   "relative flex-1 rounded-control bg-[color-mix(in_oklab,var(--fg)_24%,transparent)] " +
-  "transition-colors duration-(--dur-instant) ease-litt " +
+  "transition-colors duration-(--dur-instant) ease-matter " +
   "group-hover/bar:bg-[color-mix(in_oklab,var(--fg)_40%,transparent)] group-active/bar:bg-[color-mix(in_oklab,var(--fg)_40%,transparent)]";
 
 export type ScrollAreaProps = {
@@ -51,7 +51,7 @@ export type ScrollAreaProps = {
   children: ReactNode;
 };
 
-/** A box that scrolls natively with litt's thin thumb, and a hairline on each edge that has more beyond it. */
+/** A box that scrolls natively with Matter UI's thin thumb, and a hairline on each edge that has more beyond it. */
 export function ScrollArea({ label, orientation = "vertical", className = "", viewportRef, children }: ScrollAreaProps) {
   const { coarse } = useDevice();
   const y = orientation !== "horizontal";

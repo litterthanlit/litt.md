@@ -1,7 +1,7 @@
 /**
- * The litt.md v0.5 motion and shape rules, as the Playground checks them.
+ * The Matter UI v0.5 motion and shape rules, as the Playground checks them.
  *
- * KEEP IN STEP WITH skills/litt-md/scripts/check.mjs. LIMITS mirrors its
+ * KEEP IN STEP WITH skills/matter-ui/scripts/check.mjs. LIMITS mirrors its
  * check 9 (motion) and check 7 (radius): change a bound there and change it
  * here, in the same commit. workflows/evolve.md lists this file in the
  * Propagate step.
@@ -187,7 +187,7 @@ export function cornerRule(px: number, subject: string, at?: { world?: Material;
     text:
       at?.world === "device"
         ? `${subject} on Device's corners, 0, ${LIMITS.control}px, ${surface}px, the pill or its em radii (${Object.values(DEVICE_RADII_EM).join(", ")}em): ${device ? `${device[1]}em, the ${device[0]}` : px === RADIUS_PILL ? "the pill" : `${px}px`}`
-        : `${subject} on litt's corners, 0, ${LIMITS.control}px, ${surface}px or the pill: ${px === RADIUS_PILL ? "the pill" : `${px}px`}`,
+        : `${subject} on Matter UI's corners, 0, ${LIMITS.control}px, ${surface}px or the pill: ${px === RADIUS_PILL ? "the pill" : `${px}px`}`,
   };
 }
 
@@ -252,7 +252,7 @@ export function tokensSnippet(dial: Dial): string {
   const e = toCss(dial.expressive);
   const exit = exitTimes(dial);
   return [
-    `/* Motion, from the litt.md Playground. Springs are time + bounce:`,
+    `/* Motion, from the Matter UI Playground. Springs are time + bounce:`,
     `   Motion visualDuration + bounce, Framer Time + Bounce. */`,
     `--dur-instant: ${Math.round(dial.instant)}ms;`,
     `--spring-responsive: ${Math.round(dial.responsive.time * 1000)}ms ${num(dial.responsive.bounce)};`,

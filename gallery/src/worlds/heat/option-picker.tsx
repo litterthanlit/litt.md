@@ -1,5 +1,5 @@
 /**
- * Option picker, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): flat square option cells framed in
+ * Option picker, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): flat square option cells framed in
  * four 6px amber corner brackets when picked, and crisp square swatches with an amber frame when picked.
  *
  * - Words: flat square cells (`rounded-none border border-line bg-canvas`); the picked cell steps to `--block` with
@@ -34,7 +34,7 @@ export function OptionPickerHeatBody({ group, values, value, swatches, onPick, l
           const out = v.available === false;
           const ink = inkOf(v);
           return (
-            <label key={v.value} className="litt-target relative block cursor-pointer [-webkit-tap-highlight-color:transparent]">
+            <label key={v.value} className="matter-target relative block cursor-pointer [-webkit-tap-highlight-color:transparent]">
               <input type="radio" name={group} value={v.value} checked={on} onChange={() => onPick(v.value)} className="peer sr-only" />
               <span className="sr-only">
                 {labelOf(v)}
@@ -74,8 +74,8 @@ export function OptionPickerHeatBody({ group, values, value, swatches, onPick, l
           <label
             key={v.value}
             className={
-              "litt-target relative grid min-w-0 cursor-pointer select-none place-items-center rounded-none border px-2 font-title text-caption " +
-              "transition-colors duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent] " +
+              "matter-target relative grid min-w-0 cursor-pointer select-none place-items-center rounded-none border px-2 font-title text-caption " +
+              "transition-colors duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
               (out ? (on ? keyFlatOn : keyFlat) : on ? keyOn : keyOff)
             }
           >

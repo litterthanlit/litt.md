@@ -101,7 +101,7 @@ export function AppShell({
 
         {/* The top bar: shown on compact screens, and hidden from 640 up until the page knows which one it is. */}
         <div className={compact ? "" : "sm:hidden"}>
-          <header className="litt-glass sticky top-[env(safe-area-inset-top,0px)] z-30 rounded-none">
+          <header className="matter-glass sticky top-[env(safe-area-inset-top,0px)] z-30 rounded-none">
             <div className="flex h-(--header-h) items-center justify-between gap-4 px-gutter">
               <div className={wordmarkRow}>{wordmark}</div>
               <RadixDialog.Trigger asChild>
@@ -168,7 +168,7 @@ export type SidebarNavProps = {
 export function SidebarNav({ label, heading, children }: SidebarNavProps) {
   return (
     <nav aria-label={label}>
-      {heading && <p className="px-3 pb-2 text-caption text-fg-subtle litt-legend">{heading}</p>}
+      {heading && <p className="px-3 pb-2 text-caption text-fg-subtle matter-legend">{heading}</p>}
       <ul className="grid gap-1">{children}</ul>
     </nav>
   );
@@ -178,7 +178,7 @@ export function SidebarNav({ label, heading, children }: SidebarNavProps) {
    one and the hover never flickers off and on (no dead gaps). */
 const row =
   "relative flex w-full items-center gap-3 rounded-control px-3 whitespace-nowrap select-none after:absolute after:inset-x-0 after:-inset-y-0.5 " +
-  "[-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-(--dur-instant) ease-litt " +
+  "[-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
 export type SidebarLinkProps = Omit<ComponentProps<"a">, "ref"> & {
@@ -217,7 +217,7 @@ export function SidebarLink({ current = false, icon, as: Tag = "a", className = 
         {...rest}
       >
         {icon && <span className="grid shrink-0 place-items-center text-fg-subtle [&>svg]:size-4">{icon}</span>}
-        <span className="litt-trim">{children}</span>
+        <span className="matter-trim">{children}</span>
       </Tag>
     </li>
   );

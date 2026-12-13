@@ -3,7 +3,7 @@
  *
  * - One well (--tray, --tray-shade) holds the keys, wrapping as a row of keys does. A key is --block on --key-lift,
  *   its corners the well's less its 2px inset, with 2px of the well left under it for its skirt. Its legend is the
- *   series' name, engraved (litt-legend, --engrave) in the mono (font-field) at the title weight, then the optional
+ *   series' name, engraved (matter-legend, --engrave) in the mono (font-field) at the title weight, then the optional
  *   reading in the glass's ink.
  * - Latching: a shown series is a key down: sunk the whole --press-depth (2px) onto its skirt, its face a step darker
  *   (--block mixed 55% toward --tray) and inset-shaded with --tray-shade, its lamp lit. A hidden series is a key
@@ -83,7 +83,7 @@ export function LegendDeviceBody({ label, items, lines, className, noteId, note,
             data-part="key"
             style={detent}
             className={
-              "litt-target relative inline-flex h-9.5 grow items-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] px-2.5 font-title text-caption litt-legend " +
+              "matter-target relative inline-flex h-9.5 grow items-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] px-2.5 font-title text-caption matter-legend " +
               "whitespace-nowrap select-none [-webkit-tap-highlight-color:transparent] forced-colors:border " +
               "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
               (shown ? down + (last ? " cursor-default forced-colors:border-2" : " cursor-pointer forced-colors:border-2") : up + " cursor-pointer " + held)
@@ -105,8 +105,8 @@ export function LegendDeviceBody({ label, items, lines, className, noteId, note,
                 }
               />
             )}
-            <span className="litt-trim">{item.name}</span>
-            {item.value !== undefined && <span className="litt-trim font-normal tabular-nums text-fg-subtle">{item.value}</span>}
+            <span className="matter-trim">{item.name}</span>
+            {item.value !== undefined && <span className="matter-trim font-normal tabular-nums text-fg-subtle">{item.value}</span>}
           </button>
         );
       })}

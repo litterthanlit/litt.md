@@ -34,7 +34,7 @@ export function CodeInputRackBody({ length, cellHeight, code, at, focused, disab
             key={i}
             className={
               "grid min-w-7 flex-1 basis-0 place-items-center rounded-control text-body tabular-nums " +
-              "transition-[box-shadow] duration-(--dur-instant) ease-litt forced-colors:border " +
+              "transition-[box-shadow] duration-(--dur-instant) ease-matter forced-colors:border " +
               cellHeight +
               (char && !disabled ? " font-title" : "") +
               /* six cells read as two halves of three */

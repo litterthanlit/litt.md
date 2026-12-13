@@ -16,7 +16,7 @@
  *   single series' emphasised value or the active stack's total: the number the formatted value starts with, without
  *   its unit ("41 s" shows 41). A value that does not start with a number shows no readout. The tooltip and the hidden
  *   table say every value, with its unit.
- * - Category labels are engraved under the screen (litt-legend). Nothing grows or fades in: the dots are lit (R4,
+ * - Category labels are engraved under the screen (matter-legend). Nothing grows or fades in: the dots are lit (R4,
  *   Device switches where it stands).
  */
 import { useId, type ReactNode } from "react";
@@ -54,7 +54,7 @@ export function ChartDeviceBody({ kind, width, height, text, g, labels, bars, tr
       cy={g.base - (r + 0.5) * PITCH}
       r={DOT}
       opacity={opacity}
-      className={"transition-[fill,opacity] duration-(--dur-instant) ease-litt " + fill}
+      className={"transition-[fill,opacity] duration-(--dur-instant) ease-matter " + fill}
     />
   );
 
@@ -145,13 +145,13 @@ export function ChartDeviceBody({ kind, width, height, text, g, labels, bars, tr
                 cy={g.base - (Math.floor(k / wide) + 0.5) * PITCH}
                 r={DOT}
                 opacity={opacity}
-                className="transition-[fill,opacity] duration-(--dur-instant) ease-litt fill-field-ink"
+                className="transition-[fill,opacity] duration-(--dur-instant) ease-matter fill-field-ink"
               />
             ));
           })}
           {traceDots}
           {stackDots}
-          <g className="litt-legend fill-fg-subtle text-caption font-normal tabular-nums">
+          <g className="matter-legend fill-fg-subtle text-caption font-normal tabular-nums">
             {labels.map((l, i) => {
               if ((n - 1 - i) % g.step !== 0) return null;
               const last = i === n - 1 && g.cx(i) + (l.length * FIGURE) / 2 > g.width;

@@ -108,7 +108,7 @@ function SignupDemo() {
 
 function TileDemo() {
   return (
-    <div className="litt-raised w-64 min-w-0 max-w-full rounded-surface p-4">
+    <div className="matter-raised w-64 min-w-0 max-w-full rounded-surface p-4">
       <Funnel
         label="Trial to paid"
         hue="violet"
@@ -182,7 +182,7 @@ function FirstTakeDemo() {
 
 function LibraryTrialDemo() {
   return (
-    <div className="litt-raised w-64 min-w-0 max-w-full rounded-surface p-4">
+    <div className="matter-raised w-64 min-w-0 max-w-full rounded-surface p-4">
       <Funnel
         label="Library trial to paid"
         steps={[

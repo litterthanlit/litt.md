@@ -135,7 +135,7 @@ function SixDemo() {
                 setSelected(phase);
                 play("notch");
               }}
-              className="litt-target relative flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-surface in-[[data-material=device]]:rounded-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-surface in-[[data-material=device]]:rounded-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <span
                 data-part="well"
@@ -155,7 +155,7 @@ function SixDemo() {
                 <span
                   data-part="lettering"
                   className={
-                    "litt-legend truncate text-caption font-label " +
+                    "matter-legend truncate text-caption font-label " +
                     (on ? "text-fg" : "text-legend-quiet")
                   }
                 >

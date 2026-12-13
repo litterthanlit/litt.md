@@ -26,7 +26,7 @@ export const docs: PageDocs = {
 // The shell takes the wordmark, the nav and the page. The nav is the sidebar on a desktop
 // and the bottom sheet on a phone, so write it once.
 <AppShell
-  wordmark={<a href="/">litt.design</a>}
+  wordmark={<a href="/">matterui.dev</a>}
   nav={
     <SidebarNav label="Main">
       <SidebarLink href="/" current>Overview</SidebarLink>
@@ -159,9 +159,9 @@ function ShellDemo() {
     <Frame label="Studio dashboard, desktop" className="[--gutter:var(--space-8)]">
       <AppShell
         viewportHeight="34rem"
-        wordmark={<a href="#overview" onClick={(e) => { e.preventDefault(); setPage("Overview"); }}>litt.design</a>}
+        wordmark={<a href="#overview" onClick={(e) => { e.preventDefault(); setPage("Overview"); }}>matterui.dev</a>}
         nav={<StudioNav page={page} onPage={setPage} />}
-        footer={<p className="px-3 py-2 text-caption text-fg-subtle">Nick, Litt Studio</p>}
+        footer={<p className="px-3 py-2 text-caption text-fg-subtle">Nick, Matter Studio</p>}
       >
         <DemoPage page={page} />
       </AppShell>
@@ -177,7 +177,7 @@ function PhoneDemo() {
         <DeviceProvider mode="phone">
           <AppShell
             viewportHeight="34rem"
-            wordmark={<a href="#overview" onClick={(e) => { e.preventDefault(); setPage("Overview"); }}>litt.design</a>}
+            wordmark={<a href="#overview" onClick={(e) => { e.preventDefault(); setPage("Overview"); }}>matterui.dev</a>}
             nav={<StudioNav page={page} onPage={setPage} />}
           >
             <DemoPage page={page} />
@@ -194,7 +194,7 @@ function IconsDemo() {
     <Frame label="Studio dashboard, with icons" className="[--gutter:var(--space-8)] h-96">
       <AppShell
         viewportHeight="24rem"
-        wordmark={<a href="#overview">litt.design</a>}
+        wordmark={<a href="#overview">matterui.dev</a>}
         nav={<StudioNav page={page} onPage={setPage} icons />}
       >
         <DemoPage page={page} />
@@ -213,9 +213,9 @@ function ShellTile() {
       <AppShell
         viewportHeight="34rem"
         mainLandmark={false}
-        wordmark={<a href="#overview" onClick={(e) => { e.preventDefault(); setPage("Overview"); }}>litt.design</a>}
+        wordmark={<a href="#overview" onClick={(e) => { e.preventDefault(); setPage("Overview"); }}>matterui.dev</a>}
         nav={<StudioNav page={page} onPage={setPage} />}
-        footer={<p className="px-3 py-2 text-caption text-fg-subtle">Nick, Litt Studio</p>}
+        footer={<p className="px-3 py-2 text-caption text-fg-subtle">Nick, Matter Studio</p>}
       >
         <DemoPage page={page} title="h3" />
       </AppShell>

@@ -17,7 +17,7 @@ import type { NumberFieldBodyProps } from "@/components/number-field";
 const box =
   "relative flex min-w-0 flex-1 items-center rounded-control bg-field font-field font-normal text-field-ink " +
   "shadow-[inset_0_0_0_1px_var(--field-line)] " +
-  "transition-[box-shadow] duration-(--dur-instant) ease-litt " +
+  "transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--focus),var(--focus-ring)] " +
   "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:text-fg-disabled data-[disabled]:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border forced-colors:has-[input:focus-visible]:outline-2 forced-colors:has-[input:focus-visible]:outline-solid forced-colors:has-[input:focus-visible]:outline-offset-2";
@@ -26,8 +26,8 @@ const boxInvalid =
   " data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger)] data-[invalid]:has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--danger),var(--focus-ring)]";
 
 const key =
-  "litt-target relative grid h-full w-7 pointer-coarse:w-auto pointer-coarse:aspect-square shrink-0 place-items-center select-none rounded-control [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-litt " +
+  "matter-target relative grid h-full w-7 pointer-coarse:w-auto pointer-coarse:aspect-square shrink-0 place-items-center select-none rounded-control [-webkit-tap-highlight-color:transparent] " +
+  "transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-matter " +
   "enabled:cursor-pointer enabled:bg-block enabled:text-fg enabled:shadow-(--block-lift) enabled:forced-colors:border " +
   "enabled:hover:bg-(--block-hover) enabled:active:shadow-(--block-press) " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-[inset_0_0_0_1px_var(--line)] forced-colors:border";

@@ -158,7 +158,7 @@ export function Knob({ label, value, defaultValue, onValueChange, onSettle, min,
       >
         <motion.span aria-hidden="true" style={{ clipPath: clip }} className="absolute inset-0 rounded-pill bg-fg forced-colors:bg-[CanvasText]" />
         <motion.span aria-hidden="true" style={{ x, left: INSET, top: INSET, width: H - 2 * INSET, height: H - 2 * INSET }} className="absolute">
-          <span className="block size-full rounded-pill bg-surface-1 transition-[scale] duration-(--dur-instant) ease-litt group-active/knob:scale-85 forced-colors:border" />
+          <span className="block size-full rounded-pill bg-surface-1 transition-[scale] duration-(--dur-instant) ease-matter group-active/knob:scale-85 forced-colors:border" />
         </motion.span>
       </div>
     </div>

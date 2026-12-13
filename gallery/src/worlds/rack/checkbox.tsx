@@ -22,7 +22,7 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 const box =
   "peer relative z-1 col-start-1 row-start-1 m-0 size-5 shrink-0 cursor-pointer appearance-none self-start " +
   "bg-slot shadow-[inset_0_0_0_1px_var(--line-control)] " +
-  "transition-[background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[background-color] duration-(--dur-instant) ease-matter " +
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border " + // forced colors drops box-shadow, so the edge becomes a real border
@@ -37,7 +37,7 @@ const onRadio = " checked:bg-fg checked:shadow-(--block-lift) aria-invalid:check
 /* Hover and press, as a grey wash over the box. It is not tied to the input's own :hover, because the row is the target. */
 const wash =
   "pointer-events-none relative z-1 col-start-1 row-start-1 size-5 self-start bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] opacity-0 " +
-  "transition-[opacity,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[opacity,background-color] duration-(--dur-instant) ease-matter " +
   "group-hover/choice:opacity-100 group-active/choice:bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] group-active/choice:opacity-100 " +
   /* A checked box is --fg, where an --fg wash would not show, so the wash there is --canvas. */
   "peer-checked:bg-[color-mix(in_oklab,var(--canvas)_12%,transparent)] group-active/choice:peer-checked:bg-[color-mix(in_oklab,var(--canvas)_20%,transparent)] " +
@@ -49,7 +49,7 @@ const mixedWash =
 /* A mark is centered in the box, and fades with the fill. */
 const mark =
   "pointer-events-none relative z-1 col-start-1 row-start-1 grid size-5 place-items-center self-start opacity-0 " +
-  "transition-opacity duration-(--dur-instant) ease-litt peer-disabled:text-fg-disabled";
+  "transition-opacity duration-(--dur-instant) ease-matter peer-disabled:text-fg-disabled";
 
 /* In forced colors the radio's fill is gone, so a dot in the system text color is the only mark of on. Elsewhere it is not drawn. */
 const forcedDot =

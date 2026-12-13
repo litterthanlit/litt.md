@@ -9,7 +9,7 @@
  * - Targets: a link's hit area is 32px tall, and 44px on coarse pointers. The extra height is an invisible layer
  *   around the link (::before), so the text never moves and the row keeps its height.
  * - Long trails: past maxVisible levels (four) the middle ones fold into an icon-only ghost sm "…" button (a pill)
- *   named "Show 3 more levels", which opens litt's Menu of them, in order. The first level and the last three
+ *   named "Show 3 more levels", which opens Matter UI's Menu of them, in order. The first level and the last three
  *   stay. On compact screens (useDevice().compact) only the last two levels show and the rest fold.
  * - Router: links are plain <a> unless you pass renderLink, as the Header takes it (data items, so a function
  *   draws each link). The folded levels are real links in the Menu (MenuItem href) unless you pass onNavigate.
@@ -57,7 +57,7 @@ export type BreadcrumbProps = {
 
 const link =
   "relative inline-flex h-control-sm shrink-0 items-center rounded-control whitespace-nowrap text-fg-muted " +
-  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-litt " +
+  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
   "hover:text-fg pointer-coarse:active:text-fg " +
   /* Flat: plain words that light up as a grey bubble. */
   "in-[[data-material=flat]]:px-3 in-[[data-material=flat]]:hover:bg-surface-3 " +

@@ -22,7 +22,7 @@ const key =
   "[--sw-travel:24px] " +
   "peer relative z-1 inline-grid h-6 w-12 shrink-0 cursor-pointer touch-pan-y place-items-center self-start rounded-control " +
   "text-caption font-title leading-none select-none " +
-  "transition-[background-color,color] duration-(--dur-instant) ease-litt " +
+  "transition-[background-color,color] duration-(--dur-instant) ease-matter " +
   "disabled:cursor-not-allowed forced-colors:border " +
   focusRing;
 

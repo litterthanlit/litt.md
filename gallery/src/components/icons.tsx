@@ -1,5 +1,5 @@
 /**
- * Icons: one solid set on one grid (litt.md components.md, Icons). 16 units, currentColor, so an icon takes the text
+ * Icons: one solid set on one grid (Matter UI components.md, Icons). 16 units, currentColor, so an icon takes the text
  * color it sits in. Each icon is a drawing of up to five parts, rendered by Icon:
  * - fill: the shape that encloses something, painted, its edge a 1-unit stroke with round joins, so it sits a quarter
  *   unit inside the outline's footprint.
@@ -37,9 +37,9 @@ function Icon({ size = 16, draw = {}, children, ...rest }: IconProps & { draw?: 
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" {...rest}>
       {masked && (
         <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">
-          <rect width="16" height="16" fill="white" stroke="none" /* litt-allow: mask luminance, white keeps */ />
-          {cut && <path d={cut} stroke="black" /* litt-allow: mask luminance, black cuts */ />}
-          {hole && <path d={hole} fill="black" stroke="none" /* litt-allow: mask luminance, black cuts */ />}
+          <rect width="16" height="16" fill="white" stroke="none" /* matter-allow: mask luminance, white keeps */ />
+          {cut && <path d={cut} stroke="black" /* matter-allow: mask luminance, black cuts */ />}
+          {hole && <path d={hole} fill="black" stroke="none" /* matter-allow: mask luminance, black cuts */ />}
         </mask>
       )}
       {fill && <path d={fill} fill="currentColor" strokeWidth={1} mask={masked ? `url(#${mask})` : undefined} />}

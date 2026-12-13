@@ -15,11 +15,11 @@
  *   already spent its expressive moment, tier="responsive" moves it on that tier.
  * - Exit: useExit(tier), quicker and never bouncing.
  * - Flat: a solid surface-1 card (no glass, no hairline), and the phone sheet loses its footer rule.
- * - Plain: the page inside one 1px --line-control ring (litt-glass draws it under Plain's tokens), square, no shadow
+ * - Plain: the page inside one 1px --line-control ring (matter-glass draws it under Plain's tokens), square, no shadow
  *   or blur. The scrim is a flat 8% wash of --fg with no blur, the grabber is a 1px line, and the footer keeps its rule.
  * - Overlay: a canvas tint that only fades (instant tier). No blur.
  * - Corners: the panel is rounded-surface; the sheet hugs the right edge, so
- *   only its left corners are rounded. .litt-glass carries the surface radius,
+ *   only its left corners are rounded. .matter-glass carries the surface radius,
  *   so the right corners are reset to square.
  * - Slots: title, description, body (children), footer. Footer buttons are
  *   right-aligned, 12px apart, primary last. The footer is marked
@@ -243,7 +243,7 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, described = true, contentRef, 
           {...drag.panel}
           onPointerDown={drag.onPointerDown}
           className={
-            "litt-glass relative grid max-h-full w-full max-w-[40rem] -mb-6 justify-self-center pb-6 " +
+            "matter-glass relative grid max-h-full w-full max-w-[40rem] -mb-6 justify-self-center pb-6 " +
             "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] rounded-t-surface rounded-b-none " +
             FLAT_PANEL + PLAIN_PANEL + "[--glass-shadow:var(--shadow-modal)] [--sheet-foot:max(var(--space-6),env(safe-area-inset-bottom,0px))] " +
             "focus-visible:outline-none " +
@@ -417,7 +417,7 @@ export function DialogContent({
             >
               <motion.div
                 className={
-                  "litt-glass grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] [--glass-shadow:var(--shadow-modal)] " +
+                  "matter-glass grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] [--glass-shadow:var(--shadow-modal)] " +
                   FLAT_PANEL +
                   PLAIN_PANEL +
                   (sheet

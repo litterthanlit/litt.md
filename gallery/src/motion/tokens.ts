@@ -1,5 +1,5 @@
 /**
- * The locked values, read from the litt.md tokens the page actually uses.
+ * The locked values, read from the Matter UI tokens the page actually uses.
  *
  * tokens.css owns every number. CSS reads them as custom properties and JS
  * springs read the same custom properties here, so the two can never drift.

@@ -1,8 +1,8 @@
 /**
- * ToolConnectors, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): an agent's connected apps and MCP tools
+ * ToolConnectors, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): an agent's connected apps and MCP tools
  * on one white paper, pairing monochrome vector marks (`ToolLogo`) with Flat's over-centre tactile `Switch`.
  *
- * - Ground, then paper, then part: one white paper (.litt-paper, rounded-surface, no outline and nothing cast).
+ * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
  * - Each tool sits beside a 32px monochrome logo in the grey bubble (`bg-block`: the mark in the ink when connected, in
  *   the subtle ink when off) and Flat's real draggable/clickable `Switch` (`align="end"`), which alone says on or off,
  *   so the ink stays for what is happening now (a running call, a current step) when it sits beside the other agent parts.
@@ -22,7 +22,7 @@ export type ToolConnectorItem = {
   logo?: ReactNode;
   /** App or tool name, e.g. "GitHub", "Linear", "Figma". */
   name: string;
-  /** Quiet workspace or scope line under the name, e.g. "litterthanlit/litt.md" or "Read frames". */
+  /** Quiet workspace or scope line under the name, e.g. "litterthanlit/matter-ui" or "Read frames". */
   scope?: string;
   /** Initial connected state when uncontrolled. */
   connected?: boolean;
@@ -71,7 +71,7 @@ export function ToolConnectors({
       <section
         aria-labelledby={titleId}
         data-part="paper"
-        className="litt-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5 in-[.flat-stage]:gap-2 in-[.flat-stage]:p-4"
+        className="matter-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5 in-[.flat-stage]:gap-2 in-[.flat-stage]:p-4"
       >
         <div className="flex min-w-0 items-baseline justify-between gap-3">
           <p id={titleId} className="min-w-0 truncate text-body font-title text-fg">
@@ -96,7 +96,7 @@ export function ToolConnectors({
                       <span
                         aria-hidden="true"
                         className={
-                          "grid size-8 shrink-0 place-items-center rounded-pill transition-colors duration-(--dur-instant) ease-litt " +
+                          "grid size-8 shrink-0 place-items-center rounded-pill transition-colors duration-(--dur-instant) ease-matter " +
                           (on ? "bg-block text-fg" : "bg-block text-fg-subtle")
                         }
                       >

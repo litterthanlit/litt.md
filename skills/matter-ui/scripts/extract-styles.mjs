@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * litt.md: extract-styles
+ * Matter UI: extract-styles
  *
  * Measure a site's real design tokens, or capture a moodboard for visual
  * reading. Used by workflows/audit.md.

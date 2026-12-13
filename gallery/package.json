@@ -1,9 +1,9 @@
 {
-  "name": "litt-md-gallery",
+  "name": "matter-ui-gallery",
   "private": true,
   "version": "0.2.0",
   "type": "module",
-  "description": "litt.md components gallery: every component on the locked v0.5 tokens, documented and installable, and a Playground for tuning motion.",
+  "description": "Matter UI components gallery: every component on the locked v0.5 tokens, documented and installable, and a Playground for tuning motion.",
   "engines": {
     "node": ">=20"
   },
@@ -12,8 +12,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p .",
-    "lint:litt": "node scripts/lint-litt.mjs",
-    "test:lint": "node scripts/lint-litt.mjs --self-test",
+    "lint:matter": "node scripts/lint-matter.mjs",
+    "test:lint": "node scripts/lint-matter.mjs --self-test",
     "lint:collisions": "node scripts/collisions.mjs",
     "test:collisions": "node scripts/collisions.mjs --self-test",
     "sync:tokens": "node scripts/sync-tokens.mjs",
@@ -53,9 +53,9 @@
     "test:invariants": "node scripts/test-invariants.mjs",
     "check:registry": "node scripts/check-registry.mjs",
     "test:ci": "cd .. && node gallery/scripts/ci-plan.mjs --self-test && node gallery/scripts/ci-timings.mjs --self-test && node gallery/scripts/ci-audit.mjs --self-test",
-    "verify:source": "npm run -s typecheck && npm run -s lint:litt && npm run -s test:lint && npm run -s lint:collisions && npm run -s test:collisions && npm run -s test:check && npm run -s test:look && npm run -s test:rules && npm run -s test:agent-headers && npm run -s test:shards && npm run -s test:shards -- --self-test && npm run -s test:invariants && npm run -s test:invariants -- --self-test && npm run -s test:ci",
+    "verify:source": "npm run -s typecheck && npm run -s lint:matter && npm run -s test:lint && npm run -s lint:collisions && npm run -s test:collisions && npm run -s test:check && npm run -s test:look && npm run -s test:rules && npm run -s test:agent-headers && npm run -s test:shards && npm run -s test:shards -- --self-test && npm run -s test:invariants && npm run -s test:invariants -- --self-test && npm run -s test:ci",
     "verify": "npm run -s prebuild && npm run -s check:registry && npm run -s verify:source",
-    "test:check": "node ../skills/litt-md/scripts/litt-check.mjs --self-test"
+    "test:check": "node ../skills/matter-ui/scripts/matter-check.mjs --self-test"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "1.2.21",

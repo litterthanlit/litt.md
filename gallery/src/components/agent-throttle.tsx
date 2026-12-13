@@ -1,5 +1,5 @@
 /**
- * AgentThrottle, a Heat part (proposals/heat.md; taste/litt-principles.md, Heat): a street-racing HUD steering and
+ * AgentThrottle, a Heat part (proposals/heat.md; taste/matter-principles.md, Heat): a street-racing HUD steering and
  * overdrive slab for tuning an agent's reasoning depth, worker parallelism and guardrail stance mid-run.
  *
  * - Framed as a square black slab (`rounded-none border border-line-strong bg-canvas`) banded top and bottom with
@@ -275,7 +275,7 @@ export function AgentThrottle({
                               setSelectedRow(idx);
                               stepRow(idx, -1);
                             }}
-                            className="litt-target relative inline-flex size-6 cursor-pointer items-center justify-center rounded-none border border-line-strong bg-block font-mono text-caption text-fg disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border"
+                            className="matter-target relative inline-flex size-6 cursor-pointer items-center justify-center rounded-none border border-line-strong bg-block font-mono text-caption text-fg disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border"
                           >
                             −
                           </button>
@@ -288,7 +288,7 @@ export function AgentThrottle({
                               setSelectedRow(idx);
                               stepRow(idx, 1);
                             }}
-                            className="litt-target relative inline-flex size-6 cursor-pointer items-center justify-center rounded-none border border-line-strong bg-block font-mono text-caption text-fg disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border"
+                            className="matter-target relative inline-flex size-6 cursor-pointer items-center justify-center rounded-none border border-line-strong bg-block font-mono text-caption text-fg disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border"
                           >
                             +
                           </button>
@@ -314,7 +314,7 @@ export function AgentThrottle({
                           key={d}
                           aria-hidden="true"
                           className={
-                            "h-1.5 flex-1 rounded-none transition-colors duration-(--dur-instant) ease-litt " +
+                            "h-1.5 flex-1 rounded-none transition-colors duration-(--dur-instant) ease-matter " +
                             (lit
                               ? redlineRow && d >= DASHES - 3
                                 ? "bg-danger forced-colors:bg-[Highlight]"

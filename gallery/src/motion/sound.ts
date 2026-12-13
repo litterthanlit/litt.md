@@ -1,5 +1,5 @@
 /**
- * Device's voice (plans/021; litt-principles.md, Device: "Sound answers a key"). A key's click, a switch's clack, a
+ * Device's voice (plans/021; matter-principles.md, Device: "Sound answers a key"). A key's click, a switch's clack, a
  * slider's notch and a code digit's beep, after the components repo's src/lib/sound.ts: synthesized with Web Audio,
  * nothing loaded, quiet and dry, and only in answer to a hand.
  *

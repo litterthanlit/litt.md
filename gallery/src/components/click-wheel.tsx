@@ -60,8 +60,8 @@ export const DEFAULT_WHEEL_ITEMS: ClickWheelItem[] = [
 const DETENT_RAD = (24 * Math.PI) / 180;
 
 const CARDINAL_BTN =
-  "litt-target absolute grid size-9 cursor-pointer place-items-center rounded-pill text-dial-ink/80 select-none " +
-  "transition-[transform,color] duration-(--dur-instant) ease-litt " +
+  "matter-target absolute grid size-9 cursor-pointer place-items-center rounded-pill text-dial-ink/80 select-none " +
+  "transition-[transform,color] duration-(--dur-instant) ease-matter " +
   "hover:text-dial-ink active:scale-90 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
@@ -298,8 +298,8 @@ export function ClickWheel({
             aria-label={centerLabel}
             onClick={pressCenter}
             className={
-              "litt-target relative grid size-12 cursor-pointer place-items-center rounded-pill bg-dial text-dial-ink shadow-(--dial-lift) select-none " +
-              "transition-[transform,box-shadow] duration-(--dur-instant) ease-litt " +
+              "matter-target relative grid size-12 cursor-pointer place-items-center rounded-pill bg-dial text-dial-ink shadow-(--dial-lift) select-none " +
+              "transition-[transform,box-shadow] duration-(--dur-instant) ease-matter " +
               "active:shadow-(--dial-press) active:[transform:translateY(var(--press-depth))] " +
               "aria-pressed:shadow-(--dial-press) aria-pressed:[transform:translateY(var(--press-depth))] " +
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"

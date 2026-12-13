@@ -1,6 +1,6 @@
 /**
  * Lint fixture (not compiled, not shipped): a gallery component with the plain token names that
- * breaks the rules. `node scripts/lint-litt.mjs --self-test` lints it in gallery mode. Every line
+ * breaks the rules. `node scripts/lint-matter.mjs --self-test` lints it in gallery mode. Every line
  * that ends in `// expect: <rule>` must fail exactly that rule, and no other line may fail. A line
  * that ends in `// warn: <rule>` must warn exactly that rule, and no other line may warn.
  */
@@ -8,7 +8,7 @@ import { motion } from "motion/react";
 import { Button } from "@/components/button";
 
 /* Touch targets: a constant that holds its own positioning, and one joined from elsewhere, both pass. */
-const TARGET_ROW = "litt-target relative flex h-control-sm";
+const TARGET_ROW = "matter-target relative flex h-control-sm";
 const POSITION = "relative";
 
 export function ProjectCard({ open }: { open: boolean }) {
@@ -73,7 +73,7 @@ export function ProjectCard({ open }: { open: boolean }) {
         className="inset-shadow-[0_2px_4px_var(--line)]" // expect: shadow
       />
       <div
-        className="transition-all duration-(--dur-instant) ease-litt" // expect: motion
+        className="transition-all duration-(--dur-instant) ease-matter" // expect: motion
       />
       <div
         className="transition-colors duration-300" // expect: motion
@@ -82,7 +82,7 @@ export function ProjectCard({ open }: { open: boolean }) {
         className="transition-colors duration-(--dur-instant) ease-responsive" // expect: motion
       />
       <div
-        className="transition-transform duration-(--dur-responsive) ease-litt" // expect: motion
+        className="transition-transform duration-(--dur-responsive) ease-matter" // expect: motion
       />
       <div
         className="transition-colors duration-(--dur-instant) ease-in" // expect: motion
@@ -121,9 +121,9 @@ export function ProjectCard({ open }: { open: boolean }) {
         style={{ background: "oklch(0.7 0.1 200)" }} // expect: color
       />
       <div className="rounded-surface rounded-t-surface rounded-none rounded-control rounded-pill shadow-float shadow-glow shadow-[0_0_0_1px_var(--line)]" />
-      <div className="transition-[background-color] duration-(--dur-instant) ease-litt font-normal bg-surface-2 text-fg-muted" />
+      <div className="transition-[background-color] duration-(--dur-instant) ease-matter font-normal bg-surface-2 text-fg-muted" />
       <div className="transition-transform duration-(--dur-responsive) ease-responsive" />
-      <div className="transition-transform duration-(--dur-exit-expressive) ease-litt" />
+      <div className="transition-transform duration-(--dur-exit-expressive) ease-matter" />
       <p
         className="uppercase text-caption" // warn: type
       />
@@ -136,26 +136,26 @@ export function ProjectCard({ open }: { open: boolean }) {
       <div
         onMouseEnter={() => undefined} // warn: other
       />
-      {/* Touch targets: a litt-target needs a positioning class in its own class list. */}
-      <a href="#a" className="litt-target inline-flex h-control-sm" /> {/* expect: other */}
+      {/* Touch targets: a matter-target needs a positioning class in its own class list. */}
+      <a href="#a" className="matter-target inline-flex h-control-sm" /> {/* expect: other */}
       <button
         type="button"
         className={
-          "litt-target inline-flex h-control-sm " + // expect: other
+          "matter-target inline-flex h-control-sm " + // expect: other
           "text-small text-fg-muted"
         }
       />
-      <a href="#b" className="litt-target relative inline-flex h-control-sm" />
+      <a href="#b" className="matter-target relative inline-flex h-control-sm" />
       <button
         type="button"
         className={
-          "litt-target inline-flex h-control-sm " +
+          "matter-target inline-flex h-control-sm " +
           "text-small text-fg-muted absolute"
         }
       />
       <a href="#c" className={TARGET_ROW + " justify-between"} />
-      <a href="#d" className={"litt-target " + POSITION} />
-      <a href="#e" className="litt-target sm:relative" /> {/* expect: other */}
+      <a href="#d" className={"matter-target " + POSITION} />
+      <a href="#e" className="matter-target sm:relative" /> {/* expect: other */}
       {/* Flat has no dots: outside a Flat part only what sits behind Flat's variant is judged. */}
       <span className="size-2 rounded-pill bg-success" />
       <span className="before:size-2 before:rounded-pill in-[[data-material=device]]:size-1.5 in-[[data-material=device]]:rounded-pill" />

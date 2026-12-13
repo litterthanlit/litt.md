@@ -6,7 +6,7 @@
  *   node scripts/test-shopify.mjs --endpoint https://your-store.myshopify.com/api/2026-04/graphql.json --token …
  *
  * It transpiles src/components/shopify.tsx as it ships (no React in it, types erased), then:
- *   1. getProducts maps real products into litt's Product: ids, handles, titles, images with a CDN srcSet, options
+ *   1. getProducts maps real products into Matter UI's Product: ids, handles, titles, images with a CDN srcSet, options
  *      with their values, variants whose options name only real options, prices as { amount, currencyCode }, and a
  *      product with no options mapped to none (Shopify's "Default Title").
  *   2. getProduct finds one of them by handle, and a handle that does not exist gives null.
@@ -34,7 +34,7 @@ const token = arg("token");
 const source = fs.readFileSync(path.join(root, "src", "components", "shopify.tsx"), "utf8");
 const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, verbatimModuleSyntax: false } }).outputText;
 if (/from\s+["'](?!\.)/.test(js) || /\bimport\s*\(/.test(js)) throw new Error("shopify.tsx imports something at run time; it must import types only, so it runs anywhere.");
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "litt-shopify-"));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "matter-shopify-"));
 fs.writeFileSync(path.join(dir, "shopify.mjs"), js);
 const shop = await import(pathToFileURL(path.join(dir, "shopify.mjs")).href);
 
@@ -70,7 +70,7 @@ console.log(`  · ${withSwatch.length} option values carry a swatch`);
 const first = products[0];
 const one = await shop.getProduct(sf, first.handle);
 ok(one && one.id === first.id, `getProduct finds ${first.handle}`);
-ok((await shop.getProduct(sf, "no-such-product-litt")) === null, "getProduct gives null for a handle the store does not have");
+ok((await shop.getProduct(sf, "no-such-product-matter")) === null, "getProduct gives null for a handle the store does not have");
 
 /* 3. A collection */
 const handles = await sf.query("{ collections(first: 1) { nodes { handle } } }");

@@ -12,7 +12,7 @@
  *   "Bouncier" top left and "Slower" bottom right, at the caption size in --fg-subtle.
  * - Cap: the Pad's round cap, 20px (--cap, --cap-lift); held, --cap-held and --cap-press and it sinks --press-depth.
  *   Never the accent (R6), never a new size.
- * - Tier: pass tier and litt's limits for it are drawn (rules.ts): beyond the visual-time limit and above the bounce
+ * - Tier: pass tier and Matter UI's limits for it are drawn (rules.ts): beyond the visual-time limit and above the bounce
  *   limit (the world's own cap: Flat's is 0.28, every other world's 0.12) the floor is washed with fg at 5%, so the clear corner is where a spring fits. A short plate names each
  *   limit. Under the readout, one row per rule says Fits or Change (the Tag's success and warning words), as the
  *   Playground's rows do; checks={false} leaves the rows to a panel that lists them itself.
@@ -21,7 +21,7 @@
  * - Preview: a rail under the well with a 12px dot in --fg and a ghost Play button. The dot crosses on the spring
  *   being edited, so you feel what you drew; it plays by itself when a change is committed, and crosses back the next
  *   time, so it never jumps to a start. It is the one place this component moves, and the spring is the person's
- *   own, not a litt tier, because the preview is the point. Reduced motion lands it at once.
+ *   own, not a matter tier, because the preview is the point. Reduced motion lands it at once.
  * - Pointer: a press anywhere moves the cap there and starts a drag; the well captures the pointer, so a drag may
  *   leave it. Values snap to 10ms and 0.01. Double-click goes back to defaultMark. data-no-drag and touch-action
  *   none: the well is the cap's, so the whole well is the target.
@@ -53,7 +53,7 @@ export type SpringEditorProps = {
   help?: ReactNode;
   /** The spring, when you control it: time in seconds and bounce from 0 to 1. Pair it with onValueChange. */
   value?: Spring;
-  /** The spring it starts at when you do not control it. Defaults to litt's expressive spring. */
+  /** The spring it starts at when you do not control it. Defaults to Matter UI's expressive spring. */
   defaultValue?: Spring;
   /** Called with the new spring on every move of the cap, by pointer or key. */
   onValueChange?: (value: Spring) => void;
@@ -63,7 +63,7 @@ export type SpringEditorProps = {
   maxTime?: number;
   /** The most bounce, at the top edge. Defaults to 0.5. */
   maxBounce?: number;
-  /** Checks the spring against one of litt's tiers: draws its limits on the floor and says Fits or Change for each rule under the readout. */
+  /** Checks the spring against one of Matter UI's tiers: draws its limits on the floor and says Fits or Change for each rule under the readout. */
   tier?: SpringTier;
   /** With a tier, lists a Fits or Change row per rule under the readout. On by default; turn it off when the panel around it lists the rules itself, as an Inspector's Rules group does. */
   checks?: boolean;
@@ -123,7 +123,7 @@ const wash = "pointer-events-none absolute bg-[color-mix(in_oklab,var(--fg)_5%,t
 function Preview({ spring, run, disabled }: { spring: Spring; run: number; disabled?: boolean }) {
   const { reduced } = useMotionDial();
   const still = useTransition("instant");
-  const own: Transition = { type: "spring", visualDuration: spring.time, bounce: spring.bounce }; // litt-allow: the preview runs on the spring being edited
+  const own: Transition = { type: "spring", visualDuration: spring.time, bounce: spring.bounce }; // matter-allow: the preview runs on the spring being edited
   return (
     <div aria-hidden="true" className="relative h-3 min-w-0 flex-1">
       <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-line-strong" />

@@ -1,6 +1,6 @@
 /**
  * The overview's mosaic: a tile opens into every demo on its page, dealt out from where the tile sat, and gathers back
- * into it when you close it. After Dennis Dang's s-p.studio (2026-11-04, Nick: "this is what I want littmd to feel
+ * into it when you close it. After Dennis Dang's s-p.studio (2026-11-04, Nick: "this is what I want Matter UI to feel
  * like"), and the Deal prototype Nick picked over Unfold.
  *
  * - The pieces are the page's own stages, live (PreviewContext "mosaic" in kit.tsx). Each piece is a figure that holds
@@ -66,10 +66,10 @@ export function pressTile(tile: HTMLElement) {
     duration: parseFloat(token("--dur-instant")) || 0,
     easing: token("--ease-out"),
     fill: "forwards",
-    id: "litt-press",
+    id: "matter-press",
   });
 }
-export const releaseTile = (tile: HTMLElement) => tile.getAnimations().forEach((a) => a.id === "litt-press" && a.cancel());
+export const releaseTile = (tile: HTMLElement) => tile.getAnimations().forEach((a) => a.id === "matter-press" && a.cancel());
 
 /**
  * Opens a tile's mosaic. One at a time: a second open while one is showing is ignored. The tile presses in first and
@@ -260,7 +260,7 @@ function Layer({ page, tile, returnTo, onClosed }: MosaicProps) {
                 onClick={() => grid.current && arriveFrom(page.id, { each: boxesOf(facesIn(grid.current)) })}
                 className={
                   "flex h-control-sm items-center gap-2 rounded-control px-3 text-small font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
-                  "transition-colors duration-(--dur-instant) ease-litt hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:h-control-md " +
+                  "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:h-control-md " +
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 }
               >

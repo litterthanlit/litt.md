@@ -95,7 +95,7 @@ export const study: PageStudy = {
   parts: [
     { name: "The button", selector: "button" },
     { name: "The row", selector: "button > span" },
-    { name: "The label", selector: "button .litt-trim" },
+    { name: "The label", selector: "button .matter-trim" },
   ],
   states: {
     default: <Button>View work</Button>,

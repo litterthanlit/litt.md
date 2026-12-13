@@ -50,9 +50,9 @@ export const docs: PageDocs = {
 };
 
 const PROJECTS: DitherProject[] = [
-  { id: "wavr", title: "Wavr", line: "Shader code in, motion graphics out.", year: "2026", href: "https://www.litt.design", creature: "butterfly" },
-  { id: "carson", title: "Carson", line: "Learn a layout by wrecking one.", year: "2026", href: "https://www.litt.design", creature: "jellyfish" },
-  { id: "litt-works", title: "litt.works", line: "Prints and long-form pieces.", year: "2024–26", href: "https://www.litt.design", creature: "bloom" },
+  { id: "wavr", title: "Wavr", line: "Shader code in, motion graphics out.", year: "2026", href: "https://matterui.dev", creature: "butterfly" },
+  { id: "carson", title: "Carson", line: "Learn a layout by wrecking one.", year: "2026", href: "https://matterui.dev", creature: "jellyfish" },
+  { id: "matter-works", title: "matter.works", line: "Prints and long-form pieces.", year: "2024–26", href: "https://matterui.dev", creature: "bloom" },
 ];
 
 function ProjectsDemo() {

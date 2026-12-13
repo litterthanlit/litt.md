@@ -1,5 +1,5 @@
 /**
- * Token input, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): a flat square dark field holding sharp
+ * Token input, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a flat square dark field holding sharp
  * square racing tags, each led by a 2px amber bar with a crisp square remove key.
  *
  * - Field: matches InputHeatBody (`rounded-none border border-line-control bg-field`), zero inset shadows; hover steps
@@ -15,7 +15,7 @@ import type { TokenInputBodyProps, TokenSkin } from "@/components/token-input";
 
 const FIELD =
   "relative flex w-full min-w-0 cursor-text rounded-none border border-line-control bg-field font-field font-normal text-field-ink " +
-  "transition-[border-color,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[border-color,background-color] duration-(--dur-instant) ease-matter " +
   "hover:border-fg " +
   "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus " +
   "data-[invalid]:border-danger " +
@@ -36,7 +36,7 @@ const TEXT_SIZE = {
 
 const REMOVE =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-none text-fg-muted " +
-  "transition-[color,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[color,background-color] duration-(--dur-instant) ease-matter " +
   "hover:bg-accent-tint hover:text-accent-text active:bg-surface-3 " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
   "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled disabled:hover:bg-transparent disabled:hover:text-fg-disabled " +

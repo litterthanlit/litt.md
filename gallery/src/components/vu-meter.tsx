@@ -164,7 +164,7 @@ export function VuMeter({ levels, channels = ["L", "R"], label = "Mic check", cl
       role="group"
       aria-label={label}
       aria-describedby={described}
-      className={"litt-paper grid w-full max-w-sm min-w-0 gap-4 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border " + className}
+      className={"matter-paper grid w-full max-w-sm min-w-0 gap-4 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border " + className}
     >
       <div className="flex items-end justify-between gap-4">
         <span aria-hidden="true" className="text-figure-lg leading-none whitespace-nowrap tabular-nums">

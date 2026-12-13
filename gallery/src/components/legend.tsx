@@ -176,7 +176,7 @@ function PressBody({ label, items, lines, className, noteId, note, press, keyDow
             aria-keyshortcuts="Alt+Enter"
             style={flip}
             className={
-              "litt-target relative inline-flex h-control-sm grow items-center gap-2 rounded-[calc(var(--radius-control)-2px)] px-2.5 " +
+              "matter-target relative inline-flex h-control-sm grow items-center gap-2 rounded-[calc(var(--radius-control)-2px)] px-2.5 " +
               "whitespace-nowrap select-none text-small [-webkit-tap-highlight-color:transparent] pointer-coarse:h-control-md forced-colors:border " +
               "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
               (shown ? standing : flush + " forced-colors:border-dashed") +
@@ -194,24 +194,24 @@ function PressBody({ label, items, lines, className, noteId, note, press, keyDow
                   y2={2}
                   strokeWidth={4}
                   strokeDasharray={DASH[hue]}
-                  className={"transition-colors duration-(--dur-instant) ease-litt " + (shown ? LINE[hue] : LINE_TRACK)}
+                  className={"transition-colors duration-(--dur-instant) ease-matter " + (shown ? LINE[hue] : LINE_TRACK)}
                 />
               </svg>
             ) : (
               <span
                 aria-hidden="true"
-                className={"h-1 w-3 shrink-0 rounded-control transition-colors duration-(--dur-instant) ease-litt " + (shown ? MARK[hue] : TRACK)}
+                className={"h-1 w-3 shrink-0 rounded-control transition-colors duration-(--dur-instant) ease-matter " + (shown ? MARK[hue] : TRACK)}
               />
             )}
-            <span className="litt-trim font-title">{item.name}</span>
+            <span className="matter-trim font-title">{item.name}</span>
             {/* The reading and the word Hidden share one slot, sized to the wider, so a press never moves the block. */}
             <span className="grid text-caption font-normal">
               <span aria-hidden="true" className={"col-start-1 row-start-1 text-fg-muted" + (shown ? " invisible" : "")}>
-                <span className="litt-trim">Hidden</span>
+                <span className="matter-trim">Hidden</span>
               </span>
               {item.value !== undefined && (
                 <span className={"col-start-1 row-start-1 justify-self-end tabular-nums text-fg-muted" + (shown ? "" : " invisible")}>
-                  <span className="litt-trim">{item.value}</span>
+                  <span className="matter-trim">{item.value}</span>
                 </span>
               )}
             </span>

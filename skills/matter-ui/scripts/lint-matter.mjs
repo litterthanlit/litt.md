@@ -1,35 +1,35 @@
 #!/usr/bin/env node
 /**
- * litt.md: rule lint. Fails on anything that breaks litt.md's hard rules.
- * It lives in the skill, so host mode can lint any app wherever the skill is installed; litt-check.mjs beside it
- * turns host mode into a score. The gallery runs it through gallery/scripts/lint-litt.mjs (npm run lint:litt).
+ * Matter UI: rule lint. Fails on anything that breaks Matter UI's hard rules.
+ * It lives in the skill, so host mode can lint any app wherever the skill is installed; matter-check.mjs beside it
+ * turns host mode into a score. The gallery runs it through gallery/scripts/lint-matter.mjs (npm run lint:matter).
  * Two modes share one rule set:
  *
  *   gallery (default)  The gallery's own source. Scans src/ except the synced styles and the
  *                      motion engine (src/motion holds the token reader and the rules mirror,
- *                      not UI). Plain token names: rounded-control, bg-surface-1, ease-litt.
- *   host (--host)      A real app that installed litt from the shadcn registry. Names are the
- *                      namespaced ones (rounded-litt-control, bg-litt-surface-1,
- *                      duration-(--litt-dur-instant)), and the app also has Tailwind's whole
- *                      default theme and shadcn's tokens, so the lint also fails what litt
+ *                      not UI). Plain token names: rounded-control, bg-surface-1, ease-matter.
+ *   host (--host)      A real app that installed matter from the shadcn registry. Names are the
+ *                      namespaced ones (rounded-matter-control, bg-matter-surface-1,
+ *                      duration-(--matter-dur-instant)), and the app also has Tailwind's whole
+ *                      default theme and shadcn's tokens, so the lint also fails what matter
  *                      forbids there: rounded-md, shadow-md, text-sm, font-semibold, bg-zinc-900,
  *                      bg-primary, ease-in-out, duration-300, transition-all, animate-pulse...
  *                      Used by the agent test (test-agents.grade.mjs) on the files an agent wrote.
  *
- * Put `litt-allow` on a line (in a comment) to exempt it, with a reason.
+ * Put `matter-allow` on a line (in a comment) to exempt it, with a reason.
  *
  * Checks: weight by role (400 text, 500 titles with font-title, 600 caption labels with font-label;
  * nothing else), the three radii, zero-offset shadows, no `transition-all`,
  * only transform, opacity and color-family fades, duration and ease classes
- * that pair by tier, no literal timings or easings, no raw or quoted colors, and no touch target (litt-target)
+ * that pair by tier, no literal timings or easings, no raw or quoted colors, and no touch target (matter-target)
  * without relative, absolute, fixed or sticky in its class list (rule `other`; test:targets sees the same in a build),
  * and no dot in a Flat part (rule `other`: a 4 to 12px box with rounded-pill as a status dot, bullet or dot tag; see
  * "Flat's dots" below, and KNOWN_DOTS for the ones not taken out yet, which warn).
  *
- *   node lint-litt.mjs [files...]                         gallery mode, text output (needs the litt.md repo)
- *   node lint-litt.mjs --host [--json] [--root DIR] FILE...   host mode (files or folders), anywhere
- *   node lint-litt.mjs --json [files...]                  gallery mode, JSON output
- *   node lint-litt.mjs --self-test                        lint the fixtures in gallery/scripts/lint-fixtures/
+ *   node lint-matter.mjs [files...]                         gallery mode, text output (needs the Matter UI repo)
+ *   node lint-matter.mjs --host [--json] [--root DIR] FILE...   host mode (files or folders), anywhere
+ *   node lint-matter.mjs --json [files...]                  gallery mode, JSON output
+ *   node lint-matter.mjs --self-test                        lint the fixtures in gallery/scripts/lint-fixtures/
  *
  *   --host       Host rules. Needs explicit files (or folders, scanned for .ts .tsx .js .jsx .css).
  *   --json       Print one JSON object and nothing else:
@@ -49,7 +49,7 @@
  * Host mode reads class lists from string literals only (comments and JSX text are skipped, and so
  * are strings that read like sentences), pairs each duration with its ease inside the same class
  * list (a cn(...) call, a className={...} value or a "a" + "b" chain), and understands variants
- * (`data-[state=open]:duration-(--litt-dur-responsive)`). Warnings never fail a run.
+ * (`data-[state=open]:duration-(--matter-dur-responsive)`). Warnings never fail a run.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -57,12 +57,12 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 /* The skill's own folder holds this file, so host mode works wherever the skill is (claude.ai's zip included). Gallery
-   mode and the self-test need the litt.md repo around it, with gallery/ two levels above the skill. */
+   mode and the self-test need the Matter UI repo around it, with gallery/ two levels above the skill. */
 const galleryRoot = path.resolve(here, "../../../gallery");
 const RULES = ["weight", "radius", "shadow", "color", "type", "motion", "other"];
 
 /* The radii worked out from the tokens to keep nested corners concentric (foundations.md, Concentric), the only
-   arbitrary radii allowed. Written in the gallery's names; a host's are the same with --litt-.
+   arbitrary radii allowed. Written in the gallery's names; a host's are the same with --matter-.
    First the rule itself: inner = outer less the inset, a radius token less a step of the spacing scale (or the 2px a
    block sits into a control), such as calc(var(--radius-surface)-4px) for a cover set 4px into a card. */
 const INSETS = [2, 4, 8, 12, 16, 24];
@@ -91,10 +91,10 @@ const CONCENTRIC = [
   "min(var(--radius-control),calc(var(--control-lg)/2))", // it stays concentric with what it holds
   "max(var(--radius-surface),min(var(--radius-control),calc(var(--control-md)/2+4px)))", // a panel holding such rows
   /* A block 4px into a field (a stepper, a token): the field's radius less the inset, but not under the 2px detail
-     while the field has 4: 2px at litt's own radius as before, concentric once the field is rounder. */
+     while the field has 4: 2px at Matter UI's own radius as before, concentric once the field is rounder. */
   "max(calc(var(--radius-control)-4px),min(calc(var(--radius-control)-2px),2px))",
 ];
-const CONCENTRIC_HOST = CONCENTRIC.map((v) => v.replace(/var\(--/g, "var(--litt-"));
+const CONCENTRIC_HOST = CONCENTRIC.map((v) => v.replace(/var\(--/g, "var(--matter-"));
 
 class UsageError extends Error {}
 
@@ -124,11 +124,11 @@ function badShadow(value) {
 
 /* Motion tiers: each duration token pairs with one ease. Exits use the instant ease-out. */
 const TIER_EASE = {
-  instant: "ease-litt",
+  instant: "ease-matter",
   responsive: "ease-responsive",
   expressive: "ease-expressive",
-  "exit-responsive": "ease-litt",
-  "exit-expressive": "ease-litt",
+  "exit-responsive": "ease-matter",
+  "exit-expressive": "ease-matter",
 };
 /* Only these may animate (check.mjs, check 9): movement, and color-family fades at the instant tier. */
 const MOVEMENT = new Set(["transform", "opacity", "translate", "scale", "rotate"]);
@@ -154,7 +154,7 @@ function lintGallery(files, root, full = false) {
     const text = fs.readFileSync(f, "utf8");
     const lines = text.split("\n");
     lines.forEach((line, i) => {
-      if (line.includes("litt-allow")) return;
+      if (line.includes("matter-allow")) return;
       const fail = (rule, message) => fails.push({ file: rel(f), line: i + 1, rule, message });
       const warn = (rule, message) => warns.push({ file: rel(f), line: i + 1, rule, message });
 
@@ -186,9 +186,9 @@ function lintGallery(files, root, full = false) {
       if (/\btransition-all\b|transition:\s*['"]?all\b|transitionProperty:\s*['"]all/.test(line)) fail("motion", "transition-all: name the properties (transform, opacity, color, background-color)");
       if (/\b(duration|delay)-(\d+|\[\d)/.test(line)) fail("motion", "literal duration/delay class: use duration-(--dur-instant) or the motion hooks");
       if (/(?:^|[{,]\s*)(visualDuration|stiffness|damping|mass|bounce|duration|delay|staggerChildren|delayChildren)\s*:\s*[\d.]/.test(line)) fail("motion", "literal motion timing: use useTransition/useExit/useStagger from @/motion");
-      if (/\bease\s*:\s*['"](linear|easeIn|easeInOut|circIn|backIn|backOut|anticipate)['"]/.test(line)) fail("motion", "easing: litt.md uses --ease-out or the spring tokens");
+      if (/\bease\s*:\s*['"](linear|easeIn|easeInOut|circIn|backIn|backOut|anticipate)['"]/.test(line)) fail("motion", "easing: Matter UI uses --ease-out or the spring tokens");
       if (/transition=\{\{/.test(line)) fail("motion", "inline transition object: use useTransition()/useExit() from @/motion");
-      if (/\banimate-(?!spin\b)[\w-]+/.test(line) || /\banimate-spin\b/.test(line)) fail("motion", "looping CSS animation: only the loading spinner may loop (mark it litt-allow)");
+      if (/\banimate-(?!spin\b)[\w-]+/.test(line) || /\banimate-spin\b/.test(line)) fail("motion", "looping CSS animation: only the loading spinner may loop (mark it matter-allow)");
       if (/(bg|text|border|fill|stroke|outline|ring|shadow|from|to|via|accent|caret|decoration)-\[#|color\s*:\s*['"]#|\b(rgb|rgba|hsl|hsla)\(/.test(line)) fail("color", "raw color: use token utilities (bg-surface-1, text-fg-muted, border-line…)");
       /* The class checks read class lists only. Comments and prose captions may name
          the things they forbid ("a short ease-out tween"), so they are skipped. */
@@ -204,7 +204,7 @@ function lintGallery(files, root, full = false) {
             if (!(d in TIER_EASE)) fail("motion", `duration-(--dur-${d}): not a tier (instant, responsive, expressive, exit-responsive, exit-expressive)`);
             else if (!eases.length || eases.some((e) => e !== TIER_EASE[d])) fail("motion", `duration-(--dur-${d}) pairs with ${TIER_EASE[d]}${eases.length ? `, not ${eases.join(" or ")}` : ""}`);
           }
-          for (const e of eases) if (!Object.values(TIER_EASE).includes(e)) fail("motion", `${e}: use ease-litt (instant and exits), ease-responsive or ease-expressive`);
+          for (const e of eases) if (!Object.values(TIER_EASE).includes(e)) fail("motion", `${e}: use ease-matter (instant and exits), ease-responsive or ease-expressive`);
           // Transitions: name transform, opacity or color-family properties; never all, never layout.
           for (const m of classes.matchAll(/(?<![\w-])transition(?:-(\[[^\]]*\]|[\w-]+))?(?![\w[-])/g)) {
             const cls = m[0];
@@ -237,18 +237,18 @@ function lintGallery(files, root, full = false) {
     });
     if (!f.endsWith(".css")) {
       const lines = text.split("\n");
-      for (const line of new Set(unpositionedTargets(text))) if (!lines[line - 1].includes("litt-allow")) fails.push({ file: rel(f), line, rule: "other", message: TARGET_MESSAGE });
+      for (const line of new Set(unpositionedTargets(text))) if (!lines[line - 1].includes("matter-allow")) fails.push({ file: rel(f), line, rule: "other", message: TARGET_MESSAGE });
       for (const k of lintDots(f, text, false, true, (kind, line, message) => (kind === "warn" ? warns : fails).push({ file: rel(f), line, rule: "other", message }))) dotsSeen.add(k);
     }
     if (!f.endsWith(".css")) for (const x of extraAnswers(text)) fails.push({ file: rel(f), line: x, rule: "other", message: "a second data-answer (R13): one answer row per part carries the tint; mark the rest in words" });
-    if (!f.endsWith(".css")) for (const x of fadedText(text)) if (!text.split("\n")[x.line - 1].includes("litt-allow")) fails.push({ file: rel(f), line: x.line, rule: "type", message: x.message });
+    if (!f.endsWith(".css")) for (const x of fadedText(text)) if (!text.split("\n")[x.line - 1].includes("matter-allow")) fails.push({ file: rel(f), line: x.line, rule: "type", message: x.message });
     for (const m of text.matchAll(MOTION_PROPS)) {
       const start = m.index + m[0].length;
       const body = text.slice(start, text.indexOf("}}", start));
       const k = body.match(LAYOUT_KEYS);
       if (k) {
         const line = text.slice(0, m.index).split("\n").length;
-        if (!text.split("\n")[line - 1].includes("litt-allow"))
+        if (!text.split("\n")[line - 1].includes("matter-allow"))
           fails.push({ file: rel(f), line, rule: "motion", message: `motion animates "${k[2]}": only transform (x, y, scale) and opacity move; use layout/layoutId for size changes` });
       }
     }
@@ -264,18 +264,18 @@ function lintGallery(files, root, full = false) {
 
 /* ============================================================================== host mode */
 
-/* Names the `litt` registry item adds to a host's Tailwind theme. */
+/* Names the `matter` registry item adds to a host's Tailwind theme. */
 const HOST_ADVICE = {
-  radius: "use rounded-litt-control (controls, rows, inputs, tags, chips), rounded-litt-surface (cards, dialogs) or rounded-litt-pill (avatars, icon-only buttons)",
-  shadow: "use shadow-litt-float, shadow-litt-modal, shadow-litt-tooltip or shadow-litt-glow",
-  type: "use text-litt-display, -h1..h4, -reading, -body, -small or -caption",
-  color: "use a litt token (bg-litt-surface-1, text-litt-fg-muted, border-litt-line, bg-litt-accent)",
+  radius: "use rounded-matter-control (controls, rows, inputs, tags, chips), rounded-matter-surface (cards, dialogs) or rounded-matter-pill (avatars, icon-only buttons)",
+  shadow: "use shadow-matter-float, shadow-matter-modal, shadow-matter-tooltip or shadow-matter-glow",
+  type: "use text-matter-display, -h1..h4, -reading, -body, -small or -caption",
+  color: "use a matter token (bg-matter-surface-1, text-matter-fg-muted, border-matter-line, bg-matter-accent)",
 };
-const RADIUS_OK = new Set(["litt-control", "litt-surface", "litt-pill", "none"]);
+const RADIUS_OK = new Set(["matter-control", "matter-surface", "matter-pill", "none"]);
 const SIDES = "s|e|t|r|b|l|ss|se|ee|es|tl|tr|br|bl";
 const RADIUS_RE = new RegExp(`^rounded(?:-(${SIDES}))?(?:-(.+))?$`);
 
-/* Tier -> the ease keys that may go with it (out = ease-litt or ease-litt-out). */
+/* Tier -> the ease keys that may go with it (out = ease-matter or ease-matter-out). */
 const HOST_TIER_EASE = {
   instant: ["out"],
   responsive: ["responsive"],
@@ -283,19 +283,19 @@ const HOST_TIER_EASE = {
   "exit-responsive": ["out"],
   "exit-expressive": ["out"],
 };
-const EASE_CLASS = { "ease-litt": "out", "ease-litt-out": "out", "ease-litt-responsive": "responsive", "ease-litt-expressive": "expressive" };
-const EASE_VAR = { "--litt-ease-out": "out", "--litt-ease-responsive": "responsive", "--litt-ease-expressive": "expressive" };
-const EASE_SHOW = { out: "ease-litt", responsive: "ease-litt-responsive", expressive: "ease-litt-expressive" };
-const easeFor = (tier) => HOST_TIER_EASE[tier].map((k) => EASE_SHOW[k]).join(" or ").replace(/^ease-litt$/, "ease-litt (or ease-litt-out)");
+const EASE_CLASS = { "ease-matter": "out", "ease-matter-out": "out", "ease-matter-responsive": "responsive", "ease-matter-expressive": "expressive" };
+const EASE_VAR = { "--matter-ease-out": "out", "--matter-ease-responsive": "responsive", "--matter-ease-expressive": "expressive" };
+const EASE_SHOW = { out: "ease-matter", responsive: "ease-matter-responsive", expressive: "ease-matter-expressive" };
+const easeFor = (tier) => HOST_TIER_EASE[tier].map((k) => EASE_SHOW[k]).join(" or ").replace(/^ease-matter$/, "ease-matter (or ease-matter-out)");
 
-/* Tailwind's default palette and shadcn's semantic tokens: the things a fresh shadcn host offers that litt forbids. */
+/* Tailwind's default palette and shadcn's semantic tokens: the things a fresh shadcn host offers that matter forbids. */
 const PALETTE = "slate|gray|zinc|neutral|stone|mauve|olive|mist|taupe|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";
 const COLOR_PREFIX = "bg|text|border(?:-[xytrblse])?|ring|ring-offset|outline|decoration|divide|fill|stroke|from|via|to|accent|caret|placeholder|shadow|inset-shadow|inset-ring|text-shadow|drop-shadow";
 const ALPHA = "(?:\\/[\\w.\\[\\]%-]+)?";
 const PALETTE_RE = new RegExp(`^(${COLOR_PREFIX})-(?:(?:${PALETTE})-(?:50|[1-9]00|950)|white|black)${ALPHA}$`);
 const SHADCN = "background|foreground|card(?:-foreground)?|popover(?:-foreground)?|primary(?:-foreground)?|secondary(?:-foreground)?|muted(?:-foreground)?|accent(?:-foreground)?|destructive(?:-foreground)?|border|input|ring|chart-[1-5]|sidebar(?:-(?:foreground|primary|primary-foreground|accent|accent-foreground|border|ring))?";
 const SHADCN_RE = new RegExp(`^(${COLOR_PREFIX})-(${SHADCN})${ALPHA}$`);
-const SHADCN_TO_LITT = {
+const SHADCN_TO_MATTER = {
   background: "canvas", foreground: "fg", card: "surface-1", "card-foreground": "fg",
   popover: "surface-1", "popover-foreground": "fg", primary: "accent", "primary-foreground": "accent-fg",
   secondary: "surface-2", "secondary-foreground": "fg", muted: "surface-2", "muted-foreground": "fg-muted",
@@ -303,8 +303,8 @@ const SHADCN_TO_LITT = {
   border: "line", input: "line-control", ring: "focus",
 };
 const SHADCN_VAR_RE = new RegExp(`var\\(--(?:${SHADCN})\\)`, "g");
-/* litt's own names without the namespace: they do not exist in a host, so the class does nothing. */
-const LITT_COLOR = /^litt-(?:canvas|surface-[123]|line(?:-strong|-control)?|fg(?:-muted|-subtle|-disabled)?|accent(?:-hover|-fg|-tint)?|focus|success|warning|danger|data-(?:blue|amber|teal|violet|rose)(?:-text|-tint)?)(?:\/[\w.[\]%-]+)?$/;
+/* Matter UI's own names without the namespace: they do not exist in a host, so the class does nothing. */
+const MATTER_COLOR = /^matter-(?:canvas|surface-[123]|line(?:-strong|-control)?|fg(?:-muted|-subtle|-disabled)?|accent(?:-hover|-fg|-tint)?|focus|success|warning|danger|data-(?:blue|amber|teal|violet|rose)(?:-text|-tint)?)(?:\/[\w.[\]%-]+)?$/;
 const PLAIN_COLOR_RE = /^(bg|text|border(?:-[xytrblse])?|ring|outline|fill|stroke|divide|decoration|caret|from|via|to|placeholder)-(canvas|surface-[123]|line(?:-strong|-control)?|fg(?:-muted|-subtle|-disabled)?|accent-(?:hover|fg|tint)|focus|success|warning|danger|data-(?:blue|amber|teal|violet|rose)(?:-text|-tint)?)(\/[\w.[\]%-]+)?$/;
 const PLAIN_TYPE_RE = /^text-(display|h[1-4]|reading|body|small|caption)(\/[\w.[\]-]+)?$/;
 const PLAIN_SPACE_RE = /^(p[xytrblse]?|m[xytrblse]?|gap(?:-[xy])?|space-[xy]|[hw]|min-[hw]|size|inset(?:-[xy])?|top|bottom|left|right)-(section|gutter|control(?:-(?:sm|md|lg))?|control-pad-(?:sm|md|lg))$/;
@@ -321,18 +321,18 @@ function checkDecl(prop, value) {
   if (!v) return out;
   const bare = stripVars(v);
   if (prop === "font-weight") {
-    if (!/^(?:400|500|600|normal|inherit|initial|unset|revert)$/i.test(v) && !/^var\(/.test(v)) out.push(["weight", `font-weight: ${v}: weight by role (R8), use var(--litt-weight) (400), var(--litt-weight-title) (500) or var(--litt-weight-label) (600)`]);
+    if (!/^(?:400|500|600|normal|inherit|initial|unset|revert)$/i.test(v) && !/^var\(/.test(v)) out.push(["weight", `font-weight: ${v}: weight by role (R8), use var(--matter-weight) (400), var(--matter-weight-title) (500) or var(--matter-weight-label) (600)`]);
   } else if (prop === "font") {
     if (/(?:^|\s)(?:bold|bolder|lighter|[1-37-9]00)(?:\s|$)/i.test(v)) out.push(["weight", `font: ${v}: weight by role (R8), only 400, 500 or 600`]);
   } else if (prop === "font-size") {
-    const use = "use var(--litt-type-body-size) (or display, h1..h4, reading, small, caption)";
+    const use = "use var(--matter-type-body-size) (or display, h1..h4, reading, small, caption)";
     if (/^[-+]?[\d.]/.test(v) && !/^0(?:px|rem|em)?$/.test(v) && !/^100%$/.test(v) && v !== "1em") out.push(["type", `font-size: ${v}: ${use}`]);
-    else if (/^(?:clamp|calc|min|max)\(/.test(v) && !/--litt-/.test(v)) out.push(["type", `font-size: ${v}: ${use}`]);
+    else if (/^(?:clamp|calc|min|max)\(/.test(v) && !/--matter-/.test(v)) out.push(["type", `font-size: ${v}: ${use}`]);
     else if (/^(?:xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|larger|smaller)$/.test(v)) out.push(["type", `font-size: ${v}: ${use}`]);
   } else if (/^border(?:-(?:top|bottom|start|end)-(?:left|right|start|end))?-radius$/.test(prop)) {
-    if (!/--litt-radius-/.test(v)) {
+    if (!/--matter-radius-/.test(v)) {
       const bad = v.split(/[\s/]+/).filter(Boolean).find((p) => !/^(?:0(?:px)?|999\d*(?:px)?|inherit|initial|unset|none)$/.test(p));
-      if (bad) out.push(["radius", `${prop}: ${v}: use var(--litt-radius-control), var(--litt-radius-surface) or var(--litt-radius-pill)`]);
+      if (bad) out.push(["radius", `${prop}: ${v}: use var(--matter-radius-control), var(--matter-radius-surface) or var(--matter-radius-pill)`]);
     }
   } else if (prop === "box-shadow" || prop === "text-shadow") {
     const bad = badShadow(v.replace(/#[0-9a-fA-F]{3,8}\b/g, "").replace(new RegExp(`(?<![\\w-])(?:${NAMED_COLORS})(?![\\w-])`, "gi"), ""));
@@ -343,24 +343,24 @@ function checkDecl(prop, value) {
       if (bad) out.push(["shadow", `drop-shadow "${bad}" (R3): zero-offset glow + ring only`]);
     }
   } else if (/^(?:transition|animation)-(?:duration|delay)$/.test(prop)) {
-    if (!/--litt-/.test(v) && !/^(?:0|0s|0ms|none|inherit|initial|unset)$/.test(v)) out.push(["motion", `${prop}: ${v}: literal timing, use var(--litt-dur-instant) (or --litt-stagger) or the motion hooks`]);
+    if (!/--matter-/.test(v) && !/^(?:0|0s|0ms|none|inherit|initial|unset)$/.test(v)) out.push(["motion", `${prop}: ${v}: literal timing, use var(--matter-dur-instant) (or --matter-stagger) or the motion hooks`]);
   } else if (/^transition(?:-(?:property|timing-function))?$/.test(prop)) {
     if (/(?:^|[\s,])all(?=$|[\s,])/.test(bare)) out.push(["motion", `${prop}: ${v}: transition-all: name the properties (transform, opacity, color, background-color)`]);
     if (/(?:^|[\s,])-?\d*\.?\d+m?s\b/.test(bare) ||
-      /\b(?:ease|ease-in|ease-out|ease-in-out|linear)\b|cubic-bezier\(|steps\(|(?:^|[\s,])linear\(/.test(bare)) out.push(["motion", `${prop}: ${v}: literal timing, use var(--litt-dur-instant) with var(--litt-ease-out) or the motion hooks`]);
-    if (prop === "transition") { // each layer's --litt-dur-* goes with its own --litt-ease-*
+      /\b(?:ease|ease-in|ease-out|ease-in-out|linear)\b|cubic-bezier\(|steps\(|(?:^|[\s,])linear\(/.test(bare)) out.push(["motion", `${prop}: ${v}: literal timing, use var(--matter-dur-instant) with var(--matter-ease-out) or the motion hooks`]);
+    if (prop === "transition") { // each layer's --matter-dur-* goes with its own --matter-ease-*
       for (const layer of splitTop(v)) {
-        const d = /var\(--litt-dur-([\w-]+)\)/.exec(layer), e = /var\(--litt-ease-([\w-]+)\)/.exec(layer);
+        const d = /var\(--matter-dur-([\w-]+)\)/.exec(layer), e = /var\(--matter-ease-([\w-]+)\)/.exec(layer);
         if (!d || !(d[1] in HOST_TIER_EASE)) continue;
         const want = HOST_TIER_EASE[d[1]];
-        if (!e || !want.includes(e[1])) out.push(["motion", `transition: ${layer}: var(--litt-dur-${d[1]}) pairs with var(--litt-ease-${want[0]})${e ? `, not var(--litt-ease-${e[1]})` : ""}`]);
+        if (!e || !want.includes(e[1])) out.push(["motion", `transition: ${layer}: var(--matter-dur-${d[1]}) pairs with var(--matter-ease-${want[0]})${e ? `, not var(--matter-ease-${e[1]})` : ""}`]);
       }
     }
   } else if (/^animation(?:-(?:name|duration|delay|timing-function|iteration-count))?$/.test(prop)) {
     if (/\binfinite\b/.test(bare)) out.push(["motion", `${prop}: ${v}: looping animation (only a loading spinner may loop)`]);
     else if (prop !== "animation-name" && (/(?:^|[\s,])-?\d*\.?\d+m?s\b/.test(bare) || /\b(?:ease|ease-in|ease-out|ease-in-out|linear)\b|cubic-bezier\(/.test(bare))) out.push(["motion", `${prop}: ${v}: literal timing, use the motion hooks`]);
   } else if (/^(?:color|background|background-color|border-color|outline-color|fill|stroke|caret-color|text-decoration-color)$/.test(prop)) {
-    if (NAMED_RE.test(bare)) out.push(["color", `${prop}: ${v}: named color, use var(--litt-fg), var(--litt-surface-1) or another var(--litt-…) token`]);
+    if (NAMED_RE.test(bare)) out.push(["color", `${prop}: ${v}: named color, use var(--matter-fg), var(--matter-surface-1) or another var(--matter-…) token`]);
   }
   return out;
 }
@@ -510,7 +510,7 @@ function scanSource(text, css) {
 
 /* ---------------------------------------------------------------------- touch targets */
 
-/* A touch target (litt-target, tokens.css) grows a control's place for a finger with an absolute ::before, so the
+/* A touch target (matter-target, tokens.css) grows a control's place for a finger with an absolute ::before, so the
    control must be positioned: alone, its ::before grows to the nearest positioned ancestor and takes its neighbours'
    taps (plans/audits/README.md, the tap fault). test:targets sees it in a build; this sees it in the source. A class
    list is a cn(...) call, a className={...} value, a "a" + "b" chain or one string (a constant); the positioning class
@@ -567,27 +567,27 @@ function unpositionedTargets(text) {
     scopes.set(f.scope, s);
     s.dynamic ||= !!f.dynamic || joined(f.lit);
     for (const t of fragTokens(f)) {
-      if (t.base === "litt-target" && !t.variants.length) s.targets.push(t.line);
+      if (t.base === "matter-target" && !t.variants.length) s.targets.push(t.line);
       if (POSITIONED.has(t.base) && t.variants.every((v) => POSITION_VARIANTS.has(v))) s.positioned = true;
     }
   }
   return [...scopes.values()].filter((s) => s.targets.length && !s.positioned && !s.dynamic).flatMap((s) => s.targets);
 }
-const TARGET_MESSAGE = "litt-target with no relative, absolute, fixed or sticky in its class list: its ::before grows to the nearest positioned ancestor and takes its neighbours' taps; write litt-target relative";
+const TARGET_MESSAGE = "matter-target with no relative, absolute, fixed or sticky in its class list: its ::before grows to the nearest positioned ancestor and takes its neighbours' taps; write matter-target relative";
 
 /* ---------------------------------------------------------------------- Flat's dots */
 
-/* Flat has no dots (litt-principles.md, Flat, the page): no status dot, bullet, dot tag or dot matrix; status is a
+/* Flat has no dots (matter-principles.md, Flat, the page): no status dot, bullet, dot tag or dot matrix; status is a
    word. A dot is a small round box: one class list that gives it a size of 4 to 12px (size-1 to size-3, size-[4px] to
    size-[12px], or an h- and a w- in that range written in one string) and rounded-pill (rounded-full,
-   rounded-litt-pill) under the same variants, a ::before or ::after included. Bars (h-2 w-full) and tracks have a
+   rounded-matter-pill) under the same variants, a ::before or ::after included. Bars (h-2 w-full) and tracks have a
    long side and pass. A radio's or a checkbox's checked mark sits inside its box, not beside text, so a list that keys
    a variant on the checked state passes. It is judged in a Flat part (a body in worlds/flat/, installed as
    <part>.flat.tsx; a part whose page says worlds: ["flat"]; in host mode, a file the registry stamped
-   @litt/flat-<part>), and in any file behind Flat's variant, in-[[data-material=flat]]:. */
+   @matter/flat-<part>), and in any file behind Flat's variant, in-[[data-material=flat]]:. */
 const DOT_STEPS = new Set(["1", "1.5", "2", "2.5", "3"]);
 const dotLength = (v) => DOT_STEPS.has(v) || (/^\[(\d+(?:\.\d+)?)px\]$/.test(v) && Number(v.slice(1, -3)) >= 4 && Number(v.slice(1, -3)) <= 12);
-const ROUND = new Set(["rounded-full", "rounded-pill", "rounded-litt-pill"]);
+const ROUND = new Set(["rounded-full", "rounded-pill", "rounded-matter-pill"]);
 const CHECKED = /(?:^|-)checked$|^(?:(?:group|peer)-)?(?:data|aria)-\[(?:state=)?checked(?:=true)?\]$/;
 const FLAT_VARIANT = "in-[[data-material=flat]]";
 /** The lines of the dots in a file: every one when the file is a Flat part, else those behind Flat's variant. */
@@ -642,7 +642,7 @@ function flatPartOf(file, text, host) {
   const base = path.basename(file);
   let m;
   if ((m = /^([\w-]+)\.flat\.tsx$/.exec(base))) return `flat/${m[1]}`;
-  if (host) return /^(?:"use client";\n)?\/\/ @litt\/flat-/.test(text) ? base.replace(/\.[jt]sx?$/, "") : null;
+  if (host) return /^(?:"use client";\n)?\/\/ @matter\/flat-/.test(text) ? base.replace(/\.[jt]sx?$/, "") : null;
   if ((m = /[\\/]worlds[\\/]flat[\\/]([\w-]+)\.tsx$/.exec(file))) return `flat/${m[1]}`;
   if ((m = /[\\/]src[\\/]components[\\/]([\w-]+)\.tsx$/.exec(file)) && flatOnlyParts().has(m[1])) return m[1];
   return null;
@@ -665,7 +665,7 @@ function lintDots(file, text, host, shipped, push) {
   const key = part ?? path.basename(file).replace(/\.[jt]sx?$/, "");
   const excused = new Set();
   for (const line of dotMarks(text, !!part)) {
-    if (lines[line - 1]?.includes("litt-allow") || SERIES_KEYS[key]) continue;
+    if (lines[line - 1]?.includes("matter-allow") || SERIES_KEYS[key]) continue;
     if (shipped && KNOWN_DOTS[key]) { excused.add(key); push("warn", line, `${DOT_MESSAGE} (known: ${KNOWN_DOTS[key]})`); }
     else push("fail", line, DOT_MESSAGE);
   }
@@ -716,13 +716,13 @@ function checkTokens(frags, codeLines, add) {
   for (const sc of scopes.values()) {
     for (const d of sc.durs) {
       if (!(d.tier in HOST_TIER_EASE)) {
-        add("fail", d.t.line, "motion", `duration-(--litt-dur-${d.tier}): not a tier (instant, responsive, expressive, exit-responsive, exit-expressive)`);
+        add("fail", d.t.line, "motion", `duration-(--matter-dur-${d.tier}): not a tier (instant, responsive, expressive, exit-responsive, exit-expressive)`);
         continue;
       }
       const allowed = HOST_TIER_EASE[d.tier];
       const here = sc.eases.filter((e) => e.t.frag === d.t.frag && e.t.prefix === d.t.prefix);
       const pool = here.length ? here : sc.eases.filter((e) => subset(e.t.vset, d.t.vset));
-      const pairs = `duration-(--litt-dur-${d.tier}) pairs with ${easeFor(d.tier)}`;
+      const pairs = `duration-(--matter-dur-${d.tier}) pairs with ${easeFor(d.tier)}`;
       if (!pool.length) { if (!sc.dynamic) add("fail", d.t.line, "motion", `${pairs}; it has no ease`); }
       else if (here.length ? here.some((e) => !allowed.includes(e.key)) : !pool.some((e) => allowed.includes(e.key))) {
         add("fail", d.t.line, "motion", `${pairs}, not ${[...new Set(pool.filter((e) => !allowed.includes(e.key)).map((e) => e.t.base))].join(" or ")}`);
@@ -731,11 +731,11 @@ function checkTokens(frags, codeLines, add) {
     for (const tr of sc.trans) {
       if (tr.fade) {
         for (const d of sc.durs) {
-          if (d.t.frag === tr.t.frag && d.tier !== "instant") add("fail", d.t.line, "motion", `color fades run at --litt-dur-instant only, not --litt-dur-${d.tier}`);
+          if (d.t.frag === tr.t.frag && d.tier !== "instant") add("fail", d.t.line, "motion", `color fades run at --matter-dur-instant only, not --matter-dur-${d.tier}`);
         }
       }
       if (!sc.timed && !sc.dynamic) { // any duration or ease in the class list counts (a wrong one fails on its own); Radix lists give each data-state its own
-        add("fail", tr.t.line, "motion", `${tr.t.base}: no duration-(--litt-dur-instant) ease-litt next to it, so it runs on Tailwind's 150ms default, off the motion tiers`);
+        add("fail", tr.t.line, "motion", `${tr.t.base}: no duration-(--matter-dur-instant) ease-matter next to it, so it runs on Tailwind's 150ms default, off the motion tiers`);
       }
     }
   }
@@ -746,17 +746,17 @@ function checkToken(t, scope, add, isClassContext) {
   let m;
 
   // weight
-  if (/^font-(thin|extralight|light|medium|semibold|bold|extrabold|black)$/.test(b)) add("weight", `${b}: weight by role (R8), use font-normal (text), font-litt-title (titles, buttons, tabs) or font-litt-label (12px labels)`);
-  else if ((m = /^font-\[(\d+)\]$/.exec(b)) && m[1] !== "400") add("weight", `${b}: weight by role (R8), use font-litt-title (500) or font-litt-label (600)`);
-  else if ((m = /^font-(title|label)$/.exec(b))) add("weight", `${b}: not a utility in this host, the litt name is font-litt-${m[1]}`);
+  if (/^font-(thin|extralight|light|medium|semibold|bold|extrabold|black)$/.test(b)) add("weight", `${b}: weight by role (R8), use font-normal (text), font-matter-title (titles, buttons, tabs) or font-matter-label (12px labels)`);
+  else if ((m = /^font-\[(\d+)\]$/.exec(b)) && m[1] !== "400") add("weight", `${b}: weight by role (R8), use font-matter-title (500) or font-matter-label (600)`);
+  else if ((m = /^font-(title|label)$/.exec(b))) add("weight", `${b}: not a utility in this host, the matter name is font-matter-${m[1]}`);
 
   // radius
   if ((m = RADIUS_RE.exec(b))) {
     const rest = m[2];
-    const device = deviceRadius(b, "litt-") && (deviceFile(hostFile) || t.variants.includes("in-[[data-material=device]]"));
-    const ok = rest !== undefined && (device || RADIUS_OK.has(rest) || rest === "[inherit]" || CONCENTRIC_HOST.some((c) => rest === `[${c}]`) || concentricInset(rest.replace(/^\[(.*)\]$/, "$1"), "litt-") || objectRadius(rest.replace(/^\[(.*)\]$/, "$1"), "litt-") || /^\[var\(--litt-radius-(?:control|surface|pill)\)\]$/.test(rest) || /^\(--litt-radius-(?:control|surface|pill)\)$/.test(rest));
+    const device = deviceRadius(b, "matter-") && (deviceFile(hostFile) || t.variants.includes("in-[[data-material=device]]"));
+    const ok = rest !== undefined && (device || RADIUS_OK.has(rest) || rest === "[inherit]" || CONCENTRIC_HOST.some((c) => rest === `[${c}]`) || concentricInset(rest.replace(/^\[(.*)\]$/, "$1"), "matter-") || objectRadius(rest.replace(/^\[(.*)\]$/, "$1"), "matter-") || /^\[var\(--matter-radius-(?:control|surface|pill)\)\]$/.test(rest) || /^\(--matter-radius-(?:control|surface|pill)\)$/.test(rest));
     if (!ok && (rest !== undefined || isClassContext())) {
-      add("radius", `${b}: ${HOST_ADVICE.radius}${rest === "full" ? ". rounded-full is rounded-litt-pill" : ""}`);
+      add("radius", `${b}: ${HOST_ADVICE.radius}${rest === "full" ? ". rounded-full is rounded-matter-pill" : ""}`);
     }
   }
 
@@ -764,7 +764,7 @@ function checkToken(t, scope, add, isClassContext) {
   if ((b === "shadow" || b === "drop-shadow") && isClassContext()) add("shadow", `${b}: Tailwind's default shadow is offset (R3), ${HOST_ADVICE.shadow}`);
   else if ((m = /^shadow-(.+)$/.exec(b))) {
     const v = m[1];
-    if (/^litt-(?:glow|float|modal|tooltip)$/.test(v) || LITT_COLOR.test(v) || v === "none" || v.startsWith("(")) { /* ok */ }
+    if (/^matter-(?:glow|float|modal|tooltip)$/.test(v) || MATTER_COLOR.test(v) || v === "none" || v.startsWith("(")) { /* ok */ }
     else if (v.startsWith("[")) {
       const inner = v.slice(1, -1);
       if (!/^(?:#|color:|rgb|hsl|oklch)/.test(inner)) { const bad = badShadow(inner); if (bad) add("shadow", `offset shadow "${bad}" (R3): zero-offset glow + ring only`); }
@@ -775,10 +775,10 @@ function checkToken(t, scope, add, isClassContext) {
     if (v.startsWith("[")) {
       const bad = badShadow(v.slice(1, -1).split(",").map((l) => "inset " + l).join(","));
       if (bad) add("shadow", `inset layer "${bad}" (R3): only the top highlight (0 1px 0) or a hairline (0 0 0 1px)`);
-    } else if (/^(?:2xs|xs|sm)$/.test(v)) add("shadow", `${b}: use inset-shadow-litt-highlight`);
+    } else if (/^(?:2xs|xs|sm)$/.test(v)) add("shadow", `${b}: use inset-shadow-matter-highlight`);
   } else if ((m = /^(drop-shadow|text-shadow)-(.+)$/.exec(b))) {
     const v = m[2];
-    if (v === "none" || v.startsWith("litt-") || v.startsWith("(")) { /* ok */ }
+    if (v === "none" || v.startsWith("matter-") || v.startsWith("(")) { /* ok */ }
     else if (v.startsWith("[")) { const bad = badShadow(v.slice(1, -1)); if (bad) add("shadow", `offset shadow "${bad}" (R3): zero-offset glow + ring only`); }
     else if (/^(?:2xs|xs|sm|md|lg|xl|2xl)$/.test(v)) add("shadow", `${b}: ${m[1]} is an offset shadow (R3), ${HOST_ADVICE.shadow}`);
   }
@@ -789,37 +789,37 @@ function checkToken(t, scope, add, isClassContext) {
     const [, pre, tok] = m;
     const suffix = (/\/[\w.[\]%-]+$/.exec(b) ?? [""])[0];
     let use;
-    if (tok === "accent") use = pre === "bg" ? "bg-litt-surface-2 (a hover fill) or bg-litt-accent (the one accent fill)" : pre === "text" ? "text-litt-accent-text" : `${pre}-litt-accent`;
-    else if (tok === "ring") use = "outline-litt-focus";
-    else if (tok.startsWith("chart-")) use = `${pre}-litt-accent`;
-    else if (tok.startsWith("sidebar")) use = `${pre}-litt-surface-1`;
-    else use = `${pre}-litt-${SHADCN_TO_LITT[tok]}${suffix}`;
-    add("color", `${b}: shadcn's ${tok} token has no place in litt UI, use ${use}`);
-  } else if ((m = PLAIN_COLOR_RE.exec(b))) add("color", `${b}: not a utility in this host, the litt name is ${m[1]}-litt-${m[2]}${m[3] ?? ""}`);
+    if (tok === "accent") use = pre === "bg" ? "bg-matter-surface-2 (a hover fill) or bg-matter-accent (the one accent fill)" : pre === "text" ? "text-matter-accent-text" : `${pre}-matter-accent`;
+    else if (tok === "ring") use = "outline-matter-focus";
+    else if (tok.startsWith("chart-")) use = `${pre}-matter-accent`;
+    else if (tok.startsWith("sidebar")) use = `${pre}-matter-surface-1`;
+    else use = `${pre}-matter-${SHADCN_TO_MATTER[tok]}${suffix}`;
+    add("color", `${b}: shadcn's ${tok} token has no place in matter UI, use ${use}`);
+  } else if ((m = PLAIN_COLOR_RE.exec(b))) add("color", `${b}: not a utility in this host, the matter name is ${m[1]}-matter-${m[2]}${m[3] ?? ""}`);
 
   if (new RegExp(`^(?:${COLOR_PREFIX})-\\[(?:${NAMED_COLORS})\\]$`).test(b)) add("color", `${b}: named color, ${HOST_ADVICE.color}`);
-  // The accent is a fill. As text it can fall under 4.5:1 in dark, so text takes --litt-accent-text.
-  if (/^(?:text|decoration)-litt-accent(?:\/[\w.[\]%-]+)?$/.test(b)) add("color", `${b}: the accent is a fill; accent text and links use text-litt-accent-text`);
+  // The accent is a fill. As text it can fall under 4.5:1 in dark, so text takes --matter-accent-text.
+  if (/^(?:text|decoration)-matter-accent(?:\/[\w.[\]%-]+)?$/.test(b)) add("color", `${b}: the accent is a fill; accent text and links use text-matter-accent-text`);
   // A data hue's mark tone reaches 3:1, not 4.5:1, and its tint is a fill. Text in a hue takes its -text tone (R7).
-  if ((m = /^(?:text|decoration)-litt-data-(blue|amber|teal|violet|rose)(-tint)?(?:\/[\w.[\]%-]+)?$/.exec(b))) add("color", `${b}: a data hue's ${m[2] ? "tint is a fill" : "mark tone is for marks"}; text in a hue uses text-litt-data-${m[1]}-text (R7)`);
+  if ((m = /^(?:text|decoration)-matter-data-(blue|amber|teal|violet|rose)(-tint)?(?:\/[\w.[\]%-]+)?$/.exec(b))) add("color", `${b}: a data hue's ${m[2] ? "tint is a fill" : "mark tone is for marks"}; text in a hue uses text-matter-data-${m[1]}-text (R7)`);
 
   // type
   if (/^text-(?:xs|sm|base|lg|xl|[2-9]xl)(?:\/[\w.[\]-]+)?$/.test(b)) add("type", `${b}: Tailwind's text sizes are off-system, ${HOST_ADVICE.type}`);
-  else if (/^text-\[(?:length:)?-?[\d.]+[a-z%]*\]$/.test(b) || (/^text-\[(?:length:)?(?:clamp|calc|min|max)\(/.test(b) && !/--litt-/.test(b))) add("type", `${b}: arbitrary text size, ${HOST_ADVICE.type}`);
-  else if (PLAIN_TYPE_RE.test(b)) add("type", `${b}: not a utility in this host, the litt name is text-litt-${b.slice(5)}`);
-  if ((m = PLAIN_SPACE_RE.exec(b))) add("other", `${b}: not a utility in this host, the litt name is ${m[1]}-litt-${m[2]}`);
-  else if (PLAIN_CONTAINER_RE.test(b)) add("other", `${b}: not a utility in this host, the litt name is max-w-litt-${b.slice(6)}`);
+  else if (/^text-\[(?:length:)?-?[\d.]+[a-z%]*\]$/.test(b) || (/^text-\[(?:length:)?(?:clamp|calc|min|max)\(/.test(b) && !/--matter-/.test(b))) add("type", `${b}: arbitrary text size, ${HOST_ADVICE.type}`);
+  else if (PLAIN_TYPE_RE.test(b)) add("type", `${b}: not a utility in this host, the matter name is text-matter-${b.slice(5)}`);
+  if ((m = PLAIN_SPACE_RE.exec(b))) add("other", `${b}: not a utility in this host, the matter name is ${m[1]}-matter-${m[2]}`);
+  else if (PLAIN_CONTAINER_RE.test(b)) add("other", `${b}: not a utility in this host, the matter name is max-w-matter-${b.slice(6)}`);
   if (b === "uppercase") add("type", "uppercase: sentence case everywhere (Q1 is open)", "warn");
-  if (/^tracking-/.test(b)) add("type", "tracking class: tracking comes with the text-litt-* tokens", "warn");
+  if (/^tracking-/.test(b)) add("type", "tracking class: tracking comes with the text-matter-* tokens", "warn");
 
   // motion
   if (/^(?:duration|delay|ease)-/.test(b)) scope.timed = true;
-  if ((m = /^duration-(?:\((--litt-dur-[\w-]+)\)|\[var\((--litt-dur-[\w-]+)\)\])$/.exec(b))) scope.durs.push({ t, tier: (m[1] ?? m[2]).slice("--litt-dur-".length) });
-  else if (/^(?:duration|delay)-(?:\d|\[\d)/.test(b)) add("motion", `${b}: literal ${b.split("-")[0]}, use duration-(--litt-dur-instant) or the motion hooks`);
+  if ((m = /^duration-(?:\((--matter-dur-[\w-]+)\)|\[var\((--matter-dur-[\w-]+)\)\])$/.exec(b))) scope.durs.push({ t, tier: (m[1] ?? m[2]).slice("--matter-dur-".length) });
+  else if (/^(?:duration|delay)-(?:\d|\[\d)/.test(b)) add("motion", `${b}: literal ${b.split("-")[0]}, use duration-(--matter-dur-instant) or the motion hooks`);
   if (/^ease-/.test(b)) {
-    const key = EASE_CLASS[b] ?? ((m = /^ease-(?:\((--litt-ease-[\w-]+)\)|\[var\((--litt-ease-[\w-]+)\)\])$/.exec(b)) ? EASE_VAR[m[1] ?? m[2]] : undefined);
+    const key = EASE_CLASS[b] ?? ((m = /^ease-(?:\((--matter-ease-[\w-]+)\)|\[var\((--matter-ease-[\w-]+)\)\])$/.exec(b)) ? EASE_VAR[m[1] ?? m[2]] : undefined);
     if (key) scope.eases.push({ t, key });
-    else add("motion", `${b}: use ease-litt (instant and exits), ease-litt-responsive or ease-litt-expressive`);
+    else add("motion", `${b}: use ease-matter (instant and exits), ease-matter-responsive or ease-matter-expressive`);
   }
   if ((m = /^transition(?:-(.+))?$/.exec(b))) {
     const arg = m[1];
@@ -835,8 +835,8 @@ function checkToken(t, scope, add, isClassContext) {
       else scope.trans.push({ t, fade: props.some((x) => FADES.has(x)) });
     } else add("motion", `${b}: name the properties with transition-colors, transition-opacity, transition-transform or transition-[...] (transform, opacity, color family only)`);
   }
-  if ((m = /^animate-(.+)$/.exec(b)) && m[1] !== "spin") add("motion", `${b}: CSS animations loop or run on their own timings. Use the motion hooks from lib/litt/motion (only animate-spin, a loading spinner, may loop)`);
-  if (/^(?:fade|zoom|slide|spin)-(?:in|out)(?:-|$)/.test(b)) add("motion", `${b}: tw-animate-css entrance classes run on their own timings. Use the motion hooks from lib/litt/motion`);
+  if ((m = /^animate-(.+)$/.exec(b)) && m[1] !== "spin") add("motion", `${b}: CSS animations loop or run on their own timings. Use the motion hooks from lib/matter/motion (only animate-spin, a loading spinner, may loop)`);
+  if (/^(?:fade|zoom|slide|spin)-(?:in|out)(?:-|$)/.test(b)) add("motion", `${b}: tw-animate-css entrance classes run on their own timings. Use the motion hooks from lib/matter/motion`);
 
   // arbitrary properties: [border-radius:8px], [box-shadow:0_4px_8px_red]
   if ((m = /^\[([a-z-]+):(.+)\]$/.exec(b))) {
@@ -844,7 +844,7 @@ function checkToken(t, scope, add, isClassContext) {
   }
 
   // warnings
-  if (/^backdrop-blur(?:-|$)/.test(b)) add("other", `${b}: litt-glass is the one glass recipe, and only for floating surfaces`, "warn");
+  if (/^backdrop-blur(?:-|$)/.test(b)) add("other", `${b}: matter-glass is the one glass recipe, and only for floating surfaces`, "warn");
   if (b === "bg-clip-text") add("other", "bg-clip-text: no gradient text", "warn");
 }
 
@@ -866,7 +866,7 @@ function lintHostFile(file, text, rel) {
   const codeLines = sc.code.split("\n");
   const seen = new Set();
   const add = (kind, line, rule, message) => {
-    if (rawLines[line - 1]?.includes("litt-allow")) return;
+    if (rawLines[line - 1]?.includes("matter-allow")) return;
     const key = `${kind}|${line}|${rule}|${message}`;
     if (seen.has(key)) return;
     seen.add(key);
@@ -882,7 +882,7 @@ function lintHostFile(file, text, rel) {
   } else {
     checkTokens(sc.frags, codeLines, add);
     for (const line of unpositionedTargets(text)) add("fail", line, "other", TARGET_MESSAGE);
-    lintDots(file, text, true, /^(?:"use client";\n)?\/\/ @litt\//.test(text), (kind, line, message) => add(kind, line, "other", message));
+    lintDots(file, text, true, /^(?:"use client";\n)?\/\/ @matter\//.test(text), (kind, line, message) => add(kind, line, "other", message));
   }
 
   // line patterns: colors, declarations, motion values
@@ -905,13 +905,13 @@ function lintHostFile(file, text, rel) {
     const fail = (rule, message) => add("fail", ln, rule, message);
     const warn = (rule, message) => add("warn", ln, rule, message);
 
-    // raw colors: hex anywhere, and the color functions the litt tokens replace
+    // raw colors: hex anywhere, and the color functions the matter tokens replace
     if (/(bg|text|border|fill|stroke|outline|ring|shadow|from|to|via|accent|caret|decoration)-\[#|color\s*:\s*['"]#/.test(line) ||
       /(['"`])#[0-9a-fA-F]{3,8}\1/.test(line) || /(?<![&\w])#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?(?![0-9a-zA-Z-])/.test(line) || (css && /:\s*[^;{}]*#[0-9a-fA-F]{3,8}\b/.test(line))) {
-      fail("color", `hex color: ${HOST_ADVICE.color}, or var(--litt-…); colors live in the litt style`);
+      fail("color", `hex color: ${HOST_ADVICE.color}, or var(--matter-…); colors live in the matter style`);
     }
-    if (/\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\(/.test(line)) fail("color", `raw color function: ${HOST_ADVICE.color}, or color-mix(in oklab, var(--litt-fg) 12%, transparent)`);
-    for (const m of line.matchAll(SHADCN_VAR_RE)) fail("color", `${m[0]}: shadcn token, use var(--litt-${SHADCN_TO_LITT[m[0].slice(6, -1)] ?? "surface-1"})`);
+    if (/\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\(/.test(line)) fail("color", `raw color function: ${HOST_ADVICE.color}, or color-mix(in oklab, var(--matter-fg) 12%, transparent)`);
+    for (const m of line.matchAll(SHADCN_VAR_RE)) fail("color", `${m[0]}: shadcn token, use var(--matter-${SHADCN_TO_MATTER[m[0].slice(6, -1)] ?? "surface-1"})`);
     for (const m of line.matchAll(new RegExp(`\\b(?:fill|stroke|stopColor|floodColor)=(['"])(?:${NAMED_COLORS})\\1`, "gi"))) fail("color", `${m[0]}: named color, ${HOST_ADVICE.color} or currentColor`);
 
     // declarations: CSS files, CSS-in-strings, style objects
@@ -925,20 +925,20 @@ function lintHostFile(file, text, rel) {
 
     // motion values
     const inline = /transition=\{\{/.test(line); // its own message covers a duration or ease written on the same line
-    if (inline) fail("motion", "inline transition object: use useTransition()/useExit() from lib/litt/motion");
-    if (!inline && LITERAL_SURE.test(line)) fail("motion", "literal motion timing: use useTransition/useExit/useStagger from lib/litt/motion");
+    if (inline) fail("motion", "inline transition object: use useTransition()/useExit() from lib/matter/motion");
+    if (!inline && LITERAL_SURE.test(line)) fail("motion", "literal motion timing: use useTransition/useExit/useStagger from lib/matter/motion");
     else if (!inline && LITERAL_MAYBE.test(line)) {
       const lineStart = sc.lineStarts[i];
       const m = LITERAL_MAYBE.exec(line);
-      if (motionContext(lineStart + m.index + m[0].indexOf(m[1]))) fail("motion", "literal motion timing: use useTransition/useExit/useStagger from lib/litt/motion");
+      if (motionContext(lineStart + m.index + m[0].indexOf(m[1]))) fail("motion", "literal motion timing: use useTransition/useExit/useStagger from lib/matter/motion");
     }
-    if (!inline && /(?:^[ \t]*|[{,]\s*)ease\s*:\s*(?:['"[]|\b(?:easeIn|easeOut|easeInOut|circIn|circOut|circInOut|backIn|backOut|backInOut|anticipate|linear|cubicBezier)\b)/.test(line)) fail("motion", "literal easing: use useTransition/useExit from lib/litt/motion");
-    if (/(?:^[ \t]*|[{,]\s*)type\s*:\s*['"](?:spring|tween|inertia|keyframes)['"]/.test(line)) fail("motion", "literal transition type: use useTransition()/useExit() from lib/litt/motion");
+    if (!inline && /(?:^[ \t]*|[{,]\s*)ease\s*:\s*(?:['"[]|\b(?:easeIn|easeOut|easeInOut|circIn|circOut|circInOut|backIn|backOut|backInOut|anticipate|linear|cubicBezier)\b)/.test(line)) fail("motion", "literal easing: use useTransition/useExit from lib/matter/motion");
+    if (/(?:^[ \t]*|[{,]\s*)type\s*:\s*['"](?:spring|tween|inertia|keyframes)['"]/.test(line)) fail("motion", "literal transition type: use useTransition()/useExit() from lib/matter/motion");
     if (/(?:^[ \t]*|[{,]\s*)repeat\s*:\s*Infinity\b/.test(line)) fail("motion", "looping animation: only a loading spinner may loop");
 
     // warnings
     if (/(?:textTransform\s*:\s*['"]uppercase['"]|text-transform\s*:\s*uppercase)/.test(line)) warn("type", "uppercase: sentence case everywhere (Q1 is open)");
-    if (/<(?:b|strong)(?=[\s>])(?![^>]*\bfont-(?:normal|litt-title)\b)/.test(line)) warn("weight", "<b>/<strong> render at the title weight (500) only through base-styles, otherwise bold (700): add font-litt-title, or font-normal");
+    if (/<(?:b|strong)(?=[\s>])(?![^>]*\bfont-(?:normal|matter-title)\b)/.test(line)) warn("weight", "<b>/<strong> render at the title weight (500) only through base-styles, otherwise bold (700): add font-matter-title, or font-normal");
     if (/\bonMouse(Enter|Over)\b/.test(line)) warn("other", "onMouseEnter: make sure touch and keyboard users get the same thing");
   });
 
@@ -1004,13 +1004,13 @@ function collectFiles(o) {
       if (!fs.existsSync(p)) throw new UsageError(`no such file: ${a}`);
       if (fs.statSync(p).isDirectory()) {
         const skip = (full, name) => ["node_modules", ".next", ".git", "dist", "build"].includes(name) ||
-          full.endsWith(`${path.sep}components${path.sep}litt`) || full.endsWith(`${path.sep}lib${path.sep}litt`);
+          full.endsWith(`${path.sep}components${path.sep}matter`) || full.endsWith(`${path.sep}lib${path.sep}matter`);
         out.push(...walk(p, HOST_FILE, skip));
       } else out.push(p);
     }
     return [...new Set(out)];
   }
-  if (!fs.existsSync(galleryRoot)) throw new UsageError("gallery mode needs the litt.md repo around the skill; to lint an app, use --host");
+  if (!fs.existsSync(galleryRoot)) throw new UsageError("gallery mode needs the Matter UI repo around the skill; to lint an app, use --host");
   for (const a of o.files) if (!fs.existsSync(path.resolve(a))) throw new UsageError(`no such file: ${a}`);
   return (o.files.length ? o.files.map((a) => path.resolve(a)) : walk(path.join(galleryRoot, "src"), GALLERY_FILE))
     .filter((f) => !f.includes(`${path.sep}styles${path.sep}`) && !f.includes(`${path.sep}motion${path.sep}`));
@@ -1030,7 +1030,7 @@ function run(argv) {
   } else {
     warns.forEach((w) => console.log(`  ! ${w.file}:${w.line}  ${w.message}`));
     fails.forEach((w) => console.log(`  ✗ ${w.file}:${w.line}  ${w.message}`));
-    console.log(fails.length ? `\n${fails.length} rule failure(s) in ${files.length} files.` : `\nlitt rules: ${files.length} files clean${warns.length ? `, ${warns.length} warning(s)` : ""}.`);
+    console.log(fails.length ? `\n${fails.length} rule failure(s) in ${files.length} files.` : `\nmatter rules: ${files.length} files clean${warns.length ? `, ${warns.length} warning(s)` : ""}.`);
   }
   return fails.length ? 1 : 0;
 }
@@ -1039,7 +1039,7 @@ function run(argv) {
 
 /** Lint the fixtures and compare against their `// expect: <rule>` markers. Returns the exit code. */
 function selfTest() {
-  if (!fs.existsSync(galleryRoot)) throw new UsageError("--self-test needs the litt.md repo around the skill (its fixtures live in gallery/scripts/lint-fixtures)");
+  if (!fs.existsSync(galleryRoot)) throw new UsageError("--self-test needs the Matter UI repo around the skill (its fixtures live in gallery/scripts/lint-fixtures)");
   const dir = path.join(galleryRoot, "scripts", "lint-fixtures");
   const problems = [];
   const lines = [];
@@ -1116,6 +1116,6 @@ function selfTest() {
 try {
   process.exitCode = run(process.argv.slice(2));
 } catch (e) {
-  console.error(e instanceof UsageError ? `lint-litt: ${e.message}\nusage: node lint-litt.mjs [--host] [--json] [--root DIR] [files...] | --self-test` : e.stack ?? String(e));
+  console.error(e instanceof UsageError ? `lint-matter: ${e.message}\nusage: node lint-matter.mjs [--host] [--json] [--root DIR] [files...] | --self-test` : e.stack ?? String(e));
   process.exitCode = 2;
 }

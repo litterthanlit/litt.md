@@ -12,7 +12,7 @@
  *
  *   - **added** `combobox`, `date-picker`: what it is.
  *   - **changed** `menu`: what changed for someone who installed it.
- *   - **breaking** `litt`: what breaks.
+ *   - **breaking** `matter`: what breaks.
  *     Migrate: what to change in your code.      an indented line continues the entry; "Migrate:" starts the steps
  *
  * Kinds: added, changed, fixed, breaking, removed. Every name is a registry item, except after removed.
@@ -22,8 +22,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** $LITT_CHANGELOG_FILE points the scripts at another file, for testing them; nothing else sets it. */
-export const CHANGELOG_FILE = path.resolve(process.env.LITT_CHANGELOG_FILE || path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "CHANGELOG.md"));
+/** $MATTER_CHANGELOG_FILE points the scripts at another file, for testing them; nothing else sets it. */
+export const CHANGELOG_FILE = path.resolve(process.env.MATTER_CHANGELOG_FILE || path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "CHANGELOG.md"));
 export const KINDS = ["added", "changed", "fixed", "breaking", "removed"];
 
 const RELEASE = /^## (\d{4})-(\d{2})-(\d{2})(?:\.(\d+))? · (\S.*)$/;

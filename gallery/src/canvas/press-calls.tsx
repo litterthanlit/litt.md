@@ -65,7 +65,7 @@ export function Column({ side, pick }: { side: Side; pick: boolean }) {
 
 type Deploy = { site: string; status: "Ready" | "Failed"; seconds: number };
 const DEPLOYS: Deploy[] = [
-  { site: "litt.design v3", status: "Ready", seconds: 38 },
+  { site: "matterui.dev v3", status: "Ready", seconds: 38 },
   { site: "Halden Gallery", status: "Failed", seconds: 12 },
   { site: "Founder landing", status: "Ready", seconds: 52 },
 ];
@@ -274,8 +274,8 @@ function SixMaterials() {
       <Material name="Plate" tokens="--plate-lift, --slot*, --cap* (slot and cap in it)">
         <Slider label="Concurrent builds" min={1} max={8} step={1} defaultValue={3} formatValue={builds} />
       </Material>
-      <Material name="Glass" tokens=".litt-glass, --glass-*, --shadow-float">
-        <div className="litt-glass w-fit rounded-surface px-3 py-2 text-small text-fg">Copied 4f9c2e1</div>
+      <Material name="Glass" tokens=".matter-glass, --glass-*, --shadow-float">
+        <div className="matter-glass w-fit rounded-surface px-3 py-2 text-small text-fg">Copied 4f9c2e1</div>
       </Material>
     </div>
   );

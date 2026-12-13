@@ -1,5 +1,5 @@
 /**
- * TuneMenu, a Heat part (proposals/heat.md; taste/litt-principles.md, Heat): the keyboard-driven street-racing
+ * TuneMenu, a Heat part (proposals/heat.md; taste/matter-principles.md, Heat): the keyboard-driven street-racing
  * performance tuning and settings menu.
  *
  * - Framed as a square black slab (`rounded-none border border-line-strong bg-canvas`) banded top and bottom with
@@ -74,7 +74,7 @@ const SELECTED =
 
 const STRIPES = "[background-image:repeating-linear-gradient(135deg,var(--surface-3)_0_6px,transparent_6px_12px)]";
 
-const PRESS = "transition-transform duration-(--dur-instant) ease-litt active:scale-[var(--press-scale)]";
+const PRESS = "transition-transform duration-(--dur-instant) ease-matter active:scale-[var(--press-scale)]";
 
 function defaultsOf(params: TuneParameter[]): Record<string, number> {
   return Object.fromEntries(params.map((p) => [p.id, p.defaultValue]));
@@ -125,7 +125,7 @@ function DashBar({ param, value }: { param: Extract<TuneParameter, { kind: "leve
             <span
               key={i}
               className={
-                "h-1.5 flex-1 transition-colors duration-(--dur-instant) ease-litt" +
+                "h-1.5 flex-1 transition-colors duration-(--dur-instant) ease-matter" +
                 centerEdge +
                 " " +
                 (lit ? "bg-accent-text forced-colors:bg-[Highlight]" : "bg-line-strong")
@@ -143,7 +143,7 @@ function DashBar({ param, value }: { param: Extract<TuneParameter, { kind: "leve
         <span
           key={i}
           className={
-            "h-1.5 flex-1 transition-colors duration-(--dur-instant) ease-litt " +
+            "h-1.5 flex-1 transition-colors duration-(--dur-instant) ease-matter " +
             (i < value - min ? "bg-accent-text forced-colors:bg-[Highlight]" : "bg-line-strong")
           }
         />

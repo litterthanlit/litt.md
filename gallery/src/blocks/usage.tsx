@@ -1,5 +1,5 @@
 /**
- * Usage: a plan's usage, drawn only in rails. A block: a whole screen built from the litt parts, to copy and make your
+ * Usage: a plan's usage, drawn only in rails. A block: a whole screen built from the Matter UI parts, to copy and make your
  * own. Swap the sample data at the top for yours; the layout, the hues and the words around them stay.
  *
  * Trends sit in thin lines at the foot of the figures, storage and bandwidth split by kind of file, the plan's limits

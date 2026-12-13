@@ -8,7 +8,7 @@
  * - Text values are blocks in a tray in Press (R3: --tray, --tray-shade, --block, --block-lift) and grey pills in Flat.
  *   Keep labels short; a long list of values is a Select.
  * - Swatch values (every value has a color or an image): in Press a 40px block (44 on a touch screen) in the tray; in Flat
- *   a 24px circle (32 on a touch screen) with an fg-12% hairline, since the product's color needs an edge. The color is the product's, not litt's: content,
+ *   a 24px circle (32 on a touch screen) with an fg-12% hairline, since the product's color needs an edge. The color is the product's, not Matter UI's: content,
  *   like a photograph, never a data hue and never chrome. It fills only the chip. The picked Press block carries a 16px
  *   check in black or white, whichever reads better on that color by APCA, as the Color picker's ink; the picked Flat circle is ringed in ink.
  * - Sold out: a value with `available: false` stays pickable, so picking it tells the person why they cannot buy it.
@@ -147,7 +147,7 @@ function inkOn(color: string | undefined): "black" | "white" | undefined {
 const seated = "bg-[color-mix(in_oklab,var(--block)_45%,var(--tray))] shadow-(--block-press) [transform:translateY(var(--press-depth))]";
 const raised = "bg-block shadow-[var(--highlight),var(--block-lift)]";
 const lying = "bg-cut shadow-(--cut-shade)";
-const tweens = "transition-[color,background-color,transform] duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent]";
+const tweens = "transition-[color,background-color,transform] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent]";
 const hold = "hover:bg-block active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))]";
 
 /**
@@ -170,7 +170,7 @@ function PressBody({ group, values, value, swatches, onPick, labelOf, inkOf }: O
         if (swatches) {
           const ink = inkOf(v);
           return (
-            <label key={v.value} className="litt-target relative block cursor-pointer">
+            <label key={v.value} className="matter-target relative block cursor-pointer">
               {radio}
               <span className="sr-only">
                 {labelOf(v)}
@@ -206,7 +206,7 @@ function PressBody({ group, values, value, swatches, onPick, labelOf, inkOf }: O
           <label
             key={v.value}
             className={
-              "litt-target relative grid h-control-md min-w-14 cursor-pointer select-none place-items-center rounded-[calc(var(--radius-control)-4px)] px-control-pad-md text-small font-title " +
+              "matter-target relative grid h-control-md min-w-14 cursor-pointer select-none place-items-center rounded-[calc(var(--radius-control)-4px)] px-control-pad-md text-small font-title " +
               tweens +
               " " +
               (out ? lying : on ? raised : seated + " " + hold) +
@@ -216,7 +216,7 @@ function PressBody({ group, values, value, swatches, onPick, labelOf, inkOf }: O
             }
           >
             {radio}
-            <span className="litt-trim relative z-1 truncate">
+            <span className="matter-trim relative z-1 truncate">
               {labelOf(v)}
               {out && <span className="sr-only">, sold out</span>}
             </span>

@@ -1,19 +1,19 @@
 /**
- * Shopify: litt's commerce parts on a Shopify store, through the Storefront API (proposals/commerce.md, "The Shopify
- * layer"). A library, not a component: it fetches and maps, and draws nothing. Installed in lib/litt/shopify.ts.
+ * Shopify: Matter UI's commerce parts on a Shopify store, through the Storefront API (proposals/commerce.md, "The Shopify
+ * layer"). A library, not a component: it fetches and maps, and draws nothing. Installed in lib/matter/shopify.ts.
  *
  * - createStorefront({ domain, token }) is a small fetch client for one store's Storefront GraphQL API, pinned to one
  *   API version (STOREFRONT_API_VERSION). The token is the store's public Storefront token, made for the browser: it
  *   reaches only what a shopper can see. The Admin API never appears. No package, no provider model: it runs in a
  *   Vite app, in a Next.js server component and in a route handler alike.
- * - getProduct, getCollection and getProducts fetch and map in one step: what they return is litt's Product, so it
+ * - getProduct, getCollection and getProducts fetch and map in one step: what they return is Matter UI's Product, so it
  *   goes straight to ProductCard, OptionPicker and the product and collection blocks. getCart, createCart,
  *   addCartLines, updateCartLines and removeCartLines are the cart's calls; toCartItems maps a cart's lines. toProduct does the mapping on
  *   its own, for a query of yours that uses PRODUCT_FIELDS.
  * - The mapping: images become ProductImages with a srcSet from Shopify's image CDN; option values keep their swatch
  *   (Shopify's hex color, or its image), which OptionPicker draws as chips; a product with no options (Shopify's one
  *   "Title" option with "Default Title") has none; variants keep their price, compare-at price and stock.
- * - No React in this file, so it ships as lib/litt/shopify.ts without "use client" and runs anywhere: in the browser,
+ * - No React in this file, so it ships as lib/matter/shopify.ts without "use client" and runs anywhere: in the browser,
  *   in a Next.js server component, in a route handler. The cart, which needs React, is shopify-cart.tsx.
  * - When Shopify ships a new API version, STOREFRONT_API_VERSION and the fields change here; nothing visual moves.
  */
@@ -94,7 +94,7 @@ export const CART_FIELDS = `id checkoutUrl totalQuantity cost { subtotalAmount {
     cost { amountPerQuantity { ${MONEY} } compareAtAmountPerQuantity { ${MONEY} } }
     merchandise { ... on ProductVariant { id title image { ${IMAGE} } selectedOptions { name value } product { title handle featuredImage { ${IMAGE} } } } } } }`;
 
-/* ----------------------------------------------------------------- the Storefront API's shapes, as far as litt reads them */
+/* ----------------------------------------------------------------- the Storefront API's shapes, as far as matter reads them */
 
 type SImage = { url: string; altText: string | null; width: number | null; height: number | null };
 type SMoney = { amount: string; currencyCode: string };
@@ -159,12 +159,12 @@ const toImage = (image: SImage, fallbackAlt: string): ProductImage => ({
   width: image.width ?? undefined,
   height: image.height ?? undefined,
 });
-/** Maps a Storefront API MoneyV2 to litt's Money. They are the same shape; this drops anything else Shopify sends. */
+/** Maps a Storefront API MoneyV2 to Matter UI's Money. They are the same shape; this drops anything else Shopify sends. */
 export const toMoney = (m: SMoney): Money => ({ amount: m.amount, currencyCode: m.currencyCode });
-/** Shopify gives a product with no options one option, "Title", with one value, "Default Title". litt shows none. */
+/** Shopify gives a product with no options one option, "Title", with one value, "Default Title". matter shows none. */
 const isDefault = (options: { name: string }[], values: string[]) => options.length === 1 && values.length === 1 && values[0] === "Default Title";
 
-/** Maps a Storefront API product (PRODUCT_FIELDS) to litt's Product, for ProductCard, OptionPicker and the blocks. */
+/** Maps a Storefront API product (PRODUCT_FIELDS) to Matter UI's Product, for ProductCard, OptionPicker and the blocks. */
 export function toProduct(p: StorefrontProduct): Product {
   const noOptions = isDefault(p.options, p.options[0]?.optionValues.map((v) => v.name) ?? []);
   const variants: ProductVariant[] = p.variants.nodes.map((v) => ({
@@ -198,7 +198,7 @@ export function toProduct(p: StorefrontProduct): Product {
   };
 }
 
-/** Maps a Storefront API cart's lines to litt's CartItems. */
+/** Maps a Storefront API cart's lines to Matter UI's CartItems. */
 export function toCartItems(cart: StorefrontCart): CartItem[] {
   return cart.lines.nodes.map((line) => {
     const m = line.merchandise;
@@ -219,7 +219,7 @@ export function toCartItems(cart: StorefrontCart): CartItem[] {
 
 /* ----------------------------------------------------------------- fetching */
 
-/** One product by its handle, as litt's Product, or null when the store has none by that handle. */
+/** One product by its handle, as Matter UI's Product, or null when the store has none by that handle. */
 export async function getProduct(storefront: Storefront, handle: string): Promise<Product | null> {
   const data = await storefront.query<{ product: StorefrontProduct | null }>(
     `query Product($handle: String!) { product(handle: $handle) { ${PRODUCT_FIELDS} } }`,
@@ -228,7 +228,7 @@ export async function getProduct(storefront: Storefront, handle: string): Promis
   return data.product ? toProduct(data.product) : null;
 }
 
-/** The store's products, newest first, as litt's Products. */
+/** The store's products, newest first, as Matter UI's Products. */
 export async function getProducts(storefront: Storefront, first = 24): Promise<Product[]> {
   const data = await storefront.query<{ products: { nodes: StorefrontProduct[] } }>(
     `query Products($first: Int!) { products(first: $first, sortKey: CREATED_AT, reverse: true) { nodes { ${PRODUCT_FIELDS} } } }`,
@@ -237,7 +237,7 @@ export async function getProducts(storefront: Storefront, first = 24): Promise<P
   return data.products.nodes.map(toProduct);
 }
 
-/** One collection by its handle: its title and its products, as litt's Products, or null. */
+/** One collection by its handle: its title and its products, as Matter UI's Products, or null. */
 export async function getCollection(storefront: Storefront, handle: string, first = 24): Promise<{ title: string; products: Product[] } | null> {
   const data = await storefront.query<{ collection: { title: string; products: { nodes: StorefrontProduct[] } } | null }>(
     `query Collection($handle: String!, $first: Int!) { collection(handle: $handle) { title products(first: $first) { nodes { ${PRODUCT_FIELDS} } } } }`,

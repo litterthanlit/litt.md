@@ -22,7 +22,7 @@ import type { TokenInputBodyProps, TokenSkin } from "@/components/token-input";
 const FIELD =
   "relative flex w-full min-w-0 cursor-text bg-field font-field font-normal text-field-ink " +
   "shadow-[inset_0_0_0_1px_var(--field-line)] " +
-  "transition-[box-shadow] duration-(--dur-instant) ease-litt " +
+  "transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--focus),var(--focus-ring)] " +
   "data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger)] " +
   "data-[invalid]:has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--danger),var(--focus-ring)] " +
@@ -51,7 +51,7 @@ const TEXT_SIZE = {
 
 const REMOVE =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-none text-fg-muted " +
-  "transition-[color,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[color,background-color] duration-(--dur-instant) ease-matter " +
   "hover:bg-(--block-hover) hover:text-fg active:bg-surface-3 " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
   "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled disabled:hover:bg-transparent disabled:hover:text-fg-disabled " +

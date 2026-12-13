@@ -212,7 +212,7 @@ const startFor = (x: number, w: number, width: number) => Math.max(0, Math.min(w
 /** One bin's dots, mirrored about the center line. Memoised, so a hover redraws two bins and not all of them. */
 const Stack = memo(function Stack({ cx, cy, d, cls }: { cx: number; cy: number; d: number; cls: string }) {
   return (
-    <g className={"transition-[fill] duration-(--dur-instant) ease-litt " + cls}>
+    <g className={"transition-[fill] duration-(--dur-instant) ease-matter " + cls}>
       {Array.from({ length: d }, (_, j) => (
         <circle key={j} cx={cx} cy={cy + (j - (d - 1) / 2) * PITCH} r={DOT_R} />
       ))}

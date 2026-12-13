@@ -140,7 +140,7 @@ export type FileChipBodyProps = {
 
 const REMOVE =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle " +
-  "transition-[color] duration-(--dur-instant) ease-litt hover:text-fg " +
+  "transition-[color] duration-(--dur-instant) ease-matter hover:text-fg " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
   /* An invisible 44px target around the 24px button on a finger. */
   "pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5";
@@ -226,7 +226,7 @@ export type ComposerProps = {
   onStop?: () => void;
   /** Disables Send while the field stays usable, such as while the agent waits on an approval. Say why in hint. */
   sendDisabled?: boolean;
-  /** Shown in the empty field in the subtle color, such as "Message Litt". It is not the label. */
+  /** Shown in the empty field in the subtle color, such as "Message Matter". It is not the label. */
   placeholder?: string;
   /** The field's name for screen readers. It is visually hidden, because the placeholder is what people see. */
   label?: string;
@@ -242,7 +242,7 @@ export type ComposerProps = {
   accept?: string;
   /** Up to four prompts shown above the box for an empty chat. A click fills the field and focuses it, and never sends. Drop them after the first turn. */
   suggestions?: string[];
-  /** A line under the box in the subtle color, such as "Litt can be wrong. Check what matters." Also the place to say why the composer is disabled. */
+  /** A line under the box in the subtle color, such as "Matter can be wrong. Check what matters." Also the place to say why the composer is disabled. */
   hint?: ReactNode;
   /** The most characters the field takes. The count shows once 80% is used, and turns to the danger color at the limit. */
   maxLength?: number;
@@ -312,7 +312,7 @@ const PLATE =
 
 const WELL =
   "relative flex flex-col overflow-hidden rounded-[calc(var(--radius-surface)-8px)] bg-field " +
-  "shadow-[var(--slot-shade),var(--field-shade)] transition-[box-shadow] duration-(--dur-instant) ease-litt " +
+  "shadow-[var(--slot-shade),var(--field-shade)] transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[textarea:focus-visible]:shadow-[var(--slot-shade),var(--field-shade),var(--focus-ring)] " +
   "group-data-[dragging]/box:shadow-[inset_0_0_0_1px_var(--focus),var(--slot-shade),var(--field-shade)] " +
   "group-data-[disabled]/box:bg-transparent group-data-[disabled]/box:shadow-none " +
@@ -326,7 +326,7 @@ const AREA =
 /* Shown over the text while files are dragged over the box: the same place and size as the placeholder. */
 const DROP =
   "pointer-events-none absolute inset-0 bg-field font-field px-control-pad-md py-3 text-body text-field-ink-subtle " +
-  "pointer-coarse:text-(length:--control-text-lg) opacity-0 transition-opacity duration-(--dur-instant) ease-litt " +
+  "pointer-coarse:text-(length:--control-text-lg) opacity-0 transition-opacity duration-(--dur-instant) ease-matter " +
   "group-data-[dragging]/box:opacity-100";
 
 /* The rail's two end blocks sit 8px in from the plate, so their corners are the plate's less 8px. A style, because
@@ -371,7 +371,7 @@ function PressBody({ className, disabled, dragging, big, suggestions, drop, chip
             <span
               id={count.id}
               className={
-                "shrink-0 px-1 text-caption font-normal tabular-nums transition-colors duration-(--dur-instant) ease-litt " +
+                "shrink-0 px-1 text-caption font-normal tabular-nums transition-colors duration-(--dur-instant) ease-matter " +
                 (count.full ? "text-danger" : "text-fg-muted")
               }
             >

@@ -16,7 +16,7 @@ function metrics(run, jobs) {
   const active = jobs.filter(j => j.started_at && j.completed_at && j.conclusion !== "skipped");
   const timings = active.map(j => {
     const work = j.steps.filter(s => s.started_at && s.completed_at && s.conclusion !== "skipped" &&
-      (s.name === j.name || /^(Verify|Build|Runtime regressions|Homepage|litt\.md|Registry lock|Repository invariants|Select checks)/.test(s.name)));
+      (s.name === j.name || /^(Verify|Build|Runtime regressions|Homepage|Matter UI|Registry lock|Repository invariants|Select checks)/.test(s.name)));
     const total = duration(j);
     const execution = work.reduce((sum, step) => sum + duration(step), 0);
     return { wait: seconds(j.created_at, j.started_at), setup: total - execution, execution, total };

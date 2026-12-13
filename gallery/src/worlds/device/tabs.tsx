@@ -2,7 +2,7 @@
  * Tabs, Device's body (proposals/worlds.md, Bodies; material.md, 8): legends engraved on the body, with a lamp under
  * the current one. It switches on in place and never glides.
  *
- * - Underline: each tab is a legend, a caption in the mono as engraved capitals (litt-legend: --label-case,
+ * - Underline: each tab is a legend, a caption in the mono as engraved capitals (matter-legend: --label-case,
  *   --label-tracking, --engrave), --fg-subtle until chosen and --fg when it is. Under every legend sits a small lamp
  *   (6px). The current one is lit in --fg, the rest are dim rings. A lamp never says the state alone: aria-selected does,
  *   and so does the word's ink. Tabs take no accent (R6 keeps it for the view's one accent). A hairline runs under the
@@ -54,7 +54,7 @@ export function TabsListDeviceBody({ variant, size, className, rootProps }: Tabs
 }
 
 const base =
-  "litt-target group/tab relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none " +
+  "matter-target group/tab relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none " +
   "font-title text-small [-webkit-tap-highlight-color:transparent] " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
@@ -99,13 +99,13 @@ export function TabsTriggerDeviceBody({ value, variant, size, className, trigger
     >
       {underline ? (
         <>
-          <span className="litt-trim relative">{children}</span>
+          <span className="matter-trim relative">{children}</span>
           <span aria-hidden="true" className={lamp + " absolute bottom-1 left-1/2 -translate-x-1/2"} style={STEP} />
         </>
       ) : (
         <span className="relative inline-flex items-center gap-2">
           <span aria-hidden="true" className={lamp} style={STEP} />
-          <span className="litt-trim">{children}</span>
+          <span className="matter-trim">{children}</span>
         </span>
       )}
     </TabsPrimitive.Trigger>

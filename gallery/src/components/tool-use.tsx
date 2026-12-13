@@ -1,8 +1,8 @@
 /**
- * ToolUse, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): live and expandable agent tool invocations with
+ * ToolUse, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): live and expandable agent tool invocations with
  * crisp monochrome app/service logos on one white paper.
  *
- * - Ground, then paper, then part: one white paper (.litt-paper, rounded-surface, no outline and nothing cast).
+ * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
  * - Built-in crisp 16px monochrome vector logos (GitHub, Linear, Figma, Slack, Postgres, Terminal, Browser, Notion)
  *   rendered in `currentColor` inside 32px pill badges: quiet grey bubble (`bg-block text-fg`) when done/queued, pure
  *   Flat ink (`bg-fg text-canvas`) when actively running, and soft danger tint (`bg-danger-tint text-danger`) on failure.
@@ -158,7 +158,7 @@ export function ToolUse({
       <section
         aria-labelledby={titleId}
         data-part="paper"
-        className="litt-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5"
+        className="matter-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5"
       >
         <div className="flex min-w-0 items-baseline justify-between gap-3">
           <p id={titleId} className="min-w-0 truncate text-body font-title text-fg">
@@ -200,7 +200,7 @@ export function ToolUse({
                 <span
                   aria-hidden="true"
                   className={
-                    "grid size-8 shrink-0 place-items-center rounded-pill transition-colors duration-(--dur-instant) ease-litt " +
+                    "grid size-8 shrink-0 place-items-center rounded-pill transition-colors duration-(--dur-instant) ease-matter " +
                     BADGE[item.status]
                   }
                 >
@@ -229,7 +229,7 @@ export function ToolUse({
                   <span
                     aria-hidden="true"
                     className={
-                      "grid size-4 shrink-0 place-items-center transition-transform duration-(--dur-instant) ease-litt " +
+                      "grid size-4 shrink-0 place-items-center transition-transform duration-(--dur-instant) ease-matter " +
                       (isOpen ? "rotate-90 text-fg" : "text-fg-subtle")
                     }
                   >
@@ -246,7 +246,7 @@ export function ToolUse({
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => toggle(item.id)}
-                    className="litt-target relative -mx-2 flex min-h-11 min-w-0 w-[calc(100%+1rem)] cursor-pointer items-center gap-2.5 rounded-pill px-2 py-1.5 transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-block motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] @sm:gap-3"
+                    className="matter-target relative -mx-2 flex min-h-11 min-w-0 w-[calc(100%+1rem)] cursor-pointer items-center gap-2.5 rounded-pill px-2 py-1.5 transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-block motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] @sm:gap-3"
                   >
                     {rowInner}
                   </button>

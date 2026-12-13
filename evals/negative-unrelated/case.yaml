@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: negative-unrelated
-description: An unrelated coding task must not load litt-md.
+description: An unrelated coding task must not load matter-ui.
 tags: [trigger, negative]
 runs: 1
 execution:
@@ -10,8 +10,8 @@ execution:
   allowed_tools: [Read, Glob, Grep, Skill]
 graders:
   - type: tool_used
-    name: does-not-load-litt-md
+    name: does-not-load-matter-ui
     tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?litt-md"'
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?matter-ui"'
     min: 0
     max: 0

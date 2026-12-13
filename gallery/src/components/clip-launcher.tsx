@@ -1,5 +1,5 @@
 /**
- * ClipLauncher, a Rack part (proposals/rack.md; taste/litt-principles.md, Rack): Ableton Live's Session View clip
+ * ClipLauncher, a Rack part (proposals/rack.md; taste/matter-principles.md, Rack): Ableton Live's Session View clip
  * grid. Color belongs to the music (each track keeps one of Rack's five clip colors everywhere it shows), while the
  * surrounding module chrome stays quiet grey with 1px outlines.
  *
@@ -299,7 +299,7 @@ export function ClipLauncher({
                           type="button"
                           aria-label={`Stop ${track.name} in ${scene}`}
                           onClick={() => stopTrack(track)}
-                          className="group flex min-h-control-sm min-w-0 cursor-pointer items-center justify-center rounded-control border border-line bg-tray text-fg-subtle transition-colors duration-(--dur-instant) ease-litt pointer-coarse:min-h-control-md hover:border-line-strong hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border"
+                          className="group flex min-h-control-sm min-w-0 cursor-pointer items-center justify-center rounded-control border border-line bg-tray text-fg-subtle transition-colors duration-(--dur-instant) ease-matter pointer-coarse:min-h-control-md hover:border-line-strong hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border"
                         >
                           <span aria-hidden="true" className="size-2 border border-current opacity-50 group-hover:opacity-100" />
                         </button>
@@ -317,7 +317,7 @@ export function ClipLauncher({
                         aria-label={`${track.name}, ${clip.name}, ${clip.bars} bars${isOn ? ", playing" : ""}`}
                         onClick={() => toggleClip(track, clip)}
                         className={
-                          "relative flex min-h-control-sm min-w-0 cursor-pointer items-center gap-1.5 overflow-hidden rounded-control border py-1 pr-2 pl-2 text-left transition-colors duration-(--dur-instant) ease-litt pointer-coarse:min-h-control-md " +
+                          "relative flex min-h-control-sm min-w-0 cursor-pointer items-center gap-1.5 overflow-hidden rounded-control border py-1 pr-2 pl-2 text-left transition-colors duration-(--dur-instant) ease-matter pointer-coarse:min-h-control-md " +
                           "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
                           (isOn
                             ? "border-fg bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
@@ -352,7 +352,7 @@ export function ClipLauncher({
                     aria-label={`Launch scene ${scene}`}
                     onClick={() => launchScene(rowIdx)}
                     className={
-                      "flex min-h-control-sm min-w-0 cursor-pointer items-center justify-between gap-1 rounded-control border px-2 text-caption font-title transition-colors duration-(--dur-instant) ease-litt pointer-coarse:min-h-control-md " +
+                      "flex min-h-control-sm min-w-0 cursor-pointer items-center justify-between gap-1 rounded-control border px-2 text-caption font-title transition-colors duration-(--dur-instant) ease-matter pointer-coarse:min-h-control-md " +
                       "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
                       (isSceneActive
                         ? "border-fg bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"

@@ -77,8 +77,8 @@ const PATCH_FILES: AgentDiffFile[] = [
     added: 18,
     removed: 6,
     lines: [
-      { type: "del", text: "className=\"litt-paper grid gap-4\"" },
-      { type: "add", text: "className=\"litt-paper grid grid-cols-1 gap-4\"" },
+      { type: "del", text: "className=\"matter-paper grid gap-4\"" },
+      { type: "add", text: "className=\"matter-paper grid grid-cols-1 gap-4\"" },
     ],
   },
   {

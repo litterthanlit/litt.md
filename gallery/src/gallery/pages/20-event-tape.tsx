@@ -49,7 +49,7 @@ const BUILD_FEED: EventTapeEntry[] = [
     id: "b1",
     kind: "run",
     verb: "Ran",
-    target: "node skills/litt-md/scripts/check.mjs",
+    target: "node skills/matter-ui/scripts/check.mjs",
     status: "done",
     duration: "1.1s",
     timecode: "01M 02S 14F",

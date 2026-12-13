@@ -106,7 +106,7 @@ export function Progress({ label, value, max = 100, valueText, status = "active"
             >
               {/* Always there, so lighting is a color fade on the instant tier (a jump under reduced motion). */}
               <span
-                className={"absolute inset-0 transition-colors duration-(--dur-instant) ease-litt " + (i < lit ? "forced-colors:bg-[CanvasText]! " + fill : "")}
+                className={"absolute inset-0 transition-colors duration-(--dur-instant) ease-matter " + (i < lit ? "forced-colors:bg-[CanvasText]! " + fill : "")}
               />
               {!isHeat && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control shadow-(--slot-shade) in-[[data-material=flat]]:shadow-none" />}
             </span>
@@ -115,7 +115,7 @@ export function Progress({ label, value, max = 100, valueText, status = "active"
           <>
             {/* A full-width band scaled from the left: only a transform changes as the value grows. */}
             <div
-              className={"h-full w-full origin-left transition-[transform,background-color] duration-(--dur-instant) ease-litt forced-colors:bg-[CanvasText]! " + fill}
+              className={"h-full w-full origin-left transition-[transform,background-color] duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]! " + fill}
               style={{ transform: `scaleX(${share})` }}
             />
             <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control shadow-(--slot-shade) in-[[data-material=flat]]:shadow-none" />

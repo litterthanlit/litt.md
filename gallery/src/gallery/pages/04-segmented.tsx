@@ -604,7 +604,7 @@ function SupporterPlanDemo() {
         onValueChange={setBilling}
         options={(Object.keys(PLANS) as Billing[]).map((value) => ({ value, label: PLANS[value].label }))}
       />
-      <div className="litt-paper grid w-full gap-1 rounded-surface bg-surface-1 p-6">
+      <div className="matter-paper grid w-full gap-1 rounded-surface bg-surface-1 p-6">
         <p className="text-body font-title text-fg">Supporter</p>
         <p className="mt-1 flex items-baseline gap-2">
           <span className="text-figure-lg tabular-nums text-fg">{plan.amount}</span>

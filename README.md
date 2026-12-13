@@ -1,33 +1,33 @@
-# litt.md
+# <img src="gallery/public/matter-ui-mark.svg" width="32" height="32" alt=""> Matter UI
 
 **Technical precision, lit from above.** A design language and shadcn component registry for React and Tailwind CSS v4 across six worlds: **Press**, **Flat**, **Device**, **Plain**, **Rack**, and **Heat**.
 
-- **Live gallery:** https://littmd.vercel.app
-- **Registry index:** https://littmd.vercel.app/r/registry.json
-- **Agent docs:** https://littmd.vercel.app/llms.txt
-- **Changelog:** https://littmd.vercel.app/changelog.md
+- **Live gallery:** https://matterui.dev
+- **Registry index:** https://matterui.dev/r/registry.json
+- **Agent docs:** https://matterui.dev/llms.txt
+- **Changelog:** https://matterui.dev/changelog.md
 
 ## Components vs. the skill
 
 This repository ships two separate things:
 
-1. **Installable components (shadcn registry)** — React + Tailwind CSS v4 components installed into your project under `components/litt` and `lib/litt` with `litt-` prefixed tokens so nothing collides with your existing styles.
-2. **The design language skill (`skills/litt-md`)** — Design rules, taste principles, tokens (`skills/litt-md/assets/tokens.css`), and design linter (`skills/litt-md/scripts/lint-litt.mjs`) for coding agents.
+1. **Installable components (shadcn registry)** — React + Tailwind CSS v4 components installed into your project under `components/matter` and `lib/matter` with `matter-` prefixed tokens so nothing collides with your existing styles.
+2. **The design language skill (`skills/matter-ui`)** — Design rules, taste principles, tokens (`skills/matter-ui/assets/tokens.css`), and design linter (`skills/matter-ui/scripts/lint-matter.mjs`) for coding agents.
 
 ## Quick start: install a component
 
 In any React + Tailwind CSS v4 project with `components.json` configured:
 
 ```bash
-npx shadcn@latest add https://littmd.vercel.app/r/button.json
+npx shadcn@latest add https://matterui.dev/r/button.json
 ```
 
-Or add the `@litt` registry to `components.json` once:
+Or add the `@matter` registry to `components.json` once:
 
 ```json
 {
   "registries": {
-    "@litt": "https://littmd.vercel.app/r/{name}.json"
+    "@matter": "https://matterui.dev/r/{name}.json"
   }
 }
 ```
@@ -35,11 +35,11 @@ Or add the `@litt` registry to `components.json` once:
 Then install by short name (or install a single world's body, e.g. `r/flat/button.json` or `r/device/button.json`):
 
 ```bash
-npx shadcn@latest add @litt/button
+npx shadcn@latest add @matter/button
 ```
 
 ```tsx
-import { Button } from "@/components/litt/button";
+import { Button } from "@/components/matter/button";
 
 export function Example() {
   return (
@@ -50,13 +50,22 @@ export function Example() {
 }
 ```
 
+## Upgrading an existing install
+
+This rename changes the registry namespace, imports, utility classes and CSS variables. Back up any edited components first.
+
+1. Configure `@matter` as shown above. Reinstall the items you use together, including the corresponding world variants.
+2. Update imports to `@/components/matter`, `@/components/matter-blocks` and `@/lib/matter`. Check the generated targets for world-specific files.
+3. Update custom styles to match the new names, for example `--matter-fg`, `bg-matter-surface-1` and `rounded-matter-control`. Remove obsolete styles and files after checking for remaining imports.
+4. Reinstall the renamed plugin if you use it. Gallery preferences start fresh under the new storage keys.
+
 ## Install the design language skill
 
 For Claude Code:
 
 ```bash
-claude plugin marketplace add litterthanlit/litt.md
-claude plugin install litt-md@litt
+claude plugin marketplace add litterthanlit/matter-ui
+claude plugin install matter-ui@matter
 ```
 
 ## Local development

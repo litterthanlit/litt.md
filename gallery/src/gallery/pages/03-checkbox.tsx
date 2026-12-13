@@ -33,7 +33,7 @@ export const docs: PageDocs = {
 </CheckboxGroup>
 
 <RadioGroup legend="Deploy to" value={target} onValueChange={setTarget}>
-  <Radio value="production" label="Production" description="litt.design, visible to everyone." />
+  <Radio value="production" label="Production" description="matterui.dev, visible to everyone." />
   <Radio value="preview" label="Preview" description="A private link for the client." />
 </RadioGroup>
 
@@ -98,7 +98,7 @@ function SelectAllDemo() {
   const some = picked.length > 0 && !all;
 
   return (
-    <CheckboxGroup legend="Publish litt.design v3" help={`${picked.length} of ${PAGES.length} pages will go live.`} className="w-full max-w-xs">
+    <CheckboxGroup legend="Publish matterui.dev v3" help={`${picked.length} of ${PAGES.length} pages will go live.`} className="w-full max-w-xs">
       <Checkbox label="All pages" checked={all} indeterminate={some} onChange={(e) => setPicked(e.target.checked ? PAGES : [])} />
       {/* The indent is the chip's width plus its gap, so the pages line up under the parent's label. */}
       <div className="grid justify-items-start pl-[calc(1.25rem+var(--control-gap))]">
@@ -116,9 +116,9 @@ function SelectAllDemo() {
 }
 
 const TARGETS = [
-  { value: "production", label: "Production", description: "litt.design, visible to everyone." },
+  { value: "production", label: "Production", description: "matterui.dev, visible to everyone." },
   { value: "preview", label: "Preview", description: "A private link for the client to review." },
-  { value: "staging", label: "Staging", description: "staging.litt.design, behind a password." },
+  { value: "staging", label: "Staging", description: "staging.matterui.dev, behind a password." },
 ];
 
 function DeployTargetDemo() {

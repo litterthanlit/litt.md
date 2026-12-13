@@ -47,7 +47,7 @@ const GRID = "stroke-[color-mix(in_oklab,var(--fg)_16%,transparent)]";
 const BASELINE = "stroke-[color-mix(in_oklab,var(--fg)_45%,transparent)]";
 const BAND = "fill-[color-mix(in_oklab,var(--fg)_8%,transparent)]";
 const INK_CLIP = "fill-[color-mix(in_oklab,var(--fg)_14%,transparent)]";
-const COLOUR = "transition-colors duration-(--dur-instant) ease-litt";
+const COLOUR = "transition-colors duration-(--dur-instant) ease-matter";
 const crisp = (y: number) => Math.round(y) + 0.5;
 
 /** Rack: clips on a dark well. */

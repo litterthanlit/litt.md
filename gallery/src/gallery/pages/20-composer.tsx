@@ -33,12 +33,12 @@ const [streaming, setStreaming] = useState(false);
 
 // Send turns into Stop while streaming. The field clears itself after onSend.
 <Composer
-  placeholder="Message Litt"
-  hint="Litt can be wrong. Check what matters."
+  placeholder="Message Matter"
+  hint="Matter can be wrong. Check what matters."
   streaming={streaming}
   onSend={(text) => {
     setStreaming(true);
-    askLitt(text).finally(() => setStreaming(false));
+    askMatter(text).finally(() => setStreaming(false));
   }}
   onStop={() => {
     cancelAnswer();
@@ -50,20 +50,20 @@ const [streaming, setStreaming] = useState(false);
   onRemoveFile={(file) => setFiles((all) => all.filter((f) => f.id !== file.id))}
   tools={
     <div className="w-36">
-      <Select aria-label="Model" size="sm" options={MODELS} defaultValue="litt" />
+      <Select aria-label="Model" size="sm" options={MODELS} defaultValue="matter" />
     </div>
   }
 />
 
 // An empty chat: a click puts the prompt in the field. The person still presses Send.
-<Composer suggestions={["Why did the Halo build fail?", "Draft the Northwind launch note"]} onSend={askLitt} />
+<Composer suggestions={["Why did the Halo build fail?", "Draft the Northwind launch note"]} onSend={askMatter} />
 
 // A phone: its keyboard has no Shift, so Return adds a line and Send sends. Keep the composer
 // above the keyboard by sizing the chat to the visible screen.
 const { compact } = useDevice();
 const screen = useVisibleScreen(compact);
 <div className="flex flex-col" style={{ height: screen ? screen.height : "100dvh" }}>
-  <Composer onSend={askLitt} />
+  <Composer onSend={askMatter} />
 </div>`,
   use: [
     "The place a person writes to an agent: a chat, the prompt box on an empty view, a reply box in an agent's side panel.",
@@ -103,9 +103,9 @@ const screen = useVisibleScreen(compact);
 };
 
 const MODELS = [
-  { value: "fast", label: "Litt Fast" },
-  { value: "litt", label: "Litt" },
-  { value: "deep", label: "Litt Deep" },
+  { value: "fast", label: "Matter Fast" },
+  { value: "matter", label: "Matter" },
+  { value: "deep", label: "Matter Deep" },
 ];
 
 /** The model picker in the toolbar. A finger gets a 44px trigger. */
@@ -113,7 +113,7 @@ function ModelSelect() {
   const { coarse } = useDevice();
   return (
     <div className="w-36">
-      <Select aria-label="Model" size={coarse ? "md" : "sm"} options={MODELS} defaultValue="litt" />
+      <Select aria-label="Model" size={coarse ? "md" : "sm"} options={MODELS} defaultValue="matter" />
     </div>
   );
 }
@@ -148,21 +148,21 @@ function StudioDemo() {
         {note}
       </p>
       <Composer
-        placeholder="Message Litt"
-        hint="Litt can be wrong. Check what matters."
+        placeholder="Message Matter"
+        hint="Matter can be wrong. Check what matters."
         streaming={streaming}
         onSend={(text) => {
           setStreaming(true);
-          setNote(`Litt is answering: “${text}”`);
+          setNote(`Matter is answering: “${text}”`);
           answer.current = window.setTimeout(() => {
             setStreaming(false);
-            setNote("Litt answered. Send another message.");
+            setNote("Matter answered. Send another message.");
           }, 4000);
         }}
         onStop={() => {
           window.clearTimeout(answer.current);
           setStreaming(false);
-          setNote("Stopped. Litt keeps what it had written.");
+          setNote("Stopped. Matter keeps what it had written.");
         }}
         files={files}
         onFiles={(picked) => {
@@ -196,11 +196,11 @@ function EmptyChatDemo() {
           Sent: “{sent}”. A chat with a turn no longer shows the suggestions.
         </p>
       ) : (
-        <p className="text-body text-fg-muted">Ask Litt about a build, a deploy or a client site.</p>
+        <p className="text-body text-fg-muted">Ask Matter about a build, a deploy or a client site.</p>
       )}
       <Composer
-        placeholder="Message Litt"
-        hint="Litt can be wrong. Check what matters."
+        placeholder="Message Matter"
+        hint="Matter can be wrong. Check what matters."
         suggestions={sent ? undefined : PROMPTS}
         onSend={setSent}
         tools={<ModelSelect />}
@@ -233,8 +233,8 @@ function StatesDemo() {
           Waiting for an approval
         </h3>
         <Composer
-          placeholder="Message Litt"
-          hint="Litt is waiting for you to approve a command. Send is off until you answer."
+          placeholder="Message Matter"
+          hint="Matter is waiting for you to approve a command. Send is off until you answer."
           sendDisabled
           defaultValue="Then bump the Halo site to the new theme."
         />
@@ -243,7 +243,7 @@ function StatesDemo() {
         <h3 id={`${uid}-disabled`} className="text-small text-fg">
           Disabled
         </h3>
-        <Composer placeholder="Message Litt" hint="This chat is archived. Start a new one to keep writing." disabled />
+        <Composer placeholder="Message Matter" hint="This chat is archived. Start a new one to keep writing." disabled />
       </section>
     </div>
   );
@@ -260,12 +260,12 @@ function PhoneChat() {
       className="flex h-136 w-full max-w-sm flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line"
     >
       <div className="grid flex-1 content-start gap-4 p-4">
-        <p className="litt-raised max-w-[85%] justify-self-end rounded-surface px-4 py-3 text-body text-fg">The Halo build failed again. Can you look?</p>
-        <p className="text-small text-fg-subtle">Litt's answer appears here.</p>
+        <p className="matter-raised max-w-[85%] justify-self-end rounded-surface px-4 py-3 text-body text-fg">The Halo build failed again. Can you look?</p>
+        <p className="text-small text-fg-subtle">Matter's answer appears here.</p>
       </div>
       <div className="px-4 pb-4">
         <Composer
-          placeholder="Message Litt"
+          placeholder="Message Matter"
           hint="Return adds a line. Send sends."
           files={files}
           onFiles={(picked) => setFiles((all) => [...all, ...picked.map((f) => ({ id: `phone-${++uploads}`, name: f.name, size: f.size }))])}
@@ -316,21 +316,21 @@ function TakesChatDemo() {
         {note}
       </p>
       <Composer
-        placeholder="Message Litt"
-        hint="Litt can be wrong. Listen before you delete a take."
+        placeholder="Message Matter"
+        hint="Matter can be wrong. Listen before you delete a take."
         streaming={streaming}
         onSend={(text) => {
           setStreaming(true);
-          setNote(`Litt is answering: “${text}”`);
+          setNote(`Matter is answering: “${text}”`);
           answer.current = window.setTimeout(() => {
             setStreaming(false);
-            setNote("Litt answered. Send another message.");
+            setNote("Matter answered. Send another message.");
           }, 4000);
         }}
         onStop={() => {
           window.clearTimeout(answer.current);
           setStreaming(false);
-          setNote("Stopped. Litt keeps what it had written.");
+          setNote("Stopped. Matter keeps what it had written.");
         }}
         files={files}
         onFiles={(picked) => {
@@ -364,11 +364,11 @@ function EmptyTakesChatDemo() {
           Sent: “{sent}”. A chat with a turn no longer shows the suggestions.
         </p>
       ) : (
-        <p className="text-body text-fg-muted">Ask Litt about a take, a mix or what is on the card.</p>
+        <p className="text-body text-fg-muted">Ask Matter about a take, a mix or what is on the card.</p>
       )}
       <Composer
-        placeholder="Message Litt"
-        hint="Litt can be wrong. Listen before you delete a take."
+        placeholder="Message Matter"
+        hint="Matter can be wrong. Listen before you delete a take."
         suggestions={sent ? undefined : TAKE_PROMPTS}
         onSend={setSent}
         tools={<ModelSelect />}
@@ -401,8 +401,8 @@ function TakesStatesDemo() {
           Waiting for an approval
         </h3>
         <Composer
-          placeholder="Message Litt"
-          hint="Litt is waiting for you to approve a command. Send is off until you answer."
+          placeholder="Message Matter"
+          hint="Matter is waiting for you to approve a command. Send is off until you answer."
           sendDisabled
           defaultValue="Then normalize every take on card A to −1 dB."
         />
@@ -411,7 +411,7 @@ function TakesStatesDemo() {
         <h3 id={`${uid}-disabled`} className="text-small text-fg">
           Disabled
         </h3>
-        <Composer placeholder="Message Litt" hint="This chat is archived. Start a new one to keep writing." disabled />
+        <Composer placeholder="Message Matter" hint="This chat is archived. Start a new one to keep writing." disabled />
       </section>
     </div>
   );
@@ -428,12 +428,12 @@ function TakesPhoneChat() {
       className="flex h-136 w-full max-w-sm flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line"
     >
       <div className="grid flex-1 content-start gap-4 p-4">
-        <p className="litt-raised max-w-[85%] justify-self-end rounded-surface px-4 py-3 text-body text-fg">Take 4 clips again at 00M 41S. Can you look?</p>
-        <p className="text-small text-fg-subtle">Litt's answer appears here.</p>
+        <p className="matter-raised max-w-[85%] justify-self-end rounded-surface px-4 py-3 text-body text-fg">Take 4 clips again at 00M 41S. Can you look?</p>
+        <p className="text-small text-fg-subtle">Matter's answer appears here.</p>
       </div>
       <div className="px-4 pb-4">
         <Composer
-          placeholder="Message Litt"
+          placeholder="Message Matter"
           hint="Return adds a line. Send sends."
           files={files}
           onFiles={(picked) => setFiles((all) => [...all, ...picked.map((f) => ({ id: `phone-${++uploads}`, name: f.name, size: f.size }))])}
@@ -485,20 +485,20 @@ function LetterChatDemo() {
       </p>
       <Composer
         placeholder="Ask about a post or the letter"
-        hint="Litt can be wrong. Read it before it goes out."
+        hint="Matter can be wrong. Read it before it goes out."
         streaming={streaming}
         onSend={(text) => {
           setStreaming(true);
-          setNote(`Litt is answering: “${text}”`);
+          setNote(`Matter is answering: “${text}”`);
           answer.current = window.setTimeout(() => {
             setStreaming(false);
-            setNote("Litt answered. Send another message.");
+            setNote("Matter answered. Send another message.");
           }, 4000);
         }}
         onStop={() => {
           window.clearTimeout(answer.current);
           setStreaming(false);
-          setNote("Stopped. Litt keeps what it had written.");
+          setNote("Stopped. Matter keeps what it had written.");
         }}
         files={files}
         onFiles={(picked) => {
@@ -521,7 +521,7 @@ export default function ComposerPage() {
   return (
     <Page meta={meta} docs={docs}>
       <Stage
-        title="Message Litt"
+        title="Message Matter"
         tier="instant"
         size="lg"
         code="StudioDemo"
@@ -531,17 +531,17 @@ export default function ComposerPage() {
             title: "Ask about the letter",
             code: "LetterChatDemo",
             caption:
-              "A message to Litt about this week's issue, with the draft and a picture attached. The box is white paper on the grey ground, the text field inside it, and a row under it holds Attach, the model picker and Send. Each attached file is a chip with its size, and one is still uploading at 64%. Send stays off while the field is empty. Send a message and it becomes Stop for a few seconds, or press Esc in the field to stop it. The two swap at once. Drop or paste a file to add a chip. The field grows a line at a time and snaps, never eases.",
+              "A message to Matter about this week's issue, with the draft and a picture attached. The box is white paper on the grey ground, the text field inside it, and a row under it holds Attach, the model picker and Send. Each attached file is a chip with its size, and one is still uploading at 64%. Send stays off while the field is empty. Send a message and it becomes Stop for a few seconds, or press Esc in the field to stop it. The two swap at once. Drop or paste a file to add a chip. The field grows a line at a time and snaps, never eases.",
           },
           device: {
             demo: <TakesChatDemo />,
             title: "Ask about a take",
             code: "TakesChatDemo",
             caption:
-              "A message to Litt about the takes on the card. The box is a prompt line on LCD glass in a bezel, over a row of keys: Attach, the model picker and Send. Each attached file is a lit cell on the glass with its size, and one is still uploading at 64%. Send stays off while the field is empty. Send a message and it becomes Stop for a few seconds, or press Esc in the field to stop it. The two swap at once. Drop or paste a file to add a cell. The field grows a line at a time and snaps, never eases.",
+              "A message to Matter about the takes on the card. The box is a prompt line on LCD glass in a bezel, over a row of keys: Attach, the model picker and Send. Each attached file is a lit cell on the glass with its size, and one is still uploading at 64%. Send stays off while the field is empty. Send a message and it becomes Stop for a few seconds, or press Esc in the field to stop it. The two swap at once. Drop or paste a file to add a cell. The field grows a line at a time and snaps, never eases.",
           },
         }}
-        caption="A message to Litt in the studio. In Press the box is a plate with a deep well cut into it for the text, and each file chip is a raised block you can lift back out of the well. Under it a rail of blocks holds Attach, the model picker and Send. The toolbar holds Attach and a model picker, and one file is still uploading at 64%. Send stays off while the field is empty. Send a message and it becomes Stop for a few seconds, or press Esc in the field to stop it. The two swap at once. Drop or paste a file to add a chip: it fades in with a slight scale on the responsive tier and leaves on the exit token. The field grows a line at a time and snaps, never eases."
+        caption="A message to Matter in the studio. In Press the box is a plate with a deep well cut into it for the text, and each file chip is a raised block you can lift back out of the well. Under it a rail of blocks holds Attach, the model picker and Send. The toolbar holds Attach and a model picker, and one file is still uploading at 64%. Send stays off while the field is empty. Send a message and it becomes Stop for a few seconds, or press Esc in the field to stop it. The two swap at once. Drop or paste a file to add a chip: it fades in with a slight scale on the responsive tier and leaves on the exit token. The field grows a line at a time and snaps, never eases."
       >
         <StudioDemo />
       </Stage>
@@ -553,7 +553,7 @@ export default function ComposerPage() {
         code="EmptyChatDemo"
         byWorld={{ device: { demo: <EmptyTakesChatDemo key={empty} />, code: "EmptyTakesChatDemo" } }}
         onReplay={replayEmpty}
-        caption="Before the first turn, one sentence says what Litt can do and four prompts sit above the box. A click puts the prompt in the field and focuses it, and never sends, so the person can edit it first. Send stays the one action. Only colors fade, on the instant tier."
+        caption="Before the first turn, one sentence says what Matter can do and four prompts sit above the box. A click puts the prompt in the field and focuses it, and never sends, so the person can edit it first. Send stays the one action. Only colors fade, on the instant tier."
       >
         <EmptyChatDemo key={empty} />
       </Stage>

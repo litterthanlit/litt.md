@@ -56,7 +56,7 @@ import { Stat } from "@/components/stat";
     "The reader needs the values, a tooltip, axes or labels. Use a Chart.",
     "A handful of amounts are compared. Use a Bar chart, which puts the values on a scale the eye can measure.",
     "The figure is progress toward a limit, such as storage used. Use a Meter.",
-    "You want the line to draw itself in on load. Litt does not animate a sparkline: new data redraws at once.",
+    "You want the line to draw itself in on load. Matter does not animate a sparkline: new data redraws at once.",
   ],
   a11y: [
     "The SVG is role=\"img\" named by a summary built from your label and `formatValue`, such as \"Median build time, last 14 days: from 47 s to 41 s, low 40 s, high 48 s, baseline 45 s\". Pass `summary` to say something better.",
@@ -99,7 +99,7 @@ const REPLY = [
 ];
 const hours = (v: number) => v + " h";
 
-/** Page views per day on litt.design, for the side-by-side stage. */
+/** Page views per day on matterui.dev, for the side-by-side stage. */
 const VIEWS = [812, 640, 1204, 903, 771, 698, 540, 480, 960, 1120, 1010, 890, 1240, 1180];
 
 /* ----------------------------------------------------------------- demos */

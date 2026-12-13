@@ -49,9 +49,9 @@ export const docs: PageDocs = {
 
 /* The Flat studies' three covers. Artwork, not tokens: content a host passes in, as it would images. */
 const COVERS: GradientCover[] = [
-  { id: "wakatake", name: "Wakatake", line: "Young bamboo, through the leaves", seed: 2, stops: ["#264d35", "#3b6e4e", "#6da47a", "#a9cba3", "#e1ecdc"] }, // litt-allow: artwork, a cover's stops (the Flat studies, Gradient keys)
-  { id: "ai", name: "Ai", line: "Indigo, fading to asagi blue", seed: 2, stops: ["#16213d", "#1f2f54", "#3f5f8f", "#7fa6c2", "#c9dde6"] }, // litt-allow: artwork, a cover's stops (the Flat studies, Gradient keys)
-  { id: "sakura", name: "Sakura", line: "Cherry blossom, fading to shell white", seed: 2, stops: ["#b06e7c", "#d796a6", "#e9b5c1", "#f5d8de", "#fbf2ee"] }, // litt-allow: artwork, a cover's stops (the Flat studies, Gradient keys)
+  { id: "wakatake", name: "Wakatake", line: "Young bamboo, through the leaves", seed: 2, stops: ["#264d35", "#3b6e4e", "#6da47a", "#a9cba3", "#e1ecdc"] }, // matter-allow: artwork, a cover's stops (the Flat studies, Gradient keys)
+  { id: "ai", name: "Ai", line: "Indigo, fading to asagi blue", seed: 2, stops: ["#16213d", "#1f2f54", "#3f5f8f", "#7fa6c2", "#c9dde6"] }, // matter-allow: artwork, a cover's stops (the Flat studies, Gradient keys)
+  { id: "sakura", name: "Sakura", line: "Cherry blossom, fading to shell white", seed: 2, stops: ["#b06e7c", "#d796a6", "#e9b5c1", "#f5d8de", "#fbf2ee"] }, // matter-allow: artwork, a cover's stops (the Flat studies, Gradient keys)
 ];
 
 function CoverDemo() {

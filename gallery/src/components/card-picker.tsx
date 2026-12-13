@@ -162,7 +162,7 @@ const seated = "bg-[color-mix(in_oklab,var(--block)_45%,var(--tray))] shadow-(--
 const raised = "bg-block shadow-[var(--highlight),var(--block-lift)]";
 const lying = "bg-[color-mix(in_oklab,var(--block)_45%,var(--tray))] shadow-(--cut-shade)";
 const hold = "hover:bg-[color-mix(in_oklab,var(--block)_70%,var(--tray))] active:bg-block active:shadow-(--block-press)";
-const tweens = "transition-[color,background-color,transform] duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent]";
+const tweens = "transition-[color,background-color,transform] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent]";
 
 /**
  * Press, the instrument: one tray cut into the page, and every card a plate standing in it. The plate you picked is
@@ -211,7 +211,7 @@ function PressBody({ legend, hideLegend, disabled, className, name, size, requir
               <span aria-hidden="true" className="relative z-1 grid h-8 w-full place-items-center">
                 {o.picture}
               </span>
-              <span className="litt-trim relative z-1 max-w-full">{o.label}</span>
+              <span className="matter-trim relative z-1 max-w-full">{o.label}</span>
             </>
           ) : (
             <>

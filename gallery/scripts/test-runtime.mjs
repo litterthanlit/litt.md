@@ -24,7 +24,7 @@ const bundle = await build({
   bundle: true,
   write: false,
   globalName: "parts",
-  define: { __LITT_MD_VERSION__: '"test"', "process.env.NODE_ENV": '"production"' },
+  define: { __MATTER_UI_VERSION__: '"test"', "process.env.NODE_ENV": '"production"' },
 });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
@@ -35,7 +35,7 @@ try {
   await page.goto("http://localhost/");
   const start = new Date("2026-01-01T00:00:00Z");
   await page.clock.install({ time: start });
-  await page.addStyleTag({ path: path.resolve(root, "../skills/litt-md/assets/tokens.css") });
+  await page.addStyleTag({ path: path.resolve(root, "../skills/matter-ui/assets/tokens.css") });
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
   await page.evaluate(() => {
     const { createRoot, flushSync, h, CheckpointRewind, CHECKPOINTS } = parts;

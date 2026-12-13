@@ -167,7 +167,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
               href={href}
               onClick={onFollow && (() => ref.current && onFollow(ref.current))}
               className={
-                "litt-target relative shrink-0 rounded-control font-title whitespace-nowrap text-fg select-none [-webkit-tap-highlight-color:transparent] " +
+                "matter-target relative shrink-0 rounded-control font-title whitespace-nowrap text-fg select-none [-webkit-tap-highlight-color:transparent] " +
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               }
             >
@@ -220,7 +220,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
             href={href}
             onClick={onFollow && (() => ref.current && onFollow(ref.current))}
             className={
-              "litt-target relative shrink-0 rounded-control font-label whitespace-nowrap text-fg select-none [-webkit-tap-highlight-color:transparent] " +
+              "matter-target relative shrink-0 rounded-control font-label whitespace-nowrap text-fg select-none [-webkit-tap-highlight-color:transparent] " +
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             }
           >
@@ -278,7 +278,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           onClick={onFollow && (() => ref.current && onFollow(ref.current))}
           className={
             "-mx-2 flex h-control-sm shrink-0 items-center rounded-control px-2 whitespace-nowrap text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
-            "transition-colors duration-(--dur-instant) ease-litt hover:text-fg group-hover/tile:text-fg pointer-coarse:h-control-md " +
+            "transition-colors duration-(--dur-instant) ease-matter hover:text-fg group-hover/tile:text-fg pointer-coarse:h-control-md " +
             "focus-visible:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           }
         >

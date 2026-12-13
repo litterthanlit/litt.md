@@ -199,7 +199,7 @@ export function Thinking({
       onClick={toggle}
       className={
         "group inline-flex max-w-full cursor-pointer items-center gap-2 rounded-control text-small font-normal text-fg-muted select-none " +
-        "transition-[color] duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent] " +
+        "transition-[color] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
         "hover:text-fg pointer-coarse:active:text-fg pointer-coarse:h-control-md " +
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
         (coarse ? "h-control-md" : "h-control-sm")
@@ -207,7 +207,7 @@ export function Thinking({
     >
       <ChevronRightIcon
         className={
-          "shrink-0 text-fg-subtle transition-[rotate,color] duration-(--dur-instant) ease-litt group-hover:text-fg-muted " +
+          "shrink-0 text-fg-subtle transition-[rotate,color] duration-(--dur-instant) ease-matter group-hover:text-fg-muted " +
           (open ? "rotate-90" : "rotate-0")
         }
       />
@@ -228,7 +228,7 @@ export function Thinking({
     <div
       data-state={open ? "open" : "closed"}
       className={
-        "litt-paper relative in-[[data-material=flat]]:max-w-(--measure) in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:px-4 in-[[data-material=flat]]:py-1 " +
+        "matter-paper relative in-[[data-material=flat]]:max-w-(--measure) in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:px-4 in-[[data-material=flat]]:py-1 " +
         "in-[[data-material=flat]]:forced-colors:border " +
         className
       }

@@ -2,7 +2,7 @@
  * Helper for test-registry.mjs: the smoke page that is written into a host app, and the
  * Chromium checks that run against its production build.
  *
- * Nothing here knows how a registry lays out files. The page imports each litt component
+ * Nothing here knows how a registry lays out files. The page imports each matter component
  * from wherever the install put it, found by export name in the files `shadcn add` wrote.
  */
 import fs from "node:fs";
@@ -12,7 +12,7 @@ import { parseCss } from "./test-registry.css.mjs";
 
 /* ------------------------------------------------------------------ host probes */
 
-/** The same markup goes into the baseline page and the page after litt is installed. */
+/** The same markup goes into the baseline page and the page after matter is installed. */
 const HOST_PROBE = `
       <section data-testid="host-probe" className="grid gap-3">
         <h1>Host heading one</h1>
@@ -58,33 +58,33 @@ export default function Smoke() {
  *   wrap    a provider component that must wrap the page
  *   state   lines for the top of the component
  *   top     module-level lines
- *   jsx     what to render. `@Btn` is litt's Button when the install wrote one, else a plain <button>,
+ *   jsx     what to render. `@Btn` is Matter UI's Button when the install wrote one, else a plain <button>,
  *           so a component's recipe never depends on the button item being installed
  * Props come from the gallery's pages and docs.json; the components are the same files.
  */
 const RECIPES = {
   button: {
     needs: ["Button"],
-    jsx: `<div className="flex flex-wrap items-center gap-3" data-testid="litt-buttons">
-          <Button variant="primary" data-testid="litt-primary">Primary</Button>
-          <Button data-testid="litt-secondary">Secondary</Button>
+    jsx: `<div className="flex flex-wrap items-center gap-3" data-testid="matter-buttons">
+          <Button variant="primary" data-testid="matter-primary">Primary</Button>
+          <Button data-testid="matter-secondary">Secondary</Button>
           <Button variant="ghost">Ghost</Button>
         </div>`,
   },
   kbd: { needs: ["Kbd"], jsx: `<Kbd>⌘K</Kbd>` },
-  tag: { needs: ["Tag"], jsx: `<div className="flex flex-wrap items-center gap-2" data-testid="litt-tags"><Tag>Framer</Tag><Tag status="success">Live</Tag><Tag status="warning">In review</Tag><Tag status="danger">Failed</Tag><Tag status="neutral">Idea</Tag></div>` },
-  states: { needs: ["Empty", "Skeleton", "Loading", "ErrorState"], jsx: `<div className="grid w-full max-w-md gap-4" data-testid="litt-states"><Empty title="No projects yet." action={<@Btn type="button">New project</@Btn>}>A new project starts as a draft and shows up here.</Empty><Loading label="Loading projects" className="grid gap-2"><Skeleton text="body" className="w-40" /><Skeleton className="h-10 w-full" /><Skeleton className="h-6 w-16" /></Loading><ErrorState title="The deploy to atelier-nord.com failed." action={<@Btn type="button">Retry deploy</@Btn>}>The build ran out of memory. Make the images smaller, then retry.</ErrorState></div>` },
+  tag: { needs: ["Tag"], jsx: `<div className="flex flex-wrap items-center gap-2" data-testid="matter-tags"><Tag>Framer</Tag><Tag status="success">Live</Tag><Tag status="warning">In review</Tag><Tag status="danger">Failed</Tag><Tag status="neutral">Idea</Tag></div>` },
+  states: { needs: ["Empty", "Skeleton", "Loading", "ErrorState"], jsx: `<div className="grid w-full max-w-md gap-4" data-testid="matter-states"><Empty title="No projects yet." action={<@Btn type="button">New project</@Btn>}>A new project starts as a draft and shows up here.</Empty><Loading label="Loading projects" className="grid gap-2"><Skeleton text="body" className="w-40" /><Skeleton className="h-10 w-full" /><Skeleton className="h-6 w-16" /></Loading><ErrorState title="The deploy to atelier-nord.com failed." action={<@Btn type="button">Retry deploy</@Btn>}>The build ran out of memory. Make the images smaller, then retry.</ErrorState></div>` },
   header: {
     needs: ["Header"],
-    jsx: `<Header className="w-full" wordmark={<a href="#home" data-testid="header-wordmark">Litt Studio</a>} navLabel="Smoke site" navFrom="sm" links={[{ label: "Work", href: "#work", current: true }, { label: "Journal", href: "#journal" }]} actions={<@Btn type="button" data-testid="header-action">Start a project</@Btn>} />`,
+    jsx: `<Header className="w-full" wordmark={<a href="#home" data-testid="header-wordmark">Matter Studio</a>} navLabel="Smoke site" navFrom="sm" links={[{ label: "Work", href: "#work", current: true }, { label: "Journal", href: "#journal" }]} actions={<@Btn type="button" data-testid="header-action">Start a project</@Btn>} />`,
   },
   card: {
     needs: ["Card", "CardCover", "CardBody", "CardTitle", "CardDescription", "CardLink"],
-    jsx: `<div className="w-64" data-testid="litt-card-wrap">
-          <Card cover="inset" data-testid="litt-card">
+    jsx: `<div className="w-64" data-testid="matter-card-wrap">
+          <Card cover="inset" data-testid="matter-card">
             <CardCover />
             <CardBody>
-              <CardTitle><CardLink href="#litt-card">Halden Gallery</CardLink></CardTitle>
+              <CardTitle><CardLink href="#matter-card">Halden Gallery</CardLink></CardTitle>
               <CardDescription>A linked card from the registry.</CardDescription>
             </CardBody>
           </Card>
@@ -94,7 +94,7 @@ const RECIPES = {
     needs: ["Table", "TableHeader", "TableBody", "TableRow", "TableHead", "TableCell", "TableVirtualBody", "TableSelectHead", "TableSelectCell", "useRowSelection"],
     top: [`const SMOKE_ROWS = Array.from({ length: 2000 }, (_, i) => ({ id: "r" + i, name: "Deploy " + (i + 1), seconds: 20 + (i % 60) }));`],
     state: [`const [tableIds] = useState(() => SMOKE_ROWS.map((r) => r.id));`, `const tableSel = useRowSelection(tableIds);`],
-    jsx: `<div className="grid w-full max-w-md gap-4" data-testid="litt-table-wrap">
+    jsx: `<div className="grid w-full max-w-md gap-4" data-testid="matter-table-wrap">
           <Table label="Many deploys" className="max-h-64" stickyColumns={2}>
             <TableHeader><TableRow><TableSelectHead state={tableSel.head} onToggle={tableSel.toggleAll} /><TableHead resizable>Deploy</TableHead><TableHead numeric>Build time</TableHead></TableRow></TableHeader>
             <TableVirtualBody count={SMOKE_ROWS.length} columns={3}>
@@ -108,7 +108,7 @@ const RECIPES = {
           <Table label="Deploy history" entrance>
             <TableHeader><TableRow><TableHead>Site</TableHead><TableHead numeric>Build time</TableHead></TableRow></TableHeader>
             <TableBody>
-              <TableRow key="a"><TableCell primary>litt.design v3</TableCell><TableCell numeric>38 s</TableCell></TableRow>
+              <TableRow key="a"><TableCell primary>matterui.dev v3</TableCell><TableCell numeric>38 s</TableCell></TableRow>
               <TableRow key="b"><TableCell primary>Founder landing</TableCell><TableCell numeric>52 s</TableCell></TableRow>
             </TableBody>
           </Table>
@@ -118,7 +118,7 @@ const RECIPES = {
   tooltip: {
     needs: ["Tooltip", "TooltipProvider"],
     wrap: "TooltipProvider",
-    jsx: `<Tooltip content="Litt tooltip"><@Btn type="button" data-testid="tooltip-trigger">Hover me</@Btn></Tooltip>`,
+    jsx: `<Tooltip content="Matter tooltip"><@Btn type="button" data-testid="tooltip-trigger">Hover me</@Btn></Tooltip>`,
   },
   tabs: {
     needs: ["Tabs", "TabsList", "TabsTrigger", "TabsPanels", "TabsPanel"],
@@ -144,7 +144,7 @@ const RECIPES = {
   },
   breadcrumb: {
     needs: ["Breadcrumb"],
-    jsx: `<div className="w-full max-w-xl" data-testid="litt-breadcrumb"><Breadcrumb label="Smoke docs" items={[{ label: "Docs", href: "#docs" }, { label: "Guides", href: "#guides" }, { label: "Publishing", href: "#publishing" }, { label: "Domains", href: "#domains" }, { label: "Custom domains", href: "#custom" }, { label: "DNS records", href: "#dns" }, { label: "Verify ownership", href: "#verify" }]} /></div>`,
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-breadcrumb"><Breadcrumb label="Smoke docs" items={[{ label: "Docs", href: "#docs" }, { label: "Guides", href: "#guides" }, { label: "Publishing", href: "#publishing" }, { label: "Domains", href: "#domains" }, { label: "Custom domains", href: "#custom" }, { label: "DNS records", href: "#dns" }, { label: "Verify ownership", href: "#verify" }]} /></div>`,
   },
   "context-menu": {
     needs: ["ContextMenu", "MenuItem", "MenuSub", "MenuCheckboxItem", "MenuSeparator"],
@@ -173,18 +173,18 @@ const RECIPES = {
     needs: ["Dialog", "DialogTrigger", "DialogContent"],
     jsx: `<Dialog>
           <DialogTrigger asChild><@Btn type="button" data-testid="dialog-trigger">Open dialog</@Btn></DialogTrigger>
-          <DialogContent title="Litt dialog" description="Dialog description">
+          <DialogContent title="Matter dialog" description="Dialog description">
             <p>Dialog body</p>
           </DialogContent>
         </Dialog>`,
   },
   input: {
     needs: ["TextField", "Input", "Textarea"],
-    jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="litt-inputs">
-          <TextField label="Project name" defaultValue="litt.design" help="Shown in the dashboard." data-testid="litt-textfield" />
+    jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="matter-inputs">
+          <TextField label="Project name" defaultValue="matterui.dev" help="Shown in the dashboard." data-testid="matter-textfield" />
           <TextField label="Work email" type="email" defaultValue="nina@" error="Enter a full address, like nina@halo.studio." />
           <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-            <Input size="lg" aria-label="Email" placeholder="you@studio.com" data-testid="litt-input-lg" />
+            <Input size="lg" aria-label="Email" placeholder="you@studio.com" data-testid="matter-input-lg" />
             <@Btn type="submit">Send</@Btn>
           </div>
           <Textarea label="Project brief" rows={3} help="What you are building." />
@@ -193,14 +193,14 @@ const RECIPES = {
   checkbox: {
     needs: ["Checkbox", "CheckboxGroup", "Radio", "RadioGroup"],
     state: [`const [target, setTarget] = useState("a");`],
-    jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="litt-choices">
+    jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="matter-choices">
           <CheckboxGroup legend="Deliverables" help="Pick what the client gets.">
-            <Checkbox label="Source files" defaultChecked data-testid="litt-checkbox" />
+            <Checkbox label="Source files" defaultChecked data-testid="matter-checkbox" />
             <Checkbox label="All pages" indeterminate />
             <Checkbox label="Native box" appearance="native" />
           </CheckboxGroup>
           <RadioGroup legend="Deploy to" value={target} onValueChange={setTarget}>
-            <Radio value="a" label="Production" description="litt.design" />
+            <Radio value="a" label="Production" description="matterui.dev" />
             <Radio value="b" label="Preview" />
           </RadioGroup>
         </div>`,
@@ -217,7 +217,7 @@ const RECIPES = {
     ],
     /* The 720px picker sits in its own scroller: a fixed width in the page's grid would widen the page's one track past a
        phone's screen, and the app shell's menu button (and every other step on a phone) would sit off it. */
-    jsx: `<div className="grid gap-6" data-testid="litt-card-picker">
+    jsx: `<div className="grid gap-6" data-testid="matter-card-picker">
           <form data-testid="card-picker-form" onSubmit={(e) => e.preventDefault()} style={{ width: 360 }}>
             <CardPicker legend="Plan" name="plan" defaultValue="pro" options={CARD_PLANS} />
           </form>
@@ -235,7 +235,7 @@ const RECIPES = {
     needs: ["Popover", "PopoverTrigger", "PopoverContent", "PopoverClose"],
     jsx: `<Popover>
           <PopoverTrigger asChild><@Btn type="button" data-testid="popover-trigger">Open popover</@Btn></PopoverTrigger>
-          <PopoverContent label="Litt popover">
+          <PopoverContent label="Matter popover">
             <p>Popover body</p>
             <PopoverClose asChild><@Btn type="button" data-testid="popover-close">Close popover</@Btn></PopoverClose>
           </PopoverContent>
@@ -244,12 +244,12 @@ const RECIPES = {
   toast: {
     needs: ["Toaster", "toast"],
     wrap: "Toaster",
-    jsx: `<@Btn type="button" data-testid="toast-trigger" onClick={() => toast({ title: "Litt toast", description: "Saved from the smoke page" })}>Show toast</@Btn>`,
+    jsx: `<@Btn type="button" data-testid="toast-trigger" onClick={() => toast({ title: "Matter toast", description: "Saved from the smoke page" })}>Show toast</@Btn>`,
   },
   select: {
     needs: ["Select", "SelectField"],
     top: [`const ROLES = [{ value: "designer", label: "Designer" }, { value: "developer", label: "Developer" }, { value: "producer", label: "Producer" }];`],
-    jsx: `<form className="grid w-full max-w-sm gap-4" data-testid="litt-select" aria-label="Select smoke">
+    jsx: `<form className="grid w-full max-w-sm gap-4" data-testid="matter-select" aria-label="Select smoke">
           <SelectField label="Role" name="role" defaultValue="designer" options={ROLES} help="Sets what you see in the studio." />
           <Select size="sm" aria-label="Sort by" defaultValue="producer" options={ROLES} />
         </form>`,
@@ -261,7 +261,7 @@ const RECIPES = {
       `const CB_STACK = [{ label: "Frameworks", options: [{ value: "nextjs", label: "Next.js" }, { value: "astro", label: "Astro" }] }, { label: "Content", options: [{ value: "sanity", label: "Sanity" }] }];`,
     ],
     state: [`const [cbStack, setCbStack] = useState<string[]>(["astro"]);`],
-    jsx: `<form className="grid w-full max-w-sm gap-4" data-testid="litt-combobox" aria-label="Combobox smoke" onSubmit={(e) => e.preventDefault()}>
+    jsx: `<form className="grid w-full max-w-sm gap-4" data-testid="matter-combobox" aria-label="Combobox smoke" onSubmit={(e) => e.preventDefault()}>
           <Combobox label="Client" name="client" options={CB_CLIENTS} placeholder="Search clients" hint="Type to search." />
           <Combobox multiple label="Stack" name="stack" options={CB_STACK} value={cbStack} onValueChange={setCbStack} />
         </form>`,
@@ -280,7 +280,7 @@ const RECIPES = {
   switch: {
     needs: ["Switch"],
     state: [`const [on, setOn] = useState(true);`],
-    jsx: `<div className="grid w-full max-w-sm gap-2" data-testid="litt-switches">
+    jsx: `<div className="grid w-full max-w-sm gap-2" data-testid="matter-switches">
           <Switch label="Email me when a build finishes" checked={on} onCheckedChange={setOn} />
           <Switch align="end" label="Weekly digest" description="A Monday email." name="digest" />
           <Switch disabled label="Password protection" />
@@ -289,7 +289,7 @@ const RECIPES = {
   accordion: {
     needs: ["Accordion", "AccordionItem", "AccordionTrigger", "AccordionContent"],
     state: [`const [accOpen, setAccOpen] = useState<string[]>(["domain"]);`],
-    jsx: `<div className="grid w-full max-w-xl gap-8" data-testid="litt-accordion">
+    jsx: `<div className="grid w-full max-w-xl gap-8" data-testid="matter-accordion">
           <Accordion defaultValue="start">
             <AccordionItem value="start"><AccordionTrigger>How does a project start?</AccordionTrigger><AccordionContent>With a call about what the site has to do, then a one-page brief.</AccordionContent></AccordionItem>
             <AccordionItem value="timing"><AccordionTrigger>How long does a site take?</AccordionTrigger><AccordionContent>Most sites launch four to six weeks after the brief.</AccordionContent></AccordionItem>
@@ -305,7 +305,7 @@ const RECIPES = {
   "scroll-area": {
     needs: ["ScrollArea"],
     top: [`const SA_LINES = Array.from({ length: 40 }, (_, i) => "Smoke build step " + (i + 1));`],
-    jsx: `<div className="grid w-full max-w-md gap-6" data-testid="litt-scroll-area">
+    jsx: `<div className="grid w-full max-w-md gap-6" data-testid="matter-scroll-area">
           <ScrollArea label="Smoke log" className="h-48">
             <ol className="grid gap-1 pr-3">{SA_LINES.map((line) => <li key={line}>{line}</li>)}</ol>
           </ScrollArea>
@@ -317,14 +317,14 @@ const RECIPES = {
   },
   slider: {
     needs: ["Slider", "RangeSlider"],
-    jsx: `<div className="grid w-full max-w-sm gap-8" data-testid="litt-slider">
+    jsx: `<div className="grid w-full max-w-sm gap-8" data-testid="matter-slider">
           <Slider name="speed" label="Animation speed" min={0.5} max={2} step={0.1} defaultValue={1} minLabel="Slower" maxLabel="Faster" showValue formatValue={(v) => \`\${v.toFixed(1)}x\`} />
-          <form data-testid="litt-range" onSubmit={(e) => e.preventDefault()}><RangeSlider name="window" label="Smoke window" min={0} max={100} defaultValue={[20, 80]} minLabel="Faster" maxLabel="Slower" showValue formatValue={(v) => \`\${v}s\`} /></form>
+          <form data-testid="matter-range" onSubmit={(e) => e.preventDefault()}><RangeSlider name="window" label="Smoke window" min={0} max={100} defaultValue={[20, 80]} minLabel="Faster" maxLabel="Slower" showValue formatValue={(v) => \`\${v}s\`} /></form>
         </div>`,
   },
   "date-picker": {
     needs: ["DatePicker", "Calendar"],
-    jsx: `<form className="grid w-full max-w-sm gap-6" data-testid="litt-date-picker" aria-label="Date picker smoke">
+    jsx: `<form className="grid w-full max-w-sm gap-6" data-testid="matter-date-picker" aria-label="Date picker smoke">
           <DatePicker label="Launch date" name="launch" defaultValue="2026-10-17" hint="The site goes live at 09:00." />
           <DatePicker mode="range" label="Report period" name="period" defaultValue={{ start: "2026-10-03", end: "2026-10-17" }} presets={[{ label: "First week", value: { start: "2026-10-01", end: "2026-10-07" } }]} />
           <Calendar label="Studio schedule" defaultValue="2026-10-17" isDisabled={(d) => d === "2026-10-20"} />
@@ -332,22 +332,22 @@ const RECIPES = {
   },
   "color-picker": {
     needs: ["ColorPicker", "ColorPanel"],
-    jsx: `<form className="grid w-full max-w-sm gap-6" data-testid="litt-color-picker" aria-label="Color picker smoke">
+    jsx: `<form className="grid w-full max-w-sm gap-6" data-testid="matter-color-picker" aria-label="Color picker smoke">
           <ColorPicker label="Brand color" name="brand" defaultValue="#2f5bd3" swatches={[{ label: "Nord teal", value: "#1d5c5a" }, { label: "Clay", value: "#c2643f" }]} />
           <ColorPanel label="Cover color" defaultValue="#1d5c5a" />
         </form>`,
   },
   "time-scrubber": {
     needs: ["TimeScrubber"],
-    jsx: `<div className="w-full max-w-xl" data-testid="litt-time-scrubber"><TimeScrubber label="Replay" max={48} defaultValue={31} marks={[{ at: 12.1, label: "Image is 2.4 MB", tone: "warning" }, { at: 31, label: "Module not found", tone: "danger" }]} /></div>`,
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-time-scrubber"><TimeScrubber label="Replay" max={48} defaultValue={31} marks={[{ at: 12.1, label: "Image is 2.4 MB", tone: "warning" }, { at: 31, label: "Module not found", tone: "danger" }]} /></div>`,
   },
   "range-chart": {
     needs: ["RangeChart"],
-    jsx: `<div className="w-full max-w-xl" data-testid="litt-range-chart"><RangeChart label="Smoke visitors" unit="visitors" bars={Array.from({ length: 60 }, (_, i) => ({ label: \`Day \${i + 1}\`, value: 100 + (i % 7) * 10 }))} segments={[{ label: "Before", start: 0 }, { label: "Launch", start: 20 }, { label: "Since", start: 40 }]} defaultValue={[20, 39]} /></div>`,
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-range-chart"><RangeChart label="Smoke visitors" unit="visitors" bars={Array.from({ length: 60 }, (_, i) => ({ label: \`Day \${i + 1}\`, value: 100 + (i % 7) * 10 }))} segments={[{ label: "Before", start: 0 }, { label: "Launch", start: 20 }, { label: "Since", start: 40 }]} defaultValue={[20, 39]} /></div>`,
   },
   "slide-confirm": {
     needs: ["SlideConfirm"],
-    jsx: `<div className="w-full max-w-sm" data-testid="litt-slide-confirm"><SlideConfirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" /></div>`,
+    jsx: `<div className="w-full max-w-sm" data-testid="matter-slide-confirm"><SlideConfirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" /></div>`,
   },
   "rule-builder": {
     needs: ["RuleBuilder"],
@@ -356,19 +356,19 @@ const RECIPES = {
       `const SMOKE_FIELDS: RuleBuilderField[] = [{ id: "status", label: "Expense status", type: "choice", options: [{ value: "submitted", label: "Submitted" }, { value: "paid", label: "Paid" }] }, { id: "seniority", label: "Seniority", type: "choice", options: [{ value: "designer", label: "Designer" }, { value: "manager", label: "Manager" }] }, { id: "type", label: "Expense type", type: "choice", options: [{ value: "food", label: "Food & drink" }, { value: "travel", label: "Travel" }] }, { id: "merchant", label: "Merchant", type: "text" }];`,
       `const SMOKE_RULE: RuleBuilderGroup = { kind: "group", id: "policy", join: "and", children: [{ kind: "condition", id: "trigger", field: "status", operator: "is", value: "submitted", locked: true }, { kind: "condition", id: "seniority", field: "seniority", operator: "is", value: "manager" }, { kind: "group", id: "spend", join: "or", children: [{ kind: "condition", id: "type", field: "type", operator: "any-of", value: ["food", "travel"] }, { kind: "condition", id: "merchant", field: "merchant", operator: "is", value: "Uber" }] }] };`,
     ],
-    jsx: `<form className="w-full max-w-2xl" data-testid="litt-rule-builder" onSubmit={(e) => e.preventDefault()}><RuleBuilder label="Expense approval" name="rule" fields={SMOKE_FIELDS} defaultValue={SMOKE_RULE} /></form>`,
+    jsx: `<form className="w-full max-w-2xl" data-testid="matter-rule-builder" onSubmit={(e) => e.preventDefault()}><RuleBuilder label="Expense approval" name="rule" fields={SMOKE_FIELDS} defaultValue={SMOKE_RULE} /></form>`,
   },
   "rolling-number": {
     needs: ["RollingNumber"],
-    jsx: `<p className="text-xl" data-testid="litt-rolling-number"><RollingNumber value={12480} /> <RollingNumber value={0.64} format={{ style: "percent" }} /></p>`,
+    jsx: `<p className="text-xl" data-testid="matter-rolling-number"><RollingNumber value={12480} /> <RollingNumber value={0.64} format={{ style: "percent" }} /></p>`,
   },
   stat: {
     needs: ["Stat", "StatGroup"],
-    jsx: `<div className="w-full max-w-xl" data-testid="litt-stats"><StatGroup><Stat label="Active projects" value={12} /><Stat label="Median build" value={41} unit="s" delta="Down 6 s on last week" tone="good" trend={<span data-testid="stat-trend">Last 14 days</span>} /></StatGroup></div>`,
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-stats"><StatGroup><Stat label="Active projects" value={12} /><Stat label="Median build" value={41} unit="s" delta="Down 6 s on last week" tone="good" trend={<span data-testid="stat-trend">Last 14 days</span>} /></StatGroup></div>`,
   },
   chart: {
     needs: ["BarChart", "LineChart", "Meter", "StackedBarChart"],
-    jsx: `<div className="grid w-full max-w-xl gap-6" data-testid="litt-charts">
+    jsx: `<div className="grid w-full max-w-xl gap-6" data-testid="matter-charts">
           <BarChart label="Deploys per day" labels={["1 Oct", "2 Oct", "3 Oct", "4 Oct"]} series={[{ name: "Deploys", values: [5, 7, 4, 9] }]} height={160} />
           <LineChart label="Build time" labels={["1 Oct", "2 Oct", "3 Oct", "4 Oct"]} series={[{ name: "Build time", values: [44, 41, 46, 39] }]} formatValue={(v) => \`\${v} s\`} height={160} />
           <Meter label="Storage" value={42} valueText="42 of 100 GB" />
@@ -378,7 +378,7 @@ const RECIPES = {
   },
   "app-shell": {
     needs: ["AppShell", "SidebarNav", "SidebarLink"],
-    jsx: `<div className="w-full" data-testid="litt-shell">
+    jsx: `<div className="w-full" data-testid="matter-shell">
           <AppShell viewportHeight="24rem" wordmark={<a href="#home">Shell smoke</a>} nav={<SidebarNav label="Smoke"><SidebarLink href="#a" current>Overview</SidebarLink><SidebarLink href="#b">Projects</SidebarLink></SidebarNav>}>
             <p>Shell page</p>
           </AppShell>
@@ -387,27 +387,27 @@ const RECIPES = {
   pagination: {
     needs: ["Pagination"],
     state: [`const [pg, setPg] = useState(2);`],
-    jsx: `<div className="w-full max-w-xl" data-testid="litt-pagination"><Pagination label="Smoke pages" page={pg} pageSize={20} total={143} onPageChange={setPg} /></div>`,
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-pagination"><Pagination label="Smoke pages" page={pg} pageSize={20} total={143} onPageChange={setPg} /></div>`,
   },
   pad: {
     needs: ["Pad"],
     state: [`const [voice, setVoice] = useState({ x: 30, y: 40 });`],
-    jsx: `<div className="w-full max-w-sm" data-testid="litt-pad"><Pad label="Your voice" help="How replies sound." x={{ label: "Length", min: 0, max: 100, step: 5, minLabel: "Brief", maxLabel: "Detailed" }} y={{ label: "Tone", min: 0, max: 100, step: 5, minLabel: "Formal", maxLabel: "Casual" }} value={voice} onValueChange={setVoice} defaultMark={{ x: 30, y: 40 }} formatValue={(v) => \`Tone \${v.y}, length \${v.x}\`} /></div>`,
+    jsx: `<div className="w-full max-w-sm" data-testid="matter-pad"><Pad label="Your voice" help="How replies sound." x={{ label: "Length", min: 0, max: 100, step: 5, minLabel: "Brief", maxLabel: "Detailed" }} y={{ label: "Tone", min: 0, max: 100, step: 5, minLabel: "Formal", maxLabel: "Casual" }} value={voice} onValueChange={setVoice} defaultMark={{ x: 30, y: 40 }} formatValue={(v) => \`Tone \${v.y}, length \${v.x}\`} /></div>`,
   },
   "spring-editor": {
     needs: ["SpringEditor"],
     state: [`const [spring, setSpring] = useState({ time: 0.3, bounce: 0.1 });`],
-    jsx: `<div className="w-full max-w-sm" data-testid="litt-spring-editor"><SpringEditor label="Smoke spring" value={spring} onValueChange={setSpring} tier="expressive" preview={false} /></div>`,
+    jsx: `<div className="w-full max-w-sm" data-testid="matter-spring-editor"><SpringEditor label="Smoke spring" value={spring} onValueChange={setSpring} tier="expressive" preview={false} /></div>`,
   },
   "curve-editor": {
     needs: ["CurveEditor"],
     state: [`const [curve, setCurve] = useState<[number, number, number, number]>([0.2, 0.7, 0.3, 1]);`],
-    jsx: `<div className="w-full max-w-sm" data-testid="litt-curve-editor"><CurveEditor label="Smoke curve" value={curve} onValueChange={setCurve} preview={false} /></div>`,
+    jsx: `<div className="w-full max-w-sm" data-testid="matter-curve-editor"><CurveEditor label="Smoke curve" value={curve} onValueChange={setCurve} preview={false} /></div>`,
   },
   inspector: {
     needs: ["Inspector", "InspectorGroup"],
     state: [`const [card, setCard] = useState({ radius: 12 });`],
-    jsx: `<div className="w-full max-w-sm" data-testid="litt-inspector">
+    jsx: `<div className="w-full max-w-sm" data-testid="matter-inspector">
           <Inspector title="Smoke card" value={card} onValueChange={setCard} defaultValue={{ radius: 8 }} checks={(v) => [{ ok: v.radius === 8, text: \`Corners on 8px: \${v.radius}px\` }]} tokens={(v) => \`:root {\\n  --card-radius: \${v.radius}px;\\n}\`}>
             <InspectorGroup title="Shape" summary={\`\${card.radius}px\`}><button type="button" onClick={() => setCard({ radius: 8 })}>Round to 8px</button></InspectorGroup>
           </Inspector>
@@ -431,7 +431,7 @@ const RECIPES = {
       `  return <div data-testid="tune-floated" style={{ gap: n.gap }}>Floated</div>;`,
       `}`,
     ],
-    jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="litt-tune">
+    jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="matter-tune">
           <TuneRoot inline enabled>
             <SmokeTuned testId="tune-card-1" onPoke={() => setTunePokes((p) => p + 1)} />
             <SmokeTuned testId="tune-card-2" />
@@ -444,16 +444,16 @@ const RECIPES = {
   },
   gauge: {
     needs: ["Gauge", "FunMode"],
-    jsx: `<div className="grid w-full max-w-xs gap-6" data-testid="litt-gauges">
+    jsx: `<div className="grid w-full max-w-xs gap-6" data-testid="matter-gauges">
           <Gauge label="Credits left" value={20830} max={30000} valueText="20,830 credits" figure="20,830" caption="2k a day on average" hue="teal" />
-          <div className="w-40" data-testid="litt-gauge-small"><Gauge label="Storage" value={42} valueText="42 of 100 GB" size={320} /></div>
-          <div data-testid="litt-gauge-fun"><FunMode><Gauge label="Credits in fun mode" value={20830} max={30000} valueText="20,830 credits" figure="20,830" hue="teal" /></FunMode></div>
+          <div className="w-40" data-testid="matter-gauge-small"><Gauge label="Storage" value={42} valueText="42 of 100 GB" size={320} /></div>
+          <div data-testid="matter-gauge-fun"><FunMode><Gauge label="Credits in fun mode" value={20830} max={30000} valueText="20,830 credits" figure="20,830" hue="teal" /></FunMode></div>
         </div>`,
   },
   "bar-list": {
     needs: ["BarList"],
     state: [`const [picked, setPicked] = useState("nothing");`],
-    jsx: `<div className="w-full max-w-xl" data-testid="litt-bar-list">
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-bar-list">
           <BarList
             label="Smoke shortcuts"
             unit={["time", "times"]}
@@ -477,7 +477,7 @@ const RECIPES = {
       `  { label: "Deploy", hue: "teal", steps: [{ label: "Upload build output", seconds: 12, status: "done" }, { label: "Assign smoke.studio", seconds: 0, status: "running" }] },`,
       `];`,
     ],
-    jsx: `<div className="grid w-full max-w-xl gap-8" data-testid="litt-timeline">
+    jsx: `<div className="grid w-full max-w-xl gap-8" data-testid="matter-timeline">
           <TimelineBar label="Smoke run" phases={RUN} />
           <Timeline label="Smoke run steps" proportional>
             <TimelinePhase label="Build" duration={21} hue="blue">
@@ -496,24 +496,24 @@ const RECIPES = {
   "token-input": {
     needs: ["TokenInput"],
     state: [`const [senders, setSenders] = useState<string[]>(["@stripe.com", "ramp.com", "brex.com"]);`],
-    jsx: `<form className="grid w-full max-w-md gap-4" data-testid="litt-token-input" aria-label="Token input smoke" onSubmit={(e) => e.preventDefault()}>
+    jsx: `<form className="grid w-full max-w-md gap-4" data-testid="matter-token-input" aria-label="Token input smoke" onSubmit={(e) => e.preventDefault()}>
           <TokenInput label="Mail from" name="from" collapseAfter={1} placeholder="Add a sender" hint="Press Enter or a comma to add one." value={senders} onValueChange={setSenders} validate={(v) => /^[a-z0-9.@-]+$/.test(v) || \`\${v} has characters a domain cannot.\`} />
         </form>`,
   },
   heatmap: {
     needs: ["Heatmap"],
-    jsx: `<div className="w-full max-w-xl" data-testid="litt-heatmap">
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-heatmap">
           <Heatmap label="Deploys per day" hue="teal" unit={["deploy", "deploys"]} columns={["1 Oct", "2 Oct", "3 Oct", "4 Oct", "5 Oct"]} rows={[{ label: "Week 1", values: [0, 2, 5, 9, null], total: "16" }, { label: "Week 2", values: [4, 1, 7, 3, 6], total: "21" }]} />
         </div>`,
   },
   "dot-plot": {
     needs: ["DotPlot"],
     top: [`const DOT_VALUES = Array.from({ length: 60 }, (_, i) => 10 + ((i * 37) % 60)); // 10 to 69 s, once each`],
-    jsx: `<div className="w-full max-w-xl" data-testid="litt-dotplot"><DotPlot label="Build times" values={DOT_VALUES} domain={[0, 80]} formatValue={(v) => Math.round(v) + " s"} unit={["build", "builds"]} goal={50} goalLabel="50 s goal" height={160} /></div>`,
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-dotplot"><DotPlot label="Build times" values={DOT_VALUES} domain={[0, 80]} formatValue={(v) => Math.round(v) + " s"} unit={["build", "builds"]} goal={50} goalLabel="50 s goal" height={160} /></div>`,
   },
   avatar: {
     needs: ["Avatar", "AvatarGroup"],
-    jsx: `<div className="flex flex-wrap items-center gap-3" data-testid="litt-avatars">
+    jsx: `<div className="flex flex-wrap items-center gap-3" data-testid="matter-avatars">
           <Avatar name="Stripe" data-testid="avatar-stripe" />
           <Avatar name="Stripe" size="sm" data-testid="avatar-stripe-2" />
           <Avatar name="@stripe.com" hue="rose" size="lg" data-testid="avatar-rose" />
@@ -534,13 +534,13 @@ const RECIPES = {
   callout: {
     needs: ["Callout"],
     state: [`const [noteOpen, setNoteOpen] = useState(true);`],
-    jsx: `<div className="grid w-80 gap-4" data-testid="litt-callout">
+    jsx: `<div className="grid w-80 gap-4" data-testid="matter-callout">
           {noteOpen && <Callout tone="warning" title="Plan renews in 3 days" description="Change it before 4 November." action={<@Btn type="button" data-testid="callout-action">Manage plan</@Btn>} onDismiss={() => setNoteOpen(false)} />}
         </div>`,
   },
   sparkline: {
     needs: ["Sparkline"],
-    jsx: `<div className="grid w-64 gap-4" data-testid="litt-sparklines">
+    jsx: `<div className="grid w-64 gap-4" data-testid="matter-sparklines">
           <div data-testid="spark-quiet"><Sparkline label="Median build time" values={[44, 46, 41, 37, 45, 43, 41]} formatValue={(v) => v + " s"} baseline={45} /></div>
           <div data-testid="spark-blue"><Sparkline label="Deploys per day" values={[5, 7, 4, 9]} hue="blue" height={48} /></div>
           <div data-testid="spark-empty"><Sparkline label="Visits per day" values={[]} /></div>
@@ -548,7 +548,7 @@ const RECIPES = {
   },
   spread: {
     needs: ["Spread"],
-    jsx: `<div className="w-full max-w-xl" data-testid="litt-spread">
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-spread">
           <Spread
             label="Smoke build times"
             hue="blue"
@@ -565,7 +565,7 @@ const RECIPES = {
   },
   breakdown: {
     needs: ["Breakdown"],
-    jsx: `<div className="grid w-full max-w-md gap-8" data-testid="litt-breakdown">
+    jsx: `<div className="grid w-full max-w-md gap-8" data-testid="matter-breakdown">
           <Breakdown label="Smoke storage" total={100} totalText="85 of 100 GB" formatValue={(v) => v + " GB"} items={[{ label: "Video", value: 58 }, { label: "Images", value: 24, hue: "teal" }, { label: "Fonts", value: 3 }]} />
           <Breakdown label="Smoke credits" unit={["credit", "credits"]} items={[{ label: "Builds", value: 40 }, { label: "Previews", value: 30 }, { label: "Resizing", value: 20 }, { label: "Analytics", value: 10 }, { label: "Forms", value: 8 }, { label: "Webhooks", value: 6 }, { label: "Redirects", value: 4 }]} />
           <div className="w-48"><Breakdown layout="legend" label="Smoke tile" formatValue={(v) => v + " GB"} items={[{ label: "Video", value: 58 }, { label: "Images", value: 24 }]} /></div>
@@ -573,21 +573,21 @@ const RECIPES = {
   },
   funnel: {
     needs: ["Funnel"],
-    jsx: `<div className="grid w-full max-w-md gap-8" data-testid="litt-funnel">
+    jsx: `<div className="grid w-full max-w-md gap-8" data-testid="matter-funnel">
           <Funnel label="Smoke funnel" hue="teal" unit={["person", "people"]} steps={[{ label: "Visited", value: 18240 }, { label: "Signed up", value: 6930 }, { label: "Activated", value: 2840 }, { label: "Paid", value: 748 }]} />
           <div className="w-64"><Funnel label="Smoke odd" steps={[{ label: "Visited", value: 1200 }, { label: "Opened pricing", value: 1450 }, { label: "Paid", value: 40 }]} /></div>
         </div>`,
   },
   "cohort-grid": {
     needs: ["CohortGrid"],
-    jsx: `<div className="grid w-full max-w-xl gap-8" data-testid="litt-cohort-grid">
+    jsx: `<div className="grid w-full max-w-xl gap-8" data-testid="matter-cohort-grid">
           <CohortGrid label="Smoke retention" average steps={[1, 30, 45, 90]} cohorts={[{ label: "24 Aug", size: 100, values: [100, 50, 20] }, { label: "31 Aug", size: 300, values: [100, 40, null] }, { label: "7 Sep", size: 100, values: [100] }]} />
           <div className="w-48"><CohortGrid label="Smoke narrow" hue="violet" valueType="count" cohorts={[{ label: "24 Aug", size: 1240, values: [1240, 610, 402, 380, 344] }]} /></div>
         </div>`,
   },
   legend: {
     needs: ["Legend"],
-    jsx: `<div className="grid gap-6" data-testid="litt-legend">
+    jsx: `<div className="grid gap-6" data-testid="matter-legend">
           <Legend label="Smoke series" items={[{ name: "Builds", value: "1,240" }, { name: "Previews", hue: "teal" }, { name: "Deploys" }]} />
           <Legend label="Smoke last" defaultHidden={["Halcyon"]} items={[{ name: "Arcadia" }, { name: "Halcyon" }]} />
         </div>`,
@@ -607,7 +607,7 @@ const RECIPES = {
       `];`,
     ],
     state: [`const [planAt, setPlanAt] = useState(2);`],
-    jsx: `<div className="grid w-full max-w-md gap-8" data-testid="litt-plan">
+    jsx: `<div className="grid w-full max-w-md gap-8" data-testid="matter-plan">
           <div className="grid gap-4" data-testid="plan-running">
             <Plan label="Smoke plan" steps={planSteps(planAt)} />
             <div><@Btn type="button" data-testid="plan-next" onClick={() => setPlanAt((n) => n + 1)}>Next step</@Btn></div>
@@ -630,7 +630,7 @@ const RECIPES = {
       `];`,
     ],
     state: [`const [runAt, setRunAt] = useState(0);`, `const [runOpen, setRunOpen] = useState(true);`],
-    jsx: `<div className="grid w-full max-w-xl gap-4" data-testid="litt-run-card">
+    jsx: `<div className="grid w-full max-w-xl gap-4" data-testid="matter-run-card">
           <RunCard title="Creating your world" steps={runSteps(runAt)} progress={RUN_PROGRESS[runAt]} open={runOpen} onOpenChange={setRunOpen} actions={<@Btn type="button">Stop</@Btn>} />
           <p data-testid="run-open">{String(runOpen)}</p>
           <div><@Btn type="button" data-testid="run-next" onClick={() => setRunAt((n) => Math.min(n + 1, 3))}>Next step</@Btn></div>
@@ -649,7 +649,7 @@ const RECIPES = {
       `];`,
     ],
     state: [`const [runListRuns, setRunListRuns] = useState<AgentRun[]>(SMOKE_RUNS);`, `const [runListId, setRunListId] = useState("world");`],
-    jsx: `<div className="grid w-full max-w-72 gap-4" data-testid="litt-run-list">
+    jsx: `<div className="grid w-full max-w-72 gap-4" data-testid="matter-run-list">
           <RunList runs={runListRuns} selectedId={runListId} onSelect={(run) => setRunListId(run.id)} onStop={(run) => setRunListRuns((all) => all.map((r) => (r.id === run.id ? { ...r, status: "stopped" } : r)))} onArchive={(run) => setRunListRuns((all) => all.filter((r) => r.id !== run.id))} />
           <p data-testid="run-list-selected">{runListId}</p>
           <div><@Btn type="button" data-testid="run-list-agent" onClick={() => setRunListRuns((all) => all.map((r) => (r.id === "world" ? { ...r, status: "needs-you", detail: "Choose a climate", progress: undefined } : r)))}>Agent asks</@Btn></div>
@@ -658,7 +658,7 @@ const RECIPES = {
   "tool-call": {
     needs: ["ToolCall", "ToolCallGroup", "ToolApproval"],
     state: [`const [toolDecision, setToolDecision] = useState<"pending" | "allowed" | "denied">("pending");`, `const [toolAllowed, setToolAllowed] = useState(0);`],
-    jsx: `<div className="grid w-full max-w-md gap-4" data-testid="litt-tool-call">
+    jsx: `<div className="grid w-full max-w-md gap-4" data-testid="matter-tool-call">
           <ToolCall status="failed" action="Ran" target="npm run build" duration={14} output={"Build failed: no such file"} />
           <ToolCall status="done" action="Read" target="src/app.tsx" duration={0.2} />
           <ToolCallGroup summary="Read 2 files and ran the tests">
@@ -681,7 +681,7 @@ const RECIPES = {
       `const SMOKE_FOUND: Source[] = [SMOKE_SOURCES[0], SMOKE_SOURCES[1], { id: "blog", title: "Introducing Geist", url: "https://vercel.com/blog/introducing-geist", readAt: "a minute ago" }];`,
       `const SMOKE_ANSWER = "Next.js loads fonts through next/font [1](#cite-fonts), and geist ships both faces [2](#cite-geist) as next/font modules [2](#cite-geist).";`,
     ],
-    jsx: `<div className="grid w-full max-w-md gap-3" data-testid="litt-sources">
+    jsx: `<div className="grid w-full max-w-md gap-3" data-testid="matter-sources">
           <Sources sources={SMOKE_SOURCES}>
             <p data-testid="sources-answer">Next.js loads fonts through next/font<Citation source="fonts" />, and geist ships both faces<Citation source="geist" /> as next/font modules<Citation source="geist" quote="import { GeistMono } from 'geist/font/mono'" />. A bad link<Citation source="unsafe" />, and a missing one<Citation source="missing" />.</p>
             <SourceList sources={SMOKE_FOUND} label="Search results" hideLabel />
@@ -698,9 +698,9 @@ const RECIPES = {
       `const [composerStreaming, setComposerStreaming] = useState(false);`,
       `const [composerFiles, setComposerFiles] = useState<{ id: string; name: string; size?: number; progress?: number }[]>([{ id: "brief", name: "brief.pdf", size: 2516582 }, { id: "moodboard", name: "moodboard.png", progress: 64 }]);`,
     ],
-    jsx: `<div className="grid w-full max-w-lg gap-3" data-testid="litt-composer">
+    jsx: `<div className="grid w-full max-w-lg gap-3" data-testid="matter-composer">
           <p data-testid="composer-sent" className="whitespace-pre-wrap">{composerSent}</p>
-          <Composer placeholder="Message Litt" hint="Litt can be wrong. Check what matters." streaming={composerStreaming} onSend={(text) => { setComposerSent(text); setComposerStreaming(true); }} onStop={() => setComposerStreaming(false)} files={composerFiles} onRemoveFile={(file) => setComposerFiles((all) => all.filter((f) => f.id !== file.id))} />
+          <Composer placeholder="Message Matter" hint="Matter can be wrong. Check what matters." streaming={composerStreaming} onSend={(text) => { setComposerSent(text); setComposerStreaming(true); }} onStop={() => setComposerStreaming(false)} files={composerFiles} onRemoveFile={(file) => setComposerFiles((all) => all.filter((f) => f.id !== file.id))} />
         </div>`,
   },
   "code-block": {
@@ -709,7 +709,7 @@ const RECIPES = {
       `const SMOKE_TS = ["// halo", "const label = 'live';", "export default label;", "// a long comment that runs past the edge of a block twenty rem wide"].join("\\n");`,
       `const SMOKE_DIFF = ["@@ -1,3 +1,3 @@", " import a from 'a';", "-import b from 'b';", "+import c from 'c';"].join("\\n");`,
     ],
-    jsx: `<div className="grid w-80 gap-4" data-testid="litt-code-block">
+    jsx: `<div className="grid w-80 gap-4" data-testid="matter-code-block">
           <CodeBlock lang="ts" filename="badge.ts" label="Smoke badge" code={SMOKE_TS} />
           <CodeBlock lang="diff" label="Smoke diff" code={SMOKE_DIFF} />
         </div>`,
@@ -726,14 +726,14 @@ const RECIPES = {
       `];`,
     ],
     state: [`const [fileChanges, setFileChanges] = useState<FileChange[]>(FILE_CHANGES);`, `const [fileDecided, setFileDecided] = useState<string[]>([]);`],
-    jsx: `<div className="grid w-full max-w-xl gap-4" data-testid="litt-file-changes">
+    jsx: `<div className="grid w-full max-w-xl gap-4" data-testid="matter-file-changes">
           <FileChanges changes={fileChanges} onDecide={(ids: string[], decision: FileDecision) => { setFileDecided((all) => [...all, ids.join(",") + " " + decision]); setFileChanges((all) => all.map((c) => (ids.includes(c.id) ? { ...c, state: decision } : c))); }} />
           <p data-testid="file-changes-decided">{fileDecided.join(" | ")}</p>
         </div>`,
   },
   message: {
     needs: ["Conversation", "Message", "MessageText", "MessageActions"],
-    jsx: `<div className="h-72 w-full max-w-xl" data-testid="litt-message">
+    jsx: `<div className="h-72 w-full max-w-xl" data-testid="matter-message">
           <Conversation label="Smoke conversation" className="h-full">
             <Message from="user">Why did the Halo build fail?</Message>
             <Message actions={<MessageActions copyText="The Halo build ran out of memory." onRetry={() => {}} />}>
@@ -744,7 +744,7 @@ const RECIPES = {
   },
   thinking: {
     needs: ["Thinking"],
-    jsx: `<div className="grid w-full max-w-md gap-6" data-testid="litt-thinking">
+    jsx: `<div className="grid w-full max-w-md gap-6" data-testid="matter-thinking">
           <Thinking duration={12}><p>Smoke reasoning one.</p><p>Smoke reasoning two.</p></Thinking>
           <Thinking active><p>Smoke live reasoning.</p></Thinking>
         </div>`,
@@ -757,89 +757,89 @@ const RECIPES = {
       `const projects: Project[] = [`,
       `  { id: "p1", name: "Northwind site", client: "Northwind", deploy: "Deployed 2 days ago", status: "live", updated: "2026-10-10", description: "The studio site.", tags: ["Site"], cover: "@cover0" },`,
       `  { id: "p2", name: "Atlas portfolio", client: "Atlas", deploy: "No deploy yet", status: "review", updated: "2026-10-09", description: "Wordmark and grid.", tags: ["Identity"], cover: "@cover1" },`,
-      `  { id: "p3", name: "Archive", client: "Litt Studio", status: "draft", updated: "2024" }, // only the required fields`,
+      `  { id: "p3", name: "Archive", client: "Matter Studio", status: "draft", updated: "2024" }, // only the required fields`,
       `];`,
     ],
     jsx: `<div className="w-full max-w-xl"><ProjectList projects={projects} /></div>`,
   },
   progress: {
     needs: ["Progress"],
-    jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="litt-progress"><Progress label="Uploading brief.pdf" value={3.2} max={8} valueText="3.2 of 8 MB" /><Progress label="Importing pages" status="failed" value={412} max={1204} message="The export file ends early." /></div>`,
+    jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="matter-progress"><Progress label="Uploading brief.pdf" value={3.2} max={8} valueText="3.2 of 8 MB" /><Progress label="Importing pages" status="failed" value={412} max={1204} message="The export file ends early." /></div>`,
   },
   "code-input": {
     needs: ["CodeInput"],
-    jsx: `<div data-testid="litt-code-input"><CodeInput label="Sign-in code" defaultValue="246" help="We sent six digits to ines@halo.studio." /></div>`,
+    jsx: `<div data-testid="matter-code-input"><CodeInput label="Sign-in code" defaultValue="246" help="We sent six digits to ines@halo.studio." /></div>`,
   },
   "file-drop": {
     needs: ["FileDrop", "FileList", "FileRow"],
-    jsx: `<div className="grid w-full max-w-lg gap-4" data-testid="litt-file-drop"><FileDrop label="Project files" accept={[".pdf", "image/*"]} hint="PDF or images, up to 10 MB" onFiles={() => {}} /><FileList label="Project files"><FileRow name="halo-brief.pdf" size={2516582} /><FileRow name="brand-fonts.zip" size={6291456} progress={64} error="The connection dropped." onRetry={() => {}} onRemove={() => {}} /></FileList></div>`,
+    jsx: `<div className="grid w-full max-w-lg gap-4" data-testid="matter-file-drop"><FileDrop label="Project files" accept={[".pdf", "image/*"]} hint="PDF or images, up to 10 MB" onFiles={() => {}} /><FileList label="Project files"><FileRow name="halo-brief.pdf" size={2516582} /><FileRow name="brand-fonts.zip" size={6291456} progress={64} error="The connection dropped." onRetry={() => {}} onRemove={() => {}} /></FileList></div>`,
   },
   steps: {
     needs: ["Steps"],
-    jsx: `<div className="w-full max-w-2xl" data-testid="litt-steps"><Steps label="Set up your studio" current={1} steps={[{ id: "a", label: "Details" }, { id: "b", label: "Team" }, { id: "c", label: "Billing" }]} /></div>`,
+    jsx: `<div className="w-full max-w-2xl" data-testid="matter-steps"><Steps label="Set up your studio" current={1} steps={[{ id: "a", label: "Details" }, { id: "b", label: "Team" }, { id: "c", label: "Billing" }]} /></div>`,
   },
   media: {
     needs: ["Media"],
     top: [`const SMOKE_MEDIA_SRC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Crect width='16' height='10' fill='gray'/%3E%3C/svg%3E";`],
-    jsx: `<div className="grid w-full max-w-md gap-4" data-testid="litt-media"><Media src={SMOKE_MEDIA_SRC} alt="A grey rectangle" ratio="16/9" caption="Smoke image" /><Media src="data:image/png;base64,AAAA" alt="A broken image" ratio="4/3" /></div>`,
+    jsx: `<div className="grid w-full max-w-md gap-4" data-testid="matter-media"><Media src={SMOKE_MEDIA_SRC} alt="A grey rectangle" ratio="16/9" caption="Smoke image" /><Media src="data:image/png;base64,AAAA" alt="A broken image" ratio="4/3" /></div>`,
   },
   carousel: {
     needs: ["Carousel", "CarouselContent", "CarouselItem", "CarouselControls"],
-    jsx: `<div className="w-full max-w-xl" data-testid="litt-carousel"><Carousel label="Smoke slides" perView="two"><CarouselContent><CarouselItem><div className="h-32">Slide one</div></CarouselItem><CarouselItem><div className="h-32">Slide two</div></CarouselItem><CarouselItem><div className="h-32">Slide three</div></CarouselItem><CarouselItem><div className="h-32">Slide four</div></CarouselItem></CarouselContent><CarouselControls /></Carousel></div>`,
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-carousel"><Carousel label="Smoke slides" perView="two"><CarouselContent><CarouselItem><div className="h-32">Slide one</div></CarouselItem><CarouselItem><div className="h-32">Slide two</div></CarouselItem><CarouselItem><div className="h-32">Slide three</div></CarouselItem><CarouselItem><div className="h-32">Slide four</div></CarouselItem></CarouselContent><CarouselControls /></Carousel></div>`,
   },
   lightbox: {
     needs: ["Lightbox"],
     top: [`const SMOKE_LIGHTBOX_SRC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Crect width='16' height='10' fill='gray'/%3E%3C/svg%3E";`],
     state: [`const [lbOpen, setLbOpen] = useState<number | null>(null);`],
-    jsx: `<div data-testid="litt-lightbox"><@Btn type="button" onClick={() => setLbOpen(0)}>Open lightbox</@Btn><Lightbox label="Smoke set" items={[{ src: SMOKE_LIGHTBOX_SRC, alt: "A grey rectangle", caption: "Smoke image", width: 16, height: 10 }]} index={lbOpen} onIndexChange={setLbOpen} /></div>`,
+    jsx: `<div data-testid="matter-lightbox"><@Btn type="button" onClick={() => setLbOpen(0)}>Open lightbox</@Btn><Lightbox label="Smoke set" items={[{ src: SMOKE_LIGHTBOX_SRC, alt: "A grey rectangle", caption: "Smoke image", width: 16, height: 10 }]} index={lbOpen} onIndexChange={setLbOpen} /></div>`,
   },
   "number-field": {
     needs: ["NumberField"],
-    jsx: `<div className="w-full max-w-xs" data-testid="litt-number-field"><NumberField label="Seats" unit="seats" min={1} max={50} defaultValue={8} help="€12 a seat a month." /></div>`,
+    jsx: `<div className="w-full max-w-xs" data-testid="matter-number-field"><NumberField label="Seats" unit="seats" min={1} max={50} defaultValue={8} help="€12 a seat a month." /></div>`,
   },
   "hover-card": {
     needs: ["HoverCard", "HoverCardTrigger", "HoverCardContent"],
-    jsx: `<p data-testid="litt-hover-card">Deployed by <HoverCard><HoverCardTrigger><a href="#people">Ines Duarte</a></HoverCardTrigger><HoverCardContent><p>Design lead, Halo Studio</p></HoverCardContent></HoverCard>.</p>`,
+    jsx: `<p data-testid="matter-hover-card">Deployed by <HoverCard><HoverCardTrigger><a href="#people">Ines Duarte</a></HoverCardTrigger><HoverCardContent><p>Design lead, Halo Studio</p></HoverCardContent></HoverCard>.</p>`,
   },
   "action-bar": {
     needs: ["ActionBar"],
     state: [`const [abCount, setAbCount] = useState(3);`],
-    jsx: `<div className="w-full" data-testid="litt-action-bar"><ActionBar count={abCount} noun="projects" onClear={() => setAbCount(0)}><@Btn type="button">Archive</@Btn></ActionBar></div>`,
+    jsx: `<div className="w-full" data-testid="matter-action-bar"><ActionBar count={abCount} noun="projects" onClear={() => setAbCount(0)}><@Btn type="button">Archive</@Btn></ActionBar></div>`,
   },
   tree: {
     needs: ["Tree"],
-    jsx: `<div className="w-full max-w-xs" data-testid="litt-tree"><Tree label="Files" defaultExpanded={["src"]} defaultSelected="src/app.tsx" items={[{ id: "src", label: "src", children: [{ id: "src/app.tsx", label: "app.tsx", detail: "M" }] }, { id: "package.json", label: "package.json" }]} /></div>`,
+    jsx: `<div className="w-full max-w-xs" data-testid="matter-tree"><Tree label="Files" defaultExpanded={["src"]} defaultSelected="src/app.tsx" items={[{ id: "src", label: "src", children: [{ id: "src/app.tsx", label: "app.tsx", detail: "M" }] }, { id: "package.json", label: "package.json" }]} /></div>`,
   },
   resizable: {
     needs: ["ResizablePanelGroup", "ResizablePanel", "ResizableHandle"],
-    jsx: `<div className="h-40 w-full max-w-xl" data-testid="litt-resizable"><ResizablePanelGroup direction="horizontal" className="h-full"><ResizablePanel defaultSize={30} minSize={20}><p>Files</p></ResizablePanel><ResizableHandle label="Resize the files" /><ResizablePanel><p>Log</p></ResizablePanel></ResizablePanelGroup></div>`,
+    jsx: `<div className="h-40 w-full max-w-xl" data-testid="matter-resizable"><ResizablePanelGroup direction="horizontal" className="h-full"><ResizablePanel defaultSize={30} minSize={20}><p>Files</p></ResizablePanel><ResizableHandle label="Resize the files" /><ResizablePanel><p>Log</p></ResizablePanel></ResizablePanelGroup></div>`,
   },
   "log-view": {
     needs: ["LogView"],
-    jsx: `<div className="w-full max-w-xl" data-testid="litt-log-view"><LogView label="Build log" height="10rem" lines={[{ time: "+0.0s", text: "Running npm run build" }, { time: "+12.1s", level: "warn", text: "Image is 2.4 MB." }, { time: "+29.0s", level: "success", text: "Build completed." }]} /></div>`,
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-log-view"><LogView label="Build log" height="10rem" lines={[{ time: "+0.0s", text: "Running npm run build" }, { time: "+12.1s", level: "warn", text: "Image is 2.4 MB." }, { time: "+29.0s", level: "success", text: "Build completed." }]} /></div>`,
   },
   details: {
     needs: ["Details", "DetailsItem", "DetailsLink"],
-    jsx: `<div className="w-full max-w-lg" data-testid="litt-details"><Details title="Deployment"><DetailsItem label="Domain" copy="halo.studio"><DetailsLink href="https://halo.studio">halo.studio</DetailsLink></DetailsItem><DetailsItem label="Commit" mono>4c6d204</DetailsItem><DetailsItem label="PO number" /></Details></div>`,
+    jsx: `<div className="w-full max-w-lg" data-testid="matter-details"><Details title="Deployment"><DetailsItem label="Domain" copy="halo.studio"><DetailsLink href="https://halo.studio">halo.studio</DetailsLink></DetailsItem><DetailsItem label="Commit" mono>4c6d204</DetailsItem><DetailsItem label="PO number" /></Details></div>`,
   },
   "table-filter": {
     needs: ["TableFilter", "useUrlFilter", "useUrlParam"],
     state: [`const [tfOn, setTfOn] = useUrlFilter("smoke-status", { values: ["ready", "failed"] });`, `const [tfQuery] = useUrlParam("smoke-q");`],
-    jsx: `<div className="flex items-center gap-3" data-testid="litt-table-filter"><span>Status{tfQuery}</span><TableFilter column="Status" value={tfOn} onValueChange={setTfOn} options={[{ value: "ready", label: "Ready", count: 9214 }, { value: "failed", label: "Failed", count: 786 }]} /></div>`,
+    jsx: `<div className="flex items-center gap-3" data-testid="matter-table-filter"><span>Status{tfQuery}</span><TableFilter column="Status" value={tfOn} onValueChange={setTfOn} options={[{ value: "ready", label: "Ready", count: 9214 }, { value: "failed", label: "Failed", count: 786 }]} /></div>`,
   },
   /* Blocks: whole screens, rendered as they ship, sample data and all. The agent chat is the finished one, so no script runs. */
-  dashboard: { needs: ["Dashboard"], jsx: `<div className="w-full" data-testid="litt-block-dashboard"><Dashboard label="Smoke dashboard" viewportHeight="32rem" /></div>` },
-  usage: { needs: ["Usage"], jsx: `<div className="w-full" data-testid="litt-block-usage"><Usage /></div>` },
-  growth: { needs: ["Growth"], jsx: `<div className="w-full" data-testid="litt-block-growth"><Growth /></div>` },
-  insights: { needs: ["Insights"], jsx: `<div className="w-full" data-testid="litt-block-insights"><Insights /></div>` },
-  agent: { needs: ["AgentChat"], jsx: `<div className="h-[36rem] w-full max-w-3xl" data-testid="litt-block-agent"><AgentChat finished label="Smoke agent chat" /></div>` },
-  projects: { needs: ["Projects"], jsx: `<div className="w-full" data-testid="litt-block-projects"><Projects /></div>` },
-  settings: { needs: ["Settings"], jsx: `<div className="w-full" data-testid="litt-block-settings"><Settings /></div>` },
-  team: { needs: ["Team"], jsx: `<div className="w-full" data-testid="litt-block-team"><Team /></div>` },
-  activity: { needs: ["Activity"], jsx: `<div className="w-full" data-testid="litt-block-activity"><Activity /></div>` },
-  "sign-in": { needs: ["SignIn"], jsx: `<div className="h-[40rem] w-full" data-testid="litt-block-sign-in"><SignIn /></div>` },
-  deployment: { needs: ["Deployment"], jsx: `<div className="w-full" data-testid="litt-block-deployment"><Deployment /></div>` },
-  "case-study": { needs: ["CaseStudy"], jsx: `<div className="w-full" data-testid="litt-block-case-study"><CaseStudy /></div>` },
+  dashboard: { needs: ["Dashboard"], jsx: `<div className="w-full" data-testid="matter-block-dashboard"><Dashboard label="Smoke dashboard" viewportHeight="32rem" /></div>` },
+  usage: { needs: ["Usage"], jsx: `<div className="w-full" data-testid="matter-block-usage"><Usage /></div>` },
+  growth: { needs: ["Growth"], jsx: `<div className="w-full" data-testid="matter-block-growth"><Growth /></div>` },
+  insights: { needs: ["Insights"], jsx: `<div className="w-full" data-testid="matter-block-insights"><Insights /></div>` },
+  agent: { needs: ["AgentChat"], jsx: `<div className="h-[36rem] w-full max-w-3xl" data-testid="matter-block-agent"><AgentChat finished label="Smoke agent chat" /></div>` },
+  projects: { needs: ["Projects"], jsx: `<div className="w-full" data-testid="matter-block-projects"><Projects /></div>` },
+  settings: { needs: ["Settings"], jsx: `<div className="w-full" data-testid="matter-block-settings"><Settings /></div>` },
+  team: { needs: ["Team"], jsx: `<div className="w-full" data-testid="matter-block-team"><Team /></div>` },
+  activity: { needs: ["Activity"], jsx: `<div className="w-full" data-testid="matter-block-activity"><Activity /></div>` },
+  "sign-in": { needs: ["SignIn"], jsx: `<div className="h-[40rem] w-full" data-testid="matter-block-sign-in"><SignIn /></div>` },
+  deployment: { needs: ["Deployment"], jsx: `<div className="w-full" data-testid="matter-block-deployment"><Deployment /></div>` },
+  "case-study": { needs: ["CaseStudy"], jsx: `<div className="w-full" data-testid="matter-block-case-study"><CaseStudy /></div>` },
 };
 
 /** Recipes for shadcn's own registry, used by `--registry shadcn` to prove the harness itself. */
@@ -891,7 +891,7 @@ function importPath(fromRel, toRel) {
 }
 
 /**
- * The smoke page: the host probes, then every installed litt component.
+ * The smoke page: the host probes, then every installed matter component.
  * items: item names installed this scenario. files: the files the install wrote.
  * Returns {source, rendered: item names drawn, missing: [{item, name}]}.
  */
@@ -955,7 +955,7 @@ export function buildSmokePage({ app, pageRel, items, files, shadcnRegistry = fa
   for (const s of state) lines.push("  " + s);
   const body = [
     `<main className="grid gap-8 p-6" data-testid="smoke">${HOST_PROBE}`,
-    `      <section data-testid="litt-section" className="grid gap-6">`,
+    `      <section data-testid="matter-section" className="grid gap-6">`,
     ...sections.map((s) => `        <div data-item="${s.item}" className="flex flex-wrap items-center gap-3">\n        ${s.jsx}\n        </div>`),
     `      </section>`,
     `    </main>`,
@@ -988,7 +988,7 @@ const hexToRgb = (hex) => {
 };
 
 /**
- * litt's accent tones, read from tokens.css. `light` and `dark` are Blue 4's fill, what every scenario expects with no
+ * Matter UI's accent tones, read from tokens.css. `light` and `dark` are Blue 4's fill, what every scenario expects with no
  * data-accent. `blue4`, `pink` and `mono` are {light, dark} of {fill, text}: the `--accent` and `--accent-text` that
  * look resolves to, following its `[data-accent]` block's var() into each theme block.
  */
@@ -1106,7 +1106,7 @@ function measureInPage(props) {
     const cs = getComputedStyle(el);
     return Object.fromEntries(list.map((p) => [p, cs.getPropertyValue(p)]));
   };
-  const noHeight = props.filter((p) => p !== "height"); // the page grows when litt components are added
+  const noHeight = props.filter((p) => p !== "height"); // the page grows when matter components are added
   const out = {};
   for (const el of document.querySelectorAll("[data-probe]")) out[el.getAttribute("data-probe")] = pick(el);
   out["h1"] = pick(document.querySelector("[data-testid=host-probe] h1"));
@@ -1241,7 +1241,7 @@ export function summarizeDiffs(diffs, max = 8) {
 
 /**
  * What `base-styles` (the opt-in item) changes in the host: the diff of the host probes against the
- * baseline. Returns {diffs, errors}. Used to show the opt-in does what it says while `litt` alone does not.
+ * baseline. Returns {diffs, errors}. Used to show the opt-in does what it says while `matter` alone does not.
  */
 export async function measureBaseStyles(browser, url, baseline) {
   const now = await measureHost(browser, url);
@@ -1251,11 +1251,11 @@ export async function measureBaseStyles(browser, url, baseline) {
 
 /**
  * The full smoke run against a served production build.
- * opts: {browser, url, shotsDir, tag, rendered (item names), litt (bool), accent (readExpectedAccent), baseline,
+ * opts: {browser, url, shotsDir, tag, rendered (item names), matter (bool), accent (readExpectedAccent), baseline,
  *        look ("pink" or "mono" when the host's markup puts data-accent on <html>), app ("vite" or "next")}
  * Returns {checks: [{name, ok, detail}], errors: string[]}.
  */
-export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, accent, baseline, look, app }) {
+export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, accent, baseline, look, app }) {
   fs.mkdirSync(shotsDir, { recursive: true });
   const checks = [];
   const record = (name, ok, detail = "") => checks.push({ name, ok, detail });
@@ -1289,7 +1289,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
     try {
       await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-page.png`), fullPage: true });
 
-      // The host first: nothing litt installed may change it.
+      // The host first: nothing matter installed may change it.
       await attempt("host unchanged", async () => {
         const now = await measureTheme(page, theme);
         const diffs = compareTheme(baseline[theme], now);
@@ -1298,21 +1298,21 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       });
       if (theme === "dark") await page.evaluate(() => document.documentElement.classList.add("dark"));
 
-      if (litt) {
-        await attempt("litt tokens defined", async () => {
-          const v = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--litt-accent").trim());
-          if (!v) throw new Error("--litt-accent is empty on <html>");
-          return `--litt-accent = ${v}`;
+      if (matter) {
+        await attempt("matter tokens defined", async () => {
+          const v = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--matter-accent").trim());
+          if (!v) throw new Error("--matter-accent is empty on <html>");
+          return `--matter-accent = ${v}`;
         });
       }
 
-      if (litt && has("button")) {
-        await attempt("primary button = litt accent", async () => {
+      if (matter && has("button")) {
+        await attempt("primary button = matter accent", async () => {
           const got = await page.evaluate(
-            `(${COLOR_TO_RGB})(getComputedStyle(document.querySelector("[data-item=button] [data-testid=litt-primary]")).backgroundColor)`,
+            `(${COLOR_TO_RGB})(getComputedStyle(document.querySelector("[data-item=button] [data-testid=matter-primary]")).backgroundColor)`,
           );
           const want = look ? accent[look][theme].fill : accent[theme];
-          if (!near(got, want)) throw new Error(`background is rgb(${got.slice(0, 3)}), litt accent is rgb(${want})`);
+          if (!near(got, want)) throw new Error(`background is rgb(${got.slice(0, 3)}), matter accent is rgb(${want})`);
           return `rgb(${want})`;
         });
       }
@@ -1320,7 +1320,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       if (has("tooltip")) {
         await attempt("tooltip opens", async () => {
           await item("tooltip").locator("[data-testid=tooltip-trigger]").hover();
-          await page.getByText("Litt tooltip").last().waitFor({ state: "visible", timeout: 5000 });
+          await page.getByText("Matter tooltip").last().waitFor({ state: "visible", timeout: 5000 });
           await page.mouse.move(5, 5);
         });
       }
@@ -1344,10 +1344,10 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           if (!said.includes("Unlimited projects and previews.") || !said.includes("$12 a month")) throw new Error(`Pro's description is "${said}"`);
           return said;
         });
-        /* Press's body (wave two): every card is a plate in the tray, filled --litt-block; the picked one alone is raised
+        /* Press's body (wave two): every card is a plate in the tray, filled --matter-block; the picked one alone is raised
            (its own lift, the block's own fill), the rest seated a step darker. So: the picked card is the block, no card
            is the accent, and one card wears a lift no other card shares. */
-        await attempt("card picker: one raised block per tray, filled --litt-block, never the accent", async () => {
+        await attempt("card picker: one raised block per tray, filled --matter-block, never the accent", async () => {
           await page.mouse.move(0, 0);
           const fills = [], allFills = [];
           for (const scope of [narrow, wide, small]) {
@@ -1366,14 +1366,14 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const [block, accentFill] = await page.evaluate(() => {
             const probe = document.createElement("div");
             document.body.append(probe);
-            probe.style.background = "var(--litt-block)";
+            probe.style.background = "var(--matter-block)";
             const b = getComputedStyle(probe).backgroundColor;
-            probe.style.background = "var(--litt-accent)";
+            probe.style.background = "var(--matter-accent)";
             const a = getComputedStyle(probe).backgroundColor;
             probe.remove();
             return [b, a];
           });
-          if (fills.some((f) => f !== block)) throw new Error(`the block is ${fills.join(", ")}, --litt-block is ${block}`);
+          if (fills.some((f) => f !== block)) throw new Error(`the block is ${fills.join(", ")}, --matter-block is ${block}`);
           if (block === accentFill) throw new Error(`the block is the accent (${accentFill})`);
           if (allFills.includes(accentFill)) throw new Error(`a card is filled with the accent (${accentFill})`);
           return block;
@@ -1430,7 +1430,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           await menu.waitFor({ state: "visible", timeout: 5000 });
           await page.waitForTimeout(700);
           const info = await menu.evaluate((el) => {
-            const host = el.closest(".litt-glass") ?? el.querySelector(".litt-glass");
+            const host = el.closest(".matter-glass") ?? el.querySelector(".matter-glass");
             const before = host ? getComputedStyle(host, "::before") : null;
             return {
               glass: !!host,
@@ -1441,9 +1441,9 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-menu.png`) });
           await page.keyboard.press("Escape");
           await menu.waitFor({ state: "hidden", timeout: 4000 }).catch(() => {});
-          if (!info.glass) throw new Error('the menu panel has no ".litt-glass" class');
+          if (!info.glass) throw new Error('the menu panel has no ".matter-glass" class');
           if (!info.blur || info.blur === "none")
-            throw new Error(`.litt-glass has no backdrop-filter (the material CSS is missing): ${JSON.stringify(info)}`);
+            throw new Error(`.matter-glass has no backdrop-filter (the material CSS is missing): ${JSON.stringify(info)}`);
           return `backdrop-filter: ${info.blur}`;
         });
       }
@@ -1525,7 +1525,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           // The panel sits at the pointer and grows from the pointer's corner (Radix's transform origin).
           const panel = () =>
             menu.evaluate((el) => {
-              const host = el.closest(".litt-glass") ?? el.querySelector(".litt-glass");
+              const host = el.closest(".matter-glass") ?? el.querySelector(".matter-glass");
               const before = host ? getComputedStyle(host, "::before") : null;
               const r = el.getBoundingClientRect();
               const [ox, oy] = getComputedStyle(el).transformOrigin.split(" ").map(parseFloat);
@@ -1545,7 +1545,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-context-menu.png`) });
           await page.keyboard.press("Escape");
           await menu.waitFor({ state: "hidden", timeout: 4000 });
-          if (!p.glass || !p.blur || p.blur === "none") throw new Error(`the panel is not litt glass: ${JSON.stringify({ glass: p.glass, blur: p.blur })}`);
+          if (!p.glass || !p.blur || p.blur === "none") throw new Error(`the panel is not matter glass: ${JSON.stringify({ glass: p.glass, blur: p.blur })}`);
           if (p.rows.length !== 5 || p.rows.some((h) => h < 44)) throw new Error(`rows are ${p.rows.join("/")}px`);
           const near4 = (a, b) => Math.abs(a - b) <= 4;
           if (!(near4(p.origin.x, at.x) && near4(p.origin.y, at.y)))
@@ -1648,13 +1648,13 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           await list.waitFor({ state: "visible", timeout: 5000 });
           await page.waitForTimeout(600);
           const info = await list.evaluate((el) => {
-            const host = el.closest(".litt-glass") ?? el.querySelector(".litt-glass") ?? (el.classList.contains("litt-glass") ? el : null);
+            const host = el.closest(".matter-glass") ?? el.querySelector(".matter-glass") ?? (el.classList.contains("matter-glass") ? el : null);
             const before = host ? getComputedStyle(host, "::before") : null;
             return { glass: !!host, blur: before ? before.backdropFilter || before.webkitBackdropFilter || "" : "", rows: [...el.querySelectorAll("[role=option]")].map((o) => Math.round(o.getBoundingClientRect().height)) };
           });
           await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-select.png`) });
-          if (!info.glass) throw new Error('the select list has no ".litt-glass" class');
-          if (!info.blur || info.blur === "none") throw new Error(`.litt-glass has no backdrop-filter: ${JSON.stringify(info)}`);
+          if (!info.glass) throw new Error('the select list has no ".matter-glass" class');
+          if (!info.blur || info.blur === "none") throw new Error(`.matter-glass has no backdrop-filter: ${JSON.stringify(info)}`);
           if (info.rows.some((h) => h < 44)) throw new Error(`rows under 44px: ${info.rows}`);
           await page.keyboard.press("ArrowDown");
           // Radix Select moves focus on an arrow key in a setTimeout, so an Enter sent in the same instant lands on the old row.
@@ -1663,19 +1663,19 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           await list.waitFor({ state: "hidden", timeout: 4000 });
           const text = (await trigger.textContent())?.trim();
           if (text !== "Developer") throw new Error(`the trigger reads "${text}" after picking Developer`);
-          const sent = await page.evaluate(() => new FormData(document.querySelector("[data-item=select] [data-testid=litt-select]")).get("role"));
+          const sent = await page.evaluate(() => new FormData(document.querySelector("[data-item=select] [data-testid=matter-select]")).get("role"));
           if (sent !== "developer") throw new Error(`the form sends role=${sent}`);
           return `rows ${info.rows.join("/")}, picked ${text}`;
         });
       }
       if (has("combobox")) {
         await attempt("combobox filters past accents, wraps past a disabled option, picks by key and keeps tokens with multiple", async () => {
-          const form = item("combobox").locator("[data-testid=litt-combobox]");
+          const form = item("combobox").locator("[data-testid=matter-combobox]");
           const input = form.getByRole("combobox", { name: "Client" });
           await input.waitFor({ state: "visible", timeout: 5000 });
           const field = input.locator("xpath=ancestor::div[contains(@class,'cursor-text')][1]");
           const lit = (el) => el.evaluate((n) => document.getElementById(n.getAttribute("aria-activedescendant") ?? "")?.textContent?.trim() ?? null);
-          const posted = (key) => page.evaluate((k) => new FormData(document.querySelector("[data-item=combobox] [data-testid=litt-combobox]")).getAll(k).join("|"), key);
+          const posted = (key) => page.evaluate((k) => new FormData(document.querySelector("[data-item=combobox] [data-testid=matter-combobox]")).getAll(k).join("|"), key);
           // Mid-screen, so the list has room to open under the field.
           await input.evaluate((el) => el.scrollIntoView({ block: "center" }));
           const before = await field.boundingBox();
@@ -1688,7 +1688,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           await list.waitFor({ state: "visible", timeout: 5000 });
           await page.waitForTimeout(600);
           const info = await list.evaluate((el) => {
-            const panel = el.closest(".litt-glass");
+            const panel = el.closest(".matter-glass");
             const glow = panel ? getComputedStyle(panel, "::before") : null;
             const options = [...el.querySelectorAll("[role=option]")];
             return {
@@ -1700,8 +1700,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
             };
           });
           await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-combobox.png`) });
-          if (!info.glass) throw new Error('the combobox list has no ".litt-glass" class');
-          if (!info.blur || info.blur === "none") throw new Error(`.litt-glass has no backdrop-filter: ${JSON.stringify(info)}`);
+          if (!info.glass) throw new Error('the combobox list has no ".matter-glass" class');
+          if (!info.blur || info.blur === "none") throw new Error(`.matter-glass has no backdrop-filter: ${JSON.stringify(info)}`);
           if (info.options.join("|") !== "Zürich Opera House") throw new Error(`"zur" should find only Zürich Opera House, ignoring the accent; the list shows ${JSON.stringify(info.options)}`);
           if (info.rows.some((h) => h !== 44)) throw new Error(`rows are ${info.rows}px, not 44`);
           if ((await lit(input)) !== "Zürich Opera House") throw new Error(`the first match is not lit: ${await lit(input)}`);
@@ -1779,7 +1779,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const tray = await page.evaluate(() => {
             const probe = document.createElement("span");
             // The Press switch's tray is a group's tray (--tray, the boards of 26 October, plans/022).
-            probe.style.backgroundColor = "var(--litt-tray)";
+            probe.style.backgroundColor = "var(--matter-tray)";
             document.body.append(probe);
             const c = getComputedStyle(probe).backgroundColor;
             probe.remove();
@@ -1787,7 +1787,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           });
           const on = await look();
           if (on.word !== "On") throw new Error(`an on switch's block says "${on.word}", not On`);
-          if (on.tray !== tray) throw new Error(`the tray is ${on.tray}, not --litt-tray (${tray})`);
+          if (on.tray !== tray) throw new Error(`the tray is ${on.tray}, not --matter-tray (${tray})`);
           await sw.click();
           await page.waitForTimeout(600);
           if ((await sw.getAttribute("aria-checked")) !== "false") throw new Error("a click did not turn it off");
@@ -1797,12 +1797,12 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           await page.keyboard.press("Space");
           await page.waitForTimeout(600);
           if ((await sw.getAttribute("aria-checked")) !== "true") throw new Error("Space did not turn it back on");
-          return `On at ${on.x}px, Off at ${off.x}px, on --litt-tray`;
+          return `On at ${on.x}px, Off at ${off.x}px, on --matter-tray`;
         });
       }
       if (has("accordion")) {
         await attempt("accordion: triggers in headings, one section open at a time, the keys move between them, and rows move by transform while heights snap", async () => {
-          const box = item("accordion").locator("[data-testid=litt-accordion]");
+          const box = item("accordion").locator("[data-testid=matter-accordion]");
           const first = box.getByRole("button", { name: "How does a project start?" });
           const second = box.getByRole("button", { name: "How long does a site take?" });
           const third = box.getByRole("button", { name: "Do you write the copy?" });
@@ -1817,10 +1817,10 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           await region.waitFor({ state: "visible", timeout: 3000 });
           if ((await first.getAttribute("aria-controls")) !== (await region.getAttribute("id"))) throw new Error("aria-controls does not name the open region");
 
-          /* Hairlines: one above the first row and one under every row, 1px in --litt-line. */
+          /* Hairlines: one above the first row and one under every row, 1px in --matter-line. */
           const line = await page.evaluate(() => {
             const probe = document.createElement("span");
-            probe.style.color = "var(--litt-line)";
+            probe.style.color = "var(--matter-line)";
             document.body.append(probe);
             const c = getComputedStyle(probe).color;
             probe.remove();
@@ -1831,7 +1831,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
             const root = item.parentElement;
             return [getComputedStyle(root).borderTopWidth, getComputedStyle(root).borderTopColor, getComputedStyle(item).borderBottomWidth, getComputedStyle(item).borderBottomColor];
           });
-          if (edges.join("|") !== `1px|${line}|1px|${line}`) throw new Error(`the hairlines are ${edges.join(" / ")}, not 1px of --litt-line (${line})`);
+          if (edges.join("|") !== `1px|${line}|1px|${line}`) throw new Error(`the hairlines are ${edges.join(" / ")}, not 1px of --matter-line (${line})`);
 
           /* Open the second: the first closes, the second row rises by a translate (never a scale), and the new
              content has its full height from the first frame, because heights snap. */
@@ -1889,7 +1889,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("scroll-area")) {
         await attempt("scroll area: a labelled Tab stop that scrolls natively, a hairline on each edge with more beyond it, and a thumb only once it scrolls", async () => {
-          const box = item("scroll-area").locator("[data-testid=litt-scroll-area]");
+          const box = item("scroll-area").locator("[data-testid=matter-scroll-area]");
           const log = box.getByRole("region", { name: "Smoke log" });
           await page.mouse.move(1, 1); // a mouse over the area would show the thumb before any scroll
           await log.waitFor({ state: "visible", timeout: 8000 });
@@ -1909,7 +1909,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
               probe.remove();
               return c;
             }, value);
-          const line = await paint("var(--litt-line)");
+          const line = await paint("var(--matter-line)");
           const none = "rgba(0, 0, 0, 0)";
           const hairlines = (region) => region.evaluate((el) => [...el.parentElement.querySelectorAll(":scope > span[aria-hidden=true]")].map((s) => getComputedStyle(s).backgroundColor));
           const thumbBar = (region, axis) => region.locator(`xpath=../div[@data-orientation="${axis}"]`);
@@ -1917,7 +1917,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const opacity = () => bar.evaluate((el) => getComputedStyle(el).opacity);
 
           let [top, bottom] = await hairlines(log);
-          if (top !== none || bottom !== line) throw new Error(`at the top the hairlines are ${top} / ${bottom}, not none / --litt-line`);
+          if (top !== none || bottom !== line) throw new Error(`at the top the hairlines are ${top} / ${bottom}, not none / --matter-line`);
           if ((await opacity()) !== "0") throw new Error("the thumb shows before anyone scrolled");
 
           /* The keyboard scrolls it, with an inset 2px ring. */
@@ -1932,12 +1932,12 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
             const t = el.firstElementChild;
             return t ? [Math.round(t.getBoundingClientRect().width), getComputedStyle(t).backgroundColor] : null;
           });
-          const fg24 = await paint("color-mix(in oklab, var(--litt-fg) 24%, transparent)");
+          const fg24 = await paint("color-mix(in oklab, var(--matter-fg) 24%, transparent)");
           if (!thumb || thumb[0] !== 6 || thumb[1] !== fg24) throw new Error(`the thumb is ${JSON.stringify(thumb)}, not 6px of fg 24% (${fg24})`);
           await page.waitForFunction((el) => Math.abs(el.scrollTop + el.clientHeight - el.scrollHeight) <= 1, await log.elementHandle(), { timeout: 3000 });
           await page.waitForTimeout(150);
           [top, bottom] = await hairlines(log);
-          if (top !== line || bottom !== none) throw new Error(`at the end the hairlines are ${top} / ${bottom}, not --litt-line / none`);
+          if (top !== line || bottom !== none) throw new Error(`at the end the hairlines are ${top} / ${bottom}, not --matter-line / none`);
           await page.waitForTimeout(1200);
           if ((await opacity()) !== "0") throw new Error("the thumb did not fade after the scrolling stopped");
           await page.evaluate(() => document.activeElement?.blur());
@@ -1945,7 +1945,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           /* Sideways: the right edge has more, the left does not. */
           const strip = box.getByRole("region", { name: "Smoke strip" });
           const [left, right] = await hairlines(strip);
-          if (left !== none || right !== line) throw new Error(`the strip's edges are ${left} / ${right}, not none / --litt-line`);
+          if (left !== none || right !== line) throw new Error(`the strip's edges are ${left} / ${right}, not none / --matter-line`);
           if ((await thumbBar(strip, "horizontal").count()) !== 1) throw new Error("the strip has no horizontal scrollbar");
           return `thumb ${thumb[0]}px in ${thumb[1]}, hairlines follow the scroll`;
         });
@@ -1986,9 +1986,9 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           await page.waitForTimeout(100);
           const apart = await read();
           if (apart !== "79s|100s") throw new Error(`End on the to thumb gave ${apart}, expected 79s|100s`);
-          const shown = (await item("slider").locator("[data-testid=litt-range]").innerText()).replace(/\s+/g, " ");
+          const shown = (await item("slider").locator("[data-testid=matter-range]").innerText()).replace(/\s+/g, " ");
           if (!shown.includes("79s to 100s")) throw new Error(`the shown value is not "79s to 100s": "${shown}"`);
-          const root = item("slider").locator("[data-testid=litt-range] span[data-no-drag]");
+          const root = item("slider").locator("[data-testid=matter-range] span[data-no-drag]");
           await root.scrollIntoViewIfNeeded();
           const rail = await root.boundingBox();
           const grip = await from.boundingBox();
@@ -1999,14 +1999,14 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           await page.waitForTimeout(100);
           const dragged = await read();
           if (dragged !== "99s|100s") throw new Error(`dragging the from thumb past the end gave ${dragged}, expected 99s|100s: it never crosses`);
-          const sent = await item("slider").locator("[data-testid=litt-range]").evaluate((form) => new FormData(form).getAll("window"));
+          const sent = await item("slider").locator("[data-testid=matter-range]").evaluate((form) => new FormData(form).getAll("window"));
           if (sent.join("|") !== "99|100") throw new Error(`the form sent window=${sent.join(",")}, expected 99 and 100 under one name`);
           return `${dragged}, sent ${sent.join(" and ")}`;
         });
       }
       if (has("range-chart")) {
         await attempt("range chart: three named sliders, the keys move an edge and the span, a segment press settles the range, a drag brushes it, Whole range lets go", async () => {
-          const root = item("range-chart").locator("[data-testid=litt-range-chart]");
+          const root = item("range-chart").locator("[data-testid=matter-range-chart]");
           const from = root.getByRole("slider", { name: "Smoke visitors, from" });
           const to = root.getByRole("slider", { name: "Smoke visitors, to" });
           const move = root.getByRole("slider", { name: "Smoke visitors, move range" });
@@ -2053,7 +2053,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("rule-builder")) {
         await attempt("rule builder: a group named by its label, the locked row has no handle, Space lifts a row and the arrows move it with no commit until the drop, a drag by the handle stops below the locked row, Add condition focuses the new field, the form posts the rule as one JSON string", async () => {
-          const box = item("rule-builder").locator("[data-testid=litt-rule-builder]");
+          const box = item("rule-builder").locator("[data-testid=matter-rule-builder]");
           const builder = box.getByRole("group", { name: "Expense approval", exact: true });
           await builder.waitFor({ state: "visible", timeout: 5000 });
           const order = () => box.evaluate((form) => JSON.parse(new FormData(form).get("rule")).children.map((c) => c.id).join(","));
@@ -2104,14 +2104,14 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const first = await page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
           if (first !== "Saturation") throw new Error(`focus opened on "${first}", not the area`);
           await page.keyboard.press("Home");
-          const grey = await page.evaluate(() => new FormData(document.querySelector("[data-item=color-picker] [data-testid=litt-color-picker]")).get("brand"));
+          const grey = await page.evaluate(() => new FormData(document.querySelector("[data-item=color-picker] [data-testid=matter-color-picker]")).get("brand"));
           if (grey !== "#d3d3d3") throw new Error(`Home on the area made ${grey}, not #d3d3d3`);
           const hex = dialog.getByRole("textbox", { name: "Hex" });
           await hex.fill("c2643f");
           await hex.press("Enter");
           await page.keyboard.press("Escape");
           await dialog.waitFor({ state: "hidden", timeout: 4000 });
-          const sent = await page.evaluate(() => new FormData(document.querySelector("[data-item=color-picker] [data-testid=litt-color-picker]")).get("brand"));
+          const sent = await page.evaluate(() => new FormData(document.querySelector("[data-item=color-picker] [data-testid=matter-color-picker]")).get("brand"));
           if (sent !== "#c2643f") throw new Error(`the form sends brand=${sent}`);
           return `${before.slice(0, 7)} to ${sent}`;
         });
@@ -2138,7 +2138,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const after = (await field.textContent())?.trim();
           if (after !== "18 Oct 2026") throw new Error(`the field reads "${after}" after picking 18 October`);
           if (!(await field.evaluate((el) => el === document.activeElement))) throw new Error("focus did not return to the field");
-          const sent = await page.evaluate(() => new FormData(document.querySelector("[data-item=date-picker] [data-testid=litt-date-picker]")).get("launch"));
+          const sent = await page.evaluate(() => new FormData(document.querySelector("[data-item=date-picker] [data-testid=matter-date-picker]")).get("launch"));
           if (sent !== "2026-10-18") throw new Error(`the form sends launch=${sent}`);
           return `${before} to ${after}, sends ${sent}`;
         });
@@ -2166,7 +2166,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const picked = (await field.textContent())?.trim();
           if (picked !== "12 Oct to 14 Oct 2026") throw new Error(`two picks left the field at "${picked}"`);
           const sent = await page.evaluate(() => {
-            const data = new FormData(document.querySelector("[data-item=date-picker] [data-testid=litt-date-picker]"));
+            const data = new FormData(document.querySelector("[data-item=date-picker] [data-testid=matter-date-picker]"));
             return `${data.get("period-start")} ${data.get("period-end")}`;
           });
           if (sent !== "2026-10-12 2026-10-14") throw new Error(`the form sends ${sent}`);
@@ -2190,13 +2190,13 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const fill = await picked.evaluate((el) => getComputedStyle(el).backgroundColor);
           const fg = await page.evaluate(() => {
             const probe = document.createElement("span");
-            probe.style.color = "var(--litt-fg)";
+            probe.style.color = "var(--matter-fg)";
             document.body.append(probe);
             const c = getComputedStyle(probe).color;
             probe.remove();
             return c;
           });
-          if (fill !== fg) throw new Error(`the picked day is ${fill}, not --litt-fg (${fg})`);
+          if (fill !== fg) throw new Error(`the picked day is ${fill}, not --matter-fg (${fg})`);
           const stops = await cal.locator("[role=rowgroup] button[tabindex='0']").count();
           if (stops !== 1) throw new Error(`the grid has ${stops} tab stops, not 1`);
           await picked.focus();
@@ -2222,27 +2222,27 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("stat")) {
         await attempt("stat reads label, figure and a delta in the good color", async () => {
-          const terms = await item("stat").locator("[data-testid=litt-stats] dt").allTextContents();
+          const terms = await item("stat").locator("[data-testid=matter-stats] dt").allTextContents();
           if (terms.join("|") !== "Active projects|Median build") throw new Error(`the labels read ${terms.join("|")}`);
-          const dd = item("stat").locator("[data-testid=litt-stats] dd").nth(1);
+          const dd = item("stat").locator("[data-testid=matter-stats] dd").nth(1);
           const text = (await dd.innerText()).replace(/\s+/g, " ").trim();
           if (!text.startsWith("41s") || !text.includes("Down 6 s on last week")) throw new Error(`the tile reads "${text}"`);
           const delta = await dd.locator(":scope > span").nth(1).evaluate((el) => getComputedStyle(el).color);
           const success = await page.evaluate(() => {
             const probe = document.createElement("span");
-            probe.style.color = "var(--litt-success)";
+            probe.style.color = "var(--matter-success)";
             document.body.append(probe);
             const c = getComputedStyle(probe).color;
             probe.remove();
             return c;
           });
-          if (delta !== success) throw new Error(`a good delta is ${delta}, not --litt-success (${success})`);
+          if (delta !== success) throw new Error(`a good delta is ${delta}, not --matter-success (${success})`);
           return `delta is ${delta}`;
         });
       }
       if (has("chart")) {
         await attempt("charts draw in the foreground, never the accent, and the keys move the tooltip", async () => {
-          const box = item("chart").locator("[data-testid=litt-charts]");
+          const box = item("chart").locator("[data-testid=matter-charts]");
           const svg = box.locator("svg[role=img]").first();
           await svg.waitFor({ state: "visible", timeout: 8000 });
           await page.waitForTimeout(600);
@@ -2282,19 +2282,19 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const hued = await box.getByRole("meter", { name: "Video" }).evaluate((el) => getComputedStyle(el.firstElementChild).backgroundColor);
           const violet = await page.evaluate(() => {
             const probe = document.createElement("span");
-            probe.style.color = "var(--litt-data-violet)";
+            probe.style.color = "var(--matter-data-violet)";
             document.body.append(probe);
             const c = getComputedStyle(probe).color;
             probe.remove();
             return c;
           });
-          if (hued !== violet) throw new Error(`a violet meter fills with ${hued}, not --litt-data-violet (${violet})`);
-          return `${colors.length} mark colors, none the accent; a hued meter is --litt-data-violet`;
+          if (hued !== violet) throw new Error(`a violet meter fills with ${hued}, not --matter-data-violet (${violet})`);
+          return `${colors.length} mark colors, none the accent; a hued meter is --matter-data-violet`;
         });
       }
       if (has("sparkline")) {
         await attempt("sparkline reads its summary, draws each world's body (Press's bead in a groove, Flat's 2px line and dot, Device's lit dots) in the data hue, and a Stat's trend slot", async () => {
-          const box = item("sparkline").locator("[data-testid=litt-sparklines]");
+          const box = item("sparkline").locator("[data-testid=matter-sparklines]");
           const quiet = box.locator("[data-testid=spark-quiet] svg[role=img]");
           await quiet.waitFor({ state: "visible", timeout: 8000 });
           const want = "Median build time: from 44 s to 41 s, low 37 s, high 46 s, baseline 45 s";
@@ -2316,13 +2316,13 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
                 return c;
               }, v);
             return {
-              blue: await of("var(--litt-data-blue)"),
-              blueText: await of("var(--litt-data-blue-text)"),
-              accent: await of("var(--litt-accent)"),
-              lineStrong: await of("var(--litt-line-strong)"),
-              fg55: await of("color-mix(in oklab, var(--litt-fg) 55%, transparent)"),
-              fg: await of("var(--litt-fg)"),
-              fieldInk: await of("var(--litt-field-ink)"),
+              blue: await of("var(--matter-data-blue)"),
+              blueText: await of("var(--matter-data-blue-text)"),
+              accent: await of("var(--matter-accent)"),
+              lineStrong: await of("var(--matter-line-strong)"),
+              fg55: await of("color-mix(in oklab, var(--matter-fg) 55%, transparent)"),
+              fg: await of("var(--matter-fg)"),
+              fieldInk: await of("var(--matter-field-ink)"),
             };
           };
           /* The three bodies (proposals/worlds.md, Bodies): the host's markup picks one with data-material on <html>, and
@@ -2349,7 +2349,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
                 if (dark) await p.evaluate(() => document.documentElement.classList.add("dark"));
                 await p.waitForTimeout(400);
               }
-              const sparks = itemOn(p, "sparkline").locator("[data-testid=litt-sparklines]");
+              const sparks = itemOn(p, "sparkline").locator("[data-testid=matter-sparklines]");
               await sparks.scrollIntoViewIfNeeded();
               await sparks.locator(`[data-testid=spark-blue] [data-body=${body}] svg[role=img]`).waitFor({ state: "visible", timeout: 8000 });
               await sparks.locator(`[data-testid=spark-quiet] [data-body=${body}] svg[role=img]`).waitFor({ state: "visible", timeout: 8000 });
@@ -2365,7 +2365,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
               return line && { stroke: s.stroke, width: s.strokeWidth, dash: s.strokeDasharray, span: Number(line.getAttribute("x2")) - Number(line.getAttribute("x1")), drawn: svg.getBoundingClientRect().width };
             });
           const checkBaseline = (baseline, lineStrong) => {
-            if (!baseline || baseline.stroke !== lineStrong || baseline.width !== "1px" || baseline.dash === "none") throw new Error(`the baseline is ${JSON.stringify(baseline)}, not a dashed 1px --litt-line-strong line`);
+            if (!baseline || baseline.stroke !== lineStrong || baseline.width !== "1px" || baseline.dash === "none") throw new Error(`the baseline is ${JSON.stringify(baseline)}, not a dashed 1px --matter-line-strong line`);
             if (Math.abs(baseline.span - baseline.drawn) > 1) throw new Error(`the baseline spans ${baseline.span}px of ${baseline.drawn}px`);
           };
           const lineMarks = (loc) =>
@@ -2411,7 +2411,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
             const hp = await pressMarks(hued);
             if (h.circles) throw new Error(`Press draws ${h.circles} circle(s) in its svg; its bead is a raised piece beside the line`);
             if (!hp.bead || !hp.core) throw new Error("Press has no raised bead on the latest value");
-            if (hp.core.color !== blueText) throw new Error(`the bead's core is ${hp.core.color}, not --litt-data-blue-text (${blueText})`);
+            if (hp.core.color !== blueText) throw new Error(`the bead's core is ${hp.core.color}, not --matter-data-blue-text (${blueText})`);
             if (Math.abs(hp.bead.w - 10) > 0.5 || Math.abs(hp.bead.h - 10) > 0.5 || Math.abs(hp.core.w - 6) > 0.5) throw new Error(`the bead is ${hp.bead.w}px with a ${hp.core.w}px core, not 10px and 6px`);
             if (!hp.inWell) throw new Error("the bead is outside the groove");
             if (Math.abs(hp.well.w - hp.box.w) > 1 || Math.abs(hp.well.h - hp.box.h) > 1) throw new Error(`the groove is ${hp.well.w}x${hp.well.h}px in a ${hp.box.w}x${hp.box.h}px box`);
@@ -2439,7 +2439,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const flat = await inMaterial("flat", "flat", async ({ colors, hued, quiet }) => {
             const { blue, blueText, accent, lineStrong, fg55, fg, fieldInk } = colors;
             const h = { ...(await lineMarks(hued)), ...(await marks(hued)) };
-            if (h.line !== blue || h.dot !== blueText) throw new Error(`the hued line is ${h.line} and its dot ${h.dot}, not --litt-data-blue (${blue}) and --litt-data-blue-text (${blueText})`);
+            if (h.line !== blue || h.dot !== blueText) throw new Error(`the hued line is ${h.line} and its dot ${h.dot}, not --matter-data-blue (${blue}) and --matter-data-blue-text (${blueText})`);
             if ([h.line, h.dot].includes(accent)) throw new Error("a mark is the accent");
             checkLine(h, blue, "hued");
             if (h.radii.join() !== "6,4") throw new Error(`the ring and the dot have radii ${h.radii.join()}, not 6,4`);
@@ -2465,7 +2465,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
             if (!h.lit.length) throw new Error("Device lit no dots");
             if (Math.abs(h.svg - h.box) > 1) throw new Error(`the glass drawing is ${h.svg}px wide in a ${h.box}px box`);
             const off = h.lit.filter((d) => d.fill !== fieldInk);
-            if (off.length) throw new Error(`a hued trace has lit dots in ${off[0].fill}, not the glass's ink, --litt-field-ink (${fieldInk})`);
+            if (off.length) throw new Error(`a hued trace has lit dots in ${off[0].fill}, not the glass's ink, --matter-field-ink (${fieldInk})`);
             const strong = h.lit.filter((d) => d.opacity === "1").length;
             const trace = h.lit.filter((d) => d.opacity === "0.6").length;
             /* Today is the dot at the line's height with the one above and the one below, fewer when it sits on the top or bottom row. */
@@ -2480,8 +2480,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           if (emptyShape.label !== "Visits per day: no data" || emptyShape.marks) throw new Error(`an empty sparkline reads ${JSON.stringify(emptyShape)}`);
           let detail = `${press}; ${flat}; ${device}`;
           if (has("stat")) {
-            const dd = item("stat").locator("[data-testid=litt-stats] dd").nth(1);
-            const term = await item("stat").locator("[data-testid=litt-stats] dt").nth(1).innerText();
+            const dd = item("stat").locator("[data-testid=matter-stats] dd").nth(1);
+            const term = await item("stat").locator("[data-testid=matter-stats] dt").nth(1).innerText();
             const text = (await dd.innerText()).replace(/\s+/g, " ").trim();
             if (term !== "Median build" || !text.startsWith("41s") || !text.includes("Down 6 s on last week") || !text.endsWith("Last 14 days")) throw new Error(`a Stat with a trend reads "${term}: ${text}"`);
             const place = await dd.evaluate((el) => {
@@ -2499,7 +2499,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("spread")) {
         await attempt("spread reads each row in words, lines the rails up on one scale, draws the middle half in the data hue and runs the goal through every rail", async () => {
-          const box = item("spread").locator("[data-testid=litt-spread]");
+          const box = item("spread").locator("[data-testid=matter-spread]");
           const list = box.getByRole("list", { name: "Smoke build times" });
           await list.waitFor({ state: "visible", timeout: 8000 });
           const rows = list.getByRole("listitem");
@@ -2526,7 +2526,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
               probe.remove();
               return c;
             }, v);
-          const [blue, blueText, strong, accentColor] = [await colorOf("--litt-data-blue"), await colorOf("--litt-data-blue-text"), await colorOf("--litt-line-strong"), await colorOf("--litt-accent")];
+          const [blue, blueText, strong, accentColor] = [await colorOf("--matter-data-blue"), await colorOf("--matter-data-blue-text"), await colorOf("--matter-line-strong"), await colorOf("--matter-accent")];
           const geo = await list.evaluate((ul) => {
             const foot = ul.parentElement.querySelector(":scope > div[aria-hidden=true] > div").getBoundingClientRect();
             return {
@@ -2563,23 +2563,23 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           if (g.some((r) => Math.abs(r.x - g[0].x) > 0.5 || Math.abs(r.w - g[0].w) > 0.5 || Math.abs(r.medRight - g[0].medRight) > 0.5)) throw new Error(`the rails or the medians do not line up: ${JSON.stringify(g.map((r) => [r.x, r.w, r.medRight]))}`);
           if (Math.abs(geo.foot.x - g[0].x) > 0.5 || Math.abs(geo.foot.w - g[0].w) > 0.5) throw new Error("the scale under the rows is not the rails' width");
           if (g.some((r) => r.trackH !== 4 || r.midH !== 4 || r.tickW !== 2 || r.tickH !== 12)) throw new Error(`the rail is not 4px with a 2 by 12 tick: ${JSON.stringify(g[0])}`);
-          if (g.some((r) => r.mid !== blue || r.mid === accentColor)) throw new Error(`the middle half is ${g[0].mid}, not --litt-data-blue (${blue})`);
-          if (g.some((r) => r.tick !== blueText)) throw new Error(`the median tick is ${g[0].tick}, not --litt-data-blue-text (${blueText})`);
+          if (g.some((r) => r.mid !== blue || r.mid === accentColor)) throw new Error(`the middle half is ${g[0].mid}, not --matter-data-blue (${blue})`);
+          if (g.some((r) => r.tick !== blueText)) throw new Error(`the median tick is ${g[0].tick}, not --matter-data-blue-text (${blueText})`);
           /* The domain is 0 to 100 (15 to 90 and a goal at 50, rounded out), so a value sits at its own percent of the rail. */
           if (Math.abs(g[0].tickX - 0.41 * g[0].w) > 1.5 || Math.abs(g[1].tickX - 0.29 * g[1].w) > 1.5) throw new Error(`the medians are at ${g[0].tickX} and ${g[1].tickX} of ${g[0].w}, not 41% and 29%`);
-          if (g.some((r) => r.dash !== "4 4" || r.stroke !== strong || Math.abs(r.lineX - 0.5 * r.w) > 1.5)) throw new Error(`the goal line is not a dashed --litt-line-strong at 50%: ${JSON.stringify(g.map((r) => [r.dash, r.stroke, r.lineX]))}`);
+          if (g.some((r) => r.dash !== "4 4" || r.stroke !== strong || Math.abs(r.lineX - 0.5 * r.w) > 1.5)) throw new Error(`the goal line is not a dashed --matter-line-strong at 50%: ${JSON.stringify(g.map((r) => [r.dash, r.stroke, r.lineX]))}`);
           await box.getByText("50 s goal", { exact: true }).waitFor({ state: "visible", timeout: 3000 });
           await box.getByText("100 s", { exact: true }).waitFor({ state: "visible", timeout: 3000 });
           const legend = (await box.locator("p").last().innerText()).replace(/\s+/g, " ");
           if (legend !== "Faint: the full range. Blue: the middle half. Tick: the median.") throw new Error(`the legend reads "${legend}"`);
           const stops = await box.locator("a, button, [tabindex]").count();
           if (stops) throw new Error(`a static spread has ${stops} focus stops`);
-          return `3 rows read in words, rails at x ${g[0].x.toFixed(0)} wide ${g[0].w.toFixed(0)}, middle half is --litt-data-blue`;
+          return `3 rows read in words, rails at x ${g[0].x.toFixed(0)} wide ${g[0].w.toFixed(0)}, middle half is --matter-data-blue`;
         });
       }
       if (has("breakdown")) {
         await attempt("breakdown: the split rail reads its parts, segments take the hues in order, rows meter their share, a sixth part folds into Other", async () => {
-          const box = item("breakdown").locator("[data-testid=litt-breakdown]");
+          const box = item("breakdown").locator("[data-testid=matter-breakdown]");
           const rail = box.getByRole("img", { name: /^Smoke storage/ });
           await rail.waitFor({ state: "visible", timeout: 8000 });
           const said = await rail.getAttribute("aria-label");
@@ -2594,12 +2594,12 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
               return c;
             }, v);
           const [blue, teal, amber, accent, free, other] = [
-            await colorOf("var(--litt-data-blue)"),
-            await colorOf("var(--litt-data-teal)"),
-            await colorOf("var(--litt-data-amber)"),
-            await colorOf("var(--litt-accent)"),
-            await colorOf("color-mix(in oklab, var(--litt-fg) 12%, transparent)"),
-            await colorOf("color-mix(in oklab, var(--litt-fg) 55%, transparent)"),
+            await colorOf("var(--matter-data-blue)"),
+            await colorOf("var(--matter-data-teal)"),
+            await colorOf("var(--matter-data-amber)"),
+            await colorOf("var(--matter-accent)"),
+            await colorOf("color-mix(in oklab, var(--matter-fg) 12%, transparent)"),
+            await colorOf("color-mix(in oklab, var(--matter-fg) 55%, transparent)"),
           ];
           const segs = await rail.evaluate((el) => {
             const r = el.getBoundingClientRect();
@@ -2637,11 +2637,11 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("funnel")) {
         await attempt("funnel: one list of meters against the first step in one hue, the step lines in words, a step that went up held at 100%", async () => {
-          const box = item("funnel").locator("[data-testid=litt-funnel]");
+          const box = item("funnel").locator("[data-testid=matter-funnel]");
           const list = box.getByRole("list", { name: "Smoke funnel" });
           await list.waitFor({ state: "visible", timeout: 8000 });
           const colorOf = (v) => page.evaluate((value) => { const p = document.createElement("span"); p.style.color = value; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; }, v);
-          const [teal, accent] = [await colorOf("var(--litt-data-teal)"), await colorOf("var(--litt-accent)")];
+          const [teal, accent] = [await colorOf("var(--matter-data-teal)"), await colorOf("var(--matter-accent)")];
           const meters = await list.getByRole("meter").evaluateAll((els) => els.map((el) => ({ max: el.getAttribute("aria-valuemax"), now: el.getAttribute("aria-valuenow"), text: el.getAttribute("aria-valuetext"), share: el.firstElementChild.getBoundingClientRect().width / el.getBoundingClientRect().width, fill: getComputedStyle(el.firstElementChild).backgroundColor, h: el.getBoundingClientRect().height })));
           if (meters.length !== 4) throw new Error(`the funnel has ${meters.length} meters, not 4`);
           if (meters.some((m) => m.fill !== teal || m.fill === accent || m.h !== 4 || m.max !== "18240")) throw new Error(`the meters are ${JSON.stringify(meters)}, not teal 4px rails against 18,240`);
@@ -2658,7 +2658,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("cohort-grid")) {
         await attempt("cohort-grid: a native table with caption and headers, a number in every reached cell, dots in the hue's steps, an All cohorts row weighted by size, a narrow box that scrolls as one tab stop", async () => {
-          const box = item("cohort-grid").locator("[data-testid=litt-cohort-grid]");
+          const box = item("cohort-grid").locator("[data-testid=matter-cohort-grid]");
           const table = box.getByRole("table", { name: "Smoke retention" });
           await table.waitFor({ state: "visible", timeout: 8000 });
           const heads = (await table.getByRole("columnheader").allTextContents()).map((t) => t.trim());
@@ -2678,10 +2678,10 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
               return c;
             }, v);
           const [teal, teal80, teal30, accent] = [
-            await colorOf("var(--litt-data-teal)"),
-            await colorOf("color-mix(in oklab, var(--litt-data-teal) 80%, transparent)"),
-            await colorOf("color-mix(in oklab, var(--litt-data-teal) 30%, transparent)"),
-            await colorOf("var(--litt-accent)"),
+            await colorOf("var(--matter-data-teal)"),
+            await colorOf("color-mix(in oklab, var(--matter-data-teal) 80%, transparent)"),
+            await colorOf("color-mix(in oklab, var(--matter-data-teal) 30%, transparent)"),
+            await colorOf("var(--matter-accent)"),
           ];
           const dots = await rowOf("24 Aug").getByRole("cell").evaluateAll((tds) =>
             tds.slice(1).map((td) => {
@@ -2704,7 +2704,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("legend")) {
         await attempt("legend: a press flips aria-pressed, the last shown item stays and says why", async () => {
-          const box = item("legend").locator("[data-testid=litt-legend]");
+          const box = item("legend").locator("[data-testid=matter-legend]");
           const builds = box.getByRole("group", { name: "Smoke series" }).getByRole("button", { name: /^Builds/ });
           await builds.waitFor({ state: "visible", timeout: 8000 });
           if ((await builds.getAttribute("aria-pressed")) !== "true") throw new Error("Builds does not start pressed");
@@ -2759,7 +2759,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const fill = await thumb.evaluate((el) => getComputedStyle(el).backgroundColor);
           const accentFill = await page.evaluate(() => {
             const probe = document.createElement("span");
-            probe.style.color = "var(--litt-accent)";
+            probe.style.color = "var(--matter-accent)";
             document.body.append(probe);
             const c = getComputedStyle(probe).color;
             probe.remove();
@@ -2851,14 +2851,14 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("tune")) {
         await attempt("tune: one panel for two copies, the rules, the keys, a choice, an action, the tokens and a version; hidden without enabled in production", async () => {
-          const box = item("tune").locator("[data-testid=litt-tune]");
+          const box = item("tune").locator("[data-testid=matter-tune]");
           const panel = box.getByRole("region", { name: "Smoke tune", exact: true });
           await panel.waitFor({ state: "visible", timeout: 8000 });
           if ((await page.getByRole("region", { name: "Smoke tune", exact: true }).count()) !== 1) throw new Error("two copies of one name draw more than one panel");
           if (await page.getByRole("region", { name: "Smoke tune hidden", exact: true }).count()) throw new Error("a TuneRoot without enabled shows its panel in a production build");
           const style = (id) => box.locator(`[data-testid=${id}]`).getAttribute("style");
           const hidden = (await style("tune-hidden")) ?? "";
-          if (!hidden.includes("var(--litt-radius-surface)") || !hidden.includes("var(--litt-space-4)")) throw new Error(`the hidden root's defaults are not litt's tokens: "${hidden}"`);
+          if (!hidden.includes("var(--matter-radius-surface)") || !hidden.includes("var(--matter-space-4)")) throw new Error(`the hidden root's defaults are not Matter UI's tokens: "${hidden}"`);
           const enter = JSON.parse((await box.locator("[data-testid=tune-card-1]").getAttribute("data-enter")) ?? "null");
           if (enter?.type !== "spring" || enter.visualDuration !== 0.35 || enter.bounce !== 0.12) throw new Error(`the spring is not the host's expressive token: ${JSON.stringify(enter)}`);
           const rules = panel.getByRole("button", { name: /^Rules/ });
@@ -2870,7 +2870,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           if (!/All fit/.test((await rules.textContent()) ?? "")) throw new Error(`two steps down, the Rules row reads "${await rules.textContent()}"`);
           for (const id of ["tune-card-1", "tune-card-2"]) {
             const s = (await style(id)) ?? "";
-            if (!s.includes("border-radius: var(--litt-radius-surface)")) throw new Error(`${id} did not follow the slider to litt's surface radius: "${s}"`);
+            if (!s.includes("border-radius: var(--matter-radius-surface)")) throw new Error(`${id} did not follow the slider to Matter UI's surface radius: "${s}"`);
           }
           await panel.getByRole("radio", { name: "sm" }).check({ force: true });
           for (const id of ["tune-card-1", "tune-card-2"])
@@ -2879,14 +2879,14 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           if ((await box.locator("[data-testid=tune-pokes]").textContent()) !== "1") throw new Error(`one press ran the action ${await box.locator("[data-testid=tune-pokes]").textContent()} times`);
           await panel.getByRole("button", { name: /^Tokens/ }).click();
           const tokens = (await panel.getByLabel("Tokens to paste").textContent()) ?? "";
-          for (const want of ["--smoke-tune-radius: var(--litt-radius-surface);", "--smoke-tune-padding: var(--litt-space-6);", "--smoke-tune-enter-duration: var(--litt-dur-expressive);", 'Props: size "sm"'])
+          for (const want of ["--smoke-tune-radius: var(--matter-radius-surface);", "--smoke-tune-padding: var(--matter-space-6);", "--smoke-tune-enter-duration: var(--matter-dur-expressive);", 'Props: size "sm"'])
             if (!tokens.includes(want)) throw new Error(`the tokens lack "${want}": ${JSON.stringify(tokens)}`);
           await panel.getByRole("button", { name: "Save", exact: true }).click();
           const version = panel.getByRole("combobox", { name: "Version" });
           if (!/Version 1/.test((await version.textContent()) ?? "")) throw new Error(`after Save the version list reads "${await version.textContent()}"`);
-          const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("litt-tune:Smoke tune:")));
+          const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("matter-tune:Smoke tune:")));
           if (keys.length !== 1) throw new Error(`versions are kept under ${JSON.stringify(keys)}`);
-          return `1 to change, then All fit and var(--litt-radius-surface) on both copies, sm, 1 poke, Version 1 under ${keys[0]}`;
+          return `1 to change, then All fit and var(--matter-radius-surface) on both copies, sm, 1 poke, Version 1 under ${keys[0]}`;
         });
         await attempt("tune: a floating root draws its panel fixed over the page, in the body, and takes it away", async () => {
           const float = item("tune").locator("[data-testid=tune-float]");
@@ -2905,8 +2905,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
             const tag = (id) => new RegExp(`<div[^>]*data-testid="${id}"[^>]*>`).exec(html)?.[0] ?? "";
             const card = tag("tune-card-1");
             const hidden = tag("tune-hidden");
-            if (!card.includes("border-radius:12px") || !card.includes("padding:var(--litt-space-6)")) throw new Error(`the server rendered ${card || "no tuned card"}`);
-            if (!hidden.includes("border-radius:var(--litt-radius-surface)")) throw new Error(`the server rendered ${hidden || "no hidden card"}`);
+            if (!card.includes("border-radius:12px") || !card.includes("padding:var(--matter-space-6)")) throw new Error(`the server rendered ${card || "no tuned card"}`);
+            if (!hidden.includes("border-radius:var(--matter-radius-surface)")) throw new Error(`the server rendered ${hidden || "no hidden card"}`);
             if (html.includes("Fold Smoke tune")) throw new Error("the server rendered a panel, which only registers after hydration");
             return card;
           });
@@ -2914,7 +2914,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("gauge")) {
         await attempt("gauge is a meter, draws teal ticks with a longer marker in the text tone, and fits a small box", async () => {
-          const box = item("gauge").locator("[data-testid=litt-gauges]");
+          const box = item("gauge").locator("[data-testid=matter-gauges]");
           const meter = box.getByRole("meter", { name: "Credits left" });
           await meter.waitFor({ state: "visible", timeout: 8000 });
           const got = await meter.evaluate((el) => ({
@@ -2938,7 +2938,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
               probe.remove();
               return c;
             }, v);
-          const [teal, tealText, accent] = [await colorOf("--litt-data-teal"), await colorOf("--litt-data-teal-text"), await colorOf("--litt-accent")];
+          const [teal, tealText, accent] = [await colorOf("--matter-data-teal"), await colorOf("--matter-data-teal-text"), await colorOf("--matter-accent")];
           const paths = await meter.evaluate((el) =>
             [...el.querySelectorAll("svg path")].map((p) => {
               const d = p.getAttribute("d") || "";
@@ -2951,13 +2951,13 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           if (body.stroke !== teal || marker.stroke !== tealText) throw new Error(`the ticks are ${body.stroke} and ${marker.stroke}, not the teal mark (${teal}) and text (${tealText}) tones`);
           if ([body.stroke, marker.stroke].includes(accent)) throw new Error("a tick is the accent");
           if (Math.abs(marker.length - body.length - 4) > 0.2 || paths.some((p) => p.width !== "2px")) throw new Error(`the marker is ${(marker.length - body.length).toFixed(2)}px longer and the ticks ${body.width} wide`);
-          const small = box.locator("[data-testid=litt-gauge-small]");
+          const small = box.locator("[data-testid=matter-gauge-small]");
           const fit = await small.evaluate((el) => ({ box: el.getBoundingClientRect().width, svg: el.querySelector("svg").getBoundingClientRect().width }));
           if (fit.svg > fit.box + 0.5 || fit.box > 161) throw new Error(`a 320 gauge in a ${fit.box}px box draws ${fit.svg}px wide`);
           return `${rest.ticks}/${body.ticks}/${marker.ticks} ticks, a ${fit.svg.toFixed(0)}px drawing in a ${fit.box.toFixed(0)}px box`;
         });
         await attempt("gauge in fun mode comes to rest on the calm gauge's ticks and figure", async () => {
-          const meter = item("gauge").locator("[data-testid=litt-gauge-fun]").getByRole("meter", { name: "Credits in fun mode" });
+          const meter = item("gauge").locator("[data-testid=matter-gauge-fun]").getByRole("meter", { name: "Credits in fun mode" });
           await meter.waitFor({ state: "visible", timeout: 8000 });
           /* By now the arrival has played; what fun mode promises is that it rests on the calm gauge's frame. */
           await page.waitForTimeout(2500);
@@ -2968,7 +2968,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("bar-list")) {
         await attempt("bar list reads each row, lines the bars up, fills in the data hue, and its rows press", async () => {
-          const box = item("bar-list").locator("[data-testid=litt-bar-list]");
+          const box = item("bar-list").locator("[data-testid=matter-bar-list]");
           const list = box.getByRole("list", { name: "Smoke shortcuts" });
           await list.waitFor({ state: "visible", timeout: 8000 });
           const rows = list.getByRole("listitem");
@@ -2991,7 +2991,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
               probe.remove();
               return c;
             }, v);
-          const [blue, accent, success, danger] = [await colorOf("--litt-data-blue"), await colorOf("--litt-accent"), await colorOf("--litt-success"), await colorOf("--litt-danger")];
+          const [blue, accent, success, danger] = [await colorOf("--matter-data-blue"), await colorOf("--matter-accent"), await colorOf("--matter-success"), await colorOf("--matter-danger")];
           const geo = await list.evaluate((ol) =>
             [...ol.querySelectorAll("li")].map((li) => {
               const fill = li.querySelector("[style*='width']");
@@ -3026,7 +3026,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("timeline")) {
         await attempt("timeline reads in order, draws long steps as bars in the phase hue, and its strip shows a tooltip", async () => {
-          const box = item("timeline").locator("[data-testid=litt-timeline]");
+          const box = item("timeline").locator("[data-testid=matter-timeline]");
           const list = box.getByRole("list", { name: "Smoke run steps" });
           await list.waitFor({ state: "visible", timeout: 8000 });
           await page.waitForTimeout(600);
@@ -3063,7 +3063,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const paint = (name) =>
             page.evaluate((hue) => {
               const probe = document.createElement("span");
-              probe.style.backgroundColor = `var(--litt-data-${hue})`;
+              probe.style.backgroundColor = `var(--matter-data-${hue})`;
               document.body.append(probe);
               const c = getComputedStyle(probe).backgroundColor;
               probe.remove();
@@ -3109,7 +3109,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("token-input")) {
         await attempt("token input folds to +2, validates, adds on a comma, removes by key and posts its values", async () => {
-          const form = item("token-input").locator("[data-testid=litt-token-input]");
+          const form = item("token-input").locator("[data-testid=matter-token-input]");
           const input = form.getByRole("textbox", { name: "Mail from" });
           await input.waitFor({ state: "visible", timeout: 5000 });
           const field = input.locator("xpath=ancestor::div[contains(@class,'cursor-text')][1]");
@@ -3122,7 +3122,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
               probe.remove();
               return c;
             }, name);
-          const posted = () => page.evaluate(() => new FormData(document.querySelector("[data-item=token-input] [data-testid=litt-token-input]")).getAll("from").join("|"));
+          const posted = () => page.evaluate(() => new FormData(document.querySelector("[data-item=token-input] [data-testid=matter-token-input]")).getAll("from").join("|"));
           const note = () => input.evaluate((el) => document.getElementById(el.getAttribute("aria-describedby") ?? "")?.textContent ?? "");
           await page.waitForTimeout(500);
           const more = field.locator("li[aria-label='2 more']");
@@ -3136,19 +3136,19 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const edge = await field.evaluate((el) => getComputedStyle(el).boxShadow);
           const cut = await page.evaluate(() => {
             const probe = document.createElement("span");
-            probe.style.boxShadow = "var(--litt-slot-shade),var(--litt-field-shade)";
+            probe.style.boxShadow = "var(--matter-slot-shade),var(--matter-field-shade)";
             document.body.append(probe);
             const c = getComputedStyle(probe).boxShadow;
             probe.remove();
             return c;
           });
-          if (!edge.endsWith(cut)) throw new Error(`the field edge is "${edge}", not the cut of --litt-slot-shade and --litt-field-shade ("${cut}")`);
+          if (!edge.endsWith(cut)) throw new Error(`the field edge is "${edge}", not the cut of --matter-slot-shade and --matter-field-shade ("${cut}")`);
           await field.click({ position: { x: box.width - 20, y: box.height / 2 } });
           await page.waitForTimeout(500);
           if ((await field.locator("li").count()) !== 3) throw new Error("focusing the field should open it to all three tokens");
           const ring = await field.evaluate((el) => getComputedStyle(el).boxShadow);
-          const focus = await color("--litt-focus");
-          if (!ring.includes(focus)) throw new Error(`the focused field has no --litt-focus ring: "${ring}"`);
+          const focus = await color("--matter-focus");
+          if (!ring.includes(focus)) throw new Error(`the focused field has no --matter-focus ring: "${ring}"`);
           await page.keyboard.type("invoice.com,");
           await page.waitForTimeout(400);
           if ((await posted()) !== "@stripe.com|ramp.com|brex.com|invoice.com") throw new Error(`a comma should add invoice.com; the form posts "${await posted()}"`);
@@ -3178,7 +3178,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("heatmap")) {
         await attempt("heatmap: a labelled grid of named dots in one hue, one tab stop, arrows and Esc", async () => {
-          const box = item("heatmap").locator("[data-testid=litt-heatmap]");
+          const box = item("heatmap").locator("[data-testid=matter-heatmap]");
           const grid = box.getByRole("grid", { name: "Deploys per day" });
           await grid.waitFor({ state: "visible", timeout: 8000 });
           const rows = await grid.getByRole("row").count();
@@ -3201,10 +3201,10 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
               el.remove();
               return c;
             }, value);
-          const teal = await probe("var(--litt-data-teal)");
-          const accentColor = await probe("var(--litt-accent)");
+          const teal = await probe("var(--matter-data-teal)");
+          const accentColor = await probe("var(--matter-accent)");
           const top = await grid.locator("[data-r='0'][data-c='3']").evaluate((el) => getComputedStyle(el).backgroundColor);
-          if (top !== teal) throw new Error(`the fullest dot is ${top}, not --litt-data-teal (${teal})`);
+          if (top !== teal) throw new Error(`the fullest dot is ${top}, not --matter-data-teal (${teal})`);
           if (top === accentColor) throw new Error("a dot is the accent");
           const empty = await grid.locator("[data-r='0'][data-c='0']").evaluate((el) => getComputedStyle(el).backgroundColor);
           if (!/\/ 0\.08\)$/.test(empty)) throw new Error(`a zero dot is ${empty}, not the foreground at 8%`);
@@ -3248,7 +3248,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("dot-plot")) {
         await attempt("dot plot splits the dots at the goal, reads right and moves with the keys", async () => {
-          const box = item("dot-plot").locator("[data-testid=litt-dotplot]");
+          const box = item("dot-plot").locator("[data-testid=matter-dotplot]");
           const svg = box.locator("svg[role=img]").first();
           await svg.waitFor({ state: "visible", timeout: 8000 });
           await page.waitForTimeout(700);
@@ -3269,7 +3269,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
               first: getComputedStyle(first).fill,
               last: getComputedStyle(last).fill,
               dashed: !!line,
-              root: ["--litt-data-blue", "--litt-fg-subtle"].map((v) => {
+              root: ["--matter-data-blue", "--matter-fg-subtle"].map((v) => {
                 const probe = document.createElement("i");
                 probe.style.color = `var(${v})`;
                 document.body.append(probe);
@@ -3304,7 +3304,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("avatar")) {
         await attempt("avatars: initials named for a screen reader, a hue from the name, a group that overlaps and counts", async () => {
-          const box = item("avatar").locator("[data-testid=litt-avatars]");
+          const box = item("avatar").locator("[data-testid=matter-avatars]");
           const one = box.getByTestId("avatar-stripe");
           await one.waitFor({ state: "visible", timeout: 5000 });
           if ((await one.getAttribute("role")) !== "img" || (await one.getAttribute("aria-label")) !== "Stripe") throw new Error("initials are not a role=img named Stripe");
@@ -3320,8 +3320,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const want = await page.evaluate(() => {
             const probe = document.createElement("span");
             document.body.append(probe);
-            probe.style.color = "var(--litt-data-rose-text)";
-            probe.style.backgroundColor = "var(--litt-data-rose-tint)";
+            probe.style.color = "var(--matter-data-rose-text)";
+            probe.style.backgroundColor = "var(--matter-data-rose-tint)";
             const out = { color: getComputedStyle(probe).color, fill: getComputedStyle(probe).backgroundColor };
             probe.remove();
             return out;
@@ -3372,7 +3372,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("callout")) {
         await attempt("callout: a note with its tone in the icon only, the action below the text when narrow, and a close that unmounts", async () => {
-          const box = item("callout").locator("[data-testid=litt-callout]");
+          const box = item("callout").locator("[data-testid=matter-callout]");
           const note = box.getByRole("note");
           await note.waitFor({ state: "visible", timeout: 5000 });
           const said = ((await note.textContent()) ?? "").replace(/\s+/g, " ").trim();
@@ -3382,21 +3382,21 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const probe = await page.evaluate(() => {
             const el = document.createElement("span");
             document.body.append(el);
-            el.style.color = "var(--litt-warning)";
-            el.style.backgroundColor = "var(--litt-surface-1)";
+            el.style.color = "var(--matter-warning)";
+            el.style.backgroundColor = "var(--matter-surface-1)";
             const out = { warning: getComputedStyle(el).color, surface: getComputedStyle(el).backgroundColor };
             el.remove();
             return out;
           });
           const icon = await note.locator("svg").first().evaluate((el) => getComputedStyle(el).color);
-          if (icon !== probe.warning) throw new Error(`the icon is ${icon}, not --litt-warning (${probe.warning})`);
+          if (icon !== probe.warning) throw new Error(`the icon is ${icon}, not --matter-warning (${probe.warning})`);
           const title = await note.locator("p").first().evaluate((el) => getComputedStyle(el).color);
           if (title === probe.warning) throw new Error("the title took the status color");
           const surface = await note.locator("xpath=./*").first().evaluate((el) => {
             const cs = getComputedStyle(el);
             return { fill: cs.backgroundColor, left: cs.borderLeftWidth, shadow: cs.boxShadow };
           });
-          if (surface.fill !== probe.surface) throw new Error(`the callout fill is ${surface.fill}, not --litt-surface-1`);
+          if (surface.fill !== probe.surface) throw new Error(`the callout fill is ${surface.fill}, not --matter-surface-1`);
           if (surface.left !== "0px") throw new Error(`the callout has a ${surface.left} left border`);
           const [text, action, close] = [await note.locator("p").nth(1).boundingBox(), await box.getByTestId("callout-action").boundingBox(), await note.getByRole("button", { name: "Dismiss" }).boundingBox()];
           if (action.y < text.y + text.height - 1) throw new Error("at 20rem wide the action did not drop below the text");
@@ -3408,7 +3408,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("plan")) {
         await attempt("plan: an ordered list named by its label, the count over the rail, the running step current, failed and skipped said in words, done labels not struck through, a live region that follows the run", async () => {
-          const box = item("plan").locator("[data-testid=litt-plan]");
+          const box = item("plan").locator("[data-testid=matter-plan]");
           const running = box.locator("[data-testid=plan-running]");
           const list = running.getByRole("list", { name: "Smoke plan" });
           await list.waitFor({ state: "visible", timeout: 5000 });
@@ -3424,7 +3424,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
               el.remove();
               return out;
             }, value);
-          const [fg, muted, subtle, danger] = [await tone("var(--litt-fg)"), await tone("var(--litt-fg-muted)"), await tone("var(--litt-fg-subtle)"), await tone("var(--litt-danger)")];
+          const [fg, muted, subtle, danger] = [await tone("var(--matter-fg)"), await tone("var(--matter-fg-muted)"), await tone("var(--matter-fg-subtle)"), await tone("var(--matter-danger)")];
           const readStep = (scope, n) =>
             scope.getByRole("listitem").nth(n).evaluate((li) => {
               const label = li.querySelector("p");
@@ -3435,17 +3435,17 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           if (!current.text.startsWith("Run the build, running")) throw new Error(`the running step reads "${current.text}"`);
           if (done.current) throw new Error("a done step is aria-current");
           if (!done.text.startsWith("Read the layout, done")) throw new Error(`a done step reads "${done.text}"`);
-          if (done.icon !== muted || done.label !== muted) throw new Error(`a done step is ${done.label} / ${done.icon}, not --litt-fg-muted (${muted})`);
+          if (done.icon !== muted || done.label !== muted) throw new Error(`a done step is ${done.label} / ${done.icon}, not --matter-fg-muted (${muted})`);
           if (done.deco !== "none") throw new Error(`a done label has text-decoration ${done.deco}`);
-          if (current.icon !== fg || current.label !== fg) throw new Error(`the running step is ${current.label} / ${current.icon}, not --litt-fg (${fg})`);
-          if (pending.icon !== subtle || pending.label !== subtle) throw new Error(`a pending step is ${pending.label}, not --litt-fg-subtle (${subtle})`);
+          if (current.icon !== fg || current.label !== fg) throw new Error(`the running step is ${current.label} / ${current.icon}, not --matter-fg (${fg})`);
+          if (pending.icon !== subtle || pending.label !== subtle) throw new Error(`a pending step is ${pending.label}, not --matter-fg-subtle (${subtle})`);
           if (done.height < 32) throw new Error(`a row is ${done.height}px tall`);
           const shown = async () => ((await running.textContent()) ?? "").replace(/\s+/g, " ");
           if (!/Smoke plan ?2 of 5 steps done/.test(await shown())) throw new Error(`the header reads "${await shown()}"`);
           const fill = running.locator("div[aria-hidden=true] > div").first();
           const rail = await fill.evaluate((el) => ({ width: el.style.width, bg: getComputedStyle(el).backgroundColor, track: getComputedStyle(el.parentElement).height, motion: getComputedStyle(el).transitionDuration }));
           if (rail.width !== "40%") throw new Error(`the rail fill is ${rail.width}, not 40%`);
-          if (rail.bg !== fg) throw new Error(`the rail fill is ${rail.bg}, not --litt-fg (${fg})`);
+          if (rail.bg !== fg) throw new Error(`the rail fill is ${rail.bg}, not --matter-fg (${fg})`);
           if (rail.track !== "4px") throw new Error(`the rail is ${rail.track} tall`);
           if (rail.motion !== "0s") throw new Error(`the rail fill transitions over ${rail.motion}`);
           if ((await running.getByRole("status").textContent())?.trim()) throw new Error("the live region spoke on the first render");
@@ -3468,8 +3468,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const failed = box.locator("[data-testid=plan-failed]");
           const [bad, skip] = [await readStep(failed, 1), await readStep(failed, 2)];
           if (bad.text !== "Run the build, failedFailedBuild failed: font file missing") throw new Error(`the failed step reads "${bad.text}"`);
-          if (bad.icon !== danger) throw new Error(`the failed icon is ${bad.icon}, not --litt-danger (${danger})`);
-          if (bad.label !== fg) throw new Error(`the failed label is ${bad.label}, not --litt-fg (${fg})`);
+          if (bad.icon !== danger) throw new Error(`the failed icon is ${bad.icon}, not --matter-danger (${danger})`);
+          if (bad.label !== fg) throw new Error(`the failed label is ${bad.label}, not --matter-fg (${fg})`);
           if (skip.text !== "Compress the videos, skippedSkipped" || skip.icon !== subtle) throw new Error(`the skipped step reads "${skip.text}" in ${skip.icon}`);
           if (!/1 of 4 steps done/.test(((await failed.textContent()) ?? "").replace(/\s+/g, " "))) throw new Error("a failed and a skipped step counted as done");
           return "ol, aria-current, fg tones, danger x, 40% rail, Step 4 of 5 then Plan done";
@@ -3477,7 +3477,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("run-card")) {
         await attempt("run card: Step 1 of 3 at 12% with 4 of 32 ticks lit, Hide folds it into one raised 44px block named by its words and focus follows, the status speaks a new step while folded, Space and Enter fold and open it, a failed run says Step 2 failed", async () => {
-          const box = item("run-card").locator("[data-testid=litt-run-card]");
+          const box = item("run-card").locator("[data-testid=matter-run-card]");
           const card = box.getByRole("group", { name: "Creating your world" });
           await card.waitFor({ state: "visible", timeout: 5000 });
           const text = async (loc) => ((await loc.textContent()) ?? "").replace(/\s+/g, " ");
@@ -3516,13 +3516,13 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const look = await block.evaluate((el) => {
             const probe = document.createElement("span");
             document.body.append(probe);
-            probe.style.backgroundColor = "var(--litt-block)";
+            probe.style.backgroundColor = "var(--matter-block)";
             const want = getComputedStyle(probe).backgroundColor;
             probe.remove();
             const cs = getComputedStyle(el);
             return { bg: cs.backgroundColor, want, shadow: cs.boxShadow, height: el.getBoundingClientRect().height };
           });
-          if (look.bg !== look.want) throw new Error(`the block is ${look.bg}, not --litt-block (${look.want})`);
+          if (look.bg !== look.want) throw new Error(`the block is ${look.bg}, not --matter-block (${look.want})`);
           if (!look.shadow || look.shadow === "none") throw new Error("the block casts no lift");
           if (Math.round(look.height) !== 44) throw new Error(`the block is ${look.height}px tall, not 44`);
 
@@ -3539,12 +3539,12 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
 
           const failed = box.getByRole("button", { name: /^Moving the Northwind site Step 2 failed 40% Expand$/ });
           await failed.waitFor({ state: "visible", timeout: 3000 });
-          return "Step 1 of 3 at 12% (4 of 32 ticks), folded to a 44px --litt-block named by its words with focus on it, Step 3 of 3 said while folded, Space reopens with focus on Hide, Step 2 failed";
+          return "Step 1 of 3 at 12% (4 of 32 ticks), folded to a 44px --matter-block named by its words with focus on it, Step 3 of 3 said while folded, Space reopens with focus on Hide, Step 2 failed";
         });
       }
       if (has("run-list")) {
-        await attempt("run list: needs you lifted under its heading, the open run is one --litt-block with aria-current, a mouse press moves it, the arrows rove one Tab stop, → reaches Archive and Enter archives with focus kept in the list, a run the agent changes jumps to the top with no motion and the status says so", async () => {
-          const box = item("run-list").locator("[data-testid=litt-run-list]");
+        await attempt("run list: needs you lifted under its heading, the open run is one --matter-block with aria-current, a mouse press moves it, the arrows rove one Tab stop, → reaches Archive and Enter archives with focus kept in the list, a run the agent changes jumps to the top with no motion and the status says so", async () => {
+          const box = item("run-list").locator("[data-testid=matter-run-list]");
           const rows = box.locator("li[data-glide-row] > :is(button,a)");
           await rows.first().waitFor({ state: "visible", timeout: 5000 });
           const titles = async () => (await rows.allTextContents()).map((t) => t.split(",")[0]).join(" / ");
@@ -3557,12 +3557,12 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const look = await block.evaluate((el) => {
             const probe = document.createElement("span");
             document.body.append(probe);
-            probe.style.backgroundColor = "var(--litt-block)";
+            probe.style.backgroundColor = "var(--matter-block)";
             const want = getComputedStyle(probe).backgroundColor;
             probe.remove();
             return { bg: getComputedStyle(el).backgroundColor, want, shadow: getComputedStyle(el).boxShadow };
           });
-          if (look.bg !== look.want || look.shadow === "none") throw new Error(`the block is ${look.bg} with ${look.shadow}, not --litt-block with its lift`);
+          if (look.bg !== look.want || look.shadow === "none") throw new Error(`the block is ${look.bg} with ${look.shadow}, not --matter-block with its lift`);
           if ((await box.locator("li[data-glide-row] > :is(button,a)[tabindex='0']").count()) !== 1) throw new Error("the rows are not one Tab stop");
           if ((await box.getByRole("button", { name: /^(Stop|Archive) Fix the Halo build$/ }).count()) !== 0) throw new Error("the run that needs you has a verb");
 
@@ -3594,7 +3594,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
             let worst = 0;
             const start = performance.now();
             const frame = () => {
-              for (const li of document.querySelectorAll("[data-item=run-list] [data-testid=litt-run-list] li[data-glide-row]")) {
+              for (const li of document.querySelectorAll("[data-item=run-list] [data-testid=matter-run-list] li[data-glide-row]")) {
                 const t = getComputedStyle(li).transform;
                 const moved = t !== "none" && t !== "matrix(1, 0, 0, 1, 0, 0)";
                 const run = moved ? (seen.get(li) ?? 0) + 1 : 0;
@@ -3615,12 +3615,12 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
             if (Date.now() > deadline) throw new Error(`the live region says "${(await status.textContent()).trim()}"`);
             await page.waitForTimeout(100);
           }
-          return "Needs you lifted and named, one --litt-block with aria-current, a press selects Northwind, ↑ End → Enter archive Cosmos with focus on Northwind, the agent's change lifts Creating your world with no row moving and says it needs you";
+          return "Needs you lifted and named, one --matter-block with aria-current, a press selects Northwind, ↑ End → Enter archive Cosmos with focus on Northwind, the agent's change lifts Creating your world with no row moving and says it needs you";
         });
       }
       if (has("tool-call")) {
         await attempt("tool call: a failed row says Failed and opens its output, a group folds its calls, Allow is the accent, calls back and becomes a row", async () => {
-          const box = item("tool-call").locator("[data-testid=litt-tool-call]");
+          const box = item("tool-call").locator("[data-testid=matter-tool-call]");
           const colorOf = (v) =>
             page.evaluate((value) => {
               const probe = document.createElement("span");
@@ -3630,13 +3630,13 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
               probe.remove();
               return c;
             }, v);
-          const [danger, accent] = [await colorOf("var(--litt-danger)"), await colorOf("var(--litt-accent)")];
+          const [danger, accent] = [await colorOf("var(--matter-danger)"), await colorOf("var(--matter-accent)")];
           const row = box.getByRole("button", { name: "Ran npm run build Failed 14 seconds" });
           await row.waitFor({ state: "visible", timeout: 8000 });
           if ((await row.getAttribute("aria-expanded")) !== "false") throw new Error("the failed row starts open");
           await box.getByText("Failed", { exact: true }).waitFor({ state: "visible", timeout: 3000 });
           const mark = await row.locator("svg").first().evaluate((el) => getComputedStyle(el).color);
-          if (mark !== danger) throw new Error(`the failed mark is ${mark}, not --litt-danger (${danger})`);
+          if (mark !== danger) throw new Error(`the failed mark is ${mark}, not --matter-danger (${danger})`);
           if ((await box.getByRole("region").count()) !== 0) throw new Error("an output shows before the row is opened");
           await row.click();
           if ((await row.getAttribute("aria-expanded")) !== "true") throw new Error("a click did not set aria-expanded to true");
@@ -3653,12 +3653,12 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const panel = box.getByRole("group", { name: "Run a command?" });
           await panel.waitFor({ state: "visible", timeout: 3000 });
           const said = box.getByRole("status");
-          await page.waitForFunction(() => document.querySelector("[data-item=tool-call] [data-testid=litt-tool-call] [role=status]")?.textContent?.trim() === "Waiting for your approval: npm run deploy", null, { timeout: 3000 });
+          await page.waitForFunction(() => document.querySelector("[data-item=tool-call] [data-testid=matter-tool-call] [role=status]")?.textContent?.trim() === "Waiting for your approval: npm run deploy", null, { timeout: 3000 });
           if ((await said.count()) !== 1) throw new Error("the approval has no live region");
           if (await panel.evaluate((el) => el.parentElement.contains(document.activeElement))) throw new Error("the approval took focus");
           const allow = box.getByRole("button", { name: "Allow", exact: true });
           const fill = await allow.evaluate((el) => getComputedStyle(el).backgroundColor);
-          if (fill !== accent) throw new Error(`Allow is ${fill}, not --litt-accent (${accent})`);
+          if (fill !== accent) throw new Error(`Allow is ${fill}, not --matter-accent (${accent})`);
           const glass = await panel.evaluate((el) => getComputedStyle(el).backdropFilter);
           if (glass && glass !== "none") throw new Error(`the approval panel has a backdrop filter: ${glass}`);
           await box.getByRole("checkbox", { name: "Always allow npm run deploy" }).waitFor({ state: "visible", timeout: 3000 });
@@ -3666,12 +3666,12 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           await panel.waitFor({ state: "detached", timeout: 3000 });
           if ((await box.getByTestId("tool-call-allowed").innerText()).trim() !== "1") throw new Error("Allow did not call onAllow once");
           await box.getByText("Allowed", { exact: true }).waitFor({ state: "visible", timeout: 3000 });
-          return "Failed in words and --litt-danger, output opens, group folds two calls, Allow is --litt-accent and becomes an Allowed row";
+          return "Failed in words and --matter-danger, output opens, group folds two calls, Allow is --matter-accent and becomes an Allowed row";
         });
       }
       if (has("sources")) {
         await attempt("sources: numbered marks are links in fg-muted, resting on a mark lights its row and its sibling mark, resting on a row lights its marks, focus opens the card and Esc closes it, a search's uncited result says Not cited, an unsafe url is a plain chip, an unknown id draws nothing, citationId and unlinkCitations read and strip the scheme", async () => {
-          const box = item("sources").locator("[data-testid=litt-sources]");
+          const box = item("sources").locator("[data-testid=matter-sources]");
           const answer = box.getByTestId("sources-answer");
           await answer.waitFor({ state: "visible", timeout: 5000 });
           await box.scrollIntoViewIfNeeded(); // the all-items app puts it far down the page, out of the mouse's reach
@@ -3682,9 +3682,9 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const names = await marks.evaluateAll((els) => els.map((e) => [e.getAttribute("aria-label"), e.target, e.rel]));
           if (names[0][0] !== "Source 1: Font optimization in Next.js" || names[1][0] !== "Source 2: geist on npm" || !names.every(([, t, r]) => t === "_blank" && r === "noreferrer")) throw new Error(`the marks are named ${JSON.stringify(names)}`);
           const colorOf = (v) => page.evaluate((value) => { const probe = document.createElement("span"); probe.style.color = value; document.body.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; }, v);
-          const [muted, fg] = [await colorOf("var(--litt-fg-muted)"), await colorOf("var(--litt-fg)")];
+          const [muted, fg] = [await colorOf("var(--matter-fg-muted)"), await colorOf("var(--matter-fg)")];
           const look = await marks.first().evaluate((e) => { const cs = getComputedStyle(e); return { color: cs.color, deco: cs.textDecorationLine, h: Math.round(e.getBoundingClientRect().height) }; });
-          if (look.color !== muted || look.deco !== "none" || look.h !== 16) throw new Error(`a resting mark is ${JSON.stringify(look)}, not 16px in --litt-fg-muted with no underline`);
+          if (look.color !== muted || look.deco !== "none" || look.h !== 16) throw new Error(`a resting mark is ${JSON.stringify(look)}, not 16px in --matter-fg-muted with no underline`);
           const lists = box.getByRole("list");
           if ((await lists.count()) !== 2) throw new Error(`${await lists.count()} lists, not the search results and the turn's`);
           const results = lists.first().getByRole("listitem");
@@ -3700,7 +3700,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           await page.waitForTimeout(120);
           let lit = await litNow();
           if (lit.filter((l) => l === "Source 2: geist on npm").length !== 2 || lit.filter((l) => l.includes("geist on npm")).length !== 4) throw new Error(`resting on the geist mark lit ${JSON.stringify(lit)}, not both geist marks and both geist rows`);
-          if ((await geist.evaluate((e) => getComputedStyle(e).color)) !== fg) throw new Error("a lit mark is not --litt-fg");
+          if ((await geist.evaluate((e) => getComputedStyle(e).color)) !== fg) throw new Error("a lit mark is not --matter-fg");
           await page.waitForTimeout(700);
           const card = page.locator("[data-popover-surface]");
           if (!(await card.isVisible()) || !(await card.innerText()).includes("geist on npm")) throw new Error("the card did not open with the title after the pointer rested");
@@ -3730,12 +3730,12 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const copy = (await box.getByTestId("sources-copy").innerText()).trim();
           if (copy !== "Next.js loads fonts through next/font [1], and geist ships both faces [2] as next/font modules [2].") throw new Error(`unlinkCitations gives "${copy}"`);
           if ((await box.getByTestId("sources-id").innerText()).trim() !== "geist,null") throw new Error("citationId did not read #cite-geist and refuse an ordinary link");
-          return "3 linked marks in --litt-fg-muted, the unsafe url a chip and the unknown id nothing, a mark lights its row and its sibling, a row lights its mark, focus opens the card and Esc closes it, Not cited on the uncited result, citationId and unlinkCitations agree";
+          return "3 linked marks in --matter-fg-muted, the unsafe url a chip and the unknown id nothing, a mark lights its row and its sibling, a row lights its mark, focus opens the card and Esc closes it, Not cited on the uncited result, citationId and unlinkCitations agree";
         });
       }
       if (has("composer")) {
         await attempt("composer: Send is off when empty and the accent when not, Enter sends, Shift+Enter adds a line, Stop and Esc, chips remove", async () => {
-          const box = item("composer").locator("[data-testid=litt-composer]");
+          const box = item("composer").locator("[data-testid=matter-composer]");
           const field = box.getByRole("textbox", { name: "Message" });
           await field.waitFor({ state: "visible", timeout: 5000 });
           const probe = (prop, name) =>
@@ -3754,22 +3754,22 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const fill = (b) => b.evaluate((el) => getComputedStyle(el).backgroundColor);
           const send = box.getByRole("button", { name: "Send" });
           if (!(await send.isDisabled())) throw new Error("Send should be disabled while the field is empty");
-          if ((await fill(send)) === (await probe("backgroundColor", "--litt-accent"))) throw new Error("a disabled Send must not be an accent fill");
-          // Press's box is a plate that stands (--litt-plate-lift), and the text sits in a well cut into it, which takes the ring.
+          if ((await fill(send)) === (await probe("backgroundColor", "--matter-accent"))) throw new Error("a disabled Send must not be an accent fill");
+          // Press's box is a plate that stands (--matter-plate-lift), and the text sits in a well cut into it, which takes the ring.
           const rest = await frame.evaluate((el) => getComputedStyle(el).boxShadow);
-          const plate = await probe("boxShadow", "--litt-plate-lift");
-          if (!rest.endsWith(plate)) throw new Error(`the resting box is "${rest}", not a plate (--litt-plate-lift: "${plate}")`);
+          const plate = await probe("boxShadow", "--matter-plate-lift");
+          if (!rest.endsWith(plate)) throw new Error(`the resting box is "${rest}", not a plate (--matter-plate-lift: "${plate}")`);
           const well = field.locator("xpath=ancestor::div[contains(@class,'has-[textarea:focus-visible]')][1]");
           await field.click();
           await page.waitForTimeout(400); // the edge fades on the instant tier
           const ring = await well.evaluate((el) => getComputedStyle(el).boxShadow);
-          const focus = await probe("color", "--litt-focus");
-          if (!ring.includes(focus)) throw new Error(`the focused edge has no --litt-focus: "${ring}"`);
+          const focus = await probe("color", "--matter-focus");
+          if (!ring.includes(focus)) throw new Error(`the focused edge has no --matter-focus: "${ring}"`);
           await page.keyboard.type("Why did the Halo build fail?");
           if (await send.isDisabled()) throw new Error("typing should enable Send");
           await page.waitForTimeout(400); // the fill fades on the instant tier
-          const accent = await probe("backgroundColor", "--litt-accent");
-          if ((await fill(send)) !== accent) throw new Error(`Send fill is ${await fill(send)}, not --litt-accent (${accent})`);
+          const accent = await probe("backgroundColor", "--matter-accent");
+          if ((await fill(send)) !== accent) throw new Error(`Send fill is ${await fill(send)}, not --matter-accent (${accent})`);
           const one = (await field.boundingBox()).height;
           await page.keyboard.press("Shift+Enter");
           await page.keyboard.type("Second line");
@@ -3803,7 +3803,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("code-block")) {
         await attempt("code block: a focusable labelled scroller, keywords in fg and comments the one grey, a diff's + is success on a band, Copy says Copied", async () => {
-          const box = item("code-block").locator("[data-testid=litt-code-block]");
+          const box = item("code-block").locator("[data-testid=matter-code-block]");
           const ts = box.getByRole("group", { name: "Smoke badge", exact: true });
           await ts.waitFor({ state: "visible", timeout: 8000 });
           if ((await ts.getAttribute("tabindex")) !== "0") throw new Error("the scroller is not focusable");
@@ -3818,12 +3818,12 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
               return c;
             }, v);
           const [fg, muted, subtle, success, danger, string] = [
-            await colorOf("var(--litt-fg)"),
-            await colorOf("var(--litt-fg-muted)"),
-            await colorOf("var(--litt-fg-subtle)"),
-            await colorOf("var(--litt-success)"),
-            await colorOf("var(--litt-danger)"),
-            await colorOf("color-mix(in oklab, var(--litt-accent-text) 90%, var(--litt-fg))"),
+            await colorOf("var(--matter-fg)"),
+            await colorOf("var(--matter-fg-muted)"),
+            await colorOf("var(--matter-fg-subtle)"),
+            await colorOf("var(--matter-success)"),
+            await colorOf("var(--matter-danger)"),
+            await colorOf("color-mix(in oklab, var(--matter-accent-text) 90%, var(--matter-fg))"),
           ];
           const tones = await ts.evaluate((pre) => {
             const of = (cls, text) => {
@@ -3834,10 +3834,10 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           });
           if (tones.keyword === null || tones.identifier === null || tones.comment === null || tones.string === null) throw new Error(`a token is missing: ${JSON.stringify(tones)}`);
           /* v0.12: keywords take --fg, so comments stay the one grey in code now that body text and metadata share an ink. */
-          if (tones.keyword !== fg) throw new Error(`the keyword is ${tones.keyword}, not --litt-fg (${fg})`);
+          if (tones.keyword !== fg) throw new Error(`the keyword is ${tones.keyword}, not --matter-fg (${fg})`);
           if (tones.comment === tones.keyword) throw new Error("a comment has the keyword's color; comments should be the one grey");
-          if (tones.identifier !== fg) throw new Error(`the identifier is ${tones.identifier}, not --litt-fg (${fg})`);
-          if (tones.comment !== subtle) throw new Error(`the comment is ${tones.comment}, not --litt-fg-subtle (${subtle})`);
+          if (tones.identifier !== fg) throw new Error(`the identifier is ${tones.identifier}, not --matter-fg (${fg})`);
+          if (tones.comment !== subtle) throw new Error(`the comment is ${tones.comment}, not --matter-fg-subtle (${subtle})`);
           if (tones.string !== string) throw new Error(`the string is ${tones.string}, not accent text mixed 90% into fg (${string})`);
           const scroll = await ts.evaluate((pre) => ({ sw: pre.scrollWidth, cw: pre.clientWidth, row: pre.querySelector("code > span").getBoundingClientRect().width }));
           if (!(scroll.sw > scroll.cw + 40)) throw new Error(`the long line did not make the block scroll (${scroll.sw} against ${scroll.cw})`);
@@ -3850,9 +3850,9 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const added = rows.find((r) => r.text.startsWith("Added: "));
           const removed = rows.find((r) => r.text.startsWith("Removed: "));
           if (!added || !removed) throw new Error(`the diff rows read ${JSON.stringify(rows.map((r) => r.text))}`);
-          if (added.sign !== "+" || added.signColor !== success) throw new Error(`the + sign is "${added.sign}" in ${added.signColor}, not --litt-success (${success})`);
-          if (removed.sign !== "-" || removed.signColor !== danger) throw new Error(`the - sign is "${removed.sign}" in ${removed.signColor}, not --litt-danger (${danger})`);
-          if (removed.color !== subtle) throw new Error(`the removed line is ${removed.color}, not --litt-fg-subtle`);
+          if (added.sign !== "+" || added.signColor !== success) throw new Error(`the + sign is "${added.sign}" in ${added.signColor}, not --matter-success (${success})`);
+          if (removed.sign !== "-" || removed.signColor !== danger) throw new Error(`the - sign is "${removed.sign}" in ${removed.signColor}, not --matter-danger (${danger})`);
+          if (removed.color !== subtle) throw new Error(`the removed line is ${removed.color}, not --matter-fg-subtle`);
           if (added.bg === "rgba(0, 0, 0, 0)" || added.bg !== removed.bg) throw new Error(`the bands are ${added.bg} and ${removed.bg}`);
           if (rows[1].bg !== "rgba(0, 0, 0, 0)") throw new Error("a context line has a band");
 
@@ -3868,7 +3868,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("file-changes")) {
         await attempt("file changes: the header counts files and lines, Keep all is the raised block, a row opens its diff, Keep calls onDecide with its id and the row says kept, Undo by keyboard hands focus to Keep, Keep the rest acts on pending files only and the header becomes a receipt", async () => {
-          const box = item("file-changes").locator("[data-testid=litt-file-changes]");
+          const box = item("file-changes").locator("[data-testid=matter-file-changes]");
           await box.scrollIntoViewIfNeeded();
           const list = box.getByRole("list", { name: "Files changed" });
           await list.waitFor({ state: "visible", timeout: 5000 });
@@ -3891,14 +3891,14 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const look = await keepAll.evaluate((el) => {
             const probe = document.createElement("span");
             document.body.append(probe);
-            probe.style.backgroundColor = "var(--litt-block)";
+            probe.style.backgroundColor = "var(--matter-block)";
             const block = getComputedStyle(probe).backgroundColor;
-            probe.style.backgroundColor = "var(--litt-accent)";
+            probe.style.backgroundColor = "var(--matter-accent)";
             const accent = getComputedStyle(probe).backgroundColor;
             probe.remove();
             return { bg: getComputedStyle(el).backgroundColor, block, accent };
           });
-          if (look.bg !== look.block || look.bg === look.accent) throw new Error(`Keep all is ${look.bg}, not the raised block --litt-block (${look.block})`);
+          if (look.bg !== look.block || look.bg === look.accent) throw new Error(`Keep all is ${look.bg}, not the raised block --matter-block (${look.block})`);
 
           const row = box.getByRole("button", { name: "src/styles/fonts.css, modified, 1 line added, 1 removed", exact: true });
           if ((await row.getAttribute("aria-expanded")) !== "false") throw new Error("with three files a diff starts open");
@@ -3930,18 +3930,18 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           if ((await decided()) !== "fonts kept | test undone | type kept") throw new Error(`Keep the rest decided "${await decided()}", not only the pending file`);
           if (!/All reviewed: 2 kept, 1 undone/.test(await text(box))) throw new Error(`the header is not a receipt: "${await text(box)}"`);
           if (await box.getByRole("button", { name: /^(Keep|Undo) (all|the rest)$/ }).count()) throw new Error("the header's buttons stayed with nothing pending");
-          return "3 files changed, 14 lines added, 2 removed; Keep all is --litt-block; the diff opens; Keep, Undo by Enter with focus handed to Keep, Keep the rest on pending only; All reviewed: 2 kept, 1 undone";
+          return "3 files changed, 14 lines added, 2 removed; Keep all is --matter-block; the diff opens; Keep, Undo by Enter with focus handed to Keep, Keep the rest on pending only; All reviewed: 2 kept, 1 undone";
         });
       }
       if (has("message")) {
         await attempt("message: two articles named by hidden headings, the person's bubble on the right, the agent's words bare, Copy says Copied politely", async () => {
-          const box = item("message").locator("[data-testid=litt-message]");
+          const box = item("message").locator("[data-testid=matter-message]");
           const region = box.getByRole("region", { name: "Smoke conversation" });
           await region.waitFor({ state: "visible", timeout: 5000 });
           if ((await region.getAttribute("tabindex")) !== "0") throw new Error("the scrolling region is not focusable");
           const articles = box.getByRole("article");
           if ((await articles.count()) !== 2) throw new Error(`${await articles.count()} articles, not 2`);
-          for (const name of ["You", "Litt"]) {
+          for (const name of ["You", "Matter"]) {
             const heading = box.getByRole("heading", { name, exact: true });
             if ((await heading.count()) !== 1) throw new Error(`no heading named "${name}"`);
             const hidden = await heading.boundingBox();
@@ -3960,10 +3960,10 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
               [css, prop],
             );
           const [surface, fg, muted, code6] = [
-            await probe("var(--litt-surface-1)", "backgroundColor"),
-            await probe("var(--litt-fg)", "color"),
-            await probe("var(--litt-fg-muted)", "color"),
-            await probe("color-mix(in oklab, var(--litt-fg) 6%, transparent)", "backgroundColor"),
+            await probe("var(--matter-surface-1)", "backgroundColor"),
+            await probe("var(--matter-fg)", "color"),
+            await probe("var(--matter-fg-muted)", "color"),
+            await probe("color-mix(in oklab, var(--matter-fg) 6%, transparent)", "backgroundColor"),
           ];
           const geo = await box.evaluate((root) => {
             const [user, agent] = [...root.querySelectorAll("article")];
@@ -3989,11 +3989,11 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
             };
           });
           if (Math.abs(geo.right) > 1 || geo.left < geo.width * 0.3) throw new Error(`the bubble sits ${geo.left.toFixed(0)}px from the left and ${geo.right.toFixed(0)}px from the right of a ${geo.width.toFixed(0)}px turn, not at the right`);
-          if (geo.bubbleBg !== surface) throw new Error(`the bubble fill is ${geo.bubbleBg}, not --litt-surface-1 (${surface})`);
-          if (geo.bubbleColor !== fg) throw new Error(`the bubble text is ${geo.bubbleColor}, not --litt-fg (${fg})`);
+          if (geo.bubbleBg !== surface) throw new Error(`the bubble fill is ${geo.bubbleBg}, not --matter-surface-1 (${surface})`);
+          if (geo.bubbleColor !== fg) throw new Error(`the bubble text is ${geo.bubbleColor}, not --matter-fg (${fg})`);
           if (geo.bubbleRadius !== "8px") throw new Error(`the bubble radius is ${geo.bubbleRadius}, not the 8px surface radius`);
           if (geo.turnBg !== "rgba(0, 0, 0, 0)" || geo.turnShadow !== "none") throw new Error(`the agent's turn has a fill (${geo.turnBg}) or a shadow (${geo.turnShadow})`);
-          if (geo.answer !== muted) throw new Error(`the agent's words are ${geo.answer}, not --litt-fg-muted (${muted})`);
+          if (geo.answer !== muted) throw new Error(`the agent's words are ${geo.answer}, not --matter-fg-muted (${muted})`);
           if (geo.codeBg !== code6 || geo.codeRadius !== "4px" || geo.codeWeight !== "400") throw new Error(`inline code is ${geo.codeBg} at ${geo.codeRadius}, weight ${geo.codeWeight}, not fg 6% at 4px, 400`);
           const latest = await box.getByRole("group", { name: "Message actions" }).evaluate((g) => getComputedStyle(g.parentElement).opacity);
           if (latest !== "1") throw new Error(`the latest turn's actions have opacity ${latest}, not 1`);
@@ -4002,12 +4002,12 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const said = box.getByRole("status").filter({ hasText: "Copied" });
           await said.waitFor({ state: "attached", timeout: 3000 });
           if ((await said.getAttribute("aria-live")) !== "polite") throw new Error(`the Copied status is aria-live ${await said.getAttribute("aria-live")}, not polite`);
-          return "2 articles, bubble at the right on --litt-surface-1, a bare agent turn in --litt-fg-muted, Copied is polite";
+          return "2 articles, bubble at the right on --matter-surface-1, a bare agent turn in --matter-fg-muted, Copied is polite";
         });
       }
       if (has("thinking")) {
         await attempt("thinking: a finished thought reads Thought for 12s, is closed and opens on click with its body; a live one counts seconds and never loops", async () => {
-          const box = item("thinking").locator("[data-testid=litt-thinking]");
+          const box = item("thinking").locator("[data-testid=matter-thinking]");
           const done = box.getByRole("button", { name: "Thought for 12 seconds" });
           await done.waitFor({ state: "visible", timeout: 5000 });
           if ((await done.getAttribute("aria-expanded")) !== "false") throw new Error("a finished thought starts open");
@@ -4027,7 +4027,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
               el.remove();
               return c;
             };
-            return { muted: read("--litt-fg-muted"), subtle: read("--litt-fg-subtle") };
+            return { muted: read("--matter-fg-muted"), subtle: read("--matter-fg-subtle") };
           });
           await done.click();
           const body = box.getByText("Smoke reasoning one.");
@@ -4036,11 +4036,11 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
           const controls = await done.getAttribute("aria-controls");
           if (!(await page.evaluate((id) => !!document.getElementById(id)?.textContent?.includes("Smoke reasoning two."), controls))) throw new Error(`aria-controls="${controls}" does not hold the reasoning`);
           const color = await body.evaluate((el) => getComputedStyle(el).color);
-          if (color !== probe.subtle) throw new Error(`the reasoning is ${color}, not --litt-fg-subtle (${probe.subtle})`);
-          await page.mouse.move(0, 0); // hover brightens the label to --litt-fg, so read it with the pointer away
+          if (color !== probe.subtle) throw new Error(`the reasoning is ${color}, not --matter-fg-subtle (${probe.subtle})`);
+          await page.mouse.move(0, 0); // hover brightens the label to --matter-fg, so read it with the pointer away
           await page.waitForTimeout(400);
           const label = await done.evaluate((b) => getComputedStyle([...b.querySelectorAll("span")].find((s) => s.textContent === "Thought for")).color);
-          if (label !== probe.muted) throw new Error(`the label is ${label}, not --litt-fg-muted (${probe.muted})`);
+          if (label !== probe.muted) throw new Error(`the label is ${label}, not --matter-fg-muted (${probe.muted})`);
           const labelBox = await done.evaluate((b) => [...b.querySelectorAll("span")].find((s) => s.textContent === "Thought for").getBoundingClientRect().x);
           const bodyBox = await body.boundingBox();
           if (Math.abs(bodyBox.x - labelBox) > 1.5) throw new Error(`the reasoning starts at x=${bodyBox.x}, the label at x=${labelBox}`);
@@ -4072,7 +4072,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       }
       if (has("app-shell")) {
         await attempt("app shell: a 240px sidebar as tall as the page, 36px rows, the current page marked", async () => {
-          const shell = item("app-shell").locator("[data-testid=litt-shell]");
+          const shell = item("app-shell").locator("[data-testid=matter-shell]");
           const nav = shell.getByRole("navigation", { name: "Smoke" });
           await nav.waitFor({ state: "visible", timeout: 5000 });
           const current = await nav.getByRole("link", { name: "Overview" }).getAttribute("aria-current");
@@ -4109,17 +4109,17 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
       if (has("popover")) {
         await attempt("popover opens, is glass, and closes", async () => {
           await item("popover").locator("[data-testid=popover-trigger]").click();
-          const pop = page.getByRole("dialog", { name: "Litt popover" });
+          const pop = page.getByRole("dialog", { name: "Matter popover" });
           await pop.waitFor({ state: "visible", timeout: 5000 });
           await page.getByText("Popover body").waitFor({ state: "visible", timeout: 3000 });
           await page.waitForTimeout(700);
           const info = await pop.evaluate((el) => {
             const before = getComputedStyle(el, "::before");
-            return { glass: el.classList.contains("litt-glass"), blur: before.backdropFilter || before.webkitBackdropFilter || "", opacity: getComputedStyle(el).opacity, focusInside: el.contains(document.activeElement) };
+            return { glass: el.classList.contains("matter-glass"), blur: before.backdropFilter || before.webkitBackdropFilter || "", opacity: getComputedStyle(el).opacity, focusInside: el.contains(document.activeElement) };
           });
           await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-popover.png`) });
-          if (!info.glass) throw new Error('the popover panel has no ".litt-glass" class');
-          if (!info.blur || info.blur === "none") throw new Error(`.litt-glass has no backdrop-filter: ${JSON.stringify(info)}`);
+          if (!info.glass) throw new Error('the popover panel has no ".matter-glass" class');
+          if (!info.blur || info.blur === "none") throw new Error(`.matter-glass has no backdrop-filter: ${JSON.stringify(info)}`);
           if (info.opacity !== "1") throw new Error(`the popover did not finish its entrance: ${JSON.stringify(info)}`);
           if (!info.focusInside) throw new Error("focus did not move into the popover");
           await page.keyboard.press("Escape");
@@ -4172,16 +4172,16 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, litt, ac
     }
   }
 
-  if (litt && has("button")) await (look ? accentContract(browser, url, { accent, look, app }, record) : darkModeContract(browser, url, accent, record));
-  if (litt && has("button") && look) await materialContract(browser, url, { accent }, record);
+  if (matter && has("button")) await (look ? accentContract(browser, url, { accent, look, app }, record) : darkModeContract(browser, url, accent, record));
+  if (matter && has("button") && look) await materialContract(browser, url, { accent }, record);
   if (has("app-shell")) await shellOnAPhone(browser, url, record);
   return { checks, errors: allErrors };
 }
 
 /**
- * litt's dark mode model in a host: [data-theme] and the shadcn/next-themes classes (.dark, .light) beat the
+ * Matter UI's dark mode model in a host: [data-theme] and the shadcn/next-themes classes (.dark, .light) beat the
  * system setting, and with none of them set the system setting decides. Read from the primary Button's fill and from
- * --litt-accent-text on <html>, since Blue 4 fills with one hex in both themes and only its text tone tells them apart.
+ * --matter-accent-text on <html>, since Blue 4 fills with one hex in both themes and only its text tone tells them apart.
  */
 async function darkModeContract(browser, url, accent, record) {
   const { context, page } = await openPage(browser, url, "light");
@@ -4213,7 +4213,7 @@ async function darkModeContract(browser, url, accent, record) {
         const want = accent.blue4[c.want];
         const bad = [
           ["primary Button", got.button, want.fill],
-          ["--litt-accent-text on <html>", got.text, want.text],
+          ["--matter-accent-text on <html>", got.text, want.text],
         ]
           .filter(([, g, w]) => !near(g, w))
           .map(([what, g, w]) => `${what} is rgb(${g.slice(0, 3)}), expected the ${c.want} tone rgb(${w.slice(0, 3)})`);
@@ -4235,11 +4235,11 @@ const READ_ACCENT = `(() => {
   const portal = document.body.appendChild(document.createElement("div"));
   const out = {
     attr: html.getAttribute("data-accent"),
-    button: rgb(getComputedStyle(document.querySelector("[data-item=button] [data-testid=litt-primary]")).backgroundColor),
-    accent: tone(html, "--litt-accent"),
-    text: tone(html, "--litt-accent-text"),
-    fg: tone(html, "--litt-fg"),
-    portal: tone(portal, "--litt-accent"),
+    button: rgb(getComputedStyle(document.querySelector("[data-item=button] [data-testid=matter-primary]")).backgroundColor),
+    accent: tone(html, "--matter-accent"),
+    text: tone(html, "--matter-accent-text"),
+    fg: tone(html, "--matter-fg"),
+    portal: tone(portal, "--matter-accent"),
   };
   portal.remove();
   return out;
@@ -4247,7 +4247,7 @@ const READ_ACCENT = `(() => {
 
 /**
  * The look a host sets in its markup, data-accent on <html>: it wins in light, under .dark and in the system's dark
- * (read from --litt-accent-text too, since Blue 4 and Pink fill with one hex in both themes), reaches a node appended to
+ * (read from --matter-accent-text too, since Blue 4 and Pink fill with one hex in both themes), reaches a node appended to
  * <body> as a portal is, follows a runtime flip to mono and to blue, and gives the host's world its own accent back when
  * removed (the look's host runs Flat, whose own is the ink). With JavaScript off the
  * server's HTML already carries it, and on Next the server-rendered Button is already the look's fill: no flash.
@@ -4256,9 +4256,9 @@ async function accentContract(browser, url, { accent, look, app }, record) {
   const misses = (got, want, extra = []) =>
     [
       ["primary Button", got.button, want.fill],
-      ["--litt-accent on <html>", got.accent, want.fill],
-      ["--litt-accent-text on <html>", got.text, want.text],
-      ["--litt-accent on a <div> in <body>", got.portal, want.fill],
+      ["--matter-accent on <html>", got.accent, want.fill],
+      ["--matter-accent-text on <html>", got.text, want.text],
+      ["--matter-accent on a <div> in <body>", got.portal, want.fill],
       ...extra,
     ]
       .filter(([, g, w]) => !near(g, w))
@@ -4292,7 +4292,7 @@ async function accentContract(browser, url, { accent, look, app }, record) {
         await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
         await page.waitForTimeout(250);
         const got = await page.evaluate(READ_ACCENT);
-        const bad = misses(got, c.want, c.flip === "mono" ? [["--litt-accent against --litt-fg", got.accent, got.fg]] : []);
+        const bad = misses(got, c.want, c.flip === "mono" ? [["--matter-accent against --matter-fg", got.accent, got.fg]] : []);
         if (c.flip === undefined && got.attr !== look)
           bad.unshift(`<html> carries ${got.attr === null ? "no data-accent" : `data-accent="${got.attr}"`} after hydration`);
         record(`accent: ${c.name}`, !bad.length, bad.join("; ") || `fill rgb(${c.want.fill}), text rgb(${c.want.text})`);
@@ -4327,13 +4327,13 @@ const READ_MATERIAL = `(() => {
   const rgb = ${COLOR_TO_RGB};
   const html = document.documentElement;
   const portal = document.body.appendChild(document.createElement("div"));
-  const button = getComputedStyle(document.querySelector("[data-item=button] [data-testid=litt-secondary]"));
+  const button = getComputedStyle(document.querySelector("[data-item=button] [data-testid=matter-secondary]"));
   /* A layer is seen when its color has alpha: rgba(…, 0) and transparent are not. */
   const layers = button.boxShadow === "none" ? [] : button.boxShadow.split(/,(?![^(]*\\))/);
   const out = {
     attr: html.getAttribute("data-material"),
-    canvas: rgb(getComputedStyle(html).getPropertyValue("--litt-canvas").trim()),
-    portal: rgb(getComputedStyle(portal).getPropertyValue("--litt-canvas").trim()),
+    canvas: rgb(getComputedStyle(html).getPropertyValue("--matter-canvas").trim()),
+    portal: rgb(getComputedStyle(portal).getPropertyValue("--matter-canvas").trim()),
     block: rgb(button.backgroundColor),
     seen: layers.filter((l) => !/rgba\\([^)]*,\\s*0\\)|transparent/.test(l)).length,
   };
@@ -4377,7 +4377,7 @@ async function materialContract(browser, url, { accent }, record) {
           if (!got.seen) bad.push("the secondary Button casts nothing in Press");
         } else {
           if (got.attr !== "flat") bad.push(`<html> carries ${got.attr === null ? "no data-material" : `data-material="${got.attr}"`}`);
-          for (const [what, g, w] of [["--litt-canvas on <html>", got.canvas, c.want.canvas], ["--litt-canvas on a <div> in <body>", got.portal, c.want.canvas], ["the secondary Button", got.block, c.want.block]])
+          for (const [what, g, w] of [["--matter-canvas on <html>", got.canvas, c.want.canvas], ["--matter-canvas on a <div> in <body>", got.portal, c.want.canvas], ["the secondary Button", got.block, c.want.block]])
             if (!near(g, w)) bad.push(`${what} is rgb(${g.slice(0, 3)}), expected rgb(${w.slice(0, 3)})`);
           if (got.seen) bad.push(`the secondary Button casts ${got.seen} visible shadow layer(s)`);
         }
@@ -4399,7 +4399,7 @@ async function shellOnAPhone(browser, url, record) {
   const { context, page } = await openPage(browser, url, "light", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const name = "app shell on a phone: no sidebar, a menu button, a sheet that closes on a link";
   try {
-    const shell = itemOn(page, "app-shell").locator("[data-testid=litt-shell]");
+    const shell = itemOn(page, "app-shell").locator("[data-testid=matter-shell]");
     await shell.scrollIntoViewIfNeeded();
     if (await shell.getByRole("navigation", { name: "Smoke" }).count()) throw new Error("the sidebar is still on the page");
     // Radix hides the page from the accessibility tree while the sheet is open, so find the button by its label.

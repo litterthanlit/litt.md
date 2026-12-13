@@ -14,7 +14,7 @@ on:
       - LICENSE
       - proposals/**
       - evals/**
-      - skills/litt-md/taste/**
+      - skills/matter-ui/taste/**
   workflow_dispatch:
 
 permissions:
@@ -52,8 +52,8 @@ jobs:
         id: preflight
         run: node gallery/scripts/ci-plan.mjs --preflight >> "$GITHUB_OUTPUT"
 
-      - name: litt.md checks
-        run: node skills/litt-md/scripts/check.mjs
+      - name: Matter UI checks
+        run: node skills/matter-ui/scripts/check.mjs
 
       - name: Repository invariants
         if: steps.preflight.outputs.docs == 'true'

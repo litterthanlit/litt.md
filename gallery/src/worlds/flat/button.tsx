@@ -17,8 +17,8 @@
 import type { ButtonBodyProps, ButtonVariant } from "@/components/button";
 
 const base =
-  "litt-target relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title " +
-  "cursor-pointer transition-[background-color,color,translate,scale] duration-(--dur-instant) ease-litt " +
+  "matter-target relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title " +
+  "cursor-pointer transition-[background-color,color,translate,scale] duration-(--dur-instant) ease-matter " +
   "[-webkit-tap-highlight-color:transparent] enabled:not-data-loading:active:scale-[var(--press-scale)] " +
   "active:translate-y-(--press-depth) disabled:cursor-not-allowed disabled:active:translate-y-0 " +
   "data-loading:cursor-wait data-loading:active:translate-y-0 " +

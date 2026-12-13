@@ -1,7 +1,7 @@
 /**
  * Flat's object, a page on the grey ground (plans/018, Flat's row; plans/024, Flat, phase 4 and leftovers), drawn only
- * from Flat's materials (taste/litt-principles.md, Flat's materials): the grey ground, white paper with no edge, pills
- * and circles, the ink. No body: grey is the object, after litt.design's work slider, and nothing is cast or outlined.
+ * from Flat's materials (taste/matter-principles.md, Flat's materials): the grey ground, white paper with no edge, pills
+ * and circles, the ink. No body: grey is the object, after matterui.dev's work slider, and nothing is cast or outlined.
  *
  * - The screen is a sheet (`paper`) on the ground, as a wall tile is under Flat (.flat-screen in app.css: paper in light,
  *   the ground lifted a step in dark), at the object's radius (--object-radius, the surface's outside Device). It is
@@ -47,7 +47,7 @@ import { COMPACT_BOX, COMPACT_SCREEN, SCREEN_HEIGHT } from "../body";
 /* A pill in the row: the words in the quiet ink, the ink under a hand or when chosen. */
 const PILL =
   "relative isolate inline-flex h-control-sm shrink-0 cursor-pointer items-center rounded-control px-3.5 text-body whitespace-nowrap select-none " +
-  "transition-colors duration-(--dur-instant) ease-litt pointer-coarse:h-control-md";
+  "transition-colors duration-(--dur-instant) ease-matter pointer-coarse:h-control-md";
 const QUIET = "text-fg-muted hover:bg-[color-mix(in_oklab,var(--block),transparent_40%)] hover:text-fg";
 
 /* The chosen pill's focus ring, shown while the selector (in the same row, group/pills) has the keys. It reaches 4px past
@@ -121,7 +121,7 @@ function PlayCircle({ play, className }: { play: PlayObjectBodyProps["play"]; cl
       {...play}
       data-part="circle"
       className={
-        "grid shrink-0 cursor-pointer place-items-center rounded-pill bg-block text-fg transition-[background-color,scale] duration-(--dur-instant) ease-litt " +
+        "grid shrink-0 cursor-pointer place-items-center rounded-pill bg-block text-fg transition-[background-color,scale] duration-(--dur-instant) ease-matter " +
         "hover:bg-(--block-hover) active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
         "forced-colors:border forced-colors:aria-pressed:border-[Highlight] " +
         className
@@ -170,11 +170,11 @@ function FlatBody({ takes, at, selector, pick, index, play, readout, screen, com
 /* A cell of Index's table: the whole cell is the button, so cells touch and a pointer between two pills is on one
    (test:gaps); the pill is drawn inside it. */
 const CELL =
-  "group/cell litt-target relative grid w-full min-w-0 cursor-pointer p-1 text-left outline-none select-none";
+  "group/cell matter-target relative grid w-full min-w-0 cursor-pointer p-1 text-left outline-none select-none";
 /* The pill: white on the ground (paper), its name at body size. */
 const TABLE_PILL =
   "flex h-control-sm min-w-0 items-center rounded-control px-4 text-body whitespace-nowrap " +
-  "transition-colors duration-(--dur-instant) ease-litt pointer-coarse:h-control-md " +
+  "transition-colors duration-(--dur-instant) ease-matter pointer-coarse:h-control-md " +
   "group-focus-visible/cell:outline-2 group-focus-visible/cell:outline-offset-2 group-focus-visible/cell:outline-focus " +
   "forced-colors:group-focus-visible/cell:outline-[CanvasText]";
 /* The current pill is paper (on the ground, chosen is white) with its name in the ink at the title weight; the rest
@@ -261,7 +261,7 @@ function FlatHome({ takes, current, list, row, everything, part, compact }: Play
       </nav>
       <a
         {...link}
-        className="litt-target relative justify-self-start rounded-control px-4 py-1 text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="matter-target relative justify-self-start rounded-control px-4 py-1 text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         {words}
       </a>

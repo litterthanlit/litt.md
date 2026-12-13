@@ -1,6 +1,6 @@
 /**
  * Lint fixture (not compiled, not shipped): a Flat part (a body named <part>.flat.tsx, as in worlds/flat/) in the
- * gallery's names, with every kind of dot Flat forbids. `node scripts/lint-litt.mjs --self-test` lints it in gallery
+ * gallery's names, with every kind of dot Flat forbids. `node scripts/lint-matter.mjs --self-test` lints it in gallery
  * mode: every line that ends in `// expect: other` must fail, and no other line may.
  */
 const TONE = { up: "bg-success", down: "bg-danger" };

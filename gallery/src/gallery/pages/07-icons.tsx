@@ -208,7 +208,7 @@ const SIZES = [
 /* The selected segment (R3), one surface up from the raised stage. */
 const CELL =
   "group/cell grid h-20 min-w-0 content-center justify-items-center gap-3 rounded-control px-1 select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-litt " +
+  "transition-colors duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
   "aria-selected:bg-surface-2 aria-selected:text-fg aria-selected:shadow-[inset_0_0_0_1px_var(--line),var(--highlight)] " +
   "not-aria-selected:text-fg-muted not-aria-selected:hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] not-aria-selected:hover:text-fg";

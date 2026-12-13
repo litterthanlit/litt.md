@@ -584,7 +584,7 @@ export function Heatmap({
         <div className="flex flex-col" style={{ gap: GAP }}>
           {rows.map((row, r) => (
             <div key={r} className="flex items-center" style={{ height: cell }}>
-              <span className={"litt-trim" + (r % labelEvery === 0 ? "" : " invisible")}>{row.label}</span>
+              <span className={"matter-trim" + (r % labelEvery === 0 ? "" : " invisible")}>{row.label}</span>
             </div>
           ))}
         </div>
@@ -611,7 +611,7 @@ export function Heatmap({
             >
               {columnTicks!.map((t) => (
                 <span key={t.index} className="absolute top-0 flex items-center" style={{ height: TICK_H, ...tickLeft(t.index, t.label) }}>
-                  <span className="litt-trim">{t.label}</span>
+                  <span className="matter-trim">{t.label}</span>
                 </span>
               ))}
             </div>
@@ -648,7 +648,7 @@ export function Heatmap({
                       aria-label={`${cellName(r, c)}, ${valueText(r, c)}`}
                       style={{ width: cell, height: cell }}
                       className={
-                        "shrink-0 " + shape + " transition-[background-color,transform] duration-(--dur-instant) ease-litt " +
+                        "shrink-0 " + shape + " transition-[background-color,transform] duration-(--dur-instant) ease-matter " +
                         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                         (ringed ? "outline-1 outline-offset-1 outline-fg in-[[data-material=flat]]:outline-0 in-[[data-material=flat]]:motion-safe:scale-110 " : "") +
                         (level < 0 ? "" : level === 0 ? EMPTY : fills[level - 1])
@@ -695,7 +695,7 @@ export function Heatmap({
             {rows.map((row, r) => (
               <div key={r} className="flex items-center justify-end" style={{ height: cell }}>
                 {/* The same rule as the labels: a total is a line of text, so rows closer than one show every nth. */}
-                <span className={"litt-trim" + (r % labelEvery === 0 ? "" : " invisible")}>
+                <span className={"matter-trim" + (r % labelEvery === 0 ? "" : " invisible")}>
                   {fun && arriving && row.total ? <CountingTotal text={row.total} /> : row.total}
                 </span>
               </div>

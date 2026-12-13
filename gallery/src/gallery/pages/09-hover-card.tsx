@@ -55,7 +55,7 @@ export const docs: PageDocs = {
 };
 
 const link =
-  "rounded-control text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-(--dur-instant) ease-litt hover:decoration-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "rounded-control text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-(--dur-instant) ease-matter hover:decoration-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 function PersonDemo() {
   return (
@@ -88,7 +88,7 @@ function PersonDemo() {
 
 const PROJECTS = [
   { id: "halo", name: "Halo site", status: "Live", tone: "success", note: "Deployed 2 hours ago from main.", domain: "halo.studio" },
-  { id: "atlas", name: "Atlas portfolio", status: "In review", tone: "warning", note: "Preview ready, waiting on Ines.", domain: "atlas-preview.litt.app" },
+  { id: "atlas", name: "Atlas portfolio", status: "In review", tone: "warning", note: "Preview ready, waiting on Ines.", domain: "atlas-preview.matter.app" },
   { id: "kassa", name: "Kassa pitch deck", status: "Draft", tone: "neutral", note: "No deploy yet.", domain: "Not deployed" },
 ] as const;
 

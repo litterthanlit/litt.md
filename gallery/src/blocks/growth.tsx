@@ -1,5 +1,5 @@
 /**
- * Growth: twelve weeks of a store's growth, drawn in rails. A block: a whole screen built from the litt parts, to copy
+ * Growth: twelve weeks of a store's growth, drawn in rails. A block: a whole screen built from the Matter UI parts, to copy
  * and make your own. Swap the sample data at the top for yours; the layout, the hues and the words around them stay.
  *
  * Sign-ups by source stack into thin columns you can filter by source (the Legend) and by week (the RangeSlider), then

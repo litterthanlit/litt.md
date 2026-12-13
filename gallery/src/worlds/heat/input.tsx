@@ -1,5 +1,5 @@
 /**
- * Input, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): a flat square dark field in a crisp 1px
+ * Input, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a flat square dark field in a crisp 1px
  * control line, with zero inset shadows and a sharp amber focus outline.
  *
  * - Square corners (`rounded-none`), `--field` fill, `--line-control` border, `--field-ink` text.
@@ -12,7 +12,7 @@ import type { InputBodyProps, InputSize, TextareaBodyProps } from "@/components/
 const field =
   "w-full min-w-0 rounded-none border border-line-control bg-field font-normal text-field-ink placeholder:text-field-ink-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) " +
-  "transition-[border-color,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[border-color,background-color] duration-(--dur-instant) ease-matter " +
   "enabled:hover:border-fg " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
   "aria-invalid:border-danger " +

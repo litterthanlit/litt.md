@@ -1,8 +1,8 @@
 /**
  * Header: the site header. Sticky glass, a wordmark, a nav and right-aligned actions.
  *
- * - Surface: litt-glass on a sticky bar of --header-h, full-bleed so it sets rounded-none
- *   (.litt-glass carries the surface radius). It sticks at the safe-area inset, like the
+ * - Surface: matter-glass on a sticky bar of --header-h, full-bleed so it sets rounded-none
+ *   (.matter-glass carries the surface radius). It sticks at the safe-area inset, like the
  *   gallery shell. Glass is only honest with content passing under it, so the page that
  *   uses it must scroll beneath.
  * - Content sits in a max-w-wide wrap with the page gutter. Order: wordmark, nav, actions.
@@ -15,7 +15,7 @@
  *   query), so it behaves the same as a full-bleed header on a page and inside a frame,
  *   and it needs no JavaScript or hydration to pick a layout. Below navFrom the links are
  *   not squeezed or wrapped: they leave the bar and live behind a menu button that opens
- *   litt's Menu (responsive tier, owned by Menu). Actions stay in the bar.
+ *   Matter UI's Menu (responsive tier, owned by Menu). Actions stay in the bar.
  * - No router. Links take an href and a current flag. renderLink swaps the anchor for your
  *   router's link. The menu's rows are real links too (MenuItem href), unless you pass
  *   onNavigate: then choosing a row calls it, for client-side routing.
@@ -86,7 +86,7 @@ const FROM = {
 
 const link =
   "relative flex h-control-sm items-center rounded-control px-control-pad-sm text-small in-[[data-material=flat]]:text-fg-muted whitespace-nowrap select-none " +
-  "[-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-(--dur-instant) ease-litt " +
+  "[-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-(--dur-instant) ease-matter " +
   "pointer-coarse:h-control-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 /* The current page is raised (R3); the others fill on hover, and on a press on touch. */
 const current = "bg-block text-fg shadow-(--block-lift) forced-colors:border";
@@ -109,8 +109,8 @@ export function Header({
   const from = FROM[navFrom];
   const draw = renderLink ?? ((l: HeaderLink, props: HeaderLinkProps) => <a href={l.href} {...props} />);
   return (
-    /* Full-bleed, so no corners: .litt-glass carries the surface radius. */
-    <header className={"litt-glass sticky top-[env(safe-area-inset-top,0px)] z-30 rounded-none in-[[data-material=flat]]:before:shadow-none " + className}>
+    /* Full-bleed, so no corners: .matter-glass carries the surface radius. */
+    <header className={"matter-glass sticky top-[env(safe-area-inset-top,0px)] z-30 rounded-none in-[[data-material=flat]]:before:shadow-none " + className}>
       {/* The bar is the container, so the layout follows the width it is given. */}
       <div className="@container">
         <div className="mx-auto flex h-(--header-h) max-w-wide items-center gap-4 px-gutter @min-[40rem]:gap-6">
@@ -126,7 +126,7 @@ export function Header({
                     {draw(l, {
                       className: link + " " + (l.current ? current : other),
                       "aria-current": l.current ? "page" : undefined,
-                      children: <span className="litt-trim">{l.label}</span>,
+                      children: <span className="matter-trim">{l.label}</span>,
                     })}
                   </li>
                 ))}

@@ -1,5 +1,5 @@
 /**
- * Activity: what happened in the studio, newest first. A block: a whole screen built from the litt parts, to copy and
+ * Activity: what happened in the studio, newest first. A block: a whole screen built from the Matter UI parts, to copy and
  * make your own. Swap the sample events at the top for your feed, and `earlier` for your next page; the layout and the
  * words stay.
  *

@@ -1,5 +1,5 @@
 /**
- * Press's object, a bench instrument (plans/018, Press's row; taste/litt-principles.md, Press): a warm stone plate that
+ * Press's object, a bench instrument (plans/018, Press's row; taste/matter-principles.md, Press): a warm stone plate that
  * stands on the page and casts, lit along its top edge, holding the screen as a window cut into the casing.
  *
  * - The plate (`bg-surface-1`, lit top edge `--highlight` + `--plate-lift`, `rounded-surface`) holds the screen inside
@@ -24,8 +24,8 @@ import type { PartScale, PlayObjectBody, PlayObjectBodyProps, PlayObjectHomeProp
 import { COMPACT_BOX, COMPACT_SCREEN, SCREEN_HEIGHT } from "../body";
 
 const keyBase =
-  "litt-target relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control bg-block text-fg " +
-  "shadow-[var(--highlight),var(--block-lift)] transition-[background-color,box-shadow,transform] duration-(--dur-instant) ease-litt " +
+  "matter-target relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control bg-block text-fg " +
+  "shadow-[var(--highlight),var(--block-lift)] transition-[background-color,box-shadow,transform] duration-(--dur-instant) ease-matter " +
   "hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
@@ -86,8 +86,8 @@ function TraySelector({ takes, at, selector, pick, index, compact = false }: Pic
         aria-label={undefined}
         title="Index"
         className={
-          "litt-target relative inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-[calc(var(--radius-control)-2px)] px-2 text-caption font-title select-none " +
-          "transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-litt " +
+          "matter-target relative inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-[calc(var(--radius-control)-2px)] px-2 text-caption font-title select-none " +
+          "transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-matter " +
           (at === null
             ? "bg-block text-fg shadow-[var(--highlight),var(--block-lift)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
             : "text-fg-muted hover:text-fg")
@@ -115,7 +115,7 @@ function TraySelector({ takes, at, selector, pick, index, compact = false }: Pic
               onClick={() => pick(i)}
               className={
                 "grid h-7 min-w-0 place-items-center rounded-[calc(var(--radius-control)-2px)] text-caption whitespace-nowrap " +
-                "transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-litt " +
+                "transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-matter " +
                 (active
                   ? "bg-block font-title text-fg shadow-[var(--highlight),var(--block-lift)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
                   : "text-fg-subtle hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg")
@@ -198,8 +198,8 @@ function PressBody({ takes, at, selector, pick, step, index, play, readout, scre
    colors the tray keeps its border and the current row is filled with Highlight, drawn in system colors alone and kept
    off the text backplate, so its words stay HighlightText on Highlight. */
 const HOME_ROW =
-  "litt-target relative flex h-control-sm w-full min-w-0 cursor-pointer items-center gap-3 rounded-[calc(var(--radius-control)-2px)] px-3 text-left text-small select-none " +
-  "transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-litt motion-reduce:transition-none " +
+  "matter-target relative flex h-control-sm w-full min-w-0 cursor-pointer items-center gap-3 rounded-[calc(var(--radius-control)-2px)] px-3 text-left text-small select-none " +
+  "transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-matter motion-reduce:transition-none " +
   "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
 const ROW_AT_REST = "bg-transparent font-normal text-fg-muted";
@@ -289,7 +289,7 @@ function PressHome({ takes, current, list, row, everything, part, compact }: Pla
         </nav>
         <a
           {...link}
-          className="litt-target relative mt-auto self-start rounded-control px-1 text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="matter-target relative mt-auto self-start rounded-control px-1 text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {words}
         </a>

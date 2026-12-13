@@ -128,7 +128,7 @@ function seeded(seed: number) {
   };
 }
 
-/** Page views per day on litt.design: weekdays about twice the weekend, now and then a post that travels. */
+/** Page views per day on matterui.dev: weekdays about twice the weekend, now and then a post that travels. */
 function usageRow(label: string, month: number, days: number, seed: number): HeatmapRow {
   const next = seeded(seed);
   const values = Array.from({ length: 31 }, (_, i) => {
@@ -372,7 +372,7 @@ function ReadsWeekDemo() {
   const [week, setWeek] = useState<FlatWeekId>("this");
   const shown = FLAT_WEEKS[week];
   return (
-    <div data-part="paper" className="litt-paper grid w-full max-w-md min-w-0 gap-4 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border sm:p-5">
+    <div data-part="paper" className="matter-paper grid w-full max-w-md min-w-0 gap-4 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented
           legend="Week"
@@ -404,7 +404,7 @@ function ReadsWeekDemo() {
 /** Flat's wider variant: a full year of notes on one white paper, still in the four steps of the ink. */
 function NotesYearDemo() {
   return (
-    <div data-part="paper" className="litt-paper grid w-full max-w-3xl min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border sm:p-5">
+    <div data-part="paper" className="matter-paper grid w-full max-w-3xl min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-body font-label text-fg">Notes published</p>
         <p className="text-small text-fg-muted">Last 53 weeks</p>
@@ -417,7 +417,7 @@ function NotesYearDemo() {
 /** Flat's single-hue variant: pass one Flat hue when a view needs a distinct series, keeping the same paper card. */
 function RepliesHueDemo() {
   return (
-    <div data-part="paper" className="litt-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border sm:p-5">
+    <div data-part="paper" className="matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-body font-label text-fg">Replies by hour</p>
         <p className="flex items-baseline gap-1.5">
@@ -472,7 +472,7 @@ function ReadsTile() {
         run.ref(el);
       }}
       data-part="paper"
-      className="litt-paper grid w-full max-w-sm min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border"
+      className="matter-paper grid w-full max-w-sm min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border"
     >
       <div className="flex items-baseline justify-between gap-3">
         <p className="truncate text-body font-label text-fg">Reads by hour</p>

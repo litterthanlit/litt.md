@@ -25,7 +25,7 @@ export const docs: PageDocs = {
 
 <ToolConnectors
   items={[
-    { id: "github", brand: "github", name: "GitHub", scope: "litterthanlit/litt.md", connected: true },
+    { id: "github", brand: "github", name: "GitHub", scope: "litterthanlit/matter-ui", connected: true },
     { id: "linear", brand: "linear", name: "Linear", scope: "Design systems", connected: true },
     { id: "figma", brand: "figma", name: "Figma", scope: "Read frames", connected: false },
   ]}
@@ -50,7 +50,7 @@ export const docs: PageDocs = {
 };
 
 const WORKSPACE_CONNECTORS: ToolConnectorItem[] = [
-  { id: "github", brand: "github", name: "GitHub", scope: "litterthanlit/litt.md", connected: true },
+  { id: "github", brand: "github", name: "GitHub", scope: "litterthanlit/matter-ui", connected: true },
   { id: "linear", brand: "linear", name: "Linear", scope: "Issues & triage", connected: true },
   { id: "figma", brand: "figma", name: "Figma", scope: "Read frame tokens", connected: true },
   { id: "slack", brand: "slack", name: "Slack", scope: "#design-reviews", connected: false },
@@ -64,7 +64,7 @@ const DATA_CONNECTORS: ToolConnectorItem[] = [
 ];
 
 const TILE_CONNECTORS: ToolConnectorItem[] = [
-  { id: "github", brand: "github", name: "GitHub", scope: "litterthanlit/litt.md", connected: true },
+  { id: "github", brand: "github", name: "GitHub", scope: "litterthanlit/matter-ui", connected: true },
   { id: "linear", brand: "linear", name: "Linear", scope: "Issues & triage", connected: true },
   { id: "figma", brand: "figma", name: "Figma", scope: "Read frame tokens", connected: false },
 ];
