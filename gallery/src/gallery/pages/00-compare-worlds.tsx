@@ -234,11 +234,10 @@ export default function CompareWorldsPage() {
 
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="grid min-w-0 gap-2">
-          <div className="w-full sm:w-fit">
+          <div className="max-w-full overflow-x-auto">
             <Segmented
               legend="World"
               size="md"
-              block
               value={state.world}
               onValueChange={(world) => patch({ world })}
               options={MATERIALS.map((m, i) => ({ value: m.id, label: <span aria-label={`${m.name}, key ${i + 1}`}>{m.name}</span> }))}
