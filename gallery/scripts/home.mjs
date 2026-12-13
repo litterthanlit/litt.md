@@ -101,6 +101,26 @@ const dialogs = (pg) => pg.locator("[role=dialog]").count();
   await ctx.close();
 }
 
+/* Depth puts configuration within reach even if the variants are closed. */
+{
+  const { ctx, pg, errors } = await open("depth/button", { phone: true });
+  const main = pg.locator("main");
+  await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await main.getByRole("button", { name: "Copy install", exact: true }).click();
+  const command = await main.getByLabel("Install command", { exact: true }).textContent();
+  await pg.waitForFunction(async text => (await navigator.clipboard.readText()) === text, command);
+  check(command.includes("/r/flat/button.json"), "the header copies the same Depth command as Install");
+  await main.getByRole("button", { name: "Try it", exact: true }).click();
+  await main.locator("#try-it").waitFor();
+  check(await main.locator("[data-variants]").first().getAttribute("aria-expanded") === "false", "Try it works independently of Variants");
+  const alternatives = main.locator("section[aria-labelledby=install] details");
+  check(!await alternatives.evaluate(el => el.open), "secondary installation paths start collapsed");
+  await alternatives.locator("summary").press("Enter");
+  check(await alternatives.getByLabel("All worlds install command").isVisible(), "the keyboard reveals the alternative install commands");
+  for (const e of errors) problems.push(`depth docs: ${e}`);
+  await ctx.close();
+}
+
 /* ---------- strict worlds: nothing to customize (plans/019) ---------- */
 {
   const { ctx, pg, errors } = await open("systems");

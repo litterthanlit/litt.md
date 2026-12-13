@@ -10,7 +10,7 @@ export const meta: PageMeta = {
   id: "button",
   title: "Button",
   lede: "The action, answered without moving its box.",
-  ledeByWorld: { heat: "A square key whose corner brackets snap on under the hand." },
+  ledeByWorld: { flat: "Press Subscribe to join the mailing list. Press again to leave.", heat: "A square key whose corner brackets snap on under the hand." },
   order: 1.01, group: "Actions",
   verbs: ["press"],
   summary: "Roomy, with the label at the title weight. Primary is the view's one strong fill, secondary and ghost are quieter, and danger says the loss in red words. Hover changes the fill on the instant tier, and a press answers under the hand without the button ever changing its size.",

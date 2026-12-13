@@ -12,8 +12,9 @@ import { lookStep, materialOf, worldPageOf } from "../look";
 import { pages } from "../registry";
 import { useRoute } from "../route";
 import { CopyButton, ghostSm } from "./copy";
-import { buildPrompt, installStems, markdownUrl, SITE, sourceUrl } from "./copy-prompt";
+import { buildPrompt, installCommands, installStems, markdownUrl, SITE, sourceUrl } from "./copy-prompt";
 import { DocsSections as Sections } from "./sections";
+import "./depth-reference.css";
 
 /** A wrong stem in `docs.components` should say so on the page, not blank the whole gallery. */
 export class DocsBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -70,10 +71,20 @@ function Actions({ meta, docs }: { meta: Pick<PageMeta, "id" | "title" | "summar
   );
 }
 
-export function DocsActions(props: { meta: Pick<PageMeta, "id" | "title" | "summary">; docs: PageDocs }) {
+/** The Depth header copies the same complete command as the install section. */
+function InstallAction({ docs }: { docs: PageDocs }) {
+  const commands = installCommands(docs.components.map(componentDoc), "flat", docs);
+  return (
+    <div className="depth-doc-install-action">
+      <CopyButton text={commands}>Copy install</CopyButton>
+    </div>
+  );
+}
+
+export function DocsActions(props: { meta: Pick<PageMeta, "id" | "title" | "summary">; docs: PageDocs; primaryOnly?: boolean }) {
   return (
     <DocsBoundary>
-      <Actions {...props} />
+      {props.primaryOnly ? <InstallAction docs={props.docs} /> : <Actions {...props} />}
     </DocsBoundary>
   );
 }

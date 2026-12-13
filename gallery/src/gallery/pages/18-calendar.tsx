@@ -7,6 +7,7 @@ export const meta: PageMeta = {
   id: "calendar",
   title: "Calendar",
   lede: "Pick a day and a timeslot on one paper.",
+  ledeByWorld: { flat: "Choose a date and time, then book a slot or change your selection." },
   order: 1.0005,
   group: "Selection",
   verbs: ["select", "press"],

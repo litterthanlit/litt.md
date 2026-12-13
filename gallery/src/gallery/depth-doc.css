@@ -1,0 +1,113 @@
+/* The docs and their navigation share one reading column. */
+.depth-reader > div { max-width: 68rem; }
+.depth-doc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  padding: 18px 0 96px;
+  color: var(--flat-study-ink);
+
+  > header {
+    gap: 10px;
+    > div { align-items: center; justify-content: flex-start; gap: 12px; }
+    h1 { margin-inline-end: auto; letter-spacing: -.045em; }
+    a {
+      height: 40px;
+      padding-inline: 16px;
+      margin: 0;
+      color: var(--flat-study-ink);
+      background: var(--flat-study-paper);
+      box-shadow: var(--flat-button-lift);
+      border-radius: 999px;
+      @media (pointer: coarse) { height: 44px; }
+      @media (hover: hover) { &:hover { color: var(--flat-study-progress); } }
+    }
+  }
+  .depth-install-placeholder { width: 140px; height: 40px; }
+  .depth-lede { color: var(--flat-study-muted); line-height: 1.5; max-width: 62ch; font-size: 16px; }
+  [data-jump] {
+    margin: -20px 0 -18px;
+    ul { margin: 0; gap: 6px; }
+    a {
+      min-height: 36px;
+      padding-inline: 14px;
+      background: var(--flat-study-filters);
+      border-radius: 999px;
+      color: var(--flat-study-ink);
+      @media (pointer: coarse) { min-height: 44px; }
+      @media (hover: hover) { &:hover { background: var(--flat-study-paper); } }
+    }
+  }
+
+  /* Keep the live component separate from the toolbar without adding a frame to the component. */
+  [data-arrive="stage"] {
+    min-width: 0;
+    align-items: center;
+    row-gap: 16px;
+    [data-demo-box] {
+      min-width: 0;
+      background: var(--flat-study-paper);
+      border-radius: var(--flat-panel-radius);
+      box-shadow: var(--flat-panel-lift);
+      &:has(.matter-paper) {
+        background: color-mix(in oklab, var(--flat-study-paper) 44%, var(--flat-study-ground));
+        .matter-paper { box-shadow: var(--flat-panel-lift); }
+      }
+    }
+  }
+  [data-demo-tools] {
+    gap: 16px;
+    flex-wrap: wrap;
+    > button {
+      min-height: 40px;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--flat-study-ink);
+      cursor: pointer;
+      padding-inline: 8px;
+      border-radius: 99px;
+      @media (pointer: coarse) { min-height: 44px; }
+      &:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+      @media (hover: hover) { &:hover { color: var(--flat-study-progress); } }
+    }
+    [data-try-toggle] svg { transition: rotate var(--dur-responsive) var(--ease-responsive); }
+    [data-try-toggle][aria-expanded=true] svg { rotate: 180deg; }
+  }
+  > section[aria-labelledby^="about-"] { padding-top: 0; }
+  > section[aria-labelledby^="about-"], > section[aria-labelledby^="study-"], [aria-labelledby="try-it"] {
+    h2 { margin: 0; color: var(--flat-study-ink); font-size: var(--flat-decision-size); font-weight: 600; letter-spacing: -.03em; line-height: 1.25; }
+    p { color: var(--flat-study-muted); font-size: 16px; line-height: 1.5; }
+  }
+  [aria-labelledby="try-it"] .matter-raised { background: var(--flat-study-paper); box-shadow: var(--flat-panel-lift); }
+
+  @media (width < 44rem) {
+    padding-top: 4px;
+    > header {
+      h1 { width: 100%; }
+      .depth-lede { grid-row: 2; }
+      > div { display: contents; }
+      grid-template-columns: auto 1fr;
+      h1, .depth-lede, [data-fun-cue] { grid-column: 1 / -1; }
+      a { justify-self: start; padding-inline: 12px; }
+    }
+    [data-jump] {
+      ul { flex-wrap: wrap; gap: 0 4px; }
+      a { background: transparent; padding-inline: 6px; font-size: 14px; }
+      li:first-child a { padding-inline-start: 0; }
+    }
+    [data-demo-tools] { gap: 0; }
+    [data-demo-tools] > button { padding-inline: 4px; }
+    [data-arrive="stage"] { column-gap: 4px; }
+    [data-arrive="stage"]:has([data-demo-tools]) {
+      row-gap: 8px;
+      @media (width < 24rem) {
+        [data-demo-tools] { grid-column: 1 / -1; grid-row: 3; gap: 12px; }
+        > p { grid-row: 4; }
+      }
+    }
+  }
+}
