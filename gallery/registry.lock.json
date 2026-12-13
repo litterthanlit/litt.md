@@ -56,7 +56,7 @@
     },
     "agent-swarm": {
       "version": "2026.12.18.2",
-      "hash": "14835faa03a1309b"
+      "hash": "df034fe565cbbdd8"
     },
     "agent-throttle": {
       "version": "2026.12.18.2",
@@ -88,7 +88,7 @@
     },
     "audio-player": {
       "version": "2026.12.18.2",
-      "hash": "02c77681dd684af9"
+      "hash": "52fb94587e9c321e"
     },
     "autonomy-gate": {
       "version": "2026.12.18.2",
@@ -160,7 +160,7 @@
     },
     "checkpoint-rewind": {
       "version": "2026.12.18.2",
-      "hash": "ef9024c2b8bdfbee"
+      "hash": "6ae0a2384f9fbe09"
     },
     "click-wheel": {
       "version": "2026.12.18.2",
@@ -196,7 +196,7 @@
     },
     "command-menu": {
       "version": "2026.12.18.2",
-      "hash": "814ac396a5c1c6c9"
+      "hash": "3d21a871e181ac88"
     },
     "compare": {
       "version": "2026.12.18.2",
@@ -360,7 +360,7 @@
     },
     "device-command-menu": {
       "version": "2026.12.18.2",
-      "hash": "814ac396a5c1c6c9"
+      "hash": "3d21a871e181ac88"
     },
     "device-composer": {
       "version": "2026.12.18.2",
@@ -772,7 +772,7 @@
     },
     "flat-agent-swarm": {
       "version": "2026.12.18.2",
-      "hash": "14835faa03a1309b"
+      "hash": "df034fe565cbbdd8"
     },
     "flat-agent-timeline": {
       "version": "2026.12.18.2",
@@ -792,7 +792,7 @@
     },
     "flat-audio-player": {
       "version": "2026.12.18.2",
-      "hash": "02c77681dd684af9"
+      "hash": "52fb94587e9c321e"
     },
     "flat-button": {
       "version": "2026.12.18.2",
@@ -812,7 +812,7 @@
     },
     "flat-checkpoint-rewind": {
       "version": "2026.12.18.2",
-      "hash": "ef9024c2b8bdfbee"
+      "hash": "6ae0a2384f9fbe09"
     },
     "flat-code-input": {
       "version": "2026.12.18.2",
@@ -820,7 +820,7 @@
     },
     "flat-command-menu": {
       "version": "2026.12.18.2",
-      "hash": "814ac396a5c1c6c9"
+      "hash": "3d21a871e181ac88"
     },
     "flat-compare": {
       "version": "2026.12.18.2",
@@ -856,7 +856,7 @@
     },
     "flat-gradient-keys": {
       "version": "2026.12.18.2",
-      "hash": "0a1178e43c6060c1"
+      "hash": "46ce10bccf847941"
     },
     "flat-heatmap": {
       "version": "2026.12.18.2",
@@ -880,7 +880,7 @@
     },
     "flat-knob": {
       "version": "2026.12.18.2",
-      "hash": "8a1ac3d253e80063"
+      "hash": "eadf4c213fa5b2e7"
     },
     "flat-kudos": {
       "version": "2026.12.18.2",
@@ -892,7 +892,7 @@
     },
     "flat-matter": {
       "version": "2026.12.18.2",
-      "hash": "458d9824217125af"
+      "hash": "a1d7f7139a959197"
     },
     "flat-menu": {
       "version": "2026.12.18.2",
@@ -1032,7 +1032,7 @@
     },
     "gradient-keys": {
       "version": "2026.12.18.2",
-      "hash": "0a1178e43c6060c1"
+      "hash": "46ce10bccf847941"
     },
     "growth": {
       "version": "2026.12.18.2",
@@ -1128,7 +1128,7 @@
     },
     "heat-command-menu": {
       "version": "2026.12.18.2",
-      "hash": "814ac396a5c1c6c9"
+      "hash": "3d21a871e181ac88"
     },
     "heat-composer": {
       "version": "2026.12.18.2",
@@ -1472,7 +1472,7 @@
     },
     "knob": {
       "version": "2026.12.18.2",
-      "hash": "8a1ac3d253e80063"
+      "hash": "eadf4c213fa5b2e7"
     },
     "kudos": {
       "version": "2026.12.18.2",
@@ -1508,7 +1508,7 @@
     },
     "matter": {
       "version": "2026.12.18.2",
-      "hash": "a0ab7cb7b98af955"
+      "hash": "a853bf7e21bf5351"
     },
     "media": {
       "version": "2026.12.18.2",
@@ -1636,7 +1636,7 @@
     },
     "plain-command-menu": {
       "version": "2026.12.18.2",
-      "hash": "814ac396a5c1c6c9"
+      "hash": "3d21a871e181ac88"
     },
     "plain-composer": {
       "version": "2026.12.18.2",
@@ -2040,7 +2040,7 @@
     },
     "press-command-menu": {
       "version": "2026.12.18.2",
-      "hash": "814ac396a5c1c6c9"
+      "hash": "3d21a871e181ac88"
     },
     "press-composer": {
       "version": "2026.12.18.2",
@@ -2480,7 +2480,7 @@
     },
     "rack-command-menu": {
       "version": "2026.12.18.2",
-      "hash": "814ac396a5c1c6c9"
+      "hash": "3d21a871e181ac88"
     },
     "rack-composer": {
       "version": "2026.12.18.2",

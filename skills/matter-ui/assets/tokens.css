@@ -1797,40 +1797,6 @@
    -------------------------------------------------------------------------- */
 :root[data-material="flat"],
 [data-material="flat"] {
-  /* Opt-in Flat studies. The gallery applies these to live previews and the enlarged viewer. */
-  --flat-study-mark-base: linear-gradient(130deg,#2886ff,#1244ce);
-  --flat-study-mark-middle: linear-gradient(130deg,#76c6ff,#2983fc);
-  --flat-study-mark-top: linear-gradient(130deg,#c1edff,#5eb3ff);
-  --flat-study-filters: light-dark(#e5e6eb,#28282e);
-  --flat-study-selected: light-dark(white,#494950);
-  --flat-study-photo-edge: light-dark(oklch(0 0 0 / .1),oklch(1 0 0 / .1));
-  --flat-study-icon-shadow: rgb(0 0 0 / .13);
-  --flat-study-folder-shadow: rgb(0 95 255 / .16);
-  --flat-study-note-1: #ff6138;
-  --flat-study-note-2: #ff8035;
-  --flat-study-note-3: #ffac19;
-  --flat-study-note-4: #39bf91;
-  --flat-study-note-5: #21b7dc;
-  --flat-study-note-6: #248aff;
-  --flat-study-note-7: #685eff;
-  --flat-study-note-8: #af59ee;
-  --flat-study-ground: light-dark(#f2f2f5, #121214);
-  --flat-study-paper: light-dark(#fff, #202023);
-  --flat-study-well: light-dark(#f2f3f6, #303035);
-  --flat-study-ink: light-dark(#202024, #f8f8fa);
-  --flat-study-muted: light-dark(#595a61, #bcbcc4);
-  --flat-study-progress: light-dark(#1364db, #72aeff);
-  --flat-study-edge: light-dark(rgb(30 34 55 / 7%), rgb(255 255 255 / 8%));
-  --flat-study-light: linear-gradient(rgb(255 255 255 / 10%), rgb(12 19 44 / 5%));
-  --flat-study-lift: 0 1px 3px rgb(0 0 0 / 13%), 0 0 0 1px var(--flat-study-edge), inset 0 1px var(--flat-study-edge);
-  --flat-study-shadow: 0 0 0 1px var(--flat-study-edge), 0 2px 4px -2px rgb(0 0 0 / 12%),
-      0 12px 24px -14px rgb(24 30 55 / 16%), inset 0 1px rgb(255 255 255 / 9%);
-  --flat-study-press: inset 0 1px 3px rgb(0 0 0 / 14%);
-  --flat-study-track: light-dark(#d5d7de, #505057);
-  --flat-study-thumb: linear-gradient(white, #f2f3f6);
-  --flat-study-selection: #1261d6;
-  --flat-study-radius: 26px;
-
   /* The ground and paper: the canvas is the grey ground, and a part shown on its own stands on it too. */
   --canvas: var(--flat-ground);
   --well: var(--flat-ground);
@@ -3110,4 +3076,43 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/* Gallery-only lighting and artwork. Keep the Flat material itself unlit,
+   including when it is used outside the gallery or in installable parts. */
+[data-material="flat"] .flat-home,
+[data-material="flat"] [data-flat-viewer],
+[data-material="flat"] [data-flat-study] {
+  --flat-study-mark-base: linear-gradient(130deg,#2886ff,#1244ce);
+  --flat-study-mark-middle: linear-gradient(130deg,#76c6ff,#2983fc);
+  --flat-study-mark-top: linear-gradient(130deg,#c1edff,#5eb3ff);
+  --flat-study-filters: light-dark(#e5e6eb,#28282e);
+  --flat-study-selected: light-dark(white,#494950);
+  --flat-study-photo-edge: light-dark(oklch(0 0 0 / .1),oklch(1 0 0 / .1));
+  --flat-study-icon-shadow: rgb(0 0 0 / .13);
+  --flat-study-folder-shadow: rgb(0 95 255 / .16);
+  --flat-study-note-1: #ff6138;
+  --flat-study-note-2: #ff8035;
+  --flat-study-note-3: #ffac19;
+  --flat-study-note-4: #39bf91;
+  --flat-study-note-5: #21b7dc;
+  --flat-study-note-6: #248aff;
+  --flat-study-note-7: #685eff;
+  --flat-study-note-8: #af59ee;
+  --flat-study-ground: light-dark(#f2f2f5, #121214);
+  --flat-study-paper: light-dark(#fff, #202023);
+  --flat-study-well: light-dark(#f2f3f6, #303035);
+  --flat-study-ink: light-dark(#202024, #f8f8fa);
+  --flat-study-muted: light-dark(#595a61, #bcbcc4);
+  --flat-study-progress: light-dark(#1364db, #72aeff);
+  --flat-study-edge: light-dark(rgb(30 34 55 / 7%), rgb(255 255 255 / 8%));
+  --flat-study-light: linear-gradient(rgb(255 255 255 / 10%), rgb(12 19 44 / 5%));
+  --flat-study-lift: 0 1px 3px rgb(0 0 0 / 13%), 0 0 0 1px var(--flat-study-edge), inset 0 1px var(--flat-study-edge);
+  --flat-study-shadow: 0 0 0 1px var(--flat-study-edge), 0 2px 4px -2px rgb(0 0 0 / 12%),
+      0 12px 24px -14px rgb(24 30 55 / 16%), inset 0 1px rgb(255 255 255 / 9%);
+  --flat-study-press: inset 0 1px 3px rgb(0 0 0 / 14%);
+  --flat-study-track: light-dark(#d5d7de, #505057);
+  --flat-study-thumb: linear-gradient(white, #f2f3f6);
+  --flat-study-selection: #1261d6;
+  --flat-study-radius: 26px;
 }
