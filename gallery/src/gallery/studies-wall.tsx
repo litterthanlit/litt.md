@@ -36,8 +36,8 @@ const SPAN: Record<Size, string> = {
   app: "sm:row-span-3",
 };
 
-/** Flat's wall is a bento (the mock): wider than the other worlds' and its boxes sized to their parts. */
-export const BENTO_WIDE = "max-w-[1680px]";
+/** Flat's wall is a bento (the mock): the full width of the page, its boxes sized to their parts. */
+export const BENTO_WIDE = "max-w-none";
 
 /** A world's curated set as a 3-column wall of live tiles opening in the focus viewer. */
 export function WorldWall({ material, heading = "h2" }: { material: Material; heading?: "h2" | "h3" }) {
@@ -53,9 +53,10 @@ export function WorldWall({ material, heading = "h2" }: { material: Material; he
           className={
             "mx-auto grid w-full min-w-0 " +
             (bento
-              ? /* Equal columns of rows of 200px; a box spans one to three, and dense flow lets the short boxes fill
-                   the holes the tall ones leave. Two columns from 640px, three from 1280px. */
-                BENTO_WIDE + " grid-flow-row-dense grid-cols-1 gap-4 sm:auto-rows-[200px] sm:grid-cols-2 sm:gap-5 xl:grid-cols-3"
+              ? /* As many columns of at least 400px as the page holds (three at 1440px, four at 1728px, six at 2560px), rows of
+                   180px; a box spans one to three, and dense flow lets the short boxes fill the holes the tall ones
+                   leave. */
+                BENTO_WIDE + " grid-flow-row-dense grid-cols-[repeat(auto-fill,minmax(min(100%,400px),1fr))] gap-4 sm:auto-rows-[180px] sm:gap-5"
               : /* Bare, after bencho.dev: each component alone in its box, nothing under it, so the boxes sit close. */
                 "max-w-310 grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-3 sm:gap-4")
           }
