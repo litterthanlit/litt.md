@@ -120,7 +120,7 @@ const attr = (name: string, v: unknown) => {
   return `${name}={${JSON.stringify(v)}}`;
 };
 
-function toJsx(of: string, values: Record<string, unknown>, defaults: Record<string, unknown>) {
+export function toJsx(of: string, values: Record<string, unknown>, defaults: Record<string, unknown>) {
   const { children, ...rest } = values;
   const attrs = Object.entries(rest)
     .filter(([k, v]) => v !== undefined && v !== "" && v !== defaults[k] && typeof v !== "function")
@@ -134,7 +134,7 @@ function toJsx(of: string, values: Record<string, unknown>, defaults: Record<str
 
 const rowLabel = "font-mono text-small text-fg-muted";
 
-function Row({ control, value, onChange }: { control: Control; value: unknown; onChange: (v: unknown) => void }) {
+export function ControlRow({ control, value, onChange }: { control: Control; value: unknown; onChange: (v: unknown) => void }) {
   const { name } = control;
   switch (control.kind) {
     case "boolean":
@@ -198,7 +198,13 @@ function Row({ control, value, onChange }: { control: Control; value: unknown; o
 
 /* ----------------------------------------------------------------- TryIt */
 
-function Panel({ of, component: Component, props: start = EMPTY, controls: asked, derive }: TryItProps) {
+/**
+ * What a Try it panel works out from its props and what has been edited: the controls the page asks for, the values
+ * (the page's start with the edits on top), the props to draw with, the JSX for them, and whether anything differs
+ * from the start. The flat viewer (flat-viewer.tsx) keeps the edits itself and reads the rest from here, so a page
+ * declares its controls once, in its own <TryIt>, and the page and the viewer both use them.
+ */
+export function useTryItModel({ of, props: start = EMPTY, controls: asked, derive }: TryItProps, edits: Record<string, unknown>) {
   const doc = useMemo(() => {
     const found = allExports().find((e) => e.name === of);
     if (!found) throw new Error(`TryIt: no export named "${of}" in src/generated/docs.json.`);
@@ -213,10 +219,17 @@ function Panel({ of, component: Component, props: start = EMPTY, controls: asked
     for (const c of controls) if (!(c.name in v)) v[c.name] = defaults[c.name];
     return v;
   }, [controls, defaults, start]);
-  const [values, setValues] = useState(initial);
+  const values = useMemo(() => ({ ...initial, ...edits }), [initial, edits]);
   const changed = controls.some((c) => values[c.name] !== initial[c.name]);
   const shown = derive ? { ...values, ...derive(values) } : values;
   const code = toJsx(of, shown, defaults);
+  return { controls, values, shown, code, changed };
+}
+
+function Panel(props: TryItProps) {
+  const { of, component: Component } = props;
+  const [edits, setEdits] = useState<Record<string, unknown>>(EMPTY);
+  const { controls, values, shown, code, changed } = useTryItModel(props, edits);
 
   return (
     <section aria-labelledby="try-it" className="grid gap-6">
@@ -226,7 +239,7 @@ function Panel({ of, component: Component, props: start = EMPTY, controls: asked
         </div>
         <div className="grid content-start gap-4 border-t border-line p-6 md:border-t-0 md:border-l" role="group" aria-label={`${of} props`}>
           {controls.map((c) => (
-            <Row key={c.name} control={c} value={values[c.name]} onChange={(v) => setValues((old) => ({ ...old, [c.name]: v }))} />
+            <ControlRow key={c.name} control={c} value={values[c.name]} onChange={(v) => setEdits((old) => ({ ...old, [c.name]: v }))} />
           ))}
         </div>
       </div>
@@ -237,7 +250,7 @@ function Panel({ of, component: Component, props: start = EMPTY, controls: asked
           </h2>
           <p className="text-small text-fg-subtle">Change a prop and {of} changes with it. The code is what you would write.</p>
         </div>
-        <Button size="sm" variant="secondary" disabled={!changed} onClick={() => setValues(initial)}>
+        <Button size="sm" variant="secondary" disabled={!changed} onClick={() => setEdits(EMPTY)}>
           Reset
         </Button>
       </div>

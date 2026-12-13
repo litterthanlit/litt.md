@@ -8,13 +8,19 @@
  * - Open is the view's one expressive moment: the sheet grows out of the tile it came from, from 0.9 (R4, Flat: things
  *   come from where you touched them). Stepping swaps the component in place, and closing goes at once. Under reduced
  *   motion it appears at once.
+ * - A segmented control under the bar picks a view of the one component: Preview (the tile, live), Customize (the
+ *   controls the page declared in its own <TryIt>, drawn beside the component, below it on a phone), Code (the JSX for
+ *   the values set) and Install (the registry's command, as the page shows it). A page with no <TryIt> has no
+ *   Customize; one with no docs has neither Code nor Install. What you set survives a switch of view and goes back
+ *   to the page's own values when you step to another component. Each copy button says Copied, in words.
  * - Esc and Close put it away, and focus goes back to what opened it. Radix Dialog is the accessibility layer.
  */
-import { Suspense, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { Button } from "@/components/button";
 import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, ExpandIcon, XIcon } from "@/components/icons";
-import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
+import { Segmented } from "@/components/segmented";
+import { DEVICE_PLATE, InspectContext, lineIn, PreviewContext, WorldContext, type Inspected } from "./kit";
 import { takeAddress } from "./route";
 import { SelfRunProvider } from "./self-run";
 import type { PageEntry } from "./registry";
@@ -76,7 +82,78 @@ export function ViewerHost() {
   );
 }
 
+/* Customize, Code and Install read the generated docs, so they load as Try it does: when a page asks for them. */
+const loadViews = () => import("./viewer-views");
+const Views = {
+  Configured: lazy(() => loadViews().then((m) => ({ default: m.Configured }))),
+  Customize: lazy(() => loadViews().then((m) => ({ default: m.Customize }))),
+  Code: lazy(() => loadViews().then((m) => ({ default: m.Code }))),
+  Install: lazy(() => loadViews().then((m) => ({ default: m.Install }))),
+};
+
+type View = "preview" | "customize" | "code" | "install";
+const VIEW_LABEL: Record<View, string> = { preview: "Preview", customize: "Customize", code: "Code", install: "Install" };
+
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+/**
+ * One component's views. It holds the view and the edits, so both outlast a switch of view and neither outlasts a
+ * step to another component (the viewer keys it by the page). The tile reports what the page declares as it mounts.
+ */
+function Bench({ page, world }: { page: PageEntry; world: string }) {
+  const device = world === "device";
+  const [found, setFound] = useState<Inspected | null>(null);
+  const [view, setView] = useState<View>("preview");
+  const [edits, setEdits] = useState<Record<string, unknown>>({});
+  /* Once Customize has been open, or anything is set, the component stays the configured one in every view. */
+  const [configured, setConfigured] = useState(false);
+  const { docs, tryIt } = found ?? {};
+  const views: View[] = found ? ["preview", ...(tryIt ? (["customize"] as const) : []), ...(docs ? (["code", "install"] as const) : [])] : ["preview"];
+  const shownConfigured = !!tryIt && (configured || view === "customize" || Object.keys(edits).length > 0);
+
+  /* The views' code is a chunk of its own; ask for it as soon as a page says it will need it. */
+  useEffect(() => {
+    if (found && views.length > 1) void loadViews();
+  }, [found, views.length]);
+
+  const pick = (next: View) => {
+    if (next === "customize") setConfigured(true);
+    setView(next);
+  };
+  const aside = view === "preview" ? null : (
+    <Suspense fallback={null}>
+      {view === "customize" && tryIt && <Views.Customize tryIt={tryIt} edits={edits} setEdits={setEdits} />}
+      {view === "code" && <Views.Code tryIt={tryIt} docs={docs} edits={edits} />}
+      {view === "install" && docs && <Views.Install docs={docs} world={world} />}
+    </Suspense>
+  );
+
+  return (
+    <div className="grid min-w-0 grid-rows-[auto_minmax(min-content,1fr)] justify-items-center gap-4 px-4 pt-4 pb-6 sm:px-8">
+      {views.length > 1 ? (
+        <Segmented legend="View" size="sm" value={view} onValueChange={pick} options={views.map((v) => ({ value: v, label: VIEW_LABEL[v] }))} />
+      ) : (
+        /* Holds the control's place until the page has said which views it has. */
+        <div aria-hidden="true" className="h-control-sm" />
+      )}
+      <div className={"grid w-full min-w-0 items-center gap-6 " + (aside ? "max-w-6xl lg:grid-cols-[minmax(0,1fr)_22rem]" : "max-w-4xl")}>
+        <div
+          data-part={device ? "plate" : undefined}
+          className={"grid min-w-0 place-items-center [&>*]:min-w-0 " + (device ? DEVICE_PLATE + " p-8" : "")}
+        >
+          <PreviewContext.Provider value="tile">
+            <SelfRunProvider on={world === "flat" || world === "device"}>
+              <InspectContext.Provider value={(next) => setFound((old) => old ?? next)}>
+                <Suspense fallback={null}>{shownConfigured ? <Views.Configured tryIt={tryIt!} edits={edits} /> : <page.Component />}</Suspense>
+              </InspectContext.Provider>
+            </SelfRunProvider>
+          </PreviewContext.Provider>
+        </div>
+        {aside && <div className="min-w-0">{aside}</div>}
+      </div>
+    </div>
+  );
+}
 
 function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClosed: () => void }) {
   const world = useContext(WorldContext) ?? "flat";
@@ -100,7 +177,6 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
   }, [tile]);
 
   const line = lineIn(page, "lede", world);
-  const device = world === "device";
   return (
     <RadixDialog.Root open modal onOpenChange={(open) => !open && onClosed()}>
       <RadixDialog.Portal>
@@ -113,7 +189,7 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
             title.current?.focus({ preventScroll: true });
           }}
           onCloseAutoFocus={(e) => e.preventDefault()}
-          className="fixed inset-0 z-50 grid grid-rows-[auto_minmax(0,1fr)_auto] overflow-y-auto overscroll-contain bg-canvas text-fg outline-none"
+          className="fixed inset-0 z-50 grid grid-rows-[auto_minmax(min-content,1fr)_auto] overflow-y-auto overscroll-contain bg-canvas text-fg outline-none"
         >
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-[max(var(--space-4),env(safe-area-inset-top,0px))]">
             <RadixDialog.Close asChild>
@@ -133,21 +209,8 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
               </Button>
             </div>
           </div>
-          <div className="grid min-h-0 place-items-center px-4 py-6 sm:px-8">
-            <div
-              key={page.id}
-              data-part={device ? "plate" : undefined}
-              className={"grid w-full max-w-4xl min-w-0 place-items-center [&>*]:min-w-0 " + (device ? DEVICE_PLATE + " p-8" : "")}
-            >
-              <PreviewContext.Provider value="tile">
-                <SelfRunProvider on={world === "flat" || world === "device"}>
-                  <Suspense fallback={null}>
-                    <page.Component />
-                  </Suspense>
-                </SelfRunProvider>
-              </PreviewContext.Provider>
-            </div>
-          </div>
+          {/* Keyed by the component: stepping puts the views and what you set back to the page's own. */}
+          <Bench key={page.id} page={page} world={world} />
           <div className="mx-auto grid max-w-xl justify-items-center gap-2 px-4 pb-[max(var(--space-8),env(safe-area-inset-bottom,0px))] text-center">
             {line && <p className="text-small text-fg-muted">{line}</p>}
             <div className="flex flex-wrap items-center justify-center gap-2">
