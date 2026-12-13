@@ -86,8 +86,9 @@ const others = (self) => ({
  * Each world checked, and the words that belong to the other worlds' materials, never to it (matter-principles.md, each
  * world's own; plans/audits, each world's finding on its words).
  * - Heat is black and flat: nothing is glass, casts, glows, stands raised, sinks or is a pill (proposals/heat.md).
- * - Flat has no edges, lines or depth: paper on grey, pills and circles, nothing cast but what floats (flat.md, 1), and
- *   no hardware: no readout, LCD, reel, needle or scramble (the studies, taste v1.22).
+ * - Flat is New Flat (taste v1.24): paper lifts on a soft shadow and what floats is frosted, so glass, cast and raised
+ *   are its own; nothing glows, sinks or sits in a tray, and no hardware: no plate, bezel, stone, readout, LCD, reel,
+ *   needle or scramble (the studies, taste v1.22).
  * - Rack follows Live: values in boxes, nothing travels, eases or sinks (rack.md, 2).
  * - Device is plates, wells, keys and glass, so those are its own; Press's tray, cast and pill are not (device.md, 3).
  * - Plain has no UI and nothing moves (plain.md, 2).
@@ -95,7 +96,7 @@ const others = (self) => ({
  */
 const WORDS = {
   press: others("press"),
-  flat: { ...pick("glass", "cast", "raised", "sinks", "plate", "tray", "bezel", "glow", "stone", "readout", "LCD", "reel", "needle", "scramble"), ...others("flat") },
+  flat: { ...pick("sinks", "plate", "tray", "bezel", "glow", "stone", "readout", "LCD", "reel", "needle", "scramble"), ...others("flat") },
   device: { ...pick("cast", "raised", "tray", "thrown", "glides", "leans", "half a pixel", "pill", "stone"), ...others("device") },
   plain: {
     ...pick("glass", "cast", "raised", "sinks", "cap", "plate", "tray", "glides"),

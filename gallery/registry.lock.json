@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.18.2",
+  "latest": "2026.12.19",
   "items": {
     "accordion": {
       "version": "2026.12.18.2",
@@ -483,8 +483,8 @@
       "hash": "9da591d7a0d7cd57"
     },
     "device-matter": {
-      "version": "2026.12.18.2",
-      "hash": "1b480f2a3d21e3a5"
+      "version": "2026.12.19",
+      "hash": "5b2309f876014f4c"
     },
     "device-media": {
       "version": "2026.12.18.2",
@@ -891,8 +891,8 @@
       "hash": "f9ef5c35afd46de1"
     },
     "flat-matter": {
-      "version": "2026.12.18.2",
-      "hash": "458d9824217125af"
+      "version": "2026.12.19",
+      "hash": "005e68933d233f46"
     },
     "flat-menu": {
       "version": "2026.12.18.2",
@@ -1239,8 +1239,8 @@
       "hash": "9da591d7a0d7cd57"
     },
     "heat-matter": {
-      "version": "2026.12.18.2",
-      "hash": "cb483385e9245c97"
+      "version": "2026.12.19",
+      "hash": "493f26748a2b5ba3"
     },
     "heat-media": {
       "version": "2026.12.18.2",
@@ -1507,8 +1507,8 @@
       "hash": "f9ef5c35afd46de1"
     },
     "matter": {
-      "version": "2026.12.18.2",
-      "hash": "a0ab7cb7b98af955"
+      "version": "2026.12.19",
+      "hash": "15207fffaee24e2c"
     },
     "media": {
       "version": "2026.12.18.2",
@@ -1743,8 +1743,8 @@
       "hash": "9da591d7a0d7cd57"
     },
     "plain-matter": {
-      "version": "2026.12.18.2",
-      "hash": "fa941a0851ce41ea"
+      "version": "2026.12.19",
+      "hash": "f997367a161b5543"
     },
     "plain-media": {
       "version": "2026.12.18.2",
@@ -2159,8 +2159,8 @@
       "hash": "9da591d7a0d7cd57"
     },
     "press-matter": {
-      "version": "2026.12.18.2",
-      "hash": "014a8189d7c27b6f"
+      "version": "2026.12.19",
+      "hash": "9b9b52750df7159a"
     },
     "press-media": {
       "version": "2026.12.18.2",
@@ -2591,8 +2591,8 @@
       "hash": "9da591d7a0d7cd57"
     },
     "rack-matter": {
-      "version": "2026.12.18.2",
-      "hash": "1abceb45e0be7e8c"
+      "version": "2026.12.19",
+      "hash": "105ec8f3ae84f2be"
     },
     "rack-media": {
       "version": "2026.12.18.2",

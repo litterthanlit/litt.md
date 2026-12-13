@@ -39,14 +39,14 @@ const SITE = "https://matterui.dev";
 check(L.LOOKS.length === 44 && new Set(L.LOOKS.map(L.encodeLook)).size === 44, `forty-four looks, forty-four spellings (${L.LOOKS.map(L.encodeLook).join(", ")})`);
 check(L.encodeLook(L.GALLERY_LOOK) === "flat" && L.encodeLook(L.REGISTRY_LOOK) === "press", "the gallery opens in flat, the registry installs press, each the world's own accent");
 check(L.sameLook(L.decodeLook("pink-fun"), { accent: "pink", material: "press", fun: true }), "a link from before Flat reads as press");
-check(L.encodeLook(L.decodeLook("blue4")) === "press" && L.encodeLook(L.decodeLook("mono-flat")) === "flat" && L.encodeLook(L.decodeLook("mono-flat-fun")) === "flat-fun", "a link from before decision 14 reads as the world's own: blue4 is press, mono-flat is flat");
-check(L.encodeLook(L.decodeLook("blue4-flat")) === "blue4-flat" && L.encodeLook(L.decodeLook("blue4-device")) === "blue4-device", "Blue 4 asked for on Flat or Device is its own look");
-check(L.sameLook({ accent: "mono", material: "flat", fun: false }, L.GALLERY_LOOK) && !L.sameLook({ accent: "mono", material: "press", fun: false }, L.REGISTRY_LOOK), "Monochrome asked for on Flat is Flat's own, and on Press is not");
-check(L.accentName("world", "press") === "Blue 4" && L.accentName("world", "flat") === "Monochrome" && L.accentName("world", "device") === "Monochrome with orange lamps" && L.accentName("world", "plain") === "Link blue" && L.accentName("world", "rack") === "Yellow" && L.accentName("world", "heat") === "Amber", "each world names its own accent");
+check(L.encodeLook(L.decodeLook("blue4")) === "press" && L.encodeLook(L.decodeLook("blue4-flat")) === "flat" && L.encodeLook(L.decodeLook("blue4-flat-fun")) === "flat-fun", "a link naming a world's own accent reads as the world's own: blue4 is press, blue4-flat is flat (New Flat, v1.24)");
+check(L.encodeLook(L.decodeLook("mono-flat")) === "mono-flat" && L.encodeLook(L.decodeLook("blue4-device")) === "blue4-device", "Monochrome asked for on Flat, or Blue 4 on Device, is its own look");
+check(L.sameLook({ accent: "blue4", material: "flat", fun: false }, L.GALLERY_LOOK) && !L.sameLook({ accent: "mono", material: "press", fun: false }, L.REGISTRY_LOOK), "Blue 4 asked for on Flat is Flat's own, and Monochrome on Press is not");
+check(L.accentName("world", "press") === "Blue 4" && L.accentName("world", "flat") === "Blue 4" && L.accentName("world", "device") === "Monochrome with orange lamps" && L.accentName("world", "plain") === "Link blue" && L.accentName("world", "rack") === "Yellow" && L.accentName("world", "heat") === "Amber", "each world names its own accent");
 check(L.accentsIn("plain").map((a) => a.id).join() === "world,blue4,mono,pink", "Plain offers link blue first, then every other accent");
 check(L.encodeLook({ accent: "pink", material: "plain", fun: false }) === "pink-plain" && L.encodeLook(L.decodeLook("plain")) === "plain", "Plain spells -plain, and alone for link blue");
 check(JSON.stringify(L.lookAttributes({ accent: "world", material: "plain" }, false)) === JSON.stringify({ "data-theme": "light", "data-material": "plain" }), "Plain's own link blue is the material and nothing else");
-check(L.accentsIn("press").map((a) => a.id).join() === "world,mono,pink" && L.accentsIn("flat").map((a) => a.id).join() === "world,blue4,pink" && L.accentsIn("device").map((a) => a.id).join() === "world,blue4,mono,pink", "a picker offers the world's own first, then every other accent");
+check(L.accentsIn("press").map((a) => a.id).join() === "world,mono,pink" && L.accentsIn("flat").map((a) => a.id).join() === "world,mono,pink" && L.accentsIn("device").map((a) => a.id).join() === "world,blue4,mono,pink", "a picker offers the world's own first, then every other accent");
 check(L.decodeLook("pink-fun-flat") === null, "the material comes before the motion in a slug");
 check(L.decodeLook("pink-fun-device") === null && L.decodeLook("pink-flat-device") === null, "one material per slug, before the motion");
 check(L.encodeLook({ accent: "mono", material: "device", fun: true }) === "mono-device-fun", "Device spells -device");
@@ -150,8 +150,8 @@ const materialsAnswered = new Set([...read("../skills/matter-ui/assets/tokens.cs
 const materialsNamed = L.MATERIALS.map((m) => m.attribute).filter((a) => a !== null);
 check(materialsNamed.length === materialsAnswered.size && materialsNamed.every((x) => materialsAnswered.has(x)), `tokens.css answers exactly the materials here (${[...materialsAnswered].join(", ")})`);
 check(L.MATERIALS.find((m) => m.id === L.REGISTRY_LOOK.material)?.attribute === null, "the registry's look is the material with no attribute");
-check(JSON.stringify(L.lookAttributes({ accent: "blue4", material: "flat" }, true)) === JSON.stringify({ "data-theme": "dark", "data-accent": "blue", "data-material": "flat" }), "a nested scope carries the material, and Blue 4 asked for on Flat");
-check(JSON.stringify(L.lookAttributes({ accent: "mono", material: "flat" }, false)) === JSON.stringify({ "data-theme": "light", "data-material": "flat" }), "Monochrome on Flat is Flat's own: no data-accent");
+check(JSON.stringify(L.lookAttributes({ accent: "mono", material: "flat" }, true)) === JSON.stringify({ "data-theme": "dark", "data-accent": "mono", "data-material": "flat" }), "a nested scope carries the material, and Monochrome asked for on Flat");
+check(JSON.stringify(L.lookAttributes({ accent: "blue4", material: "flat" }, false)) === JSON.stringify({ "data-theme": "light", "data-material": "flat" }), "Blue 4 on Flat is Flat's own: no data-accent");
 check(JSON.stringify(L.lookAttributes({ accent: "pink", material: "device" }, false)) === JSON.stringify({ "data-theme": "light", "data-accent": "pink", "data-material": "device" }), "a nested scope carries Device");
 check(JSON.stringify(L.lookAttributes({ accent: "blue4", material: "press" }, false)) === JSON.stringify({ "data-theme": "light" }), "Blue 4 on press is a theme and nothing else");
 check(JSON.stringify(L.lookAttributes({ accent: "world", material: "device" }, false)) === JSON.stringify({ "data-theme": "light", "data-material": "device" }), "Device's own orange is the material and nothing else");
@@ -181,7 +181,7 @@ for (const look of L.LOOKS) {
 }
 check(L.lookInApp({ accent: "pink", material: "press", fun: true }) === 'In your app: data-accent="pink" on <html>, and <FunMode> around the app.', "the panel says Pink and fun mode's edits in one line");
 check(L.lookInApp({ accent: "pink", material: "flat", fun: true }) === 'In your app: data-accent="pink" and data-material="flat" on <html>, and <FunMode> around the app.', "the panel says all three edits in one line");
-check(L.lookNote(L.GALLERY_LOOK) === "This page shows Monochrome, flat material, calm motion. The registry installs Blue 4 and press material.", "the Install note names the material");
+check(L.lookNote(L.GALLERY_LOOK) === "This page shows Blue 4, flat material, calm motion. The registry installs press material.", "the Install note names the material");
 
 for (const p of passed) console.log(`✓ ${p}`);
 if (problems.length) {

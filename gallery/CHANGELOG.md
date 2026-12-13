@@ -4,6 +4,15 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-19 · New Flat: the universal world
+
+Flat becomes the calm, Apple-like world for any product. Its tokens change; its parts restyle in later releases.
+
+- **breaking** `matter`: under `data-material="flat"` the accent is Blue 4, not the ink. Paper (`.matter-raised`, `.matter-paper`) lifts on `--flat-lift-1`, and what floats takes `--flat-lift-3` and the frosted `--flat-material`. The light ground is a step lighter (`--flat-surface-2`), and in dark paper is lighter than the ground. Body text is 14px, secondary 13px, the large title 28px and the large figure 40px.
+  Migrate: Set `data-accent="mono"` beside `data-material="flat"` to keep the ink as the accent. Drop any shadow you added to Flat paper yourself.
+- **added** `matter`: `--flat-lift-1`, `--flat-lift-2`, `--flat-lift-3` and `--flat-material`, in both themes.
+- **changed** `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`: each world's tokens carry the new Flat values above in their theme blocks. Only `flat-matter` looks different.
+
 ## 2026-12-18.2 · Matter UI
 
 This release changes the registry namespace, install paths and style names across all six worlds. Upgrade related items together. Browser preferences saved under the previous namespace start fresh.

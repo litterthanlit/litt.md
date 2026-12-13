@@ -32,8 +32,8 @@ export type AccentInfo = {
 /** The accents a look can ask for, each said in words (R5). The world's own comes first and is named by its world. */
 export const ACCENTS: readonly AccentInfo[] = [
   { id: "world", name: "The world's own", note: "Blue 4 on Press, the ink on Flat, the ink and an orange lamp on Device, link blue on Plain, yellow on Rack, amber on Heat", attribute: null },
-  { id: "blue4", name: "Blue 4", note: "Matter's cobalt, Press's own", attribute: "blue" },
-  { id: "mono", name: "Monochrome", short: "Mono", note: "The primary action in the ink, Flat's own", attribute: "mono" },
+  { id: "blue4", name: "Blue 4", note: "Matter's cobalt, Press's and Flat's own", attribute: "blue" },
+  { id: "mono", name: "Monochrome", short: "Mono", note: "The primary action in the ink", attribute: "mono" },
   { id: "pink", name: "Pink", note: "A hot raspberry at Blue 4's weight", attribute: "pink" },
 ];
 export const accentOf = (id: Accent) => ACCENTS.find((a) => a.id === id)!;
@@ -113,28 +113,28 @@ export const MATERIALS: readonly MaterialInfo[] = [
   {
     id: "flat",
     name: "Flat",
-    note: "Grey fills and hairlines, nothing casts",
+    note: "White paper that lifts, one blue pop",
     attribute: "flat",
-    ownAccent: "mono",
-    accentName: "Monochrome",
+    ownAccent: "blue4",
+    accentName: "Blue 4",
     face: "Geist",
-    tagline: "Grey is the ground. Nothing casts.",
-    audience: "Sites, portfolios and reading. What the gallery opens in.",
+    tagline: "Calm, clear, for anything.",
+    audience: "Any product: agents, shopping, phone apps, sign-up and sites. What the gallery opens in.",
     object: "page",
-    line: "Grey and quiet, for sites, portfolios and reading",
+    line: "Calm and clear, for any product",
     hero: "case-study",
     foundations: {
-      color: "The same neutrals at chroma 0: a grey ground with white paper and the ink on it, nothing warm. Its own accent is the ink, so the primary action is black on white. A status is its word after a small circle in its color. A project may ask for Blue 4 or pink; the data hues are a step deeper in light, for the grey ground.",
-      type: "Geist in three weights by role: text 400, titles 500, 12px labels 600. Nothing above 18px but one figure per object, at 40px.",
-      light: "None. The depth ladder is said by fill alone: grey is the ground, and paper sits on it with no edge.",
-      shape: "As Press: 4px, 8px and the pill, concentric.",
+      color: "The same neutrals at chroma 0: a light grey ground with white paper and the ink on it. Its own accent is Blue 4, one pop per view on what matters most. A status takes its color only beside its word. A project may ask for monochrome or pink.",
+      type: "Geist at product scale: 14px body, 13px secondary, 12px labels at the least, a 28px large title. One figure per object stands at 28px, or 40px on its own card, when it is the answer.",
+      light: "Soft, from above. Paper lifts on a shadow with no ring, what a hand holds lifts further, and what floats is frosted and lifts the most. Controls in the flow cast nothing.",
+      shape: "Shapes fit the hand: pills, a round switch, 16px cards, concentric corners.",
       motion: "Things come from where you touched them. A set deals out of what opened it and gathers back; an overlay grows from its opener. Where something lands it bounces a little more than in any other world; small moves and exits never bounce.",
     },
     abilities: [
       "Soft focus on a hand: a swap you cause arrives out of focus and settles, never on scroll.",
       "Deal and gather: a set comes out of what you touched and goes back into it.",
-      "The pill: one shape for every control, a circle for a one-symbol key.",
-      "No lines between things: grey is the ground, and paper has no edge.",
+      "Paper that lifts: a card's edge is its shadow, and a held thing lifts higher.",
+      "One pop: Blue 4 marks the one thing to do, and everything else stays ink.",
     ],
   },
   {

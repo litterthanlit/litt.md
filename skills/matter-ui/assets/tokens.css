@@ -277,10 +277,17 @@
      and small marks, never a fill or a row; the emerald is a step under #059669 so a 12px word keeps 4.5:1 on paper. */
   --flat-success: #047857;
   --flat-danger: #c81e2b;
-  /* Flat's ground and paper (v1.17, plans/024): the grey everything sits on, and the white a card, a field or a pill
-     is. Each is one of the neutrals above, so check 11 holds it at chroma 0. */
-  --flat-ground: var(--flat-surface-3);
+  /* Flat's ground and paper (v1.24, New Flat): the light grey everything sits on, and the white a card, a field or a
+     pill is. Each is one of the neutrals above, so check 11 holds it at chroma 0. */
+  --flat-ground: var(--flat-surface-2);
   --flat-paper: var(--flat-surface-1);
+  /* Flat's depth (v1.24, New Flat): soft light from above, three steps. Paper in the flow lifts 1, what a hand holds
+     lifts 2, and what floats lifts 3. Every layer falls straight down with no ring, so the shadow is the edge. */
+  --flat-lift-1: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px -8px rgba(0, 0, 0, 0.14);
+  --flat-lift-2: 0 1px 3px rgba(0, 0, 0, 0.08), 0 12px 32px -10px rgba(0, 0, 0, 0.2);
+  --flat-lift-3: 0 2px 8px rgba(0, 0, 0, 0.08), 0 24px 48px -12px rgba(0, 0, 0, 0.28);
+  /* Flat's material (v1.24): frosted white over whatever sits under a bar, a sheet or a player. */
+  --flat-material: rgba(255, 255, 255, 0.62);
   /* Flat's data hues (v1.17): a step deeper than the stone ones in light, so a mark keeps 3:1 and its words 4.5:1 on
      the grey ground. */
   --flat-data-blue: #3688f0;
@@ -800,11 +807,16 @@
   --flat-fg-disabled: #656565;
   --flat-success: #3ec58f;
   --flat-danger: #f2566b;
-  /* Flat's ground and paper (v1.17, plans/024): the grey everything sits on, and the black a card, a field or a pill
-     is. Each is one of the neutrals above, so check 11 holds it at chroma 0. They stand 1.1:1 apart; the words carry
-     them. */
-  --flat-ground: var(--flat-surface-2);
-  --flat-paper: var(--flat-canvas);
+  /* Flat's ground and paper (v1.24, New Flat): the near black everything sits on, and the lifted grey a card, a field
+     or a pill is, lighter than the ground as a lit surface is. Each is one of the neutrals above, so check 11 holds
+     it at chroma 0. */
+  --flat-ground: var(--flat-canvas);
+  --flat-paper: var(--flat-surface-2);
+  /* Flat's depth in dark (v1.24): the same three steps, deeper, since a shadow reads less on black. */
+  --flat-lift-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+  --flat-lift-2: 0 1px 3px rgba(0, 0, 0, 0.45), 0 12px 32px -10px rgba(0, 0, 0, 0.6);
+  --flat-lift-3: 0 2px 8px rgba(0, 0, 0, 0.5), 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+  --flat-material: rgba(23, 23, 23, 0.62);
   /* Flat's data hues (v1.17): in dark, the stone ones, which already keep 3:1 and 4.5:1 on the grey ground. */
   --flat-data-blue: #4792fe;
   --flat-data-blue-text: #74acfe;
@@ -1254,11 +1266,16 @@
     --flat-fg-disabled: #656565;
     --flat-success: #3ec58f;
     --flat-danger: #f2566b;
-    /* Flat's ground and paper (v1.17, plans/024): the grey everything sits on, and the black a card, a field or a pill
-       is. Each is one of the neutrals above, so check 11 holds it at chroma 0. They stand 1.1:1 apart; the words carry
-       them. */
-    --flat-ground: var(--flat-surface-2);
-    --flat-paper: var(--flat-canvas);
+    /* Flat's ground and paper (v1.24, New Flat): the near black everything sits on, and the lifted grey a card, a field
+       or a pill is, lighter than the ground as a lit surface is. Each is one of the neutrals above, so check 11 holds
+       it at chroma 0. */
+    --flat-ground: var(--flat-canvas);
+    --flat-paper: var(--flat-surface-2);
+    /* Flat's depth in dark (v1.24): the same three steps, deeper, since a shadow reads less on black. */
+    --flat-lift-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+    --flat-lift-2: 0 1px 3px rgba(0, 0, 0, 0.45), 0 12px 32px -10px rgba(0, 0, 0, 0.6);
+    --flat-lift-3: 0 2px 8px rgba(0, 0, 0, 0.5), 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+    --flat-material: rgba(23, 23, 23, 0.62);
     /* Flat's data hues (v1.17): in dark, the stone ones, which already keep 3:1 and 4.5:1 on the grey ground. */
     --flat-data-blue: #4792fe;
     --flat-data-blue-text: #74acfe;
@@ -1785,12 +1802,12 @@
 }
 
 /* --------------------------------------------------------------------------
-   Flat (R3, proposals/flat.md): data-material="flat" on <html> says the depth
-   ladder by fill alone, on neutral greys. Grey is the ground (v1.17, plans/024):
-   the canvas is --flat-ground, and paper (a card, a field, a pill, a block) is
-   --flat-paper on it with no ring, no shadow and no highlight, since on grey the
-   fill is the edge. Nothing casts, catches the light or sinks; only what floats
-   keeps its glass and glow. An empty shadow is
+   Flat (R3, New Flat since v1.24): data-material="flat" on <html> is the
+   universal world, calm and Apple-like. A light grey ground, white paper that
+   lifts on a soft shadow from above (--flat-lift-1 in the flow, 2 in the hand,
+   3 afloat), frosted --flat-material for what floats, hairlines where a list
+   needs them, and Blue 4 as its one pop. In-flow controls cast nothing and
+   nothing sinks: depth is the paper's, never a key's. An empty shadow is
    0 0 0 0 transparent, never none, since components put these in comma lists.
    Last in the file, so on an element with both attributes it wins on order; the
    derived tokens that read a neutral are restated, as pink's are.
@@ -1824,16 +1841,23 @@
   --fg-subtle: var(--flat-fg-subtle);
   --fg-disabled: var(--flat-fg-disabled);
 
-  /* Flat's own accent is the ink and its own face Geist (proposals/worlds.md, decision 14): monochrome's block, restated
-     here so no attribute is needed. data-accent="blue" or "pink" on the same element wins, restated after this block. */
-  --accent: var(--fg);
-  --accent-hover: color-mix(in oklab, var(--fg), var(--canvas) 18%);
-  --accent-fg: var(--canvas);
-  --accent-text: var(--fg);
-  --accent-tint: color-mix(in oklab, var(--fg) 7%, var(--canvas));
-  --focus: var(--fg);
+  /* Flat's own accent is the pop (v1.24, New Flat): Blue 4, one fill per view where it does the most (R6), and its own
+     face Geist. data-accent="mono" or "pink" on the same element wins, restated after this block. Flat lights
+     nothing, so --light stays none and a glow is a lift. */
+  --accent: var(--accent-blue);
+  --accent-fg: var(--accent-blue-fg);
+  --accent-hover: var(--accent-blue-hover);
+  --accent-text: var(--accent-blue-text);
+  --accent-tint: var(--accent-blue-tint);
+  --focus: var(--focus-blue);
   --light: none;
   --glow: var(--block-lift);
+  /* Depth the soft way (v1.24): what floats takes the third lift and the frosted material. */
+  --shadow-float: var(--flat-lift-3);
+  --shadow-modal: var(--flat-lift-3);
+  --glass-bg: var(--flat-material);
+  --glass-border: transparent;
+  --glass-saturate: 160%;
   --font-sans: var(--font-choice, "Geist", "Geist Sans", "Helvetica Neue", Helvetica, Arial, sans-serif);
 
   /* Flat opens at the Pill shape (proposals/flat-pill.md, rule 1); the Customize shapes still override it. */
@@ -1854,20 +1878,20 @@
   --slot: var(--surface-1);
   --slot-shade: inset 0 0 0 0 transparent;
   --slot-fill: color-mix(in oklab, var(--surface-3), var(--fg) 14%);
-  /* Paper has no edge (v1.17): .matter-raised draws no ring under Flat. Only what floats keeps a shadow. */
+  /* Paper has no ring (v1.17): .matter-raised draws no outline under Flat; its edge is the soft lift (v1.24). */
   --raised-line: transparent;
-  /* Flat's type is the Flat studies' (R8's exception, v1.22): body 15px, its secondary words 14, a section title 16,
-     and a page title that stands up at 34 in the label weight. Fun at rest: one figure per object stands up at the
-     label weight (v1.17; 28px in a card among other things, 48px when it is the whole object on its own card,
-     --type-figure-lg-size). The figure's leading is a ratio, so it grows with the reader's text size; every other
-     step keeps whole pixels. */
-  --type-display-size: 2.125rem;   /* 34 */
-  --type-display-leading: 2.375rem;  /* 38 */
-  --type-display-tracking: -0.03em;
+  /* Flat's type is product scale (R8's exception, v1.24, New Flat): body 14px, its secondary words 13, a section title
+     16, and a page title at 28 in the label weight, the size an app's large title is. One figure per object stands
+     up at the label weight (28px in a card among other things, 40px when it is the whole object on its own card,
+     --type-figure-lg-size), and only when it is the answer. The figure's leading is a ratio, so it grows with the
+     reader's text size; every other step keeps whole pixels. */
+  --type-display-size: 1.75rem;    /* 28 */
+  --type-display-leading: 2.125rem;  /* 34 */
+  --type-display-tracking: -0.025em;
   --type-display-weight: var(--weight-label);
-  --type-h1-size: 2.125rem;        /* 34 */
-  --type-h1-leading: 2.375rem;  /* 38 */
-  --type-h1-tracking: -0.03em;
+  --type-h1-size: 1.75rem;         /* 28 */
+  --type-h1-leading: 2.125rem;  /* 34 */
+  --type-h1-tracking: -0.025em;
   --type-h1-weight: var(--weight-label);
   --type-h2-size: 1rem;            /* 16 */
   --type-h2-leading: 1.5rem;  /* 24 */
@@ -1881,19 +1905,19 @@
   --type-reading-size: 0.9375rem;  /* 15 */
   --type-reading-leading: 1.5rem;  /* 24 */
   --type-reading-tracking: -0.005em;
-  --type-body-size: 0.9375rem;     /* 15 */
-  --type-body-leading: 1.375rem;  /* 22 */
+  --type-body-size: 0.875rem;      /* 14 */
+  --type-body-leading: 1.25rem;  /* 20 */
   --type-body-tracking: -0.005em;
-  --type-small-size: 0.875rem;     /* 14 */
-  --type-small-leading: 1.25rem;  /* 20 */
+  --type-small-size: 0.8125rem;    /* 13 */
+  --type-small-leading: 1.125rem;  /* 18 */
   --type-small-tracking: -0.005em;
   --type-figure-size: 1.75rem;     /* 28 */
   --type-figure-leading: 1.1;
   --type-figure-tracking: -0.03em;
   --type-figure-weight: var(--weight-label);
-  /* The large figure (v1.22, Flat is the studies): a figure that is the whole object on its own card (a price,
-     a subscriber count, a sign-in code's cells) stands at 48px at the label weight. Still one figure per object. */
-  --type-figure-lg-size: 3rem;     /* 48 */
+  /* The large figure (v1.24): a figure that is the whole object on its own card (a balance, a price, a sign-in
+     code's cells) stands at 40px at the label weight. Still one figure per object. */
+  --type-figure-lg-size: 2.5rem;   /* 40 */
   /* A press shrinks what was pressed, as the studies' do (v1.22): 0.96 on the instant tier, where every other world
      keeps 0.98. Reduced motion sets it to 1. */
   --press-scale: 0.96;
@@ -1944,22 +1968,19 @@
   --data-seq-4: var(--flat-mono-seq-4);
 }
 
-/* Blue 4 and pink on a Flat element: restated after Flat, so on <html> with both attributes the accent still wins
-   (Flat's own ink would otherwise beat them on order). */
-:root[data-material="flat"][data-accent="blue"],
-[data-material="flat"][data-accent="blue"] {
-  --accent: var(--accent-blue);
-  --accent-fg: var(--accent-blue-fg);
-  --accent-hover: var(--accent-blue-hover);
-  --accent-text: var(--accent-blue-text);
-  --accent-tint: var(--accent-blue-tint);
-  --focus: var(--focus-blue);
-  --light: radial-gradient(120% 70% at 50% -10%,
-           color-mix(in oklab, var(--accent-blue) var(--light-strength), transparent) 0%,
-           transparent 65%);
-  --glow: 0 0 0 1px color-mix(in oklab, var(--accent-blue) 55%, transparent),
-          0 0 24px color-mix(in oklab, var(--accent-blue) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-blue);
+/* Monochrome and pink on a Flat element: restated after Flat, so on <html> with both attributes the accent still wins
+   (Flat's own Blue 4 would otherwise beat them on order). Monochrome is the old Flat: the ink as the one fill. */
+:root[data-material="flat"][data-accent="mono"],
+[data-material="flat"][data-accent="mono"] {
+  --accent: var(--fg);
+  --accent-hover: color-mix(in oklab, var(--fg), var(--canvas) 18%);
+  --accent-fg: var(--canvas);
+  --accent-text: var(--fg);
+  --accent-tint: color-mix(in oklab, var(--fg) 7%, var(--canvas));
+  --focus: var(--fg);
+  --light: none;
+  --glow: var(--block-lift);
+  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--fg);
 }
 
 :root[data-material="flat"][data-accent="pink"],
@@ -2989,6 +3010,16 @@
     --cut: var(--surface-3);
     --slot: var(--surface-3);
     --block-hover: color-mix(in oklab, var(--surface-3), var(--fg) 2.5%);
+  }
+
+  /* Paper lifts (v1.24, New Flat): a card in the flow casts the first soft lift, with no ring, so the shadow is its
+     edge. A card set inside paper stays flat, so depth never stacks. */
+  [data-material="flat"] :is(.matter-raised, .matter-paper),
+  :is(.matter-raised, .matter-paper)[data-material="flat"] {
+    box-shadow: var(--flat-lift-1);
+  }
+  [data-material="flat"] :is(.matter-raised, .matter-paper) :is(.matter-raised, .matter-paper) {
+    box-shadow: inset 0 0 0 0 transparent;
   }
 
   /* The ink card under Flat (v1.17, call 4): at most one per view, the ink as a rounded square holding one live thing.

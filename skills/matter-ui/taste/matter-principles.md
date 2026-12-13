@@ -4,7 +4,7 @@ Design judgment in two layers: a shared floor every world keeps, and each world'
 
 ## Shared floor
 
-1. **One object per world.** Build strictly from that world's materials, copy, and proportions; never import another world's metaphors or second frames.
+1. **Worlds own materials, interactions are shared.** Build strictly from that world's materials, copy, and proportions; never import another world's metaphors or second frames. An interaction (a dial, a ruler, a throw, a drag) belongs to every world and is drawn in the world's own materials.
 2. **A hand always wins (R4).** Any drag/press follows 1:1 and cancels ambient demos permanently. Reduced motion resolves at rest immediately.
 3. **Subtraction (R6, R7).** One accent fill per view; remove redundant badges, repeated labels, or extra boxes.
 4. **Say states in words (R5).** Labels and statuses use clear sentence-case words paired with accessible hidden qualifiers when tone matters (`", good news"`, `", bad news"`).
@@ -26,11 +26,16 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 - **Type & accent:** Helvetica Neue via `--font-sans`, Blue 4 accent (`--accent`), sizes capped at 18px h1.
 - **Motion:** Weighted responsive settle (`bounce: 0`), subtle 0.5px press sink, zero gratuitous travel.
 
-### Flat (editorial, marketing, small sites)
-- **Material & depth:** Neutral `--flat-ground` canvas/well with flat white/black `--flat-paper` cards (zero shadows or borders on in-flow surfaces; `.matter-paper`), pill controls, grey `--surface-3` selected bubbles inside paper, outline-only unchecked controls, and `--shadow-float` reserved strictly for overlays. Zero status dots, hardware metaphors, or divider rules. Strictly borderless: a result groups in one borderless `--surface-3` well, and the answer row takes a `--surface-3` tint (R13).
-- **Type & accent:** Geist (`15px` reading body, `34px` weight-600 h1), monochrome ink accent (`--fg`), up to one large 600-weight figure per object (`28px` grouped, `44px` standalone `text-figure-lg`).
-- **Motion:** Playful expressive bounce (`0.28`) for arrivals/rolling digit tickers from the interaction origin; `0` bounce on exits and small moves; `0.96` press scale.
-- **Voice:** Small site, newsletter, subscriber, post/issue stories (`"Subscribers"`, `"Up 64 on last week"`).
+### Flat (universal: agents, shopping, phone apps, sign-up, sites)
+- **What it is:** The calm, Apple-like world for any product. Expressive but quiet, simple, high contrast, and color only where it serves. It is the world a team picks when it has no reason to pick another.
+- **Material & depth:** A light grey `--flat-ground` with white `--flat-paper` (lifted grey in dark). Paper in the flow lifts on `--flat-lift-1`, a soft shadow from above with no ring, so the shadow is its edge; what a hand holds (a switch knob, a dragged card) lifts `2`; what floats (a popover, a sheet, a bar) lifts `3` and may be frosted `--flat-material`. In-flow controls cast nothing and nothing sinks. Depth never stacks: paper inside paper stays flat. Hairlines (`--line`) separate rows in a grouped list and nothing else. A part needs no card when it already sits in one, and an inverse ink surface (`.matter-ink`) may hold one live thing. Pictures are content: a cover, a product shot or album art is a real image, not a grey box.
+- **Color:** One pop per view, Blue 4 (`--accent`), on the primary action or the main switch (R6); `data-accent="mono"` gives the old ink-only Flat. Status takes its color (`--success`, `--warning`, `--danger`) only with its word, and a small dot may sit beside that word (R5). The data hues carry data (R7).
+- **Type:** Geist at product scale: 14px body, 13px secondary, 12px the floor (labels only), 16px section titles, a 28px large title at 600. Body ink reaches 7:1 and muted words 4.5:1. One figure per object stands up (28px in a card, 40px `text-figure-lg` on its own card), and only when it is the answer.
+- **Shape:** Shapes fit the hand: pill buttons and segmented controls, a round switch, 16px cards, a field or a key the size a thumb wants. Concentric corners.
+- **Instruments:** A dial, a ruler, a meter or a fader is drawn flat in Flat's materials (paper, ink, the pop), never as hardware (R11, shared floor 1).
+- **Motion:** Playful expressive bounce (`0.28`) for arrivals from the interaction origin; `0` bounce on exits and small moves; `0.96` press scale.
+- **Voice:** The product's own: an agent's run, a cart, a setting, a sign-in code, a balance. Real nouns and units, sentence case.
+- **Home:** Flat's gallery shelves its parts as Interfaces (real product slices) and Studies (single expressive parts).
 
 ### Device (agents, terminals, hardware tools)
 - **Order of parts:** Machined aluminium `plate` (`--plate-face`, `--canvas`), recessed dark `well` (`--tray`/`--tray-shade`), tactile `key` on a 2px `--key-lift` skirt (`--press-depth` sink; `--fg` ink key for primary confirm, never orange), black smoked `lcd` glass (`--field`, `--field-ink`, `--lcd` sheen, `--chip`), round `cap`/`collar`, `bezel`, and tiny recessed `light` lamps (`data-part="light"`). Always tag structural sub-elements with valid `data-part` kinds (`frame`, `plate`, `well`, `slot`, `collar`, `key`, `cap`, `lcd`, `chip`, `bezel`, `glass`, `window`, `light`, `lettering`, `screen`, `matrix`, `reel`, `tape`, `face`) and the component root with `data-body="device"`.

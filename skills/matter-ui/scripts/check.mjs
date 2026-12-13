@@ -39,9 +39,10 @@
  *               zeroes every --dur-*, --stagger and --travel; transitions use the tier tokens and
  *               animate only transform, opacity and color fades; no layout properties and no `all`.
  * 10. Frontmatter: SKILL.md name and description follow the skill rules.
- * 11. Flat:    data-material="flat" (proposals/flat.md). Every --flat-* neutral is its stone twin at chroma 0 and the
+ * 11. Flat:    data-material="flat" (New Flat, v1.24). Every --flat-* neutral is its stone twin at chroma 0 and the
  *               same OKLCH lightness, in both themes; the flat block maps every neutral onto its mirror and comes
- *               after monochrome; nothing in it casts, blurs, sinks or is "none"; it restates the focus ring and the
+ *               after monochrome; no in-flow control casts, blurs, sinks or is "none", while paper and what floats
+ *               lift on --flat-lift-1 to 3, each layer straight down, and glass is --flat-material; it restates the focus ring and the
  *               data tints. Check 5 runs every pair again under Flat. The ink card (.matter-ink, v1.17) casts nothing, and
  *               its words reach 4.5:1 and its first data hue's mark and dot 3:1 on its face, in both themes. Flat's ramp
  *               (--flat-data-seq-1 to 4, v1.18; a sunset since v1.20) steps away from the ground, and steps two to four reach 3:1 on it and
@@ -63,11 +64,11 @@
  *               data tints, and sets the system face; Blue 4, pink and monochrome are restated after it; it zeroes every
  *               tier. Check 5 runs every pair again under Plain.
  * 13. Worlds:  each world's own accent and face (proposals/worlds.md, decision 14). With no attribute Press is Blue 4 in
- *               Helvetica Neue, Flat the ink in Geist and Device orange in Geist Mono: Press's face is on every theme
- *               root, the flat block restates monochrome's, and each face reads --font-choice first, so a chosen face
+ *               Helvetica Neue, Flat Blue 4 in Geist (v1.24) and Device orange in Geist Mono: Press's face is on every theme
+ *               root, the flat block restates Blue 4's, and each face reads --font-choice first, so a chosen face
  *               wins, and nothing in matter declares it. data-accent="blue" asks for Blue 4 anywhere: its block, and
  *               Blue 4 and pink restated after Flat as after Device, match their own blocks. An element that sets a
- *               theme or a material sets the family again (tailwind.css). Check 5 runs every Flat pair with the ink as
+ *               theme or a material sets the family again (tailwind.css). Check 5 runs every Flat pair with Blue 4 as
  *               the accent, and every Blue 4 pair in every world. Device's fill is one orange (v1.13): the light body's
  *               fill, hover and words are the screens', and that fill's 3:1 against the light page is not asked.
  *               Rack is yellow in Inter, Heat amber in Saira.
@@ -187,8 +188,13 @@ const fromLab = ([L, a, bb]) => {
   const lin = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
   return "#" + lin.map((c) => Math.min(1, Math.max(0, c))).map((c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)).map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join("");
 };
-/* Monochrome's tones (the ink as the accent), mixed in OKLab as tokens.css's color-mix does. Flat's own accent. */
+/* Monochrome's tones (the ink as the accent), mixed in OKLab as tokens.css's color-mix does. Blue 4's are its own tokens. */
 const mixHex = (a, b, t) => { const [A, B] = [toLab(a), toLab(b)]; return fromLab(A.map((v, i) => v * (1 - t) + B[i] * t)); };
+const blueAccent = (out) => {
+  for (const n of ["--accent", "--accent-hover", "--accent-fg", "--accent-text", "--accent-tint"]) out.set(n, out.get(n.replace("--accent", "--accent-blue")));
+  out.set("--focus", out.get("--focus-blue"));
+  return out;
+};
 const inkAccent = (out) => {
   const fg = out.get("--fg"), canvas = out.get("--canvas");
   out.set("--accent", fg);
@@ -219,7 +225,7 @@ const flatOf = (theme, map) => {
   out.set("--block", out.get("--surface-1"));
   out.set("--cut", out.get("--surface-1"));
   out.set("--tray", out.get("--canvas"));
-  return inkAccent(out); // Flat's own accent is the ink (decision 14); Blue 4 and pink run as --accent-blue and --accent-pink
+  return blueAccent(out); // Flat's own accent is Blue 4, the pop (v1.24); the ink and pink run as monochrome and --accent-pink
 };
 // Device maps each token onto its --device-* twin (proposals/device.md), the hues included.
 const deviceOf = (map) => {
@@ -794,6 +800,22 @@ else {
       if (x || y || blur) flatFails.push(`flat: ${k} layer "${layer}" casts or blurs (only an empty shadow or a ring)`);
     }
   }
+  /* Flat's depth (v1.24): three lifts and a frosted material in each theme; every lift layer falls straight down from
+     the top light, with no sideways offset and no ring, and the float and glass tokens read them. */
+  for (const [theme, raw] of [["light", rawLight], ["dark", rawDark]]) {
+    for (const i of [1, 2, 3]) {
+      const v = raw.get(`--flat-lift-${i}`);
+      if (!v) { flatFails.push(`${theme}: --flat-lift-${i} is missing`); continue; }
+      for (const layer of splitLayers(v)) {
+        if (/\binset\b/.test(layer)) { flatFails.push(`${theme}: --flat-lift-${i} layer "${layer}" is inset (a lift casts)`); continue; }
+        const [x = 0, y = 0, blur = 0] = layer.replace(/rgba?\([^)]*\)/g, "").trim().split(/\s+/).map(parseFloat);
+        if (x !== 0 || y <= 0 || blur <= 0) flatFails.push(`${theme}: --flat-lift-${i} layer "${layer}" does not fall straight down (x 0, y and blur above 0)`);
+      }
+    }
+    if (!raw.get("--flat-material")) flatFails.push(`${theme}: --flat-material is missing`);
+  }
+  if (flat.get("--shadow-float") !== "var(--flat-lift-3)") flatFails.push(`flat: --shadow-float is ${flat.get("--shadow-float") ?? "unset"}, not var(--flat-lift-3)`);
+  if (flat.get("--glass-bg") !== "var(--flat-material)") flatFails.push(`flat: --glass-bg is ${flat.get("--glass-bg") ?? "unset"}, not var(--flat-material)`);
   if (flat.get("--press-depth") !== "0px") flatFails.push(`flat: --press-depth is ${flat.get("--press-depth") ?? "unset"}, must be 0px (nothing sinks)`);
   const ring = flat.get("--focus-ring") || "";
   if (!/var\(--focus\)/.test(ring) || /#|rgb/.test(ring)) flatFails.push(`flat: --focus-ring must restate the ring with var(--focus), never a literal (is "${ring}")`);
@@ -1007,15 +1029,16 @@ console.log("Worlds (each world's own accent and face)");
   const fontSans = [...strip(css).matchAll(/--font-sans\s*:/g)].length;
   if (fontSans !== 6) worldFails.push(`tokens.css declares --font-sans ${fontSans} times; only Press's theme roots, Flat, Device, Plain, Rack and Heat set a face`);
   if (/--font-choice\s*:/.test(strip(css))) worldFails.push("tokens.css declares --font-choice; it is the project's or the reader's, so matter never sets it");
-  const mono = blockOf(':root[data-accent="mono"], [data-accent="mono"]'), flat = blockOf(':root[data-material="flat"], [data-material="flat"]');
-  for (const [k, v] of mono) if (k !== "--focus-ring" && flat.get(k) !== v) worldFails.push(`flat: ${k} is ${flat.get(k) ?? "unset"}, not ${v} as monochrome's block (Flat's own accent is the ink)`);
+  const blue = blockOf(':root[data-accent="blue"], [data-accent="blue"]'), flat = blockOf(':root[data-material="flat"], [data-material="flat"]');
+  for (const k of ["--accent", "--accent-fg", "--accent-hover", "--accent-text", "--accent-tint", "--focus"])
+    if (flat.get(k) !== blue.get(k)) worldFails.push(`flat: ${k} is ${flat.get(k) ?? "unset"}, not ${blue.get(k)} as Blue 4's block (Flat's own accent is the pop, v1.24)`);
   const flatAt = css.search(/:root\[data-material="flat"\],\s*\[data-material="flat"\]\s*\{/);
-  for (const accent of ["blue", "pink"]) {
+  for (const accent of ["mono", "pink"]) {
     const own = blockOf(`:root[data-accent="${accent}"], [data-accent="${accent}"]`);
     if (!own.size) { worldFails.push(`tokens.css has no :root[data-accent="${accent}"], [data-accent="${accent}"] block`); continue; }
     const re = new RegExp(`:root\\[data-material="flat"\\]\\[data-accent="${accent}"\\],\\s*\\[data-material="flat"\\]\\[data-accent="${accent}"\\]\\s*\\{`);
     const at = css.search(re);
-    if (at < 0 || at < flatAt) { worldFails.push(`${accent} is not restated on Flat after the flat block, so Flat's ink would beat it on <html>`); continue; }
+    if (at < 0 || at < flatAt) { worldFails.push(`${accent} is not restated on Flat after the flat block, so Flat's Blue 4 would beat it on <html>`); continue; }
     const restated = decls(block(re));
     for (const [k, v] of own) if (restated.get(k) !== v) worldFails.push(`flat ${accent}: ${k} is ${restated.get(k) ?? "missing"}, not ${v} as ${accent}'s own block`);
   }
@@ -1029,7 +1052,7 @@ console.log("Worlds (each world's own accent and face)");
     worldFails.push("tailwind.css: [data-theme], [data-material] must set font-family: var(--font-sans), so a nested world takes its face");
   for (const n of ["accent", "accent-hover", "accent-fg"])
     if (rawLight.get(`--device-${n}`) !== rawLight.get(`--device-screen-${n}`)) worldFails.push(`device light: --device-${n} is ${rawLight.get(`--device-${n}`)}, not the screens' ${rawLight.get(`--device-screen-${n}`)} (one orange, v1.13)`);
-  worldFails.length ? worldFails.forEach(fail) : ok("Press is Blue 4 in Helvetica Neue, Flat the ink in Geist, Device orange in Geist + Geist Mono glass, Rack yellow in Inter, Heat amber in Saira; Blue 4 and pink restated after Flat, a chosen face wins");
+  worldFails.length ? worldFails.forEach(fail) : ok("Press is Blue 4 in Helvetica Neue, Flat Blue 4 in Geist, Device orange in Geist + Geist Mono glass, Rack yellow in Inter, Heat amber in Saira; monochrome and pink restated after Flat, a chosen face wins");
 }
 
 // 15. Rack ----------------------------------------------------------------

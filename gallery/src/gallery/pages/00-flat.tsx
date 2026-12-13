@@ -4,11 +4,11 @@ import type { PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "flat",
   title: "Flat",
-  lede: "Grey is the ground. Nothing casts.",
+  lede: "Calm, clear, for anything.",
   order: 0.2,
   group: "Worlds",
   world: "flat",
-  summary: "Sites, portfolios and reading, and what the gallery opens in. Things come from where you touched them: a set deals out of what opened it and gathers back.",
+  summary: "Any product, from an agent to a shop to a phone app, and what the gallery opens in. White paper lifts on a soft shadow, Blue 4 marks the one thing to do, and things come from where you touched them.",
   tiers: [],
 };
 
