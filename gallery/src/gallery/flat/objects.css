@@ -1,6 +1,6 @@
 /* Each study is one surface. Buttons take their light from the same edge. */
 .study-panel {
-  --radius-surface: var(--flat-study-radius);
+  --radius-surface: var(--flat-panel-radius);
   --radius-control: 999px;
   width: 100%;
   max-width: 26rem;
@@ -14,7 +14,7 @@
   letter-spacing: -.018em;
   container-type: inline-size;
 
-  h3 { font-size: 1.32rem; line-height: 1.22; letter-spacing: -.038em; font-weight: 600; }
+  h3 { font-size: var(--flat-decision-size); line-height: 1.22; letter-spacing: -.038em; font-weight: 600; }
   strong { font-weight: 600; }
   p { color: var(--fg-muted); font-size: 15px; line-height: 1.45; margin-top: 8px; }
   small { font-size: 14px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
@@ -23,14 +23,14 @@
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
   .study-line, .study-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .study-actions { margin-top: 20px; }
-  .study-actions :is(button,select), .formats [aria-pressed=true] {
-    background: var(--flat-study-light), var(--surface-1);
-    box-shadow: var(--flat-study-lift);
+  .study-actions :is(button,select) {
+    background: var(--flat-button-light), var(--surface-1);
+    box-shadow: var(--flat-button-lift);
     transition: transform var(--dur-instant) var(--ease-matter);
     @media (hover: hover) { &:enabled:hover { background-color: var(--surface-3); } }
-    &:enabled:active { transform: scale(var(--press-scale)); box-shadow: var(--flat-study-press); }
-    &.blue { background: var(--flat-study-light), var(--flat-study-selection); color: white; }
-    &.ink { background: var(--flat-study-light), var(--fg); color: var(--surface-1); }
+    &:enabled:active { transform: scale(var(--press-scale)); box-shadow: var(--flat-button-press); }
+    &.blue { background: var(--flat-button-light), var(--flat-action); color: white; }
+    &.ink { background: var(--flat-button-light), var(--fg); color: var(--surface-1); }
   }
   .study-actions button, .scope {
     display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -76,7 +76,7 @@
     .route { position: relative; margin: -26px 20px 0; flex: 1; border-top: 3px dotted var(--line); }
     span {
       position: absolute; left: 0; top: -18px; padding: 7px; border-radius: 11px;
-      color: var(--study-blue); background: var(--surface-1); box-shadow: var(--flat-study-lift);
+      color: var(--study-blue); background: var(--surface-1); box-shadow: var(--flat-button-lift);
       transform: translateX(-50%);
       &[data-sent=true] { left: 100%; }
     }
@@ -114,7 +114,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .study-panel .gauge path { transition: stroke 260ms ease var(--tick-delay); }
-  .study-panel .route span { transition: left 850ms var(--ease-matter); }
+  .study-panel .route span { transition: left var(--dur-responsive) var(--ease-responsive); }
   .flower[data-running=true] { animation: study-turn 4s linear infinite; }
   .flower[data-running=true] rect { animation: study-breathe 1.5s ease-in-out infinite alternate; }
 }
@@ -136,11 +136,11 @@
   .scene-nav {
     display: flex; gap: 8px;
     button { display: grid; place-items: center; width: 38px; height: 38px; background: var(--surface-3); }
-    button:active { transform: scale(.94); }
+    button:enabled:active { transform: scale(var(--press-scale)); }
     @media (hover: hover) { button:hover { color: var(--study-blue); } }
   }
   &.parallel .study-line strong { color: var(--study-blue); font-variant-numeric: tabular-nums; }
-  &.parallel .worker + .worker { border-top: 1px solid var(--flat-study-edge); }
+  &.parallel .worker + .worker { border-top: 1px solid var(--flat-edge); }
   .permission-art svg { transform: rotate(-7deg); filter: drop-shadow(0 4px 4px var(--flat-study-icon-shadow)); }
   .permission-art img { transform: rotate(7deg); filter: drop-shadow(0 5px 5px var(--flat-study-folder-shadow)); }
   .permission-art { margin: 14px auto 28px; }
@@ -159,7 +159,7 @@
     label:nth-child(6) { color: var(--flat-study-note-6); }
     label:nth-child(7) { color: var(--flat-study-note-7); }
     label:nth-child(8) { color: var(--flat-study-note-8); }
-    span { width: 100%; background: var(--flat-study-light),currentColor; border-radius: inherit; }
+    span { width: 100%; background: var(--flat-button-light),currentColor; border-radius: inherit; }
     input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ns-resize; writing-mode: vertical-lr; direction: rtl; }
     label:has(:focus-visible), label[data-playing=true] { outline: 2px solid var(--fg); outline-offset: 2px; }
     @media (prefers-reduced-motion: no-preference) {

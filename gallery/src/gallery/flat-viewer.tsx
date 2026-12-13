@@ -5,7 +5,7 @@
  * - The bar: Close, a paper circle on the left; the component's name centred; Previous and Next, paper circles on the
  *   right. Under the component, its line (the lede, in Flat's words) and a link to its page.
  * - The component is the page's tile (PreviewContext "tile"), live and in the hand, at the size its page draws it.
- * - Open is the view's one expressive moment: the sheet grows out of the tile it came from, from 0.9 (R4, Flat: things
+ * - Open is the view's one expressive moment: the sheet grows out of the tile it came from, from 0.98 in Flat (R4, Flat: things
  *   come from where you touched them). Stepping swaps the component in place, and closing goes at once. Under reduced
  *   motion it appears at once.
  * - Esc and Close put it away, and focus goes back to what opened it. Radix Dialog is the accessibility layer.
@@ -86,18 +86,22 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
   const title = useRef<HTMLHeadingElement>(null);
   const step = (by: number) => setAt((i) => (i + by + pages.length) % pages.length);
 
-  /* The sheet grows out of the tile, from 0.9, on the expressive spring. Reduced motion zeroes the duration. */
+  /* The sheet grows out of the tile, using a small, non-bouncing move in Flat. */
   useLayoutEffect(() => {
     const el = sheet.current;
     if (!el) return;
+    const flat = world === "flat";
+    const duration = parseFloat(token(flat ? "--dur-responsive" : "--dur-expressive"));
+    if (!duration) return;
     const from = tile.getBoundingClientRect();
     const to = el.getBoundingClientRect();
     const origin = `${from.left + from.width / 2 - to.left}px ${from.top + from.height / 2 - to.top}px`;
-    el.animate([{ transform: "scale(0.9)", opacity: 0, transformOrigin: origin }, { transform: "none", opacity: 1, transformOrigin: origin }], {
-      duration: parseFloat(token("--dur-expressive")) || 0,
-      easing: token("--ease-expressive") || "linear",
+    const animation = el.animate([{ transform: flat ? "scale(0.98)" : "scale(0.9)", opacity: 0, transformOrigin: origin }, { transform: "none", opacity: 1, transformOrigin: origin }], {
+      duration,
+      easing: token(flat ? "--ease-responsive" : "--ease-expressive") || "linear",
     });
-  }, [tile]);
+    return () => animation.cancel();
+  }, [tile, world]);
 
   const line = "study" in page ? page.lede : lineIn(page, "lede", world);
   const device = world === "device";

@@ -21,15 +21,15 @@
 
 @media (forced-colors: none) {
   [data-flat-study] .matter-paper {
-    box-shadow: var(--flat-study-shadow);
+    box-shadow: var(--flat-panel-lift);
   }
 
   /* Reserve the highlight for pressable faces. A button's own fill still
      communicates selection, hover, disabled and destructive states. */
   [data-flat-study] button:is(.bg-fg, .bg-block, .bg-accent):enabled:not([aria-disabled="true"], [data-loading], [data-iso]) {
-    background-image: var(--flat-study-light);
-    box-shadow: var(--flat-study-lift);
-    &:active { box-shadow: var(--flat-study-press); }
+    background-image: var(--flat-button-light);
+    box-shadow: var(--flat-button-lift);
+    &:active { box-shadow: var(--flat-button-press); }
   }
 
   [data-flat-study="audio-player"] {
@@ -54,19 +54,19 @@
     }
     /* The slider clips its fill to the full 28px hit area. End it inside the 20px thumb. */
     > .bg-fg { inset: 11px 8px; background: var(--study-blue); }
-    .bg-surface-1 { background: var(--flat-study-thumb); box-shadow: var(--flat-study-lift); }
+    .bg-surface-1 { background: var(--flat-study-thumb); box-shadow: var(--flat-button-lift); }
   }
 
   [data-flat-study="calendar"] [data-iso][aria-pressed="true"],
   [data-flat-study="prompt-box"] button.bg-fg,
   [data-flat-study="checkpoint-rewind"] [data-rewind-line] > span {
-    background-color: var(--flat-study-selection);
+    background-color: var(--flat-action);
     color: white;
   }
 
   [data-flat-study="checkpoint-rewind"] [data-rewind-line] [role="slider"] {
-    box-shadow: var(--flat-study-lift);
-    background-image: var(--flat-study-light);
+    box-shadow: var(--flat-button-lift);
+    background-image: var(--flat-button-light);
   }
 
   [data-flat-study="command-menu"] {
@@ -98,8 +98,8 @@
     [role="switch"][data-body="flat"] {
       background-color: var(--line-control);
       box-shadow: none;
-      > .bg-fg, > .bg-accent { background-color: var(--flat-study-selection); }
-      > [data-state] { background: var(--flat-study-thumb); box-shadow: var(--flat-study-lift); }
+      > .bg-fg, > .bg-accent { background-color: var(--flat-action); }
+      > [data-state] { background: var(--flat-study-thumb); box-shadow: var(--flat-button-lift); }
     }
 
     [role="progressbar"] > .bg-fg,
@@ -110,7 +110,7 @@
       background-color: var(--surface-3);
       --block: var(--surface-1);
       box-shadow: 0 0 0 3px var(--surface-3);
-      > span[aria-hidden] { overflow: clip; filter: drop-shadow(0 1px 2px var(--flat-study-edge)); }
+      > span[aria-hidden] { overflow: clip; filter: drop-shadow(0 1px 2px var(--flat-edge)); }
     }
   }
 
@@ -144,9 +144,9 @@
 .flat-toolbar {
   margin: 10px 0 34px;
   h1 { display: flex; align-items: center; gap: 14px; font-size: 40px; font-weight: 650; letter-spacing: -.06em; line-height: 1.15; }
-  > a { padding: 0 18px 0 16px; border-radius: 99px; background: var(--flat-study-paper); box-shadow: var(--flat-study-lift); }
+  > a { padding: 0 18px 0 16px; border-radius: 99px; background: var(--flat-study-paper); box-shadow: var(--flat-button-lift); }
   button, a { cursor: pointer; border: 1px solid transparent; -webkit-tap-highlight-color: transparent; }
-  button:active, a:active { transform: scale(.97); }
+  button:enabled:active, a:active { transform: scale(var(--press-scale)); }
 }
 .flat-mark {
   display: grid;
@@ -163,7 +163,7 @@
   background: var(--flat-study-filters);
   border-radius: 99px;
   button { flex: 1; min-width: 90px; height: 36px; border-radius: inherit; color: var(--flat-study-muted); }
-  [aria-pressed=true] { color: var(--fg); background: var(--flat-study-selected); box-shadow: var(--flat-study-lift); }
+  [aria-pressed=true] { color: var(--fg); }
 }
 .flat-spaces { justify-content: center; column-gap: 32px; border-top: 1px solid var(--line); padding-top: 24px; margin-top: 20px; }
 @media (hover: hover) {
@@ -180,4 +180,28 @@
 @container (width >= 704px) {
   .flat-toolbar { display: grid; grid-template-columns: 1fr auto 1fr; }
   .flat-toolbar > a { justify-self: end; }
+}
+
+/* Equal thirds keep the label hit areas stationary as the selection moves. */
+.flat-filters, .study-panel .formats {
+  position: relative;
+  button { position: relative; }
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 4px;
+    inset-inline-start: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: inherit;
+    background: var(--flat-study-selected);
+    box-shadow: var(--flat-button-lift);
+    transition: transform var(--dur-responsive) var(--ease-responsive);
+  }
+  &:has(button:nth-child(2)[aria-pressed=true])::before { transform: translateX(var(--step, 100%)); }
+  &:has(button:nth-child(3)[aria-pressed=true])::before { transform: translateX(calc(2 * var(--step, 100%))); }
+  &:dir(rtl) { --step: -100%; }
+  @media (forced-colors: active) {
+    &::before { display: none; }
+    [aria-pressed=true] { border-color: Highlight; }
+  }
 }

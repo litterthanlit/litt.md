@@ -34,7 +34,7 @@
  *   16px, like every button icon. The icon prop is still the documented way.
  * - Fun mode (motion/fun.tsx, a trial, off unless a <FunMode> is on): the press goes deeper (1px) and the sink moves on fun mode's press spring, as a CSS linear() easing, so the release springs back with a little life. Only the
  *   sink's timing changes; fills keep the instant tier. Still CSS, no script per press. Reduced motion turns it off.
- * - Flat (proposals/flat-pill.md): the secondary is a grey pill with no cast (the tokens), icon-only is a grey circle,
+ * - Flat: primary uses blue by default. Primary and secondary share a shallow top light,
  *   a ghost is words alone, and a disabled button is a grey fill with --fg-disabled words and no hairline.
  * - Corners: rounded-control (4px in Matter UI v0.5). Icon-only buttons are
  *   round (pill) and need an aria-label.
