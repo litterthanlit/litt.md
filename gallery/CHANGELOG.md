@@ -4,6 +4,14 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-22 · Flat: three things to touch
+
+Flat gains three parts you want to put a finger on: a ruler you fling, a waveform you scrub and a stack of cards you throw. Each is Flat's alone and changes nothing elsewhere.
+
+- **added** `fling-ruler`, `flat-fling-ruler`: FlingRuler, a Flat ruler of ticks and numbers under a fixed needle that you drag and fling. It coasts and lands on a whole unit, gives like a rubber band past either end, and reads the number as one large light figure above it. Needs `data-material="flat"` on `<html>`.
+- **added** `scrub-wave`, `flat-scrub-wave`: ScrubWave, a Flat waveform drawn from a seed that you drag or tap to scrub, with a Play button that runs a tiny built-in Web Audio tone sequence and the time as one figure. Scrubbing while playing seeks. Needs `data-material="flat"` on `<html>`.
+- **added** `card-toss`, `flat-card-toss`: CardToss, a Flat stack of inline photo cards you throw off the top with a flick: it tilts with the drag, the next card rises, a short pull springs back, Undo brings the last one back and Shuffle again deals them anew. Needs `data-material="flat"` on `<html>`.
+
 ## 2026-12-18.2 · Matter UI
 
 This release changes the registry namespace, install paths and style names across all six worlds. Upgrade related items together. Browser preferences saved under the previous namespace start fresh.
