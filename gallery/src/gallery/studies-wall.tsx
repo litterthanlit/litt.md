@@ -1,8 +1,8 @@
 /**
  * A world's curated wall (adapted from Flat's studies wall): draws a world's curated set (`shelvesOf(material)[0]`,
- * which is `SET[material]`) in the 3-column grid (columns of at least 340px that fill the row, 24px across and 40px
- * down, centred at up to 1240px). Each tile wears that world's own material, carries its name and one-line lede in that
- * world's words, and opens large in the focus viewer (flat-viewer.tsx) with Previous, Next and Open page.
+ * which is `SET[material]`) in the 3-column grid (columns of at least 340px that fill the row, 16px apart, centred at
+ * up to 1240px). Each tile is the component alone in a box of that world's material, its name kept for the keyboard and
+ * a screen reader, and opens large in the focus viewer (flat-viewer.tsx) with Previous, Next and Open page.
  *
  * All six worlds currently land on this wall while the players stay hidden in play-object/.
  * The landing page (/) also draws Flat's wall above the six worlds.
@@ -20,9 +20,6 @@ const setOf = (material: Material) => shelvesOf(material)[0]?.pages ?? [];
 /** A world's curated set as a 3-column wall of live tiles opening in the focus viewer. */
 export function WorldWall({ material, heading = "h2" }: { material: Material; heading?: "h2" | "h3" }) {
   const all = setOf(material);
-  /* Flat's wall is bare, after bencho.dev: each component alone in its grey box on the white page, nothing under it,
-     so the boxes sit close. */
-  const bare = material === "flat";
   const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
   const world = materialOf(material);
   return (
@@ -32,7 +29,8 @@ export function WorldWall({ material, heading = "h2" }: { material: Material; he
           aria-label={material === "flat" ? "Studies" : `${world.name} set`}
           className={
             "mx-auto grid w-full max-w-310 min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] " +
-            (bare ? "gap-3 sm:gap-4" : "gap-x-6 gap-y-10")
+            /* Bare, after bencho.dev: each component alone in its box, nothing under it, so the boxes sit close. */
+            "gap-3 sm:gap-4"
           }
         >
           {all.map((p, i) => (
@@ -42,7 +40,7 @@ export function WorldWall({ material, heading = "h2" }: { material: Material; he
                 href={hrefOf(p)}
                 heading={heading}
                 layout="wall"
-                bare={bare}
+                bare
                 onOpen={(tile, button) => openViewer({ pages: all, at: i, hrefOf, tile, returnTo: button ?? tile })}
               />
             </li>

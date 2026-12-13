@@ -109,7 +109,8 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   heading?: "h2" | "h3";
   /** "wall" uses the compact 3-column stage + title & lede layout (default under Flat, and used on every world's home wall). */
   layout?: "default" | "wall";
-  /** The wall tile as the component alone in its box, after bencho.dev: no name or line under it. The name stays a
+  /** The wall tile as the component alone in its box, after bencho.dev: no name or line under it (the name and lede
+   * live on the component's own page). The name stays a
    * heading and a link for a screen reader and the keyboard, and shows as a small label only while the link has focus. */
   bare?: boolean;
 }) {
@@ -166,30 +167,38 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           onFocus={(e) => !e.target.closest("[data-tile-foot]") && wake()}
           onClick={onOpen && ((e) => (e.target as HTMLElement).hasAttribute("data-open-zone") && ref.current && onOpen(ref.current, button.current))}
           data-open-zone={zone}
-          className={"group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center " + DEVICE_PLATE}
+          className={"group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center " + (bare ? "relative " : "") + DEVICE_PLATE}
         >
           <div
             inert={!settled}
             data-open-zone={zone}
-            className="@container col-span-2 flex h-70 min-w-0 items-center justify-center overflow-hidden p-4 max-[720px]:h-65"
+            className={
+              "@container col-span-2 flex min-w-0 items-center justify-center overflow-hidden p-4 " +
+              (bare ? "h-90 max-[720px]:h-75" : "h-70 max-[720px]:h-65")
+            }
           >
             {content}
           </div>
-          <Heading data-tile-foot className="flex min-w-0 items-baseline gap-2.5 px-4 pb-3 text-small font-normal">
+          <Heading
+            data-tile-foot
+            className={bare ? "absolute bottom-3 left-3 flex text-small font-normal" : "flex min-w-0 items-baseline gap-2.5 px-4 pb-3 text-small font-normal"}
+          >
             <a
               href={href}
               onClick={onFollow && (() => ref.current && onFollow(ref.current))}
               className={
-                "litt-target relative shrink-0 rounded-control font-title whitespace-nowrap text-fg select-none [-webkit-tap-highlight-color:transparent] " +
+                (bare
+                  ? "sr-only rounded-control bg-surface-1 px-2 py-1 font-title text-fg focus-visible:not-sr-only "
+                  : "litt-target relative shrink-0 rounded-control font-title whitespace-nowrap text-fg select-none [-webkit-tap-highlight-color:transparent] ") +
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               }
             >
               {page.title}
             </a>
-            {line && <span className="min-w-0 truncate text-caption text-fg-muted">{line}</span>}
+            {line && !bare && <span className="min-w-0 truncate text-caption text-fg-muted">{line}</span>}
           </Heading>
           {onOpen && (
-            <div data-tile-foot className="flex pr-2 pb-2">
+            <div data-tile-foot className={bare ? "absolute top-2 right-2 flex" : "flex pr-2 pb-2"}>
               <Button
                 ref={button}
                 iconOnly
@@ -226,7 +235,9 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           data-open-zone={zone}
           className={
             (flat ? "flat-stage " : "") +
-            "@container col-span-2 flex min-w-0 items-center justify-center overflow-hidden rounded-surface bg-well p-4 " +
+            "@container col-span-2 flex min-w-0 items-center justify-center overflow-hidden rounded-surface p-4 " +
+            /* Bare, the box is Flat's grey ground in every world, on the home's white (black) page. */
+            (bare ? "bg-(--flat-ground) " : "bg-well ") +
             (bare ? "h-90 max-[720px]:h-75" : "h-70 max-[720px]:h-65")
           }
         >
