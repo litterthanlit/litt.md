@@ -1,7 +1,7 @@
 /**
  * A world's curated wall (adapted from Flat's studies wall): draws a world's curated set (`shelvesOf(material)[0]`,
  * which is `SET[material]`) in the 3-column grid (columns of at least 340px that fill the row, 16px apart, centred at
- * up to 1240px); Flat's is a full-width masonry of up to four columns. Each tile is the component alone in a box of that world's material, its name kept for the keyboard and
+ * up to 1240px); Flat's is a masonry of up to four columns, up to 1280px wide. Each tile is the component alone in a box of that world's material, its name kept for the keyboard and
  * a screen reader, and opens large in the focus viewer (flat-viewer.tsx) with Previous, Next and Open page.
  *
  * All six worlds currently land on this wall while the players stay hidden in play-object/.
@@ -17,8 +17,8 @@ import { WallTile } from "./wall-tile";
 
 const setOf = (material: Material) => shelvesOf(material)[0]?.pages ?? [];
 
-/** Flat's wall is a masonry: the full width of the page, each box as tall as its part. */
-export const BENTO_WIDE = "max-w-none";
+/** Flat's wall is a masonry as wide as the shell (1280px), each box as tall as its part. */
+export const BENTO_WIDE = "max-w-wide";
 
 /** A world's curated set as a 3-column wall of live tiles opening in the focus viewer. */
 export function WorldWall({ material, heading = "h2" }: { material: Material; heading?: "h2" | "h3" }) {
