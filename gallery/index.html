@@ -2,15 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<base href="/">
 <script>
-  /* Resolve relative assets (./assets/*, ./nick.jpg, ./plates/*) from the app root on nested clean paths (/flat/button)
+  /* Resolve relative assets (./assets/*, ./nick.jpg, ./plates/*) from the app root on nested clean paths (/depth/button)
      and from /systems/ when mounted under matterui.dev/systems/. */
   (function () {
     var p = location.pathname;
     var mounted = p.indexOf("/systems/") === 0 || (p === "/systems" && /(^|\.)matterui\.dev$/i.test(location.hostname));
-    var b = document.createElement("base");
-    b.href = mounted ? "/systems/" : "/";
-    document.head.appendChild(b);
+    if (mounted) document.querySelector("base").href = "/systems/";
   })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

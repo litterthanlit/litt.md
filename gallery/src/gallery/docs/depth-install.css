@@ -1,0 +1,95 @@
+.depth-doc-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  min-width: 0;
+  color: var(--flat-study-ink);
+
+  h2 {
+    margin: 0;
+    font-size: var(--flat-decision-size);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -.03em;
+    color: inherit;
+  }
+
+  .depth-guidance {
+    display: grid;
+    gap: 40px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    ul {
+      display: grid;
+      gap: 12px;
+      border: none;
+    }
+    li {
+      padding: 0;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--flat-study-muted);
+    }
+  }
+
+  .depth-example {
+    --surface-2: var(--flat-study-paper);
+    border-radius: var(--radius-surface);
+    box-shadow: 0 0 0 1px var(--flat-edge);
+    pre {
+      --sh-keyword: var(--data-blue-text);
+      --sh-comment: var(--flat-study-muted);
+      color: var(--flat-study-ink);
+      box-shadow: none;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+  }
+
+  section[aria-labelledby="install"] pre {
+    padding: 18px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    /* Only the first line shares space with the copy button. Give long
+       registry URLs the full width once they wrap to the next line. */
+    &::before {
+      content: "";
+      float: inline-end;
+      width: 44px;
+      height: 1em;
+    }
+    @media (width < 400px) {
+      font-size: 13px;
+      padding-inline: 14px;
+    }
+  }
+
+  .depth-setup {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--flat-study-muted);
+    p { overflow-wrap: anywhere; }
+    p code {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--flat-study-ink);
+    }
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      width: fit-content;
+      color: var(--flat-study-ink);
+      font-weight: 500;
+      cursor: pointer;
+      list-style: none;
+      &::-webkit-details-marker { display: none; }
+      &:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+      @media (hover: hover) { &:hover { text-decoration: underline; text-underline-offset: 3px; } }
+    }
+    summary svg { transition: rotate var(--dur-responsive) var(--ease-responsive); }
+    details[open] summary svg { rotate: 180deg; }
+    details > div { display: grid; gap: 12px; }
+    .depth-example + p { margin-top: 8px; }
+  }
+}

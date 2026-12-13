@@ -1,9 +1,8 @@
 /**
- * Gallery kit: the building blocks every page uses. A component page is stripped to the name (plans/024, phase 0,
- * after the components repo's DESIGN.md): the name, then one stage, the page's lead demo (the one its wall tile uses).
- * Under the stage sit its Code switch and Replay, and one disclosure, Variants, which holds the lead's caption and the
- * page's other stages and Try it, out of sight until it is opened. About, the docs and the install follow, quieter.
- * The lede and the tiers stay in meta, for the player, search, the Copy prompt and docs/<page>.md, and leave the page.
+ * Each component page starts with its lead demo. Depth puts the install
+ * action and a short cue beside the title, with an independent Try it
+ * disclosure and setup directly below the examples. Other worlds keep
+ * Try it inside Variants and lead with their study and About sections.
  * A page's stage or tile can draw a different demo per world (`byWorld` on Stage, `tileByWorld` on Page): the same
  * component and contract props in the world's words; a world without one draws the shared demo.
  * Text spacing follows foundations.md (Type, Text spacing).
@@ -16,6 +15,7 @@ import { ChevronDownIcon, ExpandIcon, SparkleIcon } from "@/components/icons";
 import type { Material } from "./look";
 import { takeAddress } from "./route";
 import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from "@/components/tabs";
+import "./depth-doc.css";
 import { JumpRow } from "./jump-row";
 
 /** The sidebar's groups, in the order they appear. */
@@ -297,20 +297,28 @@ function onlyStages(children: ReactNode): ReactNode[] {
 const PageIdContext = createContext<string | null>(null);
 
 /**
- * The page's one disclosure, Variants: whether it is open, the id each slot's region takes, and how many slots and
- * stages the page has. The lead stage (slot 0) draws the button; every later Stage and Try it is hidden until it opens.
+ * Variants: whether it is open, the id each slot's region takes, and how many slots and
+ * stages the page has. The lead stage (slot 0) draws the button; later stages start hidden. Depth exposes Try it independently.
  */
-type VariantsState = { open: boolean; toggle: () => void; idOf: (slot: number) => string; slots: number; stages: number };
+type VariantsState = {
+  playground?: { id: string; expanded: boolean; toggle: () => void };
+  open: boolean;
+  toggle: () => void;
+  idOf: (slot: number) => string;
+  slots: number;
+  stages: number;
+};
 const VariantsContext = createContext<VariantsState | null>(null);
 
 /** Internal: where a Stage or Try it sits on its page, set by Page (withSlots). 0 is the lead. */
 type Slotted = { slot?: number };
+type SlotCount = { slot: number; stages: number; trySlot?: number };
 
 /**
  * The page's children with each Stage and Try it numbered in reading order (the first Stage is 0, the lead), through
  * fragments and wrappers (a Toaster) as firstDemo looks. The tree keeps its shape, so a wrapper still mounts once.
  */
-function withSlots(children: ReactNode, next: { slot: number; stages: number }): ReactNode {
+function withSlots(children: ReactNode, next: SlotCount): ReactNode {
   return Children.map(children, (child) => {
     if (!isValidElement<{ children?: ReactNode }>(child)) return child;
     if (child.type === Stage) {
@@ -318,7 +326,10 @@ function withSlots(children: ReactNode, next: { slot: number; stages: number }):
       return cloneElement(child as ReactElement<Slotted>, { slot: next.slot++ });
     }
     /* A Try it before the first Stage stays in the open: the lead's disclosure could never reach it. */
-    if (child.type === TryIt && next.stages > 0) return cloneElement(child as ReactElement<Slotted>, { slot: next.slot++ });
+    if (child.type === TryIt && next.stages > 0) {
+      next.trySlot = next.slot;
+      return cloneElement(child as ReactElement<Slotted>, { slot: next.slot++ });
+    }
     if (child.props.children === undefined) return child;
     const inner = withSlots(child.props.children, next);
     return child.type === Fragment ? <>{inner}</> : cloneElement(child, undefined, inner);
@@ -367,6 +378,7 @@ export function Page({
   const preview = useContext(PreviewContext);
   const world = useContext(WorldContext);
   const [open, setOpen] = useState(false);
+  const [trying, setTrying] = useState(false);
   const base = useId();
   if (preview === "mosaic") return <>{onlyStages(children)}</>;
   if (preview === "tile") {
@@ -375,14 +387,25 @@ export function Page({
     if (tile !== undefined) return <>{tile}</>;
   }
   if (preview) return <>{firstDemo(children, world)}</>;
-  const count = { slot: 0, stages: 0 };
+  const depth = world === "flat" && !!docs && !meta.block;
+  const count: SlotCount = { slot: 0, stages: 0 };
   const slotted = withSlots(children, count);
-  const variants: VariantsState = { open, toggle: () => setOpen((o) => !o), idOf: (slot) => `${base}-slot-${slot}`, slots: count.slot, stages: count.stages };
+  const idOf = (slot: number) => `${base}-slot-${slot}`;
+  const variants: VariantsState = {
+    open, toggle: () => setOpen(o => !o), idOf, slots: count.slot, stages: count.stages,
+    playground: depth && count.trySlot !== undefined
+      ? { id: idOf(count.trySlot), expanded: trying, toggle: () => setTrying(t => !t) }
+      : undefined,
+  };
+  const reference = docs && (
+    <Suspense fallback={<div aria-hidden="true" className="min-h-[60svh]" />}>
+      <DocsSections docs={docs} />
+    </Suspense>
+  );
   return (
     <PageIdContext.Provider value={meta.id}>
       <VariantsContext.Provider value={variants}>
-        <article aria-labelledby={`page-${meta.id}`} className="grid gap-12 pb-24">
-          {/* Stripped to the name (plus a quiet Showcase entry when viewed inside a world). */}
+        <article aria-labelledby={`page-${meta.id}`} className={depth ? "depth-doc" : "grid gap-12 pb-24"}>
           <header data-arrive="head" className="grid gap-6">
             <div className="flex flex-wrap items-baseline justify-between gap-4">
               <h1 id={`page-${meta.id}`} tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
@@ -398,15 +421,22 @@ export function Page({
                   }
                 >
                   <ExpandIcon />
-                  Showcase
+                  {depth ? "Fullscreen" : "Showcase"}
                 </a>
               )}
+              {depth && (
+                <Suspense fallback={<div aria-hidden="true" className="depth-install-placeholder" />}>
+                  <DocsActions meta={meta} docs={docs} primaryOnly />
+                </Suspense>
+              )}
             </div>
+            {depth && <p className="depth-lede">{lineIn(meta, "lede", world)}</p>}
             <FunHint text={meta.fun} />
           </header>
           {/* A jump to each docs section, so a phone is not fifteen screens with no way down (jump-row.tsx). */}
           {docs && <JumpRow docs={docs} />}
           {slotted}
+          {depth && reference}
           {study && (
             <Suspense fallback={<div aria-hidden="true" className="min-h-[40svh]" />}>
               <StudySections meta={meta} docs={docs} study={study} />
@@ -434,11 +464,7 @@ export function Page({
               </div>
             )}
           </section>
-          {docs && (
-            <Suspense fallback={<div aria-hidden="true" className="min-h-[60svh]" />}>
-              <DocsSections docs={docs} />
-            </Suspense>
-          )}
+          {!depth && reference}
         </article>
       </VariantsContext.Provider>
     </PageIdContext.Provider>
@@ -548,11 +574,12 @@ export function TryIt({ slot, ...props }: import("./docs/try-it").TryItProps & S
       <LazyTryIt {...props} />
     </Suspense>
   );
-  /* On its page it sits in Variants, with the stages after the lead. */
+  /* On Depth the controls are available without expanding every variant. */
   if (!variants || slot === undefined) return body;
+  const expanded = variants.playground?.expanded ?? variants.open;
   return (
-    <div id={variants.idOf(slot)} hidden={!variants.open} className="grid">
-      {variants.open && body}
+    <div id={variants.idOf(slot)} hidden={!expanded} className="grid">
+      {expanded && body}
     </div>
   );
 }
@@ -605,7 +632,9 @@ function MosaicPiece({ title, size, place, onReplay, replayLabel, children }: { 
  * caption. The chevron turns half a turn on the responsive tier, as the Accordion's does; what it opens appears at once.
  */
 function VariantsButton({ variants }: { variants: VariantsState }) {
-  const controls = Array.from({ length: variants.slots }, (_, k) => variants.idOf(k)).join(" ");
+  const controls = Array.from({ length: variants.slots }, (_, k) => variants.idOf(k))
+    .filter(id => id !== variants.playground?.id)
+    .join(" ");
   const more = variants.stages - 1;
   return (
     <button
@@ -654,6 +683,7 @@ export function Stage(props: StageProps) {
 
   const box = (body: ReactNode, padded: boolean) => (
     <div
+      data-demo-box={world === "flat" ? "" : undefined}
       data-part={world === "device" ? "plate" : undefined}
       className={
         (world === "device" ? DEVICE_PLATE : "rounded-surface bg-surface-1 shadow-[inset_0_0_0_1px_var(--raised-line,var(--line)),var(--highlight)] in-[[data-material=flat]]:bg-well in-[[data-material=flat]]:shadow-none") +
@@ -720,8 +750,15 @@ export function Stage(props: StageProps) {
       <section data-arrive="stage" aria-label={title} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3">
         {stage}
         {variants && (
-          <div className="col-start-1 row-start-2 flex min-w-0 items-center">
+          <div className="col-start-1 row-start-2 flex min-w-0 items-center" data-demo-tools="">
             <VariantsButton variants={variants} />
+            {variants.playground && (
+              <button type="button" className="matter-target relative" data-try-toggle=""
+                aria-expanded={variants.playground.expanded} aria-controls={variants.playground.id}
+                onClick={variants.playground.toggle}>
+                Try it <ChevronDownIcon />
+              </button>
+            )}
           </div>
         )}
         {variants && id && (

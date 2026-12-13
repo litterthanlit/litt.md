@@ -7,6 +7,7 @@ export const meta: PageMeta = {
   id: "checkpoint-rewind",
   title: "Checkpoint rewind",
   lede: "An agent's turns as checkpoints, and a Now line you pull back up through them to undo what came after.",
+  ledeByWorld: { flat: "Drag Now to 12:38 or use the arrow keys to preview which changes will be undone." },
   order: 1.0000003,
   group: "Agents",
   verbs: ["drag", "press", "watch"],
