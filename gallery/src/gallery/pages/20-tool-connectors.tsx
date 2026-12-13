@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   verbs: ["press", "drag"],
   worlds: ["flat"],
   summary:
-    "An agent's connected apps and MCP tools on one white Flat paper: each integration pairs a monochrome vector mark (GitHub, Linear, Figma, Slack, Postgres, Notion, Browser, Terminal) with Flat's over-centre switch and a live connected count. It belongs to Flat.",
+    "An agent's connected apps and MCP tools on one white Depth paper: each integration pairs a monochrome vector mark (GitHub, Linear, Figma, Slack, Postgres, Notion, Browser, Terminal) with Depth's over-centre switch and a live connected count. It belongs to Depth.",
   tiers: ["instant", "responsive"],
   mechanism:
     "Nothing moves on load. Clicking any row or dragging a switch over centre snaps the pill into full ink and flips that tool's logo badge from quiet grey to ink while updating the header count. Under reduced motion every switch settles at once.",
@@ -35,7 +35,7 @@ export const docs: PageDocs = {
     "Pairing recognizable monochrome app logos with real tactile switches instead of noisy multi-color badges.",
   ],
   skip: [
-    "Another world's page. ToolConnectors belongs to Flat's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. ToolConnectors belongs to Depth's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
     "Showing live calls the agent is executing right now. Use Tool use.",
   ],
   keyboard: [
@@ -43,7 +43,7 @@ export const docs: PageDocs = {
     [["Space", "Enter"], "Connects or disconnects the focused tool."],
   ],
   a11y: [
-    "Each row wraps Flat's accessible Switch (role=\"switch\" with aria-checked) across the full row height.",
+    "Each row wraps Depth's accessible Switch (role=\"switch\" with aria-checked) across the full row height.",
     "Monochrome logos are decorative (aria-hidden); tool names and workspace scopes remain plain text.",
     "Changes announce via a polite live region (e.g. \"Figma connected\").",
   ],

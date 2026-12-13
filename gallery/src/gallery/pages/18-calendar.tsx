@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["select", "press"],
   worlds: ["flat"],
   summary:
-    "A timeslot booking calendar on one white Flat paper: open days in the ink, unavailable days quiet, the chosen day in an ink circle, and that day's timeslots as grey bubble pills that turn ink when picked. Confirming turns the paper into the booked time as the one standing figure, with Change time to edit. It belongs to Flat.",
+    "A timeslot booking calendar on one white Depth paper: open days in the ink, unavailable days quiet, the chosen day in an ink circle, and that day's timeslots as grey bubble pills that turn ink when picked. Confirming turns the paper into the booked time as the one standing figure, with Change time to edit. It belongs to Depth.",
   tiers: ["instant", "responsive", "expressive"],
   mechanism:
-    "Nothing moves on load. Picking a day moves the ink circle on the instant tier and swaps in that day's open timeslots on Flat's responsive spring. Pressing a day, slot or button shrinks it to 0.96. Confirming lands the booked time on Flat's expressive spring, and Change time returns to the picker. Under reduced motion every change lands at once.",
+    "Nothing moves on load. Picking a day moves the ink circle on the instant tier and swaps in that day's open timeslots on Depth's responsive spring. Pressing a day, slot or button shrinks it to 0.96. Confirming lands the booked time on Depth's expressive spring, and Change time returns to the picker. Under reduced motion every change lands at once.",
 };
 
 export const docs: PageDocs = {
@@ -39,7 +39,7 @@ export const docs: PageDocs = {
     "Availability with real gaps: pass only the days and times that are actually open, and unavailable days stay quiet and out of reach.",
   ],
   skip: [
-    "Another world's page. Calendar belongs to Flat's grey ground, white paper and ink pills, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. Calendar belongs to Depth's grey ground, white paper and ink pills, and needs data-material=\"flat\" on <html>.",
     "Choosing any arbitrary date for a form field (a birthday, a filter). Use a date picker.",
     "Multi-day ranges, recurring schedules or team calendars. Keep the booking card focused on one slot.",
   ],

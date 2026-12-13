@@ -34,9 +34,9 @@ export type SpaceEntry = {
 export type WorldHere = "home" | "components" | "about" | "own" | "page";
 
 export const SPACES: SpaceEntry[] = [
-  { id: "agent-workspace", label: "Flat · Agent workspace", world: "flat", route: "flat/agent-workspace", icon: "workspace" },
-  { id: "flat-analytics", label: "Flat · Usage & analytics", world: "flat", route: "flat/flat-analytics", icon: "analytics" },
-  { id: "flat-settings", label: "Flat · Studio settings", world: "flat", route: "flat/flat-settings", icon: "settings" },
+  { id: "agent-workspace", label: "Depth · Agent workspace", world: "flat", route: "flat/agent-workspace", icon: "workspace" },
+  { id: "flat-analytics", label: "Depth · Usage & analytics", world: "flat", route: "flat/flat-analytics", icon: "analytics" },
+  { id: "flat-settings", label: "Depth · Studio settings", world: "flat", route: "flat/flat-settings", icon: "settings" },
   { id: "press-agent-workspace", label: "Press · Agent workspace", world: "press", route: "press/press-agent-workspace", icon: "workspace" },
   { id: "device-agent-workspace", label: "Device · Agent console", world: "device", route: "device/device-agent-workspace", icon: "workspace" },
 ];
@@ -561,7 +561,7 @@ export function SpaceTopNav({
 }) {
   const dark = useDark();
   const { setTheme } = useCustomize();
-  const worldName = material === "flat" ? "Flat" : material === "press" ? "Press" : "Device";
+  const worldName = material === "flat" ? "Depth" : material === "press" ? "Press" : "Device";
 
   return (
     <>

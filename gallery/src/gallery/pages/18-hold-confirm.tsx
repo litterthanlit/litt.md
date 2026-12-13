@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   verbs: ["press", "watch"],
   worlds: ["flat"],
   summary:
-    "A destructive action that asks for intent: a draft on a white paper, and a grey pill that fills with the ink from the left while you hold it. Let go early and the ink runs back; hold to the end and the pill turns into Undo. It belongs to Flat.",
+    "A destructive action that asks for intent: a draft on a white paper, and a grey pill that fills with the ink from the left while you hold it. Let go early and the ink runs back; hold to the end and the pill turns into Undo. It belongs to Depth.",
   tiers: ["instant", "expressive"],
   mechanism:
     "Holding the pill (by pointer, touch, or Space and Enter) grows the ink across it from the left, its words turning to paper as the ink passes. Letting go early runs the ink back. Full, it stays lit a moment, then turns into the done line and an ink Undo pill, the draft's name struck through, and announces once. Undo brings the draft back, rising in on the expressive spring. Under reduced motion a single click or key press confirms.",
@@ -35,7 +35,7 @@ export const docs: PageDocs = {
     "Actions that can be undone right after, so Undo can stand in for a confirmation dialog.",
   ],
   skip: [
-    "Another world's page. HoldConfirm belongs to Flat's grey ground, white paper and ink pill, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. HoldConfirm belongs to Depth's grey ground, white paper and ink pill, and needs data-material=\"flat\" on <html>.",
     "Everyday actions that can simply run on a click. Use Button.",
     "Irreversible account deletion where a typed confirmation is needed. Use Dialog.",
   ],

@@ -13,10 +13,10 @@ export const meta: PageMeta = {
   verbs: ["select", "watch"],
   worlds: ["flat"],
   summary:
-    "One white pill on the grey ground saying what a writing assistant is doing while it drafts: an ink circle with a small glyph that moves its own way for each phase (thinking, searching, reading, weighing, checking, writing), and the phase in words. It belongs to Flat.",
+    "One white pill on the grey ground saying what a writing assistant is doing while it drafts: an ink circle with a small glyph that moves its own way for each phase (thinking, searching, reading, weighing, checking, writing), and the phase in words. It belongs to Depth.",
   tiers: ["instant", "expressive"],
   mechanism:
-    "Nothing moves until you say the work does: the glyph runs only while paused is false, which an app ties to its stream, and here only after Play or a pick. Each glyph is stepped ahead before it paints, so it is never seen at rest, and paused it holds the frame it is on. A new phase arrives on Flat's expressive spring: the glyph grows in from 86%, and the new words rise in while the old ones leave up with no bounce. Under reduced motion nothing moves and the words change in place.",
+    "Nothing moves until you say the work does: the glyph runs only while paused is false, which an app ties to its stream, and here only after Play or a pick. Each glyph is stepped ahead before it paints, so it is never seen at rest, and paused it holds the frame it is on. A new phase arrives on Depth's expressive spring: the glyph grows in from 86%, and the new words rise in while the old ones leave up with no bounce. Under reduced motion nothing moves and the words change in place.",
 };
 
 export const docs: PageDocs = {
@@ -31,7 +31,7 @@ export const docs: PageDocs = {
     "When the phase changes often and a reader should see which, not only that something is happening.",
   ],
   skip: [
-    "Another world's page. AssistantStatus belongs to Flat's grey ground, white pill and ink circle, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. AssistantStatus belongs to Depth's grey ground, white pill and ink circle, and needs data-material=\"flat\" on <html>.",
     "A whole run with its time and actions. Use AgentStatus.",
     "Only that it is working, with no phase. Use WorkingLoader.",
   ],

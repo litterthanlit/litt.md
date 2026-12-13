@@ -13,10 +13,10 @@ export const meta: PageMeta = {
   verbs: ["select"],
   worlds: ["flat"],
   summary:
-    "One question on a white paper with the total votes rolling beside it: clean grey pills before voting, then crisp separated share bars underneath each choice once voted so bars never cut across text. Your pick takes the full ink bar and an inline check. Choosing another moves your vote at once, and choosing yours again takes it back. It belongs to Flat.",
+    "One question on a white paper with the total votes rolling beside it: clean grey pills before voting, then crisp separated share bars underneath each choice once voted so bars never cut across text. Your pick takes the full ink bar and an inline check. Choosing another moves your vote at once, and choosing yours again takes it back. It belongs to Depth.",
   tiers: ["instant", "expressive"],
   mechanism:
-    "Each choice is a native button with aria-pressed. Before voting, choices wait as grey pills. On a vote, every choice opens a dedicated pill bar underneath that grows along X on Flat's expressive spring (350ms, a little bounce), your pick turns ink with an inline check, the vote count rolls, and pressing any row shrinks it to 0.96. Under reduced motion the bars land at once.",
+    "Each choice is a native button with aria-pressed. Before voting, choices wait as grey pills. On a vote, every choice opens a dedicated pill bar underneath that grows along X on Depth's expressive spring (350ms, a little bounce), your pick turns ink with an inline check, the vote count rolls, and pressing any row shrinks it to 0.96. Under reduced motion the bars land at once.",
 };
 
 export const docs: PageDocs = {
@@ -33,11 +33,11 @@ export const docs: PageDocs = {
   ]}
 />`,
   use: [
-    "A light reader question in a post, newsletter issue or portfolio site under Flat.",
+    "A light reader question in a post, newsletter issue or portfolio site under Depth.",
     "Two to six clear options where seeing everyone else's share is part of the answer.",
   ],
   skip: [
-    "Another world's page. Poll is drawn in Flat's paper, pills and standing figure; it needs data-material=\"flat\" on <html>.",
+    "Another world's page. Poll is drawn in Depth's paper, pills and standing figure; it needs data-material=\"flat\" on <html>.",
     "A form setting that submits with other fields. Use RadioGroup or CardPicker.",
     "A single binary choice. Use Switch or Button.",
   ],

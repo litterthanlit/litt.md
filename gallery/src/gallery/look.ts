@@ -7,7 +7,7 @@
  * run it alone under Node. index.html keeps a hand copy of the link's grammar for the first paint, and test-look runs
  * that copy against this one.
  */
-/** "world" is the world's own accent (proposals/worlds.md, decision 14): Blue 4 on Press, the ink on Flat, the ink with
+/** "world" is the world's own accent (proposals/worlds.md, decision 14): Blue 4 on Press, neutral ink and blue actions on Depth, the ink with
     orange only in a lamp on Device (plans/024), yellow on Rack, amber on Heat, tokens.css with no data-accent. The others ask for one accent in any world. */
 export type Accent = "world" | "blue4" | "mono" | "pink";
 /** The depth ladder said in press (raised blocks in sunken trays, lit from the top), flat (fill alone, on greys), device
@@ -31,7 +31,7 @@ export type AccentInfo = {
 
 /** The accents a look can ask for, each said in words (R5). The world's own comes first and is named by its world. */
 export const ACCENTS: readonly AccentInfo[] = [
-  { id: "world", name: "The world's own", note: "Blue 4 on Press, the ink on Flat, the ink and an orange lamp on Device, link blue on Plain, yellow on Rack, amber on Heat", attribute: null },
+  { id: "world", name: "The world's own", note: "Blue 4 on Press, neutral ink and blue actions on Depth, the ink and an orange lamp on Device, link blue on Plain, yellow on Rack, amber on Heat", attribute: null },
   { id: "blue4", name: "Blue 4", note: "Matter's cobalt, Press's own", attribute: "blue" },
   { id: "mono", name: "Monochrome", short: "Mono", note: "Ink for controls and selections", attribute: "mono" },
   { id: "pink", name: "Pink", note: "A hot raspberry at Blue 4's weight", attribute: "pink" },
@@ -112,7 +112,7 @@ export const MATERIALS: readonly MaterialInfo[] = [
   },
   {
     id: "flat",
-    name: "Flat",
+    name: "Depth",
     note: "Matte cards and softly lit actions",
     attribute: "flat",
     ownAccent: "mono",
@@ -268,9 +268,22 @@ export const GALLERY_LOOK: Look = { accent: "world", material: "flat", fun: fals
  * saved or linked. Every other page is the gallery's, Flat. index.html paints the first frame from a hand copy of this,
  * which test:look runs against it.
  */
+// Keep the installed material, registry names and saved looks stable.
+// Translate only complete gallery segments, including the two named spaces.
+export function publicRoute(route: string): string {
+  if (route === "flat/flat-settings" || route === "flat-settings") return "depth/studio-settings";
+  if (route === "flat/flat-analytics" || route === "flat-analytics") return "depth/usage-analytics";
+  return route.replace(/^flat(?=\/|$)/, "depth");
+}
+export function internalRoute(route: string): string {
+  if (route === "depth/studio-settings") return "flat/flat-settings";
+  if (route === "depth/usage-analytics") return "flat/flat-analytics";
+  return route.replace(/^depth(?=\/|$)/, "flat");
+}
+
 function firstSegment(pathnameOrHash: string): string {
   const clean = pathnameOrHash.replace(/^#/, "").replace(/^\/+/, "").replace(/^systems(?:\/|$)/, "");
-  return clean.split("/")[0] ?? "";
+  return internalRoute(clean).split("/")[0] ?? "";
 }
 export function worldOfHash(hash: string): Material {
   const first = firstSegment(hash);
@@ -349,7 +362,7 @@ export function lookAttributes(look: Pick<Look, "accent" | "material">, dark: bo
 }
 
 const motionWords = (fun: boolean) => (fun ? "fun motion" : "calm motion");
-const materialWords = (material: Material) => `${material} material`;
+const materialWords = (material: Material) => `${publicRoute(material)} material`;
 /** In words (R5): "Pink, flat material, fun motion", "Monochrome, press material, calm motion". */
 export const lookWords = (look: Look) => `${accentName(look.accent, look.material)}, ${materialWords(look.material)}, ${motionWords(look.fun)}`;
 
@@ -379,7 +392,7 @@ function edits(look: Look): string[] {
         `The material: ${attr} on <html>.`,
         `   Next.js, app/layout.tsx: <html lang="en" ${attr}>    Vite, index.html: <html lang="en" ${attr}>`,
         material === "flat"
-          ? `   Flat says the depth ladder by fill alone, on neutral greys: nothing casts and nothing catches the light. Its own accent is the ink and its face Geist (load it at 400, 500 and 600). Never set it from an effect.`
+          ? `   Depth uses neutral surfaces, softly lit buttons and blue primary actions. Its face is Geist (load it at 400, 500 and 600). Never set it from an effect.`
           : material === "plain"
           ? `   Plain draws the page the way HTML does: white paper, black words in the system's own face (nothing to load), link blue for links in running text, which are underlined, controls as words (grey, the main action and the current choice in the ink inside four corner marks), a field as one line under the text, square corners, and no shadow, glass or motion. Never set it from an effect.`
           : material === "rack"

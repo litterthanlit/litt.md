@@ -206,7 +206,7 @@ function worldsDoc(look, pages) {
       [
         `### ${m.name}`,
         `${m.tagline} ${m.audience}`,
-        `${m.attribute ? `\`data-material="${m.attribute}"\` on \`<html>\`.` : "No attribute. It is what tokens.css ships."} Gallery: ${ORIGIN}/${m.id}`,
+        `${m.attribute ? `\`data-material="${m.attribute}"\` on \`<html>\`.` : "No attribute. It is what tokens.css ships."} Gallery: ${ORIGIN}/${look.publicRoute(m.id)}`,
         `Install: \`npx shadcn@latest add ${ORIGIN}/r/${m.id}/<part>.json\` brings a part with ${m.name}'s body alone, and \`${ORIGIN}/r/${m.id}/matter.json\` ${m.name}'s tokens alone. Index: ${ORIGIN}/r/${m.id}/registry.json.`,
         foundations(m.foundations),
         `Only here:\n\n${bullets([...m.abilities, ...pages.filter((p) => p.meta.worlds?.length === 1 && p.meta.worlds[0] === m.id).map((p) => `[${p.meta.title}](${ORIGIN}/${p.meta.id}): ${p.meta.summary}`)])}`,
@@ -242,7 +242,7 @@ function llmsTxt(pages, cp, look) {
     worldsDoc(look, pages),
     "## House rules",
     bullets([
-      "Weight by role: text at 400, titles, buttons and tabs at 500 (font-matter-title), 12px labels at 600 (font-matter-label, carried by text-matter-caption). Never font-medium, font-semibold or font-bold. Nothing is set above 18px, but under Flat, whose page title is 34px and whose one figure per object is 48px (text-matter-figure), both at 600.",
+      "Weight by role: text at 400, titles, buttons and tabs at 500 (font-matter-title), 12px labels at 600 (font-matter-label, carried by text-matter-caption). Never font-medium, font-semibold or font-bold. Nothing is set above 18px, but under Depth, whose page title is 34px and whose one figure per object is 48px (text-matter-figure), both at 600.",
       "Tokens only: no hex and no raw colors. Radii are rounded-matter-control (4px), rounded-matter-surface (8px) or rounded-matter-pill (avatars, icon-only buttons, switches).",
       "One accent fill per view, on the primary action. Checkboxes, radios and switches fill with the foreground color.",
       "Glass only on floating surfaces (menus, popovers, dialogs, toasts). Cards in the page flow are raised, with no shadow.",

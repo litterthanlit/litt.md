@@ -908,7 +908,7 @@ export default function TabsPage() {
         title="Project tabs"
         tier="responsive"
         size="lg"
-        caption="Pick a tab. The chosen face (a tab standing on the plate in Press, a grey bubble in Flat) slides to it on the responsive tier while the label only changes color, on the instant tier. The new panel fades in from the side you chose, about half the travel distance, and the old one fades out the other way."
+        caption="Pick a tab. The chosen face (a tab standing on the plate in Press, a grey bubble in Depth) slides to it on the responsive tier while the label only changes color, on the instant tier. The new panel fades in from the side you chose, about half the travel distance, and the old one fades out the other way."
         code="ProjectTabs"
         byWorld={{
           flat: {
@@ -940,7 +940,7 @@ export default function TabsPage() {
       <Stage
         title="View switch"
         tier="responsive"
-        caption="The segmented style uses the same sliding face as a raised block in a tray (Press) or a bubble behind the word (Flat). Pick a view and the preview crossfades. Labels never change weight or size, so the group keeps its exact box. On a touch screen a tab you hold fills."
+        caption="The segmented style uses the same sliding face as a raised block in a tray (Press) or a bubble behind the word (Depth). Pick a view and the preview crossfades. Labels never change weight or size, so the group keeps its exact box. On a touch screen a tab you hold fills."
         code="ViewSwitch"
         byWorld={{
           flat: { demo: <PostViewSwitch />, code: "PostViewSwitch" },

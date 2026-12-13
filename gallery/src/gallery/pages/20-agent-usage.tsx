@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["select"],
   worlds: ["flat"],
   summary:
-    "An agent usage and quota card on one white Flat paper: a period switcher beside the title, the share used as the one standing rolling figure, one crisp ink pill bar (warning in danger at 90% and up), a quiet reset countdown and three breakdown lines. It belongs to Flat.",
+    "An agent usage and quota card on one white Depth paper: a period switcher beside the title, the share used as the one standing rolling figure, one crisp ink pill bar (warning in danger at 90% and up), a quiet reset countdown and three breakdown lines. It belongs to Depth.",
   tiers: ["instant", "responsive", "expressive"],
   mechanism:
-    "Nothing moves on load. Switching between periods rolls only the changed digits of the percentage via RollingNumber and glides the ink pill bar on Flat's expressive spring. Under reduced motion the figure and bar update immediately.",
+    "Nothing moves on load. Switching between periods rolls only the changed digits of the percentage via RollingNumber and glides the ink pill bar on Depth's expressive spring. Under reduced motion the figure and bar update immediately.",
 };
 
 export const docs: PageDocs = {
@@ -57,7 +57,7 @@ export const docs: PageDocs = {
     "Giving people one calm percentage and a reset time without dashboard chart clutter.",
   ],
   skip: [
-    "Another world's page. AgentUsage belongs to Flat's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. AgentUsage belongs to Depth's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
     "Choosing which files stay attached to the current prompt window. Use Context budget.",
     "Multi-month billing history. Use a Chart or Heatmap.",
   ],

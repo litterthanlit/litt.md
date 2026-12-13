@@ -38,7 +38,7 @@ export const docs: PageDocs = {
   },
   skipByWorld: {
     flat: [
-      "Another world's page. This body is Flat's soft squares on white paper; it needs data-material=\"flat\" on <html>.",
+      "Another world's page. This body is Depth's soft squares on white paper; it needs data-material=\"flat\" on <html>.",
       "A timeline of continuous durations. Use a timeline or a slider.",
     ],
   },

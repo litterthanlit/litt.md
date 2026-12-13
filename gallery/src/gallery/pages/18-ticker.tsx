@@ -16,7 +16,7 @@ export const meta: PageMeta = {
     device: "Notifications on one LCD line, typed in as they arrive.",
   },
   summary:
-    "Notifications as one line: a white pill on the grey ground that types each message as it arrives, with how many there are and two grey circles to step through them. A message that fits stays a moment; a long one slides with its caret, holds at its end and glides back. A warning leads with Heads up and an alert with Alert, in words. A hand pauses it. It belongs to Flat.",
+    "Notifications as one line: a white pill on the grey ground that types each message as it arrives, with how many there are and two grey circles to step through them. A message that fits stays a moment; a long one slides with its caret, holds at its end and glides back. A warning leads with Heads up and an alert with Alert, in words. A hand pauses it. It belongs to Depth.",
   tiers: ["instant", "responsive", "expressive"],
   summaryByWorld: {
     device: "Notifications as one line on an LCD: each message types in behind a block cursor as it arrives, the count is printed on the plate, and two keys step back and on through the queue. A warning leads with a Heads up chip and an alert with an Alert chip, in words. A hand pauses it.",
@@ -25,7 +25,7 @@ export const meta: PageMeta = {
     device: "Nothing moves on load: messages already there show whole. A new one types on at 42 characters a second behind a block cursor, holding its end in view; it stays two seconds and a little per character, then the next takes its place, and a long one then shows from its start, cut with an ellipsis. Hover, focus or a press holds everything where it is. Under reduced motion each message shows whole.",
   },
   mechanism:
-    "Nothing moves on load: messages already there show whole. A new one gives the pill a little pop on Flat's expressive spring and types on at 42 characters a second behind a caret. A message that fits stays two seconds and a little per character, then the next takes its place; a long one keeps the caret in view as it types, holds a second at its end, and glides back to its start on the responsive spring when nothing comes after it. Hover, focus or a press holds everything where it is. Under reduced motion each message shows whole and nothing slides.",
+    "Nothing moves on load: messages already there show whole. A new one gives the pill a little pop on Depth's expressive spring and types on at 42 characters a second behind a caret. A message that fits stays two seconds and a little per character, then the next takes its place; a long one keeps the caret in view as it types, holds a second at its end, and glides back to its start on the responsive spring when nothing comes after it. Hover, focus or a press holds everything where it is. Under reduced motion each message shows whole and nothing slides.",
 };
 
 export const docs: PageDocs = {
@@ -40,7 +40,7 @@ export const docs: PageDocs = {
     "Where the newest thing matters most and older ones can wait behind the arrows.",
   ],
   skip: [
-    "Another world's page. Ticker belongs to Flat's grey ground and white pill, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. Ticker belongs to Depth's grey ground and white pill, and needs data-material=\"flat\" on <html>.",
     "Something that needs an action or a decision. Use a toast with an action, or a dialog.",
     "One confirmation after a press. Use Toast.",
   ],

@@ -59,7 +59,7 @@ export const docs: PageDocs = {
   useByWorld: {
     flat: [
       "Seeing where the weight sits across days or hours on a small site: reads by hour of the week, posts per month, replies per day.",
-      "Monochrome by default: omit `hue` and the four steps walk Flat's ink from light grey to full ink on rounded squares, set on one white paper beside a standing total.",
+      "Monochrome by default: omit `hue` and the four steps walk Depth's ink from light grey to full ink on rounded squares, set on one white paper beside a standing total.",
       "Passing a wider grid (a month or a year): the squares keep their size and scroll sideways inside their own box while row labels stay put.",
     ],
   },
@@ -510,7 +510,7 @@ export default function HeatmapPage() {
             title: "The week in the ink",
             code: "ReadsWeekDemo",
             caption:
-              "Reads of your site by two-hour slot on one white paper, with Friday's swell when the letter goes out. Each slot is a rounded square in four steps of Flat's ink. Hover a square, or arrow to it, and it pops with an ink pill tooltip.",
+              "Reads of your site by two-hour slot on one white paper, with Friday's swell when the letter goes out. Each slot is a rounded square in four steps of Depth's ink. Hover a square, or arrow to it, and it pops with an ink pill tooltip.",
           },
           device: {
             demo: <MinutesDemo />,
@@ -551,10 +551,10 @@ export default function HeatmapPage() {
         byWorld={{
           flat: {
             demo: <RepliesHueDemo />,
-            title: "One Flat hue",
+            title: "One Depth hue",
             code: "RepliesHueDemo",
             caption:
-              "Omit hue for Flat's monochrome ink ramp, or pass one Flat hue such as sky when a view tracks a second quantity on its own paper.",
+              "Omit hue for Depth's monochrome ink ramp, or pass one Depth hue such as sky when a view tracks a second quantity on its own paper.",
           },
           device: {
             demo: <TakeHoursDemo />,

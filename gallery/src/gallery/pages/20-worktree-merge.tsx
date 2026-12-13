@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   verbs: ["press", "hover", "watch"],
   worlds: ["flat"],
   summary:
-    "Three agents work in their own worktrees of one branch, a line each on one white paper: the file, its additions and removals, and how long the agent took. One worktree changes a line main changed too; its row opens on a two-line diff and the ways to settle it. Settled and re-run, every row turns ready, and holding the merge pulls them together into one stacked commit. It belongs to Flat.",
+    "Three agents work in their own worktrees of one branch, a line each on one white paper: the file, its additions and removals, and how long the agent took. One worktree changes a line main changed too; its row opens on a two-line diff and the ways to settle it. Settled and re-run, every row turns ready, and holding the merge pulls them together into one stacked commit. It belongs to Depth.",
   tiers: ["instant", "responsive", "expressive"],
   mechanism:
     "While an agent runs, its row turns a small ring and counts its time. A finished row swaps the ring for a check, and an overlapping one for the warning, on a small blur spring. The overlap opens its row on the responsive transition; pointing at a way crosses the diff's + line over to the line that way would write. Holding the merge fills the pill with ink from the left while the outer rows travel toward the middle one, 1:1 with the hold. Let go early and they spring back apart; hold to the end and the rows fold into one commit card with two layers peeking under it. Pressing the card fans the worktrees back out. Under reduced motion every change lands at once and a single press merges.",
@@ -36,7 +36,7 @@ export const docs: PageDocs = {
     "Settling a line two changes both touched, with the result shown before it is chosen.",
   ],
   skip: [
-    "Another world's page. WorktreeMerge belongs to Flat's grey ground, white paper and ink pill, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. WorktreeMerge belongs to Depth's grey ground, white paper and ink pill, and needs data-material=\"flat\" on <html>.",
     "A single agent's file changes. Use Agent diff.",
     "A full code review with many hunks per file. Link out to the review instead.",
   ],

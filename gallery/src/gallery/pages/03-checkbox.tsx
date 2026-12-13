@@ -403,7 +403,7 @@ export default function CheckboxPage() {
       <Stage
         title="Drawn and native"
         tier="instant"
-        caption="Drawn is the default: the 20px chip is the material's own box (a cut in Press, an outline in Flat), with the control line and the control radius, the same in every browser. Native is the spec's other option, the browser's own 16px box in the foreground color. Both are real inputs with the same label."
+        caption="Drawn is the default: the 20px chip is the material's own box (a cut in Press, an outline in Depth), with the control line and the control radius, the same in every browser. Native is the spec's other option, the browser's own 16px box in the foreground color. Both are real inputs with the same label."
         code="AppearanceDemo"
       >
         <AppearanceDemo />

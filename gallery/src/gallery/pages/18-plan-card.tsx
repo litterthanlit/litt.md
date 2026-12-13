@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   verbs: ["select", "press"],
   worlds: ["flat"],
   summary:
-    "A calm pricing card on one white Flat paper: the plan name beside a Monthly/Yearly segmented pill, the price as the one standing rolling figure, a short list of what is included, and one ink action pill. No ribbons, crossed-out prices or badge clutter. It belongs to Flat.",
+    "A calm pricing card on one white Depth paper: the plan name beside a Monthly/Yearly segmented pill, the price as the one standing rolling figure, a short list of what is included, and one ink action pill. No ribbons, crossed-out prices or badge clutter. It belongs to Depth.",
   tiers: ["instant", "responsive"],
   mechanism:
     "Nothing moves on load. Switching between Monthly and Yearly rolls only the changed digits of the price via RollingNumber and swaps the quiet billing line on the responsive tier. Pressing the action pill shrinks it to 0.96. Under reduced motion the price and note update immediately.",
@@ -41,7 +41,7 @@ export const docs: PageDocs = {
     "Pairing two PlanCards side by side (Starter and Studio) with a single shared billing state.",
   ],
   skip: [
-    "Another world's page. PlanCard belongs to Flat's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. PlanCard belongs to Depth's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
     "Enterprise feature-matrix tables with dozens of rows. Use a Table.",
   ],
   keyboard: [

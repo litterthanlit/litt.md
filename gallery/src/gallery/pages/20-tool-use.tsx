@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["press"],
   worlds: ["flat"],
   summary:
-    "A run of agent tool calls on one white Flat paper, each anchored by a monochrome vector app logo (GitHub, Linear, Figma, Slack, Postgres, Terminal, Browser, Notion) in a pill badge that flips to full ink while running. Tap any call with details to open its payload in a quiet grey well. It belongs to Flat.",
+    "A run of agent tool calls on one white Depth paper, each anchored by a monochrome vector app logo (GitHub, Linear, Figma, Slack, Postgres, Terminal, Browser, Notion) in a pill badge that flips to full ink while running. Tap any call with details to open its payload in a quiet grey well. It belongs to Depth.",
   tiers: ["instant", "responsive"],
   mechanism:
-    "Nothing moves on load. The running call's logo badge stands in full ink and flips back to a grey bubble once finished on the instant tier. Expanding a call opens its payload well on Flat's responsive transition and turns the chevron a quarter turn. Under reduced motion every change lands at once.",
+    "Nothing moves on load. The running call's logo badge stands in full ink and flips back to a grey bubble once finished on the instant tier. Expanding a call opens its payload well on Depth's responsive transition and turns the chevron a quarter turn. Under reduced motion every change lands at once.",
 };
 
 export const docs: PageDocs = {
@@ -36,7 +36,7 @@ export const docs: PageDocs = {
     "Letting people tap a finished or failed call to inspect the real query, diff or response without filling the page with raw JSON.",
   ],
   skip: [
-    "Another world's page. ToolUse belongs to Flat's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. ToolUse belongs to Depth's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
     "Streaming full terminal logs. Use a Log view.",
     "Asking for approval before running a destructive command. Use Agent status.",
   ],

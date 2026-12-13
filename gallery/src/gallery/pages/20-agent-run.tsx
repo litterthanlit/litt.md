@@ -15,7 +15,7 @@ export const meta: PageMeta = {
     device: "Steps on a screen under one bar, the answer on the glass, the clock on the LCD.",
   },
   summary:
-    "One assistant turn on a writer's draft, on a white paper: your request in a grey bubble, the steps it ran folded into \"Thought for 4s\", and its answer. Run again plays the turn from the start. It belongs to Flat.",
+    "One assistant turn on a writer's draft, on a white paper: your request in a grey bubble, the steps it ran folded into \"Thought for 4s\", and its answer. Run again plays the turn from the start. It belongs to Depth.",
   summaryByWorld: {
     device: "One assistant turn as an instrument: your request lettered above a screen, a row per step with its mark, result and time, the answer printed on the glass under them, and an LCD with the phase, the clock and a segment per step beside a Run again key.",
   },
@@ -41,7 +41,7 @@ export const docs: PageDocs = {
     "Letting a reader fold the steps away while the answer stays in front.",
   ],
   skip: [
-    "Another world's page. AgentRun belongs to Flat's grey ground, white paper and ink marks, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. AgentRun belongs to Depth's grey ground, white paper and ink marks, and needs data-material=\"flat\" on <html>.",
     "A multi-agent pipeline with editable parameters. Use Plan or RunList.",
     "A long chronological audit log of every tool payload. Use LogView.",
   ],

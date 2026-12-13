@@ -84,6 +84,22 @@ const dialogs = (pg) => pg.locator("[role=dialog]").count();
   const mark = await pg.evaluate(() => document.querySelector('link[rel="icon"]')?.href);
   check(mark?.endsWith("/matter-ui-mark.svg") && (await pg.request.get(mark)).ok(), "the Matter UI favicon is served");
   check((await deck(pg).count()) === 0, "the home page has no deck");
+  await pg.emulateMedia({ reducedMotion: "reduce" });
+  const grid = pg.locator('section[aria-labelledby="systems-grid"]');
+  const hero = pg.locator('header:has(#page-systems)');
+  check(await hero.isVisible() && await grid.evaluate(el => el.getBoundingClientRect().top >= innerHeight - 1),
+    "the rotating hero fills the first screen above the component grid");
+  await grid.getByRole("button", { name: "Depth", exact: true }).click();
+  check(await grid.locator('li > a[href="/press/slider"]').isVisible(), "Depth links to the canonical Slider page");
+  const tiles = grid.locator("ul > li");
+  check(await tiles.count() === 9, "the homepage shows all nine demos");
+  for (const [width, columns] of [[1440, 3], [820, 2], [390, 1]]) {
+    await pg.setViewportSize({ width, height: 900 });
+    const tracks = await tiles.evaluateAll((items) => new Set(items.map((item) => item.offsetLeft)).size);
+    check(tracks === columns, `at ${width}px the demos form ${columns} columns`);
+  }
+  await grid.getByRole("button", { name: "Device" }).click();
+  check(await grid.locator('li > a[href="/device/switch"]').isVisible(), "demo links follow the selected world");
   for (const e of errors) problems.push(`strict: ${e}`);
   await ctx.close();
 }
@@ -156,8 +172,8 @@ for (const [look, want] of [["press", 1], ["flat", 0]]) {
   check((await dialogs(pg)) === 1, "Ctrl+K opens one search menu");
   await pg.keyboard.type("switch");
   await pg.keyboard.press("Enter");
-  await pg.waitForFunction(() => location.pathname === "/flat/switch");
-  check(true, "typing switch and Enter opens the Switch page, in the gallery's world (/flat/switch)");
+  await pg.waitForFunction(() => location.pathname === "/depth/switch");
+  check(true, "typing switch and Enter opens the Switch page, in the gallery's world (/depth/switch)");
   await pg.getByRole("dialog").waitFor({ state: "detached" });
   check((await dialogs(pg)) === 0, "the menu closes when a page is picked");
 
@@ -190,7 +206,7 @@ for (const [look, want] of [["press", 1], ["flat", 0]]) {
   await pg.getByRole("dialog").waitFor();
   await pg.keyboard.type("toast");
   await pg.keyboard.press("Enter");
-  await pg.waitForFunction(() => location.pathname === "/flat/toast");
+  await pg.waitForFunction(() => location.pathname === "/depth/toast");
   check(true, "on a phone, the header's search icon opens the menu and a pick opens the page");
   for (const e of errors) problems.push(`phone: ${e}`);
   await ctx.close();
