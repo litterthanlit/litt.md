@@ -1,6 +1,6 @@
 ---
 name: matter-ui
-description: Nick's design language and taste for web and product UI, motion, and interaction across six worlds (Press, Flat, Device, Plain, Rack, Heat). Use when designing, building, restyling, or reviewing components, pages, screenshots, or design tokens.
+description: Nick's design language and taste for web and product UI, motion, and interaction across seven worlds (Press, Flat, Device, Plain, Rack, Heat, Quiet). Use when designing, building, restyling, or reviewing components, pages, screenshots, or design tokens.
 allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/extract-styles.mjs *), Bash(node ${CLAUDE_SKILL_DIR}/scripts/check.mjs*)
 ---
 

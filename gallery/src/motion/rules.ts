@@ -72,6 +72,8 @@ export const EXPRESSIVE_BOUNCE: Record<Material, number> = {
   plain: LIMITS.bounce,
   rack: LIMITS.bounce,
   heat: LIMITS.bounce,
+  /* Quiet keeps Flat's calm and its one arrival spring. */
+  quiet: 0.28,
 };
 
 /** The expressive bounce cap for a world (Press's when none is given). */

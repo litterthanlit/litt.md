@@ -136,7 +136,7 @@ export function InspectorGroup({ title, summary, defaultOpen = true, children }:
   const id = useId().replace(/[^\w-]/g, "");
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="border-t border-line in-[[data-material=flat]]:border-transparent">
+    <div className="border-t border-line in-[[data-material=flat],[data-material=quiet]]:border-transparent">
       <button type="button" id={`${id}-row`} aria-expanded={open} aria-controls={`${id}-body`} onClick={() => setOpen((o) => !o)} className={row}>
         <span className="min-w-0 flex-1 truncate">{title}</span>
         {summary !== undefined && <span className="shrink-0 text-caption font-normal tabular-nums text-fg-subtle">{summary}</span>}
@@ -275,7 +275,7 @@ export function Inspector<T>({
 
       {open && (
         <Fold id={bodyId} labelledBy={titleId} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <div className="flex items-center gap-2 border-t border-line in-[[data-material=flat]]:border-transparent px-3 py-3">
+          <div className="flex items-center gap-2 border-t border-line in-[[data-material=flat],[data-material=quiet]]:border-transparent px-3 py-3">
             <div className="min-w-0 flex-1">
               <Select
                 size="sm"
@@ -319,7 +319,7 @@ export function Inspector<T>({
                 id={tokensId}
                 tabIndex={0}
                 aria-label="Tokens to paste"
-                className="max-h-64 overflow-auto rounded-control bg-surface-2 p-3 font-mono text-caption font-normal whitespace-pre text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:shadow-none"
+                className="max-h-64 overflow-auto rounded-control bg-surface-2 p-3 font-mono text-caption font-normal whitespace-pre text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=quiet]]:shadow-none"
               >
                 {text}
               </pre>
@@ -327,7 +327,7 @@ export function Inspector<T>({
           )}
 
           {tokens && (
-            <div className="border-t border-line in-[[data-material=flat]]:border-transparent p-3">
+            <div className="border-t border-line in-[[data-material=flat],[data-material=quiet]]:border-transparent p-3">
               <Button size="sm" block icon={copied ? <CheckIcon /> : <CopyIcon />} onClick={copy}>
                 {copied ? "Copied" : "Copy tokens"}
               </Button>

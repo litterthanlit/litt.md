@@ -108,7 +108,7 @@ export function FormSection({ title, description, headingLevel = 2, children, cl
         "grid gap-x-12 gap-y-6 " +
         COLUMNS +
         " " +
-        "not-first:mt-12 not-first:border-t not-first:border-line not-first:pt-12 in-[[data-material=flat]]:not-first:border-t-0 " +
+        "not-first:mt-12 not-first:border-t not-first:border-line not-first:pt-12 in-[[data-material=flat],[data-material=quiet]]:not-first:border-t-0 " +
         className
       }
     >
@@ -166,7 +166,7 @@ export function Fieldset({ legend, description, help, error, disabled, rows = fa
           {description}
         </p>
       )}
-      <div className={rows ? "grid divide-y divide-line border-y border-line in-[[data-material=flat]]:divide-y-0 in-[[data-material=flat]]:border-y-0" : "grid gap-6"}>{children}</div>
+      <div className={rows ? "grid divide-y divide-line border-y border-line in-[[data-material=flat],[data-material=quiet]]:divide-y-0 in-[[data-material=flat],[data-material=quiet]]:border-y-0" : "grid gap-6"}>{children}</div>
       {note && (
         <p id={`${id}-note`} className={"mt-2 text-small " + (error ? "text-danger" : "text-fg-subtle")}>
           {note}

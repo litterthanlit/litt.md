@@ -100,7 +100,7 @@ export function CustomizeProvider({ children }: { children: ReactNode }) {
      control radius, all from tokens.css with nothing written. */
   const typefaces = useTypefaces(material);
   const typeface = typefaces[0]!;
-  const lockedRadius = material === "flat" ? PILL : material === "plain" || material === "heat" ? 0 : material === "rack" ? RACK_RADIUS : LIMITS.control;
+  const lockedRadius = material === "flat" ? PILL : material === "quiet" ? 16 : material === "plain" || material === "heat" ? 0 : material === "rack" ? RACK_RADIUS : LIMITS.control;
 
   /* Only the material is written, on <html>; whatever an older visit left on <body> or <html> is taken off. */
   useLayoutEffect(() => instantly(() => {

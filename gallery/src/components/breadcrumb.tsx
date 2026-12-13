@@ -60,7 +60,7 @@ const link =
   "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
   "hover:text-fg pointer-coarse:active:text-fg " +
   /* Flat: plain words that light up as a grey bubble. */
-  "in-[[data-material=flat]]:px-3 in-[[data-material=flat]]:hover:bg-surface-3 " +
+  "in-[[data-material=flat],[data-material=quiet]]:px-3 in-[[data-material=flat],[data-material=quiet]]:hover:bg-surface-3 " +
   /* 44px on a finger, without moving the text: the layer is centered on the 32px link and adds 6px above and below. */
   "pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-1.5 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
@@ -68,7 +68,7 @@ const link =
 /** The "/" between two levels. Decoration: a screen reader hears the list instead. */
 function Slash() {
   return (
-    <span aria-hidden="true" className="shrink-0 px-2 text-fg-subtle select-none in-[[data-material=flat]]:px-0.5">
+    <span aria-hidden="true" className="shrink-0 px-2 text-fg-subtle select-none in-[[data-material=flat],[data-material=quiet]]:px-0.5">
       /
     </span>
   );
@@ -101,7 +101,7 @@ export function Breadcrumb({
   const draw = renderLink ?? ((item: BreadcrumbItem, props: BreadcrumbLinkProps) => <a href={item.href} {...props} />);
   const level = (item: BreadcrumbItem) =>
     item === current ? (
-      <span aria-current="page" className="min-w-0 truncate text-fg in-[[data-material=flat]]:px-3">
+      <span aria-current="page" className="min-w-0 truncate text-fg in-[[data-material=flat],[data-material=quiet]]:px-3">
         {item.label}
       </span>
     ) : (

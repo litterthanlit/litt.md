@@ -26,7 +26,7 @@ export type CoverName =
   | "blank";
 
 const tone = {
-  panel: "fill-surface-1 stroke-line-strong in-[[data-material=flat]]:stroke-transparent",
+  panel: "fill-surface-1 stroke-line-strong in-[[data-material=flat],[data-material=quiet]]:stroke-transparent",
   bar: "fill-line-strong",
   soft: "fill-line",
   ink: "fill-fg-subtle",
@@ -44,7 +44,7 @@ function L({ x1, y1, x2, y2, dash }: { x1: number; y1: number; x2: number; y2: n
       y1={y1}
       x2={x2}
       y2={y2}
-      className="stroke-line-strong in-[[data-material=flat]]:stroke-transparent"
+      className="stroke-line-strong in-[[data-material=flat],[data-material=quiet]]:stroke-transparent"
       strokeDasharray={dash}
       vectorEffect="non-scaling-stroke"
     />
@@ -205,7 +205,7 @@ export function ProjectCover({
       viewBox="0 0 320 200"
       preserveAspectRatio="xMidYMid slice"
       shapeRendering="crispEdges"
-      className={"absolute inset-0 size-full in-[[data-material=flat]]:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " + className}
+      className={"absolute inset-0 size-full in-[[data-material=flat],[data-material=quiet]]:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " + className}
       aria-hidden="true"
       focusable="false"
     >

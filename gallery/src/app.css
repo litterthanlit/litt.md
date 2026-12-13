@@ -1,6 +1,6 @@
 @import "./styles/matter.css";
 
-/* The wordmark stays the same across all six world typefaces. */
+/* The wordmark stays the same across all seven world typefaces. */
 .matter-wordmark {
   display: inline-flex;
   align-items: center;
@@ -69,6 +69,13 @@
    field inside that card is paper again; in dark black paper reads on the lifted sheet as it is. What the screen opens
    (a dialog, a toast) floats over the take, so it keeps its paper. Unlayered, so it wins over the tokens' layered paper
    rule and over a utility's background. Outside Flat it does nothing. */
+/* Quiet's sheet (the same rule, turned to glass): a scene or the player's screen under Quiet is no sheet at all, so the
+   painted ground shows through and the glass card on it is the only paper. Unlayered, so it wins over a utility's
+   background. */
+[data-material="quiet"] :is(.flat-sheet, .flat-screen) {
+  background-color: transparent;
+}
+
 [data-material="flat"] :is(.flat-sheet, .flat-screen) {
   --sheet: light-dark(var(--flat-paper), color-mix(in oklab, var(--flat-fg) 8%, var(--flat-ground)));
   --canvas: var(--sheet);

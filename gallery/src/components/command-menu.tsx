@@ -224,7 +224,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
               ? "flex h-11 shrink-0 items-center gap-2.5 rounded-control bg-surface-1 px-3 shadow-[inset_0_0_0_1px_var(--line)] focus-within:shadow-[inset_0_0_0_1px_var(--line-strong)]"
               : "flex h-13 shrink-0 items-center gap-3 border-b border-[var(--glass-border)] " +
                 (coarse && onCancel ? "pl-4 pr-1" : "px-4") +
-                " in-[[data-material=flat]]:m-1 in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat]]:border-transparent in-[[data-material=flat]]:bg-surface-3" +
+                " in-[[data-material=flat],[data-material=quiet]]:m-1 in-[[data-material=flat],[data-material=quiet]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat],[data-material=quiet]]:border-transparent in-[[data-material=flat],[data-material=quiet]]:bg-surface-3" +
                 " in-[[data-material=plain]]:border-transparent in-[[data-material=plain]]:bg-[linear-gradient(var(--line-control),var(--line-control))] in-[[data-material=plain]]:bg-[length:100%_1px] in-[[data-material=plain]]:bg-bottom in-[[data-material=plain]]:bg-no-repeat"
           }
         >
@@ -282,7 +282,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
             "relative max-h-[var(--cmd-list-max,min(55dvh,22rem))] min-h-0 overflow-y-auto overscroll-contain p-1.5 " +
             (isDevice
               ? "[&>[data-ring]]:rounded-surface [&>[data-ring]]:in-[[data-material=device]]:rounded-key [&>[data-ring]]:bg-select [&>[data-ring]]:shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:[&>[data-ring]]:bg-[Highlight]"
-              : "in-[[data-material=flat]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
+              : "in-[[data-material=flat],[data-material=quiet]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
                 "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight]")
           }
         >
@@ -317,7 +317,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
                     "group/opt relative flex h-control-md scroll-mt-8 scroll-mb-1 cursor-pointer items-center gap-3 px-3 text-small transition-colors duration-(--dur-instant) ease-matter aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText] " +
                     (isDevice
                       ? "rounded-surface in-[[data-material=device]]:rounded-key text-fg data-[active]:text-select-ink"
-                      : "rounded-control font-field in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg")
+                      : "rounded-control font-field in-[[data-material=flat],[data-material=quiet]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg")
                   }
                 >
                   {r.icon !== undefined && (
@@ -427,7 +427,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
       )}
 
       {!coarse && !isDevice && (
-        <div className="@container shrink-0 border-t border-[var(--glass-border)] in-[[data-material=flat]]:border-transparent in-[[data-material=plain]]:border-[var(--line)]">
+        <div className="@container shrink-0 border-t border-[var(--glass-border)] in-[[data-material=flat],[data-material=quiet]]:border-transparent in-[[data-material=plain]]:border-[var(--line)]">
           <div className="flex h-10 items-center gap-4 px-4 text-caption text-fg-subtle">
             <span className="flex @max-sm:hidden">
               <Hint keys="↑↓">to move</Hint>
@@ -445,8 +445,8 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
 
 /** Flat: the glass becomes a solid surface-1 card with the modal shadow and no hairline. */
 const FLAT_PANEL =
-  "in-[[data-material=flat]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat]]:[--glass-blur:0px] ";
+  "in-[[data-material=flat],[data-material=quiet]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=quiet]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=quiet]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=quiet]]:[--glass-blur:0px] ";
 
 /* ---------------------------------------------------------------- dialog */
 

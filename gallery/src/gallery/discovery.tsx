@@ -19,7 +19,7 @@ import changelog from "../generated/changelog.json";
 import { openViewer } from "./flat-viewer";
 import { INTERACTIONS, INTERACTIONS_BY_PAGE, type Interaction } from "./interactions";
 import { PAGE_GROUPS } from "./kit";
-import type { Material } from "./look";
+import { flatLike, type Material } from "./look";
 import { inWorld, pages, type PageEntry } from "./registry";
 import { navigate, routeHref } from "./route";
 import { useOpenSearch } from "./search";
@@ -27,7 +27,7 @@ import { useOpenSearch } from "./search";
 /* ---------------------------------------------------------------- the address */
 
 const QUERY_EVENT = "matter:discovery";
-const WORLD_PREFIXES = ["press-", "flat-", "device-", "plain-", "rack-", "heat-"];
+const WORLD_PREFIXES = ["press-", "flat-", "device-", "plain-", "rack-", "heat-", "quiet-"];
 
 export type Discovery = {
   /** One of PAGE_GROUPS, or null for All. */
@@ -187,7 +187,7 @@ export function openRandom({ material, list, hrefOf, from }: { material: Materia
   if (!list.length) return;
   const at = Math.floor(Math.random() * list.length);
   const page = list[at]!;
-  if (material !== "flat") {
+  if (!flatLike(material)) {
     navigate(`${material}/${page.id}`);
     return;
   }

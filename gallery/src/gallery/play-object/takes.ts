@@ -34,6 +34,8 @@ const SET: Record<Material, string[]> = {
   device: ["agent-shapes", "agent-run", "code-input", "copy-button", "ticker", "file-browser", "command-menu", "memory-bank", "event-tape", "context-meter", "checkpoint-rail", "agent-dispatch"],
   plain: ["agent-transcript", "form", "input", "select", "checkbox", "button", "table", "details", "callout", "breadcrumb", "tabs", "dialog"],
   rack: ["agent-chain", "clip-launcher", "device-rack", "step-sequencer", "slider", "curve-editor", "pad", "time-scrubber", "inspector", "number-field", "segmented", "switch"],
+  /* Quiet shows what its references show: a money figure, a key/value list, a status pill, a switch, steps and rows of activity. */
+  quiet: ["stat", "details", "tag", "switch", "steps", "activity-timeline", "progress", "price", "segmented", "slider", "button", "toast"],
   heat: ["agent-throttle", "pursuit-meter", "lap-timer", "tune-menu", "menu", "tabs", "segmented", "button", "slider", "stat", "progress", "toast"],
 };
 

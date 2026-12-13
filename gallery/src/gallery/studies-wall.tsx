@@ -8,7 +8,7 @@ import { useMemo } from "react";
 import { DiscoveryBar, NoMatches, openRandom, useDiscovery } from "./discovery";
 import { WorldContext } from "./kit";
 import { ViewerHost, openViewer } from "./flat-viewer";
-import { materialOf, type Material } from "./look";
+import { flatLike, materialOf, type Material } from "./look";
 import { shelvesOf } from "./play-object/takes";
 import { routeHref } from "./route";
 import type { PageEntry } from "./registry";
@@ -49,7 +49,7 @@ function useMasonry(enabled: boolean, tiles: string) {
  * draw (the discovery row's filters), and `saveable` gives each tile a heart.
  */
 export function WorldWall({ material, heading = "h2", pages, saveable }: { material: Material; heading?: "h2" | "h3"; pages?: PageEntry[]; saveable?: boolean }) {
-  const flat = material === "flat";
+  const flat = flatLike(material);
   const all = pages ?? setOf(material);
   const list = useMasonry(flat, all.map((p) => p.id).join(" "));
   const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
@@ -60,7 +60,7 @@ export function WorldWall({ material, heading = "h2", pages, saveable }: { mater
         <ul
           ref={list}
           style={flat ? { gridAutoRows: TRACK } : undefined}
-          aria-label={flat ? "Studies" : `${world.name} set`}
+          aria-label={material === "flat" ? "Studies" : `${world.name} set`}
           className={
             "mx-auto grid w-full min-w-0 " +
             (flat
@@ -106,6 +106,7 @@ const WORLD_LEDES: Record<Exclude<Material, "flat">, string> = {
   plain: "Paper, ink and native controls with zero decoration. Open any piece to inspect it larger.",
   rack: "Dense instrument modules, clips and values in reach. Open any piece to dial it larger.",
   heat: "Night menus in dark slabs, cream type and amber brackets. Open any piece to run it larger.",
+  quiet: "Frosted glass on a painted ground: a heavy figure, hairline rows and lit buttons. Open any piece to try it larger.",
 };
 
 const WORLD_SPACES: Partial<Record<Material, { label: string; route: string }[]>> = {
@@ -121,7 +122,7 @@ const WORLD_SPACES: Partial<Record<Material, { label: string; route: string }[]>
 export function WorldWallHome({ material }: { material: Material }) {
   const world = materialOf(material);
   const spaces = WORLD_SPACES[material] ?? [];
-  const flat = material === "flat";
+  const flat = flatLike(material);
   const set = useMemo(() => setOf(material), [material]);
   const discovery = useDiscovery(set);
   const shown = useMemo(() => discovery.pass(set), [discovery.pass, set]);
@@ -134,7 +135,7 @@ export function WorldWallHome({ material }: { material: Material }) {
           <h1 id={titleId} tabIndex={-1} className="text-h1 text-fg outline-none">
             {world.name}
           </h1>
-          {!flat && <p className="max-w-[54ch] text-body text-fg-muted">{WORLD_LEDES[material]}</p>}
+          {!flat && <p className="max-w-[54ch] text-body text-fg-muted">{WORLD_LEDES[material as Exclude<Material, "flat">]}</p>}
         </div>
         {spaces.length > 0 && (
           <nav aria-label={`${world.name} spaces`} className={flat ? "flex flex-wrap items-center gap-x-4 sm:gap-x-6" : "flex flex-wrap items-center gap-2"}>

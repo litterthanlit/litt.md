@@ -54,7 +54,7 @@ const ROW =
 const ITEM_FOCUS = "[&:focus-visible>div]:outline-2 [&:focus-visible>div]:-outline-offset-2 [&:focus-visible>div]:outline-focus";
 
 const IDLE =
-  "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] in-[[data-material=flat]]:hover:bg-surface-3";
+  "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] in-[[data-material=flat],[data-material=quiet]]:hover:bg-surface-3";
 
 /* Selected is raised (R3): the press material's block, the same on the canvas and on a surface. */
 const SELECTED = {
@@ -207,7 +207,7 @@ export function Tree({
               <span
                 key={l}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 w-px bg-line in-[[data-material=flat]]:hidden"
+                className="pointer-events-none absolute inset-y-0 w-px bg-line in-[[data-material=flat],[data-material=quiet]]:hidden"
                 style={{ insetInlineStart: START + l * INDENT + 7.5 }}
               />
             ))}

@@ -657,7 +657,7 @@ function useBuilder(): BuilderContext {
    are as before. */
 const ROW_RADIUS = "rounded-[min(var(--radius-control),calc(var(--control-md)/2))]";
 const GROUP_RADIUS = "rounded-[max(var(--radius-surface),min(var(--radius-control),calc(var(--control-md)/2+4px)))]";
-const FLAT_ROW = "shadow-[inset_0_0_0_1px_var(--line),var(--highlight)] in-[[data-material=flat]]:shadow-none";
+const FLAT_ROW = "shadow-[inset_0_0_0_1px_var(--line),var(--highlight)] in-[[data-material=flat],[data-material=quiet]]:shadow-none";
 const ERROR_ROW = "shadow-[inset_0_0_0_1px_var(--danger),var(--highlight)]";
 const HELD = "bg-block shadow-(--block-lift)";
 
@@ -666,8 +666,8 @@ const HELD = "bg-block shadow-(--block-lift)";
    the rows trade places. */
 const RAIL =
   "before:pointer-events-none before:absolute before:-top-2 before:-left-3 before:h-[calc(50%+0.5rem)] before:w-3 " +
-  "before:rounded-bl-control before:border-b before:border-l before:border-line-strong in-[[data-material=flat]]:before:hidden";
-const RAIL_ON = "after:pointer-events-none after:absolute after:top-[calc(50%-var(--radius-control))] after:bottom-0 after:-left-3 after:border-l after:border-line-strong in-[[data-material=flat]]:after:hidden";
+  "before:rounded-bl-control before:border-b before:border-l before:border-line-strong in-[[data-material=flat],[data-material=quiet]]:before:hidden";
+const RAIL_ON = "after:pointer-events-none after:absolute after:top-[calc(50%-var(--radius-control))] after:bottom-0 after:-left-3 after:border-l after:border-line-strong in-[[data-material=flat],[data-material=quiet]]:after:hidden";
 
 /* The handle's cell, so a lock and a still grip take the handle's room. */
 const CELL = "grid h-control-sm w-control-sm shrink-0 place-items-center pointer-coarse:h-control-md pointer-coarse:w-control-md";

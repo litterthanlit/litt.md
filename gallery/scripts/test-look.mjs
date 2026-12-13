@@ -36,7 +36,7 @@ const check = (ok, claim) => (ok ? passed : problems).push(claim);
 const SITE = "https://matterui.dev";
 
 /* ---------- the link ---------- */
-check(L.LOOKS.length === 44 && new Set(L.LOOKS.map(L.encodeLook)).size === 44, `forty-four looks, forty-four spellings (${L.LOOKS.map(L.encodeLook).join(", ")})`);
+check(L.LOOKS.length === 52 && new Set(L.LOOKS.map(L.encodeLook)).size === 52, `fifty-two looks, fifty-two spellings (${L.LOOKS.map(L.encodeLook).join(", ")})`);
 check(L.encodeLook(L.GALLERY_LOOK) === "flat" && L.encodeLook(L.REGISTRY_LOOK) === "press", "the gallery opens in flat, the registry installs press, each the world's own accent");
 check(L.sameLook(L.decodeLook("pink-fun"), { accent: "pink", material: "press", fun: true }), "a link from before Flat reads as press");
 check(L.encodeLook(L.decodeLook("blue4")) === "press" && L.encodeLook(L.decodeLook("blue4-flat")) === "flat" && L.encodeLook(L.decodeLook("blue4-flat-fun")) === "flat-fun", "a link naming a world's own accent reads as the world's own: blue4 is press, blue4-flat is flat (New Flat, v1.24)");

@@ -33,7 +33,7 @@ import { Toaster } from "@/components/toast";
 import { FinishKey } from "./finish";
 import { useCopy } from "./docs/copy";
 import { DEVICE_PLATE, lineIn, PreviewContext, type Verb } from "./kit";
-import { MATERIALS, materialOf, type Material } from "./look";
+import { flatLike, MATERIALS, materialOf, type Material } from "./look";
 import { MuteKey } from "./mute";
 import { inWorld, type PageEntry } from "./registry";
 import { shelvesOf } from "./play-object/takes";
@@ -130,7 +130,7 @@ export function ShowcaseView({
 }) {
   const world = materialOf(material);
   const device = material === "device";
-  const flat = material === "flat";
+  const flat = flatLike(material);
   const plain = material === "plain";
   const fun = useFun();
 

@@ -3,7 +3,7 @@ import { startTransition, useEffect, useLayoutEffect, useRef, useState } from "r
 import { lookSearch } from "./look";
 import { inWorld, pages } from "./registry";
 
-const WORLDS = ["press", "flat", "device", "plain", "rack", "heat"];
+const WORLDS = ["press", "flat", "device", "plain", "rack", "heat", "quiet"];
 export const RESERVED_PAGE_IDS = ["components", "about", "take"] as const;
 export type ReservedPageId = (typeof RESERVED_PAGE_IDS)[number];
 const STATIC_PREFIXES = ["/assets/", "/r/", "/docs/", "/plates/"];

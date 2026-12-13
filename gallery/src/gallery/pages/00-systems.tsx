@@ -264,6 +264,7 @@ function Arrive({ phase, onDone, children }: { phase: Phase; onDone?: () => void
       plain: [],
       rack: inn ? [] : [[[{ opacity: 0 }, { opacity: 1 }], m.stop]],
       heat: [[[{ transform: `translateX(${inn ? -t : t}px)` }, { transform: "none" }], inn ? m.settle : m.exit], [[{ opacity: 0 }, { opacity: 1 }], inn ? m.appear : m.exit]],
+      quiet: [[[{ transform: `scale(${GROW})` }, { transform: "none" }], inn ? m.spring : m.exit], [[{ opacity: 0 }, { opacity: 1 }], inn ? m.appear : m.exit]],
     };
     const runs = plan[m.material].map(([frames, timing]) =>
       node.animate(inn ? frames : [...frames].reverse(), { ...timing, fill: "both" }),
@@ -492,7 +493,7 @@ export default function SystemsPage() {
       <MotionGrid />
       <section aria-labelledby="systems-worlds" className="mx-auto grid w-full max-w-184 gap-8 pt-6">
         <h2 id="systems-worlds" className="text-h2 text-fg">
-          Six worlds, one set of parts
+          Seven worlds, one set of parts
         </h2>
         <ul aria-label="Systems" className="grid gap-14">
           {MATERIALS.map((m) => (

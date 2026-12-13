@@ -96,11 +96,11 @@ type ToastApi = {
 /* Stack geometry. A toast is at least MIN_HEIGHT tall, and is taken as that until it has been measured. */
 /** Flat: an ink pill, solid, no hairline; its buttons read canvas on it. */
 const FLAT_PILL =
-  "in-[[data-material=flat]]:rounded-control in-[[data-material=flat]]:[--glass-bg:var(--fg)] in-[[data-material=flat]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat]]:[--glass-blur:0px] ";
+  "in-[[data-material=flat],[data-material=quiet]]:rounded-control in-[[data-material=flat],[data-material=quiet]]:[--glass-bg:var(--fg)] in-[[data-material=flat],[data-material=quiet]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=quiet]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=quiet]]:[--glass-blur:0px] ";
 const FLAT_BUTTON =
-  "in-[[data-material=flat]]:text-canvas in-[[data-material=flat]]:hover:bg-[color-mix(in_oklab,var(--canvas)_16%,transparent)] " +
-  "in-[[data-material=flat]]:focus-visible:outline-canvas";
+  "in-[[data-material=flat],[data-material=quiet]]:text-canvas in-[[data-material=flat],[data-material=quiet]]:hover:bg-[color-mix(in_oklab,var(--canvas)_16%,transparent)] " +
+  "in-[[data-material=flat],[data-material=quiet]]:focus-visible:outline-canvas";
 
 const MAX_VISIBLE = 3;
 const MIN_HEIGHT = 72;
@@ -542,13 +542,13 @@ function ToastView({
       <div className={"h-full " + (fit ? "overflow-hidden" : "")}>
         <motion.div
           ref={content}
-          className="flex min-h-18 items-center gap-3 px-4 py-3 in-[[data-material=flat]]:px-6"
+          className="flex min-h-18 items-center gap-3 px-4 py-3 in-[[data-material=flat],[data-material=quiet]]:px-6"
           initial={false}
           animate={{ opacity: showContent ? 1 : 0, transition: move }}
         >
           <div ref={words} className="min-w-0 flex-1">
-            <p className={"line-clamp-2 text-small font-title in-[[data-material=flat]]:text-canvas " + (tone === "error" ? "text-danger" : "text-fg")}>{item.title}</p>
-            {item.description && <p className="line-clamp-4 text-caption font-normal text-fg-subtle in-[[data-material=plain]]:text-fg-muted in-[[data-material=flat]]:text-canvas in-[[data-material=flat]]:opacity-80">{item.description}</p>}
+            <p className={"line-clamp-2 text-small font-title in-[[data-material=flat],[data-material=quiet]]:text-canvas " + (tone === "error" ? "text-danger" : "text-fg")}>{item.title}</p>
+            {item.description && <p className="line-clamp-4 text-caption font-normal text-fg-subtle in-[[data-material=plain]]:text-fg-muted in-[[data-material=flat],[data-material=quiet]]:text-canvas in-[[data-material=flat],[data-material=quiet]]:opacity-80">{item.description}</p>}
           </div>
           {item.action && (
             <Button

@@ -22,6 +22,7 @@ import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, ExpandIcon, XIcon } 
 import { Segmented } from "@/components/segmented";
 import { DEVICE_PLATE, InspectContext, lineIn, PreviewContext, WorldContext, type Inspected } from "./kit";
 import { takeAddress } from "./route";
+import { flatLike, type Material } from "./look";
 import { SelfRunProvider } from "./self-run";
 import type { PageEntry } from "./registry";
 
@@ -142,7 +143,7 @@ function Bench({ page, world }: { page: PageEntry; world: string }) {
           className={"grid min-w-0 place-items-center [&>*]:min-w-0 " + (device ? DEVICE_PLATE + " p-8" : "")}
         >
           <PreviewContext.Provider value="tile">
-            <SelfRunProvider on={world === "flat" || world === "device"}>
+            <SelfRunProvider on={flatLike(world as Material) || world === "device"}>
               <InspectContext.Provider value={(next) => setFound((old) => old ?? next)}>
                 <Suspense fallback={null}>{shownConfigured ? <Views.Configured tryIt={tryIt!} edits={edits} /> : <page.Component />}</Suspense>
               </InspectContext.Provider>

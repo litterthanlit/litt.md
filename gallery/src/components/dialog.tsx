@@ -140,8 +140,8 @@ function focusOnOpen(event: Event, panel: HTMLElement | null, coarse: boolean, f
 
 /** Flat: the glass becomes a solid surface-1 card with the modal shadow and no hairline. */
 const FLAT_PANEL =
-  "in-[[data-material=flat]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat]]:[--glass-blur:0px] ";
+  "in-[[data-material=flat],[data-material=quiet]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=quiet]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=quiet]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=quiet]]:[--glass-blur:0px] ";
 
 /** Plain: the panel is square; its ring and lack of shadow or blur come from the tokens. */
 const PLAIN_PANEL = "in-[[data-material=plain]]:rounded-none ";
@@ -344,9 +344,9 @@ export function DialogContent({
           className={
             "flex flex-wrap justify-end gap-3 px-6 sm:px-8 " +
             (compact
-              ? "border-t border-line pt-6 pb-(--sheet-foot) in-[[data-material=flat]]:border-transparent"
+              ? "border-t border-line pt-6 pb-(--sheet-foot) in-[[data-material=flat],[data-material=quiet]]:border-transparent"
               : sheet
-                ? "border-t border-line pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] in-[[data-material=flat]]:border-transparent"
+                ? "border-t border-line pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] in-[[data-material=flat],[data-material=quiet]]:border-transparent"
                 : "pb-6 sm:pb-8 " + (hasBody ? "pt-2" : "pt-6"))
           }
           style={{ gridArea: "foot" }}

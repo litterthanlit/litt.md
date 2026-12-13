@@ -120,7 +120,17 @@ function FocusPageTitle({ main }: { main: RefObject<HTMLElement | null> }) {
   return null;
 }
 
+/** The ground a Quiet page is painted on: the page's own paper for every other world. ?ground=sky or lime picks another pair. */
+const GROUNDS = ["meadow", "sky", "lime"] as const;
+function useGround(material: Material): { className: string; "data-ground"?: string } {
+  if (material !== "quiet") return { className: "bg-canvas" };
+  const asked = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("ground");
+  const ground = GROUNDS.find((g) => g === asked);
+  return { className: "quiet-ground", "data-ground": ground && ground !== "meadow" ? ground : undefined };
+}
+
 export function WorldSite({ material }: { material: Material }) {
+  const ground = useGround(material);
   const route = useRoute();
   const sub = route.split("/").slice(1).join("/");
   const takeId = takeOfRoute(route);
@@ -168,7 +178,7 @@ export function WorldSite({ material }: { material: Material }) {
 
   if (takeId && takePage) {
     return (
-      <div data-world={material} className="min-h-dvh w-full bg-canvas text-fg">
+      <div data-world={material} data-ground={ground["data-ground"]} className={"min-h-dvh w-full text-fg " + ground.className}>
         <WorldContext.Provider value={material}>
           <SoundProvider muted={muted}>
             <ShowcaseView material={material} page={takePage} muted={muted} setMuted={setMuted} />
@@ -228,7 +238,7 @@ export function WorldSite({ material }: { material: Material }) {
 
   return (
     <SearchProvider pageId={page?.id} world={material}>
-    <div data-world={material} className={"min-h-dvh text-fg " + (material === "flat" && here === "home" ? "bg-(--flat-paper)" : "bg-canvas")}>
+    <div data-world={material} data-ground={ground["data-ground"]} className={"min-h-dvh text-fg " + (material === "flat" && here === "home" ? "bg-(--flat-paper)" : ground.className)}>
       <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">
         <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Lead material={material} here={here} pageTitle={page?.title} ownLabel={ownLabel} />

@@ -32,7 +32,7 @@
  *               down and blurs at most 6px, and an inset shade moves at most 1px and blurs at most 2px. The light
  *               comes from the top (R2): a cut thing never lights its top edge, a raised thing never its lower one.
  * 9. Motion:    three tiers (instant tween at most 240ms; springs with visual time at most
- *               350ms, expressive bounce at most the world's cap (BOUNCE_CAP: Flat 0.28, every
+ *               350ms, expressive bounce at most the world's cap (BOUNCE_CAP: Flat and Quiet 0.28, every
  *               other world 0.12) and 0 on responsive everywhere; settle at most 600ms; exits
  *               at visual time x --exit with --ease-out). A world block that sets a spring sets
  *               its settle and linear() with it, and is named in the reduced-motion block, which
@@ -88,6 +88,11 @@
  *               outline reaches 3:1 on the paper and the panels, which carries the fill. At night the amber is its own
  *               words and ring, as the selected row's.
  *               Check 5 runs every pair again under Heat.
+ * 19. Quiet:   data-material="quiet". Every --quiet-* value is defined in both themes; the quiet block shares Flat's, maps
+ *               every neutral and the accent onto its --quiet-* twin, comes after it, is 16px controls in 28px surfaces,
+ *               glass at blur 28px and saturate 150%, a 17px body, a press of 0.97; mono and pink are restated after it, and
+ *               the ground is painted (never animated). Every word (--fg, muted, subtle, accent text, success) reaches 4.5:1 on
+ *               the glass (white 76%, dark #141416 72%) over each of the three grounds' two paints, in both themes.
  * 17. Sound:   Device's voice (plans/021). The --sound-<voice>-pitch, -length and -level tokens live in Device's block
  *               alone (nothing outside Device sounds), every voice has all three, its pitch is in Hz within hearing
  *               (20 to 20000), its length in ms above 0 and at most 120ms, and its level a plain number of dBFS at
@@ -246,6 +251,15 @@ const heatOf = (map) => {
   for (const [k, v] of map) if (k.startsWith("--heat-")) out.set(`--${k.slice(7)}`, v);
   return out;
 };
+// Quiet is Flat's map with its own neutrals, accent and glass: every --quiet-* value maps onto the token it names.
+const quietOf = (theme, map) => {
+  const out = flatOf(theme, map);
+  for (const [k, v] of map) if (k.startsWith("--quiet-") && !/^--quiet-(?:meadow|sky|lime|ground)-/.test(k)) out.set(`--${k.slice(8)}`, v);
+  out.set("--block", out.get("--surface-1"));
+  out.set("--cut", out.get("--surface-1"));
+  out.set("--tray", out.get("--canvas"));
+  return out;
+};
 const screenOf = (map) => {
   const out = new Map(deviceOf(map));
   for (const [k, v] of map) if (k.startsWith("--device-screen-")) out.set(`--${k.slice(16)}`, v);
@@ -300,7 +314,7 @@ const withSlots = (map) => {
       if (!/^#[0-9a-f]{6}$/i.test(map.get(`--data-${h}${tone}`) || "") && map.has(`--data-${from}${tone}`)) map.set(`--data-${h}${tone}`, map.get(`--data-${from}${tone}`));
   return map;
 };
-const THEMES = [["light", light], ["dark", dark], ["flat light", flatOf("light", light)], ["flat dark", flatOf("dark", dark)], ["device light", deviceOf(light)], ["device dark", deviceOf(dark)], ["device screen light", screenOf(light)], ["device screen dark", screenOf(dark)], ["plain light", plainOf(light)], ["plain dark", plainOf(dark)], ["rack light", rackOf(light)], ["rack dark", rackOf(dark)], ["heat light", heatOf(light)], ["heat dark", heatOf(dark)]].map(([t, m]) => [t, t.startsWith("flat") ? m : withSlots(new Map(m))]);
+const THEMES = [["light", light], ["dark", dark], ["flat light", flatOf("light", light)], ["flat dark", flatOf("dark", dark)], ["device light", deviceOf(light)], ["device dark", deviceOf(dark)], ["device screen light", screenOf(light)], ["device screen dark", screenOf(dark)], ["plain light", plainOf(light)], ["plain dark", plainOf(dark)], ["rack light", rackOf(light)], ["rack dark", rackOf(dark)], ["heat light", heatOf(light)], ["heat dark", heatOf(dark)], ["quiet light", quietOf("light", light)], ["quiet dark", quietOf("dark", dark)]].map(([t, m]) => [t, t.startsWith("flat") || t.startsWith("quiet") ? m : withSlots(new Map(m))]);
 const pairs = [
   // [foreground, backgrounds, minimum, note]
   ["--fg", ["--canvas", "--well", "--surface-1", "--surface-2", "--surface-3", "--block"], 4.5, "text"],
@@ -624,7 +638,7 @@ if (!(exit > 0 && exit < 1)) motionFails.push("tokens.css: --exit must be betwee
 /* R4: the expressive bounce cap is per world. Flat bounces more (plans/023, Nick 2026-11-16: "0.28 at 350ms"); every
    other world stays at 0.12. Responsive is bounce 0 in every world. gallery/src/motion/rules.ts mirrors this table
    (EXPRESSIVE_BOUNCE): change both together. EASE_CEIL is how far each cap's linear() may peak (0.28 peaks at 1.0326). */
-const BOUNCE_CAP = { flat: 0.28 }, BOUNCE_DEFAULT = 0.12;
+const BOUNCE_CAP = { flat: 0.28, quiet: 0.28 }, BOUNCE_DEFAULT = 0.12;
 const EASE_CEIL = { flat: 1.04 }, EASE_DEFAULT = 1.02;
 const springTime = {};
 /* One tier in one scope: :root (every world without its own) or a world's block. `get` reads a token in that scope. */
@@ -1223,6 +1237,56 @@ console.log("Sound (Device's voice)");
     }
   }
   soundFails.length ? soundFails.forEach(fail) : ok(`sound: ${voices.size} voices in Device's block, each a pitch in Hz, a length at most ${SOUND_LENGTH_MAX}ms and a level at most ${SOUND_LEVEL_MAX} dBFS`);
+}
+
+// 19. Quiet ---------------------------------------------------------------
+console.log('Quiet (data-material="quiet")');
+{
+  const quietFails = [];
+  const NAMES = ["canvas", "surface-1", "surface-2", "surface-3", "line", "line-strong", "line-control", "fg", "fg-muted", "fg-subtle", "fg-disabled", "success", "danger",
+    "accent", "accent-hover", "accent-fg", "accent-text", "accent-tint", "focus", "data-blue", "data-blue-text", "data-sky", "data-sky-text", "glass", "glass-float", "glass-solid", "rim", "lift", "key-ink", "key-white", "grain-blend", "grain-opacity",
+    "meadow-a", "meadow-b", "sky-a", "sky-b", "lime-a", "lime-b", "ground-a", "ground-b"];
+  for (const n of NAMES) for (const [theme, map] of [["light", light], ["dark", dark]]) if (!map.has(`--quiet-${n}`)) quietFails.push(`${theme}: --quiet-${n} is missing`);
+  const quietRe = /:root\[data-material="quiet"\]\[data-material="quiet"\],\s*\[data-material="quiet"\]\[data-material="quiet"\]\s*\{(?=\s*--canvas)/;
+  const quietAt = css.search(quietRe), flatAt = css.search(/:root\[data-material="quiet"\],\s*\[data-material="quiet"\],\s*:root\[data-material="flat"\]/);
+  if (quietAt < 0) quietFails.push('tokens.css has no quiet block (:root[data-material="quiet"], [data-material="quiet"] { --canvas: ... })');
+  else {
+    const q = decls(block(quietRe));
+    if (flatAt < 0 || quietAt < flatAt) quietFails.push("the quiet block must come after the Flat block it shares (the selector list that opens with quiet and flat)");
+    for (const n of ["canvas", "surface-1", "surface-2", "surface-3", "line", "line-strong", "line-control", "fg", "fg-muted", "fg-subtle", "fg-disabled", "success", "danger", "accent", "accent-hover", "accent-fg", "accent-text", "accent-tint", "focus", "data-blue", "data-blue-text", "data-sky", "data-sky-text"])
+      if (q.get(`--${n}`) !== `var(--quiet-${n})`) quietFails.push(`the quiet block maps --${n} to ${q.get(`--${n}`) ?? "nothing"}, not var(--quiet-${n})`);
+    if (q.get("--radius-control") !== "16px" || q.get("--radius-surface") !== "28px") quietFails.push("quiet: --radius-control must be 16px and --radius-surface 28px (rounded rectangles)");
+    if (q.get("--glass-blur") !== "28px" || q.get("--glass-saturate") !== "150%") quietFails.push("quiet: glass is blur(28px) saturate(150%)");
+    if (q.get("--press-scale") !== "0.97") quietFails.push("quiet: --press-scale must be 0.97");
+    if (q.get("--type-body-size") !== "1.0625rem") quietFails.push("quiet: the body is 17px (1.0625rem)");
+    if (q.get("--type-figure-tracking") !== "-0.035em") quietFails.push("quiet: the figure's tracking is -0.035em");
+  }
+  for (const accent of ["mono", "pink"]) {
+    const re = new RegExp(`:root\\[data-material="quiet"\\]\\[data-accent="${accent}"\\],\\s*\\[data-material="quiet"\\]\\[data-accent="${accent}"\\]`);
+    const at = css.search(re);
+    if (at < 0 || at < quietAt) quietFails.push(`${accent} is not restated on Quiet after the quiet block, so sky blue would beat it on <html>`);
+  }
+  if (!/--quiet-ground-a/.test(strip(css)) || !/\.quiet-ground::before/.test(strip(css))) quietFails.push("tokens.css has no .quiet-ground painted from --quiet-ground-a and --quiet-ground-b");
+  if (/animation\s*:|transition\s*:/.test((strip(css).match(/\.quiet-ground[^{]*\{[^}]*\}/g) || []).join(""))) quietFails.push("the quiet ground animates; it is static");
+  /* Glass: white at 76% (dark: #141416 at 72%) over each ground in turn. Every word reaches 4.5:1 on it, over the palest
+     ground and the deepest alike; the palest is the worst case for nothing, the darkest is, so both are held. */
+  const over = (top, alpha, under) => "#" + rgb(under).map((v, i) => Math.round((rgb(top)[i] * alpha + v * (1 - alpha)) * 255).toString(16).padStart(2, "0")).join("");
+  let worst = 99, glassChecks = 0;
+  for (const [theme, map, top, alpha] of [["light", quietOf("light", light), "#ffffff", 0.76], ["dark", quietOf("dark", dark), "#141416", 0.72]]) {
+    const src = theme === "light" ? light : dark;
+    for (const g of ["meadow-a", "meadow-b", "sky-a", "sky-b", "lime-a", "lime-b"]) {
+      const under = src.get(`--quiet-${g}`);
+      if (!/^#[0-9a-f]{6}$/i.test(under || "")) { quietFails.push(`${theme}: --quiet-${g} is not a six-digit hex`); continue; }
+      const glass = over(top, alpha, under);
+      for (const fgName of ["--fg", "--fg-muted", "--fg-subtle", "--accent-text", "--success"]) {
+        const r = ratio(map.get(fgName), glass);
+        glassChecks++;
+        worst = Math.min(worst, r);
+        if (r < 4.5) quietFails.push(`quiet ${theme}: ${fgName} on the glass over ${g} (${glass}) is ${r.toFixed(2)}:1, needs 4.5:1`);
+      }
+    }
+  }
+  quietFails.length ? quietFails.forEach(fail) : ok(`quiet: ${NAMES.length} tokens in both themes, after Flat, 16px controls in 28px glass, sky blue with mono and pink restated, ${glassChecks} words on the glass over every ground reach 4.5:1 (worst ${worst.toFixed(2)}:1), the ground is static`);
 }
 
 // 18. Retired P# rule IDs -------------------------------------------------

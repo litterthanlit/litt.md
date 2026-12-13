@@ -64,7 +64,7 @@ export function Progress({ label, value, max = 100, valueText, status = "active"
   const isHeat = material === "heat";
   /* The ink in every world but Heat, which lights amber dashes in a square channel; failed turns it danger, but in
      Flat, where danger is a word and never a fill. */
-  const fill = status === "failed" && material !== "flat" ? "bg-danger" : isHeat ? "bg-accent-text" : "bg-fg";
+  const fill = status === "failed" && material !== "flat" ? "bg-danger" : isHeat ? "bg-accent-text" : material === "quiet" ? "bg-accent" : "bg-fg";
   const count = segments !== undefined ? Math.max(1, Math.round(segments)) : isHeat ? 16 : 0;
   /* A segment lights only once its whole share is done. */
   const lit = count ? Math.floor(share * count + 1e-6) : 0;
@@ -108,7 +108,7 @@ export function Progress({ label, value, max = 100, valueText, status = "active"
               <span
                 className={"absolute inset-0 transition-colors duration-(--dur-instant) ease-matter " + (i < lit ? "forced-colors:bg-[CanvasText]! " + fill : "")}
               />
-              {!isHeat && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control shadow-(--slot-shade) in-[[data-material=flat]]:shadow-none" />}
+              {!isHeat && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control shadow-(--slot-shade) in-[[data-material=flat],[data-material=quiet]]:shadow-none" />}
             </span>
           ))
         ) : (
@@ -118,7 +118,7 @@ export function Progress({ label, value, max = 100, valueText, status = "active"
               className={"h-full w-full origin-left transition-[transform,background-color] duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]! " + fill}
               style={{ transform: `scaleX(${share})` }}
             />
-            <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control shadow-(--slot-shade) in-[[data-material=flat]]:shadow-none" />
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control shadow-(--slot-shade) in-[[data-material=flat],[data-material=quiet]]:shadow-none" />
           </>
         )}
       </div>

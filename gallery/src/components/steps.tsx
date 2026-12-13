@@ -19,6 +19,7 @@
  */
 import type { ReactNode } from "react";
 import { CheckIcon, StatusIcon } from "@/components/icons";
+import { useMaterial } from "@/motion";
 
 export type Step = {
   /** Unique, and the React key. */
@@ -58,8 +59,16 @@ const FLAT_MARK: Record<State, string> = {
   todo: "border-[1.5px] border-line-control",
 };
 
+/* Quiet's mark: done is a green disc with a white tick, now a blue ring, to come an empty grey ring; the line is green up to now. */
+const QUIET_MARK: Record<State, string> = {
+  done: "bg-success text-surface-1",
+  current: "border-2 border-accent",
+  todo: "border-[1.5px] border-line-strong",
+};
+
 /** The mark, the label and the hidden state of one step, as a button when it can be gone back to. */
 function Label({ step, state, onSelect }: { step: Step; state: State; onSelect?: () => void }) {
+  const quiet = useMaterial() === "quiet";
   const words = (
     <>
       {step.label}
@@ -70,9 +79,9 @@ function Label({ step, state, onSelect }: { step: Step; state: State; onSelect?:
     <>
       <StatusIcon
         status={MARK[state]}
-        className={"shrink-0 in-[[data-material=flat]]:hidden " + (state === "current" ? "text-fg" : state === "done" ? "text-fg-muted" : "text-fg-subtle")}
+        className={"shrink-0 in-[[data-material=flat],[data-material=quiet]]:hidden " + (state === "current" ? "text-fg" : state === "done" ? "text-fg-muted" : "text-fg-subtle")}
       />
-      <span aria-hidden="true" className={"hidden size-4 shrink-0 place-items-center rounded-pill in-[[data-material=flat]]:grid " + FLAT_MARK[state]}>
+      <span aria-hidden="true" className={"hidden size-4 shrink-0 place-items-center rounded-pill in-[[data-material=flat],[data-material=quiet]]:grid " + (quiet ? QUIET_MARK : FLAT_MARK)[state]}>
         {state === "done" && <CheckIcon className="size-3" />}
       </span>
     </>
@@ -92,6 +101,10 @@ function Label({ step, state, onSelect }: { step: Step; state: State; onSelect?:
 
 /** Where someone is in a flow of a few steps: done, now and what is left, in the step marks. */
 export function Steps({ label, steps, current, onStepSelect, orientation = "horizontal", className = "" }: StepsProps) {
+  const quiet = useMaterial() === "quiet";
+  /* The line and the rails: ink under Flat, green once done and blue where you are under Quiet. */
+  const lineFor = (state: State) => (quiet ? (state === "done" ? "bg-success" : "bg-surface-3") : state === "done" ? "bg-fg" : "bg-surface-3");
+  const railFor = (state: State) => (quiet ? (state === "done" ? "bg-success" : state === "current" ? "bg-accent" : "bg-surface-3") : state === "todo" ? "bg-surface-3" : "bg-fg");
   const stateOf = (i: number): State => (i < current ? "done" : i === current ? "current" : "todo");
   const now = steps[Math.min(current, steps.length - 1)];
   const finished = current >= steps.length;
@@ -107,7 +120,7 @@ export function Steps({ label, steps, current, onStepSelect, orientation = "hori
                 <Label step={step} state={state} onSelect={onStepSelect && (() => onStepSelect(i))} />
               </div>
               {/* The hairline down to the next mark, in --fg once this step is done. */}
-              <span aria-hidden="true" className={"mx-auto w-px " + (i < steps.length - 1 ? (state === "done" ? "bg-fg in-[[data-material=flat]]:bg-fg" : "bg-line in-[[data-material=flat]]:bg-surface-3") : "") + " in-[[data-material=flat]]:w-0.5 in-[[data-material=flat]]:rounded-pill"} />
+              <span aria-hidden="true" className={"mx-auto w-px " + (i < steps.length - 1 ? (quiet ? lineFor(state) : state === "done" ? "bg-fg in-[[data-material=flat]]:bg-fg" : "bg-line in-[[data-material=flat]]:bg-surface-3") : "") + " in-[[data-material=flat],[data-material=quiet]]:w-0.5 in-[[data-material=flat],[data-material=quiet]]:rounded-pill"} />
               <div className={"pb-6 text-small text-fg-subtle " + (i === steps.length - 1 ? "pb-0" : "")}>
                 {step.description && <p className="pt-1">{step.description}</p>}
               </div>
@@ -127,7 +140,7 @@ export function Steps({ label, steps, current, onStepSelect, orientation = "hori
           return (
             <li key={step.id} aria-current={state === "current" ? "step" : undefined} className="flex min-w-0 flex-1 items-center gap-3 last:flex-none">
               <Label step={step} state={state} onSelect={onStepSelect && (() => onStepSelect(i))} />
-              {i < steps.length - 1 && <span aria-hidden="true" className={"h-px min-w-6 flex-1 in-[[data-material=flat]]:h-0.5 in-[[data-material=flat]]:rounded-pill " + (state === "done" ? "bg-fg in-[[data-material=flat]]:bg-fg" : "bg-line in-[[data-material=flat]]:bg-surface-3")} />}
+              {i < steps.length - 1 && <span aria-hidden="true" className={"h-px min-w-6 flex-1 in-[[data-material=flat],[data-material=quiet]]:h-0.5 in-[[data-material=flat],[data-material=quiet]]:rounded-pill " + (quiet ? lineFor(state) : state === "done" ? "bg-fg in-[[data-material=flat]]:bg-fg" : "bg-line in-[[data-material=flat]]:bg-surface-3")} />}
             </li>
           );
         })}
@@ -146,7 +159,7 @@ export function Steps({ label, steps, current, onStepSelect, orientation = "hori
             const state = stateOf(i);
             return (
               <li key={step.id} aria-current={state === "current" ? "step" : undefined} className="flex-1">
-                <span className={"block h-1 rounded-control in-[[data-material=flat]]:rounded-pill " + (state === "todo" ? "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] in-[[data-material=flat]]:bg-surface-3" : "bg-fg in-[[data-material=flat]]:bg-fg")} />
+                <span className={"block h-1 rounded-control in-[[data-material=flat],[data-material=quiet]]:rounded-pill " + (quiet ? railFor(state) : state === "todo" ? "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] in-[[data-material=flat]]:bg-surface-3" : "bg-fg in-[[data-material=flat]]:bg-fg")} />
                 <span className="sr-only">
                   {step.label}, {SAID[state]}
                 </span>

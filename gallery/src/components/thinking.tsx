@@ -228,8 +228,8 @@ export function Thinking({
     <div
       data-state={open ? "open" : "closed"}
       className={
-        "matter-paper relative in-[[data-material=flat]]:max-w-(--measure) in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:px-4 in-[[data-material=flat]]:py-1 " +
-        "in-[[data-material=flat]]:forced-colors:border " +
+        "matter-paper relative in-[[data-material=flat],[data-material=quiet]]:max-w-(--measure) in-[[data-material=flat],[data-material=quiet]]:rounded-surface in-[[data-material=flat],[data-material=quiet]]:bg-surface-1 in-[[data-material=flat],[data-material=quiet]]:px-4 in-[[data-material=flat],[data-material=quiet]]:py-1 " +
+        "in-[[data-material=flat],[data-material=quiet]]:forced-colors:border " +
         className
       }
     >

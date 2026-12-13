@@ -177,8 +177,8 @@ function useRowView() {
 
 /** Flat: the glass panel becomes a solid surface-1 card with the float shadow and no hairline. */
 const FLAT_PANEL =
-  "in-[[data-material=flat]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat]]:[--glass-blur:0px]";
+  "in-[[data-material=flat],[data-material=quiet]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=quiet]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=quiet]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=quiet]]:[--glass-blur:0px]";
 
 /** Heat: a solid square black slab in a crisp 1px line, zero glass blur. */
 const HEAT_PANEL =
@@ -196,7 +196,7 @@ const HEAT_ROW =
 /* ------------------------------------------------------------------ rows */
 
 const row =
-  "group/row relative flex h-control-md w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-control px-3 text-small outline-none in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] " +
+  "group/row relative flex h-control-md w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-control px-3 text-small outline-none in-[[data-material=flat],[data-material=quiet]]:rounded-[calc(var(--radius-surface)-4px)] " +
   HEAT_ROW + " " +
   "[-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled " +
@@ -407,7 +407,7 @@ export function MenuGroup({
 /** Full-bleed 1px hairline: it ignores the 4px inset of the panel. */
 export function MenuSeparator() {
   const P = useParts();
-  return <P.Separator className="-mx-1 my-1 h-px bg-line in-[[data-material=flat]]:h-0 in-[[data-material=flat]]:bg-transparent" />;
+  return <P.Separator className="-mx-1 my-1 h-px bg-line in-[[data-material=flat],[data-material=quiet]]:h-0 in-[[data-material=flat],[data-material=quiet]]:bg-transparent" />;
 }
 
 /** What the two submenu implementations share. */
@@ -848,7 +848,7 @@ export function MenuPanel({
     style: { x, y },
   };
   const surface =
-    "relative z-50 min-w-60 rounded-surface outline-none in-[[data-material=flat]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
+    "relative z-50 min-w-60 rounded-surface outline-none in-[[data-material=flat],[data-material=quiet]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
     /* Plain and Heat: the glide draws no wash and no focus ring; the brackets on the row are the highlight (forced colors keeps its Highlight). */
     "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight] " +
     "in-[[data-material=heat]]:[&>[data-ring]]:bg-transparent in-[[data-material=heat]]:[&>[data-ring]]:shadow-none in-[[data-material=heat]]:forced-colors:[&>[data-ring]]:bg-[Highlight] " +
@@ -897,7 +897,7 @@ export function MenuPanel({
           >
             <motion.div {...motionProps} className={
               surface +
-              "bg-surface-2 shadow-float in-[[data-material=flat]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)] in-[[data-material=heat]]:bg-canvas in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--line-strong)]"
+              "bg-surface-2 shadow-float in-[[data-material=flat],[data-material=quiet]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)] in-[[data-material=heat]]:bg-canvas in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--line-strong)]"
             }>
               {body}
             </motion.div>

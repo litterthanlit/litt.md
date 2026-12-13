@@ -13,7 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PAGES_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "src", "gallery", "pages");
-export const WORLD_IDS = ["press", "flat", "device", "plain", "rack", "heat"];
+export const WORLD_IDS = ["press", "flat", "device", "plain", "rack", "heat", "quiet"];
 /** A world's pages of the gallery's own beside about and components (OWN_PAGES in world-site.tsx): Device's voices. */
 export const OWN_PAGES = { device: ["sound"] };
 

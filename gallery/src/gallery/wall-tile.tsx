@@ -11,6 +11,7 @@
  */
 import { Suspense, useContext, useEffect, useRef, useState } from "react";
 import { StillMotion } from "@/motion";
+import { flatLike } from "./look";
 import { Button } from "@/components/button";
 import { ExpandIcon } from "@/components/icons";
 import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
@@ -141,7 +142,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   const zone = onOpen ? "" : undefined;
   const world = useContext(WorldContext);
   const device = world === "device";
-  const flat = world === "flat";
+  const flat = flatLike(world);
   const wallMode = layout === "wall" || flat;
   const line = flat && layout !== "wall" ? lineIn(page, "lede", world) : "";
   if (wallMode) {

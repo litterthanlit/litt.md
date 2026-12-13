@@ -6,7 +6,7 @@
  *   writes into it) and Scroll (it has its own scrolling room).
  * - An empty list is a part that only runs or shows (a loader, a stat). A page missing here is unknown: it shows under
  *   All and nowhere else, and it is never a reason for another part to be Related to it.
- * - Covers every id in the six worlds' sets (play-object/takes.ts); other pages join as they are touched.
+ * - Covers every id in the seven worlds' sets (play-object/takes.ts); other pages join as they are touched.
  */
 export const INTERACTIONS = ["Drag", "Press", "Swipe", "Type", "Scroll"] as const;
 export type Interaction = (typeof INTERACTIONS)[number];
