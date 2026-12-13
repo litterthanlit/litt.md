@@ -16,7 +16,6 @@ import { WallTile } from "./wall-tile";
 
 const setOf = (material: Material) => shelvesOf(material)[0]?.pages ?? [];
 
-<<<<<<< HEAD
 // Short grid tracks let each study span just its own height plus the gutter.
 // Measure the unstretched items so changing their spans never changes the measurement.
 const TRACK = 4;
@@ -25,7 +24,7 @@ const TRACK = 4;
 const TWO = ["@min-[704px]:col-start-1", "@min-[704px]:col-start-2"];
 const THREE = ["@min-[1068px]:col-start-1", "@min-[1068px]:col-start-2", "@min-[1068px]:col-start-3"];
 
-function useMasonry(enabled: boolean) {
+function useMasonry(enabled: boolean, tiles: string) {
   const list = useRef<HTMLUListElement>(null);
   useLayoutEffect(() => {
     const wall = list.current;
@@ -41,22 +40,18 @@ function useMasonry(enabled: boolean) {
       observer.disconnect();
       for (const item of wall.children) (item as HTMLElement).style.gridRowEnd = "";
     };
-  }, [enabled]);
+  }, [enabled, tiles]);
   return list;
 }
 
-export function WorldWall({ material, heading = "h2" }: { material: Material; heading?: "h2" | "h3" }) {
-  const flat = material === "flat";
-  const list = useMasonry(flat);
-  const all = setOf(material);
-=======
 /**
  * A world's curated set as a 3-column wall of live tiles opening in the focus viewer. `pages` is the part of the set to
  * draw (the discovery row's filters), and `saveable` gives each tile a heart.
  */
 export function WorldWall({ material, heading = "h2", pages, saveable }: { material: Material; heading?: "h2" | "h3"; pages?: PageEntry[]; saveable?: boolean }) {
+  const flat = material === "flat";
   const all = pages ?? setOf(material);
->>>>>>> worktree-agent-a697be3dcd351ce90
+  const list = useMasonry(flat, all.map((p) => p.id).join(" "));
   const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
   const world = materialOf(material);
   return (
@@ -126,14 +121,11 @@ const WORLD_SPACES: Partial<Record<Material, { label: string; route: string }[]>
 export function WorldWallHome({ material }: { material: Material }) {
   const world = materialOf(material);
   const spaces = WORLD_SPACES[material] ?? [];
-<<<<<<< HEAD
   const flat = material === "flat";
-=======
   const set = useMemo(() => setOf(material), [material]);
   const discovery = useDiscovery(set);
   const shown = useMemo(() => discovery.pass(set), [discovery.pass, set]);
   const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
->>>>>>> worktree-agent-a697be3dcd351ce90
   const titleId = `${material}-wall-title`;
   return (
     <article aria-labelledby={titleId} className={flat ? "@container grid gap-6 pb-24" : "grid gap-10 pb-24"}>

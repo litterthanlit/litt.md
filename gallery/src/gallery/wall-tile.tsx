@@ -196,22 +196,6 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
               {page.title}
             </a>
           </Heading>
-<<<<<<< HEAD
-          {onOpen && (
-            <div data-tile-foot className="flex pr-2 pb-2">
-              <Button
-                ref={button}
-                iconOnly
-                variant="ghost"
-                size="sm"
-                aria-haspopup="dialog"
-                aria-label={`Open ${page.title} large`}
-                onClick={() => ref.current && onOpen(ref.current, button.current)}
-                className="text-fg-muted hover:text-fg"
-              >
-                <ExpandIcon />
-              </Button>
-=======
           {(onOpen || saveable) && (
             <div data-tile-foot className="flex items-center pr-2 pb-2">
               {saveable && <FavoriteButton page={page} />}
@@ -224,12 +208,11 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
                   aria-haspopup="dialog"
                   aria-label={`Open ${page.title} large`}
                   onClick={() => ref.current && onOpen(ref.current, button.current)}
-                  className="text-fg-subtle opacity-0 focus-visible:opacity-100"
+                  className="text-fg-muted hover:text-fg"
                 >
                   <ExpandIcon />
                 </Button>
               )}
->>>>>>> worktree-agent-a697be3dcd351ce90
             </div>
           )}
         </div>
@@ -273,24 +256,8 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           </a>
           {line && <span className="min-w-0 truncate text-small text-fg-muted">{line}</span>}
         </Heading>
-<<<<<<< HEAD
-        {onOpen && (
-          <div data-tile-foot className={masonry ? "flex pr-2 sm:pr-3" : "flex"}>
-            <Button
-              ref={button}
-              iconOnly
-              variant="ghost"
-              size="sm"
-              aria-haspopup="dialog"
-              aria-label={`Open ${page.title} large`}
-              onClick={() => ref.current && onOpen(ref.current, button.current)}
-              className="text-fg-muted hover:text-fg"
-            >
-              <ExpandIcon />
-            </Button>
-=======
         {(onOpen || saveable) && (
-          <div data-tile-foot className="flex items-center">
+          <div data-tile-foot className={masonry ? "flex items-center pr-2 sm:pr-3" : "flex items-center"}>
             {saveable && <FavoriteButton page={page} />}
             {onOpen && (
               <Button
@@ -301,12 +268,11 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
                 aria-haspopup="dialog"
                 aria-label={`Open ${page.title} large`}
                 onClick={() => ref.current && onOpen(ref.current, button.current)}
-                className="text-fg-subtle opacity-0 focus-visible:opacity-100"
+                className="text-fg-muted hover:text-fg"
               >
                 <ExpandIcon />
               </Button>
             )}
->>>>>>> worktree-agent-a697be3dcd351ce90
           </div>
         )}
       </div>
