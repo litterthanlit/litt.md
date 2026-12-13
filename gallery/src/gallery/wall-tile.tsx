@@ -97,7 +97,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   /** Called with the tile as its name is followed, before the page changes. */
   onFollow?: (tile: HTMLElement) => void;
   heading?: "h2" | "h3";
-  /** "wall" uses the compact 3-column stage + title & lede layout (default under Flat, and used on every world's home wall). */
+  /** "wall" uses the larger stage and visible viewer controls on world home pages. */
   layout?: "default" | "wall";
 }) {
   const button = useRef<HTMLButtonElement>(null);
@@ -121,11 +121,11 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   const device = world === "device";
   const flat = world === "flat";
   const wallMode = layout === "wall" || flat;
-  const line = wallMode ? lineIn(page, "lede", world) : "";
+  const line = flat && layout !== "wall" ? lineIn(page, "lede", world) : "";
   if (wallMode) {
-    /* Flat's efficient wall tile, adapted to each world's own material: a 280px stage (260px on a phone) with the
-       component centred and scaled to fit, and under it the name and one-line lede in that world's words. Flat's and
-       Device's tiles run their demo by themselves (self-run.tsx), as the studies do; the other worlds' hold still. Under Device,
+    // Reserve room before lazy loading so rows stay put as the studies mount and play.
+    const height = layout === "wall" ? (flat ? "h-108" : "h-90") : "h-70 max-[720px]:h-65";
+    /* Flat's and Device's tiles run their demo by themselves (self-run.tsx), as the studies do; the other worlds' hold still. Under Device,
        the tile itself wears the aluminium plate (data-part="plate") to satisfy Device's material rules. */
     const content = near && (
       <FitRoom zone={zone}>
@@ -158,7 +158,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           <div
             inert={!settled}
             data-open-zone={zone}
-            className="@container col-span-2 flex h-70 min-w-0 items-center justify-center overflow-hidden p-4 max-[720px]:h-65"
+            className={"@container col-span-2 flex min-w-0 items-center justify-center overflow-hidden p-4 " + height}
           >
             {content}
           </div>
@@ -173,7 +173,6 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
             >
               {page.title}
             </a>
-            {line && <span className="min-w-0 truncate text-caption text-fg-muted">{line}</span>}
           </Heading>
           {onOpen && (
             <div data-tile-foot className="flex pr-2 pb-2">
@@ -185,7 +184,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
                 aria-haspopup="dialog"
                 aria-label={`Open ${page.title} large`}
                 onClick={() => ref.current && onOpen(ref.current, button.current)}
-                className="text-fg-subtle opacity-0 focus-visible:opacity-100"
+                className="text-fg-muted hover:text-fg"
               >
                 <ExpandIcon />
               </Button>
@@ -205,13 +204,13 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         onFocus={flat ? undefined : (e) => !e.target.closest("[data-tile-foot]") && wake()}
         onClick={onOpen && ((e) => (e.target as HTMLElement).hasAttribute("data-open-zone") && ref.current && onOpen(ref.current, button.current))}
         data-open-zone={zone}
-        className="group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-y-2.5"
+        className="group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-y-1"
       >
         <div
           inert={!settled}
           data-part={flat ? "ground" : undefined}
           data-open-zone={zone}
-          className={(flat ? "flat-stage " : "") + "@container col-span-2 flex h-70 min-w-0 items-center justify-center overflow-hidden rounded-surface bg-well p-4 max-[720px]:h-65"}
+          className={(flat ? "flat-stage " : "") + "@container col-span-2 flex min-w-0 items-center justify-center overflow-hidden rounded-surface bg-well p-4 " + height}
         >
           {content}
         </div>
@@ -238,7 +237,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
               aria-haspopup="dialog"
               aria-label={`Open ${page.title} large`}
               onClick={() => ref.current && onOpen(ref.current, button.current)}
-              className="text-fg-subtle opacity-0 focus-visible:opacity-100"
+              className="text-fg-muted hover:text-fg"
             >
               <ExpandIcon />
             </Button>

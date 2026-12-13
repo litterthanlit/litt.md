@@ -138,7 +138,6 @@ const KNOWN = [
      row in the draft, plans/audits/plain-words.md, and names only the words that row replaces, so a new word on a Plain
      page, or another world named on one the draft does not cover, fails. When a row lands, its entry goes. */
   ...Object.entries({
-    plain: ["expressive"],
     "plain/about": ["slides", "cast"],
     "plain/accordion": ["fades"],
     "plain/action-bar": ["rises"],

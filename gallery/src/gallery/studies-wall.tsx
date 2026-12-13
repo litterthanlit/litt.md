@@ -1,11 +1,9 @@
 /**
  * A world's curated wall (adapted from Flat's studies wall): draws a world's curated set (`shelvesOf(material)[0]`,
- * which is `SET[material]`) in the 3-column grid (columns of at least 340px that fill the row, 24px across and 40px
- * down, centred at up to 1240px). Each tile wears that world's own material, carries its name and one-line lede in that
- * world's words, and opens large in the focus viewer (flat-viewer.tsx) with Previous, Next and Open page.
+ * which is `SET[material]`) in the 3-column grid (columns of at least 340px that fill the row, 16px across and 24px
+ * down, centred at up to 1240px). Each tile wears that world's own material, carries its name, and opens large in the focus viewer (flat-viewer.tsx) with Previous, Next and Open page.
  *
  * All six worlds currently land on this wall while the players stay hidden in play-object/.
- * The landing page (/) also draws Flat's wall above the six worlds.
  */
 import { Toaster } from "@/components/toast";
 import { WorldContext } from "./kit";
@@ -27,7 +25,7 @@ export function WorldWall({ material, heading = "h2" }: { material: Material; he
       <Toaster>
         <ul
           aria-label={material === "flat" ? "Studies" : `${world.name} set`}
-          className="mx-auto grid w-full max-w-310 min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-x-6 gap-y-10"
+          className="mx-auto grid w-full min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-x-4 gap-y-6"
         >
           {all.map((p, i) => (
             <li key={p.id} className="grid min-w-0">

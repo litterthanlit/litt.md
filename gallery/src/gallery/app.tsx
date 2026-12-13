@@ -176,7 +176,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
   const isHome = !page || page.id === pages[0]?.id;
 
   return (
-    <div className="relative min-h-svh bg-canvas text-fg">
+    <div className={"relative min-h-svh text-fg " + (page?.id === "systems" ? "bg-(--flat-paper)" : "bg-canvas")}>
       <button
         type="button"
         onClick={() => mainRef.current?.focus()}
