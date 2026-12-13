@@ -4,6 +4,18 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-21 · New Flat: the crew
+
+Flat's agent parts get their oomph: each agent of a crew keeps one hue across every part, work shows as a small wave of squares only while it runs, and each part has one figure that rolls.
+
+- **added** `crew-status`, `flat-crew-status`: an agent's state in words, with a wave of squares in its hue while it works; it also holds the crew's hues, rolling figure and avatar. Flat only.
+- **added** `crew-run`, `flat-crew-run`: one agent's run in its hue, with the time as the figure, the phases and each step as it lands. Flat only.
+- **added** `crew-approval`, `flat-crew-approval`: an agent asking before it runs a command, with the risk in words and Allow once in the pop. Flat only.
+- **added** `crew-swarm`, `flat-crew-swarm`: a crew on one task, a row and a bar per agent in its hue, with the tasks done as the figure. Flat only.
+- **added** `crew-context`, `flat-crew-context`: a crew's context window, each source in the hue of the agent that brought it. Flat only.
+- **added** `crew-changes`, `flat-crew-changes`: the files a crew changed, each marked by the agent that saved it, with +/− counts. Flat only.
+- **added** `crew-composer`, `flat-crew-composer`: asking a crew for something, with context chips in each agent's hue and Send in the pop. Flat only.
+
 ## 2026-12-20 · New Flat: the parts
 
 Flat's parts take New Flat's look: the pop on what is on, status words in their color, and a phone's segmented control.

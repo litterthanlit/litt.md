@@ -935,6 +935,41 @@ const COPY = {
     description: "Stacked Flat paper notices that tuck behind the newest card and fan out smoothly on hover, focus, or tap. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Hover or tap Fan out to spread notices apart, dismiss individual items, or add fresh notices to the deck.",
   },
+  "crew-status": {
+    title: "Crew status",
+    description: "A crew agent's state in words, with a wave of three squares in its own hue while it works. Holds the crew's hues (sky, violet, bubblegum, amber), the rolling figure and the avatar. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Give a crew's agents the hues in CREW_ORDER and keep each agent's hue across every crew part.",
+  },
+  "crew-run": {
+    title: "Crew run",
+    description: "One agent's run in its hue on a Flat paper: the time as the figure, the phases with the current one in the agent's hue, and each step as it lands. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass state, elapsed, phase and steps, and handle onStop and onRun. Escape stops a working run.",
+  },
+  "crew-approval": {
+    title: "Crew approval",
+    description: "An agent asking before it runs a command: the command, who asked in its hue, the risk in warning's words, and Deny, Always allow and Allow once in the pop. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass answer and handle onAnswer (null is Undo). Escape denies.",
+  },
+  "crew-swarm": {
+    title: "Crew swarm",
+    description: "A crew of agents on one task: a row and a bar per agent in its own hue, its status with the working wave, and the tasks done as the figure. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass each member's state, line and progress, and done of total.",
+  },
+  "crew-context": {
+    title: "Crew context",
+    description: "A crew's context window: the share used as the figure, a stack of sources in the hue of the agent that brought each, and a legend with tokens. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass sources with tokens and the window's limit.",
+  },
+  "crew-changes": {
+    title: "Crew changes",
+    description: "The files a crew changed, each marked in the hue of the agent that saved it, with +/− counts and Review and Commit. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass files in the order saved, and handle onReview and onCommit.",
+  },
+  "crew-composer": {
+    title: "Crew composer",
+    description: "Asking a crew for something: the ask, context chips in each agent's hue, the mode and a round Send in the pop. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass value and onValueChange, and handle onSend. Enter sends.",
+  },
   "agent-status": {
     title: "Agent status",
     description: "An agent's run on one Flat paper: the task and its state in words, the time live as a 44px figure, what it is doing now, three phase pills and only the actions that apply (Run, Stop, Allow, Try again). A Flat part.",

@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.20",
+  "latest": "2026.12.21",
   "items": {
     "accordion": {
       "version": "2026.12.18.2",
@@ -221,6 +221,34 @@
     "copy-button": {
       "version": "2026.12.18.2",
       "hash": "c04ff5f87dd161a0"
+    },
+    "crew-approval": {
+      "version": "2026.12.21",
+      "hash": "860bf34a31301fc2"
+    },
+    "crew-changes": {
+      "version": "2026.12.21",
+      "hash": "373819e8d21836af"
+    },
+    "crew-composer": {
+      "version": "2026.12.21",
+      "hash": "e12b7411933b351c"
+    },
+    "crew-context": {
+      "version": "2026.12.21",
+      "hash": "785a14e1c49d7d39"
+    },
+    "crew-run": {
+      "version": "2026.12.21",
+      "hash": "1312645346581b15"
+    },
+    "crew-status": {
+      "version": "2026.12.21",
+      "hash": "67e26f185ed22407"
+    },
+    "crew-swarm": {
+      "version": "2026.12.21",
+      "hash": "2620f76bf41bb9ea"
     },
     "curve-editor": {
       "version": "2026.12.18.2",
@@ -833,6 +861,34 @@
     "flat-copy-button": {
       "version": "2026.12.18.2",
       "hash": "d94244d73992d6e0"
+    },
+    "flat-crew-approval": {
+      "version": "2026.12.21",
+      "hash": "860bf34a31301fc2"
+    },
+    "flat-crew-changes": {
+      "version": "2026.12.21",
+      "hash": "373819e8d21836af"
+    },
+    "flat-crew-composer": {
+      "version": "2026.12.21",
+      "hash": "e12b7411933b351c"
+    },
+    "flat-crew-context": {
+      "version": "2026.12.21",
+      "hash": "785a14e1c49d7d39"
+    },
+    "flat-crew-run": {
+      "version": "2026.12.21",
+      "hash": "1312645346581b15"
+    },
+    "flat-crew-status": {
+      "version": "2026.12.21",
+      "hash": "67e26f185ed22407"
+    },
+    "flat-crew-swarm": {
+      "version": "2026.12.21",
+      "hash": "2620f76bf41bb9ea"
     },
     "flat-dialog": {
       "version": "2026.12.18.2",
