@@ -1,11 +1,9 @@
 /**
  * A world's curated wall (adapted from Flat's studies wall): draws a world's curated set (`shelvesOf(material)[0]`,
- * which is `SET[material]`) in the 3-column grid (columns of at least 340px that fill the row, 16px apart, centred at
- * up to 1240px); Flat's is a masonry of up to four columns, up to 1280px wide. Each tile is the component alone in a box of that world's material, its name kept for the keyboard and
- * a screen reader, and opens large in the focus viewer (flat-viewer.tsx) with Previous, Next and Open page.
+ * which is `SET[material]`) in the 3-column grid (columns of at least 340px that fill the row, 16px across and 24px
+ * down, centred at up to 1240px). Each tile wears that world's own material, carries its name, and opens large in the focus viewer (flat-viewer.tsx) with Previous, Next and Open page.
  *
  * All six worlds currently land on this wall while the players stay hidden in play-object/.
- * The landing page (/) also draws Flat's wall above the six worlds.
  */
 import { Toaster } from "@/components/toast";
 import { WorldContext } from "./kit";
@@ -17,39 +15,25 @@ import { WallTile } from "./wall-tile";
 
 const setOf = (material: Material) => shelvesOf(material)[0]?.pages ?? [];
 
-/** Flat's wall is a masonry as wide as the shell (1280px), each box as tall as its part. */
-export const BENTO_WIDE = "max-w-wide";
-
 /** A world's curated set as a 3-column wall of live tiles opening in the focus viewer. */
 export function WorldWall({ material, heading = "h2" }: { material: Material; heading?: "h2" | "h3" }) {
   const all = setOf(material);
   const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
   const world = materialOf(material);
-  const bento = material === "flat";
   return (
     <WorldContext.Provider value={material}>
       <Toaster>
         <ul
           aria-label={material === "flat" ? "Studies" : `${world.name} set`}
-          className={
-            "mx-auto w-full min-w-0 " +
-            (bento
-              ? /* Up to four columns of at least 280px (one on a phone), filled top to bottom; each box hugs its part, so
-                   a short part never floats in a tall box and nothing is squeezed to fit. */
-                BENTO_WIDE + " gap-x-5 [columns:4_280px]"
-              : /* Bare, after bencho.dev: each component alone in its box, nothing under it, so the boxes sit close. */
-                "grid max-w-310 grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-3 sm:gap-4")
-          }
+          className="mx-auto grid w-full min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-x-4 gap-y-6"
         >
           {all.map((p, i) => (
-            <li key={p.id} className={"grid min-w-0" + (bento ? " mb-5 break-inside-avoid" : "")}>
+            <li key={p.id} className="grid min-w-0">
               <WallTile
                 page={p}
                 href={hrefOf(p)}
                 heading={heading}
                 layout="wall"
-                bare
-                hug={bento}
                 onOpen={(tile, button) => openViewer({ pages: all, at: i, hrefOf, tile, returnTo: button ?? tile })}
               />
             </li>
@@ -95,7 +79,7 @@ export function WorldWallHome({ material }: { material: Material }) {
   const titleId = `${material}-wall-title`;
   return (
     <article aria-labelledby={titleId} className="grid gap-10 pb-24">
-      <header className={"mx-auto grid w-full gap-4 " + (material === "flat" ? BENTO_WIDE : "max-w-310")}>
+      <header className="mx-auto grid w-full max-w-310 gap-4">
         <div className="grid gap-2">
           <h1 id={titleId} tabIndex={-1} className="text-h1 text-fg outline-none">
             {world.name}

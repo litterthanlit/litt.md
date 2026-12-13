@@ -1,5 +1,5 @@
 /**
- * The landing page (matterui.dev/systems/, /): "Every [part] has a world view." on a screen of its own, then nine parts
+ * The landing page (matterui.dev/systems/, /): "Every [part] has a world view." above the grid, then nine parts
  * in motion cut from world to world (MotionGrid), then the six world cover cards. Flat's studies wall lives on /flat, not here.
  *
  * - The slot in the headline holds a real part from a real world and rotates through LINEUP over and over. It holds
@@ -22,7 +22,7 @@ import { ArrowRightIcon } from "@/components/icons";
 import type { PageMeta } from "../kit";
 import { useCustomize, useDark } from "../customize-state";
 import { lookAttributes, MATERIALS, type Material, type MaterialInfo } from "../look";
-import { routeHref } from "../route";
+import { canonical, routeHref } from "../route";
 import { scenesOf } from "../systems";
 
 export const meta: PageMeta = {
@@ -155,7 +155,7 @@ function useCycle<E extends HTMLElement>(length: number, stepMs: number) {
     onFocus: () => setHeld(true),
     onBlur: (e: FocusEvent<HTMLElement>) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false); },
   };
-  return { ref, index, setIndex, next: () => setIndex((i) => (i + 1) % length), paused, setPaused, hold, reduced, away };
+  return { ref, index, setIndex, next: () => setIndex((i) => (i + 1) % length), paused, setPaused, held, hold, reduced, away };
 }
 
 function Hero() {
@@ -173,9 +173,7 @@ function Hero() {
   }
 
   return (
-    /* The first screen is the whole screen: the viewport less the site header above it (5rem). The sentence sits in
-       its middle; what it is showing sits at the foot, faint, until a hand or focus comes to it. */
-    <header data-arrive="head" className="mx-auto grid min-h-[calc(100svh-5rem)] w-full max-w-184 grid-rows-[1fr_auto] gap-8 pb-6">
+    <header data-arrive="head" className="grid items-end gap-6 py-6 md:grid-cols-2 md:py-12">
       <h1 id="page-systems" tabIndex={-1} aria-label="Every part has a world view." className="grid gap-2 self-center text-display text-fg outline-none">
         <span className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <span>Every</span>
@@ -305,8 +303,8 @@ function useScript<T>(steps: readonly T[], ms: number, running: boolean) {
 
 const TYPED = "checkout-fixer";
 const TYPING: readonly string[] = [
-  ...Array.from({ length: TYPED.length + 1 }, (_, n) => TYPED.slice(0, n)),
   ...Array<string>(10).fill(TYPED),
+  ...Array.from({ length: TYPED.length + 1 }, (_, n) => TYPED.slice(0, n)),
 ];
 
 /** One figure: its label over it, in the world's figure type. */
@@ -377,13 +375,13 @@ function useDemos(run: boolean) {
     {
       name: "Button",
       node: (
-        <Button variant="primary" loading={deploy === "busy"} onClick={() => setDeploy("done")}>
+        <Button variant="primary" loading={run && deploy === "busy"} onClick={() => setDeploy("done")}>
           {deploy === "done" ? "Deployed" : "Deploy"}
         </Button>
       ),
     },
-    { name: "Input", node: <TextField label="Agent" value={typed} onChange={(e) => setTyped(e.currentTarget.value)} className="w-56" /> },
-    { name: "Slider", node: <Slider label="Effort" value={level} onValueChange={setLevel} showValue className="w-56" /> },
+    { name: "Input", node: <TextField label="Agent" value={typed} onChange={(e) => setTyped(e.currentTarget.value)} className="w-56 max-w-full" /> },
+    { name: "Slider", node: <Slider label="Effort" value={level} onValueChange={setLevel} showValue className="w-56 max-w-full" /> },
     {
       name: "Radio",
       node: (
@@ -402,7 +400,7 @@ function useDemos(run: boolean) {
           value={region}
           onValueChange={setRegion}
           options={[{ value: "fra1", label: "Frankfurt" }, { value: "iad1", label: "Washington" }, { value: "sfo1", label: "San Francisco" }]}
-          className="w-56"
+          className="w-56 max-w-full"
         />
       ),
     },
@@ -417,17 +415,24 @@ const GRID_STEP_MS = 4000;
 /**
  * Nine parts in motion, three by three, after bencho.dev: each tile holds one part playing its own script, and the
  * whole grid cuts from world to world. The parts keep their state across a cut (the scripts live above the
- * MaterialProvider), so the motion carries on and only the skin changes. Tiles are one fixed height, so a cut never
+ * MaterialProvider), so the motion carries on and only the skin changes. Tiles are a shared minimum height, so a cut never
  * moves the page. A hand on a tile holds the cut; setting a part stops its script. Off screen, in a hidden tab and
  * under reduced motion nothing plays. One cut per 4s is far under three flashes a second (WCAG 2.3.1).
  */
 function MotionGrid() {
   const { look } = useCustomize();
   const dark = useDark();
-  const { ref, index, setIndex, paused, setPaused, hold, reduced, away } = useCycle<HTMLElement>(GRID_ORDER.length, GRID_STEP_MS);
+  const { ref, index, setIndex, paused, setPaused, held, hold, reduced, away } = useCycle<HTMLElement>(GRID_ORDER.length, GRID_STEP_MS);
   const id = GRID_ORDER[index]!;
   const world = worldOf(id);
-  const demos = useDemos(!reduced && !away);
+  // Flat has no Slider page. Use the gallery's canonical destination for each Flat part.
+  const hrefOf = (name: string) => {
+    const page = name === "Radio" ? "checkbox" : name.toLowerCase();
+    return routeHref(id === "flat" ? canonical(page) : `${id}/${page}`);
+  };
+  const demos = useDemos(!reduced && !away && !paused && !held);
+
+  const tile = id === "flat" ? "bg-well" : "bg-surface-1 outline outline-line -outline-offset-1";
 
   return (
     <section aria-labelledby="systems-grid" ref={ref} className="mx-auto grid w-full max-w-310 gap-6">
@@ -458,13 +463,19 @@ function MotionGrid() {
       </div>
 
       {/* The band is the world: its ground, type and radii come from lookAttributes, so a cut takes all of it. */}
-      <div {...hold} {...lookAttributes({ accent: look.accent, material: id }, dark)} className={"rounded-surface bg-canvas p-3 font-sans text-fg sm:p-4" + radiiOf(id)}>
+      <div {...hold} {...lookAttributes({ accent: look.accent, material: id }, dark)} className={"-mx-3 rounded-surface p-3 font-sans text-fg" + (id === "flat" ? "" : " bg-canvas") + radiiOf(id)}>
         <MaterialProvider material={id}>
-          <ul aria-label={`Parts in ${world.name}`} className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          <ul aria-label={`Parts in ${world.name}`} className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {demos.map((d) => (
-              <li key={d.name} className="relative grid h-60 place-items-center overflow-hidden rounded-surface bg-surface-1 px-6 sm:h-64">
-                {d.node}
-                <span className="absolute bottom-3 left-4 text-caption text-fg-subtle">{d.name}</span>
+              <li key={d.name} className={"grid min-w-0 grid-rows-[1fr_auto] rounded-surface p-4 " + tile}>
+                <div className="grid min-h-44 min-w-0 place-items-center [&>*]:min-w-0">{d.node}</div>
+                <a
+                  href={hrefOf(d.name)}
+                  className={FOOT_LINK + " h-6 justify-self-start gap-1 text-small text-fg-muted hover:text-fg"}
+                >
+                  {d.name}
+                  <ArrowRightIcon aria-hidden="true" />
+                </a>
               </li>
             ))}
           </ul>

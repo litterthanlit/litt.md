@@ -84,6 +84,19 @@ const dialogs = (pg) => pg.locator("[role=dialog]").count();
   const mark = await pg.evaluate(() => document.querySelector('link[rel="icon"]')?.href);
   check(mark?.endsWith("/matter-ui-mark.svg") && (await pg.request.get(mark)).ok(), "the Matter UI favicon is served");
   check((await deck(pg).count()) === 0, "the home page has no deck");
+  await pg.emulateMedia({ reducedMotion: "reduce" });
+  const grid = pg.locator('section[aria-labelledby="systems-grid"]');
+  await grid.getByRole("button", { name: "Flat", exact: true }).click();
+  check(await grid.locator('li > a[href="/press/slider"]').isVisible(), "Flat links to the canonical Slider page");
+  const tiles = grid.locator("ul > li");
+  check(await tiles.count() === 9, "the homepage shows all nine demos");
+  for (const [width, columns] of [[1440, 3], [820, 2], [390, 1]]) {
+    await pg.setViewportSize({ width, height: 900 });
+    const tracks = await tiles.evaluateAll((items) => new Set(items.map((item) => item.offsetLeft)).size);
+    check(tracks === columns, `at ${width}px the demos form ${columns} columns`);
+  }
+  await grid.getByRole("button", { name: "Device" }).click();
+  check(await grid.locator('li > a[href="/device/switch"]').isVisible(), "demo links follow the selected world");
   for (const e of errors) problems.push(`strict: ${e}`);
   await ctx.close();
 }
