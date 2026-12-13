@@ -46,6 +46,7 @@
     "test:sound": "node scripts/sound.mjs",
     "test:playground": "node scripts/playground.mjs",
     "test:study": "node scripts/study.mjs",
+    "test:depth": "node scripts/test-depth.mjs",
     "test:look": "node scripts/test-look.mjs",
     "test:rules": "node scripts/test-rules.mjs",
     "test:agent-headers": "node scripts/test-agent-headers.mjs",
@@ -53,7 +54,7 @@
     "test:invariants": "node scripts/test-invariants.mjs",
     "check:registry": "node scripts/check-registry.mjs",
     "test:ci": "cd .. && node gallery/scripts/ci-plan.mjs --self-test && node gallery/scripts/ci-timings.mjs --self-test && node gallery/scripts/ci-audit.mjs --self-test",
-    "verify:source": "npm run -s typecheck && npm run -s lint:matter && npm run -s test:lint && npm run -s lint:collisions && npm run -s test:collisions && npm run -s test:check && npm run -s test:look && npm run -s test:rules && npm run -s test:agent-headers && npm run -s test:shards && npm run -s test:shards -- --self-test && npm run -s test:invariants && npm run -s test:invariants -- --self-test && npm run -s test:ci",
+    "verify:source": "npm run -s typecheck && npm run -s lint:matter && npm run -s test:lint && npm run -s lint:collisions && npm run -s test:collisions && npm run -s test:check && npm run -s test:look && npm run -s test:depth && npm run -s test:rules && npm run -s test:agent-headers && npm run -s test:shards && npm run -s test:shards -- --self-test && npm run -s test:invariants && npm run -s test:invariants -- --self-test && npm run -s test:ci",
     "verify": "npm run -s prebuild && npm run -s check:registry && npm run -s verify:source",
     "test:check": "node ../skills/matter-ui/scripts/matter-check.mjs --self-test"
   },

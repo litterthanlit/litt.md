@@ -1,23 +1,21 @@
 /**
- * Flat's viewer (plans/026, phase 2; the Flat studies' sheet): a tile on Flat's gallery view opens its component
- * large, alone on the grey ground, and Previous and Next step through every tile on the view without closing.
- *
- * - The bar: Close, a paper circle on the left; the component's name centred; Previous and Next, paper circles on the
- *   right. Under the component, its line (the lede, in Flat's words) and a link to its page.
- * - The component is the page's tile (PreviewContext "tile"), live and in the hand, at the size its page draws it.
- * - Open is the view's one expressive moment: the sheet grows out of the tile it came from, from 0.98 in Flat (R4, Flat: things
- *   come from where you touched them). Stepping swaps the component in place, and closing goes at once. Under reduced
- *   motion it appears at once.
- * - Esc and Close put it away, and focus goes back to what opened it. Radix Dialog is the accessibility layer.
+ * The shared viewer opens from a wall tile. Depth studies keep their live
+ * preview mounted while inspecting the same files that shadcn installs.
+ * Registered components link to the fullscreen player and documentation.
+ * Esc and Close restore focus to the trigger after the dialog unmounts.
  */
-import { Suspense, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { Button } from "@/components/button";
 import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, ExpandIcon, XIcon } from "@/components/icons";
 import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
 import { takeAddress } from "./route";
 import { SelfRunProvider } from "./self-run";
+import { CopyButton } from "./docs/copy";
+import { installCommand } from "./docs/copy-prompt";
 import type { WallEntry } from "./registry";
+
+const Inspect = lazy(() => import("./flat/inspect").then(m => ({ default: m.Inspect })));
 
 type Opened = {
   /** Every component on the view, in its order. */
@@ -84,7 +82,15 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
   const page = pages[at]!;
   const sheet = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const step = (by: number) => setAt((i) => (i + by + pages.length) % pages.length);
+  const depth = world === "flat";
+  const study = "study" in page;
+  const [code, showCode] = useState(false);
+  const command = installCommand(page.id, study ? "depth" : world);
+  function step(by: number) {
+    setAt(i => (i + by + pages.length) % pages.length);
+    showCode(false);
+    sheet.current?.scrollTo(0, 0);
+  }
 
   /* The sheet grows out of the tile, using a small, non-bouncing move in Flat. */
   useLayoutEffect(() => {
@@ -112,20 +118,21 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
           ref={sheet}
           aria-describedby={undefined}
           data-flat-viewer=""
+          data-depth={depth || undefined}
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             title.current?.focus({ preventScroll: true });
           }}
           onCloseAutoFocus={(e) => e.preventDefault()}
-          className="fixed inset-0 z-50 grid grid-rows-[auto_minmax(0,1fr)_auto] overflow-y-auto overscroll-contain bg-canvas text-fg outline-none"
+          className="fixed inset-0 z-50 grid grid-rows-[auto_minmax(min-content,1fr)_auto] grid-cols-[minmax(0,1fr)] overflow-y-auto overscroll-contain bg-canvas text-fg outline-none"
         >
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-[max(var(--space-4),env(safe-area-inset-top,0px))]">
+          <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 px-4 pt-[max(var(--space-4),env(safe-area-inset-top,0px))]">
             <RadixDialog.Close asChild>
               <Button iconOnly size="sm" variant="secondary" aria-label="Close" className="justify-self-start">
                 <XIcon />
               </Button>
             </RadixDialog.Close>
-            <RadixDialog.Title ref={title} tabIndex={-1} className="min-w-0 truncate text-center text-body font-title outline-none">
+            <RadixDialog.Title aria-live="polite" ref={title} tabIndex={-1} className="min-w-0 truncate text-center text-body font-title outline-none">
               {page.title}
             </RadixDialog.Title>
             <div className="flex justify-self-end gap-2">
@@ -137,7 +144,14 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
               </Button>
             </div>
           </div>
-          <div className="grid min-h-0 place-items-center px-4 py-6 sm:px-8">
+          {code && (
+            <div className="grid min-w-0 place-items-center px-4 py-6">
+              <Suspense fallback={<p role="status">Loading code…</p>}>
+                <Inspect key={page.id} id={page.id} command={command} />
+              </Suspense>
+            </div>
+          )}
+          <div hidden={code} className="grid min-h-0 place-items-center px-4 py-6 sm:px-8">
             <div
               key={page.id}
               data-flat-study={world === "flat" ? page.id : undefined}
@@ -154,8 +168,17 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
             </div>
           </div>
           <div className="mx-auto grid max-w-xl justify-items-center gap-2 px-4 pb-[max(var(--space-8),env(safe-area-inset-bottom,0px))] text-center">
-            {line && <p className="text-small text-fg-muted">{line}</p>}
-            {!("study" in page) && <div className="flex flex-wrap items-center justify-center gap-2">
+            {!code && line && <p className="text-small text-fg-muted">{line}</p>}
+            {depth && study && (
+              <div className="depth-actions">
+                <div className="depth-options" role="group" aria-label="Viewer mode">
+                  <button aria-pressed={!code} onClick={() => showCode(false)}>Preview</button>
+                  <button aria-pressed={code} onClick={() => showCode(true)}>Code</button>
+                </div>
+                <CopyButton key={page.id} text={command}>Copy install</CopyButton>
+              </div>
+            )}
+            {!study && <div className="flex flex-wrap items-center justify-center gap-2">
               <a
                 href={takeAddress(world, page.id)}
                 onClick={() => {
@@ -169,7 +192,7 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
                 }
               >
                 <ExpandIcon />
-                Showcase
+                {depth ? "Fullscreen" : "Showcase"}
               </a>
               <a
                 href={hrefOf(page)}
@@ -183,9 +206,10 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 }
               >
-                Open page
+                {depth ? "Docs & code" : "Open page"}
                 <ArrowRightIcon />
               </a>
+              {depth && <CopyButton key={page.id} text={command}>Copy install</CopyButton>}
             </div>}
           </div>
         </RadixDialog.Content>
