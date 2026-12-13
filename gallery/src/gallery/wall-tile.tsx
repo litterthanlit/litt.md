@@ -143,7 +143,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   const line = flat && layout !== "wall" ? lineIn(page, "lede", world) : "";
   if (wallMode) {
     const masonry = flat && layout === "wall";
-    const height = masonry ? "min-h-48 py-10 max-[359px]:px-2 sm:px-5" : layout === "wall" ? "h-90" : "h-70 max-[720px]:h-65";
+    const height = masonry ? "min-h-48 pt-6 pb-3 max-[359px]:px-2 sm:px-5 sm:pt-8" : layout === "wall" ? "h-90" : "h-70 max-[720px]:h-65";
     /* Flat's and Device's tiles run their demo by themselves (self-run.tsx), as the studies do; the other worlds' hold still. Under Device,
        the tile itself wears the aluminium plate (data-part="plate") to satisfy Device's material rules. */
     const content = near && (
@@ -223,7 +223,10 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         onFocus={flat ? undefined : (e) => !e.target.closest("[data-tile-foot]") && wake()}
         onClick={onOpen && ((e) => (e.target as HTMLElement).hasAttribute("data-open-zone") && ref.current && onOpen(ref.current, button.current))}
         data-open-zone={zone}
-        className="group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-y-1"
+        className={
+          "group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center " +
+          (masonry ? "rounded-surface bg-well pb-2" : "gap-y-1")
+        }
       >
         <div
           inert={!settled}
@@ -233,12 +236,13 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         >
           {content}
         </div>
-        <Heading data-tile-foot className="flex min-w-0 items-baseline gap-2.5 px-1 text-body font-normal">
+        <Heading data-tile-foot className={masonry ? "flex min-w-0 pl-4 text-small font-normal sm:pl-5" : "flex min-w-0 items-baseline gap-2.5 px-1 text-body font-normal"}>
           <a
             href={href}
             onClick={onFollow && (() => ref.current && onFollow(ref.current))}
             className={
-              "matter-target relative shrink-0 rounded-control font-label whitespace-nowrap text-fg select-none [-webkit-tap-highlight-color:transparent] " +
+              "matter-target relative shrink-0 rounded-control whitespace-nowrap select-none [-webkit-tap-highlight-color:transparent] " +
+              (masonry ? "text-fg-muted hover:text-fg " : "font-label text-fg ") +
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             }
           >
@@ -247,7 +251,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           {line && <span className="min-w-0 truncate text-small text-fg-muted">{line}</span>}
         </Heading>
         {onOpen && (
-          <div data-tile-foot className="flex">
+          <div data-tile-foot className={masonry ? "flex pr-2 sm:pr-3" : "flex"}>
             <Button
               ref={button}
               iconOnly
