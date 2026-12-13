@@ -55,7 +55,7 @@ function PageTile({ page }: { page: PageEntry }) {
  * study never zooms or slides as it plays: it settles once, on its first loop, and then only its own parts move. A new
  * room (a resize) starts the count again.
  */
-function FitRoom({ zone, children }: { zone?: string; children: React.ReactNode }) {
+function FitRoom({ zone, small = false, children }: { zone?: string; small?: boolean; children: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const [hold, setHold] = useState(0);
@@ -90,7 +90,9 @@ function FitRoom({ zone, children }: { zone?: string; children: React.ReactNode 
       ref={box}
       inert={scale < 1 || undefined}
       data-open-zone={zone}
-      className={"grid w-full min-w-0 content-start justify-items-center [&>*]:min-w-0" + (scale < 1 ? " pointer-events-none" : "")}
+      className={"grid w-full min-w-0 content-start justify-items-center [&>*]:min-w-0" +
+        /* Small, the study is drawn at 80% (zoom, so the box it sits in shrinks with it). */
+        (small ? " [&>*]:[zoom:0.8]" : "") + (scale < 1 ? " pointer-events-none" : "")}
       style={{ minHeight: hold || undefined, transform: scale < 1 ? `scale(${scale})` : undefined }}
     >
       {children}
@@ -98,7 +100,7 @@ function FitRoom({ zone, children }: { zone?: string; children: React.ReactNode 
   );
 }
 
-export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2", layout, bare = false, fill = false }: {
+export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2", layout, bare = false, hug = false }: {
   page: PageEntry;
   /** Where the tile's name goes: the page, in its world. */
   href: string;
@@ -113,9 +115,9 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
    * live on the component's own page). The name stays a
    * heading and a link for a screen reader and the keyboard, and shows as a small label only while the link has focus. */
   bare?: boolean;
-  /** Bare, the box fills the grid cell it is given (a bento wall sets its size) instead of its own fixed height, with
-   * more room around the part. */
-  fill?: boolean;
+  /** Bare, the box is as tall as its part (a masonry wall) instead of a fixed height, with the part drawn at 80% and
+   * more room around it. */
+  hug?: boolean;
 }) {
   const button = useRef<HTMLButtonElement>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -145,7 +147,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
        Device's tiles run their demo by themselves (self-run.tsx), as the studies do; the other worlds' hold still. Under Device,
        the tile itself wears the aluminium plate (data-part="plate") to satisfy Device's material rules. */
     const content = near && (
-      <FitRoom zone={zone}>
+      <FitRoom zone={zone} small={hug}>
         {flat || device ? (
           <SelfRunProvider on={!viewerOpen}>
             <PageTile page={page} />
@@ -233,8 +235,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         data-open-zone={zone}
         className={
           "group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center" +
-          /* Filling its cell, the tile's one row is the cell's height, so the box under the part stretches to it. */
-          (fill ? " relative h-full grid-rows-[minmax(0,1fr)]" : bare ? " relative content-start" : " content-start gap-y-2.5")
+          (bare ? " relative content-start" : " content-start gap-y-2.5")
         }
       >
         <div
@@ -246,7 +247,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
             "@container col-span-2 flex min-w-0 items-center justify-center overflow-hidden rounded-surface p-4 " +
             /* Bare, the box is Flat's grey ground in every world, on the home's white (black) page. */
             (bare ? "bg-(--flat-ground) " : "bg-well ") +
-            (fill ? "h-full sm:p-10" : bare ? "h-90 max-[720px]:h-75" : "h-70 max-[720px]:h-65")
+            (hug ? "px-6 py-10 sm:px-10 sm:py-12" : bare ? "h-90 max-[720px]:h-75" : "h-70 max-[720px]:h-65")
           }
         >
           {content}

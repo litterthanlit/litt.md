@@ -1,7 +1,7 @@
 /**
  * A world's curated wall (adapted from Flat's studies wall): draws a world's curated set (`shelvesOf(material)[0]`,
  * which is `SET[material]`) in the 3-column grid (columns of at least 340px that fill the row, 16px apart, centred at
- * up to 1240px). Each tile is the component alone in a box of that world's material, its name kept for the keyboard and
+ * up to 1240px); Flat's is a full-width masonry of up to four columns. Each tile is the component alone in a box of that world's material, its name kept for the keyboard and
  * a screen reader, and opens large in the focus viewer (flat-viewer.tsx) with Previous, Next and Open page.
  *
  * All six worlds currently land on this wall while the players stay hidden in play-object/.
@@ -17,26 +17,7 @@ import { WallTile } from "./wall-tile";
 
 const setOf = (material: Material) => shelvesOf(material)[0]?.pages ?? [];
 
-/** A box's height on the bento wall, from the part's own height at rest: a one-line part (status, pill, ticker) takes
- * one row, an app-sized part (a run, a swarm, a merge) three, every other part two. Every box is one column wide: the
- * parts stop growing at about 440px, so a wider box only leaves them small in its middle. Flat only, for now (a mock). */
-type Size = "line" | "card" | "app";
-const FLAT_SIZE: Record<string, Size> = {
-  "checkpoint-rewind": "app",
-  "agent-swarm": "app",
-  "worktree-merge": "app",
-  "assistant-status": "line",
-  "subscribe-pill": "line",
-  ticker: "line",
-};
-/* From two columns up; in one column (a phone) each box is its part's own height. */
-const SPAN: Record<Size, string> = {
-  line: "sm:row-span-1",
-  card: "sm:row-span-2",
-  app: "sm:row-span-3",
-};
-
-/** Flat's wall is a bento (the mock): the full width of the page, its boxes sized to their parts. */
+/** Flat's wall is a masonry: the full width of the page, each box as tall as its part. */
 export const BENTO_WIDE = "max-w-none";
 
 /** A world's curated set as a 3-column wall of live tiles opening in the focus viewer. */
@@ -51,25 +32,24 @@ export function WorldWall({ material, heading = "h2" }: { material: Material; he
         <ul
           aria-label={material === "flat" ? "Studies" : `${world.name} set`}
           className={
-            "mx-auto grid w-full min-w-0 " +
+            "mx-auto w-full min-w-0 " +
             (bento
-              ? /* As many columns of at least 400px as the page holds (three at 1440px, four at 1728px, six at 2560px), rows of
-                   180px; a box spans one to three, and dense flow lets the short boxes fill the holes the tall ones
-                   leave. */
-                BENTO_WIDE + " grid-flow-row-dense grid-cols-[repeat(auto-fill,minmax(min(100%,400px),1fr))] gap-4 sm:auto-rows-[180px] sm:gap-5"
+              ? /* Up to four columns of at least 280px (one on a phone), filled top to bottom; each box hugs its part, so
+                   a short part never floats in a tall box and nothing is squeezed to fit. */
+                BENTO_WIDE + " gap-x-5 [columns:4_280px]"
               : /* Bare, after bencho.dev: each component alone in its box, nothing under it, so the boxes sit close. */
-                "max-w-310 grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-3 sm:gap-4")
+                "grid max-w-310 grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-3 sm:gap-4")
           }
         >
           {all.map((p, i) => (
-            <li key={p.id} className={"grid min-w-0" + (bento ? " " + SPAN[FLAT_SIZE[p.id] ?? "card"] : "")}>
+            <li key={p.id} className={"grid min-w-0" + (bento ? " mb-5 break-inside-avoid" : "")}>
               <WallTile
                 page={p}
                 href={hrefOf(p)}
                 heading={heading}
                 layout="wall"
                 bare
-                fill={bento}
+                hug={bento}
                 onOpen={(tile, button) => openViewer({ pages: all, at: i, hrefOf, tile, returnTo: button ?? tile })}
               />
             </li>
