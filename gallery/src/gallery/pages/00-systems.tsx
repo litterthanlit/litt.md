@@ -7,12 +7,12 @@
  *   rotates under reduced motion, where "Next part" steps it by hand.
  * - The page runs the whole width with no sidebar (meta.wall).
  */
-import { Suspense, use, useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { MaterialProvider, useExit, useMotionDial, useTransition } from "@/motion";
+import { Suspense, use, useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { MaterialProvider, useMotionDial } from "@/motion";
+import { GROW, useDealMotion, type Timing } from "@/motion/deal";
 import { Button } from "@/components/button";
 import { Checkbox, Radio, RadioGroup } from "@/components/checkbox";
-import { TextField } from "@/components/input";
+import { Input, TextField } from "@/components/input";
 import { Segmented } from "@/components/segmented";
 import { SelectField } from "@/components/select";
 import { Slider } from "@/components/slider";
@@ -36,27 +36,22 @@ export const meta: PageMeta = {
   tiers: ["instant"],
 };
 
-/* The slot's lineup: a different part in a different world each time, so the line shows both axes. A part repeats only
-   across worlds (Button in Press and Plain, Switch in Flat and Heat), which is the point. */
+/* The slot's lineup: one compact part per world, each the one that world is known by, so every part reads as a single
+   object on a line of display type. Plain's is a field with a word in it: "Every page has a world view." */
 type Specimen = { world: Material; part: string; Render: () => ReactNode };
 const LINEUP: readonly Specimen[] = [
   { world: "flat", part: "Switch", Render: () => <Switch label={<span className="sr-only">Sample switch</span>} defaultChecked /> },
   { world: "press", part: "Button", Render: () => <Button size="lg" variant="primary">Deploy</Button> },
-  { world: "plain", part: "Button", Render: () => <Button size="lg" variant="primary">Ship it</Button> },
+  { world: "plain", part: "Input", Render: () => <Input size="lg" aria-label="Sample field" defaultValue="page" className="w-[4.5ch]! text-display!" /> },
+  { world: "device", part: "Button", Render: () => <Button size="lg">Record</Button> },
   {
-    world: "device",
+    world: "rack",
     part: "Segmented",
     Render: () => (
-      <Segmented
-        legend="Sample range"
-        showLegend={false}
-        defaultValue="week"
-        options={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }, { value: "month", label: "Month" }]}
-      />
+      <Segmented legend="Sample view" showLegend={false} defaultValue="clip" options={[{ value: "clip", label: "Clip" }, { value: "scene", label: "Scene" }]} />
     ),
   },
-  { world: "rack", part: "Slider", Render: () => <Slider label={<span className="sr-only">Sample level</span>} defaultValue={64} className="w-48" /> },
-  { world: "heat", part: "Switch", Render: () => <Switch label={<span className="sr-only">Sample switch</span>} tone="accent" defaultChecked /> },
+  { world: "heat", part: "Button", Render: () => <Button size="lg" variant="primary">Order</Button> },
 ];
 const worldOf = (id: Material) => MATERIALS.find((m) => m.id === id)!;
 const STEP_MS = 2400;
@@ -164,18 +159,18 @@ function useCycle<E extends HTMLElement>(length: number, stepMs: number) {
 }
 
 function Hero() {
-  const { look } = useCustomize();
-  const dark = useDark();
   const { ref: stage, index, next, paused, setPaused, hold, reduced } = useCycle<HTMLSpanElement>(LINEUP.length, STEP_MS);
   const spec = LINEUP[index]!;
   const world = worldOf(spec.world);
 
-  /* The swap is a little throw: the old part tips forward and drops out quickly, the new one falls in from above,
-     tipped the other way, and lands on the expressive spring with a small bounce. Only transform and opacity move,
-     and popLayout takes the old part out of the line at once, so the two never sit side by side. Reduced motion
-     never rotates the slot, so none of this runs there. */
-  const enter = useTransition("expressive");
-  const leave = useExit("responsive");
+  /* The part that leaves stays drawn over the slot until its own world has taken it away; the one that comes is
+     drawn at once and arrives in its own world's way (Arrive). */
+  const [leaving, setLeaving] = useState<{ at: number; key: number } | null>(null);
+  const [shown, setShown] = useState({ at: index, swaps: 0 });
+  if (shown.at !== index) {
+    setShown({ at: index, swaps: shown.swaps + 1 });
+    setLeaving({ at: shown.at, key: shown.swaps + 1 });
+  }
 
   return (
     /* The first screen is the whole screen: the viewport less the site header above it (5rem). The sentence sits in
@@ -186,21 +181,10 @@ function Hero() {
           <span>Every</span>
           {/* One height, so the line under it never moves. A hand on the part holds the rotation until it lets go. */}
           <span ref={stage} {...hold} className="relative inline-flex h-16 items-center">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span
-                key={index}
-                {...lookAttributes({ accent: look.accent, material: spec.world }, dark)}
-                className={"inline-flex origin-bottom-left font-sans text-body" + radiiOf(spec.world)}
-                initial={{ opacity: 0, y: -28, scale: 0.7, rotate: -8 }}
-                animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
-                exit={{ opacity: 0, y: 18, scale: 0.85, rotate: 6, transition: leave }}
-                transition={enter}
-              >
-                <MaterialProvider material={spec.world}>
-                  <spec.Render />
-                </MaterialProvider>
-              </motion.span>
-            </AnimatePresence>
+            {leaving && (
+              <Specimen key={`out-${leaving.key}`} spec={LINEUP[leaving.at]!} phase="out" onDone={() => setLeaving(null)} className="absolute top-1/2 left-0 -translate-y-1/2" />
+            )}
+            <Specimen key={`in-${index}`} spec={spec} phase={reduced ? "rest" : "in"} />
           </span>
         </span>
         <span>has a world view.</span>
@@ -231,6 +215,73 @@ function Hero() {
         </div>
       </div>
     </header>
+  );
+}
+
+/** One part in the slot, drawn in its own world, arriving or leaving in that world's way. */
+function Specimen({ spec, phase, onDone, className = "" }: { spec: Specimen; phase: Phase; onDone?: () => void; className?: string }) {
+  const { look } = useCustomize();
+  const dark = useDark();
+  return (
+    <span
+      {...lookAttributes({ accent: look.accent, material: spec.world }, dark)}
+      aria-hidden={phase === "out" || undefined}
+      inert={phase === "out"}
+      className={"inline-flex font-sans text-body" + radiiOf(spec.world) + (className ? " " + className : "")}
+    >
+      <MaterialProvider material={spec.world}>
+        <Arrive phase={phase} onDone={onDone}>
+          <spec.Render />
+        </Arrive>
+      </MaterialProvider>
+    </span>
+  );
+}
+
+type Phase = "in" | "out" | "rest";
+
+/**
+ * Moves its child in or out the way the world it sits in moves things (motion/deal.ts, "Each material moves its own
+ * way"), on that world's own tokens through useDealMotion:
+ *   Flat    grows out of the line from GROW and goes back into it.
+ *   Press   has weight: settles from half of --travel above on the expressive spring, and sinks away on the exit.
+ *   Device  switches on in place in three steps on the instant tier, like segments lighting, and off the same way.
+ *   Plain   nothing moves: it is there, and then it is gone.
+ *   Rack    cuts in on the beat and stops at once, quicker than it came.
+ *   Heat    whips in from the left over --travel on the responsive spring, and leaves to the right, quicker.
+ * Web Animations of transform and opacity only, so the swap keeps its frames.
+ */
+function Arrive({ phase, onDone, children }: { phase: Phase; onDone?: () => void; children: ReactNode }) {
+  const m = useDealMotion();
+  const el = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const node = el.current;
+    if (!node || phase === "rest") return;
+    const t = m.travel;
+    const inn = phase === "in";
+    const plan: Record<Material, [Keyframe[], Timing][]> = {
+      flat: [[[{ transform: `scale(${GROW})` }, { transform: "none" }], inn ? m.spring : m.exit], [[{ opacity: 0 }, { opacity: 1 }], inn ? m.appear : m.exit]],
+      press: [[[{ transform: `translateY(${-t / 2}px)` }, { transform: "none" }], inn ? m.spring : m.exit], [[{ opacity: 0 }, { opacity: 1 }], inn ? m.appear : m.exit]],
+      device: [[[{ opacity: 0 }, { opacity: 1 }], { duration: m.appear.duration, easing: "steps(3, end)" }]],
+      plain: [],
+      rack: inn ? [] : [[[{ opacity: 0 }, { opacity: 1 }], m.stop]],
+      heat: [[[{ transform: `translateX(${inn ? -t : t}px)` }, { transform: "none" }], inn ? m.settle : m.exit], [[{ opacity: 0 }, { opacity: 1 }], inn ? m.appear : m.exit]],
+    };
+    const runs = plan[m.material].map(([frames, timing]) =>
+      node.animate(inn ? frames : [...frames].reverse(), { ...timing, fill: "both" }),
+    );
+    if (!inn) {
+      if (!runs.length) onDone?.();
+      else void Promise.all(runs.map((a) => a.finished)).then(() => onDone?.(), () => {});
+    }
+    return () => runs.forEach((a) => a.cancel());
+    // A part arrives or leaves once, when it mounts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <span ref={el} className="inline-flex origin-left">
+      {children}
+    </span>
   );
 }
 
