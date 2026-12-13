@@ -181,14 +181,15 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           </div>
           <Heading
             data-tile-foot
-            className={bare ? "absolute bottom-3 left-3 flex text-small font-normal" : "flex min-w-0 items-baseline gap-2.5 px-4 pb-3 text-small font-normal"}
+            /* Bare, the label stands past the plate's curve (its radius), so it never rubs the corner. */
+            className={bare ? "absolute bottom-5 left-5 flex text-small font-normal" : "flex min-w-0 items-baseline gap-2.5 px-4 pb-3 text-small font-normal"}
           >
             <a
               href={href}
               onClick={onFollow && (() => ref.current && onFollow(ref.current))}
               className={
                 (bare
-                  ? "sr-only rounded-control bg-surface-1 px-2 py-1 font-title text-fg focus-visible:not-sr-only "
+                  ? "sr-only rounded-control px-2 py-1 font-title text-fg focus-visible:not-sr-only focus-visible:bg-surface-1 "
                   : "litt-target relative shrink-0 rounded-control font-title whitespace-nowrap text-fg select-none [-webkit-tap-highlight-color:transparent] ") +
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               }
@@ -252,7 +253,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
             onClick={onFollow && (() => ref.current && onFollow(ref.current))}
             className={
               (bare
-                ? "sr-only rounded-control bg-surface-1 px-2 py-1 font-label text-fg focus-visible:not-sr-only "
+                ? "sr-only rounded-control px-2 py-1 font-label text-fg focus-visible:not-sr-only focus-visible:bg-surface-1 "
                 : "litt-target relative shrink-0 rounded-control font-label whitespace-nowrap text-fg select-none [-webkit-tap-highlight-color:transparent] ") +
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             }
