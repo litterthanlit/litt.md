@@ -32,7 +32,7 @@
  * Under Device (plans/024; R9's exception) a part nests the components repo's radii in em of its own size: a plate at
  * 1.25em, a well 1.05em, a key or LCD 0.7em, a chip 0.4em (DEVICE_RADII_EM in rules.ts). The concentric rules above
  * hold them as they hold any corner; on top, on every Device page, each element marked data-part="plate", "well", "key",
- * "lcd" or "chip" must draw one of litt's corners (0, the control, the surface, round by its size) or one of the four em
+ * "lcd" or "chip" must draw one of Matter UI's corners (0, the control, the surface, round by its size) or one of the four em
  * radii at its own font size, or one of them less the 2, 4 or 8px it is set into another, within half a pixel. Any
  * other corner on a Device part fails. `--self-test` also puts a key at 0.85em on Device's Button page.
  *
@@ -230,7 +230,7 @@ const browser = await chromium.launch();
 const failures = [];
 /* Each page loads once and takes each shape in turn, written on <body> as the Customize panel writes it
    (customize-state.tsx): the control radius and the surface radius that goes with it. */
-/* Read in a Device page: every material part whose corner is off litt's scale and off Device's em radii. */
+/* Read in a Device page: every material part whose corner is off Matter UI's scale and off Device's em radii. */
 function deviceCorners(EM) {
   const out = [];
   const control = parseFloat(getComputedStyle(document.body).getPropertyValue("--radius-control")) || 0;
@@ -244,7 +244,7 @@ function deviceCorners(EM) {
     if (px >= Math.min(r.width, r.height) / 2 - 0.5) continue; // round by its size
     const scale = [0, control, surface, control - 2].some((v) => Math.abs(px - v) <= 0.5);
     const em = Object.values(EM).some((e) => [0, 2, 4, 8].some((inset) => Math.abs(px - (e * size - inset)) <= 0.5));
-    if (!scale && !em) out.push(`<${el.tagName.toLowerCase()} data-part=${el.getAttribute("data-part")}> "${(el.textContent || "").trim().slice(0, 24)}" has a ${px.toFixed(1)}px corner at ${size}px type: neither litt's corners nor Device's em radii (${Object.values(EM).join(", ")}em)`);
+    if (!scale && !em) out.push(`<${el.tagName.toLowerCase()} data-part=${el.getAttribute("data-part")}> "${(el.textContent || "").trim().slice(0, 24)}" has a ${px.toFixed(1)}px corner at ${size}px type: neither Matter UI's corners nor Device's em radii (${Object.values(EM).join(", ")}em)`);
   }
   return out;
 }
@@ -298,7 +298,7 @@ async function checkPage(id) {
     await openVariants(pg);
     await pg.evaluate(() => document.fonts.ready);
     await pg.waitForTimeout(300);
-    /* Every slider thumb that takes keys. Radix's thumb is an empty see-through box under litt's cap, so it is picked
+    /* Every slider thumb that takes keys. Radix's thumb is an empty see-through box under Matter UI's cap, so it is picked
        by its role, not by anything drawn. */
     const sliders = await pg.evaluate(() => {
       const thumbs = [...document.querySelectorAll("main [role=slider]")].filter(

@@ -95,7 +95,7 @@ function Source({ stem, headingId }: { stem: string; headingId: string }) {
         <div className="flex flex-wrap items-baseline gap-x-3">
           <h2 id={headingId} className="text-h3 text-fg">Source</h2>
           <p className="font-mono text-caption font-normal text-fg-subtle">
-            components/litt/{stem}.tsx{version ? <span className="tabular-nums"> · {version}</span> : null}
+            components/matter/{stem}.tsx{version ? <span className="tabular-nums"> · {version}</span> : null}
           </p>
         </div>
         <Button size="sm" variant="secondary" aria-expanded={open} aria-controls={panel} onClick={() => setOpen((o) => !o)}>

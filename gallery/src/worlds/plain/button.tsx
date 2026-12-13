@@ -14,8 +14,8 @@
 import type { ButtonBodyProps, ButtonSize, ButtonVariant } from "@/components/button";
 
 const base =
-  "litt-target group/btn relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none cursor-pointer " +
-  "bg-transparent transition-colors duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent] " +
+  "matter-target group/btn relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none cursor-pointer " +
+  "bg-transparent transition-colors duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
   "disabled:cursor-not-allowed data-loading:cursor-wait " +
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus";
 

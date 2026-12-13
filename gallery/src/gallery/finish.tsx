@@ -1,7 +1,7 @@
 /**
  * The finish (Nick, 2026-12-07: "split them in themes"): gallery chrome, a key in each Device page's top row beside
  * the mute. Device wears its Screen finish, the white face, until a viewer picks Silver, the components repo's player
- * body; the pick is remembered under `litt-gallery:finish` and written to <html> as data-finish, which index.html
+ * body; the pick is remembered under `matter-gallery:finish` and written to <html> as data-finish, which index.html
  * paints before the first frame. tokens.css turns the attribute into the Silver values, and a part that draws another
  * object per finish reads it through useFinish (motion/deal.ts), so a component never knows where the key lives.
  */
@@ -9,7 +9,7 @@ import { useCallback, useEffect } from "react";
 import { Button } from "@/components/button";
 import { useFinish, type Finish } from "@/motion";
 
-const KEY = "litt-gallery:finish";
+const KEY = "matter-gallery:finish";
 
 function write(finish: Finish) {
   if (finish === "silver") document.documentElement.dataset.finish = "silver";

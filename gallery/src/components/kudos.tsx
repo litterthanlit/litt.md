@@ -1,5 +1,5 @@
 /**
- * Kudos, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): a reader's cheer for a post, given up to max times,
+ * Kudos, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): a reader's cheer for a post, given up to max times,
  * on one white paper.
  *
  * - The pill is the one action. Before the reader gives any it is the ink with an open heart; once they have, it turns
@@ -99,7 +99,7 @@ export function Kudos({
     <div
       data-part="paper"
       className={
-        "litt-paper inline-flex flex-col gap-3 rounded-surface bg-surface-1 p-6 forced-colors:border " +
+        "matter-paper inline-flex flex-col gap-3 rounded-surface bg-surface-1 p-6 forced-colors:border " +
         (prominent ? "items-center text-center " : "items-start ") +
         className
       }
@@ -126,8 +126,8 @@ export function Kudos({
           whileTap={reduced ? undefined : { scale: 0.97 }}
           transition={settle}
           className={
-            "litt-target relative inline-flex h-control-md cursor-pointer items-center gap-2 rounded-pill px-5 text-small font-title select-none [-webkit-tap-highlight-color:transparent] " +
-            "transition-colors duration-(--dur-instant) ease-litt " +
+            "matter-target relative inline-flex h-control-md cursor-pointer items-center gap-2 rounded-pill px-5 text-small font-title select-none [-webkit-tap-highlight-color:transparent] " +
+            "transition-colors duration-(--dur-instant) ease-matter " +
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
             (given
               ? "bg-block text-fg hover:bg-(--block-hover) forced-colors:border-2 forced-colors:border-[Highlight]"

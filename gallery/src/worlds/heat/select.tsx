@@ -1,5 +1,5 @@
 /**
- * Select, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): a flat square menu trigger and a black slab
+ * Select, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a flat square menu trigger and a black slab
  * dropdown banded top and bottom with diagonal hazard stripes, with four 8px amber corner brackets on the active row.
  *
  * - Trigger: flat square cell (`bg-block border border-line text-fg`) with a flush chevron cell on the right; hover,
@@ -18,7 +18,7 @@ const stripes = "[background-image:repeating-linear-gradient(135deg,var(--surfac
 
 const triggerBrackets =
   "pointer-events-none absolute inset-0 opacity-0 bg-no-repeat text-accent-text " +
-  "transition-opacity duration-(--dur-instant) ease-litt " +
+  "transition-opacity duration-(--dur-instant) ease-matter " +
   "group-enabled/trigger:group-hover/trigger:opacity-100 group-data-[state=open]/trigger:opacity-100 group-focus-visible/trigger:opacity-100 " +
   "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
   "[background-size:6px_2px,2px_6px,6px_2px,2px_6px,6px_2px,2px_6px,6px_2px,2px_6px] " +
@@ -26,7 +26,7 @@ const triggerBrackets =
 
 const rowBrackets =
   "pointer-events-none absolute inset-0 opacity-0 bg-no-repeat text-accent-text " +
-  "transition-opacity duration-(--dur-instant) ease-litt " +
+  "transition-opacity duration-(--dur-instant) ease-matter " +
   "group-data-[quiet=false]/list:group-data-[highlighted]/row:opacity-100 " +
   "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
   "[background-size:8px_2px,2px_8px,8px_2px,2px_8px,8px_2px,2px_8px,8px_2px,2px_8px] " +
@@ -38,7 +38,7 @@ const field =
   "pointer-coarse:text-(length:--control-text-lg) " +
   "[-webkit-tap-highlight-color:transparent] " +
   "hover:border-line-strong hover:bg-(--block-hover) data-[state=open]:border-line-strong data-[state=open]:bg-(--block-hover) " +
-  "transition-[background-color,border-color,color] duration-(--dur-instant) ease-litt " +
+  "transition-[background-color,border-color,color] duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
   "aria-invalid:border-danger " +
   "disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled " +
@@ -96,7 +96,7 @@ export function SelectHeatList({ root, glide, children }: SelectListBodyProps) {
 const row =
   "group/row relative flex h-control-md w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-none px-3 text-small font-title outline-none " +
   "[-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-litt " +
+  "transition-colors duration-(--dur-instant) ease-matter " +
   "text-fg-muted data-[state=checked]:bg-surface-1 data-[state=checked]:text-fg " +
   "group-data-[quiet=false]/list:data-[highlighted]:bg-block group-data-[quiet=false]/list:data-[highlighted]:text-accent-text " +
   "forced-colors:group-data-[quiet=false]/list:data-[highlighted]:[forced-color-adjust:none] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:bg-[Highlight] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:text-[HighlightText] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:**:text-[HighlightText] " +

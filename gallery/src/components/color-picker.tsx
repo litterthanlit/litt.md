@@ -195,7 +195,7 @@ const field =
   "[-webkit-tap-highlight-color:transparent] " +
   "shadow-(--block-lift) enabled:active:shadow-(--block-press) data-[state=open]:shadow-(--block-press) " +
   "hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " +
-  "transition-[background-color,color,translate] duration-(--dur-instant) ease-litt " +
+  "transition-[background-color,color,translate] duration-(--dur-instant) ease-matter " +
   "active:translate-y-(--press-depth) disabled:active:translate-y-0 data-[state=open]:translate-y-(--press-depth) " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger),var(--block-lift)] " +
@@ -525,7 +525,7 @@ export function ColorPanel({
               if (!hex) return null;
               const on = hex === value;
               return (
-                <label key={sw.value + sw.label} title={sw.label} className="litt-target relative block cursor-pointer [-webkit-tap-highlight-color:transparent]">
+                <label key={sw.value + sw.label} title={sw.label} className="matter-target relative block cursor-pointer [-webkit-tap-highlight-color:transparent]">
                   <input
                     type="radio"
                     name={`${id}-swatch`}

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   litt.md tokens · v0.5
-   This is the ONLY file where litt.md values live. Markdown docs refer to
+   Matter UI tokens · v0.5
+   This is the ONLY file where Matter UI values live. Markdown docs refer to
    these variable names; change a value here, then follow the propagation
    checklist in workflows/evolve.md.
 
@@ -23,7 +23,7 @@
      and numbers included (numbers in tabular figures). Press sets Helvetica Neue, below on every theme root; Flat sets
      Geist and Device Geist Mono, in their blocks. Geist Mono is otherwise only for code and terminal output (v0.19).
      A project or a reader that picks a face sets --font-choice, which every world reads first, so the choice wins
-     in every world and in every nested one. Nothing in litt declares it. */
+     in every world and in every nested one. Nothing in matter declares it. */
   --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* Weight by role (R8). Three weights and nothing else: no 700 and up, nothing
@@ -119,7 +119,7 @@
   --hairline: 1px;
 
   /* Controls (R9): buttons and inputs share one height scale. Labels are set at
-     --weight-title and trimmed to the cap height (.litt-trim), so at sm and md the side padding
+     --weight-title and trimmed to the cap height (.matter-trim), so at sm and md the side padding
      roughly equals the vertical air. An lg button runs wider than its air
      (--button-pad-lg), because a near-square lg reads as a block. */
   --control-sm: 32px;          /* dense UI: table rows, toolbars */
@@ -198,7 +198,7 @@
   --signal: var(--danger);
   /* Device's materials (plans/024, phase 2): a frame, a part's plate, the LCD's sheen, its chip and dim units, a bezel,
      the lamps, a quiet legend, the one blue for selection, and Device's em radii. Outside Device each is the material
-     it stands for in litt's own terms (a surface, the field, the ink, the accent, litt's radii), so nothing changes
+     it stands for in Matter UI's own terms (a surface, the field, the ink, the accent, Matter UI's radii), so nothing changes
      there; Device's block below gives them its own. */
   --frame: var(--surface-3);
   --frame-edge: var(--highlight);
@@ -416,7 +416,7 @@
   /* A screen's bezel: none on the Screen finish, a black rim round the glass on Silver (below). */
   --device-window-rim: 0 0 0 0 transparent;
   --device-glass-sheen: linear-gradient(158deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 38%, transparent 38.2%);
-  /* Device's raised surfaces (.litt-raised) and overlays (.litt-glass): theme-native clean white surfaces with 1px
+  /* Device's raised surfaces (.matter-raised) and overlays (.matter-glass): theme-native clean white surfaces with 1px
      hairlines in light mode (and #171717 in dark mode), matching litterthanlit/components. */
   --device-screen-canvas: #ffffff;
   --device-screen-well: #f5f5f5;
@@ -648,7 +648,7 @@
   --heat-glass-bg-solid: rgba(242, 239, 231, 1);
   --heat-glass-border: rgba(0, 0, 0, 0.45);
 
-  /* Accent: Blue 4, Litt's own (v1.0), a bright cobalt that still carries white past 5.5:1, a cool light on the
+  /* Accent: Blue 4, Matter's own (v1.0), a bright cobalt that still carries white past 5.5:1, a cool light on the
      warm stone neutrals. Nick's swatch is P3 #2656f4, the same color as this sRGB value. Swap per project, or run
      monochrome ([data-accent="mono"], below). The hover is a step darker here and lighter in dark. The text tone
      sits a hair toward indigo so a link stays 0.12 (OKLab) from every data hue's text (R6); the check measures it. */
@@ -930,7 +930,7 @@
   --device-select-ink: #ffffff;
   --device-window-rim: 0 0 0 0 transparent;
   --device-glass-sheen: linear-gradient(158deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 38%, transparent 38.2%);
-  /* Device's raised surfaces (.litt-raised) and overlays (.litt-glass) in dark mode: crisp #171717 surface + 1px hairline. */
+  /* Device's raised surfaces (.matter-raised) and overlays (.matter-glass) in dark mode: crisp #171717 surface + 1px hairline. */
   --device-screen-canvas: #171717;
   --device-screen-well: #111111;
   --device-screen-surface-1: #171717;
@@ -1384,7 +1384,7 @@
     --device-select-ink: #ffffff;
     --device-window-rim: 0 0 0 0 transparent;
     --device-glass-sheen: linear-gradient(158deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 38%, transparent 38.2%);
-    /* Device's raised surfaces (.litt-raised) and overlays (.litt-glass) in dark mode: crisp #171717 surface + 1px hairline. */
+    /* Device's raised surfaces (.matter-raised) and overlays (.matter-glass) in dark mode: crisp #171717 surface + 1px hairline. */
     --device-screen-canvas: #171717;
     --device-screen-well: #111111;
     --device-screen-surface-1: #171717;
@@ -1854,7 +1854,7 @@
   --slot: var(--surface-1);
   --slot-shade: inset 0 0 0 0 transparent;
   --slot-fill: color-mix(in oklab, var(--surface-3), var(--fg) 14%);
-  /* Paper has no edge (v1.17): .litt-raised draws no ring under Flat. Only what floats keeps a shadow. */
+  /* Paper has no edge (v1.17): .matter-raised draws no ring under Flat. Only what floats keeps a shadow. */
   --raised-line: transparent;
   /* Flat's type is the Flat studies' (R8's exception, v1.22): body 15px, its secondary words 14, a section title 16,
      and a page title that stands up at 34 in the label weight. Fun at rest: one figure per object stands up at the
@@ -1906,7 +1906,7 @@
   --cap-grip: var(--surface-3);
   --press-depth: 0px;
   /* A block takes a light hover, so the words on it keep 4.5:1 (check 5); on paper it is the grey bubble again, with the
-     same share (.litt-paper, below). */
+     same share (.matter-paper, below). */
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 2.5%);
 
   /* Flat bounces more (R4, plans/023): its expressive spring at bounce 0.28, Flat's own cap, where every other world
@@ -2110,7 +2110,7 @@
   --radius-chip: 0.4em;
   /* No light falls in the orange (plans/024): orange is a hand on it, never a wash on a card or a hero. */
   --light-strength: 0%;
-  /* Device's voice (plans/021; litt-principles.md, Device: "Sound answers a key"). Only Device sounds, only in answer to
+  /* Device's voice (plans/021; matter-principles.md, Device: "Sound answers a key"). Only Device sounds, only in answer to
      a hand, synthesized, quiet and dry. Each voice is its pitch (its body, in Hz), its length (to the end of its longest
      envelope) and its level (its peak, in dBFS), after the components repo's sound.ts at its tuned level: a key goes
      down with a low thock and comes up lighter, a switch clacks twice, a slider's notch is the detent's tick, a code's
@@ -2197,10 +2197,10 @@
   --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--fg);
 }
 
-/* Device's screens: every panel (.litt-raised) and overlay (.litt-glass) on a Device is a dark LCD screen set into the
+/* Device's screens: every panel (.matter-raised) and overlay (.matter-glass) on a Device is a dark LCD screen set into the
    light body, after the components studies, with its own inks, keys and hues, so a component inside one needs nothing.
    Pink and monochrome are restated inside, since the accent resolves where it is declared. */
-[data-material="device"] :is(.litt-raised, .litt-glass) {
+[data-material="device"] :is(.matter-raised, .matter-glass) {
   --canvas: var(--device-screen-canvas);
   --well: var(--device-screen-well);
   --surface-1: var(--device-screen-surface-1);
@@ -2291,7 +2291,7 @@
   --data-sun-tint: var(--data-amber-tint);
 }
 
-:is([data-material="device"][data-accent="blue"], [data-material="device"] [data-accent="blue"], [data-accent="blue"] [data-material="device"]) :is(.litt-raised, .litt-glass) {
+:is([data-material="device"][data-accent="blue"], [data-material="device"] [data-accent="blue"], [data-accent="blue"] [data-material="device"]) :is(.matter-raised, .matter-glass) {
   --accent: var(--accent-blue);
   --accent-fg: var(--accent-blue-fg);
   --accent-hover: var(--accent-blue-hover);
@@ -2306,7 +2306,7 @@
   --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-blue);
 }
 
-:is([data-material="device"][data-accent="pink"], [data-material="device"] [data-accent="pink"], [data-accent="pink"] [data-material="device"]) :is(.litt-raised, .litt-glass) {
+:is([data-material="device"][data-accent="pink"], [data-material="device"] [data-accent="pink"], [data-accent="pink"] [data-material="device"]) :is(.matter-raised, .matter-glass) {
   --accent: var(--accent-pink);
   --accent-fg: var(--accent-pink-fg);
   --accent-hover: var(--accent-pink-hover);
@@ -2321,7 +2321,7 @@
   --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-pink);
 }
 
-:is([data-material="device"][data-accent="mono"], [data-material="device"] [data-accent="mono"], [data-accent="mono"] [data-material="device"]) :is(.litt-raised, .litt-glass) {
+:is([data-material="device"][data-accent="mono"], [data-material="device"] [data-accent="mono"], [data-accent="mono"] [data-material="device"]) :is(.matter-raised, .matter-glass) {
   --accent: var(--fg);
   --accent-hover: color-mix(in oklab, var(--fg), var(--canvas) 18%);
   --accent-fg: var(--canvas);
@@ -2953,12 +2953,12 @@
      to var(--shadow-modal) on dialogs.
      The blur lives on ::before so fixed or absolute children aren't trapped
      by the containing block that backdrop-filter creates. */
-  .litt-glass {
+  .matter-glass {
     position: relative;
     isolation: isolate;
     border-radius: var(--radius-surface);
   }
-  .litt-glass::before {
+  .matter-glass::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -2974,17 +2974,17 @@
   /* A solid raised surface: cards in the page flow. Surface radius, no shadow
      (R3): a hairline and the top highlight carry the depth. Under Flat the ring is
      transparent (--raised-line): paper has no edge. */
-  .litt-raised {
+  .matter-raised {
     background: var(--surface-1);
     border-radius: var(--radius-surface);
     box-shadow: inset 0 0 0 1px var(--raised-line, var(--line)), var(--highlight);
   }
 
   /* Paper under Flat (v1.17): on the grey ground what a hand uses is white, and on paper (a raised surface, a floating
-     sheet, or any panel marked .litt-paper) it is the grey bubble again, so a field, a block or a slot set into a card
-     reads as it always has. Outside Flat .litt-paper does nothing. */
-  [data-material="flat"] :is(.litt-raised, .litt-glass, .litt-paper),
-  :is(.litt-raised, .litt-glass, .litt-paper)[data-material="flat"] {
+     sheet, or any panel marked .matter-paper) it is the grey bubble again, so a field, a block or a slot set into a card
+     reads as it always has. Outside Flat .matter-paper does nothing. */
+  [data-material="flat"] :is(.matter-raised, .matter-glass, .matter-paper),
+  :is(.matter-raised, .matter-glass, .matter-paper)[data-material="flat"] {
     --block: var(--surface-3);
     --cut: var(--surface-3);
     --slot: var(--surface-3);
@@ -2996,9 +2996,9 @@
      paper is its words, and Flat's disabled grey, the other theme's quiet ink, is its quiet words (7.1:1 on black,
      5.5:1 on white). Its one color is the first data hue, on its data only: the mark and a line's dot, both the other
      theme's mark step (--flat-data-blue-ink), since the card is the other theme's face (6.2:1 on black, 3.3:1 on
-     white). No ring, no shadow. Outside Flat .litt-ink does nothing. */
-  [data-material="flat"] .litt-ink,
-  .litt-ink[data-material="flat"] {
+     white). No ring, no shadow. Outside Flat .matter-ink does nothing. */
+  [data-material="flat"] .matter-ink,
+  .matter-ink[data-material="flat"] {
     --surface-1: var(--flat-fg);
     --fg: var(--flat-paper);
     --fg-muted: var(--flat-fg-disabled);
@@ -3014,7 +3014,7 @@
      44 by 44px around the control, without changing how it looks or the room it takes. Put it on a positioned
      control (relative or absolute) that does not use ::before itself. */
   @media (pointer: coarse) {
-    .litt-target::before {
+    .matter-target::before {
       content: "";
       position: absolute;
       top: 50%;
@@ -3027,7 +3027,7 @@
 
   /* Trim a label to its cap height so padding equals visible air (R9).
      Browsers without text-box still center the label through flex. */
-  .litt-trim {
+  .matter-trim {
     line-height: 1;
     text-box: trim-both cap alphabetic;
   }
@@ -3035,21 +3035,21 @@
   /* The light source: put it on a hero or section, once per view (R2). */
   /* A 12px label (R8) as a legend: sentence case in Press and Flat, engraved capitals under Device
      (proposals/device.md). Pair it with text-caption, whose tracking it keeps outside Device. */
-  .litt-legend {
+  .matter-legend {
     text-transform: var(--label-case);
     letter-spacing: var(--label-tracking);
     text-shadow: var(--engrave);
   }
-  .litt-lit {
+  .matter-lit {
     background-image: var(--light);
     background-repeat: no-repeat;
   }
 
   /* Grain: static (R2) and non-interactive; it also dithers gradient banding. */
-  .litt-grain {
+  .matter-grain {
     position: relative;
   }
-  .litt-grain::after {
+  .matter-grain::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -3060,18 +3060,18 @@
   }
   /* Fade the grain out toward the bottom where a lit section meets plain canvas,
      so no hard edge shows. */
-  .litt-grain-fade::after {
+  .matter-grain-fade::after {
     -webkit-mask-image: linear-gradient(to bottom, black 30%, transparent 95%);
     mask-image: linear-gradient(to bottom, black 30%, transparent 95%);
   }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .litt-glass::before { background: var(--glass-bg-solid); }
+  .matter-glass::before { background: var(--glass-bg-solid); }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .litt-glass::before {
+  .matter-glass::before {
     background: var(--surface-1);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

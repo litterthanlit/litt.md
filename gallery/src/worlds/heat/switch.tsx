@@ -1,5 +1,5 @@
 /**
- * Switch, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): a pair of flat square Off / On cells in a
+ * Switch, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a pair of flat square Off / On cells in a
  * black slab, with four 6px corner brackets on the active side.
  *
  * - Square corners (`rounded-none`), zero cast, zero sink, instant cut.
@@ -17,7 +17,7 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 const track =
   "[--sw-travel:44px] " +
   "peer relative z-1 inline-grid h-8 w-23 shrink-0 cursor-pointer touch-pan-y grid-cols-2 items-stretch self-start overflow-hidden rounded-none border border-line bg-canvas " +
-  "transition-[border-color,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[border-color,background-color] duration-(--dur-instant) ease-matter " +
   "enabled:group-hover/switch:border-line-strong " +
   "disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 " +
   "forced-colors:border " +
@@ -32,7 +32,7 @@ const brackets =
 
 const cellBase =
   "pointer-events-none relative flex select-none items-center justify-center text-caption font-title " +
-  "transition-colors duration-(--dur-instant) ease-litt";
+  "transition-colors duration-(--dur-instant) ease-matter";
 
 /** Heat's body: two flat square cells (Off / On), the active side framed by corner brackets. */
 export function SwitchHeatBody({ shown, disabled, tone, words, root, className }: SwitchBodyProps) {

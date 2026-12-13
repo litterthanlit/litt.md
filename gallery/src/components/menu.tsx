@@ -4,9 +4,9 @@
  *
  * - Flat: a solid surface-1 card (no glass, no hairline), the float shadow; rows are grey bubbles at the panel
  *   radius less its 4px padding, and a separator is a gap, not a line.
- * - Plain: the page inside one line (litt-glass is --canvas inside a 1px --line-control edge, no shadow); rows are grey
+ * - Plain: the page inside one line (matter-glass is --canvas inside a 1px --line-control edge, no shadow); rows are grey
  *   words, the one under the hand or the keys is --fg in four corner brackets, and the glide draws no wash or ring.
- * - Surface: floating glass (litt-glass, default float shadow), rounded-surface,
+ * - Surface: floating glass (matter-glass, default float shadow), rounded-surface,
  *   p-1 (4px), min width 240. Rows are 44px and rounded-control, which sits
  *   concentric inside the 4px inset. A submenu is opened from a floating
  *   surface, so it is solid (bg-surface-2 + shadow-float), never glass on glass.
@@ -199,13 +199,13 @@ const row =
   "group/row relative flex h-control-md w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-control px-3 text-small outline-none in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] " +
   HEAT_ROW + " " +
   "[-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-litt data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled " +
+  "transition-colors duration-(--dur-instant) ease-matter data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled " +
   "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_7%,transparent)] in-[[data-material=plain]]:pointer-coarse:active:bg-transparent forced-colors:data-[highlighted]:[forced-color-adjust:none] forced-colors:data-[highlighted]:text-[HighlightText] forced-colors:data-[highlighted]:**:text-[HighlightText]";
 const tone =
   "text-fg-muted data-[highlighted]:text-fg pointer-coarse:active:text-fg in-[[data-material=plain]]:data-[state=checked]:text-fg in-[[data-material=heat]]:data-[highlighted]:text-accent-text";
 const toneDanger = "text-danger";
 /** The group label row, and the caption that names a submenu's list. */
-const labelRow = "flex h-control-sm items-center px-3 text-caption text-fg-subtle litt-legend";
+const labelRow = "flex h-control-sm items-center px-3 text-caption text-fg-subtle matter-legend";
 
 /* Plain: four corner marks round the row's word, each two 1px bars 4px long, in its color. Shown only on the row under the
    hand or the keys (or the one being pressed by a finger). Everywhere else they are hidden. */
@@ -287,7 +287,7 @@ export function MenuItem({ icon, shortcut, destructive, disabled, onSelect, href
 }
 
 const indicator =
-  "grid size-4 shrink-0 place-items-center opacity-0 transition-opacity duration-(--dur-instant) ease-litt data-[state=checked]:opacity-100";
+  "grid size-4 shrink-0 place-items-center opacity-0 transition-opacity duration-(--dur-instant) ease-matter data-[state=checked]:opacity-100";
 
 type CheckboxProps = {
   /** Whether the option is on. You own the state: pass it in and update it in onCheckedChange. */
@@ -921,7 +921,7 @@ export function MenuPanel({
             loop
             {...placedProp}
           >
-            <motion.div {...motionProps} className={surface + "litt-glass " + FLAT_PANEL + " " + HEAT_PANEL}>
+            <motion.div {...motionProps} className={surface + "matter-glass " + FLAT_PANEL + " " + HEAT_PANEL}>
               {body}
             </motion.div>
           </P.Content>

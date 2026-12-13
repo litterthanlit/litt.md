@@ -24,7 +24,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
 
 /* look.ts imports nothing, so a plain transpile runs it, as gen-llms.mjs runs copy-prompt.ts. */
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "litt-look-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "matter-look-"));
 const file = path.join(tmp, "look.mjs");
 fs.writeFileSync(file, ts.transpileModule(read("src/gallery/look.ts"), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText);
 const L = await import(pathToFileURL(file).href);
@@ -33,7 +33,7 @@ fs.rmSync(tmp, { recursive: true, force: true });
 const problems = [];
 const passed = [];
 const check = (ok, claim) => (ok ? passed : problems).push(claim);
-const SITE = "https://littmd.vercel.app";
+const SITE = "https://matterui.dev";
 
 /* ---------- the link ---------- */
 check(L.LOOKS.length === 44 && new Set(L.LOOKS.map(L.encodeLook)).size === 44, `forty-four looks, forty-four spellings (${L.LOOKS.map(L.encodeLook).join(", ")})`);
@@ -87,7 +87,7 @@ function paint(search, saved, pathname = "/", hash = "") {
     head: { appendChild() {} },
     createElement: () => ({ setAttribute() {} }),
   };
-  const localStorage = { getItem: (k) => (k === "litt-gallery:customize" && saved ? JSON.stringify(saved) : null) };
+  const localStorage = { getItem: (k) => (k === "matter-gallery:customize" && saved ? JSON.stringify(saved) : null) };
   const context = vm.createContext({ document, localStorage, location: { search, pathname, hash }, URLSearchParams });
   for (const s of scripts) vm.runInContext(s, context);
   return `${dataset.accent ?? "none"}/${rootDataset.material ?? "press"}`;
@@ -140,13 +140,13 @@ check(
 );
 
 /* ---------- the accents tokens.css answers ---------- */
-const answered = new Set([...read("../skills/litt-md/assets/tokens.css").matchAll(/\[data-accent="([^"]+)"\]/g)].map((m) => m[1]));
+const answered = new Set([...read("../skills/matter-ui/assets/tokens.css").matchAll(/\[data-accent="([^"]+)"\]/g)].map((m) => m[1]));
 const named = L.ACCENTS.map((a) => a.attribute).filter((a) => a !== null);
 check(L.ACCENTS.filter((a) => a.attribute === null).length === 1, "exactly one accent is tokens.css with no attribute");
 check([...answered].every((x) => named.includes(x)), `every data-accent tokens.css answers is an accent here (${[...answered].join(", ")})`);
 check(named.every((x) => answered.has(x)), `every accent's data-accent has its block in tokens.css (${named.join(", ")})`);
 check(L.ACCENTS.find((a) => a.id === L.REGISTRY_LOOK.accent)?.attribute === null, "the registry's look is the accent with no attribute");
-const materialsAnswered = new Set([...read("../skills/litt-md/assets/tokens.css").matchAll(/\[data-material="(\w+)"\]/g)].map((m) => m[1]));
+const materialsAnswered = new Set([...read("../skills/matter-ui/assets/tokens.css").matchAll(/\[data-material="(\w+)"\]/g)].map((m) => m[1]));
 const materialsNamed = L.MATERIALS.map((m) => m.attribute).filter((a) => a !== null);
 check(materialsNamed.length === materialsAnswered.size && materialsNamed.every((x) => materialsAnswered.has(x)), `tokens.css answers exactly the materials here (${[...materialsAnswered].join(", ")})`);
 check(L.MATERIALS.find((m) => m.id === L.REGISTRY_LOOK.material)?.attribute === null, "the registry's look is the material with no attribute");
@@ -170,7 +170,7 @@ for (const look of L.LOOKS) {
   if (look.material === "rack") check(setup.includes("Inter"), `${slug}: Copy setup says Rack sets Inter`);
   if (look.material === "heat") check(setup.includes("Saira"), `${slug}: Copy setup says Heat sets Saira`);
   check(setupAttr === attribute && setupFun === look.fun, `${slug}: Copy setup asks for ${attribute ? `data-accent="${attribute}"` : "no attribute"} and ${look.fun ? "<FunMode>" : "no <FunMode>"}`);
-  check(setup.includes(`${SITE}/r/litt.json`) && setup.includes(`${SITE}/r/motion.json`) === look.fun, `${slug}: Copy setup installs litt${look.fun ? " and motion" : ""}`);
+  check(setup.includes(`${SITE}/r/matter.json`) && setup.includes(`${SITE}/r/motion.json`) === look.fun, `${slug}: Copy setup installs matter${look.fun ? " and motion" : ""}`);
   /* Measured in built hosts: each of these on a nested element puts Blue 4 back under it. */
   if (attribute) check(['class="dark"', 'class="light"', "data-theme"].every((root) => setup.includes(root)), `${slug}: Copy setup says a nested class="dark", class="light" or data-theme needs the attribute too`);
   check(setup.endsWith(`See it: ${SITE}/?look=${slug}`), `${slug}: Copy setup ends with the link to the look`);

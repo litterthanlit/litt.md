@@ -1,5 +1,5 @@
 /**
- * Code input, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): a row of flat square dark cells, the
+ * Code input, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a row of flat square dark cells, the
  * active cell framed by four 8px amber corner brackets.
  *
  * - Square corners (`rounded-none`), crisp 1px border (`border-line-control`), dark `--block` fill, cream tabular figure.
@@ -34,7 +34,7 @@ export function CodeInputHeatBody({ length, cellHeight, code, at, focused, disab
             key={i}
             className={
               "relative grid min-w-7 flex-1 basis-0 place-items-center rounded-none border text-body tabular-nums " +
-              "transition-[border-color,color] duration-(--dur-instant) ease-litt forced-colors:border " +
+              "transition-[border-color,color] duration-(--dur-instant) ease-matter forced-colors:border " +
               cellHeight +
               (char && !disabled ? " font-title" : "") +
               (length === 6 && i === 3 ? " ml-2" : "") +

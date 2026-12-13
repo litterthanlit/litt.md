@@ -37,7 +37,7 @@ export function SegmentedPlainBody({ legend, showLegend, name, value, options, s
             <label
               key={o.value}
               className={
-                "litt-target group/word relative grid h-full select-none place-items-center px-3 " +
+                "matter-target group/word relative grid h-full select-none place-items-center px-3 " +
                 "[-webkit-tap-highlight-color:transparent] " +
                 (block ? "flex-1 " : "") +
                 look.segment +
@@ -55,7 +55,7 @@ export function SegmentedPlainBody({ legend, showLegend, name, value, options, s
                   select(o.value);
                 }}
               />
-              <span className="litt-trim relative peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-focus">
+              <span className="matter-trim relative peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-focus">
                 {selected && <span aria-hidden="true" className={brackets} />}
                 {o.label}
               </span>

@@ -38,8 +38,8 @@ export function TabsListRackBody({ variant, size, className, rootProps }: TabsLi
 }
 
 const base =
-  "litt-target relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none font-title " +
-  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-litt " +
+  "matter-target relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none font-title " +
+  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
@@ -79,7 +79,7 @@ export function TabsTriggerRackBody({ value, variant, size, active, className, t
       className={[base, shape[variant][size], look, underline ? "" : "border-l border-line first:border-l-0 forced-colors:border-l-[CanvasText]", className].join(" ")}
       {...rootProps}
     >
-      <span className="litt-trim relative">{children}</span>
+      <span className="matter-trim relative">{children}</span>
     </TabsPrimitive.Trigger>
   );
 }

@@ -66,8 +66,8 @@ const STATE_WORD: Record<MemoryState, string> = {
 };
 
 const KEY =
-  "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2.5 text-caption font-title select-none pointer-coarse:h-11 " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-litt " +
+  "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2.5 text-caption font-title select-none pointer-coarse:h-11 " +
+  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
   "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
@@ -205,8 +205,8 @@ export function MemoryBank({
                   setLive(`Showing ${f.label.toLowerCase()} memories.`);
                 }}
                 className={
-                  "litt-target relative inline-flex h-6 cursor-pointer items-center justify-center rounded-control px-2 text-caption font-title select-none pointer-coarse:h-11 " +
-                  "transition-[background-color,box-shadow] duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative inline-flex h-6 cursor-pointer items-center justify-center rounded-control px-2 text-caption font-title select-none pointer-coarse:h-11 " +
+                  "transition-[background-color,box-shadow] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                   (on ? "bg-block text-fg shadow-(--key-lift) forced-colors:border" : "text-fg-subtle hover:text-fg")
                 }
               >
@@ -255,7 +255,7 @@ export function MemoryBank({
               onClick={() => shown && selectIdx(visible.indexOf(entry))}
               className={
                 "grid min-h-22 min-w-0 content-between gap-2 rounded-control bg-block p-2 shadow-(--key-lift) select-none forced-colors:border " +
-                "transition-opacity duration-(--dur-instant) ease-litt " +
+                "transition-opacity duration-(--dur-instant) ease-matter " +
                 (shown ? "cursor-pointer hover:bg-(--block-hover) " : "pointer-events-none opacity-40 ") +
                 (selected
                   ? "outline-2 -outline-offset-2 outline-select forced-colors:outline-[Highlight]"

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>litt.md Specimen</title>
-<meta name="description" content="The litt.md design language rendered in light and dark: type, color, material, components and motion.">
+<title>Matter UI Specimen</title>
+<meta name="description" content="The Matter UI design language rendered in light and dark: type, color, material, components and motion.">
 <script>
   /* Apply the saved theme before first paint. */
   (function () {
     try {
-      var t = localStorage.getItem("litt-theme");
+      var t = localStorage.getItem("matter-theme");
       if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
     } catch (e) {}
   })();
@@ -57,11 +57,7 @@
   /* Header: glass, because it floats over content (R3) */
   .site-header { position: sticky; top: 0; z-index: 20; border-radius: 0; } /* full-bleed: no surface radius */
   .site-header .wrap { height: var(--header-h); display: flex; align-items: center; gap: var(--space-6); }
-  .mark { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--fg); font-weight: var(--weight-title); letter-spacing: -0.01em; }
-  .mark i {
-    width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--accent);
-    box-shadow: 0 0 12px 2px color-mix(in oklab, var(--accent) var(--glow-strength), transparent);
-  }
+  .mark { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--fg); font-weight: var(--weight-title); letter-spacing: -0.015em; font-family: "Helvetica Neue", Helvetica, "Neue Haas Grotesk", Arial, sans-serif; }
   .nav { display: none; gap: var(--space-1); margin-left: var(--space-4); }
   .nav a { padding: var(--space-1) var(--space-3); border-radius: var(--radius-control); color: var(--fg-subtle); font-size: var(--type-small-size); transition: color var(--dur-instant) var(--ease-out), background-color var(--dur-instant) var(--ease-out); }
   .nav a:hover { color: var(--fg); background: color-mix(in oklab, var(--fg) 6%, transparent); }
@@ -330,9 +326,9 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="site-header litt-glass">
+<header class="site-header matter-glass">
   <div class="wrap">
-    <a class="mark" href="#top" aria-label="litt.md, back to top"><i aria-hidden="true"></i>litt.md</a>
+    <a class="mark" href="#top" aria-label="Matter UI, back to top"><svg aria-hidden="true" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><path d="M14.98 4H39.1A2.2 2.2 0 0 1 41.3 6.2V16.3A2.2 2.2 0 0 1 39.1 18.5H23A4.5 4.5 0 0 0 18.5 23V39.1A2.2 2.2 0 0 1 16.3 41.3H6.2A2.2 2.2 0 0 1 4 39.1V14.98C4 7.73 7.73 4 14.98 4Z" fill="currentColor"></path><path d="M14.98 4H39.1A2.2 2.2 0 0 1 41.3 6.2V16.3A2.2 2.2 0 0 1 39.1 18.5H23A4.5 4.5 0 0 0 18.5 23V39.1A2.2 2.2 0 0 1 16.3 41.3H6.2A2.2 2.2 0 0 1 4 39.1V14.98C4 7.73 7.73 4 14.98 4Z" transform="rotate(180 32 32)" fill="currentColor"></path></svg>Matter UI</a>
     <nav class="nav" aria-label="Sections">
       <a href="#type" aria-current="true">Type</a>
       <a href="#color">Color</a>
@@ -356,25 +352,25 @@
 </header>
 
 <main id="main">
-  <section class="hero litt-lit litt-grain litt-grain-fade" id="top" aria-labelledby="hero-title">
+  <section class="hero matter-lit matter-grain matter-grain-fade" id="top" aria-labelledby="hero-title">
     <div class="wrap">
       <div class="hero-copy">
         <h1 class="display" id="hero-title">Precise structure, lit from above.</h1>
-        <p class="lede">litt.md is Nick's design language for web and product UI. The grid is exact, the type is one family in three weights, the neutrals are warm stone. Light is the only ornament.</p>
+        <p class="lede">Matter UI is Nick's design language for web and product UI. The grid is exact, the type is one family in three weights, the neutrals are warm stone. Light is the only ornament.</p>
         <div class="actions">
-          <a class="btn btn-lg btn-primary" href="#rules"><span class="litt-trim">Read the rules</span></a>
-          <a class="btn btn-lg btn-secondary" href="#color"><span class="litt-trim">See the tokens</span></a>
+          <a class="btn btn-lg btn-primary" href="#rules"><span class="matter-trim">Read the rules</span></a>
+          <a class="btn btn-lg btn-secondary" href="#color"><span class="matter-trim">See the tokens</span></a>
         </div>
       </div>
 
       <div class="hero-visual" aria-label="Example: a project list with a glass command menu floating over it" role="img">
-        <div class="window litt-raised">
+        <div class="window matter-raised">
           <div class="window-bar">
             <strong>Projects</strong>
             <div class="chips"><span class="tag">All</span><span class="tag">Active</span></div>
           </div>
           <ul class="rows">
-            <li><span class="name">litt.design v3</span><span class="meta"><span class="tag ok">Live</span><span class="date">2026-10-02</span></span></li>
+            <li><span class="name">matterui.dev v3</span><span class="meta"><span class="tag ok">Live</span><span class="date">2026-10-02</span></span></li>
             <li><span class="name">Gallery identity</span><span class="meta"><span class="tag warn">Review</span><span class="date">2026-09-28</span></span></li>
             <li><span class="name">Founder landing</span><span class="meta"><span class="tag neutral">Draft</span><span class="date">2026-09-21</span></span></li>
             <li><span class="name">Framer template 14</span><span class="meta"><span class="tag ok">Live</span><span class="date">2026-09-14</span></span></li>
@@ -382,7 +378,7 @@
             <li><span class="name">Studio site refresh</span><span class="meta"><span class="tag neutral">Idea</span><span class="date">2026-09-01</span></span></li>
           </ul>
         </div>
-        <div class="menu litt-glass" aria-hidden="true">
+        <div class="menu matter-glass" aria-hidden="true">
           <div class="menu-input">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3 3" stroke-linecap="round"/></svg>
             Jump to…
@@ -439,18 +435,18 @@
       </div>
       <div class="section-body">
         <div class="materials">
-          <div class="tile tile-lit litt-lit">
+          <div class="tile tile-lit matter-lit">
             <h3>Light source</h3>
             <p><span class="rule">R2 R6</span> &nbsp;The accent appears as light falling from the top, tinted 12% in light and 22% in dark.</p>
           </div>
           <div class="tile">
             <div class="busy" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-            <div class="glass-card litt-glass">Glass blurs what it floats over.</div>
+            <div class="glass-card matter-glass">Glass blurs what it floats over.</div>
             <h3>Glass</h3>
             <p><span class="rule">R3</span> &nbsp;Only for header, menus, popovers, modals, toasts. Never for cards in flow.</p>
           </div>
           <div class="tile">
-            <div class="edge-demo litt-raised" aria-hidden="true"></div>
+            <div class="edge-demo matter-raised" aria-hidden="true"></div>
             <h3>Edge highlight</h3>
             <p><span class="rule">R3</span> &nbsp;Depth from stepped surfaces and a top highlight, not drop shadows.</p>
           </div>
@@ -476,18 +472,18 @@
         <div class="comp">
           <h3>Buttons</h3>
           <div class="row">
-            <button class="btn btn-primary" type="button"><span class="litt-trim">Start a project</span></button>
-            <button class="btn btn-secondary" type="button"><span class="litt-trim">View work</span></button>
-            <button class="btn btn-ghost" type="button"><span class="litt-trim">Cancel</span></button>
-            <button class="btn btn-secondary" type="button" disabled><span class="litt-trim">Disabled</span></button>
+            <button class="btn btn-primary" type="button"><span class="matter-trim">Start a project</span></button>
+            <button class="btn btn-secondary" type="button"><span class="matter-trim">View work</span></button>
+            <button class="btn btn-ghost" type="button"><span class="matter-trim">Cancel</span></button>
+            <button class="btn btn-secondary" type="button" disabled><span class="matter-trim">Disabled</span></button>
           </div>
         </div>
         <div class="comp">
           <h3>Sizes</h3>
           <div class="sizes">
-            <figure><button class="btn btn-sm btn-secondary" type="button"><span class="litt-trim">Small</span></button><figcaption class="spec">sm · 32 · pad 12 · 13</figcaption></figure>
-            <figure><button class="btn btn-secondary" type="button"><span class="litt-trim">Medium</span></button><figcaption class="spec">md · 44 · pad 16 · 15</figcaption></figure>
-            <figure><button class="btn btn-lg btn-secondary" type="button"><span class="litt-trim">Large</span></button><figcaption class="spec">lg · 56 · pad 32 · 16</figcaption></figure>
+            <figure><button class="btn btn-sm btn-secondary" type="button"><span class="matter-trim">Small</span></button><figcaption class="spec">sm · 32 · pad 12 · 13</figcaption></figure>
+            <figure><button class="btn btn-secondary" type="button"><span class="matter-trim">Medium</span></button><figcaption class="spec">md · 44 · pad 16 · 15</figcaption></figure>
+            <figure><button class="btn btn-lg btn-secondary" type="button"><span class="matter-trim">Large</span></button><figcaption class="spec">lg · 56 · pad 32 · 16</figcaption></figure>
           </div>
         </div>
         <div class="comp">
@@ -504,7 +500,7 @@
           <form class="inline-form" aria-label="Start a project" novalidate>
             <label class="visually-hidden" for="f-inline">Work email</label>
             <input class="input input-lg" id="f-inline" type="email" placeholder="you@studio.com" autocomplete="email">
-            <button class="btn btn-lg btn-primary" type="submit"><span class="litt-trim">Start a project</span></button>
+            <button class="btn btn-lg btn-primary" type="submit"><span class="matter-trim">Start a project</span></button>
           </form>
           <p class="help" id="f-inline-status" role="status"></p>
         </div>
@@ -530,8 +526,8 @@
         <div class="comp">
           <h3>Cards and tags</h3>
           <div class="cards">
-            <article class="card litt-raised">
-              <div class="card-cover litt-lit litt-grain" aria-hidden="true"></div>
+            <article class="card matter-raised">
+              <div class="card-cover matter-lit matter-grain" aria-hidden="true"></div>
               <div class="card-body">
                 <h4>Gallery identity</h4>
                 <p>Identity and site for a contemporary art space.</p>
@@ -540,7 +536,7 @@
             </article>
             <div class="toast-stage">
               <div class="busy" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-              <div class="toast litt-glass" role="status">Changes saved <kbd aria-hidden="true">⌘Z</kbd></div>
+              <div class="toast matter-glass" role="status">Changes saved <kbd aria-hidden="true">⌘Z</kbd></div>
             </div>
           </div>
         </div>
@@ -568,7 +564,7 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="rules-title">Rules</h2>
-        <p>The nine rules of litt v1.0. Each one is checkable; the critique workflow scores against them.</p>
+        <p>The nine rules of matter v1.0. Each one is checkable; the critique workflow scores against them.</p>
       </div>
       <div class="section-body">
         <ol class="rules">
@@ -589,12 +585,12 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <span>litt.md v0.5, October 2026</span>
-    <a href="https://github.com/litterthanlit/litt.md">github.com/litterthanlit/litt.md</a>
+    <span>Matter UI v0.5, October 2026</span>
+    <a href="https://github.com/litterthanlit/matter-ui">github.com/litterthanlit/matter-ui</a>
   </div>
 </footer>
 
-<dialog class="cmdk litt-glass" aria-label="Command menu">
+<dialog class="cmdk matter-glass" aria-label="Command menu">
   <div class="cmdk-field">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3 3" stroke-linecap="round"/></svg>
     <input class="cmdk-input" type="text" placeholder="Jump to a section…" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" autocomplete="off">
@@ -614,7 +610,7 @@
     r.addEventListener("change", function () {
       if (r.value === "system") root.removeAttribute("data-theme");
       else root.setAttribute("data-theme", r.value);
-      try { localStorage.setItem("litt-theme", r.value); } catch (e) {}
+      try { localStorage.setItem("matter-theme", r.value); } catch (e) {}
     });
   });
 

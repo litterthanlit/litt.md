@@ -1,13 +1,13 @@
 /**
  * Lint fixture (not compiled, not shipped): what a careless agent writes in a host app that
- * installed litt from the registry. `node scripts/lint-litt.mjs --self-test` lints it in host
+ * installed matter from the registry. `node scripts/lint-matter.mjs --self-test` lints it in host
  * mode. Every line that ends in `// expect: <rule>` must fail exactly that rule, and no other
  * line may fail. A line that ends in `// warn: <rule>` must warn exactly that rule, and no other
  * line may warn. Rules: weight, radius, shadow, color, type, motion, other.
  */
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Button } from "@/components/litt/button";
+import { Button } from "@/components/matter/button";
 import { cn } from "@/lib/utils";
 
 const TIERS = [
@@ -18,52 +18,52 @@ const TIERS = [
 /* ---- radius ---- */
 export function Radii() {
   return (
-    <div className="grid gap-litt-gutter">
+    <div className="grid gap-matter-gutter">
       <div
-        className="rounded border border-litt-line" // expect: radius
+        className="rounded border border-matter-line" // expect: radius
       />
       <div
-        className="rounded-md bg-litt-surface-1" // expect: radius
+        className="rounded-md bg-matter-surface-1" // expect: radius
       />
       <div
-        className="rounded-[min(var(--litt-radius-control),12px)] bg-litt-surface-1" // expect: radius
+        className="rounded-[min(var(--matter-radius-control),12px)] bg-matter-surface-1" // expect: radius
       />
       <div
-        className="rounded-[calc(var(--litt-radius-surface)-5px)] bg-litt-surface-1" // expect: radius
+        className="rounded-[calc(var(--matter-radius-surface)-5px)] bg-matter-surface-1" // expect: radius
       />
       <div
-        className="rounded-lg bg-litt-surface-1" // expect: radius
+        className="rounded-lg bg-matter-surface-1" // expect: radius
       />
       <div
-        className="rounded-2xl bg-litt-surface-1" // expect: radius
+        className="rounded-2xl bg-matter-surface-1" // expect: radius
       />
       <img
         alt="Studio portrait"
-        className="size-litt-control-lg rounded-full" // expect: radius
+        className="size-matter-control-lg rounded-full" // expect: radius
       />
       <div
-        className="rounded-t-xl bg-litt-surface-1" // expect: radius
+        className="rounded-t-xl bg-matter-surface-1" // expect: radius
       />
       <div
-        className="rounded-[10px] bg-litt-surface-1" // expect: radius
+        className="rounded-[10px] bg-matter-surface-1" // expect: radius
       />
       <div
-        className="md:rounded-sm bg-litt-surface-1" // expect: radius
+        className="md:rounded-sm bg-matter-surface-1" // expect: radius
       />
       {/* Device's em radii belong to a Device body (<part>.device.tsx) or Device's variant. */}
       <div
-        className="rounded-litt-key bg-litt-surface-1" // expect: radius
+        className="rounded-matter-key bg-matter-surface-1" // expect: radius
       />
-      <div className="in-[[data-material=device]]:rounded-litt-chip bg-litt-surface-1" />
+      <div className="in-[[data-material=device]]:rounded-matter-chip bg-matter-surface-1" />
       <div
-        className="rounded-control bg-litt-surface-1" // expect: radius
+        className="rounded-control bg-matter-surface-1" // expect: radius
       />
       <div
         style={{
           borderRadius: 8, // expect: radius
         }}
       />
-      <div className="rounded-litt-surface rounded-t-litt-surface rounded-none md:rounded-litt-pill" />
+      <div className="rounded-matter-surface rounded-t-matter-surface rounded-none md:rounded-matter-pill" />
     </div>
   );
 }
@@ -71,30 +71,30 @@ export function Radii() {
 /* ---- shadow ---- */
 export function Shadows() {
   return (
-    <div className="grid gap-litt-gutter">
+    <div className="grid gap-matter-gutter">
       <div
-        className="shadow-sm bg-litt-surface-1" // expect: shadow
+        className="shadow-sm bg-matter-surface-1" // expect: shadow
       />
       <div
-        className="shadow-md bg-litt-surface-1" // expect: shadow
+        className="shadow-md bg-matter-surface-1" // expect: shadow
       />
       <div
-        className="hover:shadow-lg bg-litt-surface-1" // expect: shadow
+        className="hover:shadow-lg bg-matter-surface-1" // expect: shadow
       />
       <div
-        className="shadow-xl bg-litt-surface-1" // expect: shadow
+        className="shadow-xl bg-matter-surface-1" // expect: shadow
       />
       <div
-        className="shadow-2xl bg-litt-surface-1" // expect: shadow
+        className="shadow-2xl bg-matter-surface-1" // expect: shadow
       />
       <div
-        className="shadow-[0_4px_12px_var(--litt-line)]" // expect: shadow
+        className="shadow-[0_4px_12px_var(--matter-line)]" // expect: shadow
       />
       <div
         className="drop-shadow-lg" // expect: shadow
       />
       <div
-        className="rounded-litt-surface bg-litt-surface-1 shadow" // expect: shadow
+        className="rounded-matter-surface bg-matter-surface-1 shadow" // expect: shadow
       />
       <div
         className="inset-shadow-sm" // expect: shadow
@@ -103,14 +103,14 @@ export function Shadows() {
         className="shadow-float" // expect: shadow
       />
       <div
-        className="shadow-litt-lg" // expect: shadow
+        className="shadow-matter-lg" // expect: shadow
       />
       <div
         style={{
-          boxShadow: "0 4px 12px var(--litt-line)", // expect: shadow
+          boxShadow: "0 4px 12px var(--matter-line)", // expect: shadow
         }}
       />
-      <div className="shadow-litt-float shadow-litt-modal shadow-none shadow-[0_0_0_1px_var(--litt-line)] inset-shadow-litt-highlight" />
+      <div className="shadow-matter-float shadow-matter-modal shadow-none shadow-[0_0_0_1px_var(--matter-line)] inset-shadow-matter-highlight" />
     </div>
   );
 }
@@ -118,18 +118,18 @@ export function Shadows() {
 /* ---- color ---- */
 export function Colors() {
   return (
-    <div className="grid gap-litt-gutter">
+    <div className="grid gap-matter-gutter">
       <div
-        className="bg-zinc-900 p-litt-gutter" // expect: color
+        className="bg-zinc-900 p-matter-gutter" // expect: color
       />
       <div
         className="text-gray-500" // expect: color
       />
       <a
-        className="text-litt-accent underline" // expect: color
+        className="text-matter-accent underline" // expect: color
       />
       <span
-        className="text-litt-data-teal-tint" // expect: color
+        className="text-matter-data-teal-tint" // expect: color
       />
       <span
         className="bg-data-violet-tint text-data-violet-text" // expect: color
@@ -138,7 +138,7 @@ export function Colors() {
         className="border border-slate-200" // expect: color
       />
       <div
-        className="bg-gradient-to-r from-purple-500 to-litt-accent" // expect: color
+        className="bg-gradient-to-r from-purple-500 to-matter-accent" // expect: color
       />
       <div
         className="bg-white" // expect: color
@@ -226,7 +226,7 @@ export function Colors() {
           background: "linear-gradient(red, blue)", // expect: color
         }}
       />
-      <div className="bg-litt-canvas text-litt-fg-muted border-litt-line-strong bg-transparent text-current from-litt-accent" />
+      <div className="bg-matter-canvas text-matter-fg-muted border-matter-line-strong bg-transparent text-current from-matter-accent" />
     </div>
   );
 }
@@ -234,12 +234,12 @@ export function Colors() {
 /* ---- type ---- */
 export function Type() {
   return (
-    <div className="grid gap-litt-gutter">
+    <div className="grid gap-matter-gutter">
       <p
         className="text-xs" // expect: type
       />
       <p
-        className="text-sm text-litt-fg" // expect: type
+        className="text-sm text-matter-fg" // expect: type
       />
       <p
         className="text-base" // expect: type
@@ -273,7 +273,7 @@ export function Type() {
           fontSize: 14, // expect: type
         }}
       />
-      <p className="text-litt-display text-litt-h1 text-litt-reading text-litt-caption text-center text-balance" />
+      <p className="text-matter-display text-matter-h1 text-matter-reading text-matter-caption text-center text-balance" />
     </div>
   );
 }
@@ -281,12 +281,12 @@ export function Type() {
 /* ---- weight ---- */
 export function Weights() {
   return (
-    <div className="grid gap-litt-gutter">
+    <div className="grid gap-matter-gutter">
       <h2
-        className="font-medium text-litt-h3" // expect: weight
+        className="font-medium text-matter-h3" // expect: weight
       />
       <h2
-        className="font-semibold text-litt-h3" // expect: weight
+        className="font-semibold text-matter-h3" // expect: weight
       />
       <h2
         className="font-bold" // expect: weight
@@ -308,17 +308,17 @@ export function Weights() {
         }}
       />
       <h2
-        className="font-title text-litt-h3" // expect: weight
+        className="font-title text-matter-h3" // expect: weight
       />
       <h2
         style={{
           fontWeight: 300, // expect: weight
         }}
       />
-      <h2 className="font-normal font-litt-sans font-litt-mono" style={{ fontWeight: 400 }} />
-      <h2 className="font-litt-title text-litt-body text-litt-fg" style={{ fontWeight: 500 }} />
-      <span className="font-litt-label text-litt-caption text-litt-fg-subtle" style={{ fontWeight: 600 }} />
-      <strong className="font-litt-title text-litt-fg">Studio</strong>
+      <h2 className="font-normal font-matter-sans font-matter-mono" style={{ fontWeight: 400 }} />
+      <h2 className="font-matter-title text-matter-body text-matter-fg" style={{ fontWeight: 500 }} />
+      <span className="font-matter-label text-matter-caption text-matter-fg-subtle" style={{ fontWeight: 600 }} />
+      <strong className="font-matter-title text-matter-fg">Studio</strong>
     </div>
   );
 }
@@ -326,7 +326,7 @@ export function Weights() {
 /* ---- motion ---- */
 export function Motion({ open, index }: { open: boolean; index: number }) {
   return (
-    <div className="grid gap-litt-gutter">
+    <div className="grid gap-matter-gutter">
       <button
         className="transition-colors duration-300" // expect: motion
       />
@@ -334,13 +334,13 @@ export function Motion({ open, index }: { open: boolean; index: number }) {
         className="transition-colors delay-150" // expect: motion
       />
       <button
-        className="transition-all duration-(--litt-dur-instant) ease-litt" // expect: motion
+        className="transition-all duration-(--matter-dur-instant) ease-matter" // expect: motion
       />
       <button
-        className="transition ease-litt" // expect: motion
+        className="transition ease-matter" // expect: motion
       />
       <button
-        className="transition-[width] duration-(--litt-dur-instant) ease-litt" // expect: motion
+        className="transition-[width] duration-(--matter-dur-instant) ease-matter" // expect: motion
       />
       <button
         className="transition-colors ease-in-out" // expect: motion
@@ -355,36 +355,36 @@ export function Motion({ open, index }: { open: boolean; index: number }) {
         className="transition-colors ease-[cubic-bezier(0.4,0,0.2,1)]" // expect: motion
       />
       <button
-        className="transition-colors duration-(--litt-dur-instant) ease-litt-responsive" // expect: motion
+        className="transition-colors duration-(--matter-dur-instant) ease-matter-responsive" // expect: motion
       />
       <button
-        className="transition-transform duration-(--litt-dur-responsive) ease-litt" // expect: motion
+        className="transition-transform duration-(--matter-dur-responsive) ease-matter" // expect: motion
       />
       <button
-        className="transition-transform duration-(--litt-dur-expressive) ease-litt-responsive" // expect: motion
+        className="transition-transform duration-(--matter-dur-expressive) ease-matter-responsive" // expect: motion
       />
       <button
-        className="transition-opacity duration-(--litt-dur-exit-responsive) ease-litt-responsive" // expect: motion
+        className="transition-opacity duration-(--matter-dur-exit-responsive) ease-matter-responsive" // expect: motion
       />
       <button
-        className="transition-colors duration-(--litt-dur-responsive) ease-litt-responsive" // expect: motion
+        className="transition-colors duration-(--matter-dur-responsive) ease-matter-responsive" // expect: motion
       />
       <button
-        className="transition-transform duration-(--litt-dur-instant) ease-responsive" // expect: motion
+        className="transition-transform duration-(--matter-dur-instant) ease-responsive" // expect: motion
       />
       <button
-        className="transition-transform duration-(--litt-dur-slow) ease-litt" // expect: motion
+        className="transition-transform duration-(--matter-dur-slow) ease-matter" // expect: motion
       />
       <button
         className={cn(
           "transition-transform",
-          "duration-(--litt-dur-responsive)", // expect: motion
+          "duration-(--matter-dur-responsive)", // expect: motion
         )}
       />
       <button
         className={[
           "transition-colors",
-          "duration-(--litt-dur-instant)", // expect: motion
+          "duration-(--matter-dur-instant)", // expect: motion
         ].join(" ")}
       />
       <button
@@ -448,7 +448,7 @@ export function Motion({ open, index }: { open: boolean; index: number }) {
           animationDuration: "2s", // expect: motion
         }}
       />
-      <div className="transition-colors duration-(--litt-dur-instant) ease-litt animate-spin" />
+      <div className="transition-colors duration-(--matter-dur-instant) ease-matter animate-spin" />
     </div>
   );
 }
@@ -456,7 +456,7 @@ export function Motion({ open, index }: { open: boolean; index: number }) {
 /* ---- other: names that only exist in the gallery ---- */
 export function PlainNames() {
   return (
-    <div className="grid gap-litt-gutter">
+    <div className="grid gap-matter-gutter">
       <div
         className="h-control-md px-control-pad-md" // expect: other
       />
@@ -473,12 +473,12 @@ export function PlainNames() {
 /* ---- warnings: they never fail a run ---- */
 export function Warnings() {
   return (
-    <div className="grid gap-litt-gutter">
+    <div className="grid gap-matter-gutter">
       <p
-        className="uppercase text-litt-caption" // warn: type
+        className="uppercase text-matter-caption" // warn: type
       />
       <p
-        className="tracking-wide text-litt-caption" // warn: type
+        className="tracking-wide text-matter-caption" // warn: type
       />
       <button
         className="transition-colors" // expect: motion
@@ -497,14 +497,14 @@ export function Warnings() {
   );
 }
 
-/* ---- touch targets: litt-target needs a positioning class in its class list ---- */
+/* ---- touch targets: matter-target needs a positioning class in its class list ---- */
 export function Targets() {
   return (
-    <nav className="flex gap-litt-gutter">
-      <a href="#a" className="litt-target inline-flex h-litt-control-sm" /> {/* expect: other */}
-      <a href="#b" className={cn("litt-target inline-flex", "h-litt-control-sm")} /> {/* expect: other */}
-      <a href="#c" className={cn("litt-target inline-flex", "relative h-litt-control-sm")} />
-      <a href="#d" className="litt-target pointer-coarse:relative inline-flex" />
+    <nav className="flex gap-matter-gutter">
+      <a href="#a" className="matter-target inline-flex h-matter-control-sm" /> {/* expect: other */}
+      <a href="#b" className={cn("matter-target inline-flex", "h-matter-control-sm")} /> {/* expect: other */}
+      <a href="#c" className={cn("matter-target inline-flex", "relative h-matter-control-sm")} />
+      <a href="#d" className="matter-target pointer-coarse:relative inline-flex" />
     </nav>
   );
 }

@@ -123,7 +123,7 @@ export type SelectProps = {
 type Side = "top" | "right" | "bottom" | "left";
 
 /** What the list must not be glass over: any glass surface, and any popover. */
-const FLOATING = ".litt-glass, [data-popover-surface]";
+const FLOATING = ".matter-glass, [data-popover-surface]";
 
 /* ---------------------------------------------------------------- trigger */
 
@@ -153,7 +153,7 @@ const field =
   "[-webkit-tap-highlight-color:transparent] " +
   "shadow-(--block-lift) enabled:active:shadow-(--block-press) data-[state=open]:shadow-(--block-press) " +
   "hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " +
-  "transition-[background-color,color,translate] duration-(--dur-instant) ease-litt " +
+  "transition-[background-color,color,translate] duration-(--dur-instant) ease-matter " +
   "active:translate-y-(--press-depth) disabled:active:translate-y-0 data-[state=open]:translate-y-(--press-depth) " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger),var(--block-lift)] " +
@@ -210,7 +210,7 @@ const row =
   "[-webkit-tap-highlight-color:transparent] " +
   "before:absolute before:inset-0 before:-z-10 before:rounded-[calc(var(--radius-surface)-8px)] " +
   "data-[state=checked]:before:bg-block data-[state=checked]:before:shadow-[var(--highlight),var(--block-lift)] forced-colors:data-[state=checked]:before:border " +
-  "transition-colors duration-(--dur-instant) ease-litt " +
+  "transition-colors duration-(--dur-instant) ease-matter " +
   "text-fg-muted data-[state=checked]:text-fg group-data-[quiet=false]/list:data-[highlighted]:text-fg " +
   "forced-colors:group-data-[quiet=false]/list:data-[highlighted]:[forced-color-adjust:none] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:text-[HighlightText] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:**:text-[HighlightText] " +
   "data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled " +
@@ -281,7 +281,7 @@ function PressList({ root, flat, glide, children }: SelectListBodyProps) {
       className={
         "group/list relative z-50 max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) " +
         "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) rounded-surface p-1 outline-none " +
-        (flat ? "bg-surface-2 shadow-float" : "litt-glass")
+        (flat ? "bg-surface-2 shadow-float" : "matter-glass")
       }
     >
       {/* The glass cannot clip, its shadow lives on ::before, so the viewport is the tray: it clips and scrolls the slats.

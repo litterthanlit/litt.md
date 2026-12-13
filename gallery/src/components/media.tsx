@@ -1,6 +1,6 @@
 /**
  * Media: one picture in a frame, such as a screenshot, a photograph or a poster, that keeps its shape while it loads
- * and says so when it fails (components.md, "Media"). The frame every image in litt sits in: a card cover, a carousel
+ * and says so when it fails (components.md, "Media"). The frame every image in matter sits in: a card cover, a carousel
  * slide, a lightbox.
  *
  * - Frame: a fixed shape (16/9, 8/5, 4/3, 1/1, 4/5, or a number such as 1.5 for an image's own), so the page never
@@ -153,7 +153,7 @@ export function Media({
             className={[
               auto ? "block h-auto w-full" : "absolute inset-0 size-full",
               fit === "contain" ? "object-contain" : "object-cover",
-              "transition-opacity duration-(--dur-instant) ease-litt",
+              "transition-opacity duration-(--dur-instant) ease-matter",
               status === "loaded" ? "opacity-100" : "opacity-0",
             ].join(" ")}
           />
@@ -172,7 +172,7 @@ export function Media({
           "pointer-events-none absolute inset-0 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:shadow-none in-[[data-material=flat]]:group-hover/media:shadow-none in-[[data-material=flat]]:group-active/media:shadow-none",
           corners,
           interactive
-            ? "transition-[box-shadow] duration-(--dur-instant) ease-litt group-hover/media:shadow-[inset_0_0_0_1px_var(--line-strong)] group-active/media:shadow-[inset_0_0_0_1px_var(--line-strong)]"
+            ? "transition-[box-shadow] duration-(--dur-instant) ease-matter group-hover/media:shadow-[inset_0_0_0_1px_var(--line-strong)] group-active/media:shadow-[inset_0_0_0_1px_var(--line-strong)]"
             : "",
         ].join(" ")}
       />

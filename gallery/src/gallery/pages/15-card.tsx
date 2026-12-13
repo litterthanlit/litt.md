@@ -149,7 +149,7 @@ function ClientCardsDemo() {
               {/* A second control inside a linked card sits above the stretched link with relative. */}
               <a
                 href={site.url}
-                className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:text-fg pointer-coarse:h-control-md"
+                className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md"
               >
                 Visit site
                 <ArrowUpRightIcon />
@@ -268,7 +268,7 @@ function FlatClientCardsDemo() {
               <Status tone={post.tone}>{post.status}</Status>
               <a
                 href={post.url}
-                className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:text-fg pointer-coarse:h-control-md"
+                className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md"
               >
                 View post
                 <ArrowUpRightIcon />
@@ -373,7 +373,7 @@ function FlatCardTile() {
             <Status tone={post.tone}>{post.status}</Status>
             <a
               href={post.url}
-              className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:text-fg pointer-coarse:h-control-md"
+              className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md"
             >
               View post
               <ArrowUpRightIcon />
@@ -404,7 +404,7 @@ function CardTile() {
             <Status tone={site.tone}>{site.status}</Status>
             <a
               href={site.url}
-              className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:text-fg pointer-coarse:h-control-md"
+              className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md"
             >
               Visit site
               <ArrowUpRightIcon />
@@ -457,7 +457,7 @@ function TakeCard({ take }: { take: Take }) {
           <Status tone={take.tone}>{take.status}</Status>
           <a
             href="#card"
-            className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:text-fg pointer-coarse:h-control-md"
+            className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md"
           >
             Open in library
             <ArrowUpRightIcon />

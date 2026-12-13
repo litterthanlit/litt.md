@@ -39,7 +39,7 @@ toast({ title: "Saved", description: "Home hero is up to date.", tone: "success"
 
 toast({
   title: "Deploy finished",
-  description: "litt.design v3 is live.",
+  description: "matterui.dev v3 is live.",
   tone: "success",
   action: { label: "View", onClick: openPreview },
 });
@@ -119,13 +119,13 @@ function DeployDemo() {
           setOpened(null);
           toast({
             title: "Deploy finished",
-            description: "litt.design v3 is live.",
+            description: "matterui.dev v3 is live.",
             tone: "success",
             action: { label: "View", onClick: () => setOpened("Opened the v3 preview.") },
           });
         }}
       >
-        Deploy litt.design
+        Deploy matterui.dev
       </Button>
     </Launcher>
   );
@@ -188,13 +188,13 @@ function LongDemo() {
       <Button
         onClick={() =>
           toast({
-            title: "Couldn't publish litt.design",
+            title: "Couldn't publish matterui.dev",
             description: "The domain is still verifying DNS. Try again in about 10 minutes, or check the records in Settings.",
             tone: "error",
           })
         }
       >
-        Publish litt.design
+        Publish matterui.dev
       </Button>
     </Launcher>
   );

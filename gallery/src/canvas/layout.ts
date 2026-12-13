@@ -10,7 +10,7 @@ export type Point = { x: number; y: number };
 export type Camera = { x: number; y: number; z: number };
 export type Layout = { camera: Camera | null; positions: Record<string, Point> };
 
-const KEY = "litt-gallery:canvas:language";
+const KEY = "matter-gallery:canvas:language";
 const VERSION = 1;
 /** Bounds for anything read back or written: a camera or item further out than this is a bug, not a layout. */
 export const LIMIT = 100_000;

@@ -1,5 +1,5 @@
 /**
- * The language canvas (#canvas): a freeform workspace of live previews, for rethinking litt with the press material.
+ * The language canvas (#canvas): a freeform workspace of live previews, for rethinking matter with the press material.
  * Not a gallery page: no nav entry, no wall tile, and the page checks (wall, a11y, llms) never see it.
  *
  * - Content lives in source (registry.tsx). This file is only the camera, the gestures, placement and the saved layout.
@@ -357,7 +357,7 @@ export default function LanguageCanvas() {
         tabIndex={0}
         role="region"
         aria-roledescription="canvas"
-        aria-label="litt, physical: the language canvas"
+        aria-label="matter, physical: the language canvas"
         aria-describedby={hintId}
         onPointerDownCapture={onPointerDownCapture}
         onPointerDown={onPointerDown}
@@ -380,7 +380,7 @@ export default function LanguageCanvas() {
       </div>
 
       <header className="pointer-events-none fixed top-0 left-0 grid gap-1 p-6">
-        <h1 className="text-h4 font-title text-fg">litt, physical</h1>
+        <h1 className="text-h4 font-title text-fg">matter, physical</h1>
         <p className="text-small text-fg-subtle">Drag to pan. Ctrl or ⌘ and scroll to zoom. Click a name to copy it.</p>
       </header>
       <p id={hintId} hidden>
@@ -395,11 +395,11 @@ export default function LanguageCanvas() {
         data-canvas-controls=""
         role="toolbar"
         aria-label="Canvas"
-        className="litt-glass fixed inset-x-4 bottom-4 mx-auto flex w-fit items-center gap-1 rounded-surface p-1 max-sm:gap-0.5"
+        className="matter-glass fixed inset-x-4 bottom-4 mx-auto flex w-fit items-center gap-1 rounded-surface p-1 max-sm:gap-0.5"
       >
         <a
           href={routeHref("systems")}
-          className="inline-flex h-control-sm items-center gap-2 rounded-control px-3 text-small font-title max-sm:w-control-sm max-sm:justify-center max-sm:px-0 text-fg-muted transition-[color,background-color] duration-(--dur-instant) ease-litt hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="inline-flex h-control-sm items-center gap-2 rounded-control px-3 text-small font-title max-sm:w-control-sm max-sm:justify-center max-sm:px-0 text-fg-muted transition-[color,background-color] duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <ArrowLeftIcon />
           <span className="max-sm:sr-only">Gallery</span>
@@ -499,7 +499,7 @@ const ItemFrame = memo(function ItemFrame({
           onPointerUp={onPointerEnd}
           onPointerCancel={onPointerEnd}
           onKeyDown={onKeyDown}
-          className="grid size-7 cursor-default touch-none place-items-center rounded-control text-fg-subtle transition-[color,background-color] duration-(--dur-instant) ease-litt hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="grid size-7 cursor-default touch-none place-items-center rounded-control text-fg-subtle transition-[color,background-color] duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <GripIcon />
         </button>
@@ -546,7 +546,7 @@ function CopyName({ name }: { name: string }) {
       </button>
       <span
         id={hint}
-        className="pointer-events-none absolute top-full left-1 z-1 mt-1 rounded-control bg-surface-1 px-2 py-1 text-caption whitespace-nowrap text-fg-subtle opacity-0 shadow-tooltip transition-[opacity] duration-(--dur-instant) ease-litt peer-hover:opacity-100 peer-focus-visible:opacity-100"
+        className="pointer-events-none absolute top-full left-1 z-1 mt-1 rounded-control bg-surface-1 px-2 py-1 text-caption whitespace-nowrap text-fg-subtle opacity-0 shadow-tooltip transition-[opacity] duration-(--dur-instant) ease-matter peer-hover:opacity-100 peer-focus-visible:opacity-100"
       >
         Copy the name
       </span>

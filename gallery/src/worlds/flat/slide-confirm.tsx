@@ -17,7 +17,7 @@ export function SlideConfirmFlatBody({ label, confirmedLabel, done, disabled, tr
       data-body="flat"
       data-no-drag=""
       className={
-        "relative isolate flex w-full items-center overflow-hidden rounded-pill p-1 transition-colors duration-(--dur-instant) ease-litt select-none forced-colors:border " +
+        "relative isolate flex w-full items-center overflow-hidden rounded-pill p-1 transition-colors duration-(--dur-instant) ease-matter select-none forced-colors:border " +
         (done ? "bg-fg " : disabled ? "bg-surface-2 " : "bg-slot ") +
         track
       }
@@ -35,7 +35,7 @@ export function SlideConfirmFlatBody({ label, confirmedLabel, done, disabled, tr
         {...thumb}
         className={
           "relative grid aspect-square h-full shrink-0 touch-none place-items-center rounded-pill [-webkit-tap-highlight-color:transparent] " +
-          "transition-colors duration-(--dur-instant) ease-litt " +
+          "transition-colors duration-(--dur-instant) ease-matter " +
           "focus-visible:outline-2 focus-visible:outline-offset-2 forced-colors:border " +
           (done ? "focus-visible:outline-canvas " : "focus-visible:outline-focus ") +
           (disabled ? "cursor-not-allowed bg-surface-3 text-fg-disabled" : "bg-fg text-canvas " + (done ? "cursor-default" : "cursor-grab active:cursor-grabbing"))

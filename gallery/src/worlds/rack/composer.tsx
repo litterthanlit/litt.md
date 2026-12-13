@@ -29,7 +29,7 @@ const PANEL =
 
 const WELL =
   "relative flex flex-col overflow-hidden rounded-control bg-field " +
-  "shadow-[inset_0_0_0_1px_var(--field-line)] transition-[box-shadow] duration-(--dur-instant) ease-litt " +
+  "shadow-[inset_0_0_0_1px_var(--field-line)] transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[textarea:focus-visible]:shadow-[inset_0_0_0_1px_var(--focus),var(--focus-ring)] " +
   "group-data-[dragging]/box:shadow-[inset_0_0_0_1px_var(--focus)] " +
   "group-data-[disabled]/box:bg-transparent group-data-[disabled]/box:shadow-[inset_0_0_0_1px_var(--line)] " +
@@ -43,7 +43,7 @@ const AREA =
 /* Shown over the text while files are dragged over the box: the same place and size as the placeholder. */
 const DROP =
   "pointer-events-none absolute inset-0 bg-field font-field px-control-pad-md py-3 text-body text-field-ink-subtle " +
-  "pointer-coarse:text-(length:--control-text-lg) opacity-0 transition-opacity duration-(--dur-instant) ease-litt " +
+  "pointer-coarse:text-(length:--control-text-lg) opacity-0 transition-opacity duration-(--dur-instant) ease-matter " +
   "group-data-[dragging]/box:opacity-100";
 
 /** Rack, the composer: a light box in a panel, a row of keys under it, Send the one lit key. */
@@ -84,7 +84,7 @@ export function ComposerRackBody({ className, disabled, dragging, big, suggestio
             <span
               id={count.id}
               className={
-                "shrink-0 px-1 text-caption font-normal tabular-nums transition-colors duration-(--dur-instant) ease-litt " +
+                "shrink-0 px-1 text-caption font-normal tabular-nums transition-colors duration-(--dur-instant) ease-matter " +
                 (count.full ? "text-danger" : "text-fg-muted")
               }
             >
@@ -120,7 +120,7 @@ export function ComposerRackBody({ className, disabled, dragging, big, suggestio
 
 const REMOVE =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-none text-fg-subtle " +
-  "transition-[color,background-color] duration-(--dur-instant) ease-litt hover:bg-(--block-hover) hover:text-fg " +
+  "transition-[color,background-color] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) hover:text-fg " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
   "pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5";
 

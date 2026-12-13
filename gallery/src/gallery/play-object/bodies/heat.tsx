@@ -47,8 +47,8 @@ const CUT = "pointer-events-none absolute inset-y-0 w-8 from-canvas to-transpare
 const STRIPES = "[background-image:repeating-linear-gradient(135deg,var(--surface-3)_0_6px,transparent_6px_12px)]";
 
 const heatBtn =
-  "litt-target relative inline-flex h-control-sm shrink-0 cursor-pointer items-center justify-center gap-1.5 border border-line bg-block text-small font-title " +
-  "transition-colors duration-(--dur-instant) ease-litt hover:border-line-strong hover:bg-(--block-hover) " +
+  "matter-target relative inline-flex h-control-sm shrink-0 cursor-pointer items-center justify-center gap-1.5 border border-line bg-block text-small font-title " +
+  "transition-colors duration-(--dur-instant) ease-matter hover:border-line-strong hover:bg-(--block-hover) " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
 function HeaderBand({
@@ -114,7 +114,7 @@ function MenuStrip({ takes, at, selector, pick, index }: Pick<PlayObjectBodyProp
 
   const itemBase =
     "relative inline-flex h-control-sm shrink-0 cursor-pointer items-center gap-1.5 px-3 text-small font-title whitespace-nowrap select-none " +
-    "transition-colors duration-(--dur-instant) ease-litt pointer-coarse:h-control-md";
+    "transition-colors duration-(--dur-instant) ease-matter pointer-coarse:h-control-md";
 
   return (
     <div className="group/strip relative flex min-w-0 flex-1">
@@ -259,8 +259,8 @@ function HeatBody({ takes, at, selector, pick, step, index, play, readout, scree
 
 /* A row of Index's menu: a cell like the strip's, the full width of the column. */
 const HOME_ROW =
-  "group/row litt-target relative flex h-control-sm w-full min-w-0 cursor-pointer items-center gap-2 px-3 text-left text-small font-title outline-none select-none " +
-  "transition-colors duration-(--dur-instant) ease-litt pointer-coarse:h-control-md";
+  "group/row matter-target relative flex h-control-sm w-full min-w-0 cursor-pointer items-center gap-2 px-3 text-left text-small font-title outline-none select-none " +
+  "transition-colors duration-(--dur-instant) ease-matter pointer-coarse:h-control-md";
 /* A row's focus: its brackets close into a full box in the focus colour, as on the strip (finding 5). */
 const ROW_FOCUSED =
   "pointer-events-none absolute inset-0 hidden border-2 border-focus group-focus-visible/row:block " +

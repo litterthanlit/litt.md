@@ -4,7 +4,7 @@
  * rows with one And or Or; a group can hold a group; rows are added, removed and moved by a handle. Think an expense
  * policy: when expense status is Submitted, and seniority is Manager, and any of three things about the expense.
  *
- * - Anatomy: the lead ("When") at the small size and the title weight in --fg, in sentence case like every word in litt
+ * - Anatomy: the lead ("When") at the small size and the title weight in --fg, in sentence case like every word in matter
  *   (R5, R8). Each group opens with its join, a Segmented control (sm, "And" and "Or", hidden legend "Join conditions
  *   with"), at the head of its rail: a 1px --line-strong line that drops from under the join and turns into
  *   each row at its middle. The rail is chrome, so it takes no hue (R7). A condition row is flat (R3): a hairline and the

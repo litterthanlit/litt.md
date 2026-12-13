@@ -161,7 +161,7 @@ function SunsetProgress() {
       </div>
       <div role="progressbar" aria-label="Spring series" aria-valuemin={0} aria-valuemax={n} aria-valuenow={done} aria-valuetext={`${done} of ${n} pictures`} className="grid grid-cols-12 gap-1">
         {Array.from({ length: n }, (_, i) => (
-          <span key={i} className="h-2 rounded-pill transition-colors duration-(--dur-instant) ease-litt" style={{ background: i < done ? rampAt(i, n) : "color-mix(in oklab, var(--fg) 12%, transparent)" }} />
+          <span key={i} className="h-2 rounded-pill transition-colors duration-(--dur-instant) ease-matter" style={{ background: i < done ? rampAt(i, n) : "color-mix(in oklab, var(--fg) 12%, transparent)" }} />
         ))}
       </div>
       <div className="flex gap-2">

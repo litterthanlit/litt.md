@@ -41,8 +41,8 @@ import { Kbd } from "@/components/kbd";
   label="Top repos"
   unit={["commit", "commits"]}
   items={[
-    { label: "litt-studio/litt-design", value: 214, delta: "Up 15%", tone: "good" },
-    { label: "litt-studio/halden-gallery", value: 168, delta: "Down 27%", tone: "bad" },
+    { label: "matter-studio/matter-design", value: 214, delta: "Up 15%", tone: "good" },
+    { label: "matter-studio/halden-gallery", value: 168, delta: "Down 27%", tone: "bad" },
   ]}
 />
 
@@ -71,7 +71,7 @@ import { Kbd } from "@/components/kbd";
     [["Space"], "Presses a button row. A link row answers to Enter only."],
   ],
   a11y: [
-    "The list is an ordered list named by its label, and each row is one item. A row reads as its label, its value with the unit and the change in words: \"Archive, 412 times\" or \"litt-studio/halden-gallery, 168 commits, Down 27%, bad news\".",
+    "The list is an ordered list named by its label, and each row is one item. A row reads as its label, its value with the unit and the change in words: \"Archive, 412 times\" or \"matter-studio/halden-gallery, 168 commits, Down 27%, bad news\".",
     "The bar is a picture of the number, so it is hidden from screen readers. The value is always written next to it.",
     "The lead is hidden from screen readers too. Put anything that matters in the label, because a key cap or an icon is not read.",
     "Color is never the only signal. A delta says the direction in words, and a hidden \"good news\" or \"bad news\" says what the green or the red shows. The hue of the bars is one meaning, the quantity.",
@@ -127,11 +127,11 @@ function RepoIcon() {
 }
 
 const REPOS: BarListItem[] = [
-  { label: "litt-studio/litt-design", value: 214, lead: <RepoIcon />, delta: "Up 15%", tone: "good" },
-  { label: "litt-studio/halden-gallery", value: 168, lead: <RepoIcon />, delta: "Down 27%", tone: "bad" },
-  { label: "litt-studio/marlow-launch", value: 131, lead: <RepoIcon />, delta: "Up 4%", tone: "good" },
-  { label: "litt-studio/framer-templates", value: 96, lead: <RepoIcon />, delta: "No change" },
-  { label: "litt-studio/atlas-portfolio", value: 42, lead: <RepoIcon />, delta: "Down 9%", tone: "bad" },
+  { label: "matter-studio/matter-design", value: 214, lead: <RepoIcon />, delta: "Up 15%", tone: "good" },
+  { label: "matter-studio/halden-gallery", value: 168, lead: <RepoIcon />, delta: "Down 27%", tone: "bad" },
+  { label: "matter-studio/marlow-launch", value: 131, lead: <RepoIcon />, delta: "Up 4%", tone: "good" },
+  { label: "matter-studio/framer-templates", value: 96, lead: <RepoIcon />, delta: "No change" },
+  { label: "matter-studio/atlas-portfolio", value: 42, lead: <RepoIcon />, delta: "Down 9%", tone: "bad" },
 ];
 
 function ReposDemo() {

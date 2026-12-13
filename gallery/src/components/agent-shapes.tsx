@@ -1,10 +1,10 @@
 /**
  * AgentShapes, a Flat part with a Device body (worlds/device/agent-shapes.tsx, the Visualizer's dot-matrix screen)
- * (skills/litt-md/taste/litt-principles.md, Flat; the Flat studies, Agent shapes): one
+ * (skills/matter-ui/taste/matter-principles.md, Flat; the Flat studies, Agent shapes): one
  * pure 2D geometric Flat mark that follows an agent's run, on a white paper with the step in words and how far along
  * it is.
  *
- * - The paper: white on the grey ground (`litt-paper bg-surface-1 rounded-surface`, no outline and nothing cast). In
+ * - The paper: white on the grey ground (`matter-paper bg-surface-1 rounded-surface`, no outline and nothing cast). In
  *   it, the mark large, the step as one sentence (the one large thing in words, so no figure competes), and, when
  *   `step` and `steps` are given, how far along as short ink pills with "3 of 8" beside them.
  * - Eight pure 2D Flat marks built strictly from solid pills, circles and rounded squares in Flat's two tones (`--fg`
@@ -472,7 +472,7 @@ function AgentShapesFlatBody({ phase, label, step, steps, paused = false, size =
         role="status"
         aria-label={said}
         className={
-          "litt-paper flex w-full min-w-0 items-center gap-3 rounded-[calc(var(--radius-surface)-8px)] bg-surface-1 px-3 py-2 text-fg select-none forced-colors:border " +
+          "matter-paper flex w-full min-w-0 items-center gap-3 rounded-[calc(var(--radius-surface)-8px)] bg-surface-1 px-3 py-2 text-fg select-none forced-colors:border " +
           className
         }
       >
@@ -527,7 +527,7 @@ function AgentShapesFlatBody({ phase, label, step, steps, paused = false, size =
       role="status"
       aria-label={said}
       className={
-        "litt-paper grid w-full min-w-0 grid-cols-1 justify-items-center rounded-surface bg-surface-1 text-fg select-none forced-colors:border " +
+        "matter-paper grid w-full min-w-0 grid-cols-1 justify-items-center rounded-surface bg-surface-1 text-fg select-none forced-colors:border " +
         (lg ? "max-w-lg gap-4 px-6 pt-8 pb-6 sm:px-8 sm:pt-9" : "max-w-xs gap-3.5 px-5 pt-5 pb-4.5") +
         " " +
         className

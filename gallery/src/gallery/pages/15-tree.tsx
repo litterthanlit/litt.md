@@ -109,7 +109,7 @@ const PAGES: TreeNode[] = [
 
 function PanelDemo() {
   return (
-    <div className="litt-raised w-full max-w-xs rounded-surface p-2">
+    <div className="matter-raised w-full max-w-xs rounded-surface p-2">
       <Tree label="Pages" items={PAGES} on="surface-1" defaultExpanded={["guides"]} defaultSelected="previews" />
     </div>
   );

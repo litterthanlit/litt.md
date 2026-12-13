@@ -1,5 +1,5 @@
 /**
- * Sparkline, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): a sharp square telemetry bar meter
+ * Sparkline, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a sharp square telemetry bar meter
  * rising from the floor of a black slab, with the latest bar standing out in amber (or the hue's text tone).
  *
  * - Square slab (`rounded-none border border-line bg-canvas`), zero shadows, zero mirrored audio waveform (distinct

@@ -1,21 +1,21 @@
 /**
  * Lint fixture (not compiled, not shipped): what a good agent writes in a host app that installed
- * litt from the registry. `node scripts/lint-litt.mjs --self-test` lints it in host mode and it
+ * matter from the registry. `node scripts/lint-matter.mjs --self-test` lints it in host mode and it
  * must come back with no failures and no warnings.
  *
  * It also holds the constructs that must NOT trip the lint: comments and JSX text that name the
- * things litt forbids (rounded-lg, text-sm, font-bold, shadow-md, ease-in-out, bg-zinc-900),
+ * things matter forbids (rounded-lg, text-sm, font-bold, shadow-md, ease-in-out, bg-zinc-900),
  * prose strings, duration and ease on different lines of one class list, variants, ternaries,
- * template literals, data objects with a `duration` key, and a litt-allow line.
+ * template literals, data objects with a `duration` key, and a matter-allow line.
  */
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Button } from "@/components/litt/button";
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/litt/dialog";
-import { Checkbox } from "@/components/litt/checkbox";
-import { TextField } from "@/components/litt/input";
-import { Tag } from "@/components/litt/tag";
-import { useExit, useStagger, useTransition, useTravel } from "@/lib/litt/motion";
+import { Button } from "@/components/matter/button";
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/matter/dialog";
+import { Checkbox } from "@/components/matter/checkbox";
+import { TextField } from "@/components/matter/input";
+import { Tag } from "@/components/matter/tag";
+import { useExit, useStagger, useTransition, useTravel } from "@/lib/matter/motion";
 import { cn } from "@/lib/utils";
 
 // No rounded-lg, no text-sm, no font-bold, no shadow-md and no bg-zinc-900 in here: ease-in-out is out too.
@@ -31,52 +31,52 @@ const TIERS: Tier[] = [
 
 /** A class list whose duration and ease sit on different lines of the same cn(...) call. */
 const rowClass = cn(
-  "flex min-h-litt-control-md items-center gap-litt-control rounded-litt-control px-litt-control-pad-md",
-  "text-litt-body text-litt-fg-muted hover:bg-litt-surface-2 hover:text-litt-fg",
+  "flex min-h-matter-control-md items-center gap-matter-control rounded-matter-control px-matter-control-pad-md",
+  "text-matter-body text-matter-fg-muted hover:bg-matter-surface-2 hover:text-matter-fg",
   "transition-[background-color,color]",
-  "duration-(--litt-dur-instant)",
-  "ease-litt",
+  "duration-(--matter-dur-instant)",
+  "ease-matter",
 );
 
 /** Classes in an array, joined; and a shared base the ease comes from. */
 const chipClass = [
-  "inline-flex items-center rounded-litt-pill px-litt-control-pad-sm",
-  "rounded-[min(var(--litt-radius-control),calc(var(--litt-control-sm)/2))]",
-  "rounded-[calc(var(--litt-radius-surface)-4px)]",
-  "rounded-[calc(var(--litt-radius-surface)-8px)]",
+  "inline-flex items-center rounded-matter-pill px-matter-control-pad-sm",
+  "rounded-[min(var(--matter-radius-control),calc(var(--matter-control-sm)/2))]",
+  "rounded-[calc(var(--matter-radius-surface)-4px)]",
+  "rounded-[calc(var(--matter-radius-surface)-8px)]",
   "transition-colors",
-  "duration-(--litt-dur-instant)",
-  "ease-litt",
+  "duration-(--matter-dur-instant)",
+  "ease-matter",
 ].join(" ");
-const sharedRow = (extra: string) => cn(rowClass, extra, "hover:duration-(--litt-dur-instant)");
+const sharedRow = (extra: string) => cn(rowClass, extra, "hover:duration-(--matter-dur-instant)");
 
 /** Enter and exit in one class list: each duration finds its own ease. */
 const sheetClass = (open: boolean) =>
   cn(
-    "fixed inset-x-0 bottom-0 rounded-t-litt-surface bg-litt-surface-1 shadow-litt-modal",
+    "fixed inset-x-0 bottom-0 rounded-t-matter-surface bg-matter-surface-1 shadow-matter-modal",
     open
-      ? "translate-y-0 transition-transform duration-(--litt-dur-expressive) ease-litt-expressive"
-      : "translate-y-full transition-transform duration-(--litt-dur-exit-expressive) ease-litt",
+      ? "translate-y-0 transition-transform duration-(--matter-dur-expressive) ease-matter-expressive"
+      : "translate-y-full transition-transform duration-(--matter-dur-exit-expressive) ease-matter",
   );
 
 /** Radix state variants: the closed state exits on the instant ease, the open state enters on the tier. */
 const panelClass =
   "origin-top transition-[opacity,transform] " +
-  "data-[state=open]:duration-(--litt-dur-responsive) data-[state=open]:ease-litt-responsive " +
-  "data-[state=closed]:duration-(--litt-dur-exit-responsive) data-[state=closed]:ease-litt-out";
+  "data-[state=open]:duration-(--matter-dur-responsive) data-[state=open]:ease-matter-responsive " +
+  "data-[state=closed]:duration-(--matter-dur-exit-responsive) data-[state=closed]:ease-matter-out";
 
 function Spinner() {
-  return <span className="size-4 animate-spin rounded-litt-pill border border-litt-line-strong" aria-hidden />;
+  return <span className="size-4 animate-spin rounded-matter-pill border border-matter-line-strong" aria-hidden />;
 }
 
 function Price({ tier }: { tier: Tier }) {
   const label = `${tier.name}, ${tier.duration} ${tier.unit}`;
   return (
-    <div className="flex items-baseline gap-litt-control">
-      <span className="text-litt-h2 text-litt-fg">{tier.price}</span>
-      <span className="text-litt-small text-litt-fg-subtle">{label}</span>
-      <a href="#plans" className="text-litt-small text-litt-accent-text underline underline-offset-4">Compare plans</a>
-      <span className="rounded-litt-control bg-litt-data-amber-tint px-2 text-litt-caption text-litt-data-amber-text">Finance</span>
+    <div className="flex items-baseline gap-matter-control">
+      <span className="text-matter-h2 text-matter-fg">{tier.price}</span>
+      <span className="text-matter-small text-matter-fg-subtle">{label}</span>
+      <a href="#plans" className="text-matter-small text-matter-accent-text underline underline-offset-4">Compare plans</a>
+      <span className="rounded-matter-control bg-matter-data-amber-tint px-2 text-matter-caption text-matter-data-amber-text">Finance</span>
     </div>
   );
 }
@@ -90,16 +90,16 @@ function PricingCard({ tier, index }: { tier: Tier; index: number }) {
       initial={{ opacity: 0, y: travel / 2 }}
       animate={{ opacity: 1, y: 0, transition: { ...enter, delay: stagger * index } }}
       className={cn(
-        "litt-raised flex flex-col gap-litt-gutter rounded-litt-surface border border-litt-line bg-litt-surface-1 p-litt-gutter",
-        tier.featured && "border-litt-line-strong shadow-litt-float",
+        "matter-raised flex flex-col gap-matter-gutter rounded-matter-surface border border-matter-line bg-matter-surface-1 p-matter-gutter",
+        tier.featured && "border-matter-line-strong shadow-matter-float",
       )}
     >
       <header className="flex items-center justify-between">
-        <h3 className="text-litt-h4 text-litt-fg">{tier.name}</h3>
+        <h3 className="text-matter-h4 text-matter-fg">{tier.name}</h3>
         {tier.featured ? <Tag>Most picked</Tag> : null}
       </header>
       <Price tier={tier} />
-      <ul className="flex flex-col gap-litt-control text-litt-body text-litt-fg-muted">
+      <ul className="flex flex-col gap-matter-control text-matter-body text-matter-fg-muted">
         {tier.includes.map((line) => (
           <li key={line} className={rowClass}>{line}</li>
         ))}
@@ -108,7 +108,7 @@ function PricingCard({ tier, index }: { tier: Tier; index: number }) {
         Book {tier.name}
       </Button>
       {/* Nick's note: bold type, big shadows and bg-white cards are what this studio stays away from. */}
-      <p className="text-litt-small text-litt-fg-subtle">Nick's studio sets titles at 500 and labels at 600, never bold. Shadows are glows, not drops.</p>
+      <p className="text-matter-small text-matter-fg-subtle">Nick's studio sets titles at 500 and labels at 600, never bold. Shadows are glows, not drops.</p>
     </motion.article>
   );
 }
@@ -124,16 +124,16 @@ export function SettingsDialog() {
       <DialogTrigger asChild>
         <Button variant="secondary">Settings</Button>
       </DialogTrigger>
-      <DialogContent className="flex w-full max-w-litt-reading flex-col gap-litt-gutter p-litt-gutter">
-        <h2 className="text-litt-h3 text-litt-fg">Settings</h2>
-        <p className="text-litt-body text-litt-fg-muted">How the studio reaches you. Changes save when you press Save.</p>
+      <DialogContent className="flex w-full max-w-matter-reading flex-col gap-matter-gutter p-matter-gutter">
+        <h2 className="text-matter-h3 text-matter-fg">Settings</h2>
+        <p className="text-matter-body text-matter-fg-muted">How the studio reaches you. Changes save when you press Save.</p>
         <TextField label="Display name" value={name} onChange={(e) => setName(e.target.value)} />
         <TextField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <label className="flex items-center gap-litt-control text-litt-body text-litt-fg">
+        <label className="flex items-center gap-matter-control text-matter-body text-matter-fg">
           <Checkbox checked={notify} onCheckedChange={(v) => setNotify(v === true)} />
           Email me when a project moves
         </label>
-        <div className="flex justify-end gap-litt-control">
+        <div className="flex justify-end gap-matter-control">
           <DialogClose asChild>
             <Button size="lg" variant="secondary">Cancel</Button>
           </DialogClose>
@@ -142,16 +142,16 @@ export function SettingsDialog() {
         <button
           type="button"
           className={cn(
-            "inline-flex h-litt-control-sm items-center rounded-litt-control px-litt-control-pad-sm",
-            "font-litt-mono font-normal text-litt-caption text-litt-fg-subtle shadow-[inset_0_0_0_1px_var(--litt-line)]",
-            "transition-colors duration-(--litt-dur-instant) ease-litt hover:text-litt-fg",
+            "inline-flex h-matter-control-sm items-center rounded-matter-control px-matter-control-pad-sm",
+            "font-matter-mono font-normal text-matter-caption text-matter-fg-subtle shadow-[inset_0_0_0_1px_var(--matter-line)]",
+            "transition-colors duration-(--matter-dur-instant) ease-matter hover:text-matter-fg",
           )}
         >
           <Spinner />
-          <span className="pl-litt-control">Syncing</span>
+          <span className="pl-matter-control">Syncing</span>
         </button>
         <kbd
-          className="rounded-litt-control bg-litt-surface-2 px-litt-control-pad-sm text-[0.6875rem] text-litt-fg-subtle" // litt-allow: the spec's 11px kbd has no type token
+          className="rounded-matter-control bg-matter-surface-2 px-matter-control-pad-sm text-[0.6875rem] text-matter-fg-subtle" // matter-allow: the spec's 11px kbd has no type token
         >
           Esc
         </kbd>
@@ -162,25 +162,25 @@ export function SettingsDialog() {
 
 export default function Home() {
   return (
-    <main className="mx-auto flex max-w-litt-content flex-col gap-litt-section px-litt-gutter py-litt-section font-litt-sans font-normal">
-      <section className="flex max-w-litt-reading flex-col gap-litt-gutter">
-        <h1 className="text-litt-display text-litt-fg">Pricing that fits how we work</h1>
-        <p className="text-litt-reading text-litt-fg-muted">
+    <main className="mx-auto flex max-w-matter-content flex-col gap-matter-section px-matter-gutter py-matter-section font-matter-sans font-normal">
+      <section className="flex max-w-matter-reading flex-col gap-matter-gutter">
+        <h1 className="text-matter-display text-matter-fg">Pricing that fits how we work</h1>
+        <p className="text-matter-reading text-matter-fg-muted">
           Three ways to work with the studio. Pick the one that matches the size of the build.
         </p>
         <SettingsDialog />
       </section>
-      <section className="grid gap-litt-gutter md:grid-cols-3">
+      <section className="grid gap-matter-gutter md:grid-cols-3">
         {TIERS.map((tier, index) => (
           <PricingCard key={tier.name} tier={tier} index={index} />
         ))}
       </section>
       <div
         className={sheetClass(false) + " " + panelClass}
-        style={{ borderRadius: "var(--litt-radius-surface)", boxShadow: "var(--litt-shadow-float)", color: "var(--litt-fg)" }}
+        style={{ borderRadius: "var(--matter-radius-surface)", boxShadow: "var(--matter-shadow-float)", color: "var(--matter-fg)" }}
       />
-      <span className={chipClass + " " + sharedRow("text-litt-small")}>Draft</span>
-      <div className="rounded-none bg-[color-mix(in_oklab,var(--litt-fg)_6%,transparent)] inset-shadow-litt-highlight shadow-none md:rounded-litt-pill" />
+      <span className={chipClass + " " + sharedRow("text-matter-small")}>Draft</span>
+      <div className="rounded-none bg-[color-mix(in_oklab,var(--matter-fg)_6%,transparent)] inset-shadow-matter-highlight shadow-none md:rounded-matter-pill" />
     </main>
   );
 }

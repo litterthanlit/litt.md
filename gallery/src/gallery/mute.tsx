@@ -1,7 +1,7 @@
 /**
  * The mute (plans/021, phase 1): gallery chrome, a key in each Device page's top row. Device starts with sound on
  * (Nick, 2026-11-16: "start with sound for device"); a viewer who mutes it is remembered per viewer under
- * `litt-gallery:sound` ("off", or "on"), and every tab follows. The pages under it read it through SoundProvider
+ * `matter-gallery:sound` ("off", or "on"), and every tab follows. The pages under it read it through SoundProvider
  * (motion/sound.ts), so a component never knows where the mute lives.
  *
  * - The key is a toggle button named Mute, aria-pressed while muted; its glyph is a speaker, crossed out while muted.
@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { Button } from "@/components/button";
 
-const KEY = "litt-gallery:sound";
+const KEY = "matter-gallery:sound";
 const listeners = new Set<() => void>();
 /** The mute where storage is blocked (a private window), for this page only. */
 let memory: boolean | null = null;

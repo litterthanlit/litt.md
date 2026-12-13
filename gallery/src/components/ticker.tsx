@@ -281,7 +281,7 @@ function TickerFlatBody({ messages, label = "Notifications", emptyLabel = "You'r
               aria-disabled={b.off}
               onClick={() => !b.off && step(b.to)}
               className={
-                "litt-target relative grid size-10 place-items-center rounded-pill bg-block text-fg transition-[scale,opacity] duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent] forced-colors:border " +
+                "matter-target relative grid size-10 place-items-center rounded-pill bg-block text-fg transition-[scale,opacity] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] forced-colors:border " +
                 (b.off ? "cursor-default opacity-40" : "cursor-pointer active:scale-[var(--press-scale)]")
               }
             >

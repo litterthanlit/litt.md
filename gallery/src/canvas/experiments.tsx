@@ -1,6 +1,6 @@
 /**
  * Experiments for the language canvas: the press material (material.md, 6) carried past the switch and the slider,
- * to see what litt looks like when everything a hand moves is a block in a tray. They are local to the canvas and
+ * to see what matter looks like when everything a hand moves is a block in a tray. They are local to the canvas and
  * use only tokens; nothing here is a registry component, and nothing in src/components changed for them.
  *
  * The idea in one line: a sunken tray holds what you can move, the raised block is what your hand takes, and a block
@@ -44,7 +44,7 @@ export function MaterialDepths() {
 
 const blockButton =
   "inline-flex h-control-md items-center justify-center gap-control px-control-pad-md text-body font-title select-none cursor-pointer " +
-  "rounded-control transition-[background-color,box-shadow,translate] duration-(--dur-instant) ease-litt active:translate-y-px " +
+  "rounded-control transition-[background-color,box-shadow,translate] duration-(--dur-instant) ease-matter active:translate-y-px " +
   ring;
 const blockButtons = {
   primary: "bg-accent text-accent-fg shadow-(--block-lift) hover:bg-accent-hover active:shadow-(--block-press)",
@@ -72,7 +72,7 @@ function ToggleTray() {
           aria-pressed={on[k]}
           onClick={() => setOn((s) => ({ ...s, [k]: !s[k] }))}
           className={
-            "h-7 px-3 text-small font-title cursor-pointer transition-[background-color,box-shadow,color] duration-(--dur-instant) ease-litt " +
+            "h-7 px-3 text-small font-title cursor-pointer transition-[background-color,box-shadow,color] duration-(--dur-instant) ease-matter " +
             blockRadius +
             " " +
             ring +
@@ -132,7 +132,7 @@ export function SegmentedTray<T extends string>({
           <label
             key={o.value}
             className={
-              "relative flex cursor-pointer items-center justify-center px-3 text-caption font-title transition-[color] duration-(--dur-instant) ease-litt has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-focus " +
+              "relative flex cursor-pointer items-center justify-center px-3 text-caption font-title transition-[color] duration-(--dur-instant) ease-matter has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-focus " +
               blockRadius +
               " " +
               (o.value === value ? "text-fg" : "text-fg-muted hover:text-fg")
@@ -170,7 +170,7 @@ export function CheckBlock({ label, description, defaultChecked }: { label: stri
         <span
           aria-hidden="true"
           className={
-            "absolute inset-0.5 grid place-items-center text-fg opacity-0 scale-75 transition-[opacity,scale] duration-(--dur-instant) ease-litt peer-checked:opacity-100 peer-checked:scale-100 [&>svg]:size-3.5 " +
+            "absolute inset-0.5 grid place-items-center text-fg opacity-0 scale-75 transition-[opacity,scale] duration-(--dur-instant) ease-matter peer-checked:opacity-100 peer-checked:scale-100 [&>svg]:size-3.5 " +
             blockRadius +
             " " +
             lift
@@ -211,7 +211,7 @@ export function InputWell({ label, placeholder, defaultValue }: { label: string;
         defaultValue={defaultValue}
         placeholder={placeholder}
         className={
-          "h-control-md w-full rounded-control px-control-pad-md text-body text-fg placeholder:text-fg-muted transition-[background-color] duration-(--dur-instant) ease-litt focus:bg-block " +
+          "h-control-md w-full rounded-control px-control-pad-md text-body text-fg placeholder:text-fg-muted transition-[background-color] duration-(--dur-instant) ease-matter focus:bg-block " +
           tray +
           " " +
           ring
@@ -237,7 +237,7 @@ export function NumberTray({ label, defaultValue = 3, min = 1, max = 12, unit }:
   const id = useId();
   const [value, setValue] = useState(defaultValue);
   const set = (n: number) => setValue(Math.min(max, Math.max(min, n)));
-  const end = "grid size-9 place-items-center text-fg cursor-pointer transition-[box-shadow,translate] duration-(--dur-instant) ease-litt active:translate-y-px active:shadow-(--block-press) disabled:cursor-not-allowed disabled:bg-transparent disabled:shadow-none disabled:text-fg-disabled " + blockRadius + " " + lift + " " + ring;
+  const end = "grid size-9 place-items-center text-fg cursor-pointer transition-[box-shadow,translate] duration-(--dur-instant) ease-matter active:translate-y-px active:shadow-(--block-press) disabled:cursor-not-allowed disabled:bg-transparent disabled:shadow-none disabled:text-fg-disabled " + blockRadius + " " + lift + " " + ring;
   return (
     <div className="grid gap-2">
       <label htmlFor={id} className="text-small font-title text-fg">

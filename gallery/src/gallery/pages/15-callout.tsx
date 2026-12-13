@@ -49,7 +49,7 @@ import { Kbd } from "@/components/kbd";
     "It should stop the person or ask for a decision. Use Dialog.",
     "It confirms something small and goes away by itself. Use Toast.",
     "A whole view is empty or has failed. Use Empty or ErrorState.",
-    "You want the whole box colored. Litt colors the icon and nothing else: never a rail, a tinted fill or a colored border, because a note that shouts is an alarm.",
+    "You want the whole box colored. Matter colors the icon and nothing else: never a rail, a tinted fill or a colored border, because a note that shouts is an alarm.",
     "There are several in a row. Keep one callout per place and fold the rest into the page's text.",
   ],
   keyboard: [

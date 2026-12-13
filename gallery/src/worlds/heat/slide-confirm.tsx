@@ -1,5 +1,5 @@
 /**
- * Slide to confirm, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): a hazard-striped confirmation
+ * Slide to confirm, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a hazard-striped confirmation
  * channel with a sharp square handle framed in amber corner brackets.
  *
  * - The track is a flat square black slab (`rounded-none border border-line-strong bg-surface-1`) with subtle diagonal
@@ -37,7 +37,7 @@ export function SlideConfirmHeatBody({ label, confirmedLabel, done, disabled, tr
       data-body="heat"
       data-no-drag=""
       className={
-        "relative isolate flex w-full items-center overflow-hidden rounded-none border p-1 select-none transition-colors duration-(--dur-instant) ease-litt forced-colors:border " +
+        "relative isolate flex w-full items-center overflow-hidden rounded-none border p-1 select-none transition-colors duration-(--dur-instant) ease-matter forced-colors:border " +
         (done
           ? "border-line-strong bg-block "
           : disabled
@@ -69,7 +69,7 @@ export function SlideConfirmHeatBody({ label, confirmedLabel, done, disabled, tr
         {...thumb}
         className={
           "relative grid h-full w-12 shrink-0 touch-none place-items-center rounded-none border [-webkit-tap-highlight-color:transparent] " +
-          "transition-[background-color,border-color,color] duration-(--dur-instant) ease-litt " +
+          "transition-[background-color,border-color,color] duration-(--dur-instant) ease-matter " +
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
           (disabled
             ? "cursor-not-allowed border-line bg-surface-2 text-fg-disabled"

@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: build-menu-motion
-description: A menu build request should load litt-md and use its motion tiers, not generic animation defaults.
+description: A menu build request should load matter-ui and use its motion tiers, not generic animation defaults.
 tags: [trigger, build]
 runs: 1
 execution:
@@ -11,9 +11,9 @@ execution:
   allowed_tools: [Read, Glob, Grep, Skill]
 graders:
   - type: tool_used
-    name: loads-litt-md
+    name: loads-matter-ui
     tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?litt-md"'
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?matter-ui"'
     min: 1
   # Springs are allowed now, but only inside their tiers. No Tailwind motion defaults, no
   # literal durations, no bounce of 0.2 or more.

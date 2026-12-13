@@ -1,9 +1,9 @@
 /**
  * The gallery's menu on phones and tablets (below lg, where the sidebar is hidden).
  *
- * After a competitor's mobile menu Nick liked, taken as an idea and built in litt's own terms: one screen under the
+ * After a competitor's mobile menu Nick liked, taken as an idea and built in Matter UI's own terms: one screen under the
  * header, the site's own pages first, the component groups in a raised card, settings and links at the foot. What
- * stays litt's:
+ * stays Matter UI's:
  *
  * - The site's own pages are 28px at the title weight, the current one in --fg and the rest in --fg-subtle: Nick's
  *   call after seeing 18px, 24px and 28px side by side (2026-10-21). It is a gallery exception to the 18px cap and to
@@ -13,10 +13,10 @@
  * - Everything sits on the page gutter, so the cards' edges line up with the header's wordmark.
  * - The worlds (Press, Flat, Device) are the way in, so they are a section of their own above the components, not a
  *   group: three rows with a name, its line and a mark on the world the gallery is in (proposals/worlds.md).
- * - The groups drill down in place, as litt's Menu does on a phone: a group's row opens its pages in the same card,
+ * - The groups drill down in place, as Matter UI's Menu does on a phone: a group's row opens its pages in the same card,
  *   with a Back row; the new list comes in from half of the travel token and the old one leaves a quarter of it,
  *   on the responsive tier. A group's row also names the current page when it holds it, so you know where you are.
- * - No call to action and no accent: the menu is navigation. The theme is litt's Segmented control.
+ * - No call to action and no accent: the menu is navigation. The theme is Matter UI's Segmented control.
  * - Motion: the panel fades in and drops half of the travel token on the responsive tier, and leaves on the exit
  *   token. Rows do not stagger: the view's one expressive moment is the page's, not the menu's.
  *
@@ -68,14 +68,14 @@ export function MenuButton({ open, onToggle, ref }: { open: boolean; onToggle: (
       onClick={onToggle}
       className={
         "relative grid size-control-sm shrink-0 place-items-center rounded-control text-fg-muted [-webkit-tap-highlight-color:transparent] lg:hidden " +
-        "transition-colors duration-(--dur-instant) ease-litt hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg " +
+        "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg " +
         "pointer-coarse:size-control-md pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       }
     >
       {/* Both glyphs in one cell, cross-fading on the instant tier, so the button never changes size. */}
-      <MenuGlyph className={"col-start-1 row-start-1 transition-opacity duration-(--dur-instant) ease-litt " + (open ? "opacity-0" : "")} />
-      <CloseGlyph className={"col-start-1 row-start-1 transition-opacity duration-(--dur-instant) ease-litt " + (open ? "" : "opacity-0")} />
+      <MenuGlyph className={"col-start-1 row-start-1 transition-opacity duration-(--dur-instant) ease-matter " + (open ? "opacity-0" : "")} />
+      <CloseGlyph className={"col-start-1 row-start-1 transition-opacity duration-(--dur-instant) ease-matter " + (open ? "" : "opacity-0")} />
     </button>
   );
 }
@@ -105,7 +105,7 @@ const GROUP_ICON: Record<MenuGroup | "Worlds", ReactNode> = {
 
 const rowBase =
   "flex w-full items-center gap-3 rounded-control px-3 text-left select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-litt " +
+  "transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ";
 const rowIdle = "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]";
 const rowCurrent = "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat]]:shadow-none forced-colors:border";
@@ -126,8 +126,8 @@ function PageRow({ page, current, size }: { page: PageEntry; current: boolean; s
       href={routeHref(page.id)}
       aria-current={current ? "page" : undefined}
       className={
-        "flex h-13 items-center rounded-control px-3 text-[28px] leading-[34px] font-title select-none [-webkit-tap-highlight-color:transparent] " + // litt-allow: Nick's 28px exception for the gallery menu
-        "transition-colors duration-(--dur-instant) ease-litt " +
+        "flex h-13 items-center rounded-control px-3 text-[28px] leading-[34px] font-title select-none [-webkit-tap-highlight-color:transparent] " + // matter-allow: Nick's 28px exception for the gallery menu
+        "transition-colors duration-(--dur-instant) ease-matter " +
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
         (current ? "text-fg" : "text-fg-subtle hover:text-fg pointer-coarse:active:text-fg")
       }
@@ -281,7 +281,7 @@ function Panel({ current, theme, links, onClose }: Omit<MobileMenuProps, "open">
             {GROUP_ICON.Worlds}
             Worlds
           </p>
-          <div className="litt-raised grid rounded-surface p-1">
+          <div className="matter-raised grid rounded-surface p-1">
             {worlds.map((w) => (
               <WorldRow key={w.id} world={w} current={look.material === w.id} here={current?.id === w.page.id} />
             ))}
@@ -292,7 +292,7 @@ function Panel({ current, theme, links, onClose }: Omit<MobileMenuProps, "open">
       {/* The components, by group, drilling down in place. */}
       <section aria-labelledby="menu-components" className="grid">
         <Label id="menu-components">Components</Label>
-        <div className="litt-raised relative overflow-hidden rounded-surface p-1 in-[[data-material=flat]]:shadow-none">
+        <div className="matter-raised relative overflow-hidden rounded-surface p-1 in-[[data-material=flat]]:shadow-none">
           <AnimatePresence mode="popLayout" initial={false} custom={dir}>
             {shown ? (
               <motion.div key={shown.group} custom={dir} variants={slide} initial="in" animate="still" exit="out" className="grid">
@@ -343,7 +343,7 @@ function Panel({ current, theme, links, onClose }: Omit<MobileMenuProps, "open">
 
       <section aria-labelledby="menu-more" className="grid">
         <Label id="menu-more">More</Label>
-        <div className="litt-raised grid rounded-surface p-1 in-[[data-material=flat]]:shadow-none">
+        <div className="matter-raised grid rounded-surface p-1 in-[[data-material=flat]]:shadow-none">
           {links.map((l) => (
             <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className={rowBase + "h-control-md text-body " + rowIdle}>
               {l.lead}

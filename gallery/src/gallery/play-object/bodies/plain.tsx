@@ -21,7 +21,7 @@ const BRACKETS =
   "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";
 
 const WORD =
-  "litt-target relative inline-flex h-control-sm shrink-0 cursor-pointer items-center px-3 text-small font-normal whitespace-nowrap select-none " +
+  "matter-target relative inline-flex h-control-sm shrink-0 cursor-pointer items-center px-3 text-small font-normal whitespace-nowrap select-none " +
   "pointer-coarse:h-control-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
 function WordRow({ takes, at, selector, pick, index, className = "" }: Pick<PlayObjectBodyProps, "takes" | "at" | "selector" | "pick" | "index"> & { className?: string }) {
@@ -47,7 +47,7 @@ function WordRow({ takes, at, selector, pick, index, className = "" }: Pick<Play
             : "text-fg-muted hover:text-fg")
         }
       >
-        <span className="litt-trim relative">
+        <span className="matter-trim relative">
           {at === null && <span aria-hidden="true" className={BRACKETS} />}
           Index
         </span>
@@ -72,7 +72,7 @@ function WordRow({ takes, at, selector, pick, index, className = "" }: Pick<Play
                   : "text-fg-muted hover:text-fg")
               }
             >
-              <span className="litt-trim relative">
+              <span className="matter-trim relative">
                 {active && <span aria-hidden="true" className={BRACKETS} />}
                 {t.title}
               </span>
@@ -97,7 +97,7 @@ function PlayWord({ play }: { play: PlayObjectBodyProps["play"] }) {
           : "text-fg-muted hover:text-fg")
       }
     >
-      <span className="litt-trim relative">
+      <span className="matter-trim relative">
         {on && <span aria-hidden="true" className={BRACKETS} />}
         Play
       </span>

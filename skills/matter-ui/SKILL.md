@@ -1,10 +1,10 @@
 ---
-name: litt-md
+name: matter-ui
 description: Nick's design language and taste for web and product UI, motion, and interaction across six worlds (Press, Flat, Device, Plain, Rack, Heat). Use when designing, building, restyling, or reviewing components, pages, screenshots, or design tokens.
 allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/extract-styles.mjs *), Bash(node ${CLAUDE_SKILL_DIR}/scripts/check.mjs*)
 ---
 
-# litt.md
+# Matter UI
 
 **Technical precision, lit from above.** Calm structure (8px grid, 1px hairlines, one world typeface in three weights by role, monochrome chrome) where material, light, and restrained motion carry the identity. Token values live only in `assets/tokens.css`.
 
@@ -14,15 +14,15 @@ Skill directory: `${CLAUDE_SKILL_DIR}`. Paths below are relative to it.
 
 1. Nick's explicit words in this session.
 2. An existing project design system (map rules onto it).
-3. This skill and its world grammar (`taste/litt-principles.md`).
+3. This skill and its world grammar (`taste/matter-principles.md`).
 
 ## Modes — read only what the task needs
 
 | Task | Mode | Read / run |
 |---|---|---|
-| Build or restyle UI / world body | **build** | `taste/litt-principles.md`, `workflows/build.md`, `assets/tokens.css` |
-| Review screenshot, URL, or code | **critique** | `taste/litt-principles.md` |
-| Score app code with script | **check** | `scripts/litt-check.mjs` |
+| Build or restyle UI / world body | **build** | `taste/matter-principles.md`, `workflows/build.md`, `assets/tokens.css` |
+| Review screenshot, URL, or code | **critique** | `taste/matter-principles.md` |
+| Score app code with script | **check** | `scripts/matter-check.mjs` |
 
 ## Judgment summary (R1–R14)
 
@@ -34,7 +34,7 @@ Skill directory: `${CLAUDE_SKILL_DIR}`. Paths below are relative to it.
 - **R6 One accent as light:** At most one accent fill per view (primary action or main switch). Elsewhere accent is only light (focus ring / links), OKLab ≥ 0.12 from data hues.
 - **R7 Data hues:** Five ordered hues (`blue`, `amber`, `teal`, `violet`, `rose`) with `-text` and `-tint` carry data only, never chrome.
 - **R8 Weight & type rank:** Text 400 (`--weight`), titles/controls 500 (`--weight-title`), 12px labels 600 (`--weight-label`). Tabular figures for numbers; `--font-mono` only for code/terminal/diff lines.
-- **R9 Scale discipline:** 8px grid (4px inside controls), controls 32/44/56, 44px touch targets (`litt-target relative`), radii strict to world scale.
+- **R9 Scale discipline:** 8px grid (4px inside controls), controls 32/44/56, 44px touch targets (`matter-target relative`), radii strict to world scale.
 - **R10 Easy, then felt:** Task succeeds in a 2-second scan with zero explanatory copy; feeling comes purely from the world's own materials and restraint.
 - **R11 One anchor, readable rest:** One figure per part (`text-figure`, 28–32px; whole number in ink, decimal or unit muted) is where a 2-second scan lands. Rows and body stay 13–14px; 12px is for labels and units only. Changes read before → after (`412 → 356 lines`, `Saves $27.75`), never as bare symbols (`+66 −22`, `×2`).
 - **R12 Dim with ink, not opacity:** Dimmed or superseded text switches to `--fg-muted` (≥ 4.5:1) and replaced values strike through. Never fade text at rest below 70% opacity; deeper fades are for disabled controls and enter/exit.

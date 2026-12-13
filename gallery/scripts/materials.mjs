@@ -10,7 +10,7 @@
  *   node scripts/materials.mjs --self-test     injects 12 material breaks across Device, Flat, Heat, Rack and Press, fails if missed
  *
  * It fails when, anywhere on a Device page:
- * - an element carries a data-part kind that is not one of Device's (KINDS, after litt-principles.md, Device's materials,
+ * - an element carries a data-part kind that is not one of Device's (KINDS, after matter-principles.md, Device's materials,
  *   and plans/024's table),
  * - the accent (orange) shows as a fill, a text colour, an SVG fill or stroke, or a border, except in a lamp (an element
  *   in data-part="light"); a hand on it and the focus ring are never at rest, and the ring is an outline or a shadow,
@@ -27,7 +27,7 @@
  * inside [data-artwork].
  *
  * On Flat's pages it fails when an element carries a data-part kind that is not one of Flat's (FLAT_KINDS, after
- * litt-principles.md, Flat's materials, and plans/024's phase 1 list), or when a part of Flat's player body (a pill, Play,
+ * matter-principles.md, Flat's materials, and plans/024's phase 1 list), or when a part of Flat's player body (a pill, Play,
  * the screen) is in no data-part. Flat's colour rule is not read here: test:wall and test:playground hold its one ink
  * fill, and its data hues are the data's.
  *
@@ -71,11 +71,11 @@ if (!fs.existsSync(path.join(dist, "index.html"))) {
   process.exit(1);
 }
 
-/** Device's data-part kinds (plans/024, Device, phase 1; taste/litt-principles.md, Device's materials). */
+/** Device's data-part kinds (plans/024, Device, phase 1; taste/matter-principles.md, Device's materials). */
 export const KINDS = ["frame", "plate", "well", "slot", "collar", "key", "cap", "lcd", "chip", "bezel", "glass", "window", "light",
   "lettering", "screen", "matrix", "reel", "tape", "face"];
 
-/** Flat's data-part kinds (plans/024, Flat, phase 1; taste/litt-principles.md, Flat's materials). */
+/** Flat's data-part kinds (plans/024, Flat, phase 1; taste/matter-principles.md, Flat's materials). */
 export const FLAT_KINDS = ["ground", "paper", "pill", "circle", "bubble", "ink", "ink-card", "outline", "float", "mark", "figure", "lettering"];
 
 /** Press's data-part kinds (plans/024, Press, phase 1). */
@@ -395,12 +395,12 @@ if (selfTest) {
     ["a stage on a dark screen", "ground", () => {
       const box = document.querySelector("main section[data-arrive=stage] .row-start-1.col-span-2");
       box.removeAttribute("data-part");
-      box.classList.add("litt-raised");
+      box.classList.add("matter-raised");
     }],
     ["a dark Anatomy stage", "ground", () => {
       const box = document.querySelector("main [data-stage=study]");
       box.removeAttribute("data-part");
-      box.classList.add("litt-raised");
+      box.classList.add("matter-raised");
     }],
     /* Flat's address draws the studies wall (its player is hidden for now), so the break goes on a study's paper. */
     ["a Device key's kind on Flat's studies", "kind", () => {

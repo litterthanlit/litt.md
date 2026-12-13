@@ -4,7 +4,7 @@
  * Each world sets its own face (tokens.css, proposals/worlds.md decision 14): Press Helvetica Neue, Flat Geist, Device
  * Geist Mono. That is the first choice, named by the world, and choosing it sets nothing. Every other face is a trial
  * to compare against it, written as --font-choice on <html> (customize-state.tsx), which every world reads first, so a
- * chosen face wins in every world and in every frame that shows another: faces litt.md has set before, Geist and
+ * chosen face wins in every world and in every frame that shows another: faces Matter UI has set before, Geist and
  * Helvetica Neue (installed only on Apple's systems, so elsewhere it shows as Helvetica or Arial), and the system stack.
  * A Google face loads the first time it is picked. Sizes, weights by role and tracking stay locked; only the family
  * changes.
@@ -50,10 +50,10 @@ export function useTypefaces(material: Material): Typeface[] {
 
 /** Loads a face's stylesheet once. It only declares fonts, so it can stay after the face is dropped. */
 export function loadTypeface(face: Pick<Typeface, "href">) {
-  if (!face.href || document.querySelector(`link[data-litt-face="${face.href}"]`)) return;
+  if (!face.href || document.querySelector(`link[data-matter-face="${face.href}"]`)) return;
   const link = document.createElement("link");
   link.rel = "stylesheet";
   link.href = face.href;
-  link.dataset.littFace = face.href;
+  link.dataset.matterFace = face.href;
   document.head.appendChild(link);
 }

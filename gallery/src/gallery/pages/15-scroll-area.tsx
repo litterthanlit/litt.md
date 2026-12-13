@@ -14,7 +14,7 @@ export const meta: PageMeta = {
   worlds: ["press", "device", "plain", "rack", "heat"],
   verbs: ["drag"],
   summary:
-    "A region that scrolls inside the page, never the page itself. The scrolling is the browser's own; only the thumb is litt's, shown while it scrolls or a mouse is over it, and a hairline marks each edge that has more beyond it. Both fade on the instant tier.",
+    "A region that scrolls inside the page, never the page itself. The scrolling is the browser's own; only the thumb is Matter UI's, shown while it scrolls or a mouse is over it, and a hairline marks each edge that has more beyond it. Both fade on the instant tier.",
   tiers: ["instant"],
 };
 
@@ -72,7 +72,7 @@ useLayoutEffect(() => {
 /* ---------- (a) A deploy log in a fixed-height card ---------- */
 
 const LOG: [at: string, line: string][] = [
-  ["00:00.2", "Cloning github.com/litt-studio/marlow-labs, branch main"],
+  ["00:00.2", "Cloning github.com/matter-studio/marlow-labs, branch main"],
   ["00:01.9", "Cloned in 1.7s"],
   ["00:02.0", "Restoring the build cache from the last deploy"],
   ["00:02.6", "Restored 182 MB"],
@@ -105,7 +105,7 @@ function DeployLogDemo() {
   }, []);
 
   return (
-    <section aria-labelledby="deploy-log-title" className="litt-raised w-full max-w-xl overflow-hidden rounded-surface">
+    <section aria-labelledby="deploy-log-title" className="matter-raised w-full max-w-xl overflow-hidden rounded-surface">
       <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
         <div className="grid min-w-0 gap-0.5">
           <h3 id="deploy-log-title" className="truncate text-small text-fg">
@@ -137,7 +137,7 @@ const WORK: { name: string; client: string; cover: CoverName }[] = [
   { name: "Newsletter site", client: "Sidebar Weekly", cover: "template" },
   { name: "Identity", client: "Halden Gallery", cover: "identity" },
   { name: "Runway dashboard", client: "Kassa", cover: "dashboard" },
-  { name: "Motion study", client: "Litt Studio", cover: "motion" },
+  { name: "Motion study", client: "Matter Studio", cover: "motion" },
   { name: "Site refresh", client: "Atelier Nord", cover: "refresh" },
   { name: "Design system", client: "Northwind", cover: "system" },
 ];
@@ -154,7 +154,7 @@ function CoverStripDemo() {
                 href="#scroll-area"
                 className="group/work grid gap-2 rounded-control focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
               >
-                <span className="relative block aspect-[8/5] overflow-hidden rounded-control bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:shadow-none transition-colors duration-(--dur-instant) ease-litt group-hover/work:bg-surface-3 pointer-coarse:group-active/work:bg-surface-3">
+                <span className="relative block aspect-[8/5] overflow-hidden rounded-control bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:shadow-none transition-colors duration-(--dur-instant) ease-matter group-hover/work:bg-surface-3 pointer-coarse:group-active/work:bg-surface-3">
                   <ProjectCover name={work.cover} />
                 </span>
                 <span className="grid gap-0.5 px-0.5 pb-1">
@@ -203,7 +203,7 @@ function ClientPanelDemo() {
 
   return (
     <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-[16rem_1fr]">
-      <aside aria-labelledby="clients-title" className="litt-raised grid content-start overflow-hidden rounded-surface">
+      <aside aria-labelledby="clients-title" className="matter-raised grid content-start overflow-hidden rounded-surface">
         <div className="flex items-baseline justify-between px-4 pt-4 pb-3">
           <h3 id="clients-title" className="text-small text-fg">
             Clients
@@ -223,7 +223,7 @@ function ClientPanelDemo() {
                     onClick={() => setPicked(c.name)}
                     className={
                       "flex h-control-md w-full cursor-pointer items-center gap-3 rounded-control px-3 text-left text-small " +
-                      "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-litt " +
+                      "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
                       "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
                       "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
                       (current ? "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] text-fg" : "text-fg-muted hover:text-fg")
@@ -284,7 +284,7 @@ function BackupLogDemo() {
   }, []);
 
   return (
-    <section aria-labelledby="backup-log-title" className="litt-raised w-full max-w-xl overflow-hidden rounded-surface">
+    <section aria-labelledby="backup-log-title" className="matter-raised w-full max-w-xl overflow-hidden rounded-surface">
       <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
         <div className="grid min-w-0 gap-0.5">
           <h3 id="backup-log-title" className="truncate text-small text-fg">
@@ -347,7 +347,7 @@ function TakeStripDemo() {
                 href="#scroll-area"
                 className="group/work grid gap-2 rounded-control focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
               >
-                <span className="relative block aspect-[8/5] overflow-hidden rounded-control bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:shadow-none transition-colors duration-(--dur-instant) ease-litt group-hover/work:bg-surface-3 pointer-coarse:group-active/work:bg-surface-3">
+                <span className="relative block aspect-[8/5] overflow-hidden rounded-control bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:shadow-none transition-colors duration-(--dur-instant) ease-matter group-hover/work:bg-surface-3 pointer-coarse:group-active/work:bg-surface-3">
                   <Waveform seed={take.seed} />
                 </span>
                 <span className="grid gap-0.5 px-0.5 pb-1">
@@ -394,7 +394,7 @@ function CrewPanelDemo() {
 
   return (
     <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-[16rem_1fr]">
-      <aside aria-labelledby="crew-title" className="litt-raised grid content-start overflow-hidden rounded-surface">
+      <aside aria-labelledby="crew-title" className="matter-raised grid content-start overflow-hidden rounded-surface">
         <div className="flex items-baseline justify-between px-4 pt-4 pb-3">
           <h3 id="crew-title" className="text-small text-fg">
             Crew
@@ -413,7 +413,7 @@ function CrewPanelDemo() {
                     onClick={() => setPicked(c.name)}
                     className={
                       "flex h-control-md w-full cursor-pointer items-center gap-3 rounded-control px-3 text-left text-small " +
-                      "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-litt " +
+                      "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
                       "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
                       "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
                       (current ? "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] text-fg" : "text-fg-muted hover:text-fg")
@@ -472,7 +472,7 @@ function SentLogDemo() {
   }, []);
 
   return (
-    <section aria-labelledby="sent-log-title" className="litt-raised w-full max-w-xl overflow-hidden rounded-surface">
+    <section aria-labelledby="sent-log-title" className="matter-raised w-full max-w-xl overflow-hidden rounded-surface">
       <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
         <div className="grid min-w-0 gap-0.5">
           <h3 id="sent-log-title" className="truncate text-small text-fg">

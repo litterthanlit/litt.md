@@ -38,7 +38,7 @@ const variant = findVariant(product, picks);
   />
 ))}
 
-// Values with a swatch show as chips. The color is the product's (Shopify's hex), not litt's.
+// Values with a swatch show as chips. The color is the product's (Shopify's hex), not Matter UI's.
 <OptionPicker name="Frame" values={frames.map((f) => ({ value: f.name, swatch: { color: f.hex } }))} />`,
   use: [
     "A product's option with a few short values: a size, a fit, a finish. Words show as a segmented track.",
@@ -102,11 +102,11 @@ function KindsDemo() {
       <OptionPicker
         name="Color"
         values={[
-          { value: "Ink", swatch: { color: "#22262e" } }, // litt-allow: user data, a product's color
-          { value: "Sand", swatch: { color: "#d8c7a8" } }, // litt-allow: user data
-          { value: "Moss", swatch: { color: "#5f6b4a" } }, // litt-allow: user data
-          { value: "Rust", swatch: { color: "#a4512f" }, available: false }, // litt-allow: user data
-          { value: "Chalk", swatch: { color: "#f3f1ec" } }, // litt-allow: user data
+          { value: "Ink", swatch: { color: "#22262e" } }, // matter-allow: user data, a product's color
+          { value: "Sand", swatch: { color: "#d8c7a8" } }, // matter-allow: user data
+          { value: "Moss", swatch: { color: "#5f6b4a" } }, // matter-allow: user data
+          { value: "Rust", swatch: { color: "#a4512f" }, available: false }, // matter-allow: user data
+          { value: "Chalk", swatch: { color: "#f3f1ec" } }, // matter-allow: user data
         ]}
         defaultValue="Sand"
       />

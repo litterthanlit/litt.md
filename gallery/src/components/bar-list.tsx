@@ -105,7 +105,7 @@ const NARROW = "@max-[28rem]:grid-cols-[0.5rem_[lead]_auto_[label]_minmax(0,1fr)
 
 const ROW = "col-span-full grid min-h-control-md grid-cols-subgrid items-center rounded-control py-2 text-left";
 const PRESS =
-  "w-full cursor-pointer [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-(--dur-instant) ease-litt " +
+  "w-full cursor-pointer [-webkit-tap-highlight-color:transparent] transition-[background-color] duration-(--dur-instant) ease-matter " +
   "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=flat]]:hover:bg-surface-3 pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 

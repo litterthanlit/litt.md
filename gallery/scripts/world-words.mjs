@@ -83,7 +83,7 @@ const others = (self) => ({
 });
 
 /**
- * Each world checked, and the words that belong to the other worlds' materials, never to it (litt-principles.md, each
+ * Each world checked, and the words that belong to the other worlds' materials, never to it (matter-principles.md, each
  * world's own; plans/audits, each world's finding on its words).
  * - Heat is black and flat: nothing is glass, casts, glows, stands raised, sinks or is a pill (proposals/heat.md).
  * - Flat has no edges, lines or depth: paper on grey, pills and circles, nothing cast but what floats (flat.md, 1), and
@@ -125,7 +125,7 @@ const CONTENT = 'pre, code, section[aria-labelledby="props"]';
  */
 const NAME =
   "the part is called Glass header, and its page says what glass does: whether a world without glass renames it, or says the bar is its own, is Nick's call";
-const TUNE = "the demo names litt's radius scale, whose last step is the pill";
+const TUNE = "the demo names Matter UI's radius scale, whose last step is the pill";
 const k = (page, words, why) => ({ page, words, why });
 const KNOWN = [
   ...["rack", "heat", "plain"].flatMap((w) => [
@@ -134,7 +134,7 @@ const KNOWN = [
     k(`${w}/components`, ["glass"], NAME + "; the gallery view lists it by name" + (w === "rack" ? ", and the clip launcher's preset Glass Pad is a name in Rack's demo (rack-fixes.md, step 8)" : "")),
   ]),
   ...["device", "rack", "heat"].map((w) => k(`${w}/tune`, ["pill"], TUNE)),
-  /* Plain's words are Nick's (litt-principles.md, Plain: nothing changes without asking): each page below waits on its
+  /* Plain's words are Nick's (matter-principles.md, Plain: nothing changes without asking): each page below waits on its
      row in the draft, plans/audits/plain-words.md, and names only the words that row replaces, so a new word on a Plain
      page, or another world named on one the draft does not cover, fails. When a row lands, its entry goes. */
   ...Object.entries({

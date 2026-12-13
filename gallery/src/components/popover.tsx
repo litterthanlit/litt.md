@@ -6,7 +6,7 @@
  * - Radix Popover is the accessibility layer (role="dialog", focus into the
  *   panel and back to the trigger, Esc, outside click, aria-expanded on the
  *   trigger). Everything visual is written here.
- * - Surface: floating glass (litt-glass, default float shadow), rounded-surface,
+ * - Surface: floating glass (matter-glass, default float shadow), rounded-surface,
  *   p-1 (4px) like Menu. The content sits in a 12px pad inside that inset, so a
  *   form field starts 16px from the edge, like a Menu row's label. Turn the pad
  *   off (padded={false}) for rows that bring their own 44px height and 12px side
@@ -142,7 +142,7 @@ export type PopoverContentProps = {
 
 const WIDTH = { sm: "w-64", md: "w-80", lg: "w-96" } as const;
 /** What a popover must not be glass over: any glass surface, and any popover. */
-const FLOATING = ".litt-glass, [data-popover-surface]";
+const FLOATING = ".matter-glass, [data-popover-surface]";
 
 /** Flat: the glass becomes a solid surface-1 card with the float shadow and no hairline. */
 const FLAT_PANEL =
@@ -359,7 +359,7 @@ function Surface({
     "relative z-50 max-w-(--radix-popover-content-available-width) rounded-surface p-1 outline-none " +
     "origin-(--radix-popover-content-transform-origin) data-[state=closed]:pointer-events-none " +
     WIDTH[size] +
-    (flat ? " bg-surface-2 shadow-float in-[[data-material=flat]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)]" : " litt-glass " + FLAT_PANEL);
+    (flat ? " bg-surface-2 shadow-float in-[[data-material=flat]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)]" : " matter-glass " + FLAT_PANEL);
 
   return (
     <RadixPopover.Content

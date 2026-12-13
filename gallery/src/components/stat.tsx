@@ -3,7 +3,7 @@
  * median build time. Compose a row of them in a StatGroup.
  *
  * - Bodies (proposals/worlds.md): this file resolves the state once into StatBodyProps and renders the body the
- *   material picks (byWorld). Press, here, is a calm surface (.litt-raised: hairline and top highlight, zero cast)
+ *   material picks (byWorld). Press, here, is a calm surface (.matter-raised: hairline and top highlight, zero cast)
  *   with the quiet label along its top and the figure standing directly on the stone in text-figure (no raised
  *   button box around a read-only number). Flat (worlds/flat/stat.tsx) is a paper card holding one figure that rolls
  *   to a new value, the large figure when the Stat stands alone (taste v1.22). Device (worlds/device/stat.tsx) is a plate with the label engraved above an LCD window that
@@ -87,13 +87,13 @@ export type StatBodyProps = {
   className: string;
 };
 
-/** Press: a calm warm-stone surface (.litt-raised), the label quiet along the top, and the figure standing directly on it with no raised button box. */
+/** Press: a calm warm-stone surface (.matter-raised), the label quiet along the top, and the figure standing directly on it with no raised button box. */
 function PressBody({ label, figure, unit, delta, toneClass, toneWord, trend, className }: StatBodyProps) {
   return (
     <div
       data-body="press"
       data-part="surface"
-      className={"litt-raised flex h-full min-w-0 flex-col gap-1.5 rounded-surface p-4 forced-colors:border @min-[48rem]:p-5 " + className}
+      className={"matter-raised flex h-full min-w-0 flex-col gap-1.5 rounded-surface p-4 forced-colors:border @min-[48rem]:p-5 " + className}
     >
       <dt data-part="lettering" className="text-small text-fg-subtle">{label}</dt>
       <dd className="m-0 flex flex-1 flex-col gap-1.5">

@@ -112,7 +112,7 @@ function PhasePicks({ value, onPick }: { value: AgentShapePhase; onPick: (p: Age
           onClick={() => onPick(p)}
           onKeyDown={(e) => onKey(e, i)}
           className={
-            "litt-target relative h-10 cursor-pointer rounded-pill px-4 text-small transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+            "matter-target relative h-10 cursor-pointer rounded-pill px-4 text-small transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
             (p === value ? "bg-surface-1 font-label text-fg forced-colors:border" : "bg-transparent text-fg-muted hover:text-fg")
           }
         >

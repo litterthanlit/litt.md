@@ -52,7 +52,7 @@ export const DEFAULT_EVENT_TAPE: EventTapeEntry[] = [
     id: "e1",
     kind: "file",
     verb: "Read",
-    target: "skills/litt-md/assets/tokens.css",
+    target: "skills/matter-ui/assets/tokens.css",
     status: "done",
     duration: "0.2s",
     timecode: "00M 04S 12F",
@@ -86,7 +86,7 @@ export const DEFAULT_EVENT_TAPE: EventTapeEntry[] = [
     status: "running",
     duration: "4.1s",
     timecode: "00M 23S 18F",
-    output: ["typecheck: 0 errors", "lint:litt: 543 files clean"],
+    output: ["typecheck: 0 errors", "lint:matter: 543 files clean"],
   },
   {
     id: "e5",
@@ -120,8 +120,8 @@ const FRAME_REM = 8;
 const HEAD_MARKS = ["top-0", "bottom-0"] as const;
 
 const KEY =
-  "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control text-caption font-title select-none pointer-coarse:h-11 " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-litt " +
+  "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control text-caption font-title select-none pointer-coarse:h-11 " +
+  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
   "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
@@ -249,8 +249,8 @@ export function EventTape({
                   setLive(`Showing ${f.label.toLowerCase()}.`);
                 }}
                 className={
-                  "litt-target relative inline-flex h-6 cursor-pointer items-center justify-center rounded-control px-2 text-caption font-title select-none pointer-coarse:h-11 " +
-                  "transition-[background-color,box-shadow] duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative inline-flex h-6 cursor-pointer items-center justify-center rounded-control px-2 text-caption font-title select-none pointer-coarse:h-11 " +
+                  "transition-[background-color,box-shadow] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                   (on ? "bg-block text-fg shadow-(--key-lift) forced-colors:border" : "text-fg-subtle hover:text-fg")
                 }
               >
@@ -295,7 +295,7 @@ export function EventTape({
                         style={{ width: `${FRAME_REM}rem` }}
                         className={
                           "grid shrink-0 cursor-pointer gap-1 border-r border-line px-2.5 py-1.5 select-none first:border-l " +
-                          "transition-colors duration-(--dur-instant) ease-litt " +
+                          "transition-colors duration-(--dur-instant) ease-matter " +
                           (selected ? "forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]" : "hover:bg-(--block-hover)")
                         }
                       >

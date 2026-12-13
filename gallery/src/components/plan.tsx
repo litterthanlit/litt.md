@@ -95,7 +95,7 @@ const SHOWN: Partial<Record<StepStatus, string>> = { failed: "Failed", skipped: 
 /** The Meter's track and fill. */
 const TRACK = "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)]";
 
-const FADE = "transition-[color] duration-(--dur-instant) ease-litt";
+const FADE = "transition-[color] duration-(--dur-instant) ease-matter";
 
 /* ----------------------------------------------------------------- what to announce */
 
@@ -157,7 +157,7 @@ export function Plan({ label, steps, bare = false, className = "" }: PlanProps) 
   });
 
   return (
-    <div className={(bare ? "" : "litt-paper in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:p-4 in-[[data-material=flat]]:forced-colors:border ") + className}>
+    <div className={(bare ? "" : "matter-paper in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:p-4 in-[[data-material=flat]]:forced-colors:border ") + className}>
       {bare ? (
         <span id={id} className="sr-only">
           {label}

@@ -48,7 +48,7 @@ const INK: Record<State, string> = { done: "text-fg-muted", current: "text-fg fo
 const MARK: Record<State, "done" | "running" | "pending"> = { done: "done", current: "running", todo: "pending" };
 
 const back =
-  "rounded-control transition-colors duration-(--dur-instant) ease-litt hover:text-fg " +
+  "rounded-control transition-colors duration-(--dur-instant) ease-matter hover:text-fg " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /* Flat's mark (proposals/flat-pill.md): done is an ink disc with a tick, now an ink ring, to come the 3:1 control edge. */

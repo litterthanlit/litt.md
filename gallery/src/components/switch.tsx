@@ -142,7 +142,7 @@ const tray =
   "[--sw-travel:44px] " +
   "peer relative z-1 inline-flex h-8 w-23 shrink-0 cursor-pointer touch-pan-y items-center self-start overflow-hidden rounded-control p-0.5 " +
   "bg-tray shadow-(--tray-shade) " +
-  "transition-[background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[background-color] duration-(--dur-instant) ease-matter " +
   "enabled:group-hover/switch:bg-[color-mix(in_oklab,var(--tray),var(--fg)_4%)] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border forced-colors:p-px " + // the border is real, so the padding gives it back its px

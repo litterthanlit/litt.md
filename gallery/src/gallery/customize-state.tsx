@@ -26,14 +26,14 @@ import { useTypefaces, type Typeface } from "./typeface";
  */
 function instantly(change: () => void) {
   const off = document.createElement("style");
-  off.textContent = "*,*::before,*::after{transition:none!important}"; // litt-allow: turns every transition off for the one frame a theme is written
+  off.textContent = "*,*::before,*::after{transition:none!important}"; // matter-allow: turns every transition off for the one frame a theme is written
   document.head.append(off);
   change();
   void getComputedStyle(document.body).color; // work the new styles out while nothing transitions
   off.remove();
 }
 export type ThemeChoice = "system" | "light" | "dark";
-const THEME_KEY = "litt-gallery:theme";
+const THEME_KEY = "matter-gallery:theme";
 
 type Ctx = {
   /** Light, dark or the system's, on <html> as data-theme. */
@@ -96,7 +96,7 @@ export function CustomizeProvider({ children }: { children: ReactNode }) {
   }, []);
   const look = useMemo<Look>(() => ({ ...GALLERY_LOOK, material }), [material]);
 
-  /* The world's own face and shape: Flat at the Pill, Plain and Heat square, Rack at 2px, Press and Device at litt's
+  /* The world's own face and shape: Flat at the Pill, Plain and Heat square, Rack at 2px, Press and Device at Matter UI's
      control radius, all from tokens.css with nothing written. */
   const typefaces = useTypefaces(material);
   const typeface = typefaces[0]!;

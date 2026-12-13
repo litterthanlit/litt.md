@@ -29,7 +29,7 @@ import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/
 import { TextField } from "@/components/input";
 
 const [open, setOpen] = useState(false);
-const [name, setName] = useState("litt.design");
+const [name, setName] = useState("matterui.dev");
 
 <Dialog open={open} onOpenChange={setOpen}>
   <DialogTrigger asChild>
@@ -141,11 +141,11 @@ function PublishDemo() {
     <Launcher status={status}>
       <Dialog open={open} onOpenChange={(o) => !busy && setOpen(o)}>
         <DialogTrigger asChild>
-          <Button>Publish litt.design v3</Button>
+          <Button>Publish matterui.dev v3</Button>
         </DialogTrigger>
         <DialogContent
-          title="Publish litt.design v3?"
-          description="Home, Work and Journal go live on litt.design. You can roll back from the history."
+          title="Publish matterui.dev v3?"
+          description="Home, Work and Journal go live on matterui.dev. You can roll back from the history."
           footer={
             <>
               <DialogClose asChild>
@@ -163,7 +163,7 @@ function PublishDemo() {
               <span className="tabular-nums text-caption font-normal">418 kB</span>
             </Row>
             <Row label="Domain">
-              <span className="text-caption font-normal">litt.design</span>
+              <span className="text-caption font-normal">matterui.dev</span>
             </Row>
           </dl>
         </DialogContent>
@@ -210,7 +210,7 @@ function InviteDemo() {
         </DialogTrigger>
         <DialogContent
           title="Invite a collaborator"
-          description="They get an email with a link to litt.design."
+          description="They get an email with a link to matterui.dev."
           footer={
             <>
               <DialogClose asChild>
@@ -323,7 +323,7 @@ function DeleteDemo() {
 
 function SheetDemo() {
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState("litt.design");
+  const [name, setName] = useState("matterui.dev");
   const [visibility, setVisibility] = useState<"private" | "public">("public");
   const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
   const [status, setStatus] = useState<string | null>(null);
@@ -337,7 +337,7 @@ function SheetDemo() {
         <DialogContent
           side="right"
           title="Project settings"
-          description="Changes apply to every page in litt.design."
+          description="Changes apply to every page in matterui.dev."
           footer={
             <>
               <DialogClose asChild>
@@ -360,7 +360,7 @@ function SheetDemo() {
             }}
           >
             <TextField label="Project name" spellCheck={false} value={name} onChange={(e) => setName(e.target.value)} />
-            <TextField label="Custom domain" spellCheck={false} defaultValue="litt.design" help="Point a CNAME record at framer.app." />
+            <TextField label="Custom domain" spellCheck={false} defaultValue="matterui.dev" help="Point a CNAME record at framer.app." />
             <Segmented
               legend="Visibility"
               showLegend
@@ -400,11 +400,11 @@ function ClosedDialog({ disabled = false }: { disabled?: boolean }) {
     <Launcher status="Nothing published yet">
       <Dialog>
         <DialogTrigger asChild>
-          <Button disabled={disabled}>Publish litt.design v3</Button>
+          <Button disabled={disabled}>Publish matterui.dev v3</Button>
         </DialogTrigger>
         <DialogContent
-          title="Publish litt.design v3?"
-          description="Home, Work and Journal go live on litt.design. You can roll back from the history."
+          title="Publish matterui.dev v3?"
+          description="Home, Work and Journal go live on matterui.dev. You can roll back from the history."
           footer={
             <>
               <DialogClose asChild>
@@ -436,11 +436,11 @@ function ReplayDemo() {
     <Launcher status={null}>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button>Publish litt.design v3</Button>
+          <Button>Publish matterui.dev v3</Button>
         </DialogTrigger>
         <DialogContent
-          title="Publish litt.design v3?"
-          description="Home, Work and Journal go live on litt.design. You can roll back from the history."
+          title="Publish matterui.dev v3?"
+          description="Home, Work and Journal go live on matterui.dev. You can roll back from the history."
           footer={
             <>
               <DialogClose asChild>

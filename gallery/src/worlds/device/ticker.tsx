@@ -26,8 +26,8 @@ const DWELL = 2000;
 const PER_CHAR = 40;
 
 const KEY =
-  "litt-target relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-control bg-block text-fg shadow-(--key-lift) select-none " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-litt hover:bg-(--block-hover) " +
+  "matter-target relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-control bg-block text-fg shadow-(--key-lift) select-none " +
+  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) " +
   "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] disabled:cursor-default disabled:text-fg-disabled " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border";
 

@@ -23,7 +23,7 @@ export const meta: PageMeta = {
   worlds: ["press", "device", "plain", "rack", "heat"],
   verbs: ["drag", "press"],
   summary:
-    "A panel for tuning one thing live, built from litt's own controls: groups that fold, versions you save and go back to, a check against your rules with a Fits or Change row each, and Copy tokens. Put a Slider, a Switch, a Pad, a Spring editor or a Curve editor in each group. The chevrons turn on the responsive tier and a group's body snaps open and fades in; nothing animates a height.",
+    "A panel for tuning one thing live, built from Matter UI's own controls: groups that fold, versions you save and go back to, a check against your rules with a Fits or Change row each, and Copy tokens. Put a Slider, a Switch, a Pad, a Spring editor or a Curve editor in each group. The chevrons turn on the responsive tier and a group's body snaps open and fades in; nothing animates a height.",
   tiers: ["responsive"],
 };
 
@@ -58,7 +58,7 @@ const [card, setCard] = useState(DEFAULT);
   ],
   skip: [
     "A settings page people visit to set preferences. Use a Form with Switches and Selects in the page itself.",
-    "The motion of litt's own interface. Its springs and radii are tokens in tokens.css; tune them on the Playground and lock them there.",
+    "The motion of Matter UI's own interface. Its springs and radii are tokens in tokens.css; tune them on the Playground and lock them there.",
     "One control. Put the Slider or the Spring editor beside what it changes.",
     "A panel the person must not lose. The inspector folds to its header and sits over the page; a form that has to be finished belongs in a dialog.",
   ],
@@ -80,14 +80,14 @@ const [card, setCard] = useState(DEFAULT);
 
 type ToastLook = { radius: number; padding: number; float: boolean; enter: Spring; exit: CubicBezier };
 
-/** litt's own toast: the surface radius, 16px in, the float shadow, the expressive spring and the instant ease-out. */
-function useLittToast(): ToastLook {
+/** Matter UI's own toast: the surface radius, 16px in, the float shadow, the expressive spring and the instant ease-out. */
+function useMatterToast(): ToastLook {
   const { locked } = useMotionDial();
   return { radius: surfaceRadius(locked.radius), padding: 16, float: true, enter: locked.dial.expressive, exit: locked.easeOut };
 }
 
-/* A take someone might try: it is the content being tuned, not litt's motion. */
-const LIVELY: ToastLook = { radius: 14, padding: 20, float: true, enter: { time: 0.38, bounce: 0.24 }, exit: [0.3, 1.3, 0.6, 1] }; // litt-allow: a spring being edited is content
+/* A take someone might try: it is the content being tuned, not Matter UI's motion. */
+const LIVELY: ToastLook = { radius: 14, padding: 20, float: true, enter: { time: 0.38, bounce: 0.24 }, exit: [0.3, 1.3, 0.6, 1] }; // matter-allow: a spring being edited is content
 
 const px = (n: number) => `${n}px`;
 const num = (n: number) => String(+n.toFixed(2));
@@ -106,7 +106,7 @@ function toastChecks(look: ToastLook, surface: number, material: Material): Insp
 function toastTokens(look: ToastLook): string {
   const enter = toCss(look.enter);
   return [
-    `/* Toast, from the litt inspector. In Motion the entrance is a spring: visualDuration ${num(look.enter.time)}, bounce ${num(look.enter.bounce)}. */`,
+    `/* Toast, from the Matter UI inspector. In Motion the entrance is a spring: visualDuration ${num(look.enter.time)}, bounce ${num(look.enter.bounce)}. */`,
     `:root {`,
     `  --toast-radius: ${px(look.radius)};`,
     `  --toast-padding: ${px(look.padding)};`,
@@ -128,8 +128,8 @@ function TunedToast({ look, run }: { look: ToastLook; run: number }) {
   useEffect(() => {
     if (run) setShown(false);
   }, [run]);
-  const ownEnter: Transition = { type: "spring", visualDuration: look.enter.time, bounce: look.enter.bounce }; // litt-allow: the toast runs on the motion being tuned
-  const ownExit: Transition = { type: "tween", duration: look.enter.time * LIMITS.exit, ease: look.exit }; // litt-allow: the toast runs on the motion being tuned
+  const ownEnter: Transition = { type: "spring", visualDuration: look.enter.time, bounce: look.enter.bounce }; // matter-allow: the toast runs on the motion being tuned
+  const ownExit: Transition = { type: "tween", duration: look.enter.time * LIMITS.exit, ease: look.exit }; // matter-allow: the toast runs on the motion being tuned
   const enter = reduced ? still : ownEnter;
   const exit = reduced ? still : ownExit;
   return (
@@ -156,10 +156,10 @@ function TunedToast({ look, run }: { look: ToastLook; run: number }) {
 function ToastInspectorDemo() {
   const { locked } = useMotionDial();
   const material = useMaterial();
-  const litt = useLittToast();
+  const matter = useMatterToast();
   const surface = surfaceRadius(locked.radius);
   const presets: InspectorVersion<ToastLook>[] = [
-    { label: "litt's toast", value: litt },
+    { label: "Matter UI's toast", value: matter },
     { label: "Lively", value: LIVELY },
   ];
   const [look, setLook] = useState<ToastLook>(LIVELY);
@@ -183,7 +183,7 @@ function ToastInspectorDemo() {
             setLook(v);
             replay();
           }}
-          defaultValue={litt}
+          defaultValue={matter}
           presets={presets}
           checks={(v) => toastChecks(v, surface, material)}
           tokens={toastTokens}
@@ -197,10 +197,10 @@ function ToastInspectorDemo() {
             <Switch label="Float shadow" description="Lifts the toast off the page." align="end" checked={look.float} onCheckedChange={(float) => set({ float })} />
           </InspectorGroup>
           <InspectorGroup title="Entrance" summary={`${Math.round(look.enter.time * 1000)}ms, ${num(look.enter.bounce)}`}>
-            <SpringEditor label="Spring" value={look.enter} onValueChange={(enter) => set({ enter })} onValueCommit={replay} tier="expressive" checks={false} defaultMark={litt.enter} height={128} preview={false} />
+            <SpringEditor label="Spring" value={look.enter} onValueChange={(enter) => set({ enter })} onValueCommit={replay} tier="expressive" checks={false} defaultMark={matter.enter} height={128} preview={false} />
           </InspectorGroup>
           <InspectorGroup title="Exit" defaultOpen={false}>
-            <CurveEditor label="Easing" value={look.exit} onValueChange={(exit) => set({ exit })} onValueCommit={replay} defaultMark={litt.exit} height={160} preview={false} />
+            <CurveEditor label="Easing" value={look.exit} onValueChange={(exit) => set({ exit })} onValueCommit={replay} defaultMark={matter.exit} height={160} preview={false} />
           </InspectorGroup>
         </Inspector>
       </div>
@@ -232,7 +232,7 @@ function CardVersionsDemo() {
           value={card}
           onValueChange={setCard}
           defaultValue={CARD_DEFAULT}
-          storageKey="litt-gallery:inspector-card"
+          storageKey="matter-gallery:inspector-card"
           checks={(v) => [
             { ok: v.radius === 8, text: `Corners on the surface radius, 8px: ${v.radius}px` },
             { ok: v.padding % 4 === 0, text: `Padding on the 4px grid: ${v.padding}px` },
@@ -291,8 +291,8 @@ function TunedNotice({ look, run }: { look: ToastLook; run: number }) {
   useEffect(() => {
     if (run) setShown(false);
   }, [run]);
-  const ownEnter: Transition = { type: "spring", visualDuration: look.enter.time, bounce: look.enter.bounce }; // litt-allow: the notice runs on the motion being tuned
-  const ownExit: Transition = { type: "tween", duration: look.enter.time * LIMITS.exit, ease: look.exit }; // litt-allow: the notice runs on the motion being tuned
+  const ownEnter: Transition = { type: "spring", visualDuration: look.enter.time, bounce: look.enter.bounce }; // matter-allow: the notice runs on the motion being tuned
+  const ownExit: Transition = { type: "tween", duration: look.enter.time * LIMITS.exit, ease: look.exit }; // matter-allow: the notice runs on the motion being tuned
   const enter = reduced ? still : ownEnter;
   const exit = reduced ? still : ownExit;
   return (
@@ -319,10 +319,10 @@ function TunedNotice({ look, run }: { look: ToastLook; run: number }) {
 function NoticeInspectorDemo() {
   const { locked } = useMotionDial();
   const material = useMaterial();
-  const litt = useLittToast();
+  const matter = useMatterToast();
   const surface = surfaceRadius(locked.radius);
   const presets: InspectorVersion<ToastLook>[] = [
-    { label: "litt's notice", value: litt },
+    { label: "Matter UI's notice", value: matter },
     { label: "Lively", value: LIVELY },
   ];
   const [look, setLook] = useState<ToastLook>(LIVELY);
@@ -346,7 +346,7 @@ function NoticeInspectorDemo() {
             setLook(v);
             replay();
           }}
-          defaultValue={litt}
+          defaultValue={matter}
           presets={presets}
           checks={(v) => toastChecks(v, surface, material)}
           tokens={toastTokens}
@@ -360,10 +360,10 @@ function NoticeInspectorDemo() {
             <Switch label="Float shadow" description="Lifts the notice off the screen." align="end" checked={look.float} onCheckedChange={(float) => set({ float })} />
           </InspectorGroup>
           <InspectorGroup title="Entrance" summary={`${Math.round(look.enter.time * 1000)}ms, ${num(look.enter.bounce)}`}>
-            <SpringEditor label="Spring" value={look.enter} onValueChange={(enter) => set({ enter })} onValueCommit={replay} tier="expressive" checks={false} defaultMark={litt.enter} height={128} preview={false} />
+            <SpringEditor label="Spring" value={look.enter} onValueChange={(enter) => set({ enter })} onValueCommit={replay} tier="expressive" checks={false} defaultMark={matter.enter} height={128} preview={false} />
           </InspectorGroup>
           <InspectorGroup title="Exit" defaultOpen={false}>
-            <CurveEditor label="Easing" value={look.exit} onValueChange={(exit) => set({ exit })} onValueCommit={replay} defaultMark={litt.exit} height={160} preview={false} />
+            <CurveEditor label="Easing" value={look.exit} onValueChange={(exit) => set({ exit })} onValueCommit={replay} defaultMark={matter.exit} height={160} preview={false} />
           </InspectorGroup>
         </Inspector>
       </div>
@@ -389,7 +389,7 @@ function TakeCardVersionsDemo() {
           value={card}
           onValueChange={setCard}
           defaultValue={CARD_DEFAULT}
-          storageKey="litt-gallery:inspector-take-card"
+          storageKey="matter-gallery:inspector-take-card"
           checks={(v) => [
             { ok: v.radius === 8, text: `Corners on the surface radius, 8px: ${v.radius}px` },
             { ok: v.padding % 4 === 0, text: `Padding on the 4px grid: ${v.padding}px` },
@@ -446,8 +446,8 @@ function TunedSentNote({ look, run }: { look: ToastLook; run: number }) {
   useEffect(() => {
     if (run) setShown(false);
   }, [run]);
-  const ownEnter: Transition = { type: "spring", visualDuration: look.enter.time, bounce: look.enter.bounce }; // litt-allow: the note runs on the motion being tuned
-  const ownExit: Transition = { type: "tween", duration: look.enter.time * LIMITS.exit, ease: look.exit }; // litt-allow: the note runs on the motion being tuned
+  const ownEnter: Transition = { type: "spring", visualDuration: look.enter.time, bounce: look.enter.bounce }; // matter-allow: the note runs on the motion being tuned
+  const ownExit: Transition = { type: "tween", duration: look.enter.time * LIMITS.exit, ease: look.exit }; // matter-allow: the note runs on the motion being tuned
   const enter = reduced ? still : ownEnter;
   const exit = reduced ? still : ownExit;
   return (
@@ -474,10 +474,10 @@ function TunedSentNote({ look, run }: { look: ToastLook; run: number }) {
 function SentNoteInspectorDemo() {
   const { locked } = useMotionDial();
   const material = useMaterial();
-  const litt = useLittToast();
+  const matter = useMatterToast();
   const surface = surfaceRadius(locked.radius);
   const presets: InspectorVersion<ToastLook>[] = [
-    { label: "litt's note", value: litt },
+    { label: "Matter UI's note", value: matter },
     { label: "Lively", value: LIVELY },
   ];
   const [look, setLook] = useState<ToastLook>(LIVELY);
@@ -501,7 +501,7 @@ function SentNoteInspectorDemo() {
             setLook(v);
             replay();
           }}
-          defaultValue={litt}
+          defaultValue={matter}
           presets={presets}
           checks={(v) => toastChecks(v, surface, material)}
           tokens={toastTokens}
@@ -515,10 +515,10 @@ function SentNoteInspectorDemo() {
             <Switch label="Float shadow" description="Lifts the note off the page." align="end" checked={look.float} onCheckedChange={(float) => set({ float })} />
           </InspectorGroup>
           <InspectorGroup title="Entrance" summary={`${Math.round(look.enter.time * 1000)}ms, ${num(look.enter.bounce)}`}>
-            <SpringEditor label="Spring" value={look.enter} onValueChange={(enter) => set({ enter })} onValueCommit={replay} tier="expressive" checks={false} defaultMark={litt.enter} height={128} preview={false} />
+            <SpringEditor label="Spring" value={look.enter} onValueChange={(enter) => set({ enter })} onValueCommit={replay} tier="expressive" checks={false} defaultMark={matter.enter} height={128} preview={false} />
           </InspectorGroup>
           <InspectorGroup title="Exit" defaultOpen={false}>
-            <CurveEditor label="Easing" value={look.exit} onValueChange={(exit) => set({ exit })} onValueCommit={replay} defaultMark={litt.exit} height={160} preview={false} />
+            <CurveEditor label="Easing" value={look.exit} onValueChange={(exit) => set({ exit })} onValueCommit={replay} defaultMark={matter.exit} height={160} preview={false} />
           </InspectorGroup>
         </Inspector>
       </div>
@@ -654,21 +654,21 @@ export default function InspectorPage() {
         code="ToastInspectorDemo"
         size="lg"
         align="start"
-        caption="Every value of the toast in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the toast leaves on the exit and enters on the spring. The Rules group checks every value against litt and says Fits or Change; Lively breaks five of them. Pick litt's toast from the version list and every row fits. Copy tokens hands over CSS custom properties, and the Tokens group shows them. The chevrons turn on the responsive tier; a group snaps open and fades in, and nothing animates its height."
+        caption="Every value of the toast in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the toast leaves on the exit and enters on the spring. The Rules group checks every value against matter and says Fits or Change; Lively breaks five of them. Pick Matter UI's toast from the version list and every row fits. Copy tokens hands over CSS custom properties, and the Tokens group shows them. The chevrons turn on the responsive tier; a group snaps open and fades in, and nothing animates its height."
         byWorld={{
           flat: {
             demo: <SentNoteInspectorDemo />,
             title: "Tune a sent note",
             code: "SentNoteInspectorDemo",
             caption:
-              "Every value of the note a small site shows when an issue goes out, in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the note leaves on the exit and enters on the spring. The Rules group checks every value against litt and says Fits or Change; Lively breaks five of them. Pick litt's note from the version list and every row fits. Copy tokens hands over CSS custom properties. A group snaps open, and nothing animates its height.",
+              "Every value of the note a small site shows when an issue goes out, in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the note leaves on the exit and enters on the spring. The Rules group checks every value against matter and says Fits or Change; Lively breaks five of them. Pick Matter UI's note from the version list and every row fits. Copy tokens hands over CSS custom properties. A group snaps open, and nothing animates its height.",
           },
           device: {
             demo: <NoticeInspectorDemo />,
             title: "Tune an export notice",
             code: "NoticeInspectorDemo",
             caption:
-              "Every value of the notice a recorder's app shows when a take is exported, in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the notice leaves on the exit and enters on the spring. The Rules group checks every value against litt and says Fits or Change; Lively breaks five of them. Pick litt's notice from the version list and every row fits. Copy tokens hands over CSS custom properties. A group snaps open, and nothing animates its height.",
+              "Every value of the notice a recorder's app shows when a take is exported, in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the notice leaves on the exit and enters on the spring. The Rules group checks every value against matter and says Fits or Change; Lively breaks five of them. Pick Matter UI's notice from the version list and every row fits. Copy tokens hands over CSS custom properties. A group snaps open, and nothing animates its height.",
           },
           rack: {
             demo: <AutoFilterInspectorDemo />,

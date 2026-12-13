@@ -74,7 +74,7 @@ const decide = (ids: string[], decision: FileDecision) => {
 
 /* ---------------------------------------------------------------- data
 
-   Litt has fixed the Halo build, which failed on a font it could not resolve. Four files: the font imports, a test that
+   Matter has fixed the Halo build, which failed on a font it could not resolve. Four files: the font imports, a test that
    every font resolves, the old Inter styles gone, and the type styles renamed to point at the new imports. */
 
 const FONTS_DIFF = `@@ -1,8 +1,8 @@
@@ -129,7 +129,7 @@ const HALO: FileChange[] = [
   { id: "type", path: "src/styles/type.css", kind: "renamed", from: "src/styles/typography.css", diff: TYPE_DIFF },
 ];
 
-/* Litt has moved the Northwind site from flex columns to the twelve-column grid, on a branch for review. The counts
+/* Matter has moved the Northwind site from flex columns to the twelve-column grid, on a branch for review. The counts
    come with the list, and each diff is fetched when its row first opens. */
 
 const NORTHWIND_DIFFS: Record<string, string> = {
@@ -212,7 +212,7 @@ function TurnDemo() {
         </p>
         <FileChanges changes={changes} onDecide={decide} />
       </div>
-      <Composer placeholder="Message Litt" label="Message Litt" className="w-full" />
+      <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
     </div>
   );
 }
@@ -254,7 +254,7 @@ function ReviewScreenDemo() {
     <div className="grid w-full min-w-0 max-w-2xl gap-6">
       <div className="grid gap-1">
         <p className="text-body font-title text-fg">Move the Northwind site to the grid</p>
-        <p className="text-small text-fg-muted">Litt's branch litt/new-grid. Nothing reaches the site until you keep it.</p>
+        <p className="text-small text-fg-muted">Matter's branch matter/new-grid. Nothing reaches the site until you keep it.</p>
       </div>
       <FileChanges changes={changes.map((c) => ({ ...c, diff: diffs[c.id] }))} onDecide={decide} onOpenChange={load} accent />
     </div>
@@ -268,12 +268,12 @@ function PhoneDemo() {
       <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
         <DeviceProvider mode="phone">
           <div className="grid gap-6">
-            <p className="litt-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg">The Halo build is failing on a font. Can you fix it?</p>
+            <p className="matter-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg">The Halo build is failing on a font. Can you fix it?</p>
             <div className="grid gap-3">
               <p className="text-body text-fg-muted">Fixed. Here is what I changed.</p>
               <FileChanges changes={changes} onDecide={decide} />
             </div>
-            <Composer placeholder="Message Litt" label="Message Litt" className="w-full" />
+            <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
           </div>
         </DeviceProvider>
       </div>
@@ -298,7 +298,7 @@ function TryFileChanges(props: Omit<FileChangesProps, "changes" | "onDecide">) {
   return <FileChanges {...props} changes={changes} onDecide={decide} />;
 }
 
-/* ---------- Device's own (plans/024, phase 3): Litt fixes the lavs that clip, and reroutes a scene ----------
+/* ---------- Device's own (plans/024, phase 3): Matter fixes the lavs that clip, and reroutes a scene ----------
 
    The takes on card A clipped because the limiter was off on both lavs. Four files: the field preset, a test that every
    channel is limited, the old preset gone, and the scene's routing renamed to point at the fixed preset. */
@@ -350,7 +350,7 @@ const LAVS: FileChange[] = [
   { id: "routing", path: "routing/scene-12.json", kind: "renamed", from: "routing/scene-12-draft.json", diff: ROUTING_DIFF },
 ];
 
-/* Litt has routed Scene 14 through a stereo mix bus, on a branch for review. The counts come with the list, and each
+/* Matter has routed Scene 14 through a stereo mix bus, on a branch for review. The counts come with the list, and each
    diff is fetched when its row first opens. */
 
 const MIX_BUS_DIFFS: Record<string, string> = {
@@ -421,7 +421,7 @@ function LavsTurnDemo() {
         </p>
         <FileChanges changes={changes} onDecide={decide} />
       </div>
-      <Composer placeholder="Message Litt" label="Message Litt" className="w-full" />
+      <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
     </div>
   );
 }
@@ -463,7 +463,7 @@ function MixBusReviewDemo() {
     <div className="grid w-full min-w-0 max-w-2xl gap-6">
       <div className="grid gap-1">
         <p className="text-body font-title text-fg">Route Scene 14 through the mix bus</p>
-        <p className="text-small text-fg-muted">Litt's branch litt/mix-bus. Nothing reaches the recorder until you keep it.</p>
+        <p className="text-small text-fg-muted">Matter's branch matter/mix-bus. Nothing reaches the recorder until you keep it.</p>
       </div>
       <FileChanges changes={changes.map((c) => ({ ...c, diff: diffs[c.id] }))} onDecide={decide} onOpenChange={load} accent />
     </div>
@@ -477,12 +477,12 @@ function LavsPhoneDemo() {
       <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
         <DeviceProvider mode="phone">
           <div className="grid gap-6">
-            <p className="litt-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg">The lavs on card A keep clipping. Can you fix it?</p>
+            <p className="matter-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg">The lavs on card A keep clipping. Can you fix it?</p>
             <div className="grid gap-3">
               <p className="text-body text-fg-muted">Fixed. Here is what I changed.</p>
               <FileChanges changes={changes} onDecide={decide} />
             </div>
-            <Composer placeholder="Message Litt" label="Message Litt" className="w-full" />
+            <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
           </div>
         </DeviceProvider>
       </div>
@@ -499,7 +499,7 @@ function LavsReviewTile() {
   );
 }
 
-/* ---------- Flat's own (plans/024, phase 3): Litt mends the spring series' picture links ---------- */
+/* ---------- Flat's own (plans/024, phase 3): Matter mends the spring series' picture links ---------- */
 
 const OPEN_WATER_DIFF = `@@ -3,7 +3,7 @@
  The first of the spring series. I stood on the north pier
@@ -545,7 +545,7 @@ function PicturesTurnDemo() {
         </p>
         <FileChanges changes={changes} onDecide={decide} />
       </div>
-      <Composer placeholder="Message Litt" label="Message Litt" className="w-full" />
+      <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
     </div>
   );
 }
@@ -578,16 +578,16 @@ export default function FileChangesPage() {
             title: "Mended picture links",
             code: "PicturesTurnDemo",
             caption:
-              "Litt mended the spring series' pictures and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt.",
+              "Matter mended the spring series' pictures and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt.",
           },
           device: {
             demo: <LavsTurnDemo key={turnKey} />,
             code: "LavsTurnDemo",
             caption:
-              "Litt stopped the lavs clipping and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt. Send stays the view's primary key, so Keep all is a key like the others.",
+              "Matter stopped the lavs clipping and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt. Send stays the view's primary key, so Keep all is a key like the others.",
           },
         }}
-        caption="Litt fixed the Halo build and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt. Send keeps the view's one accent fill, so Keep all is a raised block."
+        caption="Matter fixed the Halo build and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt. Send keeps the view's one accent fill, so Keep all is a raised block."
       >
         <TurnDemo key={turnKey} />
       </Stage>

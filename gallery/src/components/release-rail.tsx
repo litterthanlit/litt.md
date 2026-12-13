@@ -121,8 +121,8 @@ export function ReleaseRail({
               data-part={isSelected ? "block" : "tray"}
               onClick={() => select(entry)}
               className={
-                "litt-target relative flex min-h-control-md w-full min-w-0 cursor-pointer items-center justify-between gap-3 rounded-control px-3 py-2 text-left select-none " +
-                "transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-litt " +
+                "matter-target relative flex min-h-control-md w-full min-w-0 cursor-pointer items-center justify-between gap-3 rounded-control px-3 py-2 text-left select-none " +
+                "transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-matter " +
                 "active:[transform:translateY(var(--press-depth))] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
                 (isSelected
                   ? "bg-block text-fg shadow-[var(--highlight),var(--block-lift)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
@@ -156,8 +156,8 @@ export function ReleaseRail({
             data-part="block"
             onClick={promote}
             className={
-              "litt-target relative inline-flex h-control-sm cursor-pointer items-center justify-center rounded-control bg-block px-3 text-caption font-title text-fg select-none " +
-              "shadow-[var(--highlight),var(--block-lift)] transition-[background-color,box-shadow,transform] duration-(--dur-instant) ease-litt " +
+              "matter-target relative inline-flex h-control-sm cursor-pointer items-center justify-center rounded-control bg-block px-3 text-caption font-title text-fg select-none " +
+              "shadow-[var(--highlight),var(--block-lift)] transition-[background-color,box-shadow,transform] duration-(--dur-instant) ease-matter " +
               "hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
             }

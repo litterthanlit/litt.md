@@ -15,7 +15,7 @@ export const meta: PageMeta = {
   worlds: ["press", "device", "plain", "rack", "heat"],
   verbs: ["drag"],
   summary:
-    "A spring shaped by hand, as time and bounce: Motion's visualDuration and bounce, Framer's Time and Bounce. It is the Pad with the spring's curve drawn on its floor: drag the handle right for a slower spring and up for more bounce, and the curve follows at once. Under it the spring is said in words, and a dot crosses a rail on the spring you drew when you let go. Pass a tier and litt's limits for it wash the floor beyond them, with a Fits or Change row per rule.",
+    "A spring shaped by hand, as time and bounce: Motion's visualDuration and bounce, Framer's Time and Bounce. It is the Pad with the spring's curve drawn on its floor: drag the handle right for a slower spring and up for more bounce, and the curve follows at once. Under it the spring is said in words, and a dot crosses a rail on the spring you drew when you let go. Pass a tier and Matter UI's limits for it wash the floor beyond them, with a Fits or Change row per rule.",
   tiers: ["instant"],
 };
 
@@ -42,12 +42,12 @@ const [enter, setEnter] = useState<Spring>(dial.expressive);
   use: [
     "Someone tunes a spring for their own work: a Framer site's entrance, a component's open, a prototype. Time and bounce are what Motion and Framer take, so what they draw pastes straight in.",
     "You want the person to feel the spring before they keep it. The dot under the well crosses on it each time they let go; pair it with the real thing moving beside it when you can.",
-    "The spring must stay inside litt's motion rules. Pass tier=\"expressive\" or tier=\"responsive\" and the floor shows where it fits, with a row per rule.",
+    "The spring must stay inside Matter UI's motion rules. Pass tier=\"expressive\" or tier=\"responsive\" and the floor shows where it fits, with a row per rule.",
     "Save on release. Use onValueCommit, not onValueChange, which fires on every move.",
   ],
   skip: [
     "Picking one of a few named feels, such as Calm or Lively. Use Segmented and keep the springs in code.",
-    "Your own interface's motion. litt's springs are tokens (the responsive and expressive tiers), and components read them from the motion hooks, never from an editor.",
+    "Your own interface's motion. Matter UI's springs are tokens (the responsive and expressive tiers), and components read them from the motion hooks, never from an editor.",
     "A tween with a duration and an easing curve. Use Curve editor.",
     "Stiffness, damping and mass. Time and bounce say the same spring in the words people tune by.",
   ],
@@ -70,18 +70,18 @@ const [enter, setEnter] = useState<Spring>(dial.expressive);
   ],
 };
 
-/* Springs people are tuning in these demos. They are the content being edited, not litt's motion. */
-const BOUNCY: Spring = { time: 0.42, bounce: 0.2 }; // litt-allow: a spring being edited is content
-const MENU: Spring = { time: 0.24, bounce: 0.15 }; // litt-allow: a spring being edited is content
-const DIALOG: Spring = { time: 0.32, bounce: 0.08 }; // litt-allow: a spring being edited is content
-const CARD: Spring = { time: 0.36, bounce: 0.18 }; // litt-allow: a spring being edited is content
+/* Springs people are tuning in these demos. They are the content being edited, not Matter UI's motion. */
+const BOUNCY: Spring = { time: 0.42, bounce: 0.2 }; // matter-allow: a spring being edited is content
+const MENU: Spring = { time: 0.24, bounce: 0.15 }; // matter-allow: a spring being edited is content
+const DIALOG: Spring = { time: 0.32, bounce: 0.08 }; // matter-allow: a spring being edited is content
+const CARD: Spring = { time: 0.36, bounce: 0.18 }; // matter-allow: a spring being edited is content
 
 /** A toast that enters on the spring each time `run` changes. */
 function ToastPreview({ spring, run }: { spring: Spring; run: number }) {
   const travel = useTravel();
   const { reduced } = useMotionDial();
   const still = useTransition("instant");
-  const own: Transition = { type: "spring", visualDuration: spring.time, bounce: spring.bounce }; // litt-allow: the toast enters on the spring being edited
+  const own: Transition = { type: "spring", visualDuration: spring.time, bounce: spring.bounce }; // matter-allow: the toast enters on the spring being edited
   return (
     <motion.div
       key={run}
@@ -116,7 +116,7 @@ function ToastSpringDemo() {
       />
       <div className="flex justify-start">
         <Button size="sm" variant="secondary" disabled={spring.time === home.time && spring.bounce === home.bounce} onClick={() => { setSpring(home); setRun((r) => r + 1); }}>
-          Back to litt's spring
+          Back to Matter UI's spring
         </Button>
       </div>
     </div>
@@ -158,7 +158,7 @@ function ExportNoticePreview({ spring, run }: { spring: Spring; run: number }) {
   const travel = useTravel();
   const { reduced } = useMotionDial();
   const still = useTransition("instant");
-  const own: Transition = { type: "spring", visualDuration: spring.time, bounce: spring.bounce }; // litt-allow: the notice enters on the spring being edited
+  const own: Transition = { type: "spring", visualDuration: spring.time, bounce: spring.bounce }; // matter-allow: the notice enters on the spring being edited
   return (
     <motion.div
       key={run}
@@ -193,7 +193,7 @@ function ExportNoticeSpringDemo() {
       />
       <div className="flex justify-start">
         <Button size="sm" variant="secondary" disabled={spring.time === home.time && spring.bounce === home.bounce} onClick={() => { setSpring(home); setRun((r) => r + 1); }}>
-          Back to litt's spring
+          Back to Matter UI's spring
         </Button>
       </div>
     </div>
@@ -233,7 +233,7 @@ function SentNotePreview({ spring, run }: { spring: Spring; run: number }) {
   const travel = useTravel();
   const { reduced } = useMotionDial();
   const still = useTransition("instant");
-  const own: Transition = { type: "spring", visualDuration: spring.time, bounce: spring.bounce }; // litt-allow: the note enters on the spring being edited
+  const own: Transition = { type: "spring", visualDuration: spring.time, bounce: spring.bounce }; // matter-allow: the note enters on the spring being edited
   return (
     <motion.div
       key={run}
@@ -268,7 +268,7 @@ function SentNoteSpringDemo() {
       />
       <div className="flex justify-start">
         <Button size="sm" variant="secondary" disabled={spring.time === home.time && spring.bounce === home.bounce} onClick={() => { setSpring(home); setRun((r) => r + 1); }}>
-          Back to litt's spring
+          Back to Matter UI's spring
         </Button>
       </div>
     </div>
@@ -292,21 +292,21 @@ export default function SpringEditorPage() {
         tier="instant"
         code="ToastSpringDemo"
         size="lg"
-        caption="Press anywhere in the well, drag, or use the arrow keys. The cap is the Pad's: right is a longer visual time, up is more bounce, and the curve on the floor redraws under your hand at once, with no easing. The dashed line down through the cap is where the curve should look arrived. Let go and the toast above enters on the spring you drew. The floor beyond 350ms and above the world's bounce cap (0.12, or Flat's 0.28) is washed: that is outside litt's expressive tier, and the rows under the words say which rule to change. The dashed circle is litt's own expressive spring, and a double-click goes back to it."
+        caption="Press anywhere in the well, drag, or use the arrow keys. The cap is the Pad's: right is a longer visual time, up is more bounce, and the curve on the floor redraws under your hand at once, with no easing. The dashed line down through the cap is where the curve should look arrived. Let go and the toast above enters on the spring you drew. The floor beyond 350ms and above the world's bounce cap (0.12, or Flat's 0.28) is washed: that is outside Matter UI's expressive tier, and the rows under the words say which rule to change. The dashed circle is Matter UI's own expressive spring, and a double-click goes back to it."
         byWorld={{
           flat: {
             demo: <SentNoteSpringDemo />,
             title: "A sent note",
             code: "SentNoteSpringDemo",
             caption:
-              "The note a small site shows when an issue goes out. Press anywhere in the well, drag, or use the arrow keys: right is a longer visual time, up is more bounce, and the curve on the floor redraws under your hand at once, with no easing. Let go and the note above enters on the spring you drew. The floor beyond 350ms and above Flat's bounce cap of 0.28 is washed: that is outside litt's expressive tier, and the rows under the words say which rule to change. The dashed circle is litt's own expressive spring, and a double-click goes back to it.",
+              "The note a small site shows when an issue goes out. Press anywhere in the well, drag, or use the arrow keys: right is a longer visual time, up is more bounce, and the curve on the floor redraws under your hand at once, with no easing. Let go and the note above enters on the spring you drew. The floor beyond 350ms and above Flat's bounce cap of 0.28 is washed: that is outside Matter UI's expressive tier, and the rows under the words say which rule to change. The dashed circle is Matter UI's own expressive spring, and a double-click goes back to it.",
           },
           device: {
             demo: <ExportNoticeSpringDemo />,
             title: "An export notice",
             code: "ExportNoticeSpringDemo",
             caption:
-              "The notice a recorder's app shows when a take is exported. Press anywhere in the well, drag, or use the arrow keys: right is a longer visual time, up is more bounce, and the curve on the floor redraws under your hand at once. Let go and the notice above enters on the spring you drew. The floor beyond 350 ms and above Device's bounce cap is washed: that is outside litt's expressive tier, and the rows under the words say which rule to change. The dashed circle is litt's own expressive spring, and a double-click goes back to it.",
+              "The notice a recorder's app shows when a take is exported. Press anywhere in the well, drag, or use the arrow keys: right is a longer visual time, up is more bounce, and the curve on the floor redraws under your hand at once. Let go and the notice above enters on the spring you drew. The floor beyond 350 ms and above Device's bounce cap is washed: that is outside Matter UI's expressive tier, and the rows under the words say which rule to change. The dashed circle is Matter UI's own expressive spring, and a double-click goes back to it.",
           },
         }}
       >

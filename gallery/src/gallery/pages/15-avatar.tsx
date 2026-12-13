@@ -170,7 +170,7 @@ const TEAM = ["Ines Duarte", "Tomas Berg", "Priya Nair", "Eli Brandt", "Ava Okaf
 function TeamDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-8">
-      <div className="litt-raised flex items-center justify-between gap-4 rounded-surface p-4">
+      <div className="matter-raised flex items-center justify-between gap-4 rounded-surface p-4">
         <div className="grid min-w-0 gap-1">
           <span className="truncate text-body font-title text-fg">Founder landing</span>
           <span className="truncate text-small text-fg-subtle">Marlow Labs, in review</span>
@@ -369,7 +369,7 @@ function CrewLooksDemo() {
 function CrewDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-8">
-      <div className="litt-raised flex items-center justify-between gap-4 rounded-surface p-4">
+      <div className="matter-raised flex items-center justify-between gap-4 rounded-surface p-4">
         <div className="grid min-w-0 gap-1">
           <span className="truncate text-body font-title text-fg">Scene 12</span>
           <span className="truncate text-small text-fg-subtle">8 takes, 3 kept</span>
@@ -485,7 +485,7 @@ function ReaderSizesDemo() {
 function ReplyStackDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-8">
-      <div className="litt-raised flex items-center justify-between gap-4 rounded-surface p-4">
+      <div className="matter-raised flex items-center justify-between gap-4 rounded-surface p-4">
         <div className="grid min-w-0 gap-1">
           <span className="truncate text-body font-title text-fg">Open water</span>
           <span className="truncate text-small text-fg-subtle">Spring series, 26 replies</span>

@@ -16,7 +16,7 @@
  *   words in --fg-subtle and the keys off.
  * - Motion: nothing glides. A token switches in and out in place in three steps on the instant tier, its neighbors do
  *   not slide, and the ring switches in steps too. Reduced motion zeroes the tier.
- * - The label is engraved on the body above the well (litt-legend). The hint is a dim LCD line under it, an error its
+ * - The label is engraved on the body above the well (matter-legend). The hint is a dim LCD line under it, an error its
  *   words beside a lamp in --danger, as the Input's note.
  * - Forced colors drops shadows and fills, so the well, the glass, the cells and the keys get real borders.
  */

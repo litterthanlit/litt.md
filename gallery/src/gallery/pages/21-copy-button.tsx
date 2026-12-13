@@ -32,7 +32,7 @@ export const docs: PageDocs = {
   usage: `import { CopyButton } from "@/components/copy-button";
 
 // The line shows what is copied.
-<CopyButton text="npx shadcn@latest add https://littmd.vercel.app/r/button.json" />
+<CopyButton text="npx shadcn@latest add https://matterui.dev/r/button.json" />
 
 // Show a shorter line than the text the key copies.
 <CopyButton text={"curl -H 'Authorization: Bearer ' https://api.halden.studio/v1/projects"} command="curl api.halden.studio/v1/projects" />`,
@@ -73,7 +73,7 @@ export const docs: PageDocs = {
   ],
 };
 
-const INSTALL = "npx shadcn@latest add https://littmd.vercel.app/r/copy-button.json";
+const INSTALL = "npx shadcn@latest add https://matterui.dev/r/copy-button.json";
 
 /** Presses the key itself once it has mounted, so the Replay plays the copy without a hand on it. */
 function ReplayCopy() {

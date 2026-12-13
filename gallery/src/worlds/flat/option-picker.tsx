@@ -7,7 +7,7 @@
  */
 import type { OptionPickerBodyProps } from "@/components/option-picker";
 
-const tweens = "transition-[color,background-color] duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent]";
+const tweens = "transition-[color,background-color] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent]";
 
 /** Flat: grey pills with the pick in ink, or plain circles ringed in ink for colors and images. */
 export function OptionPickerFlatBody({ group, values, value, swatches, onPick, labelOf }: OptionPickerBodyProps) {
@@ -21,7 +21,7 @@ export function OptionPickerFlatBody({ group, values, value, swatches, onPick, l
         );
         if (swatches) {
           return (
-            <label key={v.value} className="litt-target relative block cursor-pointer [-webkit-tap-highlight-color:transparent]">
+            <label key={v.value} className="matter-target relative block cursor-pointer [-webkit-tap-highlight-color:transparent]">
               {radio}
               <span className="sr-only">
                 {labelOf(v)}
@@ -57,7 +57,7 @@ export function OptionPickerFlatBody({ group, values, value, swatches, onPick, l
           <label
             key={v.value}
             className={
-              "litt-target relative flex h-control-sm cursor-pointer select-none items-center gap-1.5 rounded-pill border px-control-pad-sm text-small font-title " +
+              "matter-target relative flex h-control-sm cursor-pointer select-none items-center gap-1.5 rounded-pill border px-control-pad-sm text-small font-title " +
               tweens +
               " " +
               (on
@@ -68,12 +68,12 @@ export function OptionPickerFlatBody({ group, values, value, swatches, onPick, l
             }
           >
             {radio}
-            <span className={"litt-trim relative z-1 truncate" + (out ? " line-through" : "")}>
+            <span className={"matter-trim relative z-1 truncate" + (out ? " line-through" : "")}>
               {labelOf(v)}
               {out && <span className="sr-only">, sold out</span>}
             </span>
             {out && (
-              <span aria-hidden="true" className="litt-trim relative z-1 text-caption font-normal">
+              <span aria-hidden="true" className="matter-trim relative z-1 text-caption font-normal">
                 sold out
               </span>
             )}

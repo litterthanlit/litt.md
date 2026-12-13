@@ -19,7 +19,7 @@ import type { FieldBodyProps, InputBodyProps, InputSize, TextareaBodyProps } fro
 const flatField =
   "w-full min-w-0 bg-field font-normal text-field-ink placeholder:text-field-ink-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) shadow-none " +
-  "transition-[box-shadow,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[box-shadow,background-color] duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-none focus-visible:shadow-(--focus-ring) " +
   "aria-invalid:bg-[color-mix(in_oklab,var(--danger)_12%,var(--cut))] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:placeholder:text-fg-disabled " +

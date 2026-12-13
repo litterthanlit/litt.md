@@ -1,6 +1,6 @@
 /**
  * Device's object, the recorder: the components repo's player brought home (litterthanlit/components,
- * src/components/device/), landscape as the player is, drawn only from Device's materials (taste/litt-principles.md,
+ * src/components/device/), landscape as the player is, drawn only from Device's materials (taste/matter-principles.md,
  * Device's materials; plans/018 and plans/024, Device, phase 4). Every part carries its data-part kind.
  *
  * - The frame (`frame`: --frame, lit by --frame-edge, cast by --object-cast) holds the body, the aluminium plate
@@ -44,7 +44,7 @@
  *   set), the readout's group caption (Details says it) and the ring beside the count (the chip says it).
  * - Voice (plan 021): the dial ticks per detent (`notch`), the tape ticks on scrub and arrow keys (`notch`), and the
  *   keys (Play and the dial's four edges) click down and up (`key-down` / `key-up`). A silent hardware Mute key sits on
- *   the deck beside the dial (on a phone, beside Play, each with its word printed under it), sharing `litt-gallery:sound` with the `M` shortcut and other Device pages. Play's timer
+ *   the deck beside the dial (on a phone, beside Play, each with its word printed under it), sharing `matter-gallery:sound` with the `M` shortcut and other Device pages. Play's timer
  *   never sounds.
  * - Left out, as the plan says: the player's Find and Options screens, and playing on load (Decision 6 is Nick's).
  */
@@ -257,7 +257,7 @@ function RecorderMute({ compact = false, className = "" }: { compact?: boolean; 
       data-part="key"
       style={STEP}
       className={
-        "litt-target relative grid cursor-pointer place-items-center rounded-pill transition-colors duration-(--dur-instant) ease-litt " +
+        "matter-target relative grid cursor-pointer place-items-center rounded-pill transition-colors duration-(--dur-instant) ease-matter " +
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border forced-colors:aria-pressed:border-[Highlight] " +
         (compact
           ? "size-11 bg-block text-fg shadow-(--key-lift) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] aria-pressed:shadow-(--tray-shade)"
@@ -522,7 +522,7 @@ function DeviceBody({ takes, at, selector, pick, step, index, everything, turn, 
    stands on the instant tier; under forced colors it is Highlight. A short window (the laptop's 30rem screen) sets the
    rows closer, so all twelve fit beside the window. */
 const FILE_ROW =
-  "group/row litt-target relative grid h-control-sm w-full min-w-0 cursor-pointer grid-cols-[2.5ch_minmax(0,1fr)_2.5rem] items-center gap-3 rounded-key px-3 text-left text-small select-none " +
+  "group/row matter-target relative grid h-control-sm w-full min-w-0 cursor-pointer grid-cols-[2.5ch_minmax(0,1fr)_2.5rem] items-center gap-3 rounded-key px-3 text-left text-small select-none " +
   "[@media(max-height:52rem)]:h-7 pointer-coarse:h-control-md " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 const FILE_ROW_ON =
@@ -603,7 +603,7 @@ function DeviceHome({ world, takes, current, list, row, everything, part, compac
         </nav>
         <a
           {...link}
-          className="litt-target relative mt-auto self-start px-3 text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="matter-target relative mt-auto self-start px-3 text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {words}
         </a>

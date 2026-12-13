@@ -1,4 +1,4 @@
-# litt.md inspirations
+# Matter UI inspirations
 
 Each entry is an audited reference: what to take from it and what to leave. Entries are written by `workflows/audit.md`. A pattern counts as evidence for a rule only when it has been **measured** (site mode) or **seen** (board mode). `secondhand` entries come from the older `design-systems` notes and should be re-audited before being cited as proof.
 
@@ -28,7 +28,7 @@ Each entry is an audited reference: what to take from it and what to leave. Entr
 - Tracking that tightens on display sizes (→ R9).
 - A glass header with a 1px light border (→ R3).
 **Reject:**
-- Indigo as the default accent. It is Linear's signature, and borrowing it makes litt.md read as a Linear clone.
+- Indigo as the default accent. It is Linear's signature, and borrowing it makes Matter UI read as a Linear clone.
 - The 510/590 weights, which are tuned for Inter. Geist uses 400/500/600.
 **Rule candidate:** -
 
@@ -97,7 +97,7 @@ Entries from `workflows/audit.md` go below this line, newest first.
 - Transitions: 80ms on 358 of 378 transitions on the home page.
 
 **Measured: source**
-- Motion: three spring tiers in one file, 80 / 160 / 240ms. Exits run one tier quicker, at 60 / 120 / 160ms. The 240ms ceiling matches litt.md exactly.
+- Motion: three spring tiers in one file, 80 / 160 / 240ms. Exits run one tier quicker, at 60 / 120 / 160ms. The 240ms ceiling matches Matter UI exactly.
 - Controls: one height shared by buttons, inputs and menu rows: 36 default, 28 compact. Labels are trimmed to the cap height.
 - Hover: one highlight element per list glides to the row nearest the pointer. It fades in where it starts and fades out in place, so the list never goes dark between rows.
 - State without shift: a hidden heaviest-weight copy reserves the label's width while the visible label changes weight.
@@ -153,7 +153,7 @@ Entries from `workflows/audit.md` go below this line, newest first.
 - Neutrals are warm (hue about 20–30°).
 - Icons are 1.25px stroke at 16px.
 
-**Why the buttons feel roomy:** at the default size Ramp's button is about the same as litt.md's (42.8 vs 40px, both weight 400). The roominess comes from four things:
+**Why the buttons feel roomy:** at the default size Ramp's button is about the same as Matter UI's (42.8 vs 40px, both weight 400). The roominess comes from four things:
 1. a big hero tier (52–56px, 20–24px padding);
 2. optical, near-square padding, because line-height is trimmed to the cap height;
 3. small, light ink in a big box (the cap height is 22–29% of the button height);
@@ -168,7 +168,7 @@ Entries from `workflows/audit.md` go below this line, newest first.
 - Shadows as zero-offset glows plus a 1px ring (→ R3).
 - Status pills built from paired fg/bg tokens.
 - The table recipe.
-- Taste written as checkable criteria, with agents as a third user of the system. This confirms litt.md's own approach.
+- Taste written as checkable criteria, with agents as a third user of the system. This confirms Matter UI's own approach.
 
 **Reject:**
 - Warm neutrals (they break the cool decision; evidence for Q9).
@@ -237,7 +237,7 @@ Entries from `workflows/audit.md` go below this line, newest first.
 - Logo walls as a design element.
 **Rule candidate:** "When a product UI is shown as a hero visual, it floats as glass over an atmospheric, blurred image, never over a flat fill."
 
-### litt.design · www.litt.design · own-work · 2026-10-10
+### matterui.dev · matterui.dev · own-work · 2026-10-10
 **What it is:** Nick's own portfolio, a Next.js site (not Framer).
 **Measured:**
 - Fonts: GeistSans only, at 400/500/600. Body is 14px/1.6, the intro 18px/1.6, meta text 12px.
@@ -250,7 +250,7 @@ Entries from `workflows/audit.md` go below this line, newest first.
 - No backdrop filters, and no CSS gradients counted (the light blobs are probably canvas or images).
 - Light theme only.
 **Seen:**
-- An expressive hand-brushed "Litt" wordmark above a precise Geist layout.
+- An expressive hand-brushed "Matter" wordmark above a precise Geist layout.
 - Soft **multi-hue ambient light blobs** (peach top-left, blue top-right, warm center) over a **dot-grid background**.
 - Left-aligned, asymmetric composition: a grayscale portrait on the left, the intro text column beside it.
 - Small gray nav on the right.
@@ -271,8 +271,8 @@ Entries from `workflows/audit.md` go below this line, newest first.
 - Radii are 2px and 10px, not 6/8/12 (Q10).
 - `--duration-move` of 400ms exceeds the 240ms ceiling.
 - Light theme only, where the profile treats both themes as first-class.
-- The lime accent is a strong candidate for Litt's own default accent (Q2).
-**Rule candidate:** "On Litt's own properties the accent is lime, used as a small signal (dots, focus) and as tinted light, never as a fill." This waits on Q2.
+- The lime accent is a strong candidate for Matter's own default accent (Q2).
+**Rule candidate:** "On Matter's own properties the accent is lime, used as a small signal (dots, focus) and as tinted light, never as a fill." This waits on Q2.
 
 ### Vercel · vercel.com · reference · 2026-10-10
 **What it is:** a developer platform, and the home of Geist. Replaces the secondhand seed.
@@ -294,8 +294,8 @@ Entries from `workflows/audit.md` go below this line, newest first.
 - A single lit object as the hero, where light *is* the visual (→ R6, R2).
 - Discipline about contrast.
 **Reject:**
-- Pure `#000` and `#fff`, because litt.md's neutrals are cool.
-- Pills on every button (litt.md uses 6px controls).
+- Pure `#000` and `#fff`, because Matter UI's neutrals are cool.
+- Pills on every button (Matter UI uses 6px controls).
 - Tinted drop shadows on colored cards (breaks R3).
 **Rule candidate:** "Display tracking can go tighter than −0.03em: Vercel uses −0.06em at 56px." Test this in the next interview.
 

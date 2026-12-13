@@ -80,7 +80,7 @@ const say = (s: Setting, v: number) => (s.kind === "level" ? `${v} of ${s.max}` 
 /* A level stops at its ends; a choice goes round, as a cycler does. */
 const next = (s: Setting, v: number) => (s.kind === "level" ? Math.max(0, Math.min(s.max, v)) : (v + s.options.length) % s.options.length);
 /* The press answers on the frame, on the locked press scale (1 under reduced motion). */
-const PRESS = "transition-transform duration-(--dur-instant) ease-litt active:scale-[var(--press-scale)]";
+const PRESS = "transition-transform duration-(--dur-instant) ease-matter active:scale-[var(--press-scale)]";
 
 /* Moves focus to the k-th row's control in the same list, which makes it the row you are on. */
 const focusRow = (from: Element, k: number, sel: string) => (from.closest("ul")?.children[k]?.querySelector(sel) as HTMLElement | null)?.focus();

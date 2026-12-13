@@ -1,5 +1,5 @@
 /**
- * AgentSwarm, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): one question fanned out to parallel agents,
+ * AgentSwarm, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): one question fanned out to parallel agents,
  * and what they find converging into one answer, on one white paper.
  *
  * - One figure leads (R11): how many agents agree on the strongest claim, of all of them, beside the tokens spent.
@@ -86,7 +86,7 @@ export function formatTokens(n: number): string {
 }
 
 const PRESSABLE =
-  "litt-target relative [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "matter-target relative [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
 type Point = { x: number; y: number };
 type Flyer = { key: string; findingId: string; agentId: string; claim: string; from: Point; to: Point };
@@ -240,7 +240,7 @@ export function AgentSwarm({
         aria-labelledby={titleId}
         data-body="flat"
         data-part="paper"
-        className="litt-paper relative grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border"
+        className="matter-paper relative grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border"
       >
         <header className="flex min-w-0 items-baseline justify-between gap-3">
           <h3 id={titleId} className="min-w-0 text-small font-title text-fg">
@@ -347,7 +347,7 @@ export function AgentSwarm({
                   }}
                   className={
                     PRESSABLE +
-                    " inline-flex h-9 shrink-0 items-center rounded-pill px-4 text-small font-title transition-[background-color,color,transform] duration-(--dur-instant) ease-litt " +
+                    " inline-flex h-9 shrink-0 items-center rounded-pill px-4 text-small font-title transition-[background-color,color,transform] duration-(--dur-instant) ease-matter " +
                     (canAnswer
                       ? "cursor-pointer bg-fg text-canvas motion-safe:active:scale-[var(--press-scale)] forced-colors:bg-[ButtonText] forced-colors:text-[ButtonFace]"
                       : "cursor-default bg-block text-fg-muted")
@@ -447,7 +447,7 @@ function AgentLine({
       </span>
       <span
         className={
-          "w-16 shrink-0 truncate font-title transition-colors duration-(--dur-instant) ease-litt " + (quiet ? "text-fg-muted" : "text-fg") + (stopping ? " line-through" : "")
+          "w-16 shrink-0 truncate font-title transition-colors duration-(--dur-instant) ease-matter " + (quiet ? "text-fg-muted" : "text-fg") + (stopping ? " line-through" : "")
         }
       >
         {a.name}
@@ -477,7 +477,7 @@ function AgentLine({
             aria-label={`Stop ${a.name}`}
             className={
               PRESSABLE +
-              " inline-flex h-7 shrink-0 cursor-pointer items-center rounded-pill bg-block px-2.5 font-title text-fg transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-surface-3 motion-safe:active:scale-[var(--press-scale)]"
+              " inline-flex h-7 shrink-0 cursor-pointer items-center rounded-pill bg-block px-2.5 font-title text-fg transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-surface-3 motion-safe:active:scale-[var(--press-scale)]"
             }
           >
             Stop
@@ -533,7 +533,7 @@ function FindingLine({
       onPointerLeave={() => onPoint(false)}
       {...(answer ? { "data-answer": "" } : {})}
       className={
-        "-mx-2 flex min-h-9 min-w-0 items-baseline gap-2.5 rounded-[calc(var(--radius-surface)-12px)] px-2 py-2 text-small font-normal transition-colors duration-(--dur-instant) ease-litt " +
+        "-mx-2 flex min-h-9 min-w-0 items-baseline gap-2.5 rounded-[calc(var(--radius-surface)-12px)] px-2 py-2 text-small font-normal transition-colors duration-(--dur-instant) ease-matter " +
         (answer ? "bg-surface-3" : "bg-transparent")
       }
     >
@@ -547,7 +547,7 @@ function FindingLine({
       {answer && <span className="sr-only">Leading answer: </span>}
       <span
         ref={claimRef}
-        className={"min-w-0 flex-1 break-words transition-colors duration-(--dur-instant) ease-litt " + (agreed && !dim ? "text-fg" : "text-fg-muted")}
+        className={"min-w-0 flex-1 break-words transition-colors duration-(--dur-instant) ease-matter " + (agreed && !dim ? "text-fg" : "text-fg-muted")}
       >
         {f.claim}
       </span>
@@ -567,13 +567,13 @@ function SwapMark({ state, reduced }: { state: Mark; reduced: boolean }) {
     <AnimatePresence initial={false} mode="popLayout">
       <motion.span
         key={state}
-        initial={reduced ? false : { opacity: 0, scale: 0.5, filter: "blur(3px)" }} // litt-allow: the blur swap (Nick, 2026-12-10)
-        animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: enter }} // litt-allow: the blur swap (Nick, 2026-12-10)
-        exit={reduced ? undefined : { opacity: 0, scale: 0.6, filter: "blur(3px)", transition: leave }} // litt-allow: the blur swap (Nick, 2026-12-10)
+        initial={reduced ? false : { opacity: 0, scale: 0.5, filter: "blur(3px)" }} // matter-allow: the blur swap (Nick, 2026-12-10)
+        animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: enter }} // matter-allow: the blur swap (Nick, 2026-12-10)
+        exit={reduced ? undefined : { opacity: 0, scale: 0.6, filter: "blur(3px)", transition: leave }} // matter-allow: the blur swap (Nick, 2026-12-10)
         className="grid place-items-center"
       >
         {state === "running" ? (
-          <svg width={12} height={12} viewBox="0 0 12 12" fill="none" className="animate-spin text-fg-muted motion-reduce:animate-none" /* litt-allow: the loading spinner */>
+          <svg width={12} height={12} viewBox="0 0 12 12" fill="none" className="animate-spin text-fg-muted motion-reduce:animate-none" /* matter-allow: the loading spinner */>
             <circle cx="6" cy="6" r="4.75" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1.5" />
             <path d="M6 1.25a4.75 4.75 0 0 1 4.75 4.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
@@ -619,9 +619,9 @@ function Swap({
       <AnimatePresence initial={false} mode="popLayout">
         <motion.span
           key={id}
-          initial={reduced ? false : { opacity: 0, y: d, filter: "blur(2px)" }} // litt-allow: the blur swap (Nick, 2026-12-10)
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: enter }} // litt-allow: the blur swap (Nick, 2026-12-10)
-          exit={reduced ? undefined : { opacity: 0, y: -d, filter: "blur(2px)", transition: leave }} // litt-allow: the blur swap (Nick, 2026-12-10)
+          initial={reduced ? false : { opacity: 0, y: d, filter: "blur(2px)" }} // matter-allow: the blur swap (Nick, 2026-12-10)
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: enter }} // matter-allow: the blur swap (Nick, 2026-12-10)
+          exit={reduced ? undefined : { opacity: 0, y: -d, filter: "blur(2px)", transition: leave }} // matter-allow: the blur swap (Nick, 2026-12-10)
           className={truncate ? "min-w-0 truncate" : "whitespace-nowrap"}
         >
           {children}

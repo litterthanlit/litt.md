@@ -113,8 +113,8 @@ function interactionHint(page: PageEntry, fun: boolean): string | null {
 }
 
 const TOP_LINK =
-  "litt-target relative inline-flex h-control-sm items-center gap-1 rounded-control px-2 text-small font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-litt hover:text-fg pointer-coarse:h-control-md " +
+  "matter-target relative inline-flex h-control-sm items-center gap-1 rounded-control px-2 text-small font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
+  "transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 export function ShowcaseView({
@@ -413,7 +413,7 @@ export function ShowcaseView({
               <span
                 aria-hidden="true"
                 className={
-                  "h-10 w-1.5 rounded-pill transition-colors duration-(--dur-instant) ease-litt " +
+                  "h-10 w-1.5 rounded-pill transition-colors duration-(--dur-instant) ease-matter " +
                   (dragging ? "bg-fg" : "bg-line-strong group-hover/handle:bg-fg-muted")
                 }
               />
@@ -557,7 +557,7 @@ export function ShowcaseView({
                               }}
                               className={
                                 "flex h-control-md w-full items-center justify-between gap-2 rounded-control px-3 text-left text-small select-none " +
-                                "transition-colors duration-(--dur-instant) ease-litt " +
+                                "transition-colors duration-(--dur-instant) ease-matter " +
                                 "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
                                 (active ? "bg-surface-2 font-title text-fg" : "text-fg-muted hover:bg-surface-2 hover:text-fg")
                               }
@@ -618,7 +618,7 @@ export function ShowcaseView({
             variant="secondary"
             icon={<EyeIcon />}
             onClick={() => setChromeHidden(false)}
-            className="opacity-20 transition-opacity duration-(--dur-instant) ease-litt hover:opacity-100 focus-visible:opacity-100"
+            className="opacity-20 transition-opacity duration-(--dur-instant) ease-matter hover:opacity-100 focus-visible:opacity-100"
           >
             Show UI (H)
           </Button>

@@ -234,7 +234,7 @@ function Reading() {
             }
           >
             <span className="text-caption text-fg-muted">{a.dir} post</span>
-            <span className="text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--dur-instant) ease-litt hover:decoration-line">{a.title}</span>
+            <span className="text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--dur-instant) ease-matter hover:decoration-line">{a.title}</span>
           </a>
         ))}
       </div>

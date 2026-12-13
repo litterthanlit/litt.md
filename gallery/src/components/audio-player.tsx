@@ -1,8 +1,8 @@
 /**
- * AudioPlayer, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): play and scrub a short track, studio take
+ * AudioPlayer, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): play and scrub a short track, studio take
  * or voice note on one white paper.
  *
- * - Ground, then paper, then part: one white paper (.litt-paper, rounded-surface, no outline and nothing cast).
+ * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
  * - Top row: an ink Play/Pause circle (44px target), the track title and quiet subtitle, and tabular elapsed/total time.
  * - Bottom row: a scrubbable bar waveform (role="slider", 44px tall hit target) — played bars in the ink, upcoming bars
  *   in the grey bubble, dragging scrubs 1:1 with pointer capture and Space/arrows control playback and seek.
@@ -296,7 +296,7 @@ export function AudioPlayer({
       <section
         aria-labelledby={titleId}
         data-part="paper"
-        className="litt-paper grid gap-3.5 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5"
+        className="matter-paper grid gap-3.5 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5"
       >
         <div className="flex items-center gap-3.5">
           <button
@@ -305,7 +305,7 @@ export function AudioPlayer({
             aria-label={isPlaying ? `Pause ${title}` : `Play ${title}`}
             aria-pressed={isPlaying}
             onClick={() => setPlaying(!isPlaying)}
-            className="litt-target relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill bg-fg text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-litt hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
+            className="matter-target relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill bg-fg text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-matter hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
           >
             <AnimatePresence mode="wait" initial={false}>
               {isPlaying ? (
@@ -377,7 +377,7 @@ export function AudioPlayer({
                 aria-hidden="true"
                 style={{ height: `${hPct}%` }}
                 className={
-                  "min-w-0 flex-1 rounded-pill transition-[background-color,transform] duration-(--dur-instant) ease-litt " +
+                  "min-w-0 flex-1 rounded-pill transition-[background-color,transform] duration-(--dur-instant) ease-matter " +
                   (played ? "bg-fg" : previewed ? "bg-(--block-hover)" : "bg-block") +
                   (isHead ? " motion-safe:scale-y-110" : "")
                 }

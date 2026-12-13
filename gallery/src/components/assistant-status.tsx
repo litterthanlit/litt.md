@@ -1,5 +1,5 @@
 /**
- * AssistantStatus, a Flat part (skills/litt-md/taste/litt-principles.md, Flat; proposals/flat-studies, Agent
+ * AssistantStatus, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat; proposals/flat-studies, Agent
  * indicators): what a writing assistant is doing while it drafts, said in one white pill on the grey ground. An ink
  * circle holds a small glyph that moves its own way for each phase, and the words say the phase ("Searching 12
  * sources"). Device's AgentIndicator says the same in hardware; this is Flat's plain web-app version.

@@ -88,7 +88,7 @@ export function ThemeSwitch({ theme, onChange, full = false }: { theme: ThemeCho
   );
 }
 
-const REPO = "https://github.com/litterthanlit/litt.md";
+const REPO = "https://github.com/litterthanlit/matter-ui";
 const MAKER = { name: "Nick", handle: "@litterthanli7", href: "https://x.com/litterthanli7", photo: `${import.meta.env.BASE_URL}nick.jpg` };
 
 /** GitHub's mark (Octicons, MIT), in the text color. */
@@ -101,7 +101,7 @@ function GitHubMark({ className = "" }: { className?: string }) {
 }
 
 const BREADCRUMB_LINK =
-  "litt-target relative inline-flex h-control-sm items-center rounded-control px-2 text-small font-title text-fg-muted hover:text-fg " +
+  "matter-target relative inline-flex h-control-sm items-center rounded-control px-2 text-small font-title text-fg-muted hover:text-fg " +
   "aria-[current=page]:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
 
 const SLASH = (
@@ -145,7 +145,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
 
   /* Each page names itself in the tab, so history and screen readers can tell them apart. */
   useEffect(() => {
-    document.title = !page || page.id === pages[0]?.id ? "litt.md Gallery" : `${page.title} · litt.md Gallery`;
+    document.title = !page || page.id === pages[0]?.id ? "Matter UI Gallery" : `${page.title} · Matter UI Gallery`;
   }, [page]);
 
   /* A name under the pointer or in focus is about to be opened: its chunk starts now. A miss just loads on open. */
@@ -161,7 +161,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
       onFocus={() => warm(p)}
       className={
         "flex items-center gap-2 rounded-control px-3 text-small select-none [-webkit-tap-highlight-color:transparent] " +
-        "transition-[background-color,color] duration-(--dur-instant) ease-litt " +
+        "transition-[background-color,color] duration-(--dur-instant) ease-matter " +
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
         (compact ? "h-control-sm shrink-0 " : "-mx-3 h-8 ") +
         (p.id === page?.id
@@ -185,12 +185,12 @@ function Shell({ page }: { page: PageEntry | undefined }) {
         Skip to content
       </button>
 
-      {/* Unified minimal top bar matching WorldSite: litt.md / Flat ▾ (+ breadcrumb) on the left, Search + ThemeToggle on the right. */}
+      {/* Unified minimal top bar matching WorldSite: Matter UI / Flat ▾ (+ breadcrumb) on the left, Search + ThemeToggle on the right. */}
       <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">
         <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <nav aria-label="Gallery" className="-mx-2 flex flex-wrap items-center gap-1">
-            <a href={routeHref(pages[0]?.id ?? "")} aria-label="litt.md home" className={BREADCRUMB_LINK}>
-              litt.md
+            <a href={routeHref(pages[0]?.id ?? "")} aria-label="Matter UI home" className={BREADCRUMB_LINK}>
+              <span className="matter-wordmark">Matter UI</span>
             </a>
             {SLASH}
             <WorldSwitcher
@@ -260,17 +260,17 @@ function Shell({ page }: { page: PageEntry | undefined }) {
 
       <footer className="border-t border-line in-[[data-material=flat]]:border-t-0">
         <div className="mx-auto flex max-w-wide flex-wrap items-center justify-between gap-4 px-gutter py-8 text-caption text-fg-subtle">
-          <a href={MAKER.href} target="_blank" rel="noreferrer" className="group flex items-center gap-2 transition-colors duration-(--dur-instant) ease-litt hover:text-fg">
+          <a href={MAKER.href} target="_blank" rel="noreferrer" className="group flex items-center gap-2 transition-colors duration-(--dur-instant) ease-matter hover:text-fg">
             <Avatar name={MAKER.name} src={MAKER.photo} size="sm" decorative />
             <span>
               Made by <span className="text-fg">{MAKER.name}</span> <span className="font-normal">{MAKER.handle}</span>
             </span>
           </a>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="font-normal">litt.md Gallery v{__GALLERY_VERSION__} · tokens from litt.md v{__LITT_MD_VERSION__}</span>
-            <a href={REPO} target="_blank" rel="noreferrer" className="flex items-center gap-2 transition-colors duration-(--dur-instant) ease-litt hover:text-fg">
+            <span className="font-normal">Matter UI Gallery v{__GALLERY_VERSION__} · tokens from Matter UI v{__MATTER_UI_VERSION__}</span>
+            <a href={REPO} target="_blank" rel="noreferrer" className="flex items-center gap-2 transition-colors duration-(--dur-instant) ease-matter hover:text-fg">
               <GitHubMark />
-              litterthanlit/litt.md
+              litterthanlit/matter-ui
             </a>
           </div>
         </div>

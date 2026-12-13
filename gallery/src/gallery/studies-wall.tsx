@@ -67,8 +67,8 @@ export function StudiesWall({ heading = "h2" }: { heading?: "h2" | "h3" }) {
 }
 
 const SPACE_LINK =
-  "litt-target relative inline-flex h-8 items-center rounded-control border border-line bg-surface-1 px-2.5 text-caption font-title text-fg " +
-  "transition-colors duration-(--dur-instant) ease-litt hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "matter-target relative inline-flex h-8 items-center rounded-control border border-line bg-surface-1 px-2.5 text-caption font-title text-fg " +
+  "transition-colors duration-(--dur-instant) ease-matter hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 const WORLD_LEDES: Record<Material, string> = {
   flat: "Small studies in motion, feedback and touch. Each runs by itself until you touch it; open one to use it.",

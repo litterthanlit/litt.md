@@ -3,15 +3,15 @@
  * Screenshots for an agent's self-critique in the agent test (workflows/build.md, step 5: "take Playwright
  * screenshots in light and dark at 1440 and 390, and look at them"). Run it in the host app after `npm run build`:
  *
- *   node <repo>/gallery/scripts/agent-shot.mjs [--path /settings] [--out .litt-shots]
+ *   node <repo>/gallery/scripts/agent-shot.mjs [--path /settings] [--out .matter-shots]
  *
  * It serves the production build (Vite's dist through a static server, Next through `next start`), opens it in
- * Chromium in light and dark at 1440 and 390 wide (390 with touch), and writes full-page PNGs to .litt-shots/
+ * Chromium in light and dark at 1440 and 390 wide (390 with touch), and writes full-page PNGs to .matter-shots/
  * for the agent to open with Read. It prints each file, any console error, and any horizontal overflow at 390.
  *
  * The agent test allows this one command (unless --no-self-shots), because the agent cannot start a preview
  * server or Playwright on its own. It reuses the install test's build server and Chromium launcher, so it sees
- * the page the grader will see. .litt-shots/ is left out of the file diff the grader reads.
+ * the page the grader will see. .matter-shots/ is left out of the file diff the grader reads.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -25,7 +25,7 @@ const get = (k, d) => {
 };
 const dir = process.cwd();
 const route = "/" + get("path", "/").replace(/^\/+/, "");
-const out = path.resolve(dir, get("out", ".litt-shots"));
+const out = path.resolve(dir, get("out", ".matter-shots"));
 
 const has = (...names) => names.some((n) => fs.existsSync(path.join(dir, n)));
 const app = has("next.config.ts", "next.config.js", "next.config.mjs") ? "next" : has("vite.config.ts", "vite.config.js", "vite.config.mjs") ? "vite" : null;

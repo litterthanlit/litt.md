@@ -6,9 +6,9 @@
  *   and routes to the Toaster mounted last.
  * - Flat: an ink pill with canvas words and buttons; an error keeps canvas too, since red
  *   would not read on ink.
- * - Plain: the page inside one line, as it is everywhere else: litt-glass is --canvas inside the 1px --line-control edge
+ * - Plain: the page inside one line, as it is everywhere else: matter-glass is --canvas inside the 1px --line-control edge
  *   with no shadow, blur or radius, so the toast needs no class of its own; the description steps down to --fg-muted.
- * - Look: litt-glass (float shadow), rounded-surface, 360px, at least 72px tall and
+ * - Look: matter-glass (float shadow), rounded-surface, 360px, at least 72px tall and
  *   taller when its words wrap (WCAG 1.4.10 and 1.4.12): the title takes up to two
  *   lines and the description up to four, so a narrow screen or larger text never cuts
  *   what to do. No status dot: an error's title is --danger, the rest are --fg, and the
@@ -501,7 +501,7 @@ function ToastView({
       data-toast-id={item.id}
       data-tone={tone}
       inert={away}
-      className={"litt-glass absolute inset-x-0 rounded-surface " + FLAT_PILL + (top ? "top-0 origin-bottom" : "bottom-0 origin-top")}
+      className={"matter-glass absolute inset-x-0 rounded-surface " + FLAT_PILL + (top ? "top-0 origin-bottom" : "bottom-0 origin-top")}
       style={fit ? { ...drag.panel.style, height: fit } : drag.panel.style}
       onPointerDown={(e) => {
         /* Only a toast that shows its content can be swiped; the ones peeking from behind wait their turn. */

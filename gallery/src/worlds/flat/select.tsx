@@ -25,7 +25,7 @@ const field =
   "[-webkit-tap-highlight-color:transparent] " +
   "hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " +
   "data-[state=open]:bg-[color-mix(in_oklab,var(--block),var(--fg)_9%)] " +
-  "transition-[background-color,color] duration-(--dur-instant) ease-litt " +
+  "transition-[background-color,color] duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-none focus-visible:shadow-(--focus-ring) " +
   "aria-invalid:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled " +
@@ -60,7 +60,7 @@ export function SelectFlatList({ root, glide, children }: SelectListBodyProps) {
       data-body="flat"
       className={
         "group/list relative z-50 max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) " +
-        "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) litt-paper rounded-control bg-surface-1 shadow-float outline-none forced-colors:border"
+        "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) matter-paper rounded-control bg-surface-1 shadow-float outline-none forced-colors:border"
       }
     >
       <SelectPrimitive.Viewport
@@ -79,7 +79,7 @@ const row =
   "[-webkit-tap-highlight-color:transparent] " +
   "before:absolute before:inset-0 before:-z-10 before:rounded-[calc(var(--radius-control)-4px)] " +
   "data-[state=checked]:before:bg-surface-3 forced-colors:data-[state=checked]:before:border " +
-  "transition-colors duration-(--dur-instant) ease-litt " +
+  "transition-colors duration-(--dur-instant) ease-matter " +
   "text-fg-muted data-[state=checked]:font-title data-[state=checked]:text-fg group-data-[quiet=false]/list:data-[highlighted]:text-fg " +
   "forced-colors:group-data-[quiet=false]/list:data-[highlighted]:[forced-color-adjust:none] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:text-[HighlightText] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:**:text-[HighlightText] " +
   "data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled " +

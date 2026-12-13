@@ -1,5 +1,5 @@
 /**
- * Pagination, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): a row of flat square cells with four
+ * Pagination, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a row of flat square cells with four
  * 6px amber corner brackets framing the current page, and square Previous / Next keys.
  *
  * - Every cell is flat (`rounded-none`, 1px `--line` border, zero cast).
@@ -19,8 +19,8 @@ const brackets =
   "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";
 
 const KEY =
-  "litt-target relative inline-flex h-control-sm cursor-pointer select-none items-center justify-center rounded-none border text-small " +
-  "[-webkit-tap-highlight-color:transparent] transition-[background-color,color,border-color] duration-(--dur-instant) ease-litt " +
+  "matter-target relative inline-flex h-control-sm cursor-pointer select-none items-center justify-center rounded-none border text-small " +
+  "[-webkit-tap-highlight-color:transparent] transition-[background-color,color,border-color] duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
   TOUCH;
 
@@ -48,7 +48,7 @@ export function PaginationHeatBody({ label, className, range, current, count, it
           <li>
             <button ref={previous.ref} type="button" disabled={previous.disabled} onClick={previous.onClick} className={END}>
               <span aria-hidden="true">‹</span>
-              <span className="litt-trim">Previous</span>
+              <span className="matter-trim">Previous</span>
             </button>
           </li>
           {count > 1 &&
@@ -67,14 +67,14 @@ export function PaginationHeatBody({ label, className, range, current, count, it
                     onClick={() => onPage(n)}
                   >
                     {n === current && <span aria-hidden="true" className={brackets} />}
-                    <span className="litt-trim">{n}</span>
+                    <span className="matter-trim">{n}</span>
                   </button>
                 </li>
               ),
             )}
           <li>
             <button ref={next.ref} type="button" disabled={next.disabled} onClick={next.onClick} className={END}>
-              <span className="litt-trim">Next</span>
+              <span className="matter-trim">Next</span>
               <span aria-hidden="true">›</span>
             </button>
           </li>

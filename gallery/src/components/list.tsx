@@ -143,7 +143,7 @@ const PRESS_FILL = "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,tr
 /* The row reaches 1px past its bottom, over the divider, so a pointer between two rows is always on one. */
 const rowClass =
   "relative flex size-full items-center gap-4 rounded-control px-4 text-left after:absolute after:inset-x-0 after:-bottom-px after:h-px " +
-  "cursor-pointer transition-[background-color] duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent] " +
+  "cursor-pointer transition-[background-color] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
   "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=flat]]:hover:bg-surface-3 " + PRESS_FILL + " " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
@@ -257,19 +257,19 @@ export function ProjectCard({ project, selected = false, onSelectedChange, onOpe
   return (
     <article
       data-selected={selected || undefined}
-      className={"litt-raised group relative flex h-full flex-col rounded-surface p-1 " + className}
+      className={"matter-raised group relative flex h-full flex-col rounded-surface p-1 " + className}
     >
       {/* The ring. It changes color only, on the instant tier. */}
       <span
         aria-hidden="true"
         className={
-          "pointer-events-none absolute inset-0 rounded-surface border transition-[border-color] duration-(--dur-instant) ease-litt " +
+          "pointer-events-none absolute inset-0 rounded-surface border transition-[border-color] duration-(--dur-instant) ease-matter " +
           (selected ? "border-focus" : "border-line group-hover:border-line-strong pointer-coarse:group-active:border-line-strong in-[[data-material=flat]]:border-transparent in-[[data-material=flat]]:group-hover:border-transparent")
         }
       />
 
       {project.image || project.cover ? (
-        <div className="relative aspect-[8/5] shrink-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] bg-surface-2 transition-[background-color] duration-(--dur-instant) ease-litt group-hover:bg-surface-3 pointer-coarse:group-active:bg-surface-3">
+        <div className="relative aspect-[8/5] shrink-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] bg-surface-2 transition-[background-color] duration-(--dur-instant) ease-matter group-hover:bg-surface-3 pointer-coarse:group-active:bg-surface-3">
           {project.image ? (
             <img
               src={project.image.src}
@@ -346,15 +346,15 @@ export function ProjectFilters({
             aria-pressed={on}
             onClick={() => onChange(f.id)}
             className={
-              "litt-target relative inline-flex h-control-sm cursor-pointer items-center rounded-control px-control-pad-sm text-small font-title " +
-              "transition-[background-color,color] duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent] " +
+              "matter-target relative inline-flex h-control-sm cursor-pointer items-center rounded-control px-control-pad-sm text-small font-title " +
+              "transition-[background-color,color] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
               (on
                 ? "bg-surface-3 text-fg"
                 : "text-fg-subtle hover:text-fg hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " + PRESS_FILL + " pointer-coarse:active:text-fg")
             }
           >
-            <span className="litt-trim">{f.label}</span>
+            <span className="matter-trim">{f.label}</span>
           </button>
         );
       })}

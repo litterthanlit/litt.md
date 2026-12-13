@@ -87,7 +87,7 @@ const cut = cutBase + " bg-cut shadow-[inset_0_0_0_1px_var(--line-control),var(-
 /* Hover and press, as a wash over the cut. It is not tied to the input's own :hover, because the row is the target. */
 const wash =
   "pointer-events-none relative z-1 col-start-1 row-start-1 size-5 self-start bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] opacity-0 " +
-  "transition-[opacity,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[opacity,background-color] duration-(--dur-instant) ease-matter " +
   "group-hover/choice:opacity-100 group-active/choice:bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] group-active/choice:opacity-100 " +
   "peer-disabled:hidden";
 
@@ -105,14 +105,14 @@ const block =
   "pointer-events-none relative z-1 col-start-1 row-start-1 grid size-5 place-items-center self-start rounded-control " +
   "bg-fg text-canvas opacity-0 shadow-[inset_0_1px_0_color-mix(in_oklab,white_20%,transparent)] " +
   "peer-aria-invalid:shadow-[inset_0_0_0_1px_var(--danger),inset_0_1px_0_color-mix(in_oklab,white_20%,transparent)] " +
-  "transition-[opacity,transform] duration-(--dur-instant) ease-litt " +
+  "transition-[opacity,transform] duration-(--dur-instant) ease-matter " +
   "group-active/choice:translate-y-(--press-depth) " +
   "peer-disabled:bg-surface-3 peer-disabled:text-fg-disabled peer-disabled:shadow-none forced-colors:border";
 
 /* A chosen radio's bead: a round raised block in the cut, with the block's cast (--block-lift), 12px in a 20px circle. */
 const bead =
   "pointer-events-none relative z-1 col-start-1 row-start-1 m-1 size-3 self-start rounded-pill bg-fg opacity-0 shadow-(--block-lift) " +
-  "transition-[opacity,transform] duration-(--dur-instant) ease-litt peer-checked:opacity-100 " +
+  "transition-[opacity,transform] duration-(--dur-instant) ease-matter peer-checked:opacity-100 " +
   "group-active/choice:translate-y-(--press-depth) group-active/choice:shadow-(--block-press) " +
   "peer-disabled:bg-fg-disabled peer-disabled:shadow-none forced-colors:bg-[CanvasText]";
 

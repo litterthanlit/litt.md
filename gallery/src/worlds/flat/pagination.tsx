@@ -15,8 +15,8 @@ import type { PaginationBodyProps } from "@/components/pagination";
 const TOUCH = "pointer-coarse:h-control-md";
 /* A pill: the one shape for what a hand touches. */
 const PILL =
-  "litt-target relative grid h-control-sm cursor-pointer select-none place-items-center rounded-pill text-small " +
-  "[-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-(--dur-instant) ease-litt " +
+  "matter-target relative grid h-control-sm cursor-pointer select-none place-items-center rounded-pill text-small " +
+  "[-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " + TOUCH;
 const END =
   PILL +
@@ -37,7 +37,7 @@ export function PaginationFlatBody({ label, className, range, current, count, it
         <ul className="flex items-center gap-1">
           <li>
             <button ref={previous.ref} type="button" disabled={previous.disabled} onClick={previous.onClick} className={END}>
-              <span className="litt-trim">Previous</span>
+              <span className="matter-trim">Previous</span>
             </button>
           </li>
           {count > 1 &&
@@ -55,14 +55,14 @@ export function PaginationFlatBody({ label, className, range, current, count, it
                     className={PAGE + " " + (n === current ? CURRENT : OTHER)}
                     onClick={() => onPage(n)}
                   >
-                    <span className="litt-trim">{n}</span>
+                    <span className="matter-trim">{n}</span>
                   </button>
                 </li>
               ),
             )}
           <li>
             <button ref={next.ref} type="button" disabled={next.disabled} onClick={next.onClick} className={END}>
-              <span className="litt-trim">Next</span>
+              <span className="matter-trim">Next</span>
             </button>
           </li>
         </ul>

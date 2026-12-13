@@ -1,21 +1,21 @@
 /**
- * Tune: one call that tunes a component live, checked against litt's rules. useTune(name, (t) => ({ … })) returns typed
+ * Tune: one call that tunes a component live, checked against Matter UI's rules. useTune(name, (t) => ({ … })) returns typed
  * values and builds an Inspector for them under the nearest TuneRoot.
  *
  * - The builder is the rule. t.radius is a corner (0, the control radius, the surface radius or the pill), t.space a
  *   step of the spacing scale and t.spring a spring on its tier; each adds a Fits or Change row to the Rules group.
  *   t.easing, t.toggle, t.choice and t.number carry no rule.
- * - Values come back ready to use. A corner or a space is a CSS length: the litt token's var() while it sits on one,
+ * - Values come back ready to use. A corner or a space is a CSS length: the matter token's var() while it sits on one,
  *   so the shipped component follows the theme, and a px length off them. A spring is a Motion transition that holds
  *   still under reduced motion, and an easing is [x1, y1, x2, y2] for Motion's ease.
  * - One panel per name. Every component that calls useTune with the same name reads the same values, and the first
  *   one mounted decides the fields. A control keeps only what differs from the code, so an edit to a default shows at
  *   once in every field you have not touched. Values last while the root is mounted; Save keeps a version across
  *   visits, under the name and the fields.
- * - Copy tokens writes custom properties named after the component and the key, holding litt's own tokens wherever a
+ * - Copy tokens writes custom properties named after the component and the key, holding Matter UI's own tokens wherever a
  *   value sits on one. Toggles, choices and plain numbers go in a Props comment, since they belong in the call.
  * - TuneRoot draws the panels: floating top right (on a phone across the bottom, folded), or in place after its
- *   children with inline. The floating column is drawn after hydration, above the page at z-50 and under litt's
+ *   children with inline. The floating column is drawn after hydration, above the page at z-50 and under Matter UI's
  *   toasts. It shows them in a development build only, unless enabled says otherwise. Hidden, it draws nothing and
  *   every useTune returns its defaults, but the code still ships wherever tune is imported: tune is scaffolding, and
  *   the copied tokens replace it.
@@ -62,17 +62,17 @@ type Named = {
   label?: string;
 };
 
-/** The builders useTune hands the schema function as t. Each is a control and the litt rule that checks it. */
+/** The builders useTune hands the schema function as t. Each is a control and the matter rule that checks it. */
 export type TuneKinds = {
-  /** A corner, checked against litt's corners. Start on one by name, or at px. You get a CSS length. */
+  /** A corner, checked against Matter UI's corners. Start on one by name, or at px. You get a CSS length. */
   radius(initial?: "square" | "control" | "surface" | "pill" | number, options?: Named): TuneField<string>;
   /** A space in px, such as padding or a gap, checked against the spacing scale (0 to max, 64 by default). You get a CSS length. */
   space(initial: number, options?: Named & { max?: number }): TuneField<string>;
-  /** A spring, starting on litt's spring for the tier and checked against its rules. You get a Motion transition. */
+  /** A spring, starting on Matter UI's spring for the tier and checked against its rules. You get a Motion transition. */
   spring(tier: SpringTier, options?: Named): TuneField<Transition>;
   /** A spring of your own, checked against the tier you name. You get a Motion transition. */
   spring(initial: Spring, options: Named & { tier: SpringTier }): TuneField<Transition>;
-  /** An easing, starting at litt's ease-out unless you give a curve. You get [x1, y1, x2, y2] for Motion's ease. */
+  /** An easing, starting at Matter UI's ease-out unless you give a curve. You get [x1, y1, x2, y2] for Motion's ease. */
   easing(initial?: "out" | CubicBezier, options?: Named): TuneField<CubicBezier>;
   /** On or off, as a Switch. */
   toggle(initial?: boolean, options?: Named & { description?: string }): TuneField<boolean>;
@@ -165,7 +165,7 @@ function makeKinds(locked: Locked, material: Material): TuneKinds {
             raw: r,
             read: () => css(r),
             rules: (label) => [cornerRule(r, label)],
-            copy: ({ token }) => ({ css: [`${token}: ${css(r)};${cornerRule(r, "").ok ? "" : " /* off litt's corners */"}`] }),
+            copy: ({ token }) => ({ css: [`${token}: ${css(r)};${cornerRule(r, "").ok ? "" : " /* off Matter UI's corners */"}`] }),
             control: (label, onChange) => (
               <Slider
                 label={label}
@@ -220,12 +220,12 @@ function makeKinds(locked: Locked, material: Material): TuneKinds {
 
     spring(initial: SpringTier | Spring, named?: Named & { tier?: SpringTier }) {
       const tier = typeof initial === "string" ? initial : (named?.tier ?? "expressive");
-      const litt = locked.dial[tier];
+      const matter = locked.dial[tier];
       const fit = (v: unknown): Spring | undefined =>
         isRecord(v) && finite(v.time) && finite(v.bounce)
           ? { time: +clamp(v.time, ...SPRING_TIME).toFixed(2), bounce: +clamp(v.bounce, ...SPRING_BOUNCE).toFixed(2) }
           : undefined;
-      const start = fit(typeof initial === "string" ? litt : initial) ?? litt;
+      const start = fit(typeof initial === "string" ? matter : initial) ?? matter;
       return field<Transition>(
         spec(
           "spring",
@@ -233,20 +233,20 @@ function makeKinds(locked: Locked, material: Material): TuneKinds {
           [tier, start],
           (raw) => {
             const s = fit(raw) ?? start;
-            const onTier = same(s, litt);
+            const onTier = same(s, matter);
             return {
               raw: s,
-              read: ({ reduced, still }) => (reduced ? still : { type: "spring", visualDuration: s.time, bounce: s.bounce }), // litt-allow: the spring being tuned is the caller's value
+              read: ({ reduced, still }) => (reduced ? still : { type: "spring", visualDuration: s.time, bounce: s.bounce }), // matter-allow: the spring being tuned is the caller's value
               rules: (label) => springRules(s, tier, material).map((r) => ({ ok: r.ok, text: `${label} ${r.text.charAt(0).toLowerCase()}${r.text.slice(1)}` })),
               copy: ({ token }) => {
                 if (onTier) return { css: [`${token}-duration: ${TIER_VARS[tier].duration};`, `${token}-ease: ${TIER_VARS[tier].easing};`] };
                 const out = toCss(s);
-                return { css: [`${token}: ${ms(s.time)} ${num(s.bounce)}; /* time and bounce, off litt's ${tier} spring */`, `${token}-duration: ${out.duration}ms;`, `${token}-ease: ${out.easing};`] };
+                return { css: [`${token}: ${ms(s.time)} ${num(s.bounce)}; /* time and bounce, off Matter UI's ${tier} spring */`, `${token}-duration: ${out.duration}ms;`, `${token}-ease: ${out.easing};`] };
               },
               summary: () => `${ms(s.time)}, ${num(s.bounce)}`,
               /* The fold's row says the field's label, so the editor inside is just the Spring. */
               control: (_, onChange) => (
-                <SpringEditor label="Spring" value={s} onValueChange={onChange} tier={tier} checks={false} defaultMark={litt} maxTime={SPRING_TIME[1]} maxBounce={SPRING_BOUNCE[1]} height={128} preview={false} />
+                <SpringEditor label="Spring" value={s} onValueChange={onChange} tier={tier} checks={false} defaultMark={matter} maxTime={SPRING_TIME[1]} maxBounce={SPRING_BOUNCE[1]} height={128} preview={false} />
               ),
             };
           },
@@ -418,7 +418,7 @@ function tokensOf(name: string, c: Compiled, value: TuneRaw): string {
     else props.push(out.prop);
   }
   return [
-    `/* ${name}, from litt tune. Paste into your CSS. */`,
+    `/* ${name}, from matter tune. Paste into your CSS. */`,
     ...(css.length ? [":root {", ...css, "}"] : []),
     ...(props.length ? [`/* Props: ${props.join(", ")}. */`] : []),
   ].join("\n");
@@ -619,7 +619,7 @@ function Panel({ store, name, startFolded, className }: { store: TuneStore; name
       value={value}
       onValueChange={(v) => store.replace(name, v)}
       defaultValue={c.defaults}
-      storageKey={`litt-tune:${name}:${hash(c.shape)}`}
+      storageKey={`matter-tune:${name}:${hash(c.shape)}`}
       checks={(v) => c.fields.flatMap((f) => f.spec.bind(v[f.key]).rules(f.label))}
       tokens={(v) => tokensOf(name, c, v)}
       defaultOpen={!startFolded}
@@ -650,7 +650,7 @@ function Panel({ store, name, startFolded, className }: { store: TuneStore; name
   );
 }
 
-/* Above the page and its sticky headers, under litt's toasts (z-60); a Select opened inside comes later in the body, so it paints above. */
+/* Above the page and its sticky headers, under Matter UI's toasts (z-60); a Select opened inside comes later in the body, so it paints above. */
 const FLOATING = "fixed top-4 right-4 z-50 w-80 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain";
 /* On a phone the column spans the gutters at the bottom, as toasts do, and every panel starts folded, so the component stays in view. */
 const FLOATING_COMPACT =

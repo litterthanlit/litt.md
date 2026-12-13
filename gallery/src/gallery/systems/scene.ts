@@ -1,5 +1,5 @@
 /**
- * A scene: one small piece of a product, built from the litt parts, that shows a system (a world) at work. A system's
+ * A scene: one small piece of a product, built from the Matter UI parts, that shows a system (a world) at work. A system's
  * page (world.tsx) runs its scenes one after another, each under its own title, and the Systems index shows one as the
  * system's card. Each world's scenes live in their own file (press.tsx, flat.tsx, device.tsx) and are about what that
  * world is for (look.ts, audience), so the three pages read as three products, not one product in three coats.

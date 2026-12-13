@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * litt.md: check
+ * Matter UI: check
  *
  * Run after any change to tokens or docs:
- *   node skills/litt-md/scripts/check.mjs
+ *   node skills/matter-ui/scripts/check.mjs
  *
  * 1. Links:     every path the skill's docs reference exists.
  * 2. Drift:     every hex value in the rule and spec Markdown exists in tokens.css.
@@ -24,7 +24,7 @@
  * 7. Radius:    corners are 0, --radius-control (4), --radius-surface (control + 4) or pill, and a block set
  *               2px into a control takes the control radius less 2px. R9's one exception for parts: Device's em
  *               radii (--radius-plate 1.25em, --radius-well 1.05em, --radius-key 0.7em, --radius-chip 0.4em) are
- *               declared in Device's block alone, at exactly those values; elsewhere only as an alias of litt's
+ *               declared in Device's block alone, at exactly those values; elsewhere only as an alias of Matter UI's
  *               scale (var(--radius-control) or var(--radius-surface), every other world's default) and in tailwind.css's map.
  * 8. Shadows:   the depth ladder (R3). Flat and floating things have no offset: an outer shadow is a zero-offset
  *               glow or ring, and an inset is the top highlight or a hairline. The press tokens (material.md, 6)
@@ -42,7 +42,7 @@
  * 11. Flat:    data-material="flat" (proposals/flat.md). Every --flat-* neutral is its stone twin at chroma 0 and the
  *               same OKLCH lightness, in both themes; the flat block maps every neutral onto its mirror and comes
  *               after monochrome; nothing in it casts, blurs, sinks or is "none"; it restates the focus ring and the
- *               data tints. Check 5 runs every pair again under Flat. The ink card (.litt-ink, v1.17) casts nothing, and
+ *               data tints. Check 5 runs every pair again under Flat. The ink card (.matter-ink, v1.17) casts nothing, and
  *               its words reach 4.5:1 and its first data hue's mark and dot 3:1 on its face, in both themes. Flat's ramp
  *               (--flat-data-seq-1 to 4, v1.18; a sunset since v1.20) steps away from the ground, and steps two to four reach 3:1 on it and
  *               on paper. Check 5 runs slots six to eight (sky, bubblegum, sun) in every theme, as Flat's own hues
@@ -65,7 +65,7 @@
  * 13. Worlds:  each world's own accent and face (proposals/worlds.md, decision 14). With no attribute Press is Blue 4 in
  *               Helvetica Neue, Flat the ink in Geist and Device orange in Geist Mono: Press's face is on every theme
  *               root, the flat block restates monochrome's, and each face reads --font-choice first, so a chosen face
- *               wins, and nothing in litt declares it. data-accent="blue" asks for Blue 4 anywhere: its block, and
+ *               wins, and nothing in matter declares it. data-accent="blue" asks for Blue 4 anywhere: its block, and
  *               Blue 4 and pink restated after Flat as after Device, match their own blocks. An element that sets a
  *               theme or a material sets the family again (tailwind.css). Check 5 runs every Flat pair with the ink as
  *               the accent, and every Blue 4 pair in every world. Device's fill is one orange (v1.13): the light body's
@@ -125,7 +125,7 @@ const listDocs = (dir) => {
   return fs.existsSync(full) ? fs.readdirSync(full).filter((f) => f.endsWith(".md")).map((f) => `${dir}/${f}`) : [];
 };
 const ruleDocs = [
-  ...["SKILL.md", "taste/profile.md", "taste/litt-principles.md"].filter((f) => fs.existsSync(path.join(skillDir, f))),
+  ...["SKILL.md", "taste/profile.md", "taste/matter-principles.md"].filter((f) => fs.existsSync(path.join(skillDir, f))),
   ...listDocs("workflows"),
   ...listDocs("system"),
 ];
@@ -533,7 +533,7 @@ for (const f of assetFiles) {
         const at = text.search(deviceBlockRe);
         const end = at < 0 ? -1 : text.indexOf("\n}", at);
         const inside = at >= 0 && m.index > at && m.index < end;
-        /* Outside Device's block, only as an alias of litt's own scale (the default every other world gets). */
+        /* Outside Device's block, only as an alias of Matter UI's own scale (the default every other world gets). */
         if (!inside) { if (!/^var\(--radius-(?:control|surface)\)$/.test(m[2].trim())) radiusFails.push(`${f}: defines ${m[1]} as ${m[2].trim()} outside Device's block (R9's em radii are Device's alone; elsewhere it is var(--radius-control) or var(--radius-surface))`); continue; }
         if (m[2].trim() !== `${DEVICE_RADII_EM[m[1]]}em`) radiusFails.push(`${f}: ${m[1]} is ${m[2].trim()}, R9 gives Device ${DEVICE_RADII_EM[m[1]]}em`);
         continue;
@@ -816,10 +816,10 @@ else {
         if (r < 3) flatFails.push(`${theme}: --flat-data-seq-${i} on ${bg} is ${r.toFixed(2)}:1, needs 3:1 (a gauge's lit tick)`);
       }
   }
-  /* The ink card (v1.17, call 4): .litt-ink under Flat maps its face, words and data onto Flat's own tokens, casts
+  /* The ink card (v1.17, call 4): .matter-ink under Flat maps its face, words and data onto Flat's own tokens, casts
      nothing, and in each theme its words reach 4.5:1 and its data hue's mark and dot 3:1 on its face. */
-  const inkRule = /\[data-material="flat"\] \.litt-ink,\s*\.litt-ink\[data-material="flat"\]\s*\{([^}]*)\}/.exec(css);
-  if (!inkRule) flatFails.push('tokens.css has no [data-material="flat"] .litt-ink rule (the ink card)');
+  const inkRule = /\[data-material="flat"\] \.matter-ink,\s*\.matter-ink\[data-material="flat"\]\s*\{([^}]*)\}/.exec(css);
+  if (!inkRule) flatFails.push('tokens.css has no [data-material="flat"] .matter-ink rule (the ink card)');
   else {
     const ink = decls(inkRule[1]);
     const inkShadow = (/(?<![\w-])box-shadow\s*:\s*([^;]+);/.exec(inkRule[1]) || [])[1]?.trim();
@@ -887,8 +887,8 @@ for (const [theme, map] of [["light", light], ["dark", dark]]) {
 }
 // The screens: panels and overlays on a Device map every screen token, theme-native in light and dark.
 {
-  const re = /\[data-material="device"\] :is\(\.litt-raised, \.litt-glass\) \{/;
-  if (css.search(re) < 0) devFails.push('tokens.css has no [data-material="device"] :is(.litt-raised, .litt-glass) block, the screens');
+  const re = /\[data-material="device"\] :is\(\.matter-raised, \.matter-glass\) \{/;
+  if (css.search(re) < 0) devFails.push('tokens.css has no [data-material="device"] :is(.matter-raised, .matter-glass) block, the screens');
   else {
     const scr = decls(block(re));
     const names = [...light.keys()].filter((k) => k.startsWith("--device-screen-"));
@@ -1006,7 +1006,7 @@ console.log("Worlds (each world's own accent and face)");
   }
   const fontSans = [...strip(css).matchAll(/--font-sans\s*:/g)].length;
   if (fontSans !== 6) worldFails.push(`tokens.css declares --font-sans ${fontSans} times; only Press's theme roots, Flat, Device, Plain, Rack and Heat set a face`);
-  if (/--font-choice\s*:/.test(strip(css))) worldFails.push("tokens.css declares --font-choice; it is the project's or the reader's, so litt never sets it");
+  if (/--font-choice\s*:/.test(strip(css))) worldFails.push("tokens.css declares --font-choice; it is the project's or the reader's, so matter never sets it");
   const mono = blockOf(':root[data-accent="mono"], [data-accent="mono"]'), flat = blockOf(':root[data-material="flat"], [data-material="flat"]');
   for (const [k, v] of mono) if (k !== "--focus-ring" && flat.get(k) !== v) worldFails.push(`flat: ${k} is ${flat.get(k) ?? "unset"}, not ${v} as monochrome's block (Flat's own accent is the ink)`);
   const flatAt = css.search(/:root\[data-material="flat"\],\s*\[data-material="flat"\]\s*\{/);

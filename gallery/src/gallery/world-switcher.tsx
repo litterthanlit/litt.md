@@ -189,27 +189,27 @@ function WorldSpecimenThumb({ world, dark }: { world: MaterialInfo; dark: boolea
 }
 
 const CARD_BASE =
-  "litt-target relative group grid min-w-0 content-start gap-2 rounded-surface p-1.5 text-left select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ";
+  "matter-target relative group grid min-w-0 content-start gap-2 rounded-surface p-1.5 text-left select-none [-webkit-tap-highlight-color:transparent] " +
+  "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ";
 const CARD_IDLE = "hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]";
 const CARD_CURRENT =
   "bg-surface-2 outline-1 -outline-offset-1 outline-line-strong in-[[data-material=flat]]:bg-surface-3 in-[[data-material=flat]]:outline-0 forced-colors:border";
 
 const WORLD_PAGE_BASE =
-  "litt-target relative inline-flex h-control-sm items-center rounded-control px-2.5 text-caption font-title select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md ";
+  "matter-target relative inline-flex h-control-sm items-center rounded-control px-2.5 text-caption font-title select-none [-webkit-tap-highlight-color:transparent] " +
+  "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md ";
 const WORLD_PAGE_IDLE = "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg";
 const WORLD_PAGE_CURRENT = "bg-surface-2 text-fg in-[[data-material=flat]]:bg-surface-3 forced-colors:border";
 
 const SPACE_ROW_BASE =
-  "litt-target relative flex min-h-9 min-w-0 items-center gap-2 rounded-control px-2.5 text-small select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11 ";
+  "matter-target relative flex min-h-9 min-w-0 items-center gap-2 rounded-control px-2.5 text-small select-none [-webkit-tap-highlight-color:transparent] " +
+  "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11 ";
 const SPACE_ROW_IDLE = "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg";
 const SPACE_ROW_CURRENT = "bg-surface-2 font-title text-fg in-[[data-material=flat]]:bg-surface-3 forced-colors:border";
 
 const FOOT_LINK =
-  "litt-target relative inline-flex h-control-sm items-center rounded-control px-2 text-caption font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-litt hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg " +
+  "matter-target relative inline-flex h-control-sm items-center rounded-control px-2 text-caption font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
+  "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
 
 /** Shared content rendered inside both the desktop anchored popover and the phone bottom sheet. */
@@ -319,7 +319,7 @@ function SwitcherBody({
   );
 }
 
-const FLOATING = ".litt-glass, [data-popover-surface]";
+const FLOATING = ".matter-glass, [data-popover-surface]";
 const FLAT_PANEL =
   "in-[[data-material=flat]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat]]:[--glass-border:transparent] " +
   "in-[[data-material=flat]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat]]:[--glass-blur:0px]";
@@ -331,7 +331,7 @@ const NUDGE: Record<"top" | "right" | "bottom" | "left", { x?: number; y?: numbe
   left: { x: 1 },
 };
 
-/** Desktop anchored visual popover surface matching litt Popover's glass, solid-over-glass, and responsive motion rules. */
+/** Desktop anchored visual popover surface matching matter Popover's glass, solid-over-glass, and responsive motion rules. */
 function DesktopPanel({
   align,
   current,
@@ -392,7 +392,7 @@ function DesktopPanel({
         {...motionProps}
         style={{ transformOrigin: "var(--radix-popover-content-transform-origin)" }}
         className={
-          "litt-glass z-50 w-[min(42rem,calc(100vw-1.5rem))] max-h-[min(var(--radix-popover-content-available-height),46rem)] overflow-y-auto overscroll-contain rounded-surface p-3.5 text-fg outline-none [--glass-shadow:var(--shadow-modal)] " +
+          "matter-glass z-50 w-[min(42rem,calc(100vw-1.5rem))] max-h-[min(var(--radix-popover-content-available-height),46rem)] overflow-y-auto overscroll-contain rounded-surface p-3.5 text-fg outline-none [--glass-shadow:var(--shadow-modal)] " +
           "in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-none in-[[data-material=plain]]:outline-1 in-[[data-material=plain]]:-outline-offset-1 in-[[data-material=plain]]:outline-line-control " +
           "in-[[data-material=heat]]:rounded-none " +
           (overFloating ? "[--glass-bg:var(--surface-2)] " : "") +
@@ -406,14 +406,14 @@ function DesktopPanel({
 }
 
 const NAV_BTN_BASE =
-  "litt-target relative inline-flex h-control-sm cursor-pointer items-center gap-1 rounded-control px-2 text-small font-title select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md ";
+  "matter-target relative inline-flex h-control-sm cursor-pointer items-center gap-1 rounded-control px-2 text-small font-title select-none [-webkit-tap-highlight-color:transparent] " +
+  "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md ";
 const NAV_BTN_IDLE = "text-fg-muted hover:text-fg";
 const NAV_BTN_ACTIVE = "text-fg";
 
 const COMPACT_BTN =
-  "litt-target relative inline-flex h-8 cursor-pointer items-center gap-1 rounded-control px-2 text-caption font-title text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1 rounded-control px-2 text-caption font-title text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] " +
+  "transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 const BACKDROP_SCRIM = "fixed inset-0 z-40 bg-[color-mix(in_oklab,var(--canvas)_55%,transparent)] backdrop-blur-md";
 
@@ -456,7 +456,7 @@ export function WorldSwitcher({
         size={12}
         aria-hidden="true"
         className={
-          "text-fg-subtle transition-transform duration-(--dur-instant) ease-litt " + (open ? "rotate-180" : "rotate-0")
+          "text-fg-subtle transition-transform duration-(--dur-instant) ease-matter " + (open ? "rotate-180" : "rotate-0")
         }
       />
     </button>

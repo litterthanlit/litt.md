@@ -1,5 +1,5 @@
 /**
- * Chart, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): a sharp square telemetry plot on a black
+ * Chart, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a sharp square telemetry plot on a black
  * slab (bleached sepia paper by day), framed by corner brackets with dashed telemetry gridlines and an amber crosshair
  * tracking the active reading.
  *
@@ -22,7 +22,7 @@ const LABEL_GAP = 6;
 const MAX_COL = 14;
 const PART_GAP = 2;
 const EDGE = "stroke-[color-mix(in_oklab,var(--fg)_55%,transparent)]";
-const COLOUR = "transition-colors duration-(--dur-instant) ease-litt";
+const COLOUR = "transition-colors duration-(--dur-instant) ease-matter";
 
 const round = (n: number) => Math.round(n * 100) / 100;
 const crisp = (y: number) => Math.round(y) + 0.5;

@@ -1,5 +1,5 @@
 /**
- * The landing page (litt.design/systems/, /): "Every [part] has a world view." on a screen of its own, then nine parts
+ * The landing page (matterui.dev/systems/, /): "Every [part] has a world view." on a screen of its own, then nine parts
  * in motion cut from world to world (MotionGrid), then the six world cover cards. Flat's studies wall lives on /flat, not here.
  *
  * - The slot in the headline holds a real part from a real world and rotates through LINEUP over and over. It holds
@@ -57,14 +57,14 @@ const worldOf = (id: Material) => MATERIALS.find((m) => m.id === id)!;
 const STEP_MS = 2400;
 
 const WORLD_TAB =
-  "litt-target relative inline-flex items-center rounded-control text-small font-title select-none cursor-pointer " +
-  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-litt " +
+  "matter-target relative inline-flex items-center rounded-control text-small font-title select-none cursor-pointer " +
+  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /* The hero's foot: its words take the foot's colour, faint at rest. */
 const FOOT_LINK =
-  "litt-target relative inline-flex items-center rounded-control font-title select-none [-webkit-tap-highlight-color:transparent] " +
-  "underline decoration-transparent underline-offset-4 transition-colors duration-(--dur-instant) ease-litt hover:text-fg hover:decoration-line " +
+  "matter-target relative inline-flex items-center rounded-control font-title select-none [-webkit-tap-highlight-color:transparent] " +
+  "underline decoration-transparent underline-offset-4 transition-colors duration-(--dur-instant) ease-matter hover:text-fg hover:decoration-line " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** A system's cover scene in its own world, its top on the stage. It is a picture of the system here: inert, hidden from a screen reader, which hears the card's name and line. */
@@ -110,7 +110,7 @@ function Card({ world }: { world: MaterialInfo }) {
           "after:absolute after:inset-0 after:rounded-surface focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-focus"
         }
       >
-        <span className="text-small font-title text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--dur-instant) ease-litt group-hover:decoration-line">
+        <span className="text-small font-title text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--dur-instant) ease-matter group-hover:decoration-line">
           {world.name}
         </span>
         <span className="text-small text-fg-muted">{world.line}</span>
@@ -191,7 +191,7 @@ function Hero() {
       </h1>
 
       {/* The foot: faint by colour (R12: --fg-subtle, never opacity), and full again under a hand or focus. */}
-      <div className="grid gap-3 text-small text-fg-subtle transition-colors duration-(--dur-instant) ease-litt focus-within:text-fg-muted hover:text-fg-muted">
+      <div className="grid gap-3 text-small text-fg-subtle transition-colors duration-(--dur-instant) ease-matter focus-within:text-fg-muted hover:text-fg-muted">
         {/* Every caption sits in one stacked cell, as tall as the longest, so the controls under it never move. */}
         <div className="grid max-w-[60ch]" aria-live={paused || reduced ? "polite" : "off"}>
           {LINEUP.map((item, i) => (

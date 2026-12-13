@@ -19,7 +19,7 @@ import { ArrowUpIcon, FileIcon, PaperclipIcon, StopIcon, XIcon } from "@/compone
 
 const BOX =
   "group/box relative flex flex-col overflow-hidden rounded-surface bg-field font-field font-normal text-field-ink " +
-  "shadow-none transition-[box-shadow] duration-(--dur-instant) ease-litt " +
+  "shadow-none transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[textarea:focus-visible]:shadow-(--focus-ring) data-[dragging]:shadow-(--focus-ring) " +
   "data-[disabled]:bg-surface-2 data-[disabled]:shadow-none " +
   "forced-colors:border forced-colors:has-[textarea:focus-visible]:outline-2 forced-colors:has-[textarea:focus-visible]:outline-solid forced-colors:has-[textarea:focus-visible]:outline-offset-2";
@@ -32,7 +32,7 @@ const AREA =
 
 const DROP =
   "pointer-events-none absolute inset-0 bg-field font-field pl-[calc(var(--control-pad-md)+4px)] pr-1 py-1 text-body text-field-ink-subtle " +
-  "pointer-coarse:py-2.5 pointer-coarse:text-(length:--control-text-lg) opacity-0 transition-opacity duration-(--dur-instant) ease-litt " +
+  "pointer-coarse:py-2.5 pointer-coarse:text-(length:--control-text-lg) opacity-0 transition-opacity duration-(--dur-instant) ease-matter " +
   "group-data-[dragging]/box:opacity-100";
 
 /** Flat, the composer: a grey pill, the text and the ink Send in one line, grey words for the tools under it. */
@@ -91,7 +91,7 @@ export function ComposerFlatBody({ className, disabled, dragging, big, suggestio
               <span
                 id={count.id}
                 className={
-                  "shrink-0 px-2 text-caption font-normal tabular-nums transition-colors duration-(--dur-instant) ease-litt " +
+                  "shrink-0 px-2 text-caption font-normal tabular-nums transition-colors duration-(--dur-instant) ease-matter " +
                   (count.full ? "text-danger" : "text-field-ink-subtle")
                 }
               >
@@ -116,7 +116,7 @@ export function ComposerFlatBody({ className, disabled, dragging, big, suggestio
 
 const REMOVE =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle " +
-  "transition-[color] duration-(--dur-instant) ease-litt hover:text-fg " +
+  "transition-[color] duration-(--dur-instant) ease-matter hover:text-fg " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
   "pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5";
 

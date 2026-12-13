@@ -32,7 +32,7 @@ export function useTypes() {
   void v.margin;
   useTune("Type test spring", (t) => ({
     // @ts-expect-error a spring of your own names the tier it is checked against
-    own: t.spring({ time: 0.3, bounce: 0.1 }), // litt-allow: a type test, never run
+    own: t.spring({ time: 0.3, bounce: 0.1 }), // matter-allow: a type test, never run
   }));
   useTune("Type test choice", (t) => ({
     // @ts-expect-error the start of a choice is one of its options

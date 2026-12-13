@@ -71,7 +71,7 @@ const SOURCE: Record<string, string[]> = {
 function SplitDemo() {
   const [file, setFile] = useState("app/layout.tsx");
   return (
-    <div className="litt-raised h-80 w-full overflow-hidden rounded-surface">
+    <div className="matter-raised h-80 w-full overflow-hidden rounded-surface">
       <ResizablePanelGroup direction="horizontal" className="h-full">
         <ResizablePanel defaultSize={32} minSize={20} maxSize={50} className="p-2">
           <Tree label="Files" items={FILES} on="surface-1" defaultExpanded={["app"]} selected={file} onSelect={(id, node) => !node.children && setFile(id)} />
@@ -97,8 +97,8 @@ function Pane({ title, children }: { title: string; children: string }) {
 
 function ThreeDemo() {
   return (
-    <div className="litt-raised h-80 w-full overflow-hidden rounded-surface">
-      <ResizablePanelGroup direction="horizontal" autoSaveId="litt-gallery-three" className="h-full">
+    <div className="matter-raised h-80 w-full overflow-hidden rounded-surface">
+      <ResizablePanelGroup direction="horizontal" autoSaveId="matter-gallery-three" className="h-full">
         <ResizablePanel defaultSize={20} minSize={15} maxSize={30}>
           <Pane title="Inboxes">Studio, Billing, Clients.</Pane>
         </ResizablePanel>
@@ -148,7 +148,7 @@ const METADATA: Record<string, string[]> = {
 function CardFilesDemo() {
   const [file, setFile] = useState("scene-12/take_04.wav");
   return (
-    <div className="litt-raised h-80 w-full overflow-hidden rounded-surface">
+    <div className="matter-raised h-80 w-full overflow-hidden rounded-surface">
       <ResizablePanelGroup direction="horizontal" className="h-full">
         <ResizablePanel defaultSize={32} minSize={20} maxSize={50} className="p-2">
           <Tree label="Card A" items={CARD_FILES} on="surface-1" defaultExpanded={["scene-12"]} selected={file} onSelect={(id, node) => !node.children && setFile(id)} />
@@ -165,8 +165,8 @@ function CardFilesDemo() {
 
 function LibraryPanesDemo() {
   return (
-    <div className="litt-raised h-80 w-full overflow-hidden rounded-surface">
-      <ResizablePanelGroup direction="horizontal" autoSaveId="litt-gallery-three-device" className="h-full">
+    <div className="matter-raised h-80 w-full overflow-hidden rounded-surface">
+      <ResizablePanelGroup direction="horizontal" autoSaveId="matter-gallery-three-device" className="h-full">
         <ResizablePanel defaultSize={20} minSize={15} maxSize={30}>
           <Pane title="Cards">Card A, Card B, Card C.</Pane>
         </ResizablePanel>
@@ -209,7 +209,7 @@ const SITE_TEXT: Record<string, string[]> = {
 function PostSplitDemo() {
   const [page, setPage] = useState("posts/open-water");
   return (
-    <div className="litt-raised h-80 w-full overflow-hidden rounded-surface">
+    <div className="matter-raised h-80 w-full overflow-hidden rounded-surface">
       <ResizablePanelGroup direction="horizontal" className="h-full">
         <ResizablePanel defaultSize={32} minSize={20} maxSize={50} className="p-2">
           <Tree label="Your site" items={SITE_FILES} on="surface-1" defaultExpanded={["posts"]} selected={page} onSelect={(id, node) => !node.children && setPage(id)} />

@@ -120,7 +120,7 @@ export function checkSoundLimitsParity(soundTsSrc, checkMjsSrc) {
   const sMatch = /SOUND_LIMITS\s*=\s*\{\s*level:\s*(-?[\d.]+)\s*,\s*length:\s*([\d.]+)\s*\}/.exec(soundTsSrc);
   const cMatch = /SOUND_LEVEL_MAX\s*=\s*(-?[\d.]+)\s*,\s*SOUND_LENGTH_MAX\s*=\s*([\d.]+)/.exec(checkMjsSrc);
   if (!sMatch) return ["gallery/src/motion/sound.ts is missing SOUND_LIMITS"];
-  if (!cMatch) return ["skills/litt-md/scripts/check.mjs is missing SOUND_LEVEL_MAX / SOUND_LENGTH_MAX"];
+  if (!cMatch) return ["skills/matter-ui/scripts/check.mjs is missing SOUND_LEVEL_MAX / SOUND_LENGTH_MAX"];
   if (Number(sMatch[1]) !== Number(cMatch[1]) || Number(sMatch[2]) !== Number(cMatch[2])) {
     fails.push(`SOUND_LIMITS (${sMatch[1]}, ${sMatch[2]}) drifted from check.mjs (${cMatch[1]}, ${cMatch[2]})`);
   }
@@ -225,10 +225,10 @@ export function checkSetsIntegrity(takesTsSrc, parsedPages) {
 export function checkPlainNoBoxChrome(plainFiles) {
   const fails = [];
   const boxRe = /(?<![:\w-])border(?![-\w])/;
-  const surfaceRe = /(?<![:\w-])(bg-surface-[123]|shadow-(?:float|modal|glow|tooltip)|backdrop-blur|litt-(?:raised|glass|paper))(?![-\w])/;
+  const surfaceRe = /(?<![:\w-])(bg-surface-[123]|shadow-(?:float|modal|glow|tooltip)|backdrop-blur|matter-(?:raised|glass|paper))(?![-\w])/;
   for (const { file, src } of plainFiles) {
     src.split("\n").forEach((line, i) => {
-      if (/^\s*(?:\/\*|\*|\/\/)/.test(line) || line.includes("litt-allow")) return;
+      if (/^\s*(?:\/\*|\*|\/\/)/.test(line) || line.includes("matter-allow")) return;
       if (boxRe.test(line)) fails.push(`${file}:${i + 1}: Plain uses standalone 4-sided "border" box; use directional rules (border-t / border-y)`);
       const m = surfaceRe.exec(line);
       if (m) fails.push(`${file}:${i + 1}: Plain uses "${m[1]}"; Plain has no elevated or blurred surface chrome`);
@@ -240,7 +240,7 @@ export function checkPlainNoBoxChrome(plainFiles) {
 export function checkClassNameConcatSafety(files) {
   const fails = [];
   for (const { file, src } of files) {
-    const codeLines = src.split("\n").filter((l) => !/^\s*(?:\/\*|\*|\/\/)/.test(l) && !l.includes("litt-allow"));
+    const codeLines = src.split("\n").filter((l) => !/^\s*(?:\/\*|\*|\/\/)/.test(l) && !l.includes("matter-allow"));
     const code = codeLines.join("\n");
     const hasOptional = /\bclassName\?\s*:\s*string/.test(code);
     const hasRawConcat = /(?:\+\s*className\b|\$\{\s*className\s*\})/.test(code);
@@ -263,7 +263,7 @@ export function checkDeviceAccentDiscipline(deviceFiles) {
   const accentRe = /\b(?:text-accent|fill-accent|stroke-accent|border-accent)\b|bg-\[var\(--accent\)\]|background(?:Color)?\s*:\s*["']var\(--accent\)["']/;
   for (const { file, src } of deviceFiles) {
     src.split("\n").forEach((line, i) => {
-      if (/^\s*(?:\/\*|\*|\/\/)/.test(line) || line.includes("litt-allow")) return;
+      if (/^\s*(?:\/\*|\*|\/\/)/.test(line) || line.includes("matter-allow")) return;
       if (accentRe.test(line)) {
         fails.push(`${file}:${i + 1}: Device restricts orange --accent strictly to indicator lamps (data-part="light")`);
       }
@@ -401,7 +401,7 @@ function readRealInputs() {
     viteConfigSrc: read(path.join(galleryRoot, "vite.config.ts")),
     runtimeFiles,
     soundTsSrc: read(path.join(galleryRoot, "src/motion/sound.ts")),
-    checkMjsSrc: read(path.join(repoRoot, "skills/litt-md/scripts/check.mjs")),
+    checkMjsSrc: read(path.join(repoRoot, "skills/matter-ui/scripts/check.mjs")),
     worldSiteSrc,
     routesMjsSrc,
     reservedIds,

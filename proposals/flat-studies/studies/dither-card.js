@@ -75,7 +75,7 @@ void main() {
   const PROJECTS = [
     { title: "Wavr", line: "Shader code in, motion graphics out.", year: "2026", pattern: "butterfly" },
     { title: "Carson", line: "Learn a layout by wrecking one.", year: "2026", pattern: "jellyfish" },
-    { title: "litt.works", line: "Prints and long-form pieces.", year: "2024–26", pattern: "bloom" },
+    { title: "matter.works", line: "Prints and long-form pieces.", year: "2024–26", pattern: "bloom" },
   ];
   const FIRST = 350, STEP = 1400, PIXEL = 2, LIFT = 8;
 
@@ -162,7 +162,7 @@ ${S} .dc-say small { font-size: 0.8em; font-weight: 400; letter-spacing: 0; colo
       host.innerHTML = `
 <div class="dc">
   <ul class="dc-row" aria-label="Projects">
-    ${PROJECTS.map((p, i) => `<li><a class="dc-card" href="https://litt.design" target="_blank" rel="noreferrer" draggable="false" aria-describedby="${id}-${i}">
+    ${PROJECTS.map((p, i) => `<li><a class="dc-card" href="https://matterui.dev" target="_blank" rel="noreferrer" draggable="false" aria-describedby="${id}-${i}">
       <span class="dc-press"><span class="dc-art" aria-hidden="true"></span><span class="dc-name">${p.title}</span></span>
       <span id="${id}-${i}" hidden>${p.line} ${p.year}.</span><span class="sr-only">(opens in a new tab)</span></a></li>`).join("")}
   </ul>

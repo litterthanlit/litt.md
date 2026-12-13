@@ -1,5 +1,5 @@
 /**
- * WorkingLoader, a Flat part (skills/litt-md/taste/litt-principles.md, Flat; proposals/flat-studies, Agent loaders):
+ * WorkingLoader, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat; proposals/flat-studies, Agent loaders):
  * how an assistant says it is working, large, with what it is doing in words and how long it has been at it. Four
  * styles, none of them a dot (v1.22):
  *

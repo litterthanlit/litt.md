@@ -1,8 +1,8 @@
 /**
- * AgentUsage, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): an agent's quota, token usage and category
+ * AgentUsage, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): an agent's quota, token usage and category
  * breakdown on one white paper.
  *
- * - Ground, then paper, then part: one white paper (.litt-paper, rounded-surface, no outline and nothing cast).
+ * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
  * - One standing figure: percentage used rolling cleanly via RollingNumber, paired with a quiet reset line.
  * - One crisp 10px pill bar (inset(... round 999px) like VuMeter and Poll, so caps stay true semicircles at every share)
  *   in full Flat ink (turning danger only when at or above 90%).
@@ -93,7 +93,7 @@ export function AgentUsage({
         aria-labelledby={titleId}
         data-part="paper"
         className={
-          "litt-paper grid grid-cols-1 rounded-surface bg-surface-1 text-fg forced-colors:border " +
+          "matter-paper grid grid-cols-1 rounded-surface bg-surface-1 text-fg forced-colors:border " +
           (compact ? "gap-3 p-4 @sm:p-5" : "gap-4 p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4")
         }
       >
@@ -144,7 +144,7 @@ export function AgentUsage({
               initial={reduced ? false : { clipPath: "inset(0 100% 0 0 round 999px)" }}
               animate={{ clipPath: `inset(0 ${((1 - barFrac) * 100).toFixed(2)}% 0 0 round 999px)` }}
               transition={spring}
-              className={"block size-full transition-colors duration-(--dur-instant) ease-litt " + (nearLimit ? "bg-danger" : "bg-fg")}
+              className={"block size-full transition-colors duration-(--dur-instant) ease-matter " + (nearLimit ? "bg-danger" : "bg-fg")}
             />
           </div>
 

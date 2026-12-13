@@ -54,9 +54,9 @@ export const DEFAULT_CHECKPOINTS: SessionCheckpoint[] = [
 const TICKS = 36;
 
 const MICRO_KEY =
-  "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key " +
+  "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key " +
   "bg-block text-caption font-title text-fg shadow-(--key-lift) select-none pointer-coarse:h-11 pointer-coarse:min-w-11 " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
   "hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-none " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
@@ -198,7 +198,7 @@ export function CheckpointRail({
             className="pointer-events-none absolute inset-y-1 right-0 left-0"
             style={{
               transform: `translateX(${(selPct * 100).toFixed(3)}%)`,
-              transition: reduced ? "none" : "transform var(--dur-instant) var(--ease-litt)",
+              transition: reduced ? "none" : "transform var(--dur-instant) var(--ease-matter)",
             }}
           >
             <span className="absolute inset-y-0 left-0 w-[1.5px] -translate-x-1/2 bg-select forced-colors:bg-[Highlight]" />
@@ -210,7 +210,7 @@ export function CheckpointRail({
           className="pointer-events-none absolute inset-y-0 right-0 left-0"
           style={{
             transform: `translateX(${(headPct * 100).toFixed(3)}%)`,
-            transition: reduced ? "none" : "transform var(--dur-instant) var(--ease-litt)",
+            transition: reduced ? "none" : "transform var(--dur-instant) var(--ease-matter)",
           }}
         >
           <span className="absolute inset-y-0 left-0 w-[1.5px] -translate-x-1/2 bg-signal forced-colors:bg-[Highlight]">
@@ -241,7 +241,7 @@ export function CheckpointRail({
               onClick={() => selectIdx(idx)}
               className={
                 "flex min-h-9 min-w-0 cursor-pointer items-center justify-between gap-3 rounded-control in-[[data-material=device]]:rounded-key px-2.5 py-1.5 select-none pointer-coarse:min-h-11 " +
-                "transition-colors duration-(--dur-instant) ease-litt " +
+                "transition-colors duration-(--dur-instant) ease-matter " +
                 (isSel
                   ? "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
                   : "text-fg hover:bg-surface-2")
@@ -315,8 +315,8 @@ export function CheckpointRail({
             disabled={isAtHead}
             onClick={restoreSelected}
             className={
-              "litt-target relative inline-flex h-7 cursor-pointer items-center rounded-control in-[[data-material=device]]:rounded-key px-3 text-caption font-title shadow-(--key-lift) select-none pointer-coarse:h-11 " +
-              "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-litt " +
+              "matter-target relative inline-flex h-7 cursor-pointer items-center rounded-control in-[[data-material=device]]:rounded-key px-3 text-caption font-title shadow-(--key-lift) select-none pointer-coarse:h-11 " +
+              "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
               "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
               "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-none " +
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +

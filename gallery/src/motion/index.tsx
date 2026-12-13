@@ -1,5 +1,5 @@
 /**
- * Motion for the gallery: the locked litt.md values everywhere, and a dial on
+ * Motion for the gallery: the locked Matter UI values everywhere, and a dial on
  * the Playground only.
  *
  * Three tiers (see CONTRIBUTING.md):
@@ -44,7 +44,7 @@ export const TRAVELS = [4, 8, 16, 24] as const;
 export const RADII = [0, 2, 4, 6] as const;
 
 export const PRESET_LABEL: Record<PresetName, string> = {
-  locked: `Locked (v${__LITT_MD_VERSION__})`,
+  locked: `Locked (v${__MATTER_UI_VERSION__})`,
   invisible: "Invisible",
   expressive: "Expressive",
 };
@@ -88,8 +88,8 @@ const DialContext = createContext<Ctx | null>(null);
 
 /* The Playground remembers a change, and only a change. An untouched visit
    writes nothing, so a later change to tokens.css is never shadowed. */
-const DIAL_KEY = "litt-gallery:dial";
-const RADIUS_KEY = "litt-gallery:radius";
+const DIAL_KEY = "matter-gallery:dial";
+const RADIUS_KEY = "matter-gallery:radius";
 
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const isSpring = (v: unknown): v is Spring =>

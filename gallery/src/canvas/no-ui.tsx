@@ -5,7 +5,7 @@
  * with the current one in the ink, and the checkbox and the select are the browser's. One rule keeps it usable: what
  * a hand can use is underlined or in link blue, and nothing else is (WCAG 1.4.11).
  *
- * These are experiments in plain elements and tokens, not litt parts: nothing in src/components changes for them.
+ * These are experiments in plain elements and tokens, not matter parts: nothing in src/components changes for them.
  */
 import { useId, useState, type ReactNode } from "react";
 import { MaterialProvider } from "@/motion";

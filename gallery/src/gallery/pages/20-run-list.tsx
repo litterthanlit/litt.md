@@ -202,7 +202,7 @@ function RunTile() {
   );
 }
 
-/* ---------- Device's own (plans/024, phase 3): Litt's runs on a shoot's takes and cards ---------- */
+/* ---------- Device's own (plans/024, phase 3): Matter's runs on a shoot's takes and cards ---------- */
 
 const SHOOT: AgentRun[] = [
   { id: "mix", title: "Mixing take_04", status: "running", detail: "Step 2 of 3", progress: 0.45, updated: "Just now" },
@@ -301,7 +301,7 @@ function ShootRunTile() {
   );
 }
 
-/* ---------- Flat's own (plans/024, phase 3): what Litt is doing for a small site ---------- */
+/* ---------- Flat's own (plans/024, phase 3): what Matter is doing for a small site ---------- */
 
 const SITE_RUNS: AgentRun[] = [
   { id: "series", title: "Making the spring series page", status: "running", detail: "Step 2 of 3", progress: 0.45, updated: "Just now" },

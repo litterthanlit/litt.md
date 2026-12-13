@@ -2,7 +2,7 @@
  * For a page's tile on the overview's wall (Page's `tile`, kit.tsx): a loop for a tile that shows something working.
  *
  * The wall holds every tile still until a hand reaches it (StillMotion), so arriving and scrolling never play fifty
- * entrances at once, and nothing on it moves by itself (WCAG 2.2.2, and litt's "no looping autoplay"). A tile that
+ * entrances at once, and nothing on it moves by itself (WCAG 2.2.2, and Matter UI's "no looping autoplay"). A tile that
  * shows a process (a plan working through its steps, tabs taking turns) drives it with useLoop(): it plays only while
  * the pointer rests on the tile, pauses when the pointer leaves, and stops for good once someone presses or focuses
  * inside, so whoever reaches in gets a still thing to use. A touch never plays it, since a finger cannot rest.

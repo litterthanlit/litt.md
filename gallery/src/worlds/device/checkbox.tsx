@@ -31,7 +31,7 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 const key =
   "peer relative z-1 col-start-1 row-start-1 m-0.5 size-5 shrink-0 cursor-pointer appearance-none self-start " +
   "rounded-[calc(var(--radius-control)-2px)] bg-block shadow-(--key-lift) " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
   "enabled:group-active/choice:[transform:translateY(var(--press-depth))] enabled:group-active/choice:shadow-(--block-press) " +
   "checked:[transform:translateY(var(--press-depth))] checked:shadow-(--block-press) " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
@@ -55,11 +55,11 @@ const well =
 /* The lamp sits on the key's face and sinks with it. Unlit: a dim ring. Lit: the ink, with a little glow. */
 const lamp =
   "pointer-events-none relative z-1 col-start-1 row-start-1 grid size-6 place-items-center self-start " +
-  "transition-[transform] duration-(--dur-instant) ease-litt " +
+  "transition-[transform] duration-(--dur-instant) ease-matter " +
   "peer-enabled:group-active/choice:[transform:translateY(var(--press-depth))] " +
   "peer-checked:[transform:translateY(var(--press-depth))] " +
   "[&>span]:size-1.5 [&>span]:rounded-pill [&>span]:shadow-[inset_0_0_0_1px_var(--line-control)] " +
-  "[&>span]:transition-[background-color,box-shadow] [&>span]:duration-(--dur-instant) [&>span]:ease-litt " +
+  "[&>span]:transition-[background-color,box-shadow] [&>span]:duration-(--dur-instant) [&>span]:ease-matter " +
   "peer-checked:[&>span]:bg-fg peer-checked:[&>span]:shadow-[0_0_6px_var(--fg)] " +
   "peer-disabled:peer-checked:[&>span]:bg-fg-disabled peer-disabled:peer-checked:[&>span]:shadow-none " +
   "forced-colors:[&>span]:border peer-checked:forced-colors:[&>span]:bg-[Highlight]";

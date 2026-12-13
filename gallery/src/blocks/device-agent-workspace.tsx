@@ -156,8 +156,8 @@ const VIEW_TITLES: Record<ViewMode, string> = {
 };
 
 const KEY_BASE =
-  "litt-target relative inline-flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-control text-caption font-title select-none " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-litt " +
+  "matter-target relative inline-flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-control text-caption font-title select-none " +
+  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
   "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
@@ -450,7 +450,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
               <div className="flex items-center gap-2">
                 <SignalLamp status={gateStatus} />
                 <Heading tabIndex={-1} className="text-small font-title text-fg outline-none">
-                  litt · field-01
+                  matter · field-01
                 </Heading>
               </div>
 
@@ -473,7 +473,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                         play("notch");
                       }}
                       className={
-                        "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
+                        "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
                         (isActive ? "bg-fg text-canvas" : "text-fg-subtle hover:bg-surface-2 hover:text-fg")
                       }
                     >
@@ -492,7 +492,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                   setCmdOpenedBy(e.detail === 0 ? "keyboard" : "pointer");
                   setCmdOpen(true);
                 }}
-                className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-2 rounded-control border border-line bg-cut px-2.5 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+                className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-2 rounded-control border border-line bg-cut px-2.5 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
               >
                 <SearchIcon size={13} className="text-fg-subtle" />
                 <span>Command</span>
@@ -655,7 +655,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                                   play("notch");
                                   pulseMechanism(950);
                                 }}
-                                className="litt-target relative flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-surface in-[[data-material=device]]:rounded-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                className="matter-target relative flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-surface in-[[data-material=device]]:rounded-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                               >
                                 <span
                                   data-part="well"
@@ -675,7 +675,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                                   <span
                                     data-part="lettering"
                                     className={
-                                      "litt-legend truncate text-caption font-label " +
+                                      "matter-legend truncate text-caption font-label " +
                                       (on ? "text-fg" : "text-legend-quiet")
                                     }
                                   >
@@ -922,7 +922,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                           play("notch", { pitch: 0.94 + (i / Math.max(1, files.length - 1)) * 0.14 });
                           selectFile(f.id);
                         }}
-                        className="litt-target relative flex h-9 cursor-pointer items-center justify-around px-0.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                        className="matter-target relative flex h-9 cursor-pointer items-center justify-around px-0.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
                       >
                         {Array.from({ length: barCount }, (_, b) => {
                           const edge = b === 0 || b === barCount - 1 ? 0.55 : 1;
@@ -1032,7 +1032,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                         data-part="key"
                         aria-label={gateStatus === "waiting" ? "Approve write" : "Step active task"}
                         onClick={stepTask}
-                        className="grid size-9 cursor-pointer place-items-center rounded-pill bg-dial text-dial-ink shadow-(--dial-lift) transition-[transform,box-shadow] duration-(--dur-instant) ease-litt active:shadow-(--dial-press) active:[transform:translateY(var(--press-depth))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+                        className="grid size-9 cursor-pointer place-items-center rounded-pill bg-dial text-dial-ink shadow-(--dial-lift) transition-[transform,box-shadow] duration-(--dur-instant) ease-matter active:shadow-(--dial-press) active:[transform:translateY(var(--press-depth))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
                       >
                         <svg aria-hidden="true" viewBox="0 0 12 12" className="size-2.5 translate-x-px fill-current">
                           <polygon points="3,2 10,6 3,10" />

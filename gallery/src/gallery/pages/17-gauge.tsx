@@ -48,7 +48,7 @@ export const docs: PageDocs = {
     "A thin bar is enough, or the value shares a row with a label. Use a Meter.",
     "The point is the change since last time. Use a Stat with a delta.",
     "You need several values or a trend. Use a Chart.",
-    "The value should sweep or count up on load. Litt does not animate a figure.",
+    "The value should sweep or count up on load. Matter does not animate a figure.",
   ],
   a11y: [
     "The gauge is role=\"meter\" with the label as its name, a min, a max, a now and the value text, so a screen reader hears \"Credits left, 20,830 credits\". The caption is its description.",

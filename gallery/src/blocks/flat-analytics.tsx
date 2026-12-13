@@ -1,7 +1,7 @@
 /**
  * FlatAnalytics: a full-bleed Flat usage & analytics studio on pure white paper with a whisper-soft left rail.
  *
- * Rules (litt.md, Flat):
+ * Rules (Matter UI, Flat):
  * - Ground, then paper: pure white main surface (`bg-surface-1`), whisper-soft sidebar (`bg-surface-2`), 1px hairlines
  *   (`border-line`), 8px control radii (`rounded-[calc(var(--radius-surface)-8px)]`), color only on data and inside
  *   pure-white bordered icon tiles (zero duotone, zero status dots).
@@ -194,7 +194,7 @@ const WORKSPACES: WorkspaceSpend[] = [
   {
     id: "ws-github",
     name: "PR review & diff studio",
-    detail: "litterthanlit/litt.md · automated reviews & checks",
+    detail: "litterthanlit/matter-ui · automated reviews & checks",
     brand: "github",
     runs: 2140,
     tokensM: 64.2,
@@ -499,14 +499,14 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
       <div className="grid gap-4">
         <div className="flex items-center justify-between px-2">
           <div className="grid min-w-0">
-            <span className="truncate text-small font-title text-fg">litt studio</span>
+            <span className="truncate text-small font-title text-fg">matter studio</span>
             <span className="truncate text-caption text-fg-subtle">Usage &amp; analytics</span>
           </div>
           <button
             type="button"
             aria-label="Close navigation"
             onClick={() => setMobileNavOpen(false)}
-            className="litt-target relative grid size-8 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
+            className="matter-target relative grid size-8 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
           >
             <XIcon size={14} />
           </button>
@@ -525,7 +525,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                   setMobileNavOpen(false);
                 }}
                 className={
-                  "litt-target relative flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-left text-small font-title transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-left text-small font-title transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                   (active ? "text-fg" : "text-fg-muted hover:bg-surface-3/60 hover:text-fg")
                 }
               >
@@ -554,7 +554,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
             setSection("budgets");
             setMobileNavOpen(false);
           }}
-          className="litt-target group relative grid w-full cursor-pointer gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 p-3 text-left transition-colors duration-(--dur-instant) ease-litt hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="matter-target group relative grid w-full cursor-pointer gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 p-3 text-left transition-colors duration-(--dur-instant) ease-matter hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <div className="flex items-baseline justify-between gap-2 text-caption">
             <span className="font-title text-fg">Monthly cap</span>
@@ -577,7 +577,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
         <button
           type="button"
           onClick={handleExportCsv}
-          className="litt-target relative inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:border-line-strong hover:bg-surface-3/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="matter-target relative inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:border-line-strong hover:bg-surface-3/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <DownloadIcon size={13} className="text-fg-subtle" />
           <span>Export CSV</span>
@@ -617,7 +617,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                   type="button"
                   aria-label="Open analytics navigation"
                   onClick={() => setMobileNavOpen(true)}
-                  className="litt-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
+                  className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
                 >
                   <MenuIcon size={15} />
                 </button>
@@ -644,7 +644,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                             setCustomRange(null);
                           }}
                           className={
-                            "litt-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-12px)] px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                            "matter-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-12px)] px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                             (active ? "text-surface-1" : "text-fg-muted hover:text-fg")
                           }
                         >
@@ -689,7 +689,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                             setCustomRange(null);
                           }}
                           className={
-                            "litt-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-12px)] px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                            "matter-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-12px)] px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                             (active ? "bg-fg text-surface-1" : "text-fg-muted hover:text-fg")
                           }
                         >
@@ -702,7 +702,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                     <button
                       type="button"
                       onClick={() => setSelectedModel(null)}
-                      className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1 rounded-[calc(var(--radius-surface)-8px)] border border-line px-2 text-caption text-fg-muted hover:text-fg"
+                      className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1 rounded-[calc(var(--radius-surface)-8px)] border border-line px-2 text-caption text-fg-muted hover:text-fg"
                     >
                       <span>{activeModelObj.name}</span>
                       <XIcon size={11} />
@@ -725,7 +725,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                           <button
                             type="button"
                             onClick={() => setSelectedModel(null)}
-                            className="litt-target relative hidden cursor-pointer items-center gap-1 rounded-control px-1.5 py-0.5 text-caption text-fg-subtle hover:bg-surface-2 hover:text-fg sm:inline-flex"
+                            className="matter-target relative hidden cursor-pointer items-center gap-1 rounded-control px-1.5 py-0.5 text-caption text-fg-subtle hover:bg-surface-2 hover:text-fg sm:inline-flex"
                           >
                             <span>Clear</span>
                             <XIcon size={10} />
@@ -786,7 +786,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                           <button
                             type="button"
                             onClick={() => setCustomRange(null)}
-                            className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                            className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                           >
                             Reset range
                           </button>
@@ -811,7 +811,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                                 aria-selected={active}
                                 onClick={() => setMetric(tab.id)}
                                 className={
-                                  "litt-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-12px)] px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                                  "matter-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-12px)] px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                                   (active ? "text-fg" : "text-fg-muted hover:text-fg")
                                 }
                               >
@@ -960,7 +960,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                                     onBlur={() => setHoveredModel((cur) => (cur === m.id ? null : cur))}
                                     onClick={() => setSelectedModel(isSelected ? null : m.id)}
                                     className={
-                                      "litt-target relative -mx-2 flex min-h-11 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] px-2 py-2 text-left transition-[background-color,opacity] duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                                      "matter-target relative -mx-2 flex min-h-11 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] px-2 py-2 text-left transition-[background-color,opacity] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                                       (isFocused ? "bg-surface-2" : "hover:bg-surface-2/60") +
                                       (dimmed ? " opacity-55" : "")
                                     }
@@ -1008,7 +1008,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                               aria-pressed={active}
                               onClick={() => setSortBy(k)}
                               className={
-                                "litt-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2 font-title transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                                "matter-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2 font-title transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                                 (active ? "text-fg" : "text-fg-muted hover:text-fg")
                               }
                             >
@@ -1043,7 +1043,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                               onPointerEnter={() => setHoveredWorkspace(ws.id)}
                               onPointerLeave={() => setHoveredWorkspace((cur) => (cur === ws.id ? null : cur))}
                               className={
-                                "relative grid min-w-0 gap-2 px-4 py-3.5 transition-colors duration-(--dur-instant) ease-litt " +
+                                "relative grid min-w-0 gap-2 px-4 py-3.5 transition-colors duration-(--dur-instant) ease-matter " +
                                 (isHover ? "bg-surface-2/60" : "bg-surface-1")
                               }
                             >
@@ -1126,7 +1126,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                                 <span
                                   key={part.key}
                                   className={
-                                    "transition-colors duration-(--dur-instant) ease-litt " +
+                                    "transition-colors duration-(--dur-instant) ease-matter " +
                                     (hoveredSplit === part.key
                                       ? "font-title text-fg"
                                       : part.key === "cached"
@@ -1188,7 +1188,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                             type="button"
                             aria-expanded={isOpen}
                             onClick={() => setOpenModelId(isOpen ? null : m.id)}
-                            className="litt-target group relative -mx-2 flex w-[calc(100%+1rem)] min-w-0 cursor-pointer flex-wrap items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:flex-nowrap"
+                            className="matter-target group relative -mx-2 flex w-[calc(100%+1rem)] min-w-0 cursor-pointer flex-wrap items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:flex-nowrap"
                           >
                             <div className="flex min-w-0 items-center gap-3">
                               <span aria-hidden="true" className={"h-6 w-1 shrink-0 rounded-pill " + m.barClass} />
@@ -1287,7 +1287,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                       <button
                         type="button"
                         onClick={() => toast({ title: `Saved $${monthlyCap.toLocaleString()}/mo budget cap` })}
-                        className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3 font-title text-surface-1 transition-opacity duration-(--dur-instant) ease-litt hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3 font-title text-surface-1 transition-opacity duration-(--dur-instant) ease-matter hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                       >
                         Save cap
                       </button>
@@ -1340,7 +1340,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                     <button
                       type="button"
                       onClick={handleExportCsv}
-                      className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     >
                       <DownloadIcon size={12} className="text-fg-subtle" />
                       <span>Download ledger CSV</span>
@@ -1372,7 +1372,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                             <button
                               type="button"
                               onClick={() => handleCopyId(inv.id)}
-                              className="litt-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 font-mono text-caption text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                              className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 font-mono text-caption text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                             >
                               {isCopied ? <CheckIcon size={11} className="text-success" /> : <CopyIcon size={11} className="text-fg-subtle" />}
                               <span>{isCopied ? "Copied" : inv.id}</span>
@@ -1387,7 +1387,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                             type="button"
                             aria-expanded={isOpen}
                             onClick={() => setOpenInvoiceId(isOpen ? null : inv.id)}
-                            className="litt-target group relative -mx-2 flex w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                            className="matter-target group relative -mx-2 flex w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                           >
                             <div className="grid min-w-0 gap-0.5">
                               <div className="flex flex-wrap items-baseline gap-2">

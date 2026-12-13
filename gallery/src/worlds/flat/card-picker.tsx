@@ -34,7 +34,7 @@ export function CardPickerFlatBody({ legend, hideLegend, disabled, className, na
           key={o.value}
           className={
             "relative select-none rounded-surface " + look.card + (size === "lg" ? " " + arrange.card : "") + " " +
-            "transition-colors duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent] " +
+            "transition-colors duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
             (off
               ? "cursor-not-allowed " + (picked ? "text-fg-subtle" : "text-fg-disabled")
               : "cursor-pointer " + (picked ? "text-fg" : "text-fg-muted " + WASH))
@@ -66,7 +66,7 @@ export function CardPickerFlatBody({ legend, hideLegend, disabled, className, na
               <span aria-hidden="true" className="relative z-1 grid h-8 w-full place-items-center">
                 {o.picture}
               </span>
-              <span className="litt-trim relative z-1 max-w-full">{o.label}</span>
+              <span className="matter-trim relative z-1 max-w-full">{o.label}</span>
               {/* The tick: ink, in the bubble's corner. Decoration, since the radio says it is checked. */}
               {picked && <CheckIcon className="absolute top-2 right-2 z-1" />}
             </>

@@ -61,7 +61,7 @@ export const docs: PageDocs = {
     "You are showing code the agent wrote. Use Code block, which can also sit inside a call's output.",
     "The run is a deploy with phases and timings to compare. Use Timeline.",
     "The person must confirm something before the page can go on. Use Dialog. An approval sits in the flow and can be read around.",
-    "You want a call to spin or pulse while it runs. Litt does not animate a status: a running call is a still half circle and the words say the rest.",
+    "You want a call to spin or pulse while it runs. Matter does not animate a status: a running call is a still half circle and the words say the rest.",
   ],
   keyboard: [
     [["Tab"], "Moves to a row or group that has details, then into an opened block that scrolls. A row with no details is not a stop."],
@@ -85,7 +85,7 @@ export const docs: PageDocs = {
 
 /* ---------------------------------------------------------------- data
 
-   Litt is fixing the Halo site's failing build. The log is long on purpose: past 16rem the block scrolls inside. */
+   Matter is fixing the Halo site's failing build. The log is long on purpose: past 16rem the block scrolls inside. */
 
 const SEARCH_MATCHES = `src/styles/fonts.css:1    @import "@fontsource/geist-sans/400.css";
 src/styles/fonts.css:2    @import "@fontsource/geist-mono/400.css";
@@ -147,7 +147,7 @@ const RUN = [
 function RunDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Litt is fixing the failing Halo build</p>
+      <p className="text-small text-fg-subtle">Matter is fixing the failing Halo build</p>
       <div className="grid">
         <ToolCall status="done" action="Read" target="src/pages/index.tsx" duration={0.2} />
         <ToolCall
@@ -202,7 +202,7 @@ function GroupDemo() {
 
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Litt is fixing the failing Halo build</p>
+      <p className="text-small text-fg-subtle">Matter is fixing the failing Halo build</p>
       <ToolCallGroup running={running} summary={running ? "Working on the build" : "Read 2 files and ran the build"} duration={running ? undefined : 4.8}>
         {RUN.slice(0, Math.min(at + 1, RUN.length)).map((call, i) => {
           const live = i === at;
@@ -237,12 +237,12 @@ function ApprovalDemo() {
       />
       <div className="grid gap-2">
         <div className="flex items-center gap-3 rounded-surface bg-surface-1 py-2 pr-2 pl-4 shadow-[inset_0_0_0_1px_var(--line-control)]">
-          <p className="min-w-0 flex-1 truncate text-body text-fg-subtle">Message Litt</p>
+          <p className="min-w-0 flex-1 truncate text-body text-fg-subtle">Message Matter</p>
           <Button iconOnly size="sm" disabled aria-label="Send">
             <ArrowUpIcon />
           </Button>
         </div>
-        <p className="text-caption font-normal text-fg-subtle">{waiting ? "Send is off while Litt waits for your answer." : "Send turns on when there is something to send."}</p>
+        <p className="text-caption font-normal text-fg-subtle">{waiting ? "Send is off while Matter waits for your answer." : "Send turns on when there is something to send."}</p>
       </div>
     </div>
   );
@@ -252,7 +252,7 @@ function PhoneDemo() {
   const [decision, setDecision] = useState<ToolApprovalDecision>("pending");
   return (
     <div className="w-full min-w-0 max-w-[22.375rem]">
-      <div role="region" aria-label="Litt on a phone" className="grid gap-4 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
+      <div role="region" aria-label="Matter on a phone" className="grid gap-4 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
         <div className="grid">
           <ToolCallGroup summary="Read 2 files and ran the tests" duration={6}>
             <ToolCall status="done" action="Read" target="src/styles/fonts.css" duration={0.2} />
@@ -269,7 +269,7 @@ function PhoneDemo() {
           onDeny={() => setDecision("denied")}
         />
         <div className="flex items-center gap-3 rounded-surface bg-surface-1 py-2 pr-2 pl-4 shadow-[inset_0_0_0_1px_var(--line-control)]">
-          <p className="min-w-0 flex-1 truncate text-body text-fg-subtle">Message Litt</p>
+          <p className="min-w-0 flex-1 truncate text-body text-fg-subtle">Message Matter</p>
           <Button iconOnly size="sm" disabled aria-label="Send">
             <ArrowUpIcon />
           </Button>
@@ -324,7 +324,7 @@ const CARD_RUN = [
 function TakesRunDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Litt is fixing the takes that clip on card A</p>
+      <p className="text-small text-fg-subtle">Matter is fixing the takes that clip on card A</p>
       <div className="grid">
         <ToolCall status="done" action="Read" target="take_04.wav" duration={0.2} />
         <ToolCall
@@ -379,7 +379,7 @@ function TakesGroupDemo() {
 
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Litt is fixing the takes that clip on card A</p>
+      <p className="text-small text-fg-subtle">Matter is fixing the takes that clip on card A</p>
       <ToolCallGroup running={running} summary={running ? "Working on card A" : "Read 2 takes and normalized the card"} duration={running ? undefined : 4.8}>
         {CARD_RUN.slice(0, Math.min(at + 1, CARD_RUN.length)).map((call, i) => {
           const live = i === at;
@@ -420,12 +420,12 @@ function ExportApprovalDemo() {
       <CardExportApproval decision={decision} setDecision={setDecision} />
       <div className="grid gap-2">
         <div className="flex items-center gap-3 rounded-surface bg-surface-1 py-2 pr-2 pl-4 shadow-[inset_0_0_0_1px_var(--line-control)]">
-          <p className="min-w-0 flex-1 truncate text-body text-fg-subtle">Message Litt</p>
+          <p className="min-w-0 flex-1 truncate text-body text-fg-subtle">Message Matter</p>
           <Button iconOnly size="sm" disabled aria-label="Send">
             <ArrowUpIcon />
           </Button>
         </div>
-        <p className="text-caption font-normal text-fg-subtle">{waiting ? "Send is off while Litt waits for your answer." : "Send turns on when there is something to send."}</p>
+        <p className="text-caption font-normal text-fg-subtle">{waiting ? "Send is off while Matter waits for your answer." : "Send turns on when there is something to send."}</p>
       </div>
     </div>
   );
@@ -435,7 +435,7 @@ function TakesPhoneDemo() {
   const [decision, setDecision] = useState<ToolApprovalDecision>("pending");
   return (
     <div className="w-full min-w-0 max-w-[22.375rem]">
-      <div role="region" aria-label="Litt on a phone" className="grid gap-4 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
+      <div role="region" aria-label="Matter on a phone" className="grid gap-4 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
         <div className="grid">
           <ToolCallGroup summary="Read 2 takes and normalized the card" duration={6}>
             <ToolCall status="done" action="Read" target="take_04.wav" duration={0.2} />
@@ -445,7 +445,7 @@ function TakesPhoneDemo() {
         </div>
         <CardExportApproval decision={decision} setDecision={setDecision} />
         <div className="flex items-center gap-3 rounded-surface bg-surface-1 py-2 pr-2 pl-4 shadow-[inset_0_0_0_1px_var(--line-control)]">
-          <p className="min-w-0 flex-1 truncate text-body text-fg-subtle">Message Litt</p>
+          <p className="min-w-0 flex-1 truncate text-body text-fg-subtle">Message Matter</p>
           <Button iconOnly size="sm" disabled aria-label="Send">
             <ArrowUpIcon />
           </Button>
@@ -455,7 +455,7 @@ function TakesPhoneDemo() {
   );
 }
 
-/* ---------- Flat's own (plans/024, phase 3): Litt mends the spring series' picture links ---------- */
+/* ---------- Flat's own (plans/024, phase 3): Matter mends the spring series' picture links ---------- */
 
 const PICTURE_MATCHES = `posts/spring/open-water.md:6   ![Open water](/photos/open-water.jpg)
 posts/spring/dusk-tide.md:3    ![](/photos/dusk-tide.jpg)
@@ -472,7 +472,7 @@ letter/issue-12.md            /photos/garden.jpg        not found
 function PicturesRunDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Litt is mending the spring series' pictures</p>
+      <p className="text-small text-fg-subtle">Matter is mending the spring series' pictures</p>
       <div className="grid">
         <ToolCall status="done" action="Read" target="posts/spring/open-water.md" duration={0.2} />
         <ToolCall
@@ -508,7 +508,7 @@ export default function ToolCallPage() {
             title: "A run on a small site",
             code: "PicturesRunDemo",
             caption:
-              "Litt mending the pictures that stopped loading. Each call is one row: a mark, the action in words, the target in mono and the time. Failed, denied and waiting say so in words, and done and running say it in hidden text. Nothing spins, because running is a still half circle. Open the failed check: its output stays in the foreground color, since the mark already says it failed. The chevron turns on the instant tier. The output fades in and travels a quarter of the travel token on the responsive tier, and its height snaps.",
+              "Matter mending the pictures that stopped loading. Each call is one row: a mark, the action in words, the target in mono and the time. Failed, denied and waiting say so in words, and done and running say it in hidden text. Nothing spins, because running is a still half circle. Open the failed check: its output stays in the foreground color, since the mark already says it failed. The chevron turns on the instant tier. The output fades in and travels a quarter of the travel token on the responsive tier, and its height snaps.",
           },
           device: {
             demo: <TakesRunDemo />,
@@ -552,7 +552,7 @@ export default function ToolCallPage() {
         replayLabel="Reset"
         code="ApprovalDemo"
         byWorld={{ device: { demo: <ExportApprovalDemo key={approvalKey} />, code: "ExportApprovalDemo" } }}
-        caption="An approval asks first, in the flow, on a raised panel and never glass. It does not take focus, and a polite live region says what it waits for. Allow is the view's one accent fill, because Send is disabled while Litt waits. Press Allow or Deny and the panel becomes a row that says what you chose. Colors fade on the instant tier and nothing else moves."
+        caption="An approval asks first, in the flow, on a raised panel and never glass. It does not take focus, and a polite live region says what it waits for. Allow is the view's one accent fill, because Send is disabled while Matter waits. Press Allow or Deny and the panel becomes a row that says what you chose. Colors fade on the instant tier and nothing else moves."
       >
         <ApprovalDemo key={approvalKey} />
       </Stage>

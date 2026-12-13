@@ -13,7 +13,7 @@
  *     holds parts, not tracks, takes none; a hue dealt by place would mean two things on one screen.
  *   - Screen bay: the screen recessed inside a 1px rule, holding the take alone (`rail: false`).
  * - Under a finger the lane's Index and its clips grow to 44px tall, a finger's target (a 44px ::before would be cut off
- *   by the lane's scroller), and the transport keys keep theirs with `litt-target relative`.
+ *   by the lane's scroller), and the transport keys keep theirs with `matter-target relative`.
  * - Zero accent fill in the body (R6): yellow stays reserved for the take inside the screen; clip colors belong to the
  *   takes' tracks.
  * - Instant cuts only (`duration-(--dur-instant)`), nothing glides.
@@ -36,8 +36,8 @@ function clipBars(id: string): number[] {
 }
 
 const rackKey =
-  "litt-target relative inline-flex h-control-sm shrink-0 cursor-pointer items-center justify-center rounded-control bg-block text-fg " +
-  "shadow-(--block-lift) transition-colors duration-(--dur-instant) ease-litt " +
+  "matter-target relative inline-flex h-control-sm shrink-0 cursor-pointer items-center justify-center rounded-control bg-block text-fg " +
+  "shadow-(--block-lift) transition-colors duration-(--dur-instant) ease-matter " +
   "hover:bg-(--block-hover) active:shadow-(--block-press) " +
   "aria-pressed:bg-fg aria-pressed:text-canvas " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
@@ -136,7 +136,7 @@ function ClipLane({
           data-chosen={at === null ? "" : undefined}
           className={
             "relative inline-flex h-control-sm shrink-0 cursor-pointer items-center rounded-control px-2.5 text-caption font-title select-none pointer-coarse:h-control-md " +
-            "shadow-(--block-lift) transition-colors duration-(--dur-instant) ease-litt " +
+            "shadow-(--block-lift) transition-colors duration-(--dur-instant) ease-matter " +
             (at === null
               ? "bg-fg text-canvas forced-colors:border forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] " + RING
               : "bg-block text-fg-subtle hover:bg-(--block-hover) hover:text-fg forced-colors:border")
@@ -159,7 +159,7 @@ function ClipLane({
                 onClick={() => pick(i)}
                 className={
                   "relative inline-flex h-control-sm shrink-0 cursor-pointer items-center gap-1.5 overflow-hidden rounded-control px-2.5 text-caption font-title whitespace-nowrap select-none pointer-coarse:h-control-md " +
-                  "shadow-(--block-lift) transition-colors duration-(--dur-instant) ease-litt forced-colors:border " +
+                  "shadow-(--block-lift) transition-colors duration-(--dur-instant) ease-matter forced-colors:border " +
                   (active
                     ? "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] " + RING
                     : "bg-block text-fg-muted hover:bg-(--block-hover) hover:text-fg")
@@ -273,7 +273,7 @@ function sessionOf(takes: Take[]) {
    canvas colour, as Live frames the clip it has selected. Under forced colors the launched
    clip is Highlight and its triangle is filled where the others are outlined, so the shape tells it apart too. */
 const CLIP =
-  "litt-target relative grid h-control-sm w-full min-w-0 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-line px-2.5 text-left text-caption font-title select-none pointer-coarse:h-control-md " +
+  "matter-target relative grid h-control-sm w-full min-w-0 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-line px-2.5 text-left text-caption font-title select-none pointer-coarse:h-control-md " +
   "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-canvas forced-colors:border-b-[CanvasText] forced-colors:focus-visible:outline-[HighlightText]";
 const CLIP_AT_REST = "bg-block text-fg-muted hover:bg-(--block-hover) hover:text-fg";
 const CLIP_LAUNCHED = "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
@@ -377,7 +377,7 @@ function RackHome({ takes, current, list, row, everything, part, compact }: Play
       </nav>
       <a
         {...link}
-        className="litt-target relative self-start text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="matter-target relative self-start text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         {words}
       </a>

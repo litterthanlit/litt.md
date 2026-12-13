@@ -50,7 +50,7 @@ export function SegmentedDeviceBody({ legend, showLegend, name, value, options, 
             <label
               key={o.value}
               className={
-                "group/key litt-target relative grid select-none [-webkit-tap-highlight-color:transparent] " +
+                "group/key matter-target relative grid select-none [-webkit-tap-highlight-color:transparent] " +
                 (off ? "cursor-not-allowed" : "cursor-pointer")
               }
             >
@@ -87,7 +87,7 @@ export function SegmentedDeviceBody({ legend, showLegend, name, value, options, 
                       : "shadow-[inset_0_0_0_1px_var(--fg-disabled)] forced-colors:border")
                   }
                 />
-                <span className="litt-trim">{o.label}</span>
+                <span className="matter-trim">{o.label}</span>
               </span>
               <span
                 aria-hidden="true"

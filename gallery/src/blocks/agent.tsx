@@ -1,17 +1,17 @@
 /**
  * Agent: a chat with an agent, from the first word to the deploy, beside the studio's other runs. A block: a whole
- * screen built from the litt parts, to copy and make your own.
+ * screen built from the Matter UI parts, to copy and make your own.
  *
- * Litt, a studio's agent, fixes a failing build while you watch: the conversation, the thinking, a plan, a run of tool
+ * Matter, a studio's agent, fixes a failing build while you watch: the conversation, the thinking, a plan, a run of tool
  * calls that each open to what they found (a build's log as it streams, the web search's sources, the edit's file), an
- * approval, the answer with its citations, the review of the files Litt changed, the sources it cites, and the
+ * approval, the answer with its citations, the review of the files Matter changed, the sources it cites, and the
  * composer. On a wide frame the studio's runs sit beside the chat, and the Halo row is read from the same moment of the
  * chat, so it says Needs you while the approval waits. The one accent fill is Allow while the approval waits, and Send
  * when there is something to send; Keep all is a raised block, because a review does not stop the agent.
  *
  * The run is a script (below), so every state of a turn shows without a model. Keeping or undoing a file is the
  * person's, not the script's: one decision per file, held in React state beside the script and shared by the edit call
- * and the review. To wire in your own agent, keep LittTurn and the layout, and replace useRun with your stream: a View
+ * and the review. To wire in your own agent, keep MatterTurn and the layout, and replace useRun with your stream: a View
  * is what the chat shows at one moment.
  */
 import { Fragment, useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
@@ -202,7 +202,7 @@ const PACKAGE_DIFF = `@@ -11,6 +11,7 @@
 
 const LAYOUT = "src/app/layout.tsx";
 
-/** What Litt changed, in the order to review it. The lockfile's diff is long, so it comes as counts only. */
+/** What Matter changed, in the order to review it. The lockfile's diff is long, so it comes as counts only. */
 const CHANGES: FileChange[] = [
   { id: LAYOUT, path: LAYOUT, kind: "modified", diff: LAYOUT_DIFF },
   { id: "package.json", path: "package.json", kind: "modified", diff: PACKAGE_DIFF },
@@ -511,9 +511,9 @@ function Studio({ halo, children }: { halo: AgentRun; children: ReactNode }) {
 /* ---------------------------------------------------------------- the chat */
 
 const MODELS = [
-  { value: "fast", label: "Litt Fast" },
-  { value: "litt", label: "Litt" },
-  { value: "deep", label: "Litt Deep" },
+  { value: "fast", label: "Matter Fast" },
+  { value: "matter", label: "Matter" },
+  { value: "deep", label: "Matter Deep" },
 ];
 
 /** The model picker in the composer's toolbar. A finger gets a 44px trigger. */
@@ -521,7 +521,7 @@ function ModelSelect() {
   const { coarse } = useDevice();
   return (
     <div className="w-36">
-      <Select aria-label="Model" size={coarse ? "md" : "sm"} options={MODELS} defaultValue="litt" />
+      <Select aria-label="Model" size={coarse ? "md" : "sm"} options={MODELS} defaultValue="matter" />
     </div>
   );
 }
@@ -548,8 +548,8 @@ function found(call: CallSpec, written: number | null, review: Review): Pick<Too
   }
 }
 
-/** What Litt did in this turn, from the plan to the answer. `frozen` is a chat that is already over. */
-function LittTurn({
+/** What Matter did in this turn, from the plan to the answer. `frozen` is a chat that is already over. */
+function MatterTurn({
   view,
   stopped,
   frozen,
@@ -585,7 +585,7 @@ function LittTurn({
     <Message
       streaming={busy}
       latest={!later}
-      error={stopped ? "You stopped Litt before it finished." : undefined}
+      error={stopped ? "You stopped Matter before it finished." : undefined}
       onRetry={onRetry}
       actions={<MessageActions copyText={view.approval === "denied" ? COPY_LEFT : COPY_LIVE} onRetry={onRetry} />}
     >
@@ -710,7 +710,7 @@ export type AgentChatProps = {
  * composer at the foot. It fills its box, so give that box a height (a full-height app pane, or a fixed-height frame);
  * the conversation scrolls inside it.
  */
-export function AgentChat({ finished = false, label = "Conversation with Litt", onRestart }: AgentChatProps) {
+export function AgentChat({ finished = false, label = "Conversation with Matter", onRestart }: AgentChatProps) {
   return finished ? <FinishedChat label={label} /> : <LiveChat label={label} onRestart={onRestart} />;
 }
 
@@ -727,11 +727,11 @@ function LiveChat({ label, onRestart }: { label: string; onRestart?: () => void 
 
   return (
     <Studio halo={haloRun(view, stopped)}>
-      <Conversation label={label} agentName="Litt" busy={busy} className={"flex-1 " + scrollbar(coarse)}>
+      <Conversation label={label} agentName="Matter" busy={busy} className={"flex-1 " + scrollbar(coarse)}>
         <Message from="user" attachments={<FileChip name="halo-deploy-error.png" size={217088} />}>
           {ASK}
         </Message>
-        <LittTurn
+        <MatterTurn
           view={view}
           stopped={stopped}
           frozen={false}
@@ -752,9 +752,9 @@ function LiveChat({ label, onRestart }: { label: string; onRestart?: () => void 
       </Conversation>
       <Foot>
         <Composer
-          label="Message Litt"
-          placeholder="Message Litt"
-          hint={waiting ? "Send is off while Litt waits for your answer." : "Litt can be wrong. Check what matters."}
+          label="Message Matter"
+          placeholder="Message Matter"
+          hint={waiting ? "Send is off while Matter waits for your answer." : "Matter can be wrong. Check what matters."}
           streaming={busy && !waiting}
           sendDisabled={waiting}
           onStop={stop}
@@ -770,14 +770,14 @@ function FinishedChat({ label }: { label: string }) {
   const { coarse } = useDevice();
   return (
     <Studio halo={haloRun(FINISHED, false)}>
-      <Conversation label={label} agentName="Litt" className={"flex-1 " + scrollbar(coarse)}>
+      <Conversation label={label} agentName="Matter" className={"flex-1 " + scrollbar(coarse)}>
         <Message from="user" attachments={<FileChip name="halo-deploy-error.png" size={217088} />}>
           {ASK}
         </Message>
-        <LittTurn view={FINISHED} stopped={false} frozen later={false} review={KEPT} />
+        <MatterTurn view={FINISHED} stopped={false} frozen later={false} review={KEPT} />
       </Conversation>
       <Foot>
-        <Composer label="Message Litt" placeholder="Message Litt" hint="A finished chat. Send is off in this picture." sendDisabled tools={<ModelSelect />} />
+        <Composer label="Message Matter" placeholder="Message Matter" hint="A finished chat. Send is off in this picture." sendDisabled tools={<ModelSelect />} />
       </Foot>
     </Studio>
   );

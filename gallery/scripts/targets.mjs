@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Target check (plans/audits/README.md, the tap fault): a touch target (`litt-target`, tokens.css) grows a control's
+ * Target check (plans/audits/README.md, the tap fault): a touch target (`matter-target`, tokens.css) grows a control's
  * place for a finger with an absolute ::before, so the control must be positioned. One that is not hands its ::before to
  * the nearest positioned ancestor, where it covers the list, or the whole screen, and takes every tap. Every other page
  * check uses a mouse, so only this one sees it. From a build, in light.
@@ -71,7 +71,7 @@ if (selfTest) {
       if (!document.head || document.getElementById("targets-self-test")) return;
       const style = document.createElement("style");
       style.id = "targets-self-test";
-      style.textContent = ".litt-target { position: static !important; }";
+      style.textContent = ".matter-target { position: static !important; }";
       document.head.append(style);
     };
     new MutationObserver(add).observe(document, { childList: true, subtree: true });
@@ -92,7 +92,7 @@ async function checkPage(id) {
     const bad = await pg.evaluate(() => {
       const say = (el) => `<${el.tagName.toLowerCase()}> "${(el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 30)}"`;
       const out = [];
-      for (const el of document.querySelectorAll(".litt-target")) {
+      for (const el of document.querySelectorAll(".matter-target")) {
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height) continue;
         const s = getComputedStyle(el);
@@ -104,7 +104,7 @@ async function checkPage(id) {
         if (x < 0 || x > innerWidth || y < 0 || y > innerHeight) continue;
         const hit = document.elementFromPoint(x, y);
         const control = hit?.closest("a, button, [role=button], [role=tab], [role=radio], [role=option], [role=menuitem], [role=slider], [role=switch]");
-        if (control && control !== el && !el.contains(control) && !control.contains(el) && control.classList.contains("litt-target")) out.push(`a finger on ${say(el)} lands on ${say(control)}`);
+        if (control && control !== el && !el.contains(control) && !control.contains(el) && control.classList.contains("matter-target")) out.push(`a finger on ${say(el)} lands on ${say(control)}`);
       }
       return out;
     });

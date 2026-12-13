@@ -521,7 +521,7 @@ function Layer({ phase, live, leaving, fresh }: { phase: AgentPhase; live: boole
       data-layer={phase}
       data-leaving={leaving ? "" : undefined}
       className={
-        "col-start-1 row-start-1 block h-full min-h-0 w-full min-w-0 transition-[opacity] duration-(--dur-exit-responsive) ease-litt data-[leaving]:opacity-0 " +
+        "col-start-1 row-start-1 block h-full min-h-0 w-full min-w-0 transition-[opacity] duration-(--dur-exit-responsive) ease-matter data-[leaving]:opacity-0 " +
         (fresh ? "starting:opacity-0" : "")
       }
     >

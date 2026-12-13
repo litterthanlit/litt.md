@@ -1,5 +1,5 @@
 /**
- * HoldConfirm, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): a destructive action that asks for intent.
+ * HoldConfirm, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): a destructive action that asks for intent.
  * A draft on one white paper, and under it a grey pill that fills with the ink from the left while you hold it.
  *
  * - Press and hold the pill (mouse, touch, or Space and Enter): the ink grows across it from the left, its words turning
@@ -214,7 +214,7 @@ export function HoldConfirm({
   return (
     <div
       data-part="paper"
-      className={"litt-paper grid w-full max-w-sm min-w-0 gap-5 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border " + className}
+      className={"matter-paper grid w-full max-w-sm min-w-0 gap-5 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border " + className}
     >
       {/* The draft: a quiet label, its name standing as the figure, and one quiet line */}
       <motion.div
@@ -257,7 +257,7 @@ export function HoldConfirm({
                 type="button"
                 data-part="pill"
                 onClick={undo}
-                className="litt-target relative inline-flex h-full shrink-0 cursor-pointer items-center rounded-pill bg-fg px-6 text-body font-title text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-litt hover:opacity-90 motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+                className="matter-target relative inline-flex h-full shrink-0 cursor-pointer items-center rounded-pill bg-fg px-6 text-body font-title text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-matter hover:opacity-90 motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
               >
                 Undo
               </button>
@@ -294,7 +294,7 @@ export function HoldConfirm({
             onBlur={endHold}
             animate={reduced ? undefined : { scale: holding ? 0.98 : 1 }}
             transition={press}
-            className="litt-target absolute inset-0 cursor-pointer touch-none overflow-hidden rounded-pill bg-block text-body font-title text-fg [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+            className="matter-target absolute inset-0 cursor-pointer touch-none overflow-hidden rounded-pill bg-block text-body font-title text-fg [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
           >
             <span className="absolute inset-0 grid place-items-center px-4">{label}</span>
             {/* The ink: an ink pill that slides in from the left under the button's own round clip, its words held still */}
