@@ -49,25 +49,35 @@ function PageTile({ page }: { page: PageEntry }) {
 /**
  * Holds a Flat study in its stage at its own size; a study taller than the room is drawn smaller to fit it whole (a
  * transform, so its layout and its hands stay the study's own), never cut off. Most studies fit and are not touched.
+ *
+ * A study that runs by itself grows and shrinks as it plays (a merge adds rows, a diff opens a hunk). The room fits the
+ * largest size the study has reached, not its size this frame, and holds that height with the study at its top, so the
+ * study never zooms or slides as it plays: it settles once, on its first loop, and then only its own parts move. A new
+ * room (a resize) starts the count again.
  */
 function FitRoom({ zone, children }: { zone?: string; children: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
+  const [hold, setHold] = useState(0);
   useEffect(() => {
     const el = box.current;
     const room = el?.parentElement;
     if (!el || !room) return;
+    let most = { tall: 0, wide: 0, room: "" };
     const fit = () => {
       const padY = parseFloat(getComputedStyle(room).paddingTop) + parseFloat(getComputedStyle(room).paddingBottom);
       const padX = parseFloat(getComputedStyle(room).paddingLeft) + parseFloat(getComputedStyle(room).paddingRight);
       const spaceY = room.clientHeight - padY;
       const spaceX = room.clientWidth - padX;
-      const tall = el.scrollHeight;
-      const wide = el.scrollWidth;
+      const size = `${room.clientWidth}x${room.clientHeight}`;
+      if (most.room !== size) most = { tall: 0, wide: 0, room: size };
+      most = { ...most, tall: Math.max(most.tall, el.scrollHeight), wide: Math.max(most.wide, el.scrollWidth) };
+      const { tall, wide } = most;
       const sY = tall > spaceY && tall > 0 ? spaceY / tall : 1;
       const sX = wide > spaceX && wide > 0 ? spaceX / wide : 1;
       const s = Math.min(sY, sX);
       setScale(s < 1 ? Math.max(0.36, s) : 1);
+      setHold(tall);
     };
     const ro = new ResizeObserver(fit);
     ro.observe(el);
@@ -80,15 +90,15 @@ function FitRoom({ zone, children }: { zone?: string; children: React.ReactNode 
       ref={box}
       inert={scale < 1 || undefined}
       data-open-zone={zone}
-      className={"grid w-full min-w-0 place-items-center [&>*]:min-w-0" + (scale < 1 ? " pointer-events-none" : "")}
-      style={scale < 1 ? { transform: `scale(${scale})` } : undefined}
+      className={"grid w-full min-w-0 content-start justify-items-center [&>*]:min-w-0" + (scale < 1 ? " pointer-events-none" : "")}
+      style={{ minHeight: hold || undefined, transform: scale < 1 ? `scale(${scale})` : undefined }}
     >
       {children}
     </div>
   );
 }
 
-export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2", layout }: {
+export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2", layout, bare = false }: {
   page: PageEntry;
   /** Where the tile's name goes: the page, in its world. */
   href: string;
@@ -99,6 +109,9 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   heading?: "h2" | "h3";
   /** "wall" uses the compact 3-column stage + title & lede layout (default under Flat, and used on every world's home wall). */
   layout?: "default" | "wall";
+  /** The wall tile as the component alone in its box, after bencho.dev: no name or line under it. The name stays a
+   * heading and a link for a screen reader and the keyboard, and shows as a small label only while the link has focus. */
+  bare?: boolean;
 }) {
   const button = useRef<HTMLButtonElement>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -205,31 +218,40 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         onFocus={flat ? undefined : (e) => !e.target.closest("[data-tile-foot]") && wake()}
         onClick={onOpen && ((e) => (e.target as HTMLElement).hasAttribute("data-open-zone") && ref.current && onOpen(ref.current, button.current))}
         data-open-zone={zone}
-        className="group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-y-2.5"
+        className={"group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center" + (bare ? " relative" : " gap-y-2.5")}
       >
         <div
           inert={!settled}
           data-part={flat ? "ground" : undefined}
           data-open-zone={zone}
-          className={(flat ? "flat-stage " : "") + "@container col-span-2 flex h-70 min-w-0 items-center justify-center overflow-hidden rounded-surface bg-well p-4 max-[720px]:h-65"}
+          className={
+            (flat ? "flat-stage " : "") +
+            "@container col-span-2 flex min-w-0 items-center justify-center overflow-hidden rounded-surface bg-well p-4 " +
+            (bare ? "h-90 max-[720px]:h-75" : "h-70 max-[720px]:h-65")
+          }
         >
           {content}
         </div>
-        <Heading data-tile-foot className="flex min-w-0 items-baseline gap-2.5 px-1 text-body font-normal">
+        <Heading
+          data-tile-foot
+          className={bare ? "absolute bottom-3 left-3 flex text-small font-normal" : "flex min-w-0 items-baseline gap-2.5 px-1 text-body font-normal"}
+        >
           <a
             href={href}
             onClick={onFollow && (() => ref.current && onFollow(ref.current))}
             className={
-              "litt-target relative shrink-0 rounded-control font-label whitespace-nowrap text-fg select-none [-webkit-tap-highlight-color:transparent] " +
+              (bare
+                ? "sr-only rounded-control bg-surface-1 px-2 py-1 font-label text-fg focus-visible:not-sr-only "
+                : "litt-target relative shrink-0 rounded-control font-label whitespace-nowrap text-fg select-none [-webkit-tap-highlight-color:transparent] ") +
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             }
           >
             {page.title}
           </a>
-          {line && <span className="min-w-0 truncate text-small text-fg-muted">{line}</span>}
+          {line && !bare && <span className="min-w-0 truncate text-small text-fg-muted">{line}</span>}
         </Heading>
         {onOpen && (
-          <div data-tile-foot className="flex">
+          <div data-tile-foot className={bare ? "absolute top-2 right-2 flex" : "flex"}>
             <Button
               ref={button}
               iconOnly

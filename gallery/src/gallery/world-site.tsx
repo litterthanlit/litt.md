@@ -222,7 +222,8 @@ export function WorldSite({ material }: { material: Material }) {
   }
 
   return (
-    <div data-world={material} className="min-h-dvh bg-canvas text-fg">
+    /* Flat's home is white paper, so its wall's grey boxes stand on it (bencho.dev); every other page keeps its ground. */
+    <div data-world={material} className={"min-h-dvh text-fg " + (material === "flat" && here === "home" ? "bg-surface-1" : "bg-canvas")}>
       <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">
         <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Lead material={material} here={here} pageTitle={page?.title} ownLabel={ownLabel} />

@@ -20,6 +20,9 @@ const setOf = (material: Material) => shelvesOf(material)[0]?.pages ?? [];
 /** A world's curated set as a 3-column wall of live tiles opening in the focus viewer. */
 export function WorldWall({ material, heading = "h2" }: { material: Material; heading?: "h2" | "h3" }) {
   const all = setOf(material);
+  /* Flat's wall is bare, after bencho.dev: each component alone in its grey box on the white page, nothing under it,
+     so the boxes sit close. */
+  const bare = material === "flat";
   const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
   const world = materialOf(material);
   return (
@@ -27,7 +30,10 @@ export function WorldWall({ material, heading = "h2" }: { material: Material; he
       <Toaster>
         <ul
           aria-label={material === "flat" ? "Studies" : `${world.name} set`}
-          className="mx-auto grid w-full max-w-310 min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-x-6 gap-y-10"
+          className={
+            "mx-auto grid w-full max-w-310 min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] " +
+            (bare ? "gap-3 sm:gap-4" : "gap-x-6 gap-y-10")
+          }
         >
           {all.map((p, i) => (
             <li key={p.id} className="grid min-w-0">
@@ -36,6 +42,7 @@ export function WorldWall({ material, heading = "h2" }: { material: Material; he
                 href={hrefOf(p)}
                 heading={heading}
                 layout="wall"
+                bare={bare}
                 onOpen={(tile, button) => openViewer({ pages: all, at: i, hrefOf, tile, returnTo: button ?? tile })}
               />
             </li>
