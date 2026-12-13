@@ -15,8 +15,7 @@
  * - the first screen does not hold exactly one accent fill (R6; the Install button; none on Device, whose Install is
  *   the ink key, or on Plain, whose Install is
  *   link-blue words), or a second sits less than one
- *   screen below it (the accent is set to Blue 4 before the page loads, since in monochrome it is the ink that
- *   checkboxes and switches fill with too),
+ *   screen below it. Flat counts both the general ink accent and the blue action fill,
  * - Foundations is not five cards labelled Color, Type, Light, Shape and Motion, or a card's text is not the world's
  *   line in src/gallery/look.ts (read from that file, so the prose lives once),
  * - a page in a world (#<world>, #<world>/about, #<world>/components, #<world>/button) links to another world, has no
@@ -138,11 +137,15 @@ function inspect() {
   const probe = document.createElement("div");
   probe.style.background = "var(--accent)";
   document.body.append(probe);
-  const accent = getComputedStyle(probe).backgroundColor;
+  const accents = new Set([getComputedStyle(probe).backgroundColor]);
+  if (document.documentElement.dataset.material === "flat") {
+    probe.style.background = "var(--flat-action, var(--accent))";
+    accents.add(getComputedStyle(probe).backgroundColor);
+  }
   probe.remove();
   const marks = [];
   for (const el of document.querySelectorAll("main *")) {
-    if (el.closest("[aria-hidden=true], .sr-only") || getComputedStyle(el).backgroundColor !== accent) continue;
+    if (el.closest("[aria-hidden=true], .sr-only") || !accents.has(getComputedStyle(el).backgroundColor)) continue;
     const box = el.getBoundingClientRect();
     if (box.width < 24 || box.height < 16) continue;
     marks.push({ what: `"${(el.textContent || "").trim().slice(0, 24)}"`, y: box.top + scrollY });
@@ -280,6 +283,7 @@ if (selfTest) {
   const NOT = "a world's page and its Copy prompt claim nothing that world may not (NOT_CLAIMS)";
   const breaks = [
     ["the first screen holds exactly one accent fill (the Install button)", () => { const d = document.createElement("div"); d.style.cssText = "position:absolute;top:80px;left:8px;width:120px;height:40px;background:var(--accent)"; document.querySelector("main").append(d); }],
+    ["the first screen holds exactly one accent fill (the Install button)", () => { const d = document.createElement("div"); d.style.cssText = "position:absolute;top:80px;left:8px;width:120px;height:40px;background:var(--flat-action)"; document.querySelector("main").append(d); }, "flat"],
     ["Foundations is five cards, Color, Type, Light, Shape, Motion, each with the world's line from look.ts", () => document.querySelector("section#foundations li").remove()],
     ["Foundations is five cards, Color, Type, Light, Shape, Motion, each with the world's line from look.ts", () => { document.querySelector("section#foundations li p").textContent = "Made up."; }],
     ["a world page has an Only here section listing the world's abilities from look.ts and exactly its own parts", () => document.querySelector("[data-only-here-abilities] li").remove()],
