@@ -1,9 +1,9 @@
 /**
  * Tag, the Flat body (proposals/worlds.md, Bodies; material.md, 7): the word in a pill, 24px tall, nothing raised.
  * The block for a plain tag (white on the ground, the grey bubble on paper, v1.17), the hue's tint for a category, a
- * --surface-1 pill for a value raised out of a field. No hairline and no shadow. A status tag is a small circle in the
- * status's color and its word in the ink, with no pill (v1.17, Flat's call 6; Nick, 2026-11-18, "I like the tags"):
- * the color sits only where it says something, and the word says the status (R5). Forced colors drops fills, so a pill
+ * --surface-1 pill for a value raised out of a field. No hairline and no shadow. A status tag is a small circle and its
+ * word, both in the status's color, with no pill (v1.24, New Flat; v1.17, "I like the tags"): the word says the
+ * status (R5), and the color only ever sits beside it. Forced colors drops fills, so a pill
  * keeps a border and the circle takes the text color.
  */
 import type { TagBodyProps, TagHue, TagStatus } from "@/components/tag";
@@ -14,6 +14,14 @@ const MARK: Record<TagStatus, string> = {
   warning: "bg-warning",
   danger: "bg-danger",
   neutral: "bg-fg-subtle",
+};
+
+/** The status's word takes its color beside the circle (v1.24, New Flat); 4.5:1 on the ground and on paper. */
+const WORD: Record<TagStatus, string> = {
+  success: "text-success",
+  warning: "text-warning",
+  danger: "text-danger",
+  neutral: "text-fg-muted",
 };
 
 const HUE: Record<TagHue, string> = {
@@ -33,14 +41,14 @@ const RAISED = "rounded-[max(calc(var(--radius-control)-4px),min(calc(var(--radi
 /** Flat: a pill for a label or a value, a circle and a word for a status. */
 export function TagFlatBody({ status, hue, raised, label, rest, className }: TagBodyProps) {
   const shape = hue
-    ? "px-3 forced-colors:border rounded-control " + HUE[hue]
+    ? "px-3 font-normal forced-colors:border rounded-control " + HUE[hue]
     : status
-      ? "gap-2 text-fg"
-      : "px-3 forced-colors:border " + (raised ? RAISED + "text-fg" : PLAIN + "text-fg-muted");
+      ? "gap-1.5 font-title " + WORD[status]
+      : "px-3 font-normal forced-colors:border " + (raised ? RAISED + "text-fg" : PLAIN + "text-fg-muted");
   return (
     <span
       data-body="flat"
-      className={"inline-flex h-6 max-w-full shrink-0 items-center whitespace-nowrap text-caption font-normal " + shape + " " + className}
+      className={"inline-flex h-6 max-w-full shrink-0 items-center whitespace-nowrap text-caption " + shape + " " + className}
       {...rest}
     >
       {status && !hue && (

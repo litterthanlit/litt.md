@@ -1,13 +1,13 @@
 /**
  * HoldConfirm, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): a destructive action that asks for intent.
- * A draft on one white paper, and under it a grey pill that fills with the ink from the left while you hold it.
+ * A draft on one white paper, and under it a grey pill that fills with the accent from the left while you hold it.
  *
- * - Press and hold the pill (mouse, touch, or Space and Enter): the ink grows across it from the left, its words turning
- *   to paper as it passes. Let go early and the ink runs back. Once full it stays lit a moment, then the pill turns into
+ * - Press and hold the pill (mouse, touch, or Space and Enter): the accent grows across it from the left, its words turning
+ *   to paper as it passes. Let go early and the accent runs back. Once full it stays lit a moment, then the pill turns into
  *   the done line and an ink Undo pill, the draft's name struck through.
  * - Undo brings the draft back, rising in on the expressive spring, and the pill is ready again.
  * - Under reduced motion a single click or key press confirms, with no timed hold.
- * - The ink is the only colour, no accent fill (R6), and nothing moves until a hand presses (R4).
+ * - The accent is the one fill (R6, v1.24), and nothing moves until a hand presses (R4).
  */
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { motion } from "motion/react";
@@ -301,7 +301,7 @@ export function HoldConfirm({
             <span
               aria-hidden="true"
               data-part="mark"
-              className="absolute inset-0 overflow-hidden rounded-pill bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+              className="absolute inset-0 overflow-hidden rounded-pill bg-accent text-accent-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
               style={{ transform: `translateX(${(progress - 1) * 100}%)` }}
             >
               <span

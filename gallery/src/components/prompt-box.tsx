@@ -5,7 +5,7 @@
  * - Optional quiet context chips above the input (removable when interactive) so attached files or frames stay legible
  *   without adding a toolbar.
  * - Clean borderless multiline input (`Enter` sends, `Shift+Enter` adds a newline).
- * - Bottom row holds a quiet model switch (`Segmented size="sm"`) on the left and one 36px ink action circle on the
+ * - Bottom row holds a quiet model switch (`Segmented size="sm"`) on the left and one 36px accent action circle on the
  *   right (arrow-up to send when text is ready, stop square while running, quiet grey when empty).
  * - Under reduced motion, button state and chip removal land immediately with no spring.
  */
@@ -199,7 +199,7 @@ export function PromptBox({
               className={
                 "matter-target relative grid size-9 shrink-0 place-items-center rounded-pill transition-[background-color,color,transform] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                 (canSend
-                  ? "cursor-pointer bg-fg text-canvas motion-safe:active:scale-[var(--press-scale)]"
+                  ? "cursor-pointer bg-accent text-accent-fg motion-safe:active:scale-[var(--press-scale)]"
                   : "cursor-not-allowed bg-block text-fg-subtle")
               }
             >

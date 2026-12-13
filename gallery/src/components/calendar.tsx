@@ -523,7 +523,7 @@ export function Calendar({
                       "transition-[opacity,transform] duration-(--dur-instant) ease-matter motion-safe:active:scale-[var(--press-scale)] " +
                       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                       (selectedSlot
-                        ? "cursor-pointer bg-fg text-canvas hover:opacity-90"
+                        ? "cursor-pointer bg-accent text-accent-fg hover:opacity-90"
                         : "cursor-not-allowed bg-block text-fg-disabled")
                     }
                   >

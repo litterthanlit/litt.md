@@ -1,8 +1,8 @@
 /**
  * Segmented control, the Flat body (taste v1.22, "Flat is the studies"; proposals/flat-studies/studies/segmented-control.js):
- * words in a line, and one pill under the chosen word. On the grey ground the pill is white paper; inside paper
- * (.matter-paper, a card) it is the grey bubble, since --block is paper on the ground and the bubble on paper. There is
- * no tray and no frame. The chosen word is the ink, the others --fg-muted, all at the title weight.
+ * words in a quiet track, and one pill under the chosen word (v1.24, New Flat): the track is a 6% wash of the ink, so
+ * it reads on the ground and on paper alike, and the pill is paper in light and a lifted grey in dark, as a phone's
+ * segmented control is. The chosen word is the ink, the others --fg-muted, all at the title weight.
  *
  * - The pill glides on two springs, after the components repo's: where it starts on the responsive spring, and how
  *   wide it is on the same spring a fifth slower, so it stretches a little as it travels between words of different
@@ -29,6 +29,9 @@ const sizes: Record<SegmentedSize, { track: string; text: string; pad: string }>
   md: { track: "h-control-md", text: "text-body", pad: "px-4.5" },
 };
 
+/** The track's inset (p-0.5): the pill sits inside it, so a word's offset is measured from the track's edge. */
+const INSET = 2;
+
 /** The width's spring: the position's, a fifth slower, so the pill stretches as it goes. */
 function slower(t: Transition): Transition {
   return t.type === "spring" && typeof t.visualDuration === "number" ? { ...t, visualDuration: t.visualDuration * 1.2 } : t;
@@ -53,14 +56,14 @@ export function SegmentedFlatBody({ legend, showLegend, name, value, options, si
     const box = track.current;
     const chosen = box?.querySelector<HTMLElement>("label[data-chosen]");
     if (!box || !chosen) return;
-    h.set(box.offsetHeight);
+    h.set(chosen.offsetHeight);
     if (!glide || !placed.current) {
-      x.jump(chosen.offsetLeft);
+      x.jump(chosen.offsetLeft - INSET);
       w.jump(chosen.offsetWidth);
       placed.current = true;
       return;
     }
-    void animate(x, chosen.offsetLeft, enter);
+    void animate(x, chosen.offsetLeft - INSET, enter);
     void animate(w, chosen.offsetWidth, slower(enter));
   };
   useLayoutEffect(() => go.current(true), [value, size, block, options.length]);
@@ -79,18 +82,18 @@ export function SegmentedFlatBody({ legend, showLegend, name, value, options, si
   }, []);
 
   const chosenOff = disabled || !!options.find((o) => o.value === value)?.disabled;
-  const fill = chosenOff ? "bg-surface-2" : "bg-block";
+  const fill = chosenOff ? "bg-surface-2" : "bg-surface-1 dark:bg-[color-mix(in_oklab,var(--fg)_16%,var(--surface-1))]";
   const hasChoice = options.some((o) => o.value === value);
 
   return (
     <fieldset data-body="flat" disabled={disabled} className={"m-0 min-w-0 border-0 p-0 " + className}>
       <legend className={showLegend ? "mb-2 p-0 text-small font-title text-fg" : "sr-only"}>{legend}</legend>
-      <div ref={track} className={"relative isolate flex " + (block ? "w-full " : "w-fit ") + look.track}>
+      <div ref={track} className={"relative isolate flex rounded-pill bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] p-0.5 dark:bg-[color-mix(in_oklab,var(--fg)_9%,transparent)] forced-colors:border " + (block ? "w-full " : "w-fit ") + look.track}>
         {hasChoice && (
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-1 forced-colors:hidden">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0.5 -z-1 forced-colors:hidden">
             {/* The indicator: its two rounded ends, and the band between them, scaled. Only transforms move. */}
-            <motion.span className={"absolute inset-y-0 left-0 aspect-square rounded-[calc(var(--radius-surface)-8px)] " + fill} style={{ x }} />
-            <motion.span className={"absolute inset-y-0 left-0 aspect-square rounded-[calc(var(--radius-surface)-8px)] " + fill} style={{ x: rightAt }} />
+            <motion.span className={"absolute inset-y-0 left-0 aspect-square rounded-pill " + fill} style={{ x }} />
+            <motion.span className={"absolute inset-y-0 left-0 aspect-square rounded-pill " + fill} style={{ x: rightAt }} />
             <motion.span className={"absolute inset-y-0 left-0 w-px origin-left " + fill} style={{ x: bandAt, scaleX: bandScale }} />
           </span>
         )}
@@ -102,7 +105,7 @@ export function SegmentedFlatBody({ legend, showLegend, name, value, options, si
               key={o.value}
               data-chosen={selected ? "" : undefined}
               className={
-                "matter-target relative grid h-full select-none place-items-center rounded-[calc(var(--radius-surface)-8px)] font-title " +
+                "matter-target relative grid h-full select-none place-items-center rounded-pill font-title " +
                 "transition-[color,scale] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
                 (block ? "min-w-0 flex-1 basis-0 px-2 " : look.pad + " ") +
                 look.text +
@@ -126,7 +129,7 @@ export function SegmentedFlatBody({ legend, showLegend, name, value, options, si
               <span className="matter-trim relative">{o.label}</span>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-[calc(var(--radius-surface)-8px)] peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-focus"
+                className="pointer-events-none absolute inset-0 rounded-pill peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-focus"
               />
             </label>
           );

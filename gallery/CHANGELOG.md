@@ -4,6 +4,17 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-20 · New Flat: the parts
+
+Flat's parts take New Flat's look: the pop on what is on, status words in their color, and a phone's segmented control.
+
+- **changed** `switch`, `flat-switch`: under Flat the switch is round, a grey wash when off and the accent (Blue 4) when on in either tone, with a white thumb that lifts.
+- **changed** `checkbox`, `flat-checkbox`: under Flat a checked box or radio fills with the accent, with a white mark.
+- **changed** `option-picker`: under Flat the chosen option is paper with an accent ring and accent words, not an ink fill.
+- **changed** `tag`: under Flat a status tag's word takes its status color beside the circle, at the title weight.
+- **changed** `segmented`, `flat-segmented`: under Flat the words sit in a quiet round track, and the chosen word's pill is paper in light and a lifted grey in dark.
+- **changed** `toast-stack`, `flat-toast-stack`, `plan-card`, `flat-plan-card`, `magnetic-button`, `flat-magnetic-button`, `checkpoint-rewind`, `flat-checkpoint-rewind`, `agent-swarm`, `flat-agent-swarm`, `prompt-box`, `flat-prompt-box`, `calendar`, `flat-calendar`, `hold-confirm`, `flat-hold-confirm`, `worktree-merge`, `flat-worktree-merge`: the primary action (send, choose, confirm, rewind, answer, the hold's fill) is the accent, not the ink.
+
 ## 2026-12-19 · New Flat: the universal world
 
 Flat becomes the calm, Apple-like world for any product. Its tokens change; its parts restyle in later releases.
@@ -375,7 +386,7 @@ One signature agentic component for each of the six worlds, built strictly from 
 - **added** `agent-transcript`, `plain-agent-transcript`: Agent transcript, a pure-document agent ledger with 1px rules, four 4px corner brackets on the active filter, underlined link-blue Inspect, Approve, Skip and Rollback actions, and zero motion. Needs `data-material="plain"` on `<html>`.
 - **changed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`: tunes Flat's `--type-figure-size` from `2.5rem` (40px) to `1.75rem` (28px) so standing figures and percentages sit comfortably inside Flat's paper cards. Nothing changes outside Flat.
 - **changed** `poll`, `flat-poll`, `streak`, `flat-streak`, `kudos`, `flat-kudos`, `reaction-bar`, `flat-reaction-bar`, `reading-progress`, `flat-reading-progress`, `goal-ring`, `flat-goal-ring`: restores cohesive Flat paper frames (`matter-paper rounded-surface bg-surface-1 p-6`, `data-part="paper"`) around every Flat showcase widget, aligns `ReactionBar`, `Kudos`, and `GoalRing` to Flat's frameless-tag and soft-pill standard, fixes `Kudos` accessible label parity, and harmonizes standing percentages on Flat's 28px `text-figure`. Props are unchanged.
-- **changed** `tag`, `flat-tag`: lightens Flat's `Tag` body (`worlds/flat/tag.tsx`) from `600` (`--weight-label`) to `400` (`font-normal`). Props are unchanged.
+- **changed** `tag`: lightens Flat's `Tag` body (`worlds/flat/tag.tsx`) from `600` (`--weight-label`) to `400` (`font-normal`). Props are unchanged.
 
 ## 2026-11-21 · Press, Flat and Rack
 
@@ -515,7 +526,7 @@ Later the same day, Flat's ink card and its parts in Flat's materials (plans/024
 - **changed** `inspector`, `press-inspector`, `flat-inspector`, `device-inspector`, `plain-inspector`, `rack-inspector`, `heat-inspector`, `tune`, `press-tune`, `flat-tune`, `device-tune`, `plain-tune`, `rack-tune`, `heat-tune`: under Flat no lines between things: the hairlines between the groups, above the actions and around the tokens are clear, and space parts them. Props are unchanged.
 - **changed** `list-cover`, `press-list-cover`, `flat-list-cover`, `device-list-cover`, `plain-list-cover`, `rack-list-cover`, `heat-list-cover`: under Flat a drawn cover is bold, flat shapes on grey: paper panels with no edge, no hairlines, over a 4% wash of the ink so the panels stand off the cover's fill, which still steps on hover. The blank cover keeps its dashed edge and plus. Props are unchanged.
 - **changed** `timeline`, `press-timeline`, `flat-timeline`, `device-timeline`, `plain-timeline`, `rack-timeline`, `heat-timeline`: under Flat the result's word is the ink after an 8px circle in the status color (call 6), not a colored word. Props are unchanged.
-- **changed** `tag`, `flat-tag`: under Flat a status tag is its 8px circle in the status color and its word in the ink, with no pill (call 6 as amended: "I like the tags"); a label, a hue and a raised value keep their pill. Props are unchanged.
+- **changed** `tag`: under Flat a status tag is its 8px circle in the status color and its word in the ink, with no pill (call 6 as amended: "I like the tags"); a label, a hue and a raised value keep their pill. Props are unchanged.
 - **changed** `stat`, `flat-stat`: under Flat the delta is its words in the quiet ink, with an 8px circle in the status color before it when the change is good or bad news (call 6), not a colored word. Props are unchanged.
 
 Flat's nine calls (plans/024, Flat, phase 2a; Nick: "all yes"): a grey ground with white paper and the ink on it, paper with no edge, a status's color on a small circle, and one figure that stands up. Nothing changes outside Flat.
@@ -529,7 +540,7 @@ Flat's nine calls (plans/024, Flat, phase 2a; Nick: "all yes"): a grey ground wi
 - **changed** `progress`, `press-progress`, `flat-progress`, `device-progress`, `plain-progress`, `rack-progress`, `heat-progress`, `bar-list`, `press-bar-list`, `flat-bar-list`, `device-bar-list`, `plain-bar-list`, `rack-bar-list`, `heat-bar-list`, `chart`, `press-chart`, `flat-chart`, `device-chart`, `plain-chart`, `rack-chart`, `heat-chart`: under Flat a track is the slot (`--matter-slot`): paper on the ground, the grey bubble on paper. Props are unchanged.
 - **changed** `accordion`, `press-accordion`, `flat-accordion`, `device-accordion`, `plain-accordion`, `rack-accordion`, `heat-accordion`: under Flat the open section is paper, and the chevron's round key is white on the ground and the grey bubble on the open section. Props are unchanged.
 - **changed** `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`: under Flat a neutral avatar is a block (`--matter-block`): white on the ground, the grey bubble on paper. Props are unchanged.
-- **changed** `tag`, `flat-tag`: under Flat a status is its word in the ink after an 8px circle in the status's color (Flat's call 6), not a colored word, and the pill stays; a plain or status tag's pill is the block, white on the ground and the grey bubble on paper. Props are unchanged.
+- **changed** `tag`: under Flat a status is its word in the ink after an 8px circle in the status's color (Flat's call 6), not a colored word, and the pill stays; a plain or status tag's pill is the block, white on the ground and the grey bubble on paper. Props are unchanged.
 - **changed** `table`, `flat-table`: under Flat the table's sheet is marked `matter-paper`, so a tag or a field in it is the grey bubble. Props are unchanged.
 - **changed** `stat`, `flat-stat`: under Flat the figure stands up: Flat's one figure per object, at `--matter-type-figure-size` (40px, R8's exception). Props are unchanged.
 - **changed** `slider`, `flat-slider`, `slide-confirm`, `flat-slide-confirm`: under Flat the track is the slot (`--matter-slot`), white on the ground and the grey bubble on paper. Props are unchanged.

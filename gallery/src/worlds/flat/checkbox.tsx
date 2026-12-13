@@ -25,18 +25,18 @@ const box =
   "forced-colors:border " + // forced colors drops box-shadow, so the edge becomes a real border
   focusRing;
 
-/* On is the ink and nothing round it. A checkbox a page sets both checked and mixed stays an outline. */
+/* On is the pop and nothing round it (v1.24). A checkbox a page sets both checked and mixed stays an outline. */
 const onCheckbox =
-  " checked:not-indeterminate:bg-fg checked:not-indeterminate:shadow-none aria-invalid:checked:not-indeterminate:shadow-[inset_0_0_0_1px_var(--danger)] disabled:checked:not-indeterminate:bg-surface-3";
+  " checked:not-indeterminate:bg-accent checked:not-indeterminate:shadow-none aria-invalid:checked:not-indeterminate:shadow-[inset_0_0_0_1px_var(--danger)] disabled:checked:not-indeterminate:bg-surface-3";
 /* A radio matches :indeterminate whenever nothing in its group is picked, so it only reads :checked. */
-const onRadio = " checked:bg-fg checked:shadow-none aria-invalid:checked:shadow-[inset_0_0_0_1px_var(--danger)] disabled:checked:bg-surface-3";
+const onRadio = " checked:bg-accent checked:shadow-none aria-invalid:checked:shadow-[inset_0_0_0_1px_var(--danger)] disabled:checked:bg-surface-3";
 
 /* Hover and press, as a grey wash over the box. It is not tied to the input's own :hover, because the row is the target. */
 const wash =
   "pointer-events-none relative z-1 col-start-1 row-start-1 size-5 self-start bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] opacity-0 " +
   "transition-[opacity,background-color] duration-(--dur-instant) ease-matter " +
   "group-hover/choice:opacity-100 group-active/choice:bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] group-active/choice:opacity-100 " +
-  /* A checked box is --fg, where an --fg wash would not show, so the wash there is --canvas. */
+  /* A checked box is the pop, where an --fg wash would not show, so the wash there is --canvas. */
   "peer-checked:bg-[color-mix(in_oklab,var(--canvas)_12%,transparent)] group-active/choice:peer-checked:bg-[color-mix(in_oklab,var(--canvas)_20%,transparent)] " +
   "peer-disabled:hidden";
 /* A mixed box is an outline, so its wash stays the grey one, even if a page also sets it checked. */
@@ -73,7 +73,7 @@ export function ChoiceFlatBody({ kind, input, tick }: ChoiceBodyProps) {
         <span aria-hidden="true" className={forcedDot} />
       ) : (
         <>
-          <span ref={tick} aria-hidden="true" className={mark + " text-canvas peer-checked:opacity-100 peer-indeterminate:opacity-0"}>
+          <span ref={tick} aria-hidden="true" className={mark + " text-accent-fg peer-checked:opacity-100 peer-indeterminate:opacity-0"}>
             <CheckIcon />
           </span>
           <span aria-hidden="true" className={mark + " text-fg peer-indeterminate:opacity-100"}>

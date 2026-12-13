@@ -1,7 +1,7 @@
 /**
  * Switch, the Flat body (taste v1.22, "Flat is the studies"; proposals/flat-studies/studies/switch.js): the switch of a
- * settings list. A pill, 52 by 32, outlined when off (the 1.5px --line-control edge) and the ink when on, with a 24px
- * circle set 4px in that crosses 20px (--sw-travel). Off, the circle is the outline's grey; on, it is paper on the ink.
+ * settings list, as a phone draws it (v1.24, New Flat): a round track, a quiet grey wash when off and the accent when
+ * on, with a white circle set 4px in that crosses 20px (--sw-travel) and lifts on --flat-lift-2, a thing in the hand.
  * Nothing else is drawn: no word beside it, no tray, no cast. The row's label says what it does, its description
  * what that means, and the state reads from where the circle stands and whether the pill is filled.
  *
@@ -60,8 +60,8 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 /* The track, in px: 48 by 28, the thumb 20 and 4px in, so it crosses 20. */
 const pill =
   "[--sw-travel:20px] [--x:0] " +
-  "peer relative z-1 inline-flex h-7 w-12 shrink-0 cursor-pointer touch-pan-y self-center overflow-hidden rounded-[calc(var(--radius-surface)-8px)] row-end-3 " +
-  "shadow-[inset_0_0_0_1.5px_var(--line-control)] [-webkit-tap-highlight-color:transparent] " +
+  "peer relative z-1 inline-flex h-7 w-12 shrink-0 cursor-pointer touch-pan-y self-center rounded-pill row-end-3 " +
+  "bg-[color-mix(in_oklab,var(--fg)_14%,transparent)] dark:bg-[color-mix(in_oklab,var(--fg)_22%,transparent)] [-webkit-tap-highlight-color:transparent] " +
   "disabled:cursor-not-allowed disabled:opacity-40 " +
   "forced-colors:border " +
   focusRing;
@@ -69,18 +69,19 @@ const pill =
 /* The ink: fills behind the thumb, its right end riding with it, clipped by the track. Faded in over the first
    sixth of the way, so off is the outline alone. */
 const inkBase =
-  "pointer-events-none absolute inset-y-0 left-0 w-12 rounded-[calc(var(--radius-surface)-8px)] forced-colors:bg-[Highlight] " +
+  "pointer-events-none absolute inset-y-0 left-0 w-12 rounded-pill [clip-path:inset(0_0_0_calc((1_-_var(--x))*var(--sw-travel))_round_9999px)] forced-colors:bg-[Highlight] " +
   "[translate:calc((var(--x)_-_1)*var(--sw-travel))_0] [opacity:clamp(0,calc(var(--x)*6),1)] group-data-[state=checked]/pill:opacity-100";
-const ink: Record<SwitchTone, string> = { neutral: " bg-fg", accent: " bg-accent" };
+/* New Flat (v1.24): on is the pop in either tone, as a phone's switch is; the tone stays for the other worlds. */
+const ink: Record<SwitchTone, string> = { neutral: " bg-accent", accent: " bg-accent" };
 
-/* The thumb: concentric 4px corner inside the 8px track (4px inset). Outline's grey when off, paper on ink when on. */
+/* The thumb: a white circle inside the round track (4px inset), lifted, on and off alike. */
 const cap =
-  "pointer-events-none absolute top-1 left-1 size-5 rounded-[calc(var(--radius-surface)-12px)] forced-colors:border " +
+  "pointer-events-none absolute top-1 left-1 size-5 rounded-pill bg-(--accent-blue-fg) shadow-(--flat-lift-2) forced-colors:border " +
   "[translate:calc(var(--x)*var(--sw-travel))_0] transition-[background-color] duration-(--dur-instant) ease-matter";
 
 type Hand = { id: number; anchorX: number; anchorP: number; lastX: number; startX: number; travelPx: number; samples: [number, number][]; moved: boolean; flying: number };
 
-/** Flat, the settings list's switch: an outlined pill that fills with ink, and a circle you can tap, drag or flick over its centre. */
+/** Flat, the settings list's switch: an outlined pill that fills with the pop, and a circle you can tap, drag or flick over its centre. */
 export function SwitchFlatBody({ disabled, tone, root: rootProps, className }: SwitchBodyProps) {
   const { ref: outerRef, checked, onCheckedChange, ...rest } = rootProps;
   const on = !!checked;
@@ -272,7 +273,7 @@ export function SwitchFlatBody({ disabled, tone, root: rootProps, className }: S
       className={"group/pill " + pill + className}
     >
       <span aria-hidden="true" className={inkBase + ink[tone]} />
-      <SwitchPrimitive.Thumb className={cap + (on && !disabled ? " bg-surface-1 forced-colors:bg-[Canvas]" : " bg-line-control forced-colors:bg-[CanvasText]")} />
+      <SwitchPrimitive.Thumb className={cap + (on && !disabled ? " forced-colors:bg-[Canvas]" : " forced-colors:bg-[CanvasText]")} />
     </SwitchPrimitive.Root>
   );
 }

@@ -1,9 +1,9 @@
 /**
  * MagneticButton, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat; proposals/flat-studies, Magnetic button):
- * the view's one ink pill with a little gravity. As a pointer comes near, the pill leans toward it, and its words ride
+ * the view's one accent pill with a little gravity. As a pointer comes near, the pill leans toward it, and its words ride
  * half as far again, so the pill seems to reach for the hand.
  *
- * - The pill: the ink (`bg-fg`, the page's words color, so it is the ink on light and on dark) with the paper's color
+ * - The pill: the accent (`bg-accent`, Blue 4 under Flat) with its own words color (`text-accent-fg`)
  *   on it, 48px tall at the pill radius, no outline and nothing cast. `pressed` turns it into the grey bubble with ink
  *   words, for a toggle such as Subscribe and Subscribed.
  * - The pull: within `reach` px of the pill's edge the pill moves toward the pointer by `strength` of the distance,
@@ -110,7 +110,7 @@ export function MagneticButton({
         {...button}
         className={
           "matter-target group/magnet relative inline-flex h-12 min-w-0 cursor-pointer items-center justify-center rounded-pill px-6 text-body font-label select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-40 forced-colors:border " +
-          (pressed ? "bg-block text-fg hover:bg-(--block-hover)" : "bg-fg text-canvas hover:opacity-90")
+          (pressed ? "bg-block text-fg hover:bg-(--block-hover)" : "bg-accent text-accent-fg hover:opacity-90")
         }
       >
         <span className="inline-flex transition-transform duration-(--dur-instant) ease-matter group-active/magnet:scale-97">

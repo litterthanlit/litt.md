@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.19",
+  "latest": "2026.12.20",
   "items": {
     "accordion": {
       "version": "2026.12.18.2",
@@ -55,8 +55,8 @@
       "hash": "58176734648dd704"
     },
     "agent-swarm": {
-      "version": "2026.12.18.2",
-      "hash": "14835faa03a1309b"
+      "version": "2026.12.20",
+      "hash": "9ccfcf5a76815d51"
     },
     "agent-throttle": {
       "version": "2026.12.18.2",
@@ -119,8 +119,8 @@
       "hash": "c15b2b935f495f1f"
     },
     "calendar": {
-      "version": "2026.12.18.2",
-      "hash": "4f473fc71d5d007b"
+      "version": "2026.12.20",
+      "hash": "79e77dd67a01cc77"
     },
     "callout": {
       "version": "2026.12.18.2",
@@ -151,16 +151,16 @@
       "hash": "fc5ba6efa5233a27"
     },
     "checkbox": {
-      "version": "2026.12.18.2",
-      "hash": "162b697f6fb07602"
+      "version": "2026.12.20",
+      "hash": "7f0d45aa0d2ada8d"
     },
     "checkpoint-rail": {
       "version": "2026.12.18.2",
       "hash": "6c6c268c8eb97219"
     },
     "checkpoint-rewind": {
-      "version": "2026.12.18.2",
-      "hash": "ef9024c2b8bdfbee"
+      "version": "2026.12.20",
+      "hash": "3291db1b8f96e5ac"
     },
     "click-wheel": {
       "version": "2026.12.18.2",
@@ -771,8 +771,8 @@
       "hash": "58176734648dd704"
     },
     "flat-agent-swarm": {
-      "version": "2026.12.18.2",
-      "hash": "14835faa03a1309b"
+      "version": "2026.12.20",
+      "hash": "9ccfcf5a76815d51"
     },
     "flat-agent-timeline": {
       "version": "2026.12.18.2",
@@ -799,20 +799,20 @@
       "hash": "ff34971b620f4d8a"
     },
     "flat-calendar": {
-      "version": "2026.12.18.2",
-      "hash": "4f473fc71d5d007b"
+      "version": "2026.12.20",
+      "hash": "79e77dd67a01cc77"
     },
     "flat-card": {
       "version": "2026.12.18.2",
       "hash": "c22869f3a7ac33f5"
     },
     "flat-checkbox": {
-      "version": "2026.12.18.2",
-      "hash": "36d81e8b46873f70"
+      "version": "2026.12.20",
+      "hash": "699ac37962bdd508"
     },
     "flat-checkpoint-rewind": {
-      "version": "2026.12.18.2",
-      "hash": "ef9024c2b8bdfbee"
+      "version": "2026.12.20",
+      "hash": "3291db1b8f96e5ac"
     },
     "flat-code-input": {
       "version": "2026.12.18.2",
@@ -863,8 +863,8 @@
       "hash": "dd6c5ae3c01b3f4a"
     },
     "flat-hold-confirm": {
-      "version": "2026.12.18.2",
-      "hash": "c9d3877c30a48e22"
+      "version": "2026.12.20",
+      "hash": "677a9264864caee6"
     },
     "flat-icons": {
       "version": "2026.12.18.2",
@@ -887,8 +887,8 @@
       "hash": "e66321e5fd069e87"
     },
     "flat-magnetic-button": {
-      "version": "2026.12.18.2",
-      "hash": "f9ef5c35afd46de1"
+      "version": "2026.12.20",
+      "hash": "9b76801619b0265d"
     },
     "flat-matter": {
       "version": "2026.12.19",
@@ -903,16 +903,16 @@
       "hash": "ed3894a7fcd67db8"
     },
     "flat-plan-card": {
-      "version": "2026.12.18.2",
-      "hash": "e8f33201f9c3faf6"
+      "version": "2026.12.20",
+      "hash": "870c3b7e9fc661fb"
     },
     "flat-poll": {
       "version": "2026.12.18.2",
       "hash": "05e53b0fa783eca1"
     },
     "flat-prompt-box": {
-      "version": "2026.12.18.2",
-      "hash": "cfccb49d3c386746"
+      "version": "2026.12.20",
+      "hash": "3b98b7190d1253ee"
     },
     "flat-reaction-bar": {
       "version": "2026.12.18.2",
@@ -927,8 +927,8 @@
       "hash": "aa05f70d0a55ccf1"
     },
     "flat-segmented": {
-      "version": "2026.12.18.2",
-      "hash": "ab2b369420767ea4"
+      "version": "2026.12.20",
+      "hash": "ecba9c004537a9c8"
     },
     "flat-select": {
       "version": "2026.12.18.2",
@@ -959,8 +959,8 @@
       "hash": "8954ac7151ed4c04"
     },
     "flat-switch": {
-      "version": "2026.12.18.2",
-      "hash": "a0073a130ccfe6f3"
+      "version": "2026.12.20",
+      "hash": "84188d71ce58a401"
     },
     "flat-tabs": {
       "version": "2026.12.18.2",
@@ -979,8 +979,8 @@
       "hash": "f024bc4e9dad3a97"
     },
     "flat-toast-stack": {
-      "version": "2026.12.18.2",
-      "hash": "4544c6f8f041bf12"
+      "version": "2026.12.20",
+      "hash": "35b5ad901c6a9f83"
     },
     "flat-tool-connectors": {
       "version": "2026.12.18.2",
@@ -1003,8 +1003,8 @@
       "hash": "bc06594ab4f37c0b"
     },
     "flat-worktree-merge": {
-      "version": "2026.12.18.2",
-      "hash": "ffd828a44bda224d"
+      "version": "2026.12.20",
+      "hash": "0248fdb7119d47f8"
     },
     "form": {
       "version": "2026.12.18.2",
@@ -1443,8 +1443,8 @@
       "hash": "dad80aa3bf993b29"
     },
     "hold-confirm": {
-      "version": "2026.12.18.2",
-      "hash": "c9d3877c30a48e22"
+      "version": "2026.12.20",
+      "hash": "677a9264864caee6"
     },
     "hover-card": {
       "version": "2026.12.18.2",
@@ -1503,8 +1503,8 @@
       "hash": "9da591d7a0d7cd57"
     },
     "magnetic-button": {
-      "version": "2026.12.18.2",
-      "hash": "f9ef5c35afd46de1"
+      "version": "2026.12.20",
+      "hash": "9b76801619b0265d"
     },
     "matter": {
       "version": "2026.12.19",
@@ -1535,8 +1535,8 @@
       "hash": "3ed5cfcbe32f0e4d"
     },
     "option-picker": {
-      "version": "2026.12.18.2",
-      "hash": "cfdf0e405fa6b0a2"
+      "version": "2026.12.20",
+      "hash": "0a235d6c62411745"
     },
     "pad": {
       "version": "2026.12.18.2",
@@ -1939,8 +1939,8 @@
       "hash": "fa7e054738eec639"
     },
     "plan-card": {
-      "version": "2026.12.18.2",
-      "hash": "e8f33201f9c3faf6"
+      "version": "2026.12.20",
+      "hash": "870c3b7e9fc661fb"
     },
     "poll": {
       "version": "2026.12.18.2",
@@ -2379,8 +2379,8 @@
       "hash": "c9cf4a609372380c"
     },
     "prompt-box": {
-      "version": "2026.12.18.2",
-      "hash": "cfccb49d3c386746"
+      "version": "2026.12.20",
+      "hash": "3b98b7190d1253ee"
     },
     "prompt-deck": {
       "version": "2026.12.18.2",
@@ -2831,8 +2831,8 @@
       "hash": "72d545668dd8a3ae"
     },
     "segmented": {
-      "version": "2026.12.18.2",
-      "hash": "0313904d7cf919d3"
+      "version": "2026.12.20",
+      "hash": "ec14978dd2530515"
     },
     "select": {
       "version": "2026.12.18.2",
@@ -2911,8 +2911,8 @@
       "hash": "8954ac7151ed4c04"
     },
     "switch": {
-      "version": "2026.12.18.2",
-      "hash": "0104625d2b943e04"
+      "version": "2026.12.20",
+      "hash": "240409ba3593cf24"
     },
     "table": {
       "version": "2026.12.18.2",
@@ -2927,8 +2927,8 @@
       "hash": "be02780d25e9d61f"
     },
     "tag": {
-      "version": "2026.12.18.2",
-      "hash": "fe8e13b485f7c8ef"
+      "version": "2026.12.20",
+      "hash": "85dacf415cf4f790"
     },
     "tape-progress": {
       "version": "2026.12.18.2",
@@ -2959,8 +2959,8 @@
       "hash": "f024bc4e9dad3a97"
     },
     "toast-stack": {
-      "version": "2026.12.18.2",
-      "hash": "4544c6f8f041bf12"
+      "version": "2026.12.20",
+      "hash": "35b5ad901c6a9f83"
     },
     "token-input": {
       "version": "2026.12.18.2",
@@ -3015,8 +3015,8 @@
       "hash": "bc06594ab4f37c0b"
     },
     "worktree-merge": {
-      "version": "2026.12.18.2",
-      "hash": "ffd828a44bda224d"
+      "version": "2026.12.20",
+      "hash": "0248fdb7119d47f8"
     }
   }
 }

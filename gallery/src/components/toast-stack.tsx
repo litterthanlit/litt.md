@@ -1,13 +1,13 @@
 /**
  * ToastStack, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): a site's notifications, what happened while
- * you were writing, under the ink pill that sends them.
+ * you were writing, under the accent pill that sends them.
  *
  * - Each notice is a white paper that floats: its title and one quiet line, and a grey circle to dismiss it. No dot.
  * - The newest is in front and older ones tuck 12px behind it, each a step smaller. Hover, focus or a tap on the stack
  *   fans them out at their real heights, with air between them.
  * - A new notice grows out of the Send pill that made it on Flat's expressive spring; a dismissed one leaves upward
  *   without a bounce. Nothing arrives, leaves or times out on its own (R4): every change answers a hand.
- * - The ink is the only colour: Send is the one ink pill (R6).
+ * - Send is the one accent pill (R6, v1.24).
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -147,7 +147,7 @@ export function ToastStack({ defaultNotices = DEFAULT_NOTICES, visible = 3, arri
         type="button"
         data-part="pill"
         onClick={() => send()}
-        className="matter-target relative inline-flex h-10 cursor-pointer items-center rounded-pill bg-fg px-5 text-body font-title text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-matter hover:opacity-90 motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+        className="matter-target relative inline-flex h-10 cursor-pointer items-center rounded-pill bg-accent px-5 text-body font-title text-accent-fg transition-[opacity,transform] duration-(--dur-instant) ease-matter hover:opacity-90 motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
       >
         Send notification
       </button>

@@ -1,12 +1,12 @@
 /**
  * PlanCard, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): one calm pricing card on white paper with a
- * Monthly/Yearly pill switch, the price as the one standing rolling figure, quiet included lines and one ink CTA pill.
+ * Monthly/Yearly pill switch, the price as the one standing rolling figure, quiet included lines and one accent CTA pill.
  *
  * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
  * - One standing figure: the price rolls cleanly via RollingNumber when switching between Monthly and Yearly, paired
  *   with one quiet billing note underneath.
  * - Restrained hierarchy: no ribbons, no crossed-out hype prices, no decorative badges, no status dots.
- * - Interactive CTA: pressing the ink pill confirms selection calmly in place (and fires `onSelect`), or resets on click.
+ * - Interactive CTA: pressing the accent pill confirms selection calmly in place (and fires `onSelect`), or resets on click.
  */
 import { useId, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -164,7 +164,7 @@ export function PlanCard({
             "matter-target relative flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-pill px-4 text-small font-label " +
             "transition-[background-color,color,opacity,transform] duration-(--dur-instant) ease-matter motion-safe:active:scale-[var(--press-scale)] " +
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border in-[.flat-stage]:hidden [-webkit-tap-highlight-color:transparent] " +
-            (isSelected ? "bg-block text-fg hover:bg-(--block-hover)" : "bg-fg text-canvas hover:opacity-90")
+            (isSelected ? "bg-block text-fg hover:bg-(--block-hover)" : "bg-accent text-accent-fg hover:opacity-90")
           }
         >
           {isSelected && <CheckIcon size={14} />}

@@ -9,7 +9,7 @@
  *   rows and fills stay grey.
  * - A worktree that overlaps the branch opens in place: a two-line diff and the ways to settle it. Pointing at a way
  *   previews the line it would write; choosing it hands the choice to the host, which re-runs the worktree.
- * - Once every worktree is ready, `Hold to merge` fills with ink while the hold pulls the rows together, 1:1 with the
+ * - Once every worktree is ready, `Hold to merge` fills with the accent while the hold pulls the rows together, 1:1 with the
  *   hand. Let go early and they spring apart; hold to the end and they fold into one stacked commit, which opens back
  *   out into its worktrees when pressed.
  */
@@ -435,7 +435,7 @@ export function WorktreeMerge({
             <motion.span
               aria-hidden="true"
               data-part="mark"
-              className="absolute inset-0 overflow-hidden rounded-pill bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+              className="absolute inset-0 overflow-hidden rounded-pill bg-accent text-accent-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
               style={{ transform: ink }}
             >
               <motion.span className="absolute inset-0 grid place-items-center px-4" style={{ transform: inkWords }}>

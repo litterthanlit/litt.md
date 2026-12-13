@@ -349,7 +349,7 @@ export function AgentSwarm({
                     PRESSABLE +
                     " inline-flex h-9 shrink-0 items-center rounded-pill px-4 text-small font-title transition-[background-color,color,transform] duration-(--dur-instant) ease-matter " +
                     (canAnswer
-                      ? "cursor-pointer bg-fg text-canvas motion-safe:active:scale-[var(--press-scale)] forced-colors:bg-[ButtonText] forced-colors:text-[ButtonFace]"
+                      ? "cursor-pointer bg-accent text-accent-fg motion-safe:active:scale-[var(--press-scale)] forced-colors:bg-[ButtonText] forced-colors:text-[ButtonFace]"
                       : "cursor-default bg-block text-fg-muted")
                   }
                 >
