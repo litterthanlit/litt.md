@@ -1,5 +1,5 @@
 /**
- * The landing page (matterui.dev/systems/, /): "Every [part] has a world view." above the grid, then nine parts
+ * The landing page (matterui.dev/systems/, /): "Every [part] has a world view." on a screen of its own, then nine parts
  * in motion cut from world to world (MotionGrid), then the six world cover cards. Flat's studies wall lives on /flat, not here.
  *
  * - The slot in the headline holds a real part from a real world and rotates through LINEUP over and over. It holds
@@ -173,7 +173,7 @@ function Hero() {
   }
 
   return (
-    <header data-arrive="head" className="grid items-end gap-6 py-6 md:grid-cols-2 md:py-12">
+    <header data-arrive="head" className="mx-auto grid min-h-[calc(100svh-5rem)] w-full max-w-184 grid-rows-[1fr_auto] gap-8 pb-6">
       <h1 id="page-systems" tabIndex={-1} aria-label="Every part has a world view." className="grid gap-2 self-center text-display text-fg outline-none">
         <span className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <span>Every</span>
