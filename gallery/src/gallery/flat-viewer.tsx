@@ -17,15 +17,15 @@ import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, ExpandIcon, XIcon } 
 import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
 import { takeAddress } from "./route";
 import { SelfRunProvider } from "./self-run";
-import type { PageEntry } from "./registry";
+import type { WallEntry } from "./registry";
 
 type Opened = {
   /** Every component on the view, in its order. */
-  pages: PageEntry[];
+  pages: WallEntry[];
   /** The one it opens on. */
   at: number;
   /** Where its page lives: `/flat/<id>` or `/<world>/<id>`. */
-  hrefOf: (page: PageEntry) => string;
+  hrefOf: (page: WallEntry) => string;
   /** The tile it grows out of. */
   tile: HTMLElement;
   /** Where focus goes when it closes. */
@@ -99,7 +99,7 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
     });
   }, [tile]);
 
-  const line = lineIn(page, "lede", world);
+  const line = "study" in page ? page.lede : lineIn(page, "lede", world);
   const device = world === "device";
   return (
     <RadixDialog.Root open modal onOpenChange={(open) => !open && onClosed()}>
@@ -136,6 +136,7 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
           <div className="grid min-h-0 place-items-center px-4 py-6 sm:px-8">
             <div
               key={page.id}
+              data-flat-study={world === "flat" ? page.id : undefined}
               data-part={device ? "plate" : undefined}
               className={"grid w-full max-w-4xl min-w-0 place-items-center [&>*]:min-w-0 " + (device ? DEVICE_PLATE + " p-8" : "")}
             >
@@ -150,7 +151,7 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
           </div>
           <div className="mx-auto grid max-w-xl justify-items-center gap-2 px-4 pb-[max(var(--space-8),env(safe-area-inset-bottom,0px))] text-center">
             {line && <p className="text-small text-fg-muted">{line}</p>}
-            <div className="flex flex-wrap items-center justify-center gap-2">
+            {!("study" in page) && <div className="flex flex-wrap items-center justify-center gap-2">
               <a
                 href={takeAddress(world, page.id)}
                 onClick={() => {
@@ -181,7 +182,7 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
                 Open page
                 <ArrowRightIcon />
               </a>
-            </div>
+            </div>}
           </div>
         </RadixDialog.Content>
       </RadixDialog.Portal>

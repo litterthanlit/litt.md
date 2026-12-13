@@ -11,6 +11,8 @@ const loaders = import.meta.glob<{ default: ComponentType }>("./pages/*.tsx");
 
 export type PageEntry = PageMeta & { Component: ComponentType; preload: () => Promise<unknown> };
 
+export type WallEntry = PageEntry | (Pick<PageEntry, "id" | "title" | "lede" | "Component"> & { study: true });
+
 export const pages: PageEntry[] = Object.entries(metas)
   .map(([file, meta]) => {
     const load = () =>

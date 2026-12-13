@@ -1,36 +1,70 @@
 /**
- * A world's curated wall (adapted from Flat's studies wall): draws a world's curated set (`shelvesOf(material)[0]`,
- * which is `SET[material]`) in the 3-column grid (columns of at least 340px that fill the row, 24px across and 40px
- * down, centred at up to 1240px). Each tile wears that world's own material, carries its name and one-line lede in that
- * world's words, and opens large in the focus viewer (flat-viewer.tsx) with Previous, Next and Open page.
- *
- * All six worlds currently land on this wall while the players stay hidden in play-object/.
- * The landing page (/) also draws Flat's wall above the six worlds.
+ * Each world's curated set opens in the focus viewer. Flat packs its variable-height
+ * studies into stable columns while keeping the viewer and tab order.
  */
+import { useLayoutEffect, useRef, useState } from "react";
 import { Toaster } from "@/components/toast";
 import { WorldContext } from "./kit";
 import { ViewerHost, openViewer } from "./flat-viewer";
 import { materialOf, type Material } from "./look";
 import { shelvesOf } from "./play-object/takes";
 import { routeHref } from "./route";
+import { ArrowUpRightIcon, GridIcon } from "@/components/icons";
+import { flatCollection, filters, type FlatFilter } from "./flat/collection";
 import { WallTile } from "./wall-tile";
 
 const setOf = (material: Material) => shelvesOf(material)[0]?.pages ?? [];
 
-/** A world's curated set as a 3-column wall of live tiles opening in the focus viewer. */
-export function WorldWall({ material, heading = "h2" }: { material: Material; heading?: "h2" | "h3" }) {
-  const all = setOf(material);
+// Short grid tracks let each study span just its own height plus the gutter.
+// Measure the unstretched items so changing their spans never changes the measurement.
+const TRACK = 4;
+// Assign columns in reading order. Auto-placement alone would move a demo
+// sideways whenever a neighboring study adds a row during playback.
+const TWO = ["@min-[704px]:col-start-1", "@min-[704px]:col-start-2"];
+const THREE = ["@min-[1068px]:col-start-1", "@min-[1068px]:col-start-2", "@min-[1068px]:col-start-3"];
+
+function useMasonry(enabled: boolean, filter: FlatFilter) {
+  const list = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => {
+    const wall = list.current;
+    if (!enabled || !wall) return;
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const item = entry.target as HTMLElement;
+        item.style.gridRowEnd = `span ${Math.ceil(entry.borderBoxSize[0]!.blockSize / TRACK)}`;
+      }
+    });
+    for (const item of wall.children) observer.observe(item, { box: "border-box" });
+    return () => {
+      observer.disconnect();
+      for (const item of wall.children) (item as HTMLElement).style.gridRowEnd = "";
+    };
+  }, [enabled, filter]);
+  return list;
+}
+
+export function WorldWall({ material, filter = "All", heading = "h2" }: { material: Material; filter?: FlatFilter; heading?: "h2" | "h3" }) {
+  const flat = material === "flat";
+  const list = useMasonry(flat, filter);
+  const all = flat ? flatCollection(setOf(material), filter) : setOf(material);
   const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
   const world = materialOf(material);
   return (
     <WorldContext.Provider value={material}>
       <Toaster>
         <ul
-          aria-label={material === "flat" ? "Studies" : `${world.name} set`}
-          className="mx-auto grid w-full max-w-310 min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-x-6 gap-y-10"
+          ref={list}
+          style={flat ? { gridAutoRows: TRACK } : undefined}
+          aria-label={flat ? "Studies" : `${world.name} set`}
+          className={
+            "mx-auto grid w-full min-w-0 " +
+            (flat
+              ? "grid-flow-row-dense grid-cols-1 items-start gap-x-7 @min-[704px]:grid-cols-2 @min-[1068px]:grid-cols-3"
+              : "grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-x-4 gap-y-6")
+          }
         >
           {all.map((p, i) => (
-            <li key={p.id} className="grid min-w-0">
+            <li key={p.id} className={flat ? `grid min-w-0 pb-6 ${TWO[i % 2]} ${THREE[i % 3]}` : "grid min-w-0"}>
               <WallTile
                 page={p}
                 href={hrefOf(p)}
@@ -56,8 +90,7 @@ const SPACE_LINK =
   "matter-target relative inline-flex h-8 items-center rounded-control border border-line bg-surface-1 px-2.5 text-caption font-title text-fg " +
   "transition-colors duration-(--dur-instant) ease-matter hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-const WORLD_LEDES: Record<Material, string> = {
-  flat: "Small studies in motion, feedback and touch. Each runs by itself until you touch it; open one to use it.",
+const WORLD_LEDES: Record<Exclude<Material, "flat">, string> = {
   press: "Lit from above, objects you can hold. Open any piece to try it larger, or browse every component.",
   device: "Keys, wells and LCD glass in monochrome and orange lamps. Open any piece to test it larger.",
   plain: "Paper, ink and native controls with zero decoration. Open any piece to inspect it larger.",
@@ -78,7 +111,31 @@ const WORLD_SPACES: Partial<Record<Material, { label: string; route: string }[]>
 export function WorldWallHome({ material }: { material: Material }) {
   const world = materialOf(material);
   const spaces = WORLD_SPACES[material] ?? [];
+  const flat = material === "flat";
   const titleId = `${material}-wall-title`;
+  const [filter, select] = useState<FlatFilter>("All");
+  if (flat) return (
+    <article aria-labelledby={titleId} className="@container pb-16">
+      <header className="flat-toolbar">
+        <h1 id={titleId} tabIndex={-1}>
+          <span aria-hidden="true" className="flat-mark"><i /><i /><i /></span>
+          {world.name}
+        </h1>
+        <div role="group" aria-label="Filter studies" className="flat-filters">
+          {filters.map(label => (
+            <button key={label} aria-pressed={filter === label} onClick={() => select(label)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <a href={routeHref("flat/components")}><GridIcon />All components</a>
+      </header>
+      <WorldWall material={material} filter={filter} />
+      <nav className="flat-spaces" aria-label="Flat examples">
+        {spaces.map(s => <a key={s.route} href={routeHref(s.route)}>{s.label}<ArrowUpRightIcon /></a>)}
+      </nav>
+    </article>
+  );
   return (
     <article aria-labelledby={titleId} className="grid gap-10 pb-24">
       <header className="mx-auto grid w-full max-w-310 gap-4">

@@ -142,6 +142,7 @@ export function Knob({ label, value, defaultValue, onValueChange, onSettle, min,
       </div>
       <div
         ref={track}
+        data-knob-track=""
         role="slider"
         tabIndex={0}
         aria-label={label}

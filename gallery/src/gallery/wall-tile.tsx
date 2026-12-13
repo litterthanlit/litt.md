@@ -15,7 +15,7 @@ import { Button } from "@/components/button";
 import { ExpandIcon } from "@/components/icons";
 import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
 import { useViewerOpen } from "./flat-viewer";
-import type { PageEntry } from "./registry";
+import type { WallEntry } from "./registry";
 import { SelfRunProvider } from "./self-run";
 
 /** Pages whose tile is two rows tall beside two short ones: their component needs the height. */
@@ -35,7 +35,7 @@ export function useNear<T extends HTMLElement>(ref: React.RefObject<T | null>): 
 }
 
 /** A page's tile, or its first demo when it has none, as its own page draws them without the title or the docs. */
-function PageTile({ page }: { page: PageEntry }) {
+function PageTile({ page }: { page: WallEntry }) {
   return (
     <PreviewContext.Provider value="tile">
       {/* Holds the tile's room while the page's chunk loads. */}
@@ -50,13 +50,18 @@ function PageTile({ page }: { page: PageEntry }) {
  * Holds a Flat study in its stage at its own size; a study taller than the room is drawn smaller to fit it whole (a
  * transform, so its layout and its hands stay the study's own), never cut off. Most studies fit and are not touched.
  */
-function FitRoom({ zone, children }: { zone?: string; children: React.ReactNode }) {
+function FitRoom({ zone, masonry, children }: { zone?: string; masonry: boolean; children: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   useEffect(() => {
     const el = box.current;
     const room = el?.parentElement;
     if (!el || !room) return;
+    // A looping study can add and remove rows. Keep its tallest frame at this
+    // width so the next study stays put when the loop starts again.
+    let width = 0;
+    let peak = 0;
+    let frame = 0;
     const fit = () => {
       const padY = parseFloat(getComputedStyle(room).paddingTop) + parseFloat(getComputedStyle(room).paddingBottom);
       const padX = parseFloat(getComputedStyle(room).paddingLeft) + parseFloat(getComputedStyle(room).paddingRight);
@@ -64,17 +69,31 @@ function FitRoom({ zone, children }: { zone?: string; children: React.ReactNode 
       const spaceX = room.clientWidth - padX;
       const tall = el.scrollHeight;
       const wide = el.scrollWidth;
-      const sY = tall > spaceY && tall > 0 ? spaceY / tall : 1;
+      if (masonry && (width !== room.clientWidth || tall > peak)) {
+        if (width !== room.clientWidth) peak = 0;
+        width = room.clientWidth;
+        peak = Math.max(peak, tall);
+        // Apply after the observer delivery so resizing the stage cannot re-enter it.
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          room.style.minHeight = peak ? `${peak + padY}px` : "";
+        });
+      }
+      const sY = !masonry && tall > spaceY && tall > 0 ? spaceY / tall : 1;
       const sX = wide > spaceX && wide > 0 ? spaceX / wide : 1;
       const s = Math.min(sY, sX);
       setScale(s < 1 ? Math.max(0.36, s) : 1);
     };
     const ro = new ResizeObserver(fit);
     ro.observe(el);
-    ro.observe(room);
+    if (!masonry) ro.observe(room);
     void document.fonts?.ready.then(fit);
-    return () => ro.disconnect();
-  }, []);
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+      if (masonry) room.style.minHeight = "";
+    };
+  }, [masonry]);
   return (
     <div
       ref={box}
@@ -89,7 +108,7 @@ function FitRoom({ zone, children }: { zone?: string; children: React.ReactNode 
 }
 
 export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2", layout }: {
-  page: PageEntry;
+  page: WallEntry;
   /** Where the tile's name goes: the page, in its world. */
   href: string;
   /** Opens the tile's mosaic or focus viewer from the tile and the button that opened it. Absent, the tile has no expand button. */
@@ -97,7 +116,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   /** Called with the tile as its name is followed, before the page changes. */
   onFollow?: (tile: HTMLElement) => void;
   heading?: "h2" | "h3";
-  /** "wall" uses the compact 3-column stage + title & lede layout (default under Flat, and used on every world's home wall). */
+  /** "wall" uses the larger stage and visible viewer controls on world home pages. */
   layout?: "default" | "wall";
 }) {
   const button = useRef<HTMLButtonElement>(null);
@@ -121,14 +140,14 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   const device = world === "device";
   const flat = world === "flat";
   const wallMode = layout === "wall" || flat;
-  const line = wallMode ? lineIn(page, "lede", world) : "";
+  const line = flat && layout !== "wall" ? "study" in page ? page.lede : lineIn(page, "lede", world) : "";
   if (wallMode) {
-    /* Flat's efficient wall tile, adapted to each world's own material: a 280px stage (260px on a phone) with the
-       component centred and scaled to fit, and under it the name and one-line lede in that world's words. Flat's and
-       Device's tiles run their demo by themselves (self-run.tsx), as the studies do; the other worlds' hold still. Under Device,
+    const masonry = flat && layout === "wall";
+    const height = masonry ? "min-h-48" : layout === "wall" ? "h-90" : "h-70 max-[720px]:h-65";
+    /* Flat's and Device's tiles run their demo by themselves (self-run.tsx), as the studies do; the other worlds' hold still. Under Device,
        the tile itself wears the aluminium plate (data-part="plate") to satisfy Device's material rules. */
     const content = near && (
-      <FitRoom zone={zone}>
+      <FitRoom zone={zone} masonry={masonry}>
         {flat || device ? (
           <SelfRunProvider on={!viewerOpen}>
             <PageTile page={page} />
@@ -158,7 +177,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           <div
             inert={!settled}
             data-open-zone={zone}
-            className="@container col-span-2 flex h-70 min-w-0 items-center justify-center overflow-hidden p-4 max-[720px]:h-65"
+            className={"@container col-span-2 flex min-w-0 items-center justify-center overflow-hidden p-4 " + height}
           >
             {content}
           </div>
@@ -173,7 +192,6 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
             >
               {page.title}
             </a>
-            {line && <span className="min-w-0 truncate text-caption text-fg-muted">{line}</span>}
           </Heading>
           {onOpen && (
             <div data-tile-foot className="flex pr-2 pb-2">
@@ -185,7 +203,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
                 aria-haspopup="dialog"
                 aria-label={`Open ${page.title} large`}
                 onClick={() => ref.current && onOpen(ref.current, button.current)}
-                className="text-fg-subtle opacity-0 focus-visible:opacity-100"
+                className="text-fg-muted hover:text-fg"
               >
                 <ExpandIcon />
               </Button>
@@ -205,27 +223,36 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         onFocus={flat ? undefined : (e) => !e.target.closest("[data-tile-foot]") && wake()}
         onClick={onOpen && ((e) => (e.target as HTMLElement).hasAttribute("data-open-zone") && ref.current && onOpen(ref.current, button.current))}
         data-open-zone={zone}
-        className="group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-y-2.5"
+        className="group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-y-1"
       >
         <div
           inert={!settled}
           data-part={flat ? "ground" : undefined}
+          data-flat-study={flat ? page.id : undefined}
           data-open-zone={zone}
-          className={(flat ? "flat-stage " : "") + "@container col-span-2 flex h-70 min-w-0 items-center justify-center overflow-hidden rounded-surface bg-well p-4 max-[720px]:h-65"}
+          className={(flat ? "flat-stage " : "") + "@container col-span-2 flex min-w-0 items-center justify-center " + (masonry ? "flat-object " : "overflow-hidden rounded-surface bg-well p-4 ") + height}
         >
           {content}
         </div>
-        <Heading data-tile-foot className="flex min-w-0 items-baseline gap-2.5 px-1 text-body font-normal">
+        <Heading data-tile-foot className={masonry ? "flex min-w-0 pl-2 text-small font-normal" : "flex min-w-0 items-baseline gap-2.5 px-1 text-body font-normal"}>
+          {"study" in page ? (
+            <button type="button" className="matter-target relative cursor-pointer rounded-control text-fg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
+              aria-haspopup="dialog" onClick={e => ref.current && onOpen?.(ref.current, e.currentTarget)}>
+              {page.title}
+            </button>
+          ) : (
           <a
             href={href}
             onClick={onFollow && (() => ref.current && onFollow(ref.current))}
             className={
-              "matter-target relative shrink-0 rounded-control font-label whitespace-nowrap text-fg select-none [-webkit-tap-highlight-color:transparent] " +
+              "matter-target relative shrink-0 rounded-control whitespace-nowrap select-none [-webkit-tap-highlight-color:transparent] " +
+              (masonry ? "text-fg-muted hover:text-fg " : "font-label text-fg ") +
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             }
           >
             {page.title}
           </a>
+          )}
           {line && <span className="min-w-0 truncate text-small text-fg-muted">{line}</span>}
         </Heading>
         {onOpen && (
@@ -238,7 +265,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
               aria-haspopup="dialog"
               aria-label={`Open ${page.title} large`}
               onClick={() => ref.current && onOpen(ref.current, button.current)}
-              className="text-fg-subtle opacity-0 focus-visible:opacity-100"
+              className="text-fg-muted hover:text-fg"
             >
               <ExpandIcon />
             </Button>

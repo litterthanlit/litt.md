@@ -335,7 +335,7 @@ export function AudioPlayer({
           </button>
 
           <div className="min-w-0 flex-1">
-            <p id={titleId} className="truncate text-body font-label text-fg">
+            <p id={titleId} className="line-clamp-2 break-words text-body font-label text-fg">
               {title}
             </p>
             {subtitle && <p className="truncate text-small text-fg-muted">{subtitle}</p>}
@@ -375,6 +375,7 @@ export function AudioPlayer({
               <span
                 key={i}
                 aria-hidden="true"
+                data-played={played || undefined}
                 style={{ height: `${hPct}%` }}
                 className={
                   "min-w-0 flex-1 rounded-pill transition-[background-color,transform] duration-(--dur-instant) ease-matter " +
