@@ -14,6 +14,7 @@ import { StillMotion } from "@/motion";
 import { Button } from "@/components/button";
 import { ExpandIcon } from "@/components/icons";
 import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
+import { FavoriteButton } from "./discovery";
 import { useViewerOpen } from "./flat-viewer";
 import type { PageEntry } from "./registry";
 import { SelfRunProvider } from "./self-run";
@@ -88,7 +89,7 @@ function FitRoom({ zone, children }: { zone?: string; children: React.ReactNode 
   );
 }
 
-export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2", layout }: {
+export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2", layout, saveable }: {
   page: PageEntry;
   /** Where the tile's name goes: the page, in its world. */
   href: string;
@@ -99,6 +100,8 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   heading?: "h2" | "h3";
   /** "wall" uses the compact 3-column stage + title & lede layout (default under Flat, and used on every world's home wall). */
   layout?: "default" | "wall";
+  /** A heart on the caption row saves the part to this browser's collection (discovery.tsx). Wall layouts only. */
+  saveable?: boolean;
 }) {
   const button = useRef<HTMLButtonElement>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -175,20 +178,23 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
             </a>
             {line && <span className="min-w-0 truncate text-caption text-fg-muted">{line}</span>}
           </Heading>
-          {onOpen && (
-            <div data-tile-foot className="flex pr-2 pb-2">
-              <Button
-                ref={button}
-                iconOnly
-                variant="ghost"
-                size="sm"
-                aria-haspopup="dialog"
-                aria-label={`Open ${page.title} large`}
-                onClick={() => ref.current && onOpen(ref.current, button.current)}
-                className="text-fg-subtle opacity-0 focus-visible:opacity-100"
-              >
-                <ExpandIcon />
-              </Button>
+          {(onOpen || saveable) && (
+            <div data-tile-foot className="flex items-center pr-2 pb-2">
+              {saveable && <FavoriteButton page={page} />}
+              {onOpen && (
+                <Button
+                  ref={button}
+                  iconOnly
+                  variant="ghost"
+                  size="sm"
+                  aria-haspopup="dialog"
+                  aria-label={`Open ${page.title} large`}
+                  onClick={() => ref.current && onOpen(ref.current, button.current)}
+                  className="text-fg-subtle opacity-0 focus-visible:opacity-100"
+                >
+                  <ExpandIcon />
+                </Button>
+              )}
             </div>
           )}
         </div>
@@ -228,20 +234,23 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           </a>
           {line && <span className="min-w-0 truncate text-small text-fg-muted">{line}</span>}
         </Heading>
-        {onOpen && (
-          <div data-tile-foot className="flex">
-            <Button
-              ref={button}
-              iconOnly
-              variant="ghost"
-              size="sm"
-              aria-haspopup="dialog"
-              aria-label={`Open ${page.title} large`}
-              onClick={() => ref.current && onOpen(ref.current, button.current)}
-              className="text-fg-subtle opacity-0 focus-visible:opacity-100"
-            >
-              <ExpandIcon />
-            </Button>
+        {(onOpen || saveable) && (
+          <div data-tile-foot className="flex items-center">
+            {saveable && <FavoriteButton page={page} />}
+            {onOpen && (
+              <Button
+                ref={button}
+                iconOnly
+                variant="ghost"
+                size="sm"
+                aria-haspopup="dialog"
+                aria-label={`Open ${page.title} large`}
+                onClick={() => ref.current && onOpen(ref.current, button.current)}
+                className="text-fg-subtle opacity-0 focus-visible:opacity-100"
+              >
+                <ExpandIcon />
+              </Button>
+            )}
           </div>
         )}
       </div>

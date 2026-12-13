@@ -18,6 +18,8 @@ import { WorldContext } from "./kit";
 import { ShowcaseView } from "./showcase";
 import { World } from "./world";
 import { WorldGallery } from "./world-gallery";
+import { Related } from "./discovery";
+import { SearchProvider } from "./search";
 import { SoundProvider } from "@/motion/sound";
 import { FinishKey, useFinishSync } from "./finish";
 import { MuteKey, useMuted, useMuteKey } from "./mute";
@@ -183,10 +185,13 @@ export function WorldSite({ material }: { material: Material }) {
   else if (here === "own") body = <SoundPage />;
   else if (page)
     body = (
-      <Suspense fallback={null}>
-        <page.Component key={page.id} />
-        <FocusPageTitle key={`focus-${page.id}`} main={main} />
-      </Suspense>
+      <>
+        <Suspense fallback={null}>
+          <page.Component key={page.id} />
+          <FocusPageTitle key={`focus-${page.id}`} main={main} />
+        </Suspense>
+        <Related key={`related-${page.id}`} page={page} material={material} />
+      </>
     );
   else
     body = (
@@ -222,6 +227,7 @@ export function WorldSite({ material }: { material: Material }) {
   }
 
   return (
+    <SearchProvider pageId={page?.id} world={material}>
     <div data-world={material} className="min-h-dvh bg-canvas text-fg">
       <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">
         <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -239,5 +245,6 @@ export function WorldSite({ material }: { material: Material }) {
         </main>
       </div>
     </div>
+    </SearchProvider>
   );
 }

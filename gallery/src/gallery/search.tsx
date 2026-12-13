@@ -1,6 +1,7 @@
 /**
- * Search: ⌘K, or the Search button in the header and on the overview, opens Matter UI's own Command menu over every page
- * of the gallery and a few of the Customize choices.
+ * Search: ⌘K (or Ctrl+K), or / when nothing is being typed into, or the Search button in the header, on the overview and
+ * on a world's discovery toolbar (discovery.tsx), opens Matter UI's own Command menu over every page of the gallery
+ * (or, inside a world, every component in that world) and a few of the Customize choices.
  *
  * - One menu for the whole gallery, owned here and mounted by the shell. Its code (search-menu.tsx) loads the first
  *   time someone opens it, so the shell stays small.
@@ -13,14 +14,22 @@ import { useDevice } from "@/motion";
 import { Button } from "@/components/button";
 import { SearchIcon } from "@/components/icons";
 import { Kbd } from "@/components/kbd";
+import type { Material } from "./look";
 
 type OpenedBy = "keyboard" | "pointer";
 
 const SearchMenu = lazy(() => import("./search-menu"));
 const OpenSearch = createContext<(by: OpenedBy) => void>(() => {});
 
+/** Whether a key press landed where the keyboard is writing or choosing: a field, a select, an editable, or an open dialog or menu. */
+function typing(target: EventTarget | null): boolean {
+  const el = target instanceof Element ? target : null;
+  if (!el) return false;
+  return !!el.closest("input, textarea, select, [contenteditable=''], [contenteditable='true'], [role='textbox'], [role='combobox'], [role='dialog'], [role='menu'], [role='listbox']");
+}
+
 /** The gallery's search, for the page on screen. The Command menu's page keeps ⌘K for its own demo. */
-export function SearchProvider({ pageId, children }: { pageId: string | undefined; children: ReactNode }) {
+export function SearchProvider({ pageId, world, children }: { pageId: string | undefined; world?: Material; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [openedBy, setOpenedBy] = useState<OpenedBy>("keyboard");
   const [used, setUsed] = useState(false);
@@ -33,6 +42,15 @@ export function SearchProvider({ pageId, children }: { pageId: string | undefine
   useEffect(() => {
     if (pageId === "command-menu") return;
     const onKey = (e: KeyboardEvent) => {
+      /* "/" opens search like every quiet gallery does, but never steals the slash from a field, a menu or a dialog. */
+      if (e.key === "/" && !e.isComposing && !e.metaKey && !e.ctrlKey && !e.altKey && !typing(e.target)) {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpenedBy("keyboard");
+        setUsed(true);
+        setOpen(true);
+        return;
+      }
       if (e.isComposing || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "k") return;
       e.preventDefault();
       e.stopPropagation();
@@ -49,11 +67,16 @@ export function SearchProvider({ pageId, children }: { pageId: string | undefine
       {children}
       {used && (
         <Suspense fallback={null}>
-          <SearchMenu open={open} onOpenChange={setOpen} openedBy={openedBy} />
+          <SearchMenu open={open} onOpenChange={setOpen} openedBy={openedBy} world={world} />
         </Suspense>
       )}
     </OpenSearch.Provider>
   );
+}
+
+/** Opens search, for a control that draws its own button (the discovery toolbar's). */
+export function useOpenSearch(): (by: OpenedBy) => void {
+  return useContext(OpenSearch);
 }
 
 /**

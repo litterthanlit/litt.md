@@ -2,6 +2,7 @@
  * The gallery's search menu (search.tsx opens it): Matter UI's Command menu over every component in the sidebar's groups,
  * then the site's own pages and a few of the Customize choices as actions. It loads the first time someone searches.
  *
+ * - With a `world`, it lists only that world's components and opens each in that world (the discovery toolbar's search).
  * - A page's row is its title, so it matches what people call a component; picking it opens the page by its hash.
  * - The actions say what they will do from where you are ("Turn fun mode on", "Dark theme"), so the list only offers
  *   a change, never the current state.
@@ -13,11 +14,14 @@ import { pages } from "./registry";
 import { useCustomize, type ThemeChoice } from "./customize-state";
 import { inWorld } from "./registry";
 import { navigate } from "./route";
+import type { Material } from "./look";
 
 type Action = { id: string; label: string; icon?: CommandItem["icon"]; run: () => void };
 
-export default function SearchMenu({ open, onOpenChange, openedBy }: { open: boolean; onOpenChange: (open: boolean) => void; openedBy: "keyboard" | "pointer" }) {
+export default function SearchMenu({ open, onOpenChange, openedBy, world }: { open: boolean; onOpenChange: (open: boolean) => void; openedBy: "keyboard" | "pointer"; world?: Material }) {
   const { theme, setTheme, look } = useCustomize();
+  /* Inside a world the menu finds that world's components and opens them there, and leaves the site's own pages out. */
+  const material = world ?? look.material;
 
   const themes: [ThemeChoice, string, CommandItem["icon"]][] = [
     ["light", "Light theme", <SunIcon />],
@@ -31,15 +35,19 @@ export default function SearchMenu({ open, onOpenChange, openedBy }: { open: boo
   const toItem = (p: (typeof pages)[number]): CommandItem => ({ id: p.id, label: p.title });
   /* Components first, since they are what people come to find; the site's own pages and the actions after them. */
   const groups: CommandGroup[] = [
-    ...PAGE_GROUPS.map((g) => ({ id: g, heading: g, items: pages.filter((p) => p.group === g && inWorld(p, look.material)).map(toItem) })),
-    { id: "site", heading: "Pages", items: pages.filter((p) => !p.group).map(toItem) },
+    ...PAGE_GROUPS.filter((g) => !world || (g !== "Worlds" && g !== "Blocks")).map((g) => ({
+      id: g,
+      heading: g,
+      items: pages.filter((p) => p.group === g && !(world && p.world) && inWorld(p, material)).map(toItem),
+    })),
+    ...(world ? [] : [{ id: "site", heading: "Pages", items: pages.filter((p) => !p.group).map(toItem) }]),
     { id: "actions", heading: "Customize", items: actions.map(({ id, label, icon }) => ({ id, label, icon })) },
   ];
 
   const select = (item: CommandItem) => {
     const action = actions.find((a) => a.id === item.id);
     if (action) action.run();
-    else navigate(item.id);
+    else navigate(world ? `${world}/${item.id}` : item.id);
   };
 
   return <CommandMenu open={open} onOpenChange={onOpenChange} groups={groups} onSelect={select} openedBy={openedBy} />;

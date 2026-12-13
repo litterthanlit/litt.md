@@ -8,18 +8,24 @@
  * The landing page (/) also draws Flat's wall above the six worlds.
  */
 import { Toaster } from "@/components/toast";
+import { useMemo } from "react";
+import { DiscoveryBar, NoMatches, openRandom, useDiscovery } from "./discovery";
 import { WorldContext } from "./kit";
 import { ViewerHost, openViewer } from "./flat-viewer";
 import { materialOf, type Material } from "./look";
 import { shelvesOf } from "./play-object/takes";
 import { routeHref } from "./route";
+import type { PageEntry } from "./registry";
 import { WallTile } from "./wall-tile";
 
 const setOf = (material: Material) => shelvesOf(material)[0]?.pages ?? [];
 
-/** A world's curated set as a 3-column wall of live tiles opening in the focus viewer. */
-export function WorldWall({ material, heading = "h2" }: { material: Material; heading?: "h2" | "h3" }) {
-  const all = setOf(material);
+/**
+ * A world's curated set as a 3-column wall of live tiles opening in the focus viewer. `pages` is the part of the set to
+ * draw (the discovery row's filters), and `saveable` gives each tile a heart.
+ */
+export function WorldWall({ material, heading = "h2", pages, saveable }: { material: Material; heading?: "h2" | "h3"; pages?: PageEntry[]; saveable?: boolean }) {
+  const all = pages ?? setOf(material);
   const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
   const world = materialOf(material);
   return (
@@ -36,6 +42,7 @@ export function WorldWall({ material, heading = "h2" }: { material: Material; he
                 href={hrefOf(p)}
                 heading={heading}
                 layout="wall"
+                saveable={saveable}
                 onOpen={(tile, button) => openViewer({ pages: all, at: i, hrefOf, tile, returnTo: button ?? tile })}
               />
             </li>
@@ -78,6 +85,10 @@ const WORLD_SPACES: Partial<Record<Material, { label: string; route: string }[]>
 export function WorldWallHome({ material }: { material: Material }) {
   const world = materialOf(material);
   const spaces = WORLD_SPACES[material] ?? [];
+  const set = useMemo(() => setOf(material), [material]);
+  const discovery = useDiscovery(set);
+  const shown = useMemo(() => discovery.pass(set), [discovery.pass, set]);
+  const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
   const titleId = `${material}-wall-title`;
   return (
     <article aria-labelledby={titleId} className="grid gap-10 pb-24">
@@ -97,8 +108,9 @@ export function WorldWallHome({ material }: { material: Material }) {
             ))}
           </nav>
         )}
+        <DiscoveryBar discovery={discovery} shown={shown.length} onRandom={(button) => openRandom({ material, list: shown, hrefOf, from: button })} />
       </header>
-      <WorldWall material={material} />
+      {shown.length ? <WorldWall material={material} pages={shown} saveable /> : <NoMatches discovery={discovery} />}
     </article>
   );
 }
