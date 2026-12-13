@@ -75,6 +75,32 @@ async function open(hash, { phone = false, query = "" } = {}) {
 const deck = (pg) => pg.locator("section[aria-labelledby=deck-title]");
 const dialogs = (pg) => pg.locator("[role=dialog]").count();
 
+/* Depth studies share their live state with the preview while inspecting files. */
+{
+  const { ctx, pg, errors } = await open("depth", { phone: true });
+  const trigger = pg.getByRole("button", { name: "Open Permission request large" });
+  await trigger.click();
+  const viewer = pg.locator("[data-flat-viewer]");
+  const press = name => viewer.getByRole("button", { name, exact: true }).click();
+  await press("Allow once");
+  await press("Code");
+  const command = await viewer.getByLabel("Install command").innerText();
+  check(command.endsWith("/r/depth/permission.json"), "the command installs the selected Depth study");
+  await press("TSX");
+  const item = await (await pg.request.get(new URL("/r/depth/permission.json", pg.url()).href)).json();
+  check(await viewer.getByLabel("TSX code").textContent() === item.files[0].content, "the viewer shows the installed React source");
+  await press("CSS");
+  check(await viewer.getByLabel("CSS code").textContent() === item.files[1].content, "the viewer shows the installed CSS");
+  check(await viewer.evaluate(el => el.scrollWidth <= el.clientWidth), "the code view fits a phone");
+  await press("Preview");
+  check(await viewer.getByText("Access granted").isVisible(), "inspecting code preserves the permission decision");
+  await pg.keyboard.press("Escape");
+  await pg.waitForFunction(el => el === document.activeElement, await trigger.elementHandle());
+  check(true, "Escape returns focus to the study");
+  for (const e of errors) problems.push(`depth: ${e}`);
+  await ctx.close();
+}
+
 /* ---------- strict worlds: nothing to customize (plans/019) ---------- */
 {
   const { ctx, pg, errors } = await open("systems");

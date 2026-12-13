@@ -182,26 +182,61 @@
   .flat-toolbar > a { justify-self: end; }
 }
 
-/* Equal thirds keep the label hit areas stationary as the selection moves. */
-.flat-filters, .study-panel .formats {
-  position: relative;
-  button { position: relative; }
-  &::before {
-    content: "";
-    position: absolute;
-    inset-block: 4px;
-    inset-inline-start: 4px;
-    width: calc((100% - 8px) / 3);
-    border-radius: inherit;
-    background: var(--flat-study-selected);
-    box-shadow: var(--flat-button-lift);
-    transition: transform var(--dur-responsive) var(--ease-responsive);
+/* Depth viewer. Keep the study mounted while its source is open. */
+[data-flat-viewer][data-depth] {
+  color: var(--flat-study-ink);
+  [hidden] { display: none; }
+  > div:first-child {
+    grid-template-columns: minmax(84px, 1fr) minmax(0, auto) minmax(84px, 1fr);
+    & > :is(button, div button) { min-width: 40px; min-height: 40px; }
   }
-  &:has(button:nth-child(2)[aria-pressed=true])::before { transform: translateX(var(--step, 100%)); }
-  &:has(button:nth-child(3)[aria-pressed=true])::before { transform: translateX(calc(2 * var(--step, 100%))); }
-  &:dir(rtl) { --step: -100%; }
-  @media (forced-colors: active) {
-    &::before { display: none; }
-    [aria-pressed=true] { border-color: Highlight; }
+  .depth-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    gap: 12px;
+    > button {
+      min-height: 44px;
+      padding-inline: 18px;
+      border-radius: 99px;
+      background: var(--flat-button-light), var(--flat-study-ink);
+      color: var(--flat-study-paper);
+      box-shadow: var(--flat-button-lift);
+    }
+  }
+  .depth-options {
+    display: flex;
+    padding: 4px;
+    border-radius: 99px;
+    background: var(--flat-study-filters);
+    color: var(--flat-study-muted);
+    font-size: 14px;
+    font-weight: 500;
+    button {
+      padding-inline: 16px;
+      min-height: 36px;
+      border-radius: inherit;
+      cursor: pointer;
+      transition: color var(--dur-instant) var(--ease-out), background-color var(--dur-instant) var(--ease-out);
+      &:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+      &[aria-pressed=true] {
+        color: var(--flat-study-ink);
+        background: var(--flat-study-selected);
+        box-shadow: var(--flat-button-lift);
+        @media (forced-colors: active) { outline: 2px solid Highlight; }
+      }
+      @media (pointer: coarse) { min-height: 44px; }
+    }
+  }
+  .depth-source {
+    width: min(100%, 50rem);
+    min-width: 0;
+    h3 { font-weight: 600; margin-bottom: 12px; }
+    .depth-options { width: fit-content; margin: 24px 0 12px; }
+    pre { background: var(--flat-study-paper); border-radius: 18px; max-height: 38svh; }
+    pre[aria-label="Install command"], pre[aria-label="Usage code"] { white-space: pre-wrap; overflow-wrap: anywhere; }
+    p { margin-top: 12px; font-size: 14px; color: var(--flat-study-muted); }
   }
 }

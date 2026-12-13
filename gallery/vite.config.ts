@@ -1,3 +1,4 @@
+import { depthRegistry } from "./scripts/depth-registry.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { defineConfig, type Plugin, type Rollup } from "vite";
@@ -132,7 +133,7 @@ function pagePreload(): Plugin {
 // there, so "./assets/" lands under it).
 export default defineConfig({
   base: "./",
-  plugins: [pageMeta(), pagePreload(), react(), tailwindcss()],
+  plugins: [depthRegistry(), pageMeta(), pagePreload(), react(), tailwindcss()],
   resolve: { alias: { "@": here("./src") } },
   build: {
     rollupOptions: {

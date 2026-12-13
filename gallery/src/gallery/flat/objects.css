@@ -115,8 +115,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .study-panel .gauge path { transition: stroke 260ms ease var(--tick-delay); }
   .study-panel .route span { transition: left var(--dur-responsive) var(--ease-responsive); }
-  .flower[data-running=true] { animation: study-turn 4s linear infinite; }
-  .flower[data-running=true] rect { animation: study-breathe 1.5s ease-in-out infinite alternate; }
+  .study-panel .flower[data-running=true] { animation: study-turn 4s linear infinite; }
+  .study-panel .flower[data-running=true] rect { animation: study-breathe 1.5s ease-in-out infinite alternate; }
 }
 @keyframes study-turn { to { transform: rotate(360deg); } }
 @keyframes study-breathe { to { transform: scaleY(.65); } }
@@ -166,5 +166,29 @@
       span { transition: height .16s ease-out; }
       label[data-playing=true] span { translate: 0 -4px; }
     }
+  }
+}
+
+/* Equal thirds keep the label hit areas stationary as the selection moves. */
+.flat-filters, .study-panel .formats {
+  position: relative;
+  button { position: relative; }
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 4px;
+    inset-inline-start: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: inherit;
+    background: var(--flat-study-selected);
+    box-shadow: var(--flat-button-lift);
+    transition: transform var(--dur-responsive) var(--ease-responsive);
+  }
+  &:has(button:nth-child(2)[aria-pressed=true])::before { transform: translateX(var(--step, 100%)); }
+  &:has(button:nth-child(3)[aria-pressed=true])::before { transform: translateX(calc(2 * var(--step, 100%))); }
+  &:dir(rtl) { --step: -100%; }
+  @media (forced-colors: active) {
+    &::before { display: none; }
+    [aria-pressed=true] { border-color: Highlight; }
   }
 }
