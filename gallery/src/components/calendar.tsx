@@ -512,7 +512,7 @@ export function Calendar({
                   <p className="text-small text-fg-muted">No open times</p>
                 )}
 
-                <div className="grid gap-1.5 pt-1 in-[.flat-stage]:hidden">
+                <div className="grid gap-1.5 pt-1 in-[.flat-stage]:hidden in-[.depth-tile]:hidden">
                   <button
                     type="button"
                     data-part="pill"
