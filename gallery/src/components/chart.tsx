@@ -750,7 +750,7 @@ function BarRects({ bars, ring, entrance, enter }: Pick<ChartBodyProps, "bars" |
           animate={{ scaleY: 1, transition: enter }}
           style={{ originX: 0.5, originY: 1 }}
           strokeWidth={1}
-          className={"transition-[fill] duration-(--dur-instant) ease-litt " + b.fill + (b.edge ? " " + EDGE : " stroke-transparent")}
+          className={"transition-[fill] duration-(--dur-instant) ease-matter " + b.fill + (b.edge ? " " + EDGE : " stroke-transparent")}
         />
       ))}
       {ring && <rect {...ring} fill="none" strokeWidth={2} className="stroke-focus" />}
@@ -816,7 +816,7 @@ function Rails({ g, series, paint, n, emphasis, ring, entrance, enter }: MarksPr
                   width={bw}
                   height={p.h}
                   style={{ rx: `min(var(--radius-control), ${bw / 2}px)` } as CSSProperties}
-                  className={"transition-[fill] duration-(--dur-instant) ease-litt " + fill}
+                  className={"transition-[fill] duration-(--dur-instant) ease-matter " + fill}
                 />
               );
             })}

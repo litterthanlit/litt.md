@@ -1,7 +1,7 @@
 /**
  * Slider (components.md, "Slider"): one value on a continuous range, such as the default
  * animation speed. Built on Radix Slider (one thumb), which gives the role, the keys and the
- * form value. litt owns the look, the hand, the label row and the end words. RangeSlider, in the
+ * form value. matter owns the look, the hand, the label row and the end words. RangeSlider, in the
  * same file, is the same control with two caps for a span (see "Range" below).
  *
  * - The post (material.md, 6; Nick's frames 119 and 121, made physical on the controls canvas, v1.0): a raised plate
@@ -199,7 +199,7 @@ const capGrip = "absolute inset-y-3 left-1/2 w-px -translate-x-1/2 bg-cap-grip g
    over the cap and clear of the plate's ends. Held, it sinks with the cap. Disabled, it lies flat. */
 const faceBox =
   "absolute top-2.5 right-0 flex h-5.5 min-w-11 items-center justify-center rounded-[calc(var(--radius-control)-2px)] px-2 " +
-  "text-small tabular-nums transition-colors duration-(--dur-instant) ease-litt forced-colors:border " +
+  "text-small tabular-nums transition-colors duration-(--dur-instant) ease-matter forced-colors:border " +
   "group-data-disabled:bg-surface-2 group-data-disabled:text-fg-subtle group-data-disabled:shadow-[inset_0_0_0_1px_var(--line)]";
 const faceLook = (held: boolean) => (held ? "bg-block text-fg shadow-(--block-press) " : "bg-block text-fg-muted shadow-(--block-lift) ");
 
@@ -266,7 +266,7 @@ function Notch({ p, home, lit, tall }: { p: number; home: boolean; lit: boolean;
     <span
       aria-hidden="true"
       className={
-        "pointer-events-none absolute w-px -translate-x-1/2 transition-colors duration-(--dur-instant) ease-litt group-data-disabled:hidden forced-colors:bg-[CanvasText] " +
+        "pointer-events-none absolute w-px -translate-x-1/2 transition-colors duration-(--dur-instant) ease-matter group-data-disabled:hidden forced-colors:bg-[CanvasText] " +
         y +
         (home || lit ? " bg-notch-home" : " bg-notch")
       }
@@ -404,7 +404,7 @@ function Field({ labelId, label, shown, held = false, helpId, help, minLabel, ma
           <span
             aria-hidden="true"
             className={
-              "text-small tabular-nums transition-colors duration-(--dur-instant) ease-litt " +
+              "text-small tabular-nums transition-colors duration-(--dur-instant) ease-matter " +
               (lcd
                 ? "rounded-control bg-field px-2.5 py-0.5 font-field shadow-(--field-shade) " + (disabled ? "text-field-ink-subtle" : held ? "text-field-ink" : "text-field-ink-subtle")
                 : disabled ? "text-fg-subtle" : held ? "text-fg" : "text-fg-muted")

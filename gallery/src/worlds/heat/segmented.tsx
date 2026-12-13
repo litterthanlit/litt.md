@@ -1,5 +1,5 @@
 /**
- * Segmented control, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): a flat row of square cells in a
+ * Segmented control, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a flat row of square cells in a
  * 1px outline, the chosen cell lit in `--block` with four 8px amber corner brackets and `‹ label ›` chevrons.
  *
  * - Square corners (`rounded-none`), zero cast, zero sink, instant cut.
@@ -43,7 +43,7 @@ export function SegmentedHeatBody({ legend, showLegend, name, value, options, si
               key={o.value}
               data-chosen={selected ? "" : undefined}
               className={
-                "litt-target relative grid select-none border-l border-line first:border-l-0 [-webkit-tap-highlight-color:transparent] " +
+                "matter-target relative grid select-none border-l border-line first:border-l-0 [-webkit-tap-highlight-color:transparent] " +
                 (off ? "cursor-not-allowed" : "cursor-pointer")
               }
             >
@@ -59,7 +59,7 @@ export function SegmentedHeatBody({ legend, showLegend, name, value, options, si
               <span
                 className={
                   "relative flex items-center justify-center gap-1.5 font-title whitespace-nowrap " +
-                  "transition-colors duration-(--dur-instant) ease-litt " +
+                  "transition-colors duration-(--dur-instant) ease-matter " +
                   look.cell +
                   (off
                     ? " bg-surface-2 text-fg-disabled"
@@ -70,7 +70,7 @@ export function SegmentedHeatBody({ legend, showLegend, name, value, options, si
               >
                 {selected && !off && <span aria-hidden="true" className={brackets} />}
                 {selected && !off && <span aria-hidden="true">‹</span>}
-                <span className="litt-trim">{o.label}</span>
+                <span className="matter-trim">{o.label}</span>
                 {selected && !off && <span aria-hidden="true">›</span>}
               </span>
               <span

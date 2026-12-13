@@ -181,8 +181,8 @@ function StatusIcon({ status, ref }: { status: TimelineStatus; ref?: Ref<SVGSVGE
       {cut ? (
         <>
           <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">
-            <rect width="16" height="16" fill="white" stroke="none" /* litt-allow: mask luminance, white keeps */ />
-            <path d={cut} stroke="black" /* litt-allow: mask luminance, black cuts */ />
+            <rect width="16" height="16" fill="white" stroke="none" /* matter-allow: mask luminance, white keeps */ />
+            <path d={cut} stroke="black" /* matter-allow: mask luminance, black cuts */ />
           </mask>
           <circle cx="8" cy="8" r="6.25" fill="currentColor" strokeWidth={1} mask={`url(#${mask})`} />
         </>
@@ -631,7 +631,7 @@ export function TimelineBar({ label, phases, height = 32, summary, className = "
               >
                 <span
                   className={
-                    "absolute inset-0 bg-[color-mix(in_oklab,var(--fg)_16%,transparent)] transition-opacity duration-(--dur-instant) ease-litt " +
+                    "absolute inset-0 bg-[color-mix(in_oklab,var(--fg)_16%,transparent)] transition-opacity duration-(--dur-instant) ease-matter " +
                     (active === i ? "opacity-100" : "opacity-0")
                   }
                 />

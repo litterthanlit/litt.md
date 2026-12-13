@@ -151,7 +151,7 @@ function ProjectActions({ name, pick }: { name: string; pick: (what: string) => 
 /* The row fills on hover, while it is pressed on a touch screen, and while its context menu is open
    (the target carries data-state="open"), so you can see which row the menu belongs to. */
 const rowFill =
-  "flex size-full items-center gap-2 rounded-control pr-2 transition-[background-color] duration-(--dur-instant) ease-litt " +
+  "flex size-full items-center gap-2 rounded-control pr-2 transition-[background-color] duration-(--dur-instant) ease-matter " +
   "group-hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] group-data-[state=open]:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
   "pointer-coarse:group-active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]";
 const rowButton =
@@ -164,7 +164,7 @@ function ProjectRowsDemo() {
   const [last, setLast] = useState("Nothing picked yet");
   return (
     <div className="grid w-full max-w-xl gap-4">
-      <ul aria-label="Projects" className="litt-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none">
+      <ul aria-label="Projects" className="matter-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none">
         {PROJECTS.map((p) => (
           <ContextMenu
             key={p.id}
@@ -286,7 +286,7 @@ function FileGridDemo() {
       <ContextMenu
         label="Assets folder options"
         trigger={
-          <section aria-label="Assets folder" className="litt-paper grid gap-4 rounded-surface p-4 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none">
+          <section aria-label="Assets folder" className="matter-paper grid gap-4 rounded-surface p-4 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none">
             <div className="flex items-center justify-between gap-4">
               <div className="grid min-w-0 gap-1">
                 <h3 className="truncate text-body text-fg">Assets</h3>
@@ -312,7 +312,7 @@ function FileGridDemo() {
                     onClick={() => setLast(`Opened ${f.name}${f.ext ? "." + f.ext : ""}`)}
                     className={
                       "grid w-full cursor-pointer gap-3 rounded-control p-3 text-left [-webkit-tap-highlight-color:transparent] " +
-                      "transition-[background-color] duration-(--dur-instant) ease-litt hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
+                      "transition-[background-color] duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
                       "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
                       "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
                     }
@@ -385,7 +385,7 @@ function TakeRowsDemo() {
   const [last, setLast] = useState("Nothing picked yet");
   return (
     <div className="grid w-full max-w-xl gap-4">
-      <ul aria-label="Takes on card A" className="litt-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none">
+      <ul aria-label="Takes on card A" className="matter-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none">
         {TAKES.map((t) => (
           <ContextMenu
             key={t.id}
@@ -462,7 +462,7 @@ function CardFolderDemo() {
       <ContextMenu
         label="Card A folder options"
         trigger={
-          <section aria-label="Card A folder" className="litt-paper grid gap-4 rounded-surface p-4 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none">
+          <section aria-label="Card A folder" className="matter-paper grid gap-4 rounded-surface p-4 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none">
             <div className="flex items-center justify-between gap-4">
               <div className="grid min-w-0 gap-1">
                 <h3 className="truncate text-body text-fg">Card A</h3>
@@ -488,7 +488,7 @@ function CardFolderDemo() {
                     onClick={() => setLast(`Opened ${f.name}${f.ext ? "." + f.ext : ""}`)}
                     className={
                       "grid w-full cursor-pointer gap-3 rounded-control p-3 text-left [-webkit-tap-highlight-color:transparent] " +
-                      "transition-[background-color] duration-(--dur-instant) ease-litt hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
+                      "transition-[background-color] duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
                       "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
                       "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
                     }
@@ -560,7 +560,7 @@ function PostRowsDemo() {
   const [last, setLast] = useState("Nothing picked yet");
   return (
     <div className="grid w-full max-w-xl gap-4">
-      <ul aria-label="Posts" className="litt-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none">
+      <ul aria-label="Posts" className="matter-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none">
         {SITE_POSTS.map((p) => (
           <ContextMenu
             key={p.id}

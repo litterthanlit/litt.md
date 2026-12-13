@@ -132,7 +132,7 @@ function EpisodeMix({ size = "md", autoplay = 0 }: { size?: "md" | "sm"; autopla
   };
 
   return (
-    <div className="litt-paper grid w-full max-w-md gap-4 rounded-surface bg-surface-1 p-4 pb-4.5 text-fg">
+    <div className="matter-paper grid w-full max-w-md gap-4 rounded-surface bg-surface-1 p-4 pb-4.5 text-fg">
       <div className="flex items-center justify-between gap-3 ps-1">
         <p className="truncate text-body font-label">
           Episode 12 <span className="font-normal text-fg-muted">mix</span>
@@ -188,7 +188,7 @@ function MixTile() {
 function AloneDemo() {
   const [v, setV] = useState(FADER_UNITY);
   return (
-    <div className="litt-paper grid justify-items-center rounded-surface bg-surface-1 px-10 py-6">
+    <div className="matter-paper grid justify-items-center rounded-surface bg-surface-1 px-10 py-6">
       <Fader label="Master" value={v} onValueChange={setV} />
     </div>
   );

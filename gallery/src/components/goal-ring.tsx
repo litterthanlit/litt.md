@@ -1,5 +1,5 @@
 /**
- * GoalRing, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): progress toward one goal you can count, on one
+ * GoalRing, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): progress toward one goal you can count, on one
  * white paper on the grey ground.
  *
  * - One 136px SVG ring in the ink over a grey track, with the count standing inside it at the large figure (44px,
@@ -72,7 +72,7 @@ export function GoalRing({
   return (
     <div
       data-part="paper"
-      className={"litt-paper inline-grid justify-items-center gap-4 rounded-surface bg-surface-1 p-6 text-fg forced-colors:border " + className}
+      className={"matter-paper inline-grid justify-items-center gap-4 rounded-surface bg-surface-1 p-6 text-fg forced-colors:border " + className}
     >
       {/* The ring in the ink, the count standing inside it */}
       <div
@@ -137,7 +137,7 @@ export function GoalRing({
             aria-label={`Decrease ${unit} by 1`}
             disabled={current === 0}
             onClick={() => update(current - 1)}
-            className="litt-target relative grid size-10 cursor-pointer place-items-center rounded-pill bg-block text-body font-title text-fg transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-(--block-hover) motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:text-fg-disabled focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+            className="matter-target relative grid size-10 cursor-pointer place-items-center rounded-pill bg-block text-body font-title text-fg transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:text-fg-disabled focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
           >
             <span aria-hidden="true">−</span>
           </button>
@@ -147,7 +147,7 @@ export function GoalRing({
             aria-label={`Add 1 to ${unit}`}
             disabled={current >= safeTarget}
             onClick={() => update(current + 1)}
-            className="litt-target relative grid size-10 cursor-pointer place-items-center rounded-pill bg-block text-body font-title text-fg transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-(--block-hover) motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:text-fg-disabled focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+            className="matter-target relative grid size-10 cursor-pointer place-items-center rounded-pill bg-block text-body font-title text-fg transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:text-fg-disabled focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
           >
             <span aria-hidden="true">+</span>
           </button>

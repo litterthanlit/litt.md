@@ -1,8 +1,8 @@
 /**
- * AgentTimeline, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): a vertical step-by-step timeline of an
+ * AgentTimeline, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): a vertical step-by-step timeline of an
  * agent's run on one white paper, with numbered/checked 24px step circles, an ink progress rail, and expandable notes.
  *
- * - Ground, then paper, then part: one white paper (.litt-paper, rounded-surface, no outline and nothing cast).
+ * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
  * - Zero status dots: every step sits on a 24px circle (`size-6 rounded-pill`) — grey bubble with a check once done,
  *   pure Flat ink (`bg-fg text-canvas`) while active, quiet outlined circle (`border-line-control`) while upcoming, and
  *   danger tint with an X on failure.
@@ -92,7 +92,7 @@ export function AgentTimeline({
       <section
         aria-labelledby={titleId}
         data-part="paper"
-        className="litt-paper grid grid-cols-1 gap-3.5 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5"
+        className="matter-paper grid grid-cols-1 gap-3.5 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5"
       >
         <div className="flex min-w-0 items-baseline justify-between gap-3">
           <p id={titleId} className="min-w-0 truncate text-body font-title text-fg">
@@ -154,7 +154,7 @@ export function AgentTimeline({
                       <span
                         aria-hidden="true"
                         className={
-                          "grid size-4 place-items-center transition-transform duration-(--dur-instant) ease-litt " +
+                          "grid size-4 place-items-center transition-transform duration-(--dur-instant) ease-matter " +
                           (isOpen ? "rotate-90 text-fg" : "text-fg-subtle")
                         }
                       >
@@ -178,7 +178,7 @@ export function AgentTimeline({
                   <span
                     aria-hidden="true"
                     className={
-                      "mt-1 grid size-6 shrink-0 place-items-center rounded-pill text-caption font-title tabular-nums transition-colors duration-(--dur-instant) ease-litt " +
+                      "mt-1 grid size-6 shrink-0 place-items-center rounded-pill text-caption font-title tabular-nums transition-colors duration-(--dur-instant) ease-matter " +
                       NODE[step.status]
                     }
                   >
@@ -194,7 +194,7 @@ export function AgentTimeline({
                     <span
                       aria-hidden="true"
                       className={
-                        "my-1 w-[1.5px] flex-1 rounded-pill transition-colors duration-(--dur-instant) ease-litt " +
+                        "my-1 w-[1.5px] flex-1 rounded-pill transition-colors duration-(--dur-instant) ease-matter " +
                         (railFilled ? "bg-fg" : "bg-block")
                       }
                     />
@@ -208,7 +208,7 @@ export function AgentTimeline({
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => toggle(step.id)}
-                      className="litt-target relative -mx-2 flex min-h-8 min-w-0 w-[calc(100%+1rem)] cursor-pointer items-start rounded-surface px-2 py-1 transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-block motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
+                      className="matter-target relative -mx-2 flex min-h-8 min-w-0 w-[calc(100%+1rem)] cursor-pointer items-start rounded-surface px-2 py-1 transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-block motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
                     >
                       {content}
                     </button>

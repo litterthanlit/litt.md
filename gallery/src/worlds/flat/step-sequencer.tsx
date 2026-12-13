@@ -2,7 +2,7 @@
  * Step sequencer, the Flat body (taste v1.22, "Flat is the studies"; the Flat studies, Step sequencer): a beat maker
  * as a grid of soft squares on one white paper.
  *
- * - The paper: white on the grey ground (`litt-paper bg-surface-1 rounded-surface`, no edge and nothing cast). At its
+ * - The paper: white on the grey ground (`matter-paper bg-surface-1 rounded-surface`, no edge and nothing cast). At its
  *   top the tempo is the one large figure (`text-figure`, "112 BPM"), with − and + as grey circles and Play as the ink
  *   circle. Under it a row per lane: its name in the muted ink, then its steps.
  * - A step: a grey square (`bg-block`, 8px corners: the surface radius less 8, drawn 4px inside a 12px hit area) when
@@ -56,7 +56,7 @@ const FIRE: Record<StepLane["hue"], string> = {
 };
 
 const CIRCLE =
-  "litt-target relative grid shrink-0 cursor-pointer place-items-center rounded-pill transition-transform duration-(--dur-instant) ease-litt " +
+  "matter-target relative grid shrink-0 cursor-pointer place-items-center rounded-pill transition-transform duration-(--dur-instant) ease-matter " +
   "active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]";
 
 export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBpm = 112, lanes: given, className = "" }: StepSequencerProps) {
@@ -194,7 +194,7 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
 
   return (
     <div ref={root} data-body="flat" role="group" aria-label={typeof title === "string" ? title : "Step sequencer"} className={"w-full max-w-xl min-w-0 " + className}>
-      <div className="litt-paper grid gap-3 rounded-surface bg-surface-1 p-4 text-fg select-none forced-colors:border sm:p-5">
+      <div className="matter-paper grid gap-3 rounded-surface bg-surface-1 p-4 text-fg select-none forced-colors:border sm:p-5">
         <div className="flex items-center gap-2">
           <div
             role="slider"
@@ -263,7 +263,7 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
                     >
                       <i
                         className={
-                          "absolute inset-0.5 rounded-[calc(var(--radius-surface)-8px)] transition-transform duration-(--dur-instant) ease-litt group-active/step:scale-90 forced-colors:border " +
+                          "absolute inset-0.5 rounded-[calc(var(--radius-surface)-8px)] transition-transform duration-(--dur-instant) ease-matter group-active/step:scale-90 forced-colors:border " +
                           (firing ? FIRE[lane.hue] + " forced-colors:bg-[CanvasText] " : on ? "bg-fg forced-colors:bg-[CanvasText] " : c === lit ? "bg-[color-mix(in_oklab,var(--block),var(--fg)_12%)] " : "bg-block ") +
                           (firing && !reduced ? "scale-110" : "")
                         }
@@ -291,7 +291,7 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
                   setPage(p);
                 }}
                 className={
-                  "litt-target relative h-9 cursor-pointer rounded-pill px-4 text-small font-label tabular-nums transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative h-9 cursor-pointer rounded-pill px-4 text-small font-label tabular-nums transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                   (page === p ? "bg-block text-fg" : "text-fg-muted hover:text-fg")
                 }
               >

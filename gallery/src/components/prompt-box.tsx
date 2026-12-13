@@ -1,7 +1,7 @@
 /**
- * PromptBox, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): an agent prompt composer on one white paper.
+ * PromptBox, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): an agent prompt composer on one white paper.
  *
- * - Ground, then paper, then part: one white paper (.litt-paper, rounded-surface, no outline and nothing cast).
+ * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
  * - Optional quiet context chips above the input (removable when interactive) so attached files or frames stay legible
  *   without adding a toolbar.
  * - Clean borderless multiline input (`Enter` sends, `Shift+Enter` adds a newline).
@@ -131,7 +131,7 @@ export function PromptBox({
       <section
         aria-label={label}
         data-part="paper"
-        className="litt-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4"
+        className="matter-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4"
       >
         {context.length > 0 && (
           <ul aria-label="Attached context" className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -151,7 +151,7 @@ export function PromptBox({
                       type="button"
                       aria-label={`Remove ${chip.label}`}
                       onClick={() => onRemoveContext(chip.id)}
-                      className="grid size-4 shrink-0 cursor-pointer place-items-center rounded-pill text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus [-webkit-tap-highlight-color:transparent]"
+                      className="grid size-4 shrink-0 cursor-pointer place-items-center rounded-pill text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus [-webkit-tap-highlight-color:transparent]"
                     >
                       <XIcon size={10} />
                     </button>
@@ -197,7 +197,7 @@ export function PromptBox({
               aria-label={running ? "Stop response" : "Send prompt"}
               onClick={handleAction}
               className={
-                "litt-target relative grid size-9 shrink-0 place-items-center rounded-pill transition-[background-color,color,transform] duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
+                "matter-target relative grid size-9 shrink-0 place-items-center rounded-pill transition-[background-color,color,transform] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                 (canSend
                   ? "cursor-pointer bg-fg text-canvas motion-safe:active:scale-[var(--press-scale)]"
                   : "cursor-not-allowed bg-block text-fg-subtle")

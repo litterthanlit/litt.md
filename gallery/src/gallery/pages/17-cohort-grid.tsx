@@ -60,7 +60,7 @@ export const docs: PageDocs = {
 /* ----------------------------------------------------------------- data
 
    Written by hand, so the same picture renders on the server, the client and in a screenshot. Retention for
-   people who signed up to litt.design's template library: about 60% come back the week after, then it settles. */
+   people who signed up to matterui.dev's template library: about 60% come back the week after, then it settles. */
 
 const WEEKLY: Cohort[] = [
   { label: "24 Aug", size: 412, values: [100, 58, 47, 41, 38, 35, 33, 32] },

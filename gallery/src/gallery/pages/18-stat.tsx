@@ -59,7 +59,7 @@ export const docs: PageDocs = {
     "You need to compare values across a series. Use a Chart, or a Table when the numbers matter more than the shape.",
     "The tile should open something. Use a Card, which has a link and a hover.",
     "The figure is progress toward a limit, such as storage used. Use a Meter.",
-    "You want the number to count up or change when you look at it. Litt does not animate a figure.",
+    "You want the number to count up or change when you look at it. Matter does not animate a figure.",
   ],
   a11y: [
     "The group is a description list: each label is a term and its value is the description, so a screen reader reads \"Active projects, 12\".",

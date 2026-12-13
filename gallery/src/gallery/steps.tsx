@@ -4,7 +4,7 @@ import { CopyStatus, useCopy } from "./docs/copy";
 import { materialOf, type Material } from "./look";
 import { routeHref } from "./route";
 
-export const ORIGIN = "https://littmd.vercel.app";
+export const ORIGIN = "https://matterui.dev";
 
 /** The hash is the page's route, so the hero reaches the steps by focus, as "Skip to blocks" does, not by a link. */
 export function toStart() {
@@ -42,7 +42,7 @@ export function Step({ n, title, text, paste, label }: { n: number; title: strin
 }
 
 /**
- * The three things to do with litt, each with its paste: the language for Claude, a part for the app, and the score.
+ * The three things to do with matter, each with its paste: the language for Claude, a part for the app, and the score.
  * The AI tools page has the MCP setup for each tool.
  */
 export function Start({ material }: { material?: Material }) {
@@ -70,8 +70,8 @@ export function Start({ material }: { material?: Material }) {
         <Step
           n={1 + first}
           title="Give Claude the language"
-          text="The litt.md plugin: the rules, the specs and the workflows to build, critique and check."
-          paste={"claude plugin marketplace add litterthanlit/litt.md\nclaude plugin install litt-md@litt"}
+          text="The Matter UI plugin: the rules, the specs and the workflows to build, critique and check."
+          paste={"claude plugin marketplace add litterthanlit/matter-ui\nclaude plugin install matter-ui@matter"}
           label="Install the plugin"
         />
         <Step
@@ -79,8 +79,8 @@ export function Start({ material }: { material?: Material }) {
           title="Add any part"
           text={
             material
-              ? `Every component installs with shadcn, on litt's own tokens, so your theme stays untouched. From r/${material}/, a part brings ${materialOf(material).name}'s body alone, and ${materialOf(material).name}'s tokens.`
-              : "Every component installs with shadcn, on litt's own tokens, so your theme stays untouched."
+              ? `Every component installs with shadcn, on Matter UI's own tokens, so your theme stays untouched. From r/${material}/, a part brings ${materialOf(material).name}'s body alone, and ${materialOf(material).name}'s tokens.`
+              : "Every component installs with shadcn, on Matter UI's own tokens, so your theme stays untouched."
           }
           paste={`npx shadcn@latest add ${ORIGIN}/r/${material ? `${material}/` : ""}button.json`}
           label="Add a component"
@@ -88,8 +88,8 @@ export function Start({ material }: { material?: Material }) {
         <Step
           n={3 + first}
           title="Score your app"
-          text="Ask Claude, and it measures your code against litt out of 100, with every fix."
-          paste="how litt is this app?"
+          text="Ask Claude, and it measures your code against Matter UI out of 100, with every fix."
+          paste="How closely does this app follow Matter UI?"
           label="Ask Claude"
         />
       </ol>
@@ -97,7 +97,7 @@ export function Start({ material }: { material?: Material }) {
         Cursor, VS Code and Codex:{" "}
         <a
           href={routeHref("ai")}
-          className="rounded-control text-accent-text underline decoration-[color-mix(in_oklab,var(--accent-text)_40%,transparent)] underline-offset-2 transition-colors duration-(--dur-instant) ease-litt hover:decoration-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="rounded-control text-accent-text underline decoration-[color-mix(in_oklab,var(--accent-text)_40%,transparent)] underline-offset-2 transition-colors duration-(--dur-instant) ease-matter hover:decoration-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           AI tools
         </a>{" "}

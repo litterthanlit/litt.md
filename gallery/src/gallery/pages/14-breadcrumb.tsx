@@ -237,8 +237,8 @@ function GlassBarDemo() {
   return (
     <div className="grid w-full gap-4">
       <Frame ref={frame} label="Marlow Labs settings page" className="h-112 max-sm:[--gutter:var(--space-4)]">
-        {/* Full-bleed glass, so no corners: .litt-glass carries the surface radius. */}
-        <div className="litt-glass sticky top-0 z-10 flex h-(--header-h) items-center gap-3 rounded-none px-gutter">
+        {/* Full-bleed glass, so no corners: .matter-glass carries the surface radius. */}
+        <div className="matter-glass sticky top-0 z-10 flex h-(--header-h) items-center gap-3 rounded-none px-gutter">
           <Breadcrumb
             items={SETTINGS}
             renderLink={router.renderLink}
@@ -381,7 +381,7 @@ function TakeBarDemo() {
   return (
     <div className="grid w-full gap-4">
       <Frame ref={frame} label="take_04.wav page" className="h-112 max-sm:[--gutter:var(--space-4)]">
-        <div className="litt-glass sticky top-0 z-10 flex h-(--header-h) items-center gap-3 rounded-none px-gutter">
+        <div className="matter-glass sticky top-0 z-10 flex h-(--header-h) items-center gap-3 rounded-none px-gutter">
           <Breadcrumb items={TAKE_TRAIL} renderLink={router.renderLink} onNavigate={router.onNavigate} menuOffset={24} className="flex-1" />
           <Button
             iconOnly
@@ -450,7 +450,7 @@ export default function BreadcrumbPage() {
         align="start"
         code="DocsTrailDemo"
         byWorld={{ device: { demo: <ManualTrailDemo />, code: "ManualTrailDemo" } }}
-        caption="Past four levels the middle ones fold into a round ghost button. It opens litt's Menu of them in order, on the responsive tier, and its rows are real links. The first level and the last three stay. The current page is long here, so it truncates with an ellipsis instead of wrapping onto a second line."
+        caption="Past four levels the middle ones fold into a round ghost button. It opens Matter UI's Menu of them in order, on the responsive tier, and its rows are real links. The first level and the last three stay. The current page is long here, so it truncates with an ellipsis instead of wrapping onto a second line."
       >
         <DocsTrailDemo />
       </Stage>

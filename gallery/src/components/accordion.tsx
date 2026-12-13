@@ -208,7 +208,7 @@ export function AccordionItem({ value, disabled = false, className = "", childre
     <ItemContext.Provider value={item}>
       <AccordionPrimitive.Item value={value} disabled={disabled} asChild>
         {/* relative: the content that leaves is placed against the row (popLayout). */}
-        <motion.div layout="position" transition={enter} className={"relative border-b border-line in-[[data-material=flat]]:border-b-0 in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:data-[state=open]:bg-surface-1 transition-colors duration-(--dur-instant) ease-litt " + className}>
+        <motion.div layout="position" transition={enter} className={"relative border-b border-line in-[[data-material=flat]]:border-b-0 in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:data-[state=open]:bg-surface-1 transition-colors duration-(--dur-instant) ease-matter " + className}>
           {children}
         </motion.div>
       </AccordionPrimitive.Item>
@@ -223,7 +223,7 @@ export function AccordionItem({ value, disabled = false, className = "", childre
 const trigger =
   "group/trigger flex min-h-control-lg w-full cursor-pointer items-center gap-4 rounded-control py-4 text-left text-body text-fg font-title " +
   "in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:px-4 in-[[data-material=flat]]:py-3 in-[[data-material=flat]]:hover:bg-surface-1 " +
-  "[-webkit-tap-highlight-color:transparent] transition-[background-color] duration-(--dur-instant) ease-litt " +
+  "[-webkit-tap-highlight-color:transparent] transition-[background-color] duration-(--dur-instant) ease-matter " +
   "enabled:pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
@@ -257,7 +257,7 @@ export function AccordionTrigger({ children, className = "" }: AccordionTriggerP
             aria-hidden="true"
             className={"grid shrink-0 transition-[rotate] duration-(--dur-responsive) ease-responsive group-data-[state=open]/trigger:rotate-180 " + KEY}
           >
-            <ChevronDownIcon className="text-fg-subtle transition-colors duration-(--dur-instant) ease-litt group-hover/trigger:text-fg group-disabled/trigger:text-fg-disabled" />
+            <ChevronDownIcon className="text-fg-subtle transition-colors duration-(--dur-instant) ease-matter group-hover/trigger:text-fg group-disabled/trigger:text-fg-disabled" />
           </span>
         </AccordionPrimitive.Trigger>
       </Heading>

@@ -59,7 +59,7 @@ function PropsSection({ children }: { children: ReactNode }) {
           aria-expanded={open}
           aria-controls={panel}
           onClick={() => setOpen((o) => !o)}
-          className="group/props litt-target relative -mx-2 flex h-control-sm items-center gap-1 rounded-control px-2 select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-litt hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md sm:hidden"
+          className="group/props matter-target relative -mx-2 flex h-control-sm items-center gap-1 rounded-control px-2 select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md sm:hidden"
         >
           Props
           <ChevronDownIcon className="transition-[rotate] duration-(--dur-responsive) ease-responsive group-aria-expanded/props:rotate-180" />
@@ -159,8 +159,8 @@ export function DocsSections({ docs, needs }: { docs: PageDocs; needs?: string }
               <span className={mono}>{shortInstallCommand(components, docs)}</span>.
             </>
           )}{" "}
-          Installed tokens carry a litt prefix, like <span className={mono}>--litt-accent</span> and{" "}
-          <span className={mono}>bg-litt-surface-1</span>, so they never collide with yours.
+          Installed tokens carry a matter prefix, like <span className={mono}>--matter-accent</span> and{" "}
+          <span className={mono}>bg-matter-surface-1</span>, so they never collide with yours.
         </p>
       </Section>
 

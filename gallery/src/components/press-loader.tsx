@@ -1,5 +1,5 @@
 /**
- * PressLoader, a Press part (taste/litt-principles.md, Press): four tactile, physical agentic loaders built from
+ * PressLoader, a Press part (taste/matter-principles.md, Press): four tactile, physical agentic loaders built from
  * Press's warm stone trays, carved slots, and top-lit raised blocks — never flat circles or hardware LCDs.
  *
  * - `keys` (Thinking / Reasoning): four miniature top-lit stone keys inside a recessed tray that settle downward one

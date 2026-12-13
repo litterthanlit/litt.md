@@ -1,5 +1,5 @@
 /**
- * Stat, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): a night-menu telemetry tile.
+ * Stat, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a night-menu telemetry tile.
  *
  * - A flat square black slab (`bg-canvas border border-line`) with four 8px ink corner marks, topped by a diagonal
  *   hazard-stripe header band (`bg-surface-1`) carrying the label.

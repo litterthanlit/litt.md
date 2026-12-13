@@ -35,7 +35,7 @@ const sizes: Record<TabsVariant, Record<TabsSize, string>> = {
 };
 
 const trigger =
-  "litt-target group/tab relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap select-none px-3 font-normal " +
+  "matter-target group/tab relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap select-none px-3 font-normal " +
   "text-fg-muted enabled:hover:text-fg data-[state=active]:cursor-default data-[state=active]:text-fg " +
   "[-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "forced-colors:data-[state=active]:outline-2 forced-colors:data-[state=active]:-outline-offset-2 forced-colors:data-[state=active]:outline-[Highlight] " +
@@ -52,7 +52,7 @@ const brackets =
 export function TabsTriggerPlainBody({ value, variant, size, className, triggerRef, rootProps, children }: TabsTriggerBodyProps) {
   return (
     <TabsPrimitive.Trigger ref={triggerRef} value={value} data-body="plain" className={[trigger, sizes[variant][size], className].join(" ")} {...rootProps}>
-      <span className="litt-trim relative">
+      <span className="matter-trim relative">
         <span aria-hidden="true" className={brackets} />
         {children}
       </span>

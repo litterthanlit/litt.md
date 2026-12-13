@@ -3,13 +3,13 @@ import type { Project } from "@/components/list";
 
 export const PROJECTS: Project[] = [
   {
-    id: "litt-design-v3",
-    name: "litt.design v3",
-    client: "Litt Studio",
+    id: "matter-design-v3",
+    name: "matterui.dev v3",
+    client: "Matter Studio",
     deploy: "Deployed 2 days ago",
     status: "live",
     updated: "2026-10-10",
-    description: "The studio site on litt.md.",
+    description: "The studio site on Matter UI.",
     tags: ["Framer", "Site"],
     cover: "system",
   },
@@ -38,7 +38,7 @@ export const PROJECTS: Project[] = [
   {
     id: "framer-template-14",
     name: "Framer template 14",
-    client: "Litt Templates",
+    client: "Matter Templates",
     deploy: "Published 3 weeks ago",
     status: "live",
     updated: "2026-09-22",
@@ -60,7 +60,7 @@ export const PROJECTS: Project[] = [
   {
     id: "studio-site-refresh",
     name: "Studio site refresh",
-    client: "Litt Studio",
+    client: "Matter Studio",
     deploy: "Preview deployed yesterday",
     status: "review",
     updated: "2026-10-10",

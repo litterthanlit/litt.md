@@ -1,5 +1,5 @@
 /**
- * NumberField, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): a flat square dark value box flanked
+ * NumberField, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a flat square dark value box flanked
  * by sharp square − and + keys, with four 6px amber corner brackets snapping on when focused.
  *
  * - Square corners (`rounded-none`), crisp 1px borders (`--line-control` on the field, `--line` on step keys), zero
@@ -13,7 +13,7 @@ import type { NumberFieldBodyProps } from "@/components/number-field";
 
 const brackets =
   "pointer-events-none absolute inset-0 opacity-0 bg-no-repeat text-accent-text " +
-  "transition-opacity duration-(--dur-instant) ease-litt " +
+  "transition-opacity duration-(--dur-instant) ease-matter " +
   "group-has-[input:focus-visible]/box:opacity-100 group-data-[disabled]/box:opacity-0 " +
   "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
   "[background-size:6px_2px,2px_6px,6px_2px,2px_6px,6px_2px,2px_6px,6px_2px,2px_6px] " +
@@ -21,15 +21,15 @@ const brackets =
 
 const box =
   "group/box relative flex min-w-0 flex-1 items-center rounded-none border border-line-control bg-field font-field font-normal text-field-ink " +
-  "transition-[border-color] duration-(--dur-instant) ease-litt " +
+  "transition-[border-color] duration-(--dur-instant) ease-matter " +
   "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus " +
   "data-[invalid]:border-danger " +
   "data-[disabled]:cursor-not-allowed data-[disabled]:border-line data-[disabled]:bg-surface-2 data-[disabled]:text-fg-disabled " +
   "forced-colors:border";
 
 const key =
-  "litt-target relative grid h-full w-8 pointer-coarse:w-auto pointer-coarse:aspect-square shrink-0 place-items-center select-none rounded-none border [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,color,border-color] duration-(--dur-instant) ease-litt forced-colors:border " +
+  "matter-target relative grid h-full w-8 pointer-coarse:w-auto pointer-coarse:aspect-square shrink-0 place-items-center select-none rounded-none border [-webkit-tap-highlight-color:transparent] " +
+  "transition-[background-color,color,border-color] duration-(--dur-instant) ease-matter forced-colors:border " +
   "enabled:cursor-pointer enabled:border-line enabled:bg-block enabled:text-fg enabled:hover:border-line-strong enabled:hover:bg-(--block-hover) enabled:hover:text-accent-text " +
   "disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 disabled:text-fg-disabled";
 

@@ -11,7 +11,7 @@ export default function BlockActions({ block }: { block: string }) {
     <div className="flex flex-wrap items-center gap-3">
       <CopyButton text={installCommand(block)}>Copy install</CopyButton>
       <a href={sourceUrl(`gallery/src/blocks/${block}.tsx`)} target="_blank" rel="noopener noreferrer" aria-label="Block source on GitHub, opens in a new tab" className={ghostSm}>
-        <span className="litt-trim">Source</span>
+        <span className="matter-trim">Source</span>
         <ArrowUpRightIcon />
       </a>
     </div>

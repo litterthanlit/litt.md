@@ -176,7 +176,7 @@ function SettingsListDemo() {
 
   return (
     <div className="grid w-full max-w-lg gap-3">
-      <p className="text-small font-title text-fg">Notifications for litt.design</p>
+      <p className="text-small font-title text-fg">Notifications for matterui.dev</p>
       <ul className="divide-y divide-line border-y border-line">
         <li>
           <Switch align="end" label="Email me when a build finishes" defaultChecked onCheckedChange={note("Build email")} />
@@ -380,7 +380,7 @@ function LetterSettingsDemo() {
   }, { every: 1900 });
 
   return (
-    <div ref={run.ref} className="litt-paper grid w-full max-w-sm gap-2 rounded-surface bg-surface-1 px-5 pt-5 pb-3">
+    <div ref={run.ref} className="matter-paper grid w-full max-w-sm gap-2 rounded-surface bg-surface-1 px-5 pt-5 pb-3">
       <div className="flex items-baseline justify-between gap-3">
         <h3 id="letter-settings" className="text-display text-fg">
           Newsletter

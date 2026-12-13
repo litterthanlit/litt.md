@@ -238,7 +238,7 @@ function StartProjectDemo() {
       />
       <Checkbox
         id={PROJECT_IDS.consent}
-        label="litt.design may reply to me by email"
+        label="matterui.dev may reply to me by email"
         checked={values.consent}
         invalid={!!errors.consent}
         description={errors.consent}
@@ -272,8 +272,8 @@ type TextKey = "name" | "email" | "website" | "bio" | "street" | "city" | "postc
 
 const STUDIO: Settings = {
   name: "Nick",
-  email: "hello@litt.design",
-  website: "litt.design",
+  email: "hello@matterui.dev",
+  website: "matterui.dev",
   bio: "A small studio building Framer sites for architects and product teams. Recent work: Atelier Nord, Kiln and Halden Studio.",
   street: "Bryggen 4",
   city: "Bergen",

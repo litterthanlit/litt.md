@@ -95,7 +95,7 @@ function PresetPanel({ cycle = 0 }: { cycle?: number }) {
   }, [cycle]);
 
   return (
-    <div className="litt-paper grid w-full max-w-sm gap-5 rounded-surface bg-surface-1 p-5 text-fg">
+    <div className="matter-paper grid w-full max-w-sm gap-5 rounded-surface bg-surface-1 p-5 text-fg">
       <div className="flex items-center justify-between gap-3">
         <Segmented
           legend="Preset"

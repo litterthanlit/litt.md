@@ -33,7 +33,7 @@
  *
  * Out of sight: a class list that reaches the element through a prop (`className={base + className}`), a `let`, or a
  * function's parameter. Each word of a string is read as a whole class, so a class glued from pieces
- * (`"hover:" + "bg-fg"`) is misread; Tailwind's own scanner does not see such a class either. Put `litt-allow` on a
+ * (`"hover:" + "bg-fg"`) is misread; Tailwind's own scanner does not see such a class either. Put `matter-allow` on a
  * line (in a comment, with a reason) to exempt every class written on that line.
  *
  * Collisions not yet fixed sit in KNOWN, each with the class that wins today and the number of places it is in.
@@ -62,7 +62,7 @@ const fixtures = path.join(here, "lint-fixtures");
 /** Tailwind's design system for the gallery's stylesheet: the one that says what each class compiles to. */
 async function loadTailwind() {
   const entry = path.join(root, "src", "app.css");
-  if (!fs.existsSync(path.join(root, "src", "styles", "litt.css"))) throw new Error("src/styles/litt.css is missing. Run npm run sync:tokens --prefix gallery first.");
+  if (!fs.existsSync(path.join(root, "src", "styles", "matter.css"))) throw new Error("src/styles/matter.css is missing. Run npm run sync:tokens --prefix gallery first.");
   const resolve = (id, base) => (id.startsWith(".") ? path.resolve(base, id) : path.join(root, "node_modules", id === "tailwindcss" ? "tailwindcss/index.css" : id));
   return __unstable__loadDesignSystem(fs.readFileSync(entry, "utf8"), {
     base: path.dirname(entry),
@@ -419,7 +419,7 @@ const KNOWN = [
   { file: "src/components/option-picker.tsx", wins: "forced-colors:border-2", loses: "forced-colors:border", sites: 1, why: "the chosen swatch joins its 2px forced-colors border onto the 1px every swatch has" },
   { file: "src/components/slider.tsx", wins: "transition-transform", loses: "transition-colors", sites: 1, why: "a glide joins its transform transition onto the face's color fade, so the face does not fade while it glides" },
   { file: "src/components/slider.tsx", wins: "duration-(--dur-responsive)", loses: "duration-(--dur-instant)", sites: 1, why: "the glide's duration joined onto the face's fade" },
-  { file: "src/components/slider.tsx", wins: "ease-responsive", loses: "ease-litt", sites: 1, why: "the glide's ease joined onto the face's fade" },
+  { file: "src/components/slider.tsx", wins: "ease-responsive", loses: "ease-matter", sites: 1, why: "the glide's ease joined onto the face's fade" },
   { file: "src/components/switch.tsx", wins: "text-fg-disabled", loses: "text-fg", sites: 1, why: "disabled joins its ink onto the floor word's" },
   { file: "src/components/steps.tsx", wins: "pb-6", loses: "pb-0", sites: 1, why: "the last step joins pb-0 onto pb-6 and loses, so it keeps its 24px foot; whether it should is a look call" },
 ];
@@ -452,7 +452,7 @@ function lint(files, { tailwind, options, rel }) {
   const lineOf = new Map();
   const allowed = (t) => {
     if (!lineOf.has(t.file)) lineOf.set(t.file, fs.readFileSync(t.file, "utf8").split("\n"));
-    return lineOf.get(t.file)[t.line - 1]?.includes("litt-allow");
+    return lineOf.get(t.file)[t.line - 1]?.includes("matter-allow");
   };
   const fails = new Map();
   for (const file of program.getSourceFiles()) {

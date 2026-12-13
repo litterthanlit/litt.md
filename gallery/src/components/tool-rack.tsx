@@ -51,9 +51,9 @@ const MODES: { id: ToolMode; label: string }[] = [
 ];
 
 const MICRO_KEY =
-  "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key " +
+  "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key " +
   "bg-block px-2.5 text-caption font-title text-fg shadow-(--key-lift) select-none pointer-coarse:h-11 " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
   "hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
@@ -171,8 +171,8 @@ export function ToolRack({
                     data-part="key"
                     onClick={() => setToolMode(tool.id, m.id)}
                     className={
-                      "litt-target relative inline-flex h-7 min-w-11 cursor-pointer items-center justify-center rounded-control px-2 text-caption font-title select-none pointer-coarse:h-11 " +
-                      "transition-[transform,box-shadow,background-color,color] duration-(--dur-instant) ease-litt " +
+                      "matter-target relative inline-flex h-7 min-w-11 cursor-pointer items-center justify-center rounded-control px-2 text-caption font-title select-none pointer-coarse:h-11 " +
+                      "transition-[transform,box-shadow,background-color,color] duration-(--dur-instant) ease-matter " +
                       "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
                       (selected
                         ? "bg-block text-fg shadow-(--key-lift) forced-colors:border-2"

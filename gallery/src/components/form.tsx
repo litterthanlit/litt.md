@@ -198,7 +198,7 @@ export type ErrorSummaryProps = {
 
 const link =
   "rounded-control text-fg-muted underline decoration-line-strong underline-offset-4 " +
-  "transition-colors duration-(--dur-instant) ease-litt hover:text-fg " +
+  "transition-colors duration-(--dur-instant) ease-matter hover:text-fg " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /**
@@ -231,7 +231,7 @@ export function ErrorSummary({ errors, title, focusKey, className = "" }: ErrorS
       role="region"
       aria-labelledby={titleId}
       className={
-        "litt-raised p-4 shadow-[inset_0_0_0_1px_var(--danger),var(--highlight)] forced-colors:border " +
+        "matter-raised p-4 shadow-[inset_0_0_0_1px_var(--danger),var(--highlight)] forced-colors:border " +
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
         className
       }

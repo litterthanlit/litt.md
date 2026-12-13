@@ -1,5 +1,5 @@
 /**
- * Streak, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): how long a run has lasted (issues sent, days
+ * Streak, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): how long a run has lasted (issues sent, days
  * read) on one white paper: the count as the one standing figure, and a pill for each week or day.
  *
  * - One figure (text-figure) carries the count, its unit beside it in the muted ink, and the status as a word on the
@@ -103,7 +103,7 @@ export function Streak({
   return (
     <div
       data-part="paper"
-      className={"litt-paper grid w-full min-w-0 gap-4 rounded-surface bg-surface-1 p-6 forced-colors:border " + className}
+      className={"matter-paper grid w-full min-w-0 gap-4 rounded-surface bg-surface-1 p-6 forced-colors:border " + className}
     >
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
@@ -151,7 +151,7 @@ export function Streak({
                   animate={reduced ? undefined : { scale: slot.done ? [0.86, 1] : 1 }}
                   transition={slot.done ? spring : settle}
                   className={
-                    "litt-target relative h-10 w-full cursor-pointer rounded-pill [-webkit-tap-highlight-color:transparent] " +
+                    "matter-target relative h-10 w-full cursor-pointer rounded-pill [-webkit-tap-highlight-color:transparent] " +
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                     (slot.done
                       ? "bg-fg forced-colors:border-2 forced-colors:border-[Highlight] forced-colors:bg-[Highlight]"
@@ -177,7 +177,7 @@ export function Streak({
                 onFocus={() => setInspectIdx(i)}
                 onBlur={() => setInspectIdx((cur) => (cur === i ? null : cur))}
                 className={
-                  "litt-target relative block h-10 w-full cursor-pointer rounded-pill [-webkit-tap-highlight-color:transparent] " +
+                  "matter-target relative block h-10 w-full cursor-pointer rounded-pill [-webkit-tap-highlight-color:transparent] " +
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                   (slot.done
                     ? "bg-fg forced-colors:border forced-colors:bg-[CanvasText]"

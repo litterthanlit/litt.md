@@ -211,7 +211,7 @@ function Status({ tone, children }: { tone: Tone; children: string }) {
 type Deploy = { id: string; site: string; env: string; ok: boolean; seconds: number; at: string };
 
 const DEPLOYS: Deploy[] = [
-  { id: "d1", site: "litt.design v3", env: "Production", ok: true, seconds: 38, at: "2026-10-10" },
+  { id: "d1", site: "matterui.dev v3", env: "Production", ok: true, seconds: 38, at: "2026-10-10" },
   { id: "d2", site: "Studio site refresh", env: "Preview", ok: true, seconds: 41, at: "2026-10-10" },
   { id: "d3", site: "Halden Gallery", env: "Preview", ok: false, seconds: 12, at: "2026-10-09" },
   { id: "d4", site: "Founder landing", env: "Production", ok: true, seconds: 52, at: "2026-10-06" },
@@ -219,7 +219,7 @@ const DEPLOYS: Deploy[] = [
   { id: "d6", site: "Framer template 14", env: "Production", ok: true, seconds: 47, at: "2026-09-22" },
   { id: "d7", site: "Grotta Type", env: "Preview", ok: false, seconds: 9, at: "2026-09-21" },
   { id: "d8", site: "Marlow Labs docs", env: "Production", ok: true, seconds: 63, at: "2026-09-19" },
-  { id: "d9", site: "litt.design v3", env: "Preview", ok: true, seconds: 36, at: "2026-09-17" },
+  { id: "d9", site: "matterui.dev v3", env: "Preview", ok: true, seconds: 36, at: "2026-09-17" },
   { id: "d10", site: "Studio site refresh", env: "Production", ok: true, seconds: 44, at: "2026-09-15" },
 ];
 
@@ -258,7 +258,7 @@ function DeployHistoryDemo() {
 
 type BigDeploy = { id: string; site: string; branch: string; commit: string; author: string; ok: boolean; seconds: number; at: string };
 
-const SITES = ["litt.design v3", "Studio site refresh", "Halden Gallery", "Founder landing", "Kassa dashboard", "Grotta Type", "Marlow Labs docs", "Atlas portfolio"];
+const SITES = ["matterui.dev v3", "Studio site refresh", "Halden Gallery", "Founder landing", "Kassa dashboard", "Grotta Type", "Marlow Labs docs", "Atlas portfolio"];
 const BRANCHES = ["main", "preview/type", "fix/og-image", "feat/cms", "main", "main"];
 const COMMITS = [
   "Swap Inter for Geist in the layout",
@@ -375,7 +375,7 @@ function ManyDeploysDemo() {
           )}
         </div>
       </div>
-      <Table label="Deploys" className="max-h-[28rem]" stickyColumns={2} columnsId="litt-gallery-deploys">
+      <Table label="Deploys" className="max-h-[28rem]" stickyColumns={2} columnsId="matter-gallery-deploys">
         <TableHeader>
           <TableRow>
             <TableSelectHead state={selection.head} onToggle={selection.toggleAll} label="Select every deploy shown" />
@@ -588,7 +588,7 @@ const INVOICES: Invoice[] = [
   { id: "INV-0411", client: "Marlow Labs", status: "Paid", amount: 1200, due: "2026-10-15" },
   { id: "INV-0410", client: "Kassa", status: "Overdue", amount: 3600, due: "2026-10-01" },
   { id: "INV-0409", client: "Grotta Type", status: "Draft", amount: 2400, due: "2026-11-05" },
-  { id: "INV-0408", client: "Litt Templates", status: "Paid", amount: 950, due: "2026-09-30" },
+  { id: "INV-0408", client: "Matter Templates", status: "Paid", amount: 950, due: "2026-09-30" },
   { id: "INV-0407", client: "Marlow Labs", status: "Paid", amount: 1200, due: "2026-09-15" },
   { id: "INV-0406", client: "Halden Gallery", status: "Overdue", amount: 1800, due: "2026-09-20" },
   { id: "INV-0405", client: "Ines Ortega", status: "Paid", amount: 2800, due: "2026-09-01" },
@@ -967,7 +967,7 @@ function ManyTakesDemo() {
           )}
         </div>
       </div>
-      <Table label="Takes" className="max-h-[28rem]" stickyColumns={2} columnsId="litt-gallery-takes">
+      <Table label="Takes" className="max-h-[28rem]" stickyColumns={2} columnsId="matter-gallery-takes">
         <TableHeader>
           <TableRow>
             <TableSelectHead state={selection.head} onToggle={selection.toggleAll} label="Select every take shown" />

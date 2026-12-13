@@ -4,27 +4,27 @@
 <meta charset="utf-8">
 <script>
   /* Resolve relative assets (./assets/*, ./nick.jpg, ./plates/*) from the app root on nested clean paths (/flat/button)
-     and from /systems/ when mounted under litt.design/systems/. */
+     and from /systems/ when mounted under matterui.dev/systems/. */
   (function () {
     var p = location.pathname;
-    var mounted = p.indexOf("/systems/") === 0 || (p === "/systems" && /(^|\.)litt\.design$/i.test(location.hostname));
+    var mounted = p.indexOf("/systems/") === 0 || (p === "/systems" && /(^|\.)matterui\.dev$/i.test(location.hostname));
     var b = document.createElement("base");
     b.href = mounted ? "/systems/" : "/";
     document.head.appendChild(b);
   })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>litt.md Gallery</title>
-<meta name="description" content="The litt.md components gallery: every component on the locked v0.5 motion and shape tokens, documented and installable, plus a Playground for trying other values.">
-<link rel="icon" href="data:,">
+<title>Matter UI Gallery</title>
+<meta name="description" content="The Matter UI components gallery: every component on the locked v0.5 motion and shape tokens, documented and installable, plus a Playground for trying other values.">
+<link rel="icon" type="image/svg+xml" href="./matter-ui-mark.svg">
 <script>
   /* Apply the saved theme before first paint. */
   (function () {
     try {
-      var t = localStorage.getItem("litt-gallery:theme");
+      var t = localStorage.getItem("matter-gallery:theme");
       if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
       /* Device's finish (src/gallery/finish.tsx): Silver sets the parts in the player's metal body. */
-      if (localStorage.getItem("litt-gallery:finish") === "silver") document.documentElement.setAttribute("data-finish", "silver");
+      if (localStorage.getItem("matter-gallery:finish") === "silver") document.documentElement.setAttribute("data-finish", "silver");
     } catch (e) {}
   })();
 </script>

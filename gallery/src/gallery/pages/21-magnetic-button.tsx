@@ -62,7 +62,7 @@ function SundayLetterDemo() {
   const [on, setOn] = useState(false);
   const readers = 1203 + (on ? 1 : 0);
   return (
-    <div data-part="paper" className="litt-paper grid w-full max-w-sm min-w-0 justify-items-center rounded-surface bg-surface-1 px-6 pt-8 pb-7 text-center text-fg forced-colors:border">
+    <div data-part="paper" className="matter-paper grid w-full max-w-sm min-w-0 justify-items-center rounded-surface bg-surface-1 px-6 pt-8 pb-7 text-center text-fg forced-colors:border">
       <span className="text-body font-label">The Sunday letter</span>
       <span className="mt-2.5 text-figure-lg tabular-nums">{readers.toLocaleString("en-US")}</span>
       <p className="m-0 mt-1 text-small text-fg-muted">readers get it every week</p>

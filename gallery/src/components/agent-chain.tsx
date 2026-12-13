@@ -1,5 +1,5 @@
 /**
- * AgentChain, a Rack part (proposals/rack.md; taste/litt-principles.md, Rack): an Ableton Live-inspired modular agent
+ * AgentChain, a Rack part (proposals/rack.md; taste/matter-principles.md, Rack): an Ableton Live-inspired modular agent
  * signal chain with five color-coded stages, per-stage bypass switches, 1:1 vertical-drag parameter boxes, tool toggles
  * and instant-cut pipeline presets.
  *
@@ -174,7 +174,7 @@ function ParamBox({
       onDoubleClick={() => !disabled && onChange(node.defaultValue)}
       onKeyDown={onKeyDown}
       className={
-        "litt-target relative grid gap-1 rounded-control border border-line-strong bg-cut px-2 py-1.5 select-none touch-none " +
+        "matter-target relative grid gap-1 rounded-control border border-line-strong bg-cut px-2 py-1.5 select-none touch-none " +
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
         (disabled ? "cursor-not-allowed opacity-50" : "cursor-ns-resize")
       }
@@ -276,7 +276,7 @@ export function AgentChain({
                   aria-pressed={chosen}
                   onClick={() => applyPreset(p)}
                   className={
-                    "litt-target relative inline-flex h-6 cursor-pointer items-center rounded-control border px-2 text-caption select-none " +
+                    "matter-target relative inline-flex h-6 cursor-pointer items-center rounded-control border px-2 text-caption select-none " +
                     "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
                     (chosen
                       ? "border-fg bg-fg font-title text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
@@ -331,7 +331,7 @@ export function AgentChain({
                   aria-label={`${node.name} stage ${on ? "on" : "bypassed"}`}
                   onClick={() => toggleNode(node)}
                   className={
-                    "litt-target relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control border text-caption font-mono " +
+                    "matter-target relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control border text-caption font-mono " +
                     "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
                     (on
                       ? "border-fg bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
@@ -359,7 +359,7 @@ export function AgentChain({
                   aria-pressed={toolOn}
                   onClick={() => toggleTool(node)}
                   className={
-                    "litt-target relative inline-flex h-6 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-control border px-2 font-mono text-caption select-none " +
+                    "matter-target relative inline-flex h-6 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-control border px-2 font-mono text-caption select-none " +
                     "disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
                     (toolOn && on
                       ? "border-line-strong bg-surface-1 font-title text-fg"

@@ -15,7 +15,7 @@
  * - outside: anything starts outside Device: a hand on the buttons and switches of #flat/button and #press/switch,
  *            and on #device/sound's Key once <html> says flat;
  * - mute:    anything starts while muted: the top row's Mute (aria-pressed), a reload (it is kept under
- *            litt-gallery:sound), and M turning it back on;
+ *            matter-gallery:sound), and M turning it back on;
  * - hears:   a hand on #device/sound's keys plays nothing, unmuted, so a check that can no longer hear passes nothing.
  *
  * Needs Playwright, found as the other page checks find it (A11Y_TOOLS, then here, then the cloud container's copy).
@@ -99,7 +99,7 @@ const BREAKS = {
   load: () => addEventListener("load", () => setTimeout(() => new AudioContext().createOscillator().start(), 300)),
   gesture: () => addEventListener("pointerdown", (e) => e.isTrusted && setTimeout(() => new AudioContext().createOscillator().start(), 500), true),
   outside: () => addEventListener("pointerdown", () => document.documentElement.dataset.material !== "device" && new AudioContext().createOscillator().start(), true),
-  mute: () => addEventListener("pointerdown", () => localStorage.getItem("litt-gallery:sound") === "off" && new AudioContext().createOscillator().start(), true),
+  mute: () => addEventListener("pointerdown", () => localStorage.getItem("matter-gallery:sound") === "off" && new AudioContext().createOscillator().start(), true),
 };
 
 const browser = await chromium.launch();
@@ -196,7 +196,7 @@ const SCENARIOS = {
     for (const name of VOICE_KEYS) await voiceKey(pg, name).click();
     await pg.waitForTimeout(200);
     if (await starts()) fail("mute", `muted by the key, the voices played ${await starts()} source(s)`);
-    if ((await pg.evaluate(() => localStorage.getItem("litt-gallery:sound"))) !== "off") fail("mute", "the mute is not kept under litt-gallery:sound");
+    if ((await pg.evaluate(() => localStorage.getItem("matter-gallery:sound"))) !== "off") fail("mute", "the mute is not kept under matter-gallery:sound");
     await pg.reload({ waitUntil: "networkidle" });
     if ((await mute.getAttribute("aria-pressed")) !== "true") fail("mute", "the mute is not there after a reload");
     for (const name of VOICE_KEYS) await voiceKey(pg, name).click();

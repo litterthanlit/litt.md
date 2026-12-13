@@ -22,7 +22,7 @@ import type { TokenInputBodyProps, TokenSkin } from "@/components/token-input";
 
 const FIELD =
   "relative flex w-full min-w-0 cursor-text bg-field font-field font-normal text-field-ink shadow-none " +
-  "transition-[box-shadow,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[box-shadow,background-color] duration-(--dur-instant) ease-matter " +
   "has-[input:focus-visible]:shadow-(--focus-ring) " +
   "data-[invalid]:bg-[color-mix(in_oklab,var(--danger)_12%,var(--cut))] " +
   "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:shadow-none " +
@@ -51,7 +51,7 @@ const TEXT_SIZE = {
 
 const REMOVE =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-pill text-fg-muted " +
-  "transition-[color,background-color] duration-(--dur-instant) ease-litt " +
+  "transition-[color,background-color] duration-(--dur-instant) ease-matter " +
   "hover:bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] hover:text-fg active:bg-[color-mix(in_oklab,var(--fg)_14%,transparent)] " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
   "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled disabled:hover:bg-transparent disabled:hover:text-fg-disabled " +

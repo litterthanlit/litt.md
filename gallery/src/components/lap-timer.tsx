@@ -1,5 +1,5 @@
 /**
- * LapTimer, a Heat part (proposals/heat.md; taste/litt-principles.md, Heat): a street-racing lap and sector split
+ * LapTimer, a Heat part (proposals/heat.md; taste/matter-principles.md, Heat): a street-racing lap and sector split
  * timing slab.
  *
  * - Framed as a square black slab (`rounded-none border border-line-strong bg-canvas`) banded top and bottom with
@@ -229,7 +229,7 @@ export function LapTimer({
                     aria-pressed={on}
                     onClick={() => setActiveIdx(i)}
                     className={
-                      "relative flex min-h-control-sm w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-left transition-colors duration-(--dur-instant) ease-litt pointer-coarse:min-h-control-md " +
+                      "relative flex min-h-control-sm w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-left transition-colors duration-(--dur-instant) ease-matter pointer-coarse:min-h-control-md " +
                       "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
                       (on ? "bg-surface-1" : "bg-canvas hover:bg-surface-1")
                     }

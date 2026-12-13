@@ -136,7 +136,7 @@ type Entry = ComboboxOption & { index: number; folded: string };
 type Section = { key: string; label: string | null; options: Entry[] };
 
 /** What the list must not be glass over: any glass surface, and any popover. */
-const FLOATING = ".litt-glass, [data-popover-surface]";
+const FLOATING = ".matter-glass, [data-popover-surface]";
 /** The gap between the field and the list, in px. */
 const GAP = 8;
 /** Eight 44px rows and the 4px inset above and below them. */
@@ -175,7 +175,7 @@ const toList = (value: string | string[] | undefined): string[] | undefined =>
 const FIELD =
   "relative flex w-full min-w-0 cursor-text bg-field font-field font-normal text-field-ink " +
   "shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)] " +
-  "transition-[box-shadow] duration-(--dur-instant) ease-litt " +
+  "transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--focus),var(--field-shade),var(--focus-ring)] " +
   "data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade)] " +
   "data-[invalid]:has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade),var(--focus-ring)] " +
@@ -240,12 +240,12 @@ const MANY_CHEVRON: Record<ComboboxSize, string> = {
 
 const CHEVRON =
   "grid shrink-0 cursor-pointer place-items-center self-stretch text-field-ink-subtle outline-none " +
-  "[-webkit-tap-highlight-color:transparent] transition-[color] duration-(--dur-instant) ease-litt hover:text-field-ink " +
+  "[-webkit-tap-highlight-color:transparent] transition-[color] duration-(--dur-instant) ease-matter hover:text-field-ink " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled";
 
 const REMOVE =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle in-[[data-material=flat]]:rounded-pill " +
-  "transition-[color] duration-(--dur-instant) ease-litt hover:text-fg " +
+  "transition-[color] duration-(--dur-instant) ease-matter hover:text-fg " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled " +
   /* An invisible 44px target around the 24px button on a finger. */
@@ -697,11 +697,11 @@ type PanelProps = {
 
 const ROW =
   "relative flex h-control-md w-full cursor-pointer select-none items-center gap-3 rounded-control in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] px-3 text-small outline-none " +
-  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-litt " +
+  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
   "text-fg-muted aria-selected:text-fg data-[active]:text-fg aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled " +
   "forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText]";
 /** The group label row: the Menu's. */
-const LABEL_ROW = "flex h-control-sm items-center px-3 text-caption text-fg-subtle litt-legend";
+const LABEL_ROW = "flex h-control-sm items-center px-3 text-caption text-fg-subtle matter-legend";
 
 /**
  * The anchored list. It mounts on open and stays through its exit, so the glide starts fresh each time. While it
@@ -889,7 +889,7 @@ function Panel(props: PanelProps) {
         className={
           "relative z-50 w-(--radix-popover-trigger-width) origin-(--radix-popover-content-transform-origin) rounded-surface outline-none " +
           "data-[state=closed]:pointer-events-none " +
-          (flat ? "bg-surface-2 shadow-float" : "litt-glass")
+          (flat ? "bg-surface-2 shadow-float" : "matter-glass")
         }
         initial={{ opacity: 0, scale: om.grow }}
         animate={{ opacity: placed ? 1 : 0, scale: placed ? 1 : om.grow, transition: enter }}

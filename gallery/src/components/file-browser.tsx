@@ -221,8 +221,8 @@ function MicroKey({
       onMouseDown={(e) => e.preventDefault()}
       onClick={onPress}
       className={
-        "litt-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key bg-block text-caption font-title text-fg shadow-(--key-lift) select-none " +
-        "transition-[transform,box-shadow] duration-(--dur-instant) ease-litt " +
+        "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key bg-block text-caption font-title text-fg shadow-(--key-lift) select-none " +
+        "transition-[transform,box-shadow] duration-(--dur-instant) ease-matter " +
         "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
         "data-[pressed]:shadow-(--block-press) data-[pressed]:[transform:translateY(var(--press-depth))] " +
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
@@ -425,7 +425,7 @@ export function FileBrowser<T extends FileItem>({
                       onOpen?.(item);
                     }}
                     className={
-                      "absolute inset-x-0 flex cursor-pointer items-center gap-2.5 px-3 select-none transition-colors duration-(--dur-instant) ease-litt " +
+                      "absolute inset-x-0 flex cursor-pointer items-center gap-2.5 px-3 select-none transition-colors duration-(--dur-instant) ease-matter " +
                       (isSel ? "text-select-ink forced-colors:text-[HighlightText]" : "hover:bg-fg/[0.035]")
                     }
                     style={{ top: i * ROW_PX, height: ROW_PX }}

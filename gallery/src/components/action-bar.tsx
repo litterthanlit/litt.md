@@ -125,7 +125,7 @@ function Bar({ count, noun, onClear, children }: Required<Pick<ActionBarProps, "
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) inside.current = false;
       }}
       onKeyDown={onKeyDown}
-      className={"litt-glass pointer-events-auto flex max-w-full min-w-0 items-center gap-1 rounded-surface p-1 [--glass-shadow:var(--shadow-float)] [&_button]:pointer-coarse:h-control-md " + FLAT_BAR}
+      className={"matter-glass pointer-events-auto flex max-w-full min-w-0 items-center gap-1 rounded-surface p-1 [--glass-shadow:var(--shadow-float)] [&_button]:pointer-coarse:h-control-md " + FLAT_BAR}
       initial={{ opacity: 0, y: travel }}
       animate={{ opacity: 1, y: 0, transition: enter }}
       exit={{ opacity: 0, y: travel / 2, transition: exit }}
@@ -139,7 +139,7 @@ function Bar({ count, noun, onClear, children }: Required<Pick<ActionBarProps, "
         onClick={onClear}
         className={
           "grid size-8 shrink-0 cursor-pointer place-items-center rounded-pill text-fg-muted in-[[data-material=flat]]:bg-[color-mix(in_oklab,var(--canvas)_16%,transparent)] in-[[data-material=flat]]:text-canvas in-[[data-material=flat]]:hover:bg-[color-mix(in_oklab,var(--canvas)_24%,transparent)] in-[[data-material=flat]]:hover:text-canvas in-[[data-material=flat]]:focus-visible:outline-canvas [-webkit-tap-highlight-color:transparent] " +
-          "transition-[background-color,color] duration-(--dur-instant) ease-litt " +
+          "transition-[background-color,color] duration-(--dur-instant) ease-matter " +
           "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:size-11"
         }

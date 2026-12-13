@@ -1,6 +1,6 @@
 /**
  * Deployment: one deploy as a screen, from the first line of its build to the site going live. A block: a whole
- * screen built from the litt parts, to copy and make your own. Swap the sample deploy, its files and `useBuild` (which
+ * screen built from the Matter UI parts, to copy and make your own. Swap the sample deploy, its files and `useBuild` (which
  * plays a script) for your build's stream; the layout stays.
  *
  * Where the deploy sits, then its name and a line in two inks, with who started it behind a hover card. The status in
@@ -122,7 +122,7 @@ function useBuild(run: number) {
 /* ----------------------------------------------------------------- the screen */
 
 const link =
-  "rounded-control text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-(--dur-instant) ease-litt hover:decoration-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "rounded-control text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-(--dur-instant) ease-matter hover:decoration-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 export function Deployment() {
   const { compact } = useDevice();
@@ -243,8 +243,8 @@ export function Deployment() {
           )}
         </section>
       ) : (
-        <section aria-label="Build" className="litt-raised h-112 overflow-hidden rounded-surface">
-          <ResizablePanelGroup direction="horizontal" autoSaveId="litt-deployment" className="h-full">
+        <section aria-label="Build" className="matter-raised h-112 overflow-hidden rounded-surface">
+          <ResizablePanelGroup direction="horizontal" autoSaveId="matter-deployment" className="h-full">
             <ResizablePanel defaultSize={28} minSize={20} maxSize={45} className="p-2">
               <Tree label="Changed files" items={FILES} on="surface-1" defaultExpanded={["src", "src/app"]} selected={file} onSelect={open} />
             </ResizablePanel>

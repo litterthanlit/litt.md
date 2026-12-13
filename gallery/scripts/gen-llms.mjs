@@ -3,11 +3,11 @@
  * The gallery's docs as Markdown, for coding agents. Writes into public/ (gitignored), which Vite copies into the build:
  *
  *   public/docs/<page>.md   one per docs page: install, usage, use and skip, props, keyboard, accessibility, motion
- *   public/llms.txt         what litt is, how to install it, and a link to every page (llmstxt.org)
+ *   public/llms.txt         what matter is, how to install it, and a link to every page (llmstxt.org)
  *   public/llms-full.txt    every docs page in one file
  *   public/changelog.md     gallery/CHANGELOG.md as it is
  *
- * Served at https://littmd.vercel.app/docs/button.md, /llms.txt, /llms-full.txt and /changelog.md. The gallery routes by
+ * Served at https://matterui.dev/docs/button.md, /llms.txt, /llms-full.txt and /changelog.md. The gallery routes by
  * hash (/#button), which cannot take a .md suffix, so the Markdown pages have paths of their own.
  *
  *   node scripts/gen-llms.mjs            write them
@@ -30,8 +30,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pagesDir = path.join(root, "src", "gallery", "pages");
 const publicDir = path.join(root, "public");
 const check = process.argv.includes("--check");
-const ORIGIN = "https://littmd.vercel.app";
-const REPO = "https://github.com/litterthanlit/litt.md";
+const ORIGIN = "https://matterui.dev";
+const REPO = "https://github.com/litterthanlit/matter-ui";
 const read = (f) => fs.readFileSync(f, "utf8");
 const fail = (msg) => {
   console.error(`gen-llms: ${msg}`);
@@ -83,7 +83,7 @@ const lock = JSON.parse(read(lockFile));
 async function loadModule(...file) {
   const src = read(path.join(root, "src", "gallery", ...file));
   const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "litt-llms-")), path.basename(file.at(-1), ".ts") + ".mjs");
+  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "matter-llms-")), path.basename(file.at(-1), ".ts") + ".mjs");
   fs.writeFileSync(tmp, js);
   try {
     return await import(pathToFileURL(tmp).href);
@@ -158,12 +158,12 @@ function pageMarkdown(page, cp, look) {
   const parts = [
     `# ${meta.title}`,
     `> ${meta.summary}`,
-    `Part of litt.md, Nick's design language, as a shadcn registry for React and Tailwind CSS v4. Version: ${versions}. Live demo: ${ORIGIN}/${meta.id}. Source: ${REPO}/blob/main/${componentDocs[first].file}. Changes: ${ORIGIN}/changelog.md.`,
+    `Part of Matter UI, Nick's design language, as a shadcn registry for React and Tailwind CSS v4. Version: ${versions}. Live demo: ${ORIGIN}/${meta.id}. Source: ${REPO}/blob/main/${componentDocs[first].file}. Changes: ${ORIGIN}/changelog.md.`,
     "## Install",
     "```bash\n" + cp.installCommands(comps, undefined, docs) + "\n```",
     ...(own ? [own.attribute ? `Needs \`data-material="${own.attribute}"\` on \`<html>\`.` : "Needs no data-material attribute: Press is the default."] : []),
     worldInstalls(meta, cp.installStems(comps, docs), look),
-    `Every token it brings is prefixed with litt (\`--litt-accent\`, \`bg-litt-surface-1\`), so nothing in the project changes. With ${code(cp.REGISTRIES_ENTRY)} in components.json the same install is \`${cp.shortInstallCommand(comps, docs)}\`. For litt's fonts, heading weights and focus ring across the whole app, also add ${code(cp.registryUrl("base-styles"))}.`,
+    `Every token it brings is prefixed with matter (\`--matter-accent\`, \`bg-matter-surface-1\`), so nothing in the project changes. With ${code(cp.REGISTRIES_ENTRY)} in components.json the same install is \`${cp.shortInstallCommand(comps, docs)}\`. For Matter UI's fonts, heading weights and focus ring across the whole app, also add ${code(cp.registryUrl("base-styles"))}.`,
     "## Usage",
     "```tsx\n" + cp.usageSnippet(docs, comps) + "\n```",
     "## Use it when",
@@ -207,7 +207,7 @@ function worldsDoc(look, pages) {
         `### ${m.name}`,
         `${m.tagline} ${m.audience}`,
         `${m.attribute ? `\`data-material="${m.attribute}"\` on \`<html>\`.` : "No attribute. It is what tokens.css ships."} Gallery: ${ORIGIN}/${m.id}`,
-        `Install: \`npx shadcn@latest add ${ORIGIN}/r/${m.id}/<part>.json\` brings a part with ${m.name}'s body alone, and \`${ORIGIN}/r/${m.id}/litt.json\` ${m.name}'s tokens alone. Index: ${ORIGIN}/r/${m.id}/registry.json.`,
+        `Install: \`npx shadcn@latest add ${ORIGIN}/r/${m.id}/<part>.json\` brings a part with ${m.name}'s body alone, and \`${ORIGIN}/r/${m.id}/matter.json\` ${m.name}'s tokens alone. Index: ${ORIGIN}/r/${m.id}/registry.json.`,
         foundations(m.foundations),
         `Only here:\n\n${bullets([...m.abilities, ...pages.filter((p) => p.meta.worlds?.length === 1 && p.meta.worlds[0] === m.id).map((p) => `[${p.meta.title}](${ORIGIN}/${p.meta.id}): ${p.meta.summary}`)])}`,
       ].join("\n\n"),
@@ -219,21 +219,21 @@ function llmsTxt(pages, cp, look) {
   const withDocs = pages.filter((p) => p.docs);
   const patterns = pages.filter((p) => !p.docs && p.meta.group && !p.meta.world);
   const sections = [
-    "# litt.md",
+    "# Matter UI",
     "> Nick's design language for web and product UI as a shadcn registry: React and Tailwind CSS v4 components on locked tokens. Technical precision, lit from above: an 8px grid, hairlines, Geist at 14px in three weights by role, warm stone neutrals, glass only on floating surfaces, and quick motion with one expressive moment per view.",
     `Every page below is Markdown with the install command, a usage example, the props, the keyboard and what it guarantees for accessibility. The gallery itself is ${ORIGIN} (each page at /<page>), the registry index is ${ORIGIN}/r/registry.json, and the changes, release by release with migration steps, are at ${ORIGIN}/changelog.md.`,
     "## Install",
     [
-      "Install one component with the shadcn CLI. It brings its dependencies and litt's tokens, every one prefixed with litt, so nothing in the project changes:",
-      "```bash\nnpx shadcn@latest add https://littmd.vercel.app/r/button.json\n```",
-      'Or add `"registries": { "@litt": "https://littmd.vercel.app/r/{name}.json" }` to components.json once, then `npx shadcn@latest add @litt/button`.',
+      "Install one component with the shadcn CLI. It brings its dependencies and Matter UI's tokens, every one prefixed with matter, so nothing in the project changes:",
+      "```bash\nnpx shadcn@latest add https://matterui.dev/r/button.json\n```",
+      'Or add `"registries": { "@matter": "https://matterui.dev/r/{name}.json" }` to components.json once, then `npx shadcn@latest add @matter/button`.',
       bullets([
         "Needs a shadcn project (a components.json) with Tailwind CSS v4.",
-        `One world only: every world has its own install, \`npx shadcn@latest add ${ORIGIN}/r/<world>/button.json\`, which brings that world's body alone and its tokens from \`${ORIGIN}/r/<world>/litt.json\` (worlds: ${look.MATERIALS.map((m) => m.id).join(", ")}; each has an index at r/<world>/registry.json). The items above bring every world's body.`,
-        "Optional: `npx shadcn@latest add https://littmd.vercel.app/r/base-styles.json` for litt's fonts, heading weights and focus ring across the whole app.",
-        `Every installed file names its release in its first lines (\`// @litt/button ${lock.latest}\`). To update, read the changelog since then and install again with \`--overwrite\`.`,
-        "In an AI tool: with the @litt registry in components.json, shadcn's MCP server (`npx shadcn@latest mcp init --client claude`, or cursor, vscode, codex) can search litt, read each item and its `<name>-demo` example (`npx shadcn@latest view @litt/button-demo`), and install it. Setup for each tool: " + `${ORIGIN}/ai.`,
-        `For the whole design language (taste, tokens, build and critique workflows), install the Claude Code plugin: \`claude plugin marketplace add litterthanlit/litt.md\`, then \`claude plugin install litt-md@litt\`. Source: ${REPO}.`,
+        `One world only: every world has its own install, \`npx shadcn@latest add ${ORIGIN}/r/<world>/button.json\`, which brings that world's body alone and its tokens from \`${ORIGIN}/r/<world>/matter.json\` (worlds: ${look.MATERIALS.map((m) => m.id).join(", ")}; each has an index at r/<world>/registry.json). The items above bring every world's body.`,
+        "Optional: `npx shadcn@latest add https://matterui.dev/r/base-styles.json` for Matter UI's fonts, heading weights and focus ring across the whole app.",
+        `Every installed file names its release in its first lines (\`// @matter/button ${lock.latest}\`). To update, read the changelog since then and install again with \`--overwrite\`.`,
+        "In an AI tool: with the @matter registry in components.json, shadcn's MCP server (`npx shadcn@latest mcp init --client claude`, or cursor, vscode, codex) can search Matter UI, read each item and its `<name>-demo` example (`npx shadcn@latest view @matter/button-demo`), and install it. Setup for each tool: " + `${ORIGIN}/ai.`,
+        `For the whole design language (taste, tokens, build and critique workflows), install the Claude Code plugin: \`claude plugin marketplace add litterthanlit/matter-ui\`, then \`claude plugin install matter-ui@matter\`. Source: ${REPO}.`,
       ]),
     ].join("\n\n"),
     "## Looks",
@@ -242,8 +242,8 @@ function llmsTxt(pages, cp, look) {
     worldsDoc(look, pages),
     "## House rules",
     bullets([
-      "Weight by role: text at 400, titles, buttons and tabs at 500 (font-litt-title), 12px labels at 600 (font-litt-label, carried by text-litt-caption). Never font-medium, font-semibold or font-bold. Nothing is set above 18px, but under Flat, whose page title is 34px and whose one figure per object is 48px (text-litt-figure), both at 600.",
-      "Tokens only: no hex and no raw colors. Radii are rounded-litt-control (4px), rounded-litt-surface (8px) or rounded-litt-pill (avatars, icon-only buttons, switches).",
+      "Weight by role: text at 400, titles, buttons and tabs at 500 (font-matter-title), 12px labels at 600 (font-matter-label, carried by text-matter-caption). Never font-medium, font-semibold or font-bold. Nothing is set above 18px, but under Flat, whose page title is 34px and whose one figure per object is 48px (text-matter-figure), both at 600.",
+      "Tokens only: no hex and no raw colors. Radii are rounded-matter-control (4px), rounded-matter-surface (8px) or rounded-matter-pill (avatars, icon-only buttons, switches).",
       "One accent fill per view, on the primary action. Checkboxes, radios and switches fill with the foreground color.",
       "Glass only on floating surfaces (menus, popovers, dialogs, toasts). Cards in the page flow are raised, with no shadow.",
       "Five data hues carry data (series, categories, heat) and never chrome.",
@@ -260,7 +260,7 @@ function llmsTxt(pages, cp, look) {
   if (blocks.length) {
     sections.push(
       "## Blocks",
-      "Whole screens composed from the components, each one registry item (`registry:block`) that installs the components it uses into `components/litt/` and the screen itself into `components/litt-blocks/<name>.tsx`. Unlike the components, the screen is yours to change: replace the sample data at the top of the file, keep the layout, and never reinstall it over your edits. Start from a block when a task asks for a screen like one of these.\n\n" +
+      "Whole screens composed from the components, each one registry item (`registry:block`) that installs the components it uses into `components/matter/` and the screen itself into `components/matter-blocks/<name>.tsx`. Unlike the components, the screen is yours to change: replace the sample data at the top of the file, keep the layout, and never reinstall it over your edits. Start from a block when a task asks for a screen like one of these.\n\n" +
         blocks.map((p) => `- [${p.meta.title}](${ORIGIN}/${p.meta.id}): ${p.meta.summary} Install: ${code(cp.installCommand(p.meta.block))}`).join("\n"),
     );
   }

@@ -88,7 +88,7 @@ export function SelectPlainRow({ item, option }: SelectRowBodyProps) {
   return (
     <SelectPrimitive.Item {...item} className={row}>
       <span className="min-w-0 flex-1">
-        <span className="litt-trim relative inline-block max-w-full">
+        <span className="matter-trim relative inline-block max-w-full">
           <span aria-hidden="true" className={brackets} />
           <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
         </span>

@@ -30,7 +30,7 @@
  *   the pointer, keeps the trail, swallows the click after a mouse drag, ends the gesture as cancelled on Escape, a
  *   pointercancel or an unmount, and hands back one release with its speed.
  * - `useSettle(values)` finishes one: every value comes to rest on the responsive spring and `commit` runs once, after
- *   all of them have arrived, unless something newer took them first. It is the only place in litt that reads fun
+ *   all of them have arrived, unless something newer took them first. It is the only place in matter that reads fun
  *   mode's coast, throw and rubber, so Calm cannot get momentum: in Calm a release settles from rest and never passes
  *   an end; in fun mode (motion/fun.tsx, a trial) it coasts on the speed it was let go at, settles on the throw spring
  *   and gives like a rubber band past an end. Both rest on the same target. Under reduced motion it lands at once

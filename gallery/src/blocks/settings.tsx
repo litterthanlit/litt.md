@@ -1,5 +1,5 @@
 /**
- * Settings: an account's settings page. A block: a whole screen built from the litt parts, to copy and make your own.
+ * Settings: an account's settings page. A block: a whole screen built from the Matter UI parts, to copy and make your own.
  * Swap the saved values at the top for your user's, and `save` for your request; the sections and their words stay.
  *
  * One left-aligned column of sections: the profile, what we email you about, and how the app looks to you, then Save

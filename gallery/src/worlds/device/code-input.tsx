@@ -72,7 +72,7 @@ function Figure({ char }: { char: string }) {
 
 const pane =
   "relative grid min-w-8 flex-1 basis-0 place-items-center rounded-control " +
-  "transition-[box-shadow] duration-(--dur-instant) ease-litt forced-colors:border";
+  "transition-[box-shadow] duration-(--dur-instant) ease-matter forced-colors:border";
 
 /** Device, the segments: a pane of LCD glass per character, an unlit eight until its character is typed. */
 export function CodeInputDeviceBody({ length, cellHeight, code, at, focused, disabled, error }: CodeInputBodyProps) {

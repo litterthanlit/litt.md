@@ -1,7 +1,7 @@
 /**
  * A look: the accent, the material and motion's feel, the three Customize choices that can leave this browser. A link
- * carries one (?look=pink-flat-fun), and Copy setup turns one into the edits a project makes after it installs litt. Type
- * and shape stay out: litt's rules mark them Change (motion/rules.ts).
+ * carries one (?look=pink-flat-fun), and Copy setup turns one into the edits a project makes after it installs matter. Type
+ * and shape stay out: Matter UI's rules mark them Change (motion/rules.ts).
  *
  * Every word a look produces lives here. The file imports nothing, so scripts/test-look.mjs and scripts/gen-llms.mjs
  * run it alone under Node. index.html keeps a hand copy of the link's grammar for the first paint, and test-look runs
@@ -32,7 +32,7 @@ export type AccentInfo = {
 /** The accents a look can ask for, each said in words (R5). The world's own comes first and is named by its world. */
 export const ACCENTS: readonly AccentInfo[] = [
   { id: "world", name: "The world's own", note: "Blue 4 on Press, the ink on Flat, the ink and an orange lamp on Device, link blue on Plain, yellow on Rack, amber on Heat", attribute: null },
-  { id: "blue4", name: "Blue 4", note: "Litt's cobalt, Press's own", attribute: "blue" },
+  { id: "blue4", name: "Blue 4", note: "Matter's cobalt, Press's own", attribute: "blue" },
   { id: "mono", name: "Monochrome", short: "Mono", note: "The primary action in the ink, Flat's own", attribute: "mono" },
   { id: "pink", name: "Pink", note: "A hot raspberry at Blue 4's weight", attribute: "pink" },
 ];
@@ -366,7 +366,7 @@ function edits(look: Look): string[] {
       [
         `The accent: ${attr} on <html>.`,
         `   Next.js, app/layout.tsx: <html lang="en" ${attr}>    Vite, index.html: <html lang="en" ${attr}>`,
-        `   On <html> it reaches every portal and paints before any script, in light, dark and the system setting. Never set it from an effect, and never restate --litt-accent in CSS.`,
+        `   On <html> it reaches every portal and paints before any script, in light, dark and the system setting. Never set it from an effect, and never restate --matter-accent in CSS.`,
         `   An element that sets its own theme (class="dark", class="light" or data-theme) needs ${attr} too.`,
       ].join("\n"),
     );
@@ -394,9 +394,9 @@ function edits(look: Look): string[] {
   if (look.fun) {
     out.push(
       [
-        `The motion: fun mode, a trial. import { FunMode } from "@/lib/litt/motion"`,
+        `The motion: fun mode, a trial. import { FunMode } from "@/lib/matter/motion"`,
         `   Next.js, app/layout.tsx: <body><FunMode>{children}</FunMode></body>    Vite, src/main.tsx: <FunMode><App /></FunMode>`,
-        `   It changes how litt's parts move, never how they look at rest, and reduced motion turns it off. If the trial ends, the changelog says so, and removing the wrapper is the whole change.`,
+        `   It changes how Matter UI's parts move, never how they look at rest, and reduced motion turns it off. If the trial ends, the changelog says so, and removing the wrapper is the whole change.`,
       ].join("\n"),
     );
   }
@@ -429,12 +429,12 @@ export function lookNote(look: Look): string | null {
 /** Copy setup: what a person pastes into their coding agent, or follows by hand. `site` is where the gallery is served. */
 export function lookSetup(look: Look, site: string): string {
   const steps = edits(look);
-  const head = `Set up the litt.md look "${lookWords(look)}" in this project.`;
+  const head = `Set up the Matter UI look "${lookWords(look)}" in this project.`;
   return [
     steps.length
       ? `${head} The registry installs ${REGISTRY_WORDS}; this changes ${COUNT[steps.length]} and nothing else.`
       : `${head} It is what the registry installs.`,
-    `1. ${installLine(look.fun ? ["litt", "motion"] : ["litt"], site)}   (skip what is installed)`,
+    `1. ${installLine(look.fun ? ["matter", "motion"] : ["matter"], site)}   (skip what is installed)`,
     ...steps.map((s, i) => `${i + 2}. ${s}`),
     ...(steps.length ? [] : ["That is the whole look."]),
     seeIt(look, site),
@@ -446,7 +446,7 @@ export function lookStep(look: Look, site: string): string | null {
   if (sameLook(look, REGISTRY_LOOK)) return null;
   return [
     `The page showed ${lookWords(look)}. The registry installs ${REGISTRY_WORDS}, so make these edits too.`,
-    ...(look.fun ? [`Fun mode needs litt's motion engine: ${installLine(["motion"], site)}   (skip it if it is installed)`] : []),
+    ...(look.fun ? [`Fun mode needs Matter UI's motion engine: ${installLine(["motion"], site)}   (skip it if it is installed)`] : []),
     ...edits(look).map((s) => `- ${s}`),
     seeIt(look, site),
   ].join("\n");
@@ -469,8 +469,8 @@ export function looksDoc(site: string): string {
           `- ${m.attribute ? `\`-${m.attribute}\`` : "No material"}, ${m.name} (${m.note[0]!.toLowerCase() + m.note.slice(1)}): ` +
           (m.attribute ? `\`data-material="${m.attribute}"\` on \`<html>\`.` : "no attribute. It is what tokens.css ships."),
       ),
-      `- \`-fun\`: wrap the app in \`<FunMode>\` from \`@/lib/litt/motion\` (the motion item). Fun mode is a trial: it changes how litt's parts move, never how they look at rest, and reduced motion turns it off.`,
-      `- Put each attribute on \`<html>\` (Next.js app/layout.tsx, Vite index.html), never on a wrapper and never from an effect: there it reaches every portal and paints before any script, in light, dark and the system setting. An element that sets its own theme (\`class="dark"\`, \`class="light"\` or \`data-theme\`) needs them too. Never restate \`--litt-accent\` or the neutrals in CSS.`,
+      `- \`-fun\`: wrap the app in \`<FunMode>\` from \`@/lib/matter/motion\` (the motion item). Fun mode is a trial: it changes how Matter UI's parts move, never how they look at rest, and reduced motion turns it off.`,
+      `- Put each attribute on \`<html>\` (Next.js app/layout.tsx, Vite index.html), never on a wrapper and never from an effect: there it reaches every portal and paints before any script, in light, dark and the system setting. An element that sets its own theme (\`class="dark"\`, \`class="light"\` or \`data-theme\`) needs them too. Never restate \`--matter-accent\` or the neutrals in CSS.`,
     ].join("\n"),
     `The ${LOOKS.length} looks: ${LOOKS.map((l) => `\`${encodeLook(l)}\` (${lookWords(l)})`).join(", ")}.`,
   ].join("\n\n");

@@ -23,7 +23,7 @@ import { MinusIcon, PlusIcon } from "@/components/icons";
 /* The track holds the minus key, clean value field, and plus key in one crisp hairline frame. */
 const frame =
   "relative flex w-full min-w-0 items-center gap-1 rounded-well border bg-surface-1 p-1 " +
-  "transition-[box-shadow,border-color] duration-(--dur-instant) ease-litt " +
+  "transition-[box-shadow,border-color] duration-(--dur-instant) ease-matter " +
   "has-[input:focus-visible]:border-focus has-[input:focus-visible]:shadow-(--focus-ring) " +
   "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 " +
   "forced-colors:border";
@@ -37,8 +37,8 @@ const field =
 
 /* A key on its skirt. Its sink and fill step on the instant tier. */
 const key =
-  "litt-target relative grid shrink-0 place-items-center rounded-[calc(var(--radius-well)-4px)] select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,color,transform,box-shadow] duration-(--dur-instant) ease-litt " +
+  "matter-target relative grid shrink-0 place-items-center rounded-[calc(var(--radius-well)-4px)] select-none [-webkit-tap-highlight-color:transparent] " +
+  "transition-[background-color,color,transform,box-shadow] duration-(--dur-instant) ease-matter " +
   "enabled:cursor-pointer enabled:bg-block enabled:text-fg enabled:shadow-(--key-lift) enabled:forced-colors:border " +
   "enabled:hover:bg-(--block-hover) " +
   "enabled:active:shadow-(--block-press) enabled:active:[transform:translateY(var(--press-depth))] " +

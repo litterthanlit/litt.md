@@ -25,7 +25,7 @@ export function FileDropRackBody({ area, words, hint, hintId, dragging, disabled
       {...area}
       data-body="rack"
       className={
-        "flex flex-wrap items-center gap-4 rounded-surface border p-4 transition-[background-color,border-color,box-shadow] duration-(--dur-instant) ease-litt sm:flex-nowrap sm:p-5 " +
+        "flex flex-wrap items-center gap-4 rounded-surface border p-4 transition-[background-color,border-color,box-shadow] duration-(--dur-instant) ease-matter sm:flex-nowrap sm:p-5 " +
         (disabled
           ? "cursor-not-allowed border-solid border-line bg-surface-2"
           : dragging

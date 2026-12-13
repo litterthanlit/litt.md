@@ -81,8 +81,8 @@ const port = server.address().port;
 /* ------------------------------------------------------------ in the page */
 
 /**
- * Installed before the page runs. window.__litt.watch(ms) samples transform and opacity of every element on every
- * frame for ms milliseconds and resolves with the elements that changed on three frames in a row, under 50ms apart; window.__litt.durations()
+ * Installed before the page runs. window.__matter.watch(ms) samples transform and opacity of every element on every
+ * frame for ms milliseconds and resolves with the elements that changed on three frames in a row, under 50ms apart; window.__matter.durations()
  * lists the elements left with a transition or animation that takes time.
  */
 function install() {
@@ -106,7 +106,7 @@ function install() {
     const outside = [...document.body.children].filter((c) => c.id !== "root" && c.tagName !== "SCRIPT");
     return [...(main ? [main, ...main.querySelectorAll("*")] : []), ...outside.flatMap((c) => [c, ...c.querySelectorAll("*")])];
   };
-  window.__litt = {
+  window.__matter = {
     watch(ms) {
       return new Promise((resolve) => {
         // Motion is a change on RUN frames in a row, each less than GAP ms after the last: an opacity that keeps changing, or a
@@ -231,10 +231,10 @@ async function checkPage(ctx, id, label) {
   const report = (when, list) => list.forEach((what) => found.push({ page: id, viewport: label, when, what }));
   try {
     await pg.goto(`http://localhost:${port}/index.html#${id}`, { waitUntil: "domcontentloaded" });
-    const loading = pg.evaluate(() => window.__litt.watch(1500)); // starts at once, so the page's entrance is watched
+    const loading = pg.evaluate(() => window.__matter.watch(1500)); // starts at once, so the page's entrance is watched
     await pg.waitForSelector("h1", { timeout: 15_000 });
     report("on load", await loading);
-    report("after load", await pg.evaluate(() => window.__litt.durations()));
+    report("after load", await pg.evaluate(() => window.__matter.durations()));
     actions++;
 
     /* A component page holds its variants and Try it under one disclosure (kit.tsx, plans/024 phase 0): open it, watched
@@ -245,10 +245,10 @@ async function checkPage(ctx, id, label) {
       // stability before starting the short observation window around the click.
       const button = variants.first();
       await button.scrollIntoViewIfNeeded({ timeout: 5000 });
-      const opening = pg.evaluate(() => window.__litt.watch(400));
+      const opening = pg.evaluate(() => window.__matter.watch(400));
       await button.click({ timeout: 5000 });
       report("after Variants", await opening);
-      report("after Variants", await pg.evaluate(() => window.__litt.durations()));
+      report("after Variants", await pg.evaluate(() => window.__matter.durations()));
       actions++;
     }
 
@@ -256,7 +256,7 @@ async function checkPage(ctx, id, label) {
     for (let i = 0; i < triggers.length; i++) {
       const el = pg.locator(`[data-rm-trigger="${i}"]`);
       if (!(await el.count()) || !(await el.isVisible().catch(() => false))) continue;
-      const watching = pg.evaluate(() => window.__litt.watch(400));
+      const watching = pg.evaluate(() => window.__matter.watch(400));
       try {
         await el.click({ timeout: 2000 });
       } catch {
@@ -264,9 +264,9 @@ async function checkPage(ctx, id, label) {
         continue; // covered by something the last trigger opened; the next page load resets it
       }
       report(`after ${triggers[i]}`, await watching);
-      report(`after ${triggers[i]}`, await pg.evaluate(() => window.__litt.durations()));
+      report(`after ${triggers[i]}`, await pg.evaluate(() => window.__matter.durations()));
       actions++;
-      const closing = pg.evaluate(() => window.__litt.watch(300));
+      const closing = pg.evaluate(() => window.__matter.watch(300));
       await pg.keyboard.press("Escape");
       report(`closing ${triggers[i]}`, await closing);
     }

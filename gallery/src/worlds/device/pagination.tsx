@@ -2,7 +2,7 @@
  * Pagination, the Device body (proposals/worlds.md, Bodies; material.md, 8): a readout and a row of keys.
  *
  * - The range is a panel: a bezel well (--tray, --tray-shade) holding three panes of LCD glass in seven segments
- *   (Seven-segment), the first row, the last and the total, with TO and OF engraved between them (litt-legend). The
+ *   (Seven-segment), the first row, the last and the total, with TO and OF engraved between them (matter-legend). The
  *   figures are aria-hidden; the range in words stays in the polite live region as hidden text, and the panes all
  *   take the width of the total's digits so the panel never resizes as the page changes.
  * - The keys: Previous and Next are step keys (--block on --key-lift, 2px skirts) at the two ends of a row, their words
@@ -28,7 +28,7 @@ const WELL = "flex items-center gap-1 rounded-control bg-tray p-1 shadow-(--tray
 /* A key's corners: the well's less its 4px inset, so the two stay concentric. */
 const KEY_RADIUS = "rounded-[max(calc(var(--radius-control)-4px),min(calc(var(--radius-control)-2px),2px))]";
 const KEY =
-  "litt-target relative grid h-8 shrink-0 cursor-pointer select-none place-items-center " + KEY_RADIUS + " [-webkit-tap-highlight-color:transparent] " +
+  "matter-target relative grid h-8 shrink-0 cursor-pointer select-none place-items-center " + KEY_RADIUS + " [-webkit-tap-highlight-color:transparent] " +
   "enabled:bg-block enabled:text-fg enabled:shadow-(--key-lift) enabled:forced-colors:border " +
   "enabled:hover:bg-(--block-hover) enabled:active:shadow-(--block-press) enabled:active:[transform:translateY(var(--press-depth))] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-[inset_0_0_0_1px_var(--line)] disabled:forced-colors:border " +
@@ -46,9 +46,9 @@ function Step({ end, word }: { end: PaginationEnd; word: string }) {
       disabled={end.disabled}
       onClick={end.onClick}
       style={flip}
-      className={KEY + " px-3 text-caption font-title litt-legend pointer-coarse:h-9"}
+      className={KEY + " px-3 text-caption font-title matter-legend pointer-coarse:h-9"}
     >
-      <span className="litt-trim">{word}</span>
+      <span className="matter-trim">{word}</span>
     </button>
   );
 }
@@ -71,9 +71,9 @@ export function PaginationDeviceBody({ label, className, range, first, last, tot
           <span className="sr-only">{range}</span>
           <span aria-hidden="true" className={WELL + " text-fg-subtle"}>
             <Pane value={first} digits={digits} />
-            <span className="px-1 text-caption litt-legend">to</span>
+            <span className="px-1 text-caption matter-legend">to</span>
             <Pane value={last} digits={digits} />
-            <span className="px-1 text-caption litt-legend">of</span>
+            <span className="px-1 text-caption matter-legend">of</span>
             <Pane value={total} digits={digits} />
           </span>
         </p>
@@ -98,13 +98,13 @@ export function PaginationDeviceBody({ label, className, range, first, last, tot
                         onClick={() => onPage(n)}
                         style={flip}
                         className={
-                          "litt-target relative grid h-6 min-w-7 shrink-0 cursor-pointer select-none place-items-center px-1.5 font-field text-small tabular-nums " +
+                          "matter-target relative grid h-6 min-w-7 shrink-0 cursor-pointer select-none place-items-center px-1.5 font-field text-small tabular-nums " +
                           KEY_RADIUS + " [-webkit-tap-highlight-color:transparent] pointer-coarse:h-8 pointer-coarse:min-w-9 " +
                           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                           (n === current ? LATCHED : UP)
                         }
                       >
-                        <span className="litt-trim">{n}</span>
+                        <span className="matter-trim">{n}</span>
                       </button>
                     </li>
                   ),

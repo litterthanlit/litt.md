@@ -14,7 +14,7 @@
  *   bands, pale, ink and the hue, with a streak of light on the hue's edge; `thermal` is a heat map
  *   smeared top to bottom, the hue's partner (warm against cool) for the cool parts and the hue for
  *   the hot ones. A seeded hash of the name places everything, so the same name draws the same mark
- *   every time and needs no state. The colors are litt's tokens, read from the light theme in both
+ *   every time and needs no state. The colors are Matter UI's tokens, read from the light theme in both
  *   themes, so the picture is the same on a light and a dark page, as a photo is. It is drawn once per
  *   device pixel into a canvas (the grain is one screen pixel) and never moves (R2). Until it draws,
  *   the hue's tint shows. The initials stay in the box, invisible and hidden from assistive tech, so
@@ -466,7 +466,7 @@ export function Avatar({ name, src, size = "md", hue, look = "initials", decorat
       {!photo && (
         <span
           aria-hidden={look !== "initials" || undefined}
-          className={`litt-trim font-normal ${look !== "initials" ? "invisible" : ""} ${UNCOVER} ${TEXT[s]}`}
+          className={`matter-trim font-normal ${look !== "initials" ? "invisible" : ""} ${UNCOVER} ${TEXT[s]}`}
         >
           {initialsOf(name)}
         </span>
@@ -515,7 +515,7 @@ export function AvatarGroup({ label, children, size = "md", max = 4, total, ring
               aria-label={`${more} more`}
               className={`inline-grid select-none place-items-center rounded-pill bg-surface-2 px-1 text-caption tabular-nums font-normal text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:bg-surface-3 in-[[data-material=flat]]:shadow-none ${BOX_MIN[size]}`}
             >
-              <span className={`litt-trim ${UNCOVER}`}>+{more}</span>
+              <span className={`matter-trim ${UNCOVER}`}>+{more}</span>
             </span>
           </span>
         )}

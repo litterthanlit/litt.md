@@ -37,9 +37,9 @@ function ScreenFace({ label, shown, state, onPress, className }: CopyButtonBodyP
         aria-label={label}
         onClick={onPress}
         className={
-          "litt-target relative inline-flex h-11 min-w-28 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control bg-select px-4 text-caption font-title text-select-ink select-none shadow-(--key-lift) forced-colors:border " +
+          "matter-target relative inline-flex h-11 min-w-28 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control bg-select px-4 text-caption font-title text-select-ink select-none shadow-(--key-lift) forced-colors:border " +
           "[text-transform:var(--label-case)] [letter-spacing:var(--label-tracking)] [-webkit-tap-highlight-color:transparent] " +
-          "transition-[transform,box-shadow] duration-(--dur-instant) ease-litt active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
+          "transition-[transform,box-shadow] duration-(--dur-instant) ease-matter active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         }
       >

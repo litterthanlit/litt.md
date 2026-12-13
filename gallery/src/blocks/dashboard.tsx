@@ -1,5 +1,5 @@
 /**
- * Dashboard: a deploy dashboard, built from the parts. A block: a whole screen built from the litt parts, to copy and
+ * Dashboard: a deploy dashboard, built from the parts. A block: a whole screen built from the Matter UI parts, to copy and
  * make your own. Swap the sample data and the links at the top for yours; the layout and the words around them stay.
  *
  * An app shell with a full-height sidebar, four number tiles, a chart of deploys per day, and a table of recent deploys
@@ -77,7 +77,7 @@ export function Dashboard({ label = "Studio", viewportHeight }: DashboardProps) 
   return (
     <AppShell
       viewportHeight={viewportHeight}
-      wordmark={<a href="/">litt.design</a>}
+      wordmark={<a href="/">matterui.dev</a>}
       nav={
         <SidebarNav label={`${label} navigation`}>
           {NAV.map((l) => (
@@ -99,7 +99,7 @@ export function Dashboard({ label = "Studio", viewportHeight }: DashboardProps) 
         </StatGroup>
 
         <Section title="Deploys per day" note="The last 14 days, oldest first. Today is the full-strength bar.">
-          <div className="litt-raised rounded-surface p-4 @min-[36rem]:p-6">
+          <div className="matter-raised rounded-surface p-4 @min-[36rem]:p-6">
             <BarChart
               label="Deploys per day, last 14 days"
               labels={DAYS}

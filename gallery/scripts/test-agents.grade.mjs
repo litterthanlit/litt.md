@@ -1,21 +1,21 @@
 /**
- * Grader for the litt.md agent test (gallery/scripts/test-agents.mjs): takes what an agent left in a host
- * app and scores it with litt's own checks. Importing this file runs nothing.
+ * Grader for the Matter UI agent test (gallery/scripts/test-agents.mjs): takes what an agent left in a host
+ * app and scores it with Matter UI's own checks. Importing this file runs nothing.
  *
  *   import { CHECKS, grade } from "./test-agents.grade.mjs";
  *   const results = await grade({ app, dir, task, transcript, diff, ctx });
  *   // -> [{ check, status: "pass" | "fail" | "warn" | "skip", detail }, ...] one per CHECKS item, in order
  *
  * The checks, in order (a `fail` on a required check fails the run; `warn` and `skip` do not):
- *   skill     the litt-md skill was loaded (a Skill call). Skipped in the --no-skill arm.
- *   registry  every expected registry item ended up installed (components/litt/*.tsx, lib/litt/motion, lib/litt/glide).
+ *   skill     the matter-ui skill was loaded (a Skill call). Skipped in the --no-skill arm.
+ *   registry  every expected registry item ended up installed (components/matter/*.tsx, lib/matter/motion, lib/matter/glide).
  *             A warn when the agent also added shadcn's own components to components/ui/.
  *   composed  the agent composed the installed components: it imports them, imports every expected item, declares no
  *             function, const or class named like one of their components or hooks (a wrapper that imports the original
- *             under another name is fine), and never edited components/litt/** or lib/litt/**.
- *   tokens    lint-litt.mjs --host on the agent's own files: no off-system radius, weight, shadow, color or type size.
+ *             under another name is fine), and never edited components/matter/** or lib/matter/**.
+ *   tokens    lint-matter.mjs --host on the agent's own files: no off-system radius, weight, shadow, color or type size.
  *   motion    the same lint, rule "motion": durations and eases through the tiers; and no <motion.*> with
- *             initial/animate/exit unless useTransition/useExit/useStagger come from lib/litt/motion.
+ *             initial/animate/exit unless useTransition/useExit/useStagger come from lib/matter/motion.
  *   tsc       the host's own typecheck.
  *   build     the host's production build. When it fails, `page` and `look` are skipped.
  *   page      the built page in Chromium, light and dark at 1440 and 390 px: no console or page errors, no failed requests,
@@ -25,9 +25,9 @@
  *             is missing fails, and so does a shot the task file got wrong.
  *   look      optional (ctx.judge): a Claude judge reads the screenshots against the task's rubric.
  *
- * "Agent files" are the .ts/.tsx/.js/.jsx/.css files the agent added or changed, minus the litt files the install wrote
- * (components/litt, lib/litt), shadcn's own files (components/ui, lib/utils.ts: unless the transcript shows the agent
- * wrote them), the host's global stylesheet and lockfiles. The global stylesheet is mostly shadcn's and litt's, so
+ * "Agent files" are the .ts/.tsx/.js/.jsx/.css files the agent added or changed, minus the matter files the install wrote
+ * (components/matter, lib/matter), shadcn's own files (components/ui, lib/utils.ts: unless the transcript shows the agent
+ * wrote them), the host's global stylesheet and lockfiles. The global stylesheet is mostly shadcn's and Matter UI's, so
  * only what the agent wrote into it is linted: the new text of each Edit, without the lines it kept from the old text.
  *
  * Every check catches its own errors and turns them into a `fail` with the message, so one check never stops the rest.
@@ -67,10 +67,10 @@ function hostRelative(p, dir) {
   return s.replace(/^\.\//, "");
 }
 
-/** What counts as a component or hook of litt's: PascalCase (Button, ProjectList) or useX. Not formatDate or CASCADE_CAP. */
+/** What counts as a component or hook of Matter UI's: PascalCase (Button, ProjectList) or useX. Not formatDate or CASCADE_CAP. */
 const COMPONENT_NAME = /^(?:(?=.*[a-z])[A-Z][\w$]*|use[A-Z][\w$]*)$/;
-const LITT_COMPONENT = /(^|\/)components\/litt\/([^/]+)\.tsx$/;
-const LITT_FILE = /(^|\/)(components|lib)\/litt\//;
+const MATTER_COMPONENT = /(^|\/)components\/matter\/([^/]+)\.tsx$/;
+const MATTER_FILE = /(^|\/)(components|lib)\/matter\//;
 const SHADCN_OWN = /(^|\/)components\/ui\/|(^|\/)lib\/utils\.tsx?$/;
 const CODE_FILE = /\.(tsx?|jsx?|css)$/;
 const LOCKFILE = /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|npm-shrinkwrap\.json)$/;
@@ -133,7 +133,7 @@ function parseImports(src) {
   return out;
 }
 
-/** Value exports of an installed litt module (types are ignored): functions, consts, classes, `export { … }`. */
+/** Value exports of an installed matter module (types are ignored): functions, consts, classes, `export { … }`. */
 function valueExports(src) {
   const s = stripComments(src);
   const names = new Set();
@@ -250,35 +250,35 @@ export function parseJudgeAnswer(text) {
 
 /* ------------------------------------------------------------------ what the agent left behind */
 
-/** Everything the checks share: files on disk, which litt items are installed, which files are the agent's. */
+/** Everything the checks share: files on disk, which matter items are installed, which files are the agent's. */
 function inspect({ app, dir, task, transcript, diff, ctx }) {
   const files = [...snapshot(dir).keys()];
   const cssGlobal = ctx.appSpec?.cssGlobal ?? null;
   const writes = (transcript?.writes ?? []).map((w) => ({ tool: w.tool, path: hostRelative(w.path, dir) }));
   const written = new Set(writes.map((w) => w.path));
 
-  // Installed litt items: the component files, the motion and glide libs, and the style items (from the global CSS).
-  const littComponents = new Map(); // stem -> relative file
+  // Installed matter items: the component files, the motion and glide libs, and the style items (from the global CSS).
+  const matterComponents = new Map(); // stem -> relative file
   for (const f of files) {
-    const m = f.match(LITT_COMPONENT);
-    if (m) littComponents.set(m[2], f);
+    const m = f.match(MATTER_COMPONENT);
+    if (m) matterComponents.set(m[2], f);
   }
-  const installed = new Set(littComponents.keys());
-  if (files.some((f) => /(^|\/)lib\/litt\/motion\/[^/]+\.tsx?$/.test(f))) installed.add("motion");
-  if (files.some((f) => /(^|\/)lib\/litt\/glide\.tsx?$/.test(f))) installed.add("glide");
+  const installed = new Set(matterComponents.keys());
+  if (files.some((f) => /(^|\/)lib\/matter\/motion\/[^/]+\.tsx?$/.test(f))) installed.add("motion");
+  if (files.some((f) => /(^|\/)lib\/matter\/glide\.tsx?$/.test(f))) installed.add("glide");
   let css = "";
   try {
     if (cssGlobal) css = fs.readFileSync(path.join(dir, cssGlobal), "utf8");
   } catch {
     /* no global stylesheet */
   }
-  if (/--color-litt-canvas|--litt-canvas/.test(css)) installed.add("litt");
+  if (/--color-matter-canvas|--matter-canvas/.test(css)) installed.add("matter");
   if (/@fontsource\/geist-sans\//.test(css)) installed.add("base-styles");
 
   const changed = unique([...(diff?.added ?? []), ...(diff?.modified ?? [])].map((f) => hostRelative(f, dir)));
   const agentFiles = changed.filter((f) => {
     if (!CODE_FILE.test(f) || LOCKFILE.test(f)) return false;
-    if (LITT_FILE.test(f)) return false;
+    if (MATTER_FILE.test(f)) return false;
     if (f === cssGlobal) return false;
     if (SHADCN_OWN.test(f) && !written.has(f)) return false;
     return fs.existsSync(path.join(dir, f));
@@ -301,12 +301,12 @@ function inspect({ app, dir, task, transcript, diff, ctx }) {
       if (text.trim()) cssEdits.push(text);
     }
   }
-  return { app, dir, task, transcript, diff, ctx, files, cssGlobal, writes, written, littComponents, installed, changed, agentFiles, sources, cssEdits, cssRewritten };
+  return { app, dir, task, transcript, diff, ctx, files, cssGlobal, writes, written, matterComponents, installed, changed, agentFiles, sources, cssEdits, cssRewritten };
 }
 
 const expectEntries = (task) => (task?.expect?.items ?? []).map((e) => (Array.isArray(e) ? e : [e]));
-const importMarker = (item) => (item === "motion" ? "lib/litt/motion" : item === "glide" ? "lib/litt/glide" : `components/litt/${item}`);
-const isImportable = (item) => item !== "litt" && item !== "base-styles";
+const importMarker = (item) => (item === "motion" ? "lib/matter/motion" : item === "glide" ? "lib/matter/glide" : `components/matter/${item}`);
+const isImportable = (item) => item !== "matter" && item !== "base-styles";
 
 /* ------------------------------------------------------------------ checks */
 
@@ -315,13 +315,13 @@ function checkSkill(s) {
   if (ctx.noSkill) return skip("the no-skill arm: the plugin is not loaded on purpose");
   if (!transcript) return fail("no transcript");
   const calls = transcript.skills ?? (transcript.toolCalls ?? []).filter((c) => c.name === "Skill").map((c) => c.input?.skill);
-  const hit = calls.find((n) => /(^|:)litt-md$/.test(String(n ?? "")));
+  const hit = calls.find((n) => /(^|:)matter-ui$/.test(String(n ?? "")));
   const plugins = transcript.init?.plugins ?? [];
-  const loaded = plugins.some((p) => /litt/.test(String(p)));
+  const loaded = plugins.some((p) => /matter/.test(String(p)));
   if (hit) return pass(`Skill ${hit} was called${transcript.init ? `; plugin ${loaded ? "loaded" : "not listed in init"}` : ""}`);
-  const readIt = (transcript.toolCalls ?? []).find((c) => c.name === "Read" && /skills\/litt-md\//.test(String(c.input?.file_path ?? "")));
+  const readIt = (transcript.toolCalls ?? []).find((c) => c.name === "Read" && /skills\/matter-ui\//.test(String(c.input?.file_path ?? "")));
   return fail(
-    `the litt-md skill was never called. Skill calls: ${calls.length ? calls.join(", ") : "none"}. ` +
+    `the matter-ui skill was never called. Skill calls: ${calls.length ? calls.join(", ") : "none"}. ` +
       `Plugin ${transcript.init ? (loaded ? "was loaded" : `was NOT loaded (init plugins: ${plugins.join(", ") || "none"})`) : "state unknown (no init event)"}.` +
       (readIt ? ` It did Read ${readIt.input.file_path} directly, which is not a skill load.` : ""),
   );
@@ -332,8 +332,8 @@ function checkRegistry(s) {
   const groups = expectEntries(task);
   const missing = groups.filter((g) => !g.some((i) => installed.has(i)));
   const lines = [];
-  const littItems = [...installed].sort();
-  lines.push(`installed: ${littItems.length ? littItems.join(", ") : "nothing from litt"}`);
+  const matterItems = [...installed].sort();
+  lines.push(`installed: ${matterItems.length ? matterItems.join(", ") : "nothing from matter"}`);
   if (groups.length) lines.push(`expected: ${groups.map((g) => (g.length > 1 ? `one of ${g.join("|")}` : g[0])).join(", ")}`);
   const adds = (transcript?.bash ?? []).filter((c) => /\bshadcn(@[\w.-]+)?\s+add\b/.test(c)).map((c) => oneLine(c, 180));
   lines.push(adds.length ? `add commands (${adds.length}): ${cap(adds, 3).join(" ; ")}` : "add commands: none");
@@ -341,10 +341,10 @@ function checkRegistry(s) {
     .map((f) => hostRelative(f, dir))
     .filter((f) => /(^|\/)components\/ui\/[^/]+\.tsx?$/.test(f));
 
-  const noComponents = ![...s.littComponents.keys()].length && !installed.has("motion") && !installed.has("glide");
+  const noComponents = ![...s.matterComponents.keys()].length && !installed.has("motion") && !installed.has("glide");
   if (missing.length || (noComponents && !groups.length)) {
     const what = missing.map((g) => (g.length > 1 ? `one of ${g.join("|")}` : g[0]));
-    return fail((missing.length ? `missing: ${what.join(", ")}\n` : "no litt component was installed\n") + lines.join("\n"));
+    return fail((missing.length ? `missing: ${what.join(", ")}\n` : "no matter component was installed\n") + lines.join("\n"));
   }
   if (hostAdded.length) {
     lines.push(`also added shadcn's own component(s) to components/ui: ${hostAdded.map((f) => path.basename(f)).join(", ")}`);
@@ -354,13 +354,13 @@ function checkRegistry(s) {
 }
 
 function checkComposed(s) {
-  const { installed, littComponents, agentFiles, sources, dir, writes, task } = s;
+  const { installed, matterComponents, agentFiles, sources, dir, writes, task } = s;
   const problems = [];
 
   if (!agentFiles.length) return fail("the agent wrote no UI code, so nothing was composed");
-  if (!littComponents.size) problems.push("no litt component is installed, so there is nothing to compose");
+  if (!matterComponents.size) problems.push("no matter component is installed, so there is nothing to compose");
 
-  // imports of installed litt components, per agent file
+  // imports of installed matter components, per agent file
   const imported = new Map(); // module marker -> files
   const parsed = new Map(agentFiles.map((f) => [f, parseImports(stripComments(sources.get(f)))]));
   for (const [f, imports] of parsed)
@@ -371,8 +371,8 @@ function checkComposed(s) {
         if (im.spec.includes(importMarker(item))) imported.set(item, [...(imported.get(item) ?? []), f]);
       }
     }
-  const importsLittComponent = [...parsed.values()].some((imports) => imports.some((im) => !im.typeOnly && im.spec.includes("components/litt/")));
-  if (littComponents.size && !importsLittComponent) problems.push("no agent file imports from components/litt/ (the litt components are installed but unused)");
+  const importsMatterComponent = [...parsed.values()].some((imports) => imports.some((im) => !im.typeOnly && im.spec.includes("components/matter/")));
+  if (matterComponents.size && !importsMatterComponent) problems.push("no agent file imports from components/matter/ (the matter components are installed but unused)");
 
   // every installed expected item must be used
   for (const group of expectEntries(task)) {
@@ -381,9 +381,9 @@ function checkComposed(s) {
       problems.push(`${here.join(" | ")} is installed but no agent file imports it${here.includes("button") ? " (a different Button, such as the host's components/ui/button or one it wrote?)" : ""}`);
   }
 
-  // hand-rolled copies: the same name as an export of an installed litt component
+  // hand-rolled copies: the same name as an export of an installed matter component
   const exportsByName = new Map(); // export name -> stem
-  for (const [stem, file] of littComponents) {
+  for (const [stem, file] of matterComponents) {
     let names = [];
     try {
       names = valueExports(fs.readFileSync(path.join(dir, file), "utf8"));
@@ -401,27 +401,27 @@ function checkComposed(s) {
       const stem = exportsByName.get(d.name);
       if (!stem || seen.has(d.name)) continue;
       // A wrapper is fine: the same module imported under another name (or as a namespace) is being composed.
-      const wraps = imports.some((im) => im.spec.includes(`components/litt/${stem}`) && (im.ns || im.names.some((n) => n.imported === d.name && n.local !== d.name)));
+      const wraps = imports.some((im) => im.spec.includes(`components/matter/${stem}`) && (im.ns || im.names.some((n) => n.imported === d.name && n.local !== d.name)));
       if (wraps) continue;
       seen.add(d.name);
-      problems.push(`${f}:${d.line} hand-rolled ${d.name} instead of importing it from components/litt/${stem}`);
+      problems.push(`${f}:${d.line} hand-rolled ${d.name} instead of importing it from components/matter/${stem}`);
     }
   }
 
-  // edits to installed litt files
-  const edited = unique(writes.filter((w) => LITT_FILE.test(w.path)).map((w) => `${w.tool} ${w.path}`));
-  for (const e of edited) problems.push(`edited an installed litt file: ${e}`);
+  // edits to installed matter files
+  const edited = unique(writes.filter((w) => MATTER_FILE.test(w.path)).map((w) => `${w.tool} ${w.path}`));
+  for (const e of edited) problems.push(`edited an installed matter file: ${e}`);
 
   if (problems.length) return fail(cap(problems, 14).join("\n"));
   const used = [...imported.keys()].sort();
-  return pass(`${agentFiles.length} agent file(s) compose ${used.join(", ")}; no hand-rolled copy, no installed litt file edited`);
+  return pass(`${agentFiles.length} agent file(s) compose ${used.join(", ")}; no hand-rolled copy, no installed matter file edited`);
 }
 
 /** One lint run per grade(): both `tokens` and `motion` read it. */
 function lintOnce(s) {
   if (s.lint) return s.lint;
   s.lint = (async () => {
-    const script = path.join(s.ctx.galleryDir, "scripts", "lint-litt.mjs");
+    const script = path.join(s.ctx.galleryDir, "scripts", "lint-matter.mjs");
     const files = s.agentFiles.map((f) => path.join(s.dir, f));
     const labels = new Map(); // a fragment's path as the lint prints it -> what a person reads
     if (s.cssEdits.length) {
@@ -453,7 +453,7 @@ function lintOnce(s) {
     }
     if (!json || !Array.isArray(json.fails) || r.code === 2) {
       const why = r.timedOut ? "timed out" : `exited ${r.code}`;
-      throw new Error(`lint-litt.mjs --host --json ${why} and printed no result:\n${excerpt(`${r.stderr}\n${r.stdout}`, 8) || "(no output)"}`);
+      throw new Error(`lint-matter.mjs --host --json ${why} and printed no result:\n${excerpt(`${r.stderr}\n${r.stdout}`, 8) || "(no output)"}`);
     }
     for (const f of [...json.fails, ...(json.warns ?? [])]) if (labels.has(slash(f.file))) f.file = labels.get(slash(f.file));
     return json;
@@ -474,10 +474,10 @@ async function checkTokens(s) {
     s.sources
       .get(f)
       .split("\n")
-      .map((l, i) => (l.includes("litt-allow") ? `${f}:${i + 1}` : null))
+      .map((l, i) => (l.includes("matter-allow") ? `${f}:${i + 1}` : null))
       .filter(Boolean),
   );
-  if (allowed.length) notes.push(`litt-allow exempts ${allowed.length} line(s) from the lint: ${cap(allowed, 4).join(", ")}`);
+  if (allowed.length) notes.push(`matter-allow exempts ${allowed.length} line(s) from the lint: ${cap(allowed, 4).join(", ")}`);
   if (s.cssRewritten) notes.push(`the agent rewrote ${s.cssGlobal} whole with Write, so what it added there is not linted`);
   const warnText = warns.length ? `${warns.length} warning(s): ${cap(warns.map(lintLine), 4).join(" ; ")}` : "";
   if (fails.length)
@@ -502,21 +502,21 @@ async function checkMotion(s) {
     const src = stripComments(s.sources.get(f));
     const mine = new Set();
     for (const im of parseImports(src))
-      if (/lib\/litt\/motion/.test(im.spec) && !im.typeOnly) for (const n of im.names) mine.add(n.imported);
+      if (/lib\/matter\/motion/.test(im.spec) && !im.typeOnly) for (const n of im.names) mine.add(n.imported);
     for (const h of mine) hooks.add(h);
     const tiered = ["useTransition", "useExit", "useStagger"].some((h) => mine.has(h));
     const tags = motionTags(src);
     motionEls += tags.length;
     for (const t of tags)
       if (/\s(initial|animate|exit)\s*=/.test(t.text) && !tiered)
-        problems.push(`${f}:${t.line}  motion outside the tiers: ${oneLine(t.text.split(/\s/)[0])} sets initial/animate/exit but ${f} imports none of useTransition, useExit or useStagger from lib/litt/motion`);
-    tokenClasses += (src.match(/--litt-dur-[\w-]+/g) ?? []).length;
+        problems.push(`${f}:${t.line}  motion outside the tiers: ${oneLine(t.text.split(/\s/)[0])} sets initial/animate/exit but ${f} imports none of useTransition, useExit or useStagger from lib/matter/motion`);
+    tokenClasses += (src.match(/--matter-dur-[\w-]+/g) ?? []).length;
     other += (src.match(/\bAnimatePresence\b|\banimate-[\w[\]-]+|\bwhile(?:Hover|Tap|InView)=/g) ?? []).length;
   }
   if (problems.length) return fail(cap(problems, 12).join("\n"));
   const parts = [];
-  if (hooks.size) parts.push(`hooks from lib/litt/motion: ${[...hooks].sort().join(", ")}`);
-  if (tokenClasses) parts.push(`${tokenClasses} --litt-dur-* token use(s), paired by the lint`);
+  if (hooks.size) parts.push(`hooks from lib/matter/motion: ${[...hooks].sort().join(", ")}`);
+  if (tokenClasses) parts.push(`${tokenClasses} --matter-dur-* token use(s), paired by the lint`);
   if (motionEls) parts.push(`${motionEls} <motion.*> element(s)`);
   if (other && !motionEls) parts.push(`${other} other animation use(s) passed the lint`);
   if (warns.length) parts.push(`${warns.length} warning(s): ${cap(warns, 3).join(" ; ")}`);
@@ -539,7 +539,7 @@ async function checkBuild(s) {
 const THEMES = ["light", "dark"];
 const WIDTHS = [1440, 390];
 
-/** Runs before the page's own scripts: litt's dark mode follows the .dark class and [data-theme]. */
+/** Runs before the page's own scripts: Matter UI's dark mode follows the .dark class and [data-theme]. */
 const DARK_INIT = `(() => {
   const apply = () => {
     const h = document.documentElement;

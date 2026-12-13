@@ -20,7 +20,7 @@ export const meta: PageMeta = {
   worlds: ["press", "device", "plain", "rack", "heat"],
   verbs: ["press", "select", "open"],
   summary:
-    "A small Storefront API client pinned to one version, functions that fetch products and collections as litt's Product, and a cart kept in Shopify with the same shape as the cart in memory. It draws nothing: the parts it feeds keep their own looks and motion.",
+    "A small Storefront API client pinned to one version, functions that fetch products and collections as Matter UI's Product, and a cart kept in Shopify with the same shape as the cart in memory. It draws nothing: the parts it feeds keep their own looks and motion.",
   tiers: ["instant", "responsive", "expressive"],
 };
 
@@ -33,7 +33,7 @@ import { ShopifyCart, useShopifyCart } from "@/components/shopify-cart";
 // One client per store, with its public Storefront token (made for the browser; never the Admin API).
 export const storefront = createStorefront({ domain: "your-store.myshopify.com", token: "public-storefront-token" });
 
-// Anywhere, a Next.js server component included: litt's Product, ready for ProductCard and OptionPicker.
+// Anywhere, a Next.js server component included: Matter UI's Product, ready for ProductCard and OptionPicker.
 const product = await getProduct(storefront, "red-sun");
 
 // The cart lives in Shopify. Wrap the app once…
@@ -46,7 +46,7 @@ const cart = useShopifyCart();
 <Cart open={open} onOpenChange={setOpen} cart={cart} />
 <AddToCart onAdd={() => cart.add({ variantId: variant.id, title: product.title, price: variant.price })} />`,
   use: [
-    "A store on Shopify, built with your own React (Vite, Next.js or anything else) and litt's parts, without Hydrogen.",
+    "A store on Shopify, built with your own React (Vite, Next.js or anything else) and Matter UI's parts, without Hydrogen.",
     "Products and collections into ProductCard, OptionPicker and the product and collection blocks: what getProduct returns goes straight in.",
     "A cart that survives a reload and checks out on Shopify: wrap the app in ShopifyCart and pass useShopifyCart() to the cart parts.",
   ],
@@ -78,8 +78,8 @@ const SILK_FROM_SHOPIFY: StorefrontProduct = {
     {
       name: "Frame",
       optionValues: [
-        { name: "Black", swatch: { color: "#1f1d1b", image: null } }, // litt-allow: user data, Shopify's swatch color
-        { name: "Natural oak", swatch: { color: "#c9a57d", image: null } }, // litt-allow: user data
+        { name: "Black", swatch: { color: "#1f1d1b", image: null } }, // matter-allow: user data, Shopify's swatch color
+        { name: "Natural oak", swatch: { color: "#c9a57d", image: null } }, // matter-allow: user data
       ],
     },
   ],
@@ -170,7 +170,7 @@ function LiveStoreDemo() {
     }
   };
   return (
-    <ShopifyCart storefront={storefront} storageKey="litt-gallery-mock-shop">
+    <ShopifyCart storefront={storefront} storageKey="matter-gallery-mock-shop">
       <section aria-label="mock.shop" aria-busy={state === "loading"} className="grid w-full gap-6">
         {state === "failed" ? (
           <ErrorState title="mock.shop didn't answer" action={<Button onClick={load}>Try again</Button>}>

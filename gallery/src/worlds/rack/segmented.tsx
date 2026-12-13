@@ -42,8 +42,8 @@ export function SegmentedRackBody({ legend, showLegend, name, value, options, si
             <label
               key={o.value}
               className={
-                "litt-target relative grid select-none place-items-center font-title [-webkit-tap-highlight-color:transparent] " +
-                "transition-colors duration-(--dur-instant) ease-litt " +
+                "matter-target relative grid select-none place-items-center font-title [-webkit-tap-highlight-color:transparent] " +
+                "transition-colors duration-(--dur-instant) ease-matter " +
                 look.key +
                 (i > 0 ? " border-l border-line forced-colors:border-l-[CanvasText]" : "") +
                 (off
@@ -62,7 +62,7 @@ export function SegmentedRackBody({ legend, showLegend, name, value, options, si
                 disabled={o.disabled}
                 onChange={() => select(o.value)}
               />
-              <span className="litt-trim relative">{o.label}</span>
+              <span className="matter-trim relative">{o.label}</span>
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-focus"

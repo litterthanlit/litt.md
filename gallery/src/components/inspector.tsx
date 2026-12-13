@@ -1,8 +1,8 @@
 /**
- * Inspector: a floating panel for tuning one thing live, built from litt's own controls. Groups that fold, versions
+ * Inspector: a floating panel for tuning one thing live, built from Matter UI's own controls. Groups that fold, versions
  * you save and go back to, a check against your rules, and the result copied as tokens.
  *
- * - Surface: floating glass (R3, litt-glass) at --radius-surface, 320px wide and never wider than its container. The
+ * - Surface: floating glass (R3, matter-glass) at --radius-surface, 320px wide and never wider than its container. The
  *   caller places it: beside the thing it tunes, or fixed in a corner. If the caller caps its height, the body
  *   scrolls inside it and the header stays.
  * - Header: a 44px row with the sliders icon, the title at the small size and --weight-title, Reset (a ghost sm
@@ -16,7 +16,7 @@
  *   first. A polite status says "Saved as Version 3".
  * - Groups: InspectorGroup is one fold: a full-width row (32px, 44px on a coarse pointer) with the title at the small
  *   size and --weight-title, an optional summary in --fg-subtle and a chevron, over its controls. Groups are split by
- *   --line hairlines, as the Accordion's rows are. Put any litt control inside: Slider, Switch, Segmented, Select,
+ *   --line hairlines, as the Accordion's rows are. Put any matter control inside: Slider, Switch, Segmented, Select,
  *   Pad, Spring editor, Curve editor.
  * - Rules: pass checks and a Rules group lists one row per rule, each with a Fits or Change tag (success and warning
  *   words, never fills), as the Playground's rows do. Its summary says "All fit" or "2 to change".
@@ -127,7 +127,7 @@ function Fold({ id, labelledBy, className, children }: { id: string; labelledBy:
 
 const row =
   "flex w-full cursor-pointer items-center gap-2 px-3 text-left text-small font-title text-fg h-control-sm pointer-coarse:h-control-md " +
-  "transition-colors duration-(--dur-instant) ease-litt hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
+  "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
   "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
@@ -151,7 +151,7 @@ export function InspectorGroup({ title, summary, defaultOpen = true, children }:
   );
 }
 
-/** A floating panel of litt controls for tuning one thing live: folding groups, saved versions, a rules check and Copy tokens. */
+/** A floating panel of matter controls for tuning one thing live: folding groups, saved versions, a rules check and Copy tokens. */
 export function Inspector<T>({
   title,
   value,
@@ -250,7 +250,7 @@ export function Inspector<T>({
   };
 
   return (
-    <section aria-labelledby={titleId} className={"litt-glass flex w-full max-w-80 min-h-0 flex-col overflow-hidden rounded-surface " + className}>
+    <section aria-labelledby={titleId} className={"matter-glass flex w-full max-w-80 min-h-0 flex-col overflow-hidden rounded-surface " + className}>
       <div className="flex h-control-md shrink-0 items-center gap-2 pr-1 pl-3">
         <SlidersIcon aria-hidden="true" className="shrink-0 text-fg-subtle" />
         <span id={titleId} className="min-w-0 flex-1 truncate text-small font-title text-fg">

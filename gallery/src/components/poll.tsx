@@ -1,5 +1,5 @@
 /**
- * Poll, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): a question for readers on one white paper, its
+ * Poll, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): a question for readers on one white paper, its
  * choices as clean grey pills before voting, and crisp separated share bars once revealed.
  *
  * - One paper on the ground: the question, the rolling vote total, then the choices.
@@ -90,7 +90,7 @@ export function Poll({
     <div
       data-part="paper"
       className={
-        "litt-paper grid w-full min-w-0 gap-4 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border in-[.flat-stage]:gap-3.5 in-[.flat-stage]:p-4 " +
+        "matter-paper grid w-full min-w-0 gap-4 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border in-[.flat-stage]:gap-3.5 in-[.flat-stage]:p-4 " +
         className
       }
     >
@@ -129,7 +129,7 @@ export function Poll({
                 data-part="pill"
                 aria-pressed={false}
                 onClick={() => choose(o)}
-                className="litt-target relative flex min-h-control-md w-full cursor-pointer items-center justify-between gap-3 rounded-pill bg-block px-4 py-2 text-left text-small font-normal text-fg select-none transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-(--block-hover) motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border forced-colors:border-[ButtonBorder] [-webkit-tap-highlight-color:transparent]"
+                className="matter-target relative flex min-h-control-md w-full cursor-pointer items-center justify-between gap-3 rounded-pill bg-block px-4 py-2 text-left text-small font-normal text-fg select-none transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border forced-colors:border-[ButtonBorder] [-webkit-tap-highlight-color:transparent]"
               >
                 <span className="min-w-0 truncate">{o.label}</span>
               </button>
@@ -144,8 +144,8 @@ export function Poll({
               aria-pressed={isPicked}
               onClick={() => choose(o)}
               className={
-                "litt-target relative -mx-2 grid w-[calc(100%+1rem)] cursor-pointer gap-1.5 rounded-surface px-2 py-2 text-left select-none " +
-                "transition-[background-color,transform] duration-(--dur-instant) ease-litt hover:bg-block motion-safe:active:scale-[var(--press-scale)] [-webkit-tap-highlight-color:transparent] " +
+                "matter-target relative -mx-2 grid w-[calc(100%+1rem)] cursor-pointer gap-1.5 rounded-surface px-2 py-2 text-left select-none " +
+                "transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-block motion-safe:active:scale-[var(--press-scale)] [-webkit-tap-highlight-color:transparent] " +
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                 (isPicked
                   ? "forced-colors:border-2 forced-colors:border-[Highlight]"
@@ -183,7 +183,7 @@ export function Poll({
                   animate={{ clipPath: `inset(0 ${((1 - Math.max(0.03, share)) * 100).toFixed(2)}% 0 0 round 999px)` }}
                   transition={spring}
                   className={
-                    "block size-full transition-colors duration-(--dur-instant) ease-litt " +
+                    "block size-full transition-colors duration-(--dur-instant) ease-matter " +
                     (isPicked ? "bg-fg" : "bg-[color-mix(in_oklab,var(--fg)_26%,transparent)]")
                   }
                 />

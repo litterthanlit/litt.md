@@ -1,5 +1,5 @@
 /**
- * DeviceRack, a Rack part (proposals/rack.md; taste/litt-principles.md, Rack): an Ableton Live audio effect rack with
+ * DeviceRack, a Rack part (proposals/rack.md; taste/matter-principles.md, Rack): an Ableton Live audio effect rack with
  * color-coded rotary macro dials, a device power bypass toggle, and instant preset recall.
  *
  * - Each macro dial is a compact square parameter box (`bg-surface-2 border border-line rounded-control`) holding a
@@ -9,7 +9,7 @@
  * - Drag vertically on any dial (1:1 pointer capture, just like Live), step with arrow keys (`role="slider"`), or
  *   double-click to reset to its default value. Presets cut all dials to their stored values on the frame ("on the
  *   beat", zero bounce).
- * - The bypass is a 24px dot that keeps a 44px target for a finger (`litt-target`).
+ * - The bypass is a 24px dot that keeps a 44px target for a finger (`matter-target`).
  * - Zero `--accent` fills (R6) and zero auto-animation on mount; every coordinate is rounded to 2 decimals for SSR.
  */
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
@@ -163,7 +163,7 @@ function MacroDial({
   return (
     <div
       className={
-        "flex flex-col items-center gap-1.5 rounded-control border border-line bg-surface-2 px-2 py-2.5 transition-opacity duration-(--dur-instant) ease-litt " +
+        "flex flex-col items-center gap-1.5 rounded-control border border-line bg-surface-2 px-2 py-2.5 transition-opacity duration-(--dur-instant) ease-matter " +
         (disabled ? "opacity-50" : "")
       }
     >
@@ -260,7 +260,7 @@ export function DeviceRack({
               setLive(next ? "Device active." : "Device bypassed.");
             }}
             className={
-              "litt-target relative grid size-6 cursor-pointer place-items-center rounded-pill border transition-colors duration-(--dur-instant) ease-litt " +
+              "matter-target relative grid size-6 cursor-pointer place-items-center rounded-pill border transition-colors duration-(--dur-instant) ease-matter " +
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
               (enabled ? "border-fg bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "border-line-strong bg-canvas text-fg-subtle")
             }
@@ -285,7 +285,7 @@ export function DeviceRack({
                   aria-pressed={active}
                   onClick={() => applyPreset(i)}
                   className={
-                    "h-control-sm cursor-pointer rounded-control border px-2 text-caption font-title transition-colors duration-(--dur-instant) ease-litt pointer-coarse:h-control-md " +
+                    "h-control-sm cursor-pointer rounded-control border px-2 text-caption font-title transition-colors duration-(--dur-instant) ease-matter pointer-coarse:h-control-md " +
                     "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
                     (active
                       ? "border-fg bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"

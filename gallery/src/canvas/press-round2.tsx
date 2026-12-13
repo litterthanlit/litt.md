@@ -64,7 +64,7 @@ function GlassReadout() {
   const d = WEEK.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
   return (
     <div role="img" aria-label={SUMMARY} className="grid gap-2">
-      <div className="litt-glass rounded-control px-2 py-1">
+      <div className="matter-glass rounded-control px-2 py-1">
         <svg viewBox={`0 0 ${GW} ${GH}`} className="block h-auto w-full overflow-visible" aria-hidden="true">
           {[0.25, 0.5, 0.75].map((t) => (
             <line key={t} x1={0} x2={GW} y1={GH * t} y2={GH * t} strokeWidth={1} className="stroke-line" />

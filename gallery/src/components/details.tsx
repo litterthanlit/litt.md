@@ -2,7 +2,7 @@
  * Details: an information card of labelled facts about one thing, such as a deployment, an invoice or a
  * client: Status, Domain, Branch, Region, Created. Compose it from Details, DetailsItem and DetailsLink.
  *
- * - Surface (components.md, Details): `.litt-raised`, so the surface radius, surface-1, an inset hairline and the
+ * - Surface (components.md, Details): `.matter-raised`, so the surface radius, surface-1, an inset hairline and the
  *   top highlight, and no outer shadow (R3). Never glass (R3), never an accent rail. `bare` drops the surface for
  *   a list that already sits on one, such as a dialog or a side panel.
  * - Header: an optional title (body size, title weight, fg), a description (small, fg-subtle) and an action at the
@@ -115,7 +115,7 @@ export function Details({
   ...rest
 }: DetailsProps) {
   const header = title !== undefined || action !== undefined;
-  const surface = bare ? "" : `litt-raised rounded-surface ${header ? PADDING[layout].header : PADDING[layout].plain}`;
+  const surface = bare ? "" : `matter-raised rounded-surface ${header ? PADDING[layout].header : PADDING[layout].plain}`;
   return (
     <DetailsContext.Provider value={{ layout, loading }}>
       <Tag aria-busy={loading || undefined} className={`@container min-w-0 ${surface} ${className}`} {...rest}>
@@ -269,7 +269,7 @@ export function DetailsLink({ className = "", children, ...rest }: DetailsLinkPr
     <a
       className={
         "rounded-control text-accent-text underline decoration-[color-mix(in_oklab,var(--accent-text)_40%,transparent)] " +
-        "underline-offset-2 transition-colors duration-(--dur-instant) ease-litt hover:decoration-accent-text " +
+        "underline-offset-2 transition-colors duration-(--dur-instant) ease-matter hover:decoration-accent-text " +
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
         className
       }

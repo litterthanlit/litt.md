@@ -68,7 +68,7 @@ function startingSizes(specs: PanelSpec[]): number[] {
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const STORE = (id: string) => `litt-resizable:${id}`;
+const STORE = (id: string) => `matter-resizable:${id}`;
 
 export type ResizablePanelGroupProps = {
   /** Side by side (horizontal) or one above another (vertical). */
@@ -283,7 +283,7 @@ export function ResizableHandle({ label = "Resize", className = "" }: ResizableH
         "relative z-10 shrink-0 touch-none bg-line [-webkit-tap-highlight-color:transparent]",
         /* Flat: no line; a small grey grip pill stands at the middle of the handle. */
         "in-[[data-material=flat]]:bg-transparent in-[[data-material=flat]]:hover:bg-transparent in-[[data-material=flat]]:data-[dragging]:bg-transparent in-[[data-material=flat]]:after:absolute in-[[data-material=flat]]:after:top-1/2 in-[[data-material=flat]]:after:left-1/2 in-[[data-material=flat]]:after:-translate-1/2 in-[[data-material=flat]]:after:rounded-pill in-[[data-material=flat]]:after:bg-line-strong in-[[data-material=flat]]:hover:after:bg-fg-subtle in-[[data-material=flat]]:data-[dragging]:after:bg-fg-subtle",
-        "transition-[background-color] duration-(--dur-instant) ease-litt hover:bg-line-strong data-[dragging]:bg-fg-subtle",
+        "transition-[background-color] duration-(--dur-instant) ease-matter hover:bg-line-strong data-[dragging]:bg-fg-subtle",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
         /* The hit area: 12px, or 44px under a finger, centered on the hairline. */
         "before:absolute",

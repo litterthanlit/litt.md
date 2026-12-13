@@ -4,7 +4,7 @@
  * - One well (--tray, --tray-shade) holds every card, and each card is a key plate on its skirt (--block, --key-lift: a
  *   face, a dark rim and 2px of skirt), at the corner radius of the well less its inset, so the two stay concentric at
  *   every shape. The words are in the mono (font-field); at sm the word under the picture is an engraved legend
- *   (litt-legend, --engrave).
+ *   (matter-legend, --engrave).
  * - A lamp sits in each plate's corner (lg: the top end; sm: the top middle, over the picture). It is size-1.5 and
  *   round. At lg it stands in from the corner by the card's radius at least, so a round shape never cuts across it.
  *   The picked plate is latched: set down the whole --press-depth (2px) into the well, so its skirt is gone, its face a
@@ -99,7 +99,7 @@ export function CardPickerDeviceBody({ legend, hideLegend, disabled, className, 
               <span aria-hidden="true" className="relative z-1 grid h-8 w-full place-items-center">
                 {o.picture}
               </span>
-              <span className="litt-trim litt-legend relative z-1 max-w-full font-title">{o.label}</span>
+              <span className="matter-trim matter-legend relative z-1 max-w-full font-title">{o.label}</span>
             </>
           ) : (
             <>

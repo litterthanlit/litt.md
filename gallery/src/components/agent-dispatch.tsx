@@ -1,5 +1,5 @@
 /**
- * AgentDispatch, a Device part (plans/024, Device; taste/litt-principles.md, Device): a four-channel hardware agent
+ * AgentDispatch, a Device part (plans/024, Device; taste/matter-principles.md, Device): a four-channel hardware agent
  * monitor and transport console reworked onto Device's clean components-aligned frameless hairline grammar.
  *
  * - Frameless hairlines + recessed LCD: sits directly on the host stage/glass (zero outer heavy bezel or boxed plate),
@@ -71,8 +71,8 @@ const STATUS_META: Record<ChannelStatus, { word: string; chip: string; glyph: st
 };
 
 const deviceKeyBase =
-  "litt-target relative flex h-control-sm min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2.5 text-caption font-title select-none " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-litt " +
+  "matter-target relative flex h-control-sm min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2.5 text-caption font-title select-none " +
+  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
   "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 

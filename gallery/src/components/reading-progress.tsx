@@ -1,5 +1,5 @@
 /**
- * ReadingProgress, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): how far a reader is through a long
+ * ReadingProgress, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): how far a reader is through a long
  * post, on one white paper.
  *
  * - The post's title and the time left on the left, the percent read on the right as the one standing figure
@@ -84,7 +84,7 @@ export function ReadingProgress({
   return (
     <div
       data-part="paper"
-      className={"litt-paper grid w-full max-w-sm min-w-0 gap-4 rounded-surface bg-surface-1 p-6 text-fg forced-colors:border " + className}
+      className={"matter-paper grid w-full max-w-sm min-w-0 gap-4 rounded-surface bg-surface-1 p-6 text-fg forced-colors:border " + className}
     >
       <header className="flex items-start justify-between gap-4">
         <div className="grid min-w-0 gap-0.5">
@@ -117,7 +117,7 @@ export function ReadingProgress({
               aria-current={isCurrent ? "step" : undefined}
               aria-label={`Chapter ${i + 1}: ${ch.title}, ${ch.minutes} min`}
               onClick={() => go(i)}
-              className="litt-target relative flex h-6 cursor-pointer items-center rounded-pill [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative flex h-6 cursor-pointer items-center rounded-pill [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <span
                 aria-hidden="true"

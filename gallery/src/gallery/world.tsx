@@ -73,7 +73,7 @@ const HEROES: Record<string, ComponentType<{ phone: boolean; world: string }>> =
       <div className="mx-auto w-full min-w-0 max-w-[24.375rem]">
         <DeviceProvider mode="phone">
           <AgentFrame label={`${world} in use: the Halo build chat, phone`} className="h-176">
-            <AgentChat finished label="Conversation with Litt on a phone" />
+            <AgentChat finished label="Conversation with Matter on a phone" />
           </AgentFrame>
         </DeviceProvider>
       </div>
@@ -122,7 +122,7 @@ type Anchor = { id: string; title: string; label: string };
 
 const LINK =
   "flex min-h-7 items-center rounded-control px-3 py-1 text-small text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-litt hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:min-h-control-md " +
+  "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:min-h-control-md " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** Scroll to a section and put focus on its title, without writing the hash (the hash is the route). */
@@ -135,10 +135,10 @@ function goTo(a: Anchor) {
 function promptFor(material: Material) {
   const world = materialOf(material);
   return [
-    `Build this project in litt.md's ${world.name} system: ${world.tagline} ${world.audience}`,
-    "Install the litt.md plugin for Claude Code, so you have the rules and the workflows:",
-    "claude plugin marketplace add litterthanlit/litt.md",
-    "claude plugin install litt-md@litt",
+    `Build this project in Matter UI's ${world.name} system: ${world.tagline} ${world.audience}`,
+    "Install the Matter UI plugin for Claude Code, so you have the rules and the workflows:",
+    "claude plugin marketplace add litterthanlit/matter-ui",
+    "claude plugin install matter-ui@matter",
     "",
     lookSetup({ accent: "world", material, fun: false }, ORIGIN),
   ].join("\n");
@@ -319,7 +319,7 @@ export function World({ material }: { material: Material }) {
   const header = (
     <header data-arrive="head" className="grid gap-6">
       <div className="grid gap-2">
-        <h1 id={`page-${material}`} tabIndex={-1} className="text-[28px] leading-[32px] tracking-[-0.01em] text-fg outline-none" // litt-allow: a system's name is its page's hero, the same exception to the 18px cap as the overview's (proposals/worlds.md, 11)
+        <h1 id={`page-${material}`} tabIndex={-1} className="text-[28px] leading-[32px] tracking-[-0.01em] text-fg outline-none" // matter-allow: a system's name is its page's hero, the same exception to the 18px cap as the overview's (proposals/worlds.md, 11)
         >
           {world.name}
         </h1>

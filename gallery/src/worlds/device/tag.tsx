@@ -2,7 +2,7 @@
  * Tag, the Device body (proposals/worlds.md, Bodies; material.md, 8): the word engraved in capitals on a small plate.
  *
  * - A plate (--block with --plate-lift; `data-part="plate"`) at the control radius, 24px tall, the word in --fg-muted
- *   as a legend (litt-legend: --label-case, --label-tracking, --engrave). A hue tag is the same plate with its word in
+ *   as a legend (matter-legend: --label-case, --label-tracking, --engrave). A hue tag is the same plate with its word in
  *   the ink: under Device's color rule (plans/024) a hue is never a tint.
  * - A status tag adds the chip's glyph before the word (`data-part="light"`), never green or amber: success an ink dot
  *   (ready), warning an orange dot (a hand needed, the one place orange is a lamp), danger a red square (a fault, the
@@ -32,7 +32,7 @@ export function TagDeviceBody({ status, hue, raised, label, rest, className }: T
     <span
       data-body="device"
       data-part={raised ? "key" : "plate"}
-      className={"inline-flex h-6 max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap text-caption litt-legend forced-colors:border " + (status ? "pl-2.5 pr-2 " : "px-2 ") + surface + " " + className}
+      className={"inline-flex h-6 max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap text-caption matter-legend forced-colors:border " + (status ? "pl-2.5 pr-2 " : "px-2 ") + surface + " " + className}
       {...rest}
     >
       {status ? <span aria-hidden="true" data-part="light" className={"size-1.5 shrink-0 forced-colors:bg-[CanvasText] " + LAMP[status]} /> : null}

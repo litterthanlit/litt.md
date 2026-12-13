@@ -1,5 +1,5 @@
 /**
- * StepSequencer, a Rack and Flat part (proposals/rack.md; taste/litt-principles.md, Rack; the Flat studies, Step
+ * StepSequencer, a Rack and Flat part (proposals/rack.md; taste/matter-principles.md, Rack; the Flat studies, Step
  * sequencer). Under Rack, below, an Ableton-style colorful 8-step drum and bass pattern grid; under Flat
  * (worlds/flat/step-sequencer.tsx), a monochrome grid of soft squares on white paper with the tempo as its figure.
  *
@@ -284,7 +284,7 @@ function RackBody({
                         aria-label={`${lane.name}, step ${i + 1}${on ? ", active" : ""}`}
                         onClick={() => toggleStep(lane.id, i)}
                         className={
-                          "relative flex h-control-sm min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded-control border transition-colors duration-(--dur-instant) ease-litt pointer-coarse:h-control-md " +
+                          "relative flex h-control-sm min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded-control border transition-colors duration-(--dur-instant) ease-matter pointer-coarse:h-control-md " +
                           "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
                           (on
                             ? isNow

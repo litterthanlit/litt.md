@@ -37,7 +37,7 @@ function Mark({ state }: { state: "wait" | "run" | "done" }) {
       {state === "done" ? (
         <path d="M3.5 8.5l3 3 6-7" />
       ) : state === "run" ? (
-        <circle cx="8" cy="8" r="5" strokeDasharray="11 21" className="origin-center animate-spin motion-reduce:animate-none" /* litt-allow: the loading spinner */ />
+        <circle cx="8" cy="8" r="5" strokeDasharray="11 21" className="origin-center animate-spin motion-reduce:animate-none" /* matter-allow: the loading spinner */ />
       ) : (
         <circle cx="8" cy="8" r="5" className="opacity-40" />
       )}
@@ -161,7 +161,7 @@ export function AgentRunDeviceBody({
               <li
                 key={s.id}
                 className={
-                  "relative flex min-w-0 items-center gap-2.5 px-2.5 text-small transition-colors duration-(--dur-instant) ease-litt " +
+                  "relative flex min-w-0 items-center gap-2.5 px-2.5 text-small transition-colors duration-(--dur-instant) ease-matter " +
                   (on ? "text-select-ink" : done ? "text-fg" : "text-fg-muted")
                 }
               >
@@ -188,7 +188,7 @@ export function AgentRunDeviceBody({
           <span className="tabular-nums">{clock(elapsed)}</span>
           <span aria-hidden="true" className="ml-auto flex gap-1">
             {steps.map((s, i) => (
-              <span key={s.id} className={"h-1.5 w-3.5 rounded-chip transition-colors duration-(--dur-instant) ease-litt " + (i < finished ? "bg-field-ink" : "bg-field-line")} />
+              <span key={s.id} className={"h-1.5 w-3.5 rounded-chip transition-colors duration-(--dur-instant) ease-matter " + (i < finished ? "bg-field-ink" : "bg-field-line")} />
             ))}
           </span>
         </div>
@@ -197,7 +197,7 @@ export function AgentRunDeviceBody({
           data-part="key"
           disabled={busy}
           onClick={() => run(true)}
-          className="litt-target relative shrink-0 cursor-pointer rounded-control bg-block px-4 text-caption font-title text-fg shadow-(--key-lift) select-none [text-transform:var(--label-case)] [letter-spacing:var(--label-tracking)] transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-litt hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] disabled:cursor-default disabled:text-fg-disabled focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border"
+          className="matter-target relative shrink-0 cursor-pointer rounded-control bg-block px-4 text-caption font-title text-fg shadow-(--key-lift) select-none [text-transform:var(--label-case)] [letter-spacing:var(--label-tracking)] transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] disabled:cursor-default disabled:text-fg-disabled focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border"
         >
           Run again
         </button>

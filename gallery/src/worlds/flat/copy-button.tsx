@@ -81,8 +81,8 @@ export function CopyButtonFlatBody({ label, shown, state, onPress, className }: 
         aria-label={label}
         onClick={onPress}
         className={
-          "litt-target relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill bg-fg text-canvas forced-colors:border forced-colors:text-[ButtonText] sm:size-12 " +
-          "transition-transform duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent] active:scale-[var(--press-scale)] " +
+          "matter-target relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill bg-fg text-canvas forced-colors:border forced-colors:text-[ButtonText] sm:size-12 " +
+          "transition-transform duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] active:scale-[var(--press-scale)] " +
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         }
       >

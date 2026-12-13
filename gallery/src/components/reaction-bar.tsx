@@ -1,5 +1,5 @@
 /**
- * ReactionBar, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): readers' reactions to a post on one white
+ * ReactionBar, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): readers' reactions to a post on one white
  * paper, each a pill with a symbol and its count.
  *
  * - Each pill carries only its symbol and its count; the reaction's name is its accessible name and its title.
@@ -100,7 +100,7 @@ export function ReactionBar({
   return (
     <div
       data-part="paper"
-      className={"litt-paper inline-flex flex-col items-start gap-3 rounded-surface bg-surface-1 p-6 forced-colors:border " + className}
+      className={"matter-paper inline-flex flex-col items-start gap-3 rounded-surface bg-surface-1 p-6 forced-colors:border " + className}
     >
       {prominent && (
         <div className="flex items-baseline gap-2 text-fg">
@@ -129,8 +129,8 @@ export function ReactionBar({
               whileTap={reduced ? undefined : { scale: 0.97 }}
               transition={settle}
               className={
-                "litt-target relative inline-flex h-control-sm cursor-pointer items-center gap-2 rounded-pill px-3 text-small select-none [-webkit-tap-highlight-color:transparent] " +
-                "transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                "matter-target relative inline-flex h-control-sm cursor-pointer items-center gap-2 rounded-pill px-3 text-small select-none [-webkit-tap-highlight-color:transparent] " +
+                "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                 (isOn
                   ? "bg-block font-title text-fg hover:bg-(--block-hover) forced-colors:border-2 forced-colors:border-[Highlight]"
                   : "bg-transparent font-normal text-fg-muted shadow-[inset_0_0_0_1.5px_var(--line-control)] hover:text-fg forced-colors:border forced-colors:border-[ButtonBorder]")

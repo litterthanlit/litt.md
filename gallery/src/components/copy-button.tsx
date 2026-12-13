@@ -255,8 +255,8 @@ export function CopyButtonPressBody({ label, shown, state, onPress, className }:
         aria-label={label}
         onClick={onPress}
         className={
-          "litt-target relative grid size-[2.9em] shrink-0 cursor-pointer select-none place-items-center rounded-control bg-block text-fg shadow-(--key-lift) forced-colors:border " +
-          "transition-[background-color,color,translate] duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent] " +
+          "matter-target relative grid size-[2.9em] shrink-0 cursor-pointer select-none place-items-center rounded-control bg-block text-fg shadow-(--key-lift) forced-colors:border " +
+          "transition-[background-color,color,translate] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
           "hover:bg-(--block-hover) active:translate-y-(--press-depth) active:shadow-(--block-press) " +
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         }
@@ -288,7 +288,7 @@ export function CopyButtonPressBody({ label, shown, state, onPress, className }:
           <span
             ref={word}
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-(--dur-instant) ease-litt data-[on]:opacity-100"
+            className="pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-(--dur-instant) ease-matter data-[on]:opacity-100"
           >
             Copied
           </span>

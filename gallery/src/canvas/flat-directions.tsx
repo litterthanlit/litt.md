@@ -14,7 +14,7 @@
  *
  * Kept from what Nick approved (plans/024, Flat): the grey ground, paper with no edge or shadow, pills and circles, the
  * ink card, a status as a dot and a word. Each direction is a frame attribute (data-flat-dir) that flat-directions.css
- * reads, plus the few pieces of structure a direction adds. Candidate colours are in flat-directions-data.ts (litt-allow);
+ * reads, plus the few pieces of structure a direction adds. Candidate colours are in flat-directions-data.ts (matter-allow);
  * nothing in src/components, src/worlds or tokens.css changes. Nothing moves on load, and under reduced motion nothing
  * moves at all. Made-up data, no requests.
  */
@@ -156,7 +156,7 @@ function Sticker({ pop, icon, children, tilt, className = "" }: { pop: Pop; icon
 /** A section of the screen: paper on the ground (B), a pastel by kind (A) or a colour block (C). */
 function Section({ dir, kind, title, aside, sticker, children }: { dir: FlatDirection; kind: Kind; title: string; aside?: ReactNode; sticker?: ReactNode; children: ReactNode }) {
   return (
-    <section data-kind={kind} aria-label={title} className="litt-paper relative grid content-start gap-4 rounded-surface bg-surface-1 p-6">
+    <section data-kind={kind} aria-label={title} className="matter-paper relative grid content-start gap-4 rounded-surface bg-surface-1 p-6">
       {dir === "playful" && sticker}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -798,7 +798,7 @@ function NewPartsGrid() {
   return (
     <div className="grid grid-cols-2 gap-6">
       {NEW_PARTS.map((p) => (
-        <section key={p.name} aria-label={p.name} className="litt-paper grid content-start gap-5 rounded-surface bg-surface-1 p-6">
+        <section key={p.name} aria-label={p.name} className="matter-paper grid content-start gap-5 rounded-surface bg-surface-1 p-6">
           <div className="grid gap-1">
             <h3 className="text-body font-title text-fg">{p.name}</h3>
             <p className="text-small text-fg-muted">{p.line}</p>

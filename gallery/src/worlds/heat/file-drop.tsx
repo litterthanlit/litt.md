@@ -1,5 +1,5 @@
 /**
- * File drop, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): a sharp square drop bay framed by corner
+ * File drop, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a sharp square drop bay framed by corner
  * brackets and topped with diagonal hazard stripes, and a standings-like slab for uploaded files.
  *
  * - Area: `rounded-none border border-line-strong bg-canvas` with a 6px diagonal hazard-stripe top band and four 10px
@@ -19,7 +19,7 @@ import { formatSize, type FileDropBodyProps, type FileRowBodyProps } from "@/com
 const STRIPES = "[background-image:repeating-linear-gradient(135deg,var(--surface-3)_0_6px,transparent_6px_12px)]";
 
 const BRACKETS =
-  "pointer-events-none absolute -inset-px bg-no-repeat transition-colors duration-(--dur-instant) ease-litt " +
+  "pointer-events-none absolute -inset-px bg-no-repeat transition-colors duration-(--dur-instant) ease-matter " +
   "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
   "[background-size:10px_2px,2px_10px,10px_2px,2px_10px,10px_2px,2px_10px,10px_2px,2px_10px] " +
   "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";
@@ -31,7 +31,7 @@ export function FileDropHeatBody({ area, words, hint, hintId, dragging, disabled
       {...area}
       data-body="heat"
       className={
-        "group relative flex flex-col rounded-none border transition-[background-color,border-color] duration-(--dur-instant) ease-litt forced-colors:border " +
+        "group relative flex flex-col rounded-none border transition-[background-color,border-color] duration-(--dur-instant) ease-matter forced-colors:border " +
         (disabled
           ? "cursor-not-allowed border-line bg-surface-2"
           : dragging
@@ -82,7 +82,7 @@ export function FileRowHeatBody({ name, size, progress, error, uploading, onRetr
   return (
     <li
       data-body="heat"
-      className="flex items-center gap-3 border-b border-line px-3 py-2.5 transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-1 last:border-b-0"
+      className="flex items-center gap-3 border-b border-line px-3 py-2.5 transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-1 last:border-b-0"
     >
       <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center border border-line bg-block text-fg-muted">
         <FileIcon />

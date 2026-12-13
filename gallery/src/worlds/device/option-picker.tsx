@@ -3,7 +3,7 @@
  *
  * - Words: the values are a row of keys (--block, --key-lift: a face, a dark rim and a 2px skirt) in one well
  *   (--tray, --tray-shade), equal in width. A key's corners are the well's less its 2px inset, so the two stay
- *   concentric at every shape. Its legend is engraved (litt-legend, --engrave) in the mono at the caption size.
+ *   concentric at every shape. Its legend is engraved (matter-legend, --engrave) in the mono at the caption size.
  * - Latching: the picked key stays down, as a bank of radio keys does. It sinks the whole --press-depth (2px) onto
  *   its skirt, takes --block-press, and its lamp lights (--fg on the body). The others stand, their lamps a dim ring.
  *   Picking another lets the first up and takes the new one down. Under the hand an unpicked key sinks the same 2px
@@ -51,7 +51,7 @@ export function OptionPickerDeviceBody({ group, values, value, swatches, onPick,
           const out = v.available === false;
           const ink = inkOf(v);
           return (
-            <label key={v.value} className="litt-target relative block cursor-pointer [-webkit-tap-highlight-color:transparent]">
+            <label key={v.value} className="matter-target relative block cursor-pointer [-webkit-tap-highlight-color:transparent]">
               <input type="radio" name={group} value={v.value} checked={on} onChange={() => onPick(v.value)} className="peer sr-only" />
               <span className="sr-only">
                 {labelOf(v)}
@@ -97,7 +97,7 @@ export function OptionPickerDeviceBody({ group, values, value, swatches, onPick,
           <label
             key={v.value}
             className={
-              "litt-target relative grid h-9.5 min-w-0 cursor-pointer select-none place-items-center rounded-[calc(var(--radius-control)-2px)] px-2 font-title text-caption litt-legend " +
+              "matter-target relative grid h-9.5 min-w-0 cursor-pointer select-none place-items-center rounded-[calc(var(--radius-control)-2px)] px-2 font-title text-caption matter-legend " +
               "[-webkit-tap-highlight-color:transparent] forced-colors:border " +
               (out
                 ? flat + " " + (on ? "text-fg-subtle" : "text-fg-disabled")

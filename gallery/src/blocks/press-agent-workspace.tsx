@@ -2,7 +2,7 @@
 /**
  * PressAgentWorkspace — Press's world-native full-bleed agent workspace (`#press/agent-workspace`).
  *
- * Built strictly from Press's warm-stone instrument grammar (taste/litt-principles.md, Press):
+ * Built strictly from Press's warm-stone instrument grammar (taste/matter-principles.md, Press):
  * - Warm stone ground (`--canvas`), raised top-lit plates (`--surface-1`, `--highlight`, `--block-lift`),
  *   recessed trays (`--tray`, `--tray-shade`), carved slots (`--slot`, `--slot-shade`) and cut-in fields (`--cut`, `--cut-shade`).
  * - Zero button outlines: interactive keys are raised top-lit stone blocks or Press Blue 4 primary blocks (`bg-accent`)
@@ -62,8 +62,8 @@ const PRESS_RAISED_PLATE =
   "rounded-surface bg-surface-1 text-fg shadow-[var(--highlight),var(--block-lift)] forced-colors:border";
 
 const PRESS_KEY_BASE =
-  "litt-target relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-block font-title text-fg select-none " +
-  "shadow-[var(--highlight),var(--block-lift)] transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-litt " +
+  "matter-target relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-block font-title text-fg select-none " +
+  "shadow-[var(--highlight),var(--block-lift)] transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-matter " +
   "hover:bg-surface-2 active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
@@ -72,8 +72,8 @@ const PRESS_KEY_SM = PRESS_KEY_BASE + " h-7 justify-center px-2.5 text-caption";
 const PRESS_KEY_START = PRESS_KEY_BASE + " h-8 min-w-0 flex-1 justify-start px-2.5 text-small";
 
 const PRESS_KEY_ICON_BASE =
-  "litt-target relative grid shrink-0 cursor-pointer place-items-center rounded-control bg-block text-fg-muted select-none " +
-  "shadow-[var(--highlight),var(--block-lift)] transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-litt " +
+  "matter-target relative grid shrink-0 cursor-pointer place-items-center rounded-control bg-block text-fg-muted select-none " +
+  "shadow-[var(--highlight),var(--block-lift)] transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-matter " +
   "hover:bg-surface-2 hover:text-fg active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
@@ -102,8 +102,8 @@ function PressActionKey({
       disabled={disabled}
       onClick={onClick}
       className={
-        "group litt-target relative inline-flex h-8 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-control px-3.5 text-small font-title select-none " +
-        "transition-[background-color,color,box-shadow,transform,opacity] duration-(--dur-instant) ease-litt " +
+        "group matter-target relative inline-flex h-8 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-control px-3.5 text-small font-title select-none " +
+        "transition-[background-color,color,box-shadow,transform,opacity] duration-(--dur-instant) ease-matter " +
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
         (disabled
           ? "cursor-not-allowed bg-tray text-fg-subtle shadow-(--tray-shade) "
@@ -302,18 +302,18 @@ const INITIAL_PR_CHECKS: PrCheck[] = [
   {
     id: "chk-tokens",
     name: "Tokens & depth ladder",
-    cmd: "node skills/litt-md/scripts/check.mjs",
+    cmd: "node skills/matter-ui/scripts/check.mjs",
     status: "pending",
     duration: "1.1s",
     output: ["1645 contrast pairs passed in Light and Dark", "Depth ladder: every top-lit shadow verified", "All checks passed."],
   },
   {
     id: "chk-verify",
-    name: "Typecheck & lint:litt",
+    name: "Typecheck & lint:matter",
     cmd: "npm run verify --prefix gallery",
     status: "pending",
     duration: "2.4s",
-    output: ["tsc --noEmit: 0 errors", "lint:litt: 0 rule failures across 531 files", "gen-registry: 291 items updated"],
+    output: ["tsc --noEmit: 0 errors", "lint:matter: 0 rule failures across 531 files", "gen-registry: 291 items updated"],
   },
   {
     id: "chk-build",
@@ -327,7 +327,7 @@ const INITIAL_PR_CHECKS: PrCheck[] = [
 
 const PREFLIGHT_CMD: CommandRun = {
   id: "pre-1",
-  cmd: "node skills/litt-md/scripts/check.mjs && npm run verify --prefix gallery",
+  cmd: "node skills/matter-ui/scripts/check.mjs && npm run verify --prefix gallery",
   status: "passed",
   duration: "3.2s",
   output: ["Depth ladder verified · zero button outlines", "1645 contrast pairs passed", "Ready to open PR #194"],
@@ -410,7 +410,7 @@ const INITIAL_ACTIVITIES: ActivityTask[] = [
     commands: [
       {
         id: "c1",
-        cmd: "node skills/litt-md/scripts/check.mjs",
+        cmd: "node skills/matter-ui/scripts/check.mjs",
         status: "passed",
         duration: "0.9s",
         output: ["Depth ladder verified", "1645 contrast pairs passed", "All checks passed."],
@@ -526,7 +526,7 @@ const INITIAL_AUTOMATIONS: StudioAutomation[] = [
 
 const CONNECTORS: { id: string; brand: ToolBrand; name: string; scope: string }[] = [
   { id: "figma", brand: "figma", name: "Figma", scope: "Token frames and stone depth specs" },
-  { id: "github", brand: "github", name: "GitHub", scope: "litterthanlit/litt.md · pull requests and checks" },
+  { id: "github", brand: "github", name: "GitHub", scope: "litterthanlit/matter-ui · pull requests and checks" },
   { id: "linear", brand: "linear", name: "Linear", scope: "Release triage and milestones" },
   { id: "notion", brand: "notion", name: "Notion", scope: "Release notes and studio briefs" },
   { id: "slack", brand: "slack", name: "Slack", scope: "#design-reviews" },
@@ -1292,7 +1292,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
             <button
               type="button"
               onClick={() => setShortcutsOpen(true)}
-              className="litt-target relative flex min-h-8 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-control px-2.5 text-left text-caption text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative flex min-h-8 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-control px-2.5 text-left text-caption text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <span>Shortcuts</span>
               <Kbd>?</Kbd>
@@ -1300,10 +1300,10 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
             <button
               type="button"
               onClick={() => setView({ kind: "connectors" })}
-              className="litt-target relative grid w-full min-w-0 cursor-pointer gap-1.5 rounded-control bg-surface-1 px-2.5 py-2 text-left shadow-[var(--highlight),var(--block-lift)] transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative grid w-full min-w-0 cursor-pointer gap-1.5 rounded-control bg-surface-1 px-2.5 py-2 text-left shadow-[var(--highlight),var(--block-lift)] transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <span className="flex items-center justify-between gap-2 text-caption">
-                <span className="font-title text-fg">litt press</span>
+                <span className="font-title text-fg">matter press</span>
                 <span className="tabular-nums text-fg-subtle">42% used</span>
               </span>
               <span className="block h-1.5 w-full overflow-hidden rounded-pill bg-slot shadow-(--slot-shade)">
@@ -1351,7 +1351,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                   onClick={() => setView({ kind })}
                   aria-current={view.kind === kind ? "page" : undefined}
                   className={
-                    "litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control px-2.5 text-caption transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                    "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control px-2.5 text-caption transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                     (view.kind === kind
                       ? "bg-block font-title text-fg shadow-[var(--highlight),var(--block-lift)]"
                       : "text-fg-muted hover:text-fg")
@@ -1385,7 +1385,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
               onClick={() => setContextOpen((v) => !v)}
               className={
                 contextOpen
-                  ? "litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-accent px-3 text-caption font-title text-accent-fg shadow-[var(--highlight),var(--block-lift)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  ? "matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-accent px-3 text-caption font-title text-accent-fg shadow-[var(--highlight),var(--block-lift)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                   : PRESS_KEY_SECONDARY
               }
             >
@@ -1402,7 +1402,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                   type="button"
                   className={
                     sweeping
-                      ? "litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-control bg-accent px-3 text-caption font-title text-accent-fg shadow-[var(--highlight),var(--block-lift)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      ? "matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-control bg-accent px-3 text-caption font-title text-accent-fg shadow-[var(--highlight),var(--block-lift)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                       : PRESS_KEY_SECONDARY
                   }
                 >
@@ -1422,7 +1422,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                   )}
                   <ChevronDownIcon
                     size={12}
-                    className={"shrink-0 transition-transform duration-(--dur-instant) ease-litt " + (sweepOpen ? "rotate-180" : "")}
+                    className={"shrink-0 transition-transform duration-(--dur-instant) ease-matter " + (sweepOpen ? "rotate-180" : "")}
                   />
                 </button>
               </PopoverTrigger>
@@ -1492,7 +1492,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
               <div className="mx-auto w-full max-w-[74rem] px-5 pt-4 pb-4 sm:px-10 lg:px-12">
                 <div className="flex min-w-0 flex-wrap items-end justify-between gap-4">
                   <div className="grid min-w-0 gap-1">
-                    <p className="text-caption text-fg-subtle">litt press · Tuesday</p>
+                    <p className="text-caption text-fg-subtle">matter press · Tuesday</p>
                     <Heading
                       tabIndex={headingAs === "h1" ? -1 : undefined}
                       className="flex flex-wrap items-baseline gap-x-2.5 text-fg outline-none"
@@ -1541,7 +1541,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                             setFilterMode("pending");
                             setActiveReviewId(INITIAL_REVIEWS[0]!.id);
                           }}
-                          className="litt-target relative inline-flex h-7 cursor-pointer items-center rounded-control px-2 text-caption font-title text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                          className="matter-target relative inline-flex h-7 cursor-pointer items-center rounded-control px-2 text-caption font-title text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         >
                           Reset queue
                         </button>
@@ -1558,7 +1558,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                       <button
                         type="button"
                         onClick={() => setShortcutsOpen(true)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 transition-colors duration-(--dur-instant) ease-litt hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
+                        className="inline-flex cursor-pointer items-center gap-1.5 transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
                       >
                         <Kbd>?</Kbd>
                         <span>shortcuts</span>
@@ -1587,7 +1587,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                         aria-current={isActive ? "true" : undefined}
                         onClick={() => focusReviewCard(item.id)}
                         className={
-                          "litt-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-2 text-left transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                          "matter-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-2 text-left transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                           (isActive
                             ? "bg-block text-fg shadow-[var(--highlight),var(--block-lift)]"
                             : "bg-transparent text-fg-muted hover:bg-surface-2 hover:text-fg")
@@ -1715,7 +1715,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                             >
                               <ChevronDownIcon
                                 size={14}
-                                className={"transition-transform duration-(--dur-instant) ease-litt " + (collapsed ? "-rotate-90" : "")}
+                                className={"transition-transform duration-(--dur-instant) ease-matter " + (collapsed ? "-rotate-90" : "")}
                               />
                             </button>
                           </div>
@@ -1991,7 +1991,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenActivityId(isOpen ? null : task.id)}
-                      className="litt-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 px-6 py-4 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      className="matter-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 px-6 py-4 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-3">
                         <span
@@ -2039,7 +2039,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                         <span className="hidden text-caption tabular-nums text-fg-subtle sm:inline">{task.duration}</span>
                         <ChevronRightIcon
                           size={13}
-                          className={"transition-transform duration-(--dur-instant) ease-litt " + (isOpen ? "rotate-90 text-fg" : "text-fg-subtle")}
+                          className={"transition-transform duration-(--dur-instant) ease-matter " + (isOpen ? "rotate-90 text-fg" : "text-fg-subtle")}
                         />
                       </div>
                     </button>
@@ -2225,7 +2225,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                           <span
                             aria-hidden="true"
                             className={
-                              "grid size-9 shrink-0 place-items-center rounded-control transition-[background-color,opacity,box-shadow] duration-(--dur-instant) ease-litt " +
+                              "grid size-9 shrink-0 place-items-center rounded-control transition-[background-color,opacity,box-shadow] duration-(--dur-instant) ease-matter " +
                               (on
                                 ? "bg-surface-1 shadow-[var(--highlight),var(--block-lift)]"
                                 : "bg-tray text-fg-subtle opacity-65 shadow-(--tray-shade)")
@@ -2363,7 +2363,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                     sendPrompt(prompt);
                   }
                 }}
-                placeholder="Ask litt press to inspect, build, or verify…"
+                placeholder="Ask matter press to inspect, build, or verify…"
                 className="w-full min-w-0 resize-none rounded-control bg-cut px-3.5 py-2.5 text-small text-fg shadow-(--cut-shade) placeholder:text-fg-subtle focus-visible:outline-2 focus-visible:outline-focus"
               />
               <div className="flex items-center justify-between gap-2">
@@ -2500,7 +2500,7 @@ function PressSidebarRow({
       aria-current={active ? "page" : undefined}
       onClick={onClick}
       className={
-        "litt-target relative flex min-h-9 min-w-0 cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-1.5 text-left transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+        "matter-target relative flex min-h-9 min-w-0 cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-1.5 text-left transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
         (active
           ? "bg-block font-title text-fg shadow-[var(--highlight),var(--block-lift)]"
           : "bg-transparent font-normal text-fg-muted hover:bg-surface-2 hover:text-fg")
@@ -2665,7 +2665,7 @@ function PressPrBody({
                 aria-expanded={isOpen}
                 onClick={() => setOpenFileId(isOpen ? null : file.id)}
                 className={
-                  "litt-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-1.5 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-1.5 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                   (idx > 0 ? "border-t border-line" : "")
                 }
               >
@@ -2682,7 +2682,7 @@ function PressPrBody({
                 </span>
                 <ChevronRightIcon
                   size={13}
-                  className={"shrink-0 transition-transform duration-(--dur-instant) ease-litt " + (isOpen ? "rotate-90 text-fg" : "text-fg-subtle")}
+                  className={"shrink-0 transition-transform duration-(--dur-instant) ease-matter " + (isOpen ? "rotate-90 text-fg" : "text-fg-subtle")}
                 />
               </button>
 
@@ -2699,7 +2699,7 @@ function PressPrBody({
                             setComment("");
                           }}
                           className={
-                            "group flex w-full min-w-0 cursor-pointer items-baseline gap-2 px-3 py-1 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 " +
+                            "group flex w-full min-w-0 cursor-pointer items-baseline gap-2 px-3 py-1 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 " +
                             (line.type === "add"
                               ? "bg-surface-1 text-fg"
                               : line.type === "del"
@@ -2717,7 +2717,7 @@ function PressPrBody({
                             {line.type === "add" ? "+" : line.type === "del" ? "-" : " "}
                           </span>
                           <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">{line.text}</span>
-                          <span className="hidden shrink-0 items-center gap-1 font-sans text-caption text-fg-subtle opacity-0 transition-opacity duration-(--dur-instant) ease-litt group-hover:opacity-100 sm:inline-flex">
+                          <span className="hidden shrink-0 items-center gap-1 font-sans text-caption text-fg-subtle opacity-0 transition-opacity duration-(--dur-instant) ease-matter group-hover:opacity-100 sm:inline-flex">
                             <EditIcon size={11} />
                             <span>Comment</span>
                           </span>
@@ -2799,7 +2799,7 @@ function PressCommandTrace({ label, commands }: { label?: string; commands: Comm
                 aria-expanded={isOpen}
                 onClick={() => setOpenId(isOpen ? null : run.id)}
                 className={
-                  "litt-target relative flex min-h-9 w-full min-w-0 cursor-pointer items-center gap-2.5 px-3 py-2 text-left transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative flex min-h-9 w-full min-w-0 cursor-pointer items-center gap-2.5 px-3 py-2 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                   (idx > 0 ? "border-t border-line" : "")
                 }
               >
@@ -2822,7 +2822,7 @@ function PressCommandTrace({ label, commands }: { label?: string; commands: Comm
                 <span className="hidden shrink-0 font-mono text-caption tabular-nums text-fg-subtle sm:inline">{run.duration}</span>
                 <ChevronRightIcon
                   size={12}
-                  className={"shrink-0 transition-transform duration-(--dur-instant) ease-litt " + (isOpen ? "rotate-90 text-fg" : "text-fg-subtle")}
+                  className={"shrink-0 transition-transform duration-(--dur-instant) ease-matter " + (isOpen ? "rotate-90 text-fg" : "text-fg-subtle")}
                 />
               </button>
               {isOpen && run.output.length > 0 && (
@@ -3003,9 +3003,9 @@ function PressChatTurn({ turn, onDone }: { turn: ChatTurn; onDone: () => void })
               type="button"
               aria-expanded={openSteps}
               onClick={() => setOpenSteps((o) => !o)}
-              className="litt-target relative inline-flex h-7 w-fit cursor-pointer items-center gap-1.5 rounded-control px-1.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
+              className="matter-target relative inline-flex h-7 w-fit cursor-pointer items-center gap-1.5 rounded-control px-1.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
             >
-              <ChevronRightIcon size={12} className={"transition-transform duration-(--dur-instant) ease-litt " + (openSteps ? "rotate-90" : "")} />
+              <ChevronRightIcon size={12} className={"transition-transform duration-(--dur-instant) ease-matter " + (openSteps ? "rotate-90" : "")} />
               <span>Completed {turn.stages.length} steps</span>
             </button>
             {openSteps && (

@@ -1,7 +1,7 @@
 /**
  * Segmented control, the Flat body (taste v1.22, "Flat is the studies"; proposals/flat-studies/studies/segmented-control.js):
  * words in a line, and one pill under the chosen word. On the grey ground the pill is white paper; inside paper
- * (.litt-paper, a card) it is the grey bubble, since --block is paper on the ground and the bubble on paper. There is
+ * (.matter-paper, a card) it is the grey bubble, since --block is paper on the ground and the bubble on paper. There is
  * no tray and no frame. The chosen word is the ink, the others --fg-muted, all at the title weight.
  *
  * - The pill glides on two springs, after the components repo's: where it starts on the responsive spring, and how
@@ -102,8 +102,8 @@ export function SegmentedFlatBody({ legend, showLegend, name, value, options, si
               key={o.value}
               data-chosen={selected ? "" : undefined}
               className={
-                "litt-target relative grid h-full select-none place-items-center rounded-[calc(var(--radius-surface)-8px)] font-title " +
-                "transition-[color,scale] duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent] " +
+                "matter-target relative grid h-full select-none place-items-center rounded-[calc(var(--radius-surface)-8px)] font-title " +
+                "transition-[color,scale] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
                 (block ? "min-w-0 flex-1 basis-0 px-2 " : look.pad + " ") +
                 look.text +
                 (selected ? " forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]" : "") +
@@ -123,7 +123,7 @@ export function SegmentedFlatBody({ legend, showLegend, name, value, options, si
                   select(o.value);
                 }}
               />
-              <span className="litt-trim relative">{o.label}</span>
+              <span className="matter-trim relative">{o.label}</span>
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 rounded-[calc(var(--radius-surface)-8px)] peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-focus"

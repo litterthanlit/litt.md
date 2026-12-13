@@ -51,8 +51,8 @@ export function LegendFlatBody({ label, items, lines, className, noteId, note, p
             aria-describedby={last ? noteId : undefined}
             aria-keyshortcuts="Alt+Enter"
             className={
-              "litt-target relative inline-flex h-control-sm shrink-0 items-center gap-2 rounded-pill px-3 whitespace-nowrap select-none font-title " +
-              "transition-colors duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent] pointer-coarse:h-control-md " +
+              "matter-target relative inline-flex h-control-sm shrink-0 items-center gap-2 rounded-pill px-3 whitespace-nowrap select-none font-title " +
+              "transition-colors duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] pointer-coarse:h-control-md " +
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
               (last
                 ? "cursor-default"
@@ -70,22 +70,22 @@ export function LegendFlatBody({ label, items, lines, className, noteId, note, p
                   y2={5}
                   strokeWidth={shown ? 4 : 1}
                   strokeDasharray={DASH[hue]}
-                  className={"transition-colors duration-(--dur-instant) ease-litt " + (shown ? LINE[hue] : "stroke-fg-subtle")}
+                  className={"transition-colors duration-(--dur-instant) ease-matter " + (shown ? LINE[hue] : "stroke-fg-subtle")}
                 />
               </svg>
             ) : (
               <span
                 aria-hidden="true"
                 className={
-                  "size-2.5 shrink-0 rounded-pill border-2 transition-colors duration-(--dur-instant) ease-litt forced-colors:border-[CanvasText] " +
+                  "size-2.5 shrink-0 rounded-pill border-2 transition-colors duration-(--dur-instant) ease-matter forced-colors:border-[CanvasText] " +
                   (shown ? "border-transparent " + MARK[hue] : "border-fg-subtle bg-transparent")
                 }
               />
             )}
-            <span className={"litt-trim text-small transition-colors duration-(--dur-instant) ease-litt " + (shown ? "text-fg" : "text-fg-subtle")}>
+            <span className={"matter-trim text-small transition-colors duration-(--dur-instant) ease-matter " + (shown ? "text-fg" : "text-fg-subtle")}>
               {item.name}
             </span>
-            {item.value !== undefined && <span className="litt-trim text-caption font-normal tabular-nums text-fg-subtle">{item.value}</span>}
+            {item.value !== undefined && <span className="matter-trim text-caption font-normal tabular-nums text-fg-subtle">{item.value}</span>}
           </button>
         );
       })}

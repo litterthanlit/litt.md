@@ -203,10 +203,10 @@ function spokenRow({ change, state, added, removed }: Row): string {
 
 /* ----------------------------------------------------------------- shared pieces */
 
-const COLOR_FADE = "transition-colors duration-(--dur-instant) ease-litt";
+const COLOR_FADE = "transition-colors duration-(--dur-instant) ease-matter";
 /* A row that opens takes fg 6% under the pointer, and under a finger while it is pressed. */
 const ROW_FILL =
-  "transition-colors duration-(--dur-instant) ease-litt hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
+  "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]";
 
 /** The body under a row, copied from Tool call's Reveal: it fades in and travels a quarter of the travel token on the responsive tier, and leaves on the exit token. Its height snaps. */
@@ -431,7 +431,7 @@ export function FileChanges({
     <div
       className={
         "@container min-w-0 " +
-        (summary ? "litt-paper in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:p-4 in-[[data-material=flat]]:forced-colors:border " : "") +
+        (summary ? "matter-paper in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:p-4 in-[[data-material=flat]]:forced-colors:border " : "") +
         className
       }
     >
@@ -460,7 +460,7 @@ export function FileChanges({
                 <span className="sr-only">{spokenRow(row)}</span>
                 <span aria-hidden="true" className="grid h-5 place-items-center text-fg-subtle">
                   {opens && (
-                    <ChevronRightIcon className={"transition-[rotate] duration-(--dur-instant) ease-litt " + (open ? "rotate-90" : "rotate-0")} />
+                    <ChevronRightIcon className={"transition-[rotate] duration-(--dur-instant) ease-matter " + (open ? "rotate-90" : "rotate-0")} />
                   )}
                 </span>
                 <span aria-hidden="true" className="grid h-5 place-items-center text-fg-subtle">

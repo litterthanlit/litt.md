@@ -1,6 +1,6 @@
 /**
  * The instrument, on the Playground only: presets, fine controls per tier,
- * playback, a live check against the litt.md rules, and "Lock it", which
+ * playback, a live check against the Matter UI rules, and "Lock it", which
  * writes the tokens.
  *
  * Everything here applies to the Playground page alone. Every other page runs
@@ -113,7 +113,7 @@ export function MotionPanel() {
 
   const segmented = "grid overflow-hidden rounded-control shadow-[inset_0_0_0_1px_var(--line-strong)]";
   const segment =
-    "litt-target relative h-control-sm cursor-pointer text-fg-subtle transition-colors duration-(--dur-instant) ease-litt hover:text-fg aria-pressed:bg-surface-3 aria-pressed:text-fg";
+    "matter-target relative h-control-sm cursor-pointer text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg aria-pressed:bg-surface-3 aria-pressed:text-fg";
   const instantRange = span(dial.instant, 60, 160);
   const respRange = span(dial.responsive.time, 0.12, 0.4);
   const expRange = span(dial.expressive.time, 0.2, 0.7);
@@ -192,7 +192,7 @@ export function MotionPanel() {
       </Group>
 
       <section className="grid gap-3 border-t border-line pt-6" aria-labelledby="rules-title">
-        <h3 id="rules-title" className="text-body text-fg">Against litt.md v{__LITT_MD_VERSION__} rules</h3>
+        <h3 id="rules-title" className="text-body text-fg">Against Matter UI v{__MATTER_UI_VERSION__} rules</h3>
         <ul className="grid gap-2">
           {checks.map((c) => (
             <li key={c.text} className="flex items-start gap-2 text-small">
@@ -227,7 +227,7 @@ export function MotionPanel() {
             <Button size="sm" icon={copied ? <CheckIcon /> : <CopyIcon />} onClick={copy}>
               {copied ? "Copied" : "Copy tokens"}
             </Button>
-            <p className="text-caption font-normal text-fg-subtle">Paste these to Claude and say "lock it" to write them into litt.md.</p>
+            <p className="text-caption font-normal text-fg-subtle">Paste these to Claude and say "lock it" to write them into Matter UI.</p>
           </div>
         )}
       </section>

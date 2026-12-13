@@ -117,7 +117,7 @@ function PressBody({ length, cellHeight, code, at, focused, disabled, error }: C
             key={i}
             className={
               "relative grid min-w-7 flex-1 basis-0 place-items-center rounded-[calc(var(--radius-surface)-4px)] text-body tabular-nums font-normal " +
-              "transition-[box-shadow] duration-(--dur-instant) ease-litt forced-colors:border " +
+              "transition-[box-shadow] duration-(--dur-instant) ease-matter forced-colors:border " +
               cellHeight +
               /* six cells read as two halves of three */
               (length === 6 && i === 3 ? " ml-2" : "") +

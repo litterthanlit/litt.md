@@ -59,9 +59,9 @@ const FACE =
 const TRAY = "flex h-control-sm items-stretch gap-0.5 rounded-control bg-tray p-0.5 shadow-(--tray-shade) forced-colors:border " + TOUCH;
 /** A cell of the tray: its shape and focus, with no fill yet. */
 const CELL =
-  "litt-target relative grid h-full cursor-pointer select-none place-items-center " + BLOCK_RADIUS + " " +
+  "matter-target relative grid h-full cursor-pointer select-none place-items-center " + BLOCK_RADIUS + " " +
   "text-small tabular-nums [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,color,translate] duration-(--dur-instant) ease-litt " +
+  "transition-[background-color,color,translate] duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 /** A block: Previous, Next and the current page stand up in the tray and sink under a hand. */
 const BLOCK =
@@ -133,7 +133,7 @@ function PressBody({ label, className, range, current, count, items, previous, n
         <ul className={TRAY}>
           <li className="flex">
             <button ref={previous.ref} type="button" disabled={previous.disabled} onClick={previous.onClick} className={BLOCK + " " + END}>
-              <span className="litt-trim">Previous</span>
+              <span className="matter-trim">Previous</span>
             </button>
           </li>
           {count > 1 &&
@@ -151,14 +151,14 @@ function PressBody({ label, className, range, current, count, items, previous, n
                     className={(n === current ? BLOCK : CELL + " " + OTHER) + " " + PAGE}
                     onClick={() => onPage(n)}
                   >
-                    <span className="litt-trim">{n}</span>
+                    <span className="matter-trim">{n}</span>
                   </button>
                 </li>
               ),
             )}
           <li className="flex">
             <button ref={next.ref} type="button" disabled={next.disabled} onClick={next.onClick} className={BLOCK + " " + END}>
-              <span className="litt-trim">Next</span>
+              <span className="matter-trim">Next</span>
             </button>
           </li>
         </ul>

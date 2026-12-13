@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Install test for the litt.md shadcn registry: proves a stranger can add litt components to
+ * Install test for the Matter UI shadcn registry: proves a stranger can add matter components to
  * their own project with one command, and that nothing else in their app changes.
  *
  *   node gallery/scripts/test-registry.mjs [--app vite|next|both] [--items a,b] [--keep] [--registry <dir>]
@@ -8,7 +8,7 @@
  *   --app        which host to test (default both, run side by side)
  *   --items      only these items, by registry name (default every component item in registry.json)
  *   --registry   a built registry directory (default gallery/public/r); a deployed registry URL such as
- *                https://littmd.vercel.app/r (no local server, no snapshot: the post-deploy check); or
+ *                https://matterui.dev/r (no local server, no snapshot: the post-deploy check); or
  *                "shadcn" to run the same steps against shadcn's own registry (badge, input, card), which proves the harness
  *   --scenarios  comma list of: each, seq, all, bare, ns, base, look, worlds   (default all)
  *                  each  every item alone, in a fresh app: add, tsc, production build
@@ -17,16 +17,16 @@
  *                  all   every item in ONE add command, then the browser smoke test
  *                  bare  the documented one-liner exactly: `shadcn add <url>` with no --yes and no --overwrite,
  *                        stdin closed, so any prompt is a failure
- *                  ns    `@litt/<item>` through a `registries` entry in components.json
+ *                  ns    `@matter/<item>` through a `registries` entry in components.json
  *                  base  the opt-in base-styles item, if the registry has one: it builds, logs no error, and
  *                        (unlike every other item) does change the host's font, weights and focus ring
- *                  look  the look install path the gallery's Copy setup gives for pink-flat-fun: litt, motion and button,
+ *                  look  the look install path the gallery's Copy setup gives for pink-flat-fun: matter, motion and button,
  *                        with the host's own markup putting data-accent="pink" and data-material="flat" on <html> and
  *                        <FunMode> around the app. The Button and the accent tones are pink in light, .dark and system
  *                        dark and in a node outside the app, follow a runtime flip to mono and back to Blue 4, and (next)
  *                        are pink with JavaScript off; the canvas and the secondary Button are Flat's in all three
  *                        themes, casting nothing, and Press comes back when the attribute goes
- *                  worlds  one app per world: r/<world>/litt.json and every part in r/<world>/ in one add command
+ *                  worlds  one app per world: r/<world>/matter.json and every part in r/<world>/ in one add command
  *                        (--items narrows it); the world step fails if the install brought another world's body or
  *                        tokens. All six worlds in both hosts add about six minutes
  *   --base      the component library `shadcn init` sets the host up with: base (default, what
@@ -35,11 +35,11 @@
  *   --fresh      rebuild the cached host templates
  *   --serial     run vite and next one after the other
  *   --jobs <n>   scenarios run at once per app (default 2; each is its own copy of the host)
- *   --work <dir> temp root (default: <os tmpdir>/litt-registry-test)
+ *   --work <dir> temp root (default: <os tmpdir>/matter-registry-test)
  *   --shots <dir> screenshots (default: <work>/shots)
  *   --report <file> prepend a section for this run to a markdown report
  *   --prod-origin <url> origin to rewrite to the local server inside the served JSON
- *                  (default https://littmd.vercel.app, so absolute registryDependencies stay local)
+ *                  (default https://matterui.dev, so absolute registryDependencies stay local)
  *
  * Needs the network (npm registry, ui.shadcn.com) and Playwright with Chromium (set PLAYWRIGHT_BROWSERS_PATH, or
  * PLAYWRIGHT_MODULE to the playwright package; nothing is ever downloaded here). Nothing here is part of
@@ -49,20 +49,20 @@
  *
  * What one scenario proves, per host app (Vite 8 + React 19 + TS + Tailwind 4.3, and Next 16 App Router):
  *   add    `npx shadcn@4.21.0 add <url>... --yes --overwrite` exits 0 without a prompt (every child has a timeout)
- *   css    the global stylesheet has no litt block twice after any add
+ *   css    the global stylesheet has no matter block twice after any add
  *   files  no existing host file changed except the global CSS, package.json and the lockfile, and no
- *          host dependency changed version (so litt cannot overwrite shadcn's own Button)
+ *          host dependency changed version (so matter cannot overwrite shadcn's own Button)
  *   world  (worlds) no file the install wrote is another world's body (bodies/<part>.<other>.tsx) or names what one
  *          exports, and the global CSS has no rule for another world's data-material
  *   page  the smoke page imports every installed component by the exports the install wrote
  *   tsc    `tsc --noEmit` passes under the host's own strict tsconfig
  *   build  the production build passes
  *   rsc    (next) each component module can be imported from a Server Component, so "use client" is there
- *   smoke  (all) in Chromium, light and `.dark`: no console errors; the primary litt Button is litt's accent;
+ *   smoke  (all) in Chromium, light and `.dark`: no console errors; the primary matter Button is Matter UI's accent;
  *          Tooltip, Tabs, Menu (glass panel), CommandMenu, Dialog, Toast and ProjectList work; dark mode
  *          follows .dark, .light, [data-theme] and the system setting as documented; and the host shadcn
  *          Button, body, headings, native controls, Tailwind utilities and every root CSS variable
- *          compute exactly as they did before litt was installed.
+ *          compute exactly as they did before matter was installed.
  *
  * Exit code 1 on any failure, with an app x scenario x step table.
  */
@@ -74,7 +74,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { findDuplicateLittBlocks } from "./test-registry.css.mjs";
+import { findDuplicateMatterBlocks } from "./test-registry.css.mjs";
 import {
   buildHostOnlyPage,
   buildRscPage,
@@ -119,7 +119,7 @@ const MEASURE_VERSION = 2; // bump when what the smoke module measures changes (
 const here = path.dirname(fileURLToPath(import.meta.url));
 const galleryDir = path.resolve(here, "..");
 const repoDir = path.resolve(galleryDir, "..");
-const tokensCss = path.join(repoDir, "skills", "litt-md", "assets", "tokens.css");
+const tokensCss = path.join(repoDir, "skills", "matter-ui", "assets", "tokens.css");
 
 function parseArgs(argv) {
   const o = {
@@ -133,7 +133,7 @@ function parseArgs(argv) {
     work: null,
     shots: null,
     report: null,
-    prodOrigin: "https://littmd.vercel.app",
+    prodOrigin: "https://matterui.dev",
     help: false,
     noBrowser: false,
     base: "base",
@@ -170,7 +170,7 @@ function parseArgs(argv) {
   }
   if (!["vite", "next", "both"].includes(o.app)) throw new Error(`--app must be vite, next or both`);
   if (!["base", "radix"].includes(o.base)) throw new Error(`--base must be base or radix`);
-  o.work ??= path.join(os.tmpdir(), "litt-registry-test");
+  o.work ??= path.join(os.tmpdir(), "matter-registry-test");
   o.shots ??= path.join(o.work, "shots");
   o.scenarioSet = new Set(o.scenarios.split(",").map((s) => s.trim()));
   return o;
@@ -485,7 +485,7 @@ function describeItems(opts, items, componentRecipeNames, { dir, hash }) {
   const isComponent = (i) => componentRecipeNames.includes(i.name) || COMPONENT_TYPES.has(i.type);
   const baseStyles = items.find((i) => /base-?styles/.test(i.name))?.name ?? null;
   const components = opts.items ?? items.filter((i) => isComponent(i) && i.name !== baseStyles).map((i) => i.name);
-  return { kind: "litt", dir, all: items.map((i) => i.name), components, baseStyles, fingerprint: hash, count: items.length };
+  return { kind: "matter", dir, all: items.map((i) => i.name), components, baseStyles, fingerprint: hash, count: items.length };
 }
 
 /* ------------------------------------------------------------------ host templates */
@@ -768,7 +768,7 @@ async function serveBuild(app, dir, logFile) {
 
 /* ------------------------------------------------------------------ snapshots */
 
-const SKIP_DIRS = new Set(["node_modules", ".next", "dist", ".git", ".turbo", ".vite", ".litt-shots"]); // .litt-shots: agent-shot.mjs
+const SKIP_DIRS = new Set(["node_modules", ".next", "dist", ".git", ".turbo", ".vite", ".matter-shots"]); // .matter-shots: agent-shot.mjs
 
 /** Map of relative path -> sha1 for every project file. */
 function snapshot(dir) {
@@ -851,8 +851,8 @@ const skipRest = (sc, from) => {
 
 /* ------------------------------------------------------------------ scenarios */
 
-const LOOK_ITEMS = ["litt", "motion", "button"];
-const FUN_IMPORT = `import { FunMode } from "@/lib/litt/motion";\n`;
+const LOOK_ITEMS = ["matter", "motion", "button"];
+const FUN_IMPORT = `import { FunMode } from "@/lib/matter/motion";\n`;
 const once = (text, from, to) => {
   if (text.split(from).length !== 2) throw new Error(`the host template has ${text.split(from).length - 1} of ${JSON.stringify(from)}, not one`);
   return text.replace(from, to);
@@ -887,19 +887,19 @@ function planScenarios(app, reg, opts) {
     const pick = comps.includes("menu") ? "menu" : comps[0];
     if (pick) plan.push({ id: "bare", adds: [[pick]], items: [pick], browser: false, bare: true });
   }
-  if (want.has("ns") && reg.kind === "litt") {
+  if (want.has("ns") && reg.kind === "matter") {
     const pick = ["button", "menu"].filter((c) => comps.includes(c));
     const ns = (pick.length ? pick : comps.slice(0, 2)).slice(0, 2);
-    if (ns.length) plan.push({ id: "ns", adds: [ns.map((c) => `@litt/${c}`)], items: ns, namespace: true, browser: false });
+    if (ns.length) plan.push({ id: "ns", adds: [ns.map((c) => `@matter/${c}`)], items: ns, namespace: true, browser: false });
   }
   if (want.has("base") && reg.baseStyles)
     plan.push({ id: "base-styles", adds: [[reg.baseStyles]], items: [], baseStyles: true, browser: !opts.noBrowser });
-  if (want.has("look") && reg.kind === "litt" && LOOK_ITEMS.every((i) => reg.all.includes(i)))
+  if (want.has("look") && reg.kind === "matter" && LOOK_ITEMS.every((i) => reg.all.includes(i)))
     plan.push({ id: "look", adds: [LOOK_ITEMS], items: LOOK_ITEMS, look: "pink", browser: !opts.noBrowser });
   if (want.has("worlds"))
     for (const w of reg.worlds ?? []) {
       const items = opts.items ? w.parts.filter((p) => opts.items.includes(p)) : w.parts;
-      plan.push({ id: `world:${w.id}`, adds: [["litt", ...items].map((p) => `${w.id}/${p}`)], items, world: w.id, browser: false });
+      plan.push({ id: `world:${w.id}`, adds: [["matter", ...items].map((p) => `${w.id}/${p}`)], items, world: w.id, browser: false });
     }
   return plan;
 }
@@ -936,7 +936,7 @@ async function runScenario(app, sc, plan, ctx) {
 
   if (plan.namespace) {
     const cj = readJson(path.join(dir, "components.json"));
-    cj.registries = { ...cj.registries, "@litt": `${ctx.registryBase}/{name}.json` };
+    cj.registries = { ...cj.registries, "@matter": `${ctx.registryBase}/{name}.json` };
     writeJson(path.join(dir, "components.json"), cj);
   }
   if (plan.look)
@@ -948,7 +948,7 @@ async function runScenario(app, sc, plan, ctx) {
 
   // add (+ css after each command)
   const cssProblems = [];
-  let littDecls = null;
+  let matterDecls = null;
   const added = await step(sc, "add", async () => {
     const notes = [];
     for (const group of plan.adds) {
@@ -963,9 +963,9 @@ async function runScenario(app, sc, plan, ctx) {
       for (const l of r.out.split("\n")) if (/skipp|conflict|already exist|overwrit|warn/i.test(l)) notes.push(l.trim());
       if (r.retried) notes.push("retried once after a network error");
       const css = fs.readFileSync(path.join(dir, cssFile), "utf8");
-      const { problems, stats } = findDuplicateLittBlocks(css);
+      const { problems, stats } = findDuplicateMatterBlocks(css);
       if (problems.length) cssProblems.push(`after adding ${group.join(", ")}: ${problems.join("; ")}`);
-      littDecls = stats.littDecls;
+      matterDecls = stats.matterDecls;
     }
     if (plan.cssEach) {
       // Adding an item that is already there must leave the global CSS exactly as it was.
@@ -986,8 +986,8 @@ async function runScenario(app, sc, plan, ctx) {
     return finish();
   }
   await step(sc, "css", async () => {
-    if (cssProblems.length) throw new Error(`duplicated litt CSS in ${cssFile}:\n${cssProblems.join("\n")}`);
-    return { detail: reg.kind === "litt" ? `${littDecls} --litt-* declarations, none repeated` : "no duplicate blocks" };
+    if (cssProblems.length) throw new Error(`duplicated matter CSS in ${cssFile}:\n${cssProblems.join("\n")}`);
+    return { detail: reg.kind === "matter" ? `${matterDecls} --matter-* declarations, none repeated` : "no duplicate blocks" };
   });
 
   // files
@@ -1032,7 +1032,7 @@ async function runScenario(app, sc, plan, ctx) {
   let rendered = [];
   let pageBuilt = false;
   let smokeBlocked = false;
-  const itemNames = plan.items.map((i) => i.replace(/^@litt\//, ""));
+  const itemNames = plan.items.map((i) => i.replace(/^@matter\//, ""));
   await step(sc, "page", async () => {
     const built = buildSmokePage({ app, pageRel: cfg.page, items: itemNames, files: fileObjs, shadcnRegistry: reg.kind === "shadcn" });
     if (built.missing.length) {
@@ -1123,7 +1123,7 @@ async function runScenario(app, sc, plan, ctx) {
           shotsDir: path.join(opts.shots, app),
           tag: plan.id.replace(/[^\w.-]/g, "_"),
           rendered,
-          litt: reg.kind === "litt",
+          matter: reg.kind === "matter",
           accent: ctx.accent,
           baseline: tpl.baseline,
           look: plan.look,
@@ -1245,7 +1245,7 @@ function writeReport(file, { results, reg, opts, versions, totalMs, shots, setup
     lines.push("");
   }
   const section = lines.join("\n");
-  const title = "# litt registry install test: findings, newest first\n\n";
+  const title = "# matter registry install test: findings, newest first\n\n";
   const existing = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
   const body = existing.startsWith("# ") ? existing.replace(/^# [^\n]*\n\n?/, "") : existing;
   fs.writeFileSync(file, title + section + "\n\n" + body);
@@ -1281,7 +1281,7 @@ async function main() {
   }
   const reg = await describeRegistry(opts, knownRecipeNames());
 
-  console.log(`litt registry install test`);
+  console.log(`matter registry install test`);
   console.log(
     `  registry   ${reg.kind === "shadcn" ? "shadcn default (self-test)" : `${opts.registrySource} (${reg.count} items; fingerprint ${reg.fingerprint}${remote ? ", deployed" : ", snapshot taken"})`}`,
   );
@@ -1292,7 +1292,7 @@ async function main() {
   let regServer = null;
   let registryPort = 0;
   let requests = [];
-  if (reg.kind === "litt" && !remote) {
+  if (reg.kind === "matter" && !remote) {
     regServer = await startRegistryServer(reg.dir, opts.prodOrigin);
     registryPort = regServer.port;
     requests = regServer.requests;
@@ -1305,7 +1305,7 @@ async function main() {
     registryBase: remote ? opts.registry : `http://localhost:${registryPort}/r`,
     templates: {},
     gate: new Gate(),
-    accent: reg.kind === "litt" ? readExpectedAccent(tokensCss) : null,
+    accent: reg.kind === "matter" ? readExpectedAccent(tokensCss) : null,
     getBrowser: async () => (browser ??= await launchChromium()),
     notFound: () => {
       const bad = requests.filter((r) => r.status === 404).map((r) => r.path);

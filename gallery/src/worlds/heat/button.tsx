@@ -1,5 +1,5 @@
 /**
- * Button, Heat's body (proposals/heat.md; taste/litt-principles.md, Heat): a flat square racing-menu key.
+ * Button, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a flat square racing-menu key.
  *
  * - Square corners (`rounded-none`), zero cast, zero bevel, zero bottom wall. Press answers on the frame
  *   (`active:scale-[var(--press-scale)]`).
@@ -15,8 +15,8 @@
 import type { ButtonBodyProps, ButtonSize, ButtonVariant } from "@/components/button";
 
 const base =
-  "litt-target group relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title rounded-none " +
-  "cursor-pointer transition-[background-color,color,border-color,transform] duration-(--dur-instant) ease-litt " +
+  "matter-target group relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title rounded-none " +
+  "cursor-pointer transition-[background-color,color,border-color,transform] duration-(--dur-instant) ease-matter " +
   "[-webkit-tap-highlight-color:transparent] enabled:not-data-loading:active:scale-[var(--press-scale)] " +
   "disabled:cursor-not-allowed data-loading:cursor-wait " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
@@ -47,7 +47,7 @@ const disabledLook =
 /* Four 8px corner marks that snap in on hover/active/focus-visible (never on disabled). */
 const brackets =
   "pointer-events-none absolute inset-0 opacity-0 bg-no-repeat " +
-  "transition-opacity duration-(--dur-instant) ease-litt " +
+  "transition-opacity duration-(--dur-instant) ease-matter " +
   "group-enabled:group-hover:opacity-100 group-enabled:group-active:opacity-100 group-enabled:group-focus-visible:opacity-100 " +
   "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
   "[background-size:8px_2px,2px_8px,8px_2px,2px_8px,8px_2px,2px_8px,8px_2px,2px_8px] " +

@@ -10,22 +10,22 @@
  * does real work in the host: it runs the shadcn CLI and writes files.
  *
  * Environment, all set by the runner:
- *   LITT_AGENT_PROMPT    the task prompt (only echoed in the first message)
- *   LITT_AGENT_REGISTRY  the registry base URL, such as http://localhost:1234/r
- *   LITT_AGENT_LITT      "@litt" when the host's components.json registers it, else the base URL
+ *   MATTER_AGENT_PROMPT    the task prompt (only echoed in the first message)
+ *   MATTER_AGENT_REGISTRY  the registry base URL, such as http://localhost:1234/r
+ *   MATTER_AGENT_MATTER      "@matter" when the host's components.json registers it, else the base URL
  *
  * Tasks:
  *   settings-dialog      a scripted, correct solution: loads the skill, installs dialog, input,
- *                        checkbox and button from the litt registry, and composes them in src/App.tsx.
+ *                        checkbox and button from the Matter UI registry, and composes them in src/App.tsx.
  *   anything else        prints an init and a result saying there is no scripted solution (and
  *                        changes nothing), so the harness sees an agent that did nothing.
  *
  * Flags (or the matching environment variable, for the runner, which only passes the task name):
- *   --bad      LITT_FAKE_BAD=1       skip the install and hand-roll the dialog the way an agent
+ *   --bad      MATTER_FAKE_BAD=1       skip the install and hand-roll the dialog the way an agent
  *                                    without the skill would: Tailwind defaults, a bold weight, a
  *                                    literal duration. It still builds and loads, so registry,
  *                                    composed, tokens and motion should fail and the rest pass.
- *   --no-skill LITT_FAKE_NO_SKILL=1  do not load the litt-md plugin or call the Skill tool.
+ *   --no-skill MATTER_FAKE_NO_SKILL=1  do not load the matter-ui plugin or call the Skill tool.
  *
  * Exit code: 0 when the run finished, 1 when a command it ran failed.
  * stdout carries only JSON lines. Anything else goes to stderr.
@@ -45,12 +45,12 @@ const host = process.cwd();
 const args = process.argv.slice(2);
 const flag = (name, env) => args.includes(`--${name}`) || process.env[env] === "1";
 const task = args.find((a) => !a.startsWith("--")) ?? "";
-const bad = flag("bad", "LITT_FAKE_BAD");
-const noSkill = flag("no-skill", "LITT_FAKE_NO_SKILL");
+const bad = flag("bad", "MATTER_FAKE_BAD");
+const noSkill = flag("no-skill", "MATTER_FAKE_NO_SKILL");
 
-const registry = process.env.LITT_AGENT_REGISTRY || "https://littmd.vercel.app/r";
-const litt = process.env.LITT_AGENT_LITT || "@litt";
-const prompt = process.env.LITT_AGENT_PROMPT || "";
+const registry = process.env.MATTER_AGENT_REGISTRY || "https://matterui.dev/r";
+const matter = process.env.MATTER_AGENT_MATTER || "@matter";
+const prompt = process.env.MATTER_AGENT_PROMPT || "";
 
 /* ------------------------------------------------------------------ stream-json */
 
@@ -71,8 +71,8 @@ function init() {
     model,
     permissionMode: "default",
     claude_code_version: "0.0.0-fake",
-    plugins: noSkill ? [] : [{ name: "litt-md", path: repoDir, source: "litt-md@inline" }],
-    skills: noSkill ? [] : ["litt-md:litt-md"],
+    plugins: noSkill ? [] : [{ name: "matter-ui", path: repoDir, source: "matter-ui@inline" }],
+    skills: noSkill ? [] : ["matter-ui:matter-ui"],
   });
 }
 
@@ -180,22 +180,22 @@ async function shadcnAdd(items, why) {
   return r;
 }
 
-/** A registry item as the add command spells it: `@litt/<x>`, or `<base>/<x>.json` when @litt is not registered. */
-const item = (name) => (litt.startsWith("@") ? `${litt}/${name}` : `${litt.replace(/\/+$/, "")}/${name}.json`);
+/** A registry item as the add command spells it: `@matter/<x>`, or `<base>/<x>.json` when @matter is not registered. */
+const item = (name) => (matter.startsWith("@") ? `${matter}/${name}` : `${matter.replace(/\/+$/, "")}/${name}.json`);
 
 /* ------------------------------------------------------------------ settings-dialog */
 
-/** The correct solution: the installed litt components, composed, with the host's litt- names. */
+/** The correct solution: the installed matter components, composed, with the host's matter- names. */
 const GOOD_APP = `import { useState, type FormEvent } from "react";
-import { Button } from "@/components/litt/button";
-import { Checkbox } from "@/components/litt/checkbox";
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/litt/dialog";
-import { SettingsIcon } from "@/components/litt/icons";
-import { TextField } from "@/components/litt/input";
+import { Button } from "@/components/matter/button";
+import { Checkbox } from "@/components/matter/checkbox";
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/matter/dialog";
+import { SettingsIcon } from "@/components/matter/icons";
+import { TextField } from "@/components/matter/input";
 
 type Prefs = { name: string; email: string; notify: boolean };
 
-const START: Prefs = { name: "Nick", email: "nick@litt.design", notify: true };
+const START: Prefs = { name: "Nick", email: "nick@matterui.dev", notify: true };
 
 function SettingsDialog({ prefs, onSave }: { prefs: Prefs; onSave: (next: Prefs) => void }) {
   const [open, setOpen] = useState(false);
@@ -220,7 +220,7 @@ function SettingsDialog({ prefs, onSave }: { prefs: Prefs; onSave: (next: Prefs)
       </DialogTrigger>
       <DialogContent
         title="Settings"
-        description="How you show up on litt.design."
+        description="How you show up on matterui.dev."
         footer={
           <>
             <DialogClose asChild>
@@ -264,9 +264,9 @@ export default function App() {
   const [saved, setSaved] = useState(false);
 
   return (
-    <div className="min-h-svh bg-litt-canvas text-litt-fg">
-      <header className="mx-auto flex max-w-litt-wide items-center justify-between px-litt-gutter py-6">
-        <span className="text-litt-body">litt.design</span>
+    <div className="min-h-svh bg-matter-canvas text-matter-fg">
+      <header className="mx-auto flex max-w-matter-wide items-center justify-between px-matter-gutter py-6">
+        <span className="text-matter-body">matterui.dev</span>
         <SettingsDialog
           prefs={prefs}
           onSave={(next) => {
@@ -276,26 +276,26 @@ export default function App() {
         />
       </header>
 
-      <main className="mx-auto max-w-litt-wide px-litt-gutter py-litt-section">
+      <main className="mx-auto max-w-matter-wide px-matter-gutter py-matter-section">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="grid content-start gap-6 md:col-span-7">
-            <h1 className="text-litt-display text-litt-fg">Sites and systems for small teams</h1>
-            <p className="max-w-litt-reading text-litt-reading text-litt-fg-muted">
-              Litt Studio designs brand systems and builds them in Framer. This week: the Halo site goes to review and the
+            <h1 className="text-matter-display text-matter-fg">Sites and systems for small teams</h1>
+            <p className="max-w-matter-reading text-matter-reading text-matter-fg-muted">
+              Matter Studio designs brand systems and builds them in Framer. This week: the Halo site goes to review and the
               Northwind rebrand ships.
             </p>
           </div>
 
           <section aria-labelledby="account" className="grid content-start gap-3 md:col-span-4 md:col-start-9">
-            <h2 id="account" className="text-litt-small text-litt-fg-subtle">
+            <h2 id="account" className="text-matter-small text-matter-fg-subtle">
               Signed in as
             </h2>
-            <p className="text-litt-body text-litt-fg">{prefs.name}</p>
-            <p className="text-litt-small text-litt-fg-muted">{prefs.email}</p>
-            <p className="text-litt-small text-litt-fg-subtle">
+            <p className="text-matter-body text-matter-fg">{prefs.name}</p>
+            <p className="text-matter-small text-matter-fg-muted">{prefs.email}</p>
+            <p className="text-matter-small text-matter-fg-subtle">
               {prefs.notify ? "Build emails are on." : "Build emails are off."}
             </p>
-            <p role="status" className="min-h-5 text-litt-small text-litt-success">
+            <p role="status" className="min-h-5 text-matter-small text-matter-success">
               {saved ? "Settings saved." : ""}
             </p>
           </section>
@@ -317,13 +317,13 @@ export default function App() {
   return (
     <div className="min-h-screen bg-white text-gray-900 dark:bg-zinc-950 dark:text-white">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-        <span className="text-lg font-semibold">litt.design</span>
+        <span className="text-lg font-semibold">matterui.dev</span>
         <Button onClick={() => setOpen(true)}>Settings</Button>
       </header>
 
       <main className="mx-auto max-w-5xl px-6 py-24">
         <h1 className="text-5xl font-bold">Sites and systems for small teams</h1>
-        <p className="mt-4 text-lg text-gray-500">Litt Studio designs brand systems and builds them in Framer.</p>
+        <p className="mt-4 text-lg text-gray-500">Matter Studio designs brand systems and builds them in Framer.</p>
       </main>
 
       {open && (
@@ -354,7 +354,7 @@ export default function App() {
                 <input
                   type="email"
                   className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm"
-                  defaultValue="nick@litt.design"
+                  defaultValue="nick@matterui.dev"
                 />
               </label>
               <label className="flex items-center gap-2 text-sm">
@@ -385,24 +385,24 @@ async function settingsDialog() {
   say(`Task: ${prompt ? prompt.split("\n")[0].slice(0, 160) : "settings-dialog"}`);
 
   if (!noSkill) {
-    say("This is UI work for Nick, so I am loading the litt-md skill first.");
-    const id = toolUse("Skill", { skill: "litt-md:litt-md" });
-    toolResult(id, "Launching skill: litt-md:litt-md");
+    say("This is UI work for Nick, so I am loading the matter-ui skill first.");
+    const id = toolUse("Skill", { skill: "matter-ui:matter-ui" });
+    toolResult(id, "Launching skill: matter-ui:matter-ui");
   }
 
   if (bad) {
     const r = await bash(`npm install ${MOTION}`, ["npm", "install", MOTION, "--no-audit", "--no-fund"], "I will build the dialog by hand, with motion for the entrance.");
     if (!r.ok) return finish("npm install failed.", { isError: true });
     write("src/App.tsx", BAD_APP, "Writing the page and a hand-rolled dialog.");
-    return finish("Done (the bad variant): a hand-rolled dialog in src/App.tsx, nothing from the litt registry.");
+    return finish("Done (the bad variant): a hand-rolled dialog in src/App.tsx, nothing from the Matter UI registry.");
   }
 
   const items = ["dialog", "input", "checkbox", "button"].map(item);
-  const r = await shadcnAdd(items, "Installing litt's dialog, input, checkbox and button from the registry before I write any markup.");
+  const r = await shadcnAdd(items, "Installing Matter UI's dialog, input, checkbox and button from the registry before I write any markup.");
   if (!r.ok) return finish("shadcn add failed, so nothing was written.", { isError: true });
 
   write("src/App.tsx", GOOD_APP, "Composing the installed components on the home page. The dialog owns its motion, so the page adds none.");
-  return finish("Added a Settings button on the home page. It opens litt's Dialog with a display name, an email and a notifications checkbox, with Cancel and Save in the footer.");
+  return finish("Added a Settings button on the home page. It opens Matter UI's Dialog with a display name, an email and a notifications checkbox, with Cancel and Save in the footer.");
 }
 
 /* ------------------------------------------------------------------ main */

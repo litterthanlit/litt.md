@@ -1,7 +1,7 @@
 /**
  * File drop, the Device body (proposals/worlds.md, Bodies; material.md, 8): a slot in the body, with a key to choose.
  *
- * - The area is an engraved legend (litt-legend: capitals, tracked, --engrave) over a slot: LCD glass (--field,
+ * - The area is an engraved legend (matter-legend: capitals, tracked, --engrave) over a slot: LCD glass (--field,
  *   --field-shade, the mono, under the LCD's sheen; `data-part="lcd"`) set 4px into a well (`data-part="well"`:
  *   --tray, --tray-shade, Device's well radius, the glass at it less 4px) with the hint on it, and a Choose key (the
  *   Button's, --block on its 2px skirt) beside it. The plate under them is the stage's (plans/024).

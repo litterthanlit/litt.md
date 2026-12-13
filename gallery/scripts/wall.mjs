@@ -23,7 +23,7 @@
  * - the page's material is not the one set (data-material on <html> is the material's attribute, none for Press),
  * - the page or a tile scrolls sideways,
  * - a tile draws nothing,
- * - the wall or a view shows more than one ink card (Flat's call 4, `.litt-ink`: at most one per view),
+ * - the wall or a view shows more than one ink card (Flat's call 4, `.matter-ink`: at most one per view),
  * - the page has more than one main or h1, two landmarks share a name, or a tile's name is not its h2 (so the headings
  *   inside a component sit under it),
  * - the page throws.
@@ -119,7 +119,7 @@ function inspect(heading) {
   const h1s = [...document.querySelectorAll("h1")].filter(shown).length;
   const names = tiles.filter((t) => t.querySelector(`:scope > ${heading}`) === null).map((t) => name(t));
   /* Flat's ink card (v1.17, call 4) is at most one per view. */
-  const inks = [...document.querySelectorAll("main .litt-ink")].filter((el) => !el.closest("[aria-hidden=true]")).map((el) => name(el));
+  const inks = [...document.querySelectorAll("main .matter-ink")].filter((el) => !el.closest("[aria-hidden=true]")).map((el) => name(el));
   return { material: document.documentElement.dataset.material, tileNames: tiles.map((t) => t.dataset.tile), count: tiles.length, fills, inks, close, sideways, empty, pageWide: document.documentElement.scrollWidth > innerWidth, twice, mains, h1s, names };
 }
 

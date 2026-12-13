@@ -1,6 +1,6 @@
 /**
  * Team: who is in the studio, what each person can do, and the invites still open. A block: a whole screen built from
- * the litt parts, to copy and make your own. Swap the sample members at the top for yours, and the handlers for your
+ * the Matter UI parts, to copy and make your own. Swap the sample members at the top for yours, and the handlers for your
  * requests; the table, the dialog and the words stay.
  *
  * A title with the head count, the seats as one meter, then a table: each person with their avatar, a role you can

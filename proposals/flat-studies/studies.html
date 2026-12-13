@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Flat (litt-md, taste/litt-principles.md): ground, then paper, then part. Grey ground, white paper with no edge and
+/* Flat (matter-ui, taste/matter-principles.md): ground, then paper, then part. Grey ground, white paper with no edge and
    nothing cast, pills and circles, the ink as the one accent, Candy hues only on data, the sunset ramp for how far.
-   Values are litt's tokens.css, Flat's block. */
+   Values are Matter UI's tokens.css, Flat's block. */
 :root {
   --ground: #ededed; --paper: #ffffff; --bubble: #ededed; --surface-2: #f5f5f5; --wash: rgb(15 15 15 / 0.06);
   --ink: #0f0f0f; --on-ink: #ffffff; --muted: #676767; --disabled: #9e9e9e; --outline: #868686; --line: #e5e5e5;
@@ -94,7 +94,7 @@ button { font: inherit; color: inherit }
 <body>
 <main class="fg">
   <header class="fg-head">
-    <div><h1>Flat studies</h1><p>Small studies in motion, feedback and touch, after litterthanlit/components, redesigned in litt's Flat.</p></div>
+    <div><h1>Flat studies</h1><p>Small studies in motion, feedback and touch, after litterthanlit/components, redesigned in Matter UI's Flat.</p></div>
     <button class="fg-pill" type="button" id="fg-theme">Dark</button>
   </header>
   <ul class="fg-wall" id="fg-wall"></ul>
@@ -2085,7 +2085,7 @@ void main() {
   const PROJECTS = [
     { title: "Wavr", line: "Shader code in, motion graphics out.", year: "2026", pattern: "butterfly" },
     { title: "Carson", line: "Learn a layout by wrecking one.", year: "2026", pattern: "jellyfish" },
-    { title: "litt.works", line: "Prints and long-form pieces.", year: "2024–26", pattern: "bloom" },
+    { title: "matter.works", line: "Prints and long-form pieces.", year: "2024–26", pattern: "bloom" },
   ];
   const FIRST = 350, STEP = 1400, PIXEL = 2, LIFT = 8;
 
@@ -2172,7 +2172,7 @@ ${S} .dc-say small { font-size: 0.8em; font-weight: 400; letter-spacing: 0; colo
       host.innerHTML = `
 <div class="dc">
   <ul class="dc-row" aria-label="Projects">
-    ${PROJECTS.map((p, i) => `<li><a class="dc-card" href="https://litt.design" target="_blank" rel="noreferrer" draggable="false" aria-describedby="${id}-${i}">
+    ${PROJECTS.map((p, i) => `<li><a class="dc-card" href="https://matterui.dev" target="_blank" rel="noreferrer" draggable="false" aria-describedby="${id}-${i}">
       <span class="dc-press"><span class="dc-art" aria-hidden="true"></span><span class="dc-name">${p.title}</span></span>
       <span id="${id}-${i}" hidden>${p.line} ${p.year}.</span><span class="sr-only">(opens in a new tab)</span></a></li>`).join("")}
   </ul>

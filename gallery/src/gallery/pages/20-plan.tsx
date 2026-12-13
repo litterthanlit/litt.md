@@ -49,7 +49,7 @@ const [steps, setSteps] = useState<PlanStep[]>([
     "The steps are a checklist the person ticks off. Use a Checkbox group, because nothing here takes input.",
     "You need when each step started and how long it took, as in a deploy. Use Timeline, which has the columns for it.",
     "It is one number filling toward a limit, such as storage. Use Meter.",
-    "You want the running step to spin, pulse or shimmer. Litt does not animate a status. The running step is a half-filled circle and the words say the rest.",
+    "You want the running step to spin, pulse or shimmer. Matter does not animate a status. The running step is a half-filled circle and the words say the rest.",
     "You want to show what a step did, with its input and output. Use Tool call, and let the plan stay a list of intentions.",
   ],
   a11y: [
@@ -122,7 +122,7 @@ function atlasSteps(frame: number): PlanStep[] {
   }));
 }
 
-/** The Halo plan, with the step Litt adds last. */
+/** The Halo plan, with the step Matter adds last. */
 const HALO = [
   { id: "read", label: "Read the Halo case study" },
   { id: "images", label: "Swap in the new hero images" },
@@ -131,7 +131,7 @@ const HALO = [
   { id: "send", label: "Send the preview to Ines" },
 ];
 
-/** Four steps at first. In the fifth moment Litt adds a last one while the preview publishes. */
+/** Four steps at first. In the fifth moment Matter adds a last one while the preview publishes. */
 const HALO_FRAMES: StepStatus[][] = [
   ["running", "pending", "pending", "pending"],
   ["done", "running", "pending", "pending"],
@@ -172,14 +172,14 @@ function PanelDemo() {
     <div className="@container w-full">
       <div className="grid items-start gap-8 @2xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid content-start gap-6">
-          <p className="litt-raised ml-auto max-w-[80%] rounded-surface px-4 py-3 text-body text-fg">
+          <p className="matter-raised ml-auto max-w-[80%] rounded-surface px-4 py-3 text-body text-fg">
             Halo wants the case study live today. Swap in the new hero images and publish a preview.
           </p>
           <p className="max-w-[68ch] text-body text-fg-muted">
             On it. The steps are in the panel. If the build needs another one, I will add it there.
           </p>
         </div>
-        <div className="litt-raised rounded-surface p-4">
+        <div className="matter-raised rounded-surface p-4">
           <Plan label="Update the Halo case study" steps={haloSteps(frame)} />
         </div>
       </div>
@@ -193,7 +193,7 @@ function PhoneDemo() {
       <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
         <DeviceProvider mode="phone">
           <div className="grid gap-6">
-            <p className="litt-raised ml-auto max-w-[85%] rounded-surface px-4 py-3 text-body text-fg">Move the Northwind site to the new grid.</p>
+            <p className="matter-raised ml-auto max-w-[85%] rounded-surface px-4 py-3 text-body text-fg">Move the Northwind site to the new grid.</p>
             <div className="grid gap-3">
               <p className="text-body text-fg-muted">Here is the plan. I am on the build.</p>
               <Plan
@@ -247,7 +247,7 @@ function PlanTile() {
   );
 }
 
-/* ---------- Device's own (plans/024, phase 3): Litt cleans up a card, exports a scene and mixes a take ---------- */
+/* ---------- Device's own (plans/024, phase 3): Matter cleans up a card, exports a scene and mixes a take ---------- */
 
 const CARD_A = [
   { id: "read", label: "Read the takes on Card A" },
@@ -282,7 +282,7 @@ function sceneSteps(frame: number): PlanStep[] {
   }));
 }
 
-/** The mix plan, with the step Litt adds last. It runs on the Halo frames. */
+/** The mix plan, with the step Matter adds last. It runs on the Halo frames. */
 const MIX = [
   { id: "read", label: "Read take_04.wav" },
   { id: "level", label: "Level the boom and the lavs" },
@@ -319,14 +319,14 @@ function MixPanelDemo() {
     <div className="@container w-full">
       <div className="grid items-start gap-8 @2xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid content-start gap-6">
-          <p className="litt-raised ml-auto max-w-[80%] rounded-surface px-4 py-3 text-body text-fg">
+          <p className="matter-raised ml-auto max-w-[80%] rounded-surface px-4 py-3 text-body text-fg">
             The director wants take_04 tonight. Level the boom and the lavs and export a mix.
           </p>
           <p className="max-w-[68ch] text-body text-fg-muted">
             On it. The steps are in the panel. If the export needs another one, I will add it there.
           </p>
         </div>
-        <div className="litt-raised rounded-surface p-4">
+        <div className="matter-raised rounded-surface p-4">
           <Plan label="Mix take_04 for the director" steps={mixSteps(frame)} />
         </div>
       </div>
@@ -340,7 +340,7 @@ function CardPhoneDemo() {
       <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
         <DeviceProvider mode="phone">
           <div className="grid gap-6">
-            <p className="litt-raised ml-auto max-w-[85%] rounded-surface px-4 py-3 text-body text-fg">Clean up the takes on Card A.</p>
+            <p className="matter-raised ml-auto max-w-[85%] rounded-surface px-4 py-3 text-body text-fg">Clean up the takes on Card A.</p>
             <div className="grid gap-3">
               <p className="text-body text-fg-muted">Here is the plan. I am on the normalize.</p>
               <Plan
@@ -466,7 +466,7 @@ export default function PlanPage() {
             title: "Getting an issue ready, step by step",
             code: "IssueReadyDemo",
             caption:
-              "Litt gets issue 14 ready one step at a time. When a status changes, the mark swaps at once and only its colors fade, on the instant tier. The running step is full strength with a half-filled circle that never spins. A done step steps back to the muted color with a check, and is never struck through. The count and the rail move together, and the rail jumps with no tween. A screen reader hears the step as it starts.",
+              "Matter gets issue 14 ready one step at a time. When a status changes, the mark swaps at once and only its colors fade, on the instant tier. The running step is full strength with a half-filled circle that never spins. A done step steps back to the muted color with a check, and is never struck through. The count and the rail move together, and the rail jumps with no tween. A screen reader hears the step as it starts.",
           },
           device: {
             demo: (
@@ -477,10 +477,10 @@ export default function PlanPage() {
             title: "Cleaning up a card, step by step",
             code: "CardDemo",
             caption:
-              "Litt works through Card A one step at a time. When a status changes, the mark swaps at once and only its tones fade, on the instant tier. The running step is full strength with a half-filled circle that never spins. A done step steps back to the muted ink with a check, and is never struck through. The count and the rail move together, and the rail jumps with no tween. A screen reader hears the step as it starts.",
+              "Matter works through Card A one step at a time. When a status changes, the mark swaps at once and only its tones fade, on the instant tier. The running step is full strength with a half-filled circle that never spins. A done step steps back to the muted ink with a check, and is never struck through. The count and the rail move together, and the rail jumps with no tween. A screen reader hears the step as it starts.",
           },
         }}
-        caption="Litt works through the Northwind move one step at a time. When a status changes, the mark swaps at once and only its colors fade, on the instant tier. The running step is full strength with a half-filled circle that never spins. A done step steps back to the muted color with a check, and is never struck through. The count and the rail move together, and the rail jumps with no tween. A screen reader hears the step as it starts."
+        caption="Matter works through the Northwind move one step at a time. When a status changes, the mark swaps at once and only its colors fade, on the instant tier. The running step is full strength with a half-filled circle that never spins. A done step steps back to the muted color with a check, and is never struck through. The count and the rail move together, and the rail jumps with no tween. A screen reader hears the step as it starts."
       >
         <div key={moveKey} className="w-full">
           <MoveDemo />
@@ -502,10 +502,10 @@ export default function PlanPage() {
             ),
             code: "SceneFailedDemo",
             caption:
-              "Litt skips the room tone because Scene 12 has none, then the render fails. A skipped step is a dashed circle with Skipped in words. A failed step has the x in red, the one place Device lets a fault show, keeps its label in the foreground and says Failed, with the reason on a detail line in the label's column. Neither counts as done, so the count stops at 2 of 6. A screen reader hears the failure when it happens.",
+              "Matter skips the room tone because Scene 12 has none, then the render fails. A skipped step is a dashed circle with Skipped in words. A failed step has the x in red, the one place Device lets a fault show, keeps its label in the foreground and says Failed, with the reason on a detail line in the label's column. Neither counts as done, so the count stops at 2 of 6. A screen reader hears the failure when it happens.",
           },
         }}
-        caption="Litt skips the video step because the site has none, then the build fails. A skipped step is a dashed circle with Skipped in words. A failed step has the x in danger, keeps its label in the foreground and says Failed, with the reason on a detail line in the label's column. Neither counts as done, so the count stops at 2 of 6. A screen reader hears the failure when it happens. Status color stays on the icon."
+        caption="Matter skips the video step because the site has none, then the build fails. A skipped step is a dashed circle with Skipped in words. A failed step has the x in danger, keeps its label in the foreground and says Failed, with the reason on a detail line in the label's column. Neither counts as done, so the count stops at 2 of 6. A screen reader hears the failure when it happens. Status color stays on the icon."
       >
         <div key={failedKey} className="w-full">
           <FailedDemo />
@@ -528,10 +528,10 @@ export default function PlanPage() {
             ),
             code: "MixPanelDemo",
             caption:
-              "The plan sits in a raised panel next to the chat. The panel is the caller's, and the plan inside it is the same bare list. While the mix exports, Litt adds a last step, so the total goes from 4 to 5. The new step fades in on the responsive tier with a quarter of the travel token, and the steps above it do not move. Steps that were there from the start never animate.",
+              "The plan sits in a raised panel next to the chat. The panel is the caller's, and the plan inside it is the same bare list. While the mix exports, Matter adds a last step, so the total goes from 4 to 5. The new step fades in on the responsive tier with a quarter of the travel token, and the steps above it do not move. Steps that were there from the start never animate.",
           },
         }}
-        caption="The plan sits in a raised panel next to the chat. The panel is the caller's, and the plan inside it is the same bare list. While the preview publishes, Litt adds a last step, so the total goes from 4 to 5. The new step fades in on the responsive tier with a quarter of the travel token, and the steps above it do not move. Steps that were there from the start never animate."
+        caption="The plan sits in a raised panel next to the chat. The panel is the caller's, and the plan inside it is the same bare list. While the preview publishes, Matter adds a last step, so the total goes from 4 to 5. The new step fades in on the responsive tier with a quarter of the travel token, and the steps above it do not move. Steps that were there from the start never animate."
       >
         <div key={panelKey} className="w-full">
           <PanelDemo />

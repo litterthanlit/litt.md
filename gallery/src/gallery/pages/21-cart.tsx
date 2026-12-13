@@ -114,7 +114,7 @@ function AddDemo() {
 function LinesDemo() {
   const cart = useCartState([...CART_SEED, { id: "line-silk", ...lineFor(PRODUCTS[2]!, { Size: "A1", Frame: "Black" }) }]);
   return (
-    <section aria-label="Your cart" className="litt-raised grid w-full max-w-xl gap-6 rounded-surface p-6">
+    <section aria-label="Your cart" className="matter-raised grid w-full max-w-xl gap-6 rounded-surface p-6">
       <ul aria-label="Items in your cart">
         {cart.items.map((item, i) => (
           <CartLine

@@ -1,5 +1,5 @@
 /**
- * EnvSwitch, a Press part (plans/024, Press; taste/litt-principles.md, Press): a minimal tactile environment and
+ * EnvSwitch, a Press part (plans/024, Press; taste/matter-principles.md, Press): a minimal tactile environment and
  * region selector built from Press's recessed tray, raised block, and cut-in slot meter.
  *
  * - Sits directly on Press's warm stone ground with no outer card wrapper.
@@ -111,8 +111,8 @@ export function EnvSwitch({
               data-part={selected ? "block" : "tray"}
               onClick={() => pick(env)}
               className={
-                "litt-target relative flex h-control-sm min-w-0 cursor-pointer items-center justify-center rounded-[calc(var(--radius-control)-2px)] px-2.5 text-caption select-none " +
-                "transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-litt " +
+                "matter-target relative flex h-control-sm min-w-0 cursor-pointer items-center justify-center rounded-[calc(var(--radius-control)-2px)] px-2.5 text-caption select-none " +
+                "transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-matter " +
                 "active:[transform:translateY(var(--press-depth))] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
                 (selected
                   ? "bg-block font-title text-fg shadow-[var(--highlight),var(--block-lift)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
@@ -148,7 +148,7 @@ export function EnvSwitch({
       >
         <div
           data-part="fill"
-          className="h-full w-full origin-left bg-slot-fill shadow-(--slot-fill-shade) transition-transform duration-(--dur-instant) ease-litt forced-colors:bg-[Highlight]"
+          className="h-full w-full origin-left bg-slot-fill shadow-(--slot-fill-shade) transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[Highlight]"
           style={{ transform: `scaleX(${loadPct / 100})` }}
         />
       </div>

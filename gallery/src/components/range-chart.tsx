@@ -303,7 +303,7 @@ function Figure({ total, locale, separator, disabled }: { total: number; locale:
 function Cap({ x, edge, held, disabled, faceRef }: { x: MotionValue<number>; edge: "from" | "to"; held: boolean; disabled: boolean; faceRef: RefObject<HTMLSpanElement | null> }) {
   return (
     <motion.span aria-hidden="true" className="absolute top-1/2 left-0 h-6 w-2 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize" style={{ x }}>
-      <span className={"absolute inset-0 transition-[translate] duration-(--dur-instant) ease-litt " + (held ? "translate-y-(--press-depth)" : "")}>
+      <span className={"absolute inset-0 transition-[translate] duration-(--dur-instant) ease-matter " + (held ? "translate-y-(--press-depth)" : "")}>
         <span
           ref={faceRef}
           data-cap={edge}
@@ -670,7 +670,7 @@ export function RangeChart({
           <LayoutGroup id={id}>
             <div
               className={
-                "grid h-control-sm rounded-control bg-tray p-0.5 shadow-(--tray-shade) transition-opacity duration-(--dur-instant) ease-litt pointer-coarse:h-control-md forced-colors:border " +
+                "grid h-control-sm rounded-control bg-tray p-0.5 shadow-(--tray-shade) transition-opacity duration-(--dur-instant) ease-matter pointer-coarse:h-control-md forced-colors:border " +
                 (hovered !== null && !held && !disabled ? "opacity-0" : "opacity-100")
               }
               style={{ gridTemplateColumns: columns }}
@@ -689,8 +689,8 @@ export function RangeChart({
                     aria-label={`${s.label} ${percent(s.share)}`}
                     onClick={() => settleTo([s.start, s.end - 1], true)}
                     className={
-                      "@container litt-target relative flex h-full min-w-0 items-center justify-center rounded-[calc(var(--radius-control)-2px)] text-caption font-title select-none " +
-                      "transition-colors duration-(--dur-instant) ease-litt [-webkit-tap-highlight-color:transparent] " +
+                      "@container matter-target relative flex h-full min-w-0 items-center justify-center rounded-[calc(var(--radius-control)-2px)] text-caption font-title select-none " +
+                      "transition-colors duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
                       "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
                       (disabled ? "cursor-not-allowed text-fg-disabled" : pressed ? "cursor-pointer text-fg" : "cursor-pointer text-fg-subtle hover:text-fg " + PRESS)
                     }
@@ -813,7 +813,7 @@ export function RangeChart({
                   height={hp}
                   style={FROM_BASE}
                   className={
-                    "transition-[fill] duration-(--dur-instant) ease-litt " +
+                    "transition-[fill] duration-(--dur-instant) ease-matter " +
                     (isHover
                       ? "fill-data-blue forced-colors:fill-[Highlight]"
                       : on

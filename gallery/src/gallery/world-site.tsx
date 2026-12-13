@@ -1,5 +1,5 @@
 /**
- * A world: everything at /<world> and under it (or /systems/<world> when mounted under litt.design/systems/).
+ * A world: everything at /<world> and under it (or /systems/<world> when mounted under matterui.dev/systems/).
  *
  * - /<world>: the world's curated set laid out as Flat's efficient 3-column wall of live tiles (WorldWallHome), each
  *   wearing that world's own materials and opening in the focus viewer. The players stay intact in play-object/ while
@@ -25,7 +25,7 @@ import { SoundPage } from "./sound-page";
 import { ThemeToggle, WorldSwitcher } from "./world-switcher";
 
 const LINK_BASE =
-  "litt-target relative h-control-sm items-center rounded-control px-2 text-small font-title text-fg-muted hover:text-fg " +
+  "matter-target relative h-control-sm items-center rounded-control px-2 text-small font-title text-fg-muted hover:text-fg " +
   "aria-[current=page]:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
 const LINK = "inline-flex " + LINK_BASE;
 const CRUMB_LINK = "hidden sm:inline-flex " + LINK_BASE;
@@ -47,13 +47,13 @@ const SM_SLASH = (
   </span>
 );
 
-/** Unified minimal top bar: litt.md / [World ▾] (+ quiet breadcrumb on deeper sub-pages from sm up so phones stay single-line). */
+/** Unified minimal top bar: Matter UI / [World ▾] (+ quiet breadcrumb on deeper sub-pages from sm up so phones stay single-line). */
 function Lead({ material, here, pageTitle, ownLabel }: { material: Material; here: Here; pageTitle?: string; ownLabel?: string }) {
   const world = materialOf(material);
   return (
     <nav aria-label={world.name} className="-mx-2 flex min-w-0 items-center gap-1">
-      <a href={routeHref("systems")} aria-label="litt.md home" className={LINK + " shrink-0"}>
-        litt.md
+      <a href={routeHref("systems")} aria-label="Matter UI home" className={LINK + " shrink-0"}>
+        <span className="matter-wordmark">Matter UI</span>
       </a>
       {SLASH}
       <WorldSwitcher current={material} here={here} label={world.name} activeHere={here === "home"} align="start" />

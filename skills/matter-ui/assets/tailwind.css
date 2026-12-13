@@ -1,5 +1,5 @@
 /* ==========================================================================
-   litt.md × Tailwind v4
+   Matter UI × Tailwind v4
    Usage: copy tokens.css and this file into your project and import this one
    as your main stylesheet (or paste its contents into your existing entry CSS).
 
@@ -215,12 +215,12 @@
   --shadow-glow: var(--glow);
   --inset-shadow-highlight: var(--highlight);
 
-  /* Motion: ease-litt is the instant tween; ease-responsive and ease-expressive are the
+  /* Motion: ease-matter is the instant tween; ease-responsive and ease-expressive are the
      spring approximations. Pair each with its duration: duration-(--dur-instant),
      duration-(--dur-responsive), duration-(--dur-expressive); exits use
-     duration-(--dur-exit-responsive) or duration-(--dur-exit-expressive) with ease-litt.
+     duration-(--dur-exit-responsive) or duration-(--dur-exit-expressive) with ease-matter.
      Every `transition` utility defaults to the instant tier. */
-  --ease-litt: var(--ease-out);
+  --ease-matter: var(--ease-out);
   --ease-responsive: var(--ease-responsive);
   --ease-expressive: var(--ease-expressive);
   --default-transition-duration: var(--dur-instant);

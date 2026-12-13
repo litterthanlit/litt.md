@@ -1,5 +1,5 @@
 /**
- * The landing page (litt.design/systems/, /): an open typographic statement whose inline "component" button shifts live
+ * The landing page (matterui.dev/systems/, /): an open typographic statement whose inline "component" button shifts live
  * across all six worlds, followed by the Flat studies wall and the six world cover cards.
  *
  * - Clicking the inline component button or picking a world stops auto-cycling permanently (R4: the hand always wins).
@@ -34,14 +34,14 @@ const HERO_WORLDS: readonly MaterialInfo[] = HERO_ORDER.map((id) => MATERIALS.fi
 const CYCLE_MS = 2200;
 
 const WORLD_TAB =
-  "litt-target relative inline-flex items-center rounded-control text-small font-title select-none cursor-pointer " +
-  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-litt " +
+  "matter-target relative inline-flex items-center rounded-control text-small font-title select-none cursor-pointer " +
+  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 const OPEN_LINK =
-  "litt-target relative inline-flex items-center gap-1 rounded-control text-small font-title text-fg select-none " +
+  "matter-target relative inline-flex items-center gap-1 rounded-control text-small font-title text-fg select-none " +
   "[-webkit-tap-highlight-color:transparent] underline decoration-line underline-offset-4 " +
-  "transition-colors duration-(--dur-instant) ease-litt hover:decoration-fg " +
+  "transition-colors duration-(--dur-instant) ease-matter hover:decoration-fg " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** A system's cover scene in its own world, its top on the stage. It is a picture of the system here: inert, hidden from a screen reader, which hears the card's name and line. */
@@ -87,7 +87,7 @@ function Card({ world }: { world: MaterialInfo }) {
           "after:absolute after:inset-0 after:rounded-surface focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-focus"
         }
       >
-        <span className="text-small font-title text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--dur-instant) ease-litt group-hover:decoration-line">
+        <span className="text-small font-title text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--dur-instant) ease-matter group-hover:decoration-line">
           {world.name}
         </span>
         <span className="text-small text-fg-muted">{world.line}</span>

@@ -1,6 +1,6 @@
 /**
- * Shopify cart: a cart kept in Shopify, for litt's Cart, CartButton and AddToCart (proposals/commerce.md, "The Shopify
- * layer"). Installed in lib/litt/shopify-cart.tsx, beside lib/litt/shopify.ts.
+ * Shopify cart: a cart kept in Shopify, for Matter UI's Cart, CartButton and AddToCart (proposals/commerce.md, "The Shopify
+ * layer"). Installed in lib/matter/shopify-cart.tsx, beside lib/matter/shopify.ts.
  *
  * - ShopifyCart keeps one cart for everything inside it; useShopifyCart() reads it. It is the same CartState as
  *   useCartState, so the cart parts do not change when the cart moves to Shopify.
@@ -42,7 +42,7 @@ const write = (key: string, value: string | null) => {
 };
 
 /** Keeps one Shopify cart for everything inside it. Put it near the root; read it with useShopifyCart(). */
-export function ShopifyCart({ storefront, storageKey = "litt-shopify-cart", children }: ShopifyCartProps) {
+export function ShopifyCart({ storefront, storageKey = "matter-shopify-cart", children }: ShopifyCartProps) {
   // A different storage key is a different cart, even while the old store has requests in flight.
   return <CartSession key={storageKey} storefront={storefront} storageKey={storageKey}>{children}</CartSession>;
 }

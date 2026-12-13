@@ -86,10 +86,10 @@ type ProfileValues = {
 const INITIAL_PROFILE: ProfileValues = {
   name: "Nick Rivera",
   handle: "nick",
-  email: "nick@litt.studio",
+  email: "nick@matter.studio",
   role: "founder",
-  workspaceName: "litt studio",
-  workspaceSlug: "litt-studio",
+  workspaceName: "matter studio",
+  workspaceSlug: "matter-studio",
   timezone: "America/Los_Angeles",
 };
 
@@ -144,7 +144,7 @@ const INITIAL_KEYS: ApiKeyItem[] = [
 ];
 
 const INITIAL_INTEGRATIONS: IntegrationItem[] = [
-  { id: "int-github", brand: "github", name: "GitHub", detail: "litterthanlit/litt.md · pull requests, diffs and checks", connected: true, lastSync: "2m ago" },
+  { id: "int-github", brand: "github", name: "GitHub", detail: "litterthanlit/matter-ui · pull requests, diffs and checks", connected: true, lastSync: "2m ago" },
   { id: "int-linear", brand: "linear", name: "Linear", detail: "Release 0.7 milestones and issue triage", connected: true, lastSync: "6m ago" },
   { id: "int-figma", brand: "figma", name: "Figma", detail: "Token frames, radii and color contrast specs", connected: true, lastSync: "18m ago" },
   { id: "int-notion", brand: "notion", name: "Notion", detail: "Design principles and release notes", connected: true, lastSync: "1h ago" },
@@ -269,7 +269,7 @@ function ShimmerActionButton({
       disabled={disabled}
       onClick={onClick}
       className={
-        "litt-target group relative inline-flex h-8 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 transition-[transform,opacity] duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+        "matter-target group relative inline-flex h-8 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 transition-[transform,opacity] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
         (disabled ? "cursor-not-allowed opacity-45 " : "cursor-pointer motion-safe:active:scale-[var(--press-scale)] ") +
         className
       }
@@ -292,10 +292,10 @@ function ShimmerActionButton({
 }
 
 const INPUT_CLASS =
-  "h-9 w-full min-w-0 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small text-fg transition-colors duration-(--dur-instant) ease-litt placeholder:text-fg-subtle hover:border-line-strong focus:border-fg focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "h-9 w-full min-w-0 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small text-fg transition-colors duration-(--dur-instant) ease-matter placeholder:text-fg-subtle hover:border-line-strong focus:border-fg focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 const SECONDARY_BTN =
-  "litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 export function FlatSettings({
   headingAs = "h2",
@@ -583,14 +583,14 @@ export function FlatSettings({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Filter settings…"
-                  className="h-8 w-full min-w-0 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 pr-8 pl-8 text-caption text-fg transition-colors duration-(--dur-instant) ease-litt placeholder:text-fg-subtle hover:border-line-strong focus:border-fg focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="h-8 w-full min-w-0 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 pr-8 pl-8 text-caption text-fg transition-colors duration-(--dur-instant) ease-matter placeholder:text-fg-subtle hover:border-line-strong focus:border-fg focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 />
                 {query ? (
                   <button
                     type="button"
                     aria-label="Clear filter"
                     onClick={() => setQuery("")}
-                    className="litt-target absolute right-1.5 grid size-6 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-12px)] text-fg-subtle hover:text-fg"
+                    className="matter-target absolute right-1.5 grid size-6 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-12px)] text-fg-subtle hover:text-fg"
                   >
                     <XIcon size={12} />
                   </button>
@@ -612,7 +612,7 @@ export function FlatSettings({
                       aria-current={active ? "true" : undefined}
                       onClick={() => jumpToSection(sec.id)}
                       className={
-                        "litt-target relative flex h-9 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--radius-surface)-8px)] border px-2.5 text-left text-small transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                        "matter-target relative flex h-9 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--radius-surface)-8px)] border px-2.5 text-left text-small transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                         (active
                           ? "border-line bg-surface-1 font-title text-fg"
                           : "border-transparent bg-transparent font-normal text-fg-muted hover:bg-surface-3 hover:text-fg ") +
@@ -643,14 +643,14 @@ export function FlatSettings({
               <button
                 type="button"
                 onClick={() => setShortcutsOpen(true)}
-                className="litt-target relative flex h-8 w-full cursor-pointer items-center justify-between rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative flex h-8 w-full cursor-pointer items-center justify-between rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 <span>Shortcuts</span>
                 <Kbd>?</Kbd>
               </button>
               <a
                 href="/flat/agent-workspace"
-                className="litt-target relative flex h-8 items-center justify-between rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative flex h-8 items-center justify-between rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 <span>Open workspace</span>
                 <span aria-hidden="true" className="text-fg-subtle">→</span>
@@ -692,7 +692,7 @@ export function FlatSettings({
                     aria-current={active ? "true" : undefined}
                     onClick={() => jumpToSection(sec.id)}
                     className={
-                      "litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                      "matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                       (active
                         ? "border-fg bg-fg text-surface-1"
                         : "border-line bg-surface-1 text-fg-muted hover:bg-surface-2 hover:text-fg")
@@ -805,7 +805,7 @@ export function FlatSettings({
                       <span className="text-caption font-title text-fg">Workspace URL</span>
                       <div className="flex min-w-0 items-center overflow-hidden rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 focus-within:border-fg">
                         <span className="shrink-0 border-r border-line bg-surface-2 px-2.5 py-2 font-mono text-caption text-fg-subtle">
-                          litt.studio/
+                          matter.studio/
                         </span>
                         <input
                           type="text"
@@ -1148,7 +1148,7 @@ export function FlatSettings({
                                 onClick={() =>
                                   setRevealedKeyIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
                                 }
-                                className="litt-target relative grid size-8 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 text-fg-muted transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                className="matter-target relative grid size-8 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                               >
                                 {revealed ? <EyeOffIcon size={13} /> : <EyeIcon size={13} />}
                               </button>
@@ -1156,7 +1156,7 @@ export function FlatSettings({
                                 type="button"
                                 aria-label={`Copy ${item.name}`}
                                 onClick={() => handleCopyKey(item)}
-                                className="litt-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                               >
                                 {copied ? (
                                   <CheckIcon size={12} className="text-success" />
@@ -1168,7 +1168,7 @@ export function FlatSettings({
                               <button
                                 type="button"
                                 onClick={() => handleRevokeKey(item)}
-                                className="litt-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-danger transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-danger transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                               >
                                 Revoke
                               </button>
@@ -1421,7 +1421,7 @@ export function FlatSettings({
                           setDeleteSlugInput("");
                           setDeleteModalOpen(true);
                         }}
-                        className="litt-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-danger transition-colors duration-(--dur-instant) ease-litt hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-danger transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                       >
                         Delete workspace…
                       </button>
@@ -1497,7 +1497,7 @@ export function FlatSettings({
                     type="button"
                     aria-label="Close dialog"
                     onClick={() => setDeleteModalOpen(false)}
-                    className="litt-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted hover:bg-surface-2 hover:text-fg"
+                    className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted hover:bg-surface-2 hover:text-fg"
                   >
                     <XIcon size={14} />
                   </button>
@@ -1526,7 +1526,7 @@ export function FlatSettings({
                       toast({ title: "Deletion scheduled", description: "You can still restore the workspace anytime this week.", tone: "error" });
                     }}
                     className={
-                      "litt-target relative inline-flex h-8 items-center rounded-[calc(var(--radius-surface)-8px)] px-3 text-caption font-title transition-opacity duration-(--dur-instant) ease-litt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                      "matter-target relative inline-flex h-8 items-center rounded-[calc(var(--radius-surface)-8px)] px-3 text-caption font-title transition-opacity duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                       (deleteSlugInput.trim() === profile.workspaceSlug
                         ? "cursor-pointer bg-danger text-danger-fg hover:opacity-90"
                         : "cursor-not-allowed bg-surface-2 text-fg-subtle")
@@ -1569,7 +1569,7 @@ export function FlatSettings({
                     type="button"
                     aria-label="Close shortcuts"
                     onClick={() => setShortcutsOpen(false)}
-                    className="litt-target relative grid size-8 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted hover:bg-surface-2 hover:text-fg"
+                    className="matter-target relative grid size-8 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted hover:bg-surface-2 hover:text-fg"
                   >
                     <XIcon size={14} />
                   </button>

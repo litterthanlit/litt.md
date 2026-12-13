@@ -1,5 +1,5 @@
 /**
- * Table, Heat's dress (proposals/heat.md; taste/litt-principles.md, Heat): a street-racing standings slab.
+ * Table, Heat's dress (proposals/heat.md; taste/matter-principles.md, Heat): a street-racing standings slab.
  *
  * - Square black slab (`rounded-none border border-line-strong bg-canvas`), topped by a diagonal hazard-stripe header
  *   band (`bg-surface-1` + 135deg stripes).
@@ -16,7 +16,7 @@ export const tableHeatDress: TableDress = {
   region: "rounded-none border border-line-strong bg-canvas",
   head: "border-b border-line-strong bg-surface-1 text-caption font-label text-fg " + STRIPES,
   selectHead: "border-b border-line-strong",
-  row: "group/row transition-[background-color,color] duration-(--dur-instant) ease-litt hover:bg-surface-1 data-selected:bg-block [-webkit-tap-highlight-color:transparent]",
+  row: "group/row transition-[background-color,color] duration-(--dur-instant) ease-matter hover:bg-surface-1 data-selected:bg-block [-webkit-tap-highlight-color:transparent]",
   cell: "border-b border-line",
   primary: "text-fg group-data-selected/row:text-accent-text",
   secondary: "text-fg-subtle",

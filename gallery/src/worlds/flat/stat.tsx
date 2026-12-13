@@ -2,7 +2,7 @@
  * Stat, the Flat body (taste v1.22, "Flat is the studies"; proposals/flat-studies/studies/number-ticker.js): a white
  * paper card on the grey ground holding one figure that stands up.
  *
- * - The card is paper (.litt-paper: --surface-1 at the surface radius, no edge and nothing cast), so a field or a pill
+ * - The card is paper (.matter-paper: --surface-1 at the surface radius, no edge and nothing cast), so a field or a pill
  *   set into it reads as the grey bubble.
  * - The label is small and grey. The figure is the ink at the title weight with tabular figures, its unit after it in
  *   grey: --type-figure-size (28px) in a row of tiles, and the large figure (text-figure-lg, 44px) when it is the whole
@@ -30,7 +30,7 @@ export function StatFlatBody({ label, value, figure, unit, delta, toneWord, tren
     <div
       data-body="flat"
       data-part="paper"
-      className={"litt-paper flex h-full min-w-0 flex-col gap-1 rounded-surface bg-surface-1 p-5 forced-colors:border " + className}
+      className={"matter-paper flex h-full min-w-0 flex-col gap-1 rounded-surface bg-surface-1 p-5 forced-colors:border " + className}
     >
       <dt className="text-small text-fg-subtle">{label}</dt>
       <dd className="m-0 flex flex-1 flex-col gap-1">

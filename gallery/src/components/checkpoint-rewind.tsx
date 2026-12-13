@@ -1,5 +1,5 @@
 /**
- * CheckpointRewind, a Flat part (skills/litt-md/taste/litt-principles.md, Flat): an agent's turns on one white paper,
+ * CheckpointRewind, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): an agent's turns on one white paper,
  * and a line marked Now that you pull back up through them to undo what came after.
  *
  * - One figure leads (R11): how many turns a rewind would undo, and beside it the session's change in lines, before →
@@ -60,7 +60,7 @@ export const CHECKPOINTS: Checkpoint[] = [
 const ROW = 36;
 const VERB = { edit: "Edited", run: "Ran", create: "Created", delete: "Deleted" } as const;
 const PRESSABLE =
-  "litt-target relative [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "matter-target relative [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
 const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const fileName = (path: string) => path.slice(path.lastIndexOf("/") + 1);
@@ -241,7 +241,7 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
         aria-labelledby={titleId}
         data-body="flat"
         data-part="paper"
-        className="litt-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border"
+        className="matter-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border"
       >
         <header className="flex min-w-0 items-baseline justify-between gap-3">
           <h3 id={titleId} className="min-w-0 text-small font-title text-fg">
@@ -316,8 +316,8 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
                 e.preventDefault();
               }}
               className={
-                "litt-target [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border" +
-                " pointer-events-auto absolute top-0 left-0 inline-flex h-5 -translate-y-1/2 touch-none items-center rounded-pill bg-fg px-2 text-caption font-title text-canvas transition-transform duration-(--dur-instant) ease-litt forced-colors:bg-[CanvasText] forced-colors:text-[Canvas] " +
+                "matter-target [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border" +
+                " pointer-events-auto absolute top-0 left-0 inline-flex h-5 -translate-y-1/2 touch-none items-center rounded-pill bg-fg px-2 text-caption font-title text-canvas transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText] forced-colors:text-[Canvas] " +
                 (dragging ? "cursor-grabbing scale-105" : "cursor-grab")
               }
             >
@@ -365,7 +365,7 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
               onClick={redo}
               className={
                 PRESSABLE +
-                " inline-flex h-9 shrink-0 cursor-pointer items-center rounded-pill bg-block px-4 text-small font-title text-fg transition-transform duration-(--dur-instant) ease-litt motion-safe:active:scale-[var(--press-scale)]"
+                " inline-flex h-9 shrink-0 cursor-pointer items-center rounded-pill bg-block px-4 text-small font-title text-fg transition-transform duration-(--dur-instant) ease-matter motion-safe:active:scale-[var(--press-scale)]"
               }
             >
               Redo
@@ -377,7 +377,7 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
               onClick={rewind}
               className={
                 PRESSABLE +
-                " inline-flex h-9 shrink-0 items-center rounded-pill px-4 text-small font-title transition-[background-color,color,transform] duration-(--dur-instant) ease-litt " +
+                " inline-flex h-9 shrink-0 items-center rounded-pill px-4 text-small font-title transition-[background-color,color,transform] duration-(--dur-instant) ease-matter " +
                 (undoing
                   ? "cursor-pointer bg-fg text-canvas motion-safe:active:scale-[var(--press-scale)] forced-colors:bg-[ButtonText] forced-colors:text-[ButtonFace]"
                   : "cursor-default bg-block text-fg-muted")
@@ -428,7 +428,7 @@ function CheckpointLine({
       exit={reduced ? undefined : { opacity: 0, y: -6, transition: leave }}
       {...(answer ? { "data-answer": "" } : {})}
       className={
-        "-mx-2 flex h-9 min-w-0 items-center gap-2.5 rounded-[calc(var(--radius-surface)-12px)] px-2 text-small font-normal transition-colors duration-(--dur-instant) ease-litt " +
+        "-mx-2 flex h-9 min-w-0 items-center gap-2.5 rounded-[calc(var(--radius-surface)-12px)] px-2 text-small font-normal transition-colors duration-(--dur-instant) ease-matter " +
         (answer ? "bg-surface-3" : "bg-transparent")
       }
     >
@@ -438,7 +438,7 @@ function CheckpointLine({
       </motion.span>
       <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
         <span className="sr-only @sm:not-sr-only @sm:shrink-0 @sm:text-fg-muted">{VERB[c.kind]}</span>
-        <span className={"min-w-0 truncate font-mono transition-colors duration-(--dur-instant) ease-litt " + ink + (undone ? " line-through" : "")}>{c.target}</span>
+        <span className={"min-w-0 truncate font-mono transition-colors duration-(--dur-instant) ease-matter " + ink + (undone ? " line-through" : "")}>{c.target}</span>
       </span>
       {undone && <span className="sr-only">, to be undone</span>}
       {answer && <span className="sr-only">, rewinds to here</span>}
@@ -465,9 +465,9 @@ function Swap({ id, reduced, className = "", wrap = false, children }: { id: str
       <AnimatePresence initial={false} mode="popLayout">
         <motion.span
           key={id}
-          initial={reduced ? false : { opacity: 0, y: 4, filter: "blur(2px)" }} // litt-allow: the blur swap (Nick, 2026-12-10)
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: enter }} // litt-allow: the blur swap (Nick, 2026-12-10)
-          exit={reduced ? undefined : { opacity: 0, y: -4, filter: "blur(2px)", transition: leave }} // litt-allow: the blur swap (Nick, 2026-12-10)
+          initial={reduced ? false : { opacity: 0, y: 4, filter: "blur(2px)" }} // matter-allow: the blur swap (Nick, 2026-12-10)
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: enter }} // matter-allow: the blur swap (Nick, 2026-12-10)
+          exit={reduced ? undefined : { opacity: 0, y: -4, filter: "blur(2px)", transition: leave }} // matter-allow: the blur swap (Nick, 2026-12-10)
           className={wrap ? "min-w-0" : "whitespace-nowrap"}
         >
           {children}

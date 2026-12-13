@@ -87,7 +87,7 @@ const STUDIO = {
   card2: { title: "Marlow Labs", text: "A launch page for a dev tool, built in Framer." },
   stat: { label: "Deploys this week", value: 38, delta: "Up 12% on last week" },
   rows: [
-    { name: "litt.design v3", status: "Ready", tone: "success", figure: "38 s" },
+    { name: "matterui.dev v3", status: "Ready", tone: "success", figure: "38 s" },
     { name: "Halden Gallery", status: "Failed", tone: "danger", figure: "12 s" },
     { name: "Founder landing", status: "In review", tone: "warning", figure: "52 s" },
   ],

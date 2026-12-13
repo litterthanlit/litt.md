@@ -47,7 +47,7 @@ function Item({ name }: { name: string }) {
   const body = <span className="font-mono text-small">{name}</span>;
   if (!pageIds.has(name)) return <span className="text-fg">{body}</span>;
   return (
-    <a href={routeHref(name)} className="rounded-control text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-(--dur-instant) ease-litt hover:decoration-fg">
+    <a href={routeHref(name)} className="rounded-control text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-(--dur-instant) ease-matter hover:decoration-fg">
       {body}
     </a>
   );
@@ -115,12 +115,12 @@ export default function ChangelogPage() {
           Update an item
         </h2>
         <p className="max-w-[65ch] text-body text-fg-muted">
-          The first lines of an installed file name its release, for example <Words text={`\`// @litt/button ${latest.version}\``} />. Read the entries since then, follow any Migrate step, and install the item again over your copy. Agents can read this page as Markdown.
+          The first lines of an installed file name its release, for example <Words text={`\`// @matter/button ${latest.version}\``} />. Read the entries since then, follow any Migrate step, and install the item again over your copy. Agents can read this page as Markdown.
         </p>
         <CodeBlock
           lang="shell"
           label="Update command"
-          code={`npx shadcn@latest add https://littmd.vercel.app/r/button.json --overwrite\n\n# the same page as Markdown\nhttps://littmd.vercel.app/changelog.md`}
+          code={`npx shadcn@latest add https://matterui.dev/r/button.json --overwrite\n\n# the same page as Markdown\nhttps://matterui.dev/changelog.md`}
         />
       </section>
 

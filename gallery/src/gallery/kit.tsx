@@ -123,7 +123,7 @@ export type PageStudy = {
   object: ReactNode;
   /**
    * The anatomy callouts, in reading order: a part's name and a CSS selector the kit resolves inside the object's box
-   * (the first match). Name the parts litt names: the tray, the block, the cap, the slot, the words, the line.
+   * (the first match). Name the parts Matter UI names: the tray, the block, the cap, the slot, the words, the line.
    */
   parts: { name: string; selector: string }[];
   /**
@@ -222,7 +222,7 @@ export function partsIn(study: Pick<PageStudy, "parts" | "partsByWorld">, world:
  * (--plate-grain) and its em corner (--radius-plate, R9's exception), marked `data-part="plate"` for test:materials.
  */
 export const DEVICE_PLATE =
-  "litt-grain isolate after:-z-10 [--grain-opacity:var(--plate-grain)] in-[[data-material=device]]:rounded-plate [background:var(--plate-face)] shadow-(--plate-edge)";
+  "matter-grain isolate after:-z-10 [--grain-opacity:var(--plate-grain)] in-[[data-material=device]]:rounded-plate [background:var(--plate-face)] shadow-(--plate-edge)";
 
 /**
  * A stage's demo in one world (Stage's `byWorld`): the same component with the same contract props, in the world's own
@@ -392,8 +392,8 @@ export function Page({
                 <a
                   href={takeAddress(world, meta.id)}
                   className={
-                    "litt-target relative -mx-2 inline-flex h-control-sm shrink-0 items-center gap-2 rounded-control px-2 text-small font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
-                    "transition-colors duration-(--dur-instant) ease-litt hover:text-fg pointer-coarse:h-control-md " +
+                    "matter-target relative -mx-2 inline-flex h-control-sm shrink-0 items-center gap-2 rounded-control px-2 text-small font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
+                    "transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md " +
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                   }
                 >
@@ -614,7 +614,7 @@ function VariantsButton({ variants }: { variants: VariantsState }) {
       aria-expanded={variants.open}
       aria-controls={controls}
       onClick={variants.toggle}
-      className="group/notes litt-target relative -mx-2 flex h-control-sm items-center gap-1 justify-self-start rounded-control px-2 text-small text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-litt hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md"
+      className="group/notes matter-target relative -mx-2 flex h-control-sm items-center gap-1 justify-self-start rounded-control px-2 text-small text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md"
     >
       {more > 0 ? "Variants" : "Notes"}
       <ChevronDownIcon className="transition-[rotate] duration-(--dur-responsive) ease-responsive group-aria-expanded/notes:rotate-180" />

@@ -2,7 +2,7 @@
  * Flat, phase 1's calls (flat-calls.tsx, plans/024, Flat): the proposals and alternatives, scoped to a frame by
  * data-flat-call (a space-separated list, so a frame can carry more than one). Every value is a token that exists
  * today, re-mapped; nothing in src/components or tokens.css changes for them. Plain CSS is unlayered, so these win over
- * the components' utilities. The one value no token holds yet (call 8's figure) carries litt-allow.
+ * the components' utilities. The one value no token holds yet (call 8's figure) carries matter-allow.
  */
 
 /* Call 1, the grey ground. Light: the ground is Flat's surface-3 grey and what sits on it is white (paper, a block, a
@@ -25,9 +25,9 @@
   --slot: var(--flat-canvas);
 }
 
-/* Call 2, paper has no edge: a card (any .litt-raised panel) is a fill on the ground, with no hairline ring and no
+/* Call 2, paper has no edge: a card (any .matter-raised panel) is a fill on the ground, with no hairline ring and no
    float shadow. Only what floats (a menu, a dialog) keeps its shadow. */
-[data-flat-call~="paper"] .litt-raised {
+[data-flat-call~="paper"] .matter-raised {
   box-shadow: none;
 }
 
@@ -63,9 +63,9 @@
 }
 
 /* Call 8, fun at rest is size: the one figure on an object stands well above 18px. No token holds a size above 18px
-   (R8, litt-principles.md Open 1), so the value is a candidate. */
+   (R8, matter-principles.md Open 1), so the value is a candidate. */
 [data-flat-call~="big-figure"] [data-body="flat"] > dd > span:first-child {
-  font-size: 40px; /* litt-allow: candidate size, no type token above 18px yet (Open 1) */
-  line-height: 44px; /* litt-allow: candidate leading for the 40px figure */
+  font-size: 40px; /* matter-allow: candidate size, no type token above 18px yet (Open 1) */
+  line-height: 44px; /* matter-allow: candidate leading for the 40px figure */
   letter-spacing: -0.03em;
 }

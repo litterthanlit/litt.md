@@ -76,7 +76,7 @@ const ink: Record<SwitchTone, string> = { neutral: " bg-fg", accent: " bg-accent
 /* The thumb: concentric 4px corner inside the 8px track (4px inset). Outline's grey when off, paper on ink when on. */
 const cap =
   "pointer-events-none absolute top-1 left-1 size-5 rounded-[calc(var(--radius-surface)-12px)] forced-colors:border " +
-  "[translate:calc(var(--x)*var(--sw-travel))_0] transition-[background-color] duration-(--dur-instant) ease-litt";
+  "[translate:calc(var(--x)*var(--sw-travel))_0] transition-[background-color] duration-(--dur-instant) ease-matter";
 
 type Hand = { id: number; anchorX: number; anchorP: number; lastX: number; startX: number; travelPx: number; samples: [number, number][]; moved: boolean; flying: number };
 

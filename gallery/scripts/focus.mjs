@@ -165,14 +165,14 @@ const SCENARIOS = {
         if (e.target.tagName === "H1") e.target.blur();
       });
       addEventListener("hashchange", drop);
-      addEventListener("litt:navigate", drop);
+      addEventListener("matter:navigate", drop);
     },
   },
   "sign-in": {
     context: DESKTOP,
     async run(pg) {
       await open(pg, "sign-in");
-      await pg.locator("main input[type=email]").first().fill("nick@litt.md");
+      await pg.locator("main input[type=email]").first().fill("nick@matterui.dev");
       await pg.locator("main input[type=password]").first().fill("correct horse battery");
       const submit = pg.locator("main button[type=submit]").first();
       await submit.focus();
