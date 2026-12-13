@@ -12,7 +12,8 @@
  *   another beside the word. Any other state has no wave, so a quiet screen is still. Reduced motion shows the word
  *   alone.
  * - CrewFigure is the one large figure a crew part holds (`text-figure-lg`, tabular). When its value changes, the new
- *   value rises in on the expressive spring (Flat's 0.28), the one bounce in the part.
+ *   value rises in on the expressive spring (Flat's 0.28), the one bounce in the part. A value that changes again within
+ *   0.6s swaps in place, so a figure fed many times a second never reads blank mid-roll.
  * - Semantics: the status is plain text. The wave is aria-hidden, so a screen reader hears the word alone.
  */
 import { useEffect, useRef, type ReactNode } from "react";
@@ -132,14 +133,20 @@ export type CrewFigureProps = {
   className?: string;
 };
 
-/** The one large figure in a crew part. A new value rises in on the expressive spring. */
+/** The one large figure in a crew part. A new value rises in on the expressive spring; one that changes faster than that swaps in place. */
 export function CrewFigure({ value, unit, className = "" }: CrewFigureProps) {
   const { reduced } = useMotionDial();
   const arrive = useTransition("expressive");
+  /* A value that changes again within 0.6s swaps in place: a roll cut short every few frames reads as a blank. */
+  const last = useRef({ value, at: 0, roll: false });
+  if (last.current.value !== value) {
+    const now = performance.now();
+    last.current = { value, at: now, roll: now - last.current.at > 600 };
+  }
   return (
     <span className={"flex min-w-0 items-baseline gap-2 " + className}>
       <span className="inline-grid overflow-hidden text-figure-lg tabular-nums">
-        <motion.span key={value} initial={reduced ? false : { y: "0.35em", opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={arrive}>
+        <motion.span key={value} initial={reduced || !last.current.roll ? false : { y: "0.35em", opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={arrive}>
           {value}
         </motion.span>
       </span>

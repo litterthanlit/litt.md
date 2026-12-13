@@ -8,7 +8,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 Flat's agent parts get their oomph: each agent of a crew keeps one hue across every part, work shows as a small wave of squares only while it runs, and each part has one figure that rolls.
 
-- **added** `crew-status`, `flat-crew-status`: an agent's state in words, with a wave of squares in its hue while it works; it also holds the crew's hues, rolling figure and avatar. Flat only.
+- **added** `crew-status`, `flat-crew-status`: an agent's state in words, with a wave of squares in its hue while it works; it also holds the crew's hues, rolling figure and avatar. A figure that changes again within 0.6s swaps in place rather than rolling. Flat only.
 - **added** `crew-run`, `flat-crew-run`: one agent's run in its hue, with the time as the figure, the phases and each step as it lands. Flat only.
 - **added** `crew-approval`, `flat-crew-approval`: an agent asking before it runs a command, with the risk in words and Allow once in the pop. Flat only.
 - **added** `crew-swarm`, `flat-crew-swarm`: a crew on one task, a row and a bar per agent in its hue, with the tasks done as the figure. Flat only.
