@@ -1,10 +1,8 @@
 /**
- * A world's curated wall (adapted from Flat's studies wall): draws a world's curated set (`shelvesOf(material)[0]`,
- * which is `SET[material]`) in the 3-column grid (columns of at least 340px that fill the row, 16px across and 24px
- * down, centred at up to 1240px). Each tile wears that world's own material, carries its name, and opens large in the focus viewer (flat-viewer.tsx) with Previous, Next and Open page.
- *
- * All six worlds currently land on this wall while the players stay hidden in play-object/.
+ * Each world's curated set opens in the focus viewer. Flat packs its variable-height
+ * studies into stable columns while keeping the viewer and tab order.
  */
+import { useLayoutEffect, useRef } from "react";
 import { Toaster } from "@/components/toast";
 import { WorldContext } from "./kit";
 import { ViewerHost, openViewer } from "./flat-viewer";
@@ -15,8 +13,37 @@ import { WallTile } from "./wall-tile";
 
 const setOf = (material: Material) => shelvesOf(material)[0]?.pages ?? [];
 
-/** A world's curated set as a 3-column wall of live tiles opening in the focus viewer. */
+// Short grid tracks let each study span just its own height plus the gutter.
+// Measure the unstretched items so changing their spans never changes the measurement.
+const TRACK = 4;
+// Assign columns in reading order. Auto-placement alone would move a demo
+// sideways whenever a neighboring study adds a row during playback.
+const TWO = ["@min-[704px]:col-start-1", "@min-[704px]:col-start-2"];
+const THREE = ["@min-[1068px]:col-start-1", "@min-[1068px]:col-start-2", "@min-[1068px]:col-start-3"];
+
+function useMasonry(enabled: boolean) {
+  const list = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => {
+    const wall = list.current;
+    if (!enabled || !wall) return;
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const item = entry.target as HTMLElement;
+        item.style.gridRowEnd = `span ${Math.ceil(entry.borderBoxSize[0]!.blockSize / TRACK)}`;
+      }
+    });
+    for (const item of wall.children) observer.observe(item, { box: "border-box" });
+    return () => {
+      observer.disconnect();
+      for (const item of wall.children) (item as HTMLElement).style.gridRowEnd = "";
+    };
+  }, [enabled]);
+  return list;
+}
+
 export function WorldWall({ material, heading = "h2" }: { material: Material; heading?: "h2" | "h3" }) {
+  const flat = material === "flat";
+  const list = useMasonry(flat);
   const all = setOf(material);
   const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
   const world = materialOf(material);
@@ -24,11 +51,18 @@ export function WorldWall({ material, heading = "h2" }: { material: Material; he
     <WorldContext.Provider value={material}>
       <Toaster>
         <ul
-          aria-label={material === "flat" ? "Studies" : `${world.name} set`}
-          className="mx-auto grid w-full min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-x-4 gap-y-6"
+          ref={list}
+          style={flat ? { gridAutoRows: TRACK } : undefined}
+          aria-label={flat ? "Studies" : `${world.name} set`}
+          className={
+            "mx-auto grid w-full min-w-0 " +
+            (flat
+              ? "grid-flow-row-dense grid-cols-1 items-start gap-x-6 @min-[704px]:grid-cols-2 @min-[1068px]:grid-cols-3"
+              : "grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-x-4 gap-y-6")
+          }
         >
           {all.map((p, i) => (
-            <li key={p.id} className="grid min-w-0">
+            <li key={p.id} className={flat ? `grid min-w-0 pb-6 ${TWO[i % 2]} ${THREE[i % 3]}` : "grid min-w-0"}>
               <WallTile
                 page={p}
                 href={hrefOf(p)}
@@ -55,7 +89,7 @@ const SPACE_LINK =
   "transition-colors duration-(--dur-instant) ease-matter hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 const WORLD_LEDES: Record<Material, string> = {
-  flat: "Small studies in motion, feedback and touch. Each runs by itself until you touch it; open one to use it.",
+  flat: "Try each component here or expand it for a closer look.",
   press: "Lit from above, objects you can hold. Open any piece to try it larger, or browse every component.",
   device: "Keys, wells and LCD glass in monochrome and orange lamps. Open any piece to test it larger.",
   plain: "Paper, ink and native controls with zero decoration. Open any piece to inspect it larger.",
@@ -78,7 +112,7 @@ export function WorldWallHome({ material }: { material: Material }) {
   const spaces = WORLD_SPACES[material] ?? [];
   const titleId = `${material}-wall-title`;
   return (
-    <article aria-labelledby={titleId} className="grid gap-10 pb-24">
+    <article aria-labelledby={titleId} className={material === "flat" ? "@container grid gap-10 pb-24" : "grid gap-10 pb-24"}>
       <header className="mx-auto grid w-full max-w-310 gap-4">
         <div className="grid gap-2">
           <h1 id={titleId} tabIndex={-1} className="text-h1 text-fg outline-none">

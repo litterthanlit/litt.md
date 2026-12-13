@@ -50,13 +50,18 @@ function PageTile({ page }: { page: PageEntry }) {
  * Holds a Flat study in its stage at its own size; a study taller than the room is drawn smaller to fit it whole (a
  * transform, so its layout and its hands stay the study's own), never cut off. Most studies fit and are not touched.
  */
-function FitRoom({ zone, children }: { zone?: string; children: React.ReactNode }) {
+function FitRoom({ zone, masonry, children }: { zone?: string; masonry: boolean; children: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   useEffect(() => {
     const el = box.current;
     const room = el?.parentElement;
     if (!el || !room) return;
+    // A looping study can add and remove rows. Keep its tallest frame at this
+    // width so the next study stays put when the loop starts again.
+    let width = 0;
+    let peak = 0;
+    let frame = 0;
     const fit = () => {
       const padY = parseFloat(getComputedStyle(room).paddingTop) + parseFloat(getComputedStyle(room).paddingBottom);
       const padX = parseFloat(getComputedStyle(room).paddingLeft) + parseFloat(getComputedStyle(room).paddingRight);
@@ -64,17 +69,31 @@ function FitRoom({ zone, children }: { zone?: string; children: React.ReactNode 
       const spaceX = room.clientWidth - padX;
       const tall = el.scrollHeight;
       const wide = el.scrollWidth;
-      const sY = tall > spaceY && tall > 0 ? spaceY / tall : 1;
+      if (masonry && (width !== room.clientWidth || tall > peak)) {
+        if (width !== room.clientWidth) peak = 0;
+        width = room.clientWidth;
+        peak = Math.max(peak, tall);
+        // Apply after the observer delivery so resizing the stage cannot re-enter it.
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          room.style.minHeight = `max(12rem, ${peak + padY}px)`;
+        });
+      }
+      const sY = !masonry && tall > spaceY && tall > 0 ? spaceY / tall : 1;
       const sX = wide > spaceX && wide > 0 ? spaceX / wide : 1;
       const s = Math.min(sY, sX);
       setScale(s < 1 ? Math.max(0.36, s) : 1);
     };
     const ro = new ResizeObserver(fit);
     ro.observe(el);
-    ro.observe(room);
+    if (!masonry) ro.observe(room);
     void document.fonts?.ready.then(fit);
-    return () => ro.disconnect();
-  }, []);
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+      if (masonry) room.style.minHeight = "";
+    };
+  }, [masonry]);
   return (
     <div
       ref={box}
@@ -123,12 +142,12 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   const wallMode = layout === "wall" || flat;
   const line = flat && layout !== "wall" ? lineIn(page, "lede", world) : "";
   if (wallMode) {
-    // Reserve room before lazy loading so rows stay put as the studies mount and play.
-    const height = layout === "wall" ? (flat ? "h-108" : "h-90") : "h-70 max-[720px]:h-65";
+    const masonry = flat && layout === "wall";
+    const height = masonry ? "min-h-48 py-10 max-[359px]:px-2 sm:px-5" : layout === "wall" ? "h-90" : "h-70 max-[720px]:h-65";
     /* Flat's and Device's tiles run their demo by themselves (self-run.tsx), as the studies do; the other worlds' hold still. Under Device,
        the tile itself wears the aluminium plate (data-part="plate") to satisfy Device's material rules. */
     const content = near && (
-      <FitRoom zone={zone}>
+      <FitRoom zone={zone} masonry={masonry}>
         {flat || device ? (
           <SelfRunProvider on={!viewerOpen}>
             <PageTile page={page} />
