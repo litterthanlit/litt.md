@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowUpIcon, CheckCircleIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CodeIcon, DownloadIcon, FolderIcon, LockIcon, PauseIcon, PlayIcon, UndoIcon } from "@/components/icons";
 import { useMotionDial } from "@/motion";
 import { useViewerOpen } from "../flat-viewer";
@@ -149,7 +149,7 @@ export function ContextMeter() {
         <svg viewBox="0 0 220 145" aria-hidden="true">
           {Array.from({ length: 51 }, (_, i) => (
             <path key={i} transform={`rotate(${-108 + i * 4.32} 110 109)`} d="M110 10v17" strokeLinecap="round" strokeWidth="4.3"
-              style={{ transitionDelay: (compact ? 50-i : i) * 10 + "ms" }}
+              style={{ "--tick-delay": (compact ? 50-i : i) * 10 + "ms" } as CSSProperties}
               stroke={i >= used * 51 / 128 ? "var(--flat-study-track)" : i >= 36 ? "var(--data-amber)" : "var(--study-blue)"} />
           ))}
         </svg>

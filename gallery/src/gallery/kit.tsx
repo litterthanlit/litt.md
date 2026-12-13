@@ -655,7 +655,6 @@ export function Stage(props: StageProps) {
   const box = (body: ReactNode, padded: boolean) => (
     <div
       data-part={world === "device" ? "plate" : undefined}
-      data-flat-study={world === "flat" && view === "preview" ? pageId ?? undefined : undefined}
       className={
         (world === "device" ? DEVICE_PLATE : "rounded-surface bg-surface-1 shadow-[inset_0_0_0_1px_var(--raised-line,var(--line)),var(--highlight)] in-[[data-material=flat]]:bg-well in-[[data-material=flat]]:shadow-none") +
         " relative col-span-2 row-start-1 grid overflow-visible text-fg " +

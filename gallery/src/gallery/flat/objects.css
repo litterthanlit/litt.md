@@ -1,5 +1,7 @@
 /* Each study is one surface. Buttons take their light from the same edge. */
 .study-panel {
+  --radius-surface: var(--flat-study-radius);
+  --radius-control: 999px;
   width: 100%;
   max-width: 26rem;
   padding: 22px;
@@ -98,6 +100,8 @@
   .diff {
     margin: 18px -22px;
     code { display: block; font-size: 14px; padding: 9px 22px; background: color-mix(in oklab, currentColor 8%, transparent); }
+    code.text-danger { color: color-mix(in oklab, var(--danger) 68%, var(--fg)); }
+    code.text-success { color: color-mix(in oklab, var(--success) 68%, var(--fg)); }
   }
   small[role=status] { display: flex; gap: 6px; align-items: center; }
 }
@@ -109,7 +113,7 @@
   .study-panel.composer .study-actions select { padding-inline: 3px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .study-panel .gauge path { transition: stroke 260ms ease; }
+  .study-panel .gauge path { transition: stroke 260ms ease var(--tick-delay); }
   .study-panel .route span { transition: left 850ms var(--ease-matter); }
   .flower[data-running=true] { animation: study-turn 4s linear infinite; }
   .flower[data-running=true] rect { animation: study-breathe 1.5s ease-in-out infinite alternate; }
@@ -145,7 +149,7 @@
     display: flex; gap: 7px; height: 126px; margin: 22px 0 6px;
     label {
       position: relative; flex: 1; background: var(--surface-3);
-      display: flex; align-items: flex-end; border-radius: 99px;
+      display: flex; align-items: flex-end; border-radius: 99px; overflow: clip;
       color: var(--flat-study-note-1);
     }
     label:nth-child(2) { color: var(--flat-study-note-2); }
