@@ -1,6 +1,6 @@
 ---
 name: matter-ui
-description: Nick's design language and taste for web and product UI, motion, and interaction across eight worlds (Press, Flat, Device, Plain, Rack, Heat, Quiet, Quiet Flat). Use when designing, building, restyling, or reviewing components, pages, screenshots, or design tokens.
+description: Nick's design language and taste for web and product UI, motion, and interaction across eight worlds (Press, Flat, Device, Plain, Rack, Heat, Quiet, Matte). Use when designing, building, restyling, or reviewing components, pages, screenshots, or design tokens.
 allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/extract-styles.mjs *), Bash(node ${CLAUDE_SKILL_DIR}/scripts/check.mjs*)
 ---
 
@@ -33,8 +33,8 @@ Flat controls compress to 96% in 100ms. Selections glide in about 200ms and can 
 ## Judgment summary (R1–R14)
 
 - **R1 Precise instruments:** Zero ornament. Every state (default, hover, pressed, focus, disabled, empty, loading, error) is intentional. Native semantics and ARIA always beat clickable divs.
-- **R2 Top light:** Highlights catch top edges (`--highlight`) on raised parts and lower lips on cut trays; glow/grain/gradients never animate. Under Flat only the primary and secondary buttons catch a shallow top light; under Quiet a filled button holds light, an ink or white face lit from above with a top hairline (`.matter-lit`, `.matter-lit-quiet`). Light and dark are both first-class.
-- **R3 Depth ladder:** Four tiers — sunken (`--tray`/`--cut`/`--slot`), flat (hairline), raised (`--block`/`--key`/`--plate`), floating (glass + zero-offset glow). Worlds reinterpret depths authentically; Flat lifts a standalone card on one soft shadow and leaves nested surfaces matte; Quiet's paper is frosted glass with a 1px top rim and a large soft fall of shadow (`--quiet-lift`).
+- **R2 Top light:** Highlights catch top edges (`--highlight`) on raised parts and lower lips on cut trays; glow/grain/gradients never animate. Under Flat only the primary and secondary buttons catch a shallow top light; under Matte a filled button holds light, an ink or white face lit from above with a hairline ring (`.matter-lit`, `.matter-lit-soft`). Light and dark are both first-class.
+- **R3 Depth ladder:** Four tiers — sunken (`--tray`/`--cut`/`--slot`), flat (hairline), raised (`--block`/`--key`/`--plate`), floating (glass + zero-offset glow). Worlds reinterpret depths authentically; Flat lifts a standalone card on one soft shadow and leaves nested surfaces matte; Matte's paper is white on a grey ground, edged by a 0.5px ring of shadow.
 - **R4 Hand wins:** Instant (100ms `--ease-out`), responsive spring (200ms bounce 0), expressive spring (350ms bounce 0.12; Flat 0.28, at most one per view), exits 0.75× no bounce. Animate transform/opacity (and instant color). Reduced motion stills movement at once.
 - **R5 Words, not dots:** States are explicit words (`Healthy`/`Stalled`/`Ready`/`Failed`), sentence case, never color, dot, or position alone. A dot or a status color may sit beside its word.
 - **R6 One accent as light:** At most one accent fill per view (primary action or main switch). Elsewhere accent is only light (focus ring / links), OKLab ≥ 0.12 from data hues.
@@ -47,9 +47,9 @@ Flat controls compress to 96% in 100ms. Selections glide in about 200ms and can 
 - **R13 Mark the answer once:** At most one tinted row per part, the answer, marked `data-answer` (`--surface-3` in Flat and Press, `--select` in Device, inverted ink in Plain), never behind an error. To group a result, one borderless well per part; hairlines only in worlds that already draw them; never nested bordered boxes.
 - **R14 Calm at rest, alive in the hand:** Hand motion is springs, FLIP reorders (transform only), `0fr → 1fr` disclosure morphs (never inside a dragged or held element), blur only on content swaps, and cascades within ~180ms in total. Time motion (a countdown sweep, rolling digits) runs only while data is live and stops when it stops. Plain and reduced motion snap to 0ms. One spark per flagship part, made from its world's material.
 
-## Quiet Flat (`calm`) and shadcn projects
+## Matte (`matte`) and shadcn projects
 
-Quiet Flat is the default world: ink for the primary, blue only for focus and links, white paper on a pale ground held by a 0.5px ring (1px on a low-resolution screen) rather than borders. `--calm-accent` is the ink until `data-accent="blue"` or `"pink"` swaps it, and only the primary key follows. In a shadcn project its block reads `--background`, `--foreground`, `--card`, `--muted-foreground`, `--border`, `--primary`, `--primary-foreground`, `--ring` and `--radius` first and falls back to its own values, so the host's variables win with no extra mapping, and nothing outside the calm block reads them.
+Matte is the default world: ink for the primary, blue only for focus and links, white paper on a pale ground held by a 0.5px ring (1px on a low-resolution screen) rather than borders. `--matte-accent` is the ink until `data-accent="blue"` or `"pink"` swaps it, and only the primary key follows. In a shadcn project its block reads `--background`, `--foreground`, `--card`, `--muted-foreground`, `--border`, `--primary`, `--primary-foreground`, `--ring` and `--radius` first and falls back to its own values, so the host's variables win with no extra mapping, and nothing outside the calm block reads them.
 
 ## Never, unless Nick asks
 

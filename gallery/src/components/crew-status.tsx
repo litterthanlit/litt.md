@@ -183,4 +183,4 @@ export const CREW_BUTTON =
 export const CREW_PRIMARY = CREW_BUTTON + " matter-lit h-9 px-4 bg-accent text-accent-fg hover:bg-accent-hover";
 
 /** A quiet action: the grey block. */
-export const CREW_QUIET = CREW_BUTTON + " matter-lit-quiet h-9 px-4 bg-block text-fg hover:bg-(--block-hover)";
+export const CREW_QUIET = CREW_BUTTON + " matter-lit-soft h-9 px-4 bg-block text-fg hover:bg-(--block-hover)";

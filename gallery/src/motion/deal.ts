@@ -79,14 +79,14 @@ export type DealMotion = {
 };
 
 /** Matter UI's materials, each with its own motion language. */
-export type Material = "press" | "flat" | "device" | "plain" | "rack" | "heat" | "quiet" | "calm";
+export type Material = "press" | "flat" | "device" | "plain" | "rack" | "heat" | "matte";
 
-/** Flat and Quiet share Flat's motion language: deal from the touch, grow from the opener, land on the expressive spring. */
-export const flatLike = (m: Material): boolean => m === "flat" || m === "quiet" || m === "calm";
+/** Flat and Matte share Flat's motion language: deal from the touch, grow from the opener, land on the expressive spring. */
+export const flatLike = (m: Material): boolean => m === "flat" || m === "matte";
 
 const readMaterial = (): Material => {
   const m = typeof document === "undefined" ? null : document.documentElement.dataset.material;
-  return m === "flat" || m === "device" || m === "plain" || m === "rack" || m === "heat" || m === "quiet" || m === "calm" ? m : "press";
+  return m === "flat" || m === "device" || m === "plain" || m === "rack" || m === "heat" || m === "matte" ? m : "press";
 };
 const watchMaterial = (change: () => void) => {
   const mo = new MutationObserver(change);
@@ -141,9 +141,9 @@ export function useFinish(): Finish {
  * A world without a body of its own falls back to Press, so a part gains bodies one at a time (Plain has none yet: it
  * draws Press's bodies in its own tokens, proposals/plain.md).
  */
-export function byWorld<T>(material: Material, bodies: { press: T; flat?: T; device?: T; plain?: T; rack?: T; heat?: T; quiet?: T; calm?: T }): T {
-  /* Quiet inherits Flat's bodies: most of what differs is tokens (frosted glass, heavy figures), and a part that needs more has a body of its own. */
-  return bodies[material] ?? (material === "quiet" || material === "calm" ? bodies.flat : undefined) ?? bodies.press;
+export function byWorld<T>(material: Material, bodies: { press: T; flat?: T; device?: T; plain?: T; rack?: T; heat?: T; matte?: T }): T {
+  /* Matte inherits Flat's bodies: most of what differs is tokens, and a part that needs more has a body of its own. */
+  return bodies[material] ?? (material === "matte" ? bodies.flat : undefined) ?? bodies.press;
 }
 
 /**
@@ -437,13 +437,13 @@ export function useOverlayMotion(): OverlayMotion {
 }
 
 /**
- * Quiet Flat's overlay motion (the reference sheet's: "menus open in 180, panels move in 300"): one ease,
- * cubic-bezier(.23, 1, .32, 1), no spring and no bounce. A menu, a popover or a tooltip scales from CALM_GROW and fades in 180ms
+ * Matte's overlay motion (the reference sheet's: "menus open in 180, panels move in 300"): one ease,
+ * cubic-bezier(.23, 1, .32, 1), no spring and no bounce. A menu, a popover or a tooltip scales from MATTE_GROW and fades in 180ms
  * from the side of its trigger; a dialog or a command menu takes 300ms from its opener. Exits take 0.75 of that. Reduced
  * motion shows every state at once. The durations are the calm menu and panel tokens in tokens.css (180 and 300).
  */
-export const CALM_EASE = [0.23, 1, 0.32, 1] as const;
-export const CALM_GROW = 0.97;
+export const MATTE_EASE = [0.23, 1, 0.32, 1] as const;
+export const MATTE_GROW = 0.97;
 export type CalmMotion = {
   grow: number;
   reduced: boolean;
@@ -456,10 +456,10 @@ export type CalmMotion = {
   /** The scrim: it fades with the panel. */
   scrim: Transition;
 };
-export function useCalmMotion(): CalmMotion {
+export function useMatteMotion(): CalmMotion {
   const { reduced } = useMotionDial();
-  const tween = (ms: number): Transition => (reduced ? { duration: 0 } : { type: "tween", duration: ms / 1000, ease: [...CALM_EASE] });
-  return { grow: CALM_GROW, reduced, menuIn: tween(180), menuOut: tween(135), panelIn: tween(300), panelOut: tween(225), scrim: tween(300) };
+  const tween = (ms: number): Transition => (reduced ? { duration: 0 } : { type: "tween", duration: ms / 1000, ease: [...MATTE_EASE] });
+  return { grow: MATTE_GROW, reduced, menuIn: tween(180), menuOut: tween(135), panelIn: tween(300), panelOut: tween(225), scrim: tween(300) };
 }
 
 /* The last press on something that opens things: where it was and when. */
@@ -510,7 +510,7 @@ export function originOn(panel: Element, opener: Box, scale = 1) {
 /**
  * For an overlay that grows out of the press that opened it (a Dialog, the Command menu, a Lightbox): whether it does,
  * and a ref for the panel that puts its transform-origin on the opener before the first frame, while the panel is drawn
- * at GROW (or at `scale`, for a body that grows from another scale, as Quiet Flat's does). Read on the render where
+ * at GROW (or at `scale`, for a body that grows from another scale, as Matte's does). Read on the render where
  * `open` turns true; `enabled` false (a sheet) never grows.
  */
 export function useGrowFrom<T extends HTMLElement>(open: boolean, enabled = true, scale = GROW): { grows: boolean; ref: (el: T | null) => void } {

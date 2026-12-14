@@ -62,7 +62,7 @@ export const LIMITS = {
 } as const;
 
 /**
- * The expressive bounce cap, per world (R4, check.mjs's BOUNCE_CAP). Flat bounces more (plans/023, Nick 2026-11-16:
+ * The expressive bounce cap, per world (R4, check.mjs's BOUNCE_CAP). Flat and Matte bounce more (plans/023, Nick 2026-11-16:
  * "0.28 at 350ms, no bounce on small moves looks good"); every other world keeps 0.12. Responsive is exactly 0 in all.
  */
 export const EXPRESSIVE_BOUNCE: Record<Material, number> = {
@@ -72,10 +72,8 @@ export const EXPRESSIVE_BOUNCE: Record<Material, number> = {
   plain: LIMITS.bounce,
   rack: LIMITS.bounce,
   heat: LIMITS.bounce,
-  /* Quiet keeps Flat's calm and its one arrival spring. */
-  quiet: 0.28,
-  /* Quiet Flat lands without a bounce of its own: tokens.css restates the root spring, so it keeps the default cap. */
-  calm: LIMITS.bounce,
+  /* Matte shares Flat's motion, so it shares Flat's cap. */
+  matte: 0.28,
 };
 
 /** The expressive bounce cap for a world (Press's when none is given). */

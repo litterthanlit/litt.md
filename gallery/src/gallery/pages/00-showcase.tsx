@@ -48,16 +48,16 @@ const QUICK_LINK =
   "matter-target relative inline-flex h-control-sm items-center gap-1.5 rounded-control bg-surface-1 px-3 text-small font-title text-fg outline-1 -outline-offset-1 outline-line select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-pill in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:outline-0 pointer-coarse:h-control-md";
+  "in-[[data-material=flat],[data-material=matte]]:rounded-pill in-[[data-material=flat],[data-material=matte]]:outline-0 pointer-coarse:h-control-md";
 
 const SUB_PILL_BASE =
   "matter-target relative inline-flex h-control-sm cursor-pointer items-center rounded-control px-3 text-small font-title select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-pill pointer-coarse:h-control-md ";
+  "in-[[data-material=flat],[data-material=matte]]:rounded-pill pointer-coarse:h-control-md ";
 const SUB_PILL_IDLE =
   "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg";
 const SUB_PILL_ACTIVE =
-  "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none forced-colors:border";
+  "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=matte]]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:shadow-none forced-colors:border";
 
 export default function ShowcasePage() {
   const dark = useDark();
@@ -138,7 +138,7 @@ export default function ShowcasePage() {
           <p className="text-small text-fg-muted">{activeWorld.note}</p>
         </div>
 
-        {/* Every world's wall carries its own material, Depth's too: the page around it is the gallery's (Quiet Flat). */}
+        {/* Every world's wall carries its own material, Depth's too: the page around it is the gallery's (Matte). */}
         <div
           {...lookAttributes({ accent: "world", material: selectedWorld }, dark)}
           className={"rounded-surface bg-canvas p-4 font-sans text-fg outline-1 -outline-offset-1 outline-line sm:p-6" + resetRadii}

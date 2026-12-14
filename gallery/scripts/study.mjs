@@ -40,12 +40,12 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 /* Every world, in the order look.ts's MATERIALS lists them. */
-const WORLDS = ["press", "flat", "device", "plain", "rack", "heat", "quiet", "calm"];
+const WORLDS = ["press", "flat", "device", "plain", "rack", "heat", "matte"];
 const WORLDS_DIR = path.join(here, "..", "src", "worlds");
 /** The body a part draws under a world: its own where the file exists, else Press's (byWorld). A frame may also show
     its own world's body when it comes from a part inside (a Dialog's Buttons). */
-/* As byWorld (src/motion/deal.ts): Quiet and Quiet Flat fall back to Depth's body, every other world to Press's. */
-const FALLBACK = { quiet: "flat", calm: "flat" };
+/* As byWorld (src/motion/deal.ts): Quiet and Matte fall back to Depth's body, every other world to Press's. */
+const FALLBACK = { matte: "flat" };
 const has = (world, part) => fs.existsSync(path.join(WORLDS_DIR, world, `${part}.tsx`));
 const bodyFor = (part, world) => (world === "press" || has(world, part) ? world : FALLBACK[world] && has(FALLBACK[world], part) ? FALLBACK[world] : "press");
 const args = process.argv.slice(2);

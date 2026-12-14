@@ -57,7 +57,7 @@ const FILL: Record<AvatarHue, string> = {
   sky: "bg-data-sky-tint text-data-sky-text",
   bubblegum: "bg-data-bubblegum-tint text-data-bubblegum-text",
   sun: "bg-data-sun-tint text-data-sun-text",
-  neutral: "bg-surface-2 text-fg-muted in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-block",
+  neutral: "bg-surface-2 text-fg-muted in-[[data-material=flat],[data-material=matte]]:bg-block",
 };
 
 /* The edge sits on its own layer above the fill and any photo, so the ring a group draws on the
@@ -471,7 +471,7 @@ export function Avatar({ name, src, size = "md", hue, look = "initials", decorat
           {initialsOf(name)}
         </span>
       )}
-      <span aria-hidden="true" className={`pointer-events-none absolute inset-0 rounded-pill in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none ${photo ? PHOTO_EDGE : EDGE[tone]}`} />
+      <span aria-hidden="true" className={`pointer-events-none absolute inset-0 rounded-pill in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : EDGE[tone]}`} />
     </span>
   );
 }
@@ -513,7 +513,7 @@ export function AvatarGroup({ label, children, size = "md", max = 4, total, ring
             <span
               role="img"
               aria-label={`${more} more`}
-              className={`inline-grid select-none place-items-center rounded-pill bg-surface-2 px-1 text-caption tabular-nums font-normal text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none ${BOX_MIN[size]}`}
+              className={`inline-grid select-none place-items-center rounded-pill bg-surface-2 px-1 text-caption tabular-nums font-normal text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:shadow-none ${BOX_MIN[size]}`}
             >
               <span className={`matter-trim ${UNCOVER}`}>+{more}</span>
             </span>

@@ -1,6 +1,6 @@
 /**
- * Dialog, Quiet Flat's body: white paper at the 22px card corner, held by a 0.5px ring, a glow along its top edge and a
- * soft ambient shadow (--calm-modal-shadow), never a border. A dim scrim sits behind it and softens what is under it.
+ * Dialog, Matte's body: white paper at the 22px card corner, held by a 0.5px ring, a glow along its top edge and a
+ * soft ambient shadow (--matte-modal-shadow), never a border. A dim scrim sits behind it and softens what is under it.
  *
  * - The title is the reading step in the title weight (450), the description and body are 380 in the ink's quieter
  *   greys. The footer is right-aligned, 12px apart: the ink key last (the primary), the white key before it. A destructive
@@ -14,27 +14,27 @@
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { motion } from "motion/react";
 import { useTravel } from "@/motion";
-import { useCalmMotion } from "@/motion/deal";
+import { useMatteMotion } from "@/motion/deal";
 import { Button } from "@/components/button";
 import { XIcon } from "@/components/icons";
 import type { DialogPanelBodyProps, DialogSlotsProps } from "@/components/dialog";
 
-/** A 28% dim with a 3px softening of the page under it, in both themes (--calm-backdrop). */
-export const CALM_SCRIM = "absolute inset-0 bg-(--calm-backdrop) [-webkit-backdrop-filter:blur(3px)] [backdrop-filter:blur(3px)]";
+/** A 28% dim with a 3px softening of the page under it, in both themes (--matte-backdrop). */
+export const MATTE_SCRIM = "absolute inset-0 bg-(--matte-backdrop) [-webkit-backdrop-filter:blur(3px)] [backdrop-filter:blur(3px)]";
 
 /** The centered panel and the right-hand sheet. */
-export function DialogCalmPanel({ sheet, grows: _grows, switches: _switches, className, play: _play, children, style, ...rest }: DialogPanelBodyProps) {
-  const calm = useCalmMotion();
+export function DialogMattePanel({ sheet, grows: _grows, switches: _switches, className, play: _play, children, style, ...rest }: DialogPanelBodyProps) {
+  const calm = useMatteMotion();
   const travel = useTravel();
   return (
     <motion.div
       {...rest}
-      data-body="calm"
+      data-body="matte"
       data-depth-part="dialog"
       data-depth-sheet={sheet ? "right" : undefined}
       data-decision-panel={sheet ? undefined : ""}
       className={
-        "relative grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] bg-surface-1 text-fg shadow-(--calm-modal-shadow) forced-colors:border " +
+        "relative grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] bg-surface-1 text-fg shadow-(--matte-modal-shadow) forced-colors:border " +
         (sheet
           ? "h-full w-100 max-w-[calc(100%-2rem)] rounded-l-surface rounded-r-none "
           : "max-h-full w-full max-w-100 rounded-surface ") +
@@ -51,7 +51,7 @@ export function DialogCalmPanel({ sheet, grows: _grows, switches: _switches, cla
 }
 
 /** Title, description, body, footer and close, each in its grid area of the panel (or of the phone sheet, which is shared). */
-export function DialogCalmSlots({ title, description, footer, sheet, compact, hideClose, hasBody, children }: DialogSlotsProps) {
+export function DialogMatteSlots({ title, description, footer, sheet, compact, hideClose, hasBody, children }: DialogSlotsProps) {
   return (
     <>
       <div className="grid content-start gap-1 pt-6 pr-4 pl-6" style={{ gridArea: "head" }}>
@@ -66,7 +66,7 @@ export function DialogCalmSlots({ title, description, footer, sheet, compact, hi
       {hasBody && (
         <div
           data-dialog-body
-          className={"min-h-0 overflow-y-auto px-6 pt-4 pb-6 text-body font-normal text-(--calm-text) " + (compact ? "overscroll-contain" : "")}
+          className={"min-h-0 overflow-y-auto px-6 pt-4 pb-6 text-body font-normal text-(--matte-text) " + (compact ? "overscroll-contain" : "")}
           style={{ gridArea: "body" }}
         >
           {children}

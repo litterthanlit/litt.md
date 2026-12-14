@@ -1,6 +1,6 @@
 # <img src="gallery/public/matter-ui-mark.svg" width="32" height="32" alt=""> Matter UI
 
-**Technical precision, lit from above.** A design language and shadcn component registry for React and Tailwind CSS v4 across eight worlds: **Press**, **Flat**, **Device**, **Plain**, **Rack**, **Heat**, **Quiet**, and **Quiet Flat** (the default).
+**Technical precision, lit from above.** A design language and shadcn component registry for React and Tailwind CSS v4 across eight worlds: **Press**, **Flat**, **Device**, **Plain**, **Rack**, **Heat**, **Quiet**, and **Matte** (the default).
 
 - **Live gallery:** https://matterui.dev
 - **Registry index:** https://matterui.dev/r/registry.json

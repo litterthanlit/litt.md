@@ -143,7 +143,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   const zone = onOpen ? "" : undefined;
   const world = useContext(WorldContext);
   const device = world === "device";
-  /* Quiet draws its tiles the way Depth draws its showcase ones (it is Flat-like). */
+  /* Matte draws its tiles the way Depth draws its showcase ones (it is Flat-like). */
   const flat = flatLike(world);
   const catalog = flat && layout === "catalog";
   const showcase = flat && !catalog;

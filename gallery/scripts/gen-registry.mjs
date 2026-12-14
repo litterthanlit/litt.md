@@ -327,7 +327,7 @@ const declaredByTokens = new Set();
   for (const d of theme.nodes) if (d.k === "decl") for (const m of d.value.matchAll(/var\(\s*(--[\w-]+)/g)) tokenVars.add(m[1]);
 })();
 for (const v of [...tokenVars]) if (v.startsWith("--matter-")) tokenVars.delete(v);
-/** The shadcn variables Quiet Flat's block falls back from (var(--background, <calm value>)): a host's own, so never renamed to --matter-*. */
+/** The shadcn variables Matte's block falls back from (var(--background, <calm value>)): a host's own, so never renamed to --matter-*. */
 const SHADCN_BRIDGE = ["--background", "--foreground", "--card", "--muted-foreground", "--border", "--primary", "--primary-foreground", "--ring", "--radius"];
 for (const v of SHADCN_BRIDGE) tokenVars.delete(v);
 const tokenVarList = [...tokenVars].sort((a, b) => b.length - a.length);
@@ -591,7 +591,7 @@ const stems = Object.keys(docs).sort();
 const blockNames = fs.existsSync(blocksDir) ? fs.readdirSync(blocksDir).filter((f) => f.endsWith(".tsx")).map((f) => f.slice(0, -4)).sort() : [];
 
 /** The worlds that can have a body of their own (Press's lives in the contract), and a body's path under src/. */
-const BODY_WORLDS = ["flat", "device", "plain", "rack", "heat", "quiet", "calm"];
+const BODY_WORLDS = ["flat", "device", "plain", "rack", "heat", "matte"];
 const BODY_FILE = new RegExp(`^worlds\\/(${BODY_WORLDS.join("|")})\\/([\\w-]+)\\.tsx$`);
 const worldsDir = path.join(srcDir, "worlds");
 
@@ -2181,7 +2181,7 @@ function oneWorld(file, text, world) {
       else refuse(p, `"${p.getText(sf).slice(0, 40)}" is not a world's entry`);
     }
     if (!entries.has("press")) refuse(map, "the map has no press entry to fall back on");
-    edits.push([map.getStart(sf), map.getEnd(), `{ press: ${entries.get(world) ?? (world === "quiet" || world === "calm" ? entries.get("flat") : null) ?? entries.get("press")} }`]);
+    edits.push([map.getStart(sf), map.getEnd(), `{ press: ${entries.get(world) ?? (world === "matte" ? entries.get("flat") : null) ?? entries.get("press")} }`]);
   }
   if (!edits.length) return text;
   return dropUnused(file, text, applyEdits(text, edits));
@@ -2315,7 +2315,7 @@ function buildWorlds(worlds, { targets, transformed, itemFiles }) {
       }
       for (const f of files) {
         const body = BODY_FILE.exec(norm(path.relative(srcDir, f)));
-        if (body && body[1] !== w.id && !((w.id === "quiet" || w.id === "calm") && body[1] === "flat")) fail(`${w.id}-${stem}: ships ${rel(f)}, ${body[1]}'s body`);
+        if (body && body[1] !== w.id && !(w.id === "matte" && body[1] === "flat")) fail(`${w.id}-${stem}: ships ${rel(f)}, ${body[1]}'s body`);
       }
       const item = fileItem({
         name: `${w.id}-${stem}`,

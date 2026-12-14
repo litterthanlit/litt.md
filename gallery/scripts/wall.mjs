@@ -126,7 +126,7 @@ function inspect(heading) {
 const browser = await chromium.launch();
 const problems = [];
 let count = 0;
-const ATTRIBUTE = { press: undefined, flat: "flat", device: "device", plain: "plain", rack: "rack", heat: "heat", quiet: "quiet", calm: "calm" };
+const ATTRIBUTE = { press: undefined, flat: "flat", device: "device", plain: "plain", rack: "rack", heat: "heat", matte: "matte" };
 const SIZES = [[1440, 900, "desktop"], [390, 844, "phone"]];
 /* Every world's gallery view (/<world>/components), dealt round-robin across --shard. */
 const ALL = Object.keys(ATTRIBUTE).flatMap((world) => SIZES.flatMap(([width, height, label]) => ["light", "dark"].map((theme) => ({ world, width, height, label, theme }))));

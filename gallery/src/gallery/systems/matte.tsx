@@ -1,7 +1,8 @@
 /**
- * Quiet's scenes (scene.ts): money on glass. A limit order, the buying power behind it and the activity after it, each a
- * card of frosted glass on the painted ground. The figure is big and heavy, rows run full-bleed between hairlines with
- * a quiet icon beside the label, a gain is green and a loss is ink, and the one thing to do is a lit ink button.
+ * Matte's scenes (scene.ts): money on paper. A limit order, the buying power behind it and the activity after it,
+ * each a white card on the pale ground, held by a 0.5px ring and no border. The figure is big and light (300), rows run
+ * full-bleed between hairlines with a quiet icon beside the label, a gain is green and a loss is ink, and the one thing
+ * to do is a lit ink key.
  */
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
@@ -11,7 +12,7 @@ import { Steps } from "@/components/steps";
 import { Switch } from "@/components/switch";
 import type { Scene, SystemScenes } from "./scene";
 
-/* The card: glass over the ground, 28px, with its rows running to the edges. */
+/* The card: white paper on the ground, 22px, with its rows running to the edges. */
 const Card = ({ label, children }: { label: string; children: ReactNode }) => (
   <section aria-label={label} className="matter-paper grid w-full max-w-sm min-w-0 grid-cols-[minmax(0,1fr)] rounded-surface text-fg">
     {children}
@@ -20,7 +21,7 @@ const Card = ({ label, children }: { label: string; children: ReactNode }) => (
 
 /* A status pill: the accent at 18% as the fill, a dot and the word in the accent's text step (R5). */
 const Status = ({ children }: { children: string }) => (
-  <span className="inline-flex items-center gap-1.5 rounded-control bg-[color-mix(in_oklab,var(--accent)_18%,transparent)] px-2.5 py-1 text-small font-title text-accent-text">
+  <span className="inline-flex items-center gap-1.5 rounded-control bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] px-2.5 py-1 text-small font-title text-fg">
     <span aria-hidden="true" className="size-1.5 rounded-pill bg-accent" />
     {children}
   </span>
@@ -142,9 +143,9 @@ function Activity() {
 }
 
 const scenes: Scene[] = [
-  { id: "limit-order", title: "A limit order", line: "A heavy figure over hairline rows: each label has a quiet icon on the left and its value in ink on the right, the status is a word in a pale pill, and the one action is a lit ink button.", Render: LimitOrder },
-  { id: "buying-power", title: "Buying power", line: "What is left to spend, in a figure that stays tabular, with a gain in green and the ink for everything else; a range and a switch carry the one sky blue.", Render: BuyingPower },
-  { id: "activity", title: "Activity", line: "A transfer's steps as a green line that stops at the blue ring, then the money that moved: a gain is green, a loss is only ink.", Render: Activity },
+  { id: "limit-order", title: "A limit order", line: "A heavy figure over hairline rows: each label has a quiet icon on the left and its value in ink on the right, the status is a word in a pale chip, and the one action is a lit ink key.", Render: LimitOrder },
+  { id: "buying-power", title: "Buying power", line: "What is left to spend, in a figure that stays tabular, with a gain in green and the ink for everything else; a range and a switch carry the ink.", Render: BuyingPower },
+  { id: "activity", title: "Activity", line: "A transfer's steps as a line that stops at the ring, then the money that moved: a gain is green, a loss is only ink.", Render: Activity },
 ];
 
-export const quiet: SystemScenes = { scenes, cover: "limit-order" };
+export const matte: SystemScenes = { scenes, cover: "limit-order" };

@@ -39,7 +39,7 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type Ref, type TextareaHTMLAttributes } from "react";
 import { byWorld, useMaterial } from "@/motion";
 import { FieldDeviceBody, InputDeviceBody, TextareaDeviceBody } from "@/worlds/device/input";
-import { FieldCalmBody, InputCalmBody, TextareaCalmBody } from "@/worlds/calm/input";
+import { FieldMatteBody, InputMatteBody, TextareaMatteBody } from "@/worlds/matte/input";
 import { FieldFlatBody, InputFlatBody, TextareaFlatBody } from "@/worlds/flat/input";
 import { FieldPlainBody, InputPlainBody, TextareaPlainBody } from "@/worlds/plain/input";
 import { FieldRackBody, InputRackBody, TextareaRackBody } from "@/worlds/rack/input";
@@ -131,7 +131,7 @@ function PressInput({ size, invalid, mono, className, control }: InputBodyProps)
  * an aria-label, because a placeholder is not a label. Every other input attribute goes through.
  */
 export function Input({ size = "md", invalid = false, mono = false, className = "", ...rest }: InputProps) {
-  const Body = byWorld(useMaterial(), { press: PressInput, flat: InputFlatBody, device: InputDeviceBody, plain: InputPlainBody, rack: InputRackBody, heat: InputHeatBody, calm: InputCalmBody });
+  const Body = byWorld(useMaterial(), { press: PressInput, flat: InputFlatBody, device: InputDeviceBody, plain: InputPlainBody, rack: InputRackBody, heat: InputHeatBody, matte: InputMatteBody });
   return <Body size={size} invalid={invalid} mono={mono} className={className} control={rest} />;
 }
 
@@ -162,7 +162,7 @@ function PressField({ id, noteId, label, note, error, disabled, children }: Fiel
 }
 
 function Field(props: FieldBodyProps) {
-  const Body = byWorld(useMaterial(), { press: PressField, flat: FieldFlatBody, device: FieldDeviceBody, plain: FieldPlainBody, rack: FieldRackBody, calm: FieldCalmBody });
+  const Body = byWorld(useMaterial(), { press: PressField, flat: FieldFlatBody, device: FieldDeviceBody, plain: FieldPlainBody, rack: FieldRackBody, matte: FieldMatteBody });
   return <Body {...props} />;
 }
 
@@ -255,6 +255,6 @@ function PressTextarea({ size, invalid, mono, className, control }: TextareaBody
 }
 
 function TextareaControl(props: TextareaBodyProps) {
-  const Body = byWorld(useMaterial(), { press: PressTextarea, flat: TextareaFlatBody, device: TextareaDeviceBody, plain: TextareaPlainBody, rack: TextareaRackBody, heat: TextareaHeatBody, calm: TextareaCalmBody });
+  const Body = byWorld(useMaterial(), { press: PressTextarea, flat: TextareaFlatBody, device: TextareaDeviceBody, plain: TextareaPlainBody, rack: TextareaRackBody, heat: TextareaHeatBody, matte: TextareaMatteBody });
   return <Body {...props} />;
 }

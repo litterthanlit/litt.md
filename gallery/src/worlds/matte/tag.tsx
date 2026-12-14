@@ -1,5 +1,5 @@
 /**
- * Tag, Quiet Flat's body: a status is a grey chip with a 6px dot in the status's colour and the word in the ink (R5: the
+ * Tag, Matte's body: a status is a grey chip with a 6px dot in the status's colour and the word in the ink (R5: the
  * word says it, the dot only sits beside it); a plain label is the same chip without a dot. A category takes its hue as a
  * 22% tint with the hue's text step, 28px tall at a 10px corner (a chip, never a pill). Forced colors drops fills, so a
  * chip keeps a border and the dot takes the text color.
@@ -23,8 +23,8 @@ const HUE: Record<TagHue, string> = {
   sun: "bg-data-sun-tint text-data-sun-text",
 };
 
-/** Quiet Flat: a chip with a dot and the word for a status, a chip for a label, a tint for a category. */
-export function TagCalmBody({ status, hue, raised, label, rest, className }: TagBodyProps) {
+/** Matte: a chip with a dot and the word for a status, a chip for a label, a tint for a category. */
+export function TagMatteBody({ status, hue, raised, label, rest, className }: TagBodyProps) {
   const shape = hue
     ? "px-3 font-normal " + HUE[hue]
     : status
@@ -32,7 +32,7 @@ export function TagCalmBody({ status, hue, raised, label, rest, className }: Tag
       : "px-3 font-normal " + (raised ? "bg-surface-1 text-fg" : "bg-surface-3 text-fg-muted");
   return (
     <span
-      data-body="calm"
+      data-body="matte"
       className={"inline-flex h-7 max-w-full shrink-0 items-center whitespace-nowrap rounded-[calc(var(--radius-control)-4px)] text-small forced-colors:border " + shape + " " + className}
       {...rest}
     >

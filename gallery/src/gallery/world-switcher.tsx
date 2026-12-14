@@ -1,6 +1,6 @@
 /**
  * WorldSwitcher & SpaceTopNav: visual popover panel to navigate across all eight worlds (Press, Flat, Device, Plain,
- * Rack, Heat, Quiet) using purpose-built miniature UI specimens rendered in each world's real tokens and typeface, plus the
+ * Rack, Heat, Matte) using purpose-built miniature UI specimens rendered in each world's real tokens and typeface, plus the
  * active world's sub-pages (Overview, Components, About, Sound), full-bleed spaces, and gallery views.
  *
  * - Ultra-minimal top bar (Q3-C): the header keeps only Home / [World ▾] on the left and theme (plus Device mute) on
@@ -163,27 +163,16 @@ function WorldSpecimenThumb({ world, dark }: { world: MaterialInfo; dark: boolea
     );
   }
 
-  /* Quiet Flat: ink on white paper over the light ground, a 0.5px ring and a lit ink key (the world's own tokens, nothing written). */
-  if (world.id === "calm") {
+  /* Matte: ink on white paper over the light ground, a 0.5px ring and a lit ink key (the world's own tokens, nothing written). */
+  if (world.id === "matte") {
     return (
       <div {...scope} aria-hidden="true" className="relative h-24 w-full overflow-hidden rounded-surface bg-canvas p-3 font-sans text-fg">
         <div className="matter-paper grid gap-2 rounded-surface px-3 py-2.5">
           <span className="text-caption font-normal text-fg-muted">Balance</span>
           <div className="flex items-end justify-between gap-2">
             <span className="text-h2 font-label text-fg tabular-nums leading-none">$350</span>
-            <span className="matter-lit grid h-6 place-items-center rounded-control px-2.5 text-caption font-label text-[color:var(--calm-on-accent)]">Pay</span>
+            <span className="matter-lit grid h-6 place-items-center rounded-control px-2.5 text-caption font-label text-[color:var(--matte-on-accent)]">Pay</span>
           </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (world.id === "quiet") {
-    return (
-      <div {...scope} aria-hidden="true" className="quiet-ground relative h-24 w-full overflow-hidden rounded-surface font-sans text-fg [--radius-surface:20px] [&::after]:absolute [&::before]:absolute">
-        <div className="matter-paper absolute inset-x-3 top-3 grid gap-0.5 rounded-surface px-3 py-2">
-          <span className="text-caption font-normal text-fg-muted">Buying power</span>
-          <span className="text-h2 font-label tracking-tight text-fg tabular-nums leading-none">$350.00</span>
         </div>
       </div>
     );
@@ -219,19 +208,19 @@ const CARD_BASE =
   "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ";
 const CARD_IDLE = "hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]";
 const CARD_CURRENT =
-  "bg-surface-2 outline-1 -outline-offset-1 outline-line-strong in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:outline-0 forced-colors:border";
+  "bg-surface-2 outline-1 -outline-offset-1 outline-line-strong in-[[data-material=flat],[data-material=matte]]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:outline-0 forced-colors:border";
 
 const WORLD_PAGE_BASE =
   "matter-target relative inline-flex h-control-sm items-center rounded-control px-2.5 text-caption font-title select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md ";
 const WORLD_PAGE_IDLE = "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg";
-const WORLD_PAGE_CURRENT = "bg-surface-2 text-fg in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 forced-colors:border";
+const WORLD_PAGE_CURRENT = "bg-surface-2 text-fg in-[[data-material=flat],[data-material=matte]]:bg-surface-3 forced-colors:border";
 
 const SPACE_ROW_BASE =
   "matter-target relative flex min-h-9 min-w-0 items-center gap-2 rounded-control px-2.5 text-small select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11 ";
 const SPACE_ROW_IDLE = "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg";
-const SPACE_ROW_CURRENT = "bg-surface-2 font-title text-fg in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 forced-colors:border";
+const SPACE_ROW_CURRENT = "bg-surface-2 font-title text-fg in-[[data-material=flat],[data-material=matte]]:bg-surface-3 forced-colors:border";
 
 const FOOT_LINK =
   "matter-target relative inline-flex h-control-sm items-center rounded-control px-2 text-caption font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
@@ -293,7 +282,7 @@ function SwitcherBody({
       </div>
 
       {currentWorld && (
-        <div className="flex flex-wrap items-center gap-1 border-t border-line pt-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0">
+        <div className="flex flex-wrap items-center gap-1 border-t border-line pt-3 in-[[data-material=flat],[data-material=matte]]:border-t-0">
           <span className="px-2 text-caption text-fg-subtle">{currentWorld.name}</span>
           {worldPages.map((p) => (
             <a
@@ -309,7 +298,7 @@ function SwitcherBody({
         </div>
       )}
 
-      <div className="grid gap-1.5 border-t border-line pt-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0">
+      <div className="grid gap-1.5 border-t border-line pt-3 in-[[data-material=flat],[data-material=matte]]:border-t-0">
         <p className="px-2.5 text-caption text-fg-subtle">Spaces</p>
         <ul aria-label="Spaces" className="grid gap-1 sm:grid-cols-2">
           {SPACES.map((space) => {
@@ -333,7 +322,7 @@ function SwitcherBody({
         </ul>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1 border-t border-line pt-2.5 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0">
+      <div className="flex flex-wrap items-center gap-1 border-t border-line pt-2.5 in-[[data-material=flat],[data-material=matte]]:border-t-0">
         <a href={routeHref("showcase")} onClick={onPick} className={FOOT_LINK}>
           Showcase
         </a>
@@ -353,8 +342,8 @@ function SwitcherBody({
 
 const FLOATING = ".matter-glass, [data-popover-surface]";
 const FLAT_PANEL =
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-blur:0px]";
+  "in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=matte]]:[--glass-blur:0px]";
 
 const NUDGE: Record<"top" | "right" | "bottom" | "left", { x?: number; y?: number }> = {
   bottom: { y: -1 },

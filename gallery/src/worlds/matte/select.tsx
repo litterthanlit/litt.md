@@ -1,6 +1,6 @@
 /**
- * Select, Quiet Flat's body. The trigger is the input's grey well (40px, 14px corner, a 0.5px ring, no border); open or
- * focused it turns to paper under the 2px blue ring, and the chevron is a filled grey icon (--calm-icon). The list is a
+ * Select, Matte's body. The trigger is the input's grey well (40px, 14px corner, a 0.5px ring, no border); open or
+ * focused it turns to paper under the 2px blue ring, and the chevron is a filled grey icon (--matte-icon). The list is a
  * paper popover at an 18px corner held by the pop shadow (a 0.5px ring and an inset top glow), rows 42px high at a 12px
  * corner (concentric with the 6px pad), the picked row in ink with an ink check. Keyboard, positioning and the gliding
  * highlight are the contract's (select.tsx).
@@ -12,15 +12,15 @@ import type { SelectListBodyProps, SelectRowBodyProps, SelectSize, SelectTrigger
 
 const field =
   "group/trigger flex w-full min-w-0 cursor-pointer items-center gap-control rounded-control bg-surface-2 text-left font-normal text-fg " +
-  "shadow-[inset_0_0_0_var(--calm-ring-w)_var(--calm-ring)] " +
+  "shadow-[inset_0_0_0_var(--matte-ring-w)_var(--matte-ring)] " +
   "data-placeholder:text-fg-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) " +
   "[-webkit-tap-highlight-color:transparent] " +
   "transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-matter " +
   "data-[state=open]:bg-surface-1 " +
-  "data-[state=open]:shadow-[0_0_0_var(--calm-ring-w)_var(--calm-ring),0_0_0_3px_color-mix(in_oklab,var(--focus)_22%,transparent),inset_0_0_0_2px_var(--focus)] " +
+  "data-[state=open]:shadow-[0_0_0_var(--matte-ring-w)_var(--matte-ring),0_0_0_3px_color-mix(in_oklab,var(--focus)_22%,transparent),inset_0_0_0_2px_var(--focus)] " +
   "focus-visible:outline-none focus-visible:bg-surface-1 " +
-  "focus-visible:shadow-[0_0_0_var(--calm-ring-w)_var(--calm-ring),0_0_0_3px_color-mix(in_oklab,var(--focus)_22%,transparent),inset_0_0_0_2px_var(--focus)] " +
+  "focus-visible:shadow-[0_0_0_var(--matte-ring-w)_var(--matte-ring),0_0_0_3px_color-mix(in_oklab,var(--focus)_22%,transparent),inset_0_0_0_2px_var(--focus)] " +
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] " +
   "aria-invalid:focus-visible:shadow-[0_0_0_3px_color-mix(in_oklab,var(--danger)_22%,transparent),inset_0_0_0_2px_var(--danger)] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled disabled:shadow-none " +
@@ -42,25 +42,25 @@ function ChevronFilled({ className }: { className?: string }) {
 }
 
 /** The trigger holds the value and a filled grey chevron. */
-export function SelectCalmTrigger({ root, size, className, selected, placeholder }: SelectTriggerBodyProps) {
+export function SelectMatteTrigger({ root, size, className, selected, placeholder }: SelectTriggerBodyProps) {
   return (
-    <SelectPrimitive.Trigger {...root} data-body="calm" className={[field, sizes[size], className].join(" ")}>
+    <SelectPrimitive.Trigger {...root} data-body="matte" className={[field, sizes[size], className].join(" ")}>
       <span className="min-w-0 flex-1 truncate">
         <SelectPrimitive.Value placeholder={placeholder}>{selected}</SelectPrimitive.Value>
       </span>
       <SelectPrimitive.Icon asChild>
-        <ChevronFilled className="shrink-0 text-(--calm-icon) group-disabled/trigger:text-fg-disabled" />
+        <ChevronFilled className="shrink-0 text-(--matte-icon) group-disabled/trigger:text-fg-disabled" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
 }
 
 /** The popover: paper, an 18px corner, the pop shadow (ring and top glow), a 6px pad. */
-export function SelectCalmList({ root, glide, children }: SelectListBodyProps) {
+export function SelectMatteList({ root, glide, children }: SelectListBodyProps) {
   return (
     <motion.div
       {...root}
-      data-body="calm"
+      data-body="matte"
       className={
         "group/list relative z-50 max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) " +
         "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) rounded-[calc(var(--radius-surface)-4px)] bg-surface-1 shadow-float outline-none forced-colors:border"
@@ -78,7 +78,7 @@ export function SelectCalmList({ root, glide, children }: SelectListBodyProps) {
 }
 
 const row =
-  "relative flex h-(--calm-h-row) w-full scroll-my-1.5 cursor-pointer select-none items-center gap-3 rounded-[calc(var(--radius-control)-2px)] px-3 text-body outline-none " +
+  "relative flex h-(--matte-h-row) w-full scroll-my-1.5 cursor-pointer select-none items-center gap-3 rounded-[calc(var(--radius-control)-2px)] px-3 text-body outline-none " +
   "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
   "text-fg-muted data-[state=checked]:font-title data-[state=checked]:text-fg group-data-[quiet=false]/list:data-[highlighted]:text-fg " +
   "forced-colors:group-data-[quiet=false]/list:data-[highlighted]:[forced-color-adjust:none] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:text-[HighlightText] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:**:text-[HighlightText] " +
@@ -86,7 +86,7 @@ const row =
   "pointer-coarse:active:bg-surface-2 pointer-coarse:active:text-fg";
 
 /** The picked row keeps an ink check in a fixed cell, even when the highlight moves. */
-export function SelectCalmRow({ item, option }: SelectRowBodyProps) {
+export function SelectMatteRow({ item, option }: SelectRowBodyProps) {
   return (
     <SelectPrimitive.Item {...item} className={row}>
       <span className="min-w-0 flex-1 truncate">

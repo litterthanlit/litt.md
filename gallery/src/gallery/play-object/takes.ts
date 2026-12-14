@@ -35,10 +35,8 @@ const SET: Record<Material, string[]> = {
   device: ["agent-shapes", "agent-run", "code-input", "copy-button", "ticker", "file-browser", "command-menu", "memory-bank", "event-tape", "context-meter", "checkpoint-rail", "agent-dispatch"],
   plain: ["agent-transcript", "form", "input", "select", "checkbox", "button", "table", "details", "callout", "breadcrumb", "tabs", "dialog"],
   rack: ["agent-chain", "clip-launcher", "device-rack", "step-sequencer", "slider", "curve-editor", "pad", "time-scrubber", "inspector", "number-field", "segmented", "switch"],
-  /* Quiet shows what its references show: a money figure, a key/value list, a status pill, a switch, steps and rows of activity. */
-  quiet: ["stat", "details", "tag", "switch", "steps", "activity-timeline", "progress", "price", "segmented", "slider", "button", "toast"],
-  /* Quiet Flat, the default: the everyday parts a product is made of, twelve, for Nick to inspect at the top. The table is not here (it has no Flat-like page), and the crew and agent parts are Depth's (meta.worlds), so the twelve-part cap leaves them in /depth. */
-  calm: ["button", "input", "select", "switch", "checkbox", "segmented", "tabs", "dialog", "toast", "command-menu", "tooltip", "menu"],
+  /* Matte, the default: the everyday parts a product is made of, twelve, for Nick to inspect at the top. The table is not here (it has no Flat-like page), and the crew and agent parts are Depth's (meta.worlds), so the twelve-part cap leaves them in /depth. */
+  matte: ["button", "input", "select", "switch", "checkbox", "segmented", "tabs", "dialog", "toast", "command-menu", "tooltip", "menu"],
   heat: ["agent-throttle", "pursuit-meter", "lap-timer", "tune-menu", "menu", "tabs", "segmented", "button", "slider", "stat", "progress", "toast"],
 };
 

@@ -23,7 +23,7 @@ This file is append-only: never edit or delete old entries. Each entry records o
 - 2026-10-09 · layout · base character · chose technical precision over editorial warmth and hybrid · ? · structure is exact and quiet; boldness lives elsewhere · → decision · interview
 - 2026-10-09 · color · default theme · chose both first-class over dark-first and light-first · ? · every token and material value exists for both themes · → P8 · interview
 - 2026-10-09 · type · typography direction · chose one grotesk + mono over serif display + grotesk and characterful neo-grotesk · ? · one family carries everything · → decision · interview
-- 2026-10-09 · motion · motion personality · chose invisible & fast over calm-base-expressive-moments and motion-led · ? · 100–200ms ease-out, nothing over 300ms, no decorative motion · → decision · interview
+- 2026-10-09 · motion · motion personality · chose invisible & fast over matte-base-expressive-moments and motion-led · ? · 100–200ms ease-out, nothing over 300ms, no decorative motion · → decision · interview
 - 2026-10-09 · material · where the boldness goes · chose light & material over typographic contrast, exposed structure and interaction craft · ? · radial light from top, glass, top-edge highlight, grain · → P1, P2, P3 · interview
 - 2026-10-09 · color · color strategy · chose mono + one accent per project over pure monochrome and a fixed Matter accent · ? · - · → decision · interview
 - 2026-10-09 · layout · density · chose airy over balanced and compact · ? · 96–128px section spacing, few elements per view · → P7 · interview

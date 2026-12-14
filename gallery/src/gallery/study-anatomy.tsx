@@ -15,10 +15,10 @@ import { DEVICE_PLATE, WorldContext, type PageStudy } from "./kit";
 
 /** The stage box of `Stage`, so the object sits where a stage's demo does. */
 export const STAGE_BOX =
-  "matter-raised relative grid overflow-visible rounded-surface text-fg p-4 min-[24rem]:p-8 sm:p-12 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-well in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none " +
+  "matter-raised relative grid overflow-visible rounded-surface text-fg p-4 min-[24rem]:p-8 sm:p-12 in-[[data-material=flat],[data-material=matte]]:bg-well in-[[data-material=flat],[data-material=matte]]:shadow-none " +
   /* Under Flat the box is the ground, not paper, so what sits on it stays white (v1.17). */
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--block:var(--surface-1)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--cut:var(--surface-1)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--slot:var(--surface-1)] " +
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--block-hover:color-mix(in_oklab,var(--surface-1),var(--fg)_2.5%)]";
+  "in-[[data-material=flat],[data-material=matte]]:[--block:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--cut:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--slot:var(--surface-1)] " +
+  "in-[[data-material=flat],[data-material=matte]]:[--block-hover:color-mix(in_oklab,var(--surface-1),var(--fg)_2.5%)]";
 
 /**
  * A study stage's box in the page's world. Under Device it is the part's plate, as the lead stage's is (`Stage` in
@@ -157,7 +157,7 @@ export function Anatomy({ object, parts, onObjectWidth }: { object: ReactNode; p
             <g key={c.n}>
               <g className="max-sm:hidden">
                 <line x1={c.from} y1={c.ly} x2={c.x} y2={c.y} className="stroke-line-strong" strokeWidth={1} />
-                <circle cx={c.x} cy={c.y} r={2} className="fill-fg-subtle in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:hidden" />
+                <circle cx={c.x} cy={c.y} r={2} className="fill-fg-subtle in-[[data-material=flat],[data-material=matte]]:hidden" />
               </g>
               <g className="sm:hidden">
                 <circle cx={c.x + (c.left ? -9 : 9)} cy={c.y} r={9} className="fill-fg" />

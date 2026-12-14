@@ -54,11 +54,3 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 
 ### Heat (night racing menus, live events, HUD telemetry)
 - **Material & aesthetic:** Sharp `0px` square dark slabs (`--heat-*`), cream typography, corner bracket accents, diagonal stripe bands on headers, and amber selection fill/outline (`--accent`, ink on amber by day, amber words/rings by night). Zero cast or glow; fast directional entrance and instant exit.
-
-### Quiet (calm finance, balances, orders, quiet product moments)
-- **Material & depth:** A painted ground (`--quiet-ground-a`/`-b`: meadow, sky or lime, two paints with torn edges and grain) under frosted glass paper: white at 76% (`#141416` at 72% in dark), `blur(28px) saturate(1.5)`, a 1px inner rim and one large soft shadow downward. The glass never animates its blur. Rows run full-bleed and are divided by hairlines.
-- **Ground:** Painted, never a flat fill: grainy two-colour fields from SVG turbulence. Dark uses deeper, desaturated pairs. Words sit on the glass, not on the ground, and reach 4.5:1 over the palest ground.
-- **Type:** Geist. One heavy tabular figure per card at -0.035em, titles at 600, body 17px, secondary grey that keeps the contrast floor.
-- **Color:** One sky-blue accent (`--accent`). Green for gains, ink for losses; a normal debit is never red. A status is a pill: its hue at 18% fill with a dot and its word.
-- **Buttons:** Primary is ink lit from above (a `#3a3a3a` to `#0b0b0b` gradient, an inset top highlight, a short drop shadow), 52px high, 16px radius. Secondary is white, lit, with a hairline ring. An icon and a word. Radii are 28px for a surface, 16px for a control and 10px for a chip.
-- **Motion:** Flat's: expressive bounce for arrivals, `0.97` press scale.

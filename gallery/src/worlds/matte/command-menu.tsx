@@ -1,13 +1,13 @@
 /**
- * Command menu, Quiet Flat's body: a palette of white paper at the 18px popover corner, held by a 0.5px ring with a glow
+ * Command menu, Matte's body: a palette of white paper at the 18px popover corner, held by a 0.5px ring with a glow
  * along its top edge, a soft fall of shadow and a dim scrim behind it, no borders anywhere inside.
  *
  * - The search is a grey well that runs edge to edge across the top, 48px tall, with no padding round it: a magnifier,
  *   the words, and an esc keycap on the right (a Cancel button on a touch screen instead). No line under it.
  * - Rows are 42px tall at the 14px control corner, 12px apart from their icon, with no lines between groups, only a
- *   quiet 13px group label. The row under the keys or the hand is the grey well (--calm-well, never blue) with its words
+ *   quiet 13px group label. The row under the keys or the hand is the grey well (--matte-well, never blue) with its words
  *   in the ink, and a ↵ keycap says what Enter will do. Its shortcut is a small grey keycap: paper, a 0.5px ring, 12px words.
- *   An icon is grey (--calm-icon). The blue keyboard ring of the other worlds is not drawn: the words and the ↵ say which.
+ *   An icon is grey (--matte-icon). The blue keyboard ring of the other worlds is not drawn: the words and the ↵ say which.
  * - A search with no match says so in words, in the muted ink, with what to try. No footer of hints: the keys are on the rows.
  * - Opens in 180ms of cubic-bezier(.23, 1, .32, 1), scaling up from 0.97 out of its opener while it fades; a keyboard open
  *   shows at once. The state, the keys, the listbox ARIA, the focus trap and Esc are command-menu.tsx's.
@@ -19,23 +19,23 @@ import { Kbd } from "@/components/kbd";
 import { useDevice } from "@/motion";
 import type { CommandPanelBodyProps } from "@/components/command-menu";
 
-/** The dim behind the palette: 28% black with a 3px softening, in both themes (--calm-backdrop). */
-export const CALM_SCRIM = "fixed inset-0 z-50 bg-(--calm-backdrop) [-webkit-backdrop-filter:blur(3px)] [backdrop-filter:blur(3px)]";
+/** The dim behind the palette: 28% black with a 3px softening, in both themes (--matte-backdrop). */
+export const MATTE_SCRIM = "fixed inset-0 z-50 bg-(--matte-backdrop) [-webkit-backdrop-filter:blur(3px)] [backdrop-filter:blur(3px)]";
 
 /** The palette's surface: paper at the popover corner on the modal shadow, clipping the well to its corners. */
-export const CALM_SHELL = "pointer-events-auto w-full max-w-140 origin-top overflow-hidden rounded-[calc(var(--radius-surface)-4px)] bg-surface-1 text-fg shadow-(--calm-modal-shadow) outline-none forced-colors:border";
+export const MATTE_SHELL = "pointer-events-auto w-full max-w-140 origin-top overflow-hidden rounded-[calc(var(--radius-surface)-4px)] bg-surface-1 text-fg shadow-(--matte-modal-shadow) outline-none forced-colors:border";
 
 /** Small grey keycaps: the shared Kbd, drawn as paper on a 0.5px ring with 12px grey words, never a bordered chip. */
-const KEYS = "[&_kbd]:rounded-[calc(var(--radius-control)-8px)] [&_kbd]:border-0 [&_kbd]:bg-surface-1 [&_kbd]:px-1.5 [&_kbd]:text-fg-muted [&_kbd]:shadow-(--calm-key-shadow)";
+const KEYS = "[&_kbd]:rounded-[calc(var(--radius-control)-8px)] [&_kbd]:border-0 [&_kbd]:bg-surface-1 [&_kbd]:px-1.5 [&_kbd]:text-fg-muted [&_kbd]:shadow-(--matte-key-shadow)";
 
-export function CommandPanelCalmBody({
+export function CommandPanelMatteBody({
   uid, listId, query, onQueryChange, onCancel, sections, flat, current, active, glide, optionId, onKeyDown, onPick, autoFocus, onSelect,
 }: CommandPanelBodyProps) {
   const { coarse } = useDevice();
   return (
-    <div data-body="calm" data-depth-part="command-menu" className={"flex min-h-0 flex-col " + KEYS}>
+    <div data-body="matte" data-depth-part="command-menu" className={"flex min-h-0 flex-col " + KEYS}>
       <div data-command-search="" className={"flex h-12 shrink-0 items-center gap-3 bg-surface-3 " + (coarse && onCancel ? "pl-5 pr-2" : "px-5")}>
-        <SearchIcon className="shrink-0 text-(--calm-icon)" />
+        <SearchIcon className="shrink-0 text-(--matte-icon)" />
         <input
           role="combobox"
           aria-label="Search pages, projects and actions"
@@ -102,13 +102,13 @@ export function CommandPanelCalmBody({
                       onSelect(r);
                     }}
                     className={
-                      "group/opt relative flex h-(--calm-h-row) scroll-mt-8 scroll-mb-2 cursor-pointer items-center gap-3 rounded-control px-3 text-body font-normal text-(--calm-text) " +
+                      "group/opt relative flex h-(--matte-h-row) scroll-mt-8 scroll-mb-2 cursor-pointer items-center gap-3 rounded-control px-3 text-body font-normal text-(--matte-text) " +
                       "transition-colors duration-(--dur-instant) ease-matter data-[active]:text-fg aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled " +
                       "forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText]"
                     }
                   >
                     {r.icon !== undefined && (
-                      <span className="grid size-4 shrink-0 place-items-center text-(--calm-icon) group-aria-disabled/opt:text-fg-disabled">{r.icon}</span>
+                      <span className="grid size-4 shrink-0 place-items-center text-(--matte-icon) group-aria-disabled/opt:text-fg-disabled">{r.icon}</span>
                     )}
                     <span className="min-w-0 truncate">{r.label}</span>
                     {!coarse && (r.shortcut || on) && (

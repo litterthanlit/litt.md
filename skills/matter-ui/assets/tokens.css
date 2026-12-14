@@ -281,9 +281,9 @@
      is. Each is one of the neutrals above, so check 11 holds it at chroma 0. */
   --flat-ground: var(--flat-surface-3);
   --flat-paper: var(--flat-surface-1);
-  /* Quiet's own pair (it keeps Flat's v1.24 ground, a step lighter than Depth's). */
-  --quiet-flat-ground: var(--flat-surface-2);
-  --quiet-flat-paper: var(--flat-surface-1);
+  /* Matte's own pair (it keeps Flat's v1.24 ground, a step lighter than Depth's). */
+  --matte-flat-ground: var(--flat-surface-2);
+  --matte-flat-paper: var(--flat-surface-1);
   /* Flat's depth (v1.24, New Flat): soft light from above, three steps. Paper in the flow lifts 1, what a hand holds
      lifts 2, and what floats lifts 3. Every layer falls straight down with no ring, so the shadow is the edge. */
   --flat-lift-1: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px -8px rgba(0, 0, 0, 0.14);
@@ -658,97 +658,51 @@
   --heat-glass-bg-solid: rgba(242, 239, 231, 1);
   --heat-glass-border: rgba(0, 0, 0, 0.45);
 
-  /* Quiet's values (data-material="quiet", below): frosted glass over a painted ground. The colour is in the ground, the
-     card is ink and glass. Three grounds, each two paints (meadow: grass and sky; sky: pale and mid blue; lime: green
-     and lime), drawn by .quiet-ground and chosen with data-ground; the glass is white at 76% over whatever is behind,
-     so check 17 holds every word to 4.5:1 on it over each ground, the darkest as well as the palest. The solid
-     surfaces are the paper a field or a menu is where glass would be too thin. */
-  --quiet-meadow-a: #a8d86a;
-  --quiet-meadow-b: #b9d9f2;
-  --quiet-sky-a: #b8d4ef;
-  --quiet-sky-b: #4f9be0;
-  --quiet-lime-a: #2fc96a;
-  --quiet-lime-b: #d4e35a;
-  --quiet-ground-a: var(--quiet-meadow-a);
-  --quiet-ground-b: var(--quiet-meadow-b);
-  --quiet-canvas: #fbfcf9;
-  --quiet-surface-1: #fbfcf9;
-  --quiet-surface-2: #f1f3ee;
-  --quiet-surface-3: #e6e9e2;
-  --quiet-line: color-mix(in oklab, #0d0d10 8%, transparent);
-  --quiet-line-strong: #cdd1c8;
-  --quiet-line-control: #7f857a;
-  --quiet-fg: #0d0d10;
-  --quiet-fg-muted: #3d4046;
-  --quiet-fg-subtle: #3d4046;
-  --quiet-fg-disabled: #a4a7a2;
-  --quiet-success: #076c3b;
-  --quiet-danger: #c81e2b;
-  --quiet-accent: #3a97e6;
-  --quiet-accent-hover: #2f88d4;
-  --quiet-accent-fg: #0d0d10;
-  --quiet-accent-text: #12629f;
-  --quiet-accent-tint: #e2effb;
-  --quiet-focus: #12629f;
-  --quiet-data-blue: #8250ea;
-  --quiet-data-blue-text: #6b2fd0;
-  --quiet-data-sky: #00958f;
-  --quiet-data-sky-text: #00725c;
-  --quiet-glass: color-mix(in oklab, #ffffff 76%, transparent);
-  --quiet-glass-float: color-mix(in oklab, #ffffff 88%, transparent);
-  --quiet-glass-solid: #f7f9f4;
-  --quiet-rim: rgba(255, 255, 255, 0.55);
-  --quiet-lift: 0 1px 2px rgba(18, 28, 12, 0.06), 0 28px 56px -18px rgba(18, 28, 12, 0.32);
-  --quiet-key-ink: linear-gradient(to bottom, #3a3a3a, #0b0b0b);
-  --quiet-key-white: linear-gradient(to bottom, #ffffff, #f4f4f4);
-  --quiet-grain-blend: multiply;
-  --quiet-grain-opacity: 0.32;
-
-  /* Quiet Flat's values (data-material="calm", below): the calm, Apple-like system of the reference page. Neutrals (ground,
+  /* Matte's values (data-material="matte", below): the calm, Apple-like system of the reference page. Neutrals (ground,
      paper, a grey well, a hairline), the ink as the primary, jobs (ok, warn, bad) always beside a word, blue only for focus
      and links, and four agent hues that show as a 22% tint or a 6px dot. Depth is a 0.5px ring and a top glow, never a
      border. Check 20 holds every text token to WCAG on the surfaces it sits on, in both themes. */
-  --calm-ground: #f2f2f2;
-  --calm-paper: #ffffff;
-  --calm-well: #f5f4f4;
-  --calm-hairline: #ececec;
-  --calm-line-strong: #dcdcdc;
-  --calm-line-control: #858585;
-  --calm-ink: #141414;
-  --calm-on-ink: #ffffff;
-  --calm-text: #3d3d3d;
-  --calm-muted: #6b6b6b;
-  --calm-disabled: #b3b3b3;
-  --calm-icon: #8b9292;
-  --calm-ok: #047857;
-  --calm-warn: #9c5a00;
-  --calm-bad: #c81e2b;
-  --calm-focus: #0957fd;
-  --calm-link: #0957fd;
-  --calm-sky: #0090bf;
-  --calm-sky-text: #006a8d;
-  --calm-violet: #b15afe;
-  --calm-violet-text: #8341bd;
-  --calm-gum: #f92797;
-  --calm-gum-text: #b6196d;
-  --calm-pink-text: #7a0050;
-  --calm-amber: #da6203;
-  --calm-amber-text: #a24702;
-  --calm-tint-strength: 22%;
-  --calm-ring: rgba(0, 0, 0, 0.07);
-  --calm-key-ring: rgba(0, 0, 0, 0.08);
-  --calm-ink-ring: rgba(0, 0, 0, 0.4);
-  --calm-key-white-a: #ffffff;
-  --calm-key-white-b: #f5f4f4;
-  --calm-key-hi: 16%;
-  --calm-key-lo: 0%;
-  --calm-glow: rgba(255, 255, 255, 0.9);
-  --calm-ink-glow: rgba(255, 255, 255, 0.22);
-  --calm-drop-1: rgba(0, 0, 0, 0.03);
-  --calm-drop-2: rgba(0, 0, 0, 0.08);
-  --calm-drop-key: rgba(0, 0, 0, 0.05);
-  --calm-pop: rgba(0, 0, 0, 0.25);
-  --calm-backdrop: rgba(0, 0, 0, 0.28);
+  --matte-ground: #f2f2f2;
+  --matte-paper: #ffffff;
+  --matte-well: #f5f4f4;
+  --matte-hairline: #ececec;
+  --matte-line-strong: #dcdcdc;
+  --matte-line-control: #858585;
+  --matte-ink: #141414;
+  --matte-on-ink: #ffffff;
+  --matte-text: #3d3d3d;
+  --matte-muted: #6b6b6b;
+  --matte-disabled: #b3b3b3;
+  --matte-icon: #8b9292;
+  --matte-ok: #047857;
+  --matte-warn: #9c5a00;
+  --matte-bad: #c81e2b;
+  --matte-focus: #0957fd;
+  --matte-link: #0957fd;
+  --matte-sky: #0090bf;
+  --matte-sky-text: #006a8d;
+  --matte-violet: #b15afe;
+  --matte-violet-text: #8341bd;
+  --matte-gum: #f92797;
+  --matte-gum-text: #b6196d;
+  --matte-pink-text: #7a0050;
+  --matte-amber: #da6203;
+  --matte-amber-text: #a24702;
+  --matte-tint-strength: 22%;
+  --matte-ring: rgba(0, 0, 0, 0.07);
+  --matte-key-ring: rgba(0, 0, 0, 0.08);
+  --matte-ink-ring: rgba(0, 0, 0, 0.4);
+  --matte-key-white-a: #ffffff;
+  --matte-key-white-b: #f5f4f4;
+  --matte-key-hi: 16%;
+  --matte-key-lo: 0%;
+  --matte-glow: rgba(255, 255, 255, 0.9);
+  --matte-ink-glow: rgba(255, 255, 255, 0.22);
+  --matte-drop-1: rgba(0, 0, 0, 0.03);
+  --matte-drop-2: rgba(0, 0, 0, 0.08);
+  --matte-drop-key: rgba(0, 0, 0, 0.05);
+  --matte-pop: rgba(0, 0, 0, 0.25);
+  --matte-backdrop: rgba(0, 0, 0, 0.28);
 
   /* Accent: Blue 4, Matter's own (v1.0), a bright cobalt that still carries white past 5.5:1, a cool light on the
      warm stone neutrals. Nick's swatch is P3 #2656f4, the same color as this sRGB value. Swap per project, or run
@@ -907,9 +861,9 @@
      it at chroma 0. */
   --flat-ground: var(--flat-surface-2);
   --flat-paper: var(--flat-canvas);
-  /* Quiet's own pair in dark: the near black ground and the lifted grey paper. */
-  --quiet-flat-ground: var(--flat-canvas);
-  --quiet-flat-paper: var(--flat-surface-2);
+  /* Matte's own pair in dark: the near black ground and the lifted grey paper. */
+  --matte-flat-ground: var(--flat-canvas);
+  --matte-flat-paper: var(--flat-surface-2);
   /* Flat's depth in dark (v1.24): the same three steps, deeper, since a shadow reads less on black. */
   --flat-lift-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
   --flat-lift-2: 0 1px 3px rgba(0, 0, 0, 0.45), 0 12px 32px -10px rgba(0, 0, 0, 0.6);
@@ -1257,97 +1211,51 @@
   --heat-glass-bg-solid: rgba(12, 12, 11, 1);
   --heat-glass-border: rgba(255, 255, 255, 0.1);
 
-  /* Quiet's values (data-material="quiet", below): frosted glass over a painted ground. The colour is in the ground, the
-     card is ink and glass. Three grounds, each two paints (meadow: grass and sky; sky: pale and mid blue; lime: green
-     and lime), drawn by .quiet-ground and chosen with data-ground; the glass is white at 76% over whatever is behind,
-     so check 17 holds every word to 4.5:1 on it over each ground, the darkest as well as the palest. The solid
-     surfaces are the paper a field or a menu is where glass would be too thin. */
-  --quiet-meadow-a: #3f5a2c;
-  --quiet-meadow-b: #2f4a63;
-  --quiet-sky-a: #2a3c52;
-  --quiet-sky-b: #1f4c7a;
-  --quiet-lime-a: #1f6a41;
-  --quiet-lime-b: #6a7228;
-  --quiet-ground-a: var(--quiet-meadow-a);
-  --quiet-ground-b: var(--quiet-meadow-b);
-  --quiet-canvas: #0f1012;
-  --quiet-surface-1: #151618;
-  --quiet-surface-2: #1a1b1d;
-  --quiet-surface-3: #1b1c1e;
-  --quiet-line: color-mix(in oklab, #ffffff 9%, transparent);
-  --quiet-line-strong: #46484e;
-  --quiet-line-control: #868a92;
-  --quiet-fg: #f5f5f2;
-  --quiet-fg-muted: #d0d3d6;
-  --quiet-fg-subtle: #d0d3d6;
-  --quiet-fg-disabled: #6c6f75;
-  --quiet-success: #55c98a;
-  --quiet-danger: #ff7b86;
-  --quiet-accent: #3a97e6;
-  --quiet-accent-hover: #5aa9ec;
-  --quiet-accent-fg: #0d0d10;
-  --quiet-accent-text: #58bdf0;
-  --quiet-accent-tint: #14283b;
-  --quiet-focus: #58bdf0;
-  --quiet-data-blue: #9a74ff;
-  --quiet-data-blue-text: #bfa8ff;
-  --quiet-data-sky: #2fc9b5;
-  --quiet-data-sky-text: #46d6a8;
-  --quiet-glass: color-mix(in oklab, #141416 72%, transparent);
-  --quiet-glass-float: color-mix(in oklab, #141416 86%, transparent);
-  --quiet-glass-solid: #151618;
-  --quiet-rim: rgba(255, 255, 255, 0.08);
-  --quiet-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 28px 56px -18px rgba(0, 0, 0, 0.6);
-  --quiet-key-ink: linear-gradient(to bottom, #f5f5f2, #d6d6d2);
-  --quiet-key-white: linear-gradient(to bottom, #3a3b3f, #2a2b2e);
-  --quiet-grain-blend: soft-light;
-  --quiet-grain-opacity: 0.5;
-
-  /* Quiet Flat's values (data-material="calm", below): the calm, Apple-like system of the reference page. Neutrals (ground,
+  /* Matte's values (data-material="matte", below): the calm, Apple-like system of the reference page. Neutrals (ground,
      paper, a grey well, a hairline), the ink as the primary, jobs (ok, warn, bad) always beside a word, blue only for focus
      and links, and four agent hues that show as a 22% tint or a 6px dot. Depth is a 0.5px ring and a top glow, never a
      border. Check 20 holds every text token to WCAG on the surfaces it sits on, in both themes. */
-  --calm-ground: #0b0b0b;
-  --calm-paper: #171717;
-  --calm-well: #202020;
-  --calm-hairline: #242424;
-  --calm-line-strong: #333333;
-  --calm-line-control: #7c7c7c;
-  --calm-ink: #f6f6f6;
-  --calm-on-ink: #141414;
-  --calm-text: #d6d6d6;
-  --calm-muted: #b8b8b8;
-  --calm-disabled: #5a5a5a;
-  --calm-icon: #6d7272;
-  --calm-ok: #3ec58f;
-  --calm-warn: #e19b1b;
-  --calm-bad: #f2566b;
-  --calm-focus: #2b6dff;
-  --calm-link: #6b9bff;
-  --calm-sky: #0090bf;
-  --calm-sky-text: #3bbcd0;
-  --calm-violet: #b15afe;
-  --calm-violet-text: #bc77ff;
-  --calm-gum: #f92797;
-  --calm-gum-text: #ff59a6;
-  --calm-pink-text: #feb9db;
-  --calm-amber: #da6203;
-  --calm-amber-text: #e27c42;
-  --calm-tint-strength: 22%;
-  --calm-ring: rgba(255, 255, 255, 0.06);
-  --calm-key-ring: rgba(255, 255, 255, 0.07);
-  --calm-ink-ring: rgba(0, 0, 0, 0.3);
-  --calm-key-white-a: #262626;
-  --calm-key-white-b: #1d1d1d;
-  --calm-key-hi: 60%;
-  --calm-key-lo: 10%;
-  --calm-glow: rgba(255, 255, 255, 0.07);
-  --calm-ink-glow: rgba(255, 255, 255, 1);
-  --calm-drop-1: rgba(0, 0, 0, 0.4);
-  --calm-drop-2: rgba(0, 0, 0, 0.6);
-  --calm-drop-key: rgba(0, 0, 0, 0.4);
-  --calm-pop: rgba(0, 0, 0, 0.25);
-  --calm-backdrop: rgba(0, 0, 0, 0.28);
+  --matte-ground: #0b0b0b;
+  --matte-paper: #171717;
+  --matte-well: #202020;
+  --matte-hairline: #242424;
+  --matte-line-strong: #333333;
+  --matte-line-control: #7c7c7c;
+  --matte-ink: #f6f6f6;
+  --matte-on-ink: #141414;
+  --matte-text: #d6d6d6;
+  --matte-muted: #b8b8b8;
+  --matte-disabled: #5a5a5a;
+  --matte-icon: #6d7272;
+  --matte-ok: #3ec58f;
+  --matte-warn: #e19b1b;
+  --matte-bad: #f2566b;
+  --matte-focus: #2b6dff;
+  --matte-link: #6b9bff;
+  --matte-sky: #0090bf;
+  --matte-sky-text: #3bbcd0;
+  --matte-violet: #b15afe;
+  --matte-violet-text: #bc77ff;
+  --matte-gum: #f92797;
+  --matte-gum-text: #ff59a6;
+  --matte-pink-text: #feb9db;
+  --matte-amber: #da6203;
+  --matte-amber-text: #e27c42;
+  --matte-tint-strength: 22%;
+  --matte-ring: rgba(255, 255, 255, 0.06);
+  --matte-key-ring: rgba(255, 255, 255, 0.07);
+  --matte-ink-ring: rgba(0, 0, 0, 0.3);
+  --matte-key-white-a: #262626;
+  --matte-key-white-b: #1d1d1d;
+  --matte-key-hi: 60%;
+  --matte-key-lo: 10%;
+  --matte-glow: rgba(255, 255, 255, 0.07);
+  --matte-ink-glow: rgba(255, 255, 255, 1);
+  --matte-drop-1: rgba(0, 0, 0, 0.4);
+  --matte-drop-2: rgba(0, 0, 0, 0.6);
+  --matte-drop-key: rgba(0, 0, 0, 0.4);
+  --matte-pop: rgba(0, 0, 0, 0.25);
+  --matte-backdrop: rgba(0, 0, 0, 0.28);
 
   --accent-blue: #0957fd;
   --accent-blue-hover: #1e64fe; /* a step lighter in dark */
@@ -1422,7 +1330,7 @@
    -------------------------------------------------------------------------- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]),
-  :root[data-finish="silver"]:not([data-theme]) {
+:root[data-finish="silver"]:not([data-theme]) {
     color-scheme: dark;
 
     --canvas: #08090b;
@@ -1461,9 +1369,9 @@
        it at chroma 0. */
     --flat-ground: var(--flat-surface-2);
     --flat-paper: var(--flat-canvas);
-    /* Quiet's own pair in dark: the near black ground and the lifted grey paper. */
-    --quiet-flat-ground: var(--flat-canvas);
-    --quiet-flat-paper: var(--flat-surface-2);
+    /* Matte's own pair in dark: the near black ground and the lifted grey paper. */
+    --matte-flat-ground: var(--flat-canvas);
+    --matte-flat-paper: var(--flat-surface-2);
     /* Flat's depth in dark (v1.24): the same three steps, deeper, since a shadow reads less on black. */
     --flat-lift-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
     --flat-lift-2: 0 1px 3px rgba(0, 0, 0, 0.45), 0 12px 32px -10px rgba(0, 0, 0, 0.6);
@@ -1811,97 +1719,51 @@
     --heat-glass-bg-solid: rgba(12, 12, 11, 1);
     --heat-glass-border: rgba(255, 255, 255, 0.1);
 
-    /* Quiet's values (data-material="quiet", below): frosted glass over a painted ground. The colour is in the ground, the
-       card is ink and glass. Three grounds, each two paints (meadow: grass and sky; sky: pale and mid blue; lime: green
-       and lime), drawn by .quiet-ground and chosen with data-ground; the glass is white at 76% over whatever is behind,
-       so check 17 holds every word to 4.5:1 on it over each ground, the darkest as well as the palest. The solid
-       surfaces are the paper a field or a menu is where glass would be too thin. */
-    --quiet-meadow-a: #3f5a2c;
-    --quiet-meadow-b: #2f4a63;
-    --quiet-sky-a: #2a3c52;
-    --quiet-sky-b: #1f4c7a;
-    --quiet-lime-a: #1f6a41;
-    --quiet-lime-b: #6a7228;
-    --quiet-ground-a: var(--quiet-meadow-a);
-    --quiet-ground-b: var(--quiet-meadow-b);
-    --quiet-canvas: #0f1012;
-    --quiet-surface-1: #151618;
-    --quiet-surface-2: #1a1b1d;
-    --quiet-surface-3: #1b1c1e;
-    --quiet-line: color-mix(in oklab, #ffffff 9%, transparent);
-    --quiet-line-strong: #46484e;
-    --quiet-line-control: #868a92;
-    --quiet-fg: #f5f5f2;
-    --quiet-fg-muted: #d0d3d6;
-    --quiet-fg-subtle: #d0d3d6;
-    --quiet-fg-disabled: #6c6f75;
-    --quiet-success: #55c98a;
-    --quiet-danger: #ff7b86;
-    --quiet-accent: #3a97e6;
-    --quiet-accent-hover: #5aa9ec;
-    --quiet-accent-fg: #0d0d10;
-    --quiet-accent-text: #58bdf0;
-    --quiet-accent-tint: #14283b;
-    --quiet-focus: #58bdf0;
-    --quiet-data-blue: #9a74ff;
-    --quiet-data-blue-text: #bfa8ff;
-    --quiet-data-sky: #2fc9b5;
-    --quiet-data-sky-text: #46d6a8;
-    --quiet-glass: color-mix(in oklab, #141416 72%, transparent);
-    --quiet-glass-float: color-mix(in oklab, #141416 86%, transparent);
-    --quiet-glass-solid: #151618;
-    --quiet-rim: rgba(255, 255, 255, 0.08);
-    --quiet-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 28px 56px -18px rgba(0, 0, 0, 0.6);
-    --quiet-key-ink: linear-gradient(to bottom, #f5f5f2, #d6d6d2);
-    --quiet-key-white: linear-gradient(to bottom, #3a3b3f, #2a2b2e);
-    --quiet-grain-blend: soft-light;
-    --quiet-grain-opacity: 0.5;
-
-    /* Quiet Flat's values (data-material="calm", below): the calm, Apple-like system of the reference page. Neutrals (ground,
+    /* Matte's values (data-material="matte", below): the calm, Apple-like system of the reference page. Neutrals (ground,
        paper, a grey well, a hairline), the ink as the primary, jobs (ok, warn, bad) always beside a word, blue only for focus
        and links, and four agent hues that show as a 22% tint or a 6px dot. Depth is a 0.5px ring and a top glow, never a
        border. Check 20 holds every text token to WCAG on the surfaces it sits on, in both themes. */
-    --calm-ground: #0b0b0b;
-    --calm-paper: #171717;
-    --calm-well: #202020;
-    --calm-hairline: #242424;
-    --calm-line-strong: #333333;
-    --calm-line-control: #7c7c7c;
-    --calm-ink: #f6f6f6;
-    --calm-on-ink: #141414;
-    --calm-text: #d6d6d6;
-    --calm-muted: #b8b8b8;
-    --calm-disabled: #5a5a5a;
-    --calm-icon: #6d7272;
-    --calm-ok: #3ec58f;
-    --calm-warn: #e19b1b;
-    --calm-bad: #f2566b;
-    --calm-focus: #2b6dff;
-    --calm-link: #6b9bff;
-    --calm-sky: #0090bf;
-    --calm-sky-text: #3bbcd0;
-    --calm-violet: #b15afe;
-    --calm-violet-text: #bc77ff;
-    --calm-gum: #f92797;
-    --calm-gum-text: #ff59a6;
-    --calm-pink-text: #feb9db;
-    --calm-amber: #da6203;
-    --calm-amber-text: #e27c42;
-    --calm-tint-strength: 22%;
-    --calm-ring: rgba(255, 255, 255, 0.06);
-    --calm-key-ring: rgba(255, 255, 255, 0.07);
-    --calm-ink-ring: rgba(0, 0, 0, 0.3);
-    --calm-key-white-a: #262626;
-    --calm-key-white-b: #1d1d1d;
-    --calm-key-hi: 60%;
-    --calm-key-lo: 10%;
-    --calm-glow: rgba(255, 255, 255, 0.07);
-    --calm-ink-glow: rgba(255, 255, 255, 1);
-    --calm-drop-1: rgba(0, 0, 0, 0.4);
-    --calm-drop-2: rgba(0, 0, 0, 0.6);
-    --calm-drop-key: rgba(0, 0, 0, 0.4);
-    --calm-pop: rgba(0, 0, 0, 0.25);
-    --calm-backdrop: rgba(0, 0, 0, 0.28);
+    --matte-ground: #0b0b0b;
+    --matte-paper: #171717;
+    --matte-well: #202020;
+    --matte-hairline: #242424;
+    --matte-line-strong: #333333;
+    --matte-line-control: #7c7c7c;
+    --matte-ink: #f6f6f6;
+    --matte-on-ink: #141414;
+    --matte-text: #d6d6d6;
+    --matte-muted: #b8b8b8;
+    --matte-disabled: #5a5a5a;
+    --matte-icon: #6d7272;
+    --matte-ok: #3ec58f;
+    --matte-warn: #e19b1b;
+    --matte-bad: #f2566b;
+    --matte-focus: #2b6dff;
+    --matte-link: #6b9bff;
+    --matte-sky: #0090bf;
+    --matte-sky-text: #3bbcd0;
+    --matte-violet: #b15afe;
+    --matte-violet-text: #bc77ff;
+    --matte-gum: #f92797;
+    --matte-gum-text: #ff59a6;
+    --matte-pink-text: #feb9db;
+    --matte-amber: #da6203;
+    --matte-amber-text: #e27c42;
+    --matte-tint-strength: 22%;
+    --matte-ring: rgba(255, 255, 255, 0.06);
+    --matte-key-ring: rgba(255, 255, 255, 0.07);
+    --matte-ink-ring: rgba(0, 0, 0, 0.3);
+    --matte-key-white-a: #262626;
+    --matte-key-white-b: #1d1d1d;
+    --matte-key-hi: 60%;
+    --matte-key-lo: 10%;
+    --matte-glow: rgba(255, 255, 255, 0.07);
+    --matte-ink-glow: rgba(255, 255, 255, 1);
+    --matte-drop-1: rgba(0, 0, 0, 0.4);
+    --matte-drop-2: rgba(0, 0, 0, 0.6);
+    --matte-drop-key: rgba(0, 0, 0, 0.4);
+    --matte-pop: rgba(0, 0, 0, 0.25);
+    --matte-backdrop: rgba(0, 0, 0, 0.28);
 
     --accent-blue: #0957fd;
     --accent-blue-hover: #1e64fe;
@@ -2291,19 +2153,17 @@
 }
 
 /* -----------------------------------------------------
-   Quiet's base (R3): Quiet is Flat-like and draws on Flat's calm as it stood at v1.24 (a light grey ground, paper that
-   lifts on a soft shadow, Blue 4's family of springs and sizes), kept here as Quiet's own so Depth's rebuilt Flat above
+   Matte's base (R3): Matte is Flat-like and draws on Flat's calm as it stood at v1.24 (a light grey ground, paper that
+   lifts on a soft shadow, Blue 4's family of springs and sizes), kept here as its own so Depth's rebuilt Flat above
    can change without moving it. The block restates what the next one does not: the springs, the type scale, the press
    tokens and the data hues. An empty shadow is 0 0 0 0 transparent, never none.
    -------------------------------------------------------------------------- */
-:root[data-material="calm"],
-[data-material="calm"],
-:root[data-material="quiet"],
-[data-material="quiet"] {
+:root[data-material="matte"],
+[data-material="matte"] {
   /* The ground and paper: the canvas is the grey ground, and a part shown on its own stands on it too. */
-  --canvas: var(--quiet-flat-ground);
-  --well: var(--quiet-flat-ground);
-  --surface-1: var(--quiet-flat-paper);
+  --canvas: var(--matte-flat-ground);
+  --well: var(--matte-flat-ground);
+  --surface-1: var(--matte-flat-paper);
   /* Its data hues, a step deeper in light for the grey ground. */
   --data-blue: var(--flat-data-blue);
   --data-blue-text: var(--flat-data-blue-text);
@@ -2455,116 +2315,9 @@
 }
 
 /* --------------------------------------------------------------------------
-   Quiet (R3, the seventh world): data-material="quiet" on <html> is Flat's calm with the colour moved out of the card
-   and into the ground. It shares Flat's block above (the tiers, the springs, the press tokens) and restates what is its
-   own: ink and glass neutrals, sky blue as the one accent (its fill #3a97e6 carries the ink's words, 4.5:1, and its
-   text step carries the glass), rounded rectangles instead of pills (28px cards, 16px controls, 10px chips), a heavy
-   figure at the label weight, titles and controls at 600, a 17px body, and a press of 0.97. Paper is glass: translucent
-   white at 76% (dark: #141416 at 72%) over the ground, blurred 28px and saturated 150%, a 1px rim at its top edge and a
-   large soft shadow that falls down. The ground itself is drawn by .quiet-ground, never inside a part. Last of the two
-   Flat-like worlds; the accents restated below win it on order.
-   -------------------------------------------------------------------------- */
-:root[data-material="quiet"][data-material="quiet"],
-[data-material="quiet"][data-material="quiet"] {
-  --canvas: var(--quiet-canvas);
-  --well: var(--quiet-canvas);
-  --surface-1: var(--quiet-surface-1);
-  --surface-2: var(--quiet-surface-2);
-  --surface-3: var(--quiet-surface-3);
-  --line: var(--quiet-line);
-  --line-strong: var(--quiet-line-strong);
-  --line-control: var(--quiet-line-control);
-  --fg: var(--quiet-fg);
-  --fg-muted: var(--quiet-fg-muted);
-  --fg-subtle: var(--quiet-fg-subtle);
-  --fg-disabled: var(--quiet-fg-disabled);
-  --success: var(--quiet-success);
-  --danger: var(--quiet-danger);
-  /* Sky blue: a switch that is on, a status, a range and the current step. */
-  --accent: var(--quiet-accent);
-  --accent-fg: var(--quiet-accent-fg);
-  --accent-hover: var(--quiet-accent-hover);
-  --accent-text: var(--quiet-accent-text);
-  --accent-tint: var(--quiet-accent-tint);
-  --focus: var(--quiet-focus);
-  /* Its data hues, so sky blue (the accent) stays 0.12 from every series: blue is an indigo and sky an aqua. */
-  --data-blue: var(--quiet-data-blue);
-  --data-blue-text: var(--quiet-data-blue-text);
-  --data-sky: var(--quiet-data-sky);
-  --data-sky-text: var(--quiet-data-sky-text);
-  /* Glass, for what floats and for paper: blur 28px, saturate 150%, never animated. */
-  --glass-bg: var(--quiet-glass-float);
-  --glass-bg-solid: var(--quiet-glass-solid);
-  --glass-border: var(--quiet-rim);
-  --glass-blur: 28px;
-  --glass-saturate: 150%;
-  --shadow-float: var(--quiet-lift);
-  --shadow-modal: var(--quiet-lift);
-  /* Rounded rectangles: 28px cards, 16px controls (a small chip is a quarter-step under, 10px). */
-  --radius-control: 16px;
-  --radius-surface: 28px;
-  /* Heavy and readable: titles and controls at 600, the figure big, tight and tabular, a 17px body, its secondary at 15. */
-  --weight-title: 600;
-  --type-display-size: 2rem;       /* 32 */
-  --type-display-leading: 2.375rem;  /* 38 */
-  --type-h1-size: 2rem;            /* 32 */
-  --type-h1-leading: 2.375rem;  /* 38 */
-  --type-h2-size: 1.25rem;         /* 20 */
-  --type-h2-leading: 1.75rem;  /* 28 */
-  --type-h3-size: 1.125rem;        /* 18 */
-  --type-h3-leading: 1.625rem;  /* 26 */
-  --type-h4-size: 1.0625rem;       /* 17 */
-  --type-h4-leading: 1.5rem;  /* 24 */
-  --type-reading-size: 1.0625rem;  /* 17 */
-  --type-reading-leading: 1.625rem;  /* 26 */
-  --type-body-size: 1.0625rem;     /* 17 */
-  --type-body-leading: 1.5rem;  /* 24 */
-  --type-body-tracking: -0.011em;
-  --type-small-size: 0.9375rem;    /* 15 */
-  --type-small-leading: 1.375rem;  /* 22 */
-  --type-small-tracking: -0.006em;
-  --type-figure-size: 2.75rem;     /* 44 */
-  --type-figure-leading: 1.05;
-  --type-figure-tracking: -0.035em;
-  --type-figure-lg-size: clamp(3rem, 2rem + 4vw, 3.5rem); /* 56, down to 48 on a phone so a five-figure sum fits its card */
-  --press-scale: 0.97;
-}
-
-/* Monochrome and pink on a Quiet element: restated after Quiet's base, so on <html> with both attributes the accent still wins
-   (Quiet's base would otherwise beat them on order). Monochrome is the old Flat: the ink as the one fill. */
-:root[data-material="quiet"][data-accent="mono"],
-[data-material="quiet"][data-accent="mono"] {
-  --accent: var(--fg);
-  --accent-hover: color-mix(in oklab, var(--fg), var(--canvas) 18%);
-  --accent-fg: var(--canvas);
-  --accent-text: var(--fg);
-  --accent-tint: color-mix(in oklab, var(--fg) 7%, var(--canvas));
-  --focus: var(--fg);
-  --light: none;
-  --glow: var(--block-lift);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--fg);
-}
-
-:root[data-material="quiet"][data-accent="pink"],
-[data-material="quiet"][data-accent="pink"] {
-  --accent: var(--accent-pink);
-  --accent-fg: var(--accent-pink-fg);
-  --accent-hover: var(--accent-pink-hover);
-  --accent-text: var(--accent-pink-text);
-  --accent-tint: var(--accent-pink-tint);
-  --focus: var(--focus-pink);
-  --light: radial-gradient(120% 70% at 50% -10%,
-           color-mix(in oklab, var(--accent-pink) var(--light-strength), transparent) 0%,
-           transparent 65%);
-  --glow: 0 0 0 1px color-mix(in oklab, var(--accent-pink) 55%, transparent),
-          0 0 24px color-mix(in oklab, var(--accent-pink) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-pink);
-}
-
-/* --------------------------------------------------------------------------
-   Quiet Flat (R3, the eighth world, id "calm"): data-material="calm" on <html>. A calm, Apple-like system that shares
-   Quiet's Flat-like base above (its press tokens and data tints) and restates what is its own: a grey ground under
-   white paper, a grey well for a field or a bubble, a hairline, the ink as the primary (the one --calm-accent token,
+   Matte (R3, the eighth world, id "matte"): data-material="matte" on <html>. A calm, Apple-like system that shares
+   its Flat-like base above (its press tokens and data tints) and restates what is its own: a grey ground under
+   white paper, a grey well for a field or a bubble, a hairline, the ink as the primary (the one --matte-accent token,
    which data-accent="blue" or "pink" turns for the primary key and nothing else), blue only for focus and links, four
    agent hues that appear as a 22% tint or a 6px dot, Geist at the reference's three weights, concentric corners (22px
    card, 18px popover, 14px control, 10px chip, 7px check), a 0.5px ring and a top glow in place of a border, and keys lit
@@ -2573,65 +2326,65 @@
    takes that app's theme; with none, the calm values stand. It is the gallery's default world. Last of the Flat-like
    worlds; the accents restated below win it on order.
    -------------------------------------------------------------------------- */
-:root[data-material="calm"][data-material="calm"],
-[data-material="calm"][data-material="calm"] {
-  --canvas: var(--background, var(--calm-ground));
+:root[data-material="matte"][data-material="matte"],
+[data-material="matte"][data-material="matte"] {
+  --canvas: var(--background, var(--matte-ground));
   /* A track is a grey well, as a field is: white paper would vanish on a card. */
   --slot: color-mix(in oklab, var(--fg) 8%, transparent);
-  --well: var(--background, var(--calm-ground));
-  --surface-1: var(--card, var(--calm-paper));
-  --surface-2: var(--calm-well);
-  --surface-3: var(--calm-well);
-  --line: var(--border, var(--calm-hairline));
-  --line-strong: var(--calm-line-strong);
-  --line-control: var(--calm-line-control);
-  --fg: var(--foreground, var(--calm-ink));
-  --fg-muted: var(--muted-foreground, var(--calm-muted));
-  --fg-subtle: var(--muted-foreground, var(--calm-muted));
-  --fg-disabled: var(--calm-disabled);
-  --success: var(--calm-ok);
-  --warning: var(--calm-warn);
-  --danger: var(--calm-bad);
+  --well: var(--background, var(--matte-ground));
+  --surface-1: var(--card, var(--matte-paper));
+  --surface-2: var(--matte-well);
+  --surface-3: var(--matte-well);
+  --line: var(--border, var(--matte-hairline));
+  --line-strong: var(--matte-line-strong);
+  --line-control: var(--matte-line-control);
+  --fg: var(--foreground, var(--matte-ink));
+  --fg-muted: var(--muted-foreground, var(--matte-muted));
+  --fg-subtle: var(--muted-foreground, var(--matte-muted));
+  --fg-disabled: var(--matte-disabled);
+  --success: var(--matte-ok);
+  --warning: var(--matte-warn);
+  --danger: var(--matte-bad);
   /* Ink is the primary: every accent fill (a switch that is on, a bar, a tab's rule) is the ink, and blue is only
-     light, the focus ring and a link. The primary key alone reads --calm-accent, which is the ink until it is set. */
-  --calm-accent: var(--primary, var(--calm-ink));
-  --calm-on-accent: var(--primary-foreground, var(--calm-on-ink));
+     light, the focus ring and a link. The primary key alone reads --matte-accent, which is the ink until it is set. */
+  --matte-accent: var(--primary, var(--matte-ink));
+  --matte-on-accent: var(--primary-foreground, var(--matte-on-ink));
   --accent: var(--fg);
   --accent-hover: color-mix(in oklab, var(--fg), var(--canvas) 18%);
   --accent-fg: var(--canvas);
-  --accent-text: var(--calm-link);
-  --accent-tint: var(--calm-well);
-  --focus: var(--ring, var(--calm-focus));
+  --accent-text: var(--matte-link);
+  --accent-tint: var(--matte-well);
+  --focus: var(--ring, var(--matte-focus));
   --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus);
   --light: none;
   --glow: var(--block-lift);
   /* People and agents: a 22% tint or a 6px dot, never an action. Sky, violet, gum and amber are the crew's four. */
-  --tint-strength: var(--calm-tint-strength);
-  --data-blue: var(--calm-sky);
-  --data-blue-text: var(--calm-sky-text);
-  --data-teal: var(--calm-violet);
-  --data-teal-text: var(--calm-violet-text);
-  --data-rose: var(--calm-gum);
-  --data-rose-text: var(--calm-gum-text);
-  --accent-blue-text: var(--calm-link);
-  --accent-pink-text: var(--calm-pink-text);
-  --data-sky: var(--calm-sky);
-  --data-sky-text: var(--calm-sky-text);
-  --data-violet: var(--calm-violet);
-  --data-violet-text: var(--calm-violet-text);
-  --data-bubblegum: var(--calm-gum);
-  --data-bubblegum-text: var(--calm-gum-text);
-  --data-amber: var(--calm-amber);
-  --data-amber-text: var(--calm-amber-text);
+  --tint-strength: var(--matte-tint-strength);
+  --data-blue: var(--matte-sky);
+  --data-blue-text: var(--matte-sky-text);
+  --data-teal: var(--matte-violet);
+  --data-teal-text: var(--matte-violet-text);
+  --data-rose: var(--matte-gum);
+  --data-rose-text: var(--matte-gum-text);
+  --accent-blue-text: var(--matte-link);
+  --accent-pink-text: var(--matte-pink-text);
+  --data-sky: var(--matte-sky);
+  --data-sky-text: var(--matte-sky-text);
+  --data-violet: var(--matte-violet);
+  --data-violet-text: var(--matte-violet-text);
+  --data-bubblegum: var(--matte-gum);
+  --data-bubblegum-text: var(--matte-gum-text);
+  --data-amber: var(--matte-amber);
+  --data-amber-text: var(--matte-amber-text);
   /* Depth: a ring and a glow, never a border. The ring is 0.5px, and 1px on a low-resolution screen (below). */
-  --calm-ring-w: 0.5px;
-  --calm-shadow: 0 0 0 var(--calm-ring-w) var(--calm-ring), 0 1px 2px var(--calm-drop-1), 0 8px 20px -8px var(--calm-drop-2), inset 0 var(--calm-ring-w) 0 var(--calm-glow);
-  --calm-key-shadow: 0 0 0 var(--calm-ring-w) var(--calm-key-ring), 0 1px 2px var(--calm-drop-key), inset 0 var(--calm-ring-w) 0 var(--calm-glow);
-  --calm-ink-shadow: 0 0 0 var(--calm-ring-w) var(--calm-ink-ring), 0 1px 2px rgb(0 0 0 / 0.12), 0 4px 10px -4px rgb(0 0 0 / 0.25), inset 0 var(--calm-ring-w) 0 var(--calm-ink-glow);
-  --calm-pop-shadow: var(--calm-shadow), 0 18px 40px -12px var(--calm-pop);
-  --calm-modal-shadow: var(--calm-shadow), 0 30px 80px -20px rgb(0 0 0 / 0.45);
-  --shadow-float: var(--calm-pop-shadow);
-  --shadow-modal: var(--calm-modal-shadow);
+  --matte-ring-w: 0.5px;
+  --matte-shadow: 0 0 0 var(--matte-ring-w) var(--matte-ring), 0 1px 2px var(--matte-drop-1), 0 8px 20px -8px var(--matte-drop-2), inset 0 var(--matte-ring-w) 0 var(--matte-glow);
+  --matte-key-shadow: 0 0 0 var(--matte-ring-w) var(--matte-key-ring), 0 1px 2px var(--matte-drop-key), inset 0 var(--matte-ring-w) 0 var(--matte-glow);
+  --matte-ink-shadow: 0 0 0 var(--matte-ring-w) var(--matte-ink-ring), 0 1px 2px rgb(0 0 0 / 0.12), 0 4px 10px -4px rgb(0 0 0 / 0.25), inset 0 var(--matte-ring-w) 0 var(--matte-ink-glow);
+  --matte-pop-shadow: var(--matte-shadow), 0 18px 40px -12px var(--matte-pop);
+  --matte-modal-shadow: var(--matte-shadow), 0 30px 80px -20px rgb(0 0 0 / 0.45);
+  --shadow-float: var(--matte-pop-shadow);
+  --shadow-modal: var(--matte-modal-shadow);
   --glass-bg: var(--surface-1);
   --glass-bg-solid: var(--surface-1);
   --glass-border: transparent;
@@ -2641,21 +2394,21 @@
   /* Concentric corners, and the shadcn radius when the host has one: 22 card, 18 popover, 14 control, 10 chip, 7 check. */
   --radius-control: var(--radius, 14px);
   --radius-surface: calc(var(--radius, 14px) + 8px);
-  --calm-r-popover: 18px;
-  --calm-r-chip: 10px;
-  --calm-r-check: 7px;
+  --matte-r-popover: 18px;
+  --matte-r-chip: 10px;
+  --matte-r-check: 7px;
   /* Heights: row 42, control 40, small 32, large 48. */
   --control-sm: 32px;
   --control-md: 40px;
   --control-lg: 48px;
   --control-pad-lg: 22px;
   --button-pad-lg: 22px;
-  --calm-h-row: 42px;
+  --matte-h-row: 42px;
   /* Geist at 380 for text, 450 for titles and 300 for the one big figure: the reference's three weights, kept as tokens
      here and put to the roles by the gallery's stylesheet (R8 holds tokens.css to 400, 500 and 600). */
-  --calm-w-body: 380;
-  --calm-w-title: 450;
-  --calm-w-figure: 300;
+  --matte-w-body: 380;
+  --matte-w-title: 450;
+  --matte-w-figure: 300;
   --type-display-size: 2.5rem;     /* 40 */
   --type-display-leading: 2.75rem;  /* 44 */
   --type-display-tracking: -0.035em;
@@ -2689,10 +2442,10 @@
   --type-figure-lg-size: 3rem;     /* 48 */
   /* Motion: the reference's ease is --ease-out already. A press and a toggle take 160ms, a menu 180ms and a panel 300ms
      (tokens, for the parts that draw them); the expressive tier lands without bounce, 0.12 as everywhere but Flat. */
-  --calm-dur-press: 160ms;
-  --calm-dur-menu: 180ms;
-  --calm-dur-panel: 300ms;
-  --dur-instant: var(--calm-dur-press);
+  --matte-dur-press: 160ms;
+  --matte-dur-menu: 180ms;
+  --matte-dur-panel: 300ms;
+  --dur-instant: var(--matte-dur-press);
   --press-scale: 0.97;
   --spring-expressive: 350ms 0.12;
   --dur-expressive: 529ms;
@@ -2703,30 +2456,30 @@
                        1);
 }
 
-/* The accent swap: one token, --calm-accent, which is the ink until it is set. data-accent="blue" or "pink" (or any
-   value of --calm-accent on a part or an ancestor) turns the primary key and nothing else: --accent, a switch that is on,
+/* The accent swap: one token, --matte-accent, which is the ink until it is set. data-accent="blue" or "pink" (or any
+   value of --matte-accent on a part or an ancestor) turns the primary key and nothing else: --accent, a switch that is on,
    a link and the focus ring stay as they were. "mono" is the ink again. Restated after the calm block so it wins on order. */
-:root[data-material="calm"][data-accent="blue"],
-[data-material="calm"][data-accent="blue"] {
-  --calm-accent: var(--accent-blue);
-  --calm-on-accent: var(--accent-blue-fg);
+:root[data-material="matte"][data-accent="blue"],
+[data-material="matte"][data-accent="blue"] {
+  --matte-accent: var(--accent-blue);
+  --matte-on-accent: var(--accent-blue-fg);
 }
-:root[data-material="calm"][data-accent="pink"],
-[data-material="calm"][data-accent="pink"] {
-  --calm-accent: var(--accent-pink);
-  --calm-on-accent: var(--accent-pink-fg);
+:root[data-material="matte"][data-accent="pink"],
+[data-material="matte"][data-accent="pink"] {
+  --matte-accent: var(--accent-pink);
+  --matte-on-accent: var(--accent-pink-fg);
 }
-:root[data-material="calm"][data-accent="mono"],
-[data-material="calm"][data-accent="mono"] {
-  --calm-accent: var(--primary, var(--calm-ink));
-  --calm-on-accent: var(--primary-foreground, var(--calm-on-ink));
+:root[data-material="matte"][data-accent="mono"],
+[data-material="matte"][data-accent="mono"] {
+  --matte-accent: var(--primary, var(--matte-ink));
+  --matte-on-accent: var(--primary-foreground, var(--matte-on-ink));
 }
 
 /* A low-resolution screen draws a 0.5px line at half a device pixel and loses it: the ring is 1px there, at the same alpha. */
 @media (max-resolution: 1dppx) {
-  :root[data-material="calm"][data-material="calm"],
-  [data-material="calm"][data-material="calm"] {
-    --calm-ring-w: 1px;
+  :root[data-material="matte"][data-material="matte"],
+[data-material="matte"][data-material="matte"] {
+    --matte-ring-w: 1px;
   }
 }
 
@@ -3550,7 +3303,7 @@
    One block, after Flat, as the registry holds one per level. */
 @supports not (color: color-mix(in oklab, red, blue)) {
   :root,
-  [data-theme] {
+[data-theme] {
     --light: none;
     --glow: 0 0 0 1px var(--accent);
     --block-hover: var(--surface-2);
@@ -3561,17 +3314,17 @@
     --data-rose-tint: var(--surface-2);
   }
   :root[data-accent="blue"],
-  [data-accent="blue"] {
+[data-accent="blue"] {
     --light: none;
     --glow: 0 0 0 1px var(--accent-blue);
   }
   :root[data-accent="pink"],
-  [data-accent="pink"] {
+[data-accent="pink"] {
     --light: none;
     --glow: 0 0 0 1px var(--accent-pink);
   }
   :root[data-material="device"],
-  [data-material="device"] {
+[data-material="device"] {
     --block-hover: var(--surface-2);
     --data-blue-tint: var(--surface-2);
     --data-amber-tint: var(--surface-2);
@@ -3580,7 +3333,7 @@
     --data-rose-tint: var(--surface-2);
   }
   :root[data-material="plain"],
-  [data-material="plain"] {
+[data-material="plain"] {
     --block-hover: var(--surface-2);
     --data-blue-tint: var(--surface-2);
     --data-amber-tint: var(--surface-2);
@@ -3589,11 +3342,11 @@
     --data-rose-tint: var(--surface-2);
   }
   :root[data-material="rack"],
-  [data-material="rack"] {
+[data-material="rack"] {
     --block-hover: var(--surface-2);
   }
   :root[data-material="heat"],
-  [data-material="heat"] {
+[data-material="heat"] {
     --block-hover: var(--surface-2);
     --data-blue-tint: var(--surface-2);
     --data-amber-tint: var(--surface-2);
@@ -3601,12 +3354,10 @@
     --data-violet-tint: var(--surface-2);
     --data-rose-tint: var(--surface-2);
   }
-  :root[data-material="quiet"],
-  [data-material="quiet"],
-  :root[data-material="calm"],
-  [data-material="calm"],
-  :root[data-material="flat"],
-  [data-material="flat"] {
+  :root[data-material="matte"],
+[data-material="matte"],
+:root[data-material="flat"],
+[data-material="flat"] {
     --slot-fill: var(--line-strong);
     --block-hover: var(--surface-2);
     --cap: var(--line-control);
@@ -3626,16 +3377,14 @@
   /* A world block that sets a --dur-* token (Flat's expressive settle) or a press token (Device's) is named here, at
      its own specificity, or its value would beat these zeros on <html>. */
   :root,
-  :root[data-material="quiet"],
-  [data-material="quiet"],
-  :root[data-material="calm"],
-  [data-material="calm"],
-  :root[data-material="calm"][data-material="calm"],
-  [data-material="calm"][data-material="calm"],
-  :root[data-material="flat"],
-  [data-material="flat"],
-  :root[data-material="device"],
-  [data-material="device"] {
+:root[data-material="matte"],
+[data-material="matte"],
+:root[data-material="matte"][data-material="matte"],
+[data-material="matte"][data-material="matte"],
+:root[data-material="flat"],
+[data-material="flat"],
+:root[data-material="device"],
+[data-material="device"] {
     --dur-instant: 0ms;
     --dur-responsive: 0ms;
     --dur-expressive: 0ms;
@@ -3656,24 +3405,22 @@
    restates these tokens, so they are restated on each, at the same specificity and later in the file. */
 @media (prefers-contrast: more) {
   :root,
-  :root:not([data-theme="light"]),
-  [data-theme],
-  :root[data-material="quiet"],
-  [data-material="quiet"],
-  :root[data-material="calm"],
-  [data-material="calm"],
-  :root[data-material="calm"][data-material="calm"],
-  [data-material="calm"][data-material="calm"],
-  :root[data-material="flat"],
-  [data-material="flat"],
-  :root[data-material="device"],
-  [data-material="device"],
-  :root[data-material="plain"],
-  [data-material="plain"],
-  :root[data-material="rack"],
-  [data-material="rack"],
-  :root[data-material="heat"],
-  [data-material="heat"] {
+:root:not([data-theme="light"]),
+[data-theme],
+:root[data-material="matte"],
+[data-material="matte"],
+:root[data-material="matte"][data-material="matte"],
+[data-material="matte"][data-material="matte"],
+:root[data-material="flat"],
+[data-material="flat"],
+:root[data-material="device"],
+[data-material="device"],
+:root[data-material="plain"],
+[data-material="plain"],
+:root[data-material="rack"],
+[data-material="rack"],
+:root[data-material="heat"],
+[data-material="heat"] {
     --fg-muted: var(--fg);
     --fg-subtle: var(--fg);
     --line: var(--line-control);
@@ -3691,11 +3438,21 @@
   /* Weight by role (R8): headings and bold take the title weight, table headers the
      label weight, never the browser's bold. Faux bold stays off. */
   html { font-synthesis-weight: none; }
-  h1, h2, h3, h4, h5, h6, b, strong { font-weight: var(--weight-title); }
+  h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+strong { font-weight: var(--weight-title); }
   h1 { font-weight: var(--type-h1-weight); }
   th { font-weight: var(--weight-label); }
   /* Controls take the control radius, not the browser's default rounding. */
-  button, input, select, textarea { border-radius: var(--radius-control); }
+  button,
+input,
+select,
+textarea { border-radius: var(--radius-control); }
 
   :focus-visible {
     outline: 2px solid var(--focus);
@@ -3751,107 +3508,48 @@
   /* Paper under Flat (v1.17): on the grey ground what a hand uses is white, and on paper (a raised surface, a floating
      sheet, or any panel marked .matter-paper) it is the grey bubble again, so a field, a block or a slot set into a card
      reads as it always has. Outside Flat .matter-paper does nothing. */
-  [data-material="quiet"] :is(.matter-raised, .matter-glass, .matter-paper),
-  :is(.matter-raised, .matter-glass, .matter-paper)[data-material="quiet"],
-  [data-material="calm"] :is(.matter-raised, .matter-glass, .matter-paper),
-  :is(.matter-raised, .matter-glass, .matter-paper)[data-material="calm"],
-  [data-material="flat"] :is(.matter-raised, .matter-glass, .matter-paper),
-  :is(.matter-raised, .matter-glass, .matter-paper)[data-material="flat"] {
+  [data-material="matte"] :is(.matter-raised, .matter-glass, .matter-paper),
+:is(.matter-raised, .matter-glass, .matter-paper)[data-material="matte"],
+[data-material="flat"] :is(.matter-raised, .matter-glass, .matter-paper),
+:is(.matter-raised, .matter-glass, .matter-paper)[data-material="flat"] {
     --block: var(--surface-3);
     --cut: var(--surface-3);
     --slot: var(--surface-3);
     --block-hover: color-mix(in oklab, var(--surface-3), var(--fg) 2.5%);
   }
-
-  /* Paper is glass under Quiet: white at 76% (dark: #141416 at 72%) over the painted ground, blurred and saturated, a 1px
-     rim at the top edge and a large soft shadow that falls down. The fill is !important so a bg-surface-1 beside
-     .matter-paper does not turn the glass solid; the blur is never animated. A card set inside glass is a quiet grey
-     bubble: no second blur, no second shadow, so depth never stacks. */
-  [data-material="quiet"] :is(.matter-raised, .matter-paper),
-  :is(.matter-raised, .matter-paper)[data-material="quiet"] {
-    background-color: var(--quiet-glass) !important;
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-    box-shadow: inset 0 1px 0 var(--quiet-rim), var(--quiet-lift);
-  }
-  [data-material="quiet"] :is(.matter-raised, .matter-paper) :is(.matter-raised, .matter-paper) {
-    background-color: var(--surface-2) !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: inset 0 0 0 0 transparent;
-  }
   /* Rows inside glass run full-bleed between hairlines, with no card inside the card. */
-  [data-material="quiet"] .matter-hairlines > * + * {
-    border-top: 1px solid var(--line);
-  }
 
-  /* Paper under Quiet Flat (calm): white on the grey ground, edged by a 0.5px ring and lit by a glow at its top edge
+  /* Paper under Matte: white on the grey ground, edged by a 0.5px ring and lit by a glow at its top edge
      instead of a border, with a short soft fall of shadow. A card set inside paper is the grey well with a ring of its
      own and no second shadow, so depth never stacks. Rows inside run between hairlines. */
-  [data-material="calm"] :is(.matter-raised, .matter-paper),
-  :is(.matter-raised, .matter-paper)[data-material="calm"],
-  [data-material="calm"] [data-card-surface="paper"]:not(:is(.matter-raised, .matter-glass, .matter-paper) *) {
+  [data-material="matte"] :is(.matter-raised, .matter-paper),
+:is(.matter-raised, .matter-paper)[data-material="matte"],
+[data-material="matte"] [data-card-surface="paper"]:not(:is(.matter-raised, .matter-glass, .matter-paper) *) {
     background-color: var(--surface-1);
-    box-shadow: var(--calm-shadow);
+    box-shadow: var(--matte-shadow);
   }
-  [data-material="calm"] :is(.matter-raised, .matter-paper) :is(.matter-raised, .matter-paper) {
+  [data-material="matte"] :is(.matter-raised, .matter-paper) :is(.matter-raised, .matter-paper) {
     background-color: var(--surface-2) !important;
-    box-shadow: inset 0 0 0 var(--calm-ring-w) var(--calm-ring);
+    box-shadow: inset 0 0 0 var(--matte-ring-w) var(--matte-ring);
   }
-  [data-material="calm"] .matter-hairlines > * + * {
-    border-top: var(--calm-ring-w) solid var(--line);
-  }
-
-  /* The ground (Quiet): a painted, grainy, two-colour field with soft torn-edge blobs, like risograph or felt. Two paints,
-     --quiet-ground-a under and --quiet-ground-b in the blobs, made from SVG noise (feTurbulence thresholded to two
-     steps, its edge torn by a second noise), with a fine grain multiplied on top. Put it on the page behind the wall,
-     never inside a part; data-ground="sky" or "lime" picks another pair. Static: nothing here animates. */
-  .quiet-ground {
-    position: relative;
-    isolation: isolate;
-    background-color: var(--quiet-ground-a);
-  }
-  .quiet-ground::before,
-  .quiet-ground::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-  }
-  .quiet-ground::before {
-    background-color: var(--quiet-ground-b);
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='1000'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0032 0.0046' numOctaves='3' seed='11' result='n'/%3E%3CfeComponentTransfer in='n' result='t'%3E%3CfeFuncA type='discrete' tableValues='0 0 0 1 1 1'/%3E%3C/feComponentTransfer%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='2' seed='5' result='r'/%3E%3CfeDisplacementMap in='t' in2='r' scale='46' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='1000'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0032 0.0046' numOctaves='3' seed='11' result='n'/%3E%3CfeComponentTransfer in='n' result='t'%3E%3CfeFuncA type='discrete' tableValues='0 0 0 1 1 1'/%3E%3C/feComponentTransfer%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='2' seed='5' result='r'/%3E%3CfeDisplacementMap in='t' in2='r' scale='46' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
-    -webkit-mask-size: cover;
-    mask-size: cover;
-    -webkit-mask-position: center;
-    mask-position: center;
-  }
-  .quiet-ground::after {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-    mix-blend-mode: var(--quiet-grain-blend);
-    opacity: var(--quiet-grain-opacity);
+  [data-material="matte"] .matter-hairlines > * + * {
+    border-top: var(--matte-ring-w) solid var(--line);
   }
   [data-ground="sky"] {
-    --quiet-ground-a: var(--quiet-sky-a);
-    --quiet-ground-b: var(--quiet-sky-b);
   }
   [data-ground="lime"] {
-    --quiet-ground-a: var(--quiet-lime-a);
-    --quiet-ground-b: var(--quiet-lime-b);
   }
 
   /* Colour is light (v1.25, lit): paper whose agent is working glows in that agent's hue, a 1px rim and a soft
      bloom over its own lift, and the glow comes and goes on the instant tier. data-lit names the hue; "ask" is an agent
      waiting on you, in the warning amber. Only live work lights paper (R7, R14), and the word beside it still says the
-     state (R5). Depth and Quiet both carry it. */
-  :is([data-material="flat"], [data-material="quiet"], [data-material="calm"]) .matter-paper,
-  .matter-paper:is([data-material="flat"], [data-material="quiet"], [data-material="calm"]) {
+     state (R5). Depth and Matte both carry it. */
+  :is([data-material="flat"], [data-material="matte"]) .matter-paper,
+.matter-paper:is([data-material="flat"], [data-material="matte"]) {
     transition: box-shadow var(--dur-instant) var(--ease-out);
   }
-  :is([data-material="flat"], [data-material="quiet"], [data-material="calm"]) .matter-paper[data-lit],
-  .matter-paper:is([data-material="flat"], [data-material="quiet"], [data-material="calm"])[data-lit] {
+  :is([data-material="flat"], [data-material="matte"]) .matter-paper[data-lit],
+.matter-paper:is([data-material="flat"], [data-material="matte"])[data-lit] {
     --lit-bloom: 0 10px 36px -10px color-mix(in oklab, var(--lit) 38%, transparent);
     --lit-base: var(--flat-panel-lift);
     box-shadow:
@@ -3860,44 +3558,25 @@
       var(--lit-bloom),
       var(--lit-base);
   }
-  [data-material="quiet"] .matter-paper[data-lit],
-  .matter-paper[data-material="quiet"][data-lit] { --lit-base: var(--quiet-lift); }
-  [data-material="calm"] .matter-paper[data-lit],
-  .matter-paper[data-material="calm"][data-lit] { --lit-base: var(--calm-shadow); }
+  [data-material="matte"] .matter-paper[data-lit],
+.matter-paper[data-material="matte"][data-lit] { --lit-base: var(--matte-shadow); }
   .matter-paper[data-lit="sky"] { --lit: var(--data-sky); }
   .matter-paper[data-lit="violet"] { --lit: var(--data-violet); }
   .matter-paper[data-lit="bubblegum"] { --lit: var(--data-bubblegum); }
   .matter-paper[data-lit="amber"] { --lit: var(--data-amber); }
   .matter-paper[data-lit="ask"] { --lit: var(--warning); }
 
-  /* Buttons under Quiet (Flat, lit, turned to glass): the primary is the ink lit from above, a gradient from #3a3a3a to
-     #0b0b0b with an inset top highlight and a short drop shadow; the secondary is white lit the same way, white to
-     #f4f4f4 with a hairline ring at 6% ink and a short shadow. In dark the ink is turned over. */
-  [data-material="quiet"] .matter-lit:not(:disabled) {
-    background-image: var(--quiet-key-ink);
-    --lit-drop: 0 1px 2px rgb(0 0 0 / 0.28), 0 6px 12px -6px rgb(0 0 0 / 0.4);
-    box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.9)), var(--lit-drop);
-  }
-  [data-material="quiet"] .matter-lit-quiet:not(:disabled) {
-    background-image: var(--quiet-key-white);
-    --lit-drop: 0 1px 2px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.4));
-    box-shadow:
-      inset 0 1px 0 light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.1)),
-      0 0 0 1px light-dark(color-mix(in oklab, #0d0d10 6%, transparent), rgb(255 255 255 / 0.08)),
-      var(--lit-drop);
-  }
-
-  /* Keys under Quiet Flat (calm), lit from above with a two-stop gradient, a 0.5px ring and an inset top highlight. The
-     primary is --calm-accent (the ink until it is set), lightened at the top and shaded at the foot in OKLab, so one token
+  /* Keys under Matte, lit from above with a two-stop gradient, a 0.5px ring and an inset top highlight. The
+     primary is --matte-accent (the ink until it is set), lightened at the top and shaded at the foot in OKLab, so one token
      turns it; the secondary is a white key, the same light a step quieter. Read here, not through a custom property,
-     so a --calm-accent set on a part or a wrapper reaches the key beneath it. */
-  [data-material="calm"] .matter-lit:not(:disabled) {
-    background-image: linear-gradient(color-mix(in oklab, var(--calm-accent), white var(--calm-key-hi)), color-mix(in oklab, var(--calm-accent), black var(--calm-key-lo)));
-    box-shadow: var(--calm-ink-shadow);
+     so a --matte-accent set on a part or a wrapper reaches the key beneath it. */
+  [data-material="matte"] .matter-lit:not(:disabled) {
+    background-image: linear-gradient(color-mix(in oklab, var(--matte-accent), white var(--matte-key-hi)), color-mix(in oklab, var(--matte-accent), black var(--matte-key-lo)));
+    box-shadow: var(--matte-ink-shadow);
   }
-  [data-material="calm"] .matter-lit-quiet:not(:disabled) {
-    background-image: linear-gradient(var(--calm-key-white-a), var(--calm-key-white-b));
-    box-shadow: var(--calm-key-shadow);
+  [data-material="matte"] .matter-lit-soft:not(:disabled) {
+    background-image: linear-gradient(var(--matte-key-white-a), var(--matte-key-white-b));
+    box-shadow: var(--matte-key-shadow);
   }
 
   /* The ink card under Flat (v1.17, call 4): at most one per view, the ink as a rounded square holding one live thing.
@@ -3907,7 +3586,7 @@
      theme's mark step (--flat-data-blue-ink), since the card is the other theme's face (6.2:1 on black, 3.3:1 on
      white). No ring, no shadow. Outside Flat .matter-ink does nothing. */
   [data-material="flat"] .matter-ink,
-  .matter-ink[data-material="flat"] {
+.matter-ink[data-material="flat"] {
     --surface-1: var(--flat-fg);
     --fg: var(--flat-paper);
     --fg-muted: var(--flat-fg-disabled);
@@ -3976,18 +3655,10 @@
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  [data-material="quiet"] :is(.matter-raised, .matter-paper),
-  :is(.matter-raised, .matter-paper)[data-material="quiet"] { background-color: var(--quiet-glass-solid) !important; }
   .matter-glass::before { background: var(--glass-bg-solid); }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  [data-material="quiet"] :is(.matter-raised, .matter-paper),
-  :is(.matter-raised, .matter-paper)[data-material="quiet"] {
-    background-color: var(--quiet-glass-solid) !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
   .matter-glass::before {
     background: var(--surface-1);
     -webkit-backdrop-filter: none;

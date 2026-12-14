@@ -106,8 +106,8 @@ const InGroup = createContext(false);
 /* Flat: a call (or a run of them) is paper on the ground with no frame, rows part by space (flat-pill.md, rules 4 and 5;
    v1.17). */
 const CARD =
-  "matter-paper in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-surface in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-1 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:px-4 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:py-1 " +
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[[data-tool-call]+&]:mt-1 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:forced-colors:border ";
+  "matter-paper in-[[data-material=flat],[data-material=matte]]:rounded-surface in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:px-4 in-[[data-material=flat],[data-material=matte]]:py-1 " +
+  "in-[[data-material=flat],[data-material=matte]]:[[data-tool-call]+&]:mt-1 in-[[data-material=flat],[data-material=matte]]:forced-colors:border ";
 
 const ROW =
   "group/row flex min-h-8 w-full items-center gap-2 text-left pointer-coarse:min-h-11";
@@ -200,7 +200,7 @@ function Block({ caption, name, children }: { caption: string; name: string | un
         className={
           "max-h-64 overflow-auto rounded-[calc(var(--radius-surface)-4px)] bg-surface-2 p-3 font-mono text-caption font-normal text-fg " +
           "whitespace-pre-wrap [overflow-wrap:anywhere] shadow-[inset_0_0_0_1px_var(--line)] " +
-          "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none " +
+          "in-[[data-material=flat],[data-material=matte]]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:shadow-none " +
           "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
         }
       >
@@ -481,7 +481,7 @@ export function ToolApproval({
           <p id={titleId} className="text-body font-title text-fg">
             {title}
           </p>
-          <code className="block rounded-[calc(var(--radius-surface)-4px)] bg-surface-2 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 px-3 py-2 font-mono text-small text-fg whitespace-pre-wrap [overflow-wrap:anywhere]">
+          <code className="block rounded-[calc(var(--radius-surface)-4px)] bg-surface-2 in-[[data-material=flat],[data-material=matte]]:bg-surface-3 px-3 py-2 font-mono text-small text-fg whitespace-pre-wrap [overflow-wrap:anywhere]">
             {command}
           </code>
           {given(description) && <p className="text-small text-fg-subtle">{description}</p>}
