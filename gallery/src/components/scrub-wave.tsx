@@ -318,18 +318,18 @@ export function ScrubWave({
         aria-valuemax={Math.round(total)}
         aria-valuenow={second}
         aria-valuetext={`${fmt(second)} of ${fmt(total)}`}
-        data-part="wave"
+        data-slot="wave"
         data-grabbed={grabbed || undefined}
         onPointerDown={onPointerDown}
         onKeyDown={onKeyDown}
         className="relative h-24 w-full touch-pan-y cursor-pointer rounded-control select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[grabbed]:cursor-grabbing [-webkit-tap-highlight-color:transparent]"
       >
-        <div aria-hidden="true" data-part="rest" className="absolute inset-0 flex items-center gap-[3px] py-1">
+        <div aria-hidden="true" data-slot="rest" className="absolute inset-0 flex items-center gap-[3px] py-1">
           {peaks.map((p, i) => (
             <span key={i} className="min-w-0 flex-1 rounded-pill bg-block" style={{ height: `${Math.round(p * 100)}%` }} />
           ))}
         </div>
-        <motion.div aria-hidden="true" data-part="played" style={{ clipPath: clip }} className="absolute inset-0 flex items-center gap-[3px] py-1">
+        <motion.div aria-hidden="true" data-slot="played" style={{ clipPath: clip }} className="absolute inset-0 flex items-center gap-[3px] py-1">
           {peaks.map((p, i) => (
             <span key={i} className="min-w-0 flex-1 rounded-pill bg-fg" style={{ height: `${Math.round(p * 100)}%` }} />
           ))}

@@ -73,8 +73,8 @@ export const study: PageStudy = {
   parts: [
     { name: "The play button", selector: "[data-part=pill]" },
     { name: "The time", selector: "[data-part=figure]" },
-    { name: "What has played", selector: "[data-part=played]" },
-    { name: "What has not", selector: "[data-part=rest]" },
+    { name: "What has played", selector: "[data-slot=played]" },
+    { name: "What has not", selector: "[data-slot=rest]" },
   ],
   states: {
     empty: <ScrubWave label="Voice note" seed={7} length={48} defaultTime={0} />,

@@ -337,7 +337,7 @@ export function Message({
             <div
               className={
                 "matter-raised px-4 py-3 text-body text-fg whitespace-pre-wrap [overflow-wrap:anywhere] " +
-                "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-fg in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-canvas in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none " +
+                "in-[[data-material=flat],[data-material=calm]]:bg-fg in-[[data-material=flat],[data-material=calm]]:text-canvas in-[[data-material=quiet]]:text-fg in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none " +
                 "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:forced-colors:border " +
                 (compact ? "max-w-[min(85%,32rem)]" : "max-w-[min(80%,32rem)]")
               }

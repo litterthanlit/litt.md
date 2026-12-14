@@ -6,6 +6,9 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2026-12-28 · Quiet Flat tracks
 
+- **changed** `message`, `press-message`, `device-message`, `plain-message`, `rack-message`, `heat-message`: under Quiet, your message is the frosted card with ink words; the ink bubble stays Depth's and Quiet Flat's, so it no longer sets dark words on dark glass.
+- **changed** `tag`, `quiet-tag`: under Quiet, a status pill's word is ink and its dot carries the hue, so warning and danger words clear 4.5:1 on their tint over glass.
+- **changed** `card-toss`, `fling-ruler`, `scrub-wave`, `flat-card-toss`, `flat-fling-ruler`, `flat-scrub-wave`: their inner pieces (the cards, the marker, the ruler, the wave's played and resting bars) are named with `data-slot`, so `data-part` holds only a world's material kinds.
 - **changed** `crew-run`, `flat-crew-run`, `crew-status`, `flat-crew-status`: the step an agent is on is its hue as a 22% tint under ink words (`HUE_TINT`), not the solid hue under light words, so it holds 4.5:1 in both themes.
 - **changed** `quiet-matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`: under Quiet in dark, muted and subtle words are #d0d3d6, so they hold 4.5:1 on every painted ground.
 - **changed** `crew-changes`, `flat-crew-changes`: once committed, the Commit key turns to the quiet grey block that reads Committed, so a finished change no longer holds the view's one accent fill.

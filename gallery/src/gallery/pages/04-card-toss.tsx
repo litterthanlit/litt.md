@@ -62,7 +62,7 @@ function ReplayToss() {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     /* The keys do what a flick does: throw right, throw left, then bring one back. */
-    const press = (key: string) => box.current?.querySelector("[data-part=stack]")?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    const press = (key: string) => box.current?.querySelector("[data-slot=stack]")?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
     const at = reduced ? [0, 0, 0] : [300, 900, 1700];
     const ids = [window.setTimeout(() => press("ArrowRight"), at[0]), window.setTimeout(() => press("ArrowLeft"), at[1]), window.setTimeout(() => press("Escape"), at[2])];
     return () => ids.forEach((t) => window.clearTimeout(t));
@@ -77,9 +77,9 @@ function ReplayToss() {
 export const study: PageStudy = {
   object: <CardToss />,
   parts: [
-    { name: "The top card", selector: "[data-part=card]" },
-    { name: "Its title", selector: "[data-part=title]" },
-    { name: "The stack", selector: "[data-part=stack]" },
+    { name: "The top card", selector: "[data-slot=card]" },
+    { name: "Its title", selector: "[data-slot=title]" },
+    { name: "The stack", selector: "[data-slot=stack]" },
   ],
   states: {
     default: <CardToss />,

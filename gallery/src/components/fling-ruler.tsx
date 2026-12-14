@@ -253,7 +253,7 @@ export function FlingRuler({
         aria-valuemax={hi}
         aria-valuenow={now}
         aria-valuetext={spoken}
-        data-part="ruler"
+        data-slot="ruler"
         data-grabbed={grabbed || undefined}
         onPointerDown={onPointerDown}
         onKeyDown={onKeyDown}
@@ -282,7 +282,7 @@ export function FlingRuler({
           })}
         </motion.div>
         {/* The needle never moves. */}
-        <span aria-hidden="true" data-part="needle" className="pointer-events-none absolute top-0 left-1/2 h-12 w-0.5 -translate-x-1/2 rounded-pill bg-accent" />
+        <span aria-hidden="true" data-slot="needle" className="pointer-events-none absolute top-0 left-1/2 h-12 w-0.5 -translate-x-1/2 rounded-pill bg-accent" />
       </div>
 
       <span role="status" aria-live="polite" className="sr-only">

@@ -78,8 +78,8 @@ export const study: PageStudy = {
   object: <FlingRuler label="Weight" unit="kg" unitSpoken="kilograms" min={40} max={140} defaultValue={72} />,
   parts: [
     { name: "The figure", selector: "[data-part=figure]" },
-    { name: "The ruler", selector: "[data-part=ruler]" },
-    { name: "The marker", selector: "[data-part=needle]" },
+    { name: "The ruler", selector: "[data-slot=ruler]" },
+    { name: "The marker", selector: "[data-slot=needle]" },
   ],
   states: {
     default: <FlingRuler label="Weight" unit="kg" unitSpoken="kilograms" min={40} max={140} defaultValue={72} />,

@@ -1,18 +1,18 @@
 /**
  * Tag, the Quiet body (proposals/worlds.md, Bodies): a status is a pale pill, the status's hue at about 18% as its fill,
- * with a dot and the word in the hue's text step ("Open"). The word says the status (R5); the colour only sits beside it.
- * The neutral status takes the accent, sky blue, so a plain "Open" or "Pending" reads as the one live thing. A plain
- * label is a grey chip and a category takes its hue's tint, 28px tall at a 10px corner (a chip, never a pill). Forced
+ * with a dot in the hue and the word in ink ("Open"): a hue's text step on its own tint over glass falls under 4.5:1. The
+ * word says the status (R5); the colour only sits beside it. The neutral status takes the accent, so a plain "Open" or
+ * "Pending" reads as the one live thing. A plain label is a grey chip and a category takes its hue's tint, 28px tall at a 10px corner (a chip, never a pill). Forced
  * colors drops fills, so a chip keeps a border and the dot takes the text color.
  */
 import type { TagBodyProps, TagHue, TagStatus } from "@/components/tag";
 
-/** The status's pill: 18% of its hue as the fill, the word in the text step. */
+/** The status's pill: 18% of its hue as the fill, the word in ink. */
 const PILL: Record<TagStatus, string> = {
-  success: "bg-[color-mix(in_oklab,var(--success)_18%,transparent)] text-success",
-  warning: "bg-[color-mix(in_oklab,var(--warning)_18%,transparent)] text-warning",
-  danger: "bg-[color-mix(in_oklab,var(--danger)_18%,transparent)] text-danger",
-  neutral: "bg-[color-mix(in_oklab,var(--accent)_18%,transparent)] text-accent-text",
+  success: "bg-[color-mix(in_oklab,var(--success)_18%,transparent)] text-fg",
+  warning: "bg-[color-mix(in_oklab,var(--warning)_18%,transparent)] text-fg",
+  danger: "bg-[color-mix(in_oklab,var(--danger)_18%,transparent)] text-fg",
+  neutral: "bg-[color-mix(in_oklab,var(--accent)_18%,transparent)] text-fg",
 };
 const DOT: Record<TagStatus, string> = {
   success: "bg-success",

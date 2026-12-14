@@ -152,9 +152,9 @@ function CardFace({ card, index, total, rig, pull, z }: { card: TossCardItem; in
   const tilt = useTransform(rig.x, [-TILT_RANGE, TILT_RANGE], [-TILT_MAX, TILT_MAX], { clamp: true });
   const away = useTransform(rig.x, [-FADE_TO, -FADE_FROM, FADE_FROM, FADE_TO], [0, 1, 1, 0]);
   return (
-    <motion.div aria-hidden="true" data-part="card-slot" style={{ y: lift, scale: shrink, opacity: shown, zIndex: z }} className="pointer-events-none absolute inset-0 origin-bottom">
+    <motion.div aria-hidden="true" data-slot="card-slot" style={{ y: lift, scale: shrink, opacity: shown, zIndex: z }} className="pointer-events-none absolute inset-0 origin-bottom">
       <motion.div
-        data-part="card"
+        data-slot="card"
         data-card={card.id}
         style={{ x: rig.x, y: rig.y, rotate: tilt, opacity: away }}
         className="flex size-full origin-bottom flex-col overflow-hidden rounded-surface bg-block will-change-transform"
@@ -163,7 +163,7 @@ function CardFace({ card, index, total, rig, pull, z }: { card: TossCardItem; in
           <Art tone={card.tone} seed={index + 1} />
         </div>
         <div className="flex h-14 shrink-0 items-center justify-between gap-3 px-4">
-          <span data-part="title" className="truncate text-body font-title text-fg">
+          <span data-slot="title" className="truncate text-body font-title text-fg">
             {card.title}
           </span>
           <span className="shrink-0 text-small tabular-nums text-fg-muted">
@@ -333,7 +333,7 @@ export function CardToss({ cards = DEFAULT_CARDS, label = "Photo stack", onToss,
         aria-roledescription="card stack"
         aria-label={`${label}, ${topCard ? `${order.length} of ${cards.length} cards left, ${topCard.title} on top` : "no cards left"}`}
         aria-describedby={hintId}
-        data-part="stack"
+        data-slot="stack"
         onPointerDown={onPointerDown}
         onKeyDown={onKeyDown}
         className="relative mt-1 mb-6 aspect-[4/5] w-full max-w-64 touch-pan-y cursor-grab rounded-surface select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus active:cursor-grabbing [-webkit-tap-highlight-color:transparent]"

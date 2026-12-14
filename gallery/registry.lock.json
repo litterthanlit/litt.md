@@ -259,8 +259,8 @@
       "hash": "f54b3247f9dc3de5"
     },
     "card-toss": {
-      "version": "2026.12.25",
-      "hash": "c83b648a876d1d53"
+      "version": "2026.12.28",
+      "hash": "018cf6e7374fa685"
     },
     "carousel": {
       "version": "2026.12.18.2",
@@ -655,8 +655,8 @@
       "hash": "7cc1d499cc24a925"
     },
     "device-message": {
-      "version": "2026.12.26",
-      "hash": "8c52a853adcf9e26"
+      "version": "2026.12.28",
+      "hash": "2b5e15809dd6c35d"
     },
     "device-motion": {
       "version": "2026.12.27",
@@ -963,8 +963,8 @@
       "hash": "e116146fe2462a90"
     },
     "flat-card-toss": {
-      "version": "2026.12.25",
-      "hash": "c83b648a876d1d53"
+      "version": "2026.12.28",
+      "hash": "018cf6e7374fa685"
     },
     "flat-checkbox": {
       "version": "2026.12.25",
@@ -1035,8 +1035,8 @@
       "hash": "01c12ca76afc1a28"
     },
     "flat-fling-ruler": {
-      "version": "2026.12.25",
-      "hash": "29ab05086dab403d"
+      "version": "2026.12.28",
+      "hash": "4fea45d99a0b5003"
     },
     "flat-glide": {
       "version": "2026.12.26",
@@ -1119,8 +1119,8 @@
       "hash": "b7da9a6a1d256342"
     },
     "flat-scrub-wave": {
-      "version": "2026.12.25",
-      "hash": "46cc000bd2d811fb"
+      "version": "2026.12.28",
+      "hash": "4aad9395675930c7"
     },
     "flat-segmented": {
       "version": "2026.12.25",
@@ -1203,8 +1203,8 @@
       "hash": "e4c50fac5003a759"
     },
     "fling-ruler": {
-      "version": "2026.12.25",
-      "hash": "29ab05086dab403d"
+      "version": "2026.12.28",
+      "hash": "4fea45d99a0b5003"
     },
     "form": {
       "version": "2026.12.26",
@@ -1451,8 +1451,8 @@
       "hash": "7cc1d499cc24a925"
     },
     "heat-message": {
-      "version": "2026.12.26",
-      "hash": "8c52a853adcf9e26"
+      "version": "2026.12.28",
+      "hash": "2b5e15809dd6c35d"
     },
     "heat-motion": {
       "version": "2026.12.27",
@@ -1723,8 +1723,8 @@
       "hash": "2b8ee6ad28ca091f"
     },
     "message": {
-      "version": "2026.12.26",
-      "hash": "8c52a853adcf9e26"
+      "version": "2026.12.28",
+      "hash": "2b5e15809dd6c35d"
     },
     "motion": {
       "version": "2026.12.27",
@@ -1955,8 +1955,8 @@
       "hash": "7cc1d499cc24a925"
     },
     "plain-message": {
-      "version": "2026.12.26",
-      "hash": "8c52a853adcf9e26"
+      "version": "2026.12.28",
+      "hash": "2b5e15809dd6c35d"
     },
     "plain-motion": {
       "version": "2026.12.27",
@@ -2371,8 +2371,8 @@
       "hash": "7cc1d499cc24a925"
     },
     "press-message": {
-      "version": "2026.12.26",
-      "hash": "8c52a853adcf9e26"
+      "version": "2026.12.28",
+      "hash": "2b5e15809dd6c35d"
     },
     "press-motion": {
       "version": "2026.12.27",
@@ -2699,8 +2699,8 @@
       "hash": "78ee79f7ed6ca10e"
     },
     "quiet-tag": {
-      "version": "2026.12.25",
-      "hash": "838755969def4c08"
+      "version": "2026.12.28",
+      "hash": "d415a75d7f03527b"
     },
     "quiet-toast": {
       "version": "2026.12.27",
@@ -2927,8 +2927,8 @@
       "hash": "7cc1d499cc24a925"
     },
     "rack-message": {
-      "version": "2026.12.26",
-      "hash": "8c52a853adcf9e26"
+      "version": "2026.12.28",
+      "hash": "2b5e15809dd6c35d"
     },
     "rack-motion": {
       "version": "2026.12.27",
@@ -3155,8 +3155,8 @@
       "hash": "9230d9813888d294"
     },
     "scrub-wave": {
-      "version": "2026.12.25",
-      "hash": "46cc000bd2d811fb"
+      "version": "2026.12.28",
+      "hash": "4aad9395675930c7"
     },
     "segmented": {
       "version": "2026.12.28",
@@ -3255,8 +3255,8 @@
       "hash": "94f542a40d86321a"
     },
     "tag": {
-      "version": "2026.12.26",
-      "hash": "6e76284a3d6bd913"
+      "version": "2026.12.28",
+      "hash": "4d12a65e98531d9e"
     },
     "tape-progress": {
       "version": "2026.12.18.2",
