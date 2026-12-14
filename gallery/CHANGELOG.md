@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-28 · Quiet Flat tracks
+
+- **changed** `matter`, `calm-matter`: under Quiet Flat, `--slot` is an 8% ink well instead of white paper, so a slider's track shows on a card as a field does. Other worlds are unchanged.
+
 ## 2026-12-27 · Quiet Flat form bodies
 
 Quiet Flat now draws its own form controls instead of borrowing Flat's: a grey well for a field that turns to paper under a 2px blue ring, an ink switch and checkbox, and a grey track with a white paper key for segmented controls and tabs. Blue stays focus and links alone.

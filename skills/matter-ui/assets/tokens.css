@@ -2576,6 +2576,8 @@
 :root[data-material="calm"][data-material="calm"],
 [data-material="calm"][data-material="calm"] {
   --canvas: var(--background, var(--calm-ground));
+  /* A track is a grey well, as a field is: white paper would vanish on a card. */
+  --slot: color-mix(in oklab, var(--fg) 8%, transparent);
   --well: var(--background, var(--calm-ground));
   --surface-1: var(--card, var(--calm-paper));
   --surface-2: var(--calm-well);

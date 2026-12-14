@@ -40,6 +40,7 @@ export const meta: PageMeta = {
    object on a line of display type. Plain's is a field with a word in it: "Every page has a world view." */
 type Specimen = { world: Material; part: string; Render: () => ReactNode };
 const LINEUP: readonly Specimen[] = [
+  { world: "calm", part: "Button", Render: () => <Button size="lg" variant="primary">Merge</Button> },
   { world: "flat", part: "Switch", Render: () => <Switch label={<span className="sr-only">Sample switch</span>} defaultChecked /> },
   { world: "press", part: "Button", Render: () => <Button size="lg" variant="primary">Deploy</Button> },
   { world: "plain", part: "Input", Render: () => <Input size="lg" aria-label="Sample field" defaultValue="page" className="w-[4.5ch]! text-display!" /> },
@@ -411,7 +412,7 @@ function useDemos(run: boolean) {
 
 /* The grid's order: the hero's, so a reader meets the worlds in the same order twice. A world holds for 4s, long
    enough for every part to play a step or two in it. */
-const GRID_ORDER: readonly Material[] = ["flat", "press", "plain", "device", "rack", "heat"];
+const GRID_ORDER: readonly Material[] = ["calm", "flat", "press", "plain", "device", "rack", "heat"];
 const GRID_STEP_MS = 4000;
 
 /**
