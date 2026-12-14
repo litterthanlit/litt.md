@@ -36,12 +36,12 @@ const check = (ok, claim) => (ok ? passed : problems).push(claim);
 const SITE = "https://matterui.dev";
 
 /* ---------- the link ---------- */
-check(L.LOOKS.length === 52 && new Set(L.LOOKS.map(L.encodeLook)).size === 52, `fifty-two looks, fifty-two spellings (${L.LOOKS.map(L.encodeLook).join(", ")})`);
-check(L.encodeLook(L.GALLERY_LOOK) === "flat" && L.encodeLook(L.REGISTRY_LOOK) === "press", "the gallery opens in flat, the registry installs press, each the world's own accent");
+check(L.LOOKS.length === 58 && new Set(L.LOOKS.map(L.encodeLook)).size === 58, `fifty-eight looks, fifty-eight spellings (${L.LOOKS.map(L.encodeLook).join(", ")})`);
+check(L.encodeLook(L.GALLERY_LOOK) === "calm" && L.encodeLook(L.REGISTRY_LOOK) === "press", "the gallery opens in calm (Quiet Flat), the registry installs press, each the world's own accent");
 check(L.sameLook(L.decodeLook("pink-fun"), { accent: "pink", material: "press", fun: true }), "a link from before Flat reads as press");
 check(L.encodeLook(L.decodeLook("blue4")) === "press" && L.encodeLook(L.decodeLook("mono-flat")) === "flat" && L.encodeLook(L.decodeLook("mono-flat-fun")) === "flat-fun", "a link from before decision 14 reads as the world's own: blue4 is press, mono-flat is flat");
 check(L.encodeLook(L.decodeLook("blue4-flat")) === "blue4-flat" && L.encodeLook(L.decodeLook("blue4-device")) === "blue4-device", "Blue 4 asked for on Flat or Device is its own look");
-check(L.sameLook({ accent: "mono", material: "flat", fun: false }, L.GALLERY_LOOK) && !L.sameLook({ accent: "mono", material: "press", fun: false }, L.REGISTRY_LOOK), "Monochrome asked for on Flat is Flat's own, and on Press is not");
+check(L.sameLook({ accent: "mono", material: "calm", fun: false }, L.GALLERY_LOOK) && !L.sameLook({ accent: "mono", material: "press", fun: false }, L.REGISTRY_LOOK), "Monochrome asked for on Quiet Flat is its own, and on Press is not");
 check(L.accentName("world", "press") === "Blue 4" && L.accentName("world", "flat") === "Monochrome" && L.accentName("world", "device") === "Monochrome with orange lamps" && L.accentName("world", "plain") === "Link blue" && L.accentName("world", "rack") === "Yellow" && L.accentName("world", "heat") === "Amber", "each world names its own accent");
 check(L.accentsIn("plain").map((a) => a.id).join() === "world,blue4,mono,pink", "Plain offers link blue first, then every other accent");
 check(L.encodeLook({ accent: "pink", material: "plain", fun: false }) === "pink-plain" && L.encodeLook(L.decodeLook("plain")) === "plain", "Plain spells -plain, and alone for link blue");
@@ -135,10 +135,10 @@ check(
   L.worldOfPath("/device/button", "") === "device" &&
     L.worldOfPath("/systems/device/button", "") === "device" &&
     L.worldOfHash("#device/button") === "device" &&
-    L.worldOfHash("#devices") === "flat" &&
-    L.worldOfHash("") === "flat" &&
+    L.worldOfHash("#devices") === "calm" &&
+    L.worldOfHash("") === "calm" &&
     L.worldOfHash("#press") === "press",
-  "worldOfPath and worldOfHash read the world from clean paths, /systems/* paths, and legacy hashes, defaulting to Flat",
+  "worldOfPath and worldOfHash read the world from clean paths, /systems/* paths, and legacy hashes, defaulting to Quiet Flat (calm)",
 );
 
 for (const [id, path] of [["flat", "depth"], ["flat/button", "depth/button"], ["flat/flat-settings", "depth/studio-settings"], ["flat/flat-analytics", "depth/usage-analytics"], ["flat/settings", "depth/settings"], ["press/button", "press/button"]]) {
@@ -188,7 +188,7 @@ for (const look of L.LOOKS) {
 }
 check(L.lookInApp({ accent: "pink", material: "press", fun: true }) === 'In your app: data-accent="pink" on <html>, and <FunMode> around the app.', "the panel says Pink and fun mode's edits in one line");
 check(L.lookInApp({ accent: "pink", material: "flat", fun: true }) === 'In your app: data-accent="pink" and data-material="flat" on <html>, and <FunMode> around the app.', "the panel says all three edits in one line");
-check(L.lookNote(L.GALLERY_LOOK) === "This page shows Monochrome, depth material, calm motion. The registry installs Blue 4 and press material.", "the Install note names the material");
+check(L.lookNote(L.GALLERY_LOOK) === "This page shows Monochrome, calm material, calm motion. The registry installs Blue 4 and press material.", "the Install note names the material");
 
 for (const p of passed) console.log(`✓ ${p}`);
 if (problems.length) {

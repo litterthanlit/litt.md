@@ -79,14 +79,14 @@ export type DealMotion = {
 };
 
 /** Matter UI's materials, each with its own motion language. */
-export type Material = "press" | "flat" | "device" | "plain" | "rack" | "heat" | "quiet";
+export type Material = "press" | "flat" | "device" | "plain" | "rack" | "heat" | "quiet" | "calm";
 
 /** Flat and Quiet share Flat's motion language: deal from the touch, grow from the opener, land on the expressive spring. */
-export const flatLike = (m: Material): boolean => m === "flat" || m === "quiet";
+export const flatLike = (m: Material): boolean => m === "flat" || m === "quiet" || m === "calm";
 
 const readMaterial = (): Material => {
   const m = typeof document === "undefined" ? null : document.documentElement.dataset.material;
-  return m === "flat" || m === "device" || m === "plain" || m === "rack" || m === "heat" || m === "quiet" ? m : "press";
+  return m === "flat" || m === "device" || m === "plain" || m === "rack" || m === "heat" || m === "quiet" || m === "calm" ? m : "press";
 };
 const watchMaterial = (change: () => void) => {
   const mo = new MutationObserver(change);
@@ -141,9 +141,9 @@ export function useFinish(): Finish {
  * A world without a body of its own falls back to Press, so a part gains bodies one at a time (Plain has none yet: it
  * draws Press's bodies in its own tokens, proposals/plain.md).
  */
-export function byWorld<T>(material: Material, bodies: { press: T; flat?: T; device?: T; plain?: T; rack?: T; heat?: T; quiet?: T }): T {
+export function byWorld<T>(material: Material, bodies: { press: T; flat?: T; device?: T; plain?: T; rack?: T; heat?: T; quiet?: T; calm?: T }): T {
   /* Quiet inherits Flat's bodies: most of what differs is tokens (frosted glass, heavy figures), and a part that needs more has a body of its own. */
-  return bodies[material] ?? (material === "quiet" ? bodies.flat : undefined) ?? bodies.press;
+  return bodies[material] ?? (material === "quiet" || material === "calm" ? bodies.flat : undefined) ?? bodies.press;
 }
 
 /**

@@ -40,7 +40,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 /* Every world, in the order look.ts's MATERIALS lists them. */
-const WORLDS = ["press", "flat", "device", "plain", "rack", "heat", "quiet"];
+const WORLDS = ["press", "flat", "device", "plain", "rack", "heat", "quiet", "calm"];
 const WORLDS_DIR = path.join(here, "..", "src", "worlds");
 /** The body a part draws under a world: its own where the file exists, else Press's (byWorld). A frame may also show
     its own world's body when it comes from a part inside (a Dialog's Buttons). */

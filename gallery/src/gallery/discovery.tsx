@@ -27,7 +27,7 @@ import { useOpenSearch } from "./search";
 /* ---------------------------------------------------------------- the address */
 
 const QUERY_EVENT = "matter:discovery";
-const WORLD_PREFIXES = ["press-", "flat-", "device-", "plain-", "rack-", "heat-", "quiet-"];
+const WORLD_PREFIXES = ["press-", "flat-", "device-", "plain-", "rack-", "heat-", "quiet-", "calm-"];
 
 export type Discovery = {
   /** One of PAGE_GROUPS, or null for All. */

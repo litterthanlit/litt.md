@@ -57,7 +57,7 @@ for (const [name, em] of Object.entries(R.DEVICE_RADII_EM)) {
   for (const size of [12, 14, 16]) {
     const corner = Math.round(em * size * 10) / 10;
     check(R.cornerRule(corner, "Corner", { world: "device", em: size }).ok, `cornerRule fits Device's ${name}, ${em}em at ${size}px (${corner}px)`);
-    for (const world of ["press", "flat", "plain", "rack", "heat", "quiet", undefined])
+    for (const world of ["press", "flat", "plain", "rack", "heat", "quiet", "calm", undefined])
       if (![0, control, surface, pill].includes(corner)) check(!R.cornerRule(corner, "Corner", { world, em: size }).ok, `cornerRule turns down ${corner}px (Device's ${name} at ${size}px) in ${world ?? "no world"}`);
   }
 }

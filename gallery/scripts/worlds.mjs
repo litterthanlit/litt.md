@@ -333,7 +333,7 @@ for (const world of WORLDS) {
     await pg.locator("main h1").first().waitFor({ state: "attached" });
     await pg.waitForLoadState("networkidle");
     const r = await pg.evaluate((id) => {
-      const others = ["press", "flat", "device", "plain", "rack", "heat", "quiet"].filter((w) => w !== id);
+      const others = ["press", "flat", "device", "plain", "rack", "heat", "quiet", "calm"].filter((w) => w !== id);
       if (id !== "flat") others.push("depth");
       const hrefs = [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
       return {
@@ -365,7 +365,7 @@ for (const world of WORLDS) {
       before: !!worlds && !!spaces && !!(worlds.compareDocumentPosition(spaces) & Node.DOCUMENT_POSITION_FOLLOWING),
     };
   });
-  claim("the phone switcher sheet lists all seven worlds (/press, /depth, /device, /plain, /rack, /heat, /quiet) before Spaces", menu.hrefs.join(",") === WORLDS.map((w) => `/${publicRoute(w.id)}`).join(",") && menu.before ? null : `sheet: ${JSON.stringify(menu)}`);
+  claim("the phone switcher sheet lists all eight worlds (/press, /depth, /device, /plain, /rack, /heat, /quiet, /calm) before Spaces", menu.hrefs.join(",") === WORLDS.map((w) => `/${publicRoute(w.id)}`).join(",") && menu.before ? null : `sheet: ${JSON.stringify(menu)}`);
   await ctx.close();
 }
 

@@ -77,7 +77,7 @@ const W = {
 };
 const pick = (...names) => Object.fromEntries(names.map((n) => [n, W[n]]));
 /* Another world named on a page in this one ("In Flat there is no block…"): a world's page shows itself only. */
-const NAMES = { press: "Press", flat: "Depth", device: "Device", plain: "Plain", rack: "Rack", heat: "Heat", quiet: "Quiet" };
+const NAMES = { press: "Press", flat: "Depth", device: "Device", plain: "Plain", rack: "Rack", heat: "Heat", quiet: "Quiet", calm: "Quiet Flat" };
 const others = (self) => ({
   "another world": new RegExp(`\\b(?:[Ii]n|[Uu]nder|[Oo]n)\\s+(?:${Object.keys(NAMES).filter((w) => w !== self).map((w) => NAMES[w]).join("|")})\\b`),
 });
@@ -110,6 +110,8 @@ const WORDS = {
   rack: { ...pick("glass", "cast", "raised", "sinks", "cap", "plate", "tray", "glides", "springs", "thrown", "floats", "leans", "pill"), ...others("rack") },
   heat: { ...pick("glass", "cast", "glow", "raised", "sinks", "pill"), ...others("heat") },
   quiet: { ...pick("glass", "raised", "sinks", "pill"), ...others("quiet") },
+  /* Quiet Flat is paper on a pale ground: nothing is glass, nothing sinks, and no pill is drawn but where something is round. */
+  calm: { ...pick("glass", "sinks", "pill"), ...others("calm") },
 };
 
 /**
@@ -239,7 +241,7 @@ const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, 
 const INJECTED = "A glass dropdown whose raised block sinks into its tray and tightens its cast under a readout, as in Depth and in Device.";
 /* One sentence trips several lists at once, so a page counts as caught only when its world's own list finds the word
    named here, and another world named: a list that lost most of its words would otherwise still catch something. */
-const EXPECT = { press: "another world", flat: ["glass", "readout"], device: "tray", plain: "sinks", rack: "cast", heat: "raised", quiet: "another world" };
+const EXPECT = { press: "another world", flat: ["glass", "readout"], device: "tray", plain: "sinks", rack: "cast", heat: "raised", quiet: "another world", calm: "another world" };
 if (selfTest) {
   await ctx.addInitScript((injected) => {
     new MutationObserver((_, obs) => {

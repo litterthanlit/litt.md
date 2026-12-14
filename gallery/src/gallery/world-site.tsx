@@ -123,7 +123,7 @@ function FocusPageTitle({ main }: { main: RefObject<HTMLElement | null> }) {
 /** The ground a Quiet page is painted on: the page's own paper for every other world. ?ground=sky or lime picks another pair. */
 const GROUNDS = ["meadow", "sky", "lime"] as const;
 function useGround(material: Material): { className: string; "data-ground"?: string } {
-  if (material !== "quiet") return { className: "bg-canvas" };
+  if (material !== "quiet") return { className: "bg-canvas" }; // Quiet Flat (calm) is painted on --canvas, its own ground
   const asked = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("ground");
   const ground = GROUNDS.find((g) => g === asked);
   return { className: "quiet-ground", "data-ground": ground && ground !== "meadow" ? ground : undefined };

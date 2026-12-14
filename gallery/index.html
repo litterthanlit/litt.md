@@ -38,11 +38,11 @@
      saved or linked; every other page in the gallery's, Flat. The rule is worldOfPath in src/gallery/look.ts, and
      scripts/test-look.mjs runs this copy against it. */
   (function () {
-    var r = /^(press|flat|depth|device|plain|rack|heat|quiet)(?:\/|$)/;
+    var r = /^(press|flat|depth|device|plain|rack|heat|quiet|calm)(?:\/|$)/;
     var p = (location.pathname || "").replace(/^\/+/, "").replace(/^systems(?:\/|$)/, "");
     var h = (location.hash || "").replace(/^#/, "").replace(/^\/+/, "").replace(/^systems(?:\/|$)/, "");
     var w = r.exec(p) || r.exec(h);
-    var m = w && w[1] !== "depth" ? w[1] : "flat";
+    var m = w ? (w[1] === "depth" ? "flat" : w[1]) : "calm";
     delete document.body.dataset.accent;
     if (m === "press") delete document.documentElement.dataset.material;
     else document.documentElement.dataset.material = m;
