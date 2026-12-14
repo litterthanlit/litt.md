@@ -4,6 +4,23 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-27 · Quiet Flat overlay bodies
+
+Quiet Flat now draws its five overlays itself: a dialog, a toast, a command menu, a tooltip and a menu, each a white paper surface held by a 0.5px ring with a glow along its top edge and a soft fall of shadow, with no border and no ink pill. They open on cubic-bezier(.23, 1, .32, 1): menus, popovers and tooltips in 180ms from 0.97, a dialog in 300ms. Every other world's overlays are unchanged.
+
+- **changed** `calm-dialog`: Quiet Flat's own body: paper at the 22px corner, a dim scrim, a 450 title over 380 words, and the ink key last in the footer. It opens from its opener in 300ms.
+- **changed** `calm-toast`: Quiet Flat's own body: a paper card (no ink pill) with one line and an optional action, a 1px hairline that drains to show the time left and holds while the clock does, and a close button that shows on hover or focus. A status is a 6px dot beside a word.
+- **changed** `calm-command-menu`: Quiet Flat's own body: an 18px paper palette, a grey well for the search, 42px rows with a grey highlight (never blue), small grey keycaps for shortcuts and a ↵ on the row in hand, and an empty state in words.
+- **changed** `calm-tooltip`: Quiet Flat's own body: an ink chip at a 10px corner with white 380 words at 12px, growing from the trigger in 180ms.
+- **changed** `calm-menu`: Quiet Flat's own body: an 18px paper panel, 42px rows (32 when dense) with grey icons, hairline separators and red words for a destructive row.
+- **changed** `dialog`: the slots and the panel are drawn by the material's body (`DialogSlotsProps`, `DialogPanelBodyProps`), and the scrim and the opener's grow take Quiet Flat's. Other worlds draw as before.
+- **changed** `toast`: the card is drawn by the material's body (`ToastBodyProps`), which is also handed the clock. The stack, the clock, the drag and the announcing stay in the contract.
+- **changed** `command-menu`: the search, rows and hints are drawn by the material's body (`CommandPanelBodyProps`, and `CommandSection`, now exported). Behavior and ARIA are unchanged.
+- **changed** `tooltip`: the chip is drawn by the material's body (`TooltipBodyProps`).
+- **changed** `menu`: the panel and the rows' look are drawn by the material's body (`MenuPanelBodyProps`, `MenuLook`), and `Menu` takes `dense` for 32px rows in Quiet Flat. A `Menu` without `dense` draws as before.
+- **changed** `motion`: `useCalmMotion`, `CALM_EASE` and `CALM_GROW` are Quiet Flat's overlay motion, and `useGrowFrom` takes the scale it grows from.
+- **changed** `press-dialog`, `press-toast`, `press-command-menu`, `press-tooltip`, `press-menu`, `press-motion`, `flat-dialog`, `flat-toast`, `flat-command-menu`, `flat-tooltip`, `flat-menu`, `flat-motion`, `device-dialog`, `device-toast`, `device-command-menu`, `device-tooltip`, `device-menu`, `device-motion`, `plain-dialog`, `plain-toast`, `plain-command-menu`, `plain-tooltip`, `plain-menu`, `plain-motion`, `rack-dialog`, `rack-toast`, `rack-command-menu`, `rack-tooltip`, `rack-menu`, `rack-motion`, `heat-dialog`, `heat-toast`, `heat-command-menu`, `heat-tooltip`, `heat-menu`, `heat-motion`, `quiet-dialog`, `quiet-toast`, `quiet-command-menu`, `quiet-tooltip`, `quiet-menu`, `quiet-motion`, `calm-motion`: each world's install of the five overlays and the engine carries the contract's new seam (its body is chosen by `byWorld`) and draws exactly as before.
+
 ## 2026-12-26 · Quiet Flat, the default
 
 Quiet Flat is the eighth world and the one the gallery opens in: ink and white paper on a pale ground, a 0.5px ring of shadow and a glow along the top edge where Depth has borders, an ink key and a white key lit from above, blue only for focus and links. Put `data-material="calm"` on `<html>` to draw it. Its world id is `calm`.

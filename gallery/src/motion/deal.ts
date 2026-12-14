@@ -436,6 +436,32 @@ export function useOverlayMotion(): OverlayMotion {
   };
 }
 
+/**
+ * Quiet Flat's overlay motion (the reference sheet's: "menus open in 180, panels move in 300"): one ease,
+ * cubic-bezier(.23, 1, .32, 1), no spring and no bounce. A menu, a popover or a tooltip scales from CALM_GROW and fades in 180ms
+ * from the side of its trigger; a dialog or a command menu takes 300ms from its opener. Exits take 0.75 of that. Reduced
+ * motion shows every state at once. The durations are the calm menu and panel tokens in tokens.css (180 and 300).
+ */
+export const CALM_EASE = [0.23, 1, 0.32, 1] as const;
+export const CALM_GROW = 0.97;
+export type CalmMotion = {
+  grow: number;
+  reduced: boolean;
+  /** Menus, popovers and tooltips: 180ms in, 135ms out. */
+  menuIn: Transition;
+  menuOut: Transition;
+  /** Dialogs and the command menu: 300ms in, 225ms out. */
+  panelIn: Transition;
+  panelOut: Transition;
+  /** The scrim: it fades with the panel. */
+  scrim: Transition;
+};
+export function useCalmMotion(): CalmMotion {
+  const { reduced } = useMotionDial();
+  const tween = (ms: number): Transition => (reduced ? { duration: 0 } : { type: "tween", duration: ms / 1000, ease: [...CALM_EASE] });
+  return { grow: CALM_GROW, reduced, menuIn: tween(180), menuOut: tween(135), panelIn: tween(300), panelOut: tween(225), scrim: tween(300) };
+}
+
 /* The last press on something that opens things: where it was and when. */
 let pressed: { box: Box; at: number } | null = null;
 let listening = false;
@@ -484,9 +510,10 @@ export function originOn(panel: Element, opener: Box, scale = 1) {
 /**
  * For an overlay that grows out of the press that opened it (a Dialog, the Command menu, a Lightbox): whether it does,
  * and a ref for the panel that puts its transform-origin on the opener before the first frame, while the panel is drawn
- * at GROW. Read on the render where `open` turns true; `enabled` false (a sheet) never grows.
+ * at GROW (or at `scale`, for a body that grows from another scale, as Quiet Flat's does). Read on the render where
+ * `open` turns true; `enabled` false (a sheet) never grows.
  */
-export function useGrowFrom<T extends HTMLElement>(open: boolean, enabled = true): { grows: boolean; ref: (el: T | null) => void } {
+export function useGrowFrom<T extends HTMLElement>(open: boolean, enabled = true, scale = GROW): { grows: boolean; ref: (el: T | null) => void } {
   useOpeners();
   /* Only Flat grows out of its opener; Press rises and Device switches on where it is. */
   const material = useMaterial();
@@ -496,7 +523,7 @@ export function useGrowFrom<T extends HTMLElement>(open: boolean, enabled = true
   if (open && !wasOpen.current) opener.current = enabled ? openerBox() : null;
   wasOpen.current = open;
   const ref = useCallback((el: T | null) => {
-    if (el && opener.current && !el.style.transformOrigin) el.style.transformOrigin = originOn(el, opener.current, GROW);
-  }, []);
+    if (el && opener.current && !el.style.transformOrigin) el.style.transformOrigin = originOn(el, opener.current, scale);
+  }, [scale]);
   return { grows: opener.current !== null, ref };
 }

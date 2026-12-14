@@ -14,6 +14,11 @@
  *   travels the same small distance on x, never its own width. When the view has
  *   already spent its expressive moment, tier="responsive" moves it on that tier.
  * - Exit: useExit(tier), quicker and never bouncing.
+ * - Bodies: the slots (title, description, body, footer, close) and the centered or right panel around them are drawn by the
+ *   body the material picks (byWorld). Quiet Flat's is worlds/calm/dialog.tsx: white paper at the 22px card corner, a
+ *   0.5px ring and a soft ambient shadow, a dim scrim, the ink key last in the footer, and it opens from its opener on
+ *   300ms of cubic-bezier(.23, 1, .32, 1). Every other world keeps the panel and slots below. The phone sheet (DialogSheet)
+ *   is shared and keeps its shell in every world.
  * - Flat: a solid surface-1 card (no glass, no hairline), and the phone sheet loses its footer rule.
  * - Plain: the page inside one 1px --line-control ring (matter-glass draws it under Plain's tokens), square, no shadow
  *   or blur. The scrim is a flat 8% wash of --fg with no blur, the grabber is a 1px line, and the footer keeps its rule.
@@ -58,12 +63,13 @@
  * Inside it, var(--sheet-foot) is the bottom padding a last row needs: --space-6
  * or the safe-area inset, whichever is larger.
  */
-import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "react";
+import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion, useTransform } from "motion/react";
-import { useDevice, useExit, useMaterial, useMotionDial, useOverlayRoot, usePanelEnter, useSheetPresence, useTransition, useTravel, useVisibleScreen } from "@/motion";
+import { byWorld, useDevice, useExit, useMaterial, useMotionDial, useOverlayRoot, usePanelEnter, useSheetPresence, useTransition, useTravel, useVisibleScreen } from "@/motion";
 import { useDismissDrag } from "@/motion/drag";
-import { useGrowFrom, useOverlayMotion } from "@/motion/deal";
+import { CALM_GROW, useCalmMotion, useGrowFrom, useOverlayMotion } from "@/motion/deal";
+import { CALM_SCRIM, DialogCalmPanel, DialogCalmSlots } from "@/worlds/calm/dialog";
 import { Button } from "@/components/button";
 import { XIcon } from "@/components/icons";
 
@@ -184,6 +190,9 @@ export function DialogSheet({ open, ...rest }: DialogSheetProps) {
 
 function SheetLayer({ onDismiss, onOpenAutoFocus, described = true, contentRef, className = "", children }: Omit<DialogSheetProps, "open">) {
   const { coarse } = useDevice();
+  const material = useMaterial();
+  const calm = material === "calm";
+  const scrimClass = byWorld(material, { press: SCRIM, calm: CALM_SCRIM });
   const { reduced } = useMotionDial();
   const enter = usePanelEnter("expressive");
   const drag = useDismissDrag({ direction: "down", onDismiss });
@@ -229,7 +238,7 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, described = true, contentRef, 
       style={visible ? { top: visible.top, height: visible.height, bottom: "auto" } : undefined}
     >
       <RadixDialog.Overlay forceMount asChild>
-        <motion.div className={SCRIM} style={{ opacity: scrim }} />
+        <motion.div className={scrimClass} style={{ opacity: scrim }} />
       </RadixDialog.Overlay>
 
       <RadixDialog.Content
@@ -243,6 +252,7 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, described = true, contentRef, 
           {...drag.panel}
           data-depth-part="dialog"
           data-depth-sheet="bottom"
+          data-body={calm ? "calm" : undefined}
           onPointerDown={drag.onPointerDown}
           className={
             "matter-glass relative grid max-h-full w-full max-w-[40rem] -mb-6 justify-self-center pb-6 " +
@@ -267,62 +277,44 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, described = true, contentRef, 
   );
 }
 
+/** What a body draws the slots from: the contract's words and its layout, never its behavior. */
+export type DialogSlotsProps = {
+  title: ReactNode;
+  description?: ReactNode;
+  footer?: ReactNode;
+  /** The right-hand settings sheet. */
+  sheet: boolean;
+  /** A phone: the bottom sheet. */
+  compact: boolean;
+  hideClose: boolean;
+  /** Whether there is a body (children) between the head and the footer. */
+  hasBody: boolean;
+  /** The body. */
+  children?: ReactNode;
+};
+
 /**
- * The panel: title, description, body and footer, with a dim overlay behind it. Render it inside a Dialog.
- * Focus lands on the control marked data-autofocus, else the first control in the body, else the first one in
- * the footer, and only then on the close button. On a touch screen it lands on the panel, or on a control marked
- * data-autofocus, so the keyboard does not open during the entrance.
+ * What a body draws the centered panel or the right-hand sheet from. Radix's Content wraps the body with asChild, so
+ * the body spreads `...rest` (ref, id, aria, data-state, key handlers) on its one root, which carries data-body.
  */
-export function DialogContent({
-  title,
-  description,
-  footer,
-  side = "center",
-  tier = "expressive",
-  hideClose = false,
-  className = "",
-  children,
-}: DialogContentProps) {
-  const { open, change } = useContext(DialogState);
-  const { compact, coarse } = useDevice();
-  const flat = useMaterial() === "flat";
-  const enter = usePanelEnter(tier);
-  const exit = useExit(flat && tier === "expressive" ? "responsive" : tier);
-  const fadeIn = useTransition("instant");
-  const fadeOut = useExit("instant");
-  const travel = useTravel();
-  const ref = useRef<HTMLDivElement | null>(null);
-  const sheet = side === "right";
-  /* Where the press that opened it was, read as it opens: the panel grows out of it. */
-  const grow = useGrowFrom<HTMLDivElement>(open, !sheet);
-  const grows = grow.grows;
-  /* Under Device the panel switches on and off where it stands (@/motion/deal, the motion languages). */
-  const om = useOverlayMotion();
-  const switches = om.switches && !sheet;
-  const overlayRoot = useOverlayRoot();
-  const panelRef = (el: HTMLDivElement | null) => {
-    ref.current = el;
-    grow.ref(el);
-  };
-  const hasBody = children != null && children !== false;
+export type DialogPanelBodyProps = Omit<ComponentProps<typeof motion.div>, "className" | "children" | "initial" | "animate" | "exit"> & {
+  /** The right-hand settings sheet. */
+  sheet: boolean;
+  /** The opener's press is known, so the panel grows from it (flat-like worlds only). */
+  grows: boolean;
+  /** Device and Rack switch on and off where they stand. */
+  switches: boolean;
+  /** The caller's extra classes for the panel. */
+  className: string;
+  /** The entrance and exit in the material's own motion. Quiet Flat's body brings its own and reads only `sheet` and `grows`. */
+  play: Pick<ComponentProps<typeof motion.div>, "initial" | "animate" | "exit">;
+  /** The slots: head, body, foot and close, each in its grid area. */
+  children: ReactNode;
+};
 
-  /* Focus the field the person came to fill, or the marked button, else the
-     first control in the footer. Never the close button. */
-  const pickFocus = (e: Event) => {
-    const root = ref.current;
-    if (!root) return;
-    const el =
-      root.querySelector<HTMLElement>("[data-autofocus]") ??
-      root.querySelector<HTMLElement>(`[data-dialog-body] ${FOCUSABLE}`) ??
-      root.querySelector<HTMLElement>(`[data-dialog-footer] ${FOCUSABLE}`);
-    if (el) {
-      e.preventDefault();
-      el.focus({ preventScroll: true });
-    }
-  };
-
-  /* The slots are the same on every screen; compact screens only change their padding and the footer's inset. */
-  const slots = (
+/** Title, description, body, footer and close, each in its grid area of the panel. */
+function DialogDefaultSlots({ title, description, footer, sheet, compact, hideClose, hasBody, children }: DialogSlotsProps) {
+  return (
     <>
       <div className="grid content-start gap-1 pt-6 pr-4 pl-6 sm:pt-8 sm:pl-8" style={{ gridArea: "head" }}>
         <RadixDialog.Title data-decision-title="" className="text-h4 text-fg text-balance">{title}</RadixDialog.Title>
@@ -375,6 +367,99 @@ export function DialogContent({
       )}
     </>
   );
+}
+
+/** The centered panel or the right-hand sheet of every world but Quiet Flat: glass in Press, a solid card in the flat worlds. */
+function DialogDefaultPanel({ sheet, grows: _grows, switches: _switches, className, play, children, ...rest }: DialogPanelBodyProps) {
+  return (
+    <motion.div
+      {...rest}
+      data-depth-part="dialog"
+      data-depth-sheet={sheet ? "right" : undefined}
+      data-decision-panel={sheet ? undefined : ""}
+      className={
+        "matter-glass grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] [--glass-shadow:var(--shadow-modal)] " +
+        FLAT_PANEL +
+        PLAIN_PANEL +
+        (sheet
+          ? "h-full w-[400px] max-w-[calc(100%-2rem)] rounded-l-surface rounded-r-none "
+          : "max-h-full w-full max-w-[480px] rounded-surface ") +
+        className
+      }
+      style={{ gridTemplateAreas: '"head close" "body body" "foot foot"' }}
+      {...play}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * The panel: title, description, body and footer, with a dim overlay behind it. Render it inside a Dialog.
+ * Focus lands on the control marked data-autofocus, else the first control in the body, else the first one in
+ * the footer, and only then on the close button. On a touch screen it lands on the panel, or on a control marked
+ * data-autofocus, so the keyboard does not open during the entrance.
+ */
+export function DialogContent({
+  title,
+  description,
+  footer,
+  side = "center",
+  tier = "expressive",
+  hideClose = false,
+  className = "",
+  children,
+}: DialogContentProps) {
+  const { open, change } = useContext(DialogState);
+  const { compact, coarse } = useDevice();
+  const material = useMaterial();
+  const flat = material === "flat";
+  const calm = material === "calm";
+  const calmMotion = useCalmMotion();
+  const scrimClass = byWorld(material, { press: SCRIM, calm: CALM_SCRIM });
+  const Panel = byWorld(material, { press: DialogDefaultPanel, calm: DialogCalmPanel });
+  const Slots = byWorld(material, { press: DialogDefaultSlots, calm: DialogCalmSlots });
+  const enter = usePanelEnter(tier);
+  const exit = useExit(flat && tier === "expressive" ? "responsive" : tier);
+  const fadeIn = useTransition("instant");
+  const fadeOut = useExit("instant");
+  const travel = useTravel();
+  const ref = useRef<HTMLDivElement | null>(null);
+  const sheet = side === "right";
+  /* Where the press that opened it was, read as it opens: the panel grows out of it. */
+  const grow = useGrowFrom<HTMLDivElement>(open, !sheet, calm ? CALM_GROW : undefined);
+  const grows = grow.grows;
+  /* Under Device the panel switches on and off where it stands (@/motion/deal, the motion languages). */
+  const om = useOverlayMotion();
+  const switches = om.switches && !sheet;
+  const overlayRoot = useOverlayRoot();
+  const panelRef = (el: HTMLDivElement | null) => {
+    ref.current = el;
+    grow.ref(el);
+  };
+  const hasBody = children != null && children !== false;
+
+  /* Focus the field the person came to fill, or the marked button, else the
+     first control in the footer. Never the close button. */
+  const pickFocus = (e: Event) => {
+    const root = ref.current;
+    if (!root) return;
+    const el =
+      root.querySelector<HTMLElement>("[data-autofocus]") ??
+      root.querySelector<HTMLElement>(`[data-dialog-body] ${FOCUSABLE}`) ??
+      root.querySelector<HTMLElement>(`[data-dialog-footer] ${FOCUSABLE}`);
+    if (el) {
+      e.preventDefault();
+      el.focus({ preventScroll: true });
+    }
+  };
+
+  /* The slots are the same on every screen; compact screens only change their padding and the footer's inset. */
+  const slots = (
+    <Slots title={title} description={description} footer={footer} sheet={sheet} compact={compact} hideClose={hideClose} hasBody={hasBody}>
+      {children}
+    </Slots>
+  );
 
   if (compact) {
     return (
@@ -404,10 +489,10 @@ export function DialogContent({
           >
             <RadixDialog.Overlay forceMount asChild>
               <motion.div
-                className={SCRIM}
+                className={scrimClass}
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 1, transition: fadeIn }}
-                exit={{ opacity: 0, transition: fadeOut }}
+                animate={{ opacity: 1, transition: calm ? calmMotion.scrim : fadeIn }}
+                exit={{ opacity: 0, transition: calm ? calmMotion.scrim : fadeOut }}
               />
             </RadixDialog.Overlay>
 
@@ -418,34 +503,25 @@ export function DialogContent({
               onOpenAutoFocus={(e) => focusOnOpen(e, ref.current, coarse, pickFocus)}
               {...(description ? {} : { "aria-describedby": undefined })}
             >
-              <motion.div
-                data-depth-part="dialog"
-                data-depth-sheet={sheet ? "right" : undefined}
-                data-decision-panel={sheet ? undefined : ""}
-                className={
-                  "matter-glass grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] [--glass-shadow:var(--shadow-modal)] " +
-                  FLAT_PANEL +
-                  PLAIN_PANEL +
-                  (sheet
-                    ? "h-full w-[400px] max-w-[calc(100%-2rem)] rounded-l-surface rounded-r-none "
-                    : "max-h-full w-full max-w-[480px] rounded-surface ") +
-                  className
-                }
-                style={{ gridTemplateAreas: '"head close" "body body" "foot foot"' }}
-                initial={sheet ? { opacity: 0, x: travel } : switches ? { opacity: 0 } : grows ? { opacity: 0, scale: 0.98 } : { opacity: 0, y: travel, scale: 0.98 }}
-                animate={{ opacity: 1, x: 0, y: 0, scale: 1, transition: switches ? om.switchIn : enter }}
-                exit={
-                  sheet
+              <Panel
+                sheet={sheet}
+                grows={grows}
+                switches={switches}
+                className={className}
+                play={{
+                  initial: sheet ? { opacity: 0, x: travel } : switches ? { opacity: 0 } : grows ? { opacity: 0, scale: 0.98 } : { opacity: 0, y: travel, scale: 0.98 },
+                  animate: { opacity: 1, x: 0, y: 0, scale: 1, transition: switches ? om.switchIn : enter },
+                  exit: sheet
                     ? { opacity: 0, x: travel / 2, transition: exit }
                     : switches
                       ? { opacity: 0, transition: om.switchOut }
                       : grows
-                      ? { opacity: 0, scale: 0.99, transition: exit }
-                      : { opacity: 0, y: travel / 2, scale: 0.98, transition: exit }
-                }
+                        ? { opacity: 0, scale: 0.99, transition: exit }
+                        : { opacity: 0, y: travel / 2, scale: 0.98, transition: exit },
+                }}
               >
                 {slots}
-              </motion.div>
+              </Panel>
             </RadixDialog.Content>
           </div>
         )}
