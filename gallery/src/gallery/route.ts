@@ -31,10 +31,18 @@ export function routeHref(route: string): string {
   return `${prefix}/${publicRoute(clean)}`;
 }
 
-/** Whether a string looks like a known gallery route (world, page, playground, or canvas). */
+/** Whether a string looks like a known gallery route (world, page, playground, canvas, or shortcut). */
 function isKnownRoute(raw: string): boolean {
   const first = internalRoute(raw).split("/")[0] ?? "";
-  return WORLDS.includes(first) || first === "playground" || first === "canvas" || pages.some((p) => p.id === first);
+  return (
+    WORLDS.includes(first) ||
+    first === "playground" ||
+    first === "canvas" ||
+    first === "components" ||
+    first === "pro" ||
+    first === "docs" ||
+    pages.some((p) => p.id === first)
+  );
 }
 
 /** Strips basePrefix, leading/trailing slashes and index.html from a pathname. */
@@ -146,6 +154,9 @@ export function canonical(route: string): string {
   route = internalRoute(route);
   const [first, rest] = route.split(/\/(.*)/s);
   if (first === "overview") return "flat/components";
+  if (first === "components" && !rest) return "flat/components";
+  if (first === "pro" && !rest) return "pricing";
+  if (first === "docs" && !rest) return "ai";
   if (first === "playground") return rest && WORLDS.includes(rest) ? rest : "flat";
   const page = pages.find((p) => p.id === first);
   if (page && page.group && page.group !== "Worlds" && !page.world) return `${inWorld(page, "flat") ? "flat" : page.worlds![0]}/${route}`;

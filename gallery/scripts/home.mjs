@@ -72,6 +72,16 @@ async function open(hash, { phone = false, query = "" } = {}) {
   return { ctx, pg, errors };
 }
 
+async function openPath(pathname, { phone = false } = {}) {
+  const ctx = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } });
+  const pg = await ctx.newPage();
+  const errors = [];
+  pg.on("pageerror", (e) => errors.push(String(e)));
+  await pg.goto(`http://localhost:${port}${pathname}`, { waitUntil: "networkidle" });
+  await pg.evaluate(() => document.fonts.ready);
+  return { ctx, pg, errors };
+}
+
 const deck = (pg) => pg.locator("section[aria-labelledby=deck-title]");
 const dialogs = (pg) => pg.locator("[role=dialog]").count();
 
@@ -299,6 +309,69 @@ for (const [look, want] of [["press", 1], ["flat", 0]]) {
   await pg.waitForFunction(() => location.pathname === "/depth/toast");
   check(true, "on a phone, the header's search icon opens the menu and a pick opens the page");
   for (const e of errors) problems.push(`phone: ${e}`);
+  await ctx.close();
+}
+
+/* ---------- library directory, showcase & pricing routes ---------- */
+for (const routePath of ["/blocks", "/screens", "/special", "/showcase", "/pricing"]) {
+  const { ctx, pg, errors } = await openPath(routePath);
+  const h1 = pg.locator("main h1").first();
+  await h1.waitFor();
+  const text = (await h1.innerText()).trim();
+  check((await h1.isVisible()) && text.length > 0 && errors.length === 0, `${routePath} loads with visible heading "${text}" and 0 pageerrors`);
+  for (const e of errors) problems.push(`${routePath}: ${e}`);
+  await ctx.close();
+}
+
+/* ---------- /components resolves to the Depth catalog ---------- */
+{
+  const { ctx, pg, errors } = await openPath("/components");
+  const h1 = pg.locator("main").getByRole("heading", { level: 1, name: "Components" });
+  await h1.waitFor();
+  const pathname = await pg.evaluate(() => location.pathname);
+  check(
+    (await h1.isVisible()) && pathname === "/depth/components" && errors.length === 0,
+    `/components resolves to the Depth catalog (${pathname}) with Components heading`,
+  );
+  for (const e of errors) problems.push(`/components: ${e}`);
+  await ctx.close();
+}
+
+/* ---------- persistent library sidebar & ⌘K on /depth/button ---------- */
+{
+  const { ctx, pg, errors } = await openPath("/depth/button");
+  await pg.locator("main h1").first().waitFor();
+  const sidebar = pg.locator("aside, nav").filter({ has: pg.getByLabel("Filter library") }).first();
+  await sidebar.waitFor();
+  const allBtn = sidebar.getByRole("button", { name: /^All\b/i }).or(sidebar.getByRole("radio", { name: /^All\b/i })).first();
+  const freeBtn = sidebar.getByRole("button", { name: /^Free\b/i }).or(sidebar.getByRole("radio", { name: /^Free\b/i })).first();
+  const proBtn = sidebar.getByRole("button", { name: /^Pro\b/i }).or(sidebar.getByRole("radio", { name: /^Pro\b/i })).first();
+  const hasFilters = (await allBtn.isVisible()) && (await freeBtn.isVisible()) && (await proBtn.isVisible());
+  const sidebarText = await sidebar.innerText();
+  const hasSectionsAndCounts = ["Components", "Blocks", "Screens", "Special Components"].every((label) =>
+    new RegExp(`${label}[\\s\\S]{0,24}\\b[1-9]\\d*\\b`).test(sidebarText),
+  );
+  check(
+    (await sidebar.isVisible()) && hasFilters && hasSectionsAndCounts,
+    "/depth/button renders the persistent library sidebar on desktop (1440px) with All / Free / Pro filters and section counts",
+  );
+
+  await pg.keyboard.press("Control+k");
+  await pg.getByRole("dialog").waitFor();
+  await pg.waitForTimeout(200);
+  check((await dialogs(pg)) === 1, "⌘K works from /depth/button and opens exactly 1 search dialog");
+  await pg.keyboard.press("Escape");
+  await pg.getByRole("dialog").waitFor({ state: "detached" });
+
+  for (const e of errors) problems.push(`depth/button desktop: ${e}`);
+  await ctx.close();
+}
+{
+  const { ctx, pg, errors } = await openPath("/depth/button", { phone: true });
+  await pg.locator("main h1").first().waitFor();
+  const fitsPhone = await pg.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+  check(fitsPhone && errors.length === 0, "/depth/button stays overflow-free on phone (390px)");
+  for (const e of errors) problems.push(`depth/button phone: ${e}`);
   await ctx.close();
 }
 

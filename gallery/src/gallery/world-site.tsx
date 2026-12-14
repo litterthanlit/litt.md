@@ -19,83 +19,15 @@ import { ShowcaseView } from "./showcase";
 import { World } from "./world";
 import { WorldGallery } from "./world-gallery";
 import { SoundProvider } from "@/motion/sound";
-import { FinishKey, useFinishSync } from "./finish";
-import { MuteKey, useMuted, useMuteKey } from "./mute";
+import { useFinishSync } from "./finish";
+import { LibrarySidebar } from "./library-sidebar";
+import { useMuted, useMuteKey } from "./mute";
+import { SiteHeader } from "./site-header";
 import { SoundPage } from "./sound-page";
-import { ThemeToggle, WorldSwitcher } from "./world-switcher";
-
-const LINK_BASE =
-  "matter-target relative h-control-sm items-center rounded-control px-2 text-small font-title text-fg-muted hover:text-fg " +
-  "aria-[current=page]:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
-const LINK = "inline-flex " + LINK_BASE;
-const CRUMB_LINK = "hidden sm:inline-flex " + LINK_BASE;
+import type { WorldHere } from "./world-switcher";
 
 /** A world's pages of the gallery's own beside about and components: Device's voices (plans/021). No page id may be one. */
 const OWN_PAGES: Partial<Record<Material, string[]>> = { device: ["sound"] };
-
-type Here = "home" | "components" | "about" | "own" | "page";
-
-const SLASH = (
-  <span aria-hidden="true" className="text-small text-fg-subtle">
-    /
-  </span>
-);
-
-const SM_SLASH = (
-  <span aria-hidden="true" className="hidden text-small text-fg-subtle sm:inline">
-    /
-  </span>
-);
-
-/** Unified minimal top bar: Matter UI / [World ▾] (+ quiet breadcrumb on deeper sub-pages from sm up so phones stay single-line). */
-function Lead({ material, here, pageTitle, ownLabel }: { material: Material; here: Here; pageTitle?: string; ownLabel?: string }) {
-  const world = materialOf(material);
-  return (
-    <nav aria-label={world.name} className="-mx-2 flex min-w-0 items-center gap-1">
-      <a href={routeHref("systems")} aria-label="Matter UI home" className={LINK + " shrink-0"}>
-        <span className="matter-wordmark">Matter UI</span>
-      </a>
-      {SLASH}
-      <WorldSwitcher current={material} here={here} label={world.name} activeHere={here === "home"} align="start" />
-      {here === "components" && (
-        <>
-          {SM_SLASH}
-          <span aria-current="page" className="hidden px-2 text-small font-title text-fg sm:inline">
-            Components
-          </span>
-        </>
-      )}
-      {here === "about" && (
-        <>
-          {SM_SLASH}
-          <span aria-current="page" className="hidden px-2 text-small font-title text-fg sm:inline">
-            About
-          </span>
-        </>
-      )}
-      {here === "own" && ownLabel && (
-        <>
-          {SM_SLASH}
-          <span aria-current="page" className="hidden px-2 text-small font-title text-fg sm:inline">
-            {ownLabel}
-          </span>
-        </>
-      )}
-      {here === "page" && pageTitle && (
-        <>
-          {SM_SLASH}
-          <a href={routeHref(`${material}/components`)} className={CRUMB_LINK}>
-            Components
-          </a>
-          {SM_SLASH}
-          <span aria-current="page" className="hidden truncate px-2 text-small font-title text-fg sm:inline">
-            {pageTitle}
-          </span>
-        </>
-      )}
-    </nav>
-  );
-}
 
 /** Focus lands on the new page's h1 whenever the visit arrives at a page in the world, never on the first load. */
 function useFocusOnArrival(route: string) {
@@ -133,7 +65,7 @@ export function WorldSite({ material }: { material: Material }) {
     sub && !takeId && !homeWall && sub !== "about" && sub !== "components" && !own
       ? pages.find((p) => p.id === sub && p.group && p.group !== "Worlds" && !p.world && inWorld(p, material))
       : undefined;
-  const here: Here = homeWall ? "home" : sub === "about" ? "about" : sub === "components" ? "components" : own ? "own" : "page";
+  const here: WorldHere = homeWall ? "home" : sub === "about" ? "about" : sub === "components" ? "components" : own ? "own" : "page";
   const main = useFocusOnArrival(route);
   const world = materialOf(material);
   const [muted, setMuted] = useMuted();
@@ -224,19 +156,32 @@ export function WorldSite({ material }: { material: Material }) {
   return (
     <div data-world={material} className={"min-h-dvh text-fg " + (material === "flat" && (here === "home" || here === "components") ? "flat-home" : material === "flat" && page && !page.block ? "flat-home depth-reader" : "bg-canvas")}>
       <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">
-        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <Lead material={material} here={here} pageTitle={page?.title} ownLabel={ownLabel} />
-          <div className="flex flex-wrap items-center gap-1">
-            {sounds && <FinishKey />}
-            {sounds && <MuteKey muted={muted} setMuted={setMuted} />}
-            <ThemeToggle />
+        <SiteHeader
+          material={material}
+          here={here}
+          activeRoute={page ? `${material}/${page.id}` : sub ? `${material}/${sub}` : material}
+          pageTitle={page?.title}
+          ownLabel={ownLabel}
+          muted={muted}
+          onToggleMute={() => setMuted(!muted)}
+          showMute={sounds}
+        />
+        {here === "page" && page ? (
+          <div className="grid gap-y-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-x-10">
+            <LibrarySidebar currentId={page.id} material={material} />
+            <main ref={main} id="main" tabIndex={-1} className="min-w-0 outline-none">
+              <WorldContext.Provider value={material}>
+                <SoundProvider muted={muted}>{body}</SoundProvider>
+              </WorldContext.Provider>
+            </main>
           </div>
-        </header>
-        <main ref={main} id="main" tabIndex={-1} className="min-w-0 outline-none">
-          <WorldContext.Provider value={material}>
-            <SoundProvider muted={muted}>{body}</SoundProvider>
-          </WorldContext.Provider>
-        </main>
+        ) : (
+          <main ref={main} id="main" tabIndex={-1} className="min-w-0 outline-none">
+            <WorldContext.Provider value={material}>
+              <SoundProvider muted={muted}>{body}</SoundProvider>
+            </WorldContext.Provider>
+          </main>
+        )}
       </div>
     </div>
   );
