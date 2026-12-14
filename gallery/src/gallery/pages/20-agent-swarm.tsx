@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   verbs: ["press", "hover", "watch"],
   worlds: ["flat"],
   summary:
-    "Five agents take one question, a line each on one white paper: the agent, the tool call it is on and the tokens it has spent. What they find gathers under them, each claim with how many agents back it; once two agree, the claim rises to the top in full ink and the header turns from Searching to Converging. One agent keeps making the same call; its line says Looping and offers Stop. Pointing at a finding lights the agents behind it. Answer now stops whoever is still working and answers from the findings. It belongs to Flat.",
+    "Five agents take one question, a line each on one white paper: the agent, the tool call it is on and the tokens it has spent. What they find gathers under them, each claim with how many agents back it; once two agree, the claim rises to the top in full ink and the header turns from Searching to Converging. One agent keeps making the same call; its line says Looping and offers Stop. Pointing at a finding lights the agents behind it. Answer now stops whoever is still working and answers from the findings. It belongs to Depth.",
   tiers: ["instant", "responsive", "expressive"],
   mechanism:
     "Queued agents start in turn, their open rings swapping for turning ones on a small blur spring, and each call crosses to the next as the agent moves on. A report lifts off its agent's line onto the float shadow, a touch larger at the top of its arc, and sets down flat on its finding on the expressive spring: a new claim opens a line and the action glides down under it, and a claim already there rolls its count up. At two the count turns emerald, the claim takes full ink and its line glides to the top. The leading claim takes the one quiet tint as the answer. Pointing at a finding turns the agents that did not back it muted, and pointing at an agent does the same to the findings it did not report; nothing fades. Pointing at Answer now turns the rings it would stop into stops and strikes their names through; pressing it lands the answer in the action's place. Under reduced motion nothing flies and every change lands at once.",
@@ -37,7 +37,7 @@ export const docs: PageDocs = {
     "Catching an agent that repeats itself, and stopping it, without leaving the run.",
   ],
   skip: [
-    "Another world's page. AgentSwarm belongs to Flat's grey ground, white paper and ink pill, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. AgentSwarm belongs to Depth's grey ground, white paper and ink pill, and needs data-material=\"flat\" on <html>.",
     "One agent's turn. Use Agent run.",
     "Agents that hand work to one another in a chain. Use Agent chain.",
   ],

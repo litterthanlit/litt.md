@@ -42,7 +42,7 @@ export function CrewChanges({ files, committed = false, onReview, onCommit, clas
   const rise = useTransition("responsive");
 
   return (
-    <div role="group" aria-label="Changes" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 rounded-surface bg-surface-1 py-2 text-fg forced-colors:border " + className}>
+    <div role="group" aria-label="Changes" data-part="paper" data-depth-part="crew-changes" className={"matter-paper grid w-full max-w-md min-w-0 rounded-surface bg-surface-1 py-2 text-fg forced-colors:border " + className}>
       <div className="flex min-w-0 items-center justify-between gap-3 px-4 pt-2 pb-1 sm:px-5">
         <span className="text-body font-label">Changes</span>
         <span className="text-small tabular-nums text-fg-muted">{files.length ? `${files.length} file${files.length === 1 ? "" : "s"}` : "No files yet"}</span>

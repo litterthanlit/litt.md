@@ -58,7 +58,7 @@ export function CrewApproval({ question = "Run this command?", command, where, a
     <div
       role="group"
       aria-label={question}
-      data-part="paper"
+      data-part="paper" data-depth-part="crew-approval"
       onKeyDown={(e) => {
         if (e.key !== "Escape" || answer) return;
         e.preventDefault();
@@ -85,8 +85,7 @@ export function CrewApproval({ question = "Run this command?", command, where, a
       </div>
 
       {risk && (
-        <p id={riskId} className="m-0 flex items-center gap-2 text-small font-label text-warning">
-          <span aria-hidden="true" className="size-1.5 shrink-0 rounded-pill bg-current" />
+        <p id={riskId} className="m-0 text-small font-label text-warning">
           {risk}
         </p>
       )}

@@ -1,19 +1,13 @@
 /**
- * Flat's viewer (plans/026, phase 2; the Flat studies' sheet): a tile on Flat's gallery view opens its component
- * large, alone on the grey ground, and Previous and Next step through every tile on the view without closing.
- *
- * - The bar: Close, a paper circle on the left; the component's name centred; Previous and Next, paper circles on the
- *   right. Under the component, its line (the lede, in Flat's words) and a link to its page.
- * - The component is the page's tile (PreviewContext "tile"), live and in the hand, at the size its page draws it.
- * - Open is the view's one expressive moment: the sheet grows out of the tile it came from, from 0.9 (R4, Flat: things
- *   come from where you touched them). Stepping swaps the component in place, and closing goes at once. Under reduced
- *   motion it appears at once.
- * - A segmented control under the bar picks a view of the one component: Preview (the tile, live), Customize (the
- *   controls the page declared in its own <TryIt>, drawn beside the component, below it on a phone), Code (the JSX for
- *   the values set) and Install (the registry's command, as the page shows it). A page with no <TryIt> has no
- *   Customize; one with no docs has neither Code nor Install. What you set survives a switch of view and goes back
- *   to the page's own values when you step to another component. Each copy button says Copied, in words.
- * - Esc and Close put it away, and focus goes back to what opened it. Radix Dialog is the accessibility layer.
+ * The shared viewer opens from a wall tile. Depth studies keep their live
+ * preview mounted while inspecting the same files that shadcn installs.
+ * Registered components link to the fullscreen player and documentation, and open in a bench with views of the one
+ * component: Preview (the tile, live), Customize (the controls the page declared in its own <TryIt>, drawn beside the
+ * component, below it on a phone), Code (the JSX for the values set) and Install (the registry's command, as the page
+ * shows it; Depth has its Copy install instead). A page with no <TryIt> has no Customize; one with no docs has neither
+ * Code nor Install. What you set survives a switch of view and goes back to the page's own values when you step to
+ * another component.
+ * Esc and Close restore focus to the trigger after the dialog unmounts.
  */
 import { lazy, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
@@ -21,18 +15,22 @@ import { Button } from "@/components/button";
 import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, ExpandIcon, XIcon } from "@/components/icons";
 import { Segmented } from "@/components/segmented";
 import { DEVICE_PLATE, InspectContext, lineIn, PreviewContext, WorldContext, type Inspected } from "./kit";
-import { takeAddress } from "./route";
 import { flatLike, type Material } from "./look";
+import { takeAddress } from "./route";
 import { SelfRunProvider } from "./self-run";
-import type { PageEntry } from "./registry";
+import { CopyButton } from "./docs/copy";
+import { installCommand } from "./docs/copy-prompt";
+import type { PageEntry, WallEntry } from "./registry";
+
+const Inspect = lazy(() => import("./flat/inspect").then(m => ({ default: m.Inspect })));
 
 type Opened = {
   /** Every component on the view, in its order. */
-  pages: PageEntry[];
+  pages: WallEntry[];
   /** The one it opens on. */
   at: number;
   /** Where its page lives: `/flat/<id>` or `/<world>/<id>`. */
-  hrefOf: (page: PageEntry) => string;
+  hrefOf: (page: WallEntry) => string;
   /** The tile it grows out of. */
   tile: HTMLElement;
   /** Where focus goes when it closes. */
@@ -109,7 +107,7 @@ function Bench({ page, world }: { page: PageEntry; world: string }) {
   /* Once Customize has been open, or anything is set, the component stays the configured one in every view. */
   const [configured, setConfigured] = useState(false);
   const { docs, tryIt } = found ?? {};
-  const views: View[] = found ? ["preview", ...(tryIt ? (["customize"] as const) : []), ...(docs ? (["code", "install"] as const) : [])] : ["preview"];
+  const views: View[] = found ? ["preview", ...(tryIt ? (["customize"] as const) : []), ...(docs ? (world === "flat" ? (["code"] as const) : (["code", "install"] as const)) : [])] : ["preview"];
   const shownConfigured = !!tryIt && (configured || view === "customize" || Object.keys(edits).length > 0);
 
   /* The views' code is a chunk of its own; ask for it as soon as a page says it will need it. */
@@ -139,6 +137,7 @@ function Bench({ page, world }: { page: PageEntry; world: string }) {
       )}
       <div className={"grid w-full min-w-0 items-center gap-6 " + (aside ? "max-w-6xl lg:grid-cols-[minmax(0,1fr)_22rem]" : "max-w-4xl")}>
         <div
+          data-flat-study={world === "flat" ? page.id : undefined}
           data-part={device ? "plate" : undefined}
           className={"grid min-w-0 place-items-center [&>*]:min-w-0 " + (device ? DEVICE_PLATE + " p-8" : "")}
         >
@@ -162,22 +161,35 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
   const page = pages[at]!;
   const sheet = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const step = (by: number) => setAt((i) => (i + by + pages.length) % pages.length);
+  const depth = world === "flat";
+  const study = "study" in page;
+  const [code, showCode] = useState(false);
+  const command = installCommand(page.id, study ? "depth" : world);
+  function step(by: number) {
+    setAt(i => (i + by + pages.length) % pages.length);
+    showCode(false);
+    sheet.current?.scrollTo(0, 0);
+  }
 
-  /* The sheet grows out of the tile, from 0.9, on the expressive spring. Reduced motion zeroes the duration. */
+  /* The sheet grows out of the tile, using a small, non-bouncing move in Flat. */
   useLayoutEffect(() => {
     const el = sheet.current;
     if (!el) return;
+    const flat = world === "flat";
+    const duration = parseFloat(token(flat ? "--dur-responsive" : "--dur-expressive"));
+    if (!duration) return;
     const from = tile.getBoundingClientRect();
     const to = el.getBoundingClientRect();
     const origin = `${from.left + from.width / 2 - to.left}px ${from.top + from.height / 2 - to.top}px`;
-    el.animate([{ transform: "scale(0.9)", opacity: 0, transformOrigin: origin }, { transform: "none", opacity: 1, transformOrigin: origin }], {
-      duration: parseFloat(token("--dur-expressive")) || 0,
-      easing: token("--ease-expressive") || "linear",
+    const animation = el.animate([{ transform: flat ? "scale(0.98)" : "scale(0.9)", opacity: 0, transformOrigin: origin }, { transform: "none", opacity: 1, transformOrigin: origin }], {
+      duration,
+      easing: token(flat ? "--ease-responsive" : "--ease-expressive") || "linear",
     });
-  }, [tile]);
+    return () => animation.cancel();
+  }, [tile, world]);
 
-  const line = lineIn(page, "lede", world);
+  const line = "study" in page ? page.lede : lineIn(page, "lede", world);
+  const device = world === "device";
   return (
     <RadixDialog.Root open modal onOpenChange={(open) => !open && onClosed()}>
       <RadixDialog.Portal>
@@ -185,20 +197,21 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
           ref={sheet}
           aria-describedby={undefined}
           data-flat-viewer=""
+          data-depth={depth || undefined}
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             title.current?.focus({ preventScroll: true });
           }}
           onCloseAutoFocus={(e) => e.preventDefault()}
-          className="fixed inset-0 z-50 grid grid-rows-[auto_minmax(min-content,1fr)_auto] overflow-y-auto overscroll-contain bg-canvas text-fg outline-none"
+          className="fixed inset-0 z-50 grid grid-rows-[auto_minmax(min-content,1fr)_auto] grid-cols-[minmax(0,1fr)] overflow-y-auto overscroll-contain bg-canvas text-fg outline-none"
         >
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-[max(var(--space-4),env(safe-area-inset-top,0px))]">
+          <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 px-4 pt-[max(var(--space-4),env(safe-area-inset-top,0px))]">
             <RadixDialog.Close asChild>
               <Button iconOnly size="sm" variant="secondary" aria-label="Close" className="justify-self-start">
                 <XIcon />
               </Button>
             </RadixDialog.Close>
-            <RadixDialog.Title ref={title} tabIndex={-1} className="min-w-0 truncate text-center text-body font-title outline-none">
+            <RadixDialog.Title aria-live="polite" ref={title} tabIndex={-1} className="min-w-0 truncate text-center text-body font-title outline-none">
               {page.title}
             </RadixDialog.Title>
             <div className="flex justify-self-end gap-2">
@@ -210,11 +223,48 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
               </Button>
             </div>
           </div>
-          {/* Keyed by the component: stepping puts the views and what you set back to the page's own. */}
-          <Bench key={page.id} page={page} world={world} />
+          {!study ? (
+            /* Keyed by the component: stepping puts the views and what you set back to the page's own. */
+            <Bench key={page.id} page={page as PageEntry} world={world} />
+          ) : (
+            <>
+            {code && (
+              <div className="grid min-w-0 place-items-center px-4 py-6">
+                <Suspense fallback={<p role="status">Loading code…</p>}>
+                  <Inspect key={page.id} id={page.id} command={command} />
+                </Suspense>
+              </div>
+            )}
+            <div hidden={code} className="grid min-h-0 place-items-center px-4 py-6 sm:px-8">
+              <div
+                key={page.id}
+                data-flat-study={world === "flat" ? page.id : undefined}
+                data-part={device ? "plate" : undefined}
+                className={"grid w-full max-w-4xl min-w-0 place-items-center [&>*]:min-w-0 " + (device ? DEVICE_PLATE + " p-8" : "")}
+              >
+                <PreviewContext.Provider value="tile">
+                  <SelfRunProvider on={flatLike(world as Material) || world === "device"}>
+                    <Suspense fallback={null}>
+                      <page.Component />
+                    </Suspense>
+                  </SelfRunProvider>
+                </PreviewContext.Provider>
+              </div>
+            </div>
+            </>
+          )}
           <div className="mx-auto grid max-w-xl justify-items-center gap-2 px-4 pb-[max(var(--space-8),env(safe-area-inset-bottom,0px))] text-center">
-            {line && <p className="text-small text-fg-muted">{line}</p>}
-            <div className="flex flex-wrap items-center justify-center gap-2">
+            {!code && line && <p className="text-small text-fg-muted">{line}</p>}
+            {depth && study && (
+              <div className="depth-actions">
+                <div className="depth-options" role="group" aria-label="Viewer mode">
+                  <button aria-pressed={!code} onClick={() => showCode(false)}>Preview</button>
+                  <button aria-pressed={code} onClick={() => showCode(true)}>Code</button>
+                </div>
+                <CopyButton key={page.id} text={command}>Copy install</CopyButton>
+              </div>
+            )}
+            {!study && <div className="flex flex-wrap items-center justify-center gap-2">
               <a
                 href={takeAddress(world, page.id)}
                 onClick={() => {
@@ -228,7 +278,7 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
                 }
               >
                 <ExpandIcon />
-                Showcase
+                {depth ? "Fullscreen" : "Showcase"}
               </a>
               <a
                 href={hrefOf(page)}
@@ -242,10 +292,11 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 }
               >
-                Open page
+                {depth ? "Docs & code" : "Open page"}
                 <ArrowRightIcon />
               </a>
-            </div>
+              {depth && <CopyButton key={page.id} text={command}>Copy install</CopyButton>}
+            </div>}
           </div>
         </RadixDialog.Content>
       </RadixDialog.Portal>

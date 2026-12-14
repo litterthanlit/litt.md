@@ -499,6 +499,7 @@ function ToastView({
       ref={node}
       {...drag.panel}
       data-toast-id={item.id}
+      data-depth-part="toast"
       data-tone={tone}
       inert={away}
       className={"matter-glass absolute inset-x-0 rounded-surface " + FLAT_PILL + (top ? "top-0 origin-bottom" : "bottom-0 origin-top")}
@@ -546,6 +547,12 @@ function ToastView({
           initial={false}
           animate={{ opacity: showContent ? 1 : 0, transition: move }}
         >
+          {tone !== "neutral" && (
+            <svg aria-hidden="true" className="hidden shrink-0 in-[[data-material=flat],[data-material=quiet]]:block" width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="10" fill="currentColor" />
+              <path d={tone === "success" ? "m5.5 10 3 3 6-6" : "M10 5.5v5m0 3.5v.1"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
           <div ref={words} className="min-w-0 flex-1">
             <p className={"line-clamp-2 text-small font-title in-[[data-material=flat],[data-material=quiet]]:text-canvas " + (tone === "error" ? "text-danger" : "text-fg")}>{item.title}</p>
             {item.description && <p className="line-clamp-4 text-caption font-normal text-fg-subtle in-[[data-material=plain]]:text-fg-muted in-[[data-material=flat],[data-material=quiet]]:text-canvas in-[[data-material=flat],[data-material=quiet]]:opacity-80">{item.description}</p>}

@@ -43,7 +43,7 @@ export function CrewContext({ sources, limit, className = "" }: CrewContextProps
   const free = Math.max(0, limit - used);
 
   return (
-    <div role="group" aria-label="Context" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}>
+    <div role="group" aria-label="Context" data-part="paper" data-depth-part="crew-context" className={"matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}>
       <div className="flex min-w-0 items-center justify-between gap-3">
         <span className="text-body font-label">Context</span>
         <span className={"text-small whitespace-nowrap tabular-nums " + (nearly ? "font-label text-warning" : "text-fg-muted")}>

@@ -10,10 +10,10 @@ export const meta: PageMeta = {
   verbs: ["select", "watch"],
   worlds: ["flat"],
   summary:
-    "How much of a writing assistant's context window is full, on a white paper: the share used as one figure and one ink bar, and the sources as pills you tap to attach or leave out. It belongs to Flat.",
+    "How much of a writing assistant's context window is full, on a white paper: the share used as one figure and one ink bar, and the sources as pills you tap to attach or leave out. It belongs to Depth.",
   tiers: ["instant", "expressive"],
   mechanism:
-    "Each attached source is a grey pill with its name and token count, adding its share to the ink bar; a source left out is a bare pill that reads Off. Tapping a pill moves the bar and lifts the figure on Flat's expressive spring and announces the new total once. Nothing moves until a hand taps.",
+    "Each attached source is a grey pill with its name and token count, adding its share to the ink bar; a source left out is a bare pill that reads Off. Tapping a pill moves the bar and lifts the figure on Depth's expressive spring and announces the new total once. Nothing moves until a hand taps.",
 };
 
 export const docs: PageDocs = {
@@ -30,7 +30,7 @@ export const docs: PageDocs = {
     "Making token headroom tangible without technical chrome or dense tables.",
   ],
   skip: [
-    "Another world's page. ContextBudget belongs to Flat's grey ground, white paper, standing figure and ink bar, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. ContextBudget belongs to Depth's grey ground, white paper, standing figure and ink bar, and needs data-material=\"flat\" on <html>.",
     "A single linear upload or download bar. Use Progress.",
     "A list of named values. Use Stat.",
   ],

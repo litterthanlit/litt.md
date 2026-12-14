@@ -1,6 +1,6 @@
 /**
  * The landing page (matterui.dev/systems/, /): "Every [part] has a world view." on a screen of its own, then nine parts
- * in motion cut from world to world (MotionGrid), then the six world cover cards. Flat's studies wall lives on /flat, not here.
+ * in motion cut from world to world (MotionGrid), then the seven world cover cards. Depth's studies wall lives on /depth, not here.
  *
  * - The slot in the headline holds a real part from a real world and rotates through LINEUP over and over. It holds
  *   still under a hand or focus, behind the Pause button, off screen or in a hidden tab (R4, WCAG 2.2.2), and never
@@ -32,7 +32,7 @@ export const meta: PageMeta = {
   order: 0,
   wall: true,
   summary:
-    "Press, Flat, Device, Plain, Rack and Heat, each a design system of its own: its material, its type, its light and its motion, over the same components. Open one to see it at work and install it.",
+    "Press, Depth, Device, Plain, Rack, Heat and Quiet, each a design system of its own: its material, its type, its light and its motion, over the same components. Open one to see it at work and install it.",
   tiers: ["instant"],
 };
 
@@ -241,7 +241,7 @@ type Phase = "in" | "out" | "rest";
 /**
  * Moves its child in or out the way the world it sits in moves things (motion/deal.ts, "Each material moves its own
  * way"), on that world's own tokens through useDealMotion:
- *   Flat    grows out of the line from GROW and goes back into it.
+ *   Depth    grows out of the line from GROW and goes back into it.
  *   Press   has weight: settles from half of --travel above on the expressive spring, and sinks away on the exit.
  *   Device  switches on in place in three steps on the instant tier, like segments lighting, and off the same way.
  *   Plain   nothing moves: it is there, and then it is gone.
@@ -426,7 +426,7 @@ function MotionGrid() {
   const { ref, index, setIndex, paused, setPaused, held, hold, reduced, away } = useCycle<HTMLElement>(GRID_ORDER.length, GRID_STEP_MS);
   const id = GRID_ORDER[index]!;
   const world = worldOf(id);
-  // Flat has no Slider page. Use the gallery's canonical destination for each Flat part.
+  // Depth has no Slider page. Use the gallery's canonical destination for each Depth part.
   const hrefOf = (name: string) => {
     const page = name === "Radio" ? "checkbox" : name.toLowerCase();
     return routeHref(id === "flat" ? canonical(page) : `${id}/${page}`);

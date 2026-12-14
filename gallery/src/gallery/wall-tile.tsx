@@ -11,14 +11,15 @@
  */
 import { Suspense, useContext, useEffect, useRef, useState } from "react";
 import { StillMotion } from "@/motion";
-import { flatLike } from "./look";
 import { Button } from "@/components/button";
 import { ExpandIcon } from "@/components/icons";
 import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
 import { FavoriteButton } from "./discovery";
+import { flatLike } from "./look";
 import { useViewerOpen } from "./flat-viewer";
-import type { PageEntry } from "./registry";
+import type { WallEntry } from "./registry";
 import { SelfRunProvider } from "./self-run";
+import "./depth-tile.css";
 
 /** Pages whose tile is two rows tall beside two short ones: their component needs the height. */
 export const TALL = new Set(["plan", "app-shell", "list", "action-bar", "timeline", "message", "rule-builder"]);
@@ -37,11 +38,11 @@ export function useNear<T extends HTMLElement>(ref: React.RefObject<T | null>): 
 }
 
 /** A page's tile, or its first demo when it has none, as its own page draws them without the title or the docs. */
-function PageTile({ page }: { page: PageEntry }) {
+function PageTile({ page, catalog = false }: { page: WallEntry; catalog?: boolean }) {
   return (
     <PreviewContext.Provider value="tile">
       {/* Holds the tile's room while the page's chunk loads. */}
-      <Suspense fallback={null}>
+      <Suspense fallback={catalog ? <span aria-hidden="true" className="depth-preview-placeholder" /> : null}>
         <page.Component />
       </Suspense>
     </PreviewContext.Provider>
@@ -78,7 +79,7 @@ function FitRoom({ zone, masonry, children }: { zone?: string; masonry: boolean;
         // Apply after the observer delivery so resizing the stage cannot re-enter it.
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(() => {
-          room.style.minHeight = `max(12rem, ${peak + padY}px)`;
+          room.style.minHeight = peak ? `${peak + padY}px` : "";
         });
       }
       const sY = !masonry && tall > spaceY && tall > 0 ? spaceY / tall : 1;
@@ -110,7 +111,7 @@ function FitRoom({ zone, masonry, children }: { zone?: string; masonry: boolean;
 }
 
 export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2", layout, saveable }: {
-  page: PageEntry;
+  page: WallEntry;
   /** Where the tile's name goes: the page, in its world. */
   href: string;
   /** Opens the tile's mosaic or focus viewer from the tile and the button that opened it. Absent, the tile has no expand button. */
@@ -118,8 +119,8 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   /** Called with the tile as its name is followed, before the page changes. */
   onFollow?: (tile: HTMLElement) => void;
   heading?: "h2" | "h3";
-  /** "wall" uses the larger stage and visible viewer controls on world home pages. */
-  layout?: "default" | "wall";
+  /** "wall" is the home showcase. "catalog" keeps Depth previews aligned and quiet. */
+  layout?: "default" | "wall" | "catalog";
   /** A heart on the caption row saves the part to this browser's collection (discovery.tsx). Wall layouts only. */
   saveable?: boolean;
 }) {
@@ -142,23 +143,29 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   const zone = onOpen ? "" : undefined;
   const world = useContext(WorldContext);
   const device = world === "device";
+  /* Quiet draws its tiles the way Depth draws its showcase ones (it is Flat-like). */
   const flat = flatLike(world);
+  const catalog = flat && layout === "catalog";
+  const showcase = flat && !catalog;
   const wallMode = layout === "wall" || flat;
-  const line = flat && layout !== "wall" ? lineIn(page, "lede", world) : "";
+  const line = showcase && layout !== "wall" ? "study" in page ? page.lede : lineIn(page, "lede", world) : "";
   if (wallMode) {
     const masonry = flat && layout === "wall";
-    const height = masonry ? "min-h-48 pt-6 pb-3 max-[359px]:px-2 sm:px-5 sm:pt-8" : layout === "wall" ? "h-90" : "h-70 max-[720px]:h-65";
-    /* Flat's and Device's tiles run their demo by themselves (self-run.tsx), as the studies do; the other worlds' hold still. Under Device,
-       the tile itself wears the aluminium plate (data-part="plate") to satisfy Device's material rules. */
+    const height = masonry ? "min-h-48" : layout === "wall" ? "h-90" : "h-70 max-[720px]:h-65";
+    const stage = catalog
+      ? "depth-tile-preview overflow-hidden p-4"
+      : (flat ? "flat-stage " : "") + (masonry ? "flat-object " : "overflow-hidden rounded-surface bg-well p-4 ") + height;
+    // Catalog demos stay still until used. A scaled preview is inert and its
+    // ground opens the same fully interactive viewer as the expand button.
     const content = near && (
       <FitRoom zone={zone} masonry={masonry}>
-        {flat || device ? (
+        {showcase || device ? (
           <SelfRunProvider on={!viewerOpen}>
             <PageTile page={page} />
           </SelfRunProvider>
         ) : (
-          <StillMotion active={!awake}>
-            <PageTile page={page} />
+          <StillMotion active={!awake || (catalog && viewerOpen)}>
+            <PageTile page={page} catalog={catalog} />
           </StillMotion>
         )}
       </FitRoom>
@@ -197,23 +204,20 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
               {page.title}
             </a>
           </Heading>
-          {(onOpen || saveable) && (
-            <div data-tile-foot className="flex items-center pr-2 pb-2">
-              {saveable && <FavoriteButton page={page} />}
-              {onOpen && (
-                <Button
-                  ref={button}
-                  iconOnly
-                  variant="ghost"
-                  size="sm"
-                  aria-haspopup="dialog"
-                  aria-label={`Open ${page.title} large`}
-                  onClick={() => ref.current && onOpen(ref.current, button.current)}
-                  className="text-fg-muted hover:text-fg"
-                >
-                  <ExpandIcon />
-                </Button>
-              )}
+          {onOpen && (
+            <div data-tile-foot className="flex pr-2 pb-2">
+              <Button
+                ref={button}
+                iconOnly
+                variant="ghost"
+                size="sm"
+                aria-haspopup="dialog"
+                aria-label={`Open ${page.title} large`}
+                onClick={() => ref.current && onOpen(ref.current, button.current)}
+                className="text-fg-muted hover:text-fg"
+              >
+                <ExpandIcon />
+              </Button>
             </div>
           )}
         </div>
@@ -226,24 +230,28 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         data-tile={page.id}
         data-arrive="stage"
         onPointerEnter={flat ? undefined : (e) => e.pointerType !== "touch" && wake()}
-        onPointerDown={flat ? undefined : (e) => !(e.target as Element).closest("[data-tile-foot]") && wake()}
-        onFocus={flat ? undefined : (e) => !e.target.closest("[data-tile-foot]") && wake()}
+        onPointerDown={showcase ? undefined : (e) => !(e.target as Element).closest("[data-tile-foot]") && wake()}
+        onFocus={showcase ? undefined : (e) => !e.target.closest("[data-tile-foot]") && wake()}
         onClick={onOpen && ((e) => (e.target as HTMLElement).hasAttribute("data-open-zone") && ref.current && onOpen(ref.current, button.current))}
         data-open-zone={zone}
-        className={
-          "group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center " +
-          (masonry ? "rounded-surface bg-well pb-2" : "gap-y-1")
-        }
+        className={"group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-y-1" + (catalog ? " depth-tile" : "")}
       >
         <div
           inert={!settled}
           data-part={flat ? "ground" : undefined}
+          data-flat-study={flat ? page.id : undefined}
           data-open-zone={zone}
-          className={(flat ? "flat-stage " : "") + "@container col-span-2 flex min-w-0 items-center justify-center overflow-hidden rounded-surface bg-well p-4 " + height}
+          className={"@container col-span-2 flex min-w-0 items-center justify-center " + stage}
         >
           {content}
         </div>
-        <Heading data-tile-foot className={masonry ? "flex min-w-0 pl-4 text-small font-normal sm:pl-5" : "flex min-w-0 items-baseline gap-2.5 px-1 text-body font-normal"}>
+        <Heading data-tile-foot className={masonry ? "flex min-w-0 pl-2 text-small font-normal" : "flex min-w-0 items-baseline gap-2.5 px-1 text-body font-normal"}>
+          {"study" in page ? (
+            <button type="button" className="matter-target relative cursor-pointer rounded-control text-fg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
+              aria-haspopup="dialog" onClick={e => ref.current && onOpen?.(ref.current, e.currentTarget)}>
+              {page.title}
+            </button>
+          ) : (
           <a
             href={href}
             onClick={onFollow && (() => ref.current && onFollow(ref.current))}
@@ -255,10 +263,11 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           >
             {page.title}
           </a>
+          )}
           {line && <span className="min-w-0 truncate text-small text-fg-muted">{line}</span>}
         </Heading>
         {(onOpen || saveable) && (
-          <div data-tile-foot className={masonry ? "flex items-center pr-2 sm:pr-3" : "flex items-center"}>
+          <div data-tile-foot className="flex items-center">
             {saveable && <FavoriteButton page={page} />}
             {onOpen && (
               <Button

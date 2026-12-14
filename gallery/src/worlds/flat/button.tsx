@@ -1,18 +1,7 @@
 /**
- * Button, Flat's body (proposals/worlds.md, Bodies; proposals/flat-pill.md): a pill drawn by its fill, lit from above
- * (v1.25), with no ring. The press shows in the fill: a step darker under the hand (hover, and the finger's press on a
- * touch screen).
- *
- * - Every button takes the control radius, which Flat opens at the pill (the one shape for what a hand touches), and
- *   follows a shape the Customize panel asks for. Primary is an ink pill (the accent fill where an accent is set), a step softer under the hand, and it
- *   holds light (v1.25, Flat, lit; R2): a fill a few percent lighter at the top and a top hairline (.matter-lit). Secondary is a grey pill (--block is --surface-3 under Flat),
- *   icon-only a grey circle, lit the same way in a quieter step (.matter-lit-quiet). Ghost is words alone: no fill, even under the hand, which only brings the words to --fg.
- *   Danger is the grey pill with red words; in a dialog's footer it is the confirm, the one red fill.
- * - A press shrinks the pill to --press-scale (0.96 under Flat, v1.22, as the Flat studies' do) on the instant tier; a
- *   disabled or busy button stays put, and reduced motion sets the scale to 1.
- * - A disabled button is a grey fill with --fg-disabled words and no hairline.
- * - The contract (props, aria-busy, aria-disabled, sizes, label, spinner) is button.tsx's. This file only says what the
- *   pill is made of. Fun mode's deeper sink still applies, since it is a movement and not a look.
+ * Flat uses blue for the primary decision unless a host accent is set.
+ * Primary and secondary take a subtle top light. Ghost and danger stay matte.
+ * Disabled and busy buttons stay still. Reduced motion keeps the pressed shading.
  */
 import type { ButtonBodyProps, ButtonVariant } from "@/components/button";
 
@@ -25,8 +14,11 @@ const base =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "matter-lit bg-accent text-accent-fg hover:bg-accent-hover enabled:pointer-coarse:active:bg-accent-hover",
-  secondary: "matter-lit-quiet bg-block text-fg forced-colors:border hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover)",
+  primary:
+    "enabled:bg-(--flat-action) enabled:text-(color:--flat-action-fg) enabled:hover:bg-(--flat-action-hover) " +
+    "enabled:pointer-coarse:active:bg-(--flat-action-hover) " +
+    "in-[[data-accent]]:enabled:bg-accent in-[[data-accent]]:enabled:text-accent-fg in-[[data-accent]]:enabled:hover:bg-accent-hover",
+  secondary: "bg-block text-fg forced-colors:border hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover)",
   ghost: "bg-transparent text-fg-muted hover:text-fg enabled:pointer-coarse:active:text-fg",
   danger:
     "bg-block text-danger forced-colors:border hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " +
@@ -40,6 +32,9 @@ const disabledLook = "disabled:bg-surface-3 disabled:text-fg-disabled disabled:s
 
 export function ButtonFlatBody({ variant, iconOnly, sizeClass, shapeClass, blockClass, className, fun, children, spinner, loading, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
+  const finish = variant === "primary" || variant === "secondary"
+    ? "enabled:bg-(image:--flat-button-light) enabled:shadow-(--flat-button-lift) enabled:not-data-loading:active:shadow-(--flat-button-press)"
+    : "";
   const flatShape = iconOnly
     ? shapeClass.replace("rounded-pill", "rounded-[calc(var(--radius-surface)-8px)]")
     : "rounded-[calc(var(--radius-surface)-8px)]";
@@ -47,7 +42,9 @@ export function ButtonFlatBody({ variant, iconOnly, sizeClass, shapeClass, block
     <button
       {...root}
       data-body="flat"
-      className={[base, sizeClass, variants[variant], disabledLook, flatShape, blockClass, className].join(" ")}
+      data-depth-part="button"
+      data-variant={variant}
+      className={[base, sizeClass, variants[variant], finish, disabledLook, flatShape, blockClass, className].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >
       {children}

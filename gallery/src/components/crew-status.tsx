@@ -118,7 +118,7 @@ export type CrewStatusProps = {
 /** A crew agent's state in words, with a wave of squares in its hue while it works. A Flat part. */
 export function CrewStatus({ state, hue = "sky", children, className = "" }: CrewStatusProps) {
   return (
-    <span data-state={state} className={"inline-flex items-center gap-2 text-small font-label whitespace-nowrap " + TONE[state] + " " + className}>
+    <span data-state={state} data-depth-part="crew-status" className={"inline-flex items-center gap-2 text-small font-label whitespace-nowrap " + TONE[state] + " " + className}>
       {state === "working" && <Wave hue={hue} />}
       {children ?? WORD[state]}
     </span>

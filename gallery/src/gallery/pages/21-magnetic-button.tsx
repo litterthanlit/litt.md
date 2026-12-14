@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["press", "hover"],
   worlds: ["flat"],
   summary:
-    "The view's one ink pill with a little gravity: as a pointer comes near, the pill leans toward it and its words ride half as far again, then it springs home when the pointer leaves. It belongs to Flat.",
+    "The view's one ink pill with a little gravity: as a pointer comes near, the pill leans toward it and its words ride half as far again, then it springs home when the pointer leaves. It belongs to Depth.",
   tiers: ["instant", "responsive", "expressive"],
   mechanism:
-    "Bring the pointer within 150px of the pill and it leans toward the pointer by a third of the distance, following on the responsive spring with no bounce; the pull is measured from where the pill rests, so it never chases itself. Move away and it springs home on Flat's expressive spring, overshooting a little and settling. A press scales it to 97% on the instant tier. A touch has no hover, so the pill stays put, and under reduced motion it never moves.",
+    "Bring the pointer within 150px of the pill and it leans toward the pointer by a third of the distance, following on the responsive spring with no bounce; the pull is measured from where the pill rests, so it never chases itself. Move away and it springs home on Depth's expressive spring, overshooting a little and settling. A press scales it to 97% on the instant tier. A touch has no hover, so the pill stays put, and under reduced motion it never moves.",
 };
 
 export const docs: PageDocs = {
@@ -31,7 +31,7 @@ export const docs: PageDocs = {
     "A toggle that should feel inviting, with pressed for its on state.",
   ],
   skip: [
-    "Another world's page. MagneticButton belongs to Flat's ink pill and bounce, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. MagneticButton belongs to Depth's ink pill and bounce, and needs data-material=\"flat\" on <html>.",
     "A row of actions, a toolbar or a form's buttons. Use Button: a pull on every button is noise.",
     "Anywhere a button sits near other targets, where the lean could put it under the pointer meant for its neighbour.",
   ],

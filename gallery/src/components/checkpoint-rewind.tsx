@@ -221,7 +221,9 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
   const u = undoOf(undone);
   const rewound = shown < checkpoints.length;
   const linesNow = linesOf(checkpoints.slice(0, shown));
-  const linesAfter = linesOf(checkpoints.slice(0, cut));
+  const remaining = checkpoints.slice(0, cut);
+  const linesAfter = linesOf(remaining);
+  const added = remaining.reduce((sum, c) => sum + c.added, 0);
   const lastGood = [...checkpoints.slice(0, shown)].reverse().find((c) => c.result?.good);
   const figure = undoing
     ? { label: "Rewind undoes", n: undoing, unit: undoing === 1 ? "turn" : "turns" }
@@ -240,6 +242,7 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
       <section
         aria-labelledby={titleId}
         data-body="flat"
+        data-depth-part="checkpoint-rewind"
         data-part="paper"
         className="matter-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border"
       >
@@ -271,6 +274,11 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
                 <>{linesNow}</>
               )}
             </Swap>
+            {/* A compact split of the lines that would remain after a rewind. */}
+            <span data-lines="" aria-hidden="true">
+              <span style={{ flexGrow: added }} />
+              <span style={{ flexGrow: linesAfter - added }} />
+            </span>
           </div>
         </div>
 
@@ -284,7 +292,7 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
           </ol>
 
           {/* Now: an ink line across the list under the last turn kept, its grip over the times between two lines. */}
-          <motion.div style={{ y }} className="pointer-events-none absolute inset-x-0 top-0 h-0">
+          <motion.div style={{ y }} data-rewind-line="" className="pointer-events-none absolute inset-x-0 top-0 h-0">
             <span aria-hidden="true" className="absolute top-[-0.75px] right-0 left-0 h-[1.5px] rounded-pill bg-fg forced-colors:bg-[CanvasText]" />
             <span
               role="slider"
@@ -379,7 +387,7 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
                 PRESSABLE +
                 " inline-flex h-9 shrink-0 items-center rounded-pill px-4 text-small font-title transition-[background-color,color,transform] duration-(--dur-instant) ease-matter " +
                 (undoing
-                  ? "cursor-pointer bg-accent text-accent-fg motion-safe:active:scale-[var(--press-scale)] forced-colors:bg-[ButtonText] forced-colors:text-[ButtonFace]"
+                  ? "cursor-pointer bg-fg text-canvas motion-safe:active:scale-[var(--press-scale)] forced-colors:bg-[ButtonText] forced-colors:text-[ButtonFace]"
                   : "cursor-default bg-block text-fg-muted")
               }
             >

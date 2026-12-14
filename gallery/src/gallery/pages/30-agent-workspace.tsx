@@ -6,13 +6,13 @@ import { SpaceTopNav } from "../world-switcher";
 export const meta: PageMeta = {
   id: "agent-workspace",
   title: "Agent workspace",
-  lede: "A full-bleed Flat agent interface: daily review drafts, inline diffs, continuous chat, and connectors.",
+  lede: "A full-bleed Depth agent interface: daily review drafts, inline diffs, continuous chat, and connectors.",
   order: 30.6,
   group: "Blocks",
   worlds: ["flat"],
   verbs: ["type", "press", "select"],
   summary:
-    "A full-bleed Flat agent interface on pure white paper with a whisper-soft left sidebar, generous whitespace, a sticky daily review briefing paired with crisp bordered action cards (editable email reply, Linear triage update, editable Slack reply, inline monochrome code diff, and suggested automation), a continuous borderless Chat thread, and a unified Connectors & Usage settings sheet. It belongs to Flat.",
+    "A full-bleed Depth agent interface on pure white paper with a whisper-soft left sidebar, generous whitespace, a sticky daily review briefing paired with crisp bordered action cards (editable email reply, Linear triage update, editable Slack reply, inline monochrome code diff, and suggested automation), a continuous borderless Chat thread, and a unified Connectors & Usage settings sheet. It belongs to Depth.",
   tiers: ["instant", "responsive", "expressive"],
   block: "agent-workspace",
 };

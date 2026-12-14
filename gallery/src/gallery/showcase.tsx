@@ -508,6 +508,7 @@ export function ShowcaseView({
       {!chromeHidden ? (
         <footer className="flex flex-wrap items-center justify-center gap-2 px-4 pt-2 pb-[max(var(--space-6),env(safe-area-inset-bottom,0px))]">
           <div
+            data-stage-controls=""
             role="toolbar"
             aria-label="Showcase controls"
             className={

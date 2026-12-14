@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["press", "select"],
   worlds: ["flat"],
   summary:
-    "A site's notifications under the ink pill that sends them: white paper notices, the newest in front and older ones tucked behind it. Hover, focus or a tap fans them out at their real heights; each one is dismissed with a grey circle. It belongs to Flat.",
+    "A site's notifications under the ink pill that sends them: white paper notices, the newest in front and older ones tucked behind it. Hover, focus or a tap fans them out at their real heights; each one is dismissed with a grey circle. It belongs to Depth.",
   tiers: ["instant", "expressive"],
   mechanism:
-    "Tucked, each older notice sits 12px behind the one in front and a step smaller. Hovering, focusing or tapping the stack fans every notice out at its real height on Flat's expressive spring. A new notice grows out of the Send pill on the same spring; a dismissed one leaves upward on a short ease-out with no bounce. Nothing arrives, leaves or times out on its own, and every arrival and dismissal announces once.",
+    "Tucked, each older notice sits 12px behind the one in front and a step smaller. Hovering, focusing or tapping the stack fans every notice out at its real height on Depth's expressive spring. A new notice grows out of the Send pill on the same spring; a dismissed one leaves upward on a short ease-out with no bounce. Nothing arrives, leaves or times out on its own, and every arrival and dismissal announces once.",
 };
 
 export const docs: PageDocs = {
@@ -29,7 +29,7 @@ export const docs: PageDocs = {
     "Letting a reader glance at the latest notice and fan out the stack only when they want older ones.",
   ],
   skip: [
-    "Another world's page. ToastStack belongs to Flat's grey ground and white paper notices, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. ToastStack belongs to Depth's grey ground and white paper notices, and needs data-material=\"flat\" on <html>.",
     "A single transient confirmation after one button press. Use Toast.",
     "An error that blocks work until resolved. Use Callout or Dialog.",
   ],

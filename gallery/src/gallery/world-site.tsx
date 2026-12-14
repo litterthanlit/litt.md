@@ -200,7 +200,7 @@ export function WorldSite({ material }: { material: Material }) {
           <page.Component key={page.id} />
           <FocusPageTitle key={`focus-${page.id}`} main={main} />
         </Suspense>
-        <Related key={`related-${page.id}`} page={page} material={material} />
+        {material !== "flat" && <Related key={`related-${page.id}`} page={page} material={material} />}
       </>
     );
   else
@@ -238,7 +238,7 @@ export function WorldSite({ material }: { material: Material }) {
 
   return (
     <SearchProvider pageId={page?.id} world={material}>
-    <div data-world={material} data-ground={ground["data-ground"]} className={"min-h-dvh text-fg " + (material === "flat" && here === "home" ? "bg-(--flat-paper)" : ground.className)}>
+    <div data-world={material} data-ground={ground["data-ground"]} className={"min-h-dvh text-fg " + (material === "flat" && (here === "home" || here === "components") ? "flat-home" : material === "flat" && page && !page.block ? "flat-home depth-reader" : ground.className)}>
       <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">
         <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Lead material={material} here={here} pageTitle={page?.title} ownLabel={ownLabel} />

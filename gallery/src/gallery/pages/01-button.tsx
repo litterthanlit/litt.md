@@ -10,7 +10,7 @@ export const meta: PageMeta = {
   id: "button",
   title: "Button",
   lede: "The action, answered without moving its box.",
-  ledeByWorld: { heat: "A square key whose corner brackets snap on under the hand." },
+  ledeByWorld: { flat: "Press Subscribe to join the mailing list. Press again to leave.", heat: "A square key whose corner brackets snap on under the hand." },
   order: 1.01, group: "Actions",
   verbs: ["press"],
   summary: "Roomy, with the label at the title weight. Primary is the view's one strong fill, secondary and ghost are quieter, and danger says the loss in red words. Hover changes the fill on the instant tier, and a press answers under the hand without the button ever changing its size.",
@@ -21,12 +21,12 @@ export const meta: PageMeta = {
   fun: "Press and let go: the button goes deeper and springs back with a little life.",
   tiers: ["instant"],
   mechanism:
-    "Hover swaps the fill on the instant tier, 100ms. A press sinks the block half a pixel and tightens its cast at once, with no fade, so the hand feels it land. The box never changes size: loading keeps the label mounted at opacity 0 and the spinner turns inside the same width. Reduced motion sets the sink to 0 and the fill still answers. Each world has its own body, so the hand feels each differently. In Press the hand meets a block standing on the surface: its cast tightens and the label drops half a pixel. In Flat there is no block to push: the pill goes a step darker under the hand and does not move, like pressing paper, and a ghost is words alone. In Device the hand meets a key: the face sinks the whole 2px onto its skirt, which is the travel of a real key, and a ghost button sinks into a well.",
+    "Hover swaps the fill on the instant tier, 100ms. A press sinks the block half a pixel and tightens its cast at once, with no fade, so the hand feels it land. The box never changes size: loading keeps the label mounted at opacity 0 and the spinner turns inside the same width. Reduced motion sets the sink to 0 and the fill still answers. Each world has its own body, so the hand feels each differently. In Press the hand meets a block standing on the surface: its cast tightens and the label drops half a pixel. In Depth there is no block to push: the pill goes a step darker under the hand and does not move, like pressing paper, and a ghost is words alone. In Device the hand meets a key: the face sinks the whole 2px onto its skirt, which is the travel of a real key, and a ghost button sinks into a well.",
   movesByWorld: {
     press: "Hover swaps the fill on the instant tier, 100ms. The hand meets a block standing on the surface: a press sinks it half a pixel and tightens its cast at once, with no fade, so the hand feels it land. The box never changes size: loading keeps the label mounted at opacity 0 and the spinner turns inside the same width. Reduced motion sets the sink to 0 and the fill still answers.",
     device: "Hover lightens the key on the instant tier. A press sinks the face and its label the whole 2px onto the skirt, the travel of a real key, and the lit edge gives way to the shade of a key that is down; with sound on it clicks going down and coming up. A ghost button is a label with no key, and pressed it sinks into a well. Loading keeps the label in place at opacity 0 and turns the spinner behind a small window of LCD glass, so the width holds. Reduced motion sets the travel to 0, and the face still darkens.",
     rack: "Hover steps the fill on the instant tier, 100ms. A press answers on the frame: the outline darkens and the fill takes a step, and the label stays where it is. The key never travels or sinks. The box keeps its size: loading keeps the label in place at opacity 0 behind the spinner, so the width holds. Reduced motion changes nothing, since nothing moves.",
-    flat: "Hover moves the pill's fill one step on the instant tier, 100ms, and a finger's press does the same. Nothing moves: there is no depth to push into, so a press is like pressing paper. A ghost button is words alone, and only its words darken. The box never changes size: loading keeps the label in place at opacity 0 and the spinner turns inside the same width. Reduced motion changes nothing here, since only the fill answers.",
+    flat: "Primary and secondary compress to 96% over 100ms. The button returns on release. Reduced motion keeps the shading and skips the movement.",
     heat: "Hover steps the fill and snaps four corner brackets onto the key on the instant tier, 100ms, and keyboard focus brings the brackets too. A press answers on the frame: the key draws in to 98% of its size, with no depth to push into. The box keeps its size: loading keeps the label in place at opacity 0 and the spinner turns inside the same width. Reduced motion holds the key at full size, and the fill and the brackets still answer.",
   },
 };
@@ -468,7 +468,7 @@ export default function ButtonPage() {
             demo: <SubscribeDemo />,
             code: "SubscribeDemo",
             caption:
-              "A letter's sign-up row. Subscribe is the primary, the ink: the one fill in a view. Read the letter is a white pill on the grey ground, with no edge and nothing cast. Not now is words alone, and Send issue 14, disabled, fades back. Under the hand a pill goes a step darker on the instant tier and does not move, like pressing paper. Press Subscribe: it says Subscribed, and you join the readers at the front of the row, your avatar arriving on Flat's expressive spring with its little bounce, each reader in their own Candy hue. Press it again to leave. Under reduced motion you arrive at once.",
+              "Subscribe is the blue primary action. Read the letter is secondary. Not now keeps a plain label. Press Subscribe to join the readers, then press again to leave. Reduced motion shows the new state immediately.",
           },
           device: {
             demo: <ExportTakeDemo />,

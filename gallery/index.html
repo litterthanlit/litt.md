@@ -2,15 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<base href="/">
 <script>
-  /* Resolve relative assets (./assets/*, ./nick.jpg, ./plates/*) from the app root on nested clean paths (/flat/button)
+  /* Resolve relative assets (./assets/*, ./nick.jpg, ./plates/*) from the app root on nested clean paths (/depth/button)
      and from /systems/ when mounted under matterui.dev/systems/. */
   (function () {
     var p = location.pathname;
     var mounted = p.indexOf("/systems/") === 0 || (p === "/systems" && /(^|\.)matterui\.dev$/i.test(location.hostname));
-    var b = document.createElement("base");
-    b.href = mounted ? "/systems/" : "/";
-    document.head.appendChild(b);
+    if (mounted) document.querySelector("base").href = "/systems/";
   })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -30,7 +29,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=Saira:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=Saira:wght@400;500;600&display=swap">
 </head>
 <body>
 <script>
@@ -39,11 +38,11 @@
      saved or linked; every other page in the gallery's, Flat. The rule is worldOfPath in src/gallery/look.ts, and
      scripts/test-look.mjs runs this copy against it. */
   (function () {
-    var r = /^(press|flat|device|plain|rack|heat|quiet)(?:\/|$)/;
+    var r = /^(press|flat|depth|device|plain|rack|heat|quiet)(?:\/|$)/;
     var p = (location.pathname || "").replace(/^\/+/, "").replace(/^systems(?:\/|$)/, "");
     var h = (location.hash || "").replace(/^#/, "").replace(/^\/+/, "").replace(/^systems(?:\/|$)/, "");
     var w = r.exec(p) || r.exec(h);
-    var m = w ? w[1] : "flat";
+    var m = w && w[1] !== "depth" ? w[1] : "flat";
     delete document.body.dataset.accent;
     if (m === "press") delete document.documentElement.dataset.material;
     else document.documentElement.dataset.material = m;

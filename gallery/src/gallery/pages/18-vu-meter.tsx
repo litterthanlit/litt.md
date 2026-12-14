@@ -14,7 +14,7 @@ export const meta: PageMeta = {
   verbs: ["watch", "press"],
   worlds: ["flat"],
   summary:
-    "A level meter for a mic check, on one white paper: the level as the large figure, its meaning in words (Good level, A little quiet, Too loud), and a pill bar per channel that fills with the ink, with a peak mark that holds and falls. The bars keep the VU standard's ballistics, so speech reads steadily and a click never pins them. It belongs to Flat.",
+    "A level meter for a mic check, on one white paper: the level as the large figure, its meaning in words (Good level, A little quiet, Too loud), and a pill bar per channel that fills with the ink, with a peak mark that holds and falls. The bars keep the VU standard's ballistics, so speech reads steadily and a click never pins them. It belongs to Depth.",
   tiers: ["instant"],
   mechanism:
     "A 60ms detector follows the signal and each bar is a spring on it, the VU standard's (99% of a steady tone in about 300ms, about 1.5% overshoot). The peak mark holds 900ms, then falls 12 dB a second. The figure and the word change ten times a second, and the loop runs only while there is a level to show. Under reduced motion the bars show each level at once.",
@@ -32,7 +32,7 @@ export const docs: PageDocs = {
     "An audio tool's input or output level, where a steady, honest reading matters more than every peak.",
   ],
   skip: [
-    "Another world's page. VuMeter belongs to Flat's white paper and ink pills, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. VuMeter belongs to Depth's white paper and ink pills, and needs data-material=\"flat\" on <html>.",
     "Progress or a quantity that stands still. Use a progress bar or a meter.",
   ],
   keyboard: [[["Tab"], "The meter is a reading and takes no focus; the demo's buttons start the sample voice and the test tone."]],

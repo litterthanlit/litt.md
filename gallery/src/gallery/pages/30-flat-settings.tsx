@@ -7,13 +7,13 @@ import { SpaceTopNav } from "../world-switcher";
 export const meta: PageMeta = {
   id: "flat-settings",
   title: "Studio settings",
-  lede: "A full-bleed Flat settings surface: live search, API keys, connected apps, audit timeline, and billing.",
+  lede: "A full-bleed Depth settings surface: live search, API keys, connected apps, audit timeline, and billing.",
   order: 30.8,
   group: "Blocks",
   worlds: ["flat"],
   verbs: ["type", "press", "select"],
   summary:
-    "A full-bleed Flat studio settings screen on pure white paper with a whisper-soft left section rail, live '/' search filter, unsaved-changes bar (⌘S), interactive Profile and Appearance controls, full API key lifecycle (create, reveal/mask, copy, revoke with undo), connected apps with authentic company marks (zero duotone), embedded ActivityTimeline security audit log, RollingNumber billing card, and slug-confirmed Danger zone. It belongs to Flat.",
+    "A full-bleed Depth studio settings screen on pure white paper with a whisper-soft left section rail, live '/' search filter, unsaved-changes bar (⌘S), interactive Profile and Appearance controls, full API key lifecycle (create, reveal/mask, copy, revoke with undo), connected apps with authentic company marks (zero duotone), embedded ActivityTimeline security audit log, RollingNumber billing card, and slug-confirmed Danger zone. It belongs to Depth.",
   tiers: ["instant", "responsive", "expressive"],
   block: "flat-settings",
 };

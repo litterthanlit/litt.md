@@ -15,8 +15,7 @@
  * - the first screen does not hold exactly one accent fill (R6; the Install button; none on Device, whose Install is
  *   the ink key, or on Plain, whose Install is
  *   link-blue words), or a second sits less than one
- *   screen below it (the accent is set to Blue 4 before the page loads, since in monochrome it is the ink that
- *   checkboxes and switches fill with too),
+ *   screen below it. Flat counts both the general ink accent and the blue action fill,
  * - Foundations is not five cards labelled Color, Type, Light, Shape and Motion, or a card's text is not the world's
  *   line in src/gallery/look.ts (read from that file, so the prose lives once),
  * - a page in a world (#<world>, #<world>/about, #<world>/components, #<world>/button) links to another world, has no
@@ -84,7 +83,7 @@ async function loadLook() {
     fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
   }
 }
-const WORLDS = (await loadLook()).MATERIALS;
+const { MATERIALS: WORLDS, publicRoute } = await loadLook();
 /** The pages that belong to one world alone, from each page's `export const meta` (as wall.mjs reads it). */
 const PAGES_DIR = path.join(here, "..", "src", "gallery", "pages");
 const WORLD_ONLY = fs.readdirSync(PAGES_DIR).filter((f) => f.endsWith(".tsx")).flatMap((f) => {
@@ -138,11 +137,15 @@ function inspect() {
   const probe = document.createElement("div");
   probe.style.background = "var(--accent)";
   document.body.append(probe);
-  const accent = getComputedStyle(probe).backgroundColor;
+  const accents = new Set([getComputedStyle(probe).backgroundColor]);
+  if (document.documentElement.dataset.material === "flat") {
+    probe.style.background = "var(--flat-action, var(--accent))";
+    accents.add(getComputedStyle(probe).backgroundColor);
+  }
   probe.remove();
   const marks = [];
   for (const el of document.querySelectorAll("main *")) {
-    if (el.closest("[aria-hidden=true], .sr-only") || getComputedStyle(el).backgroundColor !== accent) continue;
+    if (el.closest("[aria-hidden=true], .sr-only") || !accents.has(getComputedStyle(el).backgroundColor)) continue;
     const box = el.getBoundingClientRect();
     if (box.width < 24 || box.height < 16) continue;
     marks.push({ what: `"${(el.textContent || "").trim().slice(0, 24)}"`, y: box.top + scrollY });
@@ -229,7 +232,7 @@ async function audit(world, size, scheme, mutate) {
   const want = FOUNDATIONS.map(([key, label]) => ({ label, text: world.foundations[key] }));
   const same = r.cards.length === 5 && want.every((w, i) => r.cards[i].label === w.label && r.cards[i].text === w.text);
   claim("Foundations is five cards, Color, Type, Light, Shape, Motion, each with the world's line from look.ts", same ? null : `${where}: cards ${JSON.stringify(r.cards.map((c) => c.label))} (want ${want.map((w) => w.label).join(", ")}), text ${r.cards.every((c, i) => c.text === want[i]?.text) ? "matches" : "differs from look.ts"}`);
-  const parts = ownParts(world).map((id) => `/${world.id}/${id}`);
+  const parts = ownParts(world).map((id) => `/${publicRoute(`${world.id}/${id}`)}`);
   const got = r.onlyHere;
   const sameSet = got && got.parts.length === parts.length && parts.every((h) => got.parts.includes(h));
   claim("a world page has an Only here section listing the world's abilities from look.ts and exactly its own parts", got && got.abilities.join("|") === world.abilities.join("|") && sameSet ? null : `${where}: ${got ? `abilities ${got.abilities.length} (want ${world.abilities.length}, ${got.abilities.join("|") === world.abilities.join("|") ? "same text" : "text differs from look.ts"}), parts ${JSON.stringify(got.parts)} (want ${JSON.stringify(parts)})` : "no section#only-here[data-only-here]"}`);
@@ -280,6 +283,7 @@ if (selfTest) {
   const NOT = "a world's page and its Copy prompt claim nothing that world may not (NOT_CLAIMS)";
   const breaks = [
     ["the first screen holds exactly one accent fill (the Install button)", () => { const d = document.createElement("div"); d.style.cssText = "position:absolute;top:80px;left:8px;width:120px;height:40px;background:var(--accent)"; document.querySelector("main").append(d); }],
+    ["the first screen holds exactly one accent fill (the Install button)", () => { const d = document.createElement("div"); d.style.cssText = "position:absolute;top:80px;left:8px;width:120px;height:40px;background:var(--flat-action)"; document.querySelector("main").append(d); }, "flat"],
     ["Foundations is five cards, Color, Type, Light, Shape, Motion, each with the world's line from look.ts", () => document.querySelector("section#foundations li").remove()],
     ["Foundations is five cards, Color, Type, Light, Shape, Motion, each with the world's line from look.ts", () => { document.querySelector("section#foundations li p").textContent = "Made up."; }],
     ["a world page has an Only here section listing the world's abilities from look.ts and exactly its own parts", () => document.querySelector("[data-only-here-abilities] li").remove()],
@@ -330,6 +334,7 @@ for (const world of WORLDS) {
     await pg.waitForLoadState("networkidle");
     const r = await pg.evaluate((id) => {
       const others = ["press", "flat", "device", "plain", "rack", "heat", "quiet"].filter((w) => w !== id);
+      if (id !== "flat") others.push("depth");
       const hrefs = [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
       return {
         foreign: hrefs.filter((h) => others.some((w) => h === `/${w}` || h.startsWith(`/${w}/`) || h === `#${w}` || h.startsWith(`#${w}/`))),
@@ -360,7 +365,7 @@ for (const world of WORLDS) {
       before: !!worlds && !!spaces && !!(worlds.compareDocumentPosition(spaces) & Node.DOCUMENT_POSITION_FOLLOWING),
     };
   });
-  claim("the phone switcher sheet lists all seven worlds (/press, /flat, /device, /plain, /rack, /heat, /quiet) before Spaces", menu.hrefs.join(",") === WORLDS.map((w) => `/${w.id}`).join(",") && menu.before ? null : `sheet: ${JSON.stringify(menu)}`);
+  claim("the phone switcher sheet lists all seven worlds (/press, /depth, /device, /plain, /rack, /heat, /quiet) before Spaces", menu.hrefs.join(",") === WORLDS.map((w) => `/${publicRoute(w.id)}`).join(",") && menu.before ? null : `sheet: ${JSON.stringify(menu)}`);
   await ctx.close();
 }
 
@@ -379,7 +384,7 @@ for (const size of SIZES) {
     })),
     wide: document.documentElement.scrollWidth > innerWidth,
   }));
-  const want = WORLDS.map((w) => `/${w.id}`);
+  const want = WORLDS.map((w) => `/${publicRoute(w.id)}`);
   const ok = r.cards.map((c) => c.href).join(",") === want.join(",") && r.cards.every((c, i) => c.name.startsWith(WORLDS[i].name) && c.name.includes(WORLDS[i].line) && c.cover && c.focusables === 1);
   claim("the Systems page is a card per world, in order, each a link to its page named by the system and its line, over its cover scene out of reach", ok ? null : `${size.label}: ${JSON.stringify(r.cards)}`);
   claim("the Systems page does not scroll sideways", r.wide ? `${size.label}: the page scrolls sideways` : null);

@@ -262,7 +262,7 @@ export default function ProgressPage() {
             title: "A picture going up, and every state",
             code: "FlatStatesDemo",
             caption:
-              "Press Upload: the fill is the ink, one band that grows as the bytes go, never a gradient or a step of grey. A series lights segment by segment in the same ink. Waiting is an empty slot and a word. Failed keeps the ink where it stopped and says Failed in the danger color, since in Flat danger is a word, never a fill.",
+              "Press Upload: the fill is the ink, one band that grows as the bytes go, never a gradient or a step of grey. A series lights segment by segment in the same ink. Waiting is an empty slot and a word. Failed keeps the ink where it stopped and says Failed in the danger color, since in Depth danger is a word, never a fill.",
           },
           heat: {
             demo: <HeatStatesDemo />,

@@ -9,7 +9,7 @@
  *   scale 0.98 to 1. It may bounce slightly, as the tokens allow. Opened by a
  *   press (a button, a menu row), it grows out of what was pressed instead: its
  *   transform-origin sits on the opener (openerBox, @/motion/deal) and it
- *   scales up from GROW (0.9) without travelling, so it comes out of the
+ *   scales up from 0.98 without travelling, so it comes out of the
  *   button's side and is placed, not thrown; it shrinks back into it on close. The side sheet
  *   travels the same small distance on x, never its own width. When the view has
  *   already spent its expressive moment, tier="responsive" moves it on that tier.
@@ -61,9 +61,9 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion, useTransform } from "motion/react";
-import { useDevice, useExit, useMotionDial, useOverlayRoot, useSheetPresence, useTransition, useTravel, useVisibleScreen } from "@/motion";
+import { useDevice, useExit, useMaterial, useMotionDial, useOverlayRoot, usePanelEnter, useSheetPresence, useTransition, useTravel, useVisibleScreen } from "@/motion";
 import { useDismissDrag } from "@/motion/drag";
-import { GROW, useGrowFrom, useOverlayMotion } from "@/motion/deal";
+import { useGrowFrom, useOverlayMotion } from "@/motion/deal";
 import { Button } from "@/components/button";
 import { XIcon } from "@/components/icons";
 
@@ -185,7 +185,7 @@ export function DialogSheet({ open, ...rest }: DialogSheetProps) {
 function SheetLayer({ onDismiss, onOpenAutoFocus, described = true, contentRef, className = "", children }: Omit<DialogSheetProps, "open">) {
   const { coarse } = useDevice();
   const { reduced } = useMotionDial();
-  const enter = useTransition("expressive");
+  const enter = usePanelEnter("expressive");
   const drag = useDismissDrag({ direction: "down", onDismiss });
   const panel = useRef<HTMLDivElement | null>(null);
   const height = useRef(0);
@@ -241,6 +241,8 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, described = true, contentRef, 
       >
         <motion.div
           {...drag.panel}
+          data-depth-part="dialog"
+          data-depth-sheet="bottom"
           onPointerDown={drag.onPointerDown}
           className={
             "matter-glass relative grid max-h-full w-full max-w-[40rem] -mb-6 justify-self-center pb-6 " +
@@ -283,8 +285,9 @@ export function DialogContent({
 }: DialogContentProps) {
   const { open, change } = useContext(DialogState);
   const { compact, coarse } = useDevice();
-  const enter = useTransition(tier);
-  const exit = useExit(tier);
+  const flat = useMaterial() === "flat";
+  const enter = usePanelEnter(tier);
+  const exit = useExit(flat && tier === "expressive" ? "responsive" : tier);
   const fadeIn = useTransition("instant");
   const fadeOut = useExit("instant");
   const travel = useTravel();
@@ -322,7 +325,7 @@ export function DialogContent({
   const slots = (
     <>
       <div className="grid content-start gap-1 pt-6 pr-4 pl-6 sm:pt-8 sm:pl-8" style={{ gridArea: "head" }}>
-        <RadixDialog.Title className="text-h4 text-fg text-balance">{title}</RadixDialog.Title>
+        <RadixDialog.Title data-decision-title="" className="text-h4 text-fg text-balance">{title}</RadixDialog.Title>
         {description && (
           <RadixDialog.Description className="text-small text-fg-subtle">{description}</RadixDialog.Description>
         )}
@@ -416,6 +419,9 @@ export function DialogContent({
               {...(description ? {} : { "aria-describedby": undefined })}
             >
               <motion.div
+                data-depth-part="dialog"
+                data-depth-sheet={sheet ? "right" : undefined}
+                data-decision-panel={sheet ? undefined : ""}
                 className={
                   "matter-glass grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] [--glass-shadow:var(--shadow-modal)] " +
                   FLAT_PANEL +
@@ -426,7 +432,7 @@ export function DialogContent({
                   className
                 }
                 style={{ gridTemplateAreas: '"head close" "body body" "foot foot"' }}
-                initial={sheet ? { opacity: 0, x: travel } : switches ? { opacity: 0 } : grows ? { opacity: 0, scale: GROW } : { opacity: 0, y: travel, scale: 0.98 }}
+                initial={sheet ? { opacity: 0, x: travel } : switches ? { opacity: 0 } : grows ? { opacity: 0, scale: 0.98 } : { opacity: 0, y: travel, scale: 0.98 }}
                 animate={{ opacity: 1, x: 0, y: 0, scale: 1, transition: switches ? om.switchIn : enter }}
                 exit={
                   sheet
@@ -434,7 +440,7 @@ export function DialogContent({
                     : switches
                       ? { opacity: 0, transition: om.switchOut }
                       : grows
-                      ? { opacity: 0, scale: GROW, transition: exit }
+                      ? { opacity: 0, scale: 0.99, transition: exit }
                       : { opacity: 0, y: travel / 2, scale: 0.98, transition: exit }
                 }
               >

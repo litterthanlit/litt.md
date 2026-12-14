@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["select"],
   worlds: ["flat"],
   summary:
-    "A cover picker for a site or a letter: one cover on white paper, a long exposure of streaks drawn live, its name under it as the one large figure, and a swatch circle per cover, the chosen one standing larger with a tick. The covers are content you pass in, five colour stops each. It belongs to Flat.",
+    "A cover picker for a site or a letter: one cover on white paper, a long exposure of streaks drawn live, its name under it as the one large figure, and a swatch circle per cover, the chosen one standing larger with a tick. The covers are content you pass in, five colour stops each. It belongs to Depth.",
   tiers: ["responsive", "expressive"],
   mechanism:
-    "Nothing moves on its own: at rest the field holds one frame. Under a hand it streams, quickening where the pointer is, and a press rings out from the press. A new cover runs out along the streaks over 600ms from the edge nearest the swatch that chose it, the name rises 6px into place on the responsive tier, and the chosen swatch grows on Flat's expressive spring. Under reduced motion the field is drawn once per cover and nothing rings.",
+    "Nothing moves on its own: at rest the field holds one frame. Under a hand it streams, quickening where the pointer is, and a press rings out from the press. A new cover runs out along the streaks over 600ms from the edge nearest the swatch that chose it, the name rises 6px into place on the responsive tier, and the chosen swatch grows on Depth's expressive spring. Under reduced motion the field is drawn once per cover and nothing rings.",
 };
 
 export const docs: PageDocs = {
@@ -30,7 +30,7 @@ export const docs: PageDocs = {
     "When the picture is the choice: a live cover says more than a list of names.",
   ],
   skip: [
-    "Another world's page. GradientKeys belongs to Flat's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. GradientKeys belongs to Depth's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
     "Picking a colour for the interface. Use a colour picker; a cover is artwork, not a theme.",
     "More than five or six covers. Use a grid of cards.",
   ],
@@ -49,9 +49,9 @@ export const docs: PageDocs = {
 
 /* The Flat studies' three covers. Artwork, not tokens: content a host passes in, as it would images. */
 const COVERS: GradientCover[] = [
-  { id: "wakatake", name: "Wakatake", line: "Young bamboo, through the leaves", seed: 2, stops: ["#264d35", "#3b6e4e", "#6da47a", "#a9cba3", "#e1ecdc"] }, // matter-allow: artwork, a cover's stops (the Flat studies, Gradient keys)
-  { id: "ai", name: "Ai", line: "Indigo, fading to asagi blue", seed: 2, stops: ["#16213d", "#1f2f54", "#3f5f8f", "#7fa6c2", "#c9dde6"] }, // matter-allow: artwork, a cover's stops (the Flat studies, Gradient keys)
-  { id: "sakura", name: "Sakura", line: "Cherry blossom, fading to shell white", seed: 2, stops: ["#b06e7c", "#d796a6", "#e9b5c1", "#f5d8de", "#fbf2ee"] }, // matter-allow: artwork, a cover's stops (the Flat studies, Gradient keys)
+  { id: "wakatake", name: "Wakatake", line: "Young bamboo, through the leaves", seed: 2, stops: ["#264d35", "#3b6e4e", "#6da47a", "#a9cba3", "#e1ecdc"] }, // matter-allow: artwork, a cover's stops (the Depth studies, Gradient keys)
+  { id: "ai", name: "Ai", line: "Indigo, fading to asagi blue", seed: 2, stops: ["#16213d", "#1f2f54", "#3f5f8f", "#7fa6c2", "#c9dde6"] }, // matter-allow: artwork, a cover's stops (the Depth studies, Gradient keys)
+  { id: "sakura", name: "Sakura", line: "Cherry blossom, fading to shell white", seed: 2, stops: ["#b06e7c", "#d796a6", "#e9b5c1", "#f5d8de", "#fbf2ee"] }, // matter-allow: artwork, a cover's stops (the Depth studies, Gradient keys)
 ];
 
 function CoverDemo() {

@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["type", "press"],
   worlds: ["flat"],
   summary:
-    "A newsletter or waitlist sign-up on one white Flat pill: an email field beside an ink submit pill that morphs on Flat's expressive spring into a confirmation line and a self-drawing check circle. Invalid input shows one quiet line underneath. It belongs to Flat.",
+    "A newsletter or waitlist sign-up on one white Depth pill: an email field beside an ink submit pill that morphs on Depth's expressive spring into a confirmation line and a self-drawing check circle. Invalid input shows one quiet line underneath. It belongs to Depth.",
   tiers: ["instant", "responsive", "expressive"],
   mechanism:
-    "Nothing moves on load. Submitting a valid email sends the field upward on the responsive exit while the confirmation line rises into place on Flat's expressive spring and the check draws itself inside the ink circle. Pressing the button shrinks it to 0.96. Under reduced motion every state lands at once.",
+    "Nothing moves on load. Submitting a valid email sends the field upward on the responsive exit while the confirmation line rises into place on Depth's expressive spring and the check draws itself inside the ink circle. Pressing the button shrinks it to 0.96. Under reduced motion every state lands at once.",
 };
 
 export const docs: PageDocs = {
@@ -34,7 +34,7 @@ export const docs: PageDocs = {
     "When one email address is the entire form — no name fields, no checkboxes, no modal.",
   ],
   skip: [
-    "Another world's page. SubscribePill belongs to Flat's white pill on the grey ground, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. SubscribePill belongs to Depth's white pill on the grey ground, and needs data-material=\"flat\" on <html>.",
     "Multi-field registration or preference forms. Use Form and Input.",
   ],
   keyboard: [

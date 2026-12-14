@@ -217,8 +217,9 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
 
   return (
     <>
-      <div className={isDevice ? "px-2 pt-2 pb-1.5" : ""}>
+      <div data-depth-part="command-menu" className={isDevice ? "px-2 pt-2 pb-1.5" : ""}>
         <div
+          data-command-search=""
           className={
             isDevice
               ? "flex h-11 shrink-0 items-center gap-2.5 rounded-control bg-surface-1 px-3 shadow-[inset_0_0_0_1px_var(--line)] focus-within:shadow-[inset_0_0_0_1px_var(--line-strong)]"
@@ -274,6 +275,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
         <div
           id={listId}
           role="listbox"
+          data-depth-part="command-menu"
           aria-label="Results"
           ref={glide.ref}
           {...glide.props}
@@ -427,7 +429,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
       )}
 
       {!coarse && !isDevice && (
-        <div className="@container shrink-0 border-t border-[var(--glass-border)] in-[[data-material=flat],[data-material=quiet]]:border-transparent in-[[data-material=plain]]:border-[var(--line)]">
+        <div data-depth-part="command-menu" data-depth-hints="" className="@container shrink-0 border-t border-[var(--glass-border)] in-[[data-material=flat],[data-material=quiet]]:border-transparent in-[[data-material=plain]]:border-[var(--line)]">
           <div className="flex h-10 items-center gap-4 px-4 text-caption text-fg-subtle">
             <span className="flex @max-sm:hidden">
               <Hint keys="↑↓">to move</Hint>
@@ -544,6 +546,7 @@ function Body({
         >
           <motion.div
             ref={grow.ref}
+            data-depth-part="command-menu"
             data-part={material === "device" ? "screen" : undefined}
             className={
               material === "device"

@@ -237,7 +237,7 @@ export function FlingRuler({
 
   return (
     <div
-      data-part="paper"
+      data-part="paper" data-depth-part="fling-ruler"
       className={"matter-paper flex w-full max-w-md min-w-0 flex-col items-center gap-4 rounded-surface bg-surface-1 p-6 text-fg forced-colors:border " + className}
     >
       <p aria-hidden="true" data-part="figure" className="flex items-baseline gap-2 text-figure-lg tabular-nums">

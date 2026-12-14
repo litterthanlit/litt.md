@@ -4,8 +4,7 @@
  *
  * - The post's title and the time left on the left, the percent read on the right as the one standing figure
  *   (text-figure), then a bar of chapters and one quiet line naming the current chapter.
- * - Monochrome: each chapter is a segment of the bar, the grey bubble until it is read and the ink once it is. The ink
- *   says how far along; nothing walks a colour ramp, and the current chapter is named in words, never marked by a dot.
+ * - The width of each chapter reflects reading time. Keep a minimum target for short chapters and name the current one below.
  * - One motion idea, a bar fills: choosing a chapter fills the segments up to it from the left, or empties those past
  *   it, on the responsive spring (a small move, so it never bounces). The figure simply changes. Nothing moves on
  *   mount, and under reduced motion the segments are simply there.
@@ -83,6 +82,7 @@ export function ReadingProgress({
 
   return (
     <div
+      data-depth-part="reading-progress"
       data-part="paper"
       className={"matter-paper grid w-full max-w-sm min-w-0 gap-4 rounded-surface bg-surface-1 p-6 text-fg forced-colors:border " + className}
     >
@@ -104,7 +104,7 @@ export function ReadingProgress({
         role="group"
         aria-labelledby={headingId}
         className="grid gap-1.5"
-        style={{ gridTemplateColumns: `repeat(${safeCount}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: chapters.map(({ minutes }) => `minmax(min(24px, ${75 / safeCount}%), ${Math.max(1, minutes)}fr)`).join(" ") }}
       >
         {chapters.map((ch, i) => {
           const isRead = i <= index;

@@ -1,15 +1,15 @@
 /**
- * A world's gallery view (#<world>/components): every component in the world, live, as the overview's wall draws them
- * (wall-tile.tsx). The world's set leads under "In the set", followed by the remaining groups in the gallery's order
- * (PAGE_GROUPS) deduplicated so each component appears once, each a section under its h2 with the wall's two columns of
- * tiles, and a row of jump links leads to them. A tile's name opens its page in the world (#<world>/<id>). Nothing here
- * links out of the world (plans/019). Quiet (plans/024, phase 0): no counts; a tile is the object and its name. Under Flat
- * (plans/026) a tile also carries its line, and opens large in Flat's viewer (flat-viewer.tsx), which steps through the
- * view. Above the groups sits the discovery row (discovery.tsx): Search, a category, the interactions, Recently added,
- * Saved and Random. A filter keeps the sections and the two-column masonry, hides the sections and tiles that do not
- * pass, and is written to the address.
+ * A world's gallery view (#<world>/components). Depth (the flat material) shows the whole collection in its searchable
+ * catalog (depth-catalog.tsx). Every other world leads with its set and a row of jump links to each shelf: every
+ * component in the world, live, as the overview's wall draws them (wall-tile.tsx), the world's set first, then the
+ * remaining groups in the gallery's order (PAGE_GROUPS) deduplicated so each component appears once. A tile's name
+ * opens its page in the world and its viewer (flat-viewer.tsx) steps through the view. Nothing here links out of the
+ * world (plans/019). Above the groups sits the discovery row (discovery.tsx): Search, a category, the interactions,
+ * Recently added, Saved and Random. A filter keeps the sections and the two-column masonry, hides the sections and
+ * tiles that do not pass, and is written to the address.
  */
 import { useId, useMemo } from "react";
+import { DepthCatalog } from "./depth-catalog";
 import { Toaster } from "@/components/toast";
 import { DiscoveryBar, NoMatches, openRandom, useDiscovery } from "./discovery";
 import { materialOf, type Material } from "./look";
@@ -24,6 +24,11 @@ const JUMP =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 export function WorldGallery({ material }: { material: Material }) {
+  if (material === "flat") return <DepthCatalog />;
+  return <GroupedGallery material={material} />;
+}
+
+function GroupedGallery({ material }: { material: Material }) {
   const world = materialOf(material);
   const everything = shelvesOf(material);
   const id = useId();

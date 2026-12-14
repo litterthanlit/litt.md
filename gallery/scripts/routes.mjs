@@ -62,6 +62,12 @@ export async function openVariants(pg) {
     await pg.waitForLoadState("networkidle");
     await pg.waitForTimeout(100);
   }
+  // Depth gives Try it its own control. Include it in the same page audits.
+  const controls = pg.locator('main button[data-try-toggle][aria-expanded="false"]');
+  if (await controls.count()) {
+    await controls.first().click({ timeout: 2000 });
+    await pg.locator("main #try-it").first().waitFor();
+  }
   await openProps(pg);
 }
 

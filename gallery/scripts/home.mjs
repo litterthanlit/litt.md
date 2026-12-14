@@ -75,6 +75,96 @@ async function open(hash, { phone = false, query = "" } = {}) {
 const deck = (pg) => pg.locator("section[aria-labelledby=deck-title]");
 const dialogs = (pg) => pg.locator("[role=dialog]").count();
 
+/* For adjacent curves the center of the selected frame has to line up
+   with the toolbar, even when the stage wraps onto several rows. */
+for (const phone of [false, true]) {
+  const { ctx, pg } = await open("depth/take/button", { phone });
+  const button = pg.getByRole("button", { name: "Free", exact: true });
+  const aligned = await button.evaluate(el => {
+    const bar = el.closest("[data-stage-controls]");
+    const radius = node => parseFloat(getComputedStyle(node).borderTopLeftRadius);
+    const inset = parseFloat(getComputedStyle(bar).paddingTop);
+    return radius(el) + inset === radius(bar);
+  });
+  check(aligned, "Depth frame button follows the toolbar radius on " + (phone ? "phone" : "desktop"));
+  await ctx.close();
+}
+
+/* The catalog filters the full registry by the original category, including
+   featured studies. A trip to the docs and back keeps the same results. */
+{
+  const { ctx, pg, errors } = await open("depth/components", { phone: true });
+  const main = pg.locator("main");
+  const search = main.getByRole("searchbox", { name: "Search components" });
+  const category = main.getByRole("combobox", { name: "Category" });
+  const count = await main.locator("[data-tile]").count();
+  await category.selectOption("Agents");
+  await search.fill("checkpoint rewind");
+  const rewind = main.getByRole("link", { name: "Checkpoint rewind", exact: true });
+  check(await rewind.isVisible() && await main.locator("[data-tile]").count() === 1,
+    "the Agents filter and search find a featured checkpoint component");
+  await main.getByRole("button", { name: "List view" }).click();
+  await rewind.click();
+  await pg.locator("h1#page-checkpoint-rewind").waitFor();
+  await pg.goBack();
+  await search.waitFor();
+  check(await search.inputValue() === "checkpoint rewind" && await category.inputValue() === "Agents"
+    && await main.getByRole("button", { name: "List view" }).getAttribute("aria-pressed") === "true",
+    "Back restores the catalog search, category and list layout");
+  await search.fill("no-component-matches-this-query");
+  await main.getByRole("button", { name: "Clear filters" }).click();
+  await main.getByRole("button", { name: "Grid view" }).click();
+  check(count > 0 && await main.locator("[data-tile]").count() === count, "clearing an empty result restores the full catalog");
+  for (const e of errors) problems.push(`catalog: ${e}`);
+  await ctx.close();
+}
+
+/* Depth studies share their live state with the preview while inspecting files. */
+{
+  const { ctx, pg, errors } = await open("depth", { phone: true });
+  const trigger = pg.getByRole("button", { name: "Open Permission request large" });
+  await trigger.click();
+  const viewer = pg.locator("[data-flat-viewer]");
+  const press = name => viewer.getByRole("button", { name, exact: true }).click();
+  await press("Allow once");
+  await press("Code");
+  const command = await viewer.getByLabel("Install command").innerText();
+  check(command.endsWith("/r/depth/permission.json"), "the command installs the selected Depth study");
+  await press("TSX");
+  const item = await (await pg.request.get(new URL("/r/depth/permission.json", pg.url()).href)).json();
+  check(await viewer.getByLabel("TSX code").textContent() === item.files[0].content, "the viewer shows the installed React source");
+  await press("CSS");
+  check(await viewer.getByLabel("CSS code").textContent() === item.files[1].content, "the viewer shows the installed CSS");
+  check(await viewer.evaluate(el => el.scrollWidth <= el.clientWidth), "the code view fits a phone");
+  await press("Preview");
+  check(await viewer.getByText("Access granted").isVisible(), "inspecting code preserves the permission decision");
+  await pg.keyboard.press("Escape");
+  await pg.waitForFunction(el => el === document.activeElement, await trigger.elementHandle());
+  check(true, "Escape returns focus to the study");
+  for (const e of errors) problems.push(`depth: ${e}`);
+  await ctx.close();
+}
+
+/* Depth puts configuration within reach even if the variants are closed. */
+{
+  const { ctx, pg, errors } = await open("depth/button", { phone: true });
+  const main = pg.locator("main");
+  await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await main.getByRole("button", { name: "Copy install", exact: true }).click();
+  const command = await main.getByLabel("Install command", { exact: true }).textContent();
+  await pg.waitForFunction(async text => (await navigator.clipboard.readText()) === text, command);
+  check(command.includes("/r/flat/button.json"), "the header copies the same Depth command as Install");
+  await main.getByRole("button", { name: "Try it", exact: true }).click();
+  await main.locator("#try-it").waitFor();
+  check(await main.locator("[data-variants]").first().getAttribute("aria-expanded") === "false", "Try it works independently of Variants");
+  const alternatives = main.locator("section[aria-labelledby=install] details");
+  check(!await alternatives.evaluate(el => el.open), "secondary installation paths start collapsed");
+  await alternatives.locator("summary").press("Enter");
+  check(await alternatives.getByLabel("All worlds install command").isVisible(), "the keyboard reveals the alternative install commands");
+  for (const e of errors) problems.push(`depth docs: ${e}`);
+  await ctx.close();
+}
+
 /* ---------- strict worlds: nothing to customize (plans/019) ---------- */
 {
   const { ctx, pg, errors } = await open("systems");
@@ -86,8 +176,11 @@ const dialogs = (pg) => pg.locator("[role=dialog]").count();
   check((await deck(pg).count()) === 0, "the home page has no deck");
   await pg.emulateMedia({ reducedMotion: "reduce" });
   const grid = pg.locator('section[aria-labelledby="systems-grid"]');
-  await grid.getByRole("button", { name: "Flat", exact: true }).click();
-  check(await grid.locator('li > a[href="/press/slider"]').isVisible(), "Flat links to the canonical Slider page");
+  const hero = pg.locator('header:has(#page-systems)');
+  check(await hero.isVisible() && await grid.evaluate(el => el.getBoundingClientRect().top >= innerHeight - 1),
+    "the rotating hero fills the first screen above the component grid");
+  await grid.getByRole("button", { name: "Depth", exact: true }).click();
+  check(await grid.locator('li > a[href="/press/slider"]').isVisible(), "Depth links to the canonical Slider page");
   const tiles = grid.locator("ul > li");
   check(await tiles.count() === 9, "the homepage shows all nine demos");
   for (const [width, columns] of [[1440, 3], [820, 2], [390, 1]]) {
@@ -169,8 +262,8 @@ for (const [look, want] of [["press", 1], ["flat", 0]]) {
   check((await dialogs(pg)) === 1, "Ctrl+K opens one search menu");
   await pg.keyboard.type("switch");
   await pg.keyboard.press("Enter");
-  await pg.waitForFunction(() => location.pathname === "/flat/switch");
-  check(true, "typing switch and Enter opens the Switch page, in the gallery's world (/flat/switch)");
+  await pg.waitForFunction(() => location.pathname === "/depth/switch");
+  check(true, "typing switch and Enter opens the Switch page, in the gallery's world (/depth/switch)");
   await pg.getByRole("dialog").waitFor({ state: "detached" });
   check((await dialogs(pg)) === 0, "the menu closes when a page is picked");
 
@@ -203,7 +296,7 @@ for (const [look, want] of [["press", 1], ["flat", 0]]) {
   await pg.getByRole("dialog").waitFor();
   await pg.keyboard.type("toast");
   await pg.keyboard.press("Enter");
-  await pg.waitForFunction(() => location.pathname === "/flat/toast");
+  await pg.waitForFunction(() => location.pathname === "/depth/toast");
   check(true, "on a phone, the header's search icon opens the menu and a pick opens the page");
   for (const e of errors) problems.push(`phone: ${e}`);
   await ctx.close();

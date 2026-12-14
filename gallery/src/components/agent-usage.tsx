@@ -91,6 +91,7 @@ export function AgentUsage({
     <div className={"@container w-full max-w-sm min-w-0 " + className}>
       <section
         aria-labelledby={titleId}
+        data-depth-part="agent-usage"
         data-part="paper"
         className={
           "matter-paper grid grid-cols-1 rounded-surface bg-surface-1 text-fg forced-colors:border " +
@@ -131,6 +132,7 @@ export function AgentUsage({
           </div>
 
           <div
+            data-limit={nearLimit ? "near" : "normal"}
             role="progressbar"
             aria-label={`${title}, ${shown.label}`}
             aria-valuemin={0}
@@ -156,6 +158,11 @@ export function AgentUsage({
             {shown.items.map((item) => (
               <li key={item.label} className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0 truncate text-fg">{item.label}</span>
+                {item.share !== undefined && (
+                  <span aria-hidden="true" data-share="" className="hidden">
+                    <span style={{ width: Math.max(0, Math.min(100, item.share)) + "%" }} />
+                  </span>
+                )}
                 <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
                   <span className="font-title text-fg">{item.amount}</span>
                   {item.share !== undefined && <span className="w-10 text-right font-normal text-fg-muted">{item.share}%</span>}

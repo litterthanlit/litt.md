@@ -6,10 +6,10 @@
  *   how many landed.
  * - One 14px line per worktree: a mark (a turning ring while its agent runs, a check once it is ready), its path, its
  *   `+add −del` and how long the agent took. Words and small marks carry the two jewel tones (--success, --danger);
- *   rows and fills stay grey.
+ *   the readiness strip follows the same order as the rows.
  * - A worktree that overlaps the branch opens in place: a two-line diff and the ways to settle it. Pointing at a way
  *   previews the line it would write; choosing it hands the choice to the host, which re-runs the worktree.
- * - Once every worktree is ready, `Hold to merge` fills with the accent while the hold pulls the rows together, 1:1 with the
+ * - Once every worktree is ready, `Hold to merge` fills with ink while the hold pulls the rows together, 1:1 with the
  *   hand. Let go early and they spring apart; hold to the end and they fold into one stacked commit, which opens back
  *   out into its worktrees when pressed.
  */
@@ -288,6 +288,7 @@ export function WorktreeMerge({
       <section
         aria-labelledby={titleId}
         data-body="flat"
+        data-depth-part="worktree-merge"
         data-part="paper"
         className="matter-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border"
       >
@@ -319,6 +320,12 @@ export function WorktreeMerge({
             <span className="text-small font-title tabular-nums text-fg">{lines}</span>
           </div>
         </div>
+
+        {worktrees.length > 0 && (
+          <div data-readiness="" aria-hidden="true">
+            {worktrees.map((tree) => <span key={tree.id} data-state={merged ? "ready" : tree.state} />)}
+          </div>
+        )}
 
         <div className="relative grid min-w-0 grid-cols-1">
           <AnimatePresence initial={false} mode="popLayout">
@@ -435,7 +442,7 @@ export function WorktreeMerge({
             <motion.span
               aria-hidden="true"
               data-part="mark"
-              className="absolute inset-0 overflow-hidden rounded-pill bg-accent text-accent-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+              className="absolute inset-0 overflow-hidden rounded-pill bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
               style={{ transform: ink }}
             >
               <motion.span className="absolute inset-0 grid place-items-center px-4" style={{ transform: inkWords }}>

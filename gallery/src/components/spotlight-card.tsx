@@ -109,6 +109,7 @@ export function SpotlightCard({ title, figure, label, children, className = "" }
   return (
     <div
       ref={ref}
+      data-depth-part="spotlight-card"
       data-part="paper"
       {...(register ? {} : own)}
       className={

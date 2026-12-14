@@ -185,7 +185,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
         Skip to content
       </button>
 
-      {/* Unified minimal top bar matching WorldSite: Matter UI / Flat ▾ (+ breadcrumb) on the left, Search + ThemeToggle on the right. */}
+      {/* Unified minimal top bar matching WorldSite: Matter UI / Depth ▾ (+ breadcrumb) on the left, Search + ThemeToggle on the right. */}
       <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">
         <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <nav aria-label="Gallery" className="-mx-2 flex flex-wrap items-center gap-1">
@@ -196,7 +196,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
             <WorldSwitcher
               current="flat"
               here={isHome ? "home" : undefined}
-              label="Flat"
+              label="Depth"
               activeHere={isHome}
               align="start"
             />

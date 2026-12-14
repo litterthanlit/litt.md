@@ -135,13 +135,14 @@ export function Knob({ label, value, defaultValue, onValueChange, onSettle, min,
   };
 
   return (
-    <div className={"grid gap-1.5 select-none " + className}>
+    <div data-depth-part="knob" data-bipolar={bipolar || undefined} className={"grid gap-1.5 select-none " + className}>
       <div aria-hidden="true" className="flex items-baseline justify-between gap-2">
         <span className="text-small text-fg-muted">{label}</span>
         <b className="text-body font-title text-fg tabular-nums">{figure}</b>
       </div>
       <div
         ref={track}
+        data-knob-track=""
         role="slider"
         tabIndex={0}
         aria-label={label}

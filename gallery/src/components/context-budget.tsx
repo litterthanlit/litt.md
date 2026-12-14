@@ -2,11 +2,11 @@
  * ContextBudget, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): how full a writing assistant's context
  * window is, on one white paper on the grey ground.
  *
- * - A quiet title over one standing figure (the share used, `text-figure`), one ink bar for that share, and the
+ * - A quiet title over one standing figure (the share used, `text-figure`), one meter for that share, and the
  *   sources as pills: an attached source is a grey pill with its name in the ink and its tokens beside it, a source
  *   left out is a bare pill reading "Off" (R5: the state is a word).
  * - Toggling a source moves the bar and lifts the figure on Flat's expressive spring, and announces the new total
- *   once. The ink is the only colour, no accent fill (R6), and nothing moves until a hand toggles (R4).
+ *   once. Nothing moves until a hand toggles (R4).
  */
 import { useId, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
@@ -54,7 +54,7 @@ function formatTokens(n: number): string {
   return String(Math.round(n));
 }
 
-/** Flat's context-window card: the share used as one figure and one ink bar, and the sources as pills to tap in or out. */
+/** Flat's context-window card: the share used as one figure and one meter, and the sources as pills to tap in or out. */
 export function ContextBudget({
   title = "Draft context",
   sources = DEFAULT_CONTEXT_ITEMS,
@@ -112,6 +112,7 @@ export function ContextBudget({
 
   return (
     <div
+      data-depth-part="context-budget"
       data-part="paper"
       className={"matter-paper grid w-full max-w-sm min-w-0 gap-4 rounded-surface bg-surface-1 p-6 text-fg forced-colors:border " + className}
     >
@@ -137,9 +138,10 @@ export function ContextBudget({
         </p>
       </header>
 
-      {/* One ink bar for the share used, on the grey bubble */}
+      {/* One meter for the share used, on the grey bubble */}
       <div
         role="meter"
+        data-over-budget={overBudget}
         aria-labelledby={headingId}
         aria-valuemin={0}
         aria-valuemax={safeCap}
@@ -184,7 +186,7 @@ export function ContextBudget({
       </div>
 
       {/* A quiet summary, and one tap to trim the largest or attach all */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div data-context-summary="" className="flex flex-wrap items-center justify-between gap-2">
         <span data-part="lettering" className="text-small tabular-nums text-fg-subtle">
           {overBudget ? "Over the window, trim a source" : `${formatTokens(freeTokens)} free`} · {activeSources.length} of{" "}
           {sources.length} attached

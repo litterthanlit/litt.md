@@ -61,7 +61,7 @@ export function OptionPickerFlatBody({ group, values, value, swatches, onPick, l
               tweens +
               " " +
               (on
-                ? "border-accent bg-surface-1 text-accent-text shadow-[inset_0_0_0_1px_var(--accent)] forced-colors:border-2"
+                ? "border-fg bg-fg text-canvas forced-colors:border-2"
                 : out
                   ? "border-line-control bg-transparent text-fg-subtle"
                   : "border-transparent bg-block text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_8%,var(--block))] hover:text-fg active:bg-[color-mix(in_oklab,var(--fg)_12%,var(--block))] forced-colors:border")

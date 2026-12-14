@@ -48,7 +48,7 @@ export function CrewSwarm({ title = "Swarm", members, done, total, className = "
   const head: CrewState = working.length ? "working" : allDone ? "done" : members.some((m) => m.state === "waiting") ? "waiting" : "queued";
 
   return (
-    <div role="group" aria-label={title} data-part="paper" data-lit={lit} className={"matter-paper grid w-full max-w-md min-w-0 rounded-surface bg-surface-1 py-2 text-fg forced-colors:border " + className}>
+    <div role="group" aria-label={title} data-part="paper" data-depth-part="crew-swarm" data-lit={lit} className={"matter-paper grid w-full max-w-md min-w-0 rounded-surface bg-surface-1 py-2 text-fg forced-colors:border " + className}>
       <div className="flex min-w-0 items-center justify-between gap-3 px-4 pt-2 pb-1 sm:px-5">
         <span className="min-w-0 truncate text-body font-label">{title}</span>
         <CrewStatus state={head} hue={working[0]?.hue}>

@@ -92,6 +92,7 @@ export function AgentDiff({
     <div className={"@container w-full max-w-md min-w-0 " + className}>
       <section
         aria-labelledby={titleId}
+        data-depth-part="agent-diff"
         data-part="paper"
         className="matter-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4"
       >
@@ -104,7 +105,7 @@ export function AgentDiff({
           </span>
         </div>
 
-        <div className="flex min-w-0 items-end justify-between gap-4">
+        <div data-delta="" className="flex min-w-0 items-end justify-between gap-4">
           <div className="grid min-w-0 gap-0.5">
             <span className="text-caption font-normal text-fg-muted">Lines added</span>
             <span className="text-figure tabular-nums text-fg">{totalAdd}</span>
@@ -114,6 +115,13 @@ export function AgentDiff({
             <span className="text-small font-title tabular-nums text-fg">{totalDel}</span>
           </div>
         </div>
+
+        {totalAdd + totalDel > 0 && (
+          <span data-delta-track="" aria-hidden="true" className="hidden">
+            <span style={{ flexGrow: totalAdd }} />
+            <span style={{ flexGrow: totalDel }} />
+          </span>
+        )}
 
         <ul className="grid min-w-0 grid-cols-1">
           {files.map((file) => {
@@ -138,7 +146,7 @@ export function AgentDiff({
                   {dir && <span className="hidden min-w-0 truncate font-mono text-small font-normal text-fg-subtle @xs:inline">{dir}</span>}
                 </span>
 
-                <span className="flex shrink-0 items-baseline gap-1.5 font-mono text-small tabular-nums">
+                <span data-counts="" className="flex shrink-0 items-baseline gap-1.5 font-mono text-small tabular-nums">
                   <span className="font-title text-fg">
                     +{file.added}
                     <span className="sr-only"> added</span>
@@ -192,6 +200,7 @@ export function AgentDiff({
                       <div className="grid min-w-0 grid-cols-1 overflow-x-auto">
                         {file.lines.map((line, idx) => (
                           <div
+                            data-change={line.type}
                             key={idx}
                             className={
                               "flex min-w-0 items-baseline gap-2 px-3 py-0.5 font-normal " +
@@ -218,7 +227,7 @@ export function AgentDiff({
         </ul>
 
         {hasFooter && (
-          <div className="flex min-w-0 items-center justify-between gap-2 pt-1">
+          <div data-review-actions="" className="flex min-w-0 items-center justify-between gap-2 pt-1">
             {applied ? (
               <span className="inline-flex items-center gap-1.5 text-small font-title text-fg">
                 <CheckIcon size={14} />
@@ -232,6 +241,7 @@ export function AgentDiff({
               {onRevert && (
                 <button
                   type="button"
+                  data-agent-action="secondary"
                   onClick={onRevert}
                   className="matter-target relative inline-flex h-9 cursor-pointer items-center justify-center rounded-pill bg-block px-3.5 text-small font-title text-fg transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-surface-3 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
                 >
@@ -241,6 +251,7 @@ export function AgentDiff({
               {onApply && !applied && (
                 <button
                   type="button"
+                  data-agent-action="primary"
                   onClick={onApply}
                   className="matter-target relative inline-flex h-9 cursor-pointer items-center justify-center rounded-pill bg-fg px-4 text-small font-title text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-matter hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
                 >

@@ -3,8 +3,8 @@ import type { PageMeta } from "../kit";
 
 export const meta: PageMeta = {
   id: "flat",
-  title: "Flat",
-  lede: "Calm, clear, for anything.",
+  title: "Depth",
+  lede: "Quiet surfaces. Clear actions.",
   order: 0.2,
   group: "Worlds",
   world: "flat",
@@ -12,6 +12,6 @@ export const meta: PageMeta = {
   tiers: [],
 };
 
-export default function FlatPage() {
+export default function DepthPage() {
   return <WorldSite material="flat" />;
 }

@@ -80,7 +80,7 @@ export function CrewRun({ task, agent, state, elapsed, phases, phase, steps, onS
     <div
       role="group"
       aria-label={task}
-      data-part="paper"
+      data-part="paper" data-depth-part="crew-run"
       data-state={state}
       data-lit={working ? agent.hue : state === "waiting" ? "ask" : undefined}
       onKeyDown={(e) => {

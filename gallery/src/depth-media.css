@@ -1,0 +1,297 @@
+/* Playback uses solid blue for elapsed time, a lighter preview under the
+   pointer and a narrow playhead that remains visible while paused. */
+[data-material="flat"] [data-depth-part="audio-player"] {
+  .matter-paper { gap: 18px; padding: 20px; }
+  .matter-paper > div:first-child {
+    > div p:first-child { font-size: 1rem; letter-spacing: -.025em; }
+    > p { font-size: .875rem; }
+    > p span:first-child { font-weight: 600; }
+  }
+  @container (width < 340px) {
+    .matter-paper > div:first-child {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 4px 12px;
+      > button { grid-row: span 2; }
+      > p { text-align: start; }
+      .truncate { white-space: normal; }
+    }
+  }
+  button[aria-pressed] { width: 48px; height: 48px; }
+  [role="slider"] { height: 54px; gap: clamp(2px, .75cqi, 4px); }
+  @media (forced-colors: none) {
+    button[aria-pressed] {
+      color: var(--flat-study-paper);
+      background: var(--flat-button-light), var(--flat-study-ink);
+      box-shadow: var(--flat-button-lift);
+      &:active { box-shadow: var(--flat-button-press); }
+    }
+    [role="slider"] {
+      --block: var(--flat-study-track);
+      [data-played] { background-color: var(--flat-study-progress); }
+      [data-previewed] { background-color: color-mix(in oklab, var(--flat-study-progress) 46%, var(--block)); }
+      [data-playhead] {
+        position: relative;
+        &::after {
+          content: "";
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          translate: -50% -50%;
+          width: 3px;
+          height: 48px;
+          border-radius: 99px;
+          background: var(--flat-study-progress);
+          box-shadow: 0 0 0 2px var(--flat-study-paper);
+        }
+      }
+    }
+  }
+}
+
+/* The aperture follows its frame's curve. A white seam keeps both images
+   legible behind the colored drag handle. */
+[data-material="flat"] [data-depth-part="compare"] {
+  [data-part="paper"] { border-radius: var(--flat-panel-radius); padding: 9px; }
+  [data-compare-stage] {
+    border-radius: calc(var(--flat-panel-radius) - 9px);
+    > span { padding: 5px 12px; font-size: .8125rem; }
+    [role="slider"] { width: 44px; height: 44px; }
+    @media (forced-colors: none) {
+      outline: 1px solid var(--flat-study-photo-edge);
+      outline-offset: -1px;
+      > span { background: var(--flat-study-paper); box-shadow: var(--flat-button-lift); }
+      > div:has([role="slider"]) > div:first-child {
+        background: var(--flat-action-fg);
+        box-shadow: 0 0 0 1px var(--flat-study-photo-edge);
+      }
+      [role="slider"] {
+        background: var(--flat-button-light), var(--flat-action);
+        color: var(--flat-action-fg);
+        box-shadow: var(--flat-button-lift), 0 0 0 2px var(--flat-action-fg);
+      }
+    }
+  }
+}
+
+[data-material="flat"] [data-depth-part="gradient-keys"] {
+  container-type: inline-size;
+  .matter-paper { padding: 10px; border-radius: var(--flat-panel-radius); }
+  .matter-paper > div:has(canvas) {
+    border-radius: calc(var(--flat-panel-radius) - 10px);
+    outline: 1px solid var(--flat-study-photo-edge);
+    outline-offset: -1px;
+  }
+  .matter-paper > div:has([role="radiogroup"]) {
+    padding: 2px 8px 8px;
+    .truncate { font-size: clamp(1.25rem, 6cqi, 1.625rem); white-space: normal; overflow-wrap: anywhere; }
+    @container (width < 355px) { flex-direction: column; text-align: center; }
+  }
+  [role="radiogroup"] { flex-wrap: wrap; justify-content: center; flex-shrink: 0; max-width: 100%; }
+  [role="radio"] {
+    width: 44px;
+    height: 44px;
+    > span { width: 36px; height: 36px; box-shadow: var(--flat-button-lift); }
+    &[aria-checked=true] > span { outline: 2px solid var(--fg); outline-offset: 2px; }
+    &:focus-visible { outline-offset: 3px; }
+  }
+}
+
+/* The dither itself uses the computed ink from its canvas, so the project
+   colors follow the theme and the interactive field without a second layer. */
+[data-material="flat"] [data-depth-part="dither-card"] {
+  container-type: inline-size;
+  ul { gap: clamp(8px, 3cqi, 16px); }
+  li { --project-color: var(--data-blue); }
+  li:nth-child(3n+2) { --project-color: var(--data-violet); }
+  li:nth-child(3n) { --project-color: var(--data-teal); }
+  a.matter-paper {
+    --frame: clamp(6px, 2cqi, 10px);
+    padding: var(--frame) var(--frame) 12px;
+    border-radius: calc(12px + var(--frame));
+    > span:first-child { gap: 10px; }
+    span:has(> canvas) {
+      border-radius: 12px;
+      background: color-mix(in oklab, var(--project-color) 14%, var(--flat-study-paper));
+      color: color-mix(in oklab, var(--project-color) 65%, var(--flat-study-ink));
+    }
+    .truncate {
+      padding-inline: 0;
+      font-size: clamp(.75rem, 4cqi, .875rem);
+      text-align: center;
+      letter-spacing: -.025em;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      @container (width < 315px) { margin-inline: -3px; }
+    }
+    &[data-featured] { outline: 2px solid var(--project-color); outline-offset: 2px; }
+    &:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  }
+  > p b { font-size: var(--flat-decision-size); line-height: 1.25; }
+}
+
+/* The grip follows the existing gain taper and zero marker. Distinguish a
+   manually held channel from the automatic mix, with the owner text retained. */
+[data-material="flat"] [data-depth-part="fader"] {
+  --level: var(--flat-study-progress);
+  &[data-owner="yours"] { --level: var(--data-teal); }
+  > span:first-child { letter-spacing: -.025em; }
+  [role="slider"] > span:last-child {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    &::before { content: ""; width: 4px; border-block-start: 1px solid currentColor; }
+  }
+  @media (forced-colors: none) {
+    [role="slider"] > span:first-child {
+      background: var(--flat-study-well);
+      box-shadow: var(--flat-button-press);
+    }
+    [data-fader-fill] {
+      background: linear-gradient(color-mix(in oklab, var(--level) 84%, var(--flat-study-paper)), var(--level) 54%);
+      box-shadow: var(--flat-button-lift);
+      > span { background: var(--flat-study-paper); opacity: 1; }
+    }
+  }
+}
+
+/* A slim track inside the original hit area. The existing clip and thumb
+   motion keep the same coordinates, including the bipolar midpoint. */
+[data-material="flat"] [data-depth-part="knob"] {
+  > div:first-child {
+    span { color: var(--flat-study-ink); font-weight: 500; }
+    b { font-weight: 600; letter-spacing: -.025em; }
+  }
+  @media (forced-colors: none) {
+    [data-knob-track] {
+      background: transparent;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 10px 8px;
+        border-radius: inherit;
+        background: var(--flat-study-track);
+      }
+      > span:first-child {
+        inset: 10px 8px;
+        background: var(--flat-study-progress);
+      }
+      > span:last-child > span {
+        background: var(--flat-study-thumb);
+        box-shadow: var(--flat-button-lift), 0 2px 5px var(--flat-study-icon-shadow);
+      }
+    }
+    &[data-bipolar] [data-knob-track]::before {
+      background: linear-gradient(90deg, var(--flat-study-track) calc(50% - 1px), var(--fg) 0 calc(50% + 1px), var(--flat-study-track) 0);
+    }
+  }
+}
+
+/* Pattern colors represent the lane, and a separate outline shows the
+   current playhead even when the step is empty or motion is reduced. */
+[data-material="flat"] [data-depth-part="step-sequencer"] {
+  container-type: inline-size;
+  .matter-paper { gap: 16px; }
+  [role="slider"] b { letter-spacing: -.04em; }
+  [role="rowheader"] { font-weight: 500; }
+  [role="gridcell"] button { height: 32px; border-radius: 9px; }
+  [role="gridcell"] i { inset: 1px; border-radius: 8px; }
+  @container (width < 340px) {
+    .matter-paper { padding: 14px; }
+    [role="row"] { gap: 2px; }
+    [role="gridcell"] i { border-radius: 6px; }
+  }
+  @media (forced-colors: none) {
+    [data-lane-hue="blue"] { --beat: var(--data-blue); }
+    [data-lane-hue="amber"] { --beat: var(--data-amber); }
+    [data-lane-hue="teal"] { --beat: var(--data-teal); }
+    [data-lane-hue="violet"] { --beat: var(--data-violet); }
+    [data-lane-hue="rose"] { --beat: var(--data-rose); }
+    [role="gridcell"] i { background: var(--flat-study-well); }
+    [role="gridcell"] [aria-pressed=true] i {
+      background: var(--flat-button-light), var(--beat);
+      box-shadow: inset 0 0 0 1px var(--flat-edge);
+    }
+    .matter-paper > div:first-child button {
+      background: var(--flat-button-light), var(--flat-study-paper);
+      box-shadow: var(--flat-button-lift);
+      &[aria-pressed] { color: var(--flat-study-paper); background-color: var(--flat-study-ink); }
+      &:active { box-shadow: var(--flat-button-press); }
+    }
+    .matter-paper > div:not([role]):last-of-type button[aria-pressed=true] {
+      background: var(--flat-study-well);
+    }
+  }
+  [role="gridcell"] [data-current-step] i { outline: 2px solid var(--fg); outline-offset: -2px; }
+}
+
+/* The scale is −30 to +3 dB. The amber band starts at −6, red at 0.
+   The peak marker stays outside the segmented mask to preserve precision. */
+[data-material="flat"] [data-depth-part="vu-meter"] {
+  gap: 20px;
+  > div:first-child { flex-wrap: wrap; gap: 8px 14px; }
+  > div:first-child > span:first-child { letter-spacing: -.05em; }
+  small { letter-spacing: normal; }
+  [data-vu-track] { height: 20px; border-radius: 5px; }
+  @media (forced-colors: none) {
+    &[data-level="good"] b { color: var(--success); }
+    [data-vu-track] {
+      background: var(--flat-study-well);
+      > span:first-child {
+        border-radius: 0;
+        background: linear-gradient(90deg, var(--data-teal), var(--data-teal) 72.7%, var(--data-amber) 72.7% 90.9%, var(--danger) 90.9%);
+        mask-image: repeating-linear-gradient(to right, currentColor 0 6px, transparent 6px 8px);
+      }
+      > span:last-child span {
+        background: var(--flat-study-ink);
+        box-shadow: 0 0 0 1px var(--flat-study-paper);
+      }
+    }
+  }
+}
+
+/* The default ramp goes from pale blue to indigo. A caller-supplied hue
+   continues to determine both the cells and the legend. */
+[data-material="flat"] [data-depth-part="heatmap"] {
+  --data-seq-1: color-mix(in oklab, var(--data-blue) 30%, var(--flat-study-paper));
+  --data-seq-2: color-mix(in oklab, var(--data-blue) 62%, var(--flat-study-paper));
+  --data-seq-3: var(--data-blue);
+  --data-seq-4: color-mix(in oklab, var(--flat-study-progress) 76%, var(--data-violet));
+  > div:first-child { padding-right: 10px; }
+  [role="gridcell"][data-r] { border-radius: 24%; }
+  [data-active-cell], [role="gridcell"]:focus-visible {
+    outline: 2px solid var(--flat-study-ink);
+    outline-offset: 1px;
+  }
+}
+
+/* Keep the goal title above the ring and its actions together below. */
+[data-material="flat"] [data-depth-part="goal-ring"] {
+  max-width: 100%;
+  min-width: min(100%, 14rem);
+  gap: 18px;
+  text-align: center;
+  > div:last-of-type { display: contents; }
+  > div:last-of-type > [data-part="lettering"] {
+    order: -1;
+    color: var(--flat-study-ink);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -.025em;
+  }
+  [role="progressbar"] { width: 148px; height: 148px; }
+  [data-part="figure"] { letter-spacing: -.05em; }
+  button { width: 44px; height: 44px; font-size: 1.25rem; }
+  @media (forced-colors: none) {
+    circle:first-child { stroke: var(--flat-study-well); }
+    circle:last-child { stroke: var(--flat-study-progress); }
+    &[data-complete] circle:last-child { stroke: var(--success); }
+    button:enabled {
+      color: var(--flat-study-ink);
+      background: var(--flat-button-light), var(--flat-study-paper);
+      box-shadow: var(--flat-button-lift);
+      &:active { box-shadow: var(--flat-button-press); }
+      @media (hover: hover) { &:hover { background-color: var(--flat-study-well); } }
+    }
+  }
+}

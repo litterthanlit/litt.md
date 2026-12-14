@@ -72,6 +72,8 @@ export function GoalRing({
   return (
     <div
       data-part="paper"
+      data-depth-part="goal-ring"
+      data-complete={current === safeTarget || undefined}
       className={"matter-paper inline-grid justify-items-center gap-4 rounded-surface bg-surface-1 p-6 text-fg forced-colors:border " + className}
     >
       {/* The ring in the ink, the count standing inside it */}

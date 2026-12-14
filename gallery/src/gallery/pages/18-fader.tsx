@@ -14,7 +14,7 @@ export const meta: PageMeta = {
   verbs: ["drag", "press"],
   worlds: ["flat"],
   summary:
-    "A mixer channel's level as a fat vertical pill on white paper: the ink fill is the level, the level stands above it in decibels, and its name sits under it. Values set from outside glide on a motor while the hand's land at once; 0 dB catches the hand, a double press sends it home, and Shift drags finely. It belongs to Flat.",
+    "A mixer channel's level as a fat vertical pill on white paper: the ink fill is the level, the level stands above it in decibels, and its name sits under it. Values set from outside glide on a motor while the hand's land at once; 0 dB catches the hand, a double press sends it home, and Shift drags finely. It belongs to Depth.",
   tiers: ["instant", "responsive"],
   mechanism:
     "A value the hand sets lands at once; a value from outside (automation, a reset) is carried there on the responsive spring, a motor, and a held fader lets go of it. Dragging past 0 dB catches the hand within 1.2% of the travel and lets go 3.5% clear. The fill moves by a transform inside its pill. Under reduced motion every value lands at once.",
@@ -32,7 +32,7 @@ export const docs: PageDocs = {
     "Automation a hand can take over: set the value from your playback, and let onHoldChange hand the channel back.",
   ],
   skip: [
-    "Another world's page. Fader belongs to Flat's white paper and ink pill, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. Fader belongs to Depth's white paper and ink pill, and needs data-material=\"flat\" on <html>.",
     "A setting that is not a level in decibels. Use a slider.",
   ],
   keyboard: [

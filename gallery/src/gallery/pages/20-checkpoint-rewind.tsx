@@ -7,12 +7,13 @@ export const meta: PageMeta = {
   id: "checkpoint-rewind",
   title: "Checkpoint rewind",
   lede: "An agent's turns as checkpoints, and a Now line you pull back up through them to undo what came after.",
+  ledeByWorld: { flat: "Drag Now to 12:38 or use the arrow keys to preview which changes will be undone." },
   order: 1.0000003,
   group: "Agents",
   verbs: ["drag", "press", "watch"],
   worlds: ["flat"],
   summary:
-    "Seven turns of an agent fixing checkout, a line each on one white paper: when, what it did, and what it changed or what the tests said. The tests passed at 12:38, then the agent rewrote the database file and deleted the cache. Pull Now up past those two turns and the footer says what undoing them would do, the deleted file coming back included; Rewind does it and Redo takes it back. It belongs to Flat.",
+    "Seven turns of an agent fixing checkout, a line each on one white paper: when, what it did, and what it changed or what the tests said. The tests passed at 12:38, then the agent rewrote the database file and deleted the cache. Pull Now up past those two turns and the footer says what undoing them would do, the deleted file coming back included; Rewind does it and Redo takes it back. It belongs to Depth.",
   tiers: ["instant", "responsive", "expressive"],
   mechanism:
     "Now is an ink line under the newest turn with its grip over the times. Dragged, it follows the hand 1:1; each turn it passes turns muted and struck through (never faded) and its mark turns back a full circle in step with it, the turn it would land on takes the one quiet tint, and the figure and the footer cross over on a small blur spring. Let go and the line springs to the nearest turn on the expressive spring. Rewind fades the undone turns out and the footer glides up after them; Redo brings them back. Under reduced motion the line lands at once and the marks stay still.",
@@ -34,7 +35,7 @@ export const docs: PageDocs = {
     "Going back to the last checkpoint where the tests passed.",
   ],
   skip: [
-    "Another world's page. CheckpointRewind belongs to Flat's grey ground, white paper and ink pill, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. CheckpointRewind belongs to Depth's grey ground, white paper and ink pill, and needs data-material=\"flat\" on <html>.",
     "A git history with branches. Use a commit graph.",
     "A single undo. An undo button is enough.",
   ],

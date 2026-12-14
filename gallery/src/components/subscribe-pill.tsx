@@ -4,7 +4,7 @@
  *
  * - Sibling to Copy button and Ticker: one white pill (bg-surface-1, rounded-pill, h-13 sm:h-15, no edge and nothing
  *   cast) on the grey ground.
- * - Idle: a real email input and an ink submit pill at the end. Submitting a valid address sends the input upward with
+ * - Idle: a real email input and a blue submit pill at the end. Submitting a valid address sends the input upward with
  *   no bounce (exit responsive) while the confirmation line rises into place on Flat's expressive spring, and the right
  *   end turns into an ink circle whose check draws itself (strokeDashoffset 1 to 0).
  * - Invalid input: one quiet sentence underneath in text-danger, cleared the moment the person types again.
@@ -95,6 +95,7 @@ export function SubscribePill({
       <form
         noValidate
         onSubmit={handleSubmit}
+        data-depth-part="subscribe-pill"
         data-part="paper"
         className="matter-paper relative flex h-13 w-full min-w-0 items-center gap-2 rounded-pill bg-surface-1 ps-5 pe-1.5 text-fg forced-colors:border @sm:h-15 @sm:ps-6 @sm:pe-2"
       >

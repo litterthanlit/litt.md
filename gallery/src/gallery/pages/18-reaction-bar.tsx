@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   verbs: ["press"],
   worlds: ["flat"],
   summary:
-    "Reactions at the foot of a post, a letter or a portfolio note, on a white paper. Each pill holds a symbol and its count, and the reaction's name is read out and shown on hover. A reaction you have not chosen is outlined; choosing one makes it the grey bubble with its symbol filled and its count rolled up by one, and choosing it again takes it back. It belongs to Flat.",
+    "Reactions at the foot of a post, a letter or a portfolio note, on a white paper. Each pill holds a symbol and its count, and the reaction's name is read out and shown on hover. A reaction you have not chosen is outlined; choosing one makes it the grey bubble with its symbol filled and its count rolled up by one, and choosing it again takes it back. It belongs to Depth.",
   tiers: ["instant", "responsive"],
   mechanism:
     "Each reaction is a native button with aria-pressed. Choosing one moves it from the outline (off) to the grey bubble (chosen inside paper), fills its symbol, rolls the changed digits of its count and of the total (Rolling number, on the responsive spring, never a bounce) and announces the new count in a polite status region. The pill gives a little under the finger; nothing floats.",
@@ -28,11 +28,11 @@ export const docs: PageDocs = {
 // With the combined total as the standing figure.
 <ReactionBar subject="Issue 18" prominent />`,
   use: [
-    "At the foot of an essay, portfolio case study or newsletter issue under Flat, where readers want minimal multi-choice reactions.",
+    "At the foot of an essay, portfolio case study or newsletter issue under Depth, where readers want minimal multi-choice reactions.",
     "Light feedback from readers that stays quiet: grey and ink, nothing else.",
   ],
   skip: [
-    "Another world's page. ReactionBar is drawn in Flat's paper, outlines and grey bubble; it needs data-material=\"flat\" on <html>.",
+    "Another world's page. ReactionBar is drawn in Depth's paper, outlines and grey bubble; it needs data-material=\"flat\" on <html>.",
     "A single cheer a reader can give up to five times. Use Kudos.",
     "A formal mutually exclusive vote with share bars. Use Poll.",
   ],

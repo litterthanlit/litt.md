@@ -1,6 +1,6 @@
 /**
- * The docs under a component's stages, in this order: Install, Use when and
- * Skip when, Usage, Props, Keyboard, Accessibility. Each is an h2 with an id, so it can be
+ * Depth pairs Install with Usage, followed by Use when and Skip when. Other worlds
+ * put those choices before Usage. Each section is an h2 with an id, so it can be
  * linked. (The gallery routes by hash, so a bare #props would open a page called
  * "props". The ids are there for in-page use until the router learns sections.)
  *
@@ -19,6 +19,7 @@ import { CodeBlock } from "./code-block";
 import { CopyButton } from "./copy";
 import { documentedExports, installCommands, REGISTRIES_ENTRY, shortInstallCommand, SITE, usageSnippet, worldInstallWords } from "./copy-prompt";
 import { PropsTable } from "./props-table";
+import "./depth-install.css";
 
 /* A title takes focus after a jump from the row under the h1 (jump-row.tsx), so it has tabindex -1, as the h1 does. */
 const HEADING = "-mb-3 scroll-mt-24 text-small font-title text-fg-muted text-balance outline-none";
@@ -130,41 +131,70 @@ export function DocsSections({ docs, needs }: { docs: PageDocs; needs?: string }
   /* A page in a world installs that world's own items, which draw what the page shows. */
   const world = worldPageOf(location.pathname, location.hash);
   const note = world ? null : lookNote(look);
+  const depth = world?.id === "flat";
+  const usage = (
+    <Section id="usage" title="Usage">
+      <CodeBlock code={usageSnippet(docs, components)} label="Usage code" className={depth ? "depth-example" : ""} />
+    </Section>
+  );
 
   return (
-    <div className="grid gap-12 border-t border-line pt-12 in-[[data-material=flat],[data-material=quiet]]:border-t-0">
+    <div className={depth ? "depth-doc-sections" : "grid gap-12 border-t border-line pt-12 in-[[data-material=flat],[data-material=quiet]]:border-t-0"}>
       <Section id="install" title="Install">
-        <CodeBlock code={installCommands(components, world?.id, docs)} lang="shell" label="Install command" />
-        {needs && <p className="max-w-[65ch] text-small text-fg-subtle">{needs}</p>}
-        {world && <p className="max-w-[65ch] text-small text-fg-subtle [overflow-wrap:anywhere]">{worldInstallWords(world)}</p>}
-        {/* The gallery can show a look the registry does not install, so the command alone would not give you this page. */}
-        {note && (
-          <div data-fun-cue="" className="flex max-w-[65ch] flex-wrap items-center gap-x-3 gap-y-1">
-            <p className="text-small text-fg-subtle">{note}</p>
-            <CopyButton text={lookSetup(look, SITE)} variant="ghost">
-              Copy setup
-            </CopyButton>
+        <CodeBlock code={installCommands(components, world?.id, docs)} lang="shell" label="Install command" className={depth ? "depth-example" : ""} />
+        {depth ? (
+          <div className="depth-setup">
+            <p>
+              Run in a shadcn project with Tailwind CSS v4. Set <code>data-material="{world.attribute}"</code> on <code>&lt;html&gt;</code> to enable Depth.
+            </p>
+            <details>
+              <summary>Other install options <ChevronDownIcon /></summary>
+              <div>
+                <p>To include every world, use this command instead.</p>
+                <CodeBlock code={installCommands(components, undefined, docs)} lang="shell" label="All worlds install command" className="depth-example" />
+                <p>For short names, add this entry to <code>components.json</code>.</p>
+                <CodeBlock code={REGISTRIES_ENTRY} lang="shell" label="Registry entry" className="depth-example" />
+                <p>Then install with the <code>@matter</code> prefix.</p>
+                <CodeBlock code={shortInstallCommand(components, docs)} lang="shell" label="Short install command" className="depth-example" />
+              </div>
+            </details>
           </div>
+        ) : (
+          <>
+            {needs && <p className="max-w-[65ch] text-small text-fg-subtle">{needs}</p>}
+            {world && <p className="max-w-[65ch] text-small text-fg-subtle [overflow-wrap:anywhere]">{worldInstallWords(world)}</p>}
+            {/* The gallery can show a look the registry does not install, so the command alone would not give you this page. */}
+            {note && (
+              <div data-fun-cue="" className="flex max-w-[65ch] flex-wrap items-center gap-x-3 gap-y-1">
+                <p className="text-small text-fg-subtle">{note}</p>
+                <CopyButton text={lookSetup(look, SITE)} variant="ghost">
+                  Copy setup
+                </CopyButton>
+              </div>
+            )}
+            <p className="max-w-[65ch] text-small text-fg-subtle [overflow-wrap:anywhere]">
+              {world ? (
+                <>
+                  Every world's body in one install instead: <span className="whitespace-pre-line font-mono text-fg-muted">{installCommands(components, undefined, docs)}</span>, or{" "}
+                  <span className={mono}>{shortInstallCommand(components, docs)}</span> with <span className={mono}>{REGISTRIES_ENTRY}</span> in
+                  components.json.
+                </>
+              ) : (
+                <>
+                  Prefer short names? Put <span className={mono}>{REGISTRIES_ENTRY}</span> in components.json, then run{" "}
+                  <span className={mono}>{shortInstallCommand(components, docs)}</span>.
+                </>
+              )}{" "}
+              Installed tokens carry a matter prefix, like <span className={mono}>--matter-accent</span> and{" "}
+              <span className={mono}>bg-matter-surface-1</span>, so they never collide with yours.
+            </p>
+          </>
         )}
-        <p className="max-w-[65ch] text-small text-fg-subtle [overflow-wrap:anywhere]">
-          {world ? (
-            <>
-              Every world's body in one install instead: <span className="whitespace-pre-line font-mono text-fg-muted">{installCommands(components, undefined, docs)}</span>, or{" "}
-              <span className={mono}>{shortInstallCommand(components, docs)}</span> with <span className={mono}>{REGISTRIES_ENTRY}</span> in
-              components.json.
-            </>
-          ) : (
-            <>
-              Prefer short names? Put <span className={mono}>{REGISTRIES_ENTRY}</span> in components.json, then run{" "}
-              <span className={mono}>{shortInstallCommand(components, docs)}</span>.
-            </>
-          )}{" "}
-          Installed tokens carry a matter prefix, like <span className={mono}>--matter-accent</span> and{" "}
-          <span className={mono}>bg-matter-surface-1</span>, so they never collide with yours.
-        </p>
       </Section>
 
-      <div className="grid gap-12 sm:grid-cols-2 sm:gap-x-12">
+      {depth && usage}
+
+      <div className={depth ? "depth-guidance" : "grid gap-12 sm:grid-cols-2 sm:gap-x-12"}>
         <Section id="use-when" title="Use when">
           <Rows items={listIn(docs, "use", own)} />
         </Section>
@@ -173,9 +203,7 @@ export function DocsSections({ docs, needs }: { docs: PageDocs; needs?: string }
         </Section>
       </div>
 
-      <Section id="usage" title="Usage">
-        <CodeBlock code={usageSnippet(docs, components)} label="Usage code" />
-      </Section>
+      {!depth && usage}
 
       <PropsSection>
         {exportDocs.map((e) => (

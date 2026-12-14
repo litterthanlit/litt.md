@@ -294,6 +294,7 @@ function Card({ project, up, newTab, onHand }: { project: DitherProject; up: "ha
         rel={newTab ? "noreferrer" : undefined}
         draggable={false}
         aria-describedby={describedBy}
+        data-featured={!!up || undefined}
         animate={{ y: up ? -(wide ? LIFT_WIDE : LIFT) : 0 }}
         transition={lift}
         onPointerEnter={(e) => e.pointerType === "mouse" && onHand(true, false)}
@@ -335,7 +336,7 @@ export function DitherCards({ projects, active, newTab = false, label = "Project
   const shown = projects.find((p) => p.id === upId);
 
   return (
-    <div className={"grid w-full max-w-xl min-w-0 gap-3.5 sm:gap-5 " + className}>
+    <div data-depth-part="dither-card" className={"grid w-full max-w-xl min-w-0 gap-3.5 sm:gap-5 " + className}>
       <ul aria-label={label} className="grid grid-cols-3 gap-2 pt-2 sm:gap-4 sm:pt-4">
         {projects.map((p) => (
           <Card

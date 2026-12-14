@@ -1,18 +1,4 @@
-/**
- * Select, the Flat body (proposals/worlds.md, Bodies; proposals/flat-pill.md): ink on paper.
- *
- * - The trigger is a pill (--block: white on the ground, grey on paper) with no outline, no shade and no window: the value in ink and a
- *   plain chevron after it. Under the hand it takes a lighter grey, and while its list is open a darker one. Nothing sinks.
- *   Focus is the ink ring (--focus-ring), an error the danger ring, and disabled lies flat on --surface-2.
- * - The list is a sheet, not a tray: paper (--surface-1) with no glass and no ring, and the float shadow, since it floats
- *   over the ground (v1.17), which grows from the trigger. Inside glass it is the same sheet. Its rows are words parted by
- *   space, with nothing between them.
- * - The current row is the grey bubble (--surface-3) behind it, its word in the title weight and its check at the end,
- *   so it is never the fill alone. The hand's highlight is the same family, a lighter bubble that glides under the pointer.
- * - Rows are pills (the control radius less the sheet's 4px padding). The bubble is a pseudo-element behind the row, so the
- *   gliding highlight and its keyboard ring still show over it.
- * - The contract (props, roles, keys, the highlight's focus, the exit) is select.tsx's.
- */
+/** Depth select. The contract handles positioning, keyboard navigation and the moving highlight. */
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { motion } from "motion/react";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
@@ -38,10 +24,10 @@ const sizes: Record<SelectSize, string> = {
   lg: "h-control-lg px-control-pad-lg text-(length:--control-text-lg)",
 };
 
-/** Flat, the trigger: a grey pill, the value in ink and a plain chevron. */
+/** The trigger holds the value and an open-state chevron. */
 export function SelectFlatTrigger({ root, size, className, selected, placeholder }: SelectTriggerBodyProps) {
   return (
-    <SelectPrimitive.Trigger {...root} data-body="flat" className={[field, sizes[size], className].join(" ")}>
+    <SelectPrimitive.Trigger {...root} data-body="flat" data-depth-part="select" className={[field, sizes[size], className].join(" ")}>
       <span className="min-w-0 flex-1 truncate">
         <SelectPrimitive.Value placeholder={placeholder}>{selected}</SelectPrimitive.Value>
       </span>
@@ -52,12 +38,14 @@ export function SelectFlatTrigger({ root, size, className, selected, placeholder
   );
 }
 
-/** Flat, the list: a solid grey sheet that grows from the trigger. */
+/** The portal carries its own marker for Depth styles. */
 export function SelectFlatList({ root, glide, children }: SelectListBodyProps) {
   return (
     <motion.div
       {...root}
       data-body="flat"
+      data-depth-part="select"
+      data-depth-list=""
       className={
         "group/list relative z-50 max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) " +
         "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) matter-paper rounded-control bg-surface-1 shadow-float outline-none forced-colors:border"
@@ -85,7 +73,7 @@ const row =
   "data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled " +
   "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_7%,transparent)] pointer-coarse:active:text-fg";
 
-/** Flat, a row: a word, and on the current one a grey bubble, the title weight and a check. */
+/** Selected options keep a check even when the pointer highlight moves. */
 export function SelectFlatRow({ item, option }: SelectRowBodyProps) {
   return (
     <SelectPrimitive.Item {...item} className={row}>

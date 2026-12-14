@@ -24,11 +24,17 @@ Skill directory: `${CLAUDE_SKILL_DIR}`. Paths below are relative to it.
 | Review screenshot, URL, or code | **critique** | `taste/matter-principles.md` |
 | Score app code with script | **check** | `scripts/matter-check.mjs` |
 
+## Flat decisions
+
+Keep the ground neutral. Give standalone cards one soft shadow. Nested groups and ink cards stay matte. Light only the primary and secondary button faces. Use blue by default for a primary button and honor explicit accent choices. Keep dense cards at 16px, allow up to 26px on decision panels, and set decision titles at 21px over a 15px body.
+
+Flat controls compress to 96% in 100ms. Selections glide in about 200ms and can reverse immediately. Centered dialogs open from 98% in about 350ms with zero bounce and close in 150ms. Reserve the expressive overshoot below for occasional celebrations. Reduced motion shows each state immediately.
+
 ## Judgment summary (R1–R14)
 
 - **R1 Precise instruments:** Zero ornament. Every state (default, hover, pressed, focus, disabled, empty, loading, error) is intentional. Native semantics and ARIA always beat clickable divs.
-- **R2 Top light:** Highlights catch top edges (`--highlight`) on raised parts and lower lips on cut trays; glow/grain/gradients never animate. Under Flat a filled button holds light: a fill a few percent lighter at the top and a top hairline (`.matter-lit`). Light and dark are both first-class.
-- **R3 Depth ladder:** Four tiers — sunken (`--tray`/`--cut`/`--slot`), flat (hairline), raised (`--block`/`--key`/`--plate`), floating (glass + zero-offset glow). Worlds reinterpret depths authentically; Flat lifts paper on soft top-lit shadows (`--flat-lift-1` in the flow, `2` in the hand, `3` afloat).
+- **R2 Top light:** Highlights catch top edges (`--highlight`) on raised parts and lower lips on cut trays; glow/grain/gradients never animate. Under Flat only the primary and secondary buttons catch a shallow top light; under Quiet a filled button holds light, an ink or white face lit from above with a top hairline (`.matter-lit`, `.matter-lit-quiet`). Light and dark are both first-class.
+- **R3 Depth ladder:** Four tiers — sunken (`--tray`/`--cut`/`--slot`), flat (hairline), raised (`--block`/`--key`/`--plate`), floating (glass + zero-offset glow). Worlds reinterpret depths authentically; Flat lifts a standalone card on one soft shadow and leaves nested surfaces matte; Quiet's paper is frosted glass with a 1px top rim and a large soft fall of shadow (`--quiet-lift`).
 - **R4 Hand wins:** Instant (100ms `--ease-out`), responsive spring (200ms bounce 0), expressive spring (350ms bounce 0.12; Flat 0.28, at most one per view), exits 0.75× no bounce. Animate transform/opacity (and instant color). Reduced motion stills movement at once.
 - **R5 Words, not dots:** States are explicit words (`Healthy`/`Stalled`/`Ready`/`Failed`), sentence case, never color, dot, or position alone. A dot or a status color may sit beside its word.
 - **R6 One accent as light:** At most one accent fill per view (primary action or main switch). Elsewhere accent is only light (focus ring / links), OKLab ≥ 0.12 from data hues.

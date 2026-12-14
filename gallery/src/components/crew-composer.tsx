@@ -65,7 +65,7 @@ export function CrewComposer<M extends string>({
   };
 
   return (
-    <form aria-labelledby={labelId} onSubmit={submit} data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}>
+    <form aria-labelledby={labelId} onSubmit={submit} data-part="paper" data-depth-part="crew-composer" className={"matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}>
       <label id={labelId} htmlFor={labelId + "f"} className="text-small text-fg-muted">
         {label}
       </label>

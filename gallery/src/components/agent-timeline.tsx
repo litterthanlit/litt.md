@@ -91,6 +91,7 @@ export function AgentTimeline({
     <div className={"@container w-full max-w-md min-w-0 " + className}>
       <section
         aria-labelledby={titleId}
+        data-depth-part="agent-timeline"
         data-part="paper"
         className="matter-paper grid grid-cols-1 gap-3.5 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5"
       >
@@ -108,7 +109,7 @@ export function AgentTimeline({
           </span>
         </div>
 
-        <div className="grid min-w-0 gap-0.5">
+        <div data-summary="" className="grid min-w-0 gap-0.5">
           <span className="text-caption font-normal text-fg-muted">Steps done</span>
           <span className="text-figure tabular-nums text-fg">
             {doneCount}
@@ -163,12 +164,13 @@ export function AgentTimeline({
                     )}
                   </span>
                 </span>
-                {step.summary && <span className="min-w-0 truncate text-caption font-normal text-fg-muted">{step.summary}</span>}
+                {step.summary && <span data-step-summary="" className="min-w-0 truncate text-caption font-normal text-fg-muted">{step.summary}</span>}
               </span>
             );
 
             return (
               <li
+                data-step={step.status}
                 key={step.id}
                 aria-current={step.status === "active" ? "step" : undefined}
                 className="grid min-w-0 grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3"

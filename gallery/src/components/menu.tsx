@@ -895,7 +895,7 @@ export function MenuPanel({
             loop
             {...placedProp}
           >
-            <motion.div {...motionProps} className={
+            <motion.div {...motionProps} data-depth-part="menu" className={
               surface +
               "bg-surface-2 shadow-float in-[[data-material=flat],[data-material=quiet]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)] in-[[data-material=heat]]:bg-canvas in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--line-strong)]"
             }>
@@ -921,7 +921,7 @@ export function MenuPanel({
             loop
             {...placedProp}
           >
-            <motion.div {...motionProps} className={surface + "matter-glass " + FLAT_PANEL + " " + HEAT_PANEL}>
+            <motion.div {...motionProps} data-depth-part="menu" className={surface + "matter-glass " + FLAT_PANEL + " " + HEAT_PANEL}>
               {body}
             </motion.div>
           </P.Content>

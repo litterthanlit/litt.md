@@ -39,10 +39,9 @@
  *               zeroes every --dur-*, --stagger and --travel; transitions use the tier tokens and
  *               animate only transform, opacity and color fades; no layout properties and no `all`.
  * 10. Frontmatter: SKILL.md name and description follow the skill rules.
- * 11. Flat:    data-material="flat" (New Flat, v1.24). Every --flat-* neutral is its stone twin at chroma 0 and the
+ * 11. Flat:    data-material="flat" (proposals/flat.md). Every --flat-* neutral is its stone twin at chroma 0 and the
  *               same OKLCH lightness, in both themes; the flat block maps every neutral onto its mirror and comes
- *               after monochrome; no in-flow control casts, blurs, sinks or is "none", while paper and what floats
- *               lift on --flat-lift-1 to 3, each layer straight down, and glass is --flat-material; it restates the focus ring and the
+ *               after monochrome; only panels and buttons cast, on the approved shadow layers, and nothing sinks or is "none"; it restates the focus ring and the
  *               data tints. Check 5 runs every pair again under Flat. The ink card (.matter-ink, v1.17) casts nothing, and
  *               its words reach 4.5:1 and its first data hue's mark and dot 3:1 on its face, in both themes. Flat's ramp
  *               (--flat-data-seq-1 to 4, v1.18; a sunset since v1.20) steps away from the ground, and steps two to four reach 3:1 on it and
@@ -64,11 +63,11 @@
  *               data tints, and sets the system face; Blue 4, pink and monochrome are restated after it; it zeroes every
  *               tier. Check 5 runs every pair again under Plain.
  * 13. Worlds:  each world's own accent and face (proposals/worlds.md, decision 14). With no attribute Press is Blue 4 in
- *               Helvetica Neue, Flat Blue 4 in Geist (v1.24) and Device orange in Geist Mono: Press's face is on every theme
- *               root, the flat block restates Blue 4's, and each face reads --font-choice first, so a chosen face
+ *               Helvetica Neue, Flat the ink in Geist and Device orange in Geist Mono: Press's face is on every theme
+ *               root, the flat block restates monochrome's, and each face reads --font-choice first, so a chosen face
  *               wins, and nothing in matter declares it. data-accent="blue" asks for Blue 4 anywhere: its block, and
  *               Blue 4 and pink restated after Flat as after Device, match their own blocks. An element that sets a
- *               theme or a material sets the family again (tailwind.css). Check 5 runs every Flat pair with Blue 4 as
+ *               theme or a material sets the family again (tailwind.css). Check 5 runs every Flat pair with the ink as
  *               the accent, and every Blue 4 pair in every world. Device's fill is one orange (v1.13): the light body's
  *               fill, hover and words are the screens', and that fill's 3:1 against the light page is not asked.
  *               Rack is yellow in Inter, Heat amber in Saira.
@@ -88,7 +87,7 @@
  *               outline reaches 3:1 on the paper and the panels, which carries the fill. At night the amber is its own
  *               words and ring, as the selected row's.
  *               Check 5 runs every pair again under Heat.
- * 19. Quiet:   data-material="quiet". Every --quiet-* value is defined in both themes; the quiet block shares Flat's, maps
+ * 19. Quiet:   data-material="quiet". Every --quiet-* value is defined in both themes; the quiet block comes after Quiet's own Flat-like base, maps
  *               every neutral and the accent onto its --quiet-* twin, comes after it, is 16px controls in 28px surfaces,
  *               glass at blur 28px and saturate 150%, a 17px body, a press of 0.97; mono and pink are restated after it, and
  *               the ground is painted (never animated). Every word (--fg, muted, subtle, accent text, success) reaches 4.5:1 on
@@ -193,13 +192,8 @@ const fromLab = ([L, a, bb]) => {
   const lin = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
   return "#" + lin.map((c) => Math.min(1, Math.max(0, c))).map((c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)).map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join("");
 };
-/* Monochrome's tones (the ink as the accent), mixed in OKLab as tokens.css's color-mix does. Blue 4's are its own tokens. */
+/* Monochrome's tones (the ink as the accent), mixed in OKLab as tokens.css's color-mix does. Flat's own accent. */
 const mixHex = (a, b, t) => { const [A, B] = [toLab(a), toLab(b)]; return fromLab(A.map((v, i) => v * (1 - t) + B[i] * t)); };
-const blueAccent = (out) => {
-  for (const n of ["--accent", "--accent-hover", "--accent-fg", "--accent-text", "--accent-tint"]) out.set(n, out.get(n.replace("--accent", "--accent-blue")));
-  out.set("--focus", out.get("--focus-blue"));
-  return out;
-};
 const inkAccent = (out) => {
   const fg = out.get("--fg"), canvas = out.get("--canvas");
   out.set("--accent", fg);
@@ -230,7 +224,7 @@ const flatOf = (theme, map) => {
   out.set("--block", out.get("--surface-1"));
   out.set("--cut", out.get("--surface-1"));
   out.set("--tray", out.get("--canvas"));
-  return blueAccent(out); // Flat's own accent is Blue 4, the pop (v1.24); the ink and pink run as monochrome and --accent-pink
+  return inkAccent(out); // Flat's own accent is the ink (decision 14); Blue 4 and pink run as --accent-blue and --accent-pink
 };
 // Device maps each token onto its --device-* twin (proposals/device.md), the hues included.
 const deviceOf = (map) => {
@@ -251,7 +245,7 @@ const heatOf = (map) => {
   for (const [k, v] of map) if (k.startsWith("--heat-")) out.set(`--${k.slice(7)}`, v);
   return out;
 };
-// Quiet is Flat's map with its own neutrals, accent and glass: every --quiet-* value maps onto the token it names.
+// Quiet is Flat-like: Flat's map with its own neutrals, accent and glass: every --quiet-* value maps onto the token it names.
 const quietOf = (theme, map) => {
   const out = flatOf(theme, map);
   for (const [k, v] of map) if (k.startsWith("--quiet-") && !/^--quiet-(?:meadow|sky|lime|ground)-/.test(k)) out.set(`--${k.slice(8)}`, v);
@@ -467,14 +461,16 @@ const TITLE_STEPS = ["display", "h1", "h2", "h3", "h4", "figure", "figure-lg"];
 /* Each big step's weight is the title weight in :root and every world but Flat, whose block may lift it to the label
    weight (R8's exception, v1.22, the Flat studies). */
 {
-  const flatBlock = (tokenDecls.match(/:root\[data-material="flat"\],\s*\[data-material="flat"\]\s*\{(?=\s*\/\*|\s*--canvas)[^}]*\}/) || [])[0] || "";
+  /* Flat's block and Quiet's two (its Flat-like base, then its own): the Flat-like worlds. */
+  const flatBlock = ["flat", "quiet"].map((w) => (tokenDecls.match(new RegExp(`:root\\[data-material="${w}"\\],\\s*\\[data-material="${w}"\\]\\s*\\{(?=\\s*\\/\\*|\\s*--canvas)[^}]*\\}`)) || [])[0] || "").join("\n")
+    + "\n" + (tokenDecls.match(/:root\[data-material="quiet"\]\[data-material="quiet"\],\s*\[data-material="quiet"\]\[data-material="quiet"\]\s*\{[^}]*\}/) || [])[0];
   for (const step of BIG_STEPS) {
     const n = `--type-${step}-weight`;
     const all = [...tokenDecls.matchAll(new RegExp(`(?<![\\w-])${n}\\s*:\\s*([^;]+);`, "g"))].map((m) => m[1].trim());
     if (all[0] !== "var(--weight-title)") weightFails.push(`tokens.css: ${n} is ${all[0] ?? "missing"} in :root, must be var(--weight-title)`);
-    const inFlat = (flatBlock.match(new RegExp(`(?<![\\w-])${n}\\s*:\\s*([^;]+);`)) || [])[1]?.trim();
-    if (inFlat && inFlat !== "var(--weight-label)") weightFails.push(`tokens.css: Flat's ${n} is ${inFlat}, must be var(--weight-label)`);
-    const elsewhere = all.slice(1).filter((v) => v !== "var(--weight-title)").length - (inFlat && inFlat !== "var(--weight-title)" ? 1 : 0);
+    const inFlatLike = [...flatBlock.matchAll(new RegExp(`(?<![\\w-])${n}\\s*:\\s*([^;]+);`, "g"))].map((m) => m[1].trim());
+    for (const v of inFlatLike) if (v !== "var(--weight-label)" && v !== "var(--weight-title)") weightFails.push(`tokens.css: a Flat-like ${n} is ${v}, must be var(--weight-label)`);
+    const elsewhere = all.slice(1).filter((v) => v !== "var(--weight-title)").length - inFlatLike.filter((v) => v !== "var(--weight-title)").length;
     if (elsewhere > 0) weightFails.push(`tokens.css: ${n} is lifted outside Flat's block (only Flat may set it to the label weight)`);
   }
 }
@@ -532,6 +528,7 @@ const DEVICE_RADII_EM = { "--radius-plate": 1.25, "--radius-well": 1.05, "--radi
 const deviceBlockRe = /:root\[data-material="device"\],\s*\[data-material="device"\]\s*\{(?=\s*--canvas)/;
 const tokenPx = (n) => Number((strip(css).match(new RegExp(`(?<![\\w-])${n}\\s*:\\s*(\\d+)px\\s*;`)) || [])[1]);
 const [rc, rs, rp] = [tokenPx("--radius-control"), tokenPx("--radius-surface"), tokenPx("--radius-pill")];
+if (tokenPx("--flat-panel-radius") !== 26) radiusFails.push("tokens.css: the Flat decision panel radius must be 26px");
 if (rc !== 4) radiusFails.push(`tokens.css: --radius-control is ${rc || "missing"}, must be 4px`);
 if (rs !== rc + 4) radiusFails.push(`tokens.css: --radius-surface is ${rs || "missing"}, must be control + the 4px inset (8px)`);
 if (rp !== 999) radiusFails.push(`tokens.css: --radius-pill is ${rp || "missing"}, must be 999px`);
@@ -540,6 +537,9 @@ const okRounded = /^!?rounded(?:-(?:t|r|b|l|s|e|tl|tr|bl|br|ss|se|es|ee))?-(?:co
 for (const f of assetFiles) {
   const text = strip(read(f));
   for (const m of text.matchAll(/border(?:-[a-z]+)*-radius\s*:\s*([^;}"]+)/g)) {
+    // The decision panel follows smaller custom shapes and caps the default pill at 26px.
+    if (m[1].trim() === "min(var(--flat-panel-radius), var(--radius-control))" &&
+        /\[data-material="flat"\] \[data-decision-panel\]\s*\{\s*$/.test(text.slice(0, m.index))) continue;
     /* A block set 2px into a control takes the control radius less that inset (the Shape decision). */
     if (m[1].replace(/!important/, "").trim() === "calc(var(--radius-control) - 2px)") continue;
     const bad = m[1].replace(/!important/, "").trim().split(/\s+/).filter((v) => !allowedRadius.has(v));
@@ -639,7 +639,7 @@ if (!(exit > 0 && exit < 1)) motionFails.push("tokens.css: --exit must be betwee
    other world stays at 0.12. Responsive is bounce 0 in every world. gallery/src/motion/rules.ts mirrors this table
    (EXPRESSIVE_BOUNCE): change both together. EASE_CEIL is how far each cap's linear() may peak (0.28 peaks at 1.0326). */
 const BOUNCE_CAP = { flat: 0.28, quiet: 0.28 }, BOUNCE_DEFAULT = 0.12;
-const EASE_CEIL = { flat: 1.04 }, EASE_DEFAULT = 1.02;
+const EASE_CEIL = { flat: 1.04, quiet: 1.04 }, EASE_DEFAULT = 1.02;
 const springTime = {};
 /* One tier in one scope: :root (every world without its own) or a world's block. `get` reads a token in that scope. */
 const checkSpring = (tier, where, get, world) => {
@@ -804,32 +804,28 @@ else {
     }
   /* Paper has no edge (v1.17): the raised surface's ring is transparent under Flat. */
   if (flat.get("--raised-line") !== "transparent") flatFails.push(`flat: --raised-line is ${flat.get("--raised-line") ?? "unset"}, must be transparent (paper has no ring)`);
+  // Only these roles can cast. Pin the geometry so a third elevation or a glow fails.
+  const allowedDepth = new Map([
+    ["--flat-button-lift", ["0 1px 3px", "0 0 0 1px", "inset 0 1px"]],
+    ["--flat-button-press", ["inset 0 1px 3px"]],
+    ["--flat-panel-lift", ["0 0 0 1px", "0 2px 4px -2px", "0 12px 24px -14px", "inset 0 1px"]],
+  ]);
+  for (const [role, geometry] of allowedDepth) {
+    const layers = splitLayers(flat.get(role) || "");
+    if (layers.length !== geometry.length || layers.some((layer, i) =>
+      !layer.trim().startsWith(geometry[i] + " ") || !/^(?:rgb|var)\(/.test(layer.trim().slice(geometry[i].length + 1))))
+      flatFails.push(`flat: ${role} must keep the approved shadow layers`);
+  }
   for (const [k, v] of flat) {
     if (k !== "--light" && /(^|[\s,(])none($|[\s,)])/.test(v)) flatFails.push(`flat: ${k} is "${v}" (an empty shadow is 0 0 0 0 transparent; none voids a comma list)`);
     if (!/^--(?:highlight|[\w-]+-(?:shade|lift|press))$/.test(k)) continue;
-    // Nothing casts and nothing is lit: every layer has no offset and no blur, so it is empty or a ring.
+    if (allowedDepth.has(k)) continue;
     for (const layer of splitLayers(v)) {
       const nums = layer.replace(/var\([^)]*\)|(?:rgba?|color-mix)\([^()]*(\([^()]*\)[^()]*)*\)|\b(?:inset|transparent)\b/g, "").trim().split(/\s+/).filter(Boolean).map(parseFloat);
       const [x = 0, y = 0, blur = 0] = nums;
       if (x || y || blur) flatFails.push(`flat: ${k} layer "${layer}" casts or blurs (only an empty shadow or a ring)`);
     }
   }
-  /* Flat's depth (v1.24): three lifts and a frosted material in each theme; every lift layer falls straight down from
-     the top light, with no sideways offset and no ring, and the float and glass tokens read them. */
-  for (const [theme, raw] of [["light", rawLight], ["dark", rawDark]]) {
-    for (const i of [1, 2, 3]) {
-      const v = raw.get(`--flat-lift-${i}`);
-      if (!v) { flatFails.push(`${theme}: --flat-lift-${i} is missing`); continue; }
-      for (const layer of splitLayers(v)) {
-        if (/\binset\b/.test(layer)) { flatFails.push(`${theme}: --flat-lift-${i} layer "${layer}" is inset (a lift casts)`); continue; }
-        const [x = 0, y = 0, blur = 0] = layer.replace(/rgba?\([^)]*\)/g, "").trim().split(/\s+/).map(parseFloat);
-        if (x !== 0 || y <= 0 || blur <= 0) flatFails.push(`${theme}: --flat-lift-${i} layer "${layer}" does not fall straight down (x 0, y and blur above 0)`);
-      }
-    }
-    if (!raw.get("--flat-material")) flatFails.push(`${theme}: --flat-material is missing`);
-  }
-  if (flat.get("--shadow-float") !== "var(--flat-lift-3)") flatFails.push(`flat: --shadow-float is ${flat.get("--shadow-float") ?? "unset"}, not var(--flat-lift-3)`);
-  if (flat.get("--glass-bg") !== "var(--flat-material)") flatFails.push(`flat: --glass-bg is ${flat.get("--glass-bg") ?? "unset"}, not var(--flat-material)`);
   if (flat.get("--press-depth") !== "0px") flatFails.push(`flat: --press-depth is ${flat.get("--press-depth") ?? "unset"}, must be 0px (nothing sinks)`);
   const ring = flat.get("--focus-ring") || "";
   if (!/var\(--focus\)/.test(ring) || /#|rgb/.test(ring)) flatFails.push(`flat: --focus-ring must restate the ring with var(--focus), never a literal (is "${ring}")`);
@@ -873,7 +869,7 @@ else {
     }
   }
 }
-flatFails.length ? flatFails.forEach(fail) : ok(`flat: ${FLAT_NEUTRALS.length} neutrals at chroma 0 in both themes, mapped last, nothing casts, lit or sinks; the ink card's words and data hue pass on its face`);
+flatFails.length ? flatFails.forEach(fail) : ok(`flat: ${FLAT_NEUTRALS.length} neutrals at chroma 0 in both themes, mapped last, only panels and buttons have depth; the ink card's words and data hue pass on its face`);
 
 // 12. Device --------------------------------------------------------------
 console.log('Device (data-material="device")');
@@ -1041,18 +1037,17 @@ console.log("Worlds (each world's own accent and face)");
     if (got !== want) worldFails.push(`${world}: --font-sans is ${got ?? "unset"}, must be ${want}`);
   }
   const fontSans = [...strip(css).matchAll(/--font-sans\s*:/g)].length;
-  if (fontSans !== 6) worldFails.push(`tokens.css declares --font-sans ${fontSans} times; only Press's theme roots, Flat, Device, Plain, Rack and Heat set a face`);
+  if (fontSans !== 7) worldFails.push(`tokens.css declares --font-sans ${fontSans} times; only Press's theme roots, Flat, Quiet's base, Device, Plain, Rack and Heat set a face`);
   if (/--font-choice\s*:/.test(strip(css))) worldFails.push("tokens.css declares --font-choice; it is the project's or the reader's, so matter never sets it");
-  const blue = blockOf(':root[data-accent="blue"], [data-accent="blue"]'), flat = blockOf(':root[data-material="flat"], [data-material="flat"]');
-  for (const k of ["--accent", "--accent-fg", "--accent-hover", "--accent-text", "--accent-tint", "--focus"])
-    if (flat.get(k) !== blue.get(k)) worldFails.push(`flat: ${k} is ${flat.get(k) ?? "unset"}, not ${blue.get(k)} as Blue 4's block (Flat's own accent is the pop, v1.24)`);
+  const mono = blockOf(':root[data-accent="mono"], [data-accent="mono"]'), flat = blockOf(':root[data-material="flat"], [data-material="flat"]');
+  for (const [k, v] of mono) if (k !== "--focus-ring" && flat.get(k) !== v) worldFails.push(`flat: ${k} is ${flat.get(k) ?? "unset"}, not ${v} as monochrome's block (Flat's own accent is the ink)`);
   const flatAt = css.search(/:root\[data-material="flat"\],\s*\[data-material="flat"\]\s*\{/);
-  for (const accent of ["mono", "pink"]) {
+  for (const accent of ["blue", "pink"]) {
     const own = blockOf(`:root[data-accent="${accent}"], [data-accent="${accent}"]`);
     if (!own.size) { worldFails.push(`tokens.css has no :root[data-accent="${accent}"], [data-accent="${accent}"] block`); continue; }
     const re = new RegExp(`:root\\[data-material="flat"\\]\\[data-accent="${accent}"\\],\\s*\\[data-material="flat"\\]\\[data-accent="${accent}"\\]\\s*\\{`);
     const at = css.search(re);
-    if (at < 0 || at < flatAt) { worldFails.push(`${accent} is not restated on Flat after the flat block, so Flat's Blue 4 would beat it on <html>`); continue; }
+    if (at < 0 || at < flatAt) { worldFails.push(`${accent} is not restated on Flat after the flat block, so Flat's ink would beat it on <html>`); continue; }
     const restated = decls(block(re));
     for (const [k, v] of own) if (restated.get(k) !== v) worldFails.push(`flat ${accent}: ${k} is ${restated.get(k) ?? "missing"}, not ${v} as ${accent}'s own block`);
   }
@@ -1066,7 +1061,7 @@ console.log("Worlds (each world's own accent and face)");
     worldFails.push("tailwind.css: [data-theme], [data-material] must set font-family: var(--font-sans), so a nested world takes its face");
   for (const n of ["accent", "accent-hover", "accent-fg"])
     if (rawLight.get(`--device-${n}`) !== rawLight.get(`--device-screen-${n}`)) worldFails.push(`device light: --device-${n} is ${rawLight.get(`--device-${n}`)}, not the screens' ${rawLight.get(`--device-screen-${n}`)} (one orange, v1.13)`);
-  worldFails.length ? worldFails.forEach(fail) : ok("Press is Blue 4 in Helvetica Neue, Flat Blue 4 in Geist, Device orange in Geist + Geist Mono glass, Rack yellow in Inter, Heat amber in Saira; monochrome and pink restated after Flat, a chosen face wins");
+  worldFails.length ? worldFails.forEach(fail) : ok("Press is Blue 4 in Helvetica Neue, Flat the ink in Geist, Device orange in Geist + Geist Mono glass, Rack yellow in Inter, Heat amber in Saira; Blue 4 and pink restated after Flat, a chosen face wins");
 }
 
 // 15. Rack ----------------------------------------------------------------
@@ -1248,11 +1243,11 @@ console.log('Quiet (data-material="quiet")');
     "meadow-a", "meadow-b", "sky-a", "sky-b", "lime-a", "lime-b", "ground-a", "ground-b"];
   for (const n of NAMES) for (const [theme, map] of [["light", light], ["dark", dark]]) if (!map.has(`--quiet-${n}`)) quietFails.push(`${theme}: --quiet-${n} is missing`);
   const quietRe = /:root\[data-material="quiet"\]\[data-material="quiet"\],\s*\[data-material="quiet"\]\[data-material="quiet"\]\s*\{(?=\s*--canvas)/;
-  const quietAt = css.search(quietRe), flatAt = css.search(/:root\[data-material="quiet"\],\s*\[data-material="quiet"\],\s*:root\[data-material="flat"\]/);
+  const quietAt = css.search(quietRe), flatAt = css.search(/:root\[data-material="quiet"\],\s*\[data-material="quiet"\]\s*\{/);
   if (quietAt < 0) quietFails.push('tokens.css has no quiet block (:root[data-material="quiet"], [data-material="quiet"] { --canvas: ... })');
   else {
     const q = decls(block(quietRe));
-    if (flatAt < 0 || quietAt < flatAt) quietFails.push("the quiet block must come after the Flat block it shares (the selector list that opens with quiet and flat)");
+    if (flatAt < 0 || quietAt < flatAt) quietFails.push("the quiet block must come after Quiet's base block (the Flat-like block that opens :root[data-material=\"quiet\"])");
     for (const n of ["canvas", "surface-1", "surface-2", "surface-3", "line", "line-strong", "line-control", "fg", "fg-muted", "fg-subtle", "fg-disabled", "success", "danger", "accent", "accent-hover", "accent-fg", "accent-text", "accent-tint", "focus", "data-blue", "data-blue-text", "data-sky", "data-sky-text"])
       if (q.get(`--${n}`) !== `var(--quiet-${n})`) quietFails.push(`the quiet block maps --${n} to ${q.get(`--${n}`) ?? "nothing"}, not var(--quiet-${n})`);
     if (q.get("--radius-control") !== "16px" || q.get("--radius-surface") !== "28px") quietFails.push("quiet: --radius-control must be 16px and --radius-surface 28px (rounded rectangles)");

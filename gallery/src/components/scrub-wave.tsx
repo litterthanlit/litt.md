@@ -284,7 +284,7 @@ export function ScrubWave({
   return (
     <section
       aria-labelledby={nameId}
-      data-part="paper"
+      data-part="paper" data-depth-part="scrub-wave"
       className={"matter-paper grid w-full max-w-md min-w-0 gap-4 rounded-surface bg-surface-1 p-6 text-fg forced-colors:border " + className}
     >
       <div className="flex items-center gap-4">

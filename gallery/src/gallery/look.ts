@@ -7,7 +7,7 @@
  * run it alone under Node. index.html keeps a hand copy of the link's grammar for the first paint, and test-look runs
  * that copy against this one.
  */
-/** "world" is the world's own accent (proposals/worlds.md, decision 14): Blue 4 on Press, the ink on Flat, the ink with
+/** "world" is the world's own accent (proposals/worlds.md, decision 14): Blue 4 on Press, neutral ink and blue actions on Depth, the ink with
     orange only in a lamp on Device (plans/024), yellow on Rack, amber on Heat, tokens.css with no data-accent. The others ask for one accent in any world. */
 export type Accent = "world" | "blue4" | "mono" | "pink";
 /** The depth ladder said in press (raised blocks in sunken trays, lit from the top), flat (fill alone, on greys), device
@@ -32,9 +32,9 @@ export type AccentInfo = {
 
 /** The accents a look can ask for, each said in words (R5). The world's own comes first and is named by its world. */
 export const ACCENTS: readonly AccentInfo[] = [
-  { id: "world", name: "The world's own", note: "Blue 4 on Press, the ink on Flat, the ink and an orange lamp on Device, link blue on Plain, yellow on Rack, amber on Heat, sky blue on Quiet", attribute: null },
-  { id: "blue4", name: "Blue 4", note: "Matter's cobalt, Press's and Flat's own", attribute: "blue" },
-  { id: "mono", name: "Monochrome", short: "Mono", note: "The primary action in the ink", attribute: "mono" },
+  { id: "world", name: "The world's own", note: "Blue 4 on Press, neutral ink and blue actions on Depth, the ink and an orange lamp on Device, link blue on Plain, yellow on Rack, amber on Heat, sky blue on Quiet", attribute: null },
+  { id: "blue4", name: "Blue 4", note: "Matter's cobalt, Press's own", attribute: "blue" },
+  { id: "mono", name: "Monochrome", short: "Mono", note: "Ink for controls and selections", attribute: "mono" },
   { id: "pink", name: "Pink", note: "A hot raspberry at Blue 4's weight", attribute: "pink" },
 ];
 export const accentOf = (id: Accent) => ACCENTS.find((a) => a.id === id)!;
@@ -113,29 +113,29 @@ export const MATERIALS: readonly MaterialInfo[] = [
   },
   {
     id: "flat",
-    name: "Flat",
-    note: "White paper that lifts, one blue pop",
+    name: "Depth",
+    note: "Matte cards and softly lit actions",
     attribute: "flat",
-    ownAccent: "blue4",
-    accentName: "Blue 4",
+    ownAccent: "mono",
+    accentName: "Monochrome",
     face: "Geist",
-    tagline: "Calm, clear, for anything.",
-    audience: "Any product: agents, shopping, phone apps, sign-up and sites. What the gallery opens in.",
+    tagline: "Quiet surfaces. Clear actions.",
+    audience: "Sites, portfolios and reading. What the gallery opens in.",
     object: "page",
-    line: "Calm and clear, for any product",
+    line: "Grey and quiet, for sites, portfolios and reading",
     hero: "case-study",
     foundations: {
-      color: "The same neutrals at chroma 0: a light grey ground with white paper and the ink on it. Its own accent is Blue 4, one pop per view on what matters most. A status takes its color only beside its word. A project may ask for monochrome or pink.",
-      type: "Geist at product scale: 14px body, 13px secondary, 12px labels at the least, a 28px large title. One figure per object stands at 28px, or 40px on its own card, when it is the answer.",
-      light: "Soft, from above. Paper lifts on a shadow with no ring, what a hand holds lifts further, and what floats is frosted and lifts the most. Controls in the flow cast nothing.",
-      shape: "Shapes fit the hand: pills, a round switch, 16px cards, concentric corners.",
-      motion: "Things come from where you touched them. A set deals out of what opened it and gathers back; an overlay grows from its opener. Where something lands it bounces a little more than in any other world; small moves and exits never bounce.",
+      color: "Blue marks the primary button. Neutral ink carries the labels, and status always has a word. Explicit accent choices take precedence.",
+      type: "Geist at 15px for reading, 14px for supporting detail and 21px for a decision.",
+      light: "A soft shadow separates a standalone card from its background. Only primary and secondary buttons catch a top light.",
+      shape: "Use 16px corners on dense cards and up to 26px on a standalone panel. Keep nested corners concentric.",
+      motion: "Press for 100ms. Glide between choices in about 200ms. A dialog opens from its trigger in about 350ms and closes in 150ms.",
     },
     abilities: [
-      "Soft focus on a hand: a swap you cause arrives out of focus and settles, never on scroll.",
-      "Deal and gather: a set comes out of what you touched and goes back into it.",
-      "Paper that lifts: a card's edge is its shadow, and a held thing lifts higher.",
-      "One pop: Blue 4 marks the one thing to do, and everything else stays ink.",
+      "A button compresses under the pointer and returns on release.",
+      "The selection moves while the labels stay still.",
+      "A decision opens from its trigger without a bounce.",
+      "With reduced motion, labels and shading show the new state immediately.",
     ],
   },
   {
@@ -298,9 +298,22 @@ export const GALLERY_LOOK: Look = { accent: "world", material: "flat", fun: fals
  * saved or linked. Every other page is the gallery's, Flat. index.html paints the first frame from a hand copy of this,
  * which test:look runs against it.
  */
+// Keep the installed material, registry names and saved looks stable.
+// Translate only complete gallery segments, including the two named spaces.
+export function publicRoute(route: string): string {
+  if (route === "flat/flat-settings" || route === "flat-settings") return "depth/studio-settings";
+  if (route === "flat/flat-analytics" || route === "flat-analytics") return "depth/usage-analytics";
+  return route.replace(/^flat(?=\/|$)/, "depth");
+}
+export function internalRoute(route: string): string {
+  if (route === "depth/studio-settings") return "flat/flat-settings";
+  if (route === "depth/usage-analytics") return "flat/flat-analytics";
+  return route.replace(/^depth(?=\/|$)/, "flat");
+}
+
 function firstSegment(pathnameOrHash: string): string {
   const clean = pathnameOrHash.replace(/^#/, "").replace(/^\/+/, "").replace(/^systems(?:\/|$)/, "");
-  return clean.split("/")[0] ?? "";
+  return internalRoute(clean).split("/")[0] ?? "";
 }
 export function worldOfHash(hash: string): Material {
   const first = firstSegment(hash);
@@ -379,7 +392,7 @@ export function lookAttributes(look: Pick<Look, "accent" | "material">, dark: bo
 }
 
 const motionWords = (fun: boolean) => (fun ? "fun motion" : "calm motion");
-const materialWords = (material: Material) => `${material} material`;
+const materialWords = (material: Material) => `${publicRoute(material)} material`;
 /** In words (R5): "Pink, flat material, fun motion", "Monochrome, press material, calm motion". */
 export const lookWords = (look: Look) => `${accentName(look.accent, look.material)}, ${materialWords(look.material)}, ${motionWords(look.fun)}`;
 
@@ -409,7 +422,7 @@ function edits(look: Look): string[] {
         `The material: ${attr} on <html>.`,
         `   Next.js, app/layout.tsx: <html lang="en" ${attr}>    Vite, index.html: <html lang="en" ${attr}>`,
         material === "flat"
-          ? `   Flat says the depth ladder by fill alone, on neutral greys: nothing casts and nothing catches the light. Its own accent is the ink and its face Geist (load it at 400, 500 and 600). Never set it from an effect.`
+          ? `   Depth uses neutral surfaces, softly lit buttons and blue primary actions. Its face is Geist (load it at 400, 500 and 600). Never set it from an effect.`
           : material === "plain"
           ? `   Plain draws the page the way HTML does: white paper, black words in the system's own face (nothing to load), link blue for links in running text, which are underlined, controls as words (grey, the main action and the current choice in the ink inside four corner marks), a field as one line under the text, square corners, and no shadow, glass or motion. Never set it from an effect.`
           : material === "rack"

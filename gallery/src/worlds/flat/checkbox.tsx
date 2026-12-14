@@ -1,14 +1,4 @@
-/**
- * Checkbox and radio, the Flat body (proposals/worlds.md, Bodies; material.md, 7): ink on paper.
- *
- * - Off is an outline: transparent inside the --line-control edge, no cut and no shade. On is the ink (--fg) filled,
- *   with the tick in --canvas; a radio is a plain ink disc, with no ring and no dot, because ink means on. Mixed keeps
- *   the outline and sets an ink dash in it. Nothing is lit and nothing casts.
- * - Hover is a grey wash over the box. At the Pill shape the 20px box is a circle; at other shapes it follows
- *   --radius-control, and a radio is always round.
- * - Forced colors drops fills and shadows: the box keeps a real border, the tick and the dash take the system text
- *   color, and a radio gets a system-color dot that exists only there, so on is never lost.
- */
+/** Depth choices. The box and round radio share a 20px target and keep their native input semantics. */
 import { CheckIcon } from "@/components/icons";
 import type { ChoiceBodyProps } from "@/components/checkbox";
 
@@ -25,18 +15,18 @@ const box =
   "forced-colors:border " + // forced colors drops box-shadow, so the edge becomes a real border
   focusRing;
 
-/* On is the pop and nothing round it (v1.24). A checkbox a page sets both checked and mixed stays an outline. */
+/* A checkbox can be both checked and mixed. The mixed dash takes priority. */
 const onCheckbox =
-  " checked:not-indeterminate:bg-accent checked:not-indeterminate:shadow-none aria-invalid:checked:not-indeterminate:shadow-[inset_0_0_0_1px_var(--danger)] disabled:checked:not-indeterminate:bg-surface-3";
+  " checked:not-indeterminate:bg-fg checked:not-indeterminate:shadow-none aria-invalid:checked:not-indeterminate:shadow-[inset_0_0_0_1px_var(--danger)] disabled:checked:not-indeterminate:bg-surface-3";
 /* A radio matches :indeterminate whenever nothing in its group is picked, so it only reads :checked. */
-const onRadio = " checked:bg-accent checked:shadow-none aria-invalid:checked:shadow-[inset_0_0_0_1px_var(--danger)] disabled:checked:bg-surface-3";
+const onRadio = " checked:bg-fg checked:shadow-none aria-invalid:checked:shadow-[inset_0_0_0_1px_var(--danger)] disabled:checked:bg-surface-3";
 
 /* Hover and press, as a grey wash over the box. It is not tied to the input's own :hover, because the row is the target. */
 const wash =
   "pointer-events-none relative z-1 col-start-1 row-start-1 size-5 self-start bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] opacity-0 " +
   "transition-[opacity,background-color] duration-(--dur-instant) ease-matter " +
   "group-hover/choice:opacity-100 group-active/choice:bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] group-active/choice:opacity-100 " +
-  /* A checked box is the pop, where an --fg wash would not show, so the wash there is --canvas. */
+  /* A checked box is --fg, where an --fg wash would not show, so the wash there is --canvas. */
   "peer-checked:bg-[color-mix(in_oklab,var(--canvas)_12%,transparent)] group-active/choice:peer-checked:bg-[color-mix(in_oklab,var(--canvas)_20%,transparent)] " +
   "peer-disabled:hidden";
 /* A mixed box is an outline, so its wash stays the grey one, even if a page also sets it checked. */
@@ -62,18 +52,18 @@ function DashGlyph() {
   );
 }
 
-/** Flat, ink on paper: an outline when off, the ink when on, an ink dash when mixed, a plain disc for a radio. */
+/** The real input drives the marks, including mixed state and the forced-colors radio dot. */
 export function ChoiceFlatBody({ kind, input, tick }: ChoiceBodyProps) {
   const radio = kind === "radio";
   return (
     <>
-      <input {...input} data-body="flat" className={box + (radio ? " rounded-pill" + onRadio : " rounded-control" + onCheckbox)} />
+      <input {...input} data-body="flat" data-depth-part="checkbox" className={box + (radio ? " rounded-pill" + onRadio : " rounded-control" + onCheckbox)} />
       <span aria-hidden="true" className={wash + (radio ? " rounded-pill" : " rounded-control" + mixedWash)} />
       {radio ? (
         <span aria-hidden="true" className={forcedDot} />
       ) : (
         <>
-          <span ref={tick} aria-hidden="true" className={mark + " text-accent-fg peer-checked:opacity-100 peer-indeterminate:opacity-0"}>
+          <span ref={tick} aria-hidden="true" className={mark + " text-canvas peer-checked:opacity-100 peer-indeterminate:opacity-0"}>
             <CheckIcon />
           </span>
           <span aria-hidden="true" className={mark + " text-fg peer-indeterminate:opacity-100"}>

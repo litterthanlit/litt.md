@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   verbs: ["press", "type"],
   worlds: ["flat"],
   summary:
-    "An agent prompt composer on one white Flat paper: optional removable file context chips above a clean borderless field, a quiet model pill switcher on the bottom left, and one circular ink action button on the right that turns into Stop while streaming. It belongs to Flat.",
+    "An agent prompt composer on one white Depth paper: optional removable file context chips above a clean borderless field, a quiet model pill switcher on the bottom left, and one circular ink action button on the right that turns into Stop while streaming. It belongs to Depth.",
   tiers: ["instant"],
   mechanism:
     "Nothing moves on load. Typing lights the action circle into full ink on the instant tier; pressing Enter or clicking sends the prompt and flips the circle to Stop until the response finishes or is stopped. Under reduced motion every change lands at once.",
@@ -32,11 +32,11 @@ export const docs: PageDocs = {
   onSubmit={(prompt, model) => console.log(model, prompt)}
 />`,
   use: [
-    "Starting or steering an agent session on a Flat screen without a cluttered multi-row toolbar.",
+    "Starting or steering an agent session on a Depth screen without a cluttered multi-row toolbar.",
     "Pairing a clean prompt input with attached file chips, a compact model switcher, and a single send/stop action.",
   ],
   skip: [
-    "Another world's page. PromptBox belongs to Flat's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. PromptBox belongs to Depth's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
     "Hardware-key composer with mode lamps. Use Composer.",
   ],
   keyboard: [

@@ -1,0 +1,54 @@
+/* A level preview grid in the full Depth catalog. Keep the lighter top edge
+   subtle so raised objects inside it still read as the interactive layer. */
+.depth-tile {
+  .depth-tile-preview {
+    height: 252px;
+    border-radius: 22px;
+    background: linear-gradient(var(--flat-study-paper), color-mix(in oklab, var(--flat-study-paper) 65%, var(--flat-study-ground)));
+    box-shadow: 0 0 0 1px var(--flat-edge), 0 3px 8px -4px color-mix(in oklab, var(--flat-study-ink) 12%, transparent);
+    @media (forced-colors: active) { outline: 1px solid CanvasText; }
+  }
+
+  > [data-tile-foot] > a {
+    flex-shrink: 1;
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding-inline: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    color: var(--flat-study-ink, var(--fg));
+    font-weight: var(--weight-title);
+    letter-spacing: -.015em;
+    border-radius: var(--radius-surface);
+  }
+
+  > [data-tile-foot] > button {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: var(--flat-study-muted, var(--fg-muted));
+  }
+
+  @media (pointer: coarse) {
+    > [data-tile-foot] > a { min-height: 44px; }
+    > [data-tile-foot] > button { width: 44px; height: 44px; }
+  }
+  @media (hover: hover) {
+    > [data-tile-foot] > a:hover { text-decoration: underline; text-underline-offset: .2em; }
+    > [data-tile-foot] > button:hover {
+      color: var(--flat-study-ink, var(--fg));
+      background: var(--flat-study-paper, var(--flat-paper));
+    }
+  }
+}
+
+/* A static, decorative stand-in while the study's chunk loads. */
+.depth-preview-placeholder {
+  pointer-events: none;
+  width: min(65%, 12rem);
+  height: 5rem;
+  border-radius: var(--radius-surface);
+  background: var(--flat-study-filters);
+  opacity: .55;
+}

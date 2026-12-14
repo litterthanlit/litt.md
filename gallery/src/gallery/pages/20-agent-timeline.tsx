@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["press"],
   worlds: ["flat"],
   summary:
-    "A vertical timeline of an agent's multi-step run on one white Flat paper: 24px step circles (checked grey bubble once done, full ink while active, quiet outline ahead) on a rail that fills with ink as steps finish, with expandable step notes one click away. It belongs to Flat.",
+    "A vertical timeline of an agent's multi-step run on one white Depth paper: 24px step circles (checked grey bubble once done, full ink while active, quiet outline ahead) on a rail that fills with ink as steps finish, with expandable step notes one click away. It belongs to Depth.",
   tiers: ["instant", "responsive"],
   mechanism:
-    "Nothing moves on load. As each step completes, its circle switches from ink to a checked grey bubble and the connecting rail turns ink on the instant tier. Clicking a step with notes opens a quiet grey bubble on Flat's responsive transition. Under reduced motion every change lands at once.",
+    "Nothing moves on load. As each step completes, its circle switches from ink to a checked grey bubble and the connecting rail turns ink on the instant tier. Clicking a step with notes opens a quiet grey bubble on Depth's responsive transition. Under reduced motion every change lands at once.",
 };
 
 export const docs: PageDocs = {
@@ -26,7 +26,7 @@ export const docs: PageDocs = {
 <AgentTimeline
   title="Ship pricing card"
   steps={[
-    { id: "1", title: "Read Flat tokens", summary: "4 files inspected", status: "done", time: "0.6s" },
+    { id: "1", title: "Read Depth tokens", summary: "4 files inspected", status: "done", time: "0.6s" },
     { id: "2", title: "Build PlanCard component", summary: "RollingNumber + Segmented", status: "done", time: "1.8s" },
     { id: "3", title: "Verify in headless Chromium", summary: "Light, dark and 390px", status: "active", time: "Now" },
     { id: "4", title: "Open pull request", status: "pending" },
@@ -37,7 +37,7 @@ export const docs: PageDocs = {
     "Letting readers click a step to read its summary note or failure reason without scrolling a raw transcript.",
   ],
   skip: [
-    "Another world's page. AgentTimeline belongs to Flat's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. AgentTimeline belongs to Depth's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
     "One-line live activity inside a header or composer. Use Assistant status.",
     "Individual external app calls with tool logos. Use Tool use.",
   ],
@@ -56,11 +56,11 @@ export const docs: PageDocs = {
 const RUN_STEPS: AgentTimelineStep[] = [
   {
     id: "read",
-    title: "Inspect Flat design tokens",
+    title: "Inspect Depth design tokens",
     summary: "Read tokens.css and matter-principles.md",
     status: "done",
     time: "0.6s",
-    detail: "Matched Flat v1.22 paper, pill and ink contrast rules across light and dark themes.",
+    detail: "Matched Depth v1.22 paper, pill and ink contrast rules across light and dark themes.",
   },
   {
     id: "build",
@@ -105,7 +105,7 @@ function TimelineDemo() {
 /** Self-running tile: walks the active ink step circle down 3 concise steps until a hand arrives. */
 function tileStepsFor(stage: number): AgentTimelineStep[] {
   const base = [
-    { id: "1", title: "Read Flat tokens", summary: "4 files inspected", time: "0.6s", detail: "tokens.css + matter-principles.md" },
+    { id: "1", title: "Read Depth tokens", summary: "4 files inspected", time: "0.6s", detail: "tokens.css + matter-principles.md" },
     { id: "2", title: "Build component", summary: "Zero lint or collision issues", time: "1.8s", detail: "plan-card.tsx + gallery page" },
     { id: "3", title: "Verify screenshots", summary: "Light, dark and 390px", time: "1.1s", detail: "0px overflow across all viewports" },
   ];

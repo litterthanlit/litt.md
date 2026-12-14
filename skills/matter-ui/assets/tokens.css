@@ -277,10 +277,13 @@
      and small marks, never a fill or a row; the emerald is a step under #059669 so a 12px word keeps 4.5:1 on paper. */
   --flat-success: #047857;
   --flat-danger: #c81e2b;
-  /* Flat's ground and paper (v1.24, New Flat): the light grey everything sits on, and the white a card, a field or a
-     pill is. Each is one of the neutrals above, so check 11 holds it at chroma 0. */
-  --flat-ground: var(--flat-surface-2);
+  /* Flat's ground and paper (v1.17, plans/024): the grey everything sits on, and the white a card, a field or a pill
+     is. Each is one of the neutrals above, so check 11 holds it at chroma 0. */
+  --flat-ground: var(--flat-surface-3);
   --flat-paper: var(--flat-surface-1);
+  /* Quiet's own pair (it keeps Flat's v1.24 ground, a step lighter than Depth's). */
+  --quiet-flat-ground: var(--flat-surface-2);
+  --quiet-flat-paper: var(--flat-surface-1);
   /* Flat's depth (v1.24, New Flat): soft light from above, three steps. Paper in the flow lifts 1, what a hand holds
      lifts 2, and what floats lifts 3. Every layer falls straight down with no ring, so the shadow is the edge. */
   --flat-lift-1: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px -8px rgba(0, 0, 0, 0.14);
@@ -856,8 +859,11 @@
   /* Flat's ground and paper (v1.24, New Flat): the near black everything sits on, and the lifted grey a card, a field
      or a pill is, lighter than the ground as a lit surface is. Each is one of the neutrals above, so check 11 holds
      it at chroma 0. */
-  --flat-ground: var(--flat-canvas);
-  --flat-paper: var(--flat-surface-2);
+  --flat-ground: var(--flat-surface-2);
+  --flat-paper: var(--flat-canvas);
+  /* Quiet's own pair in dark: the near black ground and the lifted grey paper. */
+  --quiet-flat-ground: var(--flat-canvas);
+  --quiet-flat-paper: var(--flat-surface-2);
   /* Flat's depth in dark (v1.24): the same three steps, deeper, since a shadow reads less on black. */
   --flat-lift-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
   --flat-lift-2: 0 1px 3px rgba(0, 0, 0, 0.45), 0 12px 32px -10px rgba(0, 0, 0, 0.6);
@@ -1361,8 +1367,11 @@
     /* Flat's ground and paper (v1.24, New Flat): the near black everything sits on, and the lifted grey a card, a field
        or a pill is, lighter than the ground as a lit surface is. Each is one of the neutrals above, so check 11 holds
        it at chroma 0. */
-    --flat-ground: var(--flat-canvas);
-    --flat-paper: var(--flat-surface-2);
+    --flat-ground: var(--flat-surface-2);
+    --flat-paper: var(--flat-canvas);
+    /* Quiet's own pair in dark: the near black ground and the lifted grey paper. */
+    --quiet-flat-ground: var(--flat-canvas);
+    --quiet-flat-paper: var(--flat-surface-2);
     /* Flat's depth in dark (v1.24): the same three steps, deeper, since a shadow reads less on black. */
     --flat-lift-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
     --flat-lift-2: 0 1px 3px rgba(0, 0, 0, 0.45), 0 12px 32px -10px rgba(0, 0, 0, 0.6);
@@ -1940,24 +1949,221 @@
 }
 
 /* --------------------------------------------------------------------------
-   Flat (R3, New Flat since v1.24): data-material="flat" on <html> is the
-   universal world, calm and Apple-like. A light grey ground, white paper that
-   lifts on a soft shadow from above (--flat-lift-1 in the flow, 2 in the hand,
-   3 afloat), frosted --flat-material for what floats, hairlines where a list
-   needs them, and Blue 4 as its one pop. In-flow controls cast nothing and
-   nothing sinks: depth is the paper's, never a key's. An empty shadow is
+   Flat (R3): neutral ground, matte paper and a single soft lift on cards.
+   Buttons share a shallow top light. Nested surfaces, fields and ink stay unlit.
+   An empty shadow is
    0 0 0 0 transparent, never none, since components put these in comma lists.
    Last in the file, so on an element with both attributes it wins on order; the
    derived tokens that read a neutral are restated, as pink's are.
    -------------------------------------------------------------------------- */
-:root[data-material="quiet"],
-[data-material="quiet"],
 :root[data-material="flat"],
 [data-material="flat"] {
   /* The ground and paper: the canvas is the grey ground, and a part shown on its own stands on it too. */
   --canvas: var(--flat-ground);
+  /* One elevation for a standalone panel. Only tangible actions take a lit face.
+     Ink remains the general accent so ordinary text and fields stay neutral. */
+  --flat-action: #1059c7;
+  --flat-action-hover: #0d50b4;
+  --flat-action-fg: #fff;
+  --flat-decision-size: 1.3125rem;
+  --flat-panel-radius: 26px;
+  --flat-edge: light-dark(rgb(30 34 55 / 7%), rgb(255 255 255 / 8%));
+  --flat-button-light: linear-gradient(rgb(255 255 255 / 10%), rgb(12 19 44 / 5%));
+  --flat-button-lift: 0 1px 3px rgb(0 0 0 / 13%), 0 0 0 1px var(--flat-edge), inset 0 1px var(--flat-edge);
+  --flat-panel-lift: 0 0 0 1px var(--flat-edge), 0 2px 4px -2px rgb(0 0 0 / 12%),
+      0 12px 24px -14px rgb(24 30 55 / 16%), inset 0 1px rgb(255 255 255 / 9%);
+  --flat-button-press: inset 0 1px 3px rgb(0 0 0 / 14%);
   --well: var(--flat-ground);
   --surface-1: var(--flat-paper);
+  /* Its data hues, a step deeper in light for the grey ground. */
+  --data-blue: var(--flat-data-blue);
+  --data-blue-text: var(--flat-data-blue-text);
+  --data-amber: var(--flat-data-amber);
+  --data-amber-text: var(--flat-data-amber-text);
+  --data-teal: var(--flat-data-teal);
+  --data-teal-text: var(--flat-data-teal-text);
+  --data-violet: var(--flat-data-violet);
+  --data-violet-text: var(--flat-data-violet-text);
+  --data-rose: var(--flat-data-rose);
+  --data-rose-text: var(--flat-data-rose-text);
+  --surface-2: var(--flat-surface-2);
+  --surface-3: var(--flat-surface-3);
+  --line: var(--flat-line);
+  --line-strong: var(--flat-line-strong);
+  --line-control: var(--flat-line-control);
+  --fg: var(--flat-fg);
+  --fg-muted: var(--flat-fg-muted);
+  --success: var(--flat-success);
+  --danger: var(--flat-danger);
+  --fg-subtle: var(--flat-fg-subtle);
+  --fg-disabled: var(--flat-fg-disabled);
+
+  /* Flat's own accent is the ink and its own face Geist (proposals/worlds.md, decision 14): monochrome's block, restated
+     here so no attribute is needed. data-accent="blue" or "pink" on the same element wins, restated after this block. */
+  --accent: var(--fg);
+  --accent-hover: color-mix(in oklab, var(--fg), var(--canvas) 18%);
+  --accent-fg: var(--canvas);
+  --accent-text: var(--fg);
+  --accent-tint: color-mix(in oklab, var(--fg) 7%, var(--canvas));
+  --focus: var(--fg);
+  --light: none;
+  --glow: var(--block-lift);
+  --font-sans: var(--font-choice, "Geist", "Geist Sans", "Helvetica Neue", Helvetica, Arial, sans-serif);
+
+  /* Flat opens at the Pill shape (proposals/flat-pill.md, rule 1); the Customize shapes still override it. */
+  --radius-control: 28px;
+  --radius-surface: 16px;
+
+  --highlight: inset 0 0 0 0 transparent;
+  --tray: transparent;
+  /* No frame around a group (rule 2): a tray is the place, and only a control that is off keeps an edge. */
+  --tray-shade: inset 0 0 0 0 transparent;
+  /* A field and a block are paper on the ground (v1.17), no outline. */
+  --cut: var(--surface-1);
+  --cut-shade: inset 0 0 0 0 transparent;
+  --block: var(--surface-1);
+  --block-lift: 0 0 0 0 transparent;
+  --block-press: 0 0 0 0 transparent;
+  --key-lift: 0 0 0 0 transparent;
+  --slot: var(--surface-1);
+  --slot-shade: inset 0 0 0 0 transparent;
+  --slot-fill: color-mix(in oklab, var(--surface-3), var(--fg) 14%);
+  /* Paper has no edge (v1.17): .matter-raised draws no ring under Flat. Only what floats keeps a shadow. */
+  --raised-line: transparent;
+  /* Flat's type is the Flat studies' (R8's exception, v1.22): body 15px, its secondary words 14, a section title 16,
+     and a page title that stands up at 34 in the label weight. Fun at rest: one figure per object stands up at the
+     label weight (v1.17; 28px in a card among other things, 48px when it is the whole object on its own card,
+     --type-figure-lg-size). The figure's leading is a ratio, so it grows with the reader's text size; every other
+     step keeps whole pixels. */
+  --type-display-size: 2.125rem;   /* 34 */
+  --type-display-leading: 2.375rem;  /* 38 */
+  --type-display-tracking: -0.03em;
+  --type-display-weight: var(--weight-label);
+  --type-h1-size: 2.125rem;        /* 34 */
+  --type-h1-leading: 2.375rem;  /* 38 */
+  --type-h1-tracking: -0.03em;
+  --type-h1-weight: var(--weight-label);
+  --type-h2-size: 1rem;            /* 16 */
+  --type-h2-leading: 1.5rem;  /* 24 */
+  --type-h2-tracking: -0.01em;
+  --type-h3-size: 1rem;            /* 16 */
+  --type-h3-leading: 1.5rem;  /* 24 */
+  --type-h3-tracking: -0.01em;
+  --type-h4-size: 1rem;            /* 16 */
+  --type-h4-leading: 1.5rem;  /* 24 */
+  --type-h4-tracking: -0.01em;
+  --type-reading-size: 0.9375rem;  /* 15 */
+  --type-reading-leading: 1.5rem;  /* 24 */
+  --type-reading-tracking: -0.005em;
+  --type-body-size: 0.9375rem;     /* 15 */
+  --type-body-leading: 1.375rem;  /* 22 */
+  --type-body-tracking: -0.005em;
+  --type-small-size: 0.875rem;     /* 14 */
+  --type-small-leading: 1.25rem;  /* 20 */
+  --type-small-tracking: -0.005em;
+  --type-figure-size: 1.75rem;     /* 28 */
+  --type-figure-leading: 1.1;
+  --type-figure-tracking: -0.03em;
+  --type-figure-weight: var(--weight-label);
+  /* The large figure (v1.22, Flat is the studies): a figure that is the whole object on its own card (a price,
+     a subscriber count, a sign-in code's cells) stands at 48px at the label weight. Still one figure per object. */
+  --type-figure-lg-size: 3rem;     /* 48 */
+  /* A press shrinks what was pressed, as the studies' do (v1.22): 0.96 on the instant tier, where every other world
+     keeps 0.98. Reduced motion sets it to 1. */
+  --press-scale: 0.96;
+  --slot-fill-shade: inset 0 0 0 0 transparent;
+  --plate-lift: 0 0 0 0 transparent;
+  --cap: color-mix(in oklab, var(--surface-3), var(--fg) 45%);
+  --cap-held: color-mix(in oklab, var(--surface-3), var(--fg) 55%);
+  --cap-lift: 0 0 0 0 transparent;
+  --cap-press: 0 0 0 0 transparent;
+  --cap-grip: var(--surface-3);
+  --press-depth: 0px;
+  /* A block takes a light hover, so the words on it keep 4.5:1 (check 5); on paper it is the grey bubble again, with the
+     same share (.matter-paper, below). */
+  --block-hover: color-mix(in oklab, var(--block), var(--fg) 2.5%);
+
+  /* Flat bounces more (R4, plans/023): its expressive spring at bounce 0.28, Flat's own cap, where every other world
+     keeps 0.12. It overshoots 3% and settles in 579ms. The responsive spring and every exit stay as they are, so a
+     small move and a way out never bounce. The reduced-motion block below names Flat, so these still zero there. */
+  --spring-expressive: 350ms 0.28;   /* visual time, bounce */
+  --dur-expressive: 579ms;           /* settle time of the spring above */
+  --ease-expressive: linear(0, 0.0219, 0.0897, 0.1597, 0.2671, 0.3519, 0.4643, 0.5446, 0.6434, 0.7099,
+                       0.7874, 0.8371, 0.8925, 0.9264, 0.9624, 0.9832, 1.004, 1.0151, 1.0249, 1.0294,
+                       1.0322, 1.0326, 1.0318, 1.0295, 1.0272, 1.0237, 1.0209, 1.0173, 1.0147, 1.0115,
+                       1.0093, 1.0068, 1.0052, 1.0034, 1.0023, 1.0012, 1.0005, 0.9998, 0.9995, 0.9992,
+                       1);
+
+  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus);
+  --data-blue-tint: color-mix(in oklab, var(--data-blue) var(--tint-strength), var(--surface-1));
+  --data-amber-tint: color-mix(in oklab, var(--data-amber) var(--tint-strength), var(--surface-1));
+  --data-teal-tint: color-mix(in oklab, var(--data-teal) var(--tint-strength), var(--surface-1));
+  --data-violet-tint: color-mix(in oklab, var(--data-violet) var(--tint-strength), var(--surface-1));
+  --data-rose-tint: color-mix(in oklab, var(--data-rose) var(--tint-strength), var(--surface-1));
+  /* Slots six to eight and the sunset ramp (v1.18, v1.20). */
+  --data-sky: var(--flat-data-sky);
+  --data-sky-text: var(--flat-data-sky-text);
+  --data-sky-tint: color-mix(in oklab, var(--data-sky) var(--tint-strength), var(--surface-1));
+  --data-bubblegum: var(--flat-data-bubblegum);
+  --data-bubblegum-text: var(--flat-data-bubblegum-text);
+  --data-bubblegum-tint: color-mix(in oklab, var(--data-bubblegum) var(--tint-strength), var(--surface-1));
+  --data-sun: var(--flat-data-sun);
+  --data-sun-text: var(--flat-data-sun-text);
+  --data-sun-tint: color-mix(in oklab, var(--data-sun) var(--tint-strength), var(--surface-1));
+  /* Monochrome by default (v1.22): how much and how far along walk the ink. A colour theme may point these back at the
+     sunset (--flat-data-seq-1 to 4). */
+  --data-seq-1: var(--flat-mono-seq-1);
+  --data-seq-2: var(--flat-mono-seq-2);
+  --data-seq-3: var(--flat-mono-seq-3);
+  --data-seq-4: var(--flat-mono-seq-4);
+}
+
+/* Blue 4 and pink on a Flat element: restated after Flat, so on <html> with both attributes the accent still wins
+   (Flat's own ink would otherwise beat them on order). */
+:root[data-material="flat"][data-accent="blue"],
+[data-material="flat"][data-accent="blue"] {
+  --accent: var(--accent-blue);
+  --accent-fg: var(--accent-blue-fg);
+  --accent-hover: var(--accent-blue-hover);
+  --accent-text: var(--accent-blue-text);
+  --accent-tint: var(--accent-blue-tint);
+  --focus: var(--focus-blue);
+  --light: radial-gradient(120% 70% at 50% -10%,
+           color-mix(in oklab, var(--accent-blue) var(--light-strength), transparent) 0%,
+           transparent 65%);
+  --glow: 0 0 0 1px color-mix(in oklab, var(--accent-blue) 55%, transparent),
+          0 0 24px color-mix(in oklab, var(--accent-blue) var(--glow-strength), transparent);
+  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-blue);
+}
+
+:root[data-material="flat"][data-accent="pink"],
+[data-material="flat"][data-accent="pink"] {
+  --accent: var(--accent-pink);
+  --accent-fg: var(--accent-pink-fg);
+  --accent-hover: var(--accent-pink-hover);
+  --accent-text: var(--accent-pink-text);
+  --accent-tint: var(--accent-pink-tint);
+  --focus: var(--focus-pink);
+  --light: radial-gradient(120% 70% at 50% -10%,
+           color-mix(in oklab, var(--accent-pink) var(--light-strength), transparent) 0%,
+           transparent 65%);
+  --glow: 0 0 0 1px color-mix(in oklab, var(--accent-pink) 55%, transparent),
+          0 0 24px color-mix(in oklab, var(--accent-pink) var(--glow-strength), transparent);
+  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-pink);
+}
+
+/* -----------------------------------------------------
+   Quiet's base (R3): Quiet is Flat-like and draws on Flat's calm as it stood at v1.24 (a light grey ground, paper that
+   lifts on a soft shadow, Blue 4's family of springs and sizes), kept here as Quiet's own so Depth's rebuilt Flat above
+   can change without moving it. The block restates what the next one does not: the springs, the type scale, the press
+   tokens and the data hues. An empty shadow is 0 0 0 0 transparent, never none.
+   -------------------------------------------------------------------------- */
+:root[data-material="quiet"],
+[data-material="quiet"] {
+  /* The ground and paper: the canvas is the grey ground, and a part shown on its own stands on it too. */
+  --canvas: var(--quiet-flat-ground);
+  --well: var(--quiet-flat-ground);
+  --surface-1: var(--quiet-flat-paper);
   /* Its data hues, a step deeper in light for the grey ground. */
   --data-blue: var(--flat-data-blue);
   --data-blue-text: var(--flat-data-blue-text);
@@ -2184,12 +2390,10 @@
   --press-scale: 0.97;
 }
 
-/* Monochrome and pink on a Flat element: restated after Flat, so on <html> with both attributes the accent still wins
-   (Flat's own Blue 4 would otherwise beat them on order). Monochrome is the old Flat: the ink as the one fill. */
+/* Monochrome and pink on a Quiet element: restated after Quiet's base, so on <html> with both attributes the accent still wins
+   (Quiet's base would otherwise beat them on order). Monochrome is the old Flat: the ink as the one fill. */
 :root[data-material="quiet"][data-accent="mono"],
-[data-material="quiet"][data-accent="mono"],
-:root[data-material="flat"][data-accent="mono"],
-[data-material="flat"][data-accent="mono"] {
+[data-material="quiet"][data-accent="mono"] {
   --accent: var(--fg);
   --accent-hover: color-mix(in oklab, var(--fg), var(--canvas) 18%);
   --accent-fg: var(--canvas);
@@ -2202,9 +2406,7 @@
 }
 
 :root[data-material="quiet"][data-accent="pink"],
-[data-material="quiet"][data-accent="pink"],
-:root[data-material="flat"][data-accent="pink"],
-[data-material="flat"][data-accent="pink"] {
+[data-material="quiet"][data-accent="pink"] {
   --accent: var(--accent-pink);
   --accent-fg: var(--accent-pink-fg);
   --accent-hover: var(--accent-pink-hover);
@@ -3240,16 +3442,6 @@
     --block-hover: color-mix(in oklab, var(--surface-3), var(--fg) 2.5%);
   }
 
-  /* Paper lifts (v1.24, New Flat): a card in the flow casts the first soft lift, with no ring, so the shadow is its
-     edge. A card set inside paper stays flat, so depth never stacks. */
-  [data-material="flat"] :is(.matter-raised, .matter-paper),
-  :is(.matter-raised, .matter-paper)[data-material="flat"] {
-    box-shadow: var(--flat-lift-1);
-  }
-  [data-material="flat"] :is(.matter-raised, .matter-paper) :is(.matter-raised, .matter-paper) {
-    box-shadow: inset 0 0 0 0 transparent;
-  }
-
   /* Paper is glass under Quiet: white at 76% (dark: #141416 at 72%) over the painted ground, blurred and saturated, a 1px
      rim at the top edge and a large soft shadow that falls down. The fill is !important so a bg-surface-1 beside
      .matter-paper does not turn the glass solid; the blur is never animated. A card set inside glass is a quiet grey
@@ -3312,41 +3504,31 @@
     --quiet-ground-b: var(--quiet-lime-b);
   }
 
-  /* Colour is light (v1.25, Flat, lit): paper whose agent is working glows in that agent's hue, a 1px rim and a soft
-     bloom over its lift, and the glow comes and goes on the instant tier. data-lit names the hue; "ask" is an agent waiting on
-     you, in the warning amber. Only live work lights paper (R7, R14), and the word beside it still says the state (R5). */
-  [data-material="flat"] .matter-paper,
-  .matter-paper[data-material="flat"] {
+  /* Colour is light (v1.25, lit): paper whose agent is working glows in that agent's hue, a 1px rim and a soft
+     bloom over its own lift, and the glow comes and goes on the instant tier. data-lit names the hue; "ask" is an agent
+     waiting on you, in the warning amber. Only live work lights paper (R7, R14), and the word beside it still says the
+     state (R5). Depth and Quiet both carry it. */
+  :is([data-material="flat"], [data-material="quiet"]) .matter-paper,
+  .matter-paper:is([data-material="flat"], [data-material="quiet"]) {
     transition: box-shadow var(--dur-instant) var(--ease-out);
   }
-  [data-material="flat"] .matter-paper[data-lit],
-  .matter-paper[data-material="flat"][data-lit] {
+  :is([data-material="flat"], [data-material="quiet"]) .matter-paper[data-lit],
+  .matter-paper:is([data-material="flat"], [data-material="quiet"])[data-lit] {
     --lit-bloom: 0 10px 36px -10px color-mix(in oklab, var(--lit) 38%, transparent);
+    --lit-base: var(--flat-panel-lift);
     box-shadow:
       0 0 0 1px color-mix(in oklab, var(--lit) 42%, transparent),
       0 0 0 4px color-mix(in oklab, var(--lit) 7%, transparent),
       var(--lit-bloom),
-      var(--flat-lift-1);
+      var(--lit-base);
   }
+  [data-material="quiet"] .matter-paper[data-lit],
+  .matter-paper[data-material="quiet"][data-lit] { --lit-base: var(--quiet-lift); }
   .matter-paper[data-lit="sky"] { --lit: var(--data-sky); }
   .matter-paper[data-lit="violet"] { --lit: var(--data-violet); }
   .matter-paper[data-lit="bubblegum"] { --lit: var(--data-bubblegum); }
   .matter-paper[data-lit="amber"] { --lit: var(--data-amber); }
   .matter-paper[data-lit="ask"] { --lit: var(--warning); }
-
-  /* Buttons hold light (v1.25, Flat, lit; R2): a filled button is lit from above, its fill a few percent lighter at the
-     top with a hairline of highlight, and set a hair off the paper by a short shadow. The fill underneath still changes
-     under the hand. Disabled buttons are flat. */
-  [data-material="flat"] .matter-lit:not(:disabled) {
-    background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 70%);
-    --lit-drop: 0 1px 2px rgb(0 0 0 / 0.14);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24), var(--lit-drop);
-  }
-  [data-material="flat"] .matter-lit-quiet:not(:disabled) {
-    background-image: linear-gradient(to bottom, light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.07)), rgb(255 255 255 / 0) 80%);
-    --lit-drop: 0 1px 1.5px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.4));
-    box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08)), var(--lit-drop);
-  }
 
   /* Buttons under Quiet (Flat, lit, turned to glass): the primary is the ink lit from above, a gradient from #3a3a3a to
      #0b0b0b with an inset top highlight and a short drop shadow; the secondary is white lit the same way, white to
@@ -3458,4 +3640,44 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/* Keep the Flat geometry with its material. Other world installs omit these rules. */
+[data-material="flat"] [data-decision-title] {
+  font-size: var(--flat-decision-size);
+  line-height: 1.25;
+}
+[data-material="flat"] [data-decision-panel] {
+  border-radius: min(var(--flat-panel-radius), var(--radius-control));
+}
+[data-material="flat"] [data-card-surface="paper"]:not(:is(.matter-raised, .matter-glass, .matter-paper) *) {
+  box-shadow: var(--flat-panel-lift);
+}
+
+/* Depth controls share the same palette in standalone installs and previews. */
+[data-material="flat"] {
+  --flat-study-mark-base: linear-gradient(130deg,#2886ff,#1244ce);
+  --flat-study-mark-middle: linear-gradient(130deg,#76c6ff,#2983fc);
+  --flat-study-mark-top: linear-gradient(130deg,#c1edff,#5eb3ff);
+  --flat-study-filters: light-dark(#e5e6eb,#28282e);
+  --flat-study-selected: light-dark(white,#494950);
+  --flat-study-photo-edge: light-dark(oklch(0 0 0 / .1),oklch(1 0 0 / .1));
+  --flat-study-icon-shadow: rgb(0 0 0 / .13);
+  --flat-study-folder-shadow: rgb(0 95 255 / .16);
+  --flat-study-note-1: #ff6138;
+  --flat-study-note-2: #ff8035;
+  --flat-study-note-3: #ffac19;
+  --flat-study-note-4: #39bf91;
+  --flat-study-note-5: #21b7dc;
+  --flat-study-note-6: #248aff;
+  --flat-study-note-7: #685eff;
+  --flat-study-note-8: #af59ee;
+  --flat-study-ground: light-dark(#f2f2f5, #121214);
+  --flat-study-paper: light-dark(#fff, #202023);
+  --flat-study-well: light-dark(#f2f3f6, #303035);
+  --flat-study-ink: light-dark(#202024, #f8f8fa);
+  --flat-study-muted: light-dark(#595a61, #bcbcc4);
+  --flat-study-progress: light-dark(#1364db, #72aeff);
+  --flat-study-track: light-dark(#d5d7de, #505057);
+  --flat-study-thumb: linear-gradient(white, #f2f3f6);
 }

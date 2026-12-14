@@ -576,6 +576,7 @@ export function Heatmap({
   return (
     <div
       ref={rootRef}
+      data-depth-part="heatmap"
       className={"relative grid w-fit max-w-full grid-cols-[auto_minmax(0,max-content)_auto] " + className}
     >
       {/* Row labels: their own column, so they stay put while the dots scroll. The same words sit in each row as a hidden header. */}
@@ -643,6 +644,7 @@ export function Heatmap({
                       }}
                       role="gridcell"
                       data-r={r}
+                      data-active-cell={ringed || undefined}
                       data-c={c}
                       tabIndex={stop && stop.r === r && stop.c === c ? 0 : -1}
                       aria-label={`${cellName(r, c)}, ${valueText(r, c)}`}

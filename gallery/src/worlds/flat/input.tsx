@@ -1,19 +1,4 @@
-/**
- * Input, the Flat body (proposals/worlds.md, Bodies): ink on paper. Nothing stands and nothing is framed.
- *
- * - The field is a grey pill (--cut is --surface-3, at --radius-control, which Flat sets to a pill) with no outline and no shade; a textarea can
- *   hold lines, so it rounds to --radius-surface instead. Typed text is the text weight in --field-ink.
- * - The label is words above in ink at the title weight (--weight-title), the hint plain grey words below
- *   (--fg-subtle). Both are set in from the edge by the pill's padding, so the words line up with the text typed
- *   inside it. No plate, no rule, no card: space is the only divider.
- * - Focus is the ink ring, the one line the field ever draws. An error draws no ring: its words are in --danger and
- *   the pill's fill tints toward --danger, on the color tier. The error never relies on the tint alone; the words and
- *   aria-invalid say it. On focus an invalid pill shows the same ink ring.
- * - Disabled lies flat on --surface-2, its words --fg-disabled.
- * - Forced colors drops fills and shadows, so the pill gets a real border and focus an outline.
- * - A host's className (a width) lands on the pill itself, which sits in a grid column at full width; the label and
- *   the note are not affected.
- */
+/** Depth text fields. Shared labels and notes apply to both text entry and selection. */
 import type { FieldBodyProps, InputBodyProps, InputSize, TextareaBodyProps } from "@/components/input";
 
 const flatField =
@@ -38,11 +23,11 @@ const textareaSizes: Record<InputSize, string> = {
   lg: "px-control-pad-lg py-4 text-(length:--control-text-lg)",
 };
 
-/** Flat, the grey pill: no outline, no shade. */
+/** Single-line field. */
 export function InputFlatBody({ size, invalid, mono, className, control }: InputBodyProps) {
   return (
     <input
-      data-body="flat"
+      data-body="flat" data-depth-part="input"
       aria-invalid={invalid || undefined}
       className={[flatField, "rounded-control", inputSizes[size], mono ? "font-mono" : "font-field", className].join(" ")}
       {...control}
@@ -50,11 +35,11 @@ export function InputFlatBody({ size, invalid, mono, className, control }: Input
   );
 }
 
-/** Flat, the grey field for longer text, rounded to the surface radius. */
+/** Resizable multiline field. */
 export function TextareaFlatBody({ size, invalid, mono, className, control }: TextareaBodyProps) {
   return (
     <textarea
-      data-body="flat"
+      data-body="flat" data-depth-part="input"
       aria-invalid={invalid || undefined}
       className={[flatField, "block resize-y rounded-surface", textareaSizes[size], mono ? "font-mono" : "font-field", className].join(" ")}
       {...control}
@@ -62,10 +47,10 @@ export function TextareaFlatBody({ size, invalid, mono, className, control }: Te
   );
 }
 
-/** Flat, the label in ink above the pill, the hint in grey or the error in danger under it, set in to the typed text. */
+/** Keep the label, hint and error aligned across text fields and selects. */
 export function FieldFlatBody({ id, noteId, label, note, error, disabled, children }: FieldBodyProps) {
   return (
-    <div data-body="flat" className="grid content-start gap-1.5">
+    <div data-body="flat" data-depth-part="input" className="grid content-start gap-1.5">
       <label htmlFor={id} className={"px-control-pad-md text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
         {label}
       </label>

@@ -323,7 +323,7 @@ export function CardToss({ cards = DEFAULT_CARDS, label = "Photo stack", onToss,
   return (
     <div
       ref={root}
-      data-part="paper"
+      data-part="paper" data-depth-part="card-toss"
       className={"matter-paper flex w-full max-w-md min-w-0 flex-col items-center gap-4 overflow-hidden rounded-surface bg-surface-1 p-6 text-fg forced-colors:border " + className}
     >
       <div

@@ -28,9 +28,10 @@ export type Take = {
  */
 const SET: Record<Material, string[]> = {
   press: ["autonomy-gate", "deploy-status", "env-switch", "release-rail", "stat", "button", "switch", "segmented", "slider", "input", "select", "menu"],
-  /* Flat opens with variety (Astra's review, 2026-12-13): each row of three mixes a thing to touch, a picture or an
-     instrument and at most one agent part, and the masonry places them in reading order (left, centre, right). */
-  flat: ["crew-run", "fling-ruler", "gradient-keys", "card-toss", "crew-approval", "audio-player", "checkpoint-rewind", "scrub-wave", "knob", "compare", "crew-swarm", "step-sequencer", "calendar", "plan-card", "crew-composer", "heatmap", "prompt-box", "hold-confirm", "crew-context", "fader", "agent-swarm", "switch", "crew-changes", "worktree-merge", "code-input", "activity-timeline", "crew-status", "tool-connectors", "agent-diff", "tool-use", "agent-timeline", "agent-usage", "working-loader", "subscribe-pill", "poll", "command-menu"],
+  /* Depth opens with a mix of gestures and visual styles across the three masonry columns; the crew and the three
+     things to touch lead, so Nick can inspect them first. The set holds at most 36, so Depth's own tail (fader, switch, code-input, ticker, tape-progress, vu-meter, agent-run, spotlight-card, toast-stack, stat) stays
+     in the gallery's shelves, not in the set. */
+  flat: ["crew-run", "crew-approval", "crew-swarm", "crew-composer", "crew-context", "crew-changes", "crew-status", "fling-ruler", "card-toss", "scrub-wave", "gradient-keys", "audio-player", "calendar", "knob", "compare", "prompt-box", "checkpoint-rewind", "command-menu", "heatmap", "step-sequencer", "agent-swarm", "hold-confirm", "worktree-merge", "activity-timeline", "tool-connectors", "agent-diff", "tool-use", "agent-timeline", "agent-usage", "agent-shapes", "working-loader", "assistant-status", "subscribe-pill", "poll", "agent-status", "plan-card"],
   device: ["agent-shapes", "agent-run", "code-input", "copy-button", "ticker", "file-browser", "command-menu", "memory-bank", "event-tape", "context-meter", "checkpoint-rail", "agent-dispatch"],
   plain: ["agent-transcript", "form", "input", "select", "checkbox", "button", "table", "details", "callout", "breadcrumb", "tabs", "dialog"],
   rack: ["agent-chain", "clip-launcher", "device-rack", "step-sequencer", "slider", "curve-editor", "pad", "time-scrubber", "inspector", "number-field", "segmented", "switch"],

@@ -1,0 +1,257 @@
+/* A running turn, its evidence, and the decision that follows it. Keep the
+   action colour on buttons, the lighter progress ink on secondary signals. */
+[data-material="flat"] :is([data-depth-part^="agent-"], [data-depth-part="tool-use"]) {
+  [data-agent-action] {
+    min-height: 2.625rem;
+    font-weight: 600;
+    transition: transform var(--dur-instant) var(--ease-out), box-shadow var(--dur-instant) var(--ease-out);
+    @media (pointer: coarse) { min-height: 44px; }
+    @media (forced-colors: none) {
+      &:not([aria-disabled="true"]) {
+        background: var(--flat-button-light), var(--flat-study-paper);
+        color: var(--flat-study-ink);
+        box-shadow: var(--flat-button-lift);
+        &[data-agent-action="primary"] {
+          background-color: var(--flat-action);
+          color: var(--flat-action-fg);
+        }
+        &:active { box-shadow: var(--flat-button-press); }
+        @media (prefers-reduced-motion: no-preference) {
+          &:active { transform: scale(var(--press-scale)); }
+        }
+      }
+    }
+  }
+  > :first-child > :is(p[id], h3) {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -.03em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  [data-summary] {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+    color: var(--flat-study-muted);
+    > span:first-child { font-size: .875rem; }
+    > span:last-child {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -.02em;
+      color: var(--flat-study-ink);
+    }
+  }
+}
+
+/* Show the balance between additions and removals, down to each line. */
+[data-material="flat"] [data-depth-part="agent-diff"] {
+  [data-delta] {
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .5rem;
+    > div {
+      display: flex;
+      align-items: baseline;
+      gap: .375rem;
+      > span:first-child { font-size: .875rem; }
+      > span:last-child { font-size: 1.125rem; font-weight: 600; line-height: 1.2; }
+    }
+  }
+  [data-delta-track] {
+    display: flex;
+    height: .375rem;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    > span:first-child { background-color: var(--success); }
+    > span:last-child { background-color: var(--danger); }
+  }
+  [data-delta] > div:first-child > span:last-child, [data-counts] > span:first-child { color: var(--success); }
+  [data-delta] > div:last-child > span:last-child, [data-counts] > span:last-child { color: var(--danger); }
+  [data-change="add"] { background-color: color-mix(in oklab, var(--success) 10%, var(--flat-study-paper)); }
+  [data-change="del"] { background-color: color-mix(in oklab, var(--danger) 9%, var(--flat-study-paper)); }
+  [data-change] { color: var(--flat-study-ink); line-height: 1.55; }
+  @container (width < 19rem) {
+    span:has(+ [data-counts]) > span:first-child {
+      font-size: .8125rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.35;
+    }
+  }
+  [data-review-actions] { flex-wrap: wrap; }
+  [data-review-actions] > div { margin-inline-start: auto; }
+}
+
+/* The request stays visually distinct from the assistant's answer. */
+[data-material="flat"] [data-depth-part="agent-run"] {
+  [data-part="bubble"] {
+    border-radius: 1.125rem 1.125rem .375rem 1.125rem;
+    background: color-mix(in oklab, var(--flat-study-progress) 11%, var(--flat-study-paper));
+    line-height: 1.45;
+  }
+  button[aria-expanded] {
+    font-size: .9375rem;
+    > span:first-child { white-space: normal; overflow-wrap: anywhere; }
+  }
+  @media (width < 390px) {
+    padding-inline: 1rem;
+    button[aria-expanded] { font-size: .875rem; gap: .25rem; }
+    [data-agent-action] { padding-inline: .75rem; }
+  }
+  [aria-disabled="true"] > span:first-child, .animate-spin { --fg: var(--flat-study-progress); color: var(--flat-study-progress); } /* matter-allow: tint the existing loading spinner */
+  [data-step-done] {
+    color: var(--success);
+    background-color: color-mix(in oklab, var(--success) 12%, var(--flat-study-paper));
+  }
+  > p:not([data-part]) { line-height: 1.55; letter-spacing: -.012em; }
+}
+
+/* Let the phase determine the hue of the existing moving glyph. */
+[data-material="flat"] [data-depth-part="agent-shapes"] {
+  > span:first-child {
+    --fg: var(--flat-study-progress);
+    --block: color-mix(in oklab, var(--fg) 20%, var(--flat-study-paper));
+  }
+  &:is([data-phase="thinking"], [data-phase="reasoning"], [data-phase="planning"]) > span:first-child {
+    --fg: var(--data-violet);
+  }
+  &[data-phase="running"] > span:first-child { --fg: var(--success); }
+  @media (forced-colors: active) {
+    &[data-phase] > span:first-child { --fg: CanvasText; --block: GrayText; }
+  }
+  &[data-size="lg"] > span:nth-child(2) {
+    font-size: var(--flat-decision-size);
+    font-weight: 600;
+    letter-spacing: -.035em;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+  }
+  > span:nth-child(3) > span:first-child > span > span { background-color: var(--flat-study-progress); }
+}
+
+[data-material="flat"] [data-depth-part="agent-status"] {
+  > div:first-child, [data-elapsed]:first-child { letter-spacing: -.025em; }
+  > div:first-child > span:first-child { font-weight: 600; white-space: normal; }
+  > div:first-child, > div:has([data-elapsed]) > div { flex-wrap: wrap; row-gap: .25rem; }
+  [data-elapsed] { font-size: 2.25rem; line-height: 1.15; font-weight: 600; }
+  &[data-state="done"] > div:first-child > span:last-child { color: var(--success); }
+  [data-phase-state] {
+    padding-inline: .125rem;
+    border-radius: .625rem;
+    font-size: .8125rem;
+    line-height: 1.25;
+    background-color: var(--flat-study-well);
+  }
+  [data-phase-state="passed"] { color: var(--success); }
+  [data-phase-state="here"] {
+    color: var(--flat-study-progress);
+    box-shadow: inset 0 -2px currentColor;
+  }
+}
+
+[data-material="flat"] [data-depth-part="agent-swarm"] {
+  > header { flex-wrap: wrap; row-gap: .25rem; }
+  [data-consensus] { align-items: baseline; }
+  [data-consensus] > div {
+    gap: .25rem;
+    > span:first-child { font-size: .8125rem; line-height: 1.35; }
+    > span:last-child { font-size: 1.125rem; font-weight: 600; line-height: 1.2; }
+  }
+  [data-agent-state] > svg { width: 1.75rem; height: 1.75rem; }
+  [data-agent-state] + [data-agent-state] { border-top: 1px solid var(--flat-edge); }
+  [data-agent-state="running"] svg.animate-spin { color: var(--flat-study-progress); } /* matter-allow: tint the existing loading spinner */
+  [data-agent-state] [title] > span { font-family: inherit; font-size: .8125rem; font-weight: 400; line-height: 1.3; }
+  @container (width < 22rem) {
+    [data-agent-state="looping"] {
+      display: grid;
+      grid-template-columns: 1.75rem minmax(0, 1fr) auto auto;
+      gap: .375rem .5rem;
+      padding-block: .5rem;
+      > div { grid-column: 2 / -1; }
+      > span[aria-hidden] { justify-self: center; }
+    }
+    [data-agent-state] [title] > span > span { white-space: normal; overflow-wrap: anywhere; }
+  }
+}
+
+[data-material="flat"] [data-depth-part="agent-timeline"] {
+  [data-step="active"] > div:first-child > span:first-child {
+    background-color: var(--flat-action);
+    color: var(--flat-action-fg);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--flat-study-progress) 15%, transparent);
+  }
+  [data-step="done"] > div:first-child > span {
+    background-color: color-mix(in oklab, var(--success) 14%, var(--flat-study-paper));
+    color: var(--success);
+  }
+  [data-step] .truncate { white-space: normal; overflow-wrap: anywhere; }
+  [data-step-summary] { font-size: .8125rem; line-height: 1.4; white-space: normal; }
+  [data-step] button[aria-expanded] { border-radius: .875rem; }
+}
+
+/* Compact bars retain visible values for forced colours and shared quotas. */
+[data-material="flat"] [data-depth-part="agent-usage"] {
+  [role="progressbar"] { height: .75rem; background-color: var(--flat-study-track); }
+  [data-limit="normal"] > span { background: var(--flat-button-light), var(--flat-study-progress); }
+  [data-share] {
+    display: block;
+    margin-inline-start: auto;
+    align-self: center;
+    width: 22%;
+    height: .375rem;
+    border-radius: var(--radius-pill);
+    background: var(--flat-study-well);
+    > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--flat-study-progress);
+      transition: width var(--dur-responsive) var(--ease-responsive);
+    }
+  }
+  li:nth-child(2) [data-share] > span { background: var(--data-violet); }
+  li:nth-child(3) [data-share] > span { background: var(--data-amber); }
+  @container (width < 18rem) { [data-share] { display: none; } }
+}
+
+[data-material="flat"] [data-depth-part="assistant-status"] {
+  background: var(--flat-study-paper);
+  box-shadow: var(--flat-panel-lift);
+  > span:first-child {
+    color: var(--flat-action-fg);
+    background: var(--flat-button-light), var(--flat-action);
+    box-shadow: var(--flat-button-lift);
+  }
+  &[data-phase="checking"] > span:first-child { background-color: var(--success); }
+  b { font-weight: 600; letter-spacing: -.02em; }
+}
+
+[data-material="flat"] [data-depth-part="working-loader"] {
+  [data-words] { letter-spacing: -.04em; font-weight: 600; }
+  [data-words] [data-beat] { color: var(--flat-study-progress); }
+  @media (forced-colors: none) {
+    i[data-beat] { background-color: var(--flat-study-progress); }
+    i[data-beat]:nth-child(3n) { background-color: var(--data-violet); }
+    circle[data-beat] { stroke: var(--flat-study-progress); }
+  }
+}
+
+[data-material="flat"] [data-depth-part="tool-use"] {
+  [data-tool-label] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .125rem;
+    > span:first-child { font-weight: 600; overflow-wrap: anywhere; }
+    > span:last-child { font-size: .8125rem; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
+  }
+  [data-tool-state] + [data-tool-state] { border-top: 1px solid var(--flat-edge); }
+  [data-tool-state] > :is(button, div):first-child { padding-block: .625rem; }
+  [data-tool-state="running"] [data-tool-label] + span { color: var(--flat-study-progress); }
+  [data-tool-state="running"] > :first-child > :first-child {
+    color: var(--flat-action-fg);
+    background: var(--flat-button-light), var(--flat-action);
+  }
+}
