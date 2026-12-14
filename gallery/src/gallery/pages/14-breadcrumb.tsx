@@ -11,7 +11,6 @@ export const meta: PageMeta = {
   lede: "Where a page sits.",
   order: 6.02,
   group: "Navigation",
-  worlds: ["press", "device", "plain", "rack", "heat"],
   verbs: ["open"],
   summary:
     "Where a page sits, with a slash between the levels and the current page in the foreground. A long trail folds its middle into a menu, and a phone shows the last two levels.",
@@ -51,6 +50,14 @@ export const docs: PageDocs = {
     "Switching between sibling pages. Use Tabs.",
     "The main navigation. Use the Glass header or the App shell's sidebar.",
   ],
+  skipByWorld: {
+    flat: [
+      "A flat site with one level under home. The header's current link already says where you are.",
+      "The steps of a flow, such as checkout or onboarding. A breadcrumb is a place, not progress: say the step in the title.",
+      "Switching between sibling pages. Use Tabs.",
+      "The main navigation. Use the Header or the App shell's sidebar.",
+    ],
+  },
   keyboard: [
     [["Tab"], "Moves through the links and the \"…\" button, in order. The current page is text, so Tab skips it."],
     [["Enter"], "Follows the focused link."],

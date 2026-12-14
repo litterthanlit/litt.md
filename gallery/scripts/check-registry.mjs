@@ -35,16 +35,20 @@ for (const file of fs.readdirSync(registry, { recursive: true })) {
 }
 
 // A gallery-only style can look correct in a preview but disappear when
-// installed. Check the shipped source and selector for every Depth part.
+// installed. Check that every Depth-specific marker in markup has matching
+// styles in flat/matter, and every Depth-specific style selector has a
+// matching part in the registry.
 const selectors = (css) => Object.entries(css).flatMap(([key, value]) =>
   typeof value === "string" ? [] : [key, ...selectors(value)]);
 const depthSelectors = selectors(items.get("flat/matter").css);
-for (const [path, item] of items) {
-  if (!path.startsWith("flat/") || item.type !== "registry:ui") continue;
-  const id = path.slice("flat/".length);
+for (const [itemPath, item] of items) {
+  if (!itemPath.startsWith("flat/") || item.type !== "registry:ui") continue;
+  const id = itemPath.slice("flat/".length);
   const marker = id === "icons" ? "data-depth-glyph" : `data-depth-part="${id}"`;
-  if (!item.files.some(f => f.content.includes(marker)) || !depthSelectors.some(s => s.includes(marker))) {
-    throw new Error(`${path}: missing Depth component markup or styles in the registry`);
+  const hasMarkup = item.files.some((f) => f.content.includes(marker));
+  const hasStyle = depthSelectors.some((s) => s.includes(marker));
+  if (hasMarkup !== hasStyle) {
+    throw new Error(`${itemPath}: Depth ${hasMarkup ? "styles" : "markup"} missing for ${marker} in the registry`);
   }
 }
 

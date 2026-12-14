@@ -190,7 +190,7 @@ for (const phone of [false, true]) {
   check(await hero.isVisible() && await grid.evaluate(el => el.getBoundingClientRect().top >= innerHeight - 1),
     "the rotating hero fills the first screen above the component grid");
   await grid.getByRole("button", { name: "Depth", exact: true }).click();
-  check(await grid.locator('li > a[href="/press/slider"]').isVisible(), "Depth links to the canonical Slider page");
+  check(await grid.locator('li > a[href="/depth/slider"]').isVisible(), "Depth links to the canonical Slider page");
   const tiles = grid.locator("ul > li");
   check(await tiles.count() === 9, "the homepage shows all nine demos");
   for (const [width, columns] of [[1440, 3], [820, 2], [390, 1]]) {
@@ -389,6 +389,17 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
     "/depth/button renders the persistent library sidebar on desktop (1440px) with All / Saved filters, 4 section directory links, and section counts",
   );
 
+  const studiesHeading = sidebar.getByText("Interactive Studies", { exact: true });
+  const permStudyLink = sidebar.locator('a[href="/depth/study/permission"]', { hasText: "Permission request" });
+  const sevenSegBadge = sidebar.locator('a[href="/device/seven-segment"] [data-world-source]');
+  check(
+    (await studiesHeading.isVisible()) &&
+      (await permStudyLink.isVisible()) &&
+      (await sevenSegBadge.isVisible()) &&
+      (await sevenSegBadge.innerText()).trim() === "Device",
+    '/depth/button desktop sidebar lists Interactive Studies ("Permission request") and shows a quiet "Device" world badge on Seven-segment',
+  );
+
   await pg.keyboard.press("Control+k");
   await pg.getByRole("dialog").waitFor();
   await pg.waitForTimeout(200);
@@ -405,6 +416,66 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
   const fitsPhone = await pg.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
   check(fitsPhone && errors.length === 0, "/depth/button stays overflow-free on phone (390px)");
   for (const e of errors) problems.push(`depth/button phone: ${e}`);
+  await ctx.close();
+}
+
+/* ---------- unified Depth catalog (> 100 components) & registry index ---------- */
+{
+  const { ctx, pg, errors } = await openPath("/depth/components");
+  const main = pg.locator("main");
+  await main.locator("[data-tile]").first().waitFor();
+  const tileCount = await main.locator("[data-tile]").count();
+  const expected = ["Combobox", "Date picker", "Slider", "Table", "Accordion"];
+  const allPresent = (
+    await Promise.all(expected.map((name) => main.getByRole("link", { name, exact: true }).count()))
+  ).every((n) => n >= 1);
+  check(
+    tileCount > 100 && allPresent && errors.length === 0,
+    `/depth/components shows ${tileCount} (> 100) components including ${expected.join(", ")}`,
+  );
+
+  const [regRes, flatRegRes] = await Promise.all([
+    pg.request.get(new URL("/r/registry.json", pg.url()).href),
+    pg.request.get(new URL("/r/flat/registry.json", pg.url()).href),
+  ]);
+  const reg = regRes.ok() ? await regRes.json() : null;
+  const flatReg = flatRegRes.ok() ? await flatRegRes.json() : null;
+  const regNames = new Set((reg?.items ?? []).map((item) => item.name));
+  const flatRegNames = new Set((flatReg?.items ?? []).map((item) => item.name));
+  check(
+    regRes.ok() && flatRegRes.ok() && regNames.has("depth-permission") && flatRegNames.has("flat-combobox"),
+    "/r/registry.json includes depth-permission and /r/flat/registry.json includes flat-combobox",
+  );
+
+  for (const e of errors) problems.push(`depth/components unified: ${e}`);
+  await ctx.close();
+}
+
+/* ---------- first-class Depth study doc page (/depth/study/permission) ---------- */
+{
+  const { ctx, pg, errors } = await openPath("/depth/study/permission");
+  const main = pg.locator("main");
+  const h1 = main.getByRole("heading", { level: 1, name: "Permission request" });
+  await h1.waitFor();
+  await main.getByRole("button", { name: "Allow once", exact: true }).click();
+  const granted = await main.getByText("Access granted").isVisible();
+  await main.getByRole("button", { name: "Code", exact: true }).click();
+  const tsxBlock = main.getByLabel("TSX code");
+  await tsxBlock.waitFor();
+  const tsxText = (await tsxBlock.textContent()) ?? "";
+  await main.getByRole("button", { name: "Preview", exact: true }).click();
+  const keptState = await main.getByText("Access granted").isVisible();
+  const installText = (await main.getByLabel("Install command", { exact: true }).textContent()) ?? "";
+  check(
+    (await h1.isVisible()) &&
+      granted &&
+      tsxText.includes("export function Permission") &&
+      keptState &&
+      installText.includes("@matter/depth-permission") &&
+      errors.length === 0,
+    "/depth/study/permission renders <h1>Permission request</h1>, live interactive preview, Code tab TSX, and @matter/depth-permission install command with 0 pageerrors",
+  );
+  for (const e of errors) problems.push(`depth/study/permission: ${e}`);
   await ctx.close();
 }
 

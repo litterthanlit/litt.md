@@ -9,7 +9,6 @@ export const meta: PageMeta = {
   lede: "An agent's runs, the ones that need you first.",
   order: 11.09,
   group: "Agents",
-  worlds: ["press", "device", "plain", "rack", "heat"],
   verbs: ["press", "select", "watch"],
   summary:
     "An agent's runs for a sidebar or an inbox: each run's title, its status in words and a mark, where it has got and when it last changed. The runs that need you come first, a Select filters by status with counts, and Stop or Archive sits on the row. The open run's row has a block behind it, which moves to the row you press, and a filter moves the rows to their new places. A run the agent changes moves at once.",
@@ -366,7 +365,7 @@ export default function RunListPage() {
             title: "A site's runs in a sidebar",
             code: "SiteSidebarDemo",
             caption:
-              "Six runs for a small site. This week's issue waits for your approval, so it sits above the rest under Needs you, and the others keep the order they came in. Press a run and the raised block glides to it on the responsive tier, while the hover highlight moves from row to row under it. Pick a status in the filter and the rows that stay glide to their new places as the others fade in, on the responsive tier. Stop and Archive show when you point at a row or move to it.",
+              "Six runs for a small site. This week's issue waits for your approval, so it sits above the rest under Needs you, and the others keep the order they came in. Press a run and the active highlight glides to it on the responsive tier, while the hover highlight moves from row to row under it. Pick a status in the filter and the rows that stay glide to their new places as the others fade in, on the responsive tier. Stop and Archive show when you point at a row or move to it.",
           },
           device: {
             demo: (

@@ -13,7 +13,6 @@ export const meta: PageMeta = {
   lede: "One line that tunes a component against Matter UI's rules.",
   order: 4.07,
   group: "Tools",
-  worlds: ["press", "device", "plain", "rack", "heat"],
   verbs: ["drag", "press"],
   summary:
     "One call gives a component typed live values and an Inspector to tune them in. Each builder is a Matter UI rule: a corner is checked against Matter UI's corners, a space against the spacing scale and a spring against its tier, with a Fits or Change row each as you drag. Values come back as Matter UI's own token var()s while they sit on a token, so the shipped component follows the theme. Copy tokens writes them with Matter UI's names, versions keep the takes, and the panels show only in development unless you turn them on. The panel's chevrons turn on the responsive tier; nothing animates a height.",

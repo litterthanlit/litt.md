@@ -112,6 +112,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
 import { createHash } from "node:crypto";
 import { compareVersions, itemVersions, readChangelog } from "./changelog.mjs";
+import { depthItems } from "./depth-registry.mjs";
 
 // Anything this script cannot resolve is a message and exit 1, not a stack trace.
 process.on("uncaughtException", (e) => {
@@ -1983,6 +1984,8 @@ function build(demos = []) {
       docs: block ? `${COPY[name].docs} See it live at ${PRODUCTION_ORIGIN}/#${name}.` : COPY[name].docs,
     }));
   }
+  // standalone Depth interactive studies (self-contained TSX + scoped CSS)
+  for (const study of depthItems()) items.push(study);
   // examples: the first demo of each component page
   for (const demo of demos) {
     const target = `components/matter/examples/${demo.stem}-demo.tsx`;
@@ -2350,9 +2353,11 @@ function versionItems(items) {
       errs.push(`${item.name}: what it installs changed since ${before.version}, but CHANGELOG.md has no newer entry for it. Add one under today's release ("- **changed** \`${item.name}\`: ..."), then run npm run gen:registry and commit registry.lock.json.`);
     }
     lock[item.name] = { version, hash };
-    item.meta = { version, released: released.get(version), changelog: CHANGELOG_URL };
+    item.meta = { ...(item.meta ?? {}), version, released: released.get(version), changelog: CHANGELOG_URL };
     for (const f of item.files ?? []) {
-      const stamp = stampOf(item.name, version);
+      const stamp = f.target?.endsWith(".css")
+        ? `/* @matter/${item.name} ${version}. What changed: ${CHANGELOG_URL} */`
+        : stampOf(item.name, version);
       f.content = f.content.startsWith('"use client";\n') ? `"use client";\n${stamp}\n${f.content.slice('"use client";\n'.length)}` : `${stamp}\n${f.content}`;
     }
   }
@@ -2516,7 +2521,8 @@ function verify(items, targets, transformed, shadcn, { matterUrl = urlOf("matter
   if (styles) stylesWalk(styles.css);
 
   // ---- the shipped files
-  const shippedTargets = new Set([...targets.values()]);
+  const isDepthStudy = (item) => item.name.startsWith("depth-") && Boolean(item.meta?.component);
+  const shippedTargets = new Set([...targets.values(), ...items.flatMap((i) => (i.files ?? []).map((f) => f.target))]);
   const unprefixedVarRe = tokenVarRe; // global regex; reset lastIndex per use
   const closureOf = (item, seen = new Set()) => {
     for (const u of item.registryDependencies ?? []) {
@@ -2561,30 +2567,37 @@ function verify(items, targets, transformed, shadcn, { matterUrl = urlOf("matter
   const localsOf = (item) => new Set([...depsOf(item)].flatMap((n) => (itemByName.get(n).files ?? []).flatMap((f) => localVars(f.content))));
 
   for (const item of items) {
+    const scopedStudy = isDepthStudy(item);
     const local = new Set([...localsOf(item), ...(inherited.get(item.name) ?? [])]);
     for (const file of item.files ?? []) {
       const where = `${item.name} ${file.target}`;
       const text = file.content;
-      unprefixedVarRe.lastIndex = 0;
-      const stray = [...text.matchAll(unprefixedVarRe)].map((m) => m[0]);
-      if (stray.length) bad(where, `unprefixed matter custom property survives: ${[...new Set(stray)].join(", ")}`);
-      /* An example's or a block's text is a page's words too ("git push --force"), so it is read only where CSS reads a property. */
-      const varRe = item.type === "registry:example" || item.type === "registry:block" ? /(?:var\(\s*|\(|["'`])(--[a-zA-Z][\w-]*)/g : /(?<![\w-])(--[a-zA-Z][\w-]*)/g;
-      const names = new Set([...text.matchAll(varRe)].map((m) => m[1]));
-      for (const n of names) {
-        if (ALLOWED_FOREIGN_VARS.some((re) => re.test(n))) continue;
-        if (local.has(n)) continue;
-        /* sound.ts reads Device's --matter-sound-* tokens and returns null when absent outside Device. */
-        if (file.target === "lib/matter/motion/sound.ts" && anotherWorld.has(n)) continue;
-        if (!declared.has(n) && !CALLER_VARS.has(n)) bad(where, `uses ${n}, which the shipped CSS does not define`);
-      }
-      const left = survivors(text, file.target);
-      if (left.length) bad(where, `unprefixed matter utility survives: ${[...new Set(left)].join(", ")}`);
       if (/(?<![\w$])__[A-Z][A-Z_]*__(?![\w$])/.test(text)) bad(where, "uses a build-time global (__X__) that a host does not define");
-      for (const lit of stringLiterals(text, file.target)) {
-        const words = lit.split(/\s+/);
-        if (words.some((w) => VARIANTS_THEN("transition(?:-|$)").test(w)) && !(words.some((w) => VARIANTS_THEN("duration-").test(w)) && words.some((w) => VARIANTS_THEN("ease-").test(w)))) {
-          bad(where, `"${lit.slice(0, 60)}..." has a transition without its own duration and ease; a host's default transition would apply`);
+      if (!(item.registryDependencies ?? []).includes(matterUrl) && (text.match(/--matter-|-matter-|matter-(glass|raised|trim|lit|grain)/))) {
+        bad(where, "uses matter names but the item does not depend on matter");
+      }
+      if (file.target.endsWith(".css")) continue;
+      if (!scopedStudy) {
+        unprefixedVarRe.lastIndex = 0;
+        const stray = [...text.matchAll(unprefixedVarRe)].map((m) => m[0]);
+        if (stray.length) bad(where, `unprefixed matter custom property survives: ${[...new Set(stray)].join(", ")}`);
+        /* An example's or a block's text is a page's words too ("git push --force"), so it is read only where CSS reads a property. */
+        const varRe = item.type === "registry:example" || item.type === "registry:block" ? /(?:var\(\s*|\(|["'`])(--[a-zA-Z][\w-]*)/g : /(?<![\w-])(--[a-zA-Z][\w-]*)/g;
+        const names = new Set([...text.matchAll(varRe)].map((m) => m[1]));
+        for (const n of names) {
+          if (ALLOWED_FOREIGN_VARS.some((re) => re.test(n))) continue;
+          if (local.has(n)) continue;
+          /* sound.ts reads Device's --matter-sound-* tokens and returns null when absent outside Device. */
+          if (file.target === "lib/matter/motion/sound.ts" && anotherWorld.has(n)) continue;
+          if (!declared.has(n) && !CALLER_VARS.has(n)) bad(where, `uses ${n}, which the shipped CSS does not define`);
+        }
+        const left = survivors(text, file.target);
+        if (left.length) bad(where, `unprefixed matter utility survives: ${[...new Set(left)].join(", ")}`);
+        for (const lit of stringLiterals(text, file.target)) {
+          const words = lit.split(/\s+/);
+          if (words.some((w) => VARIANTS_THEN("transition(?:-|$)").test(w)) && !(words.some((w) => VARIANTS_THEN("duration-").test(w)) && words.some((w) => VARIANTS_THEN("ease-").test(w)))) {
+            bad(where, `"${lit.slice(0, 60)}..." has a transition without its own duration and ease; a host's default transition would apply`);
+          }
         }
       }
       if (!text.startsWith('"use client";') && file.target.endsWith(".tsx")) bad(where, 'lacks "use client"');
@@ -2608,7 +2621,7 @@ function verify(items, targets, transformed, shadcn, { matterUrl = urlOf("matter
         if (spec.startsWith(".")) {
           const dir = path.posix.dirname(file.target);
           const joined = path.posix.normalize(path.posix.join(dir, spec));
-          const hit = [`${joined}.tsx`, `${joined}.ts`, `${joined}/index.tsx`, `${joined}/index.ts`].find((c) => shippedTargets.has(c));
+          const hit = [joined, `${joined}.tsx`, `${joined}.ts`, `${joined}/index.tsx`, `${joined}/index.ts`].find((c) => shippedTargets.has(c));
           if (!hit) { bad(where, `imports "${spec}", which is not a shipped file`); continue; }
           const owner = items.find((i) => (i.files ?? []).some((f) => f.target === hit));
           if (owner.name !== item.name && !closure.has(owner.name)) bad(where, `imports ${hit} from ${owner.name}, which is not in its registryDependencies`);
@@ -2618,9 +2631,6 @@ function verify(items, targets, transformed, shadcn, { matterUrl = urlOf("matter
           const have = new Set([...(item.dependencies ?? []), ...[...closure].flatMap((n) => byName.get(n).dependencies ?? [])]);
           if (!have.has(pkg)) bad(where, `imports ${pkg}, which neither the item nor its dependencies declare`);
         }
-      }
-      if (!(item.registryDependencies ?? []).includes(matterUrl) && (text.match(/--matter-|-matter-|matter-(glass|raised|trim|lit|grain)/))) {
-        bad(where, "uses matter names but the item does not depend on matter");
       }
     }
     for (const u of item.registryDependencies ?? []) if (!u.startsWith("http://") && !u.startsWith("https://")) bad(item.name, `registryDependency "${u}" is not an absolute URL (shadcn would look for it in its own registry)`);
@@ -2774,6 +2784,12 @@ async function main() {
   }
 
   const files = serialize(items);
+  // Keep /r/depth/<id>.json beside /r/depth-<id>.json for direct study links and the gallery viewer.
+  for (const item of items) {
+    if (item.name.startsWith("depth-") && item.meta?.component) {
+      files.set(`depth/${item.name.slice("depth-".length)}.json`, JSON.stringify(item, null, 2) + "\n");
+    }
+  }
   for (const { world, items: own } of worldItems) {
     for (const [k, v] of serialize(own, { dir: `${world}/`, bare: (n) => bareName(world, n), name: `matter-${world}`, homepage: `${PRODUCTION_ORIGIN}/#${world}` })) files.set(k, v);
   }

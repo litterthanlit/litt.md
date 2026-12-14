@@ -8,3 +8,7 @@
   -webkit-appearance: none;
   appearance: none;
 }
+
+.library-sidebar-world {
+  white-space: nowrap;
+}

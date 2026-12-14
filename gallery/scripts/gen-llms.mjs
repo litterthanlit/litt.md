@@ -25,6 +25,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
+import { depthItems } from "./depth-registry.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pagesDir = path.join(root, "src", "gallery", "pages");
@@ -215,7 +216,34 @@ function worldsDoc(look, pages) {
   ].join("\n\n");
 }
 
-function llmsTxt(pages, cp, look) {
+function depthStudyMarkdown(item, cp) {
+  const id = item.name.slice("depth-".length);
+  const component = item.meta.component;
+  const version = lock.items[item.name]?.version ?? "(not in the registry)";
+  const parts = [
+    `# ${item.title}`,
+    `> ${item.description}`,
+    `Part of Matter UI, Nick's design language, as a self-contained Depth interactive study in the shadcn registry. Version: ${item.name} ${version}. Live demo: ${ORIGIN}/depth/study/${id}. Changes: ${ORIGIN}/changelog.md.`,
+    "## Install",
+    "```bash\n" + `npx shadcn@latest add ${ORIGIN}/r/${item.name}.json` + "\n```",
+    `With ${code(cp.REGISTRIES_ENTRY)} in components.json the same install is \`npx shadcn@latest add @matter/${item.name}\`.`,
+    `Direct fallback URL: \`npx shadcn@latest add ${ORIGIN}/r/depth/${id}.json\`.`,
+    `Installs a self-contained TSX and scoped CSS pair (\`components/matter/${item.name}.tsx\` and \`components/matter/${item.name}.css\`) with local state and no external dependencies beyond React.`,
+    "## Usage",
+    "```tsx\n" +
+      `import { ${component} } from "@/components/matter/${item.name}";\n\n` +
+      `export default function Example() {\n  return <${component} />;\n}` +
+      "\n```",
+    "## Notes",
+    bullets([
+      `Renders \`<${component} />\` with local React state and scoped CSS under \`.${item.name}\`, so multiple studies coexist without global token or Tailwind setup.`,
+      "Adapts to light and dark color schemes via CSS `light-dark()` and respects `prefers-reduced-motion`.",
+    ]),
+  ];
+  return parts.join("\n\n") + "\n";
+}
+
+function llmsTxt(pages, studies, cp, look) {
   const withDocs = pages.filter((p) => p.docs);
   const patterns = pages.filter((p) => !p.docs && p.meta.group && !p.meta.world);
   const sections = [
@@ -255,6 +283,18 @@ function llmsTxt(pages, cp, look) {
     if (!list.length) continue;
     sections.push(`## ${g}`, list.map((p) => `- [${p.meta.title}](${ORIGIN}/docs/${p.meta.id}.md)${p.study ? " (a study)" : ""}${ownWorld(p.meta, look) ? ` (${ownWorld(p.meta, look).name} only)` : ""}: ${p.meta.summary}`).join("\n"));
   }
+  if (studies.length) {
+    sections.push(
+      "## Depth interactive studies",
+      "Self-contained interactive Depth studies (`registry:block`), each installing a local-state TSX component and scoped CSS pair into `components/matter/depth-<id>.{tsx,css}` with no external dependencies beyond React.\n\n" +
+        studies
+          .map((s) => {
+            const id = s.name.slice("depth-".length);
+            return `- [${s.title}](${ORIGIN}/docs/${s.name}.md) (live: ${ORIGIN}/depth/study/${id}): ${s.description}`;
+          })
+          .join("\n"),
+    );
+  }
   const blocks = patterns.filter((p) => p.meta.block);
   const demos = patterns.filter((p) => !p.meta.block);
   if (blocks.length) {
@@ -281,13 +321,23 @@ async function main() {
   const cp = await loadModule("docs", "copy-prompt.ts");
   const look = await loadModule("look.ts");
   const pages = readPages();
+  const studies = depthItems();
   const files = new Map();
   const docsPages = pages.filter((p) => p.docs);
   for (const p of docsPages) files.set(`docs/${p.meta.id}.md`, pageMarkdown(p, cp, look));
-  const llms = llmsTxt(pages, cp, look);
+  for (const s of studies) files.set(`docs/${s.name}.md`, depthStudyMarkdown(s, cp));
+  const llms = llmsTxt(pages, studies, cp, look);
   files.set("llms.txt", llms);
-  files.set("llms-full.txt", llms + "\n---\n\n" + docsPages.map((p) => files.get(`docs/${p.meta.id}.md`)).join("\n---\n\n"));
+  files.set(
+    "llms-full.txt",
+    llms +
+      "\n---\n\n" +
+      docsPages.map((p) => files.get(`docs/${p.meta.id}.md`)).join("\n---\n\n") +
+      "\n---\n\n## Depth interactive studies\n\n" +
+      studies.map((s) => files.get(`docs/${s.name}.md`)).join("\n---\n\n"),
+  );
   files.set("changelog.md", read(path.join(root, "CHANGELOG.md")));
+  const docCount = docsPages.length + studies.length;
 
   if (check) {
     const stale = [...files].filter(([name, text]) => {
@@ -295,7 +345,7 @@ async function main() {
       return !fs.existsSync(f) || read(f) !== text;
     });
     if (stale.length) fail(`stale or missing in public/: ${stale.map(([n]) => n).join(", ")}. Run npm run gen:llms.`);
-    console.log(`✓ public/llms.txt and ${docsPages.length} Markdown pages`);
+    console.log(`✓ public/llms.txt and ${docCount} Markdown pages`);
     return;
   }
   // The docs folder is ours alone: clear it, so a renamed page leaves no stale file behind.
@@ -305,7 +355,7 @@ async function main() {
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, text);
   }
-  console.log(`gen-llms: llms.txt, llms-full.txt, changelog.md and ${docsPages.length} Markdown pages -> public/`);
+  console.log(`gen-llms: llms.txt, llms-full.txt, changelog.md and ${docCount} Markdown pages -> public/`);
 }
 
 main().catch((e) => fail(e.message));

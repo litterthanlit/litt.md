@@ -9,7 +9,7 @@ import * as RadixDialog from "@radix-ui/react-dialog";
 import { Button } from "@/components/button";
 import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, ExpandIcon, XIcon } from "@/components/icons";
 import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
-import { takeAddress } from "./route";
+import { routeHref, takeAddress } from "./route";
 import { SelfRunProvider } from "./self-run";
 import { CopyButton } from "./docs/copy";
 import { installCommand } from "./docs/copy-prompt";
@@ -176,6 +176,21 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
                   <button aria-pressed={code} onClick={() => showCode(true)}>Code</button>
                 </div>
                 <CopyButton key={page.id} text={command}>Copy install</CopyButton>
+                <a
+                  href={routeHref(`flat/study/${page.id}`)}
+                  onClick={() => {
+                    opened = null;
+                    emit();
+                  }}
+                  className={
+                    "matter-target relative flex h-control-sm items-center gap-2 rounded-control px-3 text-small font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
+                    "transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md " +
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  }
+                >
+                  Open docs
+                  <ArrowRightIcon />
+                </a>
               </div>
             )}
             {!study && <div className="flex flex-wrap items-center justify-center gap-2">

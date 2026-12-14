@@ -9,7 +9,6 @@ export const meta: PageMeta = {
   lede: "A moment in a run, found by dragging its ruler.",
   order: 4.04,
   group: "Tools",
-  worlds: ["press", "device", "plain", "rack", "heat"],
   verbs: ["drag", "press"],
   summary:
     "A ruler of time that moves under a fixed marker, with what happened along the run marked on it in its status color. Drag it and it follows one to one; let go and it settles on the nearest step, or on an event let go near, on the responsive tier. In fun mode a flick coasts it to the event its speed reaches. Page Up and Page Down go from event to event.",
@@ -57,6 +56,14 @@ const [at, setAt] = useState(48);
     "Events are marked in their status color, and the label beside the reading says what each one is, so color is never alone.",
     "Under reduced motion the ruler jumps to where it settles.",
   ],
+  a11yByWorld: {
+    flat: [
+      "The ruler is a slider named by the label. Its value is the time, and aria-valuetext says it in words with the event the marker is on: \"+31s, Module not found\".",
+      "A hint says how to move between events, so the marks are reachable without seeing them.",
+      "Events are marked in their status color, and the label beside the reading says what each one is, so color is never alone.",
+      "Under reduced motion the ruler jumps to where it settles.",
+    ],
+  },
 };
 
 /* A build that failed, then a retry that went live: what replaying it shows. */
@@ -258,7 +265,7 @@ export default function TimeScrubberPage() {
             title: "Replay a sent issue",
             code: "SendingLogDemo",
             caption:
-              "Drag the ruler and the log shows the sending of issue 14 up to the needle. It follows the pointer one to one; let go and it settles on the nearest second, or on an event let go within half a step of it, on the responsive tier. Press the ruler to go to the time under the pointer. Tab to it, then Page Up and Page Down go from the large picture to the bounces to the send and the first reply.",
+              "Drag the ruler and the log shows the sending of issue 14 up to the marker. It follows the pointer one to one; let go and it settles on the nearest second, or on an event let go within half a step of it, on the responsive tier. Press the ruler to go to the time under the pointer. Tab to it, then Page Up and Page Down go from the large picture to the bounces to the send and the first reply.",
           },
           device: {
             demo: <TakeLogDemo />,

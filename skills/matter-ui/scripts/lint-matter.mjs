@@ -1085,13 +1085,15 @@ function selfTest() {
   check("legible-dirty.tsx", "gallery");
 
   // The shipped components are the reference for good host code: they must lint clean in host mode.
-  // (The motion engine is exempt: it writes the springs the hooks hand out.) Skipped when the registry is not built.
+  // (The motion engine is exempt: it writes the springs the hooks hand out. Standalone depth-* studies
+  // are also exempt: they intentionally bundle self-contained scoped CSS without matter tokens or
+  // Tailwind and are independently verified by gallery/scripts/test-depth.mjs.) Skipped when the registry is not built.
   const regDir = path.join(galleryRoot, "public", "r");
   if (fs.existsSync(path.join(regDir, "registry.json"))) {
     let files = 0;
     for (const f of fs.readdirSync(regDir).filter((x) => x.endsWith(".json") && x !== "registry.json").sort()) {
       const item = JSON.parse(fs.readFileSync(path.join(regDir, f), "utf8"));
-      if (item.name === "motion") continue;
+      if (item.name === "motion" || (item.name?.startsWith("depth-") && item.meta?.component)) continue;
       for (const file of item.files ?? []) {
         if (!HOST_FILE.test(file.path)) continue;
         files++;

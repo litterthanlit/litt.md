@@ -16,6 +16,7 @@ import { ExpandIcon } from "@/components/icons";
 import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
 import { useViewerOpen } from "./flat-viewer";
 import type { WallEntry } from "./registry";
+import { routeHref } from "./route";
 import { SelfRunProvider } from "./self-run";
 import "./depth-tile.css";
 
@@ -143,6 +144,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   const catalog = flat && layout === "catalog";
   const showcase = flat && !catalog;
   const wallMode = layout === "wall" || flat;
+  const linkHref = "study" in page && page.study ? routeHref(`flat/study/${page.id}`) : href;
   const line = showcase && layout !== "wall" ? "study" in page ? page.lede : lineIn(page, "lede", world) : "";
   if (wallMode) {
     const masonry = flat && layout === "wall";
@@ -189,7 +191,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           </div>
           <Heading data-tile-foot className="flex min-w-0 items-baseline gap-2.5 px-4 pb-3 text-small font-normal">
             <a
-              href={href}
+              href={linkHref}
               onClick={onFollow && (() => ref.current && onFollow(ref.current))}
               className={
                 "matter-target relative shrink-0 rounded-control font-title whitespace-nowrap text-fg select-none [-webkit-tap-highlight-color:transparent] " +
@@ -241,14 +243,8 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           {content}
         </div>
         <Heading data-tile-foot className={masonry ? "flex min-w-0 pl-2 text-small font-normal" : "flex min-w-0 items-baseline gap-2.5 px-1 text-body font-normal"}>
-          {"study" in page ? (
-            <button type="button" className="matter-target relative cursor-pointer rounded-control text-fg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
-              aria-haspopup="dialog" onClick={e => ref.current && onOpen?.(ref.current, e.currentTarget)}>
-              {page.title}
-            </button>
-          ) : (
           <a
-            href={href}
+            href={linkHref}
             onClick={onFollow && (() => ref.current && onFollow(ref.current))}
             className={
               "matter-target relative shrink-0 rounded-control whitespace-nowrap select-none [-webkit-tap-highlight-color:transparent] " +
@@ -258,7 +254,6 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           >
             {page.title}
           </a>
-          )}
           {line && <span className="min-w-0 truncate text-small text-fg-muted">{line}</span>}
         </Heading>
         {onOpen && (
@@ -307,7 +302,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
       </div>
       <Heading data-tile-foot className={"flex min-w-0 px-4 pb-3 text-small font-normal"}>
         <a
-          href={href}
+          href={linkHref}
           onClick={onFollow && (() => ref.current && onFollow(ref.current))}
           className={
             "-mx-2 flex h-control-sm shrink-0 items-center rounded-control px-2 whitespace-nowrap text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +

@@ -1,10 +1,11 @@
 /** Clean path routing: /depth, /device/button, /overview (or /systems/depth when mounted under matterui.dev/systems/). Legacy #... URLs redirect cleanly. */
 import { startTransition, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { DEPTH_STUDY_IDS } from "./catalog";
 import { internalRoute, lookSearch, publicRoute } from "./look";
 import { inWorld, pages } from "./registry";
 
 const WORLDS = ["press", "flat", "device", "plain", "rack", "heat"];
-export const RESERVED_PAGE_IDS = ["components", "about", "take"] as const;
+export const RESERVED_PAGE_IDS = ["components", "about", "take", "study"] as const;
 export type ReservedPageId = (typeof RESERVED_PAGE_IDS)[number];
 const STATIC_PREFIXES = ["/assets/", "/r/", "/docs/", "/plates/"];
 const STATIC_EXT = /\.(?:json|md|txt|jpg|jpeg|png|webp|svg|ico|js|mjs|css|woff2?)$/i;
@@ -31,9 +32,10 @@ export function routeHref(route: string): string {
   return `${prefix}/${publicRoute(clean)}`;
 }
 
-/** Whether a string looks like a known gallery route (world, page, playground, canvas, or shortcut). */
+/** Whether a string looks like a known gallery route (world, page, study, playground, canvas, or shortcut). */
 function isKnownRoute(raw: string): boolean {
-  const first = internalRoute(raw).split("/")[0] ?? "";
+  const clean = internalRoute(raw);
+  const [first = "", rest = ""] = clean.split(/\/(.*)/s);
   return (
     WORLDS.includes(first) ||
     first === "playground" ||
@@ -41,6 +43,8 @@ function isKnownRoute(raw: string): boolean {
     first === "components" ||
     first === "special" ||
     first === "docs" ||
+    (first === STUDY && DEPTH_STUDY_IDS.has(rest)) ||
+    studyOfRoute(clean) !== null ||
     pages.some((p) => p.id === first)
   );
 }
@@ -139,6 +143,15 @@ export const isPlayerRoute = (route: string, world: string) => {
 /** The player's clean address on a take, or on Index (null). */
 export const takeAddress = (world: string, id: string | null) => routeHref(id ? `${world}/${TAKE}/${id}` : world);
 
+/** Standalone Depth study documentation routes: /depth/study/<id> (internal route flat/study/<id>). */
+export const STUDY = "study";
+/** The Depth study a route names: "flat/study/permission" or "depth/study/permission" is "permission"; anything else is null. */
+export function studyOfRoute(route: string): string | null {
+  const clean = internalRoute(route.replace(/^#/, "").replace(/^\/+/, "").replace(/^systems(?:\/|$)/, ""));
+  const [world, seg, id, ...rest] = clean.split("/");
+  return world === "flat" && seg === STUDY && id && !rest.length ? id : null;
+}
+
 /** The gallery's own name, last in every title. */
 export const GALLERY_NAME = "Matter UI Gallery";
 /** A world address's tab title: the part or page, then the world, then the gallery ("Button · Press · Matter UI Gallery"),
@@ -158,6 +171,7 @@ export function canonical(route: string): string {
   if (first === "special" && !rest) return "instruments";
   if (first === "docs" && !rest) return "ai";
   if (first === "playground") return rest && WORLDS.includes(rest) ? rest : "flat";
+  if (first === STUDY && rest && DEPTH_STUDY_IDS.has(rest)) return `flat/${STUDY}/${rest}`;
   const page = pages.find((p) => p.id === first);
   if (page && page.group && page.group !== "Worlds" && !page.world) return `${inWorld(page, "flat") ? "flat" : page.worlds![0]}/${route}`;
   return route;
