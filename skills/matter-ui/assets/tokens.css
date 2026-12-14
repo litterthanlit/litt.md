@@ -1278,8 +1278,8 @@
   --quiet-line-strong: #46484e;
   --quiet-line-control: #868a92;
   --quiet-fg: #f5f5f2;
-  --quiet-fg-muted: #b4b7bc;
-  --quiet-fg-subtle: #b4b7bc;
+  --quiet-fg-muted: #d0d3d6;
+  --quiet-fg-subtle: #d0d3d6;
   --quiet-fg-disabled: #6c6f75;
   --quiet-success: #55c98a;
   --quiet-danger: #ff7b86;
@@ -1832,8 +1832,8 @@
     --quiet-line-strong: #46484e;
     --quiet-line-control: #868a92;
     --quiet-fg: #f5f5f2;
-    --quiet-fg-muted: #b4b7bc;
-    --quiet-fg-subtle: #b4b7bc;
+    --quiet-fg-muted: #d0d3d6;
+    --quiet-fg-subtle: #d0d3d6;
     --quiet-fg-disabled: #6c6f75;
     --quiet-success: #55c98a;
     --quiet-danger: #ff7b86;

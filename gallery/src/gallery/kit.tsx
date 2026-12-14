@@ -200,20 +200,26 @@ type Lines = Pick<PageMeta, "lede" | "ledeByWorld" | "summary" | "summaryByWorld
 export function lineIn(meta: Lines, line: "lede" | "summary", world: Material | null): string;
 export function lineIn(meta: Lines, line: "moves", world: Material | null): string | undefined;
 export function lineIn(meta: Lines, line: "lede" | "summary" | "moves", world: Material | null): string | undefined {
-  if (line === "lede") return (world && meta.ledeByWorld?.[world]) || meta.lede;
-  if (line === "summary") return (world && meta.summaryByWorld?.[world]) || meta.summary;
-  return (world && meta.movesByWorld?.[world]) || meta.mechanism;
+  if (line === "lede") return inWorld(meta.ledeByWorld, world) || meta.lede;
+  if (line === "summary") return inWorld(meta.summaryByWorld, world) || meta.summary;
+  return inWorld(meta.movesByWorld, world) || meta.mechanism;
+}
+
+/* A world's own words, or Depth's for Quiet and Quiet Flat, which draw Depth's body where they have none (byWorld). */
+function inWorld<T>(byWorld: Partial<Record<Material, T>> | undefined, world: Material | null): T | undefined {
+  if (!world || !byWorld) return undefined;
+  return byWorld[world] ?? (world === "quiet" || world === "calm" ? byWorld.flat : undefined);
 }
 
 /** A page's docs list in a world (Use when, Skip when, Accessibility), as `lineIn` is for a line: the world's own list, or the shared one. */
 type Lists = Pick<PageDocs, "use" | "skip" | "a11y" | "useByWorld" | "skipByWorld" | "a11yByWorld">;
 export function listIn(docs: Lists, list: "use" | "skip" | "a11y", world: Material | null): string[] {
-  return (world && docs[`${list}ByWorld`]?.[world]) || docs[list];
+  return inWorld(docs[`${list}ByWorld`], world) || docs[list];
 }
 
 /** A study's Anatomy callouts in a world, as `lineIn` is for a line: the world's own (`partsByWorld`), or the shared ones. */
 export function partsIn(study: Pick<PageStudy, "parts" | "partsByWorld">, world: Material | null): PageStudy["parts"] {
-  return (world && study.partsByWorld?.[world]) || study.parts;
+  return inWorld(study.partsByWorld, world) || study.parts;
 }
 
 /**

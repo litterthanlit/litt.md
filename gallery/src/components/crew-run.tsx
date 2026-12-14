@@ -20,7 +20,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMotionDial, useTransition } from "@/motion";
-import { CrewFigure, CrewStatus, CREW_QUIET, HUE_FILL, type CrewAgent, type CrewState } from "@/components/crew-status";
+import { CrewFigure, CrewStatus, CREW_QUIET, HUE_TINT, type CrewAgent, type CrewState } from "@/components/crew-status";
 
 export type CrewStep = {
   /** A stable key for the step. */
@@ -110,7 +110,7 @@ export function CrewRun({ task, agent, state, elapsed, phases, phase, steps, onS
               aria-current={here ? "step" : undefined}
               className={
                 "inline-flex h-7 items-center gap-1.5 rounded-pill px-3 text-small font-label transition-colors duration-(--dur-instant) ease-matter " +
-                (here ? HUE_FILL[agent.hue] + " text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : passed || state === "done" ? "bg-block text-fg" : "bg-block text-fg-muted")
+                (here ? HUE_TINT[agent.hue] + " text-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : passed || state === "done" ? "bg-block text-fg" : "bg-block text-fg-muted")
               }
             >
               {(passed || state === "done") && <Check />}

@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["drag"],
   worlds: ["flat"],
   summary:
-    "A strip of ticks and numbers under a fixed needle, with the number it reads as one large light figure above it. Drag it and it follows your finger; fling it and it coasts, slows and comes to rest on a whole unit. Pull it past the first or last tick and it gives like a rubber band, then comes back. It belongs to Flat.",
+    "A strip of ticks and numbers under a fixed marker, with the number it reads as one large light figure above it. Drag it and it follows your finger; fling it and it coasts, slows and comes to rest on a whole unit. Pull it past the first or last tick and it gives like a rubber band, then comes back. It belongs to Flat.",
   tiers: ["responsive"],
   mechanism:
-    "A press takes hold of the strip one to one, with no easing: the hand is the position. Past an end it gives, moving less and less the further you pull. On release it keeps the speed it was let go at, coasts on an exponential slowing, and lands on the nearest whole unit; from past an end it springs back, seeded with that speed. Catch it mid-coast and it is in the hand again, where it is. A tap brings a tick to the needle, and Escape while holding puts the ruler back. Arrow keys move one unit with no motion at all. Reduced motion still follows the hand, then lands on the unit at once.",
+    "A press takes hold of the strip one to one, with no easing: the hand is the position. Past an end it gives, moving less and less the further you pull. On release it keeps the speed it was let go at, coasts on an exponential slowing, and lands on the nearest whole unit; from past an end it springs back, seeded with that speed. Catch it mid-coast and it is in the hand again, where it is. A tap brings a tick to the marker, and Escape while holding puts the ruler back. Arrow keys move one unit with no motion at all. Reduced motion still follows the hand, then lands on the unit at once.",
 };
 
 export const docs: PageDocs = {
@@ -79,7 +79,7 @@ export const study: PageStudy = {
   parts: [
     { name: "The figure", selector: "[data-part=figure]" },
     { name: "The ruler", selector: "[data-part=ruler]" },
-    { name: "The needle", selector: "[data-part=needle]" },
+    { name: "The marker", selector: "[data-part=needle]" },
   ],
   states: {
     default: <FlingRuler label="Weight" unit="kg" unitSpoken="kilograms" min={40} max={140} defaultValue={72} />,
@@ -98,7 +98,7 @@ export default function FlingRulerPage() {
       <Stage title="Weight" tier="responsive" code="WeightDemo" caption="Drag the ruler or fling it. It coasts, slows and lands on a whole kilogram; past either end it gives and comes back.">
         <WeightDemo />
       </Stage>
-      <Stage title="Height" tier="responsive" code="HeightDemo" caption="The same ruler on a shorter range. Tap a tick to bring it to the needle, or use the arrow keys.">
+      <Stage title="Height" tier="responsive" code="HeightDemo" caption="The same ruler on a shorter range. Tap a tick to bring it to the marker, or use the arrow keys.">
         <HeightDemo />
       </Stage>
       <TryIt

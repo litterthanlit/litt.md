@@ -77,7 +77,7 @@ const W = {
 };
 const pick = (...names) => Object.fromEntries(names.map((n) => [n, W[n]]));
 /* Another world named on a page in this one ("In Flat there is no block…"): a world's page shows itself only. */
-const NAMES = { press: "Press", flat: "Depth", device: "Device", plain: "Plain", rack: "Rack", heat: "Heat", quiet: "Quiet", calm: "Quiet Flat" };
+const NAMES = { press: "Press", flat: "Depth", device: "Device", plain: "Plain", rack: "Rack", heat: "Heat", quiet: "Quiet(?! Flat)", calm: "Quiet Flat" };
 const others = (self) => ({
   "another world": new RegExp(`\\b(?:[Ii]n|[Uu]nder|[Oo]n)\\s+(?:${Object.keys(NAMES).filter((w) => w !== self).map((w) => NAMES[w]).join("|")})\\b`),
 });
@@ -109,9 +109,11 @@ const WORDS = {
   },
   rack: { ...pick("glass", "cast", "raised", "sinks", "cap", "plate", "tray", "glides", "springs", "thrown", "floats", "leans", "pill"), ...others("rack") },
   heat: { ...pick("glass", "cast", "glow", "raised", "sinks", "pill"), ...others("heat") },
-  quiet: { ...pick("glass", "raised", "sinks", "pill"), ...others("quiet") },
-  /* Quiet Flat is paper on a pale ground: nothing is glass, nothing sinks, and no pill is drawn but where something is round. */
-  calm: { ...pick("glass", "sinks", "pill"), ...others("calm") },
+  /* Quiet is frosted glass on a painted ground, so glass is its own; nothing stands raised or sinks. Pills are drawn where
+     something is round (its about page says where), so the word is free. */
+  quiet: { ...pick("raised", "sinks"), ...others("quiet") },
+  /* Quiet Flat is paper on a pale ground: nothing is glass and nothing sinks. A switch is a pill, so the word is free. */
+  calm: { ...pick("glass", "sinks"), ...others("calm") },
 };
 
 /**

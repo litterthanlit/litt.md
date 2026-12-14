@@ -44,7 +44,10 @@ const WORLDS = ["press", "flat", "device", "plain", "rack", "heat", "quiet", "ca
 const WORLDS_DIR = path.join(here, "..", "src", "worlds");
 /** The body a part draws under a world: its own where the file exists, else Press's (byWorld). A frame may also show
     its own world's body when it comes from a part inside (a Dialog's Buttons). */
-const bodyFor = (part, world) => (world === "press" || fs.existsSync(path.join(WORLDS_DIR, world, `${part}.tsx`)) ? world : "press");
+/* As byWorld (src/motion/deal.ts): Quiet and Quiet Flat fall back to Depth's body, every other world to Press's. */
+const FALLBACK = { quiet: "flat", calm: "flat" };
+const has = (world, part) => fs.existsSync(path.join(WORLDS_DIR, world, `${part}.tsx`));
+const bodyFor = (part, world) => (world === "press" || has(world, part) ? world : FALLBACK[world] && has(FALLBACK[world], part) ? FALLBACK[world] : "press");
 const args = process.argv.slice(2);
 const get = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const dist = path.resolve(get("dist", "dist"));

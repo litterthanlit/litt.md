@@ -56,8 +56,9 @@ function SafeDemo() {
 }
 
 function ApprovalTile() {
-  const [answer, setAnswer] = useState<CrewAnswer | null>(null);
-  const self = useSelfRun((n) => setAnswer(n % 2 === 0 ? "once" : null), { every: 2400, first: 1600 });
+  /* The wall's tile holds no accent fill (R6), so it shows the asks already answered, the word rolling between them. */
+  const [answer, setAnswer] = useState<CrewAnswer | null>("once");
+  const self = useSelfRun((n) => setAnswer(n % 2 === 0 ? "always" : "once"), { every: 2400, first: 1600 });
   return (
     <div ref={self.ref} className="grid w-full justify-items-center">
       <CrewApproval command="npm run db:migrate" where="checkout-service" agent={BUILDER} risk="Changes the database" answer={answer} onAnswer={setAnswer} />

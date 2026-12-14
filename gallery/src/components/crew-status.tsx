@@ -41,6 +41,14 @@ export const HUE_FILL: Record<CrewHue, string> = {
   amber: "bg-data-amber",
 };
 
+/** The hue as a 22% tint under ink words, for a step or a chip that carries text. */
+export const HUE_TINT: Record<CrewHue, string> = {
+  sky: "bg-[color-mix(in_oklab,var(--data-sky)_22%,transparent)]",
+  violet: "bg-[color-mix(in_oklab,var(--data-violet)_22%,transparent)]",
+  bubblegum: "bg-[color-mix(in_oklab,var(--data-bubblegum)_22%,transparent)]",
+  amber: "bg-[color-mix(in_oklab,var(--data-amber)_22%,transparent)]",
+};
+
 /** The hue's words, for a name or a path set in the agent's own color. */
 export const HUE_TEXT: Record<CrewHue, string> = {
   sky: "text-data-sky-text",

@@ -6,16 +6,16 @@ import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "activity-timeline",
   title: "Activity timeline",
-  lede: "A clean, expressive Depth stream — simple at a glance, with rich details unfolding underneath.",
+  lede: "A clean, expressive stream — simple at a glance, with rich details unfolding underneath.",
   order: 9.07,
   group: "Data",
   verbs: ["press", "select"],
   worlds: ["flat", "quiet", "calm"],
   summary:
-    "A calm, expressive Depth timeline on pure white paper: clean single-line previews anchored to a 1px vertical rail and pure-white bordered icon tiles (color inside only — zero dots, zero duotone), a gliding ink filter pill on Depth's expressive spring, rolling event count, and smooth spring-unfolding drawers underneath that reveal deploy stage bars, diff ratios, click-to-copy token swatches, metrics, and command receipts. It belongs to Depth.",
+    "A calm, expressive timeline on white paper: clean single-line previews anchored to a 1px vertical rail and pure-white bordered icon tiles (color inside only — zero dots, zero duotone), a gliding ink filter pill on the expressive spring, rolling event count, and smooth spring-unfolding drawers underneath that reveal deploy stage bars, diff ratios, click-to-copy token swatches, metrics, and command receipts. It belongs to Depth.",
   tiers: ["instant", "responsive", "expressive"],
   mechanism:
-    "Switching filters glides the ink pill across tabs on Depth's expressive spring while the count rolls cleanly. Clicking any row scales its icon tile gently, rotates the chevron, and unfolds the detail tray underneath with animated bars or swatches. Newly logged events drop smoothly onto the rail. Under reduced motion every change lands immediately.",
+    "Switching filters glides the ink pill across tabs on the expressive spring while the count rolls cleanly. Clicking any row scales its icon tile gently, rotates the chevron, and unfolds the detail tray underneath with animated bars or swatches. Newly logged events drop smoothly onto the rail. Under reduced motion every change lands immediately.",
 };
 
 export const docs: PageDocs = {
@@ -49,7 +49,7 @@ const EVENTS: ActivityEvent[] = [
 
 <ActivityTimeline title="Release stream" events={EVENTS} filterable />`,
   use: [
-    "Product changelogs, ship logs, deploy streams, PR histories, and studio audit trails inside Depth apps.",
+    "Product changelogs, ship logs, deploy streams, PR histories, and studio audit trails inside product apps.",
     "When you want a calm, scannable list at rest where clicking any entry smoothly unfolds visual proof and receipts underneath.",
   ],
   skip: [

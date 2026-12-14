@@ -50,9 +50,22 @@ function ChangesDemo() {
   );
 }
 
+/* The wall's tile holds no accent fill (R6): the changes stream in already committed. */
+function ChangesTile() {
+  const task = useCrewTask(8);
+  const self = useSelfRun(() => {
+    if (!task.live) task.start();
+  }, { every: 3000, first: 1200 });
+  return (
+    <div ref={self.ref} className="grid w-full justify-items-center">
+      <CrewChanges files={task.files} committed onReview={() => {}} />
+    </div>
+  );
+}
+
 export default function CrewChangesPage() {
   return (
-    <Page meta={meta} docs={docs} tile={<ChangesDemo />}>
+    <Page meta={meta} docs={docs} tile={<ChangesTile />}>
       <Stage title="Saved by the crew" code="ChangesDemo" caption="Builder's files are violet and Tester's are pink. Code keeps its +12 −3. Commit is the one blue.">
         <ChangesDemo />
       </Stage>

@@ -83,7 +83,7 @@ export function CrewChanges({ files, committed = false, onReview, onCommit, clas
         <button type="button" onClick={onReview} disabled={!files.length} className={CREW_QUIET + " disabled:cursor-default disabled:text-fg-disabled"}>
           Review
         </button>
-        <button type="button" onClick={onCommit} disabled={!files.length || committed} className={CREW_PRIMARY + " disabled:cursor-default"}>
+        <button type="button" onClick={onCommit} disabled={!files.length || committed} className={(committed ? CREW_QUIET : CREW_PRIMARY) + " disabled:cursor-default"}>
           {committed ? "Committed" : "Commit"}
         </button>
       </div>

@@ -67,9 +67,15 @@ function ComposerDemo() {
   );
 }
 
+/* The wall's tile holds no accent fill (R6): an empty ask, so Send waits in grey. */
+function ComposerTile() {
+  const [ask, setAsk] = useState("");
+  return <CrewComposer value={ask} onValueChange={setAsk} chips={START} onSend={() => setAsk("")} />;
+}
+
 export default function CrewComposerPage() {
   return (
-    <Page meta={meta} docs={docs}>
+    <Page meta={meta} docs={docs} tile={<ComposerTile />}>
       <Stage title="Ask the crew" code="ComposerDemo" caption="The chips carry the color of the agent that will read them: violet for Builder, pink for Tester, sky for Scout. Send is the one blue.">
         <ComposerDemo />
       </Stage>

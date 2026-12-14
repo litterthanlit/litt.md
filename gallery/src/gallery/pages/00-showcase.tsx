@@ -138,18 +138,15 @@ export default function ShowcasePage() {
           <p className="text-small text-fg-muted">{activeWorld.note}</p>
         </div>
 
-        {selectedWorld === "flat" ? (
-          <WorldWall key="flat" material="flat" filter={flatFilter} heading="h3" />
-        ) : (
-          <div
-            {...lookAttributes({ accent: "world", material: selectedWorld }, dark)}
-            className={"rounded-surface bg-canvas p-4 font-sans text-fg outline-1 -outline-offset-1 outline-line sm:p-6" + resetRadii}
-          >
-            <MaterialProvider material={selectedWorld}>
-              <WorldWall key={selectedWorld} material={selectedWorld} heading="h3" />
-            </MaterialProvider>
-          </div>
-        )}
+        {/* Every world's wall carries its own material, Depth's too: the page around it is the gallery's (Quiet Flat). */}
+        <div
+          {...lookAttributes({ accent: "world", material: selectedWorld }, dark)}
+          className={"rounded-surface bg-canvas p-4 font-sans text-fg outline-1 -outline-offset-1 outline-line sm:p-6" + resetRadii}
+        >
+          <MaterialProvider material={selectedWorld}>
+            <WorldWall key={selectedWorld} material={selectedWorld} filter={selectedWorld === "flat" ? flatFilter : undefined} heading="h3" />
+          </MaterialProvider>
+        </div>
       </section>
     </article>
   );

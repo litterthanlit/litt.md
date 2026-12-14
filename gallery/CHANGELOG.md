@@ -6,6 +6,9 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2026-12-28 · Quiet Flat tracks
 
+- **changed** `crew-run`, `flat-crew-run`, `crew-status`, `flat-crew-status`: the step an agent is on is its hue as a 22% tint under ink words (`HUE_TINT`), not the solid hue under light words, so it holds 4.5:1 in both themes.
+- **changed** `quiet-matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`: under Quiet in dark, muted and subtle words are #d0d3d6, so they hold 4.5:1 on every painted ground.
+- **changed** `crew-changes`, `flat-crew-changes`: once committed, the Commit key turns to the quiet grey block that reads Committed, so a finished change no longer holds the view's one accent fill.
 - **changed** `tabs`, `segmented`, `calm-tabs`, `calm-segmented`: under Quiet Flat, an idle label is the ink at 74% instead of the muted grey, so it holds 4.5:1 on the grey track.
 - **changed** `matter`, `calm-matter`: under Quiet Flat, `--slot` is an 8% ink well instead of white paper, so a slider's track shows on a card as a field does. Other worlds are unchanged.
 
