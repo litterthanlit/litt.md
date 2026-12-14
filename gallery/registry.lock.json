@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.26",
+  "latest": "2026.12.27",
   "items": {
     "accordion": {
       "version": "2026.12.26",
@@ -139,8 +139,8 @@
       "hash": "e116146fe2462a90"
     },
     "calm-checkbox": {
-      "version": "2026.12.26",
-      "hash": "be3ff3f902446bf7"
+      "version": "2026.12.27",
+      "hash": "1a3031614de3c365"
     },
     "calm-code-input": {
       "version": "2026.12.26",
@@ -171,8 +171,8 @@
       "hash": "15be101e7ed00453"
     },
     "calm-input": {
-      "version": "2026.12.26",
-      "hash": "177d1a937161c0f2"
+      "version": "2026.12.27",
+      "hash": "cec79a3df3eb9bf7"
     },
     "calm-kbd": {
       "version": "2026.12.26",
@@ -203,12 +203,12 @@
       "hash": "b7da9a6a1d256342"
     },
     "calm-segmented": {
-      "version": "2026.12.26",
-      "hash": "219b94774fa37264"
+      "version": "2026.12.27",
+      "hash": "c6d4cba97bc3eafa"
     },
     "calm-select": {
-      "version": "2026.12.26",
-      "hash": "70ab1438731289e1"
+      "version": "2026.12.27",
+      "hash": "7634f212eb2a3e06"
     },
     "calm-slider": {
       "version": "2026.12.26",
@@ -227,12 +227,12 @@
       "hash": "8513c936303828f4"
     },
     "calm-switch": {
-      "version": "2026.12.26",
-      "hash": "0e4c519865505b62"
+      "version": "2026.12.27",
+      "hash": "3e69377e67eb0da9"
     },
     "calm-tabs": {
-      "version": "2026.12.26",
-      "hash": "78ee79f7ed6ca10e"
+      "version": "2026.12.27",
+      "hash": "0207d28c6725e84f"
     },
     "calm-tag": {
       "version": "2026.12.26",
@@ -279,8 +279,8 @@
       "hash": "0e813f8433fa8dbd"
     },
     "checkbox": {
-      "version": "2026.12.25",
-      "hash": "7ff0e7b6bba5bb4b"
+      "version": "2026.12.27",
+      "hash": "2133771b17629e83"
     },
     "checkpoint-rail": {
       "version": "2026.12.18.2",
@@ -1655,8 +1655,8 @@
       "hash": "15be101e7ed00453"
     },
     "input": {
-      "version": "2026.12.18.2",
-      "hash": "bc03b1a6617dac76"
+      "version": "2026.12.27",
+      "hash": "60feaf982cdcd387"
     },
     "insights": {
       "version": "2026.12.18.2",
@@ -3159,12 +3159,12 @@
       "hash": "46cc000bd2d811fb"
     },
     "segmented": {
-      "version": "2026.12.25",
-      "hash": "3e9e6cc21c75b6b0"
+      "version": "2026.12.27",
+      "hash": "434fa5e023807b9b"
     },
     "select": {
-      "version": "2026.12.18.2",
-      "hash": "8acd3d4687a2aeeb"
+      "version": "2026.12.27",
+      "hash": "868cf6858fe5919d"
     },
     "settings": {
       "version": "2026.12.18.2",
@@ -3239,8 +3239,8 @@
       "hash": "e7622666bc07ef6d"
     },
     "switch": {
-      "version": "2026.12.25",
-      "hash": "6f5c22cf04ea683a"
+      "version": "2026.12.27",
+      "hash": "e1b9b0f48a6e1945"
     },
     "table": {
       "version": "2026.12.18.2",
@@ -3251,8 +3251,8 @@
       "hash": "1128496c74b8352c"
     },
     "tabs": {
-      "version": "2026.12.18.2",
-      "hash": "cbe72772542ca1a9"
+      "version": "2026.12.27",
+      "hash": "b4f7b3e83375cabe"
     },
     "tag": {
       "version": "2026.12.26",

@@ -35,6 +35,7 @@
  */
 import { useId, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import type { Transition } from "motion/react";
+import { SegmentedCalmBody } from "@/worlds/calm/segmented";
 import { byWorld, useFun, useMaterial, useTransition } from "@/motion";
 import { SegmentedFlatBody } from "@/worlds/flat/segmented";
 import { SegmentedDeviceBody } from "@/worlds/device/segmented";
@@ -297,7 +298,7 @@ export function Segmented<T extends string>({
   const enter = fun ? fun.glide : responsive;
   const [inner, setInner] = useState<T | undefined>(defaultValue ?? options.find((o) => !o.disabled)?.value);
   const value = valueProp ?? inner;
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: SegmentedFlatBody, device: SegmentedDeviceBody, plain: SegmentedPlainBody, rack: SegmentedRackBody, heat: SegmentedHeatBody });
+  const Body = byWorld(useMaterial(), { press: PressBody, flat: SegmentedFlatBody, device: SegmentedDeviceBody, plain: SegmentedPlainBody, rack: SegmentedRackBody, heat: SegmentedHeatBody, calm: SegmentedCalmBody });
 
   return (
     <Body

@@ -4,6 +4,18 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-27 · Quiet Flat form bodies
+
+Quiet Flat now draws its own form controls instead of borrowing Flat's: a grey well for a field that turns to paper under a 2px blue ring, an ink switch and checkbox, and a grey track with a white paper key for segmented controls and tabs. Blue stays focus and links alone.
+
+- **changed** `calm-input`: a 40px grey well at a 14px corner held by a 0.5px ring, no border; on focus it turns to paper with a 2px blue ring. The label is the title weight, the help text is muted, and an error is red words. Covers the text field, the textarea and the labelled field.
+- **changed** `calm-select`: the same well for the trigger with a filled grey chevron; the list is an 18px paper popover on the 0.5px ring and top glow, 42px rows at a 12px corner, the picked row in ink with an ink check.
+- **changed** `calm-switch`: an ink-filled track when on and a soft grey one when off, a 20px white thumb with a hairline ring, 160ms on cubic-bezier(.23,1,.32,1).
+- **changed** `calm-checkbox`: a 7px-cornered box that is the grey well with an 18% ink ring when off and the ink with a white check when on (a white dash when mixed); the radio is the same, round, with a white dot.
+- **changed** `calm-segmented`: a grey well track and one white paper key with the 0.5px ring and lit top highlight behind the chosen segment.
+- **changed** `calm-tabs`: the same well and paper key for segmented tabs; underline tabs are muted words on a hairline with a 1.5px ink rule. No blue.
+- **changed** `input`, `select`, `switch`, `checkbox`, `segmented`, `tabs`: the contract picks Quiet Flat's body by `byWorld`; props, accessibility and keyboard behaviour are unchanged.
+
 ## 2026-12-26 · Quiet Flat, the default
 
 Quiet Flat is the eighth world and the one the gallery opens in: ink and white paper on a pale ground, a 0.5px ring of shadow and a glow along the top edge where Depth has borders, an ink key and a white key lit from above, blue only for focus and links. Put `data-material="calm"` on `<html>` to draw it. Its world id is `calm`.

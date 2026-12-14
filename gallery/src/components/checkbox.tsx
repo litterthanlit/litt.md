@@ -51,6 +51,7 @@ import {
   type Ref,
 } from "react";
 import { animate } from "motion/react";
+import { ChoiceCalmBody } from "@/worlds/calm/checkbox";
 import { byWorld, useFun, useMaterial } from "@/motion";
 import { CheckIcon } from "@/components/icons";
 import { ChoiceDeviceBody } from "@/worlds/device/checkbox";
@@ -239,7 +240,7 @@ function Choice({
     });
   };
 
-  const Body = byWorld(material, { press: PressBody, flat: ChoiceFlatBody, device: ChoiceDeviceBody, plain: ChoicePlainBody, rack: ChoiceRackBody, heat: ChoiceHeatBody });
+  const Body = byWorld(material, { press: PressBody, flat: ChoiceFlatBody, device: ChoiceDeviceBody, plain: ChoicePlainBody, rack: ChoiceRackBody, heat: ChoiceHeatBody, calm: ChoiceCalmBody });
   const device = material === "device";
   const inputProps: ComponentProps<"input"> = {
     ref: setRef,

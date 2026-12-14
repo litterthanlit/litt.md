@@ -61,6 +61,7 @@ import {
 } from "react";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { byWorld, useFun, useMaterial } from "@/motion";
+import { SwitchCalmBody } from "@/worlds/calm/switch";
 import { SwitchDeviceBody } from "@/worlds/device/switch";
 import { SwitchRackBody } from "@/worlds/rack/switch";
 import { SwitchFlatBody } from "@/worlds/flat/switch";
@@ -219,7 +220,7 @@ export function Switch({
   const id = idProp ?? auto;
   const descriptionId = description ? `${id}-description` : undefined;
   const end = align === "end";
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: SwitchFlatBody, device: SwitchDeviceBody, plain: SwitchPlainBody, rack: SwitchRackBody, heat: SwitchHeatBody });
+  const Body = byWorld(useMaterial(), { press: PressBody, flat: SwitchFlatBody, device: SwitchDeviceBody, plain: SwitchPlainBody, rack: SwitchRackBody, heat: SwitchHeatBody, calm: SwitchCalmBody });
 
   /* The switch keeps its own state when you do not control it, because a drag sets it to a side, not a flip. */
   const [inner, setInner] = useState(defaultChecked ?? false);
