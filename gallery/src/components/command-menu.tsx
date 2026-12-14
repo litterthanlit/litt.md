@@ -51,13 +51,14 @@ import {
 } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "motion/react";
-import { useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
-import { GROW, useGrowFrom, useOverlayMotion } from "@/motion/deal";
+import { byWorld, useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
+import { CALM_GROW, GROW, useCalmMotion, useGrowFrom, useOverlayMotion } from "@/motion/deal";
 import { useSound } from "@/motion/sound";
 import { Button } from "./button";
 import { SearchIcon } from "./icons";
 import { Kbd } from "./kbd";
 import { GLIDE_ROW, useGlide, type GlideSource } from "./glide";
+import { CALM_SHELL, CALM_SCRIM, CommandPanelCalmBody } from "@/worlds/calm/command-menu";
 
 /** One row. The search matches its label. */
 export type CommandItem = {
@@ -81,15 +82,15 @@ export type CommandGroup = {
   items: CommandItem[];
 };
 
-type Section = { id: string; heading: string; rows: (CommandItem & { index: number })[] };
+export type CommandSection = { id: string; heading: string; rows: (CommandItem & { index: number })[] };
 
 /** Keeps the original order. Matches the label, ignoring case. */
 function filter(groups: CommandGroup[], query: string) {
   const q = query.trim().toLowerCase();
   const flat: CommandItem[] = [];
-  const sections: Section[] = [];
+  const sections: CommandSection[] = [];
   for (const g of groups) {
-    const rows: Section["rows"] = [];
+    const rows: CommandSection["rows"] = [];
     for (const item of g.items) {
       if (q && !item.label.toLowerCase().includes(q)) continue;
       rows.push({ ...item, index: flat.length });
@@ -140,7 +141,6 @@ const DEVICE_CAP_KEY =
 
 /** Input, list and footer. The caller supplies the surface around it; CommandMenu wraps it in a dialog. */
 export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSource = "keyboard", autoFocus, onCancel, status }: CommandPanelProps) {
-  const { coarse } = useDevice();
   const material = useMaterial();
   const isDevice = material === "device";
   const { play } = useSound();
@@ -215,6 +215,74 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
   const optionId = (item: CommandItem) => `${uid}-opt-${item.id}`;
   const countLabel = `${flat.length} ${flat.length === 1 ? "item" : "items"}`;
 
+  const PanelBody = byWorld(material, { press: CommandPanelDefaultBody, calm: CommandPanelCalmBody });
+  return (
+    <PanelBody
+      uid={uid}
+      listId={listId}
+      query={query}
+      onQueryChange={onQueryChange}
+      onCancel={onCancel}
+      status={status}
+      sections={sections}
+      flat={flat}
+      current={current}
+      active={active}
+      glide={glide}
+      optionId={optionId}
+      countLabel={countLabel}
+      play={play}
+      move={move}
+      runActive={runActive}
+      onKeyDown={onKeyDown}
+      onPick={() => setSource("keyboard")}
+      autoFocus={autoFocus}
+      onSelect={onSelect}
+    />
+  );
+}
+
+/** What a body draws the panel from: the search, the list of rows and the hints. The contract keeps the state, the keys and the highlight. */
+export type CommandPanelBodyProps = {
+  uid: string;
+  listId: string;
+  query: string;
+  onQueryChange: (query: string) => void;
+  onCancel?: () => void;
+  status?: { text: string; detail?: string } | null;
+  /** The matching rows in groups, each with its index in `flat`. */
+  sections: CommandSection[];
+  /** The matching rows in order. */
+  flat: CommandItem[];
+  /** The index of the highlighted row (-1 when none). */
+  current: number;
+  active: CommandItem | undefined;
+  /** The one gliding highlight: put glide.ref and glide.props on the list, glide.highlight first in it, and GLIDE_ROW on every row. */
+  glide: ReturnType<typeof useGlide>;
+  optionId: (item: CommandItem) => string;
+  countLabel: string;
+  /** Device's voice. */
+  play: ReturnType<typeof useSound>["play"];
+  /** Moves the highlight (wraps, skips disabled rows). */
+  move: (dir: 1 | -1) => void;
+  /** Runs the highlighted row. */
+  runActive: () => void;
+  /** Arrows, Enter and Esc in the field. */
+  onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => void;
+  /** Typing takes the highlight from the pointer back to the keyboard. */
+  onPick: () => void;
+  /** Focus the search field on mount (CommandPanel's prop). */
+  autoFocus?: boolean;
+  onSelect: (item: CommandItem) => void;
+};
+
+/** The search, the rows and the hints of every world but Quiet Flat. */
+function CommandPanelDefaultBody({
+  uid, listId, query, onQueryChange, onCancel, status, sections, flat, current, active, glide, optionId, countLabel, play, move, runActive, onKeyDown, onPick, autoFocus, onSelect,
+}: CommandPanelBodyProps) {
+  const { coarse } = useDevice();
+  const material = useMaterial();
+  const isDevice = material === "device";
   return (
     <>
       <div data-depth-part="command-menu" className={isDevice ? "px-2 pt-2 pb-1.5" : ""}>
@@ -225,7 +293,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
               ? "flex h-11 shrink-0 items-center gap-2.5 rounded-control bg-surface-1 px-3 shadow-[inset_0_0_0_1px_var(--line)] focus-within:shadow-[inset_0_0_0_1px_var(--line-strong)]"
               : "flex h-13 shrink-0 items-center gap-3 border-b border-[var(--glass-border)] " +
                 (coarse && onCancel ? "pl-4 pr-1" : "px-4") +
-                " in-[[data-material=flat]]:m-1 in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat]]:border-transparent in-[[data-material=flat]]:bg-surface-3" +
+                " in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:m-1 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-transparent in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3" +
                 " in-[[data-material=plain]]:border-transparent in-[[data-material=plain]]:bg-[linear-gradient(var(--line-control),var(--line-control))] in-[[data-material=plain]]:bg-[length:100%_1px] in-[[data-material=plain]]:bg-bottom in-[[data-material=plain]]:bg-no-repeat"
           }
         >
@@ -245,7 +313,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
             placeholder={coarse && onCancel ? "Search pages and actions" : "Search pages, projects and actions"}
             onChange={(e) => {
               onQueryChange(e.target.value);
-              setSource("keyboard");
+              onPick();
             }}
             onKeyDown={onKeyDown}
             className={
@@ -284,7 +352,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
             "relative max-h-[var(--cmd-list-max,min(55dvh,22rem))] min-h-0 overflow-y-auto overscroll-contain p-1.5 " +
             (isDevice
               ? "[&>[data-ring]]:rounded-surface [&>[data-ring]]:in-[[data-material=device]]:rounded-key [&>[data-ring]]:bg-select [&>[data-ring]]:shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:[&>[data-ring]]:bg-[Highlight]"
-              : "in-[[data-material=flat]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
+              : "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
                 "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight]")
           }
         >
@@ -319,7 +387,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
                     "group/opt relative flex h-control-md scroll-mt-8 scroll-mb-1 cursor-pointer items-center gap-3 px-3 text-small transition-colors duration-(--dur-instant) ease-matter aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText] " +
                     (isDevice
                       ? "rounded-surface in-[[data-material=device]]:rounded-key text-fg data-[active]:text-select-ink"
-                      : "rounded-control font-field in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg")
+                      : "rounded-control font-field in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg")
                   }
                 >
                   {r.icon !== undefined && (
@@ -429,7 +497,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
       )}
 
       {!coarse && !isDevice && (
-        <div data-depth-part="command-menu" data-depth-hints="" className="@container shrink-0 border-t border-[var(--glass-border)] in-[[data-material=flat]]:border-transparent in-[[data-material=plain]]:border-[var(--line)]">
+        <div data-depth-part="command-menu" data-depth-hints="" className="@container shrink-0 border-t border-[var(--glass-border)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-transparent in-[[data-material=plain]]:border-[var(--line)]">
           <div className="flex h-10 items-center gap-4 px-4 text-caption text-fg-subtle">
             <span className="flex @max-sm:hidden">
               <Hint keys="↑↓">to move</Hint>
@@ -447,8 +515,8 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
 
 /** Flat: the glass becomes a solid surface-1 card with the modal shadow and no hairline. */
 const FLAT_PANEL =
-  "in-[[data-material=flat]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat]]:[--glass-blur:0px] ";
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-blur:0px] ";
 
 /* ---------------------------------------------------------------- dialog */
 
@@ -488,17 +556,23 @@ function Body({
   onClose: () => void;
   openedBy: "keyboard" | "pointer";
 }) {
-  const enter = useTransition("responsive");
-  const exit = useExit("responsive");
-  const travel = useTravel();
   const material = useMaterial();
+  const quiet = material === "calm";
+  const scrimClass = byWorld(material, { press: "fixed inset-0 z-50 bg-[color-mix(in_oklab,var(--canvas)_55%,transparent)]", calm: CALM_SCRIM });
+  const shellClass = byWorld(material, { press: "", calm: CALM_SHELL });
+  const calm = useCalmMotion();
+  const springIn = useTransition("responsive");
+  const springOut = useExit("responsive");
+  const enter = quiet ? calm.menuIn : springIn;
+  const exit = quiet ? calm.menuOut : springOut;
+  const travel = useTravel();
   const { compact } = useDevice();
   const visible = useVisibleScreen(compact);
   const [query, setQuery] = useState("");
   /* There is no Dialog.Trigger (the page owns the button and the shortcut), so give focus back ourselves. */
   const [opener] = useState(() => document.activeElement as HTMLElement | null);
   /* Opened by a press (the search button) under Flat, it grows out of it; under Press it rises. */
-  const grow = useGrowFrom<HTMLDivElement>(true, !compact);
+  const grow = useGrowFrom<HTMLDivElement>(true, !compact, quiet ? CALM_GROW : undefined);
   /* Under Device the panel switches on and off where it stands (@/motion/deal, the motion languages). */
   const om = useOverlayMotion();
   const overlayRoot = useOverlayRoot();
@@ -510,7 +584,7 @@ function Body({
     <Dialog.Portal container={overlayRoot} forceMount>
       <Dialog.Overlay asChild>
         <motion.div
-          className="fixed inset-0 z-50 bg-[color-mix(in_oklab,var(--canvas)_55%,transparent)]"
+          className={scrimClass}
           initial={instant ? false : { opacity: 0 }}
           animate={{ opacity: 1, transition: enter }}
           exit={instant ? undefined : { opacity: 0, transition: exit }}
@@ -549,16 +623,18 @@ function Body({
             data-depth-part="command-menu"
             data-part={material === "device" ? "screen" : undefined}
             className={
-              material === "device"
+              quiet
+                ? shellClass + (compact ? " flex max-h-full flex-col [--cmd-list-max:none]" : "")
+                : material === "device"
                 ? "pointer-events-auto flex w-full max-w-140 origin-top flex-col overflow-hidden rounded-surface border border-line bg-cut text-fg shadow-modal outline-none forced-colors:border " +
                   (compact ? "max-h-full [--cmd-list-max:none]" : "")
                 : "matter-glass pointer-events-auto w-full max-w-140 origin-top rounded-surface outline-none [--glass-shadow:var(--shadow-modal)] " +
                   FLAT_PANEL +
                   (compact ? " flex max-h-full flex-col [--cmd-list-max:none]" : "")
             }
-            initial={instant ? false : om.switches ? { opacity: 0 } : grow.grows ? { opacity: 0, scale: GROW } : { opacity: 0, y: -travel / 2, scale: 0.98 }}
+            initial={instant ? false : om.switches ? { opacity: 0 } : grow.grows ? { opacity: 0, scale: quiet ? CALM_GROW : GROW } : { opacity: 0, y: quiet ? 0 : -travel / 2, scale: quiet ? CALM_GROW : 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1, transition: om.switches ? om.switchIn : enter }}
-            exit={instant ? undefined : om.switches ? { opacity: 0, transition: om.switchOut } : { opacity: 0, scale: grow.grows ? GROW : 0.98, transition: exit }}
+            exit={instant ? undefined : om.switches ? { opacity: 0, transition: om.switchOut } : { opacity: 0, scale: quiet ? CALM_GROW : grow.grows ? GROW : 0.98, transition: exit }}
           >
             <Dialog.Title className="sr-only">Command menu</Dialog.Title>
             <CommandPanel

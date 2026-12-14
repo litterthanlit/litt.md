@@ -328,6 +328,9 @@ const declaredByTokens = new Set();
   for (const d of theme.nodes) if (d.k === "decl") for (const m of d.value.matchAll(/var\(\s*(--[\w-]+)/g)) tokenVars.add(m[1]);
 })();
 for (const v of [...tokenVars]) if (v.startsWith("--matter-")) tokenVars.delete(v);
+/** The shadcn variables Quiet Flat's block falls back from (var(--background, <calm value>)): a host's own, so never renamed to --matter-*. */
+const SHADCN_BRIDGE = ["--background", "--foreground", "--card", "--muted-foreground", "--border", "--primary", "--primary-foreground", "--ring", "--radius"];
+for (const v of SHADCN_BRIDGE) tokenVars.delete(v);
 const tokenVarList = [...tokenVars].sort((a, b) => b.length - a.length);
 const tokenVarRe = new RegExp(`(?<![\\w-])(${tokenVarList.map(esc).join("|")})(?![\\w-])`, "g");
 
@@ -589,7 +592,7 @@ const stems = Object.keys(docs).sort();
 const blockNames = fs.existsSync(blocksDir) ? fs.readdirSync(blocksDir).filter((f) => f.endsWith(".tsx")).map((f) => f.slice(0, -4)).sort() : [];
 
 /** The worlds that can have a body of their own (Press's lives in the contract), and a body's path under src/. */
-const BODY_WORLDS = ["flat", "device", "plain", "rack", "heat"];
+const BODY_WORLDS = ["flat", "device", "plain", "rack", "heat", "quiet", "calm"];
 const BODY_FILE = new RegExp(`^worlds\\/(${BODY_WORLDS.join("|")})\\/([\\w-]+)\\.tsx$`);
 const worldsDir = path.join(srcDir, "worlds");
 
@@ -851,6 +854,21 @@ const COPY = {
     description: "A way for readers to cheer a post, up to five times each: a pill whose heart fills in ink and a +N that rises. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass count and subject; one more at the cap clears the reader's kudos. Under reduced motion nothing springs or floats and the count updates at once.",
   },
+  "fling-ruler": {
+    title: "Fling ruler",
+    description: "A ruler of ticks and numbers under a fixed needle that you drag and fling: it coasts, slows and lands on a whole unit, and gives like a rubber band past either end. The number it reads stands above it as one large light figure. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass label, unit, min, max and a value or defaultValue; onChange fires as the needle crosses units and onCommit once at rest. Arrow keys move one unit. Under reduced motion there is no coast and the ruler lands on the unit at once.",
+  },
+  "scrub-wave": {
+    title: "Scrub wave",
+    description: "A waveform drawn from a seed that you drag or tap to scrub, the played part in ink and the rest in grey, with a play button that runs a tiny built-in tone sequence and the time as one figure. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass label, seed and length; scrubbing while playing seeks. Nothing sounds before a press on Play, and sound={false} keeps it silent. Under reduced motion playback and scrubbing continue.",
+  },
+  "card-toss": {
+    title: "Card toss",
+    description: "A stack of photo cards drawn inline that you throw off the top with a flick: the card tilts with the drag, the next one rises, a short pull springs back, Undo brings the last one back and Shuffle again deals them anew. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass cards (id, title, tone) or use the five defaults; arrow keys throw and Escape undoes. Under reduced motion cards land at once.",
+  },
   "reaction-bar": {
     title: "Reaction bar",
     description: "Quick reactions to a post, each a pill with a symbol and its count, outlined until a reader chooses it and tinted once they have. A Flat part.",
@@ -959,6 +977,41 @@ const COPY = {
     title: "Toast stack",
     description: "Stacked Flat paper notices that tuck behind the newest card and fan out smoothly on hover, focus, or tap. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Hover or tap Fan out to spread notices apart, dismiss individual items, or add fresh notices to the deck.",
+  },
+  "crew-status": {
+    title: "Crew status",
+    description: "A crew agent's state in words, with a wave of three squares in its own hue while it works. Holds the crew's hues (sky, violet, bubblegum, amber), the rolling figure and the avatar. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Give a crew's agents the hues in CREW_ORDER and keep each agent's hue across every crew part.",
+  },
+  "crew-run": {
+    title: "Crew run",
+    description: "One agent's run in its hue on a Flat paper: the time as the figure, the phases with the current one in the agent's hue, and each step as it lands. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass state, elapsed, phase and steps, and handle onStop and onRun. Escape stops a working run.",
+  },
+  "crew-approval": {
+    title: "Crew approval",
+    description: "An agent asking before it runs a command: the command, who asked in its hue, the risk in warning's words, and Deny, Always allow and Allow once in the pop. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass answer and handle onAnswer (null is Undo). Escape denies.",
+  },
+  "crew-swarm": {
+    title: "Crew swarm",
+    description: "A crew of agents on one task: a row and a bar per agent in its own hue, its status with the working wave, and the tasks done as the figure. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass each member's state, line and progress, and done of total.",
+  },
+  "crew-context": {
+    title: "Crew context",
+    description: "A crew's context window: the share used as the figure, a stack of sources in the hue of the agent that brought each, and a legend with tokens. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass sources with tokens and the window's limit.",
+  },
+  "crew-changes": {
+    title: "Crew changes",
+    description: "The files a crew changed, each marked in the hue of the agent that saved it, with +/− counts and Review and Commit. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass files in the order saved, and handle onReview and onCommit.",
+  },
+  "crew-composer": {
+    title: "Crew composer",
+    description: "Asking a crew for something: the ask, context chips in each agent's hue, the mode and a round Send in the pop. A Flat part.",
+    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass value and onValueChange, and handle onSend. Enter sends.",
   },
   "agent-status": {
     title: "Agent status",
@@ -2131,7 +2184,7 @@ function oneWorld(file, text, world) {
       else refuse(p, `"${p.getText(sf).slice(0, 40)}" is not a world's entry`);
     }
     if (!entries.has("press")) refuse(map, "the map has no press entry to fall back on");
-    edits.push([map.getStart(sf), map.getEnd(), `{ press: ${entries.get(world) ?? entries.get("press")} }`]);
+    edits.push([map.getStart(sf), map.getEnd(), `{ press: ${entries.get(world) ?? (world === "quiet" || world === "calm" ? entries.get("flat") : null) ?? entries.get("press")} }`]);
   }
   if (!edits.length) return text;
   return dropUnused(file, text, applyEdits(text, edits));
@@ -2265,7 +2318,7 @@ function buildWorlds(worlds, { targets, transformed, itemFiles }) {
       }
       for (const f of files) {
         const body = BODY_FILE.exec(norm(path.relative(srcDir, f)));
-        if (body && body[1] !== w.id) fail(`${w.id}-${stem}: ships ${rel(f)}, ${body[1]}'s body`);
+        if (body && body[1] !== w.id && !((w.id === "quiet" || w.id === "calm") && body[1] === "flat")) fail(`${w.id}-${stem}: ships ${rel(f)}, ${body[1]}'s body`);
       }
       const item = fileItem({
         name: `${w.id}-${stem}`,
@@ -2421,7 +2474,7 @@ async function loadShadcnSchema() {
 
 /* ===================================================================== the verifier */
 
-const ALLOWED_FOREIGN_VARS = [/^--radix-/, /^--tw-/];
+const ALLOWED_FOREIGN_VARS = [/^--radix-/, /^--tw-/, new RegExp(`^(?:${SHADCN_BRIDGE.join("|")})$`)];
 /* Read by matter and set by the caller, never declared: a dialog's glass shadow, and the face a project chooses, which every
    world's --matter-font-sans reads first (tokens.css, proposals/worlds.md decision 14). */
 const CALLER_VARS = new Set(["--matter-glass-shadow", "--matter-font-choice"]);

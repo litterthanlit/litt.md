@@ -19,9 +19,9 @@ import {
   SECTION_ORDER,
   type CatalogSection,
 } from "./catalog";
-import { materialOf, type Material } from "./look";
+import type { Material } from "./look";
 import { NavPreview } from "./nav-preview";
-import { inWorld, pages, prefetchPage, type PageEntry } from "./registry";
+import { inWorld, pages, prefetchPage } from "./registry";
 import { routeHref } from "./route";
 import "./library-sidebar.css";
 
@@ -101,12 +101,9 @@ export function useSavedItems(): {
   return { saved, toggle, isSaved };
 }
 
-const SECTION_ROUTES: Record<CatalogSection, string> = {
-  components: "flat/components",
-  blocks: "blocks",
-  screens: "screens",
-  instruments: "instruments",
-};
+function sectionRoute(section: CatalogSection, material: Material): string {
+  return section === "components" ? `${material}/components` : section;
+}
 
 const normalize = (value: string) => value.toLowerCase().replace(/[-_]/g, " ");
 
@@ -121,7 +118,7 @@ const PILL_IDLE =
   "in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:hover:underline";
 
 const PILL_ACTIVE =
-  "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat]]:bg-surface-3 in-[[data-material=flat]]:shadow-none " +
+  "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none " +
   "in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:underline in-[[data-material=plain]]:shadow-none forced-colors:border";
 
 const SECTION_TOGGLE =
@@ -147,16 +144,12 @@ const LINK_IDLE =
   "in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:hover:underline";
 
 const LINK_ACTIVE =
-  "bg-block font-title text-fg shadow-(--block-lift) in-[[data-material=flat]]:bg-surface-2 in-[[data-material=flat]]:shadow-none " +
+  "bg-block font-title text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-2 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none " +
   "in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:underline in-[[data-material=plain]]:shadow-none forced-colors:border";
 
 const FLAT_SHEET =
-  "in-[[data-material=flat]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat]]:[--glass-blur:0px]";
-
-function targetWorldOf(page: PageEntry, material: Material): Material {
-  return inWorld(page, material) ? material : (page.worlds?.[0] ?? "flat");
-}
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-blur:0px]";
 
 function SidebarContent({
   currentId,
@@ -188,16 +181,18 @@ function SidebarContent({
   const terms = useMemo(() => normalize(query).trim().split(/\s+/).filter(Boolean), [query]);
 
   const matchingPages = useMemo(() => {
-    if (!terms.length) return pages;
     return pages.filter((page) => {
       if (!page.group || page.group === "Worlds" || page.world || page.wall) return false;
+      if (!inWorld(page, material)) return false;
+      if (!terms.length) return true;
       const meta = itemMeta(page);
       const haystack = normalize([page.title, page.id, meta.category, SECTION_LABELS[meta.section]].join(" "));
       return terms.every((t) => haystack.includes(t));
     });
-  }, [terms]);
+  }, [material, terms]);
 
   const matchingStudies = useMemo(() => {
+    if (material !== "flat") return [];
     return DEPTH_STUDIES.filter((study) => {
       const studyKey = `depth-${study.id}`;
       if (savedOnly && !saved.has(studyKey)) return false;
@@ -207,7 +202,7 @@ function SidebarContent({
       );
       return terms.every((t) => haystack.includes(t));
     });
-  }, [terms, savedOnly, saved]);
+  }, [material, terms, savedOnly, saved]);
 
   const sections = useMemo(() => {
     return SECTION_ORDER.map((section) => {
@@ -249,7 +244,7 @@ function SidebarContent({
             "library-sidebar-input w-full rounded-control bg-surface-1 px-8 text-small text-fg " +
             "outline-1 -outline-offset-1 outline-line-control placeholder:text-fg-subtle " +
             "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-focus " +
-            "in-[[data-material=flat]]:bg-surface-2 in-[[data-material=flat]]:outline-0 " +
+            "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-2 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:outline-0 " +
             "in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:outline-0 " +
             "in-[[data-material=plain]]:border-b in-[[data-material=plain]]:border-line-control " +
             (touch ? "h-control-md" : "h-control-sm")
@@ -291,7 +286,7 @@ function SidebarContent({
 
       {/* Current item bookmark action */}
       {currentId && (
-        <div className="flex items-center justify-between gap-2 border-t border-line pt-2 in-[[data-material=flat]]:border-t-0">
+        <div className="flex items-center justify-between gap-2 border-t border-line pt-2 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0">
           <span className="text-caption font-normal text-fg-muted">Bookmark this page</span>
           <button
             type="button"
@@ -307,7 +302,7 @@ function SidebarContent({
 
       {/* 4 library sections */}
       {totalShown === 0 ? (
-        <div className="grid gap-2 border-t border-line py-4 in-[[data-material=flat]]:border-t-0">
+        <div className="grid gap-2 border-t border-line py-4 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0">
           <p className="text-small text-fg-muted">
             {savedOnly ? "No saved items match this filter." : "No library items match your filter."}
           </p>
@@ -320,13 +315,13 @@ function SidebarContent({
       ) : (
         <div className="grid gap-1">
           {sections.map(({ section, label, groups, total }) => {
-            if (isFiltered && total === 0) return null;
+            if (total === 0) return null;
             const expanded = isFiltered || !collapsed[section];
             const panelId = `lib-section-${touch ? "m-" : ""}${section}`;
             return (
               <div
                 key={section}
-                className="grid border-t border-line py-3 first:border-t-0 first:pt-1 in-[[data-material=flat]]:border-t-0"
+                className="grid border-t border-line py-3 first:border-t-0 first:pt-1 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0"
               >
                 <div className="flex items-center gap-0.5">
                   <button
@@ -347,7 +342,7 @@ function SidebarContent({
                     />
                   </button>
                   <a
-                    href={routeHref(SECTION_ROUTES[section])}
+                    href={routeHref(sectionRoute(section, material))}
                     onClick={onPick}
                     className={SECTION_LINK}
                   >
@@ -379,7 +374,6 @@ function SidebarContent({
                           {matchingStudies.map((study) => {
                             const studyKey = `depth-${study.id}`;
                             const active = currentId === studyKey;
-                            const externalWorld = material !== "flat" ? materialOf("flat").name : null;
                             return (
                               <li key={studyKey}>
                                 <a
@@ -393,14 +387,6 @@ function SidebarContent({
                                   }
                                 >
                                   <span className="min-w-0 truncate">{study.title}</span>
-                                  {externalWorld && (
-                                    <span
-                                      data-world-source=""
-                                      className="library-sidebar-world shrink-0 text-caption font-normal text-fg-subtle"
-                                    >
-                                      {externalWorld}
-                                    </span>
-                                  )}
                                 </a>
                               </li>
                             );
@@ -423,12 +409,10 @@ function SidebarContent({
                           <ul className="grid gap-0.5">
                             {group.items.map((page) => {
                               const active = page.id === currentId;
-                              const targetWorld = targetWorldOf(page, material);
-                              const externalWorld = inWorld(page, material) ? null : materialOf(targetWorld).name;
                               return (
                                 <li key={page.id}>
                                   <a
-                                    href={routeHref(`${targetWorld}/${page.id}`)}
+                                    href={routeHref(`${material}/${page.id}`)}
                                     aria-current={active ? "page" : undefined}
                                     data-preview={touch ? undefined : page.id}
                                     onPointerEnter={() => prefetchPage(page)}
@@ -441,14 +425,6 @@ function SidebarContent({
                                     }
                                   >
                                     <span className="min-w-0 truncate">{page.title}</span>
-                                    {externalWorld && (
-                                      <span
-                                        data-world-source=""
-                                        className="library-sidebar-world shrink-0 text-caption font-normal text-fg-subtle"
-                                      >
-                                        {externalWorld}
-                                      </span>
-                                    )}
                                   </a>
                                 </li>
                               );

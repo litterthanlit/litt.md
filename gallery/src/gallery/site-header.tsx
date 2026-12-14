@@ -22,7 +22,7 @@ import { ThemeToggle, WorldSwitcher, type WorldHere } from "./world-switcher";
 type NavKey = "components" | "blocks" | "screens" | "showcase" | "docs";
 
 const PRIMARY_NAV: readonly { key: NavKey; label: string; route: string }[] = [
-  { key: "components", label: "Components", route: "flat/components" },
+  { key: "components", label: "Components", route: "calm/components" },
   { key: "blocks", label: "Blocks", route: "blocks" },
   { key: "screens", label: "Screens", route: "screens" },
   { key: "showcase", label: "Showcase", route: "showcase" },
@@ -43,7 +43,7 @@ const NAV_LINK_IDLE =
   "in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:hover:underline in-[[data-material=plain]]:hover:underline-offset-4";
 
 const NAV_LINK_ACTIVE =
-  "bg-surface-2 text-fg in-[[data-material=flat]]:bg-surface-3 " +
+  "bg-surface-2 text-fg in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 " +
   "in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:underline in-[[data-material=plain]]:underline-offset-4 forced-colors:border";
 
 const MOBILE_LINK_BASE =
@@ -56,7 +56,7 @@ const MOBILE_LINK_IDLE =
   "in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:hover:underline";
 
 const MOBILE_LINK_ACTIVE =
-  "bg-surface-2 text-fg in-[[data-material=flat]]:bg-surface-3 " +
+  "bg-surface-2 text-fg in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 " +
   "in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:underline forced-colors:border";
 
 const SHEET_FOOT_LINK =
@@ -65,8 +65,8 @@ const SHEET_FOOT_LINK =
   "hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
 
 const FLAT_SHEET =
-  "in-[[data-material=flat]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat]]:[--glass-blur:0px]";
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-blur:0px]";
 
 function resolveActiveKey(activeRoute?: string, here?: WorldHere): NavKey | null {
   const clean = (activeRoute ?? "").replace(/^#/, "").replace(/^\/+/, "").replace(/\/+$/, "");
@@ -74,7 +74,7 @@ function resolveActiveKey(activeRoute?: string, here?: WorldHere): NavKey | null
   if (clean === "screens") return "screens";
   if (clean === "showcase") return "showcase";
   if (clean === "ai" || clean === "docs" || clean === "changelog") return "docs";
-  if (clean === "components" || clean === "flat/components" || here === "components") return "components";
+  if (clean === "components" || clean.endsWith("/components") || here === "components") return "components";
 
   if (here === "page" || clean.includes("/")) {
     const segs = clean.split("/");
@@ -113,6 +113,8 @@ export function SiteHeader({
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const activeKey = resolveActiveKey(activeRoute, here);
   const sheetContext = ownLabel ?? pageTitle;
+  const navRoute = (item: (typeof PRIMARY_NAV)[number]) =>
+    item.key === "components" ? `${material ?? "calm"}/components` : item.route;
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -126,7 +128,7 @@ export function SiteHeader({
             return (
               <a
                 key={item.key}
-                href={routeHref(item.route)}
+                href={routeHref(navRoute(item))}
                 aria-current={active ? "page" : undefined}
                 className={NAV_LINK_BASE + (active ? NAV_LINK_ACTIVE : NAV_LINK_IDLE)}
               >
@@ -139,7 +141,7 @@ export function SiteHeader({
 
       <div className="flex flex-wrap items-center gap-1">
         <WorldSwitcher
-          current={material ?? "flat"}
+          current={material ?? "calm"}
           label={material ? materialOf(material).name : "Worlds"}
           here={here}
           activeHere={here === "home"}
@@ -179,7 +181,7 @@ export function SiteHeader({
                   return (
                     <a
                       key={item.key}
-                      href={routeHref(item.route)}
+                      href={routeHref(navRoute(item))}
                       aria-current={active ? "page" : undefined}
                       onClick={closeMenu}
                       className={MOBILE_LINK_BASE + (active ? MOBILE_LINK_ACTIVE : MOBILE_LINK_IDLE)}
@@ -192,7 +194,7 @@ export function SiteHeader({
               </nav>
               <div
                 style={{ gridArea: "foot" }}
-                className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 pt-3 pb-(--sheet-foot) in-[[data-material=flat]]:border-t-0"
+                className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 pt-3 pb-(--sheet-foot) in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0"
               >
                 <div className="flex items-center gap-1">
                   <a href={routeHref("systems")} onClick={closeMenu} className={SHEET_FOOT_LINK}>

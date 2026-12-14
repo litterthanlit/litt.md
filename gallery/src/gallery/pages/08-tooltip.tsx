@@ -124,16 +124,16 @@ function PhoneDemo() {
 }
 
 const SIDES: { side: TooltipSide; label: string; content: string; cell: string }[] = [
-  { side: "top", label: "Top", content: "Published 4 minutes ago", cell: "col-start-2 row-start-1" },
+  { side: "top", label: "Top", content: "Published 4 minutes ago", cell: "col-span-3 row-start-1" },
   { side: "left", label: "Left", content: "3 pages in draft", cell: "col-start-1 row-start-2" },
   { side: "right", label: "Right", content: "Review requested", cell: "col-start-3 row-start-2" },
-  { side: "bottom", label: "Bottom", content: "Archived in March", cell: "col-start-2 row-start-3" },
+  { side: "bottom", label: "Bottom", content: "Archived in March", cell: "col-span-3 row-start-3" },
 ];
 
 function Sides({ pinned = false, onPinnedChange }: { pinned?: boolean; onPinnedChange?: (v: boolean) => void }) {
   // pinned is for the "Show all four" button on this page. Leave it off and each tooltip opens on hover.
   return (
-    <div className="grid grid-cols-[auto_auto_auto] justify-center gap-x-6 gap-y-6 sm:gap-x-12">
+    <div className="grid grid-cols-[auto_minmax(0,6rem)_auto] justify-center gap-x-6 gap-y-6 sm:gap-x-12">
       {SIDES.map((s) => (
         <div key={s.side} className={s.cell + " grid place-items-center"}>
           <Tooltip
@@ -240,15 +240,15 @@ function TakePhoneDemo() {
 }
 
 const TAKE_SIDES: { side: TooltipSide; label: string; content: string; cell: string }[] = [
-  { side: "top", label: "Top", content: "Recorded 4 minutes ago", cell: "col-start-2 row-start-1" },
+  { side: "top", label: "Top", content: "Recorded 4 minutes ago", cell: "col-span-3 row-start-1" },
   { side: "left", label: "Left", content: "3 markers", cell: "col-start-1 row-start-2" },
   { side: "right", label: "Right", content: "Clipped at 00M 31S", cell: "col-start-3 row-start-2" },
-  { side: "bottom", label: "Bottom", content: "Archived in March", cell: "col-start-2 row-start-3" },
+  { side: "bottom", label: "Bottom", content: "Archived in March", cell: "col-span-3 row-start-3" },
 ];
 
 function TakeSides({ pinned = false, onPinnedChange }: { pinned?: boolean; onPinnedChange?: (v: boolean) => void }) {
   return (
-    <div className="grid grid-cols-[auto_auto_auto] justify-center gap-x-6 gap-y-6 sm:gap-x-12">
+    <div className="grid grid-cols-[auto_minmax(0,6rem)_auto] justify-center gap-x-6 gap-y-6 sm:gap-x-12">
       {TAKE_SIDES.map((s) => (
         <div key={s.side} className={s.cell + " grid place-items-center"}>
           <Tooltip

@@ -283,7 +283,7 @@ export function RunCard({
             role="group"
             aria-labelledby={titleId}
             className={
-              "matter-raised @container grid gap-4 p-4 in-[[data-material=flat]]:shadow-none in-[[data-material=flat]]:forced-colors:border " +
+              "matter-raised @container grid gap-4 p-4 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:forced-colors:border " +
               className
             }
           >

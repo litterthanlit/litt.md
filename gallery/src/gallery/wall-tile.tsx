@@ -14,6 +14,8 @@ import { StillMotion } from "@/motion";
 import { Button } from "@/components/button";
 import { ExpandIcon } from "@/components/icons";
 import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
+import { FavoriteButton } from "./discovery";
+import { flatLike } from "./look";
 import { useViewerOpen } from "./flat-viewer";
 import type { WallEntry } from "./registry";
 import { routeHref } from "./route";
@@ -109,7 +111,7 @@ function FitRoom({ zone, masonry, children }: { zone?: string; masonry: boolean;
   );
 }
 
-export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2", layout }: {
+export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2", layout, saveable }: {
   page: WallEntry;
   /** Where the tile's name goes: the page, in its world. */
   href: string;
@@ -120,6 +122,8 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   heading?: "h2" | "h3";
   /** "wall" is the home showcase. "catalog" keeps Depth previews aligned and quiet. */
   layout?: "default" | "wall" | "catalog";
+  /** A heart on the caption row saves the part to this browser's collection (discovery.tsx). Wall layouts only. */
+  saveable?: boolean;
 }) {
   const button = useRef<HTMLButtonElement>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -140,7 +144,8 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   const zone = onOpen ? "" : undefined;
   const world = useContext(WorldContext);
   const device = world === "device";
-  const flat = world === "flat";
+  /* Quiet draws its tiles the way Depth draws its showcase ones (it is Flat-like). */
+  const flat = flatLike(world);
   const catalog = flat && layout === "catalog";
   const showcase = flat && !catalog;
   const wallMode = layout === "wall" || flat;
@@ -256,20 +261,23 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           </a>
           {line && <span className="min-w-0 truncate text-small text-fg-muted">{line}</span>}
         </Heading>
-        {onOpen && (
-          <div data-tile-foot className="flex">
-            <Button
-              ref={button}
-              iconOnly
-              variant="ghost"
-              size="sm"
-              aria-haspopup="dialog"
-              aria-label={`Open ${page.title} large`}
-              onClick={() => ref.current && onOpen(ref.current, button.current)}
-              className="text-fg-muted hover:text-fg"
-            >
-              <ExpandIcon />
-            </Button>
+        {(onOpen || saveable) && (
+          <div data-tile-foot className="flex items-center">
+            {saveable && <FavoriteButton page={page} />}
+            {onOpen && (
+              <Button
+                ref={button}
+                iconOnly
+                variant="ghost"
+                size="sm"
+                aria-haspopup="dialog"
+                aria-label={`Open ${page.title} large`}
+                onClick={() => ref.current && onOpen(ref.current, button.current)}
+                className="text-fg-muted hover:text-fg"
+              >
+                <ExpandIcon />
+              </Button>
+            )}
           </div>
         )}
       </div>

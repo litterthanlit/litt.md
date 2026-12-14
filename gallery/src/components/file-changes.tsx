@@ -431,7 +431,7 @@ export function FileChanges({
     <div
       className={
         "@container min-w-0 " +
-        (summary ? "matter-paper in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:p-4 in-[[data-material=flat]]:forced-colors:border " : "") +
+        (summary ? "matter-paper in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-surface in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-1 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:p-4 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:forced-colors:border " : "") +
         className
       }
     >
@@ -500,7 +500,7 @@ export function FileChanges({
               <li key={key} className="min-w-0">
                 <div
                   className={
-                    "-mx-2 flex min-w-0 items-start gap-2 rounded-control px-2 in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] " + rowHeight + (opens ? " " + ROW_FILL : "")
+                    "-mx-2 flex min-w-0 items-start gap-2 rounded-control px-2 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-[calc(var(--radius-surface)-4px)] " + rowHeight + (opens ? " " + ROW_FILL : "")
                   }
                 >
                   {opens ? (

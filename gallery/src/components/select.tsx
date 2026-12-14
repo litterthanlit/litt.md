@@ -58,6 +58,7 @@ import {
 } from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { animate, motion, useMotionValue, type AnimationPlaybackControls, type HTMLMotionProps } from "motion/react";
+import { SelectCalmList, SelectCalmRow, SelectCalmTrigger } from "@/worlds/calm/select";
 import { byWorld, useExit, useMaterial, useOverlayRoot, useTransition, useTravel } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
 import { CheckIcon, ChevronsUpDownIcon } from "@/components/icons";
@@ -239,7 +240,7 @@ function PressRow({ item, option }: SelectRowBodyProps) {
 
 function Row({ option }: { option: SelectOption }) {
   const ctx = useContext(ListCtx);
-  const Body = byWorld(useMaterial(), { press: PressRow, flat: SelectFlatRow, device: SelectDeviceRow, plain: SelectPlainRow, rack: SelectRackRow, heat: SelectHeatRow });
+  const Body = byWorld(useMaterial(), { press: PressRow, flat: SelectFlatRow, device: SelectDeviceRow, plain: SelectPlainRow, rack: SelectRackRow, heat: SelectHeatRow, calm: SelectCalmRow });
   if (!ctx) return null;
   const { glide, quiet, touch } = ctx;
   return (
@@ -428,7 +429,7 @@ function Surface({ ref, options, open, leaving, flat, input, onExited, style, ..
   };
   const ctx: ListContext = { glide, quiet: quietRef, touch };
 
-  const List = byWorld(useMaterial(), { press: PressList, flat: SelectFlatList, device: SelectDeviceList, plain: SelectPlainList, rack: SelectRackList, heat: SelectHeatList });
+  const List = byWorld(useMaterial(), { press: PressList, flat: SelectFlatList, device: SelectDeviceList, plain: SelectPlainList, rack: SelectRackList, heat: SelectHeatList, calm: SelectCalmList });
   const root: SelectListBodyProps["root"] = {
     ...rest,
     ref: setNode,
@@ -531,7 +532,7 @@ export function Select({
   const done = useCallback(() => setLeaving(false), []);
 
   /* The step keys (Device): the neighbour among the options a hand can pick. Nothing picked, either key picks the first. */
-  const Trigger = byWorld(useMaterial(), { press: PressTrigger, flat: SelectFlatTrigger, device: SelectDeviceTrigger, plain: SelectPlainTrigger, rack: SelectRackTrigger, heat: SelectHeatTrigger });
+  const Trigger = byWorld(useMaterial(), { press: PressTrigger, flat: SelectFlatTrigger, device: SelectDeviceTrigger, plain: SelectPlainTrigger, rack: SelectRackTrigger, heat: SelectHeatTrigger, calm: SelectCalmTrigger });
   const pickable = options.filter((o) => !o.disabled);
   const at = pickable.findIndex((o) => o.value === value);
   const step = {

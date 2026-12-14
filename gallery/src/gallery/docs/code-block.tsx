@@ -28,9 +28,11 @@ export type CodeBlockProps = {
   lang?: "tsx" | "shell";
   tone?: "card" | "flush";
   className?: string;
+  /** False leaves the icon button out, for a block whose own copy button says Copied in words beside it (the flat viewer). */
+  copy?: boolean;
 };
 
-export function CodeBlock({ code, label, lang = "tsx", tone = "card", className = "" }: CodeBlockProps) {
+export function CodeBlock({ code, label, lang = "tsx", tone = "card", className = "", copy: copyable = true }: CodeBlockProps) {
   /* sugar-high escapes the source itself, so its HTML is safe to inject. */
   const html = useMemo(() => (lang === "tsx" ? highlight(code, { lang: "typescript" }) : null), [code, lang]);
   const [state, copy] = useCopy();
@@ -46,18 +48,22 @@ export function CodeBlock({ code, label, lang = "tsx", tone = "card", className 
           "docs-code overflow-auto rounded-surface font-mono text-small text-fg [tab-size:2] " +
           (flush
             ? /* The stage's own padding, so code and demo line up. */ "max-h-144 p-8 pt-12 focus-visible:-outline-offset-2 sm:p-12 sm:pr-16"
-            : "max-h-112 bg-surface-2 p-4 pt-12 shadow-[inset_0_0_0_1px_var(--line)] sm:p-6 sm:pr-16")
+            : "max-h-112 bg-surface-2 p-4 shadow-[inset_0_0_0_1px_var(--line)] sm:p-6 " + (copyable ? "pt-12 sm:pr-16" : ""))
         }
       >
         {html === null ? <code>{code}</code> : <code dangerouslySetInnerHTML={{ __html: html }} />}
       </pre>
-      {/* The pill masks any code that scrolls under the button. */}
-      <div className={"absolute top-2 right-2 rounded-pill " + (flush ? "bg-surface-1" : "bg-surface-2")}>
-        <Button iconOnly variant="ghost" size="sm" aria-label="Copy code" onClick={() => copy(code)}>
-          {state === "copied" ? <CheckIcon /> : <CopyIcon />}
-        </Button>
-      </div>
-      <CopyStatus state={state} />
+      {copyable && (
+        <>
+          {/* The pill masks any code that scrolls under the button. */}
+          <div className={"absolute top-2 right-2 rounded-pill " + (flush ? "bg-surface-1" : "bg-surface-2")}>
+            <Button iconOnly variant="ghost" size="sm" aria-label="Copy code" onClick={() => copy(code)}>
+              {state === "copied" ? <CheckIcon /> : <CopyIcon />}
+            </Button>
+          </div>
+          <CopyStatus state={state} />
+        </>
+      )}
     </div>
   );
 }

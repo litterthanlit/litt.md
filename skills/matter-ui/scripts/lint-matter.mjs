@@ -589,7 +589,7 @@ const DOT_STEPS = new Set(["1", "1.5", "2", "2.5", "3"]);
 const dotLength = (v) => DOT_STEPS.has(v) || (/^\[(\d+(?:\.\d+)?)px\]$/.test(v) && Number(v.slice(1, -3)) >= 4 && Number(v.slice(1, -3)) <= 12);
 const ROUND = new Set(["rounded-full", "rounded-pill", "rounded-matter-pill"]);
 const CHECKED = /(?:^|-)checked$|^(?:(?:group|peer)-)?(?:data|aria)-\[(?:state=)?checked(?:=true)?\]$/;
-const FLAT_VARIANT = "in-[[data-material=flat]]";
+const FLAT_VARIANTS = new Set(["in-[[data-material=flat]]", "in-[[data-material=flat],[data-material=quiet]]", "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]"]);
 /** The lines of the dots in a file: every one when the file is a Flat part, else those behind Flat's variant. */
 function dotMarks(text, flatFile) {
   const sc = scanSource(text, false);
@@ -604,7 +604,7 @@ function dotMarks(text, flatFile) {
     if (tokens.some((t) => t.variants.some((v) => CHECKED.test(v)))) continue;
     const chains = new Map();
     for (const t of tokens) {
-      if (!flatFile && !t.vset.has(FLAT_VARIANT)) continue;
+      if (!flatFile && ![...t.vset].some((v) => FLAT_VARIANTS.has(v))) continue;
       const c = chains.get(t.prefix) ?? { size: null, h: new Map(), w: new Map(), round: false };
       chains.set(t.prefix, c);
       let m;
@@ -657,6 +657,7 @@ const KNOWN_DOTS = {
    own marks do (taste v1.22, Nick, 2026-11-23: a series key is data). Never a status. */
 const SERIES_KEYS = {
   "flat/legend": "each series' swatch beside its name is the key to which series is which",
+  "crew-changes": "the dot before a file is its agent's series hue, the key to which agent made the change (R7: an agent is data)",
 };
 /** Fail (or, for a KNOWN part, warn) every dot in a file. `shipped` says a KNOWN entry may excuse it. Returns the parts excused. */
 function lintDots(file, text, host, shipped, push) {

@@ -79,11 +79,14 @@ export type DealMotion = {
 };
 
 /** Matter UI's materials, each with its own motion language. */
-export type Material = "press" | "flat" | "device" | "plain" | "rack" | "heat";
+export type Material = "press" | "flat" | "device" | "plain" | "rack" | "heat" | "quiet" | "calm";
+
+/** Flat and Quiet share Flat's motion language: deal from the touch, grow from the opener, land on the expressive spring. */
+export const flatLike = (m: Material): boolean => m === "flat" || m === "quiet" || m === "calm";
 
 const readMaterial = (): Material => {
   const m = typeof document === "undefined" ? null : document.documentElement.dataset.material;
-  return m === "flat" || m === "device" || m === "plain" || m === "rack" || m === "heat" ? m : "press";
+  return m === "flat" || m === "device" || m === "plain" || m === "rack" || m === "heat" || m === "quiet" || m === "calm" ? m : "press";
 };
 const watchMaterial = (change: () => void) => {
   const mo = new MutationObserver(change);
@@ -138,8 +141,9 @@ export function useFinish(): Finish {
  * A world without a body of its own falls back to Press, so a part gains bodies one at a time (Plain has none yet: it
  * draws Press's bodies in its own tokens, proposals/plain.md).
  */
-export function byWorld<T>(material: Material, bodies: { press: T; flat?: T; device?: T; plain?: T; rack?: T; heat?: T }): T {
-  return bodies[material] ?? bodies.press;
+export function byWorld<T>(material: Material, bodies: { press: T; flat?: T; device?: T; plain?: T; rack?: T; heat?: T; quiet?: T; calm?: T }): T {
+  /* Quiet inherits Flat's bodies: most of what differs is tokens (frosted glass, heavy figures), and a part that needs more has a body of its own. */
+  return bodies[material] ?? (material === "quiet" || material === "calm" ? bodies.flat : undefined) ?? bodies.press;
 }
 
 /**
@@ -250,8 +254,8 @@ function moving(pieces: HTMLElement[], anims: Animation[]) {
 export function deal(pieces: HTMLElement[], from: DealSource, motion: DealMotion, { places = pieces.map(box) }: { places?: Box[] } = {}) {
   const index = pieces.map((_, i) => i);
   /* Flat deals from the touch outward; Press and Device go in reading order, top to bottom. */
-  if (motion.material === "flat" && "deck" in from) index.sort((a, b) => dist(places[a]!, from.deck) - dist(places[b]!, from.deck));
-  else if (motion.material !== "flat") index.sort((a, b) => places[a]!.top - places[b]!.top || places[a]!.left - places[b]!.left);
+  if (flatLike(motion.material) && "deck" in from) index.sort((a, b) => dist(places[a]!, from.deck) - dist(places[b]!, from.deck));
+  else if (!flatLike(motion.material)) index.sort((a, b) => places[a]!.top - places[b]!.top || places[a]!.left - places[b]!.left);
   const order = index.map((i) => pieces[i]!);
   if (motion.reduced || !pieces.length) return { order, finished: Promise.resolve() };
 
@@ -281,7 +285,7 @@ export function deal(pieces: HTMLElement[], from: DealSource, motion: DealMotion
     });
     return { order, finished: moving(pieces, anims) };
   }
-  if (motion.material !== "flat") {
+  if (!flatLike(motion.material)) {
     index.forEach((i, k) => {
       const piece = pieces[i]!;
       const delay = k * motion.stagger;
@@ -353,7 +357,7 @@ export function gather(
     }
     return moving(order, anims);
   }
-  if (motion.material !== "flat") {
+  if (!flatLike(motion.material)) {
     for (let j = 0; j < order.length; j++) {
       const piece = order[order.length - 1 - j]!;
       const opacity = getComputedStyle(piece).opacity;
@@ -424,12 +428,38 @@ export function useOverlayMotion(): OverlayMotion {
   const still = material === "device" || material === "rack";
   return {
     material,
-    grow: material === "flat" ? GROW : material === "press" ? PRESS_GROW : 1, // Heat slides and never grows
+    grow: flatLike(material) ? GROW : material === "press" ? PRESS_GROW : 1, // Heat slides and never grows
     slides: !still && material !== "plain",
     switches: still,
     switchIn: material === "rack" ? cut(instant) : step,
     switchOut: material === "rack" ? cut(instant * dial.exit) : step,
   };
+}
+
+/**
+ * Quiet Flat's overlay motion (the reference sheet's: "menus open in 180, panels move in 300"): one ease,
+ * cubic-bezier(.23, 1, .32, 1), no spring and no bounce. A menu, a popover or a tooltip scales from CALM_GROW and fades in 180ms
+ * from the side of its trigger; a dialog or a command menu takes 300ms from its opener. Exits take 0.75 of that. Reduced
+ * motion shows every state at once. The durations are the calm menu and panel tokens in tokens.css (180 and 300).
+ */
+export const CALM_EASE = [0.23, 1, 0.32, 1] as const;
+export const CALM_GROW = 0.97;
+export type CalmMotion = {
+  grow: number;
+  reduced: boolean;
+  /** Menus, popovers and tooltips: 180ms in, 135ms out. */
+  menuIn: Transition;
+  menuOut: Transition;
+  /** Dialogs and the command menu: 300ms in, 225ms out. */
+  panelIn: Transition;
+  panelOut: Transition;
+  /** The scrim: it fades with the panel. */
+  scrim: Transition;
+};
+export function useCalmMotion(): CalmMotion {
+  const { reduced } = useMotionDial();
+  const tween = (ms: number): Transition => (reduced ? { duration: 0 } : { type: "tween", duration: ms / 1000, ease: [...CALM_EASE] });
+  return { grow: CALM_GROW, reduced, menuIn: tween(180), menuOut: tween(135), panelIn: tween(300), panelOut: tween(225), scrim: tween(300) };
 }
 
 /* The last press on something that opens things: where it was and when. */
@@ -480,19 +510,20 @@ export function originOn(panel: Element, opener: Box, scale = 1) {
 /**
  * For an overlay that grows out of the press that opened it (a Dialog, the Command menu, a Lightbox): whether it does,
  * and a ref for the panel that puts its transform-origin on the opener before the first frame, while the panel is drawn
- * at GROW. Read on the render where `open` turns true; `enabled` false (a sheet) never grows.
+ * at GROW (or at `scale`, for a body that grows from another scale, as Quiet Flat's does). Read on the render where
+ * `open` turns true; `enabled` false (a sheet) never grows.
  */
-export function useGrowFrom<T extends HTMLElement>(open: boolean, enabled = true): { grows: boolean; ref: (el: T | null) => void } {
+export function useGrowFrom<T extends HTMLElement>(open: boolean, enabled = true, scale = GROW): { grows: boolean; ref: (el: T | null) => void } {
   useOpeners();
   /* Only Flat grows out of its opener; Press rises and Device switches on where it is. */
   const material = useMaterial();
-  enabled = enabled && material === "flat";
+  enabled = enabled && flatLike(material);
   const opener = useRef<Box | null>(null);
   const wasOpen = useRef(false);
   if (open && !wasOpen.current) opener.current = enabled ? openerBox() : null;
   wasOpen.current = open;
   const ref = useCallback((el: T | null) => {
-    if (el && opener.current && !el.style.transformOrigin) el.style.transformOrigin = originOn(el, opener.current, GROW);
-  }, []);
+    if (el && opener.current && !el.style.transformOrigin) el.style.transformOrigin = originOn(el, opener.current, scale);
+  }, [scale]);
   return { grows: opener.current !== null, ref };
 }

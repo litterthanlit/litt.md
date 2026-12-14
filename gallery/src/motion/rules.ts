@@ -72,6 +72,10 @@ export const EXPRESSIVE_BOUNCE: Record<Material, number> = {
   plain: LIMITS.bounce,
   rack: LIMITS.bounce,
   heat: LIMITS.bounce,
+  /* Quiet keeps Flat's calm and its one arrival spring. */
+  quiet: 0.28,
+  /* Quiet Flat lands without a bounce of its own: tokens.css restates the root spring, so it keeps the default cap. */
+  calm: LIMITS.bounce,
 };
 
 /** The expressive bounce cap for a world (Press's when none is given). */

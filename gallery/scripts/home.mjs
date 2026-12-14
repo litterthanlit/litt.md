@@ -337,15 +337,15 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
   await ctx.close();
 }
 
-/* ---------- /components resolves to the Depth catalog + 5-link studio header ---------- */
+/* ---------- /components resolves to the Quiet Flat catalog + 5-link studio header ---------- */
 {
   const { ctx, pg, errors } = await openPath("/components");
-  const h1 = pg.locator("main").getByRole("heading", { level: 1, name: "Components" });
+  const h1 = pg.locator("main").getByRole("heading", { level: 1, name: "Every component in Quiet Flat" });
   await h1.waitFor();
   const pathname = await pg.evaluate(() => location.pathname);
   check(
-    (await h1.isVisible()) && pathname === "/depth/components" && errors.length === 0,
-    `/components resolves to the Depth catalog (${pathname}) with Components heading`,
+    (await h1.isVisible()) && pathname === "/calm/components" && errors.length === 0,
+    `/components resolves to the Quiet Flat catalog (${pathname}) with Every component in Quiet Flat heading`,
   );
   const siteHeader = pg.locator("header").first();
   const primaryNav = siteHeader.locator('nav[aria-label="Primary"] a');
@@ -391,13 +391,14 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
 
   const studiesHeading = sidebar.getByText("Interactive Studies", { exact: true });
   const permStudyLink = sidebar.locator('a[href="/depth/study/permission"]', { hasText: "Permission request" });
-  const sevenSegBadge = sidebar.locator('a[href="/device/seven-segment"] [data-world-source]');
+  const sevenSegCount = await sidebar.locator('a[href*="seven-segment"]').count();
+  const worldBadgeCount = await sidebar.locator("[data-world-source]").count();
   check(
     (await studiesHeading.isVisible()) &&
       (await permStudyLink.isVisible()) &&
-      (await sevenSegBadge.isVisible()) &&
-      (await sevenSegBadge.innerText()).trim() === "Device",
-    '/depth/button desktop sidebar lists Interactive Studies ("Permission request") and shows a quiet "Device" world badge on Seven-segment',
+      sevenSegCount === 0 &&
+      worldBadgeCount === 0,
+    '/depth/button desktop sidebar is pure to Depth: lists Interactive Studies ("Permission request") with no Device-exclusive Seven-segment or cross-world badges',
   );
 
   await pg.keyboard.press("Control+k");

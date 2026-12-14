@@ -3,6 +3,9 @@
  *
  * - Radix Tooltip is the accessibility layer (aria-describedby, Escape, hover
  *   intent, the skip window). Everything visual is ours.
+ * - Bodies: the label's surface is drawn by the body the material picks (byWorld); the placement, the hover and hold
+ *   timing, the skip window and the aria stay here. Quiet Flat's is worlds/calm/tooltip.tsx: an ink chip at the 10px
+ *   chip corner with white 380 words at 12px, which grows from the trigger in 180ms of cubic-bezier(.23, 1, .32, 1).
  * - Flat: an ink pill with canvas text, no highlight.
  * - Plain: the page inside a 1px --line-control ring, text in --fg, no highlight, no cast. The shortcut cap is the same
  *   ring with no fill.
@@ -40,12 +43,13 @@
  *   opens nothing, as on a finger device. A touch on a pointer-fine device
  *   (a touch laptop) holds too.
  */
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { AnimatePresence, motion } from "motion/react";
-import { useDevice, useExit, useOverlayRoot, useTransition, useTravel } from "@/motion";
+import { byWorld, useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
 import { Kbd } from "./kbd";
+import { TooltipCalmBody } from "@/worlds/calm/tooltip";
 
 export type TooltipSide = "top" | "right" | "bottom" | "left";
 
@@ -226,6 +230,33 @@ export function Tooltip({
   return shared ? tree : <TooltipProvider>{tree}</TooltipProvider>;
 }
 
+/** What a body draws a tooltip from. Placement, timing and aria are the contract's. */
+export type TooltipBodyProps = {
+  /** The side it really renders on, after collision flipping. */
+  side: TooltipSide;
+  content: ReactNode;
+  /** A real shortcut, as a keycap. Not given on touch. */
+  shortcut?: string;
+  /** Opened by keyboard focus or inside the skip window: it appears in place with no entrance. */
+  instant: boolean;
+  /** The entrance and exit in the material's own motion. Quiet Flat's body brings its own. */
+  play: Pick<ComponentProps<typeof motion.div>, "initial" | "animate" | "exit">;
+};
+
+/** The chip of every world but Quiet Flat. */
+function TooltipDefaultBody({ content, shortcut, play }: TooltipBodyProps) {
+  return (
+    <motion.div
+      data-depth-part="tooltip"
+      className="flex max-w-60 origin-(--radix-tooltip-content-transform-origin) items-center gap-3 rounded-control bg-surface-3 px-2 py-1.5 text-small text-fg shadow-tooltip inset-shadow-highlight in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-fg in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-canvas in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:inset-shadow-none in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:px-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[&_kbd]:bg-transparent in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[&_kbd]:text-canvas in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[&_kbd]:opacity-70 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[&_kbd]:shadow-none in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)] in-[[data-material=plain]]:inset-shadow-none in-[[data-material=plain]]:[&_kbd]:text-fg-muted in-[[data-material=plain]]:[&_kbd]:shadow-[0_0_0_1px_var(--line-control)]"
+      {...play}
+    >
+      <span className="min-w-0 text-pretty">{content}</span>
+      {shortcut && <Kbd>{shortcut}</Kbd>}
+    </motion.div>
+  );
+}
+
 function TooltipSurface({
   side: requested,
   align,
@@ -234,6 +265,7 @@ function TooltipSurface({
   instant,
 }: Pick<TooltipProps, "content" | "shortcut" | "align"> & { side: TooltipSide; instant: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const Body = byWorld(useMaterial(), { press: TooltipDefaultBody, calm: TooltipCalmBody });
   const [side, setSide] = useState<TooltipSide>(requested);
   /* The material's motion language (@/motion/deal): it grows from om.grow, and under Device it switches on and off
      in steps where it stands, with no slide. */
@@ -274,17 +306,18 @@ function TooltipSurface({
       collisionPadding={8}
       className="z-50 data-[state=closed]:pointer-events-none"
     >
-      <motion.div
+      <Body
         key={side}
-        data-depth-part="tooltip"
-        className="flex max-w-60 origin-(--radix-tooltip-content-transform-origin) items-center gap-3 rounded-control bg-surface-3 px-2 py-1.5 text-small text-fg shadow-tooltip inset-shadow-highlight in-[[data-material=flat]]:bg-fg in-[[data-material=flat]]:text-canvas in-[[data-material=flat]]:inset-shadow-none in-[[data-material=flat]]:px-3 in-[[data-material=flat]]:[&_kbd]:bg-transparent in-[[data-material=flat]]:[&_kbd]:text-canvas in-[[data-material=flat]]:[&_kbd]:opacity-70 in-[[data-material=flat]]:[&_kbd]:shadow-none in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)] in-[[data-material=plain]]:inset-shadow-none in-[[data-material=plain]]:[&_kbd]:text-fg-muted in-[[data-material=plain]]:[&_kbd]:shadow-[0_0_0_1px_var(--line-control)]"
-        initial={instant ? false : { opacity: 0, scale: om.grow, ...toward }}
-        animate={{ opacity: 1, scale: 1, x: 0, y: 0, transition: enter }}
-        exit={{ opacity: 0, scale: om.grow, transition: exit }}
-      >
-        <span className="min-w-0 text-pretty">{content}</span>
-        {shortcut && <Kbd>{shortcut}</Kbd>}
-      </motion.div>
+        side={side}
+        content={content}
+        shortcut={shortcut}
+        instant={instant}
+        play={{
+          initial: instant ? false : { opacity: 0, scale: om.grow, ...toward },
+          animate: { opacity: 1, scale: 1, x: 0, y: 0, transition: enter },
+          exit: { opacity: 0, scale: om.grow, transition: exit },
+        }}
+      />
     </TooltipPrimitive.Content>
   );
 }

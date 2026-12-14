@@ -2,6 +2,12 @@
  * Menu: a dropdown on @radix-ui/react-dropdown-menu (roles, focus, typeahead,
  * submenus) with everything visual written here.
  *
+ * - Bodies: the panel (its surface, corner, shadow and motion) and the look of its rows (height, tone, label, separator,
+ *   icon cell, hint) are drawn by the body the material picks (byWorld): MENU's default look below, or Quiet Flat's
+ *   (worlds/calm/menu.tsx): white paper at the 18px popover corner on a 0.5px ring and a soft fall, rows 42 tall with
+ *   grey icons, a grey well under the row in hand, hairline separators, red words for a destructive row, opening from its
+ *   trigger on 180ms of cubic-bezier(.23, 1, .32, 1) from 0.97. `dense` makes the rows --control-sm tall (32 in Quiet
+ *   Flat) in every world. Roles, focus, typeahead, submenus and the drill-down are this file's, in every world.
  * - Flat: a solid surface-1 card (no glass, no hairline), the float shadow; rows are grey bubbles at the panel
  *   radius less its 4px padding, and a separator is a gap, not a line.
  * - Plain: the page inside one line (matter-glass is --canvas inside a 1px --line-control edge, no shadow); rows are grey
@@ -59,6 +65,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type ComponentProps,
   type MouseEvent,
   type PointerEvent,
   type ReactElement,
@@ -67,10 +74,11 @@ import {
 import { createPortal } from "react-dom";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { AnimatePresence, animate, motion, useMotionValue, usePresence } from "motion/react";
-import { useDevice, useExit, useOverlayRoot, useTransition, useTravel } from "@/motion";
-import { useOverlayMotion } from "@/motion/deal";
+import { byWorld, useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel } from "@/motion";
+import { useCalmMotion, useOverlayMotion } from "@/motion/deal";
 import { CheckIcon, ChevronRightIcon } from "./icons";
 import { GLIDE_ROW, useGlide, type Glide } from "./glide";
+import { MENU_CALM_LOOK, MenuCalmPanel } from "@/worlds/calm/menu";
 
 type Side = "top" | "right" | "bottom" | "left";
 
@@ -141,6 +149,8 @@ type PanelContext = {
   drill: Drill | null;
   /** The primary pointer is a finger. */
   coarse: boolean;
+  /** Rows are --control-sm tall instead of --control-md. */
+  dense: boolean;
 };
 const PanelCtx = createContext<PanelContext | null>(null);
 function usePanel() {
@@ -177,8 +187,8 @@ function useRowView() {
 
 /** Flat: the glass panel becomes a solid surface-1 card with the float shadow and no hairline. */
 const FLAT_PANEL =
-  "in-[[data-material=flat]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat]]:[--glass-blur:0px]";
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-blur:0px]";
 
 /** Heat: a solid square black slab in a crisp 1px line, zero glass blur. */
 const HEAT_PANEL =
@@ -196,7 +206,7 @@ const HEAT_ROW =
 /* ------------------------------------------------------------------ rows */
 
 const row =
-  "group/row relative flex h-control-md w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-control px-3 text-small outline-none in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] " +
+  "group/row relative flex h-control-md w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-control px-3 text-small outline-none in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-[calc(var(--radius-surface)-4px)] " +
   HEAT_ROW + " " +
   "[-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled " +
@@ -233,13 +243,14 @@ function Label({ children }: { children: ReactNode }) {
 }
 
 /** The fixed 16px cell at the start of every row. */
-function Cell({ children }: { children?: ReactNode }) {
-  return <span className="grid size-4 shrink-0 place-items-center">{children}</span>;
+function Cell({ children, danger = false }: { children?: ReactNode; danger?: boolean }) {
+  const look = useLook();
+  return <span className={danger && look.cellDanger ? look.cell + " " + look.cellDanger : look.cell}>{children}</span>;
 }
 
 /** A hint, so it is for a keyboard: a finger has no use for it, and it hides on coarse screens. */
 function Shortcut({ children }: { children: ReactNode }) {
-  return <span className="ml-auto shrink-0 pl-4 text-caption font-normal text-fg-subtle pointer-coarse:hidden">{children}</span>;
+  return <span className={useLook().shortcut}>{children}</span>;
 }
 
 type ItemProps = {
@@ -262,11 +273,12 @@ type ItemProps = {
 /** A row that does something when it is chosen, or goes somewhere when it has an href. */
 export function MenuItem({ icon, shortcut, destructive, disabled, onSelect, href, children }: ItemProps) {
   const P = useParts();
-  const { glide } = usePanel();
+  const { glide, dense } = usePanel();
+  const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
   const content = (
     <>
-      {icon !== undefined && <Cell>{icon}</Cell>}
+      {icon !== undefined && <Cell danger={destructive}>{icon}</Cell>}
       <Label>{children}</Label>
       {shortcut && <Shortcut>{shortcut}</Shortcut>}
     </>
@@ -279,7 +291,7 @@ export function MenuItem({ icon, shortcut, destructive, disabled, onSelect, href
       disabled={disabled || off}
       onSelect={onSelect}
       onFocus={(e) => glide.focusRow(e.currentTarget)}
-      className={row + " " + (destructive ? toneDanger : tone)}
+      className={rowOf(look, dense, destructive ? look.toneDanger : look.tone)}
     >
       {href !== undefined ? <a href={href}>{content}</a> : content}
     </P.Item>
@@ -288,6 +300,49 @@ export function MenuItem({ icon, shortcut, destructive, disabled, onSelect, href
 
 const indicator =
   "grid size-4 shrink-0 place-items-center opacity-0 transition-opacity duration-(--dur-instant) ease-matter data-[state=checked]:opacity-100";
+
+/** What a world's body decides about the rows: the classes, never the behavior. */
+export type MenuLook = {
+  /** A row's box, type and states. */
+  row: string;
+  /** The words of a row and of the row under the hand or the keys. */
+  tone: string;
+  /** The words of a destructive row. */
+  toneDanger: string;
+  /** The group label row, and the caption that names a submenu's list. */
+  labelRow: string;
+  /** The line between groups. */
+  separator: string;
+  /** The fixed 16px cell at the start of a row, and what a destructive row adds to it. */
+  cell: string;
+  cellDanger: string;
+  /** The hint at the end of a row. */
+  shortcut: string;
+  /** The check cell of a checkbox or radio row. */
+  indicator: string;
+  /** The corner of the phone panel's clipping box, which is the panel's own. */
+  clip: string;
+  /** What the glide's highlight looks like in the phone panel's clipping box (the panel itself carries its own). */
+  ring: string;
+};
+
+const DEFAULT_LOOK: MenuLook = {
+  row,
+  tone,
+  toneDanger,
+  labelRow,
+  separator: "-mx-1 my-1 h-px bg-line in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:h-0 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-transparent",
+  cell: "grid size-4 shrink-0 place-items-center",
+  cellDanger: "",
+  shortcut: "ml-auto shrink-0 pl-4 text-caption font-normal text-fg-subtle pointer-coarse:hidden",
+  indicator,
+  clip: "rounded-surface",
+  ring: "",
+};
+
+const useLook = (): MenuLook => byWorld(useMaterial(), { press: DEFAULT_LOOK, calm: MENU_CALM_LOOK });
+/** A row's classes: its look, and the dense height when the menu asks for it. */
+const rowOf = (look: MenuLook, dense: boolean, ...more: string[]) => [look.row + (dense ? " h-control-sm!" : ""), ...more].join(" ");
 
 type CheckboxProps = {
   /** Whether the option is on. You own the state: pass it in and update it in onCheckedChange. */
@@ -305,7 +360,8 @@ type CheckboxProps = {
 /** A row that turns one option on or off. The check sits in a fixed 16px cell, so toggling never shifts the label. */
 export function MenuCheckboxItem({ checked, onCheckedChange, shortcut, closeOnSelect = false, children }: CheckboxProps) {
   const P = useParts();
-  const { glide } = usePanel();
+  const { glide, dense } = usePanel();
+  const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
   return (
     <P.CheckboxItem
@@ -316,9 +372,9 @@ export function MenuCheckboxItem({ checked, onCheckedChange, shortcut, closeOnSe
       onCheckedChange={onCheckedChange}
       onSelect={(e) => !closeOnSelect && e.preventDefault()}
       onFocus={(e) => glide.focusRow(e.currentTarget)}
-      className={row + " " + tone}
+      className={rowOf(look, dense, look.tone)}
     >
-      <P.ItemIndicator forceMount className={indicator}>
+      <P.ItemIndicator forceMount className={look.indicator}>
         <CheckIcon />
       </P.ItemIndicator>
       <Label>{children}</Label>
@@ -362,7 +418,8 @@ export function MenuRadioItem({
   children: ReactNode;
 }) {
   const P = useParts();
-  const { glide } = usePanel();
+  const { glide, dense } = usePanel();
+  const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
   return (
     <P.RadioItem
@@ -372,9 +429,9 @@ export function MenuRadioItem({
       value={value}
       onSelect={(e) => !closeOnSelect && e.preventDefault()}
       onFocus={(e) => glide.focusRow(e.currentTarget)}
-      className={row + " " + tone}
+      className={rowOf(look, dense, look.tone)}
     >
-      <P.ItemIndicator forceMount className={indicator}>
+      <P.ItemIndicator forceMount className={look.indicator}>
         <CheckIcon />
       </P.ItemIndicator>
       <Label>{children}</Label>
@@ -390,7 +447,7 @@ export function MenuLabel({
   children: ReactNode;
 }) {
   const P = useParts();
-  return <P.Label className={labelRow}>{children}</P.Label>;
+  return <P.Label className={useLook().labelRow}>{children}</P.Label>;
 }
 
 /** Wraps related rows in a role="group". It adds no visual of its own; use MenuLabel and MenuSeparator for that. */
@@ -407,7 +464,7 @@ export function MenuGroup({
 /** Full-bleed 1px hairline: it ignores the 4px inset of the panel. */
 export function MenuSeparator() {
   const P = useParts();
-  return <P.Separator className="-mx-1 my-1 h-px bg-line in-[[data-material=flat]]:h-0 in-[[data-material=flat]]:bg-transparent" />;
+  return <P.Separator className={useLook().separator} />;
 }
 
 /** What the two submenu implementations share. */
@@ -447,6 +504,7 @@ function FlySub({ icon, label, children }: SubProps) {
   const P = useParts();
   const overlayRoot = useOverlayRoot();
   const parent = usePanel();
+  const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
   const [open, setOpen] = useState(false);
   const change = (next: boolean) => {
@@ -462,7 +520,7 @@ function FlySub({ icon, label, children }: SubProps) {
         onMouseDown={onMouseDown}
         disabled={off}
         onFocus={(e) => parent.glide.focusRow(e.currentTarget)}
-        className={row + " " + tone + " data-[state=open]:text-fg"}
+        className={rowOf(look, parent.dense, look.tone, "data-[state=open]:text-fg")}
       >
         {icon !== undefined && <Cell>{icon}</Cell>}
         <Label>{label}</Label>
@@ -488,7 +546,8 @@ function FlySub({ icon, label, children }: SubProps) {
  */
 function DrillSub({ drill, icon, label, children }: SubProps & { drill: Drill }) {
   const P = useParts();
-  const { glide } = usePanel();
+  const { glide, dense } = usePanel();
+  const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
   const id = useId();
   const heading = useId();
@@ -514,7 +573,7 @@ function DrillSub({ drill, icon, label, children }: SubProps & { drill: Drill })
           drill.push(id, trigger.current);
         }}
         onFocus={(e) => glide.focusRow(e.currentTarget)}
-        className={row + " " + tone}
+        className={rowOf(look, dense, look.tone)}
       >
         {icon !== undefined && <Cell>{icon}</Cell>}
         <Label>{label}</Label>
@@ -529,7 +588,7 @@ function DrillSub({ drill, icon, label, children }: SubProps & { drill: Drill })
               <SubView key={id} current={top}>
                 <BackItem />
                 <P.Group aria-labelledby={heading}>
-                  <P.Label id={heading} className={labelRow}>
+                  <P.Label id={heading} className={look.labelRow}>
                     {label}
                   </P.Label>
                   {children}
@@ -546,7 +605,8 @@ function DrillSub({ drill, icon, label, children }: SubProps & { drill: Drill })
 /** The first row of a submenu's list: a real menu item, so the arrow keys reach it like any other. */
 function BackItem() {
   const P = useParts();
-  const { glide, drill } = usePanel();
+  const { glide, drill, dense } = usePanel();
+  const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
   if (!drill) return null;
   return (
@@ -559,7 +619,7 @@ function BackItem() {
         drill.pop();
       }}
       onFocus={(e) => glide.focusRow(e.currentTarget)}
-      className={row + " " + tone}
+      className={rowOf(look, dense, look.tone)}
     >
       <Cell>
         <span className="grid rotate-180">
@@ -683,9 +743,46 @@ export type MenuPanelProps = {
   sideOffset?: number;
   /** Flip against this element instead of the viewport. */
   collisionBoundary?: Element | null;
+  /** Rows are --control-sm tall instead of --control-md, for a long or crowded list. */
+  dense?: boolean;
   /** The rows. */
   children: ReactNode;
 };
+
+/** What a body draws a panel from: the surface and its motion. Radix, the glide, the focus and the drill are the contract's. */
+export type MenuPanelBodyProps = Omit<ComponentProps<typeof motion.div>, "className"> & {
+  /** A submenu's panel, which floats over a floating surface. */
+  sub: boolean;
+  /** On a phone the lists carry the inset, so the panel has none. */
+  drilling: boolean;
+  /** What every panel needs to work (position, stacking, Radix's origin, closed pointer events, the inset): add the look to it. */
+  frame: string;
+  /** The rest is the panel's: Radix's role, aria and key handlers (it wraps the body with asChild), the ref, the glide's handlers, the entrance and exit and the nudge. Spread all of it on the one root, which carries data-body. */
+};
+
+/** The surface of every world but Quiet Flat: glass in Press, a solid card in the flat worlds, a square line in Plain. */
+function MenuDefaultPanel({ sub, drilling: _drilling, frame, children, ...rest }: MenuPanelBodyProps) {
+  const surface =
+    "rounded-surface in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
+    /* Plain and Heat: the glide draws no wash and no focus ring; the brackets on the row are the highlight (forced colors keeps its Highlight). */
+    "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight] " +
+    "in-[[data-material=heat]]:[&>[data-ring]]:bg-transparent in-[[data-material=heat]]:[&>[data-ring]]:shadow-none in-[[data-material=heat]]:forced-colors:[&>[data-ring]]:bg-[Highlight] " +
+    frame;
+  return (
+    <motion.div
+      {...rest}
+      data-depth-part="menu"
+      className={
+        surface +
+        (sub
+          ? "bg-surface-2 shadow-float in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)] in-[[data-material=heat]]:bg-canvas in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--line-strong)]"
+          : "matter-glass " + FLAT_PANEL + " " + HEAT_PANEL)
+      }
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 /**
  * The animated surface for a menu, a context menu and a submenu. Render it inside its family's Portal with
@@ -700,17 +797,24 @@ export function MenuPanel({
   align,
   sideOffset,
   collisionBoundary,
+  dense = false,
   children,
 }: MenuPanelProps) {
   const inherited = useParts();
+  const material = useMaterial();
+  const Surface = byWorld(material, { press: MenuDefaultPanel, calm: MenuCalmPanel });
+  const look = useLook();
+  const calm = useCalmMotion();
+  const quiet = material === "calm";
   const P = own ?? inherited;
   /* The material's motion language (@/motion/deal): it grows from om.grow, and under Device it switches on and off
      in steps where it stands, with no slide. */
   const om = useOverlayMotion();
   const springIn = useTransition("responsive");
   const springOut = useExit("responsive");
-  const enter = om.switches ? om.switchIn : springIn;
-  const exit = om.switches ? om.switchOut : springOut;
+  const enter = quiet ? calm.menuIn : om.switches ? om.switchIn : springIn;
+  const exit = quiet ? calm.menuOut : om.switches ? om.switchOut : springOut;
+  const grow = quiet ? calm.grow : om.grow;
   const fullTravel = useTravel();
   const travel = om.slides ? fullTravel : 0;
   const latest = useRef(enter);
@@ -817,6 +921,7 @@ export function MenuPanel({
     releaseSub: glide.release,
     drill,
     coarse,
+    dense,
   };
 
   /* Radix forwards onPlaced to its popper, but the menu types omit it. */
@@ -842,16 +947,13 @@ export function MenuPanel({
       e.preventDefault();
       pop();
     },
-    initial: { opacity: 0, scale: om.grow },
-    animate: { opacity: placed ? 1 : 0, scale: placed ? 1 : om.grow, transition: enter },
-    exit: { opacity: 0, scale: om.grow, x: out.x, y: out.y, transition: exit },
+    initial: { opacity: 0, scale: grow },
+    animate: { opacity: placed ? 1 : 0, scale: placed ? 1 : grow, transition: enter },
+    exit: { opacity: 0, scale: grow, x: out.x, y: out.y, transition: exit },
     style: { x, y },
   };
-  const surface =
-    "relative z-50 min-w-60 rounded-surface outline-none in-[[data-material=flat]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
-    /* Plain and Heat: the glide draws no wash and no focus ring; the brackets on the row are the highlight (forced colors keeps its Highlight). */
-    "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight] " +
-    "in-[[data-material=heat]]:[&>[data-ring]]:bg-transparent in-[[data-material=heat]]:[&>[data-ring]]:shadow-none in-[[data-material=heat]]:forced-colors:[&>[data-ring]]:bg-[Highlight] " +
+  const frame =
+    "relative z-50 min-w-60 outline-none " +
     P.origin +
     " data-[state=closed]:pointer-events-none " +
     (drilling ? "" : "p-1 ");
@@ -864,7 +966,7 @@ export function MenuPanel({
       className={
         "relative " +
         P.fit +
-        " overflow-x-hidden overflow-y-auto overscroll-contain rounded-surface " +
+        " overflow-x-hidden overflow-y-auto overscroll-contain " + look.clip + " " + look.ring + " " +
         "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight] " +
         "in-[[data-material=heat]]:[&>[data-ring]]:bg-transparent in-[[data-material=heat]]:[&>[data-ring]]:shadow-none in-[[data-material=heat]]:forced-colors:[&>[data-ring]]:bg-[Highlight]"
       }
@@ -895,12 +997,9 @@ export function MenuPanel({
             loop
             {...placedProp}
           >
-            <motion.div {...motionProps} data-depth-part="menu" className={
-              surface +
-              "bg-surface-2 shadow-float in-[[data-material=flat]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)] in-[[data-material=heat]]:bg-canvas in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--line-strong)]"
-            }>
+            <Surface sub drilling={drilling} frame={frame} {...motionProps}>
               {body}
-            </motion.div>
+            </Surface>
           </P.SubContent>
         ) : (
           <P.Content
@@ -921,9 +1020,9 @@ export function MenuPanel({
             loop
             {...placedProp}
           >
-            <motion.div {...motionProps} data-depth-part="menu" className={surface + "matter-glass " + FLAT_PANEL + " " + HEAT_PANEL}>
+            <Surface sub={false} drilling={drilling} frame={frame} {...motionProps}>
               {body}
-            </motion.div>
+            </Surface>
           </P.Content>
         )}
       </PanelCtx.Provider>
@@ -948,6 +1047,8 @@ export type MenuProps = {
   collisionBoundary?: Element | null;
   /** The text of the Back row that leaves a submenu on a phone, where a submenu replaces the list instead of flying out. Translate it with the rest of your labels. */
   backLabel?: string;
+  /** Rows are --control-sm tall (32 in Quiet Flat) instead of --control-md (42), for a long or crowded list. */
+  dense?: boolean;
   /** The rows: MenuItem, MenuSub, MenuCheckboxItem, MenuRadioGroup, MenuLabel, MenuGroup and MenuSeparator. */
   children: ReactNode;
 };
@@ -961,6 +1062,7 @@ export function Menu({
   sideOffset = 8,
   collisionBoundary,
   backLabel = "Back",
+  dense,
   children,
 }: MenuProps) {
   const [open, setOpen] = useState(false);
@@ -982,6 +1084,7 @@ export function Menu({
               align={align}
               sideOffset={sideOffset}
               collisionBoundary={collisionBoundary}
+              dense={dense}
             >
               {children}
             </MenuPanel>

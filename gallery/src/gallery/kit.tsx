@@ -7,7 +7,7 @@
  * component and contract props in the world's words; a world without one draws the shared demo.
  * Text spacing follows foundations.md (Type, Text spacing).
  */
-import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, Suspense, useContext, useId, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, Suspense, useContext, useEffect, useId, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
 import { DeviceProvider, StillMotion, useFun, type Tier } from "@/motion";
 import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
@@ -200,20 +200,26 @@ type Lines = Pick<PageMeta, "lede" | "ledeByWorld" | "summary" | "summaryByWorld
 export function lineIn(meta: Lines, line: "lede" | "summary", world: Material | null): string;
 export function lineIn(meta: Lines, line: "moves", world: Material | null): string | undefined;
 export function lineIn(meta: Lines, line: "lede" | "summary" | "moves", world: Material | null): string | undefined {
-  if (line === "lede") return (world && meta.ledeByWorld?.[world]) || meta.lede;
-  if (line === "summary") return (world && meta.summaryByWorld?.[world]) || meta.summary;
-  return (world && meta.movesByWorld?.[world]) || meta.mechanism;
+  if (line === "lede") return inWorld(meta.ledeByWorld, world) || meta.lede;
+  if (line === "summary") return inWorld(meta.summaryByWorld, world) || meta.summary;
+  return inWorld(meta.movesByWorld, world) || meta.mechanism;
+}
+
+/* A world's own words, or Depth's for Quiet and Quiet Flat, which draw Depth's body where they have none (byWorld). */
+function inWorld<T>(byWorld: Partial<Record<Material, T>> | undefined, world: Material | null): T | undefined {
+  if (!world || !byWorld) return undefined;
+  return byWorld[world] ?? (world === "quiet" || world === "calm" ? byWorld.flat : undefined);
 }
 
 /** A page's docs list in a world (Use when, Skip when, Accessibility), as `lineIn` is for a line: the world's own list, or the shared one. */
 type Lists = Pick<PageDocs, "use" | "skip" | "a11y" | "useByWorld" | "skipByWorld" | "a11yByWorld">;
 export function listIn(docs: Lists, list: "use" | "skip" | "a11y", world: Material | null): string[] {
-  return (world && docs[`${list}ByWorld`]?.[world]) || docs[list];
+  return inWorld(docs[`${list}ByWorld`], world) || docs[list];
 }
 
 /** A study's Anatomy callouts in a world, as `lineIn` is for a line: the world's own (`partsByWorld`), or the shared ones. */
 export function partsIn(study: Pick<PageStudy, "parts" | "partsByWorld">, world: Material | null): PageStudy["parts"] {
-  return (world && study.partsByWorld?.[world]) || study.parts;
+  return inWorld(study.partsByWorld, world) || study.parts;
 }
 
 /**
@@ -291,6 +297,26 @@ function onlyStages(children: ReactNode): ReactNode[] {
     out.push(child.type === Fragment ? inner : cloneElement(child, undefined, ...inner));
   }
   return out;
+}
+
+/**
+ * What the flat viewer (flat-viewer.tsx) reads off a page to offer Customize, Code and Install: the page's docs, and
+ * the props of its <TryIt>, which is where a page declares its controls. No second place to declare them.
+ */
+export type Inspected = { docs?: PageDocs; tryIt?: import("./docs/try-it").TryItProps };
+/** Set by the viewer around the tile it draws: a page under it reports what it declares once, as it mounts. */
+export const InspectContext = createContext<((found: Inspected) => void) | null>(null);
+
+/** The props of the first <TryIt> among a page's children, through fragments and wrappers as firstDemo looks. */
+function findTryIt(children: ReactNode): Inspected["tryIt"] {
+  for (const child of Children.toArray(children)) {
+    if (!isValidElement<{ children?: ReactNode }>(child)) continue;
+    if (child.type === TryIt) return child.props as Inspected["tryIt"];
+    if (child.props.children === undefined) continue;
+    const found = findTryIt(child.props.children);
+    if (found) return found;
+  }
+  return undefined;
 }
 
 /** Which page a Stage sits in, so its Code tab can find the page file. */
@@ -380,6 +406,11 @@ export function Page({
   const [open, setOpen] = useState(false);
   const [trying, setTrying] = useState(false);
   const base = useId();
+  const inspect = useContext(InspectContext);
+  /* The viewer's tile asks what the page declares, once. The page's own children are the source, so nothing is declared twice. */
+  useEffect(() => {
+    if (inspect && preview === "tile") inspect({ docs, tryIt: findTryIt(children) });
+  }, []);
   if (preview === "mosaic") return <>{onlyStages(children)}</>;
   if (preview === "tile") {
     const own = world ? tileByWorld?.[world] : undefined;
@@ -415,7 +446,7 @@ export function Page({
                 <a
                   href={takeAddress(world, meta.id)}
                   className={
-                    "matter-target relative -mx-2 inline-flex h-control-sm shrink-0 items-center gap-2 rounded-control px-2 text-small font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
+                    "matter-target relative -ms-2 inline-flex h-control-sm shrink-0 items-center gap-2 rounded-control px-2 text-small font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
                     "transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md " +
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                   }
@@ -443,7 +474,7 @@ export function Page({
             </Suspense>
           )}
           {/* Under Flat, space alone parts About from the stage: Flat draws no lines between things (plans/audits/flat.md, finding 9). */}
-          <section aria-labelledby={`about-${meta.id}`} className="grid content-start gap-4 border-t border-line pt-12 in-[[data-material=flat]]:border-t-0">
+          <section aria-labelledby={`about-${meta.id}`} className="grid content-start gap-4 border-t border-line pt-12 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0">
             <h2 id={`about-${meta.id}`} className={QUIET_HEADING}>
               About
             </h2>
@@ -686,7 +717,7 @@ export function Stage(props: StageProps) {
       data-demo-box={world === "flat" ? "" : undefined}
       data-part={world === "device" ? "plate" : undefined}
       className={
-        (world === "device" ? DEVICE_PLATE : "rounded-surface bg-surface-1 shadow-[inset_0_0_0_1px_var(--raised-line,var(--line)),var(--highlight)] in-[[data-material=flat]]:bg-well in-[[data-material=flat]]:shadow-none") +
+        (world === "device" ? DEVICE_PLATE : "rounded-surface bg-surface-1 shadow-[inset_0_0_0_1px_var(--raised-line,var(--line)),var(--highlight)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-well in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none") +
         " relative col-span-2 row-start-1 grid overflow-visible text-fg " +
         (padded ? "p-4 min-[24rem]:p-8 sm:p-12 " + place + " " : "") +
         height
@@ -707,9 +738,9 @@ export function Stage(props: StageProps) {
   );
 
   const panels = (
-    <TabsPanels className="grid min-w-0">
+    <TabsPanels className="grid min-w-0 grid-cols-[minmax(0,1fr)]">
       {/* The preview remounts when you come back to it, so a replay always starts clean. */}
-      <TabsPanel value="preview" tabIndex={-1} className={"grid p-4 min-[24rem]:p-8 sm:p-12 " + place}>
+      <TabsPanel value="preview" tabIndex={-1} className={"grid min-w-0 p-4 min-[24rem]:p-8 sm:p-12 " + place}>
         {children}
       </TabsPanel>
       <TabsPanel value="code" tabIndex={-1} className="min-w-0">

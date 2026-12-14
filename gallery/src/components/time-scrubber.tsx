@@ -383,7 +383,7 @@ export function TimeScrubber({
           className={
             "pointer-events-none absolute inset-0 rounded-surface " +
             (disabled ? "shadow-[inset_0_0_0_1px_var(--line)]" : "shadow-[inset_0_0_0_1px_var(--line-control),var(--cut-shade)]") +
-            " in-[[data-material=flat]]:shadow-none"
+            " in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none"
           }
         />
         {/* The cap: its grip line marks the exact time. */}
@@ -392,7 +392,7 @@ export function TimeScrubber({
           className={
             "pointer-events-none absolute top-1 left-1/2 h-6 w-2 -translate-x-1/2 rounded-[calc(var(--radius-control)-2px)] " +
             "forced-colors:border forced-colors:bg-[Highlight] " +
-            (disabled ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:shadow-none" : "bg-cap shadow-(--cap-lift)")
+            (disabled ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none" : "bg-cap shadow-(--cap-lift)")
           }
         >
           <span className={"absolute inset-y-2 left-1/2 w-px -translate-x-1/2 " + (disabled ? "bg-line" : "bg-cap-grip")} />

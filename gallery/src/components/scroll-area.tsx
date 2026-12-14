@@ -143,7 +143,7 @@ export function ScrollArea({ label, orientation = "vertical", className = "", vi
   const scrolls = edges.scrollsX || edges.scrollsY;
   const bar = (on: boolean) =>
     "group/bar flex touch-none select-none p-0.5 " + (armed ? FADE : "") + (on ? "opacity-100" : "pointer-events-none opacity-0");
-  const line = (on: boolean) => "pointer-events-none absolute " + (armed ? TINT : "") + (on ? "bg-line in-[[data-material=flat]]:bg-transparent" : "bg-transparent");
+  const line = (on: boolean) => "pointer-events-none absolute " + (armed ? TINT : "") + (on ? "bg-line in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-transparent" : "bg-transparent");
 
   return (
     <ScrollAreaPrimitive.Root

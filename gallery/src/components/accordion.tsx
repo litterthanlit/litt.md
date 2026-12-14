@@ -154,7 +154,7 @@ export function Accordion<T extends "single" | "multiple" = "single">({
   const ctx = useMemo<RootCtx>(() => ({ open, headingLevel, hold, release }), [open, headingLevel, hold, release]);
 
   const body = (
-    <motion.div ref={rootRef} layout="position" transition={enter} className={"border-t border-line in-[[data-material=flat]]:border-t-0 in-[[data-material=flat]]:grid in-[[data-material=flat]]:gap-1 " + className}>
+    <motion.div ref={rootRef} layout="position" transition={enter} className={"border-t border-line in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:grid in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:gap-1 " + className}>
       {children}
     </motion.div>
   );
@@ -208,7 +208,7 @@ export function AccordionItem({ value, disabled = false, className = "", childre
     <ItemContext.Provider value={item}>
       <AccordionPrimitive.Item value={value} disabled={disabled} asChild>
         {/* relative: the content that leaves is placed against the row (popLayout). */}
-        <motion.div layout="position" transition={enter} className={"relative border-b border-line in-[[data-material=flat]]:border-b-0 in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:data-[state=open]:bg-surface-1 transition-colors duration-(--dur-instant) ease-matter " + className}>
+        <motion.div layout="position" transition={enter} className={"relative border-b border-line in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-b-0 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-surface in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:data-[state=open]:bg-surface-1 transition-colors duration-(--dur-instant) ease-matter " + className}>
           {children}
         </motion.div>
       </AccordionPrimitive.Item>
@@ -222,7 +222,7 @@ export function AccordionItem({ value, disabled = false, className = "", childre
 
 const trigger =
   "group/trigger flex min-h-control-lg w-full cursor-pointer items-center gap-4 rounded-control py-4 text-left text-body text-fg font-title " +
-  "in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:px-4 in-[[data-material=flat]]:py-3 in-[[data-material=flat]]:hover:bg-surface-1 " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-surface in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:px-4 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:py-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:hover:bg-surface-1 " +
   "[-webkit-tap-highlight-color:transparent] transition-[background-color] duration-(--dur-instant) ease-matter " +
   "enabled:pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
@@ -231,8 +231,8 @@ const trigger =
 /* Flat: the chevron sits on a round white key on the ground that turns with it; on an open card (paper) the key is the
    grey bubble. */
 const KEY =
-  "in-[[data-material=flat]]:size-8 in-[[data-material=flat]]:place-items-center in-[[data-material=flat]]:rounded-pill in-[[data-material=flat]]:bg-surface-1 " +
-  "in-[[data-material=flat]]:group-data-[state=open]/trigger:bg-surface-3";
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:size-8 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:place-items-center in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-pill in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-1 " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:group-data-[state=open]/trigger:bg-surface-3";
 
 export type AccordionTriggerProps = {
   /** The section's name, at the body size. It is the button's accessible name, so keep it short and plain. */
@@ -318,7 +318,7 @@ export function AccordionContent({ children, className = "" }: AccordionContentP
             initial={mounted.current ? { opacity: 0, y: -travel / 4 } : false}
             animate={{ opacity: 1, y: 0, transition: enter }}
             exit={{ opacity: 0, transition: exit }}
-            className={"max-w-(--measure) pb-6 in-[[data-material=flat]]:px-4 in-[[data-material=flat]]:pb-5 text-body text-fg-muted data-[state=closed]:pointer-events-none " + className}
+            className={"max-w-(--measure) pb-6 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:px-4 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:pb-5 text-body text-fg-muted data-[state=closed]:pointer-events-none " + className}
           >
             {children}
           </motion.div>
