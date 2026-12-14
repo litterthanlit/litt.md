@@ -136,8 +136,6 @@
     [data-depth-part="reaction-bar"] button {
       --reaction-ink: var(--flat-study-progress);
       &[data-reaction="heart"] { --reaction-ink: var(--data-rose-text); }
-      &[data-reaction="sparkles"] { --reaction-ink: var(--data-violet-text); }
-      &[data-reaction="flame"] { --reaction-ink: var(--data-amber-text); }
       &[aria-pressed="false"] {
         box-shadow: inset 0 0 0 1px var(--flat-study-track);
         background-color: var(--flat-study-paper);
