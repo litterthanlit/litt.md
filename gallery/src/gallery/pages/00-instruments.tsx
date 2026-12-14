@@ -1,15 +1,14 @@
 /**
- * Special Components directory (/special): high-craft AI agent instruments, tactile hardware controls, and signature
- * motion surfaces. Category filter tabs, All / Free / Pro pills, live search, and interactive WallTile previews.
+ * Instruments directory (/instruments): high-craft AI agent instruments, tactile hardware controls, and signature
+ * motion surfaces. Category filter tabs, live search, and interactive WallTile previews.
  */
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/button";
 import { SearchIcon, XIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { Tag } from "@/components/tag";
 import { Toaster } from "@/components/toast";
 import { MaterialProvider } from "@/motion";
-import { catalogSectionGroups, itemMeta, type CatalogTier } from "../catalog";
+import { catalogSectionGroups } from "../catalog";
 import { useDark } from "../customize-state";
 import { openViewer, ViewerHost } from "../flat-viewer";
 import { lineIn, WorldContext, type PageMeta } from "../kit";
@@ -19,8 +18,8 @@ import { routeHref } from "../route";
 import { WallTile } from "../wall-tile";
 
 export const meta: PageMeta = {
-  id: "special",
-  title: "Special Components",
+  id: "instruments",
+  title: "Instruments",
   lede: "High-craft agent instruments, tactile hardware controls, and signature motion pieces.",
   order: 0.83,
   wall: true,
@@ -28,14 +27,6 @@ export const meta: PageMeta = {
     "High-craft AI agent instruments, tactile hardware and audio controls, and signature motion surfaces built for Matter UI.",
   tiers: ["instant"],
 };
-
-type TierFilter = "all" | CatalogTier;
-
-const TIERS: readonly { id: TierFilter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "free", label: "Free" },
-  { id: "pro", label: "Pro" },
-];
 
 const PREFERRED_CATEGORIES = ["AI & Agents", "Hardware & Audio", "Surfaces & Motion"];
 
@@ -59,14 +50,13 @@ function hrefOf(page: WallEntry): string {
   return routeHref(`${world}/${page.id}`);
 }
 
-export default function SpecialComponentsPage() {
+export default function InstrumentsPage() {
   const dark = useDark();
   const searchRef = useRef<HTMLInputElement>(null);
   const [category, setCategory] = useState<string>("All");
-  const [tier, setTier] = useState<TierFilter>("all");
   const [query, setQuery] = useState("");
 
-  const allGroups = useMemo(() => catalogSectionGroups("special"), []);
+  const allGroups = useMemo(() => catalogSectionGroups("instruments"), []);
   const totalCount = useMemo(
     () => allGroups.reduce((sum, g) => sum + g.items.length, 0),
     [allGroups],
@@ -84,7 +74,7 @@ export default function SpecialComponentsPage() {
   const terms = useMemo(() => normalize(query).trim().split(/\s+/).filter(Boolean), [query]);
 
   const groups = useMemo(() => {
-    return catalogSectionGroups("special", undefined, { tier })
+    return allGroups
       .filter((g) => category === "All" || g.category === category)
       .map((g) => ({
         ...g,
@@ -99,7 +89,7 @@ export default function SpecialComponentsPage() {
           : g.items,
       }))
       .filter((g) => g.items.length > 0);
-  }, [tier, category, terms]);
+  }, [allGroups, category, terms]);
 
   const visibleItems = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   const indexById = useMemo(
@@ -109,18 +99,17 @@ export default function SpecialComponentsPage() {
 
   const clearAll = () => {
     setCategory("All");
-    setTier("all");
     setQuery("");
     searchRef.current?.focus();
   };
 
   return (
-    <article aria-labelledby="page-special" className="grid gap-10 pb-24">
+    <article aria-labelledby="page-instruments" className="grid gap-10 pb-24">
       <header className="grid gap-6">
         <div className="grid gap-3">
           <div className="flex flex-wrap items-baseline gap-3">
-            <h1 id="page-special" tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
-              Special Components
+            <h1 id="page-instruments" tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
+              Instruments
             </h1>
             <span
               role="status"
@@ -128,47 +117,28 @@ export default function SpecialComponentsPage() {
               className="inline-flex h-6 items-center rounded-control bg-surface-2 px-2 text-caption font-normal text-fg-muted tabular-nums in-[[data-material=flat]]:rounded-pill in-[[data-material=flat]]:bg-surface-3"
             >
               {visibleItems.length === totalCount ? totalCount : `${visibleItems.length} of ${totalCount}`}
-              <span className="sr-only"> {visibleItems.length === 1 ? "component" : "components"} shown</span>
+              <span className="sr-only"> {visibleItems.length === 1 ? "instrument" : "instruments"} shown</span>
             </span>
           </div>
           <p className="max-w-(--measure) text-reading text-fg-muted">{meta.lede}</p>
         </div>
 
         <div className="grid gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div role="group" aria-label="Filter special components by category" className="flex flex-wrap items-center gap-1.5">
-              {categories.map((cat) => {
-                const active = category === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setCategory(cat)}
-                    className={PILL_BASE + (active ? PILL_ACTIVE : PILL_IDLE)}
-                  >
-                    {cat}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div role="group" aria-label="Filter special components by license tier" className="flex flex-wrap items-center gap-1.5">
-              {TIERS.map((t) => {
-                const active = tier === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setTier(t.id)}
-                    className={PILL_BASE + (active ? PILL_ACTIVE : PILL_IDLE)}
-                  >
-                    {t.label}
-                  </button>
-                );
-              })}
-            </div>
+          <div role="group" aria-label="Filter instruments by category" className="flex flex-wrap items-center gap-1.5">
+            {categories.map((cat) => {
+              const active = category === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setCategory(cat)}
+                  className={PILL_BASE + (active ? PILL_ACTIVE : PILL_IDLE)}
+                >
+                  {cat}
+                </button>
+              );
+            })}
           </div>
 
           <div className="relative w-full max-w-sm">
@@ -181,7 +151,7 @@ export default function SpecialComponentsPage() {
               ref={searchRef}
               type="search"
               size="sm"
-              aria-label="Search special components"
+              aria-label="Search instruments"
               placeholder="Search agent, audio, motion..."
               autoComplete="off"
               value={query}
@@ -209,13 +179,13 @@ export default function SpecialComponentsPage() {
         <Toaster>
           {visibleItems.length === 0 ? (
             <section
-              aria-label="No matching special components"
+              aria-label="No matching instruments"
               className="grid justify-items-start gap-4 rounded-surface bg-surface-1 p-8 outline-1 -outline-offset-1 outline-line in-[[data-material=flat]]:outline-0"
             >
               <div className="grid gap-1">
-                <h2 className="text-h3 text-fg">No special components found</h2>
+                <h2 className="text-h3 text-fg">No instruments found</h2>
                 <p className="text-body text-fg-muted">
-                  Try another search term, switch tiers, or view all categories.
+                  Try another search term or view all categories.
                 </p>
               </div>
               <Button size="sm" variant="secondary" onClick={clearAll}>
@@ -225,7 +195,7 @@ export default function SpecialComponentsPage() {
           ) : (
             <div className="grid gap-12">
               {groups.map((group) => {
-                const headingId = `special-group-${group.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+                const headingId = `instruments-group-${group.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
                 return (
                   <section key={group.category} aria-labelledby={headingId} className="grid gap-5">
                     <div className="flex items-baseline justify-between gap-4 border-b border-line pb-3 in-[[data-material=flat]]:border-b-0 in-[[data-material=flat]]:pb-0">
@@ -239,7 +209,6 @@ export default function SpecialComponentsPage() {
 
                     <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
                       {group.items.map((page) => {
-                        const info = itemMeta(page);
                         const world = targetWorldOf(page);
                         const href = routeHref(`${world}/${page.id}`);
                         const at = indexById.get(page.id) ?? 0;
@@ -281,16 +250,11 @@ export default function SpecialComponentsPage() {
                             )}
 
                             <div className="grid gap-1 px-1">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <Tag status={info.tier === "free" ? "neutral" : undefined}>
-                                  {info.tier === "pro" ? "Pro" : "Free"}
-                                </Tag>
-                                {needsWorldScope && (
-                                  <span className="text-caption font-normal text-fg-subtle">
-                                    {materialOf(world).name}
-                                  </span>
-                                )}
-                              </div>
+                              {needsWorldScope && (
+                                <span className="text-caption font-normal text-fg-muted">
+                                  {materialOf(world).name}
+                                </span>
+                              )}
                               <p className="text-small text-fg-muted">{desc}</p>
                             </div>
                           </li>

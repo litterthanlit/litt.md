@@ -39,7 +39,7 @@ function isKnownRoute(raw: string): boolean {
     first === "playground" ||
     first === "canvas" ||
     first === "components" ||
-    first === "pro" ||
+    first === "special" ||
     first === "docs" ||
     pages.some((p) => p.id === first)
   );
@@ -155,7 +155,7 @@ export function canonical(route: string): string {
   const [first, rest] = route.split(/\/(.*)/s);
   if (first === "overview") return "flat/components";
   if (first === "components" && !rest) return "flat/components";
-  if (first === "pro" && !rest) return "pricing";
+  if (first === "special" && !rest) return "instruments";
   if (first === "docs" && !rest) return "ai";
   if (first === "playground") return rest && WORLDS.includes(rest) ? rest : "flat";
   const page = pages.find((p) => p.id === first);

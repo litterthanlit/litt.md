@@ -19,16 +19,14 @@ import { routeHref } from "./route";
 import { SearchButton } from "./search";
 import { ThemeToggle, WorldSwitcher, type WorldHere } from "./world-switcher";
 
-type NavKey = "components" | "blocks" | "screens" | "special" | "showcase" | "docs" | "pricing";
+type NavKey = "components" | "blocks" | "screens" | "showcase" | "docs";
 
-const PRIMARY_NAV: readonly { key: NavKey; label: string; mobileLabel: string; route: string }[] = [
-  { key: "components", label: "Components", mobileLabel: "Components", route: "flat/components" },
-  { key: "blocks", label: "Blocks", mobileLabel: "Blocks", route: "blocks" },
-  { key: "screens", label: "Screens", mobileLabel: "Screens", route: "screens" },
-  { key: "special", label: "Special", mobileLabel: "Special Components", route: "special" },
-  { key: "showcase", label: "Showcase", mobileLabel: "Showcase", route: "showcase" },
-  { key: "docs", label: "Docs", mobileLabel: "Docs", route: "ai" },
-  { key: "pricing", label: "Pricing", mobileLabel: "Pricing", route: "pricing" },
+const PRIMARY_NAV: readonly { key: NavKey; label: string; route: string }[] = [
+  { key: "components", label: "Components", route: "flat/components" },
+  { key: "blocks", label: "Blocks", route: "blocks" },
+  { key: "screens", label: "Screens", route: "screens" },
+  { key: "showcase", label: "Showcase", route: "showcase" },
+  { key: "docs", label: "Docs", route: "ai" },
 ];
 
 const WORDMARK_LINK =
@@ -47,20 +45,6 @@ const NAV_LINK_IDLE =
 const NAV_LINK_ACTIVE =
   "bg-surface-2 text-fg in-[[data-material=flat]]:bg-surface-3 " +
   "in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:underline in-[[data-material=plain]]:underline-offset-4 forced-colors:border";
-
-const PRO_LINK_BASE =
-  "matter-target relative hidden h-control-sm shrink-0 items-center rounded-control px-2.5 text-caption font-title " +
-  "select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md lg:inline-flex ";
-
-const PRO_LINK_IDLE =
-  "bg-surface-2 text-fg outline-1 -outline-offset-1 outline-line hover:bg-surface-3 " +
-  "in-[[data-material=flat]]:outline-0 in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:outline-0 " +
-  "in-[[data-material=plain]]:underline in-[[data-material=plain]]:underline-offset-4 forced-colors:border";
-
-const PRO_LINK_ACTIVE =
-  "bg-surface-3 text-fg in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:underline " +
-  "in-[[data-material=plain]]:underline-offset-4 forced-colors:border";
 
 const MOBILE_LINK_BASE =
   "matter-target relative flex min-h-11 items-center justify-between rounded-control px-3 text-small font-title " +
@@ -88,10 +72,8 @@ function resolveActiveKey(activeRoute?: string, here?: WorldHere): NavKey | null
   const clean = (activeRoute ?? "").replace(/^#/, "").replace(/^\/+/, "").replace(/\/+$/, "");
   if (clean === "blocks") return "blocks";
   if (clean === "screens") return "screens";
-  if (clean === "special") return "special";
   if (clean === "showcase") return "showcase";
   if (clean === "ai" || clean === "docs" || clean === "changelog") return "docs";
-  if (clean === "pricing" || clean === "pro") return "pricing";
   if (clean === "components" || clean === "flat/components" || here === "components") return "components";
 
   if (here === "page" || clean.includes("/")) {
@@ -99,7 +81,10 @@ function resolveActiveKey(activeRoute?: string, here?: WorldHere): NavKey | null
     const pageId = segs[segs.length - 1];
     const found = pages.find((p) => p.id === pageId);
     if (found && found.group && found.group !== "Worlds" && !found.world && !found.wall) {
-      return itemMeta(found).section;
+      const section = itemMeta(found).section;
+      if (section === "components" || section === "blocks" || section === "screens") {
+        return section;
+      }
     }
   }
   return null;
@@ -164,12 +149,6 @@ export function SiteHeader({
         {showMute && material === "device" && <FinishKey />}
         {showMute && onToggleMute && <MuteKey muted={muted} setMuted={() => onToggleMute()} />}
         <ThemeToggle />
-        <a
-          href={routeHref("pricing")}
-          className={PRO_LINK_BASE + (activeKey === "pricing" ? PRO_LINK_ACTIVE : PRO_LINK_IDLE)}
-        >
-          Get Pro
-        </a>
 
         <div className="md:hidden">
           <RadixDialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
@@ -205,7 +184,7 @@ export function SiteHeader({
                       onClick={closeMenu}
                       className={MOBILE_LINK_BASE + (active ? MOBILE_LINK_ACTIVE : MOBILE_LINK_IDLE)}
                     >
-                      <span>{item.mobileLabel}</span>
+                      <span>{item.label}</span>
                       {active && <span className="text-caption font-normal text-fg-muted">Current</span>}
                     </a>
                   );
@@ -219,13 +198,13 @@ export function SiteHeader({
                   <a href={routeHref("systems")} onClick={closeMenu} className={SHEET_FOOT_LINK}>
                     Home
                   </a>
+                  <a href={routeHref("instruments")} onClick={closeMenu} className={SHEET_FOOT_LINK}>
+                    Instruments
+                  </a>
                   <a href={routeHref("changelog")} onClick={closeMenu} className={SHEET_FOOT_LINK}>
                     Changelog
                   </a>
                 </div>
-                <a href={routeHref("pricing")} onClick={closeMenu} className={SHEET_FOOT_LINK}>
-                  Get Pro
-                </a>
               </div>
             </DialogSheet>
           </RadixDialog.Root>

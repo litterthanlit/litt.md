@@ -84,9 +84,8 @@ export default function ShowcasePage() {
               <GridIcon size={14} aria-hidden="true" />
               <span>Components</span>
             </a>
-            <a href={routeHref("pricing")} className={QUICK_LINK}>
-              <span>Pricing</span>
-              <ArrowUpRightIcon size={14} aria-hidden="true" />
+            <a href={routeHref("instruments")} className={QUICK_LINK}>
+              <span>Instruments</span>
             </a>
           </nav>
         </div>

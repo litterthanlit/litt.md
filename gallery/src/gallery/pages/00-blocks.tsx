@@ -1,14 +1,13 @@
 /**
  * Blocks directory (/blocks): composed multi-component product and AI sections ready to install with the shadcn CLI.
- * Full-width wall layout with All / Free / Pro and category filters, grouped 2-column live WallTile previews, and
- * full viewer expansion.
+ * Full-width wall layout with category filters, grouped 2-column live WallTile previews, and full viewer expansion.
  */
 import { useMemo, useState } from "react";
 import { Button } from "@/components/button";
 import { Tag } from "@/components/tag";
 import { Toaster } from "@/components/toast";
 import { MaterialProvider } from "@/motion";
-import { catalogSectionGroups, itemMeta, type CatalogTier } from "../catalog";
+import { catalogSectionGroups, itemMeta } from "../catalog";
 import { useDark } from "../customize-state";
 import { openViewer, ViewerHost } from "../flat-viewer";
 import { lineIn, WorldContext, type PageMeta } from "../kit";
@@ -27,14 +26,6 @@ export const meta: PageMeta = {
     "Composed product, analytics, authentication, and AI sections built from Matter UI components and ready to install with the shadcn CLI.",
   tiers: ["instant"],
 };
-
-type TierFilter = "all" | CatalogTier;
-
-const TIERS: readonly { id: TierFilter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "free", label: "Free" },
-  { id: "pro", label: "Pro" },
-];
 
 const PILL_BASE =
   "matter-target relative inline-flex h-control-sm cursor-pointer items-center rounded-control px-3 text-small font-title select-none [-webkit-tap-highlight-color:transparent] " +
@@ -56,7 +47,6 @@ function hrefOf(page: WallEntry): string {
 
 export default function BlocksPage() {
   const dark = useDark();
-  const [tier, setTier] = useState<TierFilter>("all");
   const [category, setCategory] = useState<string>("All");
 
   const allGroups = useMemo(() => catalogSectionGroups("blocks"), []);
@@ -67,11 +57,8 @@ export default function BlocksPage() {
   );
 
   const groups = useMemo(
-    () =>
-      catalogSectionGroups("blocks", undefined, { tier }).filter(
-        (g) => category === "All" || g.category === category,
-      ),
-    [tier, category],
+    () => allGroups.filter((g) => category === "All" || g.category === category),
+    [allGroups, category],
   );
 
   const visibleItems = useMemo(() => groups.flatMap((g) => g.items), [groups]);
@@ -81,7 +68,6 @@ export default function BlocksPage() {
   );
 
   const resetFilters = () => {
-    setTier("all");
     setCategory("All");
   };
 
@@ -105,40 +91,21 @@ export default function BlocksPage() {
           <p className="max-w-(--measure) text-reading text-fg-muted">{meta.lede}</p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div role="group" aria-label="Filter blocks by category" className="flex flex-wrap items-center gap-1.5">
-            {categories.map((cat) => {
-              const active = category === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setCategory(cat)}
-                  className={PILL_BASE + (active ? PILL_ACTIVE : PILL_IDLE)}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-
-          <div role="group" aria-label="Filter blocks by license tier" className="flex flex-wrap items-center gap-1.5">
-            {TIERS.map((t) => {
-              const active = tier === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setTier(t.id)}
-                  className={PILL_BASE + (active ? PILL_ACTIVE : PILL_IDLE)}
-                >
-                  {t.label}
-                </button>
-              );
-            })}
-          </div>
+        <div role="group" aria-label="Filter blocks by category" className="flex flex-wrap items-center gap-1.5">
+          {categories.map((cat) => {
+            const active = category === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setCategory(cat)}
+                className={PILL_BASE + (active ? PILL_ACTIVE : PILL_IDLE)}
+              >
+                {cat}
+              </button>
+            );
+          })}
         </div>
       </header>
 
@@ -150,9 +117,9 @@ export default function BlocksPage() {
               className="grid justify-items-start gap-4 rounded-surface bg-surface-1 p-8 outline-1 -outline-offset-1 outline-line in-[[data-material=flat]]:outline-0"
             >
               <div className="grid gap-1">
-                <h2 className="text-h3 text-fg">No blocks match these filters</h2>
+                <h2 className="text-h3 text-fg">No blocks match this filter</h2>
                 <p className="text-body text-fg-muted">
-                  Try switching back to All tiers or choosing another category.
+                  Choose another category or reset the filter to browse all blocks.
                 </p>
               </div>
               <Button size="sm" variant="secondary" onClick={resetFilters}>
@@ -220,9 +187,6 @@ export default function BlocksPage() {
                             <div className="grid gap-1.5 px-1">
                               <div className="flex flex-wrap items-center gap-2">
                                 <Tag>{info.category}</Tag>
-                                <Tag status={info.tier === "free" ? "neutral" : undefined}>
-                                  {info.tier === "pro" ? "Pro" : "Free"}
-                                </Tag>
                                 {needsWorldScope && (
                                   <span className="text-caption font-normal text-fg-subtle">
                                     {materialOf(world).name}

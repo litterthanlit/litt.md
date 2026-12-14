@@ -1,7 +1,7 @@
 /**
  * Screens directory (/screens): complete desktop-scale app views and workspaces built from Matter components.
  * Spacious 1-to-2 column showcase with live scaled inert previews rendered in each screen's authentic world tokens,
- * world and tier badges, and direct links to open each full screen.
+ * world tags, and direct links to open each full screen.
  */
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/button";
@@ -10,7 +10,7 @@ import { ArrowUpRightIcon } from "@/components/icons";
 import { Tag } from "@/components/tag";
 import { Toaster } from "@/components/toast";
 import { MaterialProvider, StillMotion } from "@/motion";
-import { catalogSectionGroups, itemMeta, type CatalogTier } from "../catalog";
+import { catalogSectionGroups } from "../catalog";
 import { useDark } from "../customize-state";
 import { lineIn, PreviewContext, WorldContext, type PageMeta } from "../kit";
 import { lookAttributes, materialOf, type Material } from "../look";
@@ -28,14 +28,6 @@ export const meta: PageMeta = {
     "Desktop-scale app workspaces, dashboards, settings consoles, and commerce views composed from Matter UI components across Depth, Press, and Device.",
   tiers: ["instant"],
 };
-
-type TierFilter = "all" | CatalogTier;
-
-const TIERS: readonly { id: TierFilter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "free", label: "Free" },
-  { id: "pro", label: "Pro" },
-];
 
 const PILL_BASE =
   "matter-target relative inline-flex h-control-sm cursor-pointer items-center rounded-control px-3 text-small font-title select-none [-webkit-tap-highlight-color:transparent] " +
@@ -122,7 +114,6 @@ function ScreenPreviewFrame({ page, world, dark }: { page: PageEntry; world: Mat
 export default function ScreensPage() {
   const dark = useDark();
   const [category, setCategory] = useState<string>("All");
-  const [tier, setTier] = useState<TierFilter>("all");
 
   const allGroups = useMemo(() => catalogSectionGroups("screens"), []);
   const categories = useMemo(() => ["All", ...allGroups.map((g) => g.category)], [allGroups]);
@@ -132,11 +123,8 @@ export default function ScreensPage() {
   );
 
   const groups = useMemo(
-    () =>
-      catalogSectionGroups("screens", undefined, { tier }).filter(
-        (g) => category === "All" || g.category === category,
-      ),
-    [tier, category],
+    () => allGroups.filter((g) => category === "All" || g.category === category),
+    [allGroups, category],
   );
 
   const visibleCount = useMemo(
@@ -144,14 +132,8 @@ export default function ScreensPage() {
     [groups],
   );
 
-  const hasFree = useMemo(
-    () => allGroups.some((g) => g.items.some((p) => itemMeta(p).tier === "free")),
-    [allGroups],
-  );
-
   const resetFilters = () => {
     setCategory("All");
-    setTier("all");
   };
 
   return (
@@ -174,42 +156,21 @@ export default function ScreensPage() {
           <p className="max-w-(--measure) text-reading text-fg-muted">{meta.lede}</p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div role="group" aria-label="Filter screens by category" className="flex flex-wrap items-center gap-1.5">
-            {categories.map((cat) => {
-              const active = category === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setCategory(cat)}
-                  className={PILL_BASE + (active ? PILL_ACTIVE : PILL_IDLE)}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-
-          {hasFree && (
-            <div role="group" aria-label="Filter screens by license tier" className="flex flex-wrap items-center gap-1.5">
-              {TIERS.map((t) => {
-                const active = tier === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setTier(t.id)}
-                    className={PILL_BASE + (active ? PILL_ACTIVE : PILL_IDLE)}
-                  >
-                    {t.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+        <div role="group" aria-label="Filter screens by category" className="flex flex-wrap items-center gap-1.5">
+          {categories.map((cat) => {
+            const active = category === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setCategory(cat)}
+                className={PILL_BASE + (active ? PILL_ACTIVE : PILL_IDLE)}
+              >
+                {cat}
+              </button>
+            );
+          })}
         </div>
       </header>
 
@@ -220,7 +181,7 @@ export default function ScreensPage() {
             className="grid justify-items-start gap-4 rounded-surface bg-surface-1 p-8 outline-1 -outline-offset-1 outline-line in-[[data-material=flat]]:outline-0"
           >
             <div className="grid gap-1">
-              <h2 className="text-h3 text-fg">No screens match these filters</h2>
+              <h2 className="text-h3 text-fg">No screens match this filter</h2>
               <p className="text-body text-fg-muted">
                 Clear the active filter to browse all desktop workspaces and app views.
               </p>
@@ -246,7 +207,6 @@ export default function ScreensPage() {
 
                   <ul className="grid grid-cols-1 gap-8 lg:grid-cols-2">
                     {group.items.map((page) => {
-                      const info = itemMeta(page);
                       const world = targetWorldOf(page);
                       const worldName = materialOf(world).name;
                       const href = routeHref(`${world}/${page.id}`);
@@ -274,9 +234,6 @@ export default function ScreensPage() {
                                 </h3>
                                 <div className="flex flex-wrap items-center gap-2">
                                   <Tag>{worldName}</Tag>
-                                  <Tag status={info.tier === "free" ? "neutral" : undefined}>
-                                    {info.tier === "pro" ? "Pro" : "Free"}
-                                  </Tag>
                                 </div>
                               </div>
 

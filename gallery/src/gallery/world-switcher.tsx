@@ -311,9 +311,6 @@ function SwitcherBody({
         <a href={routeHref("showcase")} onClick={onPick} className={FOOT_LINK}>
           Showcase
         </a>
-        <a href={routeHref("pricing")} onClick={onPick} className={FOOT_LINK}>
-          Pricing
-        </a>
         <a href={routeHref("changelog")} onClick={onPick} className={FOOT_LINK}>
           Changelog
         </a>

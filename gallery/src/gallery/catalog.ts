@@ -1,20 +1,17 @@
 /**
  * Catalog metadata for Matter UI's 4-layer library architecture:
- * Components -> Blocks -> Screens -> Special Components.
+ * Components -> Blocks -> Screens -> Instruments.
  *
  * Pure TypeScript (no JSX), safe to import from navigation, sidebar, and directory pages.
  */
 import { pages, type PageEntry } from "./registry";
 
-export type CatalogSection = "components" | "blocks" | "screens" | "special";
-export type CatalogTier = "free" | "pro";
+export type CatalogSection = "components" | "blocks" | "screens" | "instruments";
 
 export type CatalogItemMeta = {
   id: string;
   section: CatalogSection;
   category: string;
-  tier: CatalogTier;
-  badge?: "new";
 };
 
 export type CatalogGroup = {
@@ -23,13 +20,13 @@ export type CatalogGroup = {
   items: PageEntry[];
 };
 
-export const SECTION_ORDER: readonly CatalogSection[] = ["components", "blocks", "screens", "special"];
+export const SECTION_ORDER: readonly CatalogSection[] = ["components", "blocks", "screens", "instruments"];
 
 export const SECTION_LABELS: Record<CatalogSection, string> = {
   components: "Components",
   blocks: "Blocks",
   screens: "Screens",
-  special: "Special Components",
+  instruments: "Instruments",
 };
 
 const CATEGORY_ORDER: Record<CatalogSection, readonly string[]> = {
@@ -47,7 +44,7 @@ const CATEGORY_ORDER: Record<CatalogSection, readonly string[]> = {
   ],
   blocks: ["AI & Agents", "Analytics", "Auth", "Team & Activity", "Marketing"],
   screens: ["Workspaces", "Dashboards", "Settings", "Projects", "Commerce"],
-  special: ["AI & Agents", "Hardware & Audio", "Surfaces & Motion"],
+  instruments: ["AI & Agents", "Hardware & Audio", "Surfaces & Motion"],
 };
 
 const SCREEN_CATEGORIES: Record<string, string> = {
@@ -74,10 +71,6 @@ const BLOCK_CATEGORIES: Record<string, string> = {
   team: "Team & Activity",
   "case-study": "Marketing",
 };
-
-const FREE_BLOCKS = new Set(["sign-in", "activity"]);
-
-const FREE_AGENT_SPECIALS = new Set(["code-block", "message", "thinking", "tool-call"]);
 
 const HARDWARE_AUDIO_IDS = new Set([
   "knob",
@@ -122,39 +115,6 @@ const SURFACES_MOTION_IDS = new Set([
   "copy-button",
 ]);
 
-const FREE_SURFACES_MOTION = new Set(["copy-button", "hold-confirm", "toast-stack"]);
-
-const PRO_COMPONENTS = new Set([
-  "table",
-  "table-filter",
-  "chart",
-  "cohort-grid",
-  "funnel",
-  "heatmap",
-  "range-chart",
-  "spread",
-  "rule-builder",
-  "inspector",
-  "color-picker",
-  "date-picker",
-  "combobox",
-  "command-menu",
-  "lightbox",
-]);
-
-const NEW_ITEMS = new Set([
-  "agent-workspace",
-  "press-agent-workspace",
-  "device-agent-workspace",
-  "flat-analytics",
-  "flat-settings",
-  "agent-swarm",
-  "checkpoint-rewind",
-  "gradient-keys",
-  "dither-card",
-  "spotlight-card",
-]);
-
 const GROUP_TO_COMPONENT_CATEGORY: Record<string, string> = {
   Actions: "Buttons",
   Inputs: "Inputs",
@@ -169,23 +129,20 @@ const GROUP_TO_COMPONENT_CATEGORY: Record<string, string> = {
   Commerce: "Commerce",
 };
 
-/** Whether a registry page belongs in the component/block/screen/special catalog (excludes worlds and wall pages). */
+/** Whether a registry page belongs in the component/block/screen/instruments catalog (excludes worlds and wall pages). */
 function isCatalogPage(page: Pick<PageEntry, "group" | "world" | "wall">): boolean {
   return Boolean(page.group && page.group !== "Worlds" && !page.world && !page.wall);
 }
 
-/** Maps any catalog page to its section, subcategory, tier, and optional badge. */
+/** Maps any catalog page to its section and subcategory. */
 export function itemMeta(page: Pick<PageEntry, "id" | "group" | "block" | "worlds">): CatalogItemMeta {
   const { id, group } = page;
-  const badge: "new" | undefined = NEW_ITEMS.has(id) ? "new" : undefined;
 
   if (id in SCREEN_CATEGORIES) {
     return {
       id,
       section: "screens",
       category: SCREEN_CATEGORIES[id]!,
-      tier: "pro",
-      ...(badge ? { badge } : {}),
     };
   }
 
@@ -194,38 +151,30 @@ export function itemMeta(page: Pick<PageEntry, "id" | "group" | "block" | "world
       id,
       section: "blocks",
       category: BLOCK_CATEGORIES[id] ?? "Marketing",
-      tier: FREE_BLOCKS.has(id) ? "free" : "pro",
-      ...(badge ? { badge } : {}),
     };
   }
 
   if (HARDWARE_AUDIO_IDS.has(id)) {
     return {
       id,
-      section: "special",
+      section: "instruments",
       category: "Hardware & Audio",
-      tier: "pro",
-      ...(badge ? { badge } : {}),
     };
   }
 
   if (group === "Agents") {
     return {
       id,
-      section: "special",
+      section: "instruments",
       category: "AI & Agents",
-      tier: FREE_AGENT_SPECIALS.has(id) ? "free" : "pro",
-      ...(badge ? { badge } : {}),
     };
   }
 
   if (SURFACES_MOTION_IDS.has(id)) {
     return {
       id,
-      section: "special",
+      section: "instruments",
       category: "Surfaces & Motion",
-      tier: FREE_SURFACES_MOTION.has(id) ? "free" : "pro",
-      ...(badge ? { badge } : {}),
     };
   }
 
@@ -233,18 +182,15 @@ export function itemMeta(page: Pick<PageEntry, "id" | "group" | "block" | "world
     id,
     section: "components",
     category: (group && GROUP_TO_COMPONENT_CATEGORY[group]) || "Layout",
-    tier: PRO_COMPONENTS.has(id) ? "pro" : "free",
-    ...(badge ? { badge } : {}),
   };
 }
 
-/** Returns ordered category groups for a single catalog section, optionally filtered by tier or saved items. */
+/** Returns ordered category groups for a single catalog section, optionally filtered to saved items. */
 export function catalogSectionGroups(
   section: CatalogSection,
   list: PageEntry[] = pages,
-  opts?: { tier?: "all" | CatalogTier; savedIds?: Set<string>; savedOnly?: boolean },
+  opts?: { savedIds?: Set<string>; savedOnly?: boolean },
 ): CatalogGroup[] {
-  const tierFilter = opts?.tier ?? "all";
   const savedOnly = opts?.savedOnly ?? false;
   const savedIds = opts?.savedIds;
   const buckets = new Map<string, PageEntry[]>();
@@ -253,7 +199,6 @@ export function catalogSectionGroups(
     if (!isCatalogPage(page)) continue;
     const meta = itemMeta(page);
     if (meta.section !== section) continue;
-    if (tierFilter !== "all" && meta.tier !== tierFilter) continue;
     if (savedOnly && !savedIds?.has(page.id)) continue;
 
     let items = buckets.get(meta.category);
@@ -292,7 +237,7 @@ export function sectionCounts(list: PageEntry[] = pages): Record<CatalogSection,
     components: 0,
     blocks: 0,
     screens: 0,
-    special: 0,
+    instruments: 0,
   };
 
   for (const page of list) {

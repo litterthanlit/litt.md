@@ -1,6 +1,7 @@
 /**
- * Persistent 4-layer library sidebar (Components, Blocks, Screens, Special Components)
- * with instant quick-filter, All / Free / Pro tier filtering, and localStorage-backed Saved bookmarks.
+ * Persistent 4-layer library sidebar (Components, Blocks, Screens, Instruments)
+ * with instant quick-filter, All / Saved toggle, localStorage-backed bookmarks,
+ * and top-level directory links for each section.
  *
  * Renders as a sticky 240px left rail on lg+ (with hover previews via NavPreview) and a compact
  * "Browse library" trigger opening a native DialogSheet on < lg viewports.
@@ -16,7 +17,6 @@ import {
   SECTION_LABELS,
   SECTION_ORDER,
   type CatalogSection,
-  type CatalogTier,
 } from "./catalog";
 import type { Material } from "./look";
 import { NavPreview } from "./nav-preview";
@@ -100,13 +100,12 @@ export function useSavedItems(): {
   return { saved, toggle, isSaved };
 }
 
-type TierFilter = "all" | CatalogTier;
-
-const TIER_OPTIONS: readonly { value: TierFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "free", label: "Free" },
-  { value: "pro", label: "Pro" },
-];
+const SECTION_ROUTES: Record<CatalogSection, string> = {
+  components: "flat/components",
+  blocks: "blocks",
+  screens: "screens",
+  instruments: "instruments",
+};
 
 const normalize = (value: string) => value.toLowerCase().replace(/[-_]/g, " ");
 
@@ -124,8 +123,14 @@ const PILL_ACTIVE =
   "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat]]:bg-surface-3 in-[[data-material=flat]]:shadow-none " +
   "in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:underline in-[[data-material=plain]]:shadow-none forced-colors:border";
 
-const SECTION_BTN =
-  "matter-target relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-control px-2.5 py-1.5 text-left " +
+const SECTION_TOGGLE =
+  "matter-target relative inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-control text-fg-subtle " +
+  "select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
+  "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
+const SECTION_LINK =
+  "matter-target relative flex min-w-0 flex-1 items-center justify-between gap-2 rounded-control px-2 py-1.5 text-left " +
   "text-small font-title text-fg select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)] " +
   "in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:hover:underline " +
@@ -158,8 +163,6 @@ function SidebarContent({
   material,
   query,
   setQuery,
-  tier,
-  setTier,
   savedOnly,
   setSavedOnly,
   saved,
@@ -173,8 +176,6 @@ function SidebarContent({
   material: Material;
   query: string;
   setQuery: (next: string) => void;
-  tier: TierFilter;
-  setTier: (next: TierFilter) => void;
   savedOnly: boolean;
   setSavedOnly: (next: boolean) => void;
   saved: Set<string>;
@@ -199,22 +200,20 @@ function SidebarContent({
   const sections = useMemo(() => {
     return SECTION_ORDER.map((section) => {
       const groups = catalogSectionGroups(section, matchingPages, {
-        tier,
         savedIds: saved,
         savedOnly,
       });
       const total = groups.reduce((acc, g) => acc + g.items.length, 0);
       return { section, label: SECTION_LABELS[section], groups, total };
     });
-  }, [matchingPages, tier, saved, savedOnly]);
+  }, [matchingPages, saved, savedOnly]);
 
-  const isFiltered = Boolean(terms.length || tier !== "all" || savedOnly);
+  const isFiltered = Boolean(terms.length || savedOnly);
   const totalShown = sections.reduce((acc, s) => acc + s.total, 0);
   const currentSaved = currentId ? saved.has(currentId) : false;
 
   const clearFilters = () => {
     setQuery("");
-    setTier("all");
     setSavedOnly(false);
   };
 
@@ -255,31 +254,25 @@ function SidebarContent({
         )}
       </div>
 
-      {/* Tier filter pills + Saved toggle */}
-      <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filter by tier">
-        {TIER_OPTIONS.map((opt) => {
-          const active = tier === opt.value;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setTier(opt.value)}
-              className={PILL_BASE + (active ? PILL_ACTIVE : PILL_IDLE)}
-            >
-              {opt.label}
-            </button>
-          );
-        })}
+      {/* All | Saved toggle */}
+      <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filter library view">
+        <button
+          type="button"
+          aria-pressed={!savedOnly}
+          onClick={() => setSavedOnly(false)}
+          className={PILL_BASE + (!savedOnly ? PILL_ACTIVE : PILL_IDLE)}
+        >
+          All
+        </button>
         <button
           type="button"
           aria-pressed={savedOnly}
-          onClick={() => setSavedOnly(!savedOnly)}
+          onClick={() => setSavedOnly(true)}
           className={PILL_BASE + (savedOnly ? PILL_ACTIVE : PILL_IDLE)}
         >
           <StarIcon size={12} aria-hidden="true" />
           <span>Saved</span>
-          {saved.size > 0 && <span className="font-normal text-fg-subtle tabular-nums">{saved.size}</span>}
+          {saved.size > 0 && <span className="font-normal text-fg-muted tabular-nums">{saved.size}</span>}
         </button>
       </div>
 
@@ -322,26 +315,33 @@ function SidebarContent({
                 key={section}
                 className="grid border-t border-line py-3 first:border-t-0 first:pt-1 in-[[data-material=flat]]:border-t-0"
               >
-                <button
-                  type="button"
-                  aria-expanded={expanded}
-                  aria-controls={panelId}
-                  onClick={() => toggleSection(section)}
-                  className={SECTION_BTN}
-                >
-                  <span className="flex min-w-0 items-center gap-1.5">
+                <div className="flex items-center gap-0.5">
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    aria-controls={panelId}
+                    aria-label={`${expanded ? "Collapse" : "Expand"} ${label}`}
+                    onClick={() => toggleSection(section)}
+                    className={SECTION_TOGGLE}
+                  >
                     <ChevronDownIcon
                       size={12}
                       aria-hidden="true"
                       className={
-                        "shrink-0 text-fg-subtle transition-transform duration-(--dur-instant) ease-matter " +
+                        "shrink-0 transition-transform duration-(--dur-instant) ease-matter " +
                         (expanded ? "rotate-0" : "-rotate-90")
                       }
                     />
+                  </button>
+                  <a
+                    href={routeHref(SECTION_ROUTES[section])}
+                    onClick={onPick}
+                    className={SECTION_LINK}
+                  >
                     <span className="truncate">{label}</span>
-                  </span>
-                  <span className="shrink-0 text-caption font-normal text-fg-subtle tabular-nums">{total}</span>
-                </button>
+                    <span className="shrink-0 text-caption font-normal text-fg-muted tabular-nums">{total}</span>
+                  </a>
+                </div>
 
                 {expanded && (
                   <div id={panelId} className="grid gap-3 pt-2">
@@ -359,7 +359,6 @@ function SidebarContent({
                           </p>
                           <ul className="grid gap-0.5">
                             {group.items.map((page) => {
-                              const meta = itemMeta(page);
                               const active = page.id === currentId;
                               return (
                                 <li key={page.id}>
@@ -377,7 +376,6 @@ function SidebarContent({
                                     }
                                   >
                                     <span className="min-w-0 truncate">{page.title}</span>
-                                    {meta.tier === "pro" && <span className="library-pro-badge">Pro</span>}
                                   </a>
                                 </li>
                               );
@@ -406,7 +404,6 @@ export function LibrarySidebar({
 }): ReactElement {
   const { saved, toggle } = useSavedItems();
   const [query, setQuery] = useState("");
-  const [tier, setTier] = useState<TierFilter>("all");
   const [savedOnly, setSavedOnly] = useState(false);
   const [collapsed, setCollapsed] = useState<Partial<Record<CatalogSection, boolean>>>({});
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -422,8 +419,6 @@ export function LibrarySidebar({
     material,
     query,
     setQuery,
-    tier,
-    setTier,
     savedOnly,
     setSavedOnly,
     saved,

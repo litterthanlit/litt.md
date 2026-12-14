@@ -1,4 +1,4 @@
-/* Persistent library sidebar helpers: thin scrollbars, clean search input, and world-aware Pro tag. */
+/* Persistent library sidebar helpers: thin scrollbars and clean search input. */
 .library-sidebar-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
@@ -7,27 +7,4 @@
 .library-sidebar-input::-webkit-search-cancel-button {
   -webkit-appearance: none;
   appearance: none;
-}
-
-.library-pro-badge {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  padding: 2px 5px;
-  border-radius: var(--radius-control);
-  background-color: var(--surface-2);
-  color: var(--fg-muted);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-title);
-  line-height: 1;
-}
-
-[data-material="flat"] .library-pro-badge {
-  background-color: var(--surface-3);
-}
-
-[data-material="plain"] .library-pro-badge {
-  padding: 0;
-  border-radius: 0;
-  background-color: transparent;
 }
