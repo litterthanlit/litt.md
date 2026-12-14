@@ -72,6 +72,16 @@ async function open(hash, { phone = false, query = "" } = {}) {
   return { ctx, pg, errors };
 }
 
+async function openPath(pathname, { phone = false } = {}) {
+  const ctx = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } });
+  const pg = await ctx.newPage();
+  const errors = [];
+  pg.on("pageerror", (e) => errors.push(String(e)));
+  await pg.goto(`http://localhost:${port}${pathname}`, { waitUntil: "networkidle" });
+  await pg.evaluate(() => document.fonts.ready);
+  return { ctx, pg, errors };
+}
+
 const deck = (pg) => pg.locator("section[aria-labelledby=deck-title]");
 const dialogs = (pg) => pg.locator("[role=dialog]").count();
 
@@ -299,6 +309,102 @@ for (const [look, want] of [["press", 1], ["flat", 0]]) {
   await pg.waitForFunction(() => location.pathname === "/depth/toast");
   check(true, "on a phone, the header's search icon opens the menu and a pick opens the page");
   for (const e of errors) problems.push(`phone: ${e}`);
+  await ctx.close();
+}
+
+/* ---------- library directory & showcase routes ---------- */
+for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
+  const { ctx, pg, errors } = await openPath(routePath);
+  const h1 = pg.locator("main h1").first();
+  await h1.waitFor();
+  const text = (await h1.innerText()).trim();
+  check((await h1.isVisible()) && text.length > 0 && errors.length === 0, `${routePath} loads with visible heading "${text}" and 0 pageerrors`);
+  for (const e of errors) problems.push(`${routePath}: ${e}`);
+  await ctx.close();
+}
+
+/* ---------- /special resolves to /instruments ---------- */
+{
+  const { ctx, pg, errors } = await openPath("/special");
+  const h1 = pg.locator("main").getByRole("heading", { level: 1, name: "Instruments" });
+  await h1.waitFor();
+  const pathname = await pg.evaluate(() => location.pathname);
+  check(
+    (await h1.isVisible()) && pathname === "/instruments" && errors.length === 0,
+    `/special resolves to /instruments (${pathname}) with Instruments heading`,
+  );
+  for (const e of errors) problems.push(`/special: ${e}`);
+  await ctx.close();
+}
+
+/* ---------- /components resolves to the Depth catalog + 5-link studio header ---------- */
+{
+  const { ctx, pg, errors } = await openPath("/components");
+  const h1 = pg.locator("main").getByRole("heading", { level: 1, name: "Components" });
+  await h1.waitFor();
+  const pathname = await pg.evaluate(() => location.pathname);
+  check(
+    (await h1.isVisible()) && pathname === "/depth/components" && errors.length === 0,
+    `/components resolves to the Depth catalog (${pathname}) with Components heading`,
+  );
+  const siteHeader = pg.locator("header").first();
+  const primaryNav = siteHeader.locator('nav[aria-label="Primary"] a');
+  const navLabels = await primaryNav.evaluateAll((els) => els.map((el) => el.textContent.trim()));
+  const headerText = await siteHeader.innerText();
+  const wantNav = ["Components", "Blocks", "Screens", "Showcase", "Docs"];
+  const hasStudioNav = navLabels.length === wantNav.length && wantNav.every((label, idx) => navLabels[idx] === label);
+  const noPaywallInHeader = !/\b(pricing|get pro|special)\b/i.test(headerText);
+  check(
+    hasStudioNav && noPaywallInHeader,
+    `desktop header renders the 5-link studio bar (${navLabels.join(", ")}) with no Pricing, Get Pro, or Special`,
+  );
+  for (const e of errors) problems.push(`/components: ${e}`);
+  await ctx.close();
+}
+
+/* ---------- persistent library sidebar & ⌘K on /depth/button ---------- */
+{
+  const { ctx, pg, errors } = await openPath("/depth/button");
+  await pg.locator("main h1").first().waitFor();
+  const sidebar = pg.locator("aside, nav").filter({ has: pg.getByLabel("Filter library") }).first();
+  await sidebar.waitFor();
+  const allBtn = sidebar.getByRole("button", { name: /^All\b/i }).first();
+  const savedBtn = sidebar.getByRole("button", { name: /^Saved\b/i }).first();
+  const freeProCount = await sidebar.getByRole("button", { name: /^(Free|Pro)\b/i }).count();
+  const hasAllAndSaved = (await allBtn.isVisible()) && (await savedBtn.isVisible()) && freeProCount === 0;
+  const sidebarText = await sidebar.innerText();
+  const hasSectionsAndCounts = ["Components", "Blocks", "Screens", "Instruments"].every((label) =>
+    new RegExp(`${label}[\\s\\S]{0,24}\\b[1-9]\\d*\\b`).test(sidebarText),
+  );
+  const sectionLinksOk = (
+    await Promise.all([
+      sidebar.locator('a[href="/depth/components"]').count(),
+      sidebar.locator('a[href="/blocks"]').count(),
+      sidebar.locator('a[href="/screens"]').count(),
+      sidebar.locator('a[href="/instruments"]').count(),
+    ])
+  ).every((n) => n >= 1);
+  check(
+    (await sidebar.isVisible()) && hasAllAndSaved && hasSectionsAndCounts && sectionLinksOk,
+    "/depth/button renders the persistent library sidebar on desktop (1440px) with All / Saved filters, 4 section directory links, and section counts",
+  );
+
+  await pg.keyboard.press("Control+k");
+  await pg.getByRole("dialog").waitFor();
+  await pg.waitForTimeout(200);
+  check((await dialogs(pg)) === 1, "⌘K works from /depth/button and opens exactly 1 search dialog");
+  await pg.keyboard.press("Escape");
+  await pg.getByRole("dialog").waitFor({ state: "detached" });
+
+  for (const e of errors) problems.push(`depth/button desktop: ${e}`);
+  await ctx.close();
+}
+{
+  const { ctx, pg, errors } = await openPath("/depth/button", { phone: true });
+  await pg.locator("main h1").first().waitFor();
+  const fitsPhone = await pg.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+  check(fitsPhone && errors.length === 0, "/depth/button stays overflow-free on phone (390px)");
+  for (const e of errors) problems.push(`depth/button phone: ${e}`);
   await ctx.close();
 }
 
