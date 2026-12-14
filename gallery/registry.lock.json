@@ -359,8 +359,8 @@
       "hash": "48039cfd56432939"
     },
     "crew-composer": {
-      "version": "2026.12.25",
-      "hash": "bcc8cee6846ed979"
+      "version": "2026.12.28",
+      "hash": "057c253f124fe544"
     },
     "crew-context": {
       "version": "2026.12.25",
@@ -1003,8 +1003,8 @@
       "hash": "48039cfd56432939"
     },
     "flat-crew-composer": {
-      "version": "2026.12.25",
-      "hash": "bcc8cee6846ed979"
+      "version": "2026.12.28",
+      "hash": "057c253f124fe544"
     },
     "flat-crew-context": {
       "version": "2026.12.25",
@@ -1708,7 +1708,7 @@
     },
     "matter": {
       "version": "2026.12.28",
-      "hash": "8c46ae083ef1911b"
+      "hash": "19c6a85e2fcb0d9e"
     },
     "media": {
       "version": "2026.12.26",
@@ -2644,7 +2644,7 @@
     },
     "quiet-matter": {
       "version": "2026.12.28",
-      "hash": "d01932b7fb8eea57"
+      "hash": "5972a1b9ff00acbd"
     },
     "quiet-menu": {
       "version": "2026.12.27",

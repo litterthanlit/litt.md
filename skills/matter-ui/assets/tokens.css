@@ -2526,7 +2526,7 @@
   --type-figure-size: 2.75rem;     /* 44 */
   --type-figure-leading: 1.05;
   --type-figure-tracking: -0.035em;
-  --type-figure-lg-size: 3.5rem;   /* 56 */
+  --type-figure-lg-size: clamp(3rem, 2rem + 4vw, 3.5rem); /* 56, down to 48 on a phone so a five-figure sum fits its card */
   --press-scale: 0.97;
 }
 

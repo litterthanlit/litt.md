@@ -84,7 +84,7 @@ export function CrewComposer<M extends string>({
       {chips.length > 0 && (
         <ul aria-label="Context" className="m-0 flex list-none flex-wrap gap-1.5 p-0">
           {chips.map((c) => (
-            <li key={c.name} className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-pill bg-block ps-2.5 pe-1 text-small">
+            <li key={c.name} className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-pill bg-block ps-3.5 pe-1 text-small">
               <span aria-hidden="true" className={"size-2 shrink-0 forced-colors:bg-[CanvasText] " + HUE_FILL[c.hue]} />
               <span className={"min-w-0 truncate " + (c.file ? "font-mono" : "")}>{c.name}</span>
               {onRemoveChip ? (

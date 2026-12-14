@@ -465,8 +465,9 @@ function MotionGrid() {
         </div>
       </div>
 
-      {/* The band is the world: its ground, type and radii come from lookAttributes, so a cut takes all of it. */}
-      <div {...hold} {...lookAttributes({ accent: look.accent, material: id }, dark)} className={"-mx-3 rounded-surface p-3 font-sans text-fg" + (id === "flat" ? "" : " bg-canvas") + radiiOf(id)}>
+      {/* The band is the world: its ground, type and radii come from lookAttributes, so a cut takes all of it. Quiet Flat's
+          band has no margin, so its cards' corners meet the band's. */}
+      <div {...hold} {...lookAttributes({ accent: look.accent, material: id }, dark)} className={(id === "calm" ? "" : "-mx-3 p-3 ") + "rounded-surface font-sans text-fg" + (id === "flat" ? "" : " bg-canvas") + radiiOf(id)}>
         <MaterialProvider material={id}>
           <ul aria-label={`Parts in ${world.name}`} className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {demos.map((d) => (

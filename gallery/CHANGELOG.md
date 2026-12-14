@@ -7,6 +7,8 @@ To update an item, read the entries since your version, then reinstall it with `
 ## 2026-12-28 · Quiet Flat tracks
 
 - **changed** `message`, `press-message`, `device-message`, `plain-message`, `rack-message`, `heat-message`: under Quiet, your message is the frosted card with ink words; the ink bubble stays Depth's and Quiet Flat's, so it no longer sets dark words on dark glass.
+- **changed** `crew-composer`, `flat-crew-composer`: a context chip's square hue mark sits 14px in, clear of its pill's curve.
+- **changed** `matter`, `quiet-matter`: Quiet's large figure is 56px on a wide screen and steps down to 48px on a phone, so a five-figure sum fits its card at 320px.
 - **changed** `tag`, `quiet-tag`: under Quiet, a status pill's word is ink and its dot carries the hue, so warning and danger words clear 4.5:1 on their tint over glass.
 - **changed** `card-toss`, `fling-ruler`, `scrub-wave`, `flat-card-toss`, `flat-fling-ruler`, `flat-scrub-wave`: their inner pieces (the cards, the marker, the ruler, the wave's played and resting bars) are named with `data-slot`, so `data-part` holds only a world's material kinds.
 - **changed** `crew-run`, `flat-crew-run`, `crew-status`, `flat-crew-status`: the step an agent is on is its hue as a 22% tint under ink words (`HUE_TINT`), not the solid hue under light words, so it holds 4.5:1 in both themes.

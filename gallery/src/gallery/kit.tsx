@@ -446,7 +446,7 @@ export function Page({
                 <a
                   href={takeAddress(world, meta.id)}
                   className={
-                    "matter-target relative -mx-2 inline-flex h-control-sm shrink-0 items-center gap-2 rounded-control px-2 text-small font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
+                    "matter-target relative -ms-2 inline-flex h-control-sm shrink-0 items-center gap-2 rounded-control px-2 text-small font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
                     "transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md " +
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                   }
