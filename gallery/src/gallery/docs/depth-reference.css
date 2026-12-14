@@ -1,3 +1,5 @@
+/* Outranks Depth's secondary paper fill (depth-actions.css), which otherwise left white text on white. */
+[data-material="flat"] .depth-doc-install-action > button[data-depth-part]:is([data-variant]):enabled:not([aria-disabled="true"]),
 .depth-doc-install-action > button {
   height: 40px;
   padding-inline: 1rem;
