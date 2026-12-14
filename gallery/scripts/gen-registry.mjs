@@ -302,6 +302,8 @@ function cssObjectToText(obj, indent = "") {
 const tokensText = read(path.join(assetsDir, "tokens.css"));
 const tailwindText = read(path.join(assetsDir, "tailwind.css"));
 const tokensCss = parseCss(tokensText, "tokens.css");
+const depthImports = [...read(path.join(srcDir, "app.css")).matchAll(/@import "\.\/(depth-[\w-]+\.css)";/g)];
+const depthCss = depthImports.flatMap(([, file]) => parseCss(read(path.join(srcDir, file)), file));
 const tailwindCss = parseCss(tailwindText, "tailwind.css");
 
 const matterUiVersion = /tokens\s*·\s*v([\d.]+)/.exec(tokensText)?.[1] ?? fail("tokens.css: no 'tokens · vX.Y' header to read the version from");
@@ -319,6 +321,7 @@ const declaredByTokens = new Set();
     }
   };
   walk(tokensCss, declaredByTokens);
+  walk(depthCss, null);
   walk(tailwindCss.filter((n) => !(n.k === "at" && n.name === "theme")), null);
   const theme = tailwindCss.find((n) => n.k === "at" && n.name === "theme" && n.params === "inline") ?? fail("tailwind.css: @theme inline block not found");
   for (const d of theme.nodes) if (d.k === "decl") for (const m of d.value.matchAll(/var\(\s*(--[\w-]+)/g)) tokenVars.add(m[1]);
@@ -480,7 +483,28 @@ function splitTokens() {
     return out;
   };
   const isBase = (n) => n.k === "at" && n.name === "layer" && n.params === "base";
+  // Ship the same component rules as the gallery. The registry renames both
+  // token variables and utility classes, including classes used as selectors.
   const shared = rewrite(tokensCss.filter((n) => !isBase(n)), []);
+  // The shadcn CSS object can only hold one block per selector. Combine the
+  // material and media wrappers shared by otherwise independent families.
+  function appendRules(target, nodes) {
+    for (const n of nodes) {
+      if (n.k === "rule") n.selector = n.selector.replace(/\.([a-z][\w-]*)/g, (_, cls) => "." + renameClass(cls));
+      const prev = n.nodes && target.find(t => n.k === t.k && (n.k === "rule"
+        ? t.selector === n.selector : t.name === n.name && t.params === n.params));
+      if (prev) appendRules(prev.nodes, n.nodes);
+      else {
+        if (n.nodes) {
+          const children = n.nodes;
+          n.nodes = [];
+          appendRules(n.nodes, children);
+        }
+        target.push(n);
+      }
+    }
+  }
+  appendRules(shared, rewrite(depthCss, []));
   const base = tokensCss.filter(isBase);
   return { shared, scheme, base };
 }
@@ -2459,7 +2483,9 @@ function verify(items, targets, transformed, shadcn, { matterUrl = urlOf("matter
   for (const s of selectors) {
     if (s.selector !== undefined) {
       for (const part of splitTop(s.selector, ",").map((x) => x.trim())) {
-        if (/^(html|body|h[1-6]|button|input|select|textarea|a|p|\*|b|strong|th)\b/.test(part)) bad("matter", `has an element selector "${part}"; element styles belong in base-styles`);
+        // A nested element selector inherits its parent scope. Only global
+        // element rules (including those within media queries) style the host.
+        if (s.trail.every(parent => parent.startsWith("@")) && /^(html|body|h[1-6]|button|input|select|textarea|a|p|\*|b|strong|th)\b/.test(part)) bad("matter", `has an element selector "${part}"; element styles belong in base-styles`);
       }
       if (s.selector.includes("data-theme")) {
         for (const part of splitTop(s.selector, ",").map((x) => x.trim())) {

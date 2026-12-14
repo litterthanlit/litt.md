@@ -70,6 +70,7 @@ export function Card({ as: Tag = "article", cover, lit = false, tone, className 
   return (
     <CoverContext.Provider value={style}>
       <Tag
+        data-depth-part="card"
         data-card-surface={tone === "ink" ? "ink" : "paper"}
         className={[card, cardPadding[style], lit ? "matter-lit matter-grain" : "", tone === "ink" ? "matter-ink" : "", className].join(" ")}
         {...rest}

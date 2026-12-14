@@ -75,6 +75,50 @@ async function open(hash, { phone = false, query = "" } = {}) {
 const deck = (pg) => pg.locator("section[aria-labelledby=deck-title]");
 const dialogs = (pg) => pg.locator("[role=dialog]").count();
 
+/* For adjacent curves the center of the selected frame has to line up
+   with the toolbar, even when the stage wraps onto several rows. */
+for (const phone of [false, true]) {
+  const { ctx, pg } = await open("depth/take/button", { phone });
+  const button = pg.getByRole("button", { name: "Free", exact: true });
+  const aligned = await button.evaluate(el => {
+    const bar = el.closest("[data-stage-controls]");
+    const radius = node => parseFloat(getComputedStyle(node).borderTopLeftRadius);
+    const inset = parseFloat(getComputedStyle(bar).paddingTop);
+    return radius(el) + inset === radius(bar);
+  });
+  check(aligned, "Depth frame button follows the toolbar radius on " + (phone ? "phone" : "desktop"));
+  await ctx.close();
+}
+
+/* The catalog filters the full registry by the original category, including
+   featured studies. A trip to the docs and back keeps the same results. */
+{
+  const { ctx, pg, errors } = await open("depth/components", { phone: true });
+  const main = pg.locator("main");
+  const search = main.getByRole("searchbox", { name: "Search components" });
+  const category = main.getByRole("combobox", { name: "Category" });
+  const count = await main.locator("[data-tile]").count();
+  await category.selectOption("Agents");
+  await search.fill("checkpoint rewind");
+  const rewind = main.getByRole("link", { name: "Checkpoint rewind", exact: true });
+  check(await rewind.isVisible() && await main.locator("[data-tile]").count() === 1,
+    "the Agents filter and search find a featured checkpoint component");
+  await main.getByRole("button", { name: "List view" }).click();
+  await rewind.click();
+  await pg.locator("h1#page-checkpoint-rewind").waitFor();
+  await pg.goBack();
+  await search.waitFor();
+  check(await search.inputValue() === "checkpoint rewind" && await category.inputValue() === "Agents"
+    && await main.getByRole("button", { name: "List view" }).getAttribute("aria-pressed") === "true",
+    "Back restores the catalog search, category and list layout");
+  await search.fill("no-component-matches-this-query");
+  await main.getByRole("button", { name: "Clear filters" }).click();
+  await main.getByRole("button", { name: "Grid view" }).click();
+  check(count > 0 && await main.locator("[data-tile]").count() === count, "clearing an empty result restores the full catalog");
+  for (const e of errors) problems.push(`catalog: ${e}`);
+  await ctx.close();
+}
+
 /* Depth studies share their live state with the preview while inspecting files. */
 {
   const { ctx, pg, errors } = await open("depth", { phone: true });

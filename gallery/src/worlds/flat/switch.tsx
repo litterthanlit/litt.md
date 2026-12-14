@@ -1,9 +1,5 @@
 /**
- * Switch, the Flat body (taste v1.22, "Flat is the studies"; proposals/flat-studies/studies/switch.js): the switch of a
- * settings list. A pill, 52 by 32, outlined when off (the 1.5px --line-control edge) and the ink when on, with a 24px
- * circle set 4px in that crosses 20px (--sw-travel). Off, the circle is the outline's grey; on, it is paper on the ink.
- * Nothing else is drawn: no word beside it, no tray, no cast. The row's label says what it does, its description
- * what that means, and the state reads from where the circle stands and whether the pill is filled.
+ * Depth switch. A 20px thumb travels 20px inside the 48px track.
  *
  * - The hand is this body's, after the components repo's over-centre switch (Flat's motion, rule 3). Under a finger
  *   the circle lags toward the middle, snaps through it and lands while you still hold it, and the switch changes the
@@ -13,7 +9,6 @@
  *   fill and the circle are one motion.
  * - It runs on a small integrator of its own, a frame at a time, only while the circle is away from its stop. Nothing
  *   moves without a hand or a new state. Reduced motion (or a still preview) puts the circle on its side at once.
- * - The accent fills the pill only for tone="accent", the one main switch (R6). Under Flat it is the ink anyway.
  * - Forced colors drops the fills, so the pill keeps a border and the ink is the system highlight.
  */
 import * as SwitchPrimitive from "@radix-ui/react-switch";
@@ -73,14 +68,14 @@ const inkBase =
   "[translate:calc((var(--x)_-_1)*var(--sw-travel))_0] [opacity:clamp(0,calc(var(--x)*6),1)] group-data-[state=checked]/pill:opacity-100";
 const ink: Record<SwitchTone, string> = { neutral: " bg-fg", accent: " bg-accent" };
 
-/* The thumb: concentric 4px corner inside the 8px track (4px inset). Outline's grey when off, paper on ink when on. */
+/* The thumb stays inset by 4px throughout the gesture. */
 const cap =
   "pointer-events-none absolute top-1 left-1 size-5 rounded-[calc(var(--radius-surface)-12px)] forced-colors:border " +
   "[translate:calc(var(--x)*var(--sw-travel))_0] transition-[background-color] duration-(--dur-instant) ease-matter";
 
 type Hand = { id: number; anchorX: number; anchorP: number; lastX: number; startX: number; travelPx: number; samples: [number, number][]; moved: boolean; flying: number };
 
-/** Flat, the settings list's switch: an outlined pill that fills with ink, and a circle you can tap, drag or flick over its centre. */
+/** A switch you can tap, drag or flick. */
 export function SwitchFlatBody({ disabled, tone, root: rootProps, className }: SwitchBodyProps) {
   const { ref: outerRef, checked, onCheckedChange, ...rest } = rootProps;
   const on = !!checked;
@@ -269,6 +264,7 @@ export function SwitchFlatBody({ disabled, tone, root: rootProps, className }: S
       onPointerCancel={onPointerEnd}
       onClick={onClick}
       data-body="flat"
+      data-depth-part="switch"
       className={"group/pill " + pill + className}
     >
       <span aria-hidden="true" className={inkBase + ink[tone]} />

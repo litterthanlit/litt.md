@@ -188,6 +188,7 @@ function AgentRunFlatBody({
     <section
       aria-label={title}
       aria-busy={busy}
+      data-depth-part="agent-run"
       data-part="paper"
       className={"matter-paper grid w-full max-w-md min-w-0 rounded-surface bg-surface-1 px-5 pt-4 pb-5 text-body text-fg forced-colors:border " + className}
     >
@@ -237,6 +238,7 @@ function AgentRunFlatBody({
         {phase === "done" && (
           <button
             type="button"
+            data-agent-action="secondary"
             data-part="pill"
             onClick={() => run()}
             className="matter-target relative mr-2 inline-flex h-9 shrink-0 cursor-pointer items-center rounded-pill bg-block px-4 text-small font-title text-fg transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
@@ -274,6 +276,7 @@ function AgentRunFlatBody({
                           initial={reduced ? false : { scale: 0.6, opacity: 0 }}
                           animate={{ scale: 1, opacity: 1 }}
                           transition={arrive}
+                          data-step-done=""
                           className="absolute inset-0 grid place-items-center rounded-pill bg-fg text-canvas forced-colors:bg-[CanvasText] forced-colors:text-[Canvas]"
                         >
                           <svg width={20} height={20} viewBox="0 0 20 20" fill="none">

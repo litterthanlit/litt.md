@@ -241,6 +241,8 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, described = true, contentRef, 
       >
         <motion.div
           {...drag.panel}
+          data-depth-part="dialog"
+          data-depth-sheet="bottom"
           onPointerDown={drag.onPointerDown}
           className={
             "matter-glass relative grid max-h-full w-full max-w-[40rem] -mb-6 justify-self-center pb-6 " +
@@ -417,6 +419,8 @@ export function DialogContent({
               {...(description ? {} : { "aria-describedby": undefined })}
             >
               <motion.div
+                data-depth-part="dialog"
+                data-depth-sheet={sheet ? "right" : undefined}
                 data-decision-panel={sheet ? undefined : ""}
                 className={
                   "matter-glass grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] [--glass-shadow:var(--shadow-modal)] " +

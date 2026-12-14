@@ -329,6 +329,7 @@ export function AssistantStatus({ phase, label, detail, paused = false, classNam
     <div
       ref={root}
       role="status"
+      data-depth-part="assistant-status" data-phase={phase}
       aria-label={said}
       className={
         "inline-flex h-13 max-w-full min-w-0 items-center gap-2.5 rounded-pill bg-surface-1 ps-2 pe-5 text-fg forced-colors:border sm:h-15 sm:gap-3 sm:ps-2.5 sm:pe-6 " +

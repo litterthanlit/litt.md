@@ -17,6 +17,7 @@ import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
 import { useViewerOpen } from "./flat-viewer";
 import type { WallEntry } from "./registry";
 import { SelfRunProvider } from "./self-run";
+import "./depth-tile.css";
 
 /** Pages whose tile is two rows tall beside two short ones: their component needs the height. */
 export const TALL = new Set(["plan", "app-shell", "list", "action-bar", "timeline", "message", "rule-builder"]);
@@ -35,11 +36,11 @@ export function useNear<T extends HTMLElement>(ref: React.RefObject<T | null>): 
 }
 
 /** A page's tile, or its first demo when it has none, as its own page draws them without the title or the docs. */
-function PageTile({ page }: { page: WallEntry }) {
+function PageTile({ page, catalog = false }: { page: WallEntry; catalog?: boolean }) {
   return (
     <PreviewContext.Provider value="tile">
       {/* Holds the tile's room while the page's chunk loads. */}
-      <Suspense fallback={null}>
+      <Suspense fallback={catalog ? <span aria-hidden="true" className="depth-preview-placeholder" /> : null}>
         <page.Component />
       </Suspense>
     </PreviewContext.Provider>
@@ -116,8 +117,8 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   /** Called with the tile as its name is followed, before the page changes. */
   onFollow?: (tile: HTMLElement) => void;
   heading?: "h2" | "h3";
-  /** "wall" uses the larger stage and visible viewer controls on world home pages. */
-  layout?: "default" | "wall";
+  /** "wall" is the home showcase. "catalog" keeps Depth previews aligned and quiet. */
+  layout?: "default" | "wall" | "catalog";
 }) {
   const button = useRef<HTMLButtonElement>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -139,22 +140,27 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   const world = useContext(WorldContext);
   const device = world === "device";
   const flat = world === "flat";
+  const catalog = flat && layout === "catalog";
+  const showcase = flat && !catalog;
   const wallMode = layout === "wall" || flat;
-  const line = flat && layout !== "wall" ? "study" in page ? page.lede : lineIn(page, "lede", world) : "";
+  const line = showcase && layout !== "wall" ? "study" in page ? page.lede : lineIn(page, "lede", world) : "";
   if (wallMode) {
     const masonry = flat && layout === "wall";
     const height = masonry ? "min-h-48" : layout === "wall" ? "h-90" : "h-70 max-[720px]:h-65";
-    /* Flat's and Device's tiles run their demo by themselves (self-run.tsx), as the studies do; the other worlds' hold still. Under Device,
-       the tile itself wears the aluminium plate (data-part="plate") to satisfy Device's material rules. */
+    const stage = catalog
+      ? "depth-tile-preview overflow-hidden p-4"
+      : (flat ? "flat-stage " : "") + (masonry ? "flat-object " : "overflow-hidden rounded-surface bg-well p-4 ") + height;
+    // Catalog demos stay still until used. A scaled preview is inert and its
+    // ground opens the same fully interactive viewer as the expand button.
     const content = near && (
       <FitRoom zone={zone} masonry={masonry}>
-        {flat || device ? (
+        {showcase || device ? (
           <SelfRunProvider on={!viewerOpen}>
             <PageTile page={page} />
           </SelfRunProvider>
         ) : (
-          <StillMotion active={!awake}>
-            <PageTile page={page} />
+          <StillMotion active={!awake || (catalog && viewerOpen)}>
+            <PageTile page={page} catalog={catalog} />
           </StillMotion>
         )}
       </FitRoom>
@@ -219,18 +225,18 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         data-tile={page.id}
         data-arrive="stage"
         onPointerEnter={flat ? undefined : (e) => e.pointerType !== "touch" && wake()}
-        onPointerDown={flat ? undefined : (e) => !(e.target as Element).closest("[data-tile-foot]") && wake()}
-        onFocus={flat ? undefined : (e) => !e.target.closest("[data-tile-foot]") && wake()}
+        onPointerDown={showcase ? undefined : (e) => !(e.target as Element).closest("[data-tile-foot]") && wake()}
+        onFocus={showcase ? undefined : (e) => !e.target.closest("[data-tile-foot]") && wake()}
         onClick={onOpen && ((e) => (e.target as HTMLElement).hasAttribute("data-open-zone") && ref.current && onOpen(ref.current, button.current))}
         data-open-zone={zone}
-        className="group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-y-1"
+        className={"group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-y-1" + (catalog ? " depth-tile" : "")}
       >
         <div
           inert={!settled}
           data-part={flat ? "ground" : undefined}
           data-flat-study={flat ? page.id : undefined}
           data-open-zone={zone}
-          className={(flat ? "flat-stage " : "") + "@container col-span-2 flex min-w-0 items-center justify-center " + (masonry ? "flat-object " : "overflow-hidden rounded-surface bg-well p-4 ") + height}
+          className={"@container col-span-2 flex min-w-0 items-center justify-center " + stage}
         >
           {content}
         </div>

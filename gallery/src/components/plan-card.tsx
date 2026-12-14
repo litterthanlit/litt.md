@@ -1,12 +1,12 @@
 /**
  * PlanCard, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): one calm pricing card on white paper with a
- * Monthly/Yearly pill switch, the price as the one standing rolling figure, quiet included lines and one ink CTA pill.
+ * Monthly/Yearly pill switch, the price as the one standing rolling figure, quiet included lines and one primary CTA pill.
  *
  * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
  * - One standing figure: the price rolls cleanly via RollingNumber when switching between Monthly and Yearly, paired
  *   with one quiet billing note underneath.
  * - Restrained hierarchy: no ribbons, no crossed-out hype prices, no decorative badges, no status dots.
- * - Interactive CTA: pressing the ink pill confirms selection calmly in place (and fires `onSelect`), or resets on click.
+ * - Interactive CTA: pressing the action confirms selection calmly in place (and fires `onSelect`), or resets on click.
  */
 import { useId, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -47,7 +47,7 @@ export type PlanCardProps = {
   className?: string;
 };
 
-/** Flat's pricing card: one white paper, Monthly/Yearly pill switch, rolling price figure, quiet lines, one ink CTA. */
+/** Flat's pricing card: one white paper, Monthly/Yearly pill switch, rolling price figure, quiet lines, one primary CTA. */
 export function PlanCard({
   name,
   monthlyPrice,
@@ -101,6 +101,7 @@ export function PlanCard({
   return (
     <div className={"@container w-full max-w-sm min-w-0 " + className}>
       <section
+        data-depth-part="plan-card"
         aria-labelledby={titleId}
         data-part="paper"
         className="matter-paper grid gap-5 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border in-[.flat-stage]:gap-3.5 in-[.flat-stage]:p-4"

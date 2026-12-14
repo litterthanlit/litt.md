@@ -1,0 +1,192 @@
+/* The inside edge catches light only where the surface can be pressed.
+   The progress fill, command text and notification stack remain matte. */
+[data-material="flat"] {
+  [data-depth-part="button"] {
+    letter-spacing: -.012em;
+    font-weight: 600;
+  }
+
+  [data-depth-part="kudos"] {
+    max-width: 100%;
+    padding: 20px;
+    [data-part="figure"] { letter-spacing: -.04em; font-weight: 600; }
+    > div:has([data-kudos-meter]) { flex-direction: column; margin-top: 0; }
+    [data-kudos-meter] {
+      display: flex;
+      gap: 4px;
+      > span { width: .75rem; height: 4px; border-radius: 2px; background: var(--flat-study-track); }
+      > [data-filled] { background: var(--data-rose); }
+      @media (forced-colors: active) {
+        > span { border: 1px solid CanvasText; }
+        > [data-filled] { background: Highlight; forced-color-adjust: none; }
+      }
+    }
+  }
+
+  [data-depth-part="reaction-bar"] {
+    max-width: 100%;
+    padding: 20px;
+    [data-part="figure"] { font-weight: 600; }
+    [role="group"] { max-width: 100%; }
+    button { padding-inline: 10px; gap: 6px; justify-content: center; }
+    @container (width < 300px) {
+      [role="group"]:has(> button:nth-child(4):last-child) {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  }
+
+  /* Keep a folded notice's line breaks measurable without revealing text
+     behind a shorter front card. */
+  [data-depth-part="toast-stack"] [data-notice]:has(button.invisible) { opacity: 0; }
+
+  [data-depth-part="subscribe-pill"]:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  /* At card widths the message gets a full line. Keep the queue position
+     and controls on a second line rather than clipping the message. */
+  [data-depth-part="ticker"] {
+    container-type: inline-size;
+    [role="group"] > span:last-child { gap: 6px; }
+    @container (width < 400px) {
+      [role="group"] {
+        display: grid;
+        height: auto;
+        padding: 12px 16px;
+        gap: 6px;
+        border-radius: var(--radius-surface);
+        grid-template-columns: 1fr auto;
+        > span.relative { grid-area: 1 / 1 / 2 / -1; height: 1.5em; }
+        > .font-title { grid-area: 1 / 1 / 2 / -1; }
+        > .font-title + span.relative { grid-row: 2; }
+        > span:last-child { grid-column: 2; }
+      }
+    }
+  }
+}
+
+@media (forced-colors: none) {
+  [data-material="flat"] {
+    [data-depth-part="button"]:enabled:is([data-variant="primary"], [data-variant="secondary"]):not(:active) {
+      box-shadow: inset 0 1px 0 color-mix(in oklab, white 22%, transparent), var(--flat-button-lift);
+      &[data-variant="primary"] {
+        background-image: linear-gradient(color-mix(in oklab, white 14%, transparent), transparent 65%, color-mix(in oklab, black 6%, transparent));
+      }
+      &[data-variant="secondary"] { background-color: var(--flat-study-paper); }
+      @media (hover: hover) {
+        &[data-variant="secondary"]:hover { background-color: var(--flat-study-well); }
+      }
+    }
+
+    :is([data-depth-part="copy-button"], [data-depth-part="ticker"] [role="group"],
+        .matter-paper:has([data-depth-part="magnetic-button"])) {
+      background-color: var(--flat-study-paper);
+      box-shadow: var(--flat-panel-lift);
+    }
+
+    :is([data-depth-part="subscribe-pill"] button, [data-depth-part="toast-stack"] > button,
+        [data-depth-part="magnetic-button"], [data-depth-part="kudos"] button, [data-depth-part="hold-confirm"] button) {
+      background-image: var(--flat-button-light);
+      box-shadow: var(--flat-button-lift);
+      &:active { box-shadow: var(--flat-button-press); }
+    }
+
+    [data-depth-part="copy-button"] {
+      code { font-size: var(--type-small-size); }
+      > span .text-fg-muted { color: var(--flat-study-progress); font-weight: 600; }
+      > button {
+        color: var(--flat-study-ink);
+        background-color: var(--flat-study-well);
+        &:hover { background-color: var(--flat-study-filters); }
+      }
+      &[data-copy-state="copied"] > button { color: var(--success); background-color: color-mix(in oklab, var(--success) 10%, var(--flat-study-paper)); }
+      &[data-copy-state="failed"] > button { color: var(--danger); }
+    }
+
+    [data-depth-part="magnetic-button"] {
+      font-weight: 600;
+      background-color: var(--flat-study-ink);
+      color: var(--flat-study-paper);
+      &[aria-pressed="true"] {
+        background-color: var(--flat-study-paper);
+        color: var(--flat-study-ink);
+        svg { color: var(--success); }
+      }
+    }
+
+    [data-depth-part="hold-confirm"] {
+      [data-part="figure"] { font-weight: 600; font-size: var(--flat-decision-size); }
+      [data-part="lettering"]:not(.font-title) { color: var(--flat-study-muted); }
+      button[aria-describedby] {
+        color: color-mix(in oklab, var(--danger) 78%, var(--flat-study-ink));
+        background-color: color-mix(in oklab, var(--danger) 7%, var(--flat-study-paper));
+      }
+      [data-part="mark"] { background-color: var(--danger); color: var(--danger-fg); }
+    }
+
+    [data-depth-part="kudos"] [aria-pressed="true"] {
+      background-color: color-mix(in oklab, var(--data-rose) 9%, var(--flat-study-paper));
+      svg { color: var(--data-rose-text); }
+    }
+
+    [data-depth-part="reaction-bar"] button {
+      --reaction-ink: var(--flat-study-progress);
+      &[data-reaction="heart"] { --reaction-ink: var(--data-rose-text); }
+      &[data-reaction="sparkles"] { --reaction-ink: var(--data-violet-text); }
+      &[data-reaction="flame"] { --reaction-ink: var(--data-amber-text); }
+      &[aria-pressed="false"] {
+        box-shadow: inset 0 0 0 1px var(--flat-study-track);
+        background-color: var(--flat-study-paper);
+        &:hover { background-color: var(--flat-study-well); }
+      }
+      &[aria-pressed="true"] {
+        background-color: color-mix(in oklab, var(--reaction-ink) 10%, var(--flat-study-paper));
+        svg { color: var(--reaction-ink); }
+      }
+    }
+
+    :is([data-depth-part="subscribe-pill"] button[type="submit"], [data-depth-part="toast-stack"] > button) {
+      background-color: var(--flat-action);
+      color: var(--flat-action-fg);
+      &:hover { background-color: var(--flat-action-hover); opacity: 1; }
+    }
+    [data-depth-part="subscribe-pill"] {
+      input { caret-color: var(--flat-study-progress); }
+      &:has(input[aria-invalid="true"]) { outline: 2px solid var(--danger); }
+      button[type="button"] { background-color: var(--flat-study-well); color: var(--success); }
+    }
+
+    [data-depth-part="ticker"] [role="group"] {
+      [aria-disabled] { color: var(--flat-study-ink); background-color: var(--flat-study-well); }
+      [aria-disabled="false"]:hover { color: var(--flat-study-progress); }
+      &[data-tone="warn"] > .font-title { color: var(--data-amber-text); }
+      &[data-tone="alert"] > .font-title { color: var(--danger); }
+      .relative > .bg-fg { background-color: var(--flat-study-progress); }
+    }
+
+    [data-depth-part="toast"] {
+      --glass-bg: var(--flat-study-ink);
+      --glass-shadow: var(--flat-panel-lift);
+      border-radius: var(--radius-surface);
+      > div > div { padding-inline: 16px; gap: 8px; }
+      > div > div > svg path { color: var(--flat-study-ink); }
+      &[data-tone="success"] > div > div > svg { color: light-dark(var(--flat-study-note-4), color-mix(in oklab, var(--success) 64%, black)); }
+      &[data-tone="error"] > div > div > svg { color: light-dark(var(--flat-study-note-2), color-mix(in oklab, var(--data-rose-text) 68%, black)); }
+      button:not([aria-label]) { background-color: color-mix(in oklab, var(--flat-study-paper) 14%, transparent); }
+    }
+
+    [data-depth-part="toast-stack"] {
+      li:first-child [data-notice] p:first-child {
+        font-weight: 600;
+        .tabular-nums { color: var(--flat-study-progress); }
+      }
+      [data-notice] p + p { color: var(--flat-study-muted); }
+      [data-part="circle"] { background-color: var(--flat-study-well); color: var(--flat-study-muted); }
+      [data-part="circle"]:hover { color: var(--flat-study-ink); }
+    }
+  }
+}

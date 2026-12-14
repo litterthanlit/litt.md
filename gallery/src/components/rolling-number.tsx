@@ -57,7 +57,7 @@ export function RollingNumber({ value, format, locale = "en-GB", className = "" 
   const chars = [...text].map((ch, i, all) => ({ ch, place: all.length - 1 - i }));
 
   return (
-    <span className={"inline-flex tabular-nums " + className}>
+    <span data-depth-part="rolling-number" className={"inline-flex tabular-nums " + className}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true" className="inline-flex">
         {chars.map(({ ch, place }) => (

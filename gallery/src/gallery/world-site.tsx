@@ -222,7 +222,7 @@ export function WorldSite({ material }: { material: Material }) {
   }
 
   return (
-    <div data-world={material} className={"min-h-dvh text-fg " + (material === "flat" && here === "home" ? "flat-home" : material === "flat" && page && !page.block ? "flat-home depth-reader" : "bg-canvas")}>
+    <div data-world={material} className={"min-h-dvh text-fg " + (material === "flat" && (here === "home" || here === "components") ? "flat-home" : material === "flat" && page && !page.block ? "flat-home depth-reader" : "bg-canvas")}>
       <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">
         <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Lead material={material} here={here} pageTitle={page?.title} ownLabel={ownLabel} />

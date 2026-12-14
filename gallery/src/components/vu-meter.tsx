@@ -161,6 +161,8 @@ export function VuMeter({ levels, channels = ["L", "R"], label = "Mic check", cl
   return (
     <div
       ref={root}
+      data-depth-part="vu-meter"
+      data-level={word}
       role="group"
       aria-label={label}
       aria-describedby={described}
@@ -180,7 +182,7 @@ export function VuMeter({ levels, channels = ["L", "R"], label = "Mic check", cl
         {channels.map((name, c) => (
           <div key={name} className="grid grid-cols-[1.25rem_minmax(0,1fr)] items-center gap-2 text-small text-fg-muted">
             <span>{name}</span>
-            <span className="relative h-4 overflow-hidden rounded-pill bg-block forced-colors:border">
+            <span data-vu-track="" className="relative h-4 overflow-hidden rounded-pill bg-block forced-colors:border">
               <span
                 ref={(el) => {
                   fills.current[c] = el;
