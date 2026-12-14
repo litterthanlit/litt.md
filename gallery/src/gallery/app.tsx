@@ -165,7 +165,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
         (compact ? "h-control-sm shrink-0 " : "-mx-3 h-8 ") +
         (p.id === page?.id
-          ? "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=quiet]]:shadow-none forced-colors:border"
+          ? "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none forced-colors:border"
           : "text-fg-subtle hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg")
       }
     >
@@ -222,7 +222,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
               <div className="sticky top-6 -mx-3 grid max-h-[calc(100svh-3rem)] content-start overflow-y-auto px-3 pb-12 [scrollbar-width:none]">
                 {runs.map((run) =>
                   run.group ? (
-                    <div key={run.group} role="group" aria-labelledby={`nav-${run.group}`} className="grid border-t border-line py-4 in-[[data-material=flat],[data-material=quiet]]:border-t-0">
+                    <div key={run.group} role="group" aria-labelledby={`nav-${run.group}`} className="grid border-t border-line py-4 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0">
                       <p className="flex items-baseline justify-between pb-2 text-caption">
                         <span id={`nav-${run.group}`} className="text-fg-muted">{run.group}</span>
                         <span aria-hidden="true" className="font-normal text-fg-subtle tabular-nums">{run.pages.length}</span>
@@ -230,7 +230,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
                       {run.pages.map((p) => navLink(p))}
                     </div>
                   ) : (
-                    <div key={run.pages[0]!.id} className="grid border-t border-line py-4 first:border-t-0 first:pt-0 in-[[data-material=flat],[data-material=quiet]]:border-t-0">
+                    <div key={run.pages[0]!.id} className="grid border-t border-line py-4 first:border-t-0 first:pt-0 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0">
                       {run.pages.map((p) => navLink(p))}
                     </div>
                   ),
@@ -258,7 +258,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
         </div>
       </div>
 
-      <footer className="border-t border-line in-[[data-material=flat],[data-material=quiet]]:border-t-0">
+      <footer className="border-t border-line in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0">
         <div className="mx-auto flex max-w-wide flex-wrap items-center justify-between gap-4 px-gutter py-8 text-caption text-fg-subtle">
           <a href={MAKER.href} target="_blank" rel="noreferrer" className="group flex items-center gap-2 transition-colors duration-(--dur-instant) ease-matter hover:text-fg">
             <Avatar name={MAKER.name} src={MAKER.photo} size="sm" decorative />

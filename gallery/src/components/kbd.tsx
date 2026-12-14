@@ -21,8 +21,8 @@ import type { ReactNode } from "react";
 const chip =
   "inline-grid h-5 min-w-5 shrink-0 place-items-center rounded-control bg-block px-1 " +
   "font-sans font-normal text-caption text-fg-subtle shadow-(--key-lift) forced-colors:border " +
-  "in-[[data-material=flat],[data-material=quiet]]:rounded-[calc(var(--radius-surface)-12px)] in-[[data-material=flat],[data-material=quiet]]:border in-[[data-material=flat],[data-material=quiet]]:border-line " +
-  "in-[[data-material=flat],[data-material=quiet]]:bg-surface-2 in-[[data-material=flat],[data-material=quiet]]:px-1.5 in-[[data-material=flat],[data-material=quiet]]:text-fg-muted in-[[data-material=flat],[data-material=quiet]]:shadow-none";
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-[calc(var(--radius-surface)-12px)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-line " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-2 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:px-1.5 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-fg-muted in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none";
 
 /** One key cap, or one chord written in glyphs, such as ⇧⌘C. Keys pressed one after another each get their own Kbd, 4px apart. */
 export function Kbd({

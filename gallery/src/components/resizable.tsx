@@ -282,14 +282,14 @@ export function ResizableHandle({ label = "Resize", className = "" }: ResizableH
       className={[
         "relative z-10 shrink-0 touch-none bg-line [-webkit-tap-highlight-color:transparent]",
         /* Flat: no line; a small grey grip pill stands at the middle of the handle. */
-        "in-[[data-material=flat],[data-material=quiet]]:bg-transparent in-[[data-material=flat],[data-material=quiet]]:hover:bg-transparent in-[[data-material=flat],[data-material=quiet]]:data-[dragging]:bg-transparent in-[[data-material=flat],[data-material=quiet]]:after:absolute in-[[data-material=flat],[data-material=quiet]]:after:top-1/2 in-[[data-material=flat],[data-material=quiet]]:after:left-1/2 in-[[data-material=flat],[data-material=quiet]]:after:-translate-1/2 in-[[data-material=flat],[data-material=quiet]]:after:rounded-pill in-[[data-material=flat],[data-material=quiet]]:after:bg-line-strong in-[[data-material=flat],[data-material=quiet]]:hover:after:bg-fg-subtle in-[[data-material=flat],[data-material=quiet]]:data-[dragging]:after:bg-fg-subtle",
+        "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-transparent in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:hover:bg-transparent in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:data-[dragging]:bg-transparent in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:after:absolute in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:after:top-1/2 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:after:left-1/2 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:after:-translate-1/2 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:after:rounded-pill in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:after:bg-line-strong in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:hover:after:bg-fg-subtle in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:data-[dragging]:after:bg-fg-subtle",
         "transition-[background-color] duration-(--dur-instant) ease-matter hover:bg-line-strong data-[dragging]:bg-fg-subtle",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
         /* The hit area: 12px, or 44px under a finger, centered on the hairline. */
         "before:absolute",
         horizontal
-          ? "w-px in-[[data-material=flat],[data-material=quiet]]:after:h-8 in-[[data-material=flat],[data-material=quiet]]:after:w-1 cursor-col-resize self-stretch before:inset-y-0 before:-inset-x-1.5 pointer-coarse:before:-inset-x-5"
-          : "h-px in-[[data-material=flat],[data-material=quiet]]:after:h-1 in-[[data-material=flat],[data-material=quiet]]:after:w-8 cursor-row-resize self-stretch before:inset-x-0 before:-inset-y-1.5 pointer-coarse:before:-inset-y-5",
+          ? "w-px in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:after:h-8 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:after:w-1 cursor-col-resize self-stretch before:inset-y-0 before:-inset-x-1.5 pointer-coarse:before:-inset-x-5"
+          : "h-px in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:after:h-1 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:after:w-8 cursor-row-resize self-stretch before:inset-x-0 before:-inset-y-1.5 pointer-coarse:before:-inset-y-5",
         className,
       ].join(" ")}
     />

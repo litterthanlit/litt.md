@@ -626,7 +626,7 @@ function Panel({ store, name, startFolded, className }: { store: TuneStore; name
       className={className}
     >
       {stacked.length > 0 && (
-        <div className="grid gap-5 border-t border-line in-[[data-material=flat],[data-material=quiet]]:border-transparent px-3 pt-3 pb-4">
+        <div className="grid gap-5 border-t border-line in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-transparent px-3 pt-3 pb-4">
           {stacked.map((f) => (
             <Fragment key={f.key}>{bound(f).control(f.label, write(f))}</Fragment>
           ))}
@@ -638,7 +638,7 @@ function Panel({ store, name, startFolded, className }: { store: TuneStore; name
         </InspectorGroup>
       ))}
       {c.actions.length > 0 && (
-        <div className="flex flex-wrap gap-2 border-t border-line in-[[data-material=flat],[data-material=quiet]]:border-transparent p-3">
+        <div className="flex flex-wrap gap-2 border-t border-line in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-transparent p-3">
           {c.actions.map((a) => (
             <Button key={a.key} size="sm" onClick={() => store.run(name, a.key)}>
               {a.label}

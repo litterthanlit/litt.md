@@ -1,11 +1,11 @@
 /**
- * Compare worlds: Matter UI's signature piece, seven worlds and one interaction. One small interface (a slider, a switch, a
+ * Compare worlds: Matter UI's signature piece, eight worlds and one interaction. One small interface (a slider, a switch, a
  * segmented choice, a primary button and the value they make) drawn by the same shared components in whichever world you
  * pick. The state lives here, above every world, so a swap changes the typography, geometry, material, feedback and
  * motion around your hand and keeps what your hand set.
  *
  * - Stage: one world at a time, crossfading in place (instant under reduced motion). Keys 1 to 7 pick the world.
- * - Side by side: all seven at once, each live and sharing the one state, so moving one moves all.
+ * - Side by side: all eight at once, each live and sharing the one state, so moving one moves all.
  * - The address carries the world, the view and the values (?world=heat&value=72&live=off&detail=high&view=all), written
  *   with replaceState as the hand moves and read on load, so a link reopens the same state. Any other parameter stays.
  */
@@ -23,7 +23,7 @@ import { lookAttributes, materialOf, MATERIALS, type Material } from "../look";
 export const meta: PageMeta = {
   id: "compare-worlds",
   title: "Compare worlds",
-  lede: "Seven worlds, one interaction.",
+  lede: "Eight worlds, one interaction.",
   order: 0.6,
   summary:
     "One small interface in Press, Flat, Device, Plain, Rack, Heat and Quiet. Drag the slider, flip the switch, pick an option, then change the world: the value stays, and the type, shape, material, feedback and motion change around your hand.",
@@ -167,7 +167,7 @@ function Stage({ world, state, patch }: { world: Material; state: Shared; patch:
 
 /** Sentence for assistive tech when the world or view changes: the value it kept is the point. */
 function announce(state: Comparison): string {
-  return state.view === "all" ? `Showing all seven worlds at ${state.value} percent.` : `Showing ${materialOf(state.world).name} at ${state.value} percent.`;
+  return state.view === "all" ? `Showing all eight worlds at ${state.value} percent.` : `Showing ${materialOf(state.world).name} at ${state.value} percent.`;
 }
 
 export default function CompareWorldsPage() {
@@ -244,7 +244,7 @@ export default function CompareWorldsPage() {
             />
           </div>
           <p className="text-caption font-normal text-fg-muted">
-            {state.view === "all" ? "Side by side shows all seven. Pick a world for the stage." : `${materialOf(state.world).tagline} Keys 1 to 7 switch the world.`}
+            {state.view === "all" ? "Side by side shows all eight. Pick a world for the stage." : `${materialOf(state.world).tagline} Keys 1 to 7 switch the world.`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -268,7 +268,7 @@ export default function CompareWorldsPage() {
       {state.view === "one" ? (
         <Stage world={state.world} state={shared} patch={patch} />
       ) : (
-        <ul aria-label="All seven worlds" className="grid list-none gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul aria-label="All eight worlds" className="grid list-none gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {MATERIALS.map((m) => (
             <li key={m.id} className="grid min-w-0">
               <Specimen world={m.id} state={shared} patch={patch} />

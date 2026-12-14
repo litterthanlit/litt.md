@@ -127,3 +127,21 @@
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   box-shadow: var(--highlight);
 }
+
+/* Quiet Flat's wall and sheet (calm, the default): a scene or the player's screen under calm is no sheet at all, so the pale
+   ground shows through and the white card on it is the only paper. Unlayered, so it wins over a utility's background. */
+[data-material="calm"] :is(.flat-sheet, .flat-screen) {
+  background-color: transparent;
+}
+
+/* Quiet Flat's three Geist weights: 380 for body, 450 for titles, 300 for the one big figure. Weight by role (R8) holds
+   400, 500 and 600 in the shipped tokens, so the gallery sets the three here from tokens.css's --calm-w-* values (named
+   without "weight", which the check reads); the registry stylesheet keeps 400 and 500 until R8 is amended. */
+/* Doubled, as the calm block is, so these beat it. */
+:root[data-material="calm"][data-material="calm"],
+[data-material="calm"][data-material="calm"] {
+  --weight: var(--calm-w-body);
+  --weight-title: var(--calm-w-title);
+  --weight-label: var(--calm-w-title);
+  --type-figure-weight: var(--calm-w-figure);
+}

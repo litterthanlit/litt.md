@@ -85,7 +85,7 @@ export function Callout({
   const closeAt = action ? "col-start-4 @max-[28rem]:col-start-3" : "col-start-3";
   return (
     <div role={role} className={`@container ${className}`} {...rest}>
-      <div className={`matter-raised in-[[data-material=flat],[data-material=quiet]]:shadow-none grid items-start gap-x-3 p-4 ${cols}`}>
+      <div className={`matter-raised in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none grid items-start gap-x-3 p-4 ${cols}`}>
         <span className={`flex h-[1lh] items-center text-body [&>svg]:size-4 [&>svg]:shrink-0 ${COLOR[tone]}`}>
           {icon ?? ICON[tone]}
         </span>

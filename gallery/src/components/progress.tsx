@@ -108,7 +108,7 @@ export function Progress({ label, value, max = 100, valueText, status = "active"
               <span
                 className={"absolute inset-0 transition-colors duration-(--dur-instant) ease-matter " + (i < lit ? "forced-colors:bg-[CanvasText]! " + fill : "")}
               />
-              {!isHeat && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control shadow-(--slot-shade) in-[[data-material=flat],[data-material=quiet]]:shadow-none" />}
+              {!isHeat && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control shadow-(--slot-shade) in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none" />}
             </span>
           ))
         ) : (
@@ -118,7 +118,7 @@ export function Progress({ label, value, max = 100, valueText, status = "active"
               className={"h-full w-full origin-left transition-[transform,background-color] duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]! " + fill}
               style={{ transform: `scaleX(${share})` }}
             />
-            <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control shadow-(--slot-shade) in-[[data-material=flat],[data-material=quiet]]:shadow-none" />
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control shadow-(--slot-shade) in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none" />
           </>
         )}
       </div>

@@ -74,19 +74,19 @@ const MARK_FG = "bg-[color-mix(in_oklab,var(--fg)_55%,transparent)]";
 const GHOST = "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)]";
 
 const ICON_TONE: Record<TimelineStatus, string> = {
-  done: "text-fg-muted in-[[data-material=flat],[data-material=quiet]]:text-fg",
+  done: "text-fg-muted in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-fg",
   running: "text-fg",
-  pending: "text-fg-subtle in-[[data-material=flat],[data-material=quiet]]:text-line-control",
-  skipped: "text-fg-subtle in-[[data-material=flat],[data-material=quiet]]:text-line-control",
+  pending: "text-fg-subtle in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-line-control",
+  skipped: "text-fg-subtle in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-line-control",
   failed: "text-danger",
 };
 /* Flat (v1.17, call 6): a status is its word in the ink after an 8px circle in the status color. */
 const FLAT_DOT =
-  "in-[[data-material=flat],[data-material=quiet]]:text-fg in-[[data-material=flat],[data-material=quiet]]:before:mr-2 in-[[data-material=flat],[data-material=quiet]]:before:inline-block " +
-  "in-[[data-material=flat],[data-material=quiet]]:before:size-2 in-[[data-material=flat],[data-material=quiet]]:before:rounded-pill ";
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-fg in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:before:mr-2 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:before:inline-block " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:before:size-2 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:before:rounded-pill ";
 const RESULT_TONE: Record<TimelineTone, string> = {
-  success: "text-success " + FLAT_DOT + "in-[[data-material=flat],[data-material=quiet]]:before:bg-success",
-  danger: "text-danger " + FLAT_DOT + "in-[[data-material=flat],[data-material=quiet]]:before:bg-danger",
+  success: "text-success " + FLAT_DOT + "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:before:bg-success",
+  danger: "text-danger " + FLAT_DOT + "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:before:bg-danger",
   neutral: "text-fg",
 };
 const RESULT_WORD: Record<TimelineTone, string> = { success: ", success", danger: ", error", neutral: "" };
@@ -414,7 +414,7 @@ export function TimelineResult({ label, total, tone = "neutral", className = "" 
     if (tone === "success") setBurst(hues.current.size ? [...hues.current] : []);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- on arrival only
   return (
-    <li ref={row} className={"mt-4 flex items-baseline justify-between gap-4 border-t border-line in-[[data-material=flat],[data-material=quiet]]:border-transparent pt-4 " + className}>
+    <li ref={row} className={"mt-4 flex items-baseline justify-between gap-4 border-t border-line in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-transparent pt-4 " + className}>
       <span className={"relative min-w-0 text-body " + RESULT_TONE[tone]}>
         {label}
         <span className="sr-only">{RESULT_WORD[tone]}</span>

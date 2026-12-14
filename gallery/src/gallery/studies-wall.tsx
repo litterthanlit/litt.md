@@ -105,6 +105,7 @@ const WORLD_LEDES: Record<Exclude<Material, "flat">, string> = {
   plain: "Paper, ink and native controls with zero decoration. Open any piece to inspect it larger.",
   rack: "Dense instrument modules, clips and values in reach. Open any piece to dial it larger.",
   heat: "Night menus in dark slabs, cream type and amber brackets. Open any piece to run it larger.",
+  calm: "Ink, white paper and a hairline of shadow on a pale ground: calm, the default. Open any piece to try it larger.",
   quiet: "Frosted glass on a painted ground: a heavy figure, hairline rows and lit buttons. Open any piece to try it larger.",
 };
 

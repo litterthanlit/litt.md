@@ -250,7 +250,7 @@ export function SceneStage({ world, scene }: { world: string; scene: Scene }) {
     <div
       role="group"
       aria-label={`${world} in use: ${scene.title}`}
-      className="flat-sheet grid min-w-0 justify-items-center rounded-surface bg-canvas px-4 py-10 outline-1 -outline-offset-1 outline-line in-[[data-material=flat],[data-material=quiet]]:outline-0 sm:px-10 sm:py-14"
+      className="flat-sheet grid min-w-0 justify-items-center rounded-surface bg-canvas px-4 py-10 outline-1 -outline-offset-1 outline-line in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:outline-0 sm:px-10 sm:py-14"
     >
       <div className="grid w-full max-w-md min-w-0">
         <Render />

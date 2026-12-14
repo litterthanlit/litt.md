@@ -157,7 +157,7 @@ export function ProductCard({
   return (
     <Card as={as} cover="inset" className={className}>
       <CardCover ratio="auto">
-        <Media ratio={ratio} radius="control" className="in-[[data-material=flat],[data-material=quiet]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat],[data-material=quiet]]:[&>span[aria-hidden=true].pointer-events-none]:shadow-none" src={cover ? undefined : image?.src} srcSet={image?.srcSet} sizes={sizes} alt={image?.alt ?? ""} width={image?.width} height={image?.height}>
+        <Media ratio={ratio} radius="control" className="in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[&>span[aria-hidden=true].pointer-events-none]:shadow-none" src={cover ? undefined : image?.src} srcSet={image?.srcSet} sizes={sizes} alt={image?.alt ?? ""} width={image?.width} height={image?.height}>
           {cover}
         </Media>
       </CardCover>

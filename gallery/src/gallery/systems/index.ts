@@ -10,6 +10,7 @@ const LOADERS: Record<Material, () => Promise<SystemScenes>> = {
   rack: () => import("./rack").then((m) => m.rack),
   heat: () => import("./heat").then((m) => m.heat),
   quiet: () => import("./quiet").then((m) => m.quiet),
+  calm: () => import("./calm").then((m) => m.calm),
 };
 
 const loaded = new Map<Material, Promise<SystemScenes>>();

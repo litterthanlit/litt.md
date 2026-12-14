@@ -10,7 +10,7 @@ export const meta: PageMeta = {
   order: 9.07,
   group: "Data",
   verbs: ["press", "select"],
-  worlds: ["flat", "quiet"],
+  worlds: ["flat", "quiet", "calm"],
   summary:
     "A calm, expressive Depth timeline on pure white paper: clean single-line previews anchored to a 1px vertical rail and pure-white bordered icon tiles (color inside only — zero dots, zero duotone), a gliding ink filter pill on Depth's expressive spring, rolling event count, and smooth spring-unfolding drawers underneath that reveal deploy stage bars, diff ratios, click-to-copy token swatches, metrics, and command receipts. It belongs to Depth.",
   tiers: ["instant", "responsive", "expressive"],

@@ -468,7 +468,7 @@ export function Page({
             </Suspense>
           )}
           {/* Under Flat, space alone parts About from the stage: Flat draws no lines between things (plans/audits/flat.md, finding 9). */}
-          <section aria-labelledby={`about-${meta.id}`} className="grid content-start gap-4 border-t border-line pt-12 in-[[data-material=flat],[data-material=quiet]]:border-t-0">
+          <section aria-labelledby={`about-${meta.id}`} className="grid content-start gap-4 border-t border-line pt-12 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0">
             <h2 id={`about-${meta.id}`} className={QUIET_HEADING}>
               About
             </h2>
@@ -711,7 +711,7 @@ export function Stage(props: StageProps) {
       data-demo-box={world === "flat" ? "" : undefined}
       data-part={world === "device" ? "plate" : undefined}
       className={
-        (world === "device" ? DEVICE_PLATE : "rounded-surface bg-surface-1 shadow-[inset_0_0_0_1px_var(--raised-line,var(--line)),var(--highlight)] in-[[data-material=flat],[data-material=quiet]]:bg-well in-[[data-material=flat],[data-material=quiet]]:shadow-none") +
+        (world === "device" ? DEVICE_PLATE : "rounded-surface bg-surface-1 shadow-[inset_0_0_0_1px_var(--raised-line,var(--line)),var(--highlight)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-well in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none") +
         " relative col-span-2 row-start-1 grid overflow-visible text-fg " +
         (padded ? "p-4 min-[24rem]:p-8 sm:p-12 " + place + " " : "") +
         height
