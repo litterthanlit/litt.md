@@ -18,6 +18,8 @@ import { WorldContext } from "./kit";
 import { ShowcaseView } from "./showcase";
 import { World } from "./world";
 import { WorldGallery } from "./world-gallery";
+import { Related } from "./discovery";
+import { SearchProvider } from "./search";
 import { SoundProvider } from "@/motion/sound";
 import { useFinishSync } from "./finish";
 import { LibrarySidebar } from "./library-sidebar";
@@ -50,7 +52,17 @@ function FocusPageTitle({ main }: { main: RefObject<HTMLElement | null> }) {
   return null;
 }
 
+/** The ground a Quiet page is painted on: the page's own paper for every other world. ?ground=sky or lime picks another pair. */
+const GROUNDS = ["meadow", "sky", "lime"] as const;
+function useGround(material: Material): { className: string; "data-ground"?: string } {
+  if (material !== "quiet") return { className: "bg-canvas" }; // Quiet Flat (calm) is painted on --canvas, its own ground
+  const asked = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("ground");
+  const ground = GROUNDS.find((g) => g === asked);
+  return { className: "quiet-ground", "data-ground": ground && ground !== "meadow" ? ground : undefined };
+}
+
 export function WorldSite({ material }: { material: Material }) {
+  const ground = useGround(material);
   const route = useRoute();
   const sub = route.split("/").slice(1).join("/");
   const takeId = takeOfRoute(route);
@@ -98,7 +110,7 @@ export function WorldSite({ material }: { material: Material }) {
 
   if (takeId && takePage) {
     return (
-      <div data-world={material} className="min-h-dvh w-full bg-canvas text-fg">
+      <div data-world={material} data-ground={ground["data-ground"]} className={"min-h-dvh w-full text-fg " + ground.className}>
         <WorldContext.Provider value={material}>
           <SoundProvider muted={muted}>
             <ShowcaseView material={material} page={takePage} muted={muted} setMuted={setMuted} />
@@ -115,10 +127,13 @@ export function WorldSite({ material }: { material: Material }) {
   else if (here === "own") body = <SoundPage />;
   else if (page)
     body = (
-      <Suspense fallback={null}>
-        <page.Component key={page.id} />
-        <FocusPageTitle key={`focus-${page.id}`} main={main} />
-      </Suspense>
+      <>
+        <Suspense fallback={null}>
+          <page.Component key={page.id} />
+          <FocusPageTitle key={`focus-${page.id}`} main={main} />
+        </Suspense>
+        {material !== "flat" && <Related key={`related-${page.id}`} page={page} material={material} />}
+      </>
     );
   else
     body = (
@@ -154,7 +169,8 @@ export function WorldSite({ material }: { material: Material }) {
   }
 
   return (
-    <div data-world={material} className={"min-h-dvh text-fg " + (material === "flat" && (here === "home" || here === "components") ? "flat-home" : material === "flat" && page && !page.block ? "flat-home depth-reader" : "bg-canvas")}>
+    <SearchProvider pageId={page?.id} world={material}>
+    <div data-world={material} data-ground={ground["data-ground"]} className={"min-h-dvh text-fg " + (material === "flat" && (here === "home" || here === "components") ? "flat-home" : material === "flat" && page && !page.block ? "flat-home depth-reader" : ground.className)}>
       <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">
         <SiteHeader
           material={material}
@@ -184,5 +200,6 @@ export function WorldSite({ material }: { material: Material }) {
         )}
       </div>
     </div>
+    </SearchProvider>
   );
 }

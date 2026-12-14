@@ -14,12 +14,13 @@ export type Accent = "world" | "blue4" | "mono" | "pink";
     (keys, wells and LCD glass on an aluminium body, proposals/device.md), plain (1px lines on white paper, the way HTML
     draws a page, proposals/plain.md) or rack (grey panels in 1px outlines and bright clip colours, what is on lit
     yellow, after Ableton Live, proposals/rack.md) or heat (black slabs and cream words, what is selected lit amber inside corner
-    brackets, after a street-racing front end, proposals/heat.md). */
-export type Material = "press" | "flat" | "device" | "plain" | "rack" | "heat";
+    brackets, after a street-racing front end, proposals/heat.md) or quiet (frosted glass over a painted ground, Flat's calm with
+    the colour in the ground and not the card) or calm (Quiet Flat: ink, white paper and hairline shadows, the gallery's default). */
+export type Material = "press" | "flat" | "device" | "plain" | "rack" | "heat" | "quiet" | "calm";
 export type Look = { readonly accent: Accent; readonly material: Material; readonly fun: boolean };
 /** A look as a link names it: the world alone for its own accent (flat), else the accent, then -flat, -device, -plain, -rack or -heat (pink-flat;
     a look without a material is press), then -fun. One spelling per look, and no character URLSearchParams encodes. */
-export type LookSlug = `${Material | `${Exclude<Accent, "world">}${"" | "-flat" | "-device" | "-plain" | "-rack" | "-heat"}`}${"" | "-fun"}`;
+export type LookSlug = `${Material | `${Exclude<Accent, "world">}${"" | "-flat" | "-device" | "-plain" | "-rack" | "-heat" | "-quiet" | "-calm"}`}${"" | "-fun"}`;
 export type AccentInfo = {
   id: Accent;
   name: string;
@@ -31,7 +32,7 @@ export type AccentInfo = {
 
 /** The accents a look can ask for, each said in words (R5). The world's own comes first and is named by its world. */
 export const ACCENTS: readonly AccentInfo[] = [
-  { id: "world", name: "The world's own", note: "Blue 4 on Press, neutral ink and blue actions on Depth, the ink and an orange lamp on Device, link blue on Plain, yellow on Rack, amber on Heat", attribute: null },
+  { id: "world", name: "The world's own", note: "Blue 4 on Press, neutral ink and blue actions on Depth, the ink and an orange lamp on Device, link blue on Plain, yellow on Rack, amber on Heat, sky blue on Quiet", attribute: null },
   { id: "blue4", name: "Blue 4", note: "Matter's cobalt, Press's own", attribute: "blue" },
   { id: "mono", name: "Monochrome", short: "Mono", note: "Ink for controls and selections", attribute: "mono" },
   { id: "pink", name: "Pink", note: "A hot raspberry at Blue 4's weight", attribute: "pink" },
@@ -54,7 +55,7 @@ export type MaterialInfo = {
   name: string;
   note: string;
   /** The data-material value tokens.css answers; null for Press, which is tokens.css with no attribute. */
-  attribute: "flat" | "device" | "plain" | "rack" | "heat" | null;
+  attribute: "flat" | "device" | "plain" | "rack" | "heat" | "quiet" | "calm" | null;
   /** The world's own accent, which it shows with no data-accent: an accent a look can ask for, or null for one only
       this world has (Device's ink, with orange only in a lamp). Asking for it in this world is the same as asking for nothing. */
   ownAccent: Exclude<Accent, "world"> | null;
@@ -245,7 +246,63 @@ export const MATERIALS: readonly MaterialInfo[] = [
       "At speed: a set whips in from the side, one after another, and is gone at once when you leave.",
     ],
   },
+  {
+    id: "quiet",
+    name: "Quiet",
+    note: "Frosted glass over a painted ground: the colour is in the ground, the card is ink and glass",
+    attribute: "quiet",
+    ownAccent: null,
+    accentName: "Sky blue",
+    face: "Geist",
+    tagline: "The quiet is in the card. The colour is in the ground.",
+    audience: "Money, accounts and calm apps: a figure, a few rows and one thing to do, floating on a painted field.",
+    object: "card",
+    line: "Frosted glass on a painted ground, for money and calm apps",
+    hero: "case-study",
+    foundations: {
+      color: "Ink and glass. The ground is painted, grainy and two-coloured (meadow, sky or lime), and paper is translucent, so it takes a tint of whatever is behind it. Its own accent is sky blue, for a switch that is on, a status, a range and the current step. Success green is for money gained; a loss stays ink, never red.",
+      type: "Geist, the figure big and heavy (600 to 650, tabular, tight), titles 600, body 17px regular, secondary in a mid grey that keeps 4.5:1 on the glass. Rows run full-bleed between hairlines, a label and its line icon left, the value in ink right.",
+      light: "Frosted glass lit at its top edge by a 1px white rim, a large soft shadow falling below, a blur that never animates. The primary button is ink lit from above; the secondary is white, lit.",
+      shape: "Rounded rectangles: 28px cards, 16px controls, 10px chips. Pills only where something is round.",
+      motion: "Flat's, kept calm: nothing moves at rest, a spring only on arrival, a press at 0.97. The glass never animates its blur.",
+    },
+    abilities: [
+      "A painted ground: grainy two-colour fields with soft torn edges, drawn behind the page and never inside a part.",
+      "Glass paper: a card takes a tint of the ground behind it, with a white rim and a soft fall of shadow.",
+      "A heavy figure: one big tabular number is where the eye lands, with hairline rows beneath.",
+      "Lit buttons: an ink primary and a white secondary, both lit from above.",
+    ],
+  },
+  {
+    id: "calm",
+    name: "Quiet Flat",
+    note: "Ink and white paper on a pale ground, lit from above, with a hairline of shadow where Depth has borders",
+    attribute: "calm",
+    ownAccent: "mono",
+    accentName: "Monochrome",
+    face: "Geist",
+    tagline: "Ink, paper and a hair of shadow.",
+    audience: "Products, dashboards and tools that want to be calm. What the gallery opens in.",
+    object: "card",
+    line: "Ink on white paper with hairline shadows, for products and dashboards",
+    hero: "case-study",
+    foundations: {
+      color: "Neutral and calm: a pale ground (#f2f2f2, #0b0b0b at night), white paper (#171717), ink for the primary key and blue only for focus and links. Agents are four hues (sky, violet, gum, amber), as a 22% tint or a 6px dot, never a fill.",
+      type: "Geist at 380 for body, 450 for titles and 300 for the one big figure. Rows are 42px, controls 40px.",
+      light: "No borders: a 0.5px ring of shadow and a glow along the top edge. The ink key and the white key are lit from above in two stops, with a hairline ring and a highlight on top.",
+      shape: "Corners of 22 on cards, 18 on popovers, 14 on controls, 10 on chips, 7 on checkboxes. Pills only where something is round.",
+      motion: "Flat's, kept calm: one ease (.23, 1, .32, 1), 160ms for a press or a toggle, 180ms for a menu, 300ms for a panel, and a press at 0.97.",
+    },
+    abilities: [
+      "A ring, not a border: depth is a 0.5px shadow ring with a glow on its top edge, and a 1px ring on a low-resolution screen.",
+      "Ink first: the primary key is ink, lit from above; blue is for focus and links, and data-accent swaps the primary to blue or pink.",
+      "Two keys: an ink primary and a white secondary, both lit from above with a hairline ring.",
+      "A host's own colours: set --background, --primary or --radius the way a shadcn project does and Quiet Flat follows.",
+    ],
+  },
 ];
+/** Flat, Quiet and Quiet Flat (calm) share Flat's layout and motion: Quiet is Flat's calm with the colour moved into the ground behind it. */
+export const flatLike = (m: Material | null | undefined): boolean => m === "flat" || m === "quiet" || m === "calm";
 export const materialOf = (id: Material) => MATERIALS.find((m) => m.id === id)!;
 /** One spelling per look: the world's own accent asked for by name is the world's own. */
 export const canonicalAccent = (accent: Accent, material: Material): Accent => (accent === materialOf(material).ownAccent ? "world" : accent);
@@ -260,8 +317,8 @@ export const accentsIn = (material: Material): readonly AccentInfo[] => ACCENTS.
 /** The data-accent a look puts on <html>: none for the world's own. */
 export const accentAttribute = (accent: Accent, material: Material) => accentOf(canonicalAccent(accent, material)).attribute;
 
-/** What the gallery opens in, and what Reset goes back to: Flat's own, so a visitor meets the material before the color. */
-export const GALLERY_LOOK: Look = { accent: "world", material: "flat", fun: false };
+/** What the gallery opens in, and what Reset goes back to: Quiet Flat's own, so a visitor meets the material before the color. */
+export const GALLERY_LOOK: Look = { accent: "world", material: "calm", fun: false };
 /**
  * The world an address is in (plans/019): each world is closed, so a page in it, /device or /device/button (or legacy
  * #device/button, or /systems/device/button), shows only Device, in its own accent, face, shape and Calm, whatever was
@@ -287,12 +344,12 @@ function firstSegment(pathnameOrHash: string): string {
 }
 export function worldOfHash(hash: string): Material {
   const first = firstSegment(hash);
-  return (["press", "flat", "device", "plain", "rack", "heat"] as const).find((m) => m === first) ?? GALLERY_LOOK.material;
+  return (["press", "flat", "device", "plain", "rack", "heat", "quiet", "calm"] as const).find((m) => m === first) ?? GALLERY_LOOK.material;
 }
 /** The world a location (pathname + fallback hash) is in, handling root paths, /systems/* mount paths, and legacy hashes. */
 export function worldOfPath(pathname: string, hash = ""): Material {
   const fromPath = firstSegment(pathname);
-  const hit = (["press", "flat", "device", "plain", "rack", "heat"] as const).find((m) => m === fromPath);
+  const hit = (["press", "flat", "device", "plain", "rack", "heat", "quiet", "calm"] as const).find((m) => m === fromPath);
   if (hit) return hit;
   return worldOfHash(hash);
 }
@@ -322,7 +379,7 @@ export const encodeLook = (look: Look): LookSlug => {
   return `${head}${look.fun ? "-fun" : ""}` as LookSlug;
 };
 /** The link's grammar. index.html keeps a hand copy for the first paint, and test-look runs it against this one. */
-const SLUG = /^(?:(press|flat|device|plain|rack|heat)|(blue4|mono|pink)(?:-(flat|device|plain|rack|heat))?)(-fun)?$/;
+const SLUG = /^(?:(press|flat|device|plain|rack|heat|quiet|calm)|(blue4|mono|pink)(?:-(flat|device|plain|rack|heat|quiet|calm))?)(-fun)?$/;
 /** Strict, because it reads the address: anything but the grammar is null, and the caller ignores it. A link from before
     decision 14 still reads: blue4 is press, mono-flat is flat, each the world's own. */
 export const decodeLook = (raw: string | null | undefined): Look | null => {
@@ -354,7 +411,7 @@ export function withLook(href: string, look: Look | null): string {
  * anything else that sets its own theme spreads these.
  */
 export function lookAttributes(look: Pick<Look, "accent" | "material">, dark: boolean) {
-  const out: { "data-theme": "light" | "dark"; "data-accent"?: "blue" | "mono" | "pink"; "data-material"?: "flat" | "device" | "plain" | "rack" | "heat" } = { "data-theme": dark ? "dark" : "light" };
+  const out: { "data-theme": "light" | "dark"; "data-accent"?: "blue" | "mono" | "pink"; "data-material"?: "flat" | "device" | "plain" | "rack" | "heat" | "quiet" | "calm" } = { "data-theme": dark ? "dark" : "light" };
   const accent = accentAttribute(look.accent, look.material), material = materialOf(look.material).attribute;
   if (accent) out["data-accent"] = accent;
   if (material) out["data-material"] = material;
@@ -397,6 +454,10 @@ function edits(look: Look): string[] {
           ? `   Plain draws the page the way HTML does: white paper, black words in the system's own face (nothing to load), link blue for links in running text, which are underlined, controls as words (grey, the main action and the current choice in the ink inside four corner marks), a field as one line under the text, square corners, and no shadow, glass or motion. Never set it from an effect.`
           : material === "rack"
           ? `   Rack says the depth ladder as a software instrument: grey panels on a darker grey body, keys and wells in 1px outlines, square corners, five clip colours for what you make (each a fill you see: a pastel clip with a dark mark in light, a deep clip with a bright mark in dark), yellow as its own accent (only ever a fill, the light of a switch that is on), and Inter (load it at 400, 500 and 600). Never set it from an effect.`
+          : material === "calm"
+          ? `   ${materialOf(look.material).name} says the depth ladder in ink and white: the ground #f2f2f2 (#0b0b0b at night), paper white (#171717), a 0.5px shadow ring and a top glow where Depth has borders, ink as the primary key and blue only for focus and links, Geist at 380, 450 and 300, corners of 14 (controls) and 22 (cards), a press at 0.97. It lays --calm-accent over the primary key: asking for blue or pink recolours that one key and nothing else. A shadcn project's own --background, --foreground, --card, --muted-foreground, --border, --primary, --primary-foreground, --ring and --radius win when they are set. Load Geist as a variable font.`
+          : material === "quiet"
+          ? `   Quiet says the depth ladder as frosted glass over a painted ground: translucent paper with a white rim and a soft fall of shadow (draw the ground yourself with .quiet-ground, set by --quiet-ground-a and --quiet-ground-b), rounded rectangles (28px cards, 16px controls), a heavy tabular figure, hairline rows, sky blue as its own accent, lit ink and white buttons, and Geist (load it at 400, 500 and 600). Never set it from an effect.`
           : material === "heat"
           ? `   Heat says the depth ladder as a street-racing front end: black slabs at night and bleached sepia paper by day, keys as flat dark cells in 1px outlines, nothing cast or sunk, square corners, amber as its own accent (the light of what is selected: its words at night, only a fill by day with links in the ink), motion that whips in from the side, and Saira (load it at 400, 500 and 600). Never set it from an effect.`
           : `   Device says the depth ladder in hardware on crisp light and dark grounds: brushed-aluminium plates, recessed wells, keys on a 2px skirt that sink the whole 2px, smoked LCD glass behind a bezel, Device's own em radii (plate 1.25, well 1.05, key 0.7, chip 0.4), Geist for copy and controls, and Geist Mono for LCD glass and figures (load both at 400, 500 and 600). It is monochrome: the primary key is the ink key. Red is REC and a fault; orange is only a lamp beside its word and the focus ring, never a key's fill, a link or any text; one blue marks a selection on the glass; a chart is the ink at three levels, with no data hues. Never set it from an effect.`,

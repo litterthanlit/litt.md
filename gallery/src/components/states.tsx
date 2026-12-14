@@ -18,7 +18,7 @@ import { useEffect, useState, type HTMLAttributes, type ReactNode } from "react"
 import { AlertIcon } from "./icons";
 
 /** The panel Empty and ErrorState sit in: a surface-2 fill and a line hairline, no shadow. Flat: paper on the ground (v1.17), no hairline. */
-const PANEL = "rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:shadow-none";
+const PANEL = "rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-1 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none";
 
 /* -------------------------------------------------------------------------- */
 /* Empty                                                                      */

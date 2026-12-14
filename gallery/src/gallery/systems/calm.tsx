@@ -1,0 +1,151 @@
+/**
+ * Quiet Flat's scenes (scene.ts): money on paper. A limit order, the buying power behind it and the activity after it,
+ * each a white card on the pale ground, held by a 0.5px ring and no border. The figure is big and light (300), rows run
+ * full-bleed between hairlines with a quiet icon beside the label, a gain is green and a loss is ink, and the one thing
+ * to do is a lit ink key.
+ */
+import { useState, type ReactNode } from "react";
+import { Button } from "@/components/button";
+import { ArrowDownIcon, ArrowUpIcon, ClockIcon, FlagIcon, GridIcon, ListIcon, PlusIcon, SortIcon } from "@/components/icons";
+import { Progress } from "@/components/progress";
+import { Steps } from "@/components/steps";
+import { Switch } from "@/components/switch";
+import type { Scene, SystemScenes } from "./scene";
+
+/* The card: white paper on the ground, 22px, with its rows running to the edges. */
+const Card = ({ label, children }: { label: string; children: ReactNode }) => (
+  <section aria-label={label} className="matter-paper grid w-full max-w-sm min-w-0 grid-cols-[minmax(0,1fr)] rounded-surface text-fg">
+    {children}
+  </section>
+);
+
+/* A status pill: the accent at 18% as the fill, a dot and the word in the accent's text step (R5). */
+const Status = ({ children }: { children: string }) => (
+  <span className="inline-flex items-center gap-1.5 rounded-control bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] px-2.5 py-1 text-small font-title text-fg">
+    <span aria-hidden="true" className="size-1.5 rounded-pill bg-accent" />
+    {children}
+  </span>
+);
+
+/* A key and its value: the label muted on the left with a line icon in the same grey, the value in ink on the right. */
+const Row = ({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) => (
+  <div className="flex items-center justify-between gap-4 border-t border-line px-6 py-4 first:border-t-0">
+    <dt className="flex items-center gap-3 text-body text-fg-muted [&>svg]:size-5 [&>svg]:shrink-0">
+      {icon}
+      {label}
+    </dt>
+    <dd className="m-0 text-right text-body font-title text-fg tabular-nums">{children}</dd>
+  </div>
+);
+
+/* ------------------------------------------------------------ a limit order */
+
+function LimitOrder() {
+  return (
+    <Card label="Limit order">
+      <header className="grid gap-5 px-6 pt-6 pb-5">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-h3 text-fg">Limit order</h3>
+          <Status>Open</Status>
+        </div>
+        <p className="text-figure text-fg tabular-nums">
+          $350.00<span className="sr-only"> estimated total</span>
+        </p>
+      </header>
+      <dl className="m-0 grid">
+        <Row icon={<SortIcon aria-hidden="true" />} label="Order type">Limit buy</Row>
+        <Row icon={<GridIcon aria-hidden="true" />} label="Quantity">4 shares</Row>
+        <Row icon={<FlagIcon aria-hidden="true" />} label="Limit price">$87.50</Row>
+        <Row icon={<ClockIcon aria-hidden="true" />} label="Good for">Until cancelled</Row>
+      </dl>
+      <div className="grid grid-cols-2 gap-3 border-t border-line p-6">
+        <Button variant="secondary" block>
+          Edit
+        </Button>
+        <Button variant="primary" block>
+          Cancel order
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+/* --------------------------------------------------------------- buying power */
+
+function BuyingPower() {
+  const [instant, setInstant] = useState(true);
+  return (
+    <Card label="Buying power">
+      <header className="grid gap-1 px-6 pt-6 pb-5">
+        <h3 className="text-small font-normal text-fg-muted">Buying power</h3>
+        <p className="text-figure-lg text-fg tabular-nums">
+          $2,140<span className="text-fg-muted">.18</span>
+        </p>
+        <p className="text-small text-fg-muted">
+          <span className="font-title text-success">+$600.00</span> this week
+        </p>
+      </header>
+      <div className="grid gap-5 border-t border-line px-6 py-5">
+        <Progress label="Cash in use" value={62} valueText="62%" message="$3,540 of $5,680 is held for open orders." />
+        <Switch label="Instant deposits" description="Trade the moment money arrives." checked={instant} onCheckedChange={setInstant} align="end" />
+      </div>
+      <div className="grid grid-cols-2 gap-3 border-t border-line p-6">
+        <Button variant="primary" icon={<PlusIcon aria-hidden="true" />} block>
+          Add money
+        </Button>
+        <Button variant="secondary" icon={<SortIcon aria-hidden="true" />} block>
+          Transfer
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+/* ------------------------------------------------------------------- activity */
+
+const MOVES: { id: string; what: string; when: string; amount: string; gain: boolean; icon: ReactNode }[] = [
+  { id: "deposit", what: "Deposit from Checking", when: "Today, 9:41", amount: "+$600.00", gain: true, icon: <ArrowDownIcon aria-hidden="true" /> },
+  { id: "buy", what: "Bought 4 shares", when: "Yesterday", amount: "$350.00", gain: false, icon: <ArrowUpIcon aria-hidden="true" /> },
+  { id: "fee", what: "Monthly fee", when: "2 Dec", amount: "$4.00", gain: false, icon: <ListIcon aria-hidden="true" /> },
+];
+
+function Activity() {
+  return (
+    <Card label="Activity">
+      <header className="grid gap-5 px-6 pt-6 pb-5">
+        <h3 className="text-h3 text-fg">Activity</h3>
+        <Steps
+          label="Your deposit"
+          current={1}
+          steps={[
+            { id: "sent", label: "Sent" },
+            { id: "moving", label: "Moving" },
+            { id: "arrived", label: "Arrived" },
+          ]}
+        />
+      </header>
+      <ul aria-label="Recent activity" className="m-0 grid list-none p-0">
+        {MOVES.map((m) => (
+          <li key={m.id} className="flex items-center justify-between gap-4 border-t border-line px-6 py-4">
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-control bg-surface-3 text-fg-muted [&>svg]:size-5">{m.icon}</span>
+              <span className="grid min-w-0 gap-0.5">
+                <span className="truncate text-body font-title text-fg">{m.what}</span>
+                <span className="text-small text-fg-muted">{m.when}</span>
+              </span>
+            </span>
+            <span className={"shrink-0 text-body font-title tabular-nums " + (m.gain ? "text-success" : "text-fg")}>{m.amount}</span>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+const scenes: Scene[] = [
+  { id: "limit-order", title: "A limit order", line: "A heavy figure over hairline rows: each label has a quiet icon on the left and its value in ink on the right, the status is a word in a pale chip, and the one action is a lit ink key.", Render: LimitOrder },
+  { id: "buying-power", title: "Buying power", line: "What is left to spend, in a figure that stays tabular, with a gain in green and the ink for everything else; a range and a switch carry the ink.", Render: BuyingPower },
+  { id: "activity", title: "Activity", line: "A transfer's steps as a line that stops at the ring, then the money that moved: a gain is green, a loss is only ink.", Render: Activity },
+];
+
+export const calm: SystemScenes = { scenes, cover: "limit-order" };

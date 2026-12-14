@@ -1,0 +1,18 @@
+/* The crew's parts and the three things to touch, in Depth. The shared surface rule (depth-core.css) already gives each
+   its white paper and panel lift; these keep their live values, text and the blue of what you move in Depth's palette.
+   An agent's hue lights its paper only while it works (data-lit, in the stylesheet), never an action. */
+[data-material="flat"] {
+  :is([data-depth-part="crew-run"], [data-depth-part="crew-approval"], [data-depth-part="crew-swarm"],
+      [data-depth-part="crew-composer"], [data-depth-part="crew-context"], [data-depth-part="crew-changes"],
+      [data-depth-part="crew-status"]) {
+    letter-spacing: -.012em;
+  }
+
+  [data-depth-part="crew-composer"] textarea { caret-color: var(--flat-study-progress); }
+
+  :is([data-depth-part="fling-ruler"], [data-depth-part="scrub-wave"], [data-depth-part="card-toss"]) {
+    --touch-mark: var(--flat-study-progress);
+    --touch-track: var(--flat-study-track);
+    font-variant-numeric: tabular-nums;
+  }
+}

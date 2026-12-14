@@ -2,15 +2,17 @@
  * Each world's curated set opens in the focus viewer. Flat packs its variable-height
  * studies into stable columns while keeping the viewer and tab order.
  */
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Toaster } from "@/components/toast";
 import { WorldContext } from "./kit";
 import { ViewerHost, openViewer } from "./flat-viewer";
-import { materialOf, type Material } from "./look";
+import { DiscoveryBar, NoMatches, openRandom, useDiscovery } from "./discovery";
+import { flatLike, materialOf, type Material } from "./look";
 import { shelvesOf } from "./play-object/takes";
 import { routeHref } from "./route";
 import { ArrowUpRightIcon, GridIcon } from "@/components/icons";
 import { flatCollection, filters, type FlatFilter } from "./flat/collection";
+import type { PageEntry, WallEntry } from "./registry";
 import { WallTile } from "./wall-tile";
 
 const setOf = (material: Material) => shelvesOf(material)[0]?.pages ?? [];
@@ -23,7 +25,7 @@ const TRACK = 4;
 const TWO = ["@min-[704px]:col-start-1", "@min-[704px]:col-start-2"];
 const THREE = ["@min-[1068px]:col-start-1", "@min-[1068px]:col-start-2", "@min-[1068px]:col-start-3"];
 
-function useMasonry(enabled: boolean, filter: FlatFilter) {
+function useMasonry(enabled: boolean, filter: FlatFilter | string) {
   const list = useRef<HTMLUListElement>(null);
   useLayoutEffect(() => {
     const wall = list.current;
@@ -43,10 +45,16 @@ function useMasonry(enabled: boolean, filter: FlatFilter) {
   return list;
 }
 
-export function WorldWall({ material, filter = "All", heading = "h2" }: { material: Material; filter?: FlatFilter; heading?: "h2" | "h3" }) {
-  const flat = material === "flat";
-  const list = useMasonry(flat, filter);
-  const all = flat ? flatCollection(setOf(material), filter) : setOf(material);
+/**
+ * A world's curated set as a wall of live tiles opening in the focus viewer. Depth filters its studies; every other world
+ * draws `pages`, the part of its set the discovery row lets through, and `saveable` gives each tile a heart. Depth and
+ * Quiet both pack their tiles into stable masonry columns.
+ */
+export function WorldWall({ material, filter = "All", heading = "h2", pages, saveable }: { material: Material; filter?: FlatFilter; heading?: "h2" | "h3"; pages?: PageEntry[]; saveable?: boolean }) {
+  const depth = material === "flat";
+  const flat = flatLike(material);
+  const all: WallEntry[] = pages ?? (depth ? flatCollection(setOf(material), filter) : setOf(material));
+  const list = useMasonry(flat, flat ? all.map((p) => p.id).join(" ") : filter);
   const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
   const world = materialOf(material);
   return (
@@ -55,7 +63,7 @@ export function WorldWall({ material, filter = "All", heading = "h2" }: { materi
         <ul
           ref={list}
           style={flat ? { gridAutoRows: TRACK } : undefined}
-          aria-label={flat ? "Studies" : `${world.name} set`}
+          aria-label={depth ? "Studies" : `${world.name} set`}
           className={
             "mx-auto grid w-full min-w-0 " +
             (flat
@@ -70,6 +78,7 @@ export function WorldWall({ material, filter = "All", heading = "h2" }: { materi
                 href={hrefOf(p)}
                 heading={heading}
                 layout="wall"
+                saveable={saveable}
                 onOpen={(tile, button) => openViewer({ pages: all, at: i, hrefOf, tile, returnTo: button ?? tile })}
               />
             </li>
@@ -96,6 +105,8 @@ const WORLD_LEDES: Record<Exclude<Material, "flat">, string> = {
   plain: "Paper, ink and native controls with zero decoration. Open any piece to inspect it larger.",
   rack: "Dense instrument modules, clips and values in reach. Open any piece to dial it larger.",
   heat: "Night menus in dark slabs, cream type and amber brackets. Open any piece to run it larger.",
+  calm: "Ink, white paper and a hairline of shadow on a pale ground: calm, the default. Open any piece to try it larger.",
+  quiet: "Frosted glass on a painted ground: a heavy figure, hairline rows and lit buttons. Open any piece to try it larger.",
 };
 
 const WORLD_SPACES: Partial<Record<Material, { label: string; route: string }[]>> = {
@@ -114,6 +125,10 @@ export function WorldWallHome({ material }: { material: Material }) {
   const flat = material === "flat";
   const titleId = `${material}-wall-title`;
   const [filter, select] = useState<FlatFilter>("All");
+  const set = useMemo(() => setOf(material), [material]);
+  const discovery = useDiscovery(set);
+  const shown = useMemo(() => discovery.pass(set), [discovery.pass, set]);
+  const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
   if (flat) return (
     <article aria-labelledby={titleId} className="@container pb-16">
       <header className="flat-toolbar">
@@ -154,8 +169,9 @@ export function WorldWallHome({ material }: { material: Material }) {
             ))}
           </nav>
         )}
+        <DiscoveryBar discovery={discovery} shown={shown.length} onRandom={(button) => openRandom({ material, list: shown, hrefOf, from: button })} />
       </header>
-      <WorldWall material={material} />
+      {shown.length ? <WorldWall material={material} pages={shown} saveable /> : <NoMatches discovery={discovery} />}
     </article>
   );
 }

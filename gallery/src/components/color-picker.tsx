@@ -185,7 +185,7 @@ const hairline = "pointer-events-none absolute inset-0 rounded-control shadow-[i
 
 /* The area and the hue are cut into the panel: a translucent edge, which reads over any color, and the cut's shade. */
 const cutEdge =
-  "pointer-events-none absolute inset-0 rounded-control shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--fg)_14%,transparent),var(--cut-shade)] in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat]]:shadow-none";
+  "pointer-events-none absolute inset-0 rounded-control shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--fg)_14%,transparent),var(--cut-shade)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none";
 
 /* The Select trigger's look and sizes (select.tsx), as the Date picker copies them. */
 const field =
@@ -204,11 +204,11 @@ const field =
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled " +
   "disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   /* Flat (rule 4): a grey pill with no outline, the ink ring for focus, the danger ring for an error, disabled flat. */
-  "in-[[data-material=flat]]:focus-visible:outline-none in-[[data-material=flat]]:focus-visible:shadow-(--focus-ring) " +
-  "in-[[data-material=flat]]:aria-invalid:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
-  "in-[[data-material=flat]]:aria-invalid:enabled:active:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
-  "in-[[data-material=flat]]:aria-invalid:data-[state=open]:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
-  "in-[[data-material=flat]]:disabled:shadow-none " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:focus-visible:outline-none in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:focus-visible:shadow-(--focus-ring) " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:aria-invalid:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:aria-invalid:enabled:active:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:aria-invalid:data-[state=open]:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:disabled:shadow-none " +
   /* Device: clean surface trigger with a 1px hairline and cobalt focus ring. */
   "in-[[data-material=device]]:bg-cut in-[[data-material=device]]:hover:bg-surface-1 in-[[data-material=device]]:shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=device]]:enabled:active:shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=device]]:data-[state=open]:shadow-[inset_0_0_0_1px_var(--focus),var(--focus-ring)] in-[[data-material=device]]:aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] in-[[data-material=device]]:aria-invalid:enabled:active:shadow-[inset_0_0_0_1px_var(--danger)] in-[[data-material=device]]:aria-invalid:data-[state=open]:shadow-[inset_0_0_0_1px_var(--danger),var(--focus-ring)] in-[[data-material=device]]:active:translate-y-0 in-[[data-material=device]]:data-[state=open]:translate-y-0 in-[[data-material=device]]:disabled:bg-surface-2 in-[[data-material=device]]:disabled:text-fg-disabled in-[[data-material=device]]:disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border";
@@ -423,7 +423,7 @@ export function ColorPanel({
       {/* Saturation and brightness. */}
       <div
         data-no-drag=""
-        className="relative w-full cursor-crosshair touch-none select-none rounded-control in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)]"
+        className="relative w-full cursor-crosshair touch-none select-none rounded-control in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-[calc(var(--radius-surface)-4px)]"
         style={{
           height,
           backgroundColor: pure,

@@ -191,7 +191,7 @@ export function CodeBlock({
           variant="ghost"
           size="sm"
           aria-label="Copy code"
-          className="focus-visible:outline-offset-[-2px] pointer-coarse:h-control-md pointer-coarse:w-control-md in-[[data-material=flat]]:rounded-pill in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:hover:bg-surface-1"
+          className="focus-visible:outline-offset-[-2px] pointer-coarse:h-control-md pointer-coarse:w-control-md in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-pill in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-1 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:hover:bg-surface-1"
           onClick={() => copy(code)}
         >
           {state === "copied" ? <CheckIcon /> : <CopyIcon />}
@@ -235,7 +235,7 @@ export function CodeBlock({
           ))}
         </code>
       </pre>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-surface shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:hidden" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-surface shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:hidden" />
       <span role="status" aria-live="polite" className="sr-only">
         {state === "copied" ? "Copied" : state === "failed" ? "Copy failed. Select the text and copy it by hand." : ""}
       </span>

@@ -40,7 +40,7 @@ export type { PlayObjectBody, PlayObjectBodyProps, PlayObjectHomeProps } from ".
 /** How long Play holds each take. */
 export const TAKE_MS = 4000;
 
-/** The six worlds' bodies, loaded on demand. A body that fails to load falls back to bare. */
+/** The seven worlds' bodies, loaded on demand. A body that fails to load falls back to bare. */
 const BODIES: Partial<Record<Material, () => Promise<PlayObjectBody>>> = {
   press: () => import("./bodies/press").then((m) => m.press),
   flat: () => import("./bodies/flat").then((m) => m.flat),
@@ -48,6 +48,8 @@ const BODIES: Partial<Record<Material, () => Promise<PlayObjectBody>>> = {
   plain: () => import("./bodies/plain").then((m) => m.plain),
   rack: () => import("./bodies/rack").then((m) => m.rack),
   heat: () => import("./bodies/heat").then((m) => m.heat),
+  quiet: () => import("./bodies/quiet").then((m) => m.quiet),
+  calm: () => import("./bodies/calm").then((m) => m.calm),
 };
 
 const bodies = new Map<Material, Promise<PlayObjectBody>>();
@@ -396,7 +398,7 @@ function Rail({ material, takes, total, at, open }: { material: Material; takes:
 }
 
 const ROW =
-  "matter-target relative grid w-full cursor-pointer content-start gap-0.5 rounded-control px-3 py-2 text-left in-[[data-material=flat]]:gap-1 in-[[data-material=flat]]:py-3 " +
+  "matter-target relative grid w-full cursor-pointer content-start gap-0.5 rounded-control px-3 py-2 text-left in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:gap-1 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:py-3 " +
   "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
 /**
@@ -409,12 +411,12 @@ const ROW =
  * room to breathe and the way to every component sits at its foot. Every other world draws it as it was.
  */
 const FLAT_HOME = {
-  view: "in-[[data-material=flat]]:grid-rows-[auto_auto_minmax(0,1fr)] in-[[data-material=flat]]:gap-10",
-  name: "in-[[data-material=flat]]:text-h1",
-  audience: "in-[[data-material=flat]]:text-body in-[[data-material=flat]]:text-fg-muted",
-  title: "in-[[data-material=flat]]:text-body",
-  lede: "in-[[data-material=flat]]:text-body in-[[data-material=flat]]:text-fg-muted",
-  everything: "in-[[data-material=flat]]:self-end in-[[data-material=flat]]:text-body",
+  view: "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:grid-rows-[auto_auto_minmax(0,1fr)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:gap-10",
+  name: "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-h1",
+  audience: "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-body in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-fg-muted",
+  title: "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-body",
+  lede: "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-body in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-fg-muted",
+  everything: "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:self-end in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-body",
 };
 
 function HomeView({ material, takes, total, groups, open }: { material: Material; takes: Take[]; total: number; groups: number; open: (i: number) => void }) {

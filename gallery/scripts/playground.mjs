@@ -81,10 +81,10 @@ const dist = path.resolve(get("dist", "dist"));
 const selfTest = args.includes("--self-test");
 const greyscale = get("greyscale", null);
 /* Every world has an object of its own (plans/018, phase 2 & 4). */
-const OBJECTS = ["press", "flat", "device", "plain", "rack", "heat"];
+const OBJECTS = ["press", "flat", "device", "plain", "rack", "heat", "quiet", "calm"];
 /* Players hidden for now: every world currently opens on its 3-column wall (studies-wall.tsx), so the players are
    not mounted. Every world's set is still checked, and every body stays in play-object/ for when they come back. */
-const HIDDEN = new Set(["press", "flat", "device", "plain", "rack", "heat"]);
+const HIDDEN = new Set(["press", "flat", "device", "plain", "rack", "heat", "quiet", "calm"]);
 /* A string only the recorder's body ships, so --self-test can keep that chunk from loading. */
 const RECORDER_MARK = "data-recorder-dial";
 /* How much of Heat's screen the pursuit meter covers, at least (plans/audits/heat-fixes.md, finding 7): 13.8% at
@@ -129,7 +129,7 @@ const claim = (name, bad) => {
   if (bad) claims.get(name).push(bad);
 };
 
-const WORLDS = [["Press", "press", undefined], ["Flat", "flat", "flat"], ["Device", "device", "device"], ["Plain", "plain", "plain"], ["Rack", "rack", "rack"], ["Heat", "heat", "heat"]];
+const WORLDS = [["Press", "press", undefined], ["Flat", "flat", "flat"], ["Device", "device", "device"], ["Plain", "plain", "plain"], ["Rack", "rack", "rack"], ["Heat", "heat", "heat"], ["Quiet", "quiet", "quiet"], ["Quiet Flat", "calm", "calm"]];
 const FRAME = "[data-play-frame]";
 const SLIDER = "[data-play-object] [role=slider][aria-label=Take]";
 /* The takes that open something, and what they open. */

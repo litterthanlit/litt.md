@@ -43,7 +43,7 @@ const NAV_LINK_IDLE =
   "in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:hover:underline in-[[data-material=plain]]:hover:underline-offset-4";
 
 const NAV_LINK_ACTIVE =
-  "bg-surface-2 text-fg in-[[data-material=flat]]:bg-surface-3 " +
+  "bg-surface-2 text-fg in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 " +
   "in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:underline in-[[data-material=plain]]:underline-offset-4 forced-colors:border";
 
 const MOBILE_LINK_BASE =
@@ -56,7 +56,7 @@ const MOBILE_LINK_IDLE =
   "in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:hover:underline";
 
 const MOBILE_LINK_ACTIVE =
-  "bg-surface-2 text-fg in-[[data-material=flat]]:bg-surface-3 " +
+  "bg-surface-2 text-fg in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 " +
   "in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:underline forced-colors:border";
 
 const SHEET_FOOT_LINK =
@@ -65,8 +65,8 @@ const SHEET_FOOT_LINK =
   "hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
 
 const FLAT_SHEET =
-  "in-[[data-material=flat]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat]]:[--glass-blur:0px]";
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-blur:0px]";
 
 function resolveActiveKey(activeRoute?: string, here?: WorldHere): NavKey | null {
   const clean = (activeRoute ?? "").replace(/^#/, "").replace(/^\/+/, "").replace(/\/+$/, "");
@@ -139,7 +139,7 @@ export function SiteHeader({
 
       <div className="flex flex-wrap items-center gap-1">
         <WorldSwitcher
-          current={material ?? "flat"}
+          current={material ?? "calm"}
           label={material ? materialOf(material).name : "Worlds"}
           here={here}
           activeHere={here === "home"}
@@ -192,7 +192,7 @@ export function SiteHeader({
               </nav>
               <div
                 style={{ gridArea: "foot" }}
-                className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 pt-3 pb-(--sheet-foot) in-[[data-material=flat]]:border-t-0"
+                className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 pt-3 pb-(--sheet-foot) in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0"
               >
                 <div className="flex items-center gap-1">
                   <a href={routeHref("systems")} onClick={closeMenu} className={SHEET_FOOT_LINK}>

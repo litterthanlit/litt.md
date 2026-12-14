@@ -247,7 +247,7 @@ export function Sources({ sources, children }: SourcesProps) {
 const CHIP =
   "inline-flex h-4 min-w-4 items-center justify-center rounded-control px-1 text-caption font-normal leading-none tabular-nums " +
   "transition-colors duration-(--dur-instant) ease-matter forced-colors:border forced-colors:border-[CanvasText]";
-const CHIP_REST = "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] text-fg-muted in-[[data-material=flat]]:bg-surface-1";
+const CHIP_REST = "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] text-fg-muted in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-1";
 const CHIP_LIT = "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] text-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
 const chip = (lit: boolean) => CHIP + " " + (lit ? CHIP_LIT : CHIP_REST);
 /* MessageText styles every `a` inside it at (0,1,1); the data-citation variant compiles to (0,2,0) and wins. */
@@ -445,12 +445,12 @@ export function SourceList({ sources, label = "Sources", hideLabel = false, clas
   return (
     <div
       className={
-        "matter-paper grid min-w-0 font-sans whitespace-normal in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-surface-1 in-[[data-material=flat]]:p-2 " +
-        "in-[[data-material=flat]]:forced-colors:border " +
+        "matter-paper grid min-w-0 font-sans whitespace-normal in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-surface in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-1 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:p-2 " +
+        "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:forced-colors:border " +
         className
       }
     >
-      <p id={labelId} className={hideLabel ? "sr-only" : "flex min-h-8 items-center gap-2 in-[[data-material=flat]]:px-2"}>
+      <p id={labelId} className={hideLabel ? "sr-only" : "flex min-h-8 items-center gap-2 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:px-2"}>
         <span className="text-small font-title text-fg">{label}</span>
         <span className="text-caption font-normal tabular-nums text-fg-subtle">{rows.length}</span>
       </p>
@@ -467,7 +467,7 @@ export function SourceList({ sources, label = "Sources", hideLabel = false, clas
    Tool call row shows its mark, and the row never runs past its container's end. */
 const ROW =
   "-ms-2 grid min-h-11 grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 rounded-control px-2 py-1 text-start " +
-  "in-[[data-material=flat]]:ms-0 in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:ms-0 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-[calc(var(--radius-surface)-4px)] " +
   "transition-colors duration-(--dur-instant) ease-matter";
 const ROW_LINK =
   "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +

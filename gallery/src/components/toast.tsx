@@ -4,6 +4,11 @@
  * - <Toaster> is a provider plus a portal. Mount it once around the part of the
  *   app that fires toasts; children call useToast(). A bare toast() also works
  *   and routes to the Toaster mounted last.
+ * - Bodies: the card itself (its surface, words, action, close button and clock) is drawn by the body the material
+ *   picks (byWorld); the stack, the clock, the drag, the announcing and the keys stay here. Quiet Flat's is
+ *   worlds/calm/toast.tsx: a white paper card, one line and an optional action, a 1px hairline along its bottom that
+ *   drains to show the time left (paused with the clock), a close button that appears on hover or focus, and a status
+ *   (success, error) as a 6px dot with its word.
  * - Flat: an ink pill with canvas words and buttons; an error keeps canvas too, since red
  *   would not read on ink.
  * - Plain: the page inside one line, as it is everywhere else: matter-glass is --canvas inside the 1px --line-control edge
@@ -61,11 +66,15 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentProps,
   type ReactNode,
+  type Ref,
 } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "motion/react";
-import { useDevice, useFun, useOverlayRoot, useSheetOpen, useTransition, useTravel } from "@/motion";
+import { AnimatePresence, motion, type Transition } from "motion/react";
+import { byWorld, useDevice, useFun, useMaterial, useOverlayRoot, useSheetOpen, useTransition, useTravel } from "@/motion";
+import { useCalmMotion } from "@/motion/deal";
+import { ToastCalmBody } from "@/worlds/calm/toast";
 import { useDismissDrag, type DismissInfo } from "@/motion/drag";
 import { Button } from "@/components/button";
 import { XIcon } from "@/components/icons";
@@ -93,14 +102,94 @@ type ToastApi = {
   dismissAll: () => void;
 };
 
+/**
+ * What a body draws a toast from. The stack, the clock, the drag and the announcing are the contract's: a body draws the
+ * card and spreads `rootProps` on its one root, which carries data-body.
+ */
+export type ToastBodyProps = {
+  /** Everything the root needs but its look: ref, drag, motion, data-toast-id, inert, pointer handlers. */
+  rootProps: Omit<ComponentProps<typeof motion.div>, "className" | "children"> & { [attr: `data-${string}`]: string | undefined };
+  /** Where it sits in the stack: the edge it is docked to and the origin it scales from. Add absolute inset-x-0. */
+  place: string;
+  /** A folded toast behind the front one is cut to this height, and clips what is below it. */
+  fit: number | undefined;
+  /** Measured by the stack: the content's own height. */
+  contentRef: Ref<HTMLDivElement>;
+  /** Read aloud: its children are the lines the announcer says. */
+  wordsRef: Ref<HTMLDivElement>;
+  /** The front toast, or any toast while the stack is open, shows its content. */
+  showContent: boolean;
+  /** The responsive tier, for what fades with the stack. */
+  move: Transition;
+  tone: ToastTone;
+  title: ReactNode;
+  description?: ReactNode;
+  action?: { label: string; onClick: () => void };
+  /** Runs the action, then dismisses. */
+  onAction: () => void;
+  onDismiss: () => void;
+  /** The time left. `ms` is the whole wait (null when the toast stays until dismissed) and `idle` is true while the clock is held (hover, focus, a finger, a hidden tab or a toast out of sight). */
+  clock: { ms: number | null; idle: boolean };
+};
+
+/** The card of every world but Quiet Flat: glass in Press, an ink pill in the flat worlds. */
+function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showContent, move, tone, title, description, action, onAction, onDismiss }: ToastBodyProps) {
+  const { style, ...root } = rootProps;
+  return (
+    <motion.div
+      {...root}
+      data-depth-part="toast"
+      data-tone={tone}
+      className={"matter-glass absolute inset-x-0 rounded-surface " + FLAT_PILL + place}
+      style={fit ? { ...style, height: fit } : style}
+    >
+      {/* A folded toast cut to the front's height hides the rest here: clipping the glass itself would cut its shadow. */}
+      <div className={"h-full " + (fit ? "overflow-hidden" : "")}>
+        <motion.div
+          ref={contentRef}
+          className="flex min-h-18 items-center gap-3 px-4 py-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:px-6"
+          initial={false}
+          animate={{ opacity: showContent ? 1 : 0, transition: move }}
+        >
+          {tone !== "neutral" && (
+            <svg aria-hidden="true" className="hidden shrink-0 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:block" width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="10" fill="currentColor" />
+              <path d={tone === "success" ? "m5.5 10 3 3 6-6" : "M10 5.5v5m0 3.5v.1"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
+          <div ref={wordsRef} className="min-w-0 flex-1">
+            <p className={"line-clamp-2 text-small font-title in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-canvas " + (tone === "error" ? "text-danger" : "text-fg")}>{title}</p>
+            {description && <p className="line-clamp-4 text-caption font-normal text-fg-subtle in-[[data-material=plain]]:text-fg-muted in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-canvas in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:opacity-80">{description}</p>}
+          </div>
+          {action && (
+            <Button size="sm" variant="ghost" className={"pointer-coarse:h-control-md " + FLAT_BUTTON} onClick={onAction}>
+              {action.label}
+            </Button>
+          )}
+          <Button
+            size="sm"
+            variant="ghost"
+            iconOnly
+            aria-label="Dismiss notification"
+            className={"pointer-coarse:-mr-1.5 pointer-coarse:h-control-md pointer-coarse:w-control-md " + FLAT_BUTTON}
+            onClick={onDismiss}
+          >
+            <XIcon />
+          </Button>
+        </motion.div>
+      </div>
+    </motion.div>
+  );
+}
+
 /* Stack geometry. A toast is at least MIN_HEIGHT tall, and is taken as that until it has been measured. */
 /** Flat: an ink pill, solid, no hairline; its buttons read canvas on it. */
 const FLAT_PILL =
-  "in-[[data-material=flat]]:rounded-control in-[[data-material=flat]]:[--glass-bg:var(--fg)] in-[[data-material=flat]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat]]:[--glass-blur:0px] ";
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-control in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-bg:var(--fg)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-blur:0px] ";
 const FLAT_BUTTON =
-  "in-[[data-material=flat]]:text-canvas in-[[data-material=flat]]:hover:bg-[color-mix(in_oklab,var(--canvas)_16%,transparent)] " +
-  "in-[[data-material=flat]]:focus-visible:outline-canvas";
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-canvas in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:hover:bg-[color-mix(in_oklab,var(--canvas)_16%,transparent)] " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:focus-visible:outline-canvas";
 
 const MAX_VISIBLE = 3;
 const MIN_HEIGHT = 72;
@@ -413,6 +502,10 @@ function ToastView({
   onAnnounce: Announce;
 }) {
   const { compact, coarse } = useDevice();
+  const material = useMaterial();
+  const calm = useCalmMotion();
+  const Body = byWorld(material, { press: ToastDefaultBody, calm: ToastCalmBody });
+  const quiet = material === "calm";
   const enter = useTransition("expressive");
   const move = useTransition("responsive");
   const travel = useTravel();
@@ -495,93 +588,64 @@ function ToastView({
   }, [idle, item.id, onDismiss]);
 
   return (
-    <motion.div
-      ref={node}
-      {...drag.panel}
-      data-toast-id={item.id}
-      data-depth-part="toast"
-      data-tone={tone}
-      inert={away}
-      className={"matter-glass absolute inset-x-0 rounded-surface " + FLAT_PILL + (top ? "top-0 origin-bottom" : "bottom-0 origin-top")}
-      style={fit ? { ...drag.panel.style, height: fit } : drag.panel.style}
-      onPointerDown={(e) => {
-        /* Only a toast that shows its content can be swiped; the ones peeking from behind wait their turn. */
-        if (!showContent) return;
-        drag.onPointerDown(e);
-        if (coarse) setHeld(true);
+    <Body
+      place={top ? "top-0 origin-bottom" : "bottom-0 origin-top"}
+      fit={fit}
+      contentRef={content}
+      wordsRef={words}
+      showContent={showContent}
+      move={quiet ? calm.menuIn : move}
+      tone={tone}
+      title={item.title}
+      description={item.description}
+      action={item.action}
+      onAction={() => {
+        item.action?.onClick();
+        onDismiss(item.id);
       }}
-      initial={{ opacity: 0, y: slot.y + edge, scale: 0.98 }}
-      animate={{ opacity: slot.opacity, y: slot.y, scale: slot.scale, transition: settled.current ? move : enter }}
-      variants={{
-        /* Read when the exit starts: a swipe carries on one more toast width from where the finger let go, a
-           timeout drops (or, docked at the top, lifts) by the travel token on compact screens, and everywhere else
-           the toast goes right. */
-        leave: () => {
-          if (swiped.current) {
-            const now = drag.offset.get() as unknown;
-            const from = typeof now === "number" ? now : 0;
-            const by = node.current?.offsetWidth ?? 0;
-            const to = from + (swiped.current === "left" ? -by : by);
-            if (fun) {
-              /* Fun mode: it carries the speed it was thrown at, the way it was going, and fades on the exit token. */
-              const velocity = (swiped.current === "left" ? -1 : 1) * thrown.current * 1000;
-              return { opacity: 0, x: to, transition: { x: { ...fun.throw, velocity }, opacity: drag.exit } };
+      onDismiss={() => onDismiss(item.id)}
+      clock={{ ms: persistent ? null : wanted, idle }}
+      rootProps={{
+        ref: node,
+        ...drag.panel,
+        "data-toast-id": item.id,
+        inert: away,
+        style: drag.panel.style,
+        onPointerDown: (e) => {
+          /* Only a toast that shows its content can be swiped; the ones peeking from behind wait their turn. */
+          if (!showContent) return;
+          drag.onPointerDown(e);
+          if (coarse) setHeld(true);
+        },
+        initial: { opacity: 0, y: slot.y + edge, scale: quiet ? calm.grow : 0.98 },
+        animate: { opacity: slot.opacity, y: slot.y, scale: slot.scale, transition: settled.current ? (quiet ? calm.menuIn : move) : quiet ? calm.menuIn : enter },
+        variants: {
+          /* Read when the exit starts: a swipe carries on one more toast width from where the finger let go, a
+             timeout drops (or, docked at the top, lifts) by the travel token on compact screens, and everywhere else
+             the toast goes right. */
+          leave: () => {
+            if (swiped.current) {
+              const now = drag.offset.get() as unknown;
+              const from = typeof now === "number" ? now : 0;
+              const by = node.current?.offsetWidth ?? 0;
+              const to = from + (swiped.current === "left" ? -by : by);
+              if (fun) {
+                /* Fun mode: it carries the speed it was thrown at, the way it was going, and fades on the exit token. */
+                const velocity = (swiped.current === "left" ? -1 : 1) * thrown.current * 1000;
+                return { opacity: 0, x: to, transition: { x: { ...fun.throw, velocity }, opacity: drag.exit } };
+              }
+              return { opacity: 0, x: to, transition: drag.exit };
             }
-            return { opacity: 0, x: to, transition: drag.exit };
-          }
-          return compact
-            ? { opacity: 0, y: slot.y + edge, transition: drag.exit }
-            : { opacity: 0, x: travel, transition: drag.exit };
+            return compact
+              ? { opacity: 0, y: slot.y + edge, transition: drag.exit }
+              : { opacity: 0, x: travel, transition: drag.exit };
+          },
+        },
+        exit: "leave",
+        onAnimationComplete: () => {
+          settled.current = true;
         },
       }}
-      exit="leave"
-      onAnimationComplete={() => {
-        settled.current = true;
-      }}
-    >
-      {/* A folded toast cut to the front's height hides the rest here: clipping the glass itself would cut its shadow. */}
-      <div className={"h-full " + (fit ? "overflow-hidden" : "")}>
-        <motion.div
-          ref={content}
-          className="flex min-h-18 items-center gap-3 px-4 py-3 in-[[data-material=flat]]:px-6"
-          initial={false}
-          animate={{ opacity: showContent ? 1 : 0, transition: move }}
-        >
-          {tone !== "neutral" && (
-            <svg aria-hidden="true" className="hidden shrink-0 in-[[data-material=flat]]:block" width="20" height="20" viewBox="0 0 20 20" fill="none">
-              <circle cx="10" cy="10" r="10" fill="currentColor" />
-              <path d={tone === "success" ? "m5.5 10 3 3 6-6" : "M10 5.5v5m0 3.5v.1"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          )}
-          <div ref={words} className="min-w-0 flex-1">
-            <p className={"line-clamp-2 text-small font-title in-[[data-material=flat]]:text-canvas " + (tone === "error" ? "text-danger" : "text-fg")}>{item.title}</p>
-            {item.description && <p className="line-clamp-4 text-caption font-normal text-fg-subtle in-[[data-material=plain]]:text-fg-muted in-[[data-material=flat]]:text-canvas in-[[data-material=flat]]:opacity-80">{item.description}</p>}
-          </div>
-          {item.action && (
-            <Button
-              size="sm"
-              variant="ghost"
-              className={"pointer-coarse:h-control-md " + FLAT_BUTTON}
-              onClick={() => {
-                item.action?.onClick();
-                onDismiss(item.id);
-              }}
-            >
-              {item.action.label}
-            </Button>
-          )}
-          <Button
-            size="sm"
-            variant="ghost"
-            iconOnly
-            aria-label="Dismiss notification"
-            className={"pointer-coarse:-mr-1.5 pointer-coarse:h-control-md pointer-coarse:w-control-md " + FLAT_BUTTON}
-            onClick={() => onDismiss(item.id)}
-          >
-            <XIcon />
-          </Button>
-        </motion.div>
-      </div>
-    </motion.div>
+    />
   );
 }

@@ -57,7 +57,7 @@ export function Start({ material }: { material?: Material }) {
       </h2>
       {/* Under Flat, space alone holds the steps apart: Flat draws no lines between things (plans/audits/flat.md, finding 9).
           Outside any world <html> is Flat too, so the gallery's own overview loses these lines as well, on purpose. */}
-      <ol className="grid divide-y divide-line border-y border-line in-[[data-material=flat]]:divide-y-0 in-[[data-material=flat]]:border-y-0">
+      <ol className="grid divide-y divide-line border-y border-line in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:divide-y-0 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-y-0">
         {attribute && (
           <Step
             n={1}
@@ -97,7 +97,7 @@ export function Start({ material }: { material?: Material }) {
         Cursor, VS Code and Codex:{" "}
         <a
           href={routeHref("ai")}
-          className="rounded-control text-accent-text underline decoration-[color-mix(in_oklab,var(--accent-text)_40%,transparent)] underline-offset-2 transition-colors duration-(--dur-instant) ease-matter hover:decoration-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="rounded-control text-fg underline decoration-[color-mix(in_oklab,var(--accent-text)_40%,transparent)] underline-offset-2 transition-colors duration-(--dur-instant) ease-matter hover:decoration-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           AI tools
         </a>{" "}

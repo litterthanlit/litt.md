@@ -1,6 +1,6 @@
 /**
  * The landing page (matterui.dev/systems/, /): "Every [part] has a world view." on a screen of its own, then nine parts
- * in motion cut from world to world (MotionGrid), then the six world cover cards. Depth's studies wall lives on /depth, not here.
+ * in motion cut from world to world (MotionGrid), then the eight world cover cards. Depth's studies wall lives on /depth, not here.
  *
  * - The slot in the headline holds a real part from a real world and rotates through LINEUP over and over. It holds
  *   still under a hand or focus, behind the Pause button, off screen or in a hidden tab (R4, WCAG 2.2.2), and never
@@ -32,7 +32,7 @@ export const meta: PageMeta = {
   order: 0,
   wall: true,
   summary:
-    "Press, Depth, Device, Plain, Rack and Heat, each a design system of its own: its material, its type, its light and its motion, over the same components. Open one to see it at work and install it.",
+    "Press, Depth, Device, Plain, Rack, Heat and Quiet, each a design system of its own: its material, its type, its light and its motion, over the same components. Open one to see it at work and install it.",
   tiers: ["instant"],
 };
 
@@ -40,6 +40,7 @@ export const meta: PageMeta = {
    object on a line of display type. Plain's is a field with a word in it: "Every page has a world view." */
 type Specimen = { world: Material; part: string; Render: () => ReactNode };
 const LINEUP: readonly Specimen[] = [
+  { world: "calm", part: "Button", Render: () => <Button size="lg" variant="primary">Merge</Button> },
   { world: "flat", part: "Switch", Render: () => <Switch label={<span className="sr-only">Sample switch</span>} defaultChecked /> },
   { world: "press", part: "Button", Render: () => <Button size="lg" variant="primary">Deploy</Button> },
   { world: "plain", part: "Input", Render: () => <Input size="lg" aria-label="Sample field" defaultValue="page" className="w-[4.5ch]! text-display!" /> },
@@ -264,6 +265,8 @@ function Arrive({ phase, onDone, children }: { phase: Phase; onDone?: () => void
       plain: [],
       rack: inn ? [] : [[[{ opacity: 0 }, { opacity: 1 }], m.stop]],
       heat: [[[{ transform: `translateX(${inn ? -t : t}px)` }, { transform: "none" }], inn ? m.settle : m.exit], [[{ opacity: 0 }, { opacity: 1 }], inn ? m.appear : m.exit]],
+      quiet: [[[{ transform: `scale(${GROW})` }, { transform: "none" }], inn ? m.spring : m.exit], [[{ opacity: 0 }, { opacity: 1 }], inn ? m.appear : m.exit]],
+      calm: [[[{ transform: `scale(${GROW})` }, { transform: "none" }], inn ? m.spring : m.exit], [[{ opacity: 0 }, { opacity: 1 }], inn ? m.appear : m.exit]],
     };
     const runs = plan[m.material].map(([frames, timing]) =>
       node.animate(inn ? frames : [...frames].reverse(), { ...timing, fill: "both" }),
@@ -409,7 +412,7 @@ function useDemos(run: boolean) {
 
 /* The grid's order: the hero's, so a reader meets the worlds in the same order twice. A world holds for 4s, long
    enough for every part to play a step or two in it. */
-const GRID_ORDER: readonly Material[] = ["flat", "press", "plain", "device", "rack", "heat"];
+const GRID_ORDER: readonly Material[] = ["calm", "flat", "press", "plain", "device", "rack", "heat"];
 const GRID_STEP_MS = 4000;
 
 /**
@@ -462,8 +465,9 @@ function MotionGrid() {
         </div>
       </div>
 
-      {/* The band is the world: its ground, type and radii come from lookAttributes, so a cut takes all of it. */}
-      <div {...hold} {...lookAttributes({ accent: look.accent, material: id }, dark)} className={"-mx-3 rounded-surface p-3 font-sans text-fg" + (id === "flat" ? "" : " bg-canvas") + radiiOf(id)}>
+      {/* The band is the world: its ground, type and radii come from lookAttributes, so a cut takes all of it. Quiet Flat's
+          band has no margin, so its cards' corners meet the band's. */}
+      <div {...hold} {...lookAttributes({ accent: look.accent, material: id }, dark)} className={(id === "calm" ? "" : "-mx-3 p-3 ") + "rounded-surface font-sans text-fg" + (id === "flat" ? "" : " bg-canvas") + radiiOf(id)}>
         <MaterialProvider material={id}>
           <ul aria-label={`Parts in ${world.name}`} className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {demos.map((d) => (
@@ -492,7 +496,7 @@ export default function SystemsPage() {
       <MotionGrid />
       <section aria-labelledby="systems-worlds" className="mx-auto grid w-full max-w-184 gap-8 pt-6">
         <h2 id="systems-worlds" className="text-h2 text-fg">
-          Six worlds, one set of parts
+          Eight worlds, one set of parts
         </h2>
         <ul aria-label="Systems" className="grid gap-14">
           {MATERIALS.map((m) => (

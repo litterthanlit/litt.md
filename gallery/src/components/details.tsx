@@ -56,7 +56,7 @@ const DetailsContext = createContext<{ layout: DetailsLayout; loading: boolean }
 /* The list itself. Rows use a subgrid, so every label shares one column and the values line up. */
 const LIST: Record<DetailsLayout, string> = {
   rows:
-    "grid grid-cols-[fit-content(40%)_minmax(0,1fr)] gap-x-6 divide-y divide-line in-[[data-material=flat]]:divide-y-0 " +
+    "grid grid-cols-[fit-content(40%)_minmax(0,1fr)] gap-x-6 divide-y divide-line in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:divide-y-0 " +
     "@max-[20rem]:grid-cols-1",
   grid: "grid grid-cols-1 gap-x-8 gap-y-6 @min-[20rem]:grid-cols-2",
 };
@@ -132,7 +132,7 @@ export function Details({
           className={[
             LIST[layout],
             layout === "grid" ? COLUMNS[columns] : "",
-            header ? (layout === "grid" ? "border-t border-line in-[[data-material=flat]]:border-t-0 pt-6" : "border-t border-line in-[[data-material=flat]]:border-t-0") : "",
+            header ? (layout === "grid" ? "border-t border-line in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0 pt-6" : "border-t border-line in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0") : "",
           ].join(" ")}
         >
           {children}

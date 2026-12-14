@@ -75,7 +75,7 @@ function PropsSection({ children }: { children: ReactNode }) {
 }
 
 /* Under Flat, which draws no lines between things, space alone holds the docs apart (plans/audits/flat.md, finding 9). */
-const FLAT_ROWS = "in-[[data-material=flat]]:divide-y-0 in-[[data-material=flat]]:border-y-0";
+const FLAT_ROWS = "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:divide-y-0 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-y-0";
 
 /** Hairline rows, like every other list in the gallery; under Flat, rows held apart by space. */
 function Rows({ items, label }: { items: string[]; label?: string }) {
@@ -94,14 +94,14 @@ function Keyboard({ rows }: { rows: NonNullable<PageDocs["keyboard"]> }) {
   return (
     <table className="w-full max-w-[65ch] border-collapse text-left">
       <thead>
-        <tr className="border-b border-line text-caption text-fg-subtle in-[[data-material=flat]]:border-b-0">
+        <tr className="border-b border-line text-caption text-fg-subtle in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-b-0">
           <th scope="col" className="w-2/5 py-3 pr-6">Keys</th>
           <th scope="col" className="py-3">What it does</th>
         </tr>
       </thead>
       <tbody>
         {rows.map(([keys, does]) => (
-          <tr key={keys.join("+") + does} className="border-b border-line align-top in-[[data-material=flat]]:border-b-0">
+          <tr key={keys.join("+") + does} className="border-b border-line align-top in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-b-0">
             <th scope="row" className="py-3 pr-6 text-left">
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {keys.map((k, i) => (
@@ -139,7 +139,7 @@ export function DocsSections({ docs, needs }: { docs: PageDocs; needs?: string }
   );
 
   return (
-    <div className={depth ? "depth-doc-sections" : "grid gap-12 border-t border-line pt-12 in-[[data-material=flat]]:border-t-0"}>
+    <div className={depth ? "depth-doc-sections" : "grid gap-12 border-t border-line pt-12 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0"}>
       <Section id="install" title="Install">
         <CodeBlock code={installCommands(components, world?.id, docs)} lang="shell" label="Install command" className={depth ? "depth-example" : ""} />
         {depth ? (

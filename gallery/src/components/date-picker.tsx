@@ -267,7 +267,7 @@ const CELL = "aspect-square w-full";
 const ROW = "grid grid-cols-[repeat(7,minmax(0,2.5rem))] pointer-coarse:grid-cols-[repeat(7,minmax(0,2.75rem))]";
 
 const dayBase =
-  "matter-target relative grid size-full place-items-center rounded-control in-[[data-material=flat]]:rounded-pill text-small tabular-nums select-none " +
+  "matter-target relative grid size-full place-items-center rounded-control in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-pill text-small tabular-nums select-none " +
   "[-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
@@ -615,14 +615,14 @@ function DayCell({
     );
   }
   const look = day.filled
-    ? "bg-fg text-canvas in-[[data-material=flat]]:bg-fg in-[[data-material=flat]]:text-canvas forced-colors:in-[[data-material=flat]]:[forced-color-adjust:none] forced-colors:in-[[data-material=flat]]:bg-[Highlight] forced-colors:in-[[data-material=flat]]:text-[HighlightText]"
+    ? "bg-fg text-canvas in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-fg in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-canvas forced-colors:in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[forced-color-adjust:none] forced-colors:in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-[Highlight] forced-colors:in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-[HighlightText]"
     : day.disabled
       ? "text-fg-disabled"
       : "text-fg " + HOVER;
   return (
     <div role="gridcell" aria-selected={day.selected} className={"relative " + CELL}>
       {day.band !== "none" && (
-        <span aria-hidden="true" className={"absolute inset-0 bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] in-[[data-material=flat]]:bg-surface-3 " + BAND[day.band]} />
+        <span aria-hidden="true" className={"absolute inset-0 bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 " + BAND[day.band]} />
       )}
       <button
         type="button"
@@ -665,11 +665,11 @@ const field =
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled " +
   "disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   /* Flat (rule 4): a grey pill with no outline, the ink ring for focus, the danger ring for an error, disabled flat. */
-  "in-[[data-material=flat]]:focus-visible:outline-none in-[[data-material=flat]]:focus-visible:shadow-(--focus-ring) " +
-  "in-[[data-material=flat]]:aria-invalid:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
-  "in-[[data-material=flat]]:aria-invalid:enabled:active:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
-  "in-[[data-material=flat]]:aria-invalid:data-[state=open]:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
-  "in-[[data-material=flat]]:disabled:shadow-none " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:focus-visible:outline-none in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:focus-visible:shadow-(--focus-ring) " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:aria-invalid:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:aria-invalid:enabled:active:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:aria-invalid:data-[state=open]:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:disabled:shadow-none " +
   /* Device: clean surface trigger with a 1px hairline and cobalt focus ring. */
   "in-[[data-material=device]]:bg-cut in-[[data-material=device]]:hover:bg-surface-1 in-[[data-material=device]]:shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=device]]:enabled:active:shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=device]]:data-[state=open]:shadow-[inset_0_0_0_1px_var(--focus),var(--focus-ring)] in-[[data-material=device]]:aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] in-[[data-material=device]]:aria-invalid:enabled:active:shadow-[inset_0_0_0_1px_var(--danger)] in-[[data-material=device]]:aria-invalid:data-[state=open]:shadow-[inset_0_0_0_1px_var(--danger),var(--focus-ring)] in-[[data-material=device]]:active:translate-y-0 in-[[data-material=device]]:data-[state=open]:translate-y-0 in-[[data-material=device]]:disabled:bg-surface-2 in-[[data-material=device]]:disabled:text-fg-disabled in-[[data-material=device]]:disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border";
@@ -809,13 +809,13 @@ export function DatePicker<M extends CalendarMode = "single">({
           ) : (
             <Hug>
               {presets && presets.length > 0 && (
-                <div className="grid min-w-32 content-start border-r border-line pt-3 pr-1 in-[[data-material=flat]]:border-r-0">
+                <div className="grid min-w-32 content-start border-r border-line pt-3 pr-1 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-r-0">
                   {presets.map((p) => (
                     <button
                       key={p.label}
                       type="button"
                       onClick={() => pick(p.value)}
-                      className={presetRow + " " + (sameValue(p.value, value) ? "text-fg in-[[data-material=flat]]:bg-surface-3 forced-colors:underline" : "text-fg-muted")}
+                      className={presetRow + " " + (sameValue(p.value, value) ? "text-fg in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 forced-colors:underline" : "text-fg-muted")}
                     >
                       {p.label}
                     </button>

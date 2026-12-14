@@ -32,17 +32,17 @@ export const meta: PageMeta = {
 const PILL_BASE =
   "matter-target relative inline-flex h-control-sm cursor-pointer items-center rounded-control px-3 text-small font-title select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-  "in-[[data-material=flat]]:rounded-pill pointer-coarse:h-control-md ";
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-pill pointer-coarse:h-control-md ";
 const PILL_IDLE =
   "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg";
 const PILL_ACTIVE =
-  "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat]]:bg-surface-3 in-[[data-material=flat]]:shadow-none forced-colors:border";
+  "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none forced-colors:border";
 
 const OPEN_LINK =
   "matter-target relative inline-flex h-control-sm shrink-0 items-center gap-1.5 rounded-control bg-surface-2 px-3 text-small font-title text-fg select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-  "in-[[data-material=flat]]:rounded-pill pointer-coarse:h-control-md";
+  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-pill pointer-coarse:h-control-md";
 
 const STAGE_WIDTH = 1200;
 const STAGE_HEIGHT = 750;
@@ -147,7 +147,7 @@ export default function ScreensPage() {
             <span
               role="status"
               aria-atomic="true"
-              className="inline-flex h-6 items-center rounded-control bg-surface-2 px-2 text-caption font-normal text-fg-muted tabular-nums in-[[data-material=flat]]:rounded-pill in-[[data-material=flat]]:bg-surface-3"
+              className="inline-flex h-6 items-center rounded-control bg-surface-2 px-2 text-caption font-normal text-fg-muted tabular-nums in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-pill in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3"
             >
               {visibleCount === totalCount ? totalCount : `${visibleCount} of ${totalCount}`}
               <span className="sr-only"> {visibleCount === 1 ? "screen" : "screens"} shown</span>
@@ -178,7 +178,7 @@ export default function ScreensPage() {
         {visibleCount === 0 ? (
           <section
             aria-label="No matching screens"
-            className="grid justify-items-start gap-4 rounded-surface bg-surface-1 p-8 outline-1 -outline-offset-1 outline-line in-[[data-material=flat]]:outline-0"
+            className="grid justify-items-start gap-4 rounded-surface bg-surface-1 p-8 outline-1 -outline-offset-1 outline-line in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:outline-0"
           >
             <div className="grid gap-1">
               <h2 className="text-h3 text-fg">No screens match this filter</h2>
@@ -196,7 +196,7 @@ export default function ScreensPage() {
               const headingId = `screens-group-${group.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
               return (
                 <section key={group.category} aria-labelledby={headingId} className="grid gap-5">
-                  <div className="flex items-baseline justify-between gap-4 border-b border-line pb-3 in-[[data-material=flat]]:border-b-0 in-[[data-material=flat]]:pb-0">
+                  <div className="flex items-baseline justify-between gap-4 border-b border-line pb-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-b-0 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:pb-0">
                     <h2 id={headingId} className="text-h3 text-fg">
                       {group.category}
                     </h2>
@@ -217,7 +217,7 @@ export default function ScreensPage() {
                           key={page.id}
                           onPointerEnter={() => prefetchPage(page)}
                           onFocus={() => prefetchPage(page)}
-                          className="grid min-w-0 content-start gap-4 rounded-surface bg-surface-1 p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=flat]]:outline-0 sm:p-5"
+                          className="grid min-w-0 content-start gap-4 rounded-surface bg-surface-1 p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:outline-0 sm:p-5"
                         >
                           <ScreenPreviewFrame page={page} world={world} dark={dark} />
 

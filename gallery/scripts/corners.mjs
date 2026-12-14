@@ -75,7 +75,7 @@ const shapes = (get("shapes", "") ? get("shapes").split(",").map(Number) : SHAPE
 /* Each world is closed (plans/019) and shows only its own shape, so a page in a world is checked there; the gallery's
    own world, Flat, is checked at every shape, as the Customize panel once offered them, since a host can still reshape
    the tokens. Plain and Heat are square, which hides nothing to check. */
-const OWN = { press: 4, device: 4, rack: 2, plain: 0, heat: 0 };
+const OWN = { press: 4, device: 4, rack: 2, plain: 0, heat: 0, quiet: 0, calm: 0 };
 const shapesFor = (id) => {
   const world = id.split("/")[0];
   return world in OWN ? (OWN[world] > 0 ? [OWN[world]] : []) : shapes;
