@@ -589,7 +589,7 @@ const DOT_STEPS = new Set(["1", "1.5", "2", "2.5", "3"]);
 const dotLength = (v) => DOT_STEPS.has(v) || (/^\[(\d+(?:\.\d+)?)px\]$/.test(v) && Number(v.slice(1, -3)) >= 4 && Number(v.slice(1, -3)) <= 12);
 const ROUND = new Set(["rounded-full", "rounded-pill", "rounded-matter-pill"]);
 const CHECKED = /(?:^|-)checked$|^(?:(?:group|peer)-)?(?:data|aria)-\[(?:state=)?checked(?:=true)?\]$/;
-const FLAT_VARIANTS = new Set(["in-[[data-material=flat]]", "in-[[data-material=flat],[data-material=quiet]]"]);
+const FLAT_VARIANTS = new Set(["in-[[data-material=flat]]", "in-[[data-material=flat],[data-material=quiet]]", "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]"]);
 /** The lines of the dots in a file: every one when the file is a Flat part, else those behind Flat's variant. */
 function dotMarks(text, flatFile) {
   const sc = scanSource(text, false);

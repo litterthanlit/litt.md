@@ -1,6 +1,6 @@
 ---
 name: matter-ui
-description: Nick's design language and taste for web and product UI, motion, and interaction across seven worlds (Press, Flat, Device, Plain, Rack, Heat, Quiet). Use when designing, building, restyling, or reviewing components, pages, screenshots, or design tokens.
+description: Nick's design language and taste for web and product UI, motion, and interaction across eight worlds (Press, Flat, Device, Plain, Rack, Heat, Quiet, Quiet Flat). Use when designing, building, restyling, or reviewing components, pages, screenshots, or design tokens.
 allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/extract-styles.mjs *), Bash(node ${CLAUDE_SKILL_DIR}/scripts/check.mjs*)
 ---
 
@@ -46,6 +46,10 @@ Flat controls compress to 96% in 100ms. Selections glide in about 200ms and can 
 - **R12 Dim with ink, not opacity:** Dimmed or superseded text switches to `--fg-muted` (≥ 4.5:1) and replaced values strike through. Never fade text at rest below 70% opacity; deeper fades are for disabled controls and enter/exit.
 - **R13 Mark the answer once:** At most one tinted row per part, the answer, marked `data-answer` (`--surface-3` in Flat and Press, `--select` in Device, inverted ink in Plain), never behind an error. To group a result, one borderless well per part; hairlines only in worlds that already draw them; never nested bordered boxes.
 - **R14 Calm at rest, alive in the hand:** Hand motion is springs, FLIP reorders (transform only), `0fr → 1fr` disclosure morphs (never inside a dragged or held element), blur only on content swaps, and cascades within ~180ms in total. Time motion (a countdown sweep, rolling digits) runs only while data is live and stops when it stops. Plain and reduced motion snap to 0ms. One spark per flagship part, made from its world's material.
+
+## Quiet Flat (`calm`) and shadcn projects
+
+Quiet Flat is the default world: ink for the primary, blue only for focus and links, white paper on a pale ground held by a 0.5px ring (1px on a low-resolution screen) rather than borders. `--calm-accent` is the ink until `data-accent="blue"` or `"pink"` swaps it, and only the primary key follows. In a shadcn project its block reads `--background`, `--foreground`, `--card`, `--muted-foreground`, `--border`, `--primary`, `--primary-foreground`, `--ring` and `--radius` first and falls back to its own values, so the host's variables win with no extra mapping, and nothing outside the calm block reads them.
 
 ## Never, unless Nick asks
 
