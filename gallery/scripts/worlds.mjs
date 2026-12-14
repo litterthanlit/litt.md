@@ -138,6 +138,10 @@ function inspect() {
   probe.style.background = "var(--accent)";
   document.body.append(probe);
   const accents = new Set([getComputedStyle(probe).backgroundColor]);
+  /* Where the accent is the ink (Quiet Flat), an ink fill is no pop: there is no accent fill to count. */
+  probe.style.background = "var(--fg)";
+  if (accents.has(getComputedStyle(probe).backgroundColor)) accents.clear();
+  probe.style.background = "var(--accent)";
   if (document.documentElement.dataset.material === "flat") {
     probe.style.background = "var(--flat-action, var(--accent))";
     accents.add(getComputedStyle(probe).backgroundColor);
@@ -225,8 +229,9 @@ async function audit(world, size, scheme, mutate) {
   claim("a world's page wears the world: its data-material on <html> (none for Press)", r.material === attr ? null : `${where}: data-material is ${r.material ?? "absent"} (want ${attr ?? "absent"})`);
   claim("the hero block is framed and live: a labelled frame, and a named button or link in it takes focus", r.frames.length > 0 && r.reachable > 0 && r.focusable ? null : `${where}: ${r.frames.length} frames, ${r.reachable} named controls, focus ${r.focusable ? "took" : "did not take"}`);
   /* Plain's Install is link-blue words, and Device's the ink key (its color rule, plans/024: orange is a hand on it, never
-     a key's fill): neither has an accent fill to spend. */
-  const fills = world.id === "plain" || world.id === "device" ? 0 : 1;
+     a key's fill). Quiet and Quiet Flat press ink too, and keep their blue for focus and links. None has an accent fill to
+     spend. */
+  const fills = ["plain", "device", "quiet", "calm"].includes(world.id) ? 0 : 1;
   claim("the first screen holds exactly one accent fill (the Install button)", r.first.length === fills ? null : `${where}: ${r.first.length} accent fills on the first screen: ${r.first.join(", ") || "none"} (want ${fills})`);
   claim("a second accent fill on the page sits at least a screen below the first", r.close.length === 0 ? null : `${where}: accent fills within one screen of another: ${r.close.join(", ")}`);
   const want = FOUNDATIONS.map(([key, label]) => ({ label, text: world.foundations[key] }));
