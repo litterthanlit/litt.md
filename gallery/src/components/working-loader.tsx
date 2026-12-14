@@ -238,7 +238,7 @@ export function WorkingLoader({ variant = "shimmer", label = "Thinking", paused 
 
   if (size === "sm") {
     return (
-      <div ref={root} role="status" aria-label={label} className={"inline-flex min-w-0 items-center gap-2.5 " + className}>
+      <div data-depth-part="working-loader" data-variant={variant} ref={root} role="status" aria-label={label} className={"inline-flex min-w-0 items-center gap-2.5 " + className}>
         <motion.span
           key={variant}
           ref={art}
@@ -259,7 +259,7 @@ export function WorkingLoader({ variant = "shimmer", label = "Thinking", paused 
   }
 
   return (
-    <div ref={root} role="status" aria-label={label} className={"grid min-w-0 justify-items-center gap-3.5 text-center " + className}>
+    <div data-depth-part="working-loader" data-variant={variant} ref={root} role="status" aria-label={label} className={"grid min-w-0 justify-items-center gap-3.5 text-center " + className}>
       <motion.span
         key={variant}
         ref={art}

@@ -1,6 +1,13 @@
 @import "./styles/matter.css";
 @import "./flat-studies.css";
 @import "./gallery/flat/objects.css";
+@import "./depth-core.css";
+@import "./depth-agents.css";
+@import "./depth-workflow.css";
+@import "./depth-actions.css";
+@import "./depth-media.css";
+@import "./depth-data.css";
+@import "./depth-fields.css";
 
 @font-face {
   font-family: "Geist";

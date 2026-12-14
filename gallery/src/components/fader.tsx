@@ -206,7 +206,7 @@ export function Fader({ label, value, defaultValue = FADER_UNITY, onValueChange,
 
   const unityAt = `calc(${s.w / 2}px + 0.75 * (100% - ${s.w}px))`;
   return (
-    <div className={"flex flex-col items-center gap-2.5 select-none " + className}>
+    <div data-depth-part="fader" data-owner={owner} className={"flex flex-col items-center gap-2.5 select-none " + className}>
       <span aria-hidden="true" className={"font-label whitespace-nowrap text-fg tabular-nums " + s.figure}>
         {figure}
         <small className="ms-0.5 text-caption font-label text-fg-muted">dB</small>
@@ -228,7 +228,7 @@ export function Fader({ label, value, defaultValue = FADER_UNITY, onValueChange,
         className={"relative cursor-ns-resize touch-none rounded-pill focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus " + s.track}
       >
         <span aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-pill bg-block forced-colors:border">
-          <motion.span style={{ y: fill }} className="absolute inset-0 rounded-pill bg-fg forced-colors:bg-[CanvasText]">
+          <motion.span data-fader-fill="" style={{ y: fill }} className="absolute inset-0 rounded-pill bg-fg forced-colors:bg-[CanvasText]">
             <span className="absolute inset-x-[32%] h-0.75 rounded-pill bg-canvas opacity-85" style={{ top: `calc(${s.w / 2}px - 1.5px)` }} />
           </motion.span>
         </span>

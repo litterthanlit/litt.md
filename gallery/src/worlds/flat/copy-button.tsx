@@ -1,11 +1,11 @@
 /**
  * Copy button, the Flat body (taste v1.22, "Flat is the studies"; the Flat studies, Copy button): the command in a
- * white pill on the grey ground, and the ink circle that copies it at the pill's end.
+ * raised pill and a circular copy key that changes colour as it confirms the copy.
  *
- * - The pill: white paper (`bg-surface-1`, no edge and nothing cast) at the pill radius, 52px tall (60 from the sm
+ * - The pill: paper with an edge at the pill radius, 52px tall (60 from the sm
  *   breakpoint). The command sits in the mono after a muted `$`, cut with an ellipsis when it runs long; the full
  *   command is real text for a screen reader.
- * - The key: an ink circle (`bg-fg`) with the copy glyph in the paper's colour. A press shrinks it to --press-scale on
+ * - The key: a recessed neutral circle with the copy glyph in ink. A press shrinks it to --press-scale on
  *   the instant tier.
  * - Copied: the glyph crossfades to a check that draws itself, and the line swaps in Flat's way. The command leaves
  *   upward with no bounce while "Copied to clipboard" rises into its place on the expressive spring; when the hold ends
@@ -46,8 +46,10 @@ export function CopyButtonFlatBody({ label, shown, state, onPress, className }: 
   return (
     <span
       data-body="flat"
+      data-depth-part="copy-button"
+      data-copy-state={state}
       className={
-        "inline-flex h-13 w-full max-w-md min-w-0 items-center gap-3 rounded-pill bg-surface-1 ps-6 pe-2 text-fg select-none forced-colors:border sm:h-15 " +
+        "inline-flex h-13 w-full max-w-md min-w-0 items-center gap-3 rounded-pill bg-surface-1 ps-5 pe-1 sm:pe-1.5 text-fg select-none forced-colors:border sm:h-15 " +
         className
       }
     >

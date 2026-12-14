@@ -153,7 +153,7 @@ export function Compare({
   const rounded = Math.round(pct);
 
   return (
-    <div className={"@container w-full max-w-xl min-w-0 " + className}>
+    <div data-depth-part="compare" className={"@container w-full max-w-xl min-w-0 " + className}>
       <div
         role="group"
         aria-labelledby={regionId}
@@ -165,6 +165,7 @@ export function Compare({
         </span>
         <div
           ref={stageRef}
+          data-compare-stage=""
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}

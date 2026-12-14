@@ -1,14 +1,4 @@
-/**
- * Checkbox and radio, the Flat body (proposals/worlds.md, Bodies; material.md, 7): ink on paper.
- *
- * - Off is an outline: transparent inside the --line-control edge, no cut and no shade. On is the ink (--fg) filled,
- *   with the tick in --canvas; a radio is a plain ink disc, with no ring and no dot, because ink means on. Mixed keeps
- *   the outline and sets an ink dash in it. Nothing is lit and nothing casts.
- * - Hover is a grey wash over the box. At the Pill shape the 20px box is a circle; at other shapes it follows
- *   --radius-control, and a radio is always round.
- * - Forced colors drops fills and shadows: the box keeps a real border, the tick and the dash take the system text
- *   color, and a radio gets a system-color dot that exists only there, so on is never lost.
- */
+/** Depth choices. The box and round radio share a 20px target and keep their native input semantics. */
 import { CheckIcon } from "@/components/icons";
 import type { ChoiceBodyProps } from "@/components/checkbox";
 
@@ -25,7 +15,7 @@ const box =
   "forced-colors:border " + // forced colors drops box-shadow, so the edge becomes a real border
   focusRing;
 
-/* On is the ink and nothing round it. A checkbox a page sets both checked and mixed stays an outline. */
+/* A checkbox can be both checked and mixed. The mixed dash takes priority. */
 const onCheckbox =
   " checked:not-indeterminate:bg-fg checked:not-indeterminate:shadow-none aria-invalid:checked:not-indeterminate:shadow-[inset_0_0_0_1px_var(--danger)] disabled:checked:not-indeterminate:bg-surface-3";
 /* A radio matches :indeterminate whenever nothing in its group is picked, so it only reads :checked. */
@@ -62,12 +52,12 @@ function DashGlyph() {
   );
 }
 
-/** Flat, ink on paper: an outline when off, the ink when on, an ink dash when mixed, a plain disc for a radio. */
+/** The real input drives the marks, including mixed state and the forced-colors radio dot. */
 export function ChoiceFlatBody({ kind, input, tick }: ChoiceBodyProps) {
   const radio = kind === "radio";
   return (
     <>
-      <input {...input} data-body="flat" className={box + (radio ? " rounded-pill" + onRadio : " rounded-control" + onCheckbox)} />
+      <input {...input} data-body="flat" data-depth-part="checkbox" className={box + (radio ? " rounded-pill" + onRadio : " rounded-control" + onCheckbox)} />
       <span aria-hidden="true" className={wash + (radio ? " rounded-pill" : " rounded-control" + mixedWash)} />
       {radio ? (
         <span aria-hidden="true" className={forcedDot} />

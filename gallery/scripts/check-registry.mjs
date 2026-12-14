@@ -34,6 +34,20 @@ for (const file of fs.readdirSync(registry, { recursive: true })) {
   items.set(name.replaceAll(path.sep, "/").slice(0, -5), JSON.parse(read(path.join(registry, name))));
 }
 
+// A gallery-only style can look correct in a preview but disappear when
+// installed. Check the shipped source and selector for every Depth part.
+const selectors = (css) => Object.entries(css).flatMap(([key, value]) =>
+  typeof value === "string" ? [] : [key, ...selectors(value)]);
+const depthSelectors = selectors(items.get("flat/matter").css);
+for (const [path, item] of items) {
+  if (!path.startsWith("flat/") || item.type !== "registry:ui") continue;
+  const id = path.slice("flat/".length);
+  const marker = id === "icons" ? "data-depth-glyph" : `data-depth-part="${id}"`;
+  if (!item.files.some(f => f.content.includes(marker)) || !depthSelectors.some(s => s.includes(marker))) {
+    throw new Error(`${path}: missing Depth component markup or styles in the registry`);
+  }
+}
+
 function installed(names) {
   const seen = new Set();
   const modules = new Set();

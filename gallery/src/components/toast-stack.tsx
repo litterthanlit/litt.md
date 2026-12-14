@@ -1,13 +1,13 @@
 /**
  * ToastStack, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): a site's notifications, what happened while
- * you were writing, under the ink pill that sends them.
+ * you were writing, under the blue pill that sends them.
  *
- * - Each notice is a white paper that floats: its title and one quiet line, and a grey circle to dismiss it. No dot.
+ * - Each notice is a white paper that floats: its title and one quiet line, and a grey circle to dismiss it.
  * - The newest is in front and older ones tuck 12px behind it, each a step smaller. Hover, focus or a tap on the stack
  *   fans them out at their real heights, with air between them.
  * - A new notice grows out of the Send pill that made it on Flat's expressive spring; a dismissed one leaves upward
  *   without a bounce. Nothing arrives, leaves or times out on its own (R4): every change answers a hand.
- * - The ink is the only colour: Send is the one ink pill (R6).
+ * - Blue links the Send action to the newest notice.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -141,7 +141,7 @@ export function ToastStack({ defaultNotices = DEFAULT_NOTICES, visible = 3, arri
 
   let offset = 0;
   return (
-    <div className={"grid w-full max-w-sm min-w-0 justify-items-center gap-5 text-fg " + className}>
+    <div data-depth-part="toast-stack" className={"grid w-full max-w-sm min-w-0 justify-items-center gap-5 text-fg " + className}>
       <button
         ref={sendRef}
         type="button"

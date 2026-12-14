@@ -1,11 +1,11 @@
 /**
  * PromptBox, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): an agent prompt composer on one white paper.
  *
- * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
+ * - A single focus ring surrounds the composer when typing.
  * - Optional quiet context chips above the input (removable when interactive) so attached files or frames stay legible
  *   without adding a toolbar.
  * - Clean borderless multiline input (`Enter` sends, `Shift+Enter` adds a newline).
- * - Bottom row holds a quiet model switch (`Segmented size="sm"`) on the left and one 36px ink action circle on the
+ * - Bottom row holds a quiet model switch (`Segmented size="sm"`) on the left and one action circle on the
  *   right (arrow-up to send when text is ready, stop square while running, quiet grey when empty).
  * - Under reduced motion, button state and chip removal land immediately with no spring.
  */
@@ -52,7 +52,7 @@ export type PromptBoxProps = {
   context?: PromptContextChip[];
   /** Fires when the person removes a context chip. Omit to render chips read-only. */
   onRemoveContext?: (id: string) => void;
-  /** True while the agent is streaming a response; turns the ink circle into Stop. */
+  /** True while the agent is streaming a response; turns the send circle into Stop. */
   running?: boolean;
   /** Optional quiet note beside the action button when running or just sent. */
   status?: string;
@@ -63,7 +63,7 @@ export type PromptBoxProps = {
   className?: string;
 };
 
-/** Flat's agent prompt composer: one white paper, optional context chips, model pill switch, and one ink send/stop circle. */
+/** Flat's agent prompt composer: one white paper, optional context chips, model pill switch, and one send/stop circle. */
 export function PromptBox({
   value: controlledValue,
   defaultValue = "",
@@ -130,6 +130,7 @@ export function PromptBox({
     <div className={"@container w-full max-w-md min-w-0 " + className}>
       <section
         aria-label={label}
+        data-depth-part="prompt-box"
         data-part="paper"
         className="matter-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4"
       >
@@ -176,7 +177,7 @@ export function PromptBox({
           className="min-h-18 w-full min-w-0 resize-none rounded-none bg-transparent text-body text-fg placeholder:text-fg-subtle focus:outline-none in-[.flat-stage]:min-h-14"
         />
 
-        <div className="flex min-w-0 items-center justify-between gap-2 pt-0.5">
+        <div data-compose-toolbar="" className="flex min-w-0 items-center justify-between gap-2 pt-0.5">
           <div className="flex min-w-0 items-center gap-2">
             {models.length > 1 && (
               <Segmented
@@ -194,6 +195,7 @@ export function PromptBox({
             <button
               type="button"
               disabled={!canSend}
+              data-compose-action={running ? "stop" : "send"}
               aria-label={running ? "Stop response" : "Send prompt"}
               onClick={handleAction}
               className={

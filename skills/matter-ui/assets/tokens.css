@@ -3100,10 +3100,8 @@
   box-shadow: var(--flat-panel-lift);
 }
 
-/* Gallery artwork and preview backgrounds. Shared controls use the Flat tokens above. */
-[data-material="flat"] .flat-home,
-[data-material="flat"] [data-flat-viewer],
-[data-material="flat"] [data-flat-study] {
+/* Depth controls share the same palette in standalone installs and previews. */
+[data-material="flat"] {
   --flat-study-mark-base: linear-gradient(130deg,#2886ff,#1244ce);
   --flat-study-mark-middle: linear-gradient(130deg,#76c6ff,#2983fc);
   --flat-study-mark-top: linear-gradient(130deg,#c1edff,#5eb3ff);

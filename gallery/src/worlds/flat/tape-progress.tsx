@@ -1,9 +1,9 @@
 /**
  * Tape progress, the Flat body (the Flat studies, Tape reels: the progress underneath the reels): one white paper with
- * the label and its state at the top left, the percentage as the large figure at the top right, a fat pill under them
- * that fills with the ink, and the message and the action at the foot.
+ * the label and its state at the top left, the percentage as the large figure at the top right, a segmented meter under them
+ * that fills as the task advances, and the message and the action at the foot.
  *
- * - The pill: the grey bubble (`bg-block`) at the pill radius, 20px tall, its fill the ink drawn by a clip, so only a
+ * - The meter uses a clipped fill, so only a
  *   clip changes as it fills. The figure is `text-figure-lg`, with a small "%" in the muted ink.
  * - Motion: the value is eased by the reels' spring (critically damped, stiffness 140, damping 24, in fixed steps), so
  *   a progress that arrives in uneven steps glides instead of snapping. The loop writes the clip and the figure on the
@@ -74,7 +74,7 @@ export function TapeProgressFlatBody({ label, value, max = 100, valueText, statu
   }, [share, reduced]);
 
   return (
-    <div data-body="flat" className={"matter-paper grid w-full max-w-sm min-w-0 gap-4 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border " + className}>
+    <div data-depth-part="tape-progress" data-progress-state={status} data-body="flat" className={"matter-paper grid w-full max-w-sm min-w-0 gap-4 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border " + className}>
       <div className={hideLabel ? "sr-only" : "flex min-w-0 items-baseline justify-between gap-4"}>
         <span className="grid min-w-0 gap-0.5">
           <span id={labelId} className="truncate text-body font-label">
@@ -102,7 +102,7 @@ export function TapeProgressFlatBody({ label, value, max = 100, valueText, statu
       {(message || action) && (
         <div className="flex min-w-0 items-center justify-between gap-3">
           {message ? (
-            <p id={messageId} className={"min-w-0 truncate text-small tabular-nums " + (status === "failed" ? "text-danger" : "text-fg-muted")}>
+            <p id={messageId} className={"min-w-0 text-small tabular-nums [overflow-wrap:anywhere] " + (status === "failed" ? "text-danger" : "text-fg-muted")}>
               {message}
             </p>
           ) : (

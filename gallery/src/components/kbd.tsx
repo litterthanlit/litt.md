@@ -9,8 +9,8 @@
  *   (--block, --key-lift: the block's lift with a darker lower edge), so it
  *   reads as a key and not a tag. That edge is a shade, never light, so it
  *   stays dark in both themes (R2). It keeps a border in forced colors.
- * - Flat (v1.17): a pill cap, the block with no cast: white on the grey ground, the grey bubble inside paper or a
- *   floating sheet, its glyph in --fg-muted.
+ * - Flat (v1.17): a compact key with a lit face and a fine lower lip. Inside a button or a
+ *   tooltip it takes its host’s ink.
  * - The size is the caption step (12px), on the type scale like every other label.
  * - shrink-0 so it never squashes in a flex row; min-w-5 keeps a lone glyph square.
  * - Static: no motion and no states. It is a real <kbd>, so whether a hint is
@@ -31,5 +31,5 @@ export function Kbd({
   /** The key as people read it: a glyph (⌘, ↵, ⌫, ←), a chord of glyphs (⇧⌘C) or a short word (esc, tab). */
   children: ReactNode;
 }) {
-  return <kbd className={chip}>{children}</kbd>;
+  return <kbd data-depth-part="kbd" className={chip}>{children}</kbd>;
 }

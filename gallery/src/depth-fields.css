@@ -1,0 +1,299 @@
+/* Text and selection share a baseline. Only the select takes a button face. */
+[data-material="flat"] [data-depth-part="input"] > label,
+[data-material="flat"] [data-depth-part="input"] > p {
+  padding-inline: 2px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+[data-material="flat"] [data-depth-part="input"]:is(input, textarea),
+[data-material="flat"] [data-depth-part="select"]:not([data-depth-list]) {
+  border-radius: 12px;
+  padding-inline: 14px;
+  letter-spacing: -.012em;
+}
+
+[data-material="flat"] [data-depth-part="input"] > label,
+[data-material="flat"] [data-depth-part="checkbox"] ~ label {
+  font-weight: 500;
+  letter-spacing: -.015em;
+}
+
+[data-material="flat"] [data-depth-part="checkbox"][type="checkbox"],
+[data-material="flat"] [data-depth-part="checkbox"][type="checkbox"] + span {
+  border-radius: 6px;
+}
+
+/* Six digits should still fit together inside a narrow form. */
+[data-material="flat"] [data-depth-part="code-input"] {
+  gap: 6px;
+}
+
+[data-material="flat"] [data-depth-part="code-input"] > span {
+  border-radius: 11px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+
+[data-material="flat"] [data-depth-part="switch"],
+[data-material="flat"] [data-depth-part="switch"] > span {
+  border-radius: 999px;
+}
+
+[data-material="flat"] [data-depth-part="tabs"][data-variant="segmented"] {
+  padding: 4px;
+  border-radius: 14px;
+}
+
+[data-material="flat"] [data-depth-part="tabs"] [role="tab"],
+[data-material="flat"] [data-depth-part="tabs"] [data-depth-indicator] {
+  border-radius: 10px;
+}
+
+[data-material="flat"] [data-depth-part="tabs"] [role="tab"] {
+  padding-inline: 12px;
+  letter-spacing: -.015em;
+}
+
+/* Keep the dialog's rounded edge away from the screen edge on sheets. */
+[data-material="flat"] [data-depth-part="dialog"] {
+  border-radius: var(--flat-panel-radius);
+}
+
+[data-material="flat"] [data-depth-part="dialog"][data-depth-sheet="bottom"] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+[data-material="flat"] [data-depth-part="dialog"][data-depth-sheet="right"] {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+[data-material="flat"] [data-depth-part="dialog"] [data-decision-title] {
+  font-size: var(--flat-decision-size);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -.035em;
+}
+
+[data-material="flat"] [data-depth-part="dialog"] [data-decision-title] + p {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+[data-material="flat"] [data-depth-part="tooltip"] {
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* A four-pixel inset keeps the moving highlight concentric with the menu. */
+[data-material="flat"] [data-depth-part="menu"],
+[data-material="flat"] [data-depth-part="select"][data-depth-list],
+[data-material="flat"] [data-depth-part="select"] [data-radix-select-viewport] {
+  border-radius: 16px;
+}
+
+[data-material="flat"] [data-depth-part="select"] [role="option"],
+[data-material="flat"] [data-depth-part="menu"] [data-glide-row],
+[data-material="flat"] [data-depth-part="command-menu"] [role="option"] {
+  border-radius: 12px;
+  font-size: 15px;
+  letter-spacing: -.015em;
+}
+
+[data-material="flat"] [data-depth-part="select"] [role="option"]::before,
+[data-material="flat"] [data-depth-part="select"] [data-ring],
+[data-material="flat"] [data-depth-part="menu"] [data-ring],
+[data-material="flat"] [data-depth-part="command-menu"] [data-ring] {
+  border-radius: 12px;
+}
+
+[data-material="flat"] [data-depth-part="command-menu"][role="dialog"] {
+  --radius-surface: 18px;
+  border-radius: var(--radius-surface);
+}
+
+[data-material="flat"] [data-depth-part="command-menu"]:has(> [data-command-search]) {
+  --command-inset: 6px;
+  padding: var(--command-inset) var(--command-inset) 0;
+}
+
+[data-material="flat"] [data-depth-part="command-menu"] > [data-command-search] {
+  margin: 0;
+  height: 46px;
+  border-radius: max(0px, calc(var(--radius-surface) - var(--command-inset)));
+  padding-inline-start: 12px;
+  gap: 9px;
+}
+
+[data-material="flat"] [data-depth-part="command-menu"] [role="combobox"] {
+  font-size: 16px;
+  letter-spacing: -.015em;
+}
+
+[data-material="flat"] [data-depth-part="command-menu"] [role="group"] > :first-child {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+
+@media (forced-colors: none) {
+  [data-material="flat"] [data-depth-part="input"]:is(input, textarea):enabled,
+  [data-material="flat"] [data-depth-part="code-input"]:not([data-disabled]) > span {
+    background: var(--flat-study-paper);
+    box-shadow: inset 0 0 0 1px var(--line-control), inset 0 2px 3px var(--flat-edge);
+  }
+
+  [data-material="flat"] [data-depth-part="select"]:not([data-depth-list]):enabled {
+    background: var(--flat-button-light), var(--flat-study-paper);
+    box-shadow: var(--flat-button-lift);
+  }
+
+  [data-material="flat"] [data-depth-part="input"]:enabled::placeholder,
+  [data-material="flat"] [data-depth-part="select"][data-placeholder]:enabled,
+  [data-material="flat"] [data-depth-part="command-menu"] input::placeholder {
+    color: var(--flat-study-muted);
+  }
+
+  [data-material="flat"] [data-depth-part="input"]:enabled[aria-invalid="true"],
+  [data-material="flat"] [data-depth-part="select"]:enabled[aria-invalid="true"],
+  [data-material="flat"] [data-depth-part="code-input"][data-error]:not([data-disabled]) > span {
+    box-shadow: inset 0 0 0 1.5px var(--danger);
+  }
+
+  [data-material="flat"] [data-depth-part="input"]:enabled:focus-visible,
+  [data-material="flat"] [data-depth-part="select"]:enabled:focus-visible,
+  [data-material="flat"] [data-depth-part="select"]:enabled[data-state="open"],
+  [data-material="flat"] [data-depth-part="code-input"]:not([data-disabled]) > [data-current] {
+    box-shadow: inset 0 0 0 2px var(--flat-study-progress), 0 0 0 3px color-mix(in oklab, var(--flat-study-progress) 14%, transparent);
+  }
+
+  [data-material="flat"] [data-depth-part="select"][data-state="open"] > svg {
+    rotate: 180deg;
+    color: var(--flat-study-progress);
+  }
+
+  [data-material="flat"] [data-depth-part="checkbox"]:enabled:not(:checked) {
+    background-color: var(--flat-study-paper);
+  }
+
+  [data-material="flat"] [data-depth-part="checkbox"]:enabled:checked:not(:indeterminate) {
+    background-color: var(--flat-action);
+    box-shadow: 0 1px 2px var(--flat-edge);
+  }
+
+  [data-material="flat"] [data-depth-part="checkbox"]:enabled:checked:not(:indeterminate) ~ span {
+    color: var(--flat-action-fg);
+  }
+
+  [data-material="flat"] [data-depth-part="checkbox"][type="radio"]:enabled:checked {
+    background-image: radial-gradient(circle, var(--flat-action-fg) 4px, transparent 4.5px);
+  }
+
+  [data-material="flat"] [data-depth-part="checkbox"]:enabled[aria-invalid="true"] {
+    outline: 1px solid var(--danger);
+    outline-offset: 1px;
+  }
+
+  [data-material="flat"] [data-depth-part="checkbox"]:enabled:focus-visible {
+    outline: 2px solid var(--flat-study-progress);
+    outline-offset: 3px;
+  }
+
+  [data-material="flat"] [data-depth-part="switch"] {
+    background: var(--line-control);
+    box-shadow: inset 0 1px 2px var(--flat-edge);
+  }
+
+  [data-material="flat"] [data-depth-part="switch"] > span:first-child {
+    background: var(--flat-action);
+  }
+
+  [data-material="flat"] [data-depth-part="switch"] > span[data-state] {
+    background: var(--flat-study-thumb);
+    box-shadow: var(--flat-button-lift);
+  }
+
+  [data-material="flat"] [data-depth-part="tabs"][data-variant="segmented"] {
+    background: var(--flat-study-filters);
+  }
+
+  [data-material="flat"] [data-depth-part="tabs"][data-variant="segmented"] [data-depth-indicator] {
+    background: var(--flat-study-selected);
+    box-shadow: var(--flat-button-lift);
+  }
+
+  [data-material="flat"] [data-depth-part="tabs"][data-variant="underline"] [role="tablist"] {
+    box-shadow: inset 0 -1px var(--flat-edge);
+  }
+
+  [data-material="flat"] [data-depth-part="tabs"][data-variant="underline"] [data-depth-indicator] {
+    inset: auto 10px 0;
+    height: 3px;
+    background: var(--flat-study-progress);
+  }
+
+  [data-material="flat"] [data-depth-part="dialog"],
+  [data-material="flat"] [data-depth-part="menu"],
+  [data-material="flat"] [data-depth-part="command-menu"][role="dialog"] {
+    --glass-bg: var(--flat-study-paper);
+    --glass-border: var(--flat-edge);
+    --glass-shadow: var(--shadow-float);
+    color: var(--flat-study-ink);
+  }
+
+  [data-material="flat"] [data-depth-part="dialog"],
+  [data-material="flat"] [data-depth-part="command-menu"][role="dialog"] {
+    --glass-shadow: var(--shadow-modal);
+  }
+
+  [data-material="flat"] [data-depth-part="select"][data-depth-list],
+  [data-material="flat"] [data-depth-part="menu"]:not(.matter-glass) {
+    background: var(--flat-study-paper);
+    box-shadow: var(--shadow-float);
+  }
+
+  [data-material="flat"] [data-depth-part="tooltip"] {
+    background: var(--flat-study-ink);
+    color: var(--flat-study-paper);
+    box-shadow: var(--shadow-tooltip);
+  }
+
+  [data-material="flat"] [data-depth-part="command-menu"] > [data-command-search] {
+    background: var(--flat-study-well);
+  }
+
+  [data-material="flat"] [data-depth-part="command-menu"] > [data-command-search]:focus-within {
+    box-shadow: inset 0 0 0 2px var(--flat-study-progress);
+  }
+
+  [data-material="flat"] [data-depth-part="command-menu"][data-depth-hints] {
+    border-color: var(--flat-edge);
+  }
+
+  [data-material="flat"] [data-depth-part="select"] [role="option"]:not([data-disabled]),
+  [data-material="flat"] [data-depth-part="command-menu"] [role="option"]:not([aria-disabled="true"]) {
+    color: var(--flat-study-ink);
+  }
+
+  [data-material="flat"] [data-depth-part="select"] [role="option"][data-state="checked"]::before {
+    background: var(--flat-study-well);
+  }
+
+  [data-material="flat"] [data-depth-part="select"] [role="option"][data-state="checked"] svg,
+  [data-material="flat"] [data-depth-part="menu"] [data-state="checked"] svg {
+    color: var(--flat-study-progress);
+  }
+
+  [data-material="flat"] [data-depth-part="select"] [data-ring],
+  [data-material="flat"] [data-depth-part="menu"] [data-ring],
+  [data-material="flat"] [data-depth-part="command-menu"] [data-ring] {
+    background: color-mix(in oklab, var(--flat-study-progress) 10%, transparent);
+  }
+}

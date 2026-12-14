@@ -193,7 +193,7 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
   const template = { gridTemplateColumns: `minmax(3.2em, 4em) repeat(${cols.length}, minmax(0, 1fr))` };
 
   return (
-    <div ref={root} data-body="flat" role="group" aria-label={typeof title === "string" ? title : "Step sequencer"} className={"w-full max-w-xl min-w-0 " + className}>
+    <div ref={root} data-body="flat" data-depth-part="step-sequencer" role="group" aria-label={typeof title === "string" ? title : "Step sequencer"} className={"w-full max-w-xl min-w-0 " + className}>
       <div className="matter-paper grid gap-3 rounded-surface bg-surface-1 p-4 text-fg select-none forced-colors:border sm:p-5">
         <div className="flex items-center gap-2">
           <div
@@ -238,7 +238,7 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
 
         <div role="grid" aria-label="Pattern" onKeyDown={onGridKey} className="grid gap-1">
           {lanes.map((lane, r) => (
-            <div key={lane.id} role="row" className="grid items-center gap-1" style={template}>
+            <div key={lane.id} data-lane-hue={lane.hue} role="row" className="grid items-center gap-1" style={template}>
               <span role="rowheader" className={"truncate text-small " + (lit >= 0 && lane.steps[lit] ? "text-fg" : "text-fg-muted")}>
                 {lane.name}
               </span>
@@ -255,6 +255,7 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
                       type="button"
                       data-r={r}
                       data-c={c}
+                      data-current-step={c === lit || undefined}
                       tabIndex={r === at.r && c === at.c ? 0 : -1}
                       aria-pressed={on}
                       aria-label={`${lane.name}, step ${c + 1}`}

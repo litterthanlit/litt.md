@@ -3,8 +3,8 @@
  * on one white paper.
  *
  * - The pill is the one action. Before the reader gives any it is the ink with an open heart; once they have, it turns
- *   to the grey bubble with the heart filled (a newsletter's Subscribe becoming Subscribed), and a quiet "3 of 5" beside
- *   it says how many of the most they have given. At the most its words read "Clear my kudos".
+ *   to a soft tint with the heart filled. A short meter on the prominent card and a count on the compact
+ *   version show how many they have given. At the most its words read "Clear my kudos".
  * - With prominent, the total stands above the pill as the one large figure (text-figure-lg): the count is the whole
  *   object. Without it, the total sits in the pill itself.
  * - One motion idea, digits roll: each kudos rolls the changed digits of the total (RollingNumber). The pill gives under
@@ -97,6 +97,7 @@ export function Kudos({
 
   return (
     <div
+      data-depth-part="kudos"
       data-part="paper"
       className={
         "matter-paper inline-flex flex-col gap-3 rounded-surface bg-surface-1 p-6 forced-colors:border " +
@@ -117,6 +118,11 @@ export function Kudos({
       )}
 
       <div className={"flex items-center gap-3 " + (prominent ? "mt-1" : "")}>
+        {prominent && cap > 1 && (
+          <span aria-hidden="true" data-kudos-meter="">
+            {Array.from({ length: cap }, (_, i) => <span key={i} data-filled={i < mine || undefined} />)}
+          </span>
+        )}
         <motion.button
           type="button"
           data-part="pill"
@@ -143,7 +149,7 @@ export function Kudos({
             </span>
           )}
         </motion.button>
-        {given && (
+        {given && !prominent && (
           <span aria-hidden="true" data-part="lettering" className="text-small tabular-nums text-fg-muted">
             {mine} of {cap}
           </span>

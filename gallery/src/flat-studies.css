@@ -19,65 +19,9 @@
   background: transparent;
 }
 
+/* Some examples compose loose parts such as Heatmap on their own paper. */
 @media (forced-colors: none) {
-  [data-flat-study] .matter-paper {
-    box-shadow: var(--flat-panel-lift);
-  }
-
-  /* Reserve the highlight for pressable faces. A button's own fill still
-     communicates selection, hover, disabled and destructive states. */
-  [data-flat-study] button:is(.bg-fg, .bg-block, .bg-accent):enabled:not([aria-disabled="true"], [data-loading], [data-iso]) {
-    background-image: var(--flat-button-light);
-    box-shadow: var(--flat-button-lift);
-    &:active { box-shadow: var(--flat-button-press); }
-  }
-
-  [data-flat-study="audio-player"] {
-    [role="slider"] { --block: var(--flat-study-track); }
-    [data-played] { background-color: var(--study-blue); }
-    [role="slider"] [data-played]:not(:has(+ [data-played])) {
-      scale: 1 1.18;
-      box-shadow: 0 0 0 2px var(--surface-1);
-    }
-    .matter-paper { padding: calc(var(--space-1) * 5); gap: calc(var(--space-1) * 5); }
-    p.font-label { font-size: var(--type-body-size); font-weight: 600; }
-  }
-
-  [data-flat-study="knob"] [data-knob-track] {
-    background: transparent;
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 11px 0;
-      border-radius: inherit;
-      background: var(--flat-study-track);
-    }
-    /* The slider clips its fill to the full 28px hit area. End it inside the 20px thumb. */
-    > .bg-fg { inset: 11px 8px; background: var(--study-blue); }
-    .bg-surface-1 { background: var(--flat-study-thumb); box-shadow: var(--flat-button-lift); }
-  }
-
-  [data-flat-study="calendar"] [data-iso][aria-pressed="true"],
-  [data-flat-study="prompt-box"] button.bg-fg,
-  [data-flat-study="checkpoint-rewind"] [data-rewind-line] > span {
-    background-color: var(--flat-action);
-    color: white;
-  }
-
-  [data-flat-study="checkpoint-rewind"] [data-rewind-line] [role="slider"] {
-    box-shadow: var(--flat-button-lift);
-    background-image: var(--flat-button-light);
-  }
-
-  [data-flat-study="command-menu"] {
-    .matter-paper { overflow: hidden; --cmd-list-max: 18rem; }
-    [data-command-search] { margin: 0; border-radius: 0; background-color: var(--surface-3); }
-    [role="listbox"] { padding-inline: 0; }
-    :is([role="option"], [role="group"] > .matter-legend) { padding-inline: calc(var(--space-1) * 5); }
-    [role="option"] { min-height: var(--control-md); color: var(--fg); }
-    [data-ring] { border-radius: var(--radius-control); background: var(--surface-3); }
-    kbd { color: var(--fg-muted); background: transparent; }
-  }
+  [data-flat-study] :where(.matter-paper:not([data-depth-part])) { box-shadow: var(--flat-panel-lift); }
 }
 
 [data-flat-study] .matter-paper > header h3 {
@@ -91,36 +35,6 @@
   padding-inline: var(--space-1);
   white-space: normal;
   text-align: center;
-}
-
-@media (forced-colors: none) {
-  [data-flat-study] {
-    [role="switch"][data-body="flat"] {
-      background-color: var(--line-control);
-      box-shadow: none;
-      > .bg-fg, > .bg-accent { background-color: var(--flat-action); }
-      > [data-state] { background: var(--flat-study-thumb); box-shadow: var(--flat-button-lift); }
-    }
-
-    [role="progressbar"] > .bg-fg,
-    [data-part="bubble"].bg-fg { background-color: var(--study-blue); }
-
-    fieldset[data-body="flat"] > div {
-      border-radius: var(--radius-control);
-      background-color: var(--surface-3);
-      --block: var(--surface-1);
-      box-shadow: 0 0 0 3px var(--surface-3);
-      > span[aria-hidden] { overflow: clip; filter: drop-shadow(0 1px 2px var(--flat-edge)); }
-    }
-  }
-
-  [data-flat-study="step-sequencer"] [role="row"] {
-    &:nth-child(1) { --beat: var(--data-blue); }
-    &:nth-child(2) { --beat: var(--data-violet); }
-    &:nth-child(3) { --beat: var(--data-teal); }
-    &:nth-child(4) { --beat: var(--data-amber); }
-    .bg-fg { background-color: var(--beat, var(--study-blue)); }
-  }
 }
 
 .flat-toolbar, .flat-spaces {
@@ -238,5 +152,47 @@
     pre { background: var(--flat-study-paper); border-radius: 18px; max-height: 38svh; }
     pre[aria-label="Install command"], pre[aria-label="Usage code"] { white-space: pre-wrap; overflow-wrap: anywhere; }
     p { margin-top: 12px; font-size: 14px; color: var(--flat-study-muted); }
+  }
+}
+
+/* The stage frame and its selected button share the same corner centers. */
+[data-material="flat"] [data-stage-controls] {
+  --frame-inset: var(--space-1);
+  padding: var(--frame-inset);
+  border-radius: var(--radius-surface);
+  [data-body="flat"] {
+    border-radius: max(0px, calc(var(--radius-surface) - var(--frame-inset)));
+  }
+}
+
+[data-material="flat"] [data-depth-part="icons"] {
+  &[role="img"] {
+    gap: 6px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    width: min(100%, 294px);
+    color: var(--flat-study-ink);
+    > span {
+      width: 100%;
+      background: var(--flat-study-paper);
+      border-radius: 12px;
+      box-shadow: var(--flat-button-lift);
+    }
+    > span:nth-child(3), > span:last-child {
+      background: var(--flat-button-light), var(--flat-action);
+      color: var(--flat-action-fg);
+    }
+    svg { width: 19px; height: 19px; }
+  }
+  [role="option"] {
+    background: var(--flat-study-paper);
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px var(--flat-edge);
+    &:hover { background: var(--flat-study-well); }
+    &[aria-selected="true"] {
+      background: color-mix(in oklab, var(--flat-study-progress) 8%, var(--flat-study-paper));
+      box-shadow: inset 0 0 0 2px var(--flat-study-progress);
+      color: var(--flat-study-progress);
+      > span { color: var(--flat-study-ink); }
+    }
   }
 }

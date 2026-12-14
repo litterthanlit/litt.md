@@ -42,6 +42,8 @@ export function ButtonFlatBody({ variant, iconOnly, sizeClass, shapeClass, block
     <button
       {...root}
       data-body="flat"
+      data-depth-part="button"
+      data-variant={variant}
       className={[base, sizeClass, variants[variant], finish, disabledLook, flatShape, blockClass, className].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >

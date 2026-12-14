@@ -2,7 +2,7 @@
  * ToolConnectors, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): an agent's connected apps and MCP tools
  * on one white paper, pairing monochrome vector marks (`ToolLogo`) with Flat's over-centre tactile `Switch`.
  *
- * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
+ * - Each switch carries the connection state. The header summarizes the enabled tools.
  * - Each tool sits beside a 32px monochrome logo in the grey bubble (`bg-block`: the mark in the ink when connected, in
  *   the subtle ink when off) and Flat's real draggable/clickable `Switch` (`align="end"`), which alone says on or off,
  *   so the ink stays for what is happening now (a running call, a current step) when it sits beside the other agent parts.
@@ -70,6 +70,7 @@ export function ToolConnectors({
     <div className={"@container w-full max-w-md min-w-0 " + className}>
       <section
         aria-labelledby={titleId}
+        data-depth-part="tool-connectors"
         data-part="paper"
         className="matter-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5 in-[.flat-stage]:gap-2 in-[.flat-stage]:p-4"
       >
@@ -84,7 +85,7 @@ export function ToolConnectors({
           {items.map((item) => {
             const on = activeSet.has(item.id);
             return (
-              <li key={item.id} className="grid min-w-0 grid-cols-1">
+              <li key={item.id} data-connected={on} className="grid min-w-0 grid-cols-1">
                 <Switch
                   align="end"
                   checked={on}
@@ -95,6 +96,7 @@ export function ToolConnectors({
                     <span className="flex min-w-0 flex-1 items-center gap-3">
                       <span
                         aria-hidden="true"
+                        data-tool-logo=""
                         className={
                           "grid size-8 shrink-0 place-items-center rounded-pill transition-colors duration-(--dur-instant) ease-matter " +
                           (on ? "bg-block text-fg" : "bg-block text-fg-subtle")

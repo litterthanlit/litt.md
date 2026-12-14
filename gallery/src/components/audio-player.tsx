@@ -292,7 +292,7 @@ export function AudioPlayer({
   const activeIdx = Math.min(peaks.length - 1, Math.floor(progress * peaks.length));
 
   return (
-    <div className={"@container w-full max-w-md min-w-0 " + className}>
+    <div data-depth-part="audio-player" className={"@container w-full max-w-md min-w-0 " + className}>
       <section
         aria-labelledby={titleId}
         data-part="paper"
@@ -376,6 +376,8 @@ export function AudioPlayer({
                 key={i}
                 aria-hidden="true"
                 data-played={played || undefined}
+                data-playhead={i === activeIdx || undefined}
+                data-previewed={previewed || undefined}
                 style={{ height: `${hPct}%` }}
                 className={
                   "min-w-0 flex-1 rounded-pill transition-[background-color,transform] duration-(--dur-instant) ease-matter " +

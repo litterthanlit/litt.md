@@ -1,11 +1,9 @@
 /**
  * Calendar, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): book a day and a timeslot on one white paper.
  *
- * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
  * - Days are circles on a 7-column grid: unavailable days are quiet and disabled, open days are the ink on paper,
- *   today (when not chosen) sits in the grey bubble (no dot), and the chosen day is an ink circle.
- * - Timeslots sit beside the month at @md and up (under it on a narrow stage or phone): grey bubble pills that turn
- *   ink when chosen, swapping in on Flat's responsive spring when the day changes.
+ *   today (when not chosen) sits in the grey bubble (no dot), and the chosen day is a filled circle.
+ * - Timeslots sit beside the month at @md and up (under it on a narrow stage or phone): a single highlighted choice, swapping in on Flat's responsive spring when the day changes.
  * - Confirming turns the paper into the booked confirmation on Flat's expressive spring: one standing figure for the
  *   booked day and time, and a Change time pill to edit.
  * - Native roles and keyboard: role="grid" with one tab stop and arrow keys across days (PageUp/PageDown change month);
@@ -14,7 +12,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useExit, useMotionDial, useTransition } from "@/motion";
-import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
+import { CheckCircleIcon, ChevronLeftIcon, ChevronRightIcon } from "./icons";
 
 export type CalendarDay = {
   /** ISO date, YYYY-MM-DD (e.g. "2026-11-19"). */
@@ -330,6 +328,7 @@ export function Calendar({
     <div className={"@container w-full max-w-xl min-w-0 " + className}>
       <section
         aria-labelledby={headingId}
+        data-depth-part="calendar"
         data-part="paper"
         className="matter-paper rounded-surface bg-surface-1 p-4 text-fg forced-colors:border in-[.flat-stage]:p-3.5 @md:p-5"
       >
@@ -344,7 +343,10 @@ export function Calendar({
               className="grid gap-4 py-2"
             >
               <div className="grid gap-1">
-                <p className="text-small text-fg-muted">Booked</p>
+                <p className="flex items-center gap-1.5 text-small text-fg-muted">
+                  <CheckCircleIcon size={16} aria-hidden="true" className="text-success" />
+                  Booked
+                </p>
                 <p id={headingId} className="text-figure tabular-nums text-fg @md:text-figure-lg">
                   {formatDayShort(booked.date)} · {booked.slot}
                 </p>
@@ -390,7 +392,7 @@ export function Calendar({
               <div className="grid min-w-0 gap-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p id={headingId} className="truncate text-body font-label text-fg @md:text-h3">
+                    <p id={headingId} data-month="" className="truncate text-body font-label text-fg @md:text-h3">
                       {MONTHS[view.month]} <span className="font-normal text-fg-muted tabular-nums">{view.year}</span>
                     </p>
                   </div>
@@ -516,6 +518,7 @@ export function Calendar({
                   <button
                     type="button"
                     data-part="pill"
+                    data-book=""
                     disabled={!selectedSlot}
                     onClick={confirm}
                     className={

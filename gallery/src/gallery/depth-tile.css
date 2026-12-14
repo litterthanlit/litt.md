@@ -52,19 +52,3 @@
   background: var(--flat-study-filters);
   opacity: .55;
 }
-
-/* Move the swatches and playback time below the titles when space is tight. */
-@container (width < 325px) {
-  .depth-tile-preview[data-flat-study="gradient-keys"] .matter-paper > div:has([role="radiogroup"]) {
-    flex-direction: column;
-    text-align: center;
-  }
-  .depth-tile-preview[data-flat-study="audio-player"] .matter-paper > div:first-child {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 4px 12px;
-    > button { grid-row: span 2; }
-    > p { text-align: start; }
-    .truncate { white-space: normal; }
-  }
-}

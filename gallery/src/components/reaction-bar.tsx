@@ -3,9 +3,8 @@
  * paper, each a pill with a symbol and its count.
  *
  * - Each pill carries only its symbol and its count; the reaction's name is its accessible name and its title.
- * - Monochrome. A reaction this reader has not chosen is off, so it keeps Flat's 1.5px outline and its words in the
- *   muted ink. Choosing one makes it the grey bubble, what is chosen inside paper: its symbol fills and its count turns
- *   to the ink at the title weight. No hue and no tint.
+ * - Choosing a reaction fills its icon, gives the face a matching tint and strengthens the count.
+ *   The icon shape and the count weight carry the same distinction in forced colours.
  * - One motion idea, digits roll: choosing rolls the pill's count (and the total, with prominent) to the new figure
  *   (RollingNumber). The pill gives under the finger and comes back on the responsive spring; nothing floats.
  * - With prominent, the combined total stands above the pills as the one standing figure (text-figure).
@@ -70,7 +69,7 @@ function Glyph({ icon, filled }: { icon: ReactionIcon; filled: boolean }) {
   );
 }
 
-/** Readers' reactions to a post: outlined pills that become the grey bubble when a reader chooses one, each with its count. */
+/** Readers' reactions to a post: pills with a filled symbol when a reader chooses one, each with its count. */
 export function ReactionBar({
   subject = "this essay",
   items = DEFAULT_REACTIONS,
@@ -99,6 +98,7 @@ export function ReactionBar({
 
   return (
     <div
+      data-depth-part="reaction-bar"
       data-part="paper"
       className={"matter-paper inline-flex flex-col items-start gap-3 rounded-surface bg-surface-1 p-6 forced-colors:border " + className}
     >
@@ -123,6 +123,7 @@ export function ReactionBar({
               type="button"
               title={item.label}
               data-part="pill"
+              data-reaction={item.icon}
               aria-pressed={isOn}
               aria-label={`${item.label}, ${count} ${count === 1 ? "reaction" : "reactions"}`}
               onClick={() => toggle(item)}

@@ -467,6 +467,7 @@ export function ActivityTimeline({
   return (
     <LayoutGroup id={uid}>
       <section
+        data-depth-part="activity-timeline"
         aria-label={title ?? "Activity timeline"}
         className={
           "grid w-full min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 text-fg " +
