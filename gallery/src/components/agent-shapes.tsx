@@ -470,7 +470,7 @@ function AgentShapesFlatBody({ phase, label, step, steps, paused = false, size =
       <div
         ref={root}
         role="status"
-        aria-label={said}
+        aria-label={said} data-depth-part="agent-shapes" data-phase={phase} data-size={size}
         className={
           "matter-paper flex w-full min-w-0 items-center gap-3 rounded-[calc(var(--radius-surface)-8px)] bg-surface-1 px-3 py-2 text-fg select-none forced-colors:border " +
           className
@@ -525,7 +525,7 @@ function AgentShapesFlatBody({ phase, label, step, steps, paused = false, size =
     <div
       ref={root}
       role="status"
-      aria-label={said}
+      aria-label={said} data-depth-part="agent-shapes" data-phase={phase} data-size={size}
       className={
         "matter-paper grid w-full min-w-0 grid-cols-1 justify-items-center rounded-surface bg-surface-1 text-fg select-none forced-colors:border " +
         (lg ? "max-w-lg gap-4 px-6 pt-8 pb-6 sm:px-8 sm:pt-9" : "max-w-xs gap-3.5 px-5 pt-5 pb-4.5") +

@@ -88,6 +88,7 @@ export function Poll({
 
   return (
     <div
+      data-depth-part="poll"
       data-part="paper"
       className={
         "matter-paper grid w-full min-w-0 gap-4 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border in-[.flat-stage]:gap-3.5 in-[.flat-stage]:p-4 " +

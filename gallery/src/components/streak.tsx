@@ -4,10 +4,9 @@
  *
  * - One figure (text-figure) carries the count, its unit beside it in the muted ink, and the status as a word on the
  *   right ("Active"), never a dot.
- * - Each slot is a pill: done is the ink, missed is the grey bubble. Monochrome: the ink says done, and nothing walks a
- *   colour ramp.
+ * - Each completed slot shows a tick. The open slot shows the action to add to the streak.
  * - The open current slot (when the reader can log it) is a native button in Flat's 1.5px outline, since an outline
- *   means off. One motion idea, a pill pops: logging it fills the pill with the ink and it grows back from the press on
+ *   means off. One motion idea, a pill pops: logging it fills the pill and it grows back from the press on
  *   the expressive spring. The figure simply counts on. Under reduced motion it fills at once.
  * - Hovering or focusing a slot reads its detail underneath in plain words; otherwise the line says whether the current
  *   slot is done. Logging announces the new streak in a polite live region. Forced colors keeps real borders.
@@ -102,7 +101,9 @@ export function Streak({
 
   return (
     <div
+      data-depth-part="streak"
       data-part="paper"
+      data-active={active}
       className={"matter-paper grid w-full min-w-0 gap-4 rounded-surface bg-surface-1 p-6 forced-colors:border " + className}
     >
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -141,6 +142,7 @@ export function Streak({
                   type="button"
                   data-part={slot.done ? "pill" : "outline"}
                   aria-pressed={slot.done}
+                  data-complete={slot.done}
                   aria-label={`${slot.label}: ${actionLabel}${slot.done ? ", done" : ", not yet"}`}
                   onClick={toggleCurrent}
                   onPointerEnter={() => setInspectIdx(i)}
@@ -169,6 +171,7 @@ export function Streak({
             <div key={slot.label + i} role="listitem" className="grid justify-items-center gap-1.5">
               <button
                 type="button"
+                data-complete={slot.done}
                 aria-label={`${slot.label}: ${slot.done ? "done" : "missed"}${slot.detail ? `, ${slot.detail}` : ""}`}
                 data-part="pill"
                 onClick={() => setInspectIdx((cur) => (cur === i ? null : i))}

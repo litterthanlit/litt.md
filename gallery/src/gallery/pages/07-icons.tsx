@@ -382,7 +382,7 @@ function SetDemo() {
           {q ? `${shown.length} ${shown.length === 1 ? "icon" : "icons"}` : ""}
         </span>
         {groups.length ? (
-          <div ref={listRef} id={id} role="listbox" aria-label="Icons" onKeyDown={onKeyDown} className="grid gap-8">
+          <div data-depth-part="icons" ref={listRef} id={id} role="listbox" aria-label="Icons" onKeyDown={onKeyDown} className="grid gap-8">
             {groups.map((g) => (
               <div key={g.family} role="group" aria-labelledby={`${id}-${g.family}`} className="grid gap-3">
                 <div id={`${id}-${g.family}`} className="flex items-baseline gap-3 text-small text-fg">
@@ -500,7 +500,7 @@ const TILE_ICONS = [
 
 function IconsTile() {
   return (
-    <div role="img" aria-label={`Icons: ${TILE_ICONS.map(([name]) => name).join(", ")}`} className="grid grid-cols-6 gap-1 text-fg-muted">
+    <div data-depth-part="icons" role="img" aria-label={`Icons: ${TILE_ICONS.map(([name]) => name).join(", ")}`} className="grid grid-cols-6 gap-1 text-fg-muted">
       {TILE_ICONS.map(([name, Glyph]) => (
         <span key={name} className="grid size-control-md place-items-center">
           <Glyph />

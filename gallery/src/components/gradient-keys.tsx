@@ -324,7 +324,7 @@ export function GradientKeys({ covers, value, defaultValue, onValueChange, label
   };
 
   return (
-    <div className={"w-full max-w-xl min-w-0 " + className}>
+    <div data-depth-part="gradient-keys" className={"w-full max-w-xl min-w-0 " + className}>
       <div className="matter-paper grid grid-cols-1 gap-3.5 rounded-surface bg-surface-1 p-3 text-fg select-none forced-colors:border">
         <div
           ref={box}

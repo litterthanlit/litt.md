@@ -157,6 +157,7 @@ export function ToolUse({
     <div className={"@container w-full max-w-md min-w-0 " + className}>
       <section
         aria-labelledby={titleId}
+        data-depth-part="tool-use"
         data-part="paper"
         className="matter-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5"
       >
@@ -174,7 +175,7 @@ export function ToolUse({
           </span>
         </div>
 
-        <div className="grid min-w-0 gap-0.5">
+        <div data-summary="" className="grid min-w-0 gap-0.5">
           <span className="text-caption font-normal text-fg-muted">Calls done</span>
           <span className="text-figure tabular-nums text-fg">
             {doneCount}
@@ -207,7 +208,7 @@ export function ToolUse({
                   {item.logo ?? (item.brand ? <ToolLogo brand={item.brand} /> : null)}
                 </span>
 
-                <span className="flex min-w-0 flex-1 items-baseline gap-1.5 text-left">
+                <span data-tool-label="" className="flex min-w-0 flex-1 items-baseline gap-1.5 text-left">
                   <span className="shrink-0 text-small font-title text-fg">{item.tool}</span>
                   <span className="min-w-0 truncate text-small font-normal text-fg-muted">{item.action}</span>
                 </span>
@@ -240,7 +241,7 @@ export function ToolUse({
             );
 
             return (
-              <li key={item.id} className="grid min-w-0 grid-cols-1">
+              <li data-tool-state={item.status} key={item.id} className="grid min-w-0 grid-cols-1">
                 {hasDetail ? (
                   <button
                     type="button"

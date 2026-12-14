@@ -75,6 +75,21 @@ async function open(hash, { phone = false, query = "" } = {}) {
 const deck = (pg) => pg.locator("section[aria-labelledby=deck-title]");
 const dialogs = (pg) => pg.locator("[role=dialog]").count();
 
+/* For adjacent curves the center of the selected frame has to line up
+   with the toolbar, even when the stage wraps onto several rows. */
+for (const phone of [false, true]) {
+  const { ctx, pg } = await open("depth/take/button", { phone });
+  const button = pg.getByRole("button", { name: "Free", exact: true });
+  const aligned = await button.evaluate(el => {
+    const bar = el.closest("[data-stage-controls]");
+    const radius = node => parseFloat(getComputedStyle(node).borderTopLeftRadius);
+    const inset = parseFloat(getComputedStyle(bar).paddingTop);
+    return radius(el) + inset === radius(bar);
+  });
+  check(aligned, "Depth frame button follows the toolbar radius on " + (phone ? "phone" : "desktop"));
+  await ctx.close();
+}
+
 /* The catalog filters the full registry by the original category, including
    featured studies. A trip to the docs and back keeps the same results. */
 {

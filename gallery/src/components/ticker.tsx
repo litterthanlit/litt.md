@@ -2,7 +2,7 @@
  * Ticker, a Flat part with a Device body (worlds/device/ticker.tsx) (the Flat studies, Ticker; after the components repo's ticker): notifications as one line, a
  * white pill on the grey ground that types each message as it arrives.
  *
- * - The pill: white paper (`bg-surface-1`, no edge and nothing cast) at the pill radius, 52px tall (60 from sm). In it
+ * - The pill: a raised paper at the pill radius, 52px tall (60 from sm). In it
  *   the message at the reading size and the label weight, then the count ("2 of 4") in the muted ink and two grey
  *   circles (`bg-block`) to step back and on through the queue. A warning leads with "Heads up" and an alert with
  *   "Alert", in words at the title weight, so the tone never rests on a colour. With nothing to say it reads "You're all
@@ -231,9 +231,10 @@ function TickerFlatBody({ messages, label = "Notifications", emptyLabel = "You'r
   const mask = !reduced && long ? (moved ? "[mask-image:linear-gradient(90deg,transparent,black_20px,black_calc(100%-20px),transparent)]" : "[mask-image:linear-gradient(90deg,black_calc(100%-20px),transparent)]") : "";
 
   return (
-    <div className={"grid w-full max-w-lg min-w-0 " + className}>
+    <div data-depth-part="ticker" className={"grid w-full max-w-lg min-w-0 " + className}>
       <motion.div
         ref={scope}
+        data-tone={current?.tone ?? "info"}
         role="group"
         tabIndex={0}
         aria-label={label}
@@ -243,7 +244,7 @@ function TickerFlatBody({ messages, label = "Notifications", emptyLabel = "You'r
         onPointerLeave={() => hold("hover", false)}
         onFocus={() => hold("focus", true)}
         onBlur={() => hold("focus", false)}
-        className="flex h-13 w-full min-w-0 items-center gap-2.5 rounded-pill bg-surface-1 ps-5 pe-2 text-fg select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border sm:h-15 sm:ps-6"
+        className="flex h-13 w-full min-w-0 items-center gap-2.5 rounded-pill bg-surface-1 ps-5 pe-1.5 sm:pe-2.5 text-fg select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border sm:h-15 sm:ps-6"
       >
         {word && (
           <span aria-hidden="true" className="shrink-0 text-body font-title">

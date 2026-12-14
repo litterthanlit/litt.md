@@ -4,7 +4,7 @@
  * half as far again, so the pill seems to reach for the hand.
  *
  * - The pill: the ink (`bg-fg`, the page's words color, so it is the ink on light and on dark) with the paper's color
- *   on it, 48px tall at the pill radius, no outline and nothing cast. `pressed` turns it into the grey bubble with ink
+ *   on it, 48px tall at the pill radius, with a gently lit upper edge. `pressed` turns it into the grey bubble with ink
  *   words, for a toggle such as Subscribe and Subscribed.
  * - The pull: within `reach` px of the pill's edge the pill moves toward the pointer by `strength` of the distance,
  *   fading to nothing at the edge of the reach. The pull is measured from the pill's place at rest, so it never chases
@@ -108,6 +108,7 @@ export function MagneticButton({
         type={type}
         aria-pressed={pressed}
         {...button}
+        data-depth-part="magnetic-button"
         className={
           "matter-target group/magnet relative inline-flex h-12 min-w-0 cursor-pointer items-center justify-center rounded-pill px-6 text-body font-label select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-40 forced-colors:border " +
           (pressed ? "bg-block text-fg hover:bg-(--block-hover)" : "bg-fg text-canvas hover:opacity-90")

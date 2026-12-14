@@ -1,0 +1,56 @@
+/* A shared set of surfaces for the actual parts, including standalone usage. */
+[data-material="flat"] [data-depth-part]:where(:not(.matter-ink, .matter-ink *)) {
+  --surface-1: var(--flat-study-paper);
+  --surface-3: var(--flat-study-well);
+  --fg: var(--flat-study-ink);
+  --fg-muted: var(--flat-study-muted);
+  --fg-subtle: var(--fg-muted);
+  --study-blue: var(--flat-study-progress);
+  letter-spacing: -.012em;
+  @media (forced-colors: none) {
+    &:where(.matter-paper), :where(.matter-paper) {
+      background-color: var(--surface-1);
+      box-shadow: var(--flat-panel-lift);
+    }
+  }
+}
+
+[data-material="flat"] [data-depth-part="segmented"] {
+  --segment-inset: 3px;
+  --radius-control: max(0px, calc(var(--radius-surface) - var(--segment-inset)));
+  --block: var(--flat-study-selected);
+  > div {
+    padding: var(--segment-inset);
+    border-radius: var(--radius-surface);
+    background-color: var(--flat-study-filters);
+    box-shadow: inset 0 1px 2px var(--flat-edge);
+    label[data-chosen] > span:first-child {
+      box-shadow: var(--flat-button-lift);
+    }
+  }
+  label { font-weight: 500; }
+}
+
+[data-material="flat"] [data-depth-part="kbd"] {
+  font-weight: 500;
+  letter-spacing: .01em;
+  border-radius: 5px;
+  @media (forced-colors: none) {
+    color: var(--flat-study-ink);
+    border-color: var(--flat-edge);
+    background: var(--flat-button-light), var(--flat-study-paper);
+    box-shadow: 0 1px 0 var(--line-strong), 0 2px 2px var(--flat-edge);
+    :is(button, [role="tooltip"]) & {
+      background: color-mix(in oklab, currentColor 10%, transparent);
+      color: inherit;
+      box-shadow: none;
+    }
+  }
+}
+
+/* Open small cutouts and lighten large strokes without changing the icon grid
+   or overriding explicit stroke weights requested by the caller. */
+[data-material="flat"] [data-depth-glyph][stroke-width="1.5"] {
+  &:is([width="12"], [width="14"]) { stroke-width: 1.65; }
+  &:is([width="20"], [width="24"], [width="32"]) { stroke-width: 1.375; }
+}

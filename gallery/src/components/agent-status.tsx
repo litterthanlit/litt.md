@@ -205,6 +205,7 @@ export function AgentStatus({ task, state, step, tokens = 0, elapsed = 0, onRun,
     <div
       role="group"
       aria-label={task}
+      data-depth-part="agent-status"
       data-part="paper"
       data-state={state}
       onKeyDown={(e) => {
@@ -223,6 +224,7 @@ export function AgentStatus({ task, state, step, tokens = 0, elapsed = 0, onRun,
       <div aria-hidden="true" className="grid gap-1.5">
         <div className="flex items-baseline gap-3">
           <p
+            data-elapsed=""
             ref={timeRef}
             className={"m-0 text-figure-lg tabular-nums transition-colors duration-(--dur-instant) ease-matter " + (waiting || state === "stopped" ? "text-fg-muted" : "text-fg")}
           />
@@ -253,6 +255,7 @@ export function AgentStatus({ task, state, step, tokens = 0, elapsed = 0, onRun,
       <div aria-hidden="true" className="flex gap-1.5">
         {PHASES.map((p) => (
           <span
+            data-phase-state={lightOf(p.key)}
             key={p.key}
             className={
               "grid h-8 min-w-0 flex-1 basis-0 place-items-center truncate rounded-pill border-[1.5px] px-2 text-caption font-label transition-colors duration-(--dur-instant) ease-matter sm:text-small " +
@@ -267,6 +270,7 @@ export function AgentStatus({ task, state, step, tokens = 0, elapsed = 0, onRun,
       <div className="flex gap-2">
         <motion.button
           key={goLabel}
+          data-agent-action="primary"
           ref={goRef}
           type="button"
           hidden={live}
@@ -284,6 +288,7 @@ export function AgentStatus({ task, state, step, tokens = 0, elapsed = 0, onRun,
           {goLabel}
         </motion.button>
         <button
+          data-agent-action="secondary"
           ref={stopRef}
           type="button"
           hidden={!canStop}

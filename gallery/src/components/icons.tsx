@@ -33,7 +33,7 @@ function Icon({ size = 16, draw = {}, children, ...rest }: IconProps & { draw?: 
   const mask = useId().replace(/[^\w-]/g, "");
   const masked = Boolean(cut || hole);
   return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5}
+    <svg data-depth-glyph="" width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5}
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" {...rest}>
       {masked && (
         <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">

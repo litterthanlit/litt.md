@@ -8,7 +8,7 @@
  *   grey: --type-figure-size (28px) in a row of tiles, and the large figure (text-figure-lg, 44px) when it is the whole
  *   card, a Stat on its own (v1.22, Q-A). One figure per object.
  * - The delta is words at the small size with nothing before it (no dot, no arrow). Bad news is the danger colour, a
- *   word that must warn; good news is the ink and neither the quiet grey, since Flat is monochrome. A hidden word says
+ *   word that must warn; good news uses the success color. A hidden word says
  *   whether it is news, so colour is never the only signal.
  * - The figure rolls, after the components repo's number ticker: when the value changes, each digit turns on its own
  *   spring to its new figure, the rightmost first, forward through nine to nought when the count goes up (as a counter
@@ -22,12 +22,11 @@ import type { StatBodyProps } from "@/components/stat";
 import { useStagger, useTransition } from "@/motion";
 
 /** Flat: one figure on a paper card, that rolls to a new value. */
-export function StatFlatBody({ label, value, figure, unit, delta, toneWord, trend, alone, className }: StatBodyProps) {
-  /* Bad news warns in the danger colour; good news is the ink, neither the quiet grey. */
-  const deltaTone = toneWord.includes("bad") ? "text-danger" : toneWord.includes("good") ? "text-fg" : "text-fg-subtle";
+export function StatFlatBody({ label, value, figure, unit, delta, toneClass, toneWord, trend, alone, className }: StatBodyProps) {
   const rolls = (typeof value === "number" || typeof value === "string") && figure === value;
   return (
     <div
+      data-depth-part="stat"
       data-body="flat"
       data-part="paper"
       className={"matter-paper flex h-full min-w-0 flex-col gap-1 rounded-surface bg-surface-1 p-5 forced-colors:border " + className}
@@ -39,7 +38,7 @@ export function StatFlatBody({ label, value, figure, unit, delta, toneWord, tren
           {unit && <span className="text-fg-subtle">{unit}</span>}
         </span>
         {delta && (
-          <span className={"text-small " + deltaTone}>
+          <span className={"text-small " + toneClass}>
             {delta}
             <span className="sr-only">{toneWord}</span>
           </span>

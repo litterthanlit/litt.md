@@ -239,6 +239,7 @@ export function AgentSwarm({
         ref={root}
         aria-labelledby={titleId}
         data-body="flat"
+        data-depth-part="agent-swarm"
         data-part="paper"
         className="matter-paper relative grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border"
       >
@@ -251,7 +252,7 @@ export function AgentSwarm({
           </Swap>
         </header>
 
-        <div className="flex min-w-0 items-end justify-between gap-4">
+        <div data-consensus="" className="flex min-w-0 items-end justify-between gap-4">
           <div className="grid min-w-0 gap-0.5">
             <span className="text-caption font-normal text-fg-muted">Agents agree</span>
             <Swap id={`m${most}`} className="text-figure tabular-nums text-fg" reduced={reduced}>
@@ -335,6 +336,7 @@ export function AgentSwarm({
                 </Swap>
                 <button
                   type="button"
+                  data-agent-action="primary"
                   aria-disabled={!canAnswer}
                   aria-describedby={hintId}
                   onPointerEnter={() => setPreview(true)}
@@ -461,7 +463,7 @@ function AgentLine({
   const word = { queued: "Queued", running: "Working", looping: "Looping", done: "Reported", stopped: "Stopped" }[a.state];
   const quiet = a.state === "queued" || a.state === "stopped" || stopping || dim;
   return (
-    <li onPointerEnter={() => onPoint(true)} onPointerLeave={() => onPoint(false)} className="flex min-h-14 min-w-0 items-center gap-2 py-1 text-small font-normal">
+    <li data-agent-state={a.state} onPointerEnter={() => onPoint(true)} onPointerLeave={() => onPoint(false)} className="flex min-h-14 min-w-0 items-center gap-2 py-1 text-small font-normal">
       <AgentGlyph index={index} quiet={quiet} />
       <div className="grid min-w-0 flex-1 gap-0.5">
         <span className={"truncate font-title " + (quiet ? "text-fg-muted" : "text-fg") + (stopping ? " line-through" : "")}>
