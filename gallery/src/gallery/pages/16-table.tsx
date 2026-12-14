@@ -714,8 +714,8 @@ type DataState = (typeof STATES)[number];
 function StatesDemo() {
   const [state, setState] = useState<DataState>("Loading");
   return (
-    <div className="grid w-full max-w-2xl gap-6">
-      <div role="group" aria-label="Table state" className="flex gap-2">
+    <div className="grid w-full min-w-0 max-w-2xl gap-6">
+      <div role="group" aria-label="Table state" className="flex flex-wrap gap-2">
         {STATES.map((name) => (
           <Button
             key={name}

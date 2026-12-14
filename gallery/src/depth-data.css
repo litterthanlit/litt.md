@@ -216,7 +216,7 @@
       }
     }
 
-    [role="progressbar"]:not([data-depth-part] *):not(:has(> span + span)) {
+    [role="progressbar"]:not([data-depth-part] *):not(:has(> span + span, > i + i)) {
       border-radius: 999px;
       background-color: var(--flat-study-well);
     }

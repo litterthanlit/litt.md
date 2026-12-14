@@ -103,7 +103,7 @@ function FitRoom({ zone, masonry, children }: { zone?: string; masonry: boolean;
       ref={box}
       inert={scale < 1 || undefined}
       data-open-zone={zone}
-      className={"grid w-full min-w-0 place-items-center [&>*]:min-w-0" + (scale < 1 ? " pointer-events-none" : "")}
+      className={"grid w-full min-w-0 grid-cols-1 place-items-center [&>*]:min-w-0" + (scale < 1 ? " pointer-events-none" : "")}
       style={scale < 1 ? { transform: `scale(${scale})` } : undefined}
     >
       {children}

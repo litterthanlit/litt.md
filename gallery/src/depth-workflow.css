@@ -12,6 +12,7 @@
     [role="columnheader"] { font-weight: var(--weight-label); }
     [role="grid"] { row-gap: var(--space-1); }
     [role="radio"] { border-radius: min(var(--radius-surface), 12px); }
+    [data-book] { border-radius: min(var(--radius-surface), 999px); }
   }
 
   [data-depth-part="prompt-box"] {
