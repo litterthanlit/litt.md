@@ -330,7 +330,7 @@ export function Calendar({
         aria-labelledby={headingId}
         data-depth-part="calendar"
         data-part="paper"
-        className="matter-paper rounded-surface bg-surface-1 p-4 text-fg forced-colors:border in-[.flat-stage]:p-3.5 @md:p-5"
+        className="matter-paper rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @md:p-5"
       >
         <AnimatePresence mode="wait" initial={false}>
           {booked ? (
