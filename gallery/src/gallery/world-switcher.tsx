@@ -334,13 +334,16 @@ function SwitcherBody({
       </div>
 
       <div className="flex flex-wrap items-center gap-1 border-t border-line pt-2.5 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0">
+        <a href={routeHref("showcase")} onClick={onPick} className={FOOT_LINK}>
+          Showcase
+        </a>
         <a href={routeHref("compare-worlds")} onClick={onPick} className={FOOT_LINK}>
           Compare worlds
         </a>
         <a href={routeHref("changelog")} onClick={onPick} className={FOOT_LINK}>
           Changelog
         </a>
-        <a href={routeHref("ai-tools")} onClick={onPick} className={FOOT_LINK}>
+        <a href={routeHref("ai")} onClick={onPick} className={FOOT_LINK}>
           AI tools
         </a>
       </div>

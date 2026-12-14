@@ -6,6 +6,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2026-12-28 · Quiet Flat tracks
 
+- **changed** `tabs`, `segmented`, `calm-tabs`, `calm-segmented`: under Quiet Flat, an idle label is the ink at 74% instead of the muted grey, so it holds 4.5:1 on the grey track.
 - **changed** `matter`, `calm-matter`: under Quiet Flat, `--slot` is an 8% ink well instead of white paper, so a slider's track shows on a card as a field does. Other worlds are unchanged.
 
 ## 2026-12-27 · Quiet Flat form and overlay bodies

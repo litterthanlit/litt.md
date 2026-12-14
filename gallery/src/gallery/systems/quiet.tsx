@@ -13,7 +13,7 @@ import type { Scene, SystemScenes } from "./scene";
 
 /* The card: glass over the ground, 28px, with its rows running to the edges. */
 const Card = ({ label, children }: { label: string; children: ReactNode }) => (
-  <section aria-label={label} className="matter-paper grid w-full max-w-sm min-w-0 rounded-surface text-fg">
+  <section aria-label={label} className="matter-paper grid w-full max-w-sm min-w-0 grid-cols-[minmax(0,1fr)] rounded-surface text-fg">
     {children}
   </section>
 );

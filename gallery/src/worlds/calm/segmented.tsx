@@ -34,7 +34,7 @@ export function SegmentedCalmBody({ legend, showLegend, name, value, options, si
                   (selected ? " forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]" : "") +
                   (off
                     ? " cursor-not-allowed text-fg-disabled"
-                    : " cursor-pointer active:scale-[var(--press-scale)] " + (selected ? "text-fg" : "text-fg-muted hover:text-fg pointer-coarse:active:text-fg"))
+                    : " cursor-pointer active:scale-[var(--press-scale)] " + (selected ? "text-fg" : "text-[color-mix(in_oklab,var(--fg)_74%,transparent)] hover:text-fg pointer-coarse:active:text-fg"))
                 }
               >
                 {selected && (

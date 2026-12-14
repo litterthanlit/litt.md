@@ -1,0 +1,10 @@
+/* Persistent library sidebar helpers: thin scrollbars and clean search input. */
+.library-sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.library-sidebar-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}

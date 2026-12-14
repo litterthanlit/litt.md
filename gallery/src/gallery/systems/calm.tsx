@@ -14,14 +14,14 @@ import type { Scene, SystemScenes } from "./scene";
 
 /* The card: white paper on the ground, 22px, with its rows running to the edges. */
 const Card = ({ label, children }: { label: string; children: ReactNode }) => (
-  <section aria-label={label} className="matter-paper grid w-full max-w-sm min-w-0 rounded-surface text-fg">
+  <section aria-label={label} className="matter-paper grid w-full max-w-sm min-w-0 grid-cols-[minmax(0,1fr)] rounded-surface text-fg">
     {children}
   </section>
 );
 
 /* A status pill: the accent at 18% as the fill, a dot and the word in the accent's text step (R5). */
 const Status = ({ children }: { children: string }) => (
-  <span className="inline-flex items-center gap-1.5 rounded-control bg-[color-mix(in_oklab,var(--accent)_18%,transparent)] px-2.5 py-1 text-small font-title text-accent-text">
+  <span className="inline-flex items-center gap-1.5 rounded-control bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] px-2.5 py-1 text-small font-title text-fg">
     <span aria-hidden="true" className="size-1.5 rounded-pill bg-accent" />
     {children}
   </span>

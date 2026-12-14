@@ -13,8 +13,8 @@ import { Button } from "@/components/button";
 import { Segmented } from "@/components/segmented";
 import { CustomizeProvider, useCustomize, type ThemeChoice } from "./customize-state";
 import { NavPreview } from "./nav-preview";
-import { SearchButton, SearchProvider } from "./search";
-import { ThemeToggle, WorldSwitcher } from "./world-switcher";
+import { SearchProvider } from "./search";
+import { SiteHeader } from "./site-header";
 import { MonitorIcon, MoonIcon, SunIcon } from "@/components/icons";
 
 /** Catches failed lazy-chunk loads or route render errors so a dropped script never leaves a blank screen. */
@@ -100,16 +100,6 @@ function GitHubMark({ className = "" }: { className?: string }) {
   );
 }
 
-const BREADCRUMB_LINK =
-  "matter-target relative inline-flex h-control-sm items-center rounded-control px-2 text-small font-title text-fg-muted hover:text-fg " +
-  "aria-[current=page]:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
-
-const SLASH = (
-  <span aria-hidden="true" className="text-small text-fg-subtle">
-    /
-  </span>
-);
-
 /**
  * A route change that took the focused element with it (a tile on the overview, say) hands focus to the new page's
  * title, so the keyboard and a screen reader start there, not at the top of the document. It mounts beside the page,
@@ -173,8 +163,6 @@ function Shell({ page }: { page: PageEntry | undefined }) {
     </a>
   );
 
-  const isHome = !page || page.id === pages[0]?.id;
-
   return (
     <div className={"relative min-h-svh text-fg " + (page?.id === "systems" ? "bg-(--flat-paper)" : "bg-canvas")}>
       <button
@@ -185,35 +173,8 @@ function Shell({ page }: { page: PageEntry | undefined }) {
         Skip to content
       </button>
 
-      {/* Unified minimal top bar matching WorldSite: Matter UI / Quiet Flat ▾ (+ breadcrumb) on the left, Search + ThemeToggle on the right. */}
       <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">
-        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <nav aria-label="Gallery" className="-mx-2 flex flex-wrap items-center gap-1">
-            <a href={routeHref(pages[0]?.id ?? "")} aria-label="Matter UI home" className={BREADCRUMB_LINK}>
-              <span className="matter-wordmark">Matter UI</span>
-            </a>
-            {SLASH}
-            <WorldSwitcher
-              current="calm"
-              here={isHome ? "home" : undefined}
-              label="Quiet Flat"
-              activeHere={isHome}
-              align="start"
-            />
-            {!isHome && page && (
-              <>
-                {SLASH}
-                <span aria-current="page" className="px-2 text-small font-title text-fg">
-                  {page.title}
-                </span>
-              </>
-            )}
-          </nav>
-          <div className="flex items-center gap-1">
-            <SearchButton place="header" />
-            <ThemeToggle />
-          </div>
-        </header>
+        <SiteHeader activeRoute={page?.id} pageTitle={page?.title} />
 
         {/* A wall page (systems, overview) is its own way in, so it takes the sidebar's column too. */}
         <div className={"relative grid gap-x-12 " + (page?.wall ? "" : "lg:grid-cols-[176px_minmax(0,1fr)]")}>
@@ -283,6 +244,7 @@ export function App() {
   const route = useRoute();
   /* A world owns the routes under it: #device/button is Button's page, in Device. */
   const page = pages.find((p) => p.id === route || route.startsWith(`${p.id}/`)) ?? pages[0];
+  const searchPageId = page?.world ? route.split("/").pop() : page?.id;
   return (
     /* One provider for the whole gallery, so the 300ms tooltip skip window carries across pages.
        It writes no CSS variables unless the page sets `tune`. */
@@ -295,17 +257,17 @@ export function App() {
                 <LanguageCanvas />
               </Suspense>
             </PageErrorBoundary>
-          ) : page?.world ? (
-            /* A world is closed (plans/019): its pages draw no gallery header, sidebar or search, only the world, and
-               the player's Menu finds what is in it. */
-            <PageErrorBoundary resetKey={route}>
-              <Suspense fallback={null}>
-                <page.Component />
-              </Suspense>
-            </PageErrorBoundary>
           ) : (
-            <SearchProvider pageId={page?.id}>
-              <Shell page={page} />
+            <SearchProvider pageId={searchPageId}>
+              {page?.world ? (
+                <PageErrorBoundary resetKey={route}>
+                  <Suspense fallback={null}>
+                    <page.Component />
+                  </Suspense>
+                </PageErrorBoundary>
+              ) : (
+                <Shell page={page} />
+              )}
             </SearchProvider>
           )}
         </TooltipProvider>

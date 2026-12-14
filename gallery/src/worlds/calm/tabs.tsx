@@ -33,7 +33,7 @@ export function TabsListCalmBody({ variant, size, className, rootProps }: TabsLi
 
 const trigger =
   "matter-target relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none font-title " +
-  "text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:text-fg data-[state=active]:text-fg " +
+  "text-[color-mix(in_oklab,var(--fg)_74%,transparent)] transition-colors duration-(--dur-instant) ease-matter hover:text-fg data-[state=active]:text-fg " +
   "[-webkit-tap-highlight-color:transparent] enabled:pointer-coarse:active:text-fg " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";

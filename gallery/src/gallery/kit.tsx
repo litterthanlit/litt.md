@@ -732,9 +732,9 @@ export function Stage(props: StageProps) {
   );
 
   const panels = (
-    <TabsPanels className="grid min-w-0">
+    <TabsPanels className="grid min-w-0 grid-cols-[minmax(0,1fr)]">
       {/* The preview remounts when you come back to it, so a replay always starts clean. */}
-      <TabsPanel value="preview" tabIndex={-1} className={"grid p-4 min-[24rem]:p-8 sm:p-12 " + place}>
+      <TabsPanel value="preview" tabIndex={-1} className={"grid min-w-0 p-4 min-[24rem]:p-8 sm:p-12 " + place}>
         {children}
       </TabsPanel>
       <TabsPanel value="code" tabIndex={-1} className="min-w-0">

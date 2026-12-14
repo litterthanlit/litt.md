@@ -20,6 +20,9 @@ type OpenedBy = "keyboard" | "pointer";
 
 const SearchMenu = lazy(() => import("./search-menu"));
 const OpenSearch = createContext<(by: OpenedBy) => void>(() => {});
+/* A world's pages mount their own provider, scoped to the world, inside the shell's: only the innermost one answers the keys. */
+const Nested = createContext(false);
+let innerMounted = 0;
 
 /** Whether a key press landed where the keyboard is writing or choosing: a field, a select, an editable, or an open dialog or menu. */
 function typing(target: EventTarget | null): boolean {
@@ -39,9 +42,19 @@ export function SearchProvider({ pageId, world, children }: { pageId: string | u
     setOpen(true);
   };
 
+  const nested = useContext(Nested);
+  useEffect(() => {
+    if (!nested) return;
+    innerMounted++;
+    return () => {
+      innerMounted--;
+    };
+  }, [nested]);
+
   useEffect(() => {
     if (pageId === "command-menu") return;
     const onKey = (e: KeyboardEvent) => {
+      if (!nested && innerMounted > 0) return;
       /* "/" opens search like every quiet gallery does, but never steals the slash from a field, a menu or a dialog. */
       if (e.key === "/" && !e.isComposing && !e.metaKey && !e.ctrlKey && !e.altKey && !typing(e.target)) {
         e.preventDefault();
@@ -60,11 +73,11 @@ export function SearchProvider({ pageId, world, children }: { pageId: string | u
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [pageId]);
+  }, [pageId, nested]);
 
   return (
     <OpenSearch.Provider value={show}>
-      {children}
+      <Nested.Provider value={true}>{children}</Nested.Provider>
       {used && (
         <Suspense fallback={null}>
           <SearchMenu open={open} onOpenChange={setOpen} openedBy={openedBy} world={world} />
