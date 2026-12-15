@@ -165,47 +165,46 @@ jobs:
           - { timed: true, name: "Accessibility 6/6", run: "run_gallery_check npm run test:a11y --prefix gallery -- --shard 6/6" }
           # Nothing moves on any page or overlay, desktop and phone, dealt by weight. The self-test runs with motion allowed and must
           # see motion, so a check that has gone blind fails too; it loads only the four pages it judges.
-          - { timed: true, name: "Reduced motion 1/5", run: "run_gallery_check npm run test:motion --prefix gallery -- --shard 1/5 && run_gallery_check npm run test:motion --prefix gallery -- --self-test" }
+          - timed: true
+            name: Reduced motion 1/5
+            run: |
+              run_gallery_check npm run test:motion --prefix gallery -- --shard 1/5
+              run_gallery_check npm run test:motion --prefix gallery -- --self-test
           - { timed: true, name: "Reduced motion 2/5", run: "run_gallery_check npm run test:motion --prefix gallery -- --shard 2/5" }
           - { timed: true, name: "Reduced motion 3/5", run: "run_gallery_check npm run test:motion --prefix gallery -- --shard 3/5" }
           - { timed: true, name: "Reduced motion 4/5", run: "run_gallery_check npm run test:motion --prefix gallery -- --shard 4/5" }
           - { timed: true, name: "Reduced motion 5/5", run: "run_gallery_check npm run test:motion --prefix gallery -- --shard 5/5" }
-          # Pair the shorter suites with the longer ones. Only worlds and corners
-          # import gallery dependencies (TypeScript and esbuild respectively).
+          # Pack the unsharded suites into 9 balanced jobs (20 total in pages) so
+          # none outruns the weighted shards. Only worlds and corners import
+          # gallery dependencies (TypeScript and esbuild respectively).
           - name: Reflow and forced colors
             run: |
               run_gallery_check npm run test:reflow --prefix gallery
               run_gallery_check npm run test:reflow --prefix gallery -- --self-test
               run_gallery_check npm run test:forced-colors --prefix gallery
               run_gallery_check npm run test:forced-colors --prefix gallery -- --self-test
-          - name: Text zoom, focus and sound
+          - name: Text zoom and playground
             run: |
               run_gallery_check npm run test:text-zoom --prefix gallery
               run_gallery_check npm run test:text-zoom --prefix gallery -- --self-test
-              run_gallery_check npm run test:focus --prefix gallery
-              run_gallery_check npm run test:focus --prefix gallery -- --self-test
-              run_gallery_check npm run test:sound --prefix gallery
-              run_gallery_check npm run test:sound --prefix gallery -- --self-test
-          - name: Corners and jump 2/2
+              run_gallery_check npm run test:playground --prefix gallery
+              run_gallery_check npm run test:playground --prefix gallery -- --self-test
+          - name: Corners
             install: true
             run: |
               run_gallery_check npm run test:corners --prefix gallery
               run_gallery_check npm run test:corners --prefix gallery -- --self-test
-              run_gallery_check npm run test:jump --prefix gallery -- --shard 2/2
-          - name: Gaps, home and jump 1/2
+          - name: Gaps and focus
             run: |
               run_gallery_check npm run test:gaps --prefix gallery
               run_gallery_check npm run test:gaps --prefix gallery -- --self-test
-              run_gallery_check npm run test:home --prefix gallery
-              run_gallery_check npm run test:jump --prefix gallery -- --shard 1/2
-              run_gallery_check npm run test:jump --prefix gallery -- --self-test
-          - name: Worlds, playground and words 2/2
+              run_gallery_check npm run test:focus --prefix gallery
+              run_gallery_check npm run test:focus --prefix gallery -- --self-test
+          - name: Worlds and words 2/2
             install: true
             run: |
               run_gallery_check npm run test:worlds --prefix gallery
               run_gallery_check npm run test:worlds --prefix gallery -- --self-test
-              run_gallery_check npm run test:playground --prefix gallery
-              run_gallery_check npm run test:playground --prefix gallery -- --self-test
               run_gallery_check npm run test:words --prefix gallery -- --shard 2/2
               run_gallery_check npm run test:words --prefix gallery -- --self-test
           - name: Wall and targets
@@ -213,16 +212,24 @@ jobs:
               run_gallery_check npm run test:wall --prefix gallery
               run_gallery_check npm run test:targets --prefix gallery
               run_gallery_check npm run test:targets --prefix gallery -- --self-test
-          - name: Studies 1/2 and words 1/2
+          - name: Studies 1/2 and jump 1/2
             run: |
               run_gallery_check npm run test:study --prefix gallery -- --shard 1/2
               run_gallery_check npm run test:study --prefix gallery -- --self-test
-              run_gallery_check npm run test:words --prefix gallery -- --shard 1/2
-          - name: Studies 2/2 and materials
+              run_gallery_check npm run test:jump --prefix gallery -- --shard 1/2
+              run_gallery_check npm run test:jump --prefix gallery -- --self-test
+          - name: Studies 2/2 and sound
             run: |
               run_gallery_check npm run test:study --prefix gallery -- --shard 2/2
+              run_gallery_check npm run test:sound --prefix gallery
+              run_gallery_check npm run test:sound --prefix gallery -- --self-test
+          - name: Materials, words 1/2, jump 2/2 and home
+            run: |
               run_gallery_check npm run test:materials --prefix gallery
               run_gallery_check npm run test:materials --prefix gallery -- --self-test
+              run_gallery_check npm run test:words --prefix gallery -- --shard 1/2
+              run_gallery_check npm run test:jump --prefix gallery -- --shard 2/2
+              run_gallery_check npm run test:home --prefix gallery
     steps:
       - uses: actions/checkout@v6
         with:

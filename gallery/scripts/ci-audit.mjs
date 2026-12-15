@@ -30,10 +30,12 @@ function metrics(run, jobs) {
 }
 
 // Include queue time when ranking jobs. The slowest job to start can also be
-// the last to finish, even if its own checks are short.
-function slowest(timings) {
+// the last to finish, even if its own checks are short. When `active` is given,
+// ignore retired or renamed job names from older runs in the sample window.
+function slowest(timings, active) {
   const groups = new Map();
   for (const job of timings) {
+    if (active && !active.has(job.name)) continue;
     if (!groups.has(job.name)) groups.set(job.name, []);
     groups.get(job.name).push(job);
   }
@@ -57,11 +59,14 @@ if (process.argv[2] === "--self-test") {
     steps: [{ name: "test", started_at: at(10), completed_at: at(64) }],
   }]);
   assert.deepEqual(result, { elapsed: 70, first: 5, minutes: 2, timings: [{ name: "test", wait: 3, setup: 7, execution: 54, total: 61 }] });
-  const ranked = slowest([
+  const samples = [
+    { name: "retired", wait: 0, total: 999 },
     { name: "normally fast", wait: 0, total: 5 }, { name: "normally fast", wait: 0, total: 100 },
     { name: "queued", wait: 30, total: 2 }, { name: "slow", wait: 0, total: 21 },
-  ]);
-  assert.deepEqual(ranked.map(group => group[0].name), ["queued", "slow", "normally fast"]);
+    { name: "quick", wait: 0, total: 1 },
+  ];
+  const active = new Set(["normally fast", "queued", "slow", "quick"]);
+  assert.deepEqual(slowest(samples, active).map(group => group[0].name), ["queued", "slow", "normally fast"]);
   assert.equal(percentile([3, 5, 1, 4, 2], 0.95), 5);
 } else {
   const count = Number(process.argv[2] ?? 150);
@@ -89,7 +94,7 @@ if (process.argv[2] === "--self-test") {
       const generation = ran("Check for documentation-only changes") ? "current" : "legacy";
       const group = [run.event, mode, generation].join(" ");
       if (!groups.has(group)) groups.set(group, []);
-      groups.get(group).push({ ...row, timings });
+      groups.get(group).push({ ...row, createdAt: Date.parse(run.created_at), timings });
     }
   }
   await Promise.all([worker(), worker(), worker()]);
@@ -99,7 +104,9 @@ if (process.argv[2] === "--self-test") {
     const fields = ["wait", "setup", "execution", "total"];
     report("  jobs", jobs, fields);
     if (group.split(" ")[1] === "full") {
-      for (const samples of slowest(jobs)) report("    " + samples[0].name, samples, fields);
+      const latest = rows.reduce((a, b) => (a.createdAt >= b.createdAt ? a : b));
+      const active = new Set(latest.timings.map(t => t.name));
+      for (const samples of slowest(jobs, active)) report("    " + samples[0].name, samples, fields);
     }
     // Only warn on comparable samples. A busy runner must never mask a real failure.
     const budget = { full: 420, targeted: 180, docs: 20 }[group.split(" ")[1]];
