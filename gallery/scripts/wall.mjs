@@ -131,8 +131,9 @@ const SIZES = [[1440, 900, "desktop"], [390, 844, "phone"]];
 /* Every world's gallery view (/<world>/components), dealt round-robin across --shard. */
 const ALL = Object.keys(ATTRIBUTE).flatMap((world) => SIZES.flatMap(([width, height, label]) => ["light", "dark"].map((theme) => ({ world, width, height, label, theme }))));
 const COMBOS = ALL.filter((_, i) => i % shards === shard - 1);
-const worldRuns = COMBOS;
-for (const { world, width, height, label, theme } of COMBOS) {
+// Each combination has a private browser context. Pair light and dark so one
+// can load while the other scrolls, keeping at most two large walls mounted.
+async function checkWall({ world, width, height, label, theme }) {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: theme, hasTouch: label === "phone", isMobile: label === "phone" });
   const pg = await ctx.newPage();
   const errors = [];
@@ -151,7 +152,6 @@ for (const { world, width, height, label, theme } of COMBOS) {
   await pg.waitForFunction(() => !document.querySelector(".depth-preview-placeholder"), { timeout: 10_000 }).catch(() => {});
   await pg.waitForTimeout(800);
   const r = await pg.evaluate(inspect, "h3");
-  count = r.count;
   const where = `#${world}/components · ${theme} · ${label}`;
   if (r.material !== ATTRIBUTE[world]) problems.push(`${where}: data-material on <html> is ${r.material ?? "absent"}, expected ${ATTRIBUTE[world] ?? "absent"}`);
   const outside = r.tileNames.filter((n) => !WALL_PAGES.some((p) => p.id === n && onWall(p, world)));
@@ -170,6 +170,11 @@ for (const { world, width, height, label, theme } of COMBOS) {
   if (r.empty.length) problems.push(`${where}: tiles draw nothing: ${r.empty.join(", ")}`);
   for (const e of errors) problems.push(`${where}: ${e}`);
   await ctx.close();
+  return r.count;
+}
+for (let i = 0; i < COMBOS.length; i += 2) {
+  const counts = await Promise.all(COMBOS.slice(i, i + 2).map(checkWall));
+  count = counts.at(-1);
 }
 await browser.close();
 server.close();
@@ -179,4 +184,4 @@ if (problems.length) {
   console.error(`\nwall: ${problems.length} problem${problems.length === 1 ? "" : "s"}.`);
   process.exit(1);
 }
-console.log(`wall${shards > 1 ? ` (shard ${shard}/${shards}, ${COMBOS.length} of ${ALL.length} runs)` : ""}: ${worldRuns.length} runs of the world gallery views (${[...new Set(worldRuns.map((c) => c.world))].join(", ")}, last ${count} tiles), each in its own look, light and dark, desktop and phone: a tile for every component in the world and none outside it, at most one accent fill and none within a screen of another, nothing sideways or empty, one main and one h1.`);
+console.log(`wall${shards > 1 ? ` (shard ${shard}/${shards}, ${COMBOS.length} of ${ALL.length} runs)` : ""}: ${COMBOS.length} runs of the world gallery views (${[...new Set(COMBOS.map((c) => c.world))].join(", ")}, last ${count} tiles), each in its own look, light and dark, desktop and phone: a tile for every component in the world and none outside it, at most one accent fill and none within a screen of another, nothing sideways or empty, one main and one h1.`);
