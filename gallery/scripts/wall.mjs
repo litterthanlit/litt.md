@@ -131,46 +131,60 @@ const SIZES = [[1440, 900, "desktop"], [390, 844, "phone"]];
 /* Every world's gallery view (/<world>/components), dealt round-robin across --shard. */
 const ALL = Object.keys(ATTRIBUTE).flatMap((world) => SIZES.flatMap(([width, height, label]) => ["light", "dark"].map((theme) => ({ world, width, height, label, theme }))));
 const COMBOS = ALL.filter((_, i) => i % shards === shard - 1);
-const worldRuns = COMBOS;
-for (const { world, width, height, label, theme } of COMBOS) {
+// Each combination has a private browser context. Run two at a time so one can
+// load while the other scrolls, keeping at most two large walls mounted.
+async function checkWall({ world, width, height, label, theme }) {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: theme, hasTouch: label === "phone", isMobile: label === "phone" });
-  const pg = await ctx.newPage();
-  const errors = [];
-  pg.on("pageerror", (e) => errors.push(String(e)));
-  await pg.goto(`http://localhost:${port}/index.html#${world}/components`, { waitUntil: "networkidle" });
-  /* Flat's own accent is the ink that checkboxes and switches fill with too, so its view is counted in Blue 4. */
-  if (world === "flat") await pg.evaluate(() => (document.body.dataset.accent = "blue"));
-  await pg.evaluate(() => document.fonts.ready);
-  let end = await pg.evaluate(() => document.documentElement.scrollHeight);
-  for (let y = 0; y < end; y += Math.round(height * 0.8)) {
-    await pg.evaluate((y) => scrollTo(0, y), y);
-    await pg.waitForTimeout(120);
-    end = await pg.evaluate(() => document.documentElement.scrollHeight);
+  try {
+    const pg = await ctx.newPage();
+    const errors = [];
+    pg.on("pageerror", (e) => errors.push(String(e)));
+    await pg.goto(`http://localhost:${port}/index.html#${world}/components`, { waitUntil: "networkidle" });
+    /* Flat's own accent is the ink that checkboxes and switches fill with too, so its view is counted in Blue 4. */
+    if (world === "flat") await pg.evaluate(() => (document.body.dataset.accent = "blue"));
+    await pg.evaluate(() => document.fonts.ready);
+    let end = await pg.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < end; y += Math.round(height * 0.8)) {
+      await pg.evaluate((y) => scrollTo(0, y), y);
+      await pg.waitForTimeout(120);
+      end = await pg.evaluate(() => document.documentElement.scrollHeight);
+    }
+    await pg.waitForLoadState("networkidle");
+    await pg.waitForFunction(() => !document.querySelector(".depth-preview-placeholder"), { timeout: 10_000 }).catch(() => {});
+    await pg.waitForTimeout(800);
+    const r = await pg.evaluate(inspect, "h3");
+    const where = `#${world}/components · ${theme} · ${label}`;
+    if (r.material !== ATTRIBUTE[world]) problems.push(`${where}: data-material on <html> is ${r.material ?? "absent"}, expected ${ATTRIBUTE[world] ?? "absent"}`);
+    const outside = r.tileNames.filter((n) => !WALL_PAGES.some((p) => p.id === n && onWall(p, world)));
+    if (outside.length) problems.push(`${where}: tiles for pages outside ${world}: ${outside.join(", ")}`);
+    const absent = WALL_PAGES.filter((p) => onWall(p, world) && !r.tileNames.includes(p.id)).map((p) => p.id);
+    if (absent.length) problems.push(`${where}: pages in ${world} with no tile: ${absent.join(", ")}`);
+    if (r.fills.length > 1) problems.push(`${where}: ${r.fills.length} accent fills, a view allows one: ${r.fills.join(", ")}`);
+    if (r.inks.length > 1) problems.push(`${where}: ${r.inks.length} ink cards, a view allows one: ${r.inks.join(", ")}`);
+    for (const c of r.close) problems.push(`${where}: two accent fills within one screen (R6): ${c}`);
+    if (r.pageWide) problems.push(`${where}: the page scrolls sideways`);
+    if (r.mains !== 1) problems.push(`${where}: ${r.mains} main landmarks`);
+    if (r.h1s !== 1) problems.push(`${where}: ${r.h1s} h1s`);
+    if (r.twice.length) problems.push(`${where}: landmarks share a name: ${r.twice.join(", ")}`);
+    if (r.names.length) problems.push(`${where}: tiles without their name as an h3: ${r.names.join(", ")}`);
+    if (r.sideways.length) problems.push(`${where}: tiles scroll sideways: ${r.sideways.join(", ")}`);
+    if (r.empty.length) problems.push(`${where}: tiles draw nothing: ${r.empty.join(", ")}`);
+    for (const e of errors) problems.push(`${where}: ${e}`);
+    return r.count;
+  } finally {
+    await ctx.close();
   }
-  await pg.waitForLoadState("networkidle");
-  await pg.waitForFunction(() => !document.querySelector(".depth-preview-placeholder"), { timeout: 10_000 }).catch(() => {});
-  await pg.waitForTimeout(800);
-  const r = await pg.evaluate(inspect, "h3");
-  count = r.count;
-  const where = `#${world}/components · ${theme} · ${label}`;
-  if (r.material !== ATTRIBUTE[world]) problems.push(`${where}: data-material on <html> is ${r.material ?? "absent"}, expected ${ATTRIBUTE[world] ?? "absent"}`);
-  const outside = r.tileNames.filter((n) => !WALL_PAGES.some((p) => p.id === n && onWall(p, world)));
-  if (outside.length) problems.push(`${where}: tiles for pages outside ${world}: ${outside.join(", ")}`);
-  const absent = WALL_PAGES.filter((p) => onWall(p, world) && !r.tileNames.includes(p.id)).map((p) => p.id);
-  if (absent.length) problems.push(`${where}: pages in ${world} with no tile: ${absent.join(", ")}`);
-  if (r.fills.length > 1) problems.push(`${where}: ${r.fills.length} accent fills, a view allows one: ${r.fills.join(", ")}`);
-  if (r.inks.length > 1) problems.push(`${where}: ${r.inks.length} ink cards, a view allows one: ${r.inks.join(", ")}`);
-  for (const c of r.close) problems.push(`${where}: two accent fills within one screen (R6): ${c}`);
-  if (r.pageWide) problems.push(`${where}: the page scrolls sideways`);
-  if (r.mains !== 1) problems.push(`${where}: ${r.mains} main landmarks`);
-  if (r.h1s !== 1) problems.push(`${where}: ${r.h1s} h1s`);
-  if (r.twice.length) problems.push(`${where}: landmarks share a name: ${r.twice.join(", ")}`);
-  if (r.names.length) problems.push(`${where}: tiles without their name as an h3: ${r.names.join(", ")}`);
-  if (r.sideways.length) problems.push(`${where}: tiles scroll sideways: ${r.sideways.join(", ")}`);
-  if (r.empty.length) problems.push(`${where}: tiles draw nothing: ${r.empty.join(", ")}`);
-  for (const e of errors) problems.push(`${where}: ${e}`);
-  await ctx.close();
 }
+const counts = new Array(COMBOS.length);
+let next = 0;
+async function worker() {
+  while (next < COMBOS.length) {
+    const i = next++;
+    counts[i] = await checkWall(COMBOS[i]);
+  }
+}
+await Promise.all(Array.from({ length: Math.min(2, COMBOS.length) }, worker));
+count = counts.at(-1) ?? 0;
 await browser.close();
 server.close();
 
@@ -179,4 +193,4 @@ if (problems.length) {
   console.error(`\nwall: ${problems.length} problem${problems.length === 1 ? "" : "s"}.`);
   process.exit(1);
 }
-console.log(`wall${shards > 1 ? ` (shard ${shard}/${shards}, ${COMBOS.length} of ${ALL.length} runs)` : ""}: ${worldRuns.length} runs of the world gallery views (${[...new Set(worldRuns.map((c) => c.world))].join(", ")}, last ${count} tiles), each in its own look, light and dark, desktop and phone: a tile for every component in the world and none outside it, at most one accent fill and none within a screen of another, nothing sideways or empty, one main and one h1.`);
+console.log(`wall${shards > 1 ? ` (shard ${shard}/${shards}, ${COMBOS.length} of ${ALL.length} runs)` : ""}: ${COMBOS.length} runs of the world gallery views (${[...new Set(COMBOS.map((c) => c.world))].join(", ")}, last ${count} tiles), each in its own look, light and dark, desktop and phone: a tile for every component in the world and none outside it, at most one accent fill and none within a screen of another, nothing sideways or empty, one main and one h1.`);
