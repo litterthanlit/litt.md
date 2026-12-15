@@ -6,30 +6,34 @@ Design judgment in two layers: a shared floor every world keeps, and each world'
 
 1. **Worlds own materials, interactions are shared.** Build strictly from that world's materials, copy, and proportions; never import another world's metaphors or second frames. An interaction (a dial, a ruler, a throw, a drag) belongs to every world and is drawn in the world's own materials.
 2. **A hand always wins (R4).** Any drag/press follows 1:1 and cancels ambient demos permanently. Reduced motion resolves at rest immediately.
-3. **Subtraction (R6, R7).** One accent fill per view; remove redundant badges, repeated labels, or extra boxes.
+3. **Subtraction (R6, R7).** Before adding an element, ask whether a surface already on screen can carry it (SKILL.md, Before you add anything). One accent fill per view; accent and data hues paint 8% of the view or less; no redundant badges, repeated labels or extra boxes.
 4. **Say states in words (R5).** Labels and statuses use clear sentence-case words paired with accessible hidden qualifiers when tone matters (`", good news"`, `", bad news"`).
 5. **Native accessibility.** Real button/link/listbox/dl roles, single tab stop per composite widget, visible focus rings, polite live announcements on state transitions, 44px coarse touch targets (`matter-target relative`), 320px reflow, and 200% text-zoom safety.
 6. **Craft without explanation.** Ship clean product patterns with real domain data and units (`s`, `%`, `dB`, `kHz`), never placeholder copy or callout badges telling people what to admire.
 7. **Easy, then felt (R10).** Two-second clarity first; emotional resonance comes from the world's material precision.
 8. **Legible first (R11, R12).** One `text-figure` anchor per part, 13–14px rows, before → after wording, and dimmed text in `--fg-muted` (never opacity), struck through when superseded.
 9. **One answer, one well (R13).** A single quiet tint marks the answer row, never an error; a single borderless well may hold the result. No nested bordered boxes in any world.
-10. **Calm at rest, alive in the hand (R14).** Structural motion (FLIP, disclosure morphs outside held elements, blur on swaps, cascades ≤ ~180ms total) and live time motion that stops with its data; one spark per flagship part.
+10. **Calm at rest, alive in the hand (R14).** Structural motion (FLIP, disclosure morphs outside held elements, blur on swaps, cascades within 180ms total) and live time motion that stops with its data. Zero flourishes by default; add one only when a state change has no other cue.
 
 ## Single contract & body architecture
 
 Shared components live in `gallery/src/components/<part>.tsx` (holding state, ARIA semantics, keyboard handling, and Press or shared logic). World bodies live in `gallery/src/worlds/<world>/<part>.tsx`, wired through `byWorld(useMaterial(), ...)` so `gen-registry.mjs` strips unrelated world bodies and tokens from `r/<world>/<part>.json`. Never leak another world's imports or `--<other>-*` tokens into a body. Always tag the body root with `data-body="<world>"`.
 
+## Reference pair
+
+`gallery/src/components/audio-player.tsx` (the card fills as it plays, a blue line on its bottom edge) and `gallery/src/components/streak.tsx` (one track of seven segments). Each lets the surface carry the state. Copy that move, not their markup.
+
 ## Each world's own grammar
 
-### Press (default — product UI, settings, dashboards)
+### Press (product UI, settings, dashboards)
 - **Material & depth:** Warm stone neutrals, subtle 1px hairlines, `.matter-raised` blocks with top edge `--highlight` and ≤ 3px vertical cast; sunken `--tray`/`--cut`/`--slot` recesses for choices and inputs; frosted `--matter-glass` reserved strictly for floating overlays.
 - **Type & accent:** Helvetica Neue via `--font-sans`, Blue 4 accent (`--accent`), sizes capped at 18px h1.
-- **Motion:** Weighted responsive settle (`bounce: 0`), subtle 0.5px press sink, zero gratuitous travel.
+- **Motion:** Weighted responsive settle (`bounce: 0`), subtle 0.5px press sink. Travel over 8px needs a reason a user would state.
 
 ### Flat (editorial, marketing, small sites)
-- **Material & depth:** Neutral `--flat-ground` canvas/well with flat white/black `--flat-paper` cards (zero shadows or borders on in-flow surfaces; `.matter-paper`), pill controls, grey `--surface-3` selected bubbles inside paper, outline-only unchecked controls, and `--shadow-float` reserved strictly for overlays. Zero status dots, hardware metaphors, or divider rules. Strictly borderless: a result groups in one borderless `--surface-3` well, and the answer row takes a `--surface-3` tint (R13).
-- **Type & accent:** Geist (`15px` reading body, `34px` weight-600 h1), monochrome ink accent (`--fg`), up to one large 600-weight figure per object (`28px` grouped, `44px` standalone `text-figure-lg`).
-- **Motion:** Playful expressive bounce (`0.28`) for arrivals/rolling digit tickers from the interaction origin; `0` bounce on exits and small moves; `0.96` press scale.
+- **Material & depth:** Neutral `--flat-ground` canvas/well with flat white/black `--flat-paper` cards (a standalone card takes one soft shadow, `--flat-panel-lift`; in-flow and nested surfaces take no shadow and no border; `.matter-paper`), pill controls, grey `--surface-3` selected bubbles inside paper, outline-only unchecked controls, and `--shadow-float` reserved strictly for overlays. No standalone status dots, hardware metaphors, or divider rules (R5 lets a dot sit beside its word). Strictly borderless: a result groups in one borderless `--surface-3` well, and the answer row takes a `--surface-3` tint (R13).
+- **Type & accent:** Geist (`15px` reading body, `34px` weight-600 h1), blue primary by default, ink where Nick asks for monochrome, one large 600-weight figure per object (`28px` grouped, `44px` standalone `text-figure-lg`).
+- **Motion:** Expressive spring (bounce `0.28`) only for arrivals of something the user made and a rolling figure, from the interaction origin; `0` bounce on exits, hover and small moves; `0.96` press scale. Calm by default.
 - **Voice:** Small site, newsletter, subscriber, post/issue stories (`"Subscribers"`, `"Up 64 on last week"`).
 
 ### Device (agents, terminals, hardware tools)
@@ -54,3 +58,7 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 
 ### Heat (night racing menus, live events, HUD telemetry)
 - **Material & aesthetic:** Sharp `0px` square dark slabs (`--heat-*`), cream typography, corner bracket accents, diagonal stripe bands on headers, and amber selection fill/outline (`--accent`, ink on amber by day, amber words/rings by night). Zero cast or glow; fast directional entrance and instant exit.
+
+### Matte (default; everyday product parts, shadcn projects)
+- **Material & depth:** White paper on a pale ground, held by a 0.5px ring (1px on a low-resolution screen), corners 14 and 22. No borders, no glass. Ink primary, blue only for focus and links.
+- **Motion:** Press 0.97 at 160ms. Menus 180ms, panels 300ms. Expressive bounce 0.12. Details in `assets/tokens.css`.

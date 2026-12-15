@@ -1,6 +1,6 @@
 # Matter UI inspirations
 
-Each entry is an audited reference: what to take from it and what to leave. Entries are written by `workflows/audit.md`. A pattern counts as evidence for a rule only when it has been **measured** (site mode) or **seen** (board mode). `secondhand` entries come from the older `design-systems` notes and should be re-audited before being cited as proof.
+Each entry is an audited reference: what to take from it and what to leave. Add entries by hand, newest first. A pattern counts as evidence for a rule only when it has been **measured** (site mode) or **seen** (board mode). `secondhand` entries come from the older `design-systems` notes and should be re-audited before being cited as proof.
 
 ## Entry template
 
@@ -68,7 +68,7 @@ Each entry is an audited reference: what to take from it and what to leave. Entr
 
 ## Audited references
 
-Entries from `workflows/audit.md` go below this line, newest first.
+New entries go below this line, newest first.
 
 ### Flat's references · two images Nick sent · reference · 2026-11-16
 **What it is:** two boards of small widgets, sent as the direction for Flat: "no direct copy but in that direction". The first is fifteen widgets in black and white on a cool grey ground (a clock, toggles, weather, a player, a battery, a recorder, a compass, a list, a water gauge, a wallet, a calendar). The second is a wall of black rounded cards, each a live status (a flight, a delivery, a timer, a glucose chart, a lap board) drawn in one vivid color.
