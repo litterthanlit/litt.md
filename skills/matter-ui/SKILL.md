@@ -1,14 +1,22 @@
 ---
 name: matter-ui
-description: Nick's design language and taste for web and product UI, motion, and interaction across eight worlds (Press, Flat, Device, Plain, Rack, Heat, Quiet, Matte). Use when designing, building, restyling, or reviewing components, pages, screenshots, or design tokens.
+description: Nick's design language and taste for web and product UI, motion, and interaction across seven worlds (Press, Flat, Device, Plain, Rack, Heat, Matte). Use when designing, building, restyling, or reviewing components, pages, screenshots, or design tokens.
 allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/extract-styles.mjs *), Bash(node ${CLAUDE_SKILL_DIR}/scripts/check.mjs*)
 ---
 
 # Matter UI
 
-**Technical precision, lit from above.** Calm structure (8px grid, 1px hairlines, one world typeface in three weights by role, monochrome chrome) where material, light, and restrained motion carry the identity. Token values live only in `assets/tokens.css`.
+Matter is simplistic and visually gorgeous. Design with restraint and simplicity. Motion excites without overwhelming. Visuals speak for themselves. The best UI is no UI.
 
-Skill directory: `${CLAUDE_SKILL_DIR}`. Paths below are relative to it.
+## Before you add anything
+
+Before adding an element (bar, meter, badge, icon, border, shadow, colour, animation), ask: can a surface already on screen carry it? The card, the track, the figure, the ink. If one can, do that and do not add the element.
+
+Worked pair, read both before you build:
+- `gallery/src/components/audio-player.tsx`: no bar, no waveform. The card fills as it plays, with a blue line on its bottom edge. Drag the card to scrub.
+- `gallery/src/components/streak.tsx`: no bubbles. One track of seven segments holds the weeks.
+
+Technical precision, lit from above. Token values live only in `assets/tokens.css`. Skill directory: `${CLAUDE_SKILL_DIR}`; paths below are relative to it.
 
 ## Precedence
 
@@ -16,41 +24,72 @@ Skill directory: `${CLAUDE_SKILL_DIR}`. Paths below are relative to it.
 2. An existing project design system (map rules onto it).
 3. This skill and its world grammar (`taste/matter-principles.md`).
 
-## Modes — read only what the task needs
+## Modes: read only what the task needs
 
 | Task | Mode | Read / run |
 |---|---|---|
 | Build or restyle UI / world body | **build** | `taste/matter-principles.md`, `workflows/build.md`, `assets/tokens.css` |
-| Review screenshot, URL, or code | **critique** | `taste/matter-principles.md` |
+| Review screenshot, URL, or code | **critique** | `taste/matter-principles.md`, Restraint below |
 | Score app code with script | **check** | `scripts/matter-check.mjs` |
 
-## Flat decisions
+## Restraint
 
-Keep the ground neutral. Give standalone cards one soft shadow. Nested groups and ink cards stay matte. Light only the primary and secondary button faces. Use blue by default for a primary button and honor explicit accent choices. Keep dense cards at 16px, allow up to 26px on decision panels, and set decision titles at 21px over a 15px body.
+**Budgets** (count them, do not feel them)
+- One accent per view. Accent and data hues together paint 8% of the view area or less.
+- At most 8 identical repeated marks in a row. More than that is a track or a fill.
+- One large figure per object.
+- A hue only on thin marks (2 to 4px lines, a figure, one segmented track). No hue floods a card.
+- No card inside a card. A tinted row or well inside paper is allowed only as the one answer (R13).
 
-Flat controls compress to 96% in 100ms. Selections glide in about 200ms and can reverse immediately. Centered dialogs open from 98% in about 350ms with zero bounce and close in 150ms. Reserve the expressive overshoot below for occasional celebrations. Reduced motion shows each state immediately.
+**Motion** (tiers are in `assets/tokens.css`)
+- Press: instant tier, 100ms, scale 0.98 (Flat 0.96, Matte 0.97). Selections and menus: responsive spring, 200ms visual time, bounce 0. Arrivals: expressive spring, 350ms, bounce 0.12 (Flat 0.28). Exits: 150ms, no bounce. Cascade gap 40ms.
+- Animate only what a hand did or what live data is doing. One moving thing at a time. Static at rest.
+- Overshoot only when an object the user made arrives, once per view. Never on hover, loops, or data refresh.
+- Never animate keyboard actions, anything repeated more than a few times a minute, or mount and refresh.
+- A loop runs only while the app says work is running, and stops the moment it ends.
+- Travel over 8px needs a reason a user would state. Reduced motion shows each state at once.
 
-## Judgment summary (R1–R14)
+**Don't**
+- No glossy discs, gradient handles or inner-shadowed thumbs. A handle is a flat ink or paper shape.
+- No illustrative clip-art, stock landscapes or decorative glyph sets. Use layout and type.
+- No dense rows of identical capsules or waveform bars to mean audio or progress.
+- No candy-saturated colour over large areas.
+- Nothing childish: pink pills, red hearts, mint check bubbles, confetti.
+- No "fun" glyph where a word or spacing works.
 
-- **R1 Precise instruments:** Zero ornament. Every state (default, hover, pressed, focus, disabled, empty, loading, error) is intentional. Native semantics and ARIA always beat clickable divs.
-- **R2 Top light:** Highlights catch top edges (`--highlight`) on raised parts and lower lips on cut trays; glow/grain/gradients never animate. Under Flat only the primary and secondary buttons catch a shallow top light; under Matte a filled button holds light, an ink or white face lit from above with a hairline ring (`.matter-lit`, `.matter-lit-soft`). Light and dark are both first-class.
-- **R3 Depth ladder:** Four tiers — sunken (`--tray`/`--cut`/`--slot`), flat (hairline), raised (`--block`/`--key`/`--plate`), floating (glass + zero-offset glow). Worlds reinterpret depths authentically; Flat lifts a standalone card on one soft shadow and leaves nested surfaces matte; Matte's paper is white on a grey ground, edged by a 0.5px ring of shadow.
-- **R4 Hand wins:** Instant (100ms `--ease-out`), responsive spring (200ms bounce 0), expressive spring (350ms bounce 0.12; Flat 0.28, at most one per view), exits 0.75× no bounce. Animate transform/opacity (and instant color). Reduced motion stills movement at once.
-- **R5 Words, not dots:** States are explicit words (`Healthy`/`Stalled`/`Ready`/`Failed`), sentence case, never color, dot, or position alone. A dot or a status color may sit beside its word.
-- **R6 One accent as light:** At most one accent fill per view (primary action or main switch). Elsewhere accent is only light (focus ring / links), OKLab ≥ 0.12 from data hues.
-- **R7 Data hues:** Five ordered hues (`blue`, `amber`, `teal`, `violet`, `rose`) with `-text` and `-tint` carry data only, never chrome. An agent is data: in Flat each agent of a crew keeps one hue (sky, violet, bubblegum, amber) on its avatar, bar, files and context, never on an action, and its paper glows in that hue only while it works (amber while it waits on you).
-- **R8 Weight & type rank:** Text 400 (`--weight`), titles/controls 500 (`--weight-title`), 12px labels 600 (`--weight-label`). Tabular figures for numbers; `--font-mono` only for code/terminal/diff lines.
-- **R9 Scale discipline:** 8px grid (4px inside controls), controls 32/44/56, 44px touch targets (`matter-target relative`), radii strict to world scale.
-- **R10 Easy, then felt:** Task succeeds in a 2-second scan with zero explanatory copy; feeling comes purely from the world's own materials and restraint.
-- **R11 One anchor, readable rest:** One figure per part (`text-figure`, 28–32px; whole number in ink, decimal or unit muted) is where a 2-second scan lands. Rows and body stay 13–14px; 12px is for labels and units only. Changes read before → after (`412 → 356 lines`, `Saves $27.75`), never as bare symbols (`+66 −22`, `×2`). Code diffs keep their `+12 −3` counts, the convention every reader of a diff knows.
-- **R12 Dim with ink, not opacity:** Dimmed or superseded text switches to `--fg-muted` (≥ 4.5:1) and replaced values strike through. Never fade text at rest below 70% opacity; deeper fades are for disabled controls and enter/exit.
-- **R13 Mark the answer once:** At most one tinted row per part, the answer, marked `data-answer` (`--surface-3` in Flat and Press, `--select` in Device, inverted ink in Plain), never behind an error. To group a result, one borderless well per part; hairlines only in worlds that already draw them; never nested bordered boxes.
-- **R14 Calm at rest, alive in the hand:** Hand motion is springs, FLIP reorders (transform only), `0fr → 1fr` disclosure morphs (never inside a dragged or held element), blur only on content swaps, and cascades within ~180ms in total. Time motion (a countdown sweep, rolling digits) runs only while data is live and stops when it stops. Plain and reduced motion snap to 0ms. One spark per flagship part, made from its world's material.
+**Before shipping**
+1. Squint. One thing reads first.
+2. Delete each element in turn. Keep it only if information is lost.
+3. Count hues and fills against the budgets.
+4. Mute the colour. The state still reads.
+5. Nothing moves at rest.
+6. Check light, dark, 320px and reduced motion.
 
-## Matte (`matte`) and shadcn projects
+## Worlds
 
-Matte is the default world: ink for the primary, blue only for focus and links, white paper on a pale ground held by a 0.5px ring (1px on a low-resolution screen) rather than borders. `--matte-accent` is the ink until `data-accent="blue"` or `"pink"` swaps it, and only the primary key follows. In a shadcn project its block reads `--background`, `--foreground`, `--card`, `--muted-foreground`, `--border`, `--primary`, `--primary-foreground`, `--ring` and `--radius` first and falls back to its own values, so the host's variables win with no extra mapping, and nothing outside the calm block reads them.
+Matte is the default. Flat is the world the gallery calls Depth (id `flat`). Each world's grammar is in `taste/matter-principles.md`. Flat: one soft shadow on a standalone card (`--flat-panel-lift`), nested groups matte, only primary and secondary buttons lit, dialogs open from 98% over about 350ms with zero bounce and close in 150ms.
+
+## Judgment summary (R1 to R14)
+
+- **R1 Precise instruments:** Every visible element names the state or action it carries. If deleting it loses no information, delete it. Every state (hover, pressed, focus, disabled, empty, loading, error) is intentional. Native semantics beat clickable divs.
+- **R2 Top light:** Highlights catch top edges (`--highlight`) on raised parts and lower lips on cut trays. Light and dark are both first-class.
+- **R3 Depth ladder:** Four tiers: sunken, flat (hairline), raised, floating. Each world draws them in its own material.
+- **R4 Hand wins:** Use the tiers in Restraint. Animate transform and opacity. A drag follows 1:1.
+- **R5 Words, not dots:** States are explicit words (`Healthy`, `Stalled`, `Ready`, `Failed`), sentence case, never colour, dot or position alone. A dot or status colour may sit beside its word.
+- **R6 One accent as light:** At most one accent fill per view (primary action or main switch). Elsewhere accent is only light (focus ring, links), OKLab 0.12 or more from data hues. Page ground, paper and chrome are neutrals.
+- **R7 Data hues:** Five ordered hues (`blue`, `amber`, `teal`, `violet`, `rose`) with `-text` and `-tint` carry data only, never chrome. An agent is data: in a crew each agent keeps one hue (sky, violet, bubblegum, amber) on a small identity mark only, its 6px dot or avatar, never on a bar fill, a card or an action. Rows stay neutral. Amber means waiting on you.
+- **R8 Weight and type rank:** Text 400, titles and controls 500, 12px labels and Flat's one figure 600. Tabular figures. Mono only for code.
+- **R9 Scale discipline:** 8px grid, controls 32/44/56, 44px touch targets (`matter-target relative`), world radii only.
+- **R10 Easy, then felt:** A stranger names the answer in 2 seconds with no text. Feeling comes only from spacing, type size and the world's one material.
+- **R11 One anchor, readable rest:** One figure per part (`text-figure`, 28 to 32px, unit muted). Rows 13 to 14px; 12px for labels and units. Changes read before to after (`412 → 356 lines`, `Saves $27.75`), never bare symbols. Code diffs keep `+12 −3`.
+- **R12 Dim with ink, not opacity:** Dimmed or superseded text uses `--fg-muted` and replaced values strike through. Never fade resting text.
+- **R13 Mark the answer once:** At most one tinted row per part, the answer, marked `data-answer`, never behind an error. To group a result, one borderless well per part.
+- **R14 Calm at rest, alive in the hand:** Hand motion is springs, FLIP reorders (transform only), `0fr → 1fr` disclosure (never inside a dragged or held element), blur only on content swaps, cascades within 180ms total. Default is zero flourishes. Add one only when a state change has no other cue, and make it from the world's material. Plain and reduced motion snap to 0ms.
+
+## Matte and shadcn
+
+Ink primary, blue only for focus and links. In a shadcn project Matte reads `--background`, `--foreground`, `--card`, `--primary`, `--ring` and `--radius` first.
 
 ## Never, unless Nick asks
 
-- Purple/decorative gradients, gradient text, emoji markers, accent rails on cards, repeated uppercase mono eyebrows, arrow suffixes on every link, off-scale sizes/radii/weights, unprompted idle motion (R14's live time motion is not idle), opacity-faded text at rest, or borrowing another world's buzzwords or materials. Interactions are not materials: any world may use a dial, a ruler or a throw, drawn in its own materials.
+- Decorative or purple gradients, gradient text, emoji markers, accent rails on cards, repeated uppercase mono eyebrows, arrow suffixes on every link, off-scale sizes, radii or weights, idle motion, opacity-faded text at rest, or borrowing another world's materials. Any world may use a dial or a throw, drawn in its own materials.

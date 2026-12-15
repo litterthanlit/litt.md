@@ -57,13 +57,10 @@
   }
 
   [data-depth-part="streak"] {
+    padding: 20px;
     [role="listitem"] { min-width: 0; }
-    [role="listitem"] > span { font-size: 12px; }
-    @container (width < 340px) {
-      padding: 16px;
-      [role="list"] { gap: 4px; }
-      [role="listitem"] > span { font-size: 12px; }
-    }
+    [data-segment] [data-part="lettering"] { font-size: 12px; }
+    @container (width < 340px) { padding: 16px; }
   }
 }
 
@@ -145,41 +142,24 @@
       [aria-current] [data-part="bubble"] { box-shadow: var(--flat-button-lift); }
     }
 
-    /* A done week is a soft tint with a check, so a run of them stays quiet and the open week's
-       cobalt plus is the one strong colour. The plus shares the check's optical center. */
+    /* One track: done weeks are ink, a missed one the grey track, and the open week is Depth blue
+       at low opacity until it is logged. The status word keeps the success colour. */
     [data-depth-part="streak"] {
       --completed: var(--success);
-      &[data-active="true"] header > span { color: var(--completed); }
-      button[data-complete=true] {
-        background: color-mix(in oklab, var(--completed) 14%, var(--flat-study-paper));
-        box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--completed) 22%, transparent);
-        &::before {
-          content: "";
-          position: absolute;
-          left: 50%;
-          top: 50%;
-          width: 6px;
-          height: 11px;
-          border: solid color-mix(in oklab, var(--completed) 82%, var(--flat-study-ink));
-          border-width: 0 2px 2px 0;
-          transform: translate(-50%, -60%) rotate(45deg);
-        }
-      }
-      button[aria-pressed=false] {
-        color: var(--flat-study-progress);
-        background: color-mix(in oklab, currentColor 8%, transparent);
-        box-shadow: inset 0 0 0 1.5px currentColor;
-        &::after, &::before {
-          content: "";
-          position: absolute;
-          inset: 50% auto auto 50%;
-          width: 12px;
-          height: 2px;
-          border-radius: 1px;
-          transform: translate(-50%, -50%);
-          background: currentColor;
-        }
-        &::after { transform: translate(-50%, -50%) rotate(90deg); }
+      &[data-active="true"] [data-status] { color: var(--completed); }
+      [data-part="figure"] { font-weight: 600; letter-spacing: -.04em; }
+      [data-bar] { background: var(--flat-study-track); }
+      [role="listitem"]:first-child [data-bar] { border-radius: 4px 0 0 4px; }
+      [role="listitem"]:last-child [data-bar] { border-radius: 0 4px 4px 0; }
+      [data-state="done"] [data-bar] { background: var(--flat-study-ink); }
+      [data-state="open"] [data-bar] { background: var(--flat-study-progress); opacity: .35; }
+      [data-current][data-state="done"] [data-bar] { background: var(--flat-study-progress); opacity: 1; }
+      [data-current] [data-part="lettering"] { color: var(--flat-study-ink); font-weight: 600; }
+      [data-segment]:not([data-current]) [data-part="lettering"] { color: var(--flat-study-muted); }
+      [data-part="pill"] {
+        color: var(--flat-study-paper);
+        background: var(--flat-study-ink);
+        box-shadow: none;
       }
     }
 

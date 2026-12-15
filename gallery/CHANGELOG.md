@@ -4,6 +4,13 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-31 · The surface is the state
+
+- **changed** `audio-player`, `flat-audio-player`: the card is the bar. One 64px line with a flat Play/Pause glyph, the title and quiet subtitle inline, and the time left (−0:28) on the right. While it plays a faint blue fill sweeps across the paper with a 2px blue line along its bottom edge, and dragging or clicking anywhere on the card scrubs it. The capsule waveform and the `peaks` prop are gone.
+- **changed** `streak`, `flat-streak`: one track. The label and status word sit on a muted top line over the figure, then seven equal segments (ink when done, pale Depth blue for the open week, full blue once logged) with labels under them, and the action is a plain ink button in a footer beside a muted status line. The mint check bubbles are gone.
+- **changed** `matter`, `flat-matter`: Depth's audio player and streak CSS follow the two entries above, and the dead Compare block is gone from the media styles.
+- **changed** `matter`, `flat-matter`, `press-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`: the Matter UI skill is rewritten around restraint. It opens with the ask-before-adding question and the audio player and streak as the worked pair, adds numeric budgets (one accent, 8% colour, 8 repeated marks), motion rules that match the tokens, and a do and don't list; the agent hues are small identity marks only, and Quiet is gone from the world list. No token or component changed.
+
 ## 2026-12-30 · Compare set aside, Matte contrast and Depth polish
 
 - **removed** `compare`, `flat-compare`: Compare is out of the gallery for now, so it is not in the registry. Its source stays in the repo as `components/compare.tsx`; restore its page to bring it back.

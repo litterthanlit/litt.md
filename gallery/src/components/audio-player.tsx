@@ -1,14 +1,16 @@
 /**
  * AudioPlayer, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): play and scrub a short track, studio take
- * or voice note on one white paper.
+ * or voice note. The card is the bar.
  *
- * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
- * - Top row: an ink Play/Pause circle (44px target), the track title and quiet subtitle, and tabular elapsed/total time.
- * - Bottom row: a scrubbable bar waveform (role="slider", 44px tall hit target) — played bars in the ink, upcoming bars
- *   in the grey bubble, dragging scrubs 1:1 with pointer capture and Space/arrows control playback and seek.
+ * - One line, 64px tall: a flat Play/Pause glyph (44px target), the track title with its quiet subtitle inline, and the
+ *   remaining time (tabular, "−0:28") on the right.
+ * - The surface is the state: as it plays a faint blue fill sweeps across the card from the left and a 2px blue line runs
+ *   along its bottom edge to the same width. Nothing else is added to show progress.
+ * - Dragging or clicking anywhere on the card scrubs 1:1 with pointer capture. The card is one native-semantics slider
+ *   (role="slider", name and value text); Space/Enter play and pause, arrows seek, Home/End jump.
  * - Plays a real `src` audio file when given, or runs a built-in clock (with an optional soft Web Audio ambient motif
  *   when `synth` is true and a human presses Play — never on load or during self-run).
- * - Reduced motion removes icon/bar transitions while keeping full playback and scrubbing.
+ * - Progress follows the clock with no easing, so reduced motion changes nothing about it. Forced colors keeps a border.
  */
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -24,8 +26,6 @@ export type AudioPlayerProps = {
   src?: string;
   /** Track length in seconds when no `src` is given (or before metadata loads). Default 42. */
   length?: number;
-  /** Normalized bar heights (0 to 1) drawn along the scrubber. Default 36 balanced bars. */
-  peaks?: number[];
   /** Controlled playing state. Pair with `onPlayingChange`. */
   playing?: boolean;
   /** Starting playing state when uncontrolled. Default false. */
@@ -43,13 +43,6 @@ export type AudioPlayerProps = {
   className?: string;
 };
 
-/** Default 36-bar organic envelope: quiet intro, warm middle swell, gentle tail. */
-export const DEFAULT_PEAKS: number[] = [
-  0.24, 0.34, 0.46, 0.38, 0.58, 0.72, 0.64, 0.82, 0.54, 0.44, 0.68, 0.88,
-  0.96, 0.78, 0.62, 0.74, 0.92, 0.84, 0.56, 0.48, 0.7, 0.86, 0.94, 0.76,
-  0.66, 0.8, 0.6, 0.5, 0.64, 0.52, 0.42, 0.54, 0.38, 0.3, 0.24, 0.18,
-];
-
 function fmtTime(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
   const m = Math.floor(s / 60);
@@ -60,13 +53,12 @@ function fmtTime(seconds: number): string {
 /* Soft pentatonic motif (C major 9 / F major 7) played gently at -18 dBFS when `synth` is enabled by hand. */
 const MOTIF_HZ = [261.63, 329.63, 392.0, 493.88, 440.0, 349.23, 392.0, 293.66];
 
-/** Flat's mini audio player: one white paper, an ink Play/Pause circle, tabular time, and a scrubbable waveform. */
+/** Flat's mini audio player: one line where the card is the bar, a flat Play/Pause glyph, the title, and the time left. */
 export function AudioPlayer({
   title,
   subtitle,
   src,
   length = 42,
-  peaks = DEFAULT_PEAKS,
   playing: controlledPlaying,
   defaultPlaying = false,
   onPlayingChange,
@@ -88,7 +80,6 @@ export function AudioPlayer({
   const total = Math.max(1, mediaLength ?? length);
   const time = Math.max(0, Math.min(total, controlledTime !== undefined ? controlledTime : ownTime));
 
-  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [live, setLive] = useState("");
   const dragging = useRef(false);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -253,11 +244,6 @@ export function AudioPlayer({
   };
 
   const onTrackMove = (e: PointerEvent<HTMLDivElement>) => {
-    const rect = trackRef.current?.getBoundingClientRect();
-    if (rect && rect.width > 0) {
-      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      setHoverIdx(Math.min(peaks.length - 1, Math.floor(frac * peaks.length)));
-    }
     if (!dragging.current) return;
     setTime(timeFromClientX(e.clientX));
   };
@@ -289,65 +275,21 @@ export function AudioPlayer({
   };
 
   const progress = total > 0 ? time / total : 0;
-  const activeIdx = Math.min(peaks.length - 1, Math.floor(progress * peaks.length));
+  const pct = `${(progress * 100).toFixed(3)}%`;
 
   return (
     <div data-depth-part="audio-player" className={"@container w-full max-w-md min-w-0 " + className}>
       <section
         aria-labelledby={titleId}
         data-part="paper"
-        className="matter-paper grid gap-3.5 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @sm:p-5"
+        data-playing={isPlaying || undefined}
+        className="matter-paper relative flex h-16 items-center gap-3 overflow-hidden rounded-surface bg-surface-1 py-0 pr-5 pl-3 text-fg forced-colors:border has-[[role=slider]:focus-visible]:outline-2 has-[[role=slider]:focus-visible]:outline-offset-2 has-[[role=slider]:focus-visible]:outline-focus"
       >
-        <div className="flex items-center gap-3.5">
-          <button
-            type="button"
-            data-part="pill"
-            aria-label={isPlaying ? `Pause ${title}` : `Play ${title}`}
-            aria-pressed={isPlaying}
-            onClick={() => setPlaying(!isPlaying)}
-            className="matter-target relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill bg-fg text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-matter hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              {isPlaying ? (
-                <motion.span
-                  key="pause"
-                  initial={reduced ? false : { opacity: 0, scale: 0.78 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={reduced ? undefined : { opacity: 0, scale: 0.78 }}
-                  transition={swap}
-                  className="grid place-items-center"
-                >
-                  <PauseIcon size={16} />
-                </motion.span>
-              ) : (
-                <motion.span
-                  key="play"
-                  initial={reduced ? false : { opacity: 0, scale: 0.78 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={reduced ? undefined : { opacity: 0, scale: 0.78 }}
-                  transition={swap}
-                  className="grid translate-x-[1px] place-items-center"
-                >
-                  <PlayIcon size={16} />
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </button>
+        {/* The card's own state: a faint fill and a 2px line, both as wide as the elapsed time. */}
+        <span aria-hidden="true" data-fill style={{ width: pct }} className="pointer-events-none absolute inset-y-0 left-0" />
+        <span aria-hidden="true" data-line style={{ width: pct }} className="pointer-events-none absolute bottom-0 left-0 h-0.5 bg-fg" />
 
-          <div className="min-w-0 flex-1">
-            <p id={titleId} className="line-clamp-2 break-words text-body font-label text-fg">
-              {title}
-            </p>
-            {subtitle && <p className="truncate text-small text-fg-muted">{subtitle}</p>}
-          </div>
-
-          <p className="shrink-0 text-right text-small tabular-nums">
-            <span className="font-label text-fg">{fmtTime(time)}</span>
-            <span className="text-fg-muted"> / {fmtTime(total)}</span>
-          </p>
-        </div>
-
-        {/* Scrubbable bar waveform */}
+        {/* The whole card is the scrubber; the play button sits above it. */}
         <div
           ref={trackRef}
           role="slider"
@@ -361,33 +303,57 @@ export function AudioPlayer({
           onPointerMove={onTrackMove}
           onPointerUp={endTrack}
           onPointerCancel={endTrack}
-          onPointerLeave={() => setHoverIdx(null)}
           onKeyDown={onTrackKey}
-          className="flex h-11 w-full touch-pan-y cursor-pointer items-center gap-[3px] rounded-control py-1 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [-webkit-tap-highlight-color:transparent]"
+          className="absolute inset-0 z-[2] cursor-ew-resize touch-pan-y outline-none select-none [-webkit-tap-highlight-color:transparent]"
+        />
+
+        <button
+          type="button"
+          data-part="pill"
+          aria-label={isPlaying ? `Pause ${title}` : `Play ${title}`}
+          aria-pressed={isPlaying}
+          onClick={() => setPlaying(!isPlaying)}
+          className="matter-target relative z-[3] grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill text-fg transition-[opacity,transform] duration-(--dur-instant) ease-matter hover:opacity-70 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
         >
-          {peaks.map((p, i) => {
-            const barPos = (i + 0.5) / peaks.length;
-            const played = barPos <= progress;
-            const previewed = hoverIdx !== null && !played && i <= hoverIdx;
-            const isHead = isPlaying && i === activeIdx;
-            const hPct = Math.round(18 + Math.max(0, Math.min(1, p)) * 82);
-            return (
-              <span
-                key={i}
-                aria-hidden="true"
-                data-played={played || undefined}
-                data-playhead={i === activeIdx || undefined}
-                data-previewed={previewed || undefined}
-                style={{ height: `${hPct}%` }}
-                className={
-                  "min-w-0 flex-1 rounded-pill transition-[background-color,transform] duration-(--dur-instant) ease-matter " +
-                  (played ? "bg-fg" : previewed ? "bg-(--block-hover)" : "bg-block") +
-                  (isHead ? " motion-safe:scale-y-110" : "")
-                }
-              />
-            );
-          })}
+          <AnimatePresence mode="wait" initial={false}>
+            {isPlaying ? (
+              <motion.span
+                key="pause"
+                initial={reduced ? false : { opacity: 0, scale: 0.78 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={reduced ? undefined : { opacity: 0, scale: 0.78 }}
+                transition={swap}
+                className="grid place-items-center"
+              >
+                <PauseIcon size={18} />
+              </motion.span>
+            ) : (
+              <motion.span
+                key="play"
+                initial={reduced ? false : { opacity: 0, scale: 0.78 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={reduced ? undefined : { opacity: 0, scale: 0.78 }}
+                transition={swap}
+                className="grid translate-x-[1px] place-items-center"
+              >
+                <PlayIcon size={18} />
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </button>
+
+        <div className="pointer-events-none relative z-[1] flex min-w-0 flex-1 items-baseline gap-2 overflow-hidden whitespace-nowrap">
+          <p id={titleId} className="max-w-full shrink-0 truncate text-body font-label text-fg">
+            {title}
+          </p>
+          {subtitle && <p className="min-w-0 truncate text-small text-fg-muted">{subtitle}</p>}
         </div>
+
+        <p className="pointer-events-none relative z-[1] shrink-0 text-small tabular-nums text-fg-muted">
+          <span aria-hidden="true">−</span>
+          <span className="sr-only">minus </span>
+          {fmtTime(Math.ceil(total - time))}
+        </p>
 
         <p role="status" aria-live="polite" className="sr-only">
           {live}

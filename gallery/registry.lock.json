@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.30",
+  "latest": "2026.12.31",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -87,8 +87,8 @@
       "hash": "03f80ffb8fe28a43"
     },
     "audio-player": {
-      "version": "2026.12.18.2",
-      "hash": "01c04efee1a63dc8"
+      "version": "2026.12.31",
+      "hash": "4d81c8bb32286941"
     },
     "autonomy-gate": {
       "version": "2026.12.18.2",
@@ -551,7 +551,7 @@
       "hash": "d4b76e9e85674f5a"
     },
     "device-matter": {
-      "version": "2026.12.30",
+      "version": "2026.12.31",
       "hash": "e72e8d7e760e3316"
     },
     "device-media": {
@@ -871,8 +871,8 @@
       "hash": "03f80ffb8fe28a43"
     },
     "flat-audio-player": {
-      "version": "2026.12.18.2",
-      "hash": "01c04efee1a63dc8"
+      "version": "2026.12.31",
+      "hash": "4d81c8bb32286941"
     },
     "flat-avatar": {
       "version": "2026.12.28",
@@ -1135,8 +1135,8 @@
       "hash": "04ec08bc78731f3b"
     },
     "flat-matter": {
-      "version": "2026.12.30",
-      "hash": "6c15864f9c54535b"
+      "version": "2026.12.31",
+      "hash": "e17e1217beda6d64"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1307,8 +1307,8 @@
       "hash": "bbf5f09db38214a9"
     },
     "flat-streak": {
-      "version": "2026.12.18.2",
-      "hash": "df070d483524c351"
+      "version": "2026.12.31",
+      "hash": "2ceca01f4fb125f4"
     },
     "flat-subscribe-pill": {
       "version": "2026.12.18.2",
@@ -1639,7 +1639,7 @@
       "hash": "d4b76e9e85674f5a"
     },
     "heat-matter": {
-      "version": "2026.12.30",
+      "version": "2026.12.31",
       "hash": "632f5dfe5f0cf323"
     },
     "heat-media": {
@@ -2295,8 +2295,8 @@
       "hash": "dd463d557a42e166"
     },
     "matter": {
-      "version": "2026.12.30",
-      "hash": "ab3d2eec402227ff"
+      "version": "2026.12.31",
+      "hash": "cad7a1dde8c11488"
     },
     "media": {
       "version": "2026.12.29",
@@ -2531,7 +2531,7 @@
       "hash": "d4b76e9e85674f5a"
     },
     "plain-matter": {
-      "version": "2026.12.30",
+      "version": "2026.12.31",
       "hash": "1349576553474c3b"
     },
     "plain-media": {
@@ -2947,7 +2947,7 @@
       "hash": "d4b76e9e85674f5a"
     },
     "press-matter": {
-      "version": "2026.12.30",
+      "version": "2026.12.31",
       "hash": "c7f997da4ce418c6"
     },
     "press-media": {
@@ -3379,7 +3379,7 @@
       "hash": "d4b76e9e85674f5a"
     },
     "rack-matter": {
-      "version": "2026.12.30",
+      "version": "2026.12.31",
       "hash": "510b8691e0943e5b"
     },
     "rack-media": {
@@ -3695,8 +3695,8 @@
       "hash": "bbf5f09db38214a9"
     },
     "streak": {
-      "version": "2026.12.18.2",
-      "hash": "df070d483524c351"
+      "version": "2026.12.31",
+      "hash": "2ceca01f4fb125f4"
     },
     "subscribe-pill": {
       "version": "2026.12.18.2",
