@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2026-12-30 · Compare set aside
+
+- **removed** `compare`, `flat-compare`: Compare is out of the gallery for now, so it is not in the registry. Its source stays in the repo as `components/compare.tsx`; restore its page to bring it back.
+
 ## 2026-12-29 · Matte, and Quiet retired
 
 - **breaking** `matter`: Quiet Flat is now Matte. Its id is `matte`, so set `data-material="matte"` on <html> where you had `calm`, and rename any `--calm-*` you set to `--matte-*`. The `matte-*` items replace the `calm-*` ones, and `.matter-lit-quiet` is `.matter-lit-soft`.

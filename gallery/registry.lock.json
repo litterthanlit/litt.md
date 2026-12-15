@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.29",
+  "latest": "2026.12.30",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -201,10 +201,6 @@
     "command-menu": {
       "version": "2026.12.29",
       "hash": "65d46486869f7589"
-    },
-    "compare": {
-      "version": "2026.12.18.2",
-      "hash": "b52ef7511aba33bd"
     },
     "composer": {
       "version": "2026.12.18.2",
@@ -857,10 +853,6 @@
     "flat-command-menu": {
       "version": "2026.12.29",
       "hash": "04af4d940d3a07ec"
-    },
-    "flat-compare": {
-      "version": "2026.12.18.2",
-      "hash": "b52ef7511aba33bd"
     },
     "flat-context-budget": {
       "version": "2026.12.18.2",

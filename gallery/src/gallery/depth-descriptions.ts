@@ -17,7 +17,6 @@ export const depthDescriptions: Record<string, string> = {
   "checkpoint-rewind": "Preview and undo changes since an earlier checkpoint.",
   "code-input": "Type or paste a one-time verification code.",
   "command-menu": "Search for pages and run commands from the keyboard.",
-  compare: "Drag the divider to compare before and after images.",
   "context-budget": "Choose which sources fit in the assistant’s context window.",
   "copy-button": "Copy a command or snippet to the clipboard.",
   dialog: "Ask for confirmation or collect details in a short form.",
