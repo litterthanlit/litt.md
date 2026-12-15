@@ -54,3 +54,35 @@
   &:is([width="12"], [width="14"]) { stroke-width: 1.65; }
   &:is([width="20"], [width="24"], [width="32"]) { stroke-width: 1.375; }
 }
+
+/* Standalone paper surfaces (Table, FileDrop, Callout) get one soft Depth
+   shadow on the neutral ground while nested groups remain matte. */
+[data-material="flat"] {
+  @media (forced-colors: none) {
+    .matter-paper:not([data-depth-part]):not(:is(.matter-raised, .matter-glass, .matter-paper, .matter-ink, .flat-sheet, .flat-screen) *) {
+      background-color: var(--flat-study-paper);
+      box-shadow: var(--flat-panel-lift);
+    }
+
+    :is([role="note"], [role="status"], [role="alert"]) > .matter-raised {
+      border-radius: var(--radius-surface);
+      background-color: var(--flat-study-paper);
+      box-shadow: var(--flat-panel-lift);
+    }
+
+    :is(.matter-raised, .matter-glass, .matter-paper) :is([role="note"], [role="status"], [role="alert"]) > .matter-raised {
+      background-color: var(--flat-study-well);
+      box-shadow: none;
+    }
+
+    [data-orientation="vertical"]:not([data-state]) > [data-state="open"]:not(:is(.matter-raised, .matter-glass, .matter-paper) *) {
+      background-color: var(--flat-study-paper);
+      box-shadow: var(--flat-panel-lift);
+    }
+  }
+
+  [data-orientation="vertical"] button[aria-expanded]:focus-visible {
+    outline-color: var(--flat-study-progress);
+  }
+}
+

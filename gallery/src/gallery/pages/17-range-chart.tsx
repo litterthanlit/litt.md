@@ -9,7 +9,6 @@ export const meta: PageMeta = {
   lede: "A stretch of days, brushed by hand and read as one figure.",
   order: 10.03,
   group: "Charts",
-  worlds: ["press", "device", "plain", "rack", "heat"],
   verbs: ["drag", "press"],
   summary:
     "One quantity over time as a barcode of thin bars, its segments and their shares in a strip above, and a range you brush by hand: drag across the bars, drag either end, or drag the whole span. The edges follow the pointer one to one and settle on a bar or a segment start on the responsive tier; the segment the range matches stands out, and the total of what is brushed rolls as you go, its last group in the quiet ink. In fun mode a flicked span coasts, and the bars it sweeps rise.",
@@ -370,7 +369,13 @@ export default function RangeChartPage() {
         align="start"
         code="VisitorsDemo"
         byWorld={{
-          flat: { demo: <ReadersDemo />, title: "Readers of your site", code: "ReadersDemo" },
+          flat: {
+            demo: <ReadersDemo />,
+            title: "Readers of your site",
+            code: "ReadersDemo",
+            caption:
+              "Drag across the bars and a new range is brushed from where you pressed. Take an edge within a few pixels and it follows your hand exactly, held where you took it; take the fill and the whole span moves. Each bar lights as an edge passes it and the figure rolls, its last group in the quiet ink. Let go and the edges settle on the nearest bar, or on a segment start they are let go near, on the responsive spring, and the segment the range matches highlights in the strip. Press a segment to brush it, or Whole range to let go of all of it.",
+          },
           device: {
             demo: <TakesDemo />,
             title: "Takes recorded",

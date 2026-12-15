@@ -137,6 +137,10 @@ const KNOWN = [
     k(`${w}/breadcrumb`, ["glass"], NAME),
     k(`${w}/components`, ["glass"], NAME + "; the gallery view lists it by name" + (w === "rack" ? ", and the clip launcher's preset Glass Pad is a name in Rack's demo (rack-fixes.md, step 8)" : "")),
   ]),
+  ...["flat", "matte"].flatMap((w) => [
+    k(`${w}/header`, ["glass"], NAME),
+    k(`${w}/components`, ["glass"], NAME + "; the gallery view lists it by name"),
+  ]),
   ...["device", "rack", "heat"].map((w) => k(`${w}/tune`, ["pill"], TUNE)),
   /* Plain's words are Nick's (matter-principles.md, Plain: nothing changes without asking): each page below waits on its
      row in the draft, plans/audits/plain-words.md, and names only the words that row replaces, so a new word on a Plain

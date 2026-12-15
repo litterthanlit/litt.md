@@ -8,7 +8,7 @@
 
 [data-material="flat"] [data-depth-part="input"]:is(input, textarea),
 [data-material="flat"] [data-depth-part="select"]:not([data-depth-list]) {
-  border-radius: 12px;
+  border-radius: min(var(--radius-control), 12px);
   padding-inline: 14px;
   letter-spacing: -.012em;
 }
@@ -293,7 +293,42 @@
 
   [data-material="flat"] [data-depth-part="select"] [data-ring],
   [data-material="flat"] [data-depth-part="menu"] [data-ring],
-  [data-material="flat"] [data-depth-part="command-menu"] [data-ring] {
+  [data-material="flat"] [data-depth-part="command-menu"] [data-ring],
+  [data-material="flat"] [data-popover-surface] [data-ring] {
     background: color-mix(in oklab, var(--flat-study-progress) 10%, transparent);
   }
+
+  /* Newly unified Depth overlays (Popover, HoverCard, Combobox, DatePicker, ContextMenu). */
+  [data-material="flat"] [data-popover-surface],
+  [data-material="flat"] [data-radix-menu-content] {
+    --glass-bg: var(--flat-study-paper);
+    --glass-border: var(--flat-edge);
+    --glass-shadow: var(--shadow-float);
+    background-color: var(--flat-study-paper);
+    color: var(--flat-study-ink);
+    box-shadow: var(--shadow-float);
+    border-radius: 16px;
+  }
+
+  [data-material="flat"] [data-popover-surface] [role="option"],
+  [data-material="flat"] [data-popover-surface] [data-glide-row] {
+    border-radius: 12px;
+    letter-spacing: -.012em;
+  }
+
+  [data-material="flat"] [data-popover-surface] [data-day]:focus-visible {
+    outline: 2px solid var(--flat-study-progress);
+    outline-offset: -2px;
+  }
+
+  /* Slider, NumberField, TokenInput and Combobox inputs keep clean matte surfaces and Depth focus rings. */
+  [data-material="flat"] [data-body="flat"]:has(> [role="slider"]),
+  [data-material="flat"] [data-body="flat"][data-no-drag] {
+    --focus: var(--flat-study-progress);
+  }
+
+  [data-material="flat"] [data-body="flat"]:has(input):not([data-disabled]):focus-within {
+    --focus: var(--flat-study-progress);
+  }
 }
+

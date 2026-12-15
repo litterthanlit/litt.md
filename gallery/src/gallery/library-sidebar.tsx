@@ -13,6 +13,7 @@ import { DialogSheet } from "@/components/dialog";
 import { ChevronDownIcon, SearchIcon, SidebarIcon, StarIcon, XIcon } from "@/components/icons";
 import {
   catalogSectionGroups,
+  DEPTH_STUDIES,
   itemMeta,
   SECTION_LABELS,
   SECTION_ORDER,
@@ -20,7 +21,7 @@ import {
 } from "./catalog";
 import type { Material } from "./look";
 import { NavPreview } from "./nav-preview";
-import { inWorld, pages, prefetchPage, type PageEntry } from "./registry";
+import { inWorld, pages, prefetchPage } from "./registry";
 import { routeHref } from "./route";
 import "./library-sidebar.css";
 
@@ -100,12 +101,9 @@ export function useSavedItems(): {
   return { saved, toggle, isSaved };
 }
 
-const SECTION_ROUTES: Record<CatalogSection, string> = {
-  components: "flat/components",
-  blocks: "blocks",
-  screens: "screens",
-  instruments: "instruments",
-};
+function sectionRoute(section: CatalogSection, material: Material): string {
+  return section === "components" ? `${material}/components` : section;
+}
 
 const normalize = (value: string) => value.toLowerCase().replace(/[-_]/g, " ");
 
@@ -153,11 +151,6 @@ const FLAT_SHEET =
   "in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
   "in-[[data-material=flat],[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=matte]]:[--glass-blur:0px]";
 
-function targetHref(page: PageEntry, material: Material): string {
-  const targetWorld = inWorld(page, material) ? material : (page.worlds?.[0] ?? "flat");
-  return routeHref(`${targetWorld}/${page.id}`);
-}
-
 function SidebarContent({
   currentId,
   material,
@@ -188,14 +181,28 @@ function SidebarContent({
   const terms = useMemo(() => normalize(query).trim().split(/\s+/).filter(Boolean), [query]);
 
   const matchingPages = useMemo(() => {
-    if (!terms.length) return pages;
     return pages.filter((page) => {
       if (!page.group || page.group === "Worlds" || page.world || page.wall) return false;
+      if (!inWorld(page, material)) return false;
+      if (!terms.length) return true;
       const meta = itemMeta(page);
       const haystack = normalize([page.title, page.id, meta.category, SECTION_LABELS[meta.section]].join(" "));
       return terms.every((t) => haystack.includes(t));
     });
-  }, [terms]);
+  }, [material, terms]);
+
+  const matchingStudies = useMemo(() => {
+    if (material !== "flat") return [];
+    return DEPTH_STUDIES.filter((study) => {
+      const studyKey = `depth-${study.id}`;
+      if (savedOnly && !saved.has(studyKey)) return false;
+      if (!terms.length) return true;
+      const haystack = normalize(
+        [study.title, study.id, studyKey, study.category, "Interactive Studies", "Instruments", "Depth"].join(" "),
+      );
+      return terms.every((t) => haystack.includes(t));
+    });
+  }, [material, terms, savedOnly, saved]);
 
   const sections = useMemo(() => {
     return SECTION_ORDER.map((section) => {
@@ -203,12 +210,11 @@ function SidebarContent({
         savedIds: saved,
         savedOnly,
       });
-      const total = groups.reduce((acc, g) => acc + g.items.length, 0);
+      const studiesCount = section === "instruments" ? matchingStudies.length : 0;
+      const total = groups.reduce((acc, g) => acc + g.items.length, 0) + studiesCount;
       return { section, label: SECTION_LABELS[section], groups, total };
     });
-  }, [matchingPages, saved, savedOnly]);
-  /* The count a world's own gallery gives: only the parts it has. Links to other worlds' parts stay in the list. */
-  const ownCount = (items: PageEntry[]) => items.filter((page) => inWorld(page, material)).length;
+  }, [matchingPages, matchingStudies.length, saved, savedOnly]);
 
   const isFiltered = Boolean(terms.length || savedOnly);
   const totalShown = sections.reduce((acc, s) => acc + s.total, 0);
@@ -309,7 +315,7 @@ function SidebarContent({
       ) : (
         <div className="grid gap-1">
           {sections.map(({ section, label, groups, total }) => {
-            if (isFiltered && total === 0) return null;
+            if (total === 0) return null;
             const expanded = isFiltered || !collapsed[section];
             const panelId = `lib-section-${touch ? "m-" : ""}${section}`;
             return (
@@ -336,17 +342,58 @@ function SidebarContent({
                     />
                   </button>
                   <a
-                    href={routeHref(SECTION_ROUTES[section])}
+                    href={routeHref(sectionRoute(section, material))}
                     onClick={onPick}
                     className={SECTION_LINK}
                   >
                     <span className="truncate">{label}</span>
-                    <span className="shrink-0 text-caption font-normal text-fg-muted tabular-nums">{ownCount(groups.flatMap((g) => g.items))}</span>
+                    <span className="shrink-0 text-caption font-normal text-fg-muted tabular-nums">{total}</span>
                   </a>
                 </div>
 
                 {expanded && (
                   <div id={panelId} className="grid gap-3 pt-2">
+                    {section === "instruments" && matchingStudies.length > 0 && (
+                      <div
+                        role="group"
+                        aria-labelledby={`lib-cat-${touch ? "m-" : ""}instruments-interactive-studies`}
+                        className="grid gap-0.5"
+                      >
+                        <p className="flex items-baseline justify-between px-2.5 pb-1 text-caption">
+                          <span
+                            id={`lib-cat-${touch ? "m-" : ""}instruments-interactive-studies`}
+                            className="font-normal text-fg-muted"
+                          >
+                            Interactive Studies
+                          </span>
+                          <span aria-hidden="true" className="font-normal text-fg-subtle tabular-nums">
+                            {matchingStudies.length}
+                          </span>
+                        </p>
+                        <ul className="grid gap-0.5">
+                          {matchingStudies.map((study) => {
+                            const studyKey = `depth-${study.id}`;
+                            const active = currentId === studyKey;
+                            return (
+                              <li key={studyKey}>
+                                <a
+                                  href={routeHref(`flat/study/${study.id}`)}
+                                  aria-current={active ? "page" : undefined}
+                                  onClick={onPick}
+                                  className={
+                                    LINK_BASE +
+                                    (touch ? "min-h-11 " : "h-8 ") +
+                                    (active ? LINK_ACTIVE : LINK_IDLE)
+                                  }
+                                >
+                                  <span className="min-w-0 truncate">{study.title}</span>
+                                </a>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    )}
                     {groups.map((group) => {
                       const headingId = `lib-cat-${touch ? "m-" : ""}${section}-${group.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
                       return (
@@ -356,7 +403,7 @@ function SidebarContent({
                               {group.category}
                             </span>
                             <span aria-hidden="true" className="font-normal text-fg-subtle tabular-nums">
-                              {ownCount(group.items)}
+                              {group.items.length}
                             </span>
                           </p>
                           <ul className="grid gap-0.5">
@@ -365,7 +412,7 @@ function SidebarContent({
                               return (
                                 <li key={page.id}>
                                   <a
-                                    href={targetHref(page, material)}
+                                    href={routeHref(`${material}/${page.id}`)}
                                     aria-current={active ? "page" : undefined}
                                     data-preview={touch ? undefined : page.id}
                                     onPointerEnter={() => prefetchPage(page)}

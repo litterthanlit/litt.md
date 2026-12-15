@@ -20,6 +20,33 @@ export type CatalogGroup = {
   items: PageEntry[];
 };
 
+export type DepthStudyMeta = {
+  id: string;
+  title: string;
+  lede: string;
+  category: "Agents" | "Tools";
+};
+
+/** The ten standalone interactive Depth studies, matching flat/collection.ts and public/r/depth/<id>.json. */
+export const DEPTH_STUDIES: readonly DepthStudyMeta[] = [
+  { id: "permission", title: "Permission request", lede: "Inspect the scope before approving a single run.", category: "Agents" },
+  { id: "parallel", title: "Parallel agents", lede: "Pause the investigation or let the three agents finish.", category: "Agents" },
+  { id: "context", title: "Context meter", lede: "Compact the conversation to free up space.", category: "Agents" },
+  { id: "thinking", title: "Thinking indicator", lede: "Start the analysis to follow three stages.", category: "Agents" },
+  { id: "handoff", title: "Agent handoff", lede: "Send the investigation files to the next agent.", category: "Agents" },
+  { id: "rewind", title: "Checkpoint rewind", lede: "Scrub between seven checkpoints and restore a previous state.", category: "Agents" },
+  { id: "composer", title: "Agent composer", lede: "Choose a model and permissions to preview a simulated request.", category: "Agents" },
+  { id: "review", title: "Change review", lede: "Review the proposed edit, apply it or undo it.", category: "Agents" },
+  { id: "image-export", title: "Image export", lede: "Choose a landscape and format and download the illustration.", category: "Tools" },
+  { id: "sequence", title: "Step sequencer", lede: "Set a pitch for each beat and play the loop.", category: "Tools" },
+];
+
+export const DEPTH_STUDY_IDS: ReadonlySet<string> = new Set(DEPTH_STUDIES.map((s) => s.id));
+
+export function depthStudyOf(id: string): DepthStudyMeta | undefined {
+  return DEPTH_STUDIES.find((s) => s.id === id);
+}
+
 export const SECTION_ORDER: readonly CatalogSection[] = ["components", "blocks", "screens", "instruments"];
 
 export const SECTION_LABELS: Record<CatalogSection, string> = {

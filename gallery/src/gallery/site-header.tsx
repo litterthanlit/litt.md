@@ -22,7 +22,7 @@ import { ThemeToggle, WorldSwitcher, type WorldHere } from "./world-switcher";
 type NavKey = "components" | "blocks" | "screens" | "showcase" | "docs";
 
 const PRIMARY_NAV: readonly { key: NavKey; label: string; route: string }[] = [
-  { key: "components", label: "Components", route: "flat/components" },
+  { key: "components", label: "Components", route: "matte/components" },
   { key: "blocks", label: "Blocks", route: "blocks" },
   { key: "screens", label: "Screens", route: "screens" },
   { key: "showcase", label: "Showcase", route: "showcase" },
@@ -67,9 +67,6 @@ const SHEET_FOOT_LINK =
 const FLAT_SHEET =
   "in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
   "in-[[data-material=flat],[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=matte]]:[--glass-blur:0px]";
-
-/** Inside a world, Components stays in that world: a world's pages never link to another world's. */
-const navRoute = (route: string, material?: Material) => (material && route === "flat/components" ? `${material}/components` : route);
 
 function resolveActiveKey(activeRoute?: string, here?: WorldHere): NavKey | null {
   const clean = (activeRoute ?? "").replace(/^#/, "").replace(/^\/+/, "").replace(/\/+$/, "");
@@ -116,6 +113,8 @@ export function SiteHeader({
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const activeKey = resolveActiveKey(activeRoute, here);
   const sheetContext = ownLabel ?? pageTitle;
+  const navRoute = (item: (typeof PRIMARY_NAV)[number]) =>
+    item.key === "components" ? `${material ?? "matte"}/components` : item.route;
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -129,7 +128,7 @@ export function SiteHeader({
             return (
               <a
                 key={item.key}
-                href={routeHref(navRoute(item.route, material))}
+                href={routeHref(navRoute(item))}
                 aria-current={active ? "page" : undefined}
                 className={NAV_LINK_BASE + (active ? NAV_LINK_ACTIVE : NAV_LINK_IDLE)}
               >
@@ -182,7 +181,7 @@ export function SiteHeader({
                   return (
                     <a
                       key={item.key}
-                      href={routeHref(navRoute(item.route, material))}
+                      href={routeHref(navRoute(item))}
                       aria-current={active ? "page" : undefined}
                       onClick={closeMenu}
                       className={MOBILE_LINK_BASE + (active ? MOBILE_LINK_ACTIVE : MOBILE_LINK_IDLE)}

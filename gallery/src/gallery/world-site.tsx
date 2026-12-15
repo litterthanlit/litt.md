@@ -9,11 +9,12 @@
  * - /<world>/about: the world's system page (world.tsx): its scenes, foundations, Only here and Install.
  * - /device/sound: Device's four voices, to hear and tune by ear (sound-page.tsx, plans/021), a page of the gallery's own.
  */
-import { Suspense, useEffect, useRef, type ReactNode, type RefObject } from "react";
+import { lazy, Suspense, useEffect, useRef, type ReactNode, type RefObject } from "react";
+import { depthStudyOf } from "./catalog";
 import { materialOf, type Material } from "./look";
 import { WorldWallHome } from "./studies-wall";
 import { inWorld, pages } from "./registry";
-import { hasNavigated, isPlayerRoute, routeHref, takeOfRoute, useRoute, worldTitle } from "./route";
+import { hasNavigated, isPlayerRoute, routeHref, studyOfRoute, takeOfRoute, useRoute, worldTitle } from "./route";
 import { WorldContext } from "./kit";
 import { ShowcaseView } from "./showcase";
 import { World } from "./world";
@@ -27,6 +28,8 @@ import { useMuted, useMuteKey } from "./mute";
 import { SiteHeader } from "./site-header";
 import { SoundPage } from "./sound-page";
 import type { WorldHere } from "./world-switcher";
+
+const DepthStudyPage = lazy(() => import("./flat/study-page").then((m) => ({ default: m.DepthStudyPage })));
 
 /** A world's pages of the gallery's own beside about and components: Device's voices (plans/021). No page id may be one. */
 const OWN_PAGES: Partial<Record<Material, string[]>> = { device: ["sound"] };
@@ -59,12 +62,14 @@ export function WorldSite({ material }: { material: Material }) {
   const takePage = takeId
     ? pages.find((p) => p.id === takeId && p.group && p.group !== "Worlds" && !p.world && inWorld(p, material))
     : undefined;
+  const studyId = material === "flat" ? studyOfRoute(route) : null;
+  const studyEntry = studyId ? depthStudyOf(studyId) : undefined;
   const own = !!sub && !!OWN_PAGES[material]?.includes(sub);
   /* Every world currently lands on its curated 3-column wall while the players stay hidden in play-object/.
      /<world>/take/<id> opens that component directly in Showcase Mode. */
-  const homeWall = !takeId && isPlayerRoute(route, material);
+  const homeWall = !takeId && !studyId && isPlayerRoute(route, material);
   const page =
-    sub && !takeId && !homeWall && sub !== "about" && sub !== "components" && !own
+    sub && !takeId && !studyId && !homeWall && sub !== "about" && sub !== "components" && !own
       ? pages.find((p) => p.id === sub && p.group && p.group !== "Worlds" && !p.world && inWorld(p, material))
       : undefined;
   const here: WorldHere = homeWall ? "home" : sub === "about" ? "about" : sub === "components" ? "components" : own ? "own" : "page";
@@ -81,19 +86,23 @@ export function WorldSite({ material }: { material: Material }) {
     ? takePage
       ? `${takePage.title} · Showcase`
       : `Not in ${world.name}`
-    : here === "home"
-      ? material === "flat"
-        ? "Studies"
-        : "Set"
-      : here === "about"
-        ? "About"
-        : here === "components"
-          ? "Components"
-          : here === "own"
-            ? ownLabel ?? sub
-            : page
-              ? page.title
-              : `Not in ${world.name}`;
+    : studyId
+      ? studyEntry
+        ? studyEntry.title
+        : `Not in ${world.name}`
+      : here === "home"
+        ? material === "flat"
+          ? "Studies"
+          : "Set"
+        : here === "about"
+          ? "About"
+          : here === "components"
+            ? "Components"
+            : here === "own"
+              ? ownLabel ?? sub
+              : page
+                ? page.title
+                : `Not in ${world.name}`;
   useEffect(() => {
     document.title = worldTitle(named, world.name);
   }, [named, world.name]);
@@ -115,6 +124,13 @@ export function WorldSite({ material }: { material: Material }) {
   else if (here === "about") body = <World material={material} />;
   else if (here === "components") body = <WorldGallery material={material} />;
   else if (here === "own") body = <SoundPage />;
+  else if (studyEntry)
+    body = (
+      <Suspense fallback={null}>
+        <DepthStudyPage key={studyEntry.id} id={studyEntry.id} />
+        <FocusPageTitle key={`focus-study-${studyEntry.id}`} main={main} />
+      </Suspense>
+    );
   else if (page)
     body = (
       <>
@@ -132,7 +148,7 @@ export function WorldSite({ material }: { material: Material }) {
           Not in {world.name}
         </h1>
         <p className="text-body text-fg-muted">
-          There is no {takeId ?? sub} in {world.name}.{" "}
+          There is no {takeId ?? studyId ?? sub} in {world.name}.{" "}
           <a href={routeHref(material)} className="underline underline-offset-4">
             Back to {world.name}
           </a>
@@ -158,9 +174,21 @@ export function WorldSite({ material }: { material: Material }) {
     );
   }
 
+  const sidebarId = studyEntry ? `depth-${studyEntry.id}` : page?.id;
+
   return (
     <SearchProvider pageId={page?.id} world={material}>
-    <div data-world={material} className={"min-h-dvh text-fg " + (material === "flat" && (here === "home" || here === "components") ? "flat-home" : material === "flat" && page && !page.block ? "flat-home depth-reader" : "bg-canvas")}>
+    <div
+      data-world={material}
+      className={
+        "min-h-dvh text-fg " +
+        (material === "flat" && (here === "home" || here === "components")
+          ? "flat-home"
+          : material === "flat" && ((page && !page.block) || studyEntry)
+            ? "flat-home depth-reader"
+            : "bg-canvas")
+      }
+    >
       <button
         type="button"
         onClick={() => main.current?.focus()}
@@ -173,15 +201,15 @@ export function WorldSite({ material }: { material: Material }) {
           material={material}
           here={here}
           activeRoute={page ? `${material}/${page.id}` : sub ? `${material}/${sub}` : material}
-          pageTitle={page?.title}
+          pageTitle={page?.title ?? studyEntry?.title}
           ownLabel={ownLabel}
           muted={muted}
           onToggleMute={() => setMuted(!muted)}
           showMute={sounds}
         />
-        {here === "page" && page ? (
+        {here === "page" && sidebarId ? (
           <div className="grid gap-y-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-x-10">
-            <LibrarySidebar currentId={page.id} material={material} />
+            <LibrarySidebar currentId={sidebarId} material={material} />
             <main ref={main} id="main" tabIndex={-1} className="min-w-0 outline-none">
               <WorldContext.Provider value={material}>
                 <SoundProvider muted={muted}>{body}</SoundProvider>
