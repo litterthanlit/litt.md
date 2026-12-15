@@ -118,7 +118,7 @@ const PILL_IDLE =
   "in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:hover:underline";
 
 const PILL_ACTIVE =
-  "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none " +
+  "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=matte]]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:shadow-none " +
   "in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:underline in-[[data-material=plain]]:shadow-none forced-colors:border";
 
 const SECTION_TOGGLE =
@@ -144,12 +144,12 @@ const LINK_IDLE =
   "in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:hover:underline";
 
 const LINK_ACTIVE =
-  "bg-block font-title text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-2 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none " +
+  "bg-block font-title text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=matte]]:bg-surface-2 in-[[data-material=flat],[data-material=matte]]:shadow-none " +
   "in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:underline in-[[data-material=plain]]:shadow-none forced-colors:border";
 
 const FLAT_SHEET =
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-blur:0px]";
+  "in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=matte]]:[--glass-blur:0px]";
 
 function SidebarContent({
   currentId,
@@ -244,7 +244,7 @@ function SidebarContent({
             "library-sidebar-input w-full rounded-control bg-surface-1 px-8 text-small text-fg " +
             "outline-1 -outline-offset-1 outline-line-control placeholder:text-fg-subtle " +
             "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-focus " +
-            "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-2 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:outline-0 " +
+            "in-[[data-material=flat],[data-material=matte]]:bg-surface-2 in-[[data-material=flat],[data-material=matte]]:outline-0 " +
             "in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:outline-0 " +
             "in-[[data-material=plain]]:border-b in-[[data-material=plain]]:border-line-control " +
             (touch ? "h-control-md" : "h-control-sm")
@@ -286,7 +286,7 @@ function SidebarContent({
 
       {/* Current item bookmark action */}
       {currentId && (
-        <div className="flex items-center justify-between gap-2 border-t border-line pt-2 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0">
+        <div className="flex items-center justify-between gap-2 border-t border-line pt-2 in-[[data-material=flat],[data-material=matte]]:border-t-0">
           <span className="text-caption font-normal text-fg-muted">Bookmark this page</span>
           <button
             type="button"
@@ -302,7 +302,7 @@ function SidebarContent({
 
       {/* 4 library sections */}
       {totalShown === 0 ? (
-        <div className="grid gap-2 border-t border-line py-4 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0">
+        <div className="grid gap-2 border-t border-line py-4 in-[[data-material=flat],[data-material=matte]]:border-t-0">
           <p className="text-small text-fg-muted">
             {savedOnly ? "No saved items match this filter." : "No library items match your filter."}
           </p>
@@ -321,7 +321,7 @@ function SidebarContent({
             return (
               <div
                 key={section}
-                className="grid border-t border-line py-3 first:border-t-0 first:pt-1 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-t-0"
+                className="grid border-t border-line py-3 first:border-t-0 first:pt-1 in-[[data-material=flat],[data-material=matte]]:border-t-0"
               >
                 <div className="flex items-center gap-0.5">
                   <button

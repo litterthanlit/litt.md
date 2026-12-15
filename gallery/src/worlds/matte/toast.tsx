@@ -1,5 +1,5 @@
 /**
- * Toast, Quiet Flat's body: a card of white paper at the 22px corner on the floating shadow (a 0.5px ring, a glow along
+ * Toast, Matte's body: a card of white paper at the 22px corner on the floating shadow (a 0.5px ring, a glow along
  * its top edge, a soft fall), never an ink pill. One line of words in the title weight (450), a grey line of detail
  * under it when there is one, and one action, the ink key at its smallest.
  *
@@ -48,16 +48,16 @@ function Drain({ ms, idle }: { ms: number; idle: boolean }) {
   return <span ref={line} aria-hidden="true" data-toast-clock="" className="absolute inset-x-0 bottom-0 h-px origin-left bg-[color-mix(in_oklab,var(--fg)_35%,transparent)] forced-colors:bg-[CanvasText]" />;
 }
 
-export function ToastCalmBody({ rootProps, place, fit, contentRef, wordsRef, showContent, move, tone, title, description, action, onAction, onDismiss, clock }: ToastBodyProps) {
+export function ToastMatteBody({ rootProps, place, fit, contentRef, wordsRef, showContent, move, tone, title, description, action, onAction, onDismiss, clock }: ToastBodyProps) {
   const { style, ...root } = rootProps;
   const { reduced } = useMotionDial();
   return (
     <motion.div
       {...root}
-      data-body="calm"
+      data-body="matte"
       data-depth-part="toast"
       data-tone={tone}
-      className={"group/toast absolute inset-x-0 rounded-surface bg-surface-1 text-fg shadow-(--calm-pop-shadow) forced-colors:border " + place}
+      className={"group/toast absolute inset-x-0 rounded-surface bg-surface-1 text-fg shadow-(--matte-pop-shadow) forced-colors:border " + place}
       style={fit ? { ...style, height: fit } : style}
     >
       {/* The card clips the clock to its corners, and a folded toast cut to the front's height hides the rest. The shadow lives on the root, so it is never cut. */}

@@ -62,7 +62,7 @@
     @container (width < 340px) {
       padding: 16px;
       [role="list"] { gap: 4px; }
-      [role="listitem"] > span { font-size: 11px; }
+      [role="listitem"] > span { font-size: 12px; }
     }
   }
 }
@@ -98,7 +98,7 @@
         box-shadow: inset 0 0 0 1px var(--flat-study-photo-edge);
       }
       a:not([data-card-link]) { color: var(--flat-study-progress); font-weight: 500; }
-      &:has([data-card-link]):hover [data-card-link] { color: var(--flat-study-progress); }
+      @media (hover: hover) { &:has([data-card-link]):hover [data-card-link] { color: var(--flat-study-progress); } }
     }
 
     [data-depth-part="spotlight-card"] {
@@ -145,14 +145,14 @@
       [aria-current] [data-part="bubble"] { box-shadow: var(--flat-button-lift); }
     }
 
-    /* Give each completed slot a shape as well as color, including the slot
-       the user can toggle. The plus shares the same optical center. */
+    /* A done week is a soft tint with a check, so a run of them stays quiet and the open week's
+       cobalt plus is the one strong colour. The plus shares the check's optical center. */
     [data-depth-part="streak"] {
       --completed: var(--success);
       &[data-active="true"] header > span { color: var(--completed); }
       button[data-complete=true] {
-        background: var(--flat-button-light), var(--completed);
-        box-shadow: inset 0 0 0 1px var(--flat-edge);
+        background: color-mix(in oklab, var(--completed) 14%, var(--flat-study-paper));
+        box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--completed) 22%, transparent);
         &::before {
           content: "";
           position: absolute;
@@ -160,7 +160,7 @@
           top: 50%;
           width: 6px;
           height: 11px;
-          border: solid var(--flat-study-paper);
+          border: solid color-mix(in oklab, var(--completed) 82%, var(--flat-study-ink));
           border-width: 0 2px 2px 0;
           transform: translate(-50%, -60%) rotate(45deg);
         }

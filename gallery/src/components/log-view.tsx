@@ -146,7 +146,7 @@ export function LogView({
   }, [lines]);
 
   return (
-    <div className={"relative grid min-w-0 max-w-full grid-rows-[auto_minmax(0,1fr)] rounded-surface bg-surface-2 matter-paper in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-1 " + className}>
+    <div className={"relative grid min-w-0 max-w-full grid-rows-[auto_minmax(0,1fr)] rounded-surface bg-surface-2 matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 " + className}>
       <div className="flex h-control-sm items-center justify-between gap-2 pr-1 pl-4 pointer-coarse:h-control-md">
         <span className="min-w-0 truncate text-caption font-normal text-fg-subtle">{label}</span>
         <div className="flex shrink-0 items-center gap-1">
@@ -158,7 +158,7 @@ export function LogView({
             aria-label="Copy log"
             disabled={!lines.length}
             onClick={copy}
-            className="focus-visible:outline-offset-[-2px] pointer-coarse:h-control-md pointer-coarse:w-control-md in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-pill in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-1 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:hover:bg-surface-1"
+            className="focus-visible:outline-offset-[-2px] pointer-coarse:h-control-md pointer-coarse:w-control-md in-[[data-material=flat],[data-material=matte]]:rounded-pill in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-1"
           >
             {copied === "copied" ? <CheckIcon /> : <CopyIcon />}
           </Button>
@@ -211,7 +211,7 @@ export function LogView({
         </div>
       )}
 
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-surface shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:hidden" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-surface shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:hidden" />
       <span role="status" aria-live="polite" className="sr-only">
         {copied === "copied" ? "Copied" : copied === "failed" ? "Copy failed. Select the lines and copy them by hand." : ""}
       </span>

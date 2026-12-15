@@ -78,7 +78,7 @@ export function CrewComposer<M extends string>({
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e);
         }}
-        className="field-sizing-content max-h-40 min-h-11 w-full resize-none border-0 bg-transparent p-0 text-body text-fg outline-none placeholder:text-fg-muted"
+        className="field-sizing-content max-h-40 min-h-11 w-full resize-none border-0 bg-transparent -mx-0.5 px-0.5 py-0 text-body text-fg outline-none placeholder:text-fg-muted"
       />
 
       {chips.length > 0 && (

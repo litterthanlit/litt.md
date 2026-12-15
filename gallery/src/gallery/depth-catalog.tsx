@@ -16,7 +16,7 @@ const hrefOf = (page: { id: string }) => routeHref("flat/" + page.id);
 const description = (page: PageEntry) => depthDescriptions[page.id] ?? lineIn(page, "lede", "flat");
 // Give each of the first rows a mix of visual, audio and agent interactions.
 // The three taller previews share the third row on wide screens.
-const opening = ["gradient-keys", "audio-player", "heatmap", "compare", "agent-shapes", "prompt-box", "calendar", "checkpoint-rewind", "agent-swarm"];
+const opening = ["gradient-keys", "audio-player", "heatmap", "agent-shapes", "prompt-box", "calendar", "checkpoint-rewind", "agent-swarm"];
 
 function catalogPages() {
   const parts = shelvesOf("flat").flatMap(s => s.pages);
@@ -96,7 +96,7 @@ export function DepthCatalog() {
       <Toaster>
         {count === 0 ? (
           <div className="catalog-empty">
-            <h2>No components found</h2>
+            <h2>{terms.length ? `No components match "${query.trim()}"` : "No components found"}</h2>
             <p>Try a different name or category.</p>
             <button type="button" onClick={() => {
               change({ query: "", group: "All" });

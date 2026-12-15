@@ -32,7 +32,7 @@ export const meta: PageMeta = {
   order: 0,
   wall: true,
   summary:
-    "Press, Depth, Device, Plain, Rack, Heat and Quiet, each a design system of its own: its material, its type, its light and its motion, over the same components. Open one to see it at work and install it.",
+    "Press, Depth, Device, Plain, Rack, Heat and Matte, each a design system of its own: its material, its type, its light and its motion, over the same components. Open one to see it at work and install it.",
   tiers: ["instant"],
 };
 
@@ -40,7 +40,7 @@ export const meta: PageMeta = {
    object on a line of display type. Plain's is a field with a word in it: "Every page has a world view." */
 type Specimen = { world: Material; part: string; Render: () => ReactNode };
 const LINEUP: readonly Specimen[] = [
-  { world: "calm", part: "Button", Render: () => <Button size="lg" variant="primary">Merge</Button> },
+  { world: "matte", part: "Button", Render: () => <Button size="lg" variant="primary">Merge</Button> },
   { world: "flat", part: "Switch", Render: () => <Switch label={<span className="sr-only">Sample switch</span>} defaultChecked /> },
   { world: "press", part: "Button", Render: () => <Button size="lg" variant="primary">Deploy</Button> },
   { world: "plain", part: "Input", Render: () => <Input size="lg" aria-label="Sample field" defaultValue="page" className="w-[4.5ch]! text-display!" /> },
@@ -265,8 +265,7 @@ function Arrive({ phase, onDone, children }: { phase: Phase; onDone?: () => void
       plain: [],
       rack: inn ? [] : [[[{ opacity: 0 }, { opacity: 1 }], m.stop]],
       heat: [[[{ transform: `translateX(${inn ? -t : t}px)` }, { transform: "none" }], inn ? m.settle : m.exit], [[{ opacity: 0 }, { opacity: 1 }], inn ? m.appear : m.exit]],
-      quiet: [[[{ transform: `scale(${GROW})` }, { transform: "none" }], inn ? m.spring : m.exit], [[{ opacity: 0 }, { opacity: 1 }], inn ? m.appear : m.exit]],
-      calm: [[[{ transform: `scale(${GROW})` }, { transform: "none" }], inn ? m.spring : m.exit], [[{ opacity: 0 }, { opacity: 1 }], inn ? m.appear : m.exit]],
+      matte: [[[{ transform: `scale(${GROW})` }, { transform: "none" }], inn ? m.spring : m.exit], [[{ opacity: 0 }, { opacity: 1 }], inn ? m.appear : m.exit]],
     };
     const runs = plan[m.material].map(([frames, timing]) =>
       node.animate(inn ? frames : [...frames].reverse(), { ...timing, fill: "both" }),
@@ -412,7 +411,7 @@ function useDemos(run: boolean) {
 
 /* The grid's order: the hero's, so a reader meets the worlds in the same order twice. A world holds for 4s, long
    enough for every part to play a step or two in it. */
-const GRID_ORDER: readonly Material[] = ["calm", "flat", "press", "plain", "device", "rack", "heat"];
+const GRID_ORDER: readonly Material[] = ["matte", "flat", "press", "plain", "device", "rack", "heat"];
 const GRID_STEP_MS = 4000;
 
 /**
@@ -465,9 +464,9 @@ function MotionGrid() {
         </div>
       </div>
 
-      {/* The band is the world: its ground, type and radii come from lookAttributes, so a cut takes all of it. Quiet Flat's
+      {/* The band is the world: its ground, type and radii come from lookAttributes, so a cut takes all of it. Matte's
           band has no margin, so its cards' corners meet the band's. */}
-      <div {...hold} {...lookAttributes({ accent: look.accent, material: id }, dark)} className={(id === "calm" ? "" : "-mx-3 p-3 ") + "rounded-surface font-sans text-fg" + (id === "flat" ? "" : " bg-canvas") + radiiOf(id)}>
+      <div {...hold} {...lookAttributes({ accent: look.accent, material: id }, dark)} className={(id === "matte" ? "" : "-mx-3 p-3 ") + "rounded-surface font-sans text-fg" + (id === "flat" ? "" : " bg-canvas") + radiiOf(id)}>
         <MaterialProvider material={id}>
           <ul aria-label={`Parts in ${world.name}`} className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {demos.map((d) => (

@@ -337,8 +337,8 @@ export function Message({
             <div
               className={
                 "matter-raised px-4 py-3 text-body text-fg whitespace-pre-wrap [overflow-wrap:anywhere] " +
-                "in-[[data-material=flat],[data-material=calm]]:bg-fg in-[[data-material=flat],[data-material=calm]]:text-canvas in-[[data-material=quiet]]:text-fg in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none " +
-                "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:forced-colors:border " +
+                "in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:shadow-none " +
+                "in-[[data-material=flat],[data-material=matte]]:forced-colors:border " +
                 (compact ? "max-w-[min(85%,32rem)]" : "max-w-[min(80%,32rem)]")
               }
             >
@@ -415,8 +415,8 @@ const PROSE = [
   "[&_hr]:my-1 [&_hr]:border-line",
   "[&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-surface",
   /* Flat: the answer is paper on the ground (the person's is the ink one), and inline code is a grey pill inside it. */
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:w-fit in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:self-start in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-surface in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-1 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:px-4 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:py-4 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-fg",
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[&_code]:bg-surface-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[&_code]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[&_pre_code]:rounded-none in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[&_pre]:bg-surface-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[&_pre]:shadow-none in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[&_tr]:border-0 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[&_hr]:border-0",
+  "in-[[data-material=flat],[data-material=matte]]:w-fit in-[[data-material=flat],[data-material=matte]]:self-start in-[[data-material=flat],[data-material=matte]]:rounded-surface in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:px-4 in-[[data-material=flat],[data-material=matte]]:py-4 in-[[data-material=flat],[data-material=matte]]:text-fg",
+  "in-[[data-material=flat],[data-material=matte]]:[&_code]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:[&_code]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat],[data-material=matte]]:[&_pre_code]:rounded-none in-[[data-material=flat],[data-material=matte]]:[&_pre]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:[&_pre]:shadow-none in-[[data-material=flat],[data-material=matte]]:[&_tr]:border-0 in-[[data-material=flat],[data-material=matte]]:[&_hr]:border-0",
   /* A table: hairlines between rows, headings in --fg, cells that wrap instead of scrolling. */
   "[&_table]:w-full [&_table]:border-collapse [&_table]:text-small [&_tr]:border-b [&_tr]:border-line",
   "[&_th]:py-2 [&_th]:pe-4 [&_th]:text-start [&_th]:text-caption [&_th]:text-fg [&_td]:py-2 [&_td]:pe-4 [&_td]:align-top [&_:is(th,td)]:[overflow-wrap:anywhere]",

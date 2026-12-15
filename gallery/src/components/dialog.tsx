@@ -15,7 +15,7 @@
  *   already spent its expressive moment, tier="responsive" moves it on that tier.
  * - Exit: useExit(tier), quicker and never bouncing.
  * - Bodies: the slots (title, description, body, footer, close) and the centered or right panel around them are drawn by the
- *   body the material picks (byWorld). Quiet Flat's is worlds/calm/dialog.tsx: white paper at the 22px card corner, a
+ *   body the material picks (byWorld). Matte's is worlds/matte/dialog.tsx: white paper at the 22px card corner, a
  *   0.5px ring and a soft ambient shadow, a dim scrim, the ink key last in the footer, and it opens from its opener on
  *   300ms of cubic-bezier(.23, 1, .32, 1). Every other world keeps the panel and slots below. The phone sheet (DialogSheet)
  *   is shared and keeps its shell in every world.
@@ -68,8 +68,8 @@ import * as RadixDialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion, useTransform } from "motion/react";
 import { byWorld, useDevice, useExit, useMaterial, useMotionDial, useOverlayRoot, usePanelEnter, useSheetPresence, useTransition, useTravel, useVisibleScreen } from "@/motion";
 import { useDismissDrag } from "@/motion/drag";
-import { CALM_GROW, useCalmMotion, useGrowFrom, useOverlayMotion } from "@/motion/deal";
-import { CALM_SCRIM, DialogCalmPanel, DialogCalmSlots } from "@/worlds/calm/dialog";
+import { MATTE_GROW, useMatteMotion, useGrowFrom, useOverlayMotion } from "@/motion/deal";
+import { MATTE_SCRIM, DialogMattePanel, DialogMatteSlots } from "@/worlds/matte/dialog";
 import { Button } from "@/components/button";
 import { XIcon } from "@/components/icons";
 
@@ -146,8 +146,8 @@ function focusOnOpen(event: Event, panel: HTMLElement | null, coarse: boolean, f
 
 /** Flat: the glass becomes a solid surface-1 card with the modal shadow and no hairline. */
 const FLAT_PANEL =
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-blur:0px] ";
+  "in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=matte]]:[--glass-blur:0px] ";
 
 /** Plain: the panel is square; its ring and lack of shadow or blur come from the tokens. */
 const PLAIN_PANEL = "in-[[data-material=plain]]:rounded-none ";
@@ -191,8 +191,8 @@ export function DialogSheet({ open, ...rest }: DialogSheetProps) {
 function SheetLayer({ onDismiss, onOpenAutoFocus, described = true, contentRef, className = "", children }: Omit<DialogSheetProps, "open">) {
   const { coarse } = useDevice();
   const material = useMaterial();
-  const calm = material === "calm";
-  const scrimClass = byWorld(material, { press: SCRIM, calm: CALM_SCRIM });
+  const calm = material === "matte";
+  const scrimClass = byWorld(material, { press: SCRIM, matte: MATTE_SCRIM });
   const { reduced } = useMotionDial();
   const enter = usePanelEnter("expressive");
   const drag = useDismissDrag({ direction: "down", onDismiss });
@@ -252,7 +252,7 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, described = true, contentRef, 
           {...drag.panel}
           data-depth-part="dialog"
           data-depth-sheet="bottom"
-          data-body={calm ? "calm" : undefined}
+          data-body={calm ? "matte" : undefined}
           onPointerDown={drag.onPointerDown}
           className={
             "matter-glass relative grid max-h-full w-full max-w-[40rem] -mb-6 justify-self-center pb-6 " +
@@ -306,7 +306,7 @@ export type DialogPanelBodyProps = Omit<ComponentProps<typeof motion.div>, "clas
   switches: boolean;
   /** The caller's extra classes for the panel. */
   className: string;
-  /** The entrance and exit in the material's own motion. Quiet Flat's body brings its own and reads only `sheet` and `grows`. */
+  /** The entrance and exit in the material's own motion. Matte's body brings its own and reads only `sheet` and `grows`. */
   play: Pick<ComponentProps<typeof motion.div>, "initial" | "animate" | "exit">;
   /** The slots: head, body, foot and close, each in its grid area. */
   children: ReactNode;
@@ -339,9 +339,9 @@ function DialogDefaultSlots({ title, description, footer, sheet, compact, hideCl
           className={
             "flex flex-wrap justify-end gap-3 px-6 sm:px-8 " +
             (compact
-              ? "border-t border-line pt-6 pb-(--sheet-foot) in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-transparent"
+              ? "border-t border-line pt-6 pb-(--sheet-foot) in-[[data-material=flat],[data-material=matte]]:border-transparent"
               : sheet
-                ? "border-t border-line pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-transparent"
+                ? "border-t border-line pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] in-[[data-material=flat],[data-material=matte]]:border-transparent"
                 : "pb-6 sm:pb-8 " + (hasBody ? "pt-2" : "pt-6"))
           }
           style={{ gridArea: "foot" }}
@@ -369,7 +369,7 @@ function DialogDefaultSlots({ title, description, footer, sheet, compact, hideCl
   );
 }
 
-/** The centered panel or the right-hand sheet of every world but Quiet Flat: glass in Press, a solid card in the flat worlds. */
+/** The centered panel or the right-hand sheet of every world but Matte: glass in Press, a solid card in the flat worlds. */
 function DialogDefaultPanel({ sheet, grows: _grows, switches: _switches, className, play, children, ...rest }: DialogPanelBodyProps) {
   return (
     <motion.div
@@ -414,11 +414,11 @@ export function DialogContent({
   const { compact, coarse } = useDevice();
   const material = useMaterial();
   const flat = material === "flat";
-  const calm = material === "calm";
-  const calmMotion = useCalmMotion();
-  const scrimClass = byWorld(material, { press: SCRIM, calm: CALM_SCRIM });
-  const Panel = byWorld(material, { press: DialogDefaultPanel, calm: DialogCalmPanel });
-  const Slots = byWorld(material, { press: DialogDefaultSlots, calm: DialogCalmSlots });
+  const calm = material === "matte";
+  const matteMotion = useMatteMotion();
+  const scrimClass = byWorld(material, { press: SCRIM, matte: MATTE_SCRIM });
+  const Panel = byWorld(material, { press: DialogDefaultPanel, matte: DialogMattePanel });
+  const Slots = byWorld(material, { press: DialogDefaultSlots, matte: DialogMatteSlots });
   const enter = usePanelEnter(tier);
   const exit = useExit(flat && tier === "expressive" ? "responsive" : tier);
   const fadeIn = useTransition("instant");
@@ -427,7 +427,7 @@ export function DialogContent({
   const ref = useRef<HTMLDivElement | null>(null);
   const sheet = side === "right";
   /* Where the press that opened it was, read as it opens: the panel grows out of it. */
-  const grow = useGrowFrom<HTMLDivElement>(open, !sheet, calm ? CALM_GROW : undefined);
+  const grow = useGrowFrom<HTMLDivElement>(open, !sheet, calm ? MATTE_GROW : undefined);
   const grows = grow.grows;
   /* Under Device the panel switches on and off where it stands (@/motion/deal, the motion languages). */
   const om = useOverlayMotion();
@@ -491,8 +491,8 @@ export function DialogContent({
               <motion.div
                 className={scrimClass}
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 1, transition: calm ? calmMotion.scrim : fadeIn }}
-                exit={{ opacity: 0, transition: calm ? calmMotion.scrim : fadeOut }}
+                animate={{ opacity: 1, transition: calm ? matteMotion.scrim : fadeIn }}
+                exit={{ opacity: 0, transition: calm ? matteMotion.scrim : fadeOut }}
               />
             </RadixDialog.Overlay>
 

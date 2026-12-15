@@ -337,15 +337,15 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
   await ctx.close();
 }
 
-/* ---------- /components resolves to the Quiet Flat catalog + 5-link studio header ---------- */
+/* ---------- /components resolves to the Matte catalog + 5-link studio header ---------- */
 {
   const { ctx, pg, errors } = await openPath("/components");
-  const h1 = pg.locator("main").getByRole("heading", { level: 1, name: "Every component in Quiet Flat" });
+  const h1 = pg.locator("main").getByRole("heading", { level: 1, name: "Every component in Matte" });
   await h1.waitFor();
   const pathname = await pg.evaluate(() => location.pathname);
   check(
-    (await h1.isVisible()) && pathname === "/calm/components" && errors.length === 0,
-    `/components resolves to the Quiet Flat catalog (${pathname}) with Every component in Quiet Flat heading`,
+    (await h1.isVisible()) && pathname === "/matte/components" && errors.length === 0,
+    `/components resolves to the Matte catalog (${pathname}) with Every component in Matte heading`,
   );
   const siteHeader = pg.locator("header").first();
   const primaryNav = siteHeader.locator('nav[aria-label="Primary"] a');

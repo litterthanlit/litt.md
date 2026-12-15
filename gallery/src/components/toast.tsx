@@ -5,8 +5,8 @@
  *   app that fires toasts; children call useToast(). A bare toast() also works
  *   and routes to the Toaster mounted last.
  * - Bodies: the card itself (its surface, words, action, close button and clock) is drawn by the body the material
- *   picks (byWorld); the stack, the clock, the drag, the announcing and the keys stay here. Quiet Flat's is
- *   worlds/calm/toast.tsx: a white paper card, one line and an optional action, a 1px hairline along its bottom that
+ *   picks (byWorld); the stack, the clock, the drag, the announcing and the keys stay here. Matte's is
+ *   worlds/matte/toast.tsx: a white paper card, one line and an optional action, a 1px hairline along its bottom that
  *   drains to show the time left (paused with the clock), a close button that appears on hover or focus, and a status
  *   (success, error) as a 6px dot with its word.
  * - Flat: an ink pill with canvas words and buttons; an error keeps canvas too, since red
@@ -73,8 +73,8 @@ import {
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, type Transition } from "motion/react";
 import { byWorld, useDevice, useFun, useMaterial, useOverlayRoot, useSheetOpen, useTransition, useTravel } from "@/motion";
-import { useCalmMotion } from "@/motion/deal";
-import { ToastCalmBody } from "@/worlds/calm/toast";
+import { useMatteMotion } from "@/motion/deal";
+import { ToastMatteBody } from "@/worlds/matte/toast";
 import { useDismissDrag, type DismissInfo } from "@/motion/drag";
 import { Button } from "@/components/button";
 import { XIcon } from "@/components/icons";
@@ -132,7 +132,7 @@ export type ToastBodyProps = {
   clock: { ms: number | null; idle: boolean };
 };
 
-/** The card of every world but Quiet Flat: glass in Press, an ink pill in the flat worlds. */
+/** The card of every world but Matte: glass in Press, an ink pill in the flat worlds. */
 function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showContent, move, tone, title, description, action, onAction, onDismiss }: ToastBodyProps) {
   const { style, ...root } = rootProps;
   return (
@@ -147,19 +147,19 @@ function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showCon
       <div className={"h-full " + (fit ? "overflow-hidden" : "")}>
         <motion.div
           ref={contentRef}
-          className="flex min-h-18 items-center gap-3 px-4 py-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:px-6"
+          className="flex min-h-18 items-center gap-3 px-4 py-3 in-[[data-material=flat],[data-material=matte]]:px-6"
           initial={false}
           animate={{ opacity: showContent ? 1 : 0, transition: move }}
         >
           {tone !== "neutral" && (
-            <svg aria-hidden="true" className="hidden shrink-0 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:block" width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <svg aria-hidden="true" className="hidden shrink-0 in-[[data-material=flat],[data-material=matte]]:block" width="20" height="20" viewBox="0 0 20 20" fill="none">
               <circle cx="10" cy="10" r="10" fill="currentColor" />
               <path d={tone === "success" ? "m5.5 10 3 3 6-6" : "M10 5.5v5m0 3.5v.1"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           )}
           <div ref={wordsRef} className="min-w-0 flex-1">
-            <p className={"line-clamp-2 text-small font-title in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-canvas " + (tone === "error" ? "text-danger" : "text-fg")}>{title}</p>
-            {description && <p className="line-clamp-4 text-caption font-normal text-fg-subtle in-[[data-material=plain]]:text-fg-muted in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-canvas in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:opacity-80">{description}</p>}
+            <p className={"line-clamp-2 text-small font-title in-[[data-material=flat],[data-material=matte]]:text-canvas " + (tone === "error" ? "text-danger" : "text-fg")}>{title}</p>
+            {description && <p className="line-clamp-4 text-caption font-normal text-fg-subtle in-[[data-material=plain]]:text-fg-muted in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:opacity-80">{description}</p>}
           </div>
           {action && (
             <Button size="sm" variant="ghost" className={"pointer-coarse:h-control-md " + FLAT_BUTTON} onClick={onAction}>
@@ -185,11 +185,11 @@ function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showCon
 /* Stack geometry. A toast is at least MIN_HEIGHT tall, and is taken as that until it has been measured. */
 /** Flat: an ink pill, solid, no hairline; its buttons read canvas on it. */
 const FLAT_PILL =
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-control in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-bg:var(--fg)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-blur:0px] ";
+  "in-[[data-material=flat],[data-material=matte]]:rounded-control in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--fg)] in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=matte]]:[--glass-blur:0px] ";
 const FLAT_BUTTON =
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-canvas in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:hover:bg-[color-mix(in_oklab,var(--canvas)_16%,transparent)] " +
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:focus-visible:outline-canvas";
+  "in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:hover:bg-[color-mix(in_oklab,var(--canvas)_16%,transparent)] " +
+  "in-[[data-material=flat],[data-material=matte]]:focus-visible:outline-canvas";
 
 const MAX_VISIBLE = 3;
 const MIN_HEIGHT = 72;
@@ -503,9 +503,9 @@ function ToastView({
 }) {
   const { compact, coarse } = useDevice();
   const material = useMaterial();
-  const calm = useCalmMotion();
-  const Body = byWorld(material, { press: ToastDefaultBody, calm: ToastCalmBody });
-  const quiet = material === "calm";
+  const calm = useMatteMotion();
+  const Body = byWorld(material, { press: ToastDefaultBody, matte: ToastMatteBody });
+  const matte = material === "matte";
   const enter = useTransition("expressive");
   const move = useTransition("responsive");
   const travel = useTravel();
@@ -594,7 +594,7 @@ function ToastView({
       contentRef={content}
       wordsRef={words}
       showContent={showContent}
-      move={quiet ? calm.menuIn : move}
+      move={matte ? calm.menuIn : move}
       tone={tone}
       title={item.title}
       description={item.description}
@@ -617,8 +617,8 @@ function ToastView({
           drag.onPointerDown(e);
           if (coarse) setHeld(true);
         },
-        initial: { opacity: 0, y: slot.y + edge, scale: quiet ? calm.grow : 0.98 },
-        animate: { opacity: slot.opacity, y: slot.y, scale: slot.scale, transition: settled.current ? (quiet ? calm.menuIn : move) : quiet ? calm.menuIn : enter },
+        initial: { opacity: 0, y: slot.y + edge, scale: matte ? calm.grow : 0.98 },
+        animate: { opacity: slot.opacity, y: slot.y, scale: slot.scale, transition: settled.current ? (matte ? calm.menuIn : move) : matte ? calm.menuIn : enter },
         variants: {
           /* Read when the exit starts: a swipe carries on one more toast width from where the finger let go, a
              timeout drops (or, docked at the top, lifts) by the travel token on compact screens, and everywhere else

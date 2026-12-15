@@ -1,4 +1,5 @@
-import { CrewFigure, CrewStatus, CREW_QUIET, type CrewHue, type CrewState } from "@/components/crew-status";
+import { Button } from "@/components/button";
+import { CrewFigure, CrewStatus, type CrewHue, type CrewState } from "@/components/crew-status";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 import { useCrewTask } from "../crew-task";
 import { useSelfRun } from "../self-run";
@@ -67,9 +68,9 @@ function LiveDemo() {
   }, { every: 3000, first: 400 });
   return (
     <div ref={self.ref} className="grid w-full max-w-xs gap-4">
-      <button type="button" onClick={task.live ? task.stop : task.start} className={CREW_QUIET + " justify-self-start"}>
+      <Button size="sm" onClick={task.live ? task.stop : task.start} className="justify-self-start">
         {task.live ? "Stop" : "Run the task"}
-      </button>
+      </Button>
       <ul className="m-0 grid list-none gap-3 p-0">
         {task.members.map((m) => (
           <li key={m.name} className="flex items-center justify-between gap-4 text-body">

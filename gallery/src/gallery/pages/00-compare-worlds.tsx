@@ -26,7 +26,7 @@ export const meta: PageMeta = {
   lede: "Eight worlds, one interaction.",
   order: 0.6,
   summary:
-    "One small interface in Press, Flat, Device, Plain, Rack, Heat and Quiet. Drag the slider, flip the switch, pick an option, then change the world: the value stays, and the type, shape, material, feedback and motion change around your hand.",
+    "One small interface in Press, Flat, Device, Plain, Rack, Heat and Matte. Drag the slider, flip the switch, pick an option, then change the world: the value stays, and the type, shape, material, feedback and motion change around your hand.",
   tiers: [],
 };
 
@@ -77,9 +77,7 @@ function Specimen({ world, state, patch }: { world: Material; state: Shared; pat
   const info = materialOf(world);
   /* Press and Device round their shared radii for the gallery; a specimen frame answers its own world's. */
   const radii = world === "press" || world === "device" ? " [--radius-control:4px] [--radius-surface:8px]" : "";
-  const quiet = world === "quiet";
-  /* Quiet is drawn on its painted ground, with the specimen on a glass card; the ground is local to the frame. */
-  const ground = world === "device" ? DEVICE_PLATE : quiet ? "quiet-ground overflow-hidden [&::after]:absolute [&::before]:absolute" : "bg-canvas outline-1 -outline-offset-1 outline-line";
+  const ground = world === "device" ? DEVICE_PLATE : "bg-canvas outline-1 -outline-offset-1 outline-line";
   return (
     <div
       {...lookAttributes({ accent: "world", material: world }, dark)}
@@ -87,7 +85,7 @@ function Specimen({ world, state, patch }: { world: Material; state: Shared; pat
       className={"relative h-full min-w-0 rounded-surface p-5 font-sans text-fg sm:p-6 " + ground + radii}
     >
       <MaterialProvider material={world}>
-        <div role="group" aria-label={`${info.name} body`} className={"grid content-start gap-6 " + (quiet ? "matter-paper rounded-surface p-5" : "")}>
+        <div role="group" aria-label={`${info.name} body`} className="grid content-start gap-6">
           <div className="flex items-baseline justify-between gap-4">
             <span className="text-small font-title text-fg">{info.name}</span>
             <span className="truncate text-caption font-normal text-fg-muted">{info.face}</span>

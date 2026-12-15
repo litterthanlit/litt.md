@@ -1,5 +1,5 @@
 /**
- * Input, Quiet Flat's body: a grey well (--surface-2) 40px tall at a 14px corner, held by a 0.5px
+ * Input, Matte's body: a grey well (--surface-2) 40px tall at a 14px corner, held by a 0.5px
  * ring and no border. On focus the well turns to paper and takes a 2px blue ring (blue is only ever focus and links); an
  * error is a 1px red edge, and on focus 2px. The label is the title weight (450), the help words are muted, and an
  * error is red words that say what to fix. No hover state: a field that shifts under the cursor reads as pressed.
@@ -7,13 +7,13 @@
  */
 import type { FieldBodyProps, InputBodyProps, InputSize, TextareaBodyProps } from "@/components/input";
 
-const calmField =
+const matteField =
   "w-full min-w-0 bg-surface-2 font-normal text-fg placeholder:text-fg-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) " +
-  "shadow-[inset_0_0_0_var(--calm-ring-w)_var(--calm-ring)] " +
+  "shadow-[inset_0_0_0_var(--matte-ring-w)_var(--matte-ring)] " +
   "transition-[box-shadow,background-color] duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-none focus-visible:bg-surface-1 " +
-  "focus-visible:shadow-[0_0_0_var(--calm-ring-w)_var(--calm-ring),0_0_0_3px_color-mix(in_oklab,var(--focus)_22%,transparent),inset_0_0_0_2px_var(--focus)] " +
+  "focus-visible:shadow-[0_0_0_var(--matte-ring-w)_var(--matte-ring),0_0_0_3px_color-mix(in_oklab,var(--focus)_22%,transparent),inset_0_0_0_2px_var(--focus)] " +
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] " +
   "aria-invalid:focus-visible:shadow-[0_0_0_3px_color-mix(in_oklab,var(--danger)_22%,transparent),inset_0_0_0_2px_var(--danger)] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:placeholder:text-fg-disabled disabled:shadow-none " +
@@ -32,33 +32,33 @@ const textareaSizes: Record<InputSize, string> = {
 };
 
 /** Single-line field: a grey well that turns to paper under focus. */
-export function InputCalmBody({ size, invalid, mono, className, control }: InputBodyProps) {
+export function InputMatteBody({ size, invalid, mono, className, control }: InputBodyProps) {
   return (
     <input
-      data-body="calm"
+      data-body="matte"
       aria-invalid={invalid || undefined}
-      className={[calmField, "rounded-control", inputSizes[size], mono ? "font-mono" : "font-field", className].join(" ")}
+      className={[matteField, "rounded-control", inputSizes[size], mono ? "font-mono" : "font-field", className].join(" ")}
       {...control}
     />
   );
 }
 
 /** Multiline field: the same well, at the control's corner. */
-export function TextareaCalmBody({ size, invalid, mono, className, control }: TextareaBodyProps) {
+export function TextareaMatteBody({ size, invalid, mono, className, control }: TextareaBodyProps) {
   return (
     <textarea
-      data-body="calm"
+      data-body="matte"
       aria-invalid={invalid || undefined}
-      className={[calmField, "block resize-y rounded-control", textareaSizes[size], mono ? "font-mono" : "font-field", className].join(" ")}
+      className={[matteField, "block resize-y rounded-control", textareaSizes[size], mono ? "font-mono" : "font-field", className].join(" ")}
       {...control}
     />
   );
 }
 
 /** The label above (450), the control, and the help or the error under it. Shared by text fields and selects. */
-export function FieldCalmBody({ id, noteId, label, note, error, disabled, children }: FieldBodyProps) {
+export function FieldMatteBody({ id, noteId, label, note, error, disabled, children }: FieldBodyProps) {
   return (
-    <div data-body="calm" className="grid content-start gap-1.5">
+    <div data-body="matte" className="grid content-start gap-1.5">
       <label htmlFor={id} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
         {label}
       </label>

@@ -65,7 +65,7 @@ export type PlanProps = {
 /** The icon takes the text color, so the tone is set here: running fg, done fg-muted, failed danger, the rest fg-subtle. */
 const ICON_TONE: Record<StepStatus, string> = {
   pending: "text-fg-subtle",
-  running: "text-fg in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:text-fg",
+  running: "text-fg in-[[data-material=flat],[data-material=matte]]:text-fg",
   done: "text-fg-muted",
   failed: "text-danger",
   skipped: "text-fg-subtle",
@@ -157,7 +157,7 @@ export function Plan({ label, steps, bare = false, className = "" }: PlanProps) 
   });
 
   return (
-    <div className={(bare ? "" : "matter-paper in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-surface in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-1 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:p-4 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:forced-colors:border ") + className}>
+    <div className={(bare ? "" : "matter-paper in-[[data-material=flat],[data-material=matte]]:rounded-surface in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:p-4 in-[[data-material=flat],[data-material=matte]]:forced-colors:border ") + className}>
       {bare ? (
         <span id={id} className="sr-only">
           {label}
@@ -174,7 +174,7 @@ export function Plan({ label, steps, bare = false, className = "" }: PlanProps) 
             </span>
           </div>
           <div aria-hidden="true" className={"h-1 overflow-hidden rounded-control " + TRACK}>
-            <div className="h-full rounded-control bg-fg in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-fg" style={{ width: `${share}%` }} />
+            <div className="h-full rounded-control bg-fg in-[[data-material=flat],[data-material=matte]]:bg-fg" style={{ width: `${share}%` }} />
           </div>
         </div>
       )}
@@ -194,8 +194,8 @@ export function Plan({ label, steps, bare = false, className = "" }: PlanProps) 
               <span className={`flex h-[1lh] items-center text-small ${FADE} ${ICON_TONE[step.status]}`}>
                 {step.status === "done" ? (
                   <>
-                    <StatusIcon status="done" className="in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:hidden" />
-                    <span className="hidden size-4 place-items-center rounded-pill bg-fg text-canvas in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:grid forced-colors:border">
+                    <StatusIcon status="done" className="in-[[data-material=flat],[data-material=matte]]:hidden" />
+                    <span className="hidden size-4 place-items-center rounded-pill bg-fg text-canvas in-[[data-material=flat],[data-material=matte]]:grid forced-colors:border">
                       <CheckIcon className="size-3" />
                     </span>
                   </>

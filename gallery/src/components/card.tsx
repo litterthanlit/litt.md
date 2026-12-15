@@ -103,7 +103,7 @@ const coverShape: Record<CoverStyle, string> = {
   // (::before) stands in for the card's own, which the cover would otherwise hide.
   bleed:
     "rounded-t-surface before:pointer-events-none before:absolute before:inset-0 before:z-10 " +
-    "before:rounded-t-surface before:shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:before:shadow-none",
+    "before:rounded-t-surface before:shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:before:shadow-none",
 };
 
 export type CardCoverProps = {

@@ -187,8 +187,8 @@
   }
 }
 
-/* Pattern colors represent the lane, and a separate outline shows the
-   current playhead even when the step is empty or motion is reduced. */
+/* Every set step takes Depth's one cobalt, so a pattern reads as rhythm, not as four colours.
+   A separate outline shows the current playhead even when the step is empty or motion is reduced. */
 [data-material="flat"] [data-depth-part="step-sequencer"] {
   container-type: inline-size;
   .matter-paper { gap: 16px; }
@@ -202,11 +202,7 @@
     [role="gridcell"] i { border-radius: 6px; }
   }
   @media (forced-colors: none) {
-    [data-lane-hue="blue"] { --beat: var(--data-blue); }
-    [data-lane-hue="amber"] { --beat: var(--data-amber); }
-    [data-lane-hue="teal"] { --beat: var(--data-teal); }
-    [data-lane-hue="violet"] { --beat: var(--data-violet); }
-    [data-lane-hue="rose"] { --beat: var(--data-rose); }
+    --beat: var(--flat-study-progress);
     [role="gridcell"] i { background: var(--flat-study-well); }
     [role="gridcell"] [aria-pressed=true] i {
       background: var(--flat-button-light), var(--beat);

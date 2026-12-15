@@ -52,13 +52,13 @@ import {
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "motion/react";
 import { byWorld, useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
-import { CALM_GROW, GROW, useCalmMotion, useGrowFrom, useOverlayMotion } from "@/motion/deal";
+import { MATTE_GROW, GROW, useMatteMotion, useGrowFrom, useOverlayMotion } from "@/motion/deal";
 import { useSound } from "@/motion/sound";
 import { Button } from "./button";
 import { SearchIcon } from "./icons";
 import { Kbd } from "./kbd";
 import { GLIDE_ROW, useGlide, type GlideSource } from "./glide";
-import { CALM_SHELL, CALM_SCRIM, CommandPanelCalmBody } from "@/worlds/calm/command-menu";
+import { MATTE_SHELL, MATTE_SCRIM, CommandPanelMatteBody } from "@/worlds/matte/command-menu";
 
 /** One row. The search matches its label. */
 export type CommandItem = {
@@ -215,7 +215,7 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
   const optionId = (item: CommandItem) => `${uid}-opt-${item.id}`;
   const countLabel = `${flat.length} ${flat.length === 1 ? "item" : "items"}`;
 
-  const PanelBody = byWorld(material, { press: CommandPanelDefaultBody, calm: CommandPanelCalmBody });
+  const PanelBody = byWorld(material, { press: CommandPanelDefaultBody, matte: CommandPanelMatteBody });
   return (
     <PanelBody
       uid={uid}
@@ -276,7 +276,7 @@ export type CommandPanelBodyProps = {
   onSelect: (item: CommandItem) => void;
 };
 
-/** The search, the rows and the hints of every world but Quiet Flat. */
+/** The search, the rows and the hints of every world but Matte. */
 function CommandPanelDefaultBody({
   uid, listId, query, onQueryChange, onCancel, status, sections, flat, current, active, glide, optionId, countLabel, play, move, runActive, onKeyDown, onPick, autoFocus, onSelect,
 }: CommandPanelBodyProps) {
@@ -293,7 +293,7 @@ function CommandPanelDefaultBody({
               ? "flex h-11 shrink-0 items-center gap-2.5 rounded-control bg-surface-1 px-3 shadow-[inset_0_0_0_1px_var(--line)] focus-within:shadow-[inset_0_0_0_1px_var(--line-strong)]"
               : "flex h-13 shrink-0 items-center gap-3 border-b border-[var(--glass-border)] " +
                 (coarse && onCancel ? "pl-4 pr-1" : "px-4") +
-                " in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:m-1 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-transparent in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3" +
+                " in-[[data-material=flat],[data-material=matte]]:m-1 in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat],[data-material=matte]]:border-transparent in-[[data-material=flat],[data-material=matte]]:bg-surface-3" +
                 " in-[[data-material=plain]]:border-transparent in-[[data-material=plain]]:bg-[linear-gradient(var(--line-control),var(--line-control))] in-[[data-material=plain]]:bg-[length:100%_1px] in-[[data-material=plain]]:bg-bottom in-[[data-material=plain]]:bg-no-repeat"
           }
         >
@@ -352,7 +352,7 @@ function CommandPanelDefaultBody({
             "relative max-h-[var(--cmd-list-max,min(55dvh,22rem))] min-h-0 overflow-y-auto overscroll-contain p-1.5 " +
             (isDevice
               ? "[&>[data-ring]]:rounded-surface [&>[data-ring]]:in-[[data-material=device]]:rounded-key [&>[data-ring]]:bg-select [&>[data-ring]]:shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:[&>[data-ring]]:bg-[Highlight]"
-              : "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
+              : "in-[[data-material=flat],[data-material=matte]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
                 "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight]")
           }
         >
@@ -387,7 +387,7 @@ function CommandPanelDefaultBody({
                     "group/opt relative flex h-control-md scroll-mt-8 scroll-mb-1 cursor-pointer items-center gap-3 px-3 text-small transition-colors duration-(--dur-instant) ease-matter aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText] " +
                     (isDevice
                       ? "rounded-surface in-[[data-material=device]]:rounded-key text-fg data-[active]:text-select-ink"
-                      : "rounded-control font-field in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg")
+                      : "rounded-control font-field in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg")
                   }
                 >
                   {r.icon !== undefined && (
@@ -497,7 +497,7 @@ function CommandPanelDefaultBody({
       )}
 
       {!coarse && !isDevice && (
-        <div data-depth-part="command-menu" data-depth-hints="" className="@container shrink-0 border-t border-[var(--glass-border)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-transparent in-[[data-material=plain]]:border-[var(--line)]">
+        <div data-depth-part="command-menu" data-depth-hints="" className="@container shrink-0 border-t border-[var(--glass-border)] in-[[data-material=flat],[data-material=matte]]:border-transparent in-[[data-material=plain]]:border-[var(--line)]">
           <div className="flex h-10 items-center gap-4 px-4 text-caption text-fg-subtle">
             <span className="flex @max-sm:hidden">
               <Hint keys="↑↓">to move</Hint>
@@ -515,8 +515,8 @@ function CommandPanelDefaultBody({
 
 /** Flat: the glass becomes a solid surface-1 card with the modal shadow and no hairline. */
 const FLAT_PANEL =
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:[--glass-blur:0px] ";
+  "in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=matte]]:[--glass-blur:0px] ";
 
 /* ---------------------------------------------------------------- dialog */
 
@@ -557,14 +557,14 @@ function Body({
   openedBy: "keyboard" | "pointer";
 }) {
   const material = useMaterial();
-  const quiet = material === "calm";
-  const scrimClass = byWorld(material, { press: "fixed inset-0 z-50 bg-[color-mix(in_oklab,var(--canvas)_55%,transparent)]", calm: CALM_SCRIM });
-  const shellClass = byWorld(material, { press: "", calm: CALM_SHELL });
-  const calm = useCalmMotion();
+  const matte = material === "matte";
+  const scrimClass = byWorld(material, { press: "fixed inset-0 z-50 bg-[color-mix(in_oklab,var(--canvas)_55%,transparent)]", matte: MATTE_SCRIM });
+  const shellClass = byWorld(material, { press: "", matte: MATTE_SHELL });
+  const calm = useMatteMotion();
   const springIn = useTransition("responsive");
   const springOut = useExit("responsive");
-  const enter = quiet ? calm.menuIn : springIn;
-  const exit = quiet ? calm.menuOut : springOut;
+  const enter = matte ? calm.menuIn : springIn;
+  const exit = matte ? calm.menuOut : springOut;
   const travel = useTravel();
   const { compact } = useDevice();
   const visible = useVisibleScreen(compact);
@@ -572,7 +572,7 @@ function Body({
   /* There is no Dialog.Trigger (the page owns the button and the shortcut), so give focus back ourselves. */
   const [opener] = useState(() => document.activeElement as HTMLElement | null);
   /* Opened by a press (the search button) under Flat, it grows out of it; under Press it rises. */
-  const grow = useGrowFrom<HTMLDivElement>(true, !compact, quiet ? CALM_GROW : undefined);
+  const grow = useGrowFrom<HTMLDivElement>(true, !compact, matte ? MATTE_GROW : undefined);
   /* Under Device the panel switches on and off where it stands (@/motion/deal, the motion languages). */
   const om = useOverlayMotion();
   const overlayRoot = useOverlayRoot();
@@ -623,7 +623,7 @@ function Body({
             data-depth-part="command-menu"
             data-part={material === "device" ? "screen" : undefined}
             className={
-              quiet
+              matte
                 ? shellClass + (compact ? " flex max-h-full flex-col [--cmd-list-max:none]" : "")
                 : material === "device"
                 ? "pointer-events-auto flex w-full max-w-140 origin-top flex-col overflow-hidden rounded-surface border border-line bg-cut text-fg shadow-modal outline-none forced-colors:border " +
@@ -632,9 +632,9 @@ function Body({
                   FLAT_PANEL +
                   (compact ? " flex max-h-full flex-col [--cmd-list-max:none]" : "")
             }
-            initial={instant ? false : om.switches ? { opacity: 0 } : grow.grows ? { opacity: 0, scale: quiet ? CALM_GROW : GROW } : { opacity: 0, y: quiet ? 0 : -travel / 2, scale: quiet ? CALM_GROW : 0.98 }}
+            initial={instant ? false : om.switches ? { opacity: 0 } : grow.grows ? { opacity: 0, scale: matte ? MATTE_GROW : GROW } : { opacity: 0, y: matte ? 0 : -travel / 2, scale: matte ? MATTE_GROW : 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1, transition: om.switches ? om.switchIn : enter }}
-            exit={instant ? undefined : om.switches ? { opacity: 0, transition: om.switchOut } : { opacity: 0, scale: quiet ? CALM_GROW : grow.grows ? GROW : 0.98, transition: exit }}
+            exit={instant ? undefined : om.switches ? { opacity: 0, transition: om.switchOut } : { opacity: 0, scale: matte ? MATTE_GROW : grow.grows ? GROW : 0.98, transition: exit }}
           >
             <Dialog.Title className="sr-only">Command menu</Dialog.Title>
             <CommandPanel

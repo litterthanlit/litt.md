@@ -1,8 +1,8 @@
 /**
- * Button, Quiet Flat's body: a 14px rounded rectangle, 40px tall, lit from above and held by a 0.5px ring, never a pill.
- * Primary is the ink key, --calm-accent (the ink until data-accent="blue" or "pink" swaps it): two stops lit from above,
+ * Button, Matte's body: a 14px rounded rectangle, 40px tall, lit from above and held by a 0.5px ring, never a pill.
+ * Primary is the ink key, --matte-accent (the ink until data-accent="blue" or "pink" swaps it): two stops lit from above,
  * a ring and an inset top highlight (.matter-lit). Secondary is the white key, the same light a step quieter
- * (.matter-lit-quiet). Ghost is words alone. Danger is the white key with red words; in a dialog's footer it is the
+ * (.matter-lit-soft). Ghost is words alone. Danger is the white key with red words; in a dialog's footer it is the
  * confirm, the one red fill.
  *
  * - Heights 32, 40 and 48 (--control-sm, -md and -lg); the text sits at the body step in the title weight (450).
@@ -10,7 +10,7 @@
  *   and reduced motion sets the scale to 1.
  * - A disabled button is a quiet fill with --fg-disabled words and no shadow.
  * - The contract (props, aria-busy, aria-disabled, label, spinner) is button.tsx's. The lit fills are tokens.css's
- *   (.matter-lit, .matter-lit-quiet under data-material="calm").
+ *   (.matter-lit, .matter-lit-soft under data-material="matte").
  */
 import type { ButtonBodyProps, ButtonSize, ButtonVariant } from "@/components/button";
 
@@ -30,11 +30,11 @@ const sizes: Record<ButtonSize, string> = {
 const iconSizes: Record<ButtonSize, string> = { sm: "size-control-sm", md: "size-control-md", lg: "size-control-lg" };
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "matter-lit bg-(--calm-accent) text-(--calm-on-accent) hover:brightness-125 enabled:pointer-coarse:active:brightness-125",
-  secondary: "matter-lit-quiet bg-surface-1 text-fg forced-colors:border hover:brightness-[0.97] enabled:pointer-coarse:active:brightness-[0.97]",
+  primary: "matter-lit bg-(--matte-accent) text-(--matte-on-accent) hover:brightness-125 enabled:pointer-coarse:active:brightness-125",
+  secondary: "matter-lit-soft bg-surface-1 text-fg forced-colors:border hover:brightness-[0.97] enabled:pointer-coarse:active:brightness-[0.97]",
   ghost: "bg-transparent text-fg-muted hover:text-fg enabled:pointer-coarse:active:text-fg",
   danger:
-    "matter-lit-quiet bg-surface-1 text-danger forced-colors:border hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " +
+    "matter-lit-soft bg-surface-1 text-danger forced-colors:border hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " +
     /* A dialog's confirm. These rules sort after the button's, so they win its ties (hover, a finger's press). */
     "in-[[data-dialog-footer]]:enabled:bg-danger in-[[data-dialog-footer]]:enabled:text-danger-fg " +
     "in-[[data-dialog-footer]]:enabled:hover:bg-[color-mix(in_oklab,var(--danger),var(--fg)_10%)] " +
@@ -43,14 +43,14 @@ const variants: Record<ButtonVariant, string> = {
 
 const disabledLook = "disabled:bg-surface-3 disabled:bg-none disabled:text-fg-disabled disabled:shadow-none disabled:inset-shadow-none";
 
-export function ButtonCalmBody({ variant, size, iconOnly, blockClass, className, fun, children, spinner, loading, rootProps }: ButtonBodyProps) {
+export function ButtonMatteBody({ variant, size, iconOnly, blockClass, className, fun, children, spinner, loading, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
   /* Rounded rectangles at every size: an icon-only button is a rounded square, never a circle. */
   const shape = iconOnly ? `${iconSizes[size]} p-0 rounded-control` : `${sizes[size]} rounded-control`;
   return (
     <button
       {...root}
-      data-body="calm"
+      data-body="matte"
       className={[base, shape, variants[variant], disabledLook, blockClass, className].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >

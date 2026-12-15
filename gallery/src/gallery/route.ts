@@ -4,7 +4,7 @@ import { DEPTH_STUDY_IDS } from "./catalog";
 import { internalRoute, lookSearch, publicRoute } from "./look";
 import { inWorld, pages } from "./registry";
 
-const WORLDS = ["press", "flat", "device", "plain", "rack", "heat", "quiet", "calm"];
+const WORLDS = ["press", "flat", "device", "plain", "rack", "heat", "matte"];
 export const RESERVED_PAGE_IDS = ["components", "about", "take", "study"] as const;
 export type ReservedPageId = (typeof RESERVED_PAGE_IDS)[number];
 const STATIC_PREFIXES = ["/assets/", "/r/", "/docs/", "/plates/"];
@@ -167,7 +167,7 @@ export function canonical(route: string): string {
   route = internalRoute(route);
   const [first, rest] = route.split(/\/(.*)/s);
   if (first === "overview") return "flat/components";
-  if (first === "components" && !rest) return "calm/components";
+  if (first === "components" && !rest) return "matte/components";
   if (first === "special" && !rest) return "instruments";
   if (first === "docs" && !rest) return "ai";
   if (first === "playground") return rest && WORLDS.includes(rest) ? rest : "flat";

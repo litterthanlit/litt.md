@@ -7,7 +7,8 @@
  *   place: nothing remounts and nothing replays.
  * - With `onOpen` (the overview's mosaic), an expand button beside the name opens it, seen only by the keyboard, and so
  *   does a click on the tile's empty ground (data-open-zone, never the component itself). Without it, neither.
- * - The name is a heading (h2 on the wall, h3 under a group's h2), so the headings inside a component sit under it.
+ * - The name is a heading (h2 on the wall, h3 under a group's h2), so the headings inside a component sit under it. In
+ *   Flat-like worlds it comes first in the DOM and is placed below the component with grid rows.
  */
 import { Suspense, useContext, useEffect, useRef, useState } from "react";
 import { StillMotion } from "@/motion";
@@ -144,7 +145,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
   const zone = onOpen ? "" : undefined;
   const world = useContext(WorldContext);
   const device = world === "device";
-  /* Quiet draws its tiles the way Depth draws its showcase ones (it is Flat-like). */
+  /* Matte draws its tiles the way Depth draws its showcase ones (it is Flat-like). */
   const flat = flatLike(world);
   const catalog = flat && layout === "catalog";
   const showcase = flat && !catalog;
@@ -238,16 +239,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         data-open-zone={zone}
         className={"group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-y-1" + (catalog ? " depth-tile" : "")}
       >
-        <div
-          inert={!settled}
-          data-part={flat ? "ground" : undefined}
-          data-flat-study={flat ? page.id : undefined}
-          data-open-zone={zone}
-          className={"@container col-span-2 flex min-w-0 items-center justify-center " + stage}
-        >
-          {content}
-        </div>
-        <Heading data-tile-foot className={masonry ? "flex min-w-0 pl-2 text-small font-normal" : "flex min-w-0 items-baseline gap-2.5 px-1 text-body font-normal"}>
+        <Heading data-tile-foot className={"row-start-2 " + (masonry ? "flex min-w-0 pl-2 text-small font-normal" : "flex min-w-0 items-baseline gap-2.5 px-1 text-body font-normal")}>
           <a
             href={linkHref}
             onClick={onFollow && (() => ref.current && onFollow(ref.current))}
@@ -261,8 +253,17 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           </a>
           {line && <span className="min-w-0 truncate text-small text-fg-muted">{line}</span>}
         </Heading>
+        <div
+          inert={!settled}
+          data-part={flat ? "ground" : undefined}
+          data-flat-study={flat ? page.id : undefined}
+          data-open-zone={zone}
+          className={"@container col-span-2 row-start-1 flex min-w-0 items-center justify-center " + stage}
+        >
+          {content}
+        </div>
         {(onOpen || saveable) && (
-          <div data-tile-foot className="flex items-center">
+          <div data-tile-foot className="col-start-2 row-start-2 flex items-center">
             {saveable && <FavoriteButton page={page} />}
             {onOpen && (
               <Button

@@ -48,7 +48,7 @@ function useMasonry(enabled: boolean, filter: FlatFilter | string) {
 /**
  * A world's curated set as a wall of live tiles opening in the focus viewer. Depth filters its studies; every other world
  * draws `pages`, the part of its set the discovery row lets through, and `saveable` gives each tile a heart. Depth and
- * Quiet both pack their tiles into stable masonry columns.
+ * Matte both pack their tiles into stable masonry columns.
  */
 export function WorldWall({ material, filter = "All", heading = "h2", pages, saveable }: { material: Material; filter?: FlatFilter; heading?: "h2" | "h3"; pages?: PageEntry[]; saveable?: boolean }) {
   const depth = material === "flat";
@@ -105,8 +105,7 @@ const WORLD_LEDES: Record<Exclude<Material, "flat">, string> = {
   plain: "Paper, ink and native controls with zero decoration. Open any piece to inspect it larger.",
   rack: "Dense instrument modules, clips and values in reach. Open any piece to dial it larger.",
   heat: "Night menus in dark slabs, cream type and amber brackets. Open any piece to run it larger.",
-  calm: "Ink, white paper and a hairline of shadow on a pale ground: calm, the default. Open any piece to try it larger.",
-  quiet: "Frosted glass on a painted ground: a heavy figure, hairline rows and lit buttons. Open any piece to try it larger.",
+  matte: "Ink, white paper and a hairline of shadow on a pale ground: calm, the default. Open any piece to try it larger.",
 };
 
 const WORLD_SPACES: Partial<Record<Material, { label: string; route: string }[]>> = {

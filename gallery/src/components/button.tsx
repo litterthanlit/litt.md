@@ -51,8 +51,7 @@ import { byWorld, useFun, useMaterial } from "@/motion";
 import { ButtonFlatBody } from "@/worlds/flat/button";
 import { ButtonDeviceBody } from "@/worlds/device/button";
 import { ButtonPlainBody } from "@/worlds/plain/button";
-import { ButtonQuietBody } from "@/worlds/quiet/button";
-import { ButtonCalmBody } from "@/worlds/calm/button";
+import { ButtonMatteBody } from "@/worlds/matte/button";
 import { ButtonRackBody } from "@/worlds/rack/button";
 import { ButtonHeatBody } from "@/worlds/heat/button";
 
@@ -232,7 +231,7 @@ export function Button({
         transitionTimingFunction: `var(--ease-out), var(--ease-out), ${fun.press.easing}`,
       } as CSSProperties)
     : undefined;
-  const Body = byWorld(material, { press: PressBody, flat: ButtonFlatBody, device: ButtonDeviceBody, plain: ButtonPlainBody, rack: ButtonRackBody, heat: ButtonHeatBody, quiet: ButtonQuietBody, calm: ButtonCalmBody });
+  const Body = byWorld(material, { press: PressBody, flat: ButtonFlatBody, device: ButtonDeviceBody, plain: ButtonPlainBody, rack: ButtonRackBody, heat: ButtonHeatBody, matte: ButtonMatteBody });
   return (
     <Body
       variant={variant}

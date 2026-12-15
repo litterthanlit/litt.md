@@ -57,7 +57,7 @@
 }
 .flat-toolbar {
   margin: 10px 0 34px;
-  h1 { display: flex; align-items: center; gap: 14px; font-size: 40px; font-weight: 650; letter-spacing: -.06em; line-height: 1.15; }
+  h1 { display: flex; align-items: center; gap: 14px; font-size: var(--type-h1-size); font-weight: var(--type-h1-weight); letter-spacing: -.045em; line-height: 1.15; }
   > a { padding: 0 18px 0 16px; border-radius: 99px; background: var(--flat-study-paper); box-shadow: var(--flat-button-lift); }
   button, a { cursor: pointer; border: 1px solid transparent; -webkit-tap-highlight-color: transparent; }
   button:enabled:active, a:active { transform: scale(var(--press-scale)); }
@@ -187,7 +187,7 @@
     background: var(--flat-study-paper);
     border-radius: 12px;
     box-shadow: 0 0 0 1px var(--flat-edge);
-    &:hover { background: var(--flat-study-well); }
+    @media (hover: hover) { &:hover { background: var(--flat-study-well); } }
     &[aria-selected="true"] {
       background: color-mix(in oklab, var(--flat-study-progress) 8%, var(--flat-study-paper));
       box-shadow: inset 0 0 0 2px var(--flat-study-progress);

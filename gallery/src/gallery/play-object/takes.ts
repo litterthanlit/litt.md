@@ -31,14 +31,12 @@ const SET: Record<Material, string[]> = {
   /* Depth opens with a mix of gestures and visual styles across the three masonry columns; the crew and the three
      things to touch lead, so Nick can inspect them first. The set holds at most 36, so Depth's own tail (fader, switch, code-input, ticker, tape-progress, vu-meter, agent-run, spotlight-card, toast-stack, stat) stays
      in the gallery's shelves, not in the set. */
-  flat: ["crew-run", "crew-approval", "crew-swarm", "crew-composer", "crew-context", "crew-changes", "crew-status", "fling-ruler", "card-toss", "scrub-wave", "gradient-keys", "audio-player", "calendar", "knob", "compare", "prompt-box", "checkpoint-rewind", "command-menu", "heatmap", "step-sequencer", "agent-swarm", "hold-confirm", "worktree-merge", "activity-timeline", "tool-connectors", "agent-diff", "tool-use", "agent-timeline", "agent-usage", "agent-shapes", "working-loader", "assistant-status", "subscribe-pill", "poll", "agent-status", "plan-card"],
+  flat: ["crew-run", "crew-approval", "crew-swarm", "crew-composer", "crew-context", "crew-changes", "crew-status", "fling-ruler", "card-toss", "scrub-wave", "gradient-keys", "audio-player", "calendar", "knob", "prompt-box", "checkpoint-rewind", "command-menu", "heatmap", "step-sequencer", "agent-swarm", "hold-confirm", "worktree-merge", "activity-timeline", "tool-connectors", "agent-diff", "tool-use", "agent-timeline", "agent-usage", "agent-shapes", "working-loader", "assistant-status", "subscribe-pill", "poll", "agent-status", "plan-card"],
   device: ["agent-shapes", "agent-run", "code-input", "copy-button", "ticker", "file-browser", "command-menu", "memory-bank", "event-tape", "context-meter", "checkpoint-rail", "agent-dispatch"],
   plain: ["agent-transcript", "form", "input", "select", "checkbox", "button", "table", "details", "callout", "breadcrumb", "tabs", "dialog"],
   rack: ["agent-chain", "clip-launcher", "device-rack", "step-sequencer", "slider", "curve-editor", "pad", "time-scrubber", "inspector", "number-field", "segmented", "switch"],
-  /* Quiet shows what its references show: a money figure, a key/value list, a status pill, a switch, steps and rows of activity. */
-  quiet: ["stat", "details", "tag", "switch", "steps", "activity-timeline", "progress", "price", "segmented", "slider", "button", "toast"],
-  /* Quiet Flat, the default: the everyday parts a product is made of, twelve, for Nick to inspect at the top. The table is not here (it has no Flat-like page), and the crew and agent parts are Depth's (meta.worlds), so the twelve-part cap leaves them in /depth. */
-  calm: ["button", "input", "select", "switch", "checkbox", "segmented", "tabs", "dialog", "toast", "command-menu", "tooltip", "menu"],
+  /* Matte, the default: the everyday parts a product is made of, twelve, for Nick to inspect at the top. The table is not here (it has no Flat-like page), and the crew and agent parts are Depth's (meta.worlds), so the twelve-part cap leaves them in /depth. */
+  matte: ["button", "input", "select", "switch", "checkbox", "segmented", "tabs", "dialog", "toast", "command-menu", "tooltip", "menu"],
   heat: ["agent-throttle", "pursuit-meter", "lap-timer", "tune-menu", "menu", "tabs", "segmented", "button", "slider", "stat", "progress", "toast"],
 };
 

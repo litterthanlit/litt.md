@@ -212,8 +212,8 @@
       transition: width var(--dur-responsive) var(--ease-responsive);
     }
   }
-  li:nth-child(2) [data-share] > span { background: var(--data-violet); }
-  li:nth-child(3) [data-share] > span { background: var(--data-amber); }
+  li:nth-child(2) [data-share] > span { background: color-mix(in oklab, var(--flat-study-progress) 60%, var(--flat-study-well)); }
+  li:nth-child(3) [data-share] > span { background: color-mix(in oklab, var(--flat-study-progress) 35%, var(--flat-study-well)); }
   @container (width < 18rem) { [data-share] { display: none; } }
 }
 
@@ -234,7 +234,6 @@
   [data-words] [data-beat] { color: var(--flat-study-progress); }
   @media (forced-colors: none) {
     i[data-beat] { background-color: var(--flat-study-progress); }
-    i[data-beat]:nth-child(3n) { background-color: var(--data-violet); }
     circle[data-beat] { stroke: var(--flat-study-progress); }
   }
 }

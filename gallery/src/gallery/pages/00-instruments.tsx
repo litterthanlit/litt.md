@@ -33,11 +33,11 @@ const PREFERRED_CATEGORIES = ["AI & Agents", "Hardware & Audio", "Surfaces & Mot
 const PILL_BASE =
   "matter-target relative inline-flex h-control-sm cursor-pointer items-center rounded-control px-3 text-small font-title select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-pill pointer-coarse:h-control-md ";
+  "in-[[data-material=flat],[data-material=matte]]:rounded-pill pointer-coarse:h-control-md ";
 const PILL_IDLE =
   "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg";
 const PILL_ACTIVE =
-  "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none forced-colors:border";
+  "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=matte]]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:shadow-none forced-colors:border";
 
 const normalize = (value: string) => value.toLowerCase().replace(/[-_]/g, " ");
 
@@ -114,7 +114,7 @@ export default function InstrumentsPage() {
             <span
               role="status"
               aria-atomic="true"
-              className="inline-flex h-6 items-center rounded-control bg-surface-2 px-2 text-caption font-normal text-fg-muted tabular-nums in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-pill in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:bg-surface-3"
+              className="inline-flex h-6 items-center rounded-control bg-surface-2 px-2 text-caption font-normal text-fg-muted tabular-nums in-[[data-material=flat],[data-material=matte]]:rounded-pill in-[[data-material=flat],[data-material=matte]]:bg-surface-3"
             >
               {visibleItems.length === totalCount ? totalCount : `${visibleItems.length} of ${totalCount}`}
               <span className="sr-only"> {visibleItems.length === 1 ? "instrument" : "instruments"} shown</span>
@@ -180,7 +180,7 @@ export default function InstrumentsPage() {
           {visibleItems.length === 0 ? (
             <section
               aria-label="No matching instruments"
-              className="grid justify-items-start gap-4 rounded-surface bg-surface-1 p-8 outline-1 -outline-offset-1 outline-line in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:outline-0"
+              className="grid justify-items-start gap-4 rounded-surface bg-surface-1 p-8 outline-1 -outline-offset-1 outline-line in-[[data-material=flat],[data-material=matte]]:outline-0"
             >
               <div className="grid gap-1">
                 <h2 className="text-h3 text-fg">No instruments found</h2>
@@ -198,7 +198,7 @@ export default function InstrumentsPage() {
                 const headingId = `instruments-group-${group.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
                 return (
                   <section key={group.category} aria-labelledby={headingId} className="grid gap-5">
-                    <div className="flex items-baseline justify-between gap-4 border-b border-line pb-3 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:border-b-0 in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:pb-0">
+                    <div className="flex items-baseline justify-between gap-4 border-b border-line pb-3 in-[[data-material=flat],[data-material=matte]]:border-b-0 in-[[data-material=flat],[data-material=matte]]:pb-0">
                       <h2 id={headingId} className="text-h3 text-fg">
                         {group.category}
                       </h2>

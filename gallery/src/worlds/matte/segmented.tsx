@@ -1,6 +1,6 @@
 /**
- * Segmented control, Quiet Flat's body: a grey well (ink at 6%) at the control's 14px corner with a 2px pad, and one white
- * paper key behind the chosen segment: the 0.5px ring and the lit top highlight (.matter-lit-quiet), at a 12px corner
+ * Segmented control, Matte's body: a grey well (ink at 6%) at the control's 14px corner with a 2px pad, and one white
+ * paper key behind the chosen segment: the 0.5px ring and the lit top highlight (.matter-lit-soft), at a 12px corner
  * (concentric with the pad). The key glides with the layout engine. No blue: selected is paper and ink words, and
  * focus is the 2px outline. Native radios, keys and the disabled fieldset are the contract's (segmented.tsx).
  */
@@ -12,10 +12,10 @@ const sizes: Record<SegmentedSize, { track: string; text: string; pad: string }>
   md: { track: "h-control-md", text: "text-body", pad: "px-4" },
 };
 
-export function SegmentedCalmBody({ legend, showLegend, name, value, options, size, block, disabled, className, select, enter, groupId }: SegmentedBodyProps) {
+export function SegmentedMatteBody({ legend, showLegend, name, value, options, size, block, disabled, className, select, enter, groupId }: SegmentedBodyProps) {
   const look = sizes[size];
   return (
-    <fieldset data-body="calm" disabled={disabled} className={"m-0 min-w-0 border-0 p-0 " + className}>
+    <fieldset data-body="matte" disabled={disabled} className={"m-0 min-w-0 border-0 p-0 " + className}>
       <legend className={showLegend ? "mb-2 p-0 text-small font-title text-fg" : "sr-only"}>{legend}</legend>
       <div className={block ? "w-full" : "w-fit"}>
         <div className={"relative isolate flex gap-0.5 rounded-control bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] p-0.5 forced-colors:border " + look.track}>
@@ -42,7 +42,7 @@ export function SegmentedCalmBody({ legend, showLegend, name, value, options, si
                     aria-hidden="true"
                     layoutId={groupId + "-selection"}
                     transition={enter}
-                    className={"matter-lit-quiet pointer-events-none absolute inset-0 rounded-[calc(var(--radius-control)-2px)] bg-surface-1 forced-colors:hidden " + (off ? "opacity-60" : "")}
+                    className={"matter-lit-soft pointer-events-none absolute inset-0 rounded-[calc(var(--radius-control)-2px)] bg-surface-1 forced-colors:hidden " + (off ? "opacity-60" : "")}
                   />
                 )}
                 <input

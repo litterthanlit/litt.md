@@ -182,10 +182,10 @@ const FIELD =
   "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:shadow-[inset_0_0_0_1px_var(--line)] " +
   "pointer-coarse:text-(length:--control-text-lg) " +
   /* Flat: a grey field with no outline; the ink ring on focus, the danger ring on an error. */
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:shadow-none in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:has-[input:focus-visible]:shadow-(--focus-ring) " +
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:data-[invalid]:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:data-[invalid]:has-[input:focus-visible]:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
-  "in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:data-[disabled]:shadow-none " +
+  "in-[[data-material=flat],[data-material=matte]]:shadow-none in-[[data-material=flat],[data-material=matte]]:has-[input:focus-visible]:shadow-(--focus-ring) " +
+  "in-[[data-material=flat],[data-material=matte]]:data-[invalid]:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
+  "in-[[data-material=flat],[data-material=matte]]:data-[invalid]:has-[input:focus-visible]:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
+  "in-[[data-material=flat],[data-material=matte]]:data-[disabled]:shadow-none " +
   /* Device (plans/024): the glass under its sheen, set 4px into a well drawn round it (--tray, a dark rim); focus rings
      the well. On one line the glass takes Device's well radius less 4px (ONE_FIELD); one that holds tokens keeps the
      control radius, so the tokens inside stay concentric. */
@@ -244,7 +244,7 @@ const CHEVRON =
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled";
 
 const REMOVE =
-  "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-pill " +
+  "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle in-[[data-material=flat],[data-material=matte]]:rounded-pill " +
   "transition-[color] duration-(--dur-instant) ease-matter hover:text-fg " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled " +
@@ -696,7 +696,7 @@ type PanelProps = {
 };
 
 const ROW =
-  "relative flex h-control-md w-full cursor-pointer select-none items-center gap-3 rounded-control in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:rounded-[calc(var(--radius-surface)-4px)] px-3 text-small outline-none " +
+  "relative flex h-control-md w-full cursor-pointer select-none items-center gap-3 rounded-control in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] px-3 text-small outline-none " +
   "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
   "text-fg-muted aria-selected:text-fg data-[active]:text-fg aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled " +
   "forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText]";
@@ -914,7 +914,7 @@ function Panel(props: PanelProps) {
               s.label === null ? (
                 <Fragment key={s.key}>{s.options.map(row)}</Fragment>
               ) : (
-                <div key={s.key} role="group" aria-labelledby={`${listId}-${s.key}`} className="in-[[data-material=flat],[data-material=quiet],[data-material=calm]]:not-first:mt-2">
+                <div key={s.key} role="group" aria-labelledby={`${listId}-${s.key}`} className="in-[[data-material=flat],[data-material=matte]]:not-first:mt-2">
                   <div id={`${listId}-${s.key}`} data-group-label="" className={LABEL_ROW}>
                     {s.label}
                   </div>

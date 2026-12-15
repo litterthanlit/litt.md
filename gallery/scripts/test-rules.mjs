@@ -57,7 +57,7 @@ for (const [name, em] of Object.entries(R.DEVICE_RADII_EM)) {
   for (const size of [12, 14, 16]) {
     const corner = Math.round(em * size * 10) / 10;
     check(R.cornerRule(corner, "Corner", { world: "device", em: size }).ok, `cornerRule fits Device's ${name}, ${em}em at ${size}px (${corner}px)`);
-    for (const world of ["press", "flat", "plain", "rack", "heat", "quiet", "calm", undefined])
+    for (const world of ["press", "flat", "plain", "rack", "heat", "matte", undefined])
       if (![0, control, surface, pill].includes(corner)) check(!R.cornerRule(corner, "Corner", { world, em: size }).ok, `cornerRule turns down ${corner}px (Device's ${name} at ${size}px) in ${world ?? "no world"}`);
   }
 }
@@ -97,7 +97,7 @@ const bounces = (w, bounce, tier = "expressive") => R.springRules({ time: 0.35, 
 check(bounces("flat", 0.28), "springRules lets Flat bounce 0.28");
 check(!bounces("flat", 0.3), "springRules turns down Flat at 0.3");
 check(!bounces("press", 0.2), "springRules turns down Press at 0.2");
-for (const w of worlds.filter((w) => w !== "flat" && w !== "quiet")) check(bounces(w, 0.12) && !bounces(w, 0.13), `springRules holds ${w} at 0.12`);
+for (const w of worlds.filter((w) => R.EXPRESSIVE_BOUNCE[w] === 0.12)) check(bounces(w, 0.12) && !bounces(w, 0.13), `springRules holds ${w} at 0.12`);
 for (const w of worlds) check(!bounces(w, 0.08, "responsive"), `springRules turns down a responsive bounce in ${w}`);
 check(R.springRules({ time: 0.35, bounce: 0.3 }, "expressive", "flat").at(-1).text === "Bounce at most 0.28: 0.3", `springRules says Flat's cap in words: "${R.springRules({ time: 0.35, bounce: 0.3 }, "expressive", "flat").at(-1).text}"`);
 

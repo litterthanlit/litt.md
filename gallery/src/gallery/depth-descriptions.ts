@@ -33,7 +33,6 @@ export const depthDescriptions: Record<string, string> = {
   "color-picker": "Pick a color visually or enter an exact hex value.",
   combobox: "Search and select one or more values from a long list.",
   "command-menu": "Search for pages and run commands from the keyboard.",
-  compare: "Drag the divider to compare before and after images.",
   composer: "Write prompts, attach files and send or stop an agent reply.",
   "context-budget": "Choose which sources fit in the assistant’s context window.",
   "context-menu": "Open a menu of contextual actions at the pointer.",
