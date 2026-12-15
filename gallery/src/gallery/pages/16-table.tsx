@@ -27,7 +27,6 @@ export const meta: PageMeta = {
   lede: "Rows and columns, with real table semantics.",
   ledeByWorld: { heat: "Rows and columns on a slab, under a striped header band." },
   order: 9.01, group: "Data",
-  worlds: ["press", "device", "plain", "rack", "heat"],
   verbs: ["press"],
   summary:
     "Real table semantics with hairline rows, tabular figures and a sticky header. Its rows can arrive in one staggered cascade, this page's single expressive moment; sorting, filtering and inserting stay responsive, and hover never moves anything. A virtual body draws only the rows in view, so ten thousand rows scroll as lightly as forty, loads the next page from a server as you near the end, and rows can be selected with a box, Shift for a range. Filters can live in the page address, so a filtered view can be bookmarked or shared.",
@@ -715,8 +714,8 @@ type DataState = (typeof STATES)[number];
 function StatesDemo() {
   const [state, setState] = useState<DataState>("Loading");
   return (
-    <div className="grid w-full max-w-2xl gap-6">
-      <div role="group" aria-label="Table state" className="flex gap-2">
+    <div className="grid w-full min-w-0 max-w-2xl gap-6">
+      <div role="group" aria-label="Table state" className="flex flex-wrap gap-2">
         {STATES.map((name) => (
           <Button
             key={name}

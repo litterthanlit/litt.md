@@ -14,7 +14,6 @@ export const meta: PageMeta = {
   lede: "One agent run, folded to a ring and unfolded to its steps.",
   order: 11.08,
   group: "Agents",
-  worlds: ["press", "device", "plain", "rack", "heat"],
   verbs: ["press", "watch"],
   summary:
     "An agent run as a flat card: its title, where it is in words (Step 1 of 3), a ring of ticks and a figure for how far it has got, and its steps beside a preview. Hide folds it into a block you press to open again. The ring travels between its two seats while the title, the words and the figure move to theirs, the steps leave first and come back with a short drop, and the height snaps.",
@@ -487,7 +486,7 @@ export default function RunCardPage() {
             title: "A series page in progress",
             code: "SeriesPageDemo",
             caption:
-              "Matter is making the spring series page in three steps, and the preview shows the pictures as far as it has got. Press Next step and the run moves on: the step's mark swaps at once, the figure rolls on the responsive tier, and the ring lights its next ticks at once. Press Hide and the steps leave on the exit token, then the card becomes a raised block: the ring travels from the end of the header to the start of the block, and the title, the words and the figure glide to their seats, on the responsive tier. The height snaps. Press the block and it all goes back, the steps dropping in a quarter of the travel token.",
+              "Matter is making the spring series page in three steps, and the preview shows the pictures as far as it has got. Press Next step and the run moves on: the step's mark swaps at once, the figure rolls on the responsive tier, and the ring lights its next ticks at once. Press Hide and the steps leave on the exit token, then the card folds into a compact pill: the ring travels from the end of the header to the start of the pill, and the title, the words and the figure glide to their seats, on the responsive tier. The height snaps. Press the pill and it all goes back, the steps dropping in a quarter of the travel token.",
           },
           device: {
             demo: <MixDemo />,

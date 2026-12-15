@@ -139,7 +139,7 @@ function SixDemo() {
             >
               <span
                 data-part="well"
-                className="grid w-full place-items-center rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1 text-small shadow-(--tray-shade) forced-colors:border"
+                className="grid w-fit place-items-center rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1 text-small shadow-(--tray-shade) forced-colors:border"
               >
                 <AgentIndicator phase={phase} paused={!playing} className="text-small" />
               </span>

@@ -22,7 +22,7 @@ import { ThemeToggle, WorldSwitcher, type WorldHere } from "./world-switcher";
 type NavKey = "components" | "blocks" | "screens" | "showcase" | "docs";
 
 const PRIMARY_NAV: readonly { key: NavKey; label: string; route: string }[] = [
-  { key: "components", label: "Components", route: "flat/components" },
+  { key: "components", label: "Components", route: "calm/components" },
   { key: "blocks", label: "Blocks", route: "blocks" },
   { key: "screens", label: "Screens", route: "screens" },
   { key: "showcase", label: "Showcase", route: "showcase" },
@@ -74,7 +74,7 @@ function resolveActiveKey(activeRoute?: string, here?: WorldHere): NavKey | null
   if (clean === "screens") return "screens";
   if (clean === "showcase") return "showcase";
   if (clean === "ai" || clean === "docs" || clean === "changelog") return "docs";
-  if (clean === "components" || clean === "flat/components" || here === "components") return "components";
+  if (clean === "components" || clean.endsWith("/components") || here === "components") return "components";
 
   if (here === "page" || clean.includes("/")) {
     const segs = clean.split("/");
@@ -113,6 +113,8 @@ export function SiteHeader({
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const activeKey = resolveActiveKey(activeRoute, here);
   const sheetContext = ownLabel ?? pageTitle;
+  const navRoute = (item: (typeof PRIMARY_NAV)[number]) =>
+    item.key === "components" ? `${material ?? "calm"}/components` : item.route;
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -126,7 +128,7 @@ export function SiteHeader({
             return (
               <a
                 key={item.key}
-                href={routeHref(item.route)}
+                href={routeHref(navRoute(item))}
                 aria-current={active ? "page" : undefined}
                 className={NAV_LINK_BASE + (active ? NAV_LINK_ACTIVE : NAV_LINK_IDLE)}
               >
@@ -179,7 +181,7 @@ export function SiteHeader({
                   return (
                     <a
                       key={item.key}
-                      href={routeHref(item.route)}
+                      href={routeHref(navRoute(item))}
                       aria-current={active ? "page" : undefined}
                       onClick={closeMenu}
                       className={MOBILE_LINK_BASE + (active ? MOBILE_LINK_ACTIVE : MOBILE_LINK_IDLE)}

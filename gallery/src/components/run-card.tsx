@@ -157,7 +157,7 @@ function Ring({ lit, failed }: { lit: number; failed: boolean }) {
 
 /** Folded: the raised block, a button the width of its words and never wider than its container, that sinks when pressed (Button's secondary). */
 const BLOCK =
-  "group/block flex h-control-md w-fit max-w-full cursor-pointer items-center gap-3 rounded-control bg-block pr-control-pad-sm pl-2 text-left " +
+  "group/block flex min-h-control-md w-fit max-w-full cursor-pointer items-center gap-3 rounded-control bg-block py-1 pr-control-pad-sm pl-2 text-left " +
   "shadow-(--block-lift) select-none [-webkit-tap-highlight-color:transparent] forced-colors:border " +
   "transition-[background-color,translate] duration-(--dur-instant) ease-matter " +
   "hover:bg-(--block-hover) pointer-coarse:active:bg-(--block-hover) " +
@@ -359,10 +359,10 @@ export function RunCard({
             {/* The title over the words, as in the card, so the two glide together and never cross. The same sizes on
                 16px lines, so the pair fits the block and no glyph changes size on the way. */}
             <span className="grid min-w-0">
-              <motion.span layoutId="title" layout="position" transition={enter} className="truncate text-body/4 font-title text-fg">
+              <motion.span layoutId="title" layout="position" transition={enter} className="truncate text-body leading-[1.15] font-title text-fg">
                 {title}
               </motion.span>
-              <motion.span layoutId="words" layout="position" transition={enter} className="truncate text-small/4 text-fg-muted">
+              <motion.span layoutId="words" layout="position" transition={enter} className="truncate text-small leading-[1.2] text-fg-muted">
                 {run.words}
               </motion.span>
             </span>

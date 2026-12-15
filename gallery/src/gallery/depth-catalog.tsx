@@ -28,9 +28,10 @@ const normalize = (value: string) => value.toLowerCase().replace(/[-_]/g, " ");
 
 function readFilters(groups: string[]): Filters {
   const params = new URLSearchParams(location.search);
+  const category = params.get("category")?.toLowerCase();
   return {
     query: params.get("q") ?? "",
-    group: groups.find(g => g.toLowerCase() === params.get("category")) ?? "All",
+    group: groups.find(g => g.toLowerCase() === category) ?? "All",
     view: params.get("view") === "list" ? "list" : "grid",
   };
 }
@@ -38,8 +39,18 @@ function readFilters(groups: string[]): Filters {
 export function DepthCatalog() {
   // Shelves include each part once. The curated first shelf mixes groups, so
   // filter against each page's original group instead of the shelf label.
-  const entries = useMemo(catalogPages, []);
-  const groups = ["All", ...PAGE_GROUPS.filter(group => entries.some(p => p.group === group))];
+  const entries = useMemo(
+    () => catalogPages().map(page => ({
+      page,
+      words: normalize([page.title, page.id, page.group, description(page), ...(page.verbs ?? [])].join(" ")),
+      title: normalize(page.title),
+    })),
+    [],
+  );
+  const groups = useMemo(
+    () => ["All", ...PAGE_GROUPS.filter(group => entries.some(({ page }) => page.group === group))],
+    [entries],
+  );
   const [filters, setFilters] = useState(() => readFilters(groups));
   const { query, group, view } = filters;
   function change(patch: Partial<Filters>) {
@@ -55,19 +66,20 @@ export function DepthCatalog() {
     history.replaceState(history.state, "", url);
   }
 
-  const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
-  const results = entries.filter(page => {
-    if (group !== "All" && page.group !== group) return false;
-    const words = normalize([page.title, page.id, page.group, description(page), ...(page.verbs ?? [])].join(" "));
-    return terms.every(term => words.includes(term));
-  });
-  if (view === "list" || group !== "All" || terms.length) {
-    const priority = (page: PageEntry) => {
-      const title = normalize(page.title);
-      return title === terms.join(" ") ? 0 : terms.every(term => title.includes(term)) ? 1 : 2;
-    };
-    results.sort((a, b) => priority(a) - priority(b) || a.title.localeCompare(b.title, "en"));
-  }
+  const terms = useMemo(() => normalize(query).trim().split(/\s+/).filter(Boolean), [query]);
+  const results = useMemo(() => {
+    const matched = entries.filter(({ page, words }) => {
+      if (group !== "All" && page.group !== group) return false;
+      return terms.every(term => words.includes(term));
+    });
+    if (view === "list" || group !== "All" || terms.length) {
+      const joined = terms.join(" ");
+      const priority = (title: string) =>
+        !terms.length ? 0 : title === joined ? 0 : terms.every(term => title.includes(term)) ? 1 : 2;
+      matched.sort((a, b) => priority(a.title) - priority(b.title) || a.page.title.localeCompare(b.page.title, "en"));
+    }
+    return matched.map(({ page }) => page);
+  }, [entries, group, terms, view]);
   const count = results.length;
   return (
     <article className="depth-catalog" aria-labelledby="catalog-title">

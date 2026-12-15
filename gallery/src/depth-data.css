@@ -203,5 +203,46 @@
         }
       }
     }
+
+    /* Newly unified Depth data, feedback and navigation primitives. */
+    .matter-paper:has(> table) {
+      --surface-1: var(--flat-study-paper);
+      --surface-3: var(--flat-study-well);
+      background-color: var(--flat-study-paper);
+      box-shadow: var(--flat-panel-lift);
+      thead th {
+        color: var(--flat-study-muted);
+        letter-spacing: -.01em;
+      }
+    }
+
+    [role="progressbar"]:not([data-depth-part] *):not(:has(> span + span, > i + i)) {
+      border-radius: 999px;
+      background-color: var(--flat-study-well);
+    }
+
+    nav[data-body="flat"] {
+      button:enabled[aria-current="page"] {
+        background-color: var(--flat-study-selected);
+        color: var(--flat-study-ink);
+        box-shadow: var(--flat-button-lift);
+      }
+      button:enabled:not([aria-current]):not([aria-label^="Page "]) {
+        background-color: var(--flat-study-paper);
+        color: var(--flat-study-ink);
+        box-shadow: var(--flat-button-lift);
+        &:hover { background-color: var(--flat-study-well); }
+        &:active { box-shadow: var(--flat-button-press); }
+      }
+    }
+
+    nav[aria-label] > ol a:focus-visible {
+      outline-color: var(--flat-study-progress);
+    }
+
+    [role="img"].rounded-pill:has(> img) {
+      box-shadow: inset 0 0 0 1px var(--flat-study-photo-edge);
+    }
   }
 }
+

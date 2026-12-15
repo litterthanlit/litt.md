@@ -126,29 +126,109 @@
       "version": "2026.12.26",
       "hash": "c29f207b4617c621"
     },
+    "calm-accordion": {
+      "version": "2026.12.28",
+      "hash": "34c1774fbde9c705"
+    },
+    "calm-action-bar": {
+      "version": "2026.12.28",
+      "hash": "e38871c16e0ccaa0"
+    },
     "calm-activity-timeline": {
       "version": "2026.12.26",
       "hash": "6832276c92f0e3d0"
+    },
+    "calm-app-shell": {
+      "version": "2026.12.28",
+      "hash": "db68b62a23c757eb"
+    },
+    "calm-avatar": {
+      "version": "2026.12.28",
+      "hash": "a8fc2f3aa3d386ba"
+    },
+    "calm-bar-list": {
+      "version": "2026.12.28",
+      "hash": "a444ffec16772a87"
+    },
+    "calm-breadcrumb": {
+      "version": "2026.12.28",
+      "hash": "2980baa1fde5bec1"
+    },
+    "calm-breakdown": {
+      "version": "2026.12.28",
+      "hash": "634fbdb93d22a976"
     },
     "calm-button": {
       "version": "2026.12.26",
       "hash": "66e3d631f8dbce5a"
     },
+    "calm-callout": {
+      "version": "2026.12.28",
+      "hash": "c29f207b4617c621"
+    },
     "calm-card": {
       "version": "2026.12.26",
       "hash": "e116146fe2462a90"
+    },
+    "calm-card-picker": {
+      "version": "2026.12.28",
+      "hash": "ad13034dad6fca8f"
+    },
+    "calm-carousel": {
+      "version": "2026.12.28",
+      "hash": "2ce3a6626600a170"
+    },
+    "calm-cart": {
+      "version": "2026.12.28",
+      "hash": "f0bff804c87dcb13"
+    },
+    "calm-chart": {
+      "version": "2026.12.28",
+      "hash": "f99994abb4bd6dd2"
     },
     "calm-checkbox": {
       "version": "2026.12.27",
       "hash": "1a3031614de3c365"
     },
+    "calm-code-block": {
+      "version": "2026.12.28",
+      "hash": "5e2718182dc33157"
+    },
     "calm-code-input": {
       "version": "2026.12.26",
       "hash": "89babf3ee4a1bd3e"
     },
+    "calm-cohort-grid": {
+      "version": "2026.12.28",
+      "hash": "b3f68975dcf10b9b"
+    },
+    "calm-color-picker": {
+      "version": "2026.12.28",
+      "hash": "bc3fedc0a07a6c9c"
+    },
+    "calm-combobox": {
+      "version": "2026.12.28",
+      "hash": "e4aaa892d4c16689"
+    },
     "calm-command-menu": {
       "version": "2026.12.27",
       "hash": "d0d6f93983ec4f46"
+    },
+    "calm-composer": {
+      "version": "2026.12.28",
+      "hash": "e2afe7bd74759802"
+    },
+    "calm-context-menu": {
+      "version": "2026.12.28",
+      "hash": "a1c5af090a9debc3"
+    },
+    "calm-curve-editor": {
+      "version": "2026.12.28",
+      "hash": "d54eaa94ae84f8ec"
+    },
+    "calm-date-picker": {
+      "version": "2026.12.28",
+      "hash": "23b043cf255fab5d"
     },
     "calm-details": {
       "version": "2026.12.26",
@@ -158,13 +238,49 @@
       "version": "2026.12.27",
       "hash": "d28cdfbacd5d2cb0"
     },
+    "calm-dot-plot": {
+      "version": "2026.12.28",
+      "hash": "44d831e20971a76f"
+    },
+    "calm-file-changes": {
+      "version": "2026.12.28",
+      "hash": "51f2fa7c6870d9c7"
+    },
+    "calm-file-drop": {
+      "version": "2026.12.28",
+      "hash": "9e904db9a17bb7ad"
+    },
+    "calm-form": {
+      "version": "2026.12.28",
+      "hash": "a5544e0f35f7f065"
+    },
+    "calm-framed": {
+      "version": "2026.12.28",
+      "hash": "2bccc873785f44ad"
+    },
+    "calm-funnel": {
+      "version": "2026.12.28",
+      "hash": "9b43484f4f756860"
+    },
+    "calm-gauge": {
+      "version": "2026.12.28",
+      "hash": "fbc3a73fa10d8854"
+    },
     "calm-glide": {
       "version": "2026.12.26",
       "hash": "b17d5a76202c456f"
     },
+    "calm-header": {
+      "version": "2026.12.28",
+      "hash": "71f421c393537c15"
+    },
     "calm-heatmap": {
       "version": "2026.12.26",
       "hash": "13117e4f3f7c0743"
+    },
+    "calm-hover-card": {
+      "version": "2026.12.28",
+      "hash": "8eabc7167e4537ce"
     },
     "calm-icons": {
       "version": "2026.12.26",
@@ -174,33 +290,117 @@
       "version": "2026.12.27",
       "hash": "cec79a3df3eb9bf7"
     },
+    "calm-inspector": {
+      "version": "2026.12.28",
+      "hash": "2bbe00976d7c8cae"
+    },
     "calm-kbd": {
       "version": "2026.12.26",
       "hash": "5ae5f6ac05983cbd"
     },
+    "calm-legend": {
+      "version": "2026.12.28",
+      "hash": "8d9b445b0699c81e"
+    },
+    "calm-lightbox": {
+      "version": "2026.12.28",
+      "hash": "2dfc246e7004a27c"
+    },
+    "calm-list": {
+      "version": "2026.12.28",
+      "hash": "74912676a10d2c8d"
+    },
+    "calm-list-cover": {
+      "version": "2026.12.28",
+      "hash": "6297d79f43351782"
+    },
+    "calm-log-view": {
+      "version": "2026.12.28",
+      "hash": "b2c3c23c49918d20"
+    },
     "calm-matter": {
       "version": "2026.12.28",
-      "hash": "6af545f39b7f946e"
+      "hash": "1b0e343c4d3ee183"
+    },
+    "calm-media": {
+      "version": "2026.12.28",
+      "hash": "ad8df19997123c25"
     },
     "calm-menu": {
       "version": "2026.12.27",
       "hash": "4c9f878ba196d487"
     },
+    "calm-message": {
+      "version": "2026.12.28",
+      "hash": "2b5e15809dd6c35d"
+    },
     "calm-motion": {
       "version": "2026.12.27",
       "hash": "3843d8049ff37e7d"
+    },
+    "calm-number-field": {
+      "version": "2026.12.28",
+      "hash": "fe207631dfc47fb3"
+    },
+    "calm-option-picker": {
+      "version": "2026.12.28",
+      "hash": "db5981aeec7fa72b"
+    },
+    "calm-pad": {
+      "version": "2026.12.28",
+      "hash": "4480bb84c4556e80"
+    },
+    "calm-pagination": {
+      "version": "2026.12.28",
+      "hash": "17c0f50815c2dc4c"
+    },
+    "calm-plan": {
+      "version": "2026.12.28",
+      "hash": "05b90f64f3b2ace5"
+    },
+    "calm-popover": {
+      "version": "2026.12.28",
+      "hash": "896e0aec1a4fd1f3"
     },
     "calm-price": {
       "version": "2026.12.26",
       "hash": "1b624ab55ac54910"
     },
+    "calm-product-card": {
+      "version": "2026.12.28",
+      "hash": "9f3993436a78be6b"
+    },
     "calm-progress": {
       "version": "2026.12.26",
       "hash": "8c192884bb630a79"
     },
+    "calm-range-chart": {
+      "version": "2026.12.28",
+      "hash": "c7f504380388df5a"
+    },
+    "calm-resizable": {
+      "version": "2026.12.28",
+      "hash": "70dc0aa3d3a52fcb"
+    },
     "calm-rolling-number": {
       "version": "2026.12.26",
       "hash": "b7da9a6a1d256342"
+    },
+    "calm-rule-builder": {
+      "version": "2026.12.28",
+      "hash": "6394d363118e004d"
+    },
+    "calm-run-card": {
+      "version": "2026.12.28",
+      "hash": "d3e04bc5e618a1ff"
+    },
+    "calm-run-list": {
+      "version": "2026.12.28",
+      "hash": "4b546442a288b95f"
+    },
+    "calm-scroll-area": {
+      "version": "2026.12.28",
+      "hash": "9230d9813888d294"
     },
     "calm-segmented": {
       "version": "2026.12.28",
@@ -210,9 +410,37 @@
       "version": "2026.12.27",
       "hash": "7634f212eb2a3e06"
     },
+    "calm-shopify": {
+      "version": "2026.12.28",
+      "hash": "5fb3de6c9c64c8f2"
+    },
+    "calm-shopify-cart": {
+      "version": "2026.12.28",
+      "hash": "eff6f201ac8371a5"
+    },
+    "calm-slide-confirm": {
+      "version": "2026.12.28",
+      "hash": "38dfdaf5fac2dc92"
+    },
     "calm-slider": {
       "version": "2026.12.26",
       "hash": "e9e1e9f7638d9195"
+    },
+    "calm-sources": {
+      "version": "2026.12.28",
+      "hash": "e6ed328f367b69e2"
+    },
+    "calm-sparkline": {
+      "version": "2026.12.28",
+      "hash": "2611e1493eb83060"
+    },
+    "calm-spread": {
+      "version": "2026.12.28",
+      "hash": "c92ebb6cc3634d4e"
+    },
+    "calm-spring-editor": {
+      "version": "2026.12.28",
+      "hash": "e8e1c353d235576f"
     },
     "calm-stat": {
       "version": "2026.12.26",
@@ -230,6 +458,14 @@
       "version": "2026.12.27",
       "hash": "3e69377e67eb0da9"
     },
+    "calm-table": {
+      "version": "2026.12.28",
+      "hash": "8611a116ce5253b9"
+    },
+    "calm-table-filter": {
+      "version": "2026.12.28",
+      "hash": "1128496c74b8352c"
+    },
     "calm-tabs": {
       "version": "2026.12.28",
       "hash": "9d3ee104ef63fc75"
@@ -238,9 +474,29 @@
       "version": "2026.12.26",
       "hash": "cde5f4b994c88f3b"
     },
+    "calm-thinking": {
+      "version": "2026.12.28",
+      "hash": "e7ac94c22a13ae0c"
+    },
+    "calm-time-scrubber": {
+      "version": "2026.12.28",
+      "hash": "2f8b1fb2d500c4da"
+    },
+    "calm-timeline": {
+      "version": "2026.12.28",
+      "hash": "5f13bbc638a302c2"
+    },
     "calm-toast": {
       "version": "2026.12.27",
       "hash": "1758ef8f5fa2d3a8"
+    },
+    "calm-token-input": {
+      "version": "2026.12.28",
+      "hash": "2f779704228c4fa0"
+    },
+    "calm-tool-call": {
+      "version": "2026.12.28",
+      "hash": "4bdac10c1afdc1bb"
     },
     "calm-tool-use": {
       "version": "2026.12.26",
@@ -249,6 +505,14 @@
     "calm-tooltip": {
       "version": "2026.12.27",
       "hash": "a734519bc754c961"
+    },
+    "calm-tree": {
+      "version": "2026.12.28",
+      "hash": "905c329367b974e4"
+    },
+    "calm-tune": {
+      "version": "2026.12.28",
+      "hash": "fd42a550fb60bfba"
     },
     "card": {
       "version": "2026.12.26",
@@ -397,6 +661,46 @@
     "deployment": {
       "version": "2026.12.18.2",
       "hash": "926c5b423da7ec9e"
+    },
+    "depth-composer": {
+      "version": "2026.12.28",
+      "hash": "c6d8ca889f9162b6"
+    },
+    "depth-context": {
+      "version": "2026.12.28",
+      "hash": "ece9249f697f0cad"
+    },
+    "depth-handoff": {
+      "version": "2026.12.28",
+      "hash": "59c4b03161c6db8c"
+    },
+    "depth-image-export": {
+      "version": "2026.12.28",
+      "hash": "95ad2c86d53b76a4"
+    },
+    "depth-parallel": {
+      "version": "2026.12.28",
+      "hash": "9267d5d07c7a4160"
+    },
+    "depth-permission": {
+      "version": "2026.12.28",
+      "hash": "ea94bc7dd68d1a61"
+    },
+    "depth-review": {
+      "version": "2026.12.28",
+      "hash": "1aa548da0c899336"
+    },
+    "depth-rewind": {
+      "version": "2026.12.28",
+      "hash": "9b42adc74a76c340"
+    },
+    "depth-sequence": {
+      "version": "2026.12.28",
+      "hash": "b65bd4cb81915371"
+    },
+    "depth-thinking": {
+      "version": "2026.12.28",
+      "hash": "b32a11c39258cab7"
     },
     "details": {
       "version": "2026.12.26",
@@ -640,7 +944,7 @@
     },
     "device-matter": {
       "version": "2026.12.28",
-      "hash": "84b77af9dc5c17e3"
+      "hash": "2b2099811b836747"
     },
     "device-media": {
       "version": "2026.12.26",
@@ -723,12 +1027,12 @@
       "hash": "b7da9a6a1d256342"
     },
     "device-rule-builder": {
-      "version": "2026.12.26",
-      "hash": "b7269734e94a601f"
+      "version": "2026.12.28",
+      "hash": "6394d363118e004d"
     },
     "device-run-card": {
-      "version": "2026.12.26",
-      "hash": "04f43e39ab954c40"
+      "version": "2026.12.28",
+      "hash": "d3e04bc5e618a1ff"
     },
     "device-run-list": {
       "version": "2026.12.18.2",
@@ -906,6 +1210,14 @@
       "version": "2026.12.18.2",
       "hash": "90d88c3d43b3b77c"
     },
+    "flat-accordion": {
+      "version": "2026.12.28",
+      "hash": "34c1774fbde9c705"
+    },
+    "flat-action-bar": {
+      "version": "2026.12.28",
+      "hash": "e38871c16e0ccaa0"
+    },
     "flat-activity-timeline": {
       "version": "2026.12.18.2",
       "hash": "6832276c92f0e3d0"
@@ -942,6 +1254,10 @@
       "version": "2026.12.18.2",
       "hash": "a110bd6faa78650d"
     },
+    "flat-app-shell": {
+      "version": "2026.12.28",
+      "hash": "db68b62a23c757eb"
+    },
     "flat-assistant-status": {
       "version": "2026.12.18.2",
       "hash": "03f80ffb8fe28a43"
@@ -949,6 +1265,22 @@
     "flat-audio-player": {
       "version": "2026.12.18.2",
       "hash": "01c04efee1a63dc8"
+    },
+    "flat-avatar": {
+      "version": "2026.12.28",
+      "hash": "a8fc2f3aa3d386ba"
+    },
+    "flat-bar-list": {
+      "version": "2026.12.28",
+      "hash": "a444ffec16772a87"
+    },
+    "flat-breadcrumb": {
+      "version": "2026.12.28",
+      "hash": "2980baa1fde5bec1"
+    },
+    "flat-breakdown": {
+      "version": "2026.12.28",
+      "hash": "634fbdb93d22a976"
     },
     "flat-button": {
       "version": "2026.12.25",
@@ -958,13 +1290,33 @@
       "version": "2026.12.25",
       "hash": "18acfc8c5e8c46f1"
     },
+    "flat-callout": {
+      "version": "2026.12.28",
+      "hash": "c29f207b4617c621"
+    },
     "flat-card": {
       "version": "2026.12.26",
       "hash": "e116146fe2462a90"
     },
+    "flat-card-picker": {
+      "version": "2026.12.28",
+      "hash": "ad13034dad6fca8f"
+    },
     "flat-card-toss": {
       "version": "2026.12.28",
       "hash": "018cf6e7374fa685"
+    },
+    "flat-carousel": {
+      "version": "2026.12.28",
+      "hash": "2ce3a6626600a170"
+    },
+    "flat-cart": {
+      "version": "2026.12.28",
+      "hash": "f0bff804c87dcb13"
+    },
+    "flat-chart": {
+      "version": "2026.12.28",
+      "hash": "f99994abb4bd6dd2"
     },
     "flat-checkbox": {
       "version": "2026.12.25",
@@ -974,9 +1326,25 @@
       "version": "2026.12.25",
       "hash": "e7e4ebb5ab00c64b"
     },
+    "flat-code-block": {
+      "version": "2026.12.28",
+      "hash": "5e2718182dc33157"
+    },
     "flat-code-input": {
       "version": "2026.12.18.2",
       "hash": "89babf3ee4a1bd3e"
+    },
+    "flat-cohort-grid": {
+      "version": "2026.12.28",
+      "hash": "b3f68975dcf10b9b"
+    },
+    "flat-color-picker": {
+      "version": "2026.12.28",
+      "hash": "bc3fedc0a07a6c9c"
+    },
+    "flat-combobox": {
+      "version": "2026.12.28",
+      "hash": "e4aaa892d4c16689"
     },
     "flat-command-menu": {
       "version": "2026.12.27",
@@ -986,9 +1354,17 @@
       "version": "2026.12.18.2",
       "hash": "b52ef7511aba33bd"
     },
+    "flat-composer": {
+      "version": "2026.12.28",
+      "hash": "e2afe7bd74759802"
+    },
     "flat-context-budget": {
       "version": "2026.12.18.2",
       "hash": "7f7ff21f3903ea29"
+    },
+    "flat-context-menu": {
+      "version": "2026.12.28",
+      "hash": "a1c5af090a9debc3"
     },
     "flat-copy-button": {
       "version": "2026.12.18.2",
@@ -1022,6 +1398,18 @@
       "version": "2026.12.25",
       "hash": "16775cadf91c7c77"
     },
+    "flat-curve-editor": {
+      "version": "2026.12.28",
+      "hash": "d54eaa94ae84f8ec"
+    },
+    "flat-date-picker": {
+      "version": "2026.12.28",
+      "hash": "23b043cf255fab5d"
+    },
+    "flat-details": {
+      "version": "2026.12.28",
+      "hash": "5203cba8892593a9"
+    },
     "flat-dialog": {
       "version": "2026.12.27",
       "hash": "761f862b857c6a59"
@@ -1030,13 +1418,41 @@
       "version": "2026.12.18.2",
       "hash": "9d89891b1aadf3a7"
     },
+    "flat-dot-plot": {
+      "version": "2026.12.28",
+      "hash": "44d831e20971a76f"
+    },
     "flat-fader": {
       "version": "2026.12.18.2",
       "hash": "01c12ca76afc1a28"
     },
+    "flat-file-changes": {
+      "version": "2026.12.28",
+      "hash": "51f2fa7c6870d9c7"
+    },
+    "flat-file-drop": {
+      "version": "2026.12.28",
+      "hash": "9e904db9a17bb7ad"
+    },
     "flat-fling-ruler": {
       "version": "2026.12.28",
       "hash": "4fea45d99a0b5003"
+    },
+    "flat-form": {
+      "version": "2026.12.28",
+      "hash": "a5544e0f35f7f065"
+    },
+    "flat-framed": {
+      "version": "2026.12.28",
+      "hash": "2bccc873785f44ad"
+    },
+    "flat-funnel": {
+      "version": "2026.12.28",
+      "hash": "9b43484f4f756860"
+    },
+    "flat-gauge": {
+      "version": "2026.12.28",
+      "hash": "fbc3a73fa10d8854"
     },
     "flat-glide": {
       "version": "2026.12.26",
@@ -1050,6 +1466,10 @@
       "version": "2026.12.18.2",
       "hash": "a7c54a3b33b6f1a7"
     },
+    "flat-header": {
+      "version": "2026.12.28",
+      "hash": "71f421c393537c15"
+    },
     "flat-heatmap": {
       "version": "2026.12.26",
       "hash": "13117e4f3f7c0743"
@@ -1058,6 +1478,10 @@
       "version": "2026.12.25",
       "hash": "79e3c8231f909942"
     },
+    "flat-hover-card": {
+      "version": "2026.12.28",
+      "hash": "8eabc7167e4537ce"
+    },
     "flat-icons": {
       "version": "2026.12.18.2",
       "hash": "15be101e7ed00453"
@@ -1065,6 +1489,10 @@
     "flat-input": {
       "version": "2026.12.18.2",
       "hash": "177d1a937161c0f2"
+    },
+    "flat-inspector": {
+      "version": "2026.12.28",
+      "hash": "2bbe00976d7c8cae"
     },
     "flat-kbd": {
       "version": "2026.12.26",
@@ -1078,21 +1506,69 @@
       "version": "2026.12.18.2",
       "hash": "443ff22af433f8a1"
     },
+    "flat-legend": {
+      "version": "2026.12.28",
+      "hash": "8d9b445b0699c81e"
+    },
+    "flat-lightbox": {
+      "version": "2026.12.28",
+      "hash": "2dfc246e7004a27c"
+    },
+    "flat-list": {
+      "version": "2026.12.28",
+      "hash": "74912676a10d2c8d"
+    },
+    "flat-list-cover": {
+      "version": "2026.12.28",
+      "hash": "6297d79f43351782"
+    },
+    "flat-log-view": {
+      "version": "2026.12.28",
+      "hash": "b2c3c23c49918d20"
+    },
     "flat-magnetic-button": {
       "version": "2026.12.25",
       "hash": "04ec08bc78731f3b"
     },
     "flat-matter": {
       "version": "2026.12.28",
-      "hash": "a970b19b8f1f3025"
+      "hash": "051a5eafc9d6972d"
+    },
+    "flat-media": {
+      "version": "2026.12.28",
+      "hash": "ad8df19997123c25"
     },
     "flat-menu": {
       "version": "2026.12.27",
       "hash": "7cc1d499cc24a925"
     },
+    "flat-message": {
+      "version": "2026.12.28",
+      "hash": "2b5e15809dd6c35d"
+    },
     "flat-motion": {
       "version": "2026.12.27",
       "hash": "3843d8049ff37e7d"
+    },
+    "flat-number-field": {
+      "version": "2026.12.28",
+      "hash": "fe207631dfc47fb3"
+    },
+    "flat-option-picker": {
+      "version": "2026.12.28",
+      "hash": "db5981aeec7fa72b"
+    },
+    "flat-pad": {
+      "version": "2026.12.28",
+      "hash": "4480bb84c4556e80"
+    },
+    "flat-pagination": {
+      "version": "2026.12.28",
+      "hash": "17c0f50815c2dc4c"
+    },
+    "flat-plan": {
+      "version": "2026.12.28",
+      "hash": "05b90f64f3b2ace5"
     },
     "flat-plan-card": {
       "version": "2026.12.25",
@@ -1102,9 +1578,29 @@
       "version": "2026.12.18.2",
       "hash": "538f5239c2a18084"
     },
+    "flat-popover": {
+      "version": "2026.12.28",
+      "hash": "896e0aec1a4fd1f3"
+    },
+    "flat-price": {
+      "version": "2026.12.28",
+      "hash": "1b624ab55ac54910"
+    },
+    "flat-product-card": {
+      "version": "2026.12.28",
+      "hash": "9f3993436a78be6b"
+    },
+    "flat-progress": {
+      "version": "2026.12.28",
+      "hash": "8c192884bb630a79"
+    },
     "flat-prompt-box": {
       "version": "2026.12.25",
       "hash": "2e0eb3adc435d53d"
+    },
+    "flat-range-chart": {
+      "version": "2026.12.28",
+      "hash": "c7f504380388df5a"
     },
     "flat-reaction-bar": {
       "version": "2026.12.18.2",
@@ -1114,9 +1610,29 @@
       "version": "2026.12.18.2",
       "hash": "f972efc91b351791"
     },
+    "flat-resizable": {
+      "version": "2026.12.28",
+      "hash": "70dc0aa3d3a52fcb"
+    },
     "flat-rolling-number": {
       "version": "2026.12.18.2",
       "hash": "b7da9a6a1d256342"
+    },
+    "flat-rule-builder": {
+      "version": "2026.12.28",
+      "hash": "6394d363118e004d"
+    },
+    "flat-run-card": {
+      "version": "2026.12.28",
+      "hash": "d3e04bc5e618a1ff"
+    },
+    "flat-run-list": {
+      "version": "2026.12.28",
+      "hash": "4b546442a288b95f"
+    },
+    "flat-scroll-area": {
+      "version": "2026.12.28",
+      "hash": "9230d9813888d294"
     },
     "flat-scrub-wave": {
       "version": "2026.12.28",
@@ -1134,17 +1650,57 @@
       "version": "2026.12.18.2",
       "hash": "552c7e82adc5ea36"
     },
+    "flat-shopify": {
+      "version": "2026.12.28",
+      "hash": "5fb3de6c9c64c8f2"
+    },
+    "flat-shopify-cart": {
+      "version": "2026.12.28",
+      "hash": "eff6f201ac8371a5"
+    },
+    "flat-slide-confirm": {
+      "version": "2026.12.28",
+      "hash": "38dfdaf5fac2dc92"
+    },
+    "flat-slider": {
+      "version": "2026.12.28",
+      "hash": "e9e1e9f7638d9195"
+    },
+    "flat-sources": {
+      "version": "2026.12.28",
+      "hash": "e6ed328f367b69e2"
+    },
+    "flat-sparkline": {
+      "version": "2026.12.28",
+      "hash": "2611e1493eb83060"
+    },
     "flat-spotlight-card": {
       "version": "2026.12.18.2",
       "hash": "f42888996698aa1a"
+    },
+    "flat-spread": {
+      "version": "2026.12.28",
+      "hash": "c92ebb6cc3634d4e"
+    },
+    "flat-spring-editor": {
+      "version": "2026.12.28",
+      "hash": "e8e1c353d235576f"
     },
     "flat-stat": {
       "version": "2026.12.18.2",
       "hash": "2669039d27b05ef7"
     },
+    "flat-states": {
+      "version": "2026.12.28",
+      "hash": "0303f0a171b4abfd"
+    },
     "flat-step-sequencer": {
       "version": "2026.12.18.2",
       "hash": "18d623d4277aa5f8"
+    },
+    "flat-steps": {
+      "version": "2026.12.28",
+      "hash": "8513c936303828f4"
     },
     "flat-streak": {
       "version": "2026.12.18.2",
@@ -1158,17 +1714,41 @@
       "version": "2026.12.25",
       "hash": "0e4c519865505b62"
     },
+    "flat-table": {
+      "version": "2026.12.28",
+      "hash": "8611a116ce5253b9"
+    },
+    "flat-table-filter": {
+      "version": "2026.12.28",
+      "hash": "1128496c74b8352c"
+    },
     "flat-tabs": {
       "version": "2026.12.18.2",
       "hash": "78ee79f7ed6ca10e"
+    },
+    "flat-tag": {
+      "version": "2026.12.28",
+      "hash": "def16ae5da88e1de"
     },
     "flat-tape-progress": {
       "version": "2026.12.18.2",
       "hash": "36a4a7690c627f59"
     },
+    "flat-thinking": {
+      "version": "2026.12.28",
+      "hash": "e7ac94c22a13ae0c"
+    },
     "flat-ticker": {
       "version": "2026.12.18.2",
       "hash": "c2787308ef88e1ea"
+    },
+    "flat-time-scrubber": {
+      "version": "2026.12.28",
+      "hash": "2f8b1fb2d500c4da"
+    },
+    "flat-timeline": {
+      "version": "2026.12.28",
+      "hash": "5f13bbc638a302c2"
     },
     "flat-toast": {
       "version": "2026.12.27",
@@ -1177,6 +1757,14 @@
     "flat-toast-stack": {
       "version": "2026.12.25",
       "hash": "6de8a3eb548afd48"
+    },
+    "flat-token-input": {
+      "version": "2026.12.28",
+      "hash": "2f779704228c4fa0"
+    },
+    "flat-tool-call": {
+      "version": "2026.12.28",
+      "hash": "4bdac10c1afdc1bb"
     },
     "flat-tool-connectors": {
       "version": "2026.12.18.2",
@@ -1189,6 +1777,14 @@
     "flat-tooltip": {
       "version": "2026.12.27",
       "hash": "831b3b2d8559c0be"
+    },
+    "flat-tree": {
+      "version": "2026.12.28",
+      "hash": "905c329367b974e4"
+    },
+    "flat-tune": {
+      "version": "2026.12.28",
+      "hash": "fd42a550fb60bfba"
     },
     "flat-vu-meter": {
       "version": "2026.12.18.2",
@@ -1440,7 +2036,7 @@
     },
     "heat-matter": {
       "version": "2026.12.28",
-      "hash": "3fde383ad743cf98"
+      "hash": "3acc83d0548865a9"
     },
     "heat-media": {
       "version": "2026.12.26",
@@ -1511,12 +2107,12 @@
       "hash": "b7da9a6a1d256342"
     },
     "heat-rule-builder": {
-      "version": "2026.12.26",
-      "hash": "b7269734e94a601f"
+      "version": "2026.12.28",
+      "hash": "6394d363118e004d"
     },
     "heat-run-card": {
-      "version": "2026.12.26",
-      "hash": "04f43e39ab954c40"
+      "version": "2026.12.28",
+      "hash": "d3e04bc5e618a1ff"
     },
     "heat-run-list": {
       "version": "2026.12.18.2",
@@ -1708,7 +2304,7 @@
     },
     "matter": {
       "version": "2026.12.28",
-      "hash": "19c6a85e2fcb0d9e"
+      "hash": "178904999bb389e4"
     },
     "media": {
       "version": "2026.12.26",
@@ -1944,7 +2540,7 @@
     },
     "plain-matter": {
       "version": "2026.12.28",
-      "hash": "a7acdb3ffb7e426b"
+      "hash": "c5860475e1dcbcb6"
     },
     "plain-media": {
       "version": "2026.12.26",
@@ -2011,12 +2607,12 @@
       "hash": "b7da9a6a1d256342"
     },
     "plain-rule-builder": {
-      "version": "2026.12.26",
-      "hash": "b7269734e94a601f"
+      "version": "2026.12.28",
+      "hash": "6394d363118e004d"
     },
     "plain-run-card": {
-      "version": "2026.12.26",
-      "hash": "04f43e39ab954c40"
+      "version": "2026.12.28",
+      "hash": "d3e04bc5e618a1ff"
     },
     "plain-run-list": {
       "version": "2026.12.18.2",
@@ -2360,7 +2956,7 @@
     },
     "press-matter": {
       "version": "2026.12.28",
-      "hash": "e0cabb164546ef71"
+      "hash": "011506c7db30db5b"
     },
     "press-media": {
       "version": "2026.12.26",
@@ -2435,12 +3031,12 @@
       "hash": "b7da9a6a1d256342"
     },
     "press-rule-builder": {
-      "version": "2026.12.26",
-      "hash": "b7269734e94a601f"
+      "version": "2026.12.28",
+      "hash": "6394d363118e004d"
     },
     "press-run-card": {
-      "version": "2026.12.26",
-      "hash": "04f43e39ab954c40"
+      "version": "2026.12.28",
+      "hash": "d3e04bc5e618a1ff"
     },
     "press-run-list": {
       "version": "2026.12.18.2",
@@ -2590,29 +3186,109 @@
       "version": "2026.12.18.2",
       "hash": "86d257b9692236c9"
     },
+    "quiet-accordion": {
+      "version": "2026.12.28",
+      "hash": "34c1774fbde9c705"
+    },
+    "quiet-action-bar": {
+      "version": "2026.12.28",
+      "hash": "e38871c16e0ccaa0"
+    },
     "quiet-activity-timeline": {
       "version": "2026.12.25",
       "hash": "6832276c92f0e3d0"
+    },
+    "quiet-app-shell": {
+      "version": "2026.12.28",
+      "hash": "db68b62a23c757eb"
+    },
+    "quiet-avatar": {
+      "version": "2026.12.28",
+      "hash": "a8fc2f3aa3d386ba"
+    },
+    "quiet-bar-list": {
+      "version": "2026.12.28",
+      "hash": "a444ffec16772a87"
+    },
+    "quiet-breadcrumb": {
+      "version": "2026.12.28",
+      "hash": "2980baa1fde5bec1"
+    },
+    "quiet-breakdown": {
+      "version": "2026.12.28",
+      "hash": "634fbdb93d22a976"
     },
     "quiet-button": {
       "version": "2026.12.25",
       "hash": "8c3e4a72710a1199"
     },
+    "quiet-callout": {
+      "version": "2026.12.28",
+      "hash": "c29f207b4617c621"
+    },
     "quiet-card": {
       "version": "2026.12.26",
       "hash": "e116146fe2462a90"
+    },
+    "quiet-card-picker": {
+      "version": "2026.12.28",
+      "hash": "ad13034dad6fca8f"
+    },
+    "quiet-carousel": {
+      "version": "2026.12.28",
+      "hash": "2ce3a6626600a170"
+    },
+    "quiet-cart": {
+      "version": "2026.12.28",
+      "hash": "f0bff804c87dcb13"
+    },
+    "quiet-chart": {
+      "version": "2026.12.28",
+      "hash": "f99994abb4bd6dd2"
     },
     "quiet-checkbox": {
       "version": "2026.12.25",
       "hash": "be3ff3f902446bf7"
     },
+    "quiet-code-block": {
+      "version": "2026.12.28",
+      "hash": "5e2718182dc33157"
+    },
     "quiet-code-input": {
       "version": "2026.12.25",
       "hash": "89babf3ee4a1bd3e"
     },
+    "quiet-cohort-grid": {
+      "version": "2026.12.28",
+      "hash": "b3f68975dcf10b9b"
+    },
+    "quiet-color-picker": {
+      "version": "2026.12.28",
+      "hash": "bc3fedc0a07a6c9c"
+    },
+    "quiet-combobox": {
+      "version": "2026.12.28",
+      "hash": "e4aaa892d4c16689"
+    },
     "quiet-command-menu": {
       "version": "2026.12.27",
       "hash": "9b690cd81e689763"
+    },
+    "quiet-composer": {
+      "version": "2026.12.28",
+      "hash": "e2afe7bd74759802"
+    },
+    "quiet-context-menu": {
+      "version": "2026.12.28",
+      "hash": "a1c5af090a9debc3"
+    },
+    "quiet-curve-editor": {
+      "version": "2026.12.28",
+      "hash": "d54eaa94ae84f8ec"
+    },
+    "quiet-date-picker": {
+      "version": "2026.12.28",
+      "hash": "23b043cf255fab5d"
     },
     "quiet-details": {
       "version": "2026.12.26",
@@ -2622,13 +3298,49 @@
       "version": "2026.12.27",
       "hash": "761f862b857c6a59"
     },
+    "quiet-dot-plot": {
+      "version": "2026.12.28",
+      "hash": "44d831e20971a76f"
+    },
+    "quiet-file-changes": {
+      "version": "2026.12.28",
+      "hash": "51f2fa7c6870d9c7"
+    },
+    "quiet-file-drop": {
+      "version": "2026.12.28",
+      "hash": "9e904db9a17bb7ad"
+    },
+    "quiet-form": {
+      "version": "2026.12.28",
+      "hash": "a5544e0f35f7f065"
+    },
+    "quiet-framed": {
+      "version": "2026.12.28",
+      "hash": "2bccc873785f44ad"
+    },
+    "quiet-funnel": {
+      "version": "2026.12.28",
+      "hash": "9b43484f4f756860"
+    },
+    "quiet-gauge": {
+      "version": "2026.12.28",
+      "hash": "fbc3a73fa10d8854"
+    },
     "quiet-glide": {
       "version": "2026.12.26",
       "hash": "b17d5a76202c456f"
     },
+    "quiet-header": {
+      "version": "2026.12.28",
+      "hash": "71f421c393537c15"
+    },
     "quiet-heatmap": {
       "version": "2026.12.26",
       "hash": "13117e4f3f7c0743"
+    },
+    "quiet-hover-card": {
+      "version": "2026.12.28",
+      "hash": "8eabc7167e4537ce"
     },
     "quiet-icons": {
       "version": "2026.12.25",
@@ -2638,33 +3350,117 @@
       "version": "2026.12.25",
       "hash": "177d1a937161c0f2"
     },
+    "quiet-inspector": {
+      "version": "2026.12.28",
+      "hash": "2bbe00976d7c8cae"
+    },
     "quiet-kbd": {
       "version": "2026.12.26",
       "hash": "5ae5f6ac05983cbd"
     },
+    "quiet-legend": {
+      "version": "2026.12.28",
+      "hash": "8d9b445b0699c81e"
+    },
+    "quiet-lightbox": {
+      "version": "2026.12.28",
+      "hash": "2dfc246e7004a27c"
+    },
+    "quiet-list": {
+      "version": "2026.12.28",
+      "hash": "74912676a10d2c8d"
+    },
+    "quiet-list-cover": {
+      "version": "2026.12.28",
+      "hash": "6297d79f43351782"
+    },
+    "quiet-log-view": {
+      "version": "2026.12.28",
+      "hash": "b2c3c23c49918d20"
+    },
     "quiet-matter": {
       "version": "2026.12.28",
-      "hash": "5972a1b9ff00acbd"
+      "hash": "b1ae7bcc36fff5cb"
+    },
+    "quiet-media": {
+      "version": "2026.12.28",
+      "hash": "ad8df19997123c25"
     },
     "quiet-menu": {
       "version": "2026.12.27",
       "hash": "7cc1d499cc24a925"
     },
+    "quiet-message": {
+      "version": "2026.12.28",
+      "hash": "2b5e15809dd6c35d"
+    },
     "quiet-motion": {
       "version": "2026.12.27",
       "hash": "3843d8049ff37e7d"
+    },
+    "quiet-number-field": {
+      "version": "2026.12.28",
+      "hash": "fe207631dfc47fb3"
+    },
+    "quiet-option-picker": {
+      "version": "2026.12.28",
+      "hash": "db5981aeec7fa72b"
+    },
+    "quiet-pad": {
+      "version": "2026.12.28",
+      "hash": "4480bb84c4556e80"
+    },
+    "quiet-pagination": {
+      "version": "2026.12.28",
+      "hash": "17c0f50815c2dc4c"
+    },
+    "quiet-plan": {
+      "version": "2026.12.28",
+      "hash": "05b90f64f3b2ace5"
+    },
+    "quiet-popover": {
+      "version": "2026.12.28",
+      "hash": "896e0aec1a4fd1f3"
     },
     "quiet-price": {
       "version": "2026.12.25",
       "hash": "1b624ab55ac54910"
     },
+    "quiet-product-card": {
+      "version": "2026.12.28",
+      "hash": "9f3993436a78be6b"
+    },
     "quiet-progress": {
       "version": "2026.12.26",
       "hash": "8c192884bb630a79"
     },
+    "quiet-range-chart": {
+      "version": "2026.12.28",
+      "hash": "c7f504380388df5a"
+    },
+    "quiet-resizable": {
+      "version": "2026.12.28",
+      "hash": "70dc0aa3d3a52fcb"
+    },
     "quiet-rolling-number": {
       "version": "2026.12.25",
       "hash": "b7da9a6a1d256342"
+    },
+    "quiet-rule-builder": {
+      "version": "2026.12.28",
+      "hash": "6394d363118e004d"
+    },
+    "quiet-run-card": {
+      "version": "2026.12.28",
+      "hash": "d3e04bc5e618a1ff"
+    },
+    "quiet-run-list": {
+      "version": "2026.12.28",
+      "hash": "4b546442a288b95f"
+    },
+    "quiet-scroll-area": {
+      "version": "2026.12.28",
+      "hash": "9230d9813888d294"
     },
     "quiet-segmented": {
       "version": "2026.12.25",
@@ -2674,9 +3470,37 @@
       "version": "2026.12.25",
       "hash": "70ab1438731289e1"
     },
+    "quiet-shopify": {
+      "version": "2026.12.28",
+      "hash": "5fb3de6c9c64c8f2"
+    },
+    "quiet-shopify-cart": {
+      "version": "2026.12.28",
+      "hash": "eff6f201ac8371a5"
+    },
+    "quiet-slide-confirm": {
+      "version": "2026.12.28",
+      "hash": "38dfdaf5fac2dc92"
+    },
     "quiet-slider": {
       "version": "2026.12.25",
       "hash": "e9e1e9f7638d9195"
+    },
+    "quiet-sources": {
+      "version": "2026.12.28",
+      "hash": "e6ed328f367b69e2"
+    },
+    "quiet-sparkline": {
+      "version": "2026.12.28",
+      "hash": "2611e1493eb83060"
+    },
+    "quiet-spread": {
+      "version": "2026.12.28",
+      "hash": "c92ebb6cc3634d4e"
+    },
+    "quiet-spring-editor": {
+      "version": "2026.12.28",
+      "hash": "e8e1c353d235576f"
     },
     "quiet-stat": {
       "version": "2026.12.25",
@@ -2694,6 +3518,14 @@
       "version": "2026.12.25",
       "hash": "0e4c519865505b62"
     },
+    "quiet-table": {
+      "version": "2026.12.28",
+      "hash": "8611a116ce5253b9"
+    },
+    "quiet-table-filter": {
+      "version": "2026.12.28",
+      "hash": "1128496c74b8352c"
+    },
     "quiet-tabs": {
       "version": "2026.12.25",
       "hash": "78ee79f7ed6ca10e"
@@ -2702,9 +3534,29 @@
       "version": "2026.12.28",
       "hash": "d415a75d7f03527b"
     },
+    "quiet-thinking": {
+      "version": "2026.12.28",
+      "hash": "e7ac94c22a13ae0c"
+    },
+    "quiet-time-scrubber": {
+      "version": "2026.12.28",
+      "hash": "2f8b1fb2d500c4da"
+    },
+    "quiet-timeline": {
+      "version": "2026.12.28",
+      "hash": "5f13bbc638a302c2"
+    },
     "quiet-toast": {
       "version": "2026.12.27",
       "hash": "45e53c2f85e619c5"
+    },
+    "quiet-token-input": {
+      "version": "2026.12.28",
+      "hash": "2f779704228c4fa0"
+    },
+    "quiet-tool-call": {
+      "version": "2026.12.28",
+      "hash": "4bdac10c1afdc1bb"
     },
     "quiet-tool-use": {
       "version": "2026.12.25",
@@ -2713,6 +3565,14 @@
     "quiet-tooltip": {
       "version": "2026.12.27",
       "hash": "831b3b2d8559c0be"
+    },
+    "quiet-tree": {
+      "version": "2026.12.28",
+      "hash": "905c329367b974e4"
+    },
+    "quiet-tune": {
+      "version": "2026.12.28",
+      "hash": "fd42a550fb60bfba"
     },
     "rack-accordion": {
       "version": "2026.12.26",
@@ -2916,7 +3776,7 @@
     },
     "rack-matter": {
       "version": "2026.12.28",
-      "hash": "3e2dc9d3ae05bff1"
+      "hash": "7c078310850eab51"
     },
     "rack-media": {
       "version": "2026.12.26",
@@ -2983,12 +3843,12 @@
       "hash": "b7da9a6a1d256342"
     },
     "rack-rule-builder": {
-      "version": "2026.12.26",
-      "hash": "b7269734e94a601f"
+      "version": "2026.12.28",
+      "hash": "6394d363118e004d"
     },
     "rack-run-card": {
-      "version": "2026.12.26",
-      "hash": "04f43e39ab954c40"
+      "version": "2026.12.28",
+      "hash": "d3e04bc5e618a1ff"
     },
     "rack-run-list": {
       "version": "2026.12.18.2",
@@ -3135,12 +3995,12 @@
       "hash": "b7da9a6a1d256342"
     },
     "rule-builder": {
-      "version": "2026.12.26",
-      "hash": "b7269734e94a601f"
+      "version": "2026.12.28",
+      "hash": "6394d363118e004d"
     },
     "run-card": {
-      "version": "2026.12.26",
-      "hash": "04f43e39ab954c40"
+      "version": "2026.12.28",
+      "hash": "d3e04bc5e618a1ff"
     },
     "run-list": {
       "version": "2026.12.18.2",

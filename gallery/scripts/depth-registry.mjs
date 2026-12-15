@@ -127,20 +127,25 @@ export function depthItems() {
 }
 
 export function depthRegistry() {
-  const path = item => "r/depth/" + item.name.slice("depth-".length) + ".json";
+  const relPath = item => "r/depth/" + item.name.slice("depth-".length) + ".json";
   return {
     name: "depth-registry",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (!req.url?.startsWith("/r/depth/")) return next();
-        const item = depthItems().find(item => "/" + path(item) === req.url);
+        const url = req.url?.split("?")[0];
+        if (!url?.startsWith("/r/depth/") && !url?.startsWith("/r/depth-")) return next();
+        const item = depthItems().find(item => "/" + relPath(item) === url || "/r/" + item.name + ".json" === url);
         if (!item) return next();
         res.setHeader("Content-Type", "application/json");
         res.end(JSON.stringify(item));
       });
     },
     generateBundle() {
-      for (const item of depthItems()) this.emitFile({ type: "asset", fileName: path(item), source: JSON.stringify(item) });
+      for (const item of depthItems()) {
+        const fileName = relPath(item);
+        if (fs.existsSync(new URL("../public/" + fileName, import.meta.url))) continue;
+        this.emitFile({ type: "asset", fileName, source: JSON.stringify(item) });
+      }
     },
   };
 }

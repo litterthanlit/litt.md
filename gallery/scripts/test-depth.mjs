@@ -7,8 +7,14 @@ const items = depthItems();
 assert.equal(items.length, 10);
 const files = new Map();
 for (const item of items) {
+  assert.match(item.name, /^depth-[a-z0-9-]+$/);
+  assert.equal(item.type, "registry:block");
+  assert.equal(item.$schema, "https://ui.shadcn.com/schema/registry-item.json");
+  assert.match(item.meta?.component ?? "", /^[A-Z][A-Za-z0-9]*$/);
   const [component, style] = item.files;
   for (const file of item.files) {
+    assert.equal(file.type, "registry:file");
+    assert.equal(file.path, file.target);
     assert(!files.has(file.target));
     files.set(file.target, file.content);
   }
@@ -27,7 +33,7 @@ for (const item of items) {
   }
 }
 // Type-check the files as installed, without the gallery's import aliases.
-const options = { strict: true, noUnusedLocals: true, skipLibCheck: true, noEmit: true,
+const options = { strict: true, noUnusedLocals: true, skipLibCheck: true, noEmit: true, erasableSyntaxOnly: true,
   target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext,
   moduleResolution: ts.ModuleResolutionKind.Bundler, types: ["react"] };
 const host = ts.createCompilerHost(options);

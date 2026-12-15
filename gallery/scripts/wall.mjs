@@ -148,6 +148,7 @@ for (const { world, width, height, label, theme } of COMBOS) {
     end = await pg.evaluate(() => document.documentElement.scrollHeight);
   }
   await pg.waitForLoadState("networkidle");
+  await pg.waitForFunction(() => !document.querySelector(".depth-preview-placeholder"), { timeout: 10_000 }).catch(() => {});
   await pg.waitForTimeout(800);
   const r = await pg.evaluate(inspect, "h3");
   count = r.count;

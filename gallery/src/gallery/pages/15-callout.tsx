@@ -11,7 +11,6 @@ export const meta: PageMeta = {
   lede: "A note in the page flow.",
   order: 7.05,
   group: "Layout",
-  worlds: ["press", "device", "plain", "rack", "heat"],
   verbs: ["press"],
   summary:
     "An inline note in the page flow: a tip, a heads-up or a result to act on. A surface with an icon, a title, a line of detail and an optional action. Only the icon takes the status color, and a hidden word says the same thing. It measures its own width, and nothing about it moves.",
@@ -242,7 +241,15 @@ export default function CalloutPage() {
         title="A tip with a key"
         align="start"
         code="TipDemo"
-        byWorld={{ flat: { demo: <PictureKeyTipDemo />, code: "PictureKeyTipDemo" }, device: { demo: <RecordKeyTipDemo />, code: "RecordKeyTipDemo" } }}
+        byWorld={{
+          flat: {
+            demo: <PictureKeyTipDemo />,
+            code: "PictureKeyTipDemo",
+            caption:
+              "A tip sits in the page flow on a clean paper surface, with no accent rail. The lightbulb replaces the default icon and stays in the neutral tone. The key at the end is a Kbd, so it is a hint and not a button, and it hides on a phone. Nothing moves.",
+          },
+          device: { demo: <RecordKeyTipDemo />, code: "RecordKeyTipDemo" },
+        }}
         caption="A tip sits in the page flow on a raised surface, with no shadow and no rail. The lightbulb replaces the default icon and stays in the neutral tone. The key at the end is a Kbd, so it is a hint and not a button, and it hides on a phone. Nothing moves."
       >
         <TipDemo />
