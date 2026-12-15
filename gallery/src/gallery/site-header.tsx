@@ -1,7 +1,7 @@
 /**
  * Unified top navigation header shared by Shell (app.tsx) and WorldSite (world-site.tsx).
  *
- * Keeps Matter UI's restrained chrome across all six worlds (Press, Depth, Device, Plain, Rack, Heat)
+ * Keeps Matter UI's restrained chrome across all seven worlds (Matte, Press, Depth, Device, Plain, Rack, Heat)
  * in both light and dark themes, with a native bottom DialogSheet on mobile (< md) so 320px/390px
  * viewports never overflow horizontally.
  */
@@ -19,14 +19,13 @@ import { routeHref } from "./route";
 import { SearchButton } from "./search";
 import { ThemeToggle, WorldSwitcher, type WorldHere } from "./world-switcher";
 
-type NavKey = "components" | "blocks" | "screens" | "showcase" | "docs";
+type NavKey = "components" | "blocks" | "screens" | "showcase";
 
 const PRIMARY_NAV: readonly { key: NavKey; label: string; route: string }[] = [
   { key: "components", label: "Components", route: "matte/components" },
   { key: "blocks", label: "Blocks", route: "blocks" },
   { key: "screens", label: "Screens", route: "screens" },
   { key: "showcase", label: "Showcase", route: "showcase" },
-  { key: "docs", label: "Docs", route: "ai" },
 ];
 
 const WORDMARK_LINK =
@@ -73,7 +72,6 @@ function resolveActiveKey(activeRoute?: string, here?: WorldHere): NavKey | null
   if (clean === "blocks") return "blocks";
   if (clean === "screens") return "screens";
   if (clean === "showcase") return "showcase";
-  if (clean === "ai" || clean === "docs" || clean === "changelog") return "docs";
   if (clean === "components" || clean.endsWith("/components") || here === "components") return "components";
 
   if (here === "page" || clean.includes("/")) {
@@ -118,35 +116,39 @@ export function SiteHeader({
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-      <div className="flex min-w-0 items-center gap-2 lg:gap-4">
+      <div className="flex min-w-0 items-center gap-1">
         <a href={routeHref("systems")} aria-label="Matter UI home" className={WORDMARK_LINK}>
           <span className="matter-wordmark">Matter UI</span>
         </a>
-        <nav aria-label="Primary" className="hidden items-center gap-0.5 md:flex">
-          {PRIMARY_NAV.map((item) => {
-            const active = activeKey === item.key;
-            return (
-              <a
-                key={item.key}
-                href={routeHref(navRoute(item))}
-                aria-current={active ? "page" : undefined}
-                className={NAV_LINK_BASE + (active ? NAV_LINK_ACTIVE : NAV_LINK_IDLE)}
-              >
-                {item.label}
-              </a>
-            );
-          })}
-        </nav>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1">
+        <span aria-hidden="true" className="select-none text-small text-fg-subtle">
+          /
+        </span>
         <WorldSwitcher
           current={material ?? "matte"}
-          label={material ? materialOf(material).name : "Worlds"}
+          label={material ? materialOf(material).name : "Matte"}
           here={here}
           activeHere={here === "home"}
-          align="end"
+          align="start"
         />
+      </div>
+
+      <nav aria-label="Primary" className="hidden items-center gap-0.5 md:flex">
+        {PRIMARY_NAV.map((item) => {
+          const active = activeKey === item.key;
+          return (
+            <a
+              key={item.key}
+              href={routeHref(navRoute(item))}
+              aria-current={active ? "page" : undefined}
+              className={NAV_LINK_BASE + (active ? NAV_LINK_ACTIVE : NAV_LINK_IDLE)}
+            >
+              {item.label}
+            </a>
+          );
+        })}
+      </nav>
+
+      <div className="flex flex-wrap items-center gap-1">
         <SearchButton place="header" />
         {showMute && material === "device" && <FinishKey />}
         {showMute && onToggleMute && <MuteKey muted={muted} setMuted={() => onToggleMute()} />}
@@ -196,12 +198,12 @@ export function SiteHeader({
                 style={{ gridArea: "foot" }}
                 className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 pt-3 pb-(--sheet-foot) in-[[data-material=flat],[data-material=matte]]:border-t-0"
               >
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1">
                   <a href={routeHref("systems")} onClick={closeMenu} className={SHEET_FOOT_LINK}>
                     Home
                   </a>
-                  <a href={routeHref("instruments")} onClick={closeMenu} className={SHEET_FOOT_LINK}>
-                    Instruments
+                  <a href={routeHref("ai")} onClick={closeMenu} className={SHEET_FOOT_LINK}>
+                    AI &amp; Docs
                   </a>
                   <a href={routeHref("changelog")} onClick={closeMenu} className={SHEET_FOOT_LINK}>
                     Changelog

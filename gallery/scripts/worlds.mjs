@@ -359,7 +359,7 @@ for (const world of WORLDS) {
 /* ---------- the phone's world switcher sheet ---------- */
 {
   const { ctx, pg } = await open("systems", { width: 390, height: 844 });
-  await pg.locator("header button[aria-label*='switch world or space']").first().tap();
+  await pg.locator("header button[aria-label*='switch world']").first().tap();
   const panel = pg.locator("[role=dialog]");
   await panel.waitFor();
   const menu = await panel.evaluate((el) => {
@@ -367,10 +367,14 @@ for (const world of WORLDS) {
     const spaces = el.querySelector('ul[aria-label="Spaces"]');
     return {
       hrefs: worlds ? [...worlds.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")) : [],
-      before: !!worlds && !!spaces && !!(worlds.compareDocumentPosition(spaces) & Node.DOCUMENT_POSITION_FOLLOWING),
+      noSpaces: !spaces,
+      fits: el.scrollWidth <= el.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth,
     };
   });
-  claim("the phone switcher sheet lists all seven worlds (/press, /depth, /device, /plain, /rack, /heat, /matte) before Spaces", menu.hrefs.join(",") === WORLDS.map((w) => `/${publicRoute(w.id)}`).join(",") && menu.before ? null : `sheet: ${JSON.stringify(menu)}`);
+  claim(
+    "the phone switcher sheet lists all seven worlds (/press, /depth, /device, /plain, /rack, /heat, /matte) cleanly with no duplicated Spaces",
+    menu.hrefs.join(",") === WORLDS.map((w) => `/${publicRoute(w.id)}`).join(",") && menu.noSpaces && menu.fits ? null : `sheet: ${JSON.stringify(menu)}`,
+  );
   await ctx.close();
 }
 

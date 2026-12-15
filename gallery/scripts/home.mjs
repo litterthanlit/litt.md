@@ -337,7 +337,7 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
   await ctx.close();
 }
 
-/* ---------- /components resolves to the Matte catalog + 5-link studio header ---------- */
+/* ---------- /components resolves to the Matte catalog + 4-link studio header ---------- */
 {
   const { ctx, pg, errors } = await openPath("/components");
   const h1 = pg.locator("main").getByRole("heading", { level: 1, name: "Every component in Matte" });
@@ -351,12 +351,14 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
   const primaryNav = siteHeader.locator('nav[aria-label="Primary"] a');
   const navLabels = await primaryNav.evaluateAll((els) => els.map((el) => el.textContent.trim()));
   const headerText = await siteHeader.innerText();
-  const wantNav = ["Components", "Blocks", "Screens", "Showcase", "Docs"];
+  const wantNav = ["Components", "Blocks", "Screens", "Showcase"];
   const hasStudioNav = navLabels.length === wantNav.length && wantNav.every((label, idx) => navLabels[idx] === label);
-  const noPaywallInHeader = !/\b(pricing|get pro|special)\b/i.test(headerText);
+  const hasWordmark = await siteHeader.getByRole("link", { name: "Matter UI home" }).isVisible();
+  const hasWorldSwitcher = await siteHeader.getByRole("button", { name: /switch world/i }).first().isVisible();
+  const noRemovedHeaderItems = !/\b(docs|pricing|get pro|special)\b/i.test(headerText);
   check(
-    hasStudioNav && noPaywallInHeader,
-    `desktop header renders the 5-link studio bar (${navLabels.join(", ")}) with no Pricing, Get Pro, or Special`,
+    hasStudioNav && hasWordmark && hasWorldSwitcher && noRemovedHeaderItems,
+    `desktop header renders the 4-link studio bar (${navLabels.join(", ")}) with Matter UI wordmark, world switcher, and no Docs, Pricing, Get Pro, or Special`,
   );
   for (const e of errors) problems.push(`/components: ${e}`);
   await ctx.close();
@@ -366,12 +368,20 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
 {
   const { ctx, pg, errors } = await openPath("/depth/button");
   await pg.locator("main h1").first().waitFor();
-  const sidebar = pg.locator("aside, nav").filter({ has: pg.getByLabel("Filter library") }).first();
+  const sidebarAside = pg.locator('aside[aria-label="Library navigation"]').first();
+  const sidebar = sidebarAside.locator('nav[aria-label="Library"]').first();
   await sidebar.waitFor();
-  const allBtn = sidebar.getByRole("button", { name: /^All\b/i }).first();
-  const savedBtn = sidebar.getByRole("button", { name: /^Saved\b/i }).first();
-  const freeProCount = await sidebar.getByRole("button", { name: /^(Free|Pro)\b/i }).count();
-  const hasAllAndSaved = (await allBtn.isVisible()) && (await savedBtn.isVisible()) && freeProCount === 0;
+  const filterInputCount = await sidebarAside.getByLabel("Filter library").count();
+  const removedPillCount = await sidebarAside.getByRole("button", { name: /^(All|Saved|Save|Free|Pro)\b/i }).count();
+  const hasNoSidebarClutter = filterInputCount === 0 && removedPillCount === 0;
+  const docsHeadingVisible = await sidebar.getByText("Docs", { exact: true }).isVisible();
+  const docsLinksOk = (
+    await Promise.all([
+      sidebar.locator('a[href="/depth/about"]').count(),
+      sidebar.locator('a[href="/ai"]').count(),
+      sidebar.locator('a[href="/changelog"]').count(),
+    ])
+  ).every((n) => n >= 1);
   const sidebarText = await sidebar.innerText();
   const hasSectionsAndCounts = ["Components", "Blocks", "Screens", "Instruments"].every((label) =>
     new RegExp(`${label}[\\s\\S]{0,24}\\b[1-9]\\d*\\b`).test(sidebarText),
@@ -385,8 +395,13 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
     ])
   ).every((n) => n >= 1);
   check(
-    (await sidebar.isVisible()) && hasAllAndSaved && hasSectionsAndCounts && sectionLinksOk,
-    "/depth/button renders the persistent library sidebar on desktop (1440px) with All / Saved filters, 4 section directory links, and section counts",
+    (await sidebar.isVisible()) &&
+      docsHeadingVisible &&
+      docsLinksOk &&
+      hasSectionsAndCounts &&
+      sectionLinksOk &&
+      hasNoSidebarClutter,
+    "/depth/button renders the persistent library sidebar on desktop (1440px) with Docs, 4 section directory links and counts, and no Filter library input or Saved pills",
   );
 
   const studiesHeading = sidebar.getByText("Interactive Studies", { exact: true });

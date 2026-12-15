@@ -1,10 +1,5 @@
-/* Persistent library sidebar helpers: thin scrollbars and clean search input. */
+/* Persistent library sidebar helpers: quiet thin scrollbar for the sticky rail. */
 .library-sidebar-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
-}
-
-.library-sidebar-input::-webkit-search-cancel-button {
-  -webkit-appearance: none;
-  appearance: none;
 }
