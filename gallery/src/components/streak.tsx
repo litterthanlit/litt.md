@@ -1,19 +1,18 @@
 /**
  * Streak, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): how long a run has lasted (issues sent, days
- * read) on one white paper: the count as the one standing figure, and a pill for each week or day.
+ * read) on one white paper. The track is the state.
  *
- * - One figure (text-figure) carries the count, its unit beside it in the muted ink, and the status as a word on the
- *   right ("Active"), never a dot.
- * - Each completed slot shows a tick. The open slot shows the action to add to the streak.
- * - The open current slot (when the reader can log it) is a native button in Flat's 1.5px outline, since an outline
- *   means off. One motion idea, a pill pops: logging it fills the pill and it grows back from the press on
- *   the expressive spring. The figure simply counts on. Under reduced motion it fills at once.
- * - Hovering or focusing a slot reads its detail underneath in plain words; otherwise the line says whether the current
- *   slot is done. Logging announces the new streak in a polite live region. Forced colors keeps real borders.
+ * - A muted label with the status as a word on the right ("Active"), then one figure (text-figure) with its unit beside
+ *   it in the muted ink. Never a dot, a bubble or a check.
+ * - One track of equal segments, one per week or day, 8px tall with 3px gaps and rounded outer ends: done slots are the
+ *   ink, a missed one stays grey, and the open current slot is Depth blue at low opacity (full blue once logged). Each
+ *   slot's label sits under its segment, the current one in the ink and semibold.
+ * - Every segment is a native button (44px target). The current one toggles (aria-pressed); the others inspect
+ *   (hover, focus or press reads a slot's detail in the status line). The footer repeats the action as a plain ink
+ *   button beside a muted status line.
+ * - Logging announces the new streak in a polite live region. Forced colors keeps real borders.
  */
 import { useId, useState, type ReactNode } from "react";
-import { motion } from "motion/react";
-import { useMotionDial, useTransition } from "@/motion";
 
 /** One entry in a Streak cadence (a day, an issue, or a week). */
 export type StreakSlot = {
@@ -66,9 +65,6 @@ export function Streak({
   const [innerDone, setInnerDone] = useState(initialDone);
   const [inspectIdx, setInspectIdx] = useState<number | null>(null);
   const [live, setLive] = useState("");
-  const spring = useTransition("expressive");
-  const settle = useTransition("responsive");
-  const { reduced } = useMotionDial();
 
   const currentDone = checked !== undefined ? checked : innerDone;
   const resolved = slots.map((s, i) => (i === currentIdx ? { ...s, done: currentDone } : s));
@@ -99,111 +95,109 @@ export function Streak({
 
   const focusedSlot = inspectIdx !== null ? resolved[inspectIdx] : null;
 
+  const statusLine = focusedSlot
+    ? `${focusedSlot.label}${focusedSlot.detail ? ` · ${focusedSlot.detail}` : focusedSlot.done ? " · Done" : " · Open"}`
+    : currentIdx >= 0
+      ? currentDone
+        ? `${resolved[currentIdx]!.label} · Done`
+        : `${actionLabel} · Not done yet`
+      : `${totalDone} of ${resolved.length} completed`;
+  const canLog = currentIdx >= 0 && (onToggle !== undefined || checked === undefined);
+
   return (
     <div
       data-depth-part="streak"
       data-part="paper"
       data-active={active}
-      className={"matter-paper grid w-full min-w-0 gap-4 rounded-surface bg-surface-1 p-6 forced-colors:border " + className}
+      className={"matter-paper grid w-full min-w-0 gap-4 rounded-surface bg-surface-1 p-5 forced-colors:border " + className}
     >
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="grid gap-1">
+      <header className="grid gap-1">
+        <div className="flex items-baseline justify-between gap-3">
           <span id={headingId} data-part="lettering" className="text-small text-fg-muted">
             {label}
           </span>
-          <p className="flex items-baseline gap-2 text-fg">
-            <span data-part="figure" className="text-figure tabular-nums">
-              {count}
-            </span>
-            <span data-part="lettering" className="text-small text-fg-muted">
-              {unitWord}
-            </span>
-          </p>
+          <span data-part="lettering" data-status className="text-small font-title text-fg">
+            {statusText}
+          </span>
         </div>
-        <span data-part="lettering" className="pb-1 text-small font-title text-fg">
-          {statusText}
-        </span>
+        <p className="flex items-baseline gap-2 text-fg">
+          <span data-part="figure" className="text-figure tabular-nums">
+            {count}
+          </span>
+          <span data-part="lettering" className="text-small text-fg-muted">
+            {unitWord}
+          </span>
+        </p>
       </header>
 
       <div
         role="list"
         aria-labelledby={headingId}
-        className="grid gap-1.5"
+        className="grid gap-[3px]"
         style={{ gridTemplateColumns: `repeat(${Math.max(1, resolved.length)}, minmax(0, 1fr))` }}
       >
         {resolved.map((slot, i) => {
           const isCurrent = i === currentIdx;
-          const interactive = isCurrent && (onToggle !== undefined || checked === undefined);
-
-          if (interactive) {
-            return (
-              <div key={slot.label + i} role="listitem" className="grid justify-items-center gap-1.5">
-                <motion.button
-                  type="button"
-                  data-part={slot.done ? "pill" : "outline"}
-                  aria-pressed={slot.done}
-                  data-complete={slot.done}
-                  aria-label={`${slot.label}: ${actionLabel}${slot.done ? ", done" : ", not yet"}`}
-                  onClick={toggleCurrent}
-                  onPointerEnter={() => setInspectIdx(i)}
-                  onPointerLeave={() => setInspectIdx((cur) => (cur === i ? null : cur))}
-                  onFocus={() => setInspectIdx(i)}
-                  onBlur={() => setInspectIdx((cur) => (cur === i ? null : cur))}
-                  whileTap={reduced ? undefined : { scale: 0.94 }}
-                  animate={reduced ? undefined : { scale: slot.done ? [0.86, 1] : 1 }}
-                  transition={slot.done ? spring : settle}
-                  className={
-                    "matter-target relative h-10 w-full cursor-pointer rounded-pill [-webkit-tap-highlight-color:transparent] " +
-                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-                    (slot.done
-                      ? "bg-fg forced-colors:border-2 forced-colors:border-[Highlight] forced-colors:bg-[Highlight]"
-                      : "bg-transparent shadow-[inset_0_0_0_1.5px_var(--line-control)] hover:bg-surface-3 forced-colors:border forced-colors:border-[ButtonBorder]")
-                  }
-                />
-                <span aria-hidden="true" data-part="lettering" className="text-caption font-title tabular-nums text-fg">
-                  {slot.label}
-                </span>
-              </div>
-            );
-          }
-
+          const interactive = isCurrent && canLog;
+          const state = slot.done ? "done" : isCurrent ? "open" : "missed";
+          const label = interactive
+            ? `${slot.label}: ${actionLabel}${slot.done ? ", done" : ", not yet"}`
+            : `${slot.label}: ${slot.done ? "done" : isCurrent ? "open" : "missed"}${slot.detail ? `, ${slot.detail}` : ""}`;
+          const inspect = {
+            onPointerEnter: () => setInspectIdx(i),
+            onPointerLeave: () => setInspectIdx((cur) => (cur === i ? null : cur)),
+            onFocus: () => setInspectIdx(i),
+            onBlur: () => setInspectIdx((cur) => (cur === i ? null : cur)),
+          };
           return (
-            <div key={slot.label + i} role="listitem" className="grid justify-items-center gap-1.5">
+            <div key={slot.label + i} role="listitem" className="min-w-0">
               <button
                 type="button"
-                data-complete={slot.done}
-                aria-label={`${slot.label}: ${slot.done ? "done" : "missed"}${slot.detail ? `, ${slot.detail}` : ""}`}
-                data-part="pill"
-                onClick={() => setInspectIdx((cur) => (cur === i ? null : i))}
-                onPointerEnter={() => setInspectIdx(i)}
-                onPointerLeave={() => setInspectIdx((cur) => (cur === i ? null : cur))}
-                onFocus={() => setInspectIdx(i)}
-                onBlur={() => setInspectIdx((cur) => (cur === i ? null : cur))}
-                className={
-                  "matter-target relative block h-10 w-full cursor-pointer rounded-pill [-webkit-tap-highlight-color:transparent] " +
-                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-                  (slot.done
-                    ? "bg-fg forced-colors:border forced-colors:bg-[CanvasText]"
-                    : "bg-surface-3 forced-colors:border")
-                }
-              />
-              <span aria-hidden="true" data-part="lettering" className="text-caption font-normal tabular-nums text-fg-muted">
-                {slot.label}
-              </span>
+                data-part="segment"
+                data-state={state}
+                data-current={isCurrent || undefined}
+                {...(interactive ? { "aria-pressed": slot.done } : {})}
+                aria-label={label}
+                onClick={interactive ? toggleCurrent : () => setInspectIdx((cur) => (cur === i ? null : i))}
+                {...inspect}
+                className="matter-target relative grid min-h-11 w-full cursor-pointer content-center justify-items-center gap-1.5 py-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus motion-safe:active:opacity-70 [-webkit-tap-highlight-color:transparent]"
+              >
+                <span
+                  aria-hidden="true"
+                  data-bar
+                  className={
+                    "block h-2 w-full transition-[background-color,opacity] duration-(--dur-instant) ease-matter forced-colors:border forced-colors:border-[CanvasText] " +
+                    (slot.done ? "bg-fg forced-colors:bg-[CanvasText]" : "bg-surface-3")
+                  }
+                />
+                <span
+                  aria-hidden="true"
+                  data-part="lettering"
+                  className={"text-caption tabular-nums " + (isCurrent ? "font-title text-fg" : "text-fg-muted")}
+                >
+                  {slot.label}
+                </span>
+              </button>
             </div>
           );
         })}
       </div>
 
-      <p data-part="lettering" className="min-h-5 text-small text-fg-muted">
-        {focusedSlot
-          ? `${focusedSlot.label}${focusedSlot.detail ? ` · ${focusedSlot.detail}` : focusedSlot.done ? " · Done" : " · Open"}`
-          : currentIdx >= 0
-            ? currentDone
-              ? `${resolved[currentIdx]!.label} · Done`
-              : `${actionLabel} · Not done yet`
-            : `${totalDone} of ${resolved.length} completed`}
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <p data-part="lettering" className="min-h-5 min-w-0 text-small text-fg-muted">
+          {statusLine}
+        </p>
+        {canLog && (
+          <button
+            type="button"
+            data-part="action"
+            onClick={toggleCurrent}
+            className="matter-target relative min-h-11 shrink-0 cursor-pointer rounded-pill bg-fg px-4 text-small font-title text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-matter hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
+          >
+            {currentDone ? "Undo" : actionLabel}
+          </button>
+        )}
+      </div>
       <span role="status" aria-live="polite" className="sr-only">
         {live}
       </span>

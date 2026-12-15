@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["watch"],
   worlds: ["flat"],
   summary:
-    "How many weeks or days a run has lasted, on a white paper: the count as one large number with a status word beside it, and a pill for each week or day below. Each one done is the ink and a missed one stays grey. The current one is outlined until you log it, and logging it again takes it back. It belongs to Depth.",
+    "How many weeks or days a run has lasted, on a white paper: the count as one large number, a status word, and one track of equal segments below, a segment for each week or day. Done ones are the ink and a missed one stays grey. The current one is Depth blue at low opacity until you log it, then full blue, and logging it again takes it back. It belongs to Depth.",
   tiers: ["responsive", "expressive"],
   mechanism:
-    "Done pills are the ink and missed ones the grey bubble. The current slot is a native button with aria-pressed, drawn as a 1.5px outline while open; logging it fills it with the ink and pops it back from the press on the expressive spring (350ms), and taking it back settles on the responsive spring with no bounce. The figure counts on without moving, and a polite status region announces the new streak. Reduced motion updates at once.",
+    "Done segments are the ink and missed ones the grey track. The current segment is a native button with aria-pressed, a pale blue while open; logging it, from the segment or the ink button in the footer, turns it full blue at once and the figure counts on without moving. A polite status region announces the new streak. Nothing is added to show the state: the track is the state.",
 };
 
 export const docs: PageDocs = {
@@ -38,22 +38,22 @@ export const docs: PageDocs = {
 />`,
   use: [
     "A recurring site, newsletter or reading habit under Depth: consecutive issues published, days read, drafts finished.",
-    "A quiet reward where the run reads at a glance: a row of ink with no gaps.",
+    "A quiet reward where the run reads at a glance: a track of ink with no gaps.",
   ],
   skip: [
-    "Another world's page. Streak is drawn in Depth's paper, pills and standing figure; it needs data-material=\"flat\" on <html>.",
+    "Another world's page. Streak is drawn in Depth's paper, track and standing figure; it needs data-material=\"flat\" on <html>.",
     "A dense calendar of months of history. Use Heatmap.",
     "A live job or upload with a known percentage. Use Progress.",
   ],
   keyboard: [
-    [["Tab"], "Moves focus to the current slot button."],
-    [["Enter", "Space"], "Logs the current slot, or removes it if already logged."],
+    [["Tab"], "Moves focus through each segment, then to the footer button."],
+    [["Enter", "Space"], "Logs the current slot, or removes it if already logged, from its segment or the footer button."],
   ],
   a11y: [
-    "The standing count, unit and status are plain text; the capsules sit in a labelled list with full labels.",
-    "The interactive current slot is a native button with aria-pressed, and toggling announces the updated count once in a polite status.",
-    "Status never relies on a shade alone: the figure, the status word and the line under the pills state the run in words.",
-    "Under reduced motion the figure and capsule update at once with no spring.",
+    "The standing count, unit and status are plain text; the segments sit in a labelled list with full labels (\"W8: done, Issue 8\").",
+    "The current segment is a native button with aria-pressed, and toggling announces the updated count once in a polite status.",
+    "Status never relies on a shade alone: the figure, the status word and the line under the track state the run in words.",
+    "Nothing animates beyond an instant colour change, so reduced motion needs no special case.",
   ],
 };
 
@@ -100,9 +100,9 @@ export const study: PageStudy = {
   object: <Streak label="Friday letter" unit={["week", "weeks"]} actionLabel="Send Issue 14" slots={ISSUES} className="max-w-md" />,
   parts: [
     { name: "The figure", selector: "[data-part=figure]" },
-    { name: "The status", selector: "header > [data-part=lettering]" },
-    { name: "A week done", selector: "[role=listitem] [data-part=pill]" },
-    { name: "The open slot", selector: "[role=listitem] button" },
+    { name: "The status", selector: "[data-status]" },
+    { name: "A week done", selector: "[role=listitem] [data-state=done] [data-bar]" },
+    { name: "The open slot", selector: "[role=listitem] [data-current]" },
   ],
   states: {
     default: <Streak label="Friday letter" unit={["week", "weeks"]} actionLabel="Send Issue 14" slots={ISSUES} defaultChecked={false} className="max-w-md" />,
@@ -110,7 +110,7 @@ export const study: PageStudy = {
   },
   replay: {
     label: "Replay logging a week",
-    caption: "Watch this week's pill fill with the ink and pop as the count goes from 6 to 7.",
+    caption: "Watch this week's segment turn blue as the count goes from 6 to 7.",
     run: () => <ReplayStreak />,
   },
 };
@@ -127,7 +127,7 @@ export default function StreakPage() {
         title="Friday letter cadence"
         tier="expressive"
         code="LetterCadenceDemo"
-        caption="Six weeks sent in a row, each in ink. W14 is outlined until Issue 14 goes out."
+        caption="Six weeks sent in a row, each in ink. W14 is pale blue until Issue 14 goes out."
       >
         <LetterCadenceDemo />
       </Stage>

@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   verbs: ["press", "drag"],
   worlds: ["flat"],
   summary:
-    "A compact audio player on one white Depth paper: an ink Play/Pause circle, the track title, tabular elapsed and total time, and a scrubbable bar waveform in ink over grey bubbles. Pass any audio URL or drive it from your own player. It belongs to Depth.",
+    "A compact audio player on one line of white Depth paper: a flat Play/Pause glyph, the track title with its quiet subtitle, and the time left. The card is the bar: a faint blue fill sweeps across it as it plays with a blue line along its bottom edge. Pass any audio URL or drive it from your own player. It belongs to Depth.",
   tiers: ["instant", "responsive"],
   mechanism:
-    "Nothing moves on load. Pressing Play swaps the icon on Depth's responsive spring and advances the ink across the waveform bars; dragging or clicking anywhere on the bars scrubs 1:1 with pointer capture, and pressing the Play circle shrinks it to 0.96. Under reduced motion every change lands at once.",
+    "Nothing moves on load. Pressing Play swaps the glyph on Depth's responsive spring and the card's own fill and bottom line advance with the clock; dragging or clicking anywhere on the card scrubs 1:1 with pointer capture, and pressing the glyph shrinks it to 0.96. Under reduced motion every change lands at once.",
 };
 
 export const docs: PageDocs = {
@@ -31,7 +31,7 @@ export const docs: PageDocs = {
 />`,
   use: [
     "Studio logs, music sketches, voice notes or short podcast clips on a personal site where play and scrub are the whole job.",
-    "Pairing a quiet waveform with a clean title and tabular time, without chrome or playback clutter.",
+    "A clean title with tabular time left, where the card itself shows progress and nothing else is added.",
   ],
   skip: [
     "Another world's page. AudioPlayer belongs to Depth's white paper on the grey ground, and needs data-material=\"flat\" on <html>.",
@@ -39,30 +39,24 @@ export const docs: PageDocs = {
     "Live microphone metering. Use VU meter.",
   ],
   keyboard: [
-    [["Tab"], "Moves from the Play/Pause circle to the waveform scrubber."],
-    [["Space", "Enter"], "Toggles play and pause from either the button or the waveform."],
-    [["←", "→"], "Seeks 5 seconds back or forward along the waveform (hold Shift for 1 second)."],
+    [["Tab"], "Moves from the Play/Pause button to the scrubber, which is the whole card."],
+    [["Space", "Enter"], "Toggles play and pause from either the button or the scrubber."],
+    [["←", "→"], "Seeks 5 seconds back or forward (hold Shift for 1 second)."],
     [["Home", "End"], "Jumps to the start or end of the clip."],
   ],
   a11y: [
-    "The Play/Pause button is a 44px circle with aria-pressed and a full name (\"Play Kyoto rain, take 3\").",
-    "The waveform is one native slider (role=\"slider\") announcing elapsed and total time (\"0:14 of 0:42\"), never 36 separate tab stops.",
+    "The Play/Pause button is a 44px target with aria-pressed and a full name (\"Play Kyoto rain, take 3\").",
+    "The card is one slider (role=\"slider\") named for the track and announcing elapsed and total time (\"0:14 of 0:42\"); the time left is read as \"minus 0:28\".",
     "Play and pause changes are announced once in a polite status.",
-    "Under reduced motion icons and bars update immediately with no scaling.",
+    "Progress follows the clock with no easing, and under reduced motion the glyph updates immediately with no scaling.",
   ],
 };
-
-const VOICE_PEAKS = [
-  0.18, 0.28, 0.52, 0.68, 0.44, 0.22, 0.62, 0.86, 0.74, 0.42, 0.3, 0.76,
-  0.94, 0.82, 0.48, 0.24, 0.58, 0.78, 0.88, 0.66, 0.34, 0.2, 0.46, 0.72,
-  0.84, 0.56, 0.36, 0.68, 0.9, 0.62, 0.4, 0.52, 0.34, 0.26, 0.2, 0.16,
-];
 
 function TrackDemo() {
   return <AudioPlayer title="Kyoto rain, take 3" subtitle="Field recording" length={42} defaultTime={14} synth />;
 }
 
-/** Self-running tile: silently advances the playhead across the waveform until a hand arrives. */
+/** Self-running tile: silently advances the playhead across the card until a hand arrives. */
 const RUN_TIMES = [14, 19, 25, 31, 9] as const;
 
 function TrackTile() {
@@ -91,7 +85,7 @@ function TrackTile() {
 }
 
 function VoiceNoteDemo() {
-  return <AudioPlayer title="Design review note" subtitle="Voice memo · 18 Nov" length={68} defaultTime={26} peaks={VOICE_PEAKS} synth />;
+  return <AudioPlayer title="Design review note" subtitle="Voice memo · 18 Nov" length={68} defaultTime={26} synth />;
 }
 
 export default function AudioPlayerPage() {
@@ -101,7 +95,7 @@ export default function AudioPlayerPage() {
         title="Play and scrub"
         tier="responsive"
         code="TrackDemo"
-        caption="Press the ink circle to play a quiet studio motif, or drag across the waveform bars to scrub. Space toggles playback and arrow keys seek five seconds at a time."
+        caption="Press play for a quiet studio motif, or drag anywhere across the card to scrub. Space toggles playback and arrow keys seek five seconds at a time."
       >
         <TrackDemo />
       </Stage>
@@ -110,7 +104,7 @@ export default function AudioPlayerPage() {
         title="Voice note"
         tier="responsive"
         code="VoiceNoteDemo"
-        caption="Pass your own normalized peaks array for speech pauses or field recordings, keeping the same one-paper footprint."
+        caption="A longer clip keeps the same one-line footprint; the subtitle gives way before the title or the time does."
       >
         <VoiceNoteDemo />
       </Stage>

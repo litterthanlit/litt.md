@@ -1,76 +1,18 @@
-/* Playback uses solid blue for elapsed time, a lighter preview under the
-   pointer and a narrow playhead that remains visible while paused. */
+/* The card is the bar. While it plays a faint blue fill sweeps in from the left
+   and a 2px blue line runs along the bottom edge to the same width. The play
+   glyph is flat ink; the title and time sit above the fill. */
 [data-material="flat"] [data-depth-part="audio-player"] {
-  .matter-paper { gap: 18px; padding: 20px; }
-  .matter-paper > div:first-child {
-    > div p:first-child { font-size: 1rem; letter-spacing: -.025em; }
-    > p { font-size: .875rem; }
-    > p span:first-child { font-weight: 600; }
-  }
-  @container (width < 340px) {
-    .matter-paper > div:first-child {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 4px 12px;
-      > button { grid-row: span 2; }
-      > p { text-align: start; }
-      .truncate { white-space: normal; }
-    }
-  }
-  button[aria-pressed] { width: 48px; height: 48px; }
-  [role="slider"] { height: 54px; gap: clamp(2px, .75cqi, 4px); }
+  .matter-paper { padding: 0 20px 0 12px; gap: 12px; }
+  [id] { font-size: 1rem; letter-spacing: -.025em; }
+  .tabular-nums { font-size: .875rem; }
   @media (forced-colors: none) {
-    button[aria-pressed] {
-      color: var(--flat-study-paper);
-      background: var(--flat-button-light), var(--flat-study-ink);
-      box-shadow: var(--flat-button-lift);
-      &:active { box-shadow: var(--flat-button-press); }
-    }
-    [role="slider"] {
-      --block: var(--flat-study-track);
-      [data-played] { background-color: var(--flat-study-progress); }
-      [data-previewed] { background-color: color-mix(in oklab, var(--flat-study-progress) 46%, var(--block)); }
-      [data-playhead] {
-        position: relative;
-        &::after {
-          content: "";
-          position: absolute;
-          left: 50%;
-          top: 50%;
-          translate: -50% -50%;
-          width: 3px;
-          height: 48px;
-          border-radius: 99px;
-          background: var(--flat-study-progress);
-          box-shadow: 0 0 0 2px var(--flat-study-paper);
-        }
-      }
-    }
+    [data-fill] { background: color-mix(in oklab, var(--flat-study-progress) 6%, var(--flat-study-paper)); }
+    [data-line] { background: var(--flat-study-progress); }
+    button[aria-pressed] { color: var(--flat-study-ink); background: none; box-shadow: none; }
+    .text-fg-muted { color: var(--flat-study-muted); }
   }
-}
-
-/* The aperture follows its frame's curve. A white seam keeps both images
-   legible behind the colored drag handle. */
-[data-material="flat"] [data-depth-part="compare"] {
-  [data-part="paper"] { border-radius: var(--flat-panel-radius); padding: 9px; }
-  [data-compare-stage] {
-    border-radius: calc(var(--flat-panel-radius) - 9px);
-    > span { padding: 5px 12px; font-size: .8125rem; }
-    [role="slider"] { width: 44px; height: 44px; }
-    @media (forced-colors: none) {
-      outline: 1px solid var(--flat-study-photo-edge);
-      outline-offset: -1px;
-      > span { background: var(--flat-study-paper); box-shadow: var(--flat-button-lift); }
-      > div:has([role="slider"]) > div:first-child {
-        background: var(--flat-action-fg);
-        box-shadow: 0 0 0 1px var(--flat-study-photo-edge);
-      }
-      [role="slider"] {
-        background: var(--flat-button-light), var(--flat-action);
-        color: var(--flat-action-fg);
-        box-shadow: var(--flat-button-lift), 0 0 0 2px var(--flat-action-fg);
-      }
-    }
+  @media (forced-colors: active) {
+    [data-line] { background: Highlight; }
   }
 }
 
