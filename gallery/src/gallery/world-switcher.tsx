@@ -1,12 +1,9 @@
 /**
- * WorldSwitcher & SpaceTopNav: visual popover panel to navigate across all eight worlds (Press, Flat, Device, Plain,
- * Rack, Heat, Matte) using purpose-built miniature UI specimens rendered in each world's real tokens and typeface, plus the
- * active world's sub-pages (Overview, Components, About, Sound), full-bleed spaces, and gallery views.
+ * WorldSwitcher & SpaceTopNav: visual popover panel to switch across all seven worlds (Press, Depth, Device, Plain,
+ * Rack, Heat, Matte) using purpose-built miniature UI specimens rendered in each world's real tokens and typeface.
  *
- * - Ultra-minimal top bar (Q3-C): the header keeps only Home / [World ▾] on the left and theme (plus Device mute) on
- *   the right; the active world's pages and Spaces live cleanly inside the popover.
- * - Anchored floating popover on desktop (3×2 visual specimen grid + active world strip + Spaces strip), and a bottom
- *   DialogSheet on phones (< 640px) so it stays native on touch and never overflows 320px.
+ * - Single-purpose world switcher: renders only the 7-world specimen card grid inside a compact floating popover on
+ *   desktop and a native bottom DialogSheet on phones (< 640px) so it never overflows 320px.
  * - Every destination is a real clean-path <a> link (no #).
  */
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
@@ -17,10 +14,10 @@ import { useDevice, useExit, useOverlayRoot, useTransition, useTravel } from "@/
 import { useOverlayMotion } from "@/motion/deal";
 import { Button } from "@/components/button";
 import { DialogSheet } from "@/components/dialog";
-import { ChartBarIcon, ChevronDownIcon, MoonIcon, SlidersIcon, SunIcon, TerminalIcon, XIcon } from "@/components/icons";
+import { ChevronDownIcon, MoonIcon, SunIcon, XIcon } from "@/components/icons";
 import { useCustomize, useDark } from "./customize-state";
 import { DEVICE_PLATE } from "./kit";
-import { lookAttributes, materialOf, MATERIALS, type Material, type MaterialInfo } from "./look";
+import { lookAttributes, MATERIALS, type Material, type MaterialInfo } from "./look";
 import { routeHref } from "./route";
 
 export type SpaceEntry = {
@@ -210,132 +207,45 @@ const CARD_IDLE = "hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]";
 const CARD_CURRENT =
   "bg-surface-2 outline-1 -outline-offset-1 outline-line-strong in-[[data-material=flat],[data-material=matte]]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:outline-0 forced-colors:border";
 
-const WORLD_PAGE_BASE =
-  "matter-target relative inline-flex h-control-sm items-center rounded-control px-2.5 text-caption font-title select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md ";
-const WORLD_PAGE_IDLE = "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg";
-const WORLD_PAGE_CURRENT = "bg-surface-2 text-fg in-[[data-material=flat],[data-material=matte]]:bg-surface-3 forced-colors:border";
-
-const SPACE_ROW_BASE =
-  "matter-target relative flex min-h-9 min-w-0 items-center gap-2 rounded-control px-2.5 text-small select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11 ";
-const SPACE_ROW_IDLE = "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg";
-const SPACE_ROW_CURRENT = "bg-surface-2 font-title text-fg in-[[data-material=flat],[data-material=matte]]:bg-surface-3 forced-colors:border";
-
-const FOOT_LINK =
-  "matter-target relative inline-flex h-control-sm items-center rounded-control px-2 text-caption font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
-
-/** Shared content rendered inside both the desktop anchored popover and the phone bottom sheet. */
+/** Shared 7-world specimen grid rendered inside both the desktop popover and the phone bottom sheet. */
 function SwitcherBody({
   current,
-  here,
-  activeSpace,
   dark,
   onPick,
+  showHeading = true,
 }: {
   current?: Material;
-  here?: WorldHere;
-  activeSpace?: string;
   dark: boolean;
   onPick: () => void;
+  showHeading?: boolean;
 }) {
-  const currentWorld = current ? materialOf(current) : null;
-  const worldPages: { label: string; route: string; active: boolean }[] = current
-    ? [
-        { label: "Overview", route: current, active: here === "home" && !activeSpace },
-        { label: "Components", route: `${current}/components`, active: here === "components" },
-        { label: "About", route: `${current}/about`, active: here === "about" },
-        ...(current === "device" ? [{ label: "Sound", route: "device/sound", active: here === "own" }] : []),
-      ]
-    : [];
-
   return (
-    <div className="grid gap-3">
-      <div className="grid gap-2">
-        <p className="px-1.5 text-caption text-fg-subtle">Worlds</p>
-        <ul aria-label="Worlds" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {MATERIALS.map((w) => {
-            const isCurrent = current === w.id && !activeSpace;
-            return (
-              <li key={w.id} className="grid min-w-0">
-                <a
-                  href={routeHref(w.id)}
-                  aria-current={isCurrent ? "page" : undefined}
-                  onClick={onPick}
-                  className={CARD_BASE + (isCurrent ? CARD_CURRENT : CARD_IDLE)}
-                >
-                  <WorldSpecimenThumb world={w} dark={dark} />
-                  <span className="grid min-w-0 gap-0.5 px-1 pb-0.5">
-                    <span className="flex items-baseline justify-between gap-2">
-                      <span className="truncate text-small font-title text-fg">{w.name}</span>
-                      {isCurrent && <span className="shrink-0 text-caption font-normal text-fg-muted">Current</span>}
-                    </span>
-                    <span className="truncate text-caption font-normal text-fg-muted">{w.line}</span>
+    <div className="grid gap-2">
+      {showHeading && <p className="px-1.5 text-caption text-fg-subtle">Worlds</p>}
+      <ul aria-label="Worlds" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {MATERIALS.map((w) => {
+          const isCurrent = current === w.id;
+          return (
+            <li key={w.id} className="grid min-w-0">
+              <a
+                href={routeHref(w.id)}
+                aria-current={isCurrent ? "page" : undefined}
+                onClick={onPick}
+                className={CARD_BASE + (isCurrent ? CARD_CURRENT : CARD_IDLE)}
+              >
+                <WorldSpecimenThumb world={w} dark={dark} />
+                <span className="grid min-w-0 gap-0.5 px-1 pb-0.5">
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="truncate text-small font-title text-fg">{w.name}</span>
+                    {isCurrent && <span className="shrink-0 text-caption font-normal text-fg-muted">Current</span>}
                   </span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      {currentWorld && (
-        <div className="flex flex-wrap items-center gap-1 border-t border-line pt-3 in-[[data-material=flat],[data-material=matte]]:border-t-0">
-          <span className="px-2 text-caption text-fg-subtle">{currentWorld.name}</span>
-          {worldPages.map((p) => (
-            <a
-              key={p.route}
-              href={routeHref(p.route)}
-              aria-current={p.active ? "page" : undefined}
-              onClick={onPick}
-              className={WORLD_PAGE_BASE + (p.active ? WORLD_PAGE_CURRENT : WORLD_PAGE_IDLE)}
-            >
-              {p.label}
-            </a>
-          ))}
-        </div>
-      )}
-
-      <div className="grid gap-1.5 border-t border-line pt-3 in-[[data-material=flat],[data-material=matte]]:border-t-0">
-        <p className="px-2.5 text-caption text-fg-subtle">Spaces</p>
-        <ul aria-label="Spaces" className="grid gap-1 sm:grid-cols-2">
-          {SPACES.map((space) => {
-            const isCurrent = activeSpace === space.id;
-            const Icon = space.icon === "analytics" ? ChartBarIcon : space.icon === "settings" ? SlidersIcon : TerminalIcon;
-            return (
-              <li key={space.id} className="grid min-w-0">
-                <a
-                  href={routeHref(space.route)}
-                  aria-current={isCurrent ? "page" : undefined}
-                  onClick={onPick}
-                  className={SPACE_ROW_BASE + (isCurrent ? SPACE_ROW_CURRENT : SPACE_ROW_IDLE)}
-                >
-                  <Icon size={14} aria-hidden="true" className="shrink-0 text-fg-subtle" />
-                  <span className="min-w-0 flex-1 truncate">{space.label}</span>
-                  {isCurrent && <span className="shrink-0 text-caption font-normal text-fg-muted">Current</span>}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1 border-t border-line pt-2.5 in-[[data-material=flat],[data-material=matte]]:border-t-0">
-        <a href={routeHref("showcase")} onClick={onPick} className={FOOT_LINK}>
-          Showcase
-        </a>
-        <a href={routeHref("compare-worlds")} onClick={onPick} className={FOOT_LINK}>
-          Compare worlds
-        </a>
-        <a href={routeHref("changelog")} onClick={onPick} className={FOOT_LINK}>
-          Changelog
-        </a>
-        <a href={routeHref("ai")} onClick={onPick} className={FOOT_LINK}>
-          AI tools
-        </a>
-      </div>
+                  <span className="truncate text-caption font-normal text-fg-muted">{w.line}</span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -356,15 +266,11 @@ const NUDGE: Record<"top" | "right" | "bottom" | "left", { x?: number; y?: numbe
 function DesktopPanel({
   align,
   current,
-  here,
-  activeSpace,
   dark,
   onPick,
 }: {
   align: "start" | "center" | "end";
   current?: Material;
-  here?: WorldHere;
-  activeSpace?: string;
   dark: boolean;
   onPick: () => void;
 }) {
@@ -406,21 +312,21 @@ function DesktopPanel({
       align={align}
       sideOffset={8}
       collisionPadding={12}
-      aria-label="Switch world or space"
+      aria-label="Switch world"
     >
       <motion.div
         data-popover-surface=""
         {...motionProps}
         style={{ transformOrigin: "var(--radix-popover-content-transform-origin)" }}
         className={
-          "matter-glass z-50 w-[min(42rem,calc(100vw-1.5rem))] max-h-[min(var(--radix-popover-content-available-height),46rem)] overflow-y-auto overscroll-contain rounded-surface p-3.5 text-fg outline-none [--glass-shadow:var(--shadow-modal)] " +
+          "matter-glass z-50 w-[min(38rem,calc(100vw-1.5rem))] max-h-[min(var(--radix-popover-content-available-height),38rem)] overflow-y-auto overscroll-contain rounded-surface p-3 text-fg outline-none [--glass-shadow:var(--shadow-modal)] " +
           "in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-none in-[[data-material=plain]]:outline-1 in-[[data-material=plain]]:-outline-offset-1 in-[[data-material=plain]]:outline-line-control " +
           "in-[[data-material=heat]]:rounded-none " +
           (overFloating ? "[--glass-bg:var(--surface-2)] " : "") +
           FLAT_PANEL
         }
       >
-        <SwitcherBody current={current} here={here} activeSpace={activeSpace} dark={dark} onPick={onPick} />
+        <SwitcherBody current={current} dark={dark} onPick={onPick} />
       </motion.div>
     </RadixPopover.Content>
   );
@@ -438,18 +344,16 @@ const COMPACT_BTN =
 
 const BACKDROP_SCRIM = "fixed inset-0 z-40 bg-[color-mix(in_oklab,var(--canvas)_55%,transparent)] backdrop-blur-md";
 
-/** Quiet header trigger that opens the visual 2×3 / 3×2 Worlds, active-world pages & Spaces popover (or bottom sheet on phones). */
+/** Quiet header trigger that opens the 7-world specimen switcher popover (or bottom sheet on phones). */
 export function WorldSwitcher({
   current,
-  here,
-  activeSpace,
   activeHere = false,
   align = "start",
   compact = false,
   label = "Worlds",
 }: {
   current?: Material;
-  /** Active sub-page inside the current world, highlighted inside the popover's world strip. */
+  /** Retained for caller compatibility; navigation links live in the top bar and sidebar. */
   here?: WorldHere;
   activeSpace?: string;
   /** Highlight trigger in full ink when currently on this world's home. */
@@ -469,7 +373,7 @@ export function WorldSwitcher({
   const triggerButton = (
     <button
       type="button"
-      aria-label={`${label}, switch world or space`}
+      aria-label={`${label}, switch world`}
       className={compact ? COMPACT_BTN : NAV_BTN_BASE + (activeHere || open ? NAV_BTN_ACTIVE : NAV_BTN_IDLE)}
     >
       <span>{label}</span>
@@ -503,16 +407,18 @@ export function WorldSwitcher({
           </AnimatePresence>
         </RadixDialog.Portal>
         <DialogSheet open={open} onDismiss={close} described={false} className={FLAT_PANEL}>
-          <div className="grid gap-3 px-4 pt-3 pb-5">
-            <div className="flex items-center justify-between gap-2">
-              <RadixDialog.Title className="text-body font-title text-fg">Switch world</RadixDialog.Title>
-              <RadixDialog.Close asChild>
-                <Button iconOnly size="sm" variant="ghost" aria-label="Close">
-                  <XIcon />
-                </Button>
-              </RadixDialog.Close>
-            </div>
-            <SwitcherBody current={current} here={here} activeSpace={activeSpace} dark={dark} onPick={close} />
+          <div style={{ gridArea: "head" }} className="px-4 pt-4 pb-2">
+            <RadixDialog.Title className="text-body font-title text-fg">Switch world</RadixDialog.Title>
+          </div>
+          <div style={{ gridArea: "close" }} className="px-3 pt-3 pb-2">
+            <RadixDialog.Close asChild>
+              <Button iconOnly size="sm" variant="ghost" aria-label="Close">
+                <XIcon />
+              </Button>
+            </RadixDialog.Close>
+          </div>
+          <div style={{ gridArea: "body" }} className="overflow-y-auto overscroll-contain px-4 pt-1 pb-(--sheet-foot)">
+            <SwitcherBody current={current} dark={dark} onPick={close} showHeading={false} />
           </div>
         </DialogSheet>
       </RadixDialog.Root>
@@ -536,17 +442,7 @@ export function WorldSwitcher({
               className={BACKDROP_SCRIM}
             />
           )}
-          {open && (
-            <DesktopPanel
-              key="panel"
-              align={align}
-              current={current}
-              here={here}
-              activeSpace={activeSpace}
-              dark={dark}
-              onPick={close}
-            />
-          )}
+          {open && <DesktopPanel key="panel" align={align} current={current} dark={dark} onPick={close} />}
         </AnimatePresence>
       </RadixPopover.Portal>
     </RadixPopover.Root>
