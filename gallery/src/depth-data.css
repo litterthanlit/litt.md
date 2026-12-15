@@ -59,7 +59,7 @@
   [data-depth-part="streak"] {
     padding: 20px;
     [role="listitem"] { min-width: 0; }
-    [data-part="segment"] [data-part="lettering"] { font-size: 12px; }
+    [data-segment] [data-part="lettering"] { font-size: 12px; }
     @container (width < 340px) { padding: 16px; }
   }
 }
@@ -155,8 +155,8 @@
       [data-state="open"] [data-bar] { background: var(--flat-study-progress); opacity: .35; }
       [data-current][data-state="done"] [data-bar] { background: var(--flat-study-progress); opacity: 1; }
       [data-current] [data-part="lettering"] { color: var(--flat-study-ink); font-weight: 600; }
-      [data-part="segment"]:not([data-current]) [data-part="lettering"] { color: var(--flat-study-muted); }
-      [data-part="action"] {
+      [data-segment]:not([data-current]) [data-part="lettering"] { color: var(--flat-study-muted); }
+      [data-part="pill"] {
         color: var(--flat-study-paper);
         background: var(--flat-study-ink);
         box-shadow: none;

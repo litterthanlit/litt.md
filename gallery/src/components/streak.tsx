@@ -153,7 +153,7 @@ export function Streak({
             <div key={slot.label + i} role="listitem" className="min-w-0">
               <button
                 type="button"
-                data-part="segment"
+                data-segment
                 data-state={state}
                 data-current={isCurrent || undefined}
                 {...(interactive ? { "aria-pressed": slot.done } : {})}
@@ -190,7 +190,7 @@ export function Streak({
         {canLog && (
           <button
             type="button"
-            data-part="action"
+            data-part="pill"
             onClick={toggleCurrent}
             className="matter-target relative min-h-11 shrink-0 cursor-pointer rounded-pill bg-fg px-4 text-small font-title text-canvas transition-[opacity,transform] duration-(--dur-instant) ease-matter hover:opacity-90 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
           >
