@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-01 · Gradients as light
+
+- **changed** `matter`, `flat-matter`, `press-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`: the Matter UI skill allows gradients again when they read as light on a material (a glassy button, a sheen, a lit edge); gradient washes behind content stay out. Depth is defined as glassy buttons, approachable colours and fun agents. No token or component changed.
+
 ## 2026-12-31 · The surface is the state
 
 - **changed** `audio-player`, `flat-audio-player`: the card is the bar. One 64px line with a flat Play/Pause glyph, the title and quiet subtitle inline, and the time left (−0:28) on the right. While it plays a faint blue fill sweeps across the paper with a 2px blue line along its bottom edge, and dragging or clicking anywhere on the card scrubs it. The capsule waveform and the `peaks` prop are gone.

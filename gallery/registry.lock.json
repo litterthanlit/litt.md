@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.31",
+  "latest": "2027.01.01",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -551,7 +551,7 @@
       "hash": "d4b76e9e85674f5a"
     },
     "device-matter": {
-      "version": "2026.12.31",
+      "version": "2027.01.01",
       "hash": "e72e8d7e760e3316"
     },
     "device-media": {
@@ -1135,7 +1135,7 @@
       "hash": "04ec08bc78731f3b"
     },
     "flat-matter": {
-      "version": "2026.12.31",
+      "version": "2027.01.01",
       "hash": "e17e1217beda6d64"
     },
     "flat-media": {
@@ -1639,7 +1639,7 @@
       "hash": "d4b76e9e85674f5a"
     },
     "heat-matter": {
-      "version": "2026.12.31",
+      "version": "2027.01.01",
       "hash": "632f5dfe5f0cf323"
     },
     "heat-media": {
@@ -2295,7 +2295,7 @@
       "hash": "dd463d557a42e166"
     },
     "matter": {
-      "version": "2026.12.31",
+      "version": "2027.01.01",
       "hash": "cad7a1dde8c11488"
     },
     "media": {
@@ -2531,7 +2531,7 @@
       "hash": "d4b76e9e85674f5a"
     },
     "plain-matter": {
-      "version": "2026.12.31",
+      "version": "2027.01.01",
       "hash": "1349576553474c3b"
     },
     "plain-media": {
@@ -2947,7 +2947,7 @@
       "hash": "d4b76e9e85674f5a"
     },
     "press-matter": {
-      "version": "2026.12.31",
+      "version": "2027.01.01",
       "hash": "c7f997da4ce418c6"
     },
     "press-media": {
@@ -3379,7 +3379,7 @@
       "hash": "d4b76e9e85674f5a"
     },
     "rack-matter": {
-      "version": "2026.12.31",
+      "version": "2027.01.01",
       "hash": "510b8691e0943e5b"
     },
     "rack-media": {
