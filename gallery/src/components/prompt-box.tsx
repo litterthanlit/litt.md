@@ -68,7 +68,7 @@ export function PromptBox({
   value: controlledValue,
   defaultValue = "",
   onValueChange,
-  placeholder = "Ask the agent anything...",
+  placeholder = "Ask the agent anything…",
   label = "Prompt",
   models = [],
   model: controlledModel,

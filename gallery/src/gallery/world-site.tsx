@@ -161,6 +161,13 @@ export function WorldSite({ material }: { material: Material }) {
   return (
     <SearchProvider pageId={page?.id} world={material}>
     <div data-world={material} className={"min-h-dvh text-fg " + (material === "flat" && (here === "home" || here === "components") ? "flat-home" : material === "flat" && page && !page.block ? "flat-home depth-reader" : "bg-canvas")}>
+      <button
+        type="button"
+        onClick={() => main.current?.focus()}
+        className="sr-only z-50 bg-fg px-4 py-2 font-title text-canvas focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+      >
+        Skip to content
+      </button>
       <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">
         <SiteHeader
           material={material}

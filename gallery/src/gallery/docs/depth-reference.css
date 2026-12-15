@@ -34,7 +34,7 @@
     background: var(--flat-study-paper, var(--flat-paper));
     border-radius: var(--radius-surface);
     box-shadow: var(--flat-panel-lift);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     @media (forced-colors: active) { outline: 1px solid CanvasText; }
   }
 
@@ -46,7 +46,10 @@
       letter-spacing: -.025em;
     }
     p { color: var(--flat-study-muted, var(--fg-muted)); }
-    table { table-layout: fixed; }
+    /* Cells carry Tailwind's overflow-wrap: anywhere; identifiers should break only when a single word cannot fit. */
+    :is(th, td, p, span, code) { overflow-wrap: break-word; }
+    table { table-layout: auto; }
+    th[scope="row"], thead th:first-child { min-width: 9rem; }
     :is(th, td):not(:last-child) { padding-inline-end: 1rem; }
     td:last-child, li > p:first-child { color: var(--fg); }
     th[scope="row"], li > p:first-child { font-weight: var(--weight-title); }

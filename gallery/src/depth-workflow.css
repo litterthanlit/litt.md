@@ -99,23 +99,22 @@
     }
 
     [data-depth-part="calendar"] {
-      [data-iso]:enabled:not([aria-pressed="true"]):hover { background-color: var(--choice-fill); }
+      @media (hover: hover) { [data-iso]:enabled:not([aria-pressed="true"]):hover { background-color: var(--choice-fill); } }
       [data-iso][aria-pressed="true"] {
-        background: var(--flat-button-light), var(--flat-action);
-        color: var(--flat-action-fg);
-        box-shadow: var(--flat-button-lift);
+        background: var(--flat-study-ink);
+        color: var(--flat-study-paper);
       }
       [role="radio"][aria-checked="true"] {
-        color: var(--choice-ink);
-        background: var(--choice-fill);
-        box-shadow: inset 0 0 0 1px var(--flat-study-progress);
+        color: var(--flat-study-ink);
+        background: var(--flat-study-well);
+        box-shadow: inset 0 0 0 1px var(--flat-study-ink);
       }
     }
 
     [data-depth-part="prompt-box"] {
       li { background: var(--flat-study-well); }
       li > svg { color: var(--choice-ink); }
-      li button:hover { background-color: var(--flat-study-track); color: var(--fg); }
+      @media (hover: hover) { li button:hover { background-color: var(--flat-study-track); color: var(--fg); } }
       [data-compose-action="stop"]:enabled { background-color: var(--flat-study-ink); color: var(--flat-study-paper); }
     }
 
@@ -135,7 +134,7 @@
         &[data-over-budget="true"] > span { background: var(--danger); }
       }
       [aria-pressed="true"] { background-color: var(--choice-fill); color: var(--choice-ink); }
-      [aria-pressed="true"]:hover { background-color: color-mix(in oklab, var(--flat-study-progress) 15%, var(--flat-study-paper)); }
+      @media (hover: hover) { [aria-pressed="true"]:hover { background-color: color-mix(in oklab, var(--flat-study-progress) 15%, var(--flat-study-paper)); } }
       [aria-pressed="false"] { box-shadow: inset 0 0 0 1px var(--flat-study-track); }
       [data-context-summary] button { color: var(--choice-ink); }
     }
@@ -163,7 +162,7 @@
       background: var(--flat-button-light), var(--flat-action);
       color: var(--flat-action-fg);
       box-shadow: var(--flat-button-lift);
-      &:hover { background-color: var(--flat-action-hover); }
+      @media (hover: hover) { &:hover { background-color: var(--flat-action-hover); } }
       &:active { box-shadow: var(--flat-button-press); }
     }
   }

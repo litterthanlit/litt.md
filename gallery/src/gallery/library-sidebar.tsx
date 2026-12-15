@@ -207,6 +207,8 @@ function SidebarContent({
       return { section, label: SECTION_LABELS[section], groups, total };
     });
   }, [matchingPages, saved, savedOnly]);
+  /* The count a world's own gallery gives: only the parts it has. Links to other worlds' parts stay in the list. */
+  const ownCount = (items: PageEntry[]) => items.filter((page) => inWorld(page, material)).length;
 
   const isFiltered = Boolean(terms.length || savedOnly);
   const totalShown = sections.reduce((acc, s) => acc + s.total, 0);
@@ -339,7 +341,7 @@ function SidebarContent({
                     className={SECTION_LINK}
                   >
                     <span className="truncate">{label}</span>
-                    <span className="shrink-0 text-caption font-normal text-fg-muted tabular-nums">{total}</span>
+                    <span className="shrink-0 text-caption font-normal text-fg-muted tabular-nums">{ownCount(groups.flatMap((g) => g.items))}</span>
                   </a>
                 </div>
 
@@ -354,7 +356,7 @@ function SidebarContent({
                               {group.category}
                             </span>
                             <span aria-hidden="true" className="font-normal text-fg-subtle tabular-nums">
-                              {group.items.length}
+                              {ownCount(group.items)}
                             </span>
                           </p>
                           <ul className="grid gap-0.5">

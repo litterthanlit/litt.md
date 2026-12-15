@@ -101,7 +101,7 @@
       > button {
         color: var(--flat-study-ink);
         background-color: var(--flat-study-well);
-        &:hover { background-color: var(--flat-study-filters); }
+        @media (hover: hover) { &:hover { background-color: var(--flat-study-filters); } }
       }
       &[data-copy-state="copied"] > button { color: var(--success); background-color: color-mix(in oklab, var(--success) 10%, var(--flat-study-paper)); }
       &[data-copy-state="failed"] > button { color: var(--danger); }
@@ -139,7 +139,7 @@
       &[aria-pressed="false"] {
         box-shadow: inset 0 0 0 1px var(--flat-study-track);
         background-color: var(--flat-study-paper);
-        &:hover { background-color: var(--flat-study-well); }
+        @media (hover: hover) { &:hover { background-color: var(--flat-study-well); } }
       }
       &[aria-pressed="true"] {
         background-color: color-mix(in oklab, var(--reaction-ink) 10%, var(--flat-study-paper));
@@ -150,7 +150,7 @@
     :is([data-depth-part="subscribe-pill"] button[type="submit"], [data-depth-part="toast-stack"] > button) {
       background-color: var(--flat-action);
       color: var(--flat-action-fg);
-      &:hover { background-color: var(--flat-action-hover); opacity: 1; }
+      @media (hover: hover) { &:hover { background-color: var(--flat-action-hover); opacity: 1; } }
     }
     [data-depth-part="subscribe-pill"] {
       input { caret-color: var(--flat-study-progress); }
@@ -160,7 +160,7 @@
 
     [data-depth-part="ticker"] [role="group"] {
       [aria-disabled] { color: var(--flat-study-ink); background-color: var(--flat-study-well); }
-      [aria-disabled="false"]:hover { color: var(--flat-study-progress); }
+      @media (hover: hover) { [aria-disabled="false"]:hover { color: var(--flat-study-progress); } }
       &[data-tone="warn"] > .font-title { color: var(--data-amber-text); }
       &[data-tone="alert"] > .font-title { color: var(--danger); }
       .relative > .bg-fg { background-color: var(--flat-study-progress); }
@@ -184,7 +184,7 @@
       }
       [data-notice] p + p { color: var(--flat-study-muted); }
       [data-part="circle"] { background-color: var(--flat-study-well); color: var(--flat-study-muted); }
-      [data-part="circle"]:hover { color: var(--flat-study-ink); }
+      @media (hover: hover) { [data-part="circle"]:hover { color: var(--flat-study-ink); } }
     }
   }
 }

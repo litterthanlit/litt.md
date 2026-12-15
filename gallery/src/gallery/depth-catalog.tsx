@@ -84,7 +84,7 @@ export function DepthCatalog() {
       <Toaster>
         {count === 0 ? (
           <div className="catalog-empty">
-            <h2>No components found</h2>
+            <h2>{terms.length ? `No components match "${query.trim()}"` : "No components found"}</h2>
             <p>Try a different name or category.</p>
             <button type="button" onClick={() => {
               change({ query: "", group: "All" });

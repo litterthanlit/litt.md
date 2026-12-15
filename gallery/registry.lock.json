@@ -960,7 +960,7 @@
     },
     "flat-matter": {
       "version": "2026.12.29",
-      "hash": "39e4fb379c6288bf"
+      "hash": "94ce112ab27f6dc8"
     },
     "flat-menu": {
       "version": "2026.12.29",
@@ -979,8 +979,8 @@
       "hash": "538f5239c2a18084"
     },
     "flat-prompt-box": {
-      "version": "2026.12.25",
-      "hash": "2e0eb3adc435d53d"
+      "version": "2026.12.29",
+      "hash": "7dee586b4f77e93d"
     },
     "flat-reaction-bar": {
       "version": "2026.12.18.2",
@@ -1708,7 +1708,7 @@
     },
     "matter": {
       "version": "2026.12.29",
-      "hash": "a5f9c343a2cc96be"
+      "hash": "b282f57264b283c6"
     },
     "media": {
       "version": "2026.12.29",
@@ -2579,8 +2579,8 @@
       "hash": "c9cf4a609372380c"
     },
     "prompt-box": {
-      "version": "2026.12.25",
-      "hash": "2e0eb3adc435d53d"
+      "version": "2026.12.29",
+      "hash": "7dee586b4f77e93d"
     },
     "prompt-deck": {
       "version": "2026.12.18.2",
