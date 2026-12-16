@@ -95,7 +95,8 @@ const others = (self) => ({
  */
 const WORDS = {
   press: others("press"),
-  flat: { ...pick("glass", "cast", "raised", "sinks", "plate", "tray", "bezel", "glow", "stone", "readout", "LCD", "reel", "needle", "scramble"), ...others("flat") },
+  /* Depth's buttons and overlays are glass, PR #228/#230. */
+  flat: { ...pick("cast", "raised", "sinks", "plate", "tray", "bezel", "glow", "stone", "readout", "LCD", "reel", "needle", "scramble"), ...others("flat") },
   device: { ...pick("cast", "raised", "tray", "thrown", "glides", "leans", "half a pixel", "pill", "stone"), ...others("device") },
   plain: {
     ...pick("glass", "cast", "raised", "sinks", "cap", "plate", "tray", "glides"),
@@ -137,10 +138,8 @@ const KNOWN = [
     k(`${w}/breadcrumb`, ["glass"], NAME),
     k(`${w}/components`, ["glass"], NAME + "; the gallery view lists it by name" + (w === "rack" ? ", and the clip launcher's preset Glass Pad is a name in Rack's demo (rack-fixes.md, step 8)" : "")),
   ]),
-  ...["flat", "matte"].flatMap((w) => [
-    k(`${w}/header`, ["glass"], NAME),
-    k(`${w}/components`, ["glass"], NAME + "; the gallery view lists it by name"),
-  ]),
+  k("matte/header", ["glass"], NAME),
+  k("matte/components", ["glass"], NAME + "; the gallery view lists it by name"),
   ...["device", "rack", "heat"].map((w) => k(`${w}/tune`, ["pill"], TUNE)),
   /* Plain's words are Nick's (matter-principles.md, Plain: nothing changes without asking): each page below waits on its
      row in the draft, plans/audits/plain-words.md, and names only the words that row replaces, so a new word on a Plain
@@ -245,7 +244,7 @@ const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, 
 const INJECTED = "A glass dropdown whose raised block sinks into its tray and tightens its cast under a readout, as in Depth and in Device.";
 /* One sentence trips several lists at once, so a page counts as caught only when its world's own list finds the word
    named here, and another world named: a list that lost most of its words would otherwise still catch something. */
-const EXPECT = { press: "another world", flat: ["glass", "readout"], device: "tray", plain: "sinks", rack: "cast", heat: "raised", matte: "another world" };
+const EXPECT = { press: "another world", flat: "readout", device: "tray", plain: "sinks", rack: "cast", heat: "raised", matte: "another world" };
 if (selfTest) {
   await ctx.addInitScript((injected) => {
     new MutationObserver((_, obs) => {
