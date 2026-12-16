@@ -64,8 +64,12 @@ export function Progress({ label, value, max = 100, valueText, status = "active"
   const isHeat = material === "heat";
   /* The ink in every world but Heat, which lights amber dashes in a square channel; failed turns it danger, but in
      Flat, where danger is a word and never a fill. */
-  const fill = status === "failed" && material !== "flat" ? "bg-danger" : isHeat ? "bg-accent-text" : "bg-fg";
-  const count = segments !== undefined ? Math.max(1, Math.round(segments)) : isHeat ? 16 : 0;
+  const isDepth = material === "flat";
+  const fill = isDepth ? "bg-(--flat-blue)" : status === "failed" ? "bg-danger" : isHeat ? "bg-accent-text" : "bg-fg";
+  /* Depth counts whole things only up to 8 ticks; past that the slot is one solid track. */
+  const wanted = segments !== undefined ? Math.max(1, Math.round(segments)) : isHeat ? 16 : 0;
+  const count = isDepth && wanted > 8 ? 0 : wanted;
+  const slot = isDepth ? "bg-(--flat-track)" : "bg-slot";
   /* A segment lights only once its whole share is done. */
   const lit = count ? Math.floor(share * count + 1e-6) : 0;
 
@@ -90,7 +94,7 @@ export function Progress({ label, value, max = 100, valueText, status = "active"
             ? isHeat
               ? "grid gap-1 border border-line bg-tray p-1 forced-colors:border"
               : "grid gap-1"
-            : "relative h-2 overflow-hidden rounded-control bg-slot forced-colors:border"
+            : "relative h-2 overflow-hidden rounded-control " + slot + " forced-colors:border"
         }
         style={count ? { gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` } : undefined}
       >
@@ -101,7 +105,7 @@ export function Progress({ label, value, max = 100, valueText, status = "active"
               key={i}
               className={
                 "relative h-2 overflow-hidden forced-colors:border " +
-                (isHeat ? "rounded-none bg-line-strong" : "rounded-control bg-slot")
+                (isHeat ? "rounded-none bg-line-strong" : "rounded-control " + slot)
               }
             >
               {/* Always there, so lighting is a color fade on the instant tier (a jump under reduced motion). */}

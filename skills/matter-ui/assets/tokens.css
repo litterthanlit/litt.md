@@ -277,6 +277,31 @@
      and small marks, never a fill or a row; the emerald is a step under #059669 so a 12px word keeps 4.5:1 on paper. */
   --flat-success: #047857;
   --flat-danger: #c81e2b;
+  /* Depth's glass (Nick, 2026-12-15): buttons are the glass, and gloss lives on buttons only. A top-to-bottom sheen, an inner
+     top highlight, a darker lower lip and a soft lift. The primary is the one blue sheen, white words at 4.9:1 at its top
+     edge; the neutral glass is for anything else that IS a button (a select trigger, a segmented choice, a stepper).
+     Hover is a touch brighter and a press drops the lift. Quiet buttons take no fill. The older --flat-button-* tokens
+     further down stay for the parts a later sweep moves. */
+  --flat-glass-primary: linear-gradient(180deg, #2a6ae6, #1650cc);
+  --flat-glass-primary-hover: linear-gradient(180deg, #2e6fe9, #1a55d4);
+  --flat-glass-primary-lift: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.25),
+      0 8px 18px -8px rgba(22, 80, 204, 0.55);
+  --flat-glass-primary-press: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 1px 1px rgba(0, 0, 0, 0.2);
+  --flat-glass: linear-gradient(180deg, #ffffff, #eef0f4);
+  --flat-glass-hover: linear-gradient(180deg, #ffffff, #f7f8fb);
+  --flat-glass-lift: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.08), 0 6px 14px -8px rgba(0, 0, 0, 0.18);
+  --flat-glass-press: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(0, 0, 0, 0.1), 0 1px 1px rgba(0, 0, 0, 0.08);
+  /* Depth's flat parts: the blue of a switch that is on and a slider's fill, the edge of a field or an unchecked box
+     (3:1 on paper and on a well), the track a fill runs in, and the card's one soft shadow with its lit top edge. */
+  --flat-blue: #1364db;
+  --flat-control-edge: #868686;
+  --flat-track: #dcdfe6;
+  --flat-card-lift: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(0, 0, 0, 0.06), 0 14px 32px -18px rgba(0, 0, 0, 0.22);
+  --flat-glass-primary-base: #1059c7;
+  --flat-glass-primary-ink: #ffffff;
+  --flat-glass-primary-etch: 0 1px 0 rgba(0, 0, 0, 0.18);
+  --flat-thumb: #ffffff;
+  --flat-thumb-lift: 0 1px 2px rgba(0, 0, 0, 0.25);
   /* Flat's ground and paper (v1.17, plans/024): the grey everything sits on, and the white a card, a field or a pill
      is. Each is one of the neutrals above, so check 11 holds it at chroma 0. */
   --flat-ground: var(--flat-surface-3);
@@ -856,6 +881,26 @@
   --flat-fg-disabled: #656565;
   --flat-success: #3ec58f;
   --flat-danger: #f2566b;
+  /* Depth's glass in dark: the same sheen as white over paper, so it reads as light on the glass, not a grey fill. */
+  --flat-glass-primary: linear-gradient(180deg, #2a6ae6, #1650cc);
+  --flat-glass-primary-hover: linear-gradient(180deg, #2e6fe9, #1a55d4);
+  --flat-glass-primary-lift: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.4),
+      0 8px 18px -8px rgba(22, 80, 204, 0.7);
+  --flat-glass-primary-press: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 1px 1px rgba(0, 0, 0, 0.3);
+  --flat-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+  --flat-glass-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
+  --flat-glass-lift: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.35),
+      0 8px 18px -10px rgba(0, 0, 0, 0.6);
+  --flat-glass-press: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 1px rgba(0, 0, 0, 0.3);
+  --flat-blue: #2a6ce4;
+  --flat-control-edge: #808080;
+  --flat-track: #46464d;
+  --flat-card-lift: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.07), 0 26px 60px -28px rgba(0, 0, 0, 0.65);
+  --flat-glass-primary-base: #1059c7;
+  --flat-glass-primary-ink: #ffffff;
+  --flat-glass-primary-etch: 0 1px 0 rgba(0, 0, 0, 0.18);
+  --flat-thumb: #ffffff;
+  --flat-thumb-lift: 0 1px 2px rgba(0, 0, 0, 0.4);
   /* Flat's ground and paper (v1.24, New Flat): the near black everything sits on, and the lifted grey a card, a field
      or a pill is, lighter than the ground as a lit surface is. Each is one of the neutrals above, so check 11 holds
      it at chroma 0. */
@@ -1364,6 +1409,26 @@
     --flat-fg-disabled: #656565;
     --flat-success: #3ec58f;
     --flat-danger: #f2566b;
+    /* Depth's glass in dark: the same sheen as white over paper, so it reads as light on the glass, not a grey fill. */
+    --flat-glass-primary: linear-gradient(180deg, #2a6ae6, #1650cc);
+    --flat-glass-primary-hover: linear-gradient(180deg, #2e6fe9, #1a55d4);
+    --flat-glass-primary-lift: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.4),
+        0 8px 18px -8px rgba(22, 80, 204, 0.7);
+    --flat-glass-primary-press: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 1px 1px rgba(0, 0, 0, 0.3);
+    --flat-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+    --flat-glass-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
+    --flat-glass-lift: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.35),
+        0 8px 18px -10px rgba(0, 0, 0, 0.6);
+    --flat-glass-press: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 1px rgba(0, 0, 0, 0.3);
+    --flat-blue: #2a6ce4;
+    --flat-control-edge: #808080;
+    --flat-track: #46464d;
+    --flat-card-lift: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.07), 0 26px 60px -28px rgba(0, 0, 0, 0.65);
+    --flat-glass-primary-base: #1059c7;
+    --flat-glass-primary-ink: #ffffff;
+    --flat-glass-primary-etch: 0 1px 0 rgba(0, 0, 0, 0.18);
+    --flat-thumb: #ffffff;
+    --flat-thumb-lift: 0 1px 2px rgba(0, 0, 0, 0.4);
     /* Flat's ground and paper (v1.24, New Flat): the near black everything sits on, and the lifted grey a card, a field
        or a pill is, lighter than the ground as a lit surface is. Each is one of the neutrals above, so check 11 holds
        it at chroma 0. */
@@ -3675,7 +3740,7 @@ textarea { border-radius: var(--radius-control); }
   border-radius: min(var(--flat-panel-radius), var(--radius-control));
 }
 [data-material="flat"] [data-card-surface="paper"]:not(:is(.matter-raised, .matter-glass, .matter-paper) *) {
-  box-shadow: var(--flat-panel-lift);
+  box-shadow: var(--flat-card-lift);
 }
 
 /* Depth controls share the same palette in standalone installs and previews. */

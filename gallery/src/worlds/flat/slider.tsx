@@ -1,9 +1,9 @@
 /**
  * The Slider's Flat body (taste v1.22, "Flat is the studies"; proposals/flat-studies/studies/knob.js and fader.js): a
  * fat round-ended pill, 28px tall, that fills with ink from its start to a white circle riding at the fill's end. The
- * track is --slot: paper on the grey ground, the grey bubble inside paper. The fill is the ink, round at both ends, and
+ * track is a flat well (--flat-track). The fill is flat Depth blue (--flat-blue), round at both ends, and
  * at the start it is a circle round the knob, so a slider at its lowest still says where it is. The knob is a 20px
- * paper circle 4px in from the fill's end; held, it shrinks a little under the finger (0.85), on the instant tier.
+ * white circle with one tiny shadow 4px in from the fill's end; held, it shrinks a little under the finger (0.85), on the instant tier.
  * Nothing casts, sinks or is cut into anything, and nothing is drawn as a dot: a mark is a short upright line under
  * the track, and home's is taller. The value is said in words at the end of the track, in the ink at the title weight.
  *
@@ -23,7 +23,7 @@ import type { SliderBodyProps } from "@/components/slider";
 /* The root is the track: a 28px pill, with 8px above and below it so the row keeps the control's 44px, and a touch
    target (matter-target) that grows it to 44px for a finger. */
 const rootLook =
-  "matter-target group relative my-2 block h-7 min-w-0 cursor-grab touch-pan-y select-none rounded-pill bg-slot shadow-none " +
+  "matter-target group relative my-2 block h-7 min-w-0 cursor-grab touch-pan-y select-none rounded-pill bg-(--flat-track) shadow-none " +
   "[--sl-pad:14px] pl-(--sl-pad) data-held:cursor-grabbing " +
   "data-disabled:cursor-not-allowed data-disabled:bg-surface-2 forced-colors:border";
 /* The ink's window: the track's own shape, so the fill takes its round ends. */
@@ -33,11 +33,11 @@ const capTravel = "pointer-events-none absolute inset-y-0";
    radius past it, round, and far enough back to cover the start. */
 const fillTravel = "absolute inset-y-0";
 const fillLook =
-  "bg-fg group-data-disabled:bg-[color-mix(in_oklab,var(--fg)_14%,transparent)] forced-colors:bg-[Highlight]";
+  "bg-(--flat-blue) group-data-disabled:bg-[color-mix(in_oklab,var(--fg)_14%,transparent)] forced-colors:bg-[Highlight]";
 const glides = " transition-transform duration-(--dur-responsive) ease-responsive";
 const capBox = "absolute top-1 -right-2.5 size-5 origin-center transition-[scale] duration-(--dur-instant) ease-matter";
 const capFace =
-  "absolute inset-0 rounded-pill bg-surface-1 forced-colors:border forced-colors:bg-[Canvas] group-data-disabled:bg-surface-1";
+  "absolute inset-0 rounded-pill bg-(--flat-thumb) shadow-(--flat-thumb-lift) forced-colors:border forced-colors:bg-[Canvas] forced-colors:shadow-none group-data-disabled:bg-surface-1";
 /* One knob rings itself when the root has keyboard focus; on a range the focused knob rings itself (cap.ring). */
 const ringOne = " group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-focus";
 const ringOf = " outline-2 outline-offset-2 outline-focus";

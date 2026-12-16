@@ -8,7 +8,7 @@
 
 [data-material="flat"] [data-depth-part="input"]:is(input, textarea),
 [data-material="flat"] [data-depth-part="select"]:not([data-depth-list]) {
-  border-radius: min(var(--radius-control), 12px);
+  border-radius: min(var(--radius-control), 16px);
   padding-inline: 14px;
   letter-spacing: -.012em;
 }
@@ -43,12 +43,16 @@
 
 [data-material="flat"] [data-depth-part="tabs"][data-variant="segmented"] {
   padding: 4px;
-  border-radius: 14px;
+  border-radius: 999px;
 }
 
 [data-material="flat"] [data-depth-part="tabs"] [role="tab"],
 [data-material="flat"] [data-depth-part="tabs"] [data-depth-indicator] {
   border-radius: 10px;
+}
+
+[data-material="flat"] [data-depth-part="tabs"][data-variant="segmented"] :is([role="tab"], [data-depth-indicator]) {
+  border-radius: 999px;
 }
 
 [data-material="flat"] [data-depth-part="tabs"] [role="tab"] {
@@ -144,15 +148,20 @@
 }
 
 @media (forced-colors: none) {
+  /* A field is a flat well with a 1px edge (3:1) and no shadow. Focus is a 2px blue ring. */
   [data-material="flat"] [data-depth-part="input"]:is(input, textarea):enabled,
   [data-material="flat"] [data-depth-part="code-input"]:not([data-disabled]) > span {
-    background: var(--flat-study-paper);
-    box-shadow: inset 0 0 0 1px var(--line-control), inset 0 2px 3px var(--flat-edge);
+    background: var(--flat-study-well);
+    box-shadow: inset 0 0 0 1px var(--flat-control-edge);
   }
 
+  /* The select's trigger IS a button, so it takes the neutral glass. */
   [data-material="flat"] [data-depth-part="select"]:not([data-depth-list]):enabled {
-    background: var(--flat-button-light), var(--flat-study-paper);
-    box-shadow: var(--flat-button-lift);
+    background-color: var(--flat-study-paper);
+    background-image: var(--flat-glass);
+    box-shadow: var(--flat-glass-lift);
+    @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); } }
+    &:active { box-shadow: var(--flat-glass-press); }
   }
 
   [data-material="flat"] [data-depth-part="input"]:enabled::placeholder,
@@ -164,14 +173,16 @@
   [data-material="flat"] [data-depth-part="input"]:enabled[aria-invalid="true"],
   [data-material="flat"] [data-depth-part="select"]:enabled[aria-invalid="true"],
   [data-material="flat"] [data-depth-part="code-input"][data-error]:not([data-disabled]) > span {
-    box-shadow: inset 0 0 0 1.5px var(--danger);
+    box-shadow: inset 0 0 0 2px var(--danger);
   }
 
   [data-material="flat"] [data-depth-part="input"]:enabled:focus-visible,
-  [data-material="flat"] [data-depth-part="select"]:enabled:focus-visible,
-  [data-material="flat"] [data-depth-part="select"]:enabled[data-state="open"],
   [data-material="flat"] [data-depth-part="code-input"]:not([data-disabled]) > [data-current] {
-    box-shadow: inset 0 0 0 2px var(--flat-study-progress), 0 0 0 3px color-mix(in oklab, var(--flat-study-progress) 14%, transparent);
+    box-shadow: inset 0 0 0 2px var(--flat-study-progress);
+  }
+
+  [data-material="flat"] [data-depth-part="select"]:not([data-depth-list]):enabled:is(:focus-visible, [data-state="open"]) {
+    box-shadow: var(--flat-glass-lift), 0 0 0 2px var(--flat-study-paper), 0 0 0 4px var(--flat-study-progress);
   }
 
   [data-material="flat"] [data-depth-part="select"][data-state="open"] > svg {
@@ -179,21 +190,23 @@
     color: var(--flat-study-progress);
   }
 
+  /* Unchecked is an outline (3:1). Checked is the ink: one accent per view, so it is not the blue. */
   [data-material="flat"] [data-depth-part="checkbox"]:enabled:not(:checked) {
     background-color: var(--flat-study-paper);
+    box-shadow: inset 0 0 0 1.5px var(--flat-control-edge);
   }
 
   [data-material="flat"] [data-depth-part="checkbox"]:enabled:checked:not(:indeterminate) {
-    background-color: var(--flat-action);
-    box-shadow: 0 1px 2px var(--flat-edge);
+    background-color: var(--flat-study-ink);
+    box-shadow: none;
   }
 
   [data-material="flat"] [data-depth-part="checkbox"]:enabled:checked:not(:indeterminate) ~ span {
-    color: var(--flat-action-fg);
+    color: var(--flat-study-paper);
   }
 
   [data-material="flat"] [data-depth-part="checkbox"][type="radio"]:enabled:checked {
-    background-image: radial-gradient(circle, var(--flat-action-fg) 4px, transparent 4.5px);
+    background-image: radial-gradient(circle, var(--flat-study-paper) 4px, transparent 4.5px);
   }
 
   [data-material="flat"] [data-depth-part="checkbox"]:enabled[aria-invalid="true"] {
@@ -206,27 +219,30 @@
     outline-offset: 3px;
   }
 
+  /* A switch is flat: a grey track (3:1) that fills flat Depth blue, under a white thumb with one tiny shadow. */
   [data-material="flat"] [data-depth-part="switch"] {
-    background: var(--line-control);
-    box-shadow: inset 0 1px 2px var(--flat-edge);
+    background: var(--flat-control-edge);
+    box-shadow: none;
   }
 
   [data-material="flat"] [data-depth-part="switch"] > span:first-child {
-    background: var(--flat-action);
+    background: var(--flat-blue);
   }
 
   [data-material="flat"] [data-depth-part="switch"] > span[data-state] {
-    background: var(--flat-study-thumb);
-    box-shadow: var(--flat-button-lift);
+    background: var(--flat-thumb);
+    box-shadow: var(--flat-thumb-lift);
   }
 
   [data-material="flat"] [data-depth-part="tabs"][data-variant="segmented"] {
     background: var(--flat-study-filters);
   }
 
+  /* A segmented tab's selected face is a button, so it takes the neutral glass. */
   [data-material="flat"] [data-depth-part="tabs"][data-variant="segmented"] [data-depth-indicator] {
-    background: var(--flat-study-selected);
-    box-shadow: var(--flat-button-lift);
+    background-color: var(--flat-study-paper);
+    background-image: var(--flat-glass);
+    box-shadow: var(--flat-glass-lift);
   }
 
   [data-material="flat"] [data-depth-part="tabs"][data-variant="underline"] [role="tablist"] {
@@ -235,7 +251,8 @@
 
   [data-material="flat"] [data-depth-part="tabs"][data-variant="underline"] [data-depth-indicator] {
     inset: auto 10px 0;
-    height: 3px;
+    height: 2px;
+    border-radius: 1px;
     background: var(--flat-study-progress);
   }
 

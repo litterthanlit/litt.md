@@ -4,6 +4,14 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-02 · Depth primitives
+
+- **changed** `button`, `flat-button`: Depth's buttons are the glass. Pills with a top-to-bottom sheen, an inner top highlight, a darker lower lip and a soft lift: the primary is the blue sheen (`#2a6ae6` to `#1650cc`, white words at 4.9:1), secondary and danger take the neutral glass, quiet buttons take no fill. Hover is a touch brighter, a press scales to 0.96 and drops the lift, and the focus ring is blue.
+- **changed** `slider`, `flat-slider`: Depth's fill is flat Depth blue in a flat track, under a white thumb with one tiny shadow. The ink fill is gone.
+- **changed** `progress`, `flat-progress`, `press-progress`, `device-progress`, `plain-progress`, `rack-progress`, `heat-progress`, `matte-progress`: in Depth the fill is flat Depth blue in a visible track, and a count past 8 segments is one solid track. No other world's output changed.
+- **changed** `matte-slider`: no change to what it renders; it installs the shared slider contract, which was edited for Depth.
+- **changed** `matter`, `flat-matter`, `press-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: new Flat tokens `--flat-glass-primary`, `--flat-glass-primary-hover`, `--flat-glass-primary-lift`, `--flat-glass-primary-press`, `--flat-glass`, `--flat-glass-hover`, `--flat-glass-lift`, `--flat-glass-press`, `--flat-blue`, `--flat-control-edge`, `--flat-track` and `--flat-card-lift`, with dark values. In Depth the select trigger, the chosen segment and a segmented tab are neutral glass; a switch and a slider are flat blue with a white thumb; a checked box is the ink; a field is a flat well with a 1px edge and a 2px blue focus ring at radius 16; tabs underline 2px blue; a standalone card takes one soft shadow (`--flat-card-lift`). The old `--flat-button-*` tokens stay for a later sweep.
+
 ## 2027-01-01 · Gradients as light
 
 - **changed** `matter`, `flat-matter`, `press-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`: the Matter UI skill allows gradients again when they read as light on a material (a glassy button, a sheen, a lit edge); gradient washes behind content stay out. Depth is defined as glassy buttons, approachable colours and fun agents. No token or component changed.
