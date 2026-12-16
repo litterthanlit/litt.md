@@ -444,6 +444,9 @@ export function Avatar({ name, src, size = "md", hue, look = "initials", decorat
   const named = !photo && !decorative;
   return (
     <span
+      data-depth-part="avatar"
+      data-avatar-tone={tone}
+      data-avatar-media={photo || look !== "initials" ? "" : undefined}
       role={named ? "img" : undefined}
       aria-label={named ? name : undefined}
       aria-hidden={decorative || undefined}
@@ -471,7 +474,7 @@ export function Avatar({ name, src, size = "md", hue, look = "initials", decorat
           {initialsOf(name)}
         </span>
       )}
-      <span aria-hidden="true" className={`pointer-events-none absolute inset-0 rounded-pill in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : EDGE[tone]}`} />
+      <span aria-hidden="true" data-avatar-edge="" className={`pointer-events-none absolute inset-0 rounded-pill in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : EDGE[tone]}`} />
     </span>
   );
 }
@@ -511,6 +514,8 @@ export function AvatarGroup({ label, children, size = "md", max = 4, total, ring
         {more > 0 && (
           <span className={`${wrap} ${shown.length > 0 ? LAP[size] : ""}`}>
             <span
+              data-depth-part="avatar"
+              data-avatar-more=""
               role="img"
               aria-label={`${more} more`}
               className={`inline-grid select-none place-items-center rounded-pill bg-surface-2 px-1 text-caption tabular-nums font-normal text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:shadow-none ${BOX_MIN[size]}`}

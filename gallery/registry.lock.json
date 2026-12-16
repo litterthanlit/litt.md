@@ -95,8 +95,8 @@
       "hash": "ad4726b966286e5c"
     },
     "avatar": {
-      "version": "2026.12.29",
-      "hash": "1e8c2868aa9a92d0"
+      "version": "2027.01.07",
+      "hash": "0f24018924d6a1d4"
     },
     "bar-list": {
       "version": "2026.12.29",
@@ -127,7 +127,7 @@
       "hash": "ec5a9449c22e7c89"
     },
     "card": {
-      "version": "2026.12.29",
+      "version": "2027.01.07",
       "hash": "419bb6024b26dbbb"
     },
     "card-picker": {
@@ -351,8 +351,8 @@
       "hash": "b573a68d3d1f36c9"
     },
     "device-avatar": {
-      "version": "2026.12.29",
-      "hash": "1e8c2868aa9a92d0"
+      "version": "2027.01.07",
+      "hash": "0f24018924d6a1d4"
     },
     "device-bar-list": {
       "version": "2026.12.29",
@@ -539,8 +539,8 @@
       "hash": "cdfa47533578667a"
     },
     "device-list": {
-      "version": "2026.12.29",
-      "hash": "ebf6c77b51628e92"
+      "version": "2027.01.07",
+      "hash": "6619e714022ab5ba"
     },
     "device-list-cover": {
       "version": "2026.12.29",
@@ -703,8 +703,8 @@
       "hash": "2a9967b4ae4301a6"
     },
     "device-states": {
-      "version": "2026.12.29",
-      "hash": "50c6431bb1442ec0"
+      "version": "2027.01.07",
+      "hash": "85c9091cd38de114"
     },
     "device-steps": {
       "version": "2026.12.29",
@@ -715,8 +715,8 @@
       "hash": "e872a33ba257211b"
     },
     "device-table": {
-      "version": "2026.12.18.2",
-      "hash": "c1801b6a46618a7f"
+      "version": "2027.01.07",
+      "hash": "a56046dad20eb035"
     },
     "device-table-filter": {
       "version": "2026.12.18.2",
@@ -875,8 +875,8 @@
       "hash": "4d81c8bb32286941"
     },
     "flat-avatar": {
-      "version": "2026.12.28",
-      "hash": "1e8c2868aa9a92d0"
+      "version": "2027.01.07",
+      "hash": "0f24018924d6a1d4"
     },
     "flat-bar-list": {
       "version": "2026.12.28",
@@ -903,7 +903,7 @@
       "hash": "ec5a9449c22e7c89"
     },
     "flat-card": {
-      "version": "2026.12.29",
+      "version": "2027.01.07",
       "hash": "419bb6024b26dbbb"
     },
     "flat-card-picker": {
@@ -1119,8 +1119,8 @@
       "hash": "cdfa47533578667a"
     },
     "flat-list": {
-      "version": "2026.12.28",
-      "hash": "ebf6c77b51628e92"
+      "version": "2027.01.07",
+      "hash": "6619e714022ab5ba"
     },
     "flat-list-cover": {
       "version": "2026.12.28",
@@ -1136,7 +1136,7 @@
     },
     "flat-matter": {
       "version": "2027.01.07",
-      "hash": "0dc39606a2cd6257"
+      "hash": "1111dd66625cc3cf"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1295,8 +1295,8 @@
       "hash": "2669039d27b05ef7"
     },
     "flat-states": {
-      "version": "2026.12.28",
-      "hash": "50c6431bb1442ec0"
+      "version": "2027.01.07",
+      "hash": "85c9091cd38de114"
     },
     "flat-step-sequencer": {
       "version": "2027.01.03",
@@ -1319,8 +1319,8 @@
       "hash": "0e4c519865505b62"
     },
     "flat-table": {
-      "version": "2026.12.28",
-      "hash": "8611a116ce5253b9"
+      "version": "2027.01.07",
+      "hash": "830b781c624b7aea"
     },
     "flat-table-filter": {
       "version": "2026.12.28",
@@ -1459,8 +1459,8 @@
       "hash": "b573a68d3d1f36c9"
     },
     "heat-avatar": {
-      "version": "2026.12.29",
-      "hash": "1e8c2868aa9a92d0"
+      "version": "2027.01.07",
+      "hash": "0f24018924d6a1d4"
     },
     "heat-bar-list": {
       "version": "2026.12.29",
@@ -1627,8 +1627,8 @@
       "hash": "cdfa47533578667a"
     },
     "heat-list": {
-      "version": "2026.12.29",
-      "hash": "ebf6c77b51628e92"
+      "version": "2027.01.07",
+      "hash": "6619e714022ab5ba"
     },
     "heat-list-cover": {
       "version": "2026.12.29",
@@ -1771,8 +1771,8 @@
       "hash": "9446c813b177e479"
     },
     "heat-states": {
-      "version": "2026.12.29",
-      "hash": "50c6431bb1442ec0"
+      "version": "2027.01.07",
+      "hash": "85c9091cd38de114"
     },
     "heat-steps": {
       "version": "2026.12.29",
@@ -1783,8 +1783,8 @@
       "hash": "daffcdde5402f213"
     },
     "heat-table": {
-      "version": "2026.12.18.2",
-      "hash": "2040a7f2a00afb84"
+      "version": "2027.01.07",
+      "hash": "2665a85e17dbe5e1"
     },
     "heat-table-filter": {
       "version": "2026.12.18.2",
@@ -1891,8 +1891,8 @@
       "hash": "cdfa47533578667a"
     },
     "list": {
-      "version": "2026.12.29",
-      "hash": "ebf6c77b51628e92"
+      "version": "2027.01.07",
+      "hash": "6619e714022ab5ba"
     },
     "list-cover": {
       "version": "2026.12.29",
@@ -1923,8 +1923,8 @@
       "hash": "b573a68d3d1f36c9"
     },
     "matte-avatar": {
-      "version": "2026.12.28",
-      "hash": "1e8c2868aa9a92d0"
+      "version": "2027.01.07",
+      "hash": "0f24018924d6a1d4"
     },
     "matte-bar-list": {
       "version": "2026.12.28",
@@ -2087,8 +2087,8 @@
       "hash": "cdfa47533578667a"
     },
     "matte-list": {
-      "version": "2026.12.28",
-      "hash": "ebf6c77b51628e92"
+      "version": "2027.01.07",
+      "hash": "6619e714022ab5ba"
     },
     "matte-list-cover": {
       "version": "2026.12.28",
@@ -2227,8 +2227,8 @@
       "hash": "2669039d27b05ef7"
     },
     "matte-states": {
-      "version": "2026.12.26",
-      "hash": "50c6431bb1442ec0"
+      "version": "2027.01.07",
+      "hash": "85c9091cd38de114"
     },
     "matte-steps": {
       "version": "2026.12.26",
@@ -2239,8 +2239,8 @@
       "hash": "a0883a52aa4e4a5e"
     },
     "matte-table": {
-      "version": "2026.12.28",
-      "hash": "8611a116ce5253b9"
+      "version": "2027.01.07",
+      "hash": "830b781c624b7aea"
     },
     "matte-table-filter": {
       "version": "2026.12.28",
@@ -2296,7 +2296,7 @@
     },
     "matter": {
       "version": "2027.01.07",
-      "hash": "ba0cda536adaea73"
+      "hash": "8d9e2b3888a00fcb"
     },
     "media": {
       "version": "2026.12.29",
@@ -2355,8 +2355,8 @@
       "hash": "b573a68d3d1f36c9"
     },
     "plain-avatar": {
-      "version": "2026.12.29",
-      "hash": "1e8c2868aa9a92d0"
+      "version": "2027.01.07",
+      "hash": "0f24018924d6a1d4"
     },
     "plain-bar-list": {
       "version": "2026.12.29",
@@ -2519,8 +2519,8 @@
       "hash": "cdfa47533578667a"
     },
     "plain-list": {
-      "version": "2026.12.29",
-      "hash": "ebf6c77b51628e92"
+      "version": "2027.01.07",
+      "hash": "6619e714022ab5ba"
     },
     "plain-list-cover": {
       "version": "2026.12.29",
@@ -2659,8 +2659,8 @@
       "hash": "505814ade7ea2ba3"
     },
     "plain-states": {
-      "version": "2026.12.29",
-      "hash": "50c6431bb1442ec0"
+      "version": "2027.01.07",
+      "hash": "85c9091cd38de114"
     },
     "plain-steps": {
       "version": "2026.12.29",
@@ -2671,8 +2671,8 @@
       "hash": "a257376097dd2d80"
     },
     "plain-table": {
-      "version": "2026.12.18.2",
-      "hash": "15fce77e52ea5908"
+      "version": "2027.01.07",
+      "hash": "7e843a228c1286f8"
     },
     "plain-table-filter": {
       "version": "2026.12.18.2",
@@ -2759,8 +2759,8 @@
       "hash": "ad4726b966286e5c"
     },
     "press-avatar": {
-      "version": "2026.12.29",
-      "hash": "1e8c2868aa9a92d0"
+      "version": "2027.01.07",
+      "hash": "0f24018924d6a1d4"
     },
     "press-bar-list": {
       "version": "2026.12.29",
@@ -2931,8 +2931,8 @@
       "hash": "cdfa47533578667a"
     },
     "press-list": {
-      "version": "2026.12.29",
-      "hash": "ebf6c77b51628e92"
+      "version": "2027.01.07",
+      "hash": "6619e714022ab5ba"
     },
     "press-list-cover": {
       "version": "2026.12.29",
@@ -3083,8 +3083,8 @@
       "hash": "505814ade7ea2ba3"
     },
     "press-states": {
-      "version": "2026.12.29",
-      "hash": "50c6431bb1442ec0"
+      "version": "2027.01.07",
+      "hash": "85c9091cd38de114"
     },
     "press-steps": {
       "version": "2026.12.29",
@@ -3095,8 +3095,8 @@
       "hash": "25eede495eb761ed"
     },
     "press-table": {
-      "version": "2026.12.18.2",
-      "hash": "15fce77e52ea5908"
+      "version": "2027.01.07",
+      "hash": "7e843a228c1286f8"
     },
     "press-table-filter": {
       "version": "2026.12.18.2",
@@ -3195,8 +3195,8 @@
       "hash": "b573a68d3d1f36c9"
     },
     "rack-avatar": {
-      "version": "2026.12.29",
-      "hash": "1e8c2868aa9a92d0"
+      "version": "2027.01.07",
+      "hash": "0f24018924d6a1d4"
     },
     "rack-bar-list": {
       "version": "2026.12.29",
@@ -3367,8 +3367,8 @@
       "hash": "cdfa47533578667a"
     },
     "rack-list": {
-      "version": "2026.12.29",
-      "hash": "ebf6c77b51628e92"
+      "version": "2027.01.07",
+      "hash": "6619e714022ab5ba"
     },
     "rack-list-cover": {
       "version": "2026.12.29",
@@ -3507,8 +3507,8 @@
       "hash": "ab6f8cd678567cf4"
     },
     "rack-states": {
-      "version": "2026.12.29",
-      "hash": "50c6431bb1442ec0"
+      "version": "2027.01.07",
+      "hash": "85c9091cd38de114"
     },
     "rack-step-sequencer": {
       "version": "2026.12.18.2",
@@ -3523,8 +3523,8 @@
       "hash": "01bc9679f733ccbd"
     },
     "rack-table": {
-      "version": "2026.12.18.2",
-      "hash": "2a479ba7848222c3"
+      "version": "2027.01.07",
+      "hash": "76d3532ff82b9c85"
     },
     "rack-table-filter": {
       "version": "2026.12.18.2",
@@ -3683,8 +3683,8 @@
       "hash": "9ba251f1dc7f9d63"
     },
     "states": {
-      "version": "2026.12.29",
-      "hash": "50c6431bb1442ec0"
+      "version": "2027.01.07",
+      "hash": "85c9091cd38de114"
     },
     "step-sequencer": {
       "version": "2027.01.03",
@@ -3707,8 +3707,8 @@
       "hash": "5d99654eda09fa92"
     },
     "table": {
-      "version": "2026.12.18.2",
-      "hash": "0e49d60c0991c7b9"
+      "version": "2027.01.07",
+      "hash": "e827e3dc451c1a72"
     },
     "table-filter": {
       "version": "2026.12.18.2",

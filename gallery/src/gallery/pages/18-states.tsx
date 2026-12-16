@@ -65,6 +65,17 @@ import { Empty, ErrorState, Loading, Skeleton } from "@/components/states";
     "Write the action's label as what it does: \"Retry deploy\", not \"Retry\" or \"OK\". It is a Button, so it is 44px tall by default.",
     "Nothing in these components moves, so there is nothing to reduce under reduced motion.",
   ],
+  a11yByWorld: {
+    flat: [
+      "Loading is a role=\"status\" whose only text is its label, so a screen reader says \"Loading projects\" once and not a row of empty boxes. Skeleton blocks are hidden from screen readers.",
+      "Remove the Loading group when the content arrives. Focus is not moved, so keep it where it was.",
+      "ErrorState is a role=\"alert\", so it is announced as soon as it appears. Pass role=\"status\" when the news is not urgent. The icon is hidden from screen readers, and the words say it failed, so color is never the message.",
+      "Empty is not announced by itself. When it appears in answer to a filter or a search, pass role=\"status\", as ProjectsEmpty does.",
+      "The text reaches 4.5:1 on the paper panel in light and dark. The skeleton blocks carry no information, so their faint fill needs no contrast.",
+      "Write the action's label as what it does: \"Retry deploy\", not \"Retry\" or \"OK\". It is a Button, so it is 44px tall by default.",
+      "Nothing in these components moves, so there is nothing to reduce under reduced motion.",
+    ],
+  },
 };
 
 /* ---------------------------------------------------------------- empty */
@@ -598,6 +609,11 @@ export default function StatesPage() {
         onReplay={resetList}
         replayLabel="Reset"
         byWorld={{
+          flat: {
+            demo: <LoadingListDemo key={listKey} />,
+            caption:
+              "The skeleton rows have the real rows' height, padding and columns, so the list lands without anything moving. The blocks are static grey blocks. The spec allows one short opacity pulse, but no tier token gives a pulse its duration, so they stay still and never shimmer. Press Load projects and the rows arrive in the page's one expressive cascade.",
+          },
           device: {
             demo: <MixesListDemo key={listKey} />,
             code: "MixesListDemo",

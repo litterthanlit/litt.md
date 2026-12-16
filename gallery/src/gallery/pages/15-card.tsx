@@ -20,7 +20,8 @@ export const meta: PageMeta = {
   summary:
     "A surface for one independent object that links somewhere. A linked card is one real link stretched over the card; hover moves its fill one step, and nothing lifts, grows or scales.",
   summaryByWorld: {
-    flat: "A sheet of paper on the grey ground for one independent object that links somewhere, with no edge and nothing cast: on grey the fill is the edge. A linked card is one real link stretched over the card; hover moves its fill one step, and nothing lifts, grows or scales.",
+    flat: "A sheet of paper on the grey ground for one independent object that links somewhere, held off the page by one soft lift; a nested card drops the lift for a hairline. A linked card is one real link stretched over the card; hover moves its fill one step, and nothing lifts, grows or scales.",
+    matte: "A sheet of paper on the pale ground for one independent object that links somewhere, edged by a hairline ring and a short soft shadow. A linked card is one real link stretched over the card; hover moves its fill one step, and nothing lifts, grows or scales.",
   },
   tiers: ["instant"],
 };
@@ -571,7 +572,7 @@ export default function CardPage() {
             title: "Posts on the site",
             code: "FlatClientCardsDemo",
             caption:
-              "Each card is a post, with its picture as the cover: white paper on the grey ground, with no edge and nothing cast. Hover a card and its fill moves one step, a color fade on the instant tier. Nothing lifts, grows or scales. Press Tab: each card is one stop, and the focus ring wraps the whole card. View post is a second control, so it sits above the stretched link.",
+              "Each card is a post, with its picture as the cover: white paper on the grey ground, with one soft lift. Hover a card and its fill moves one step, a color fade on the instant tier. Nothing lifts, grows or scales. Press Tab: each card is one stop, and the focus ring wraps the whole card. View post is a second control, so it sits above the stretched link.",
           },
           device: {
             demo: <TakeCardsDemo />,

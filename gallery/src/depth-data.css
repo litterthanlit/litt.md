@@ -31,8 +31,44 @@
   }
 
   [data-depth-part="card"] {
-    :is(h2,h3,h4) { letter-spacing: -.025em; font-weight: 600; }
+    --focus: var(--flat-study-progress);
+    :is(h2,h3,h4) { letter-spacing: -.025em; }
     [data-card-cover] { isolation: isolate; }
+    a:not([data-card-link]):focus-visible {
+      outline: 2px solid var(--flat-study-progress);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+
+  [data-depth-part="list"] {
+    --focus: var(--flat-study-progress);
+    &[data-list-rows] {
+      padding: 0;
+      overflow: hidden;
+      :is(a, button) { border-radius: 0; }
+      .text-caption:not(time):not([data-depth-part="tag"]) { font-weight: 400; }
+    }
+    &[data-list-card] input[type="checkbox"]:focus-visible {
+      outline: 2px solid var(--flat-study-progress);
+      outline-offset: 2px;
+    }
+  }
+
+  [data-depth-part="table"] {
+    --focus: var(--flat-study-progress);
+    thead th,
+    thead th button.matter-legend {
+      font-weight: var(--weight-title);
+      letter-spacing: -.01em;
+    }
+    tbody :is(td, th) {
+      border-radius: 0;
+    }
+  }
+
+  [data-depth-part="states"] {
+    --focus: var(--flat-study-progress);
   }
 
   [data-depth-part="plan-card"] {
@@ -106,9 +142,13 @@
       [aria-expanded="true"] .font-title { color: var(--flat-study-progress); }
     }
 
-    /* A slim inner edge defines artwork against both light and dark photos.
-       The cover already accounts for the inset in its radius. */
+    /* Standalone paper cards keep one soft lift (tokens.css); nested paper cards
+       drop the lift for a well fill with a 1px hairline. A slim inner edge defines
+       artwork against both light and dark photos. */
     [data-depth-part="card"][data-card-surface="paper"] {
+      [data-card-cover] {
+        background-color: var(--flat-study-well);
+      }
       [data-card-cover]::after {
         content: "";
         position: absolute;
@@ -117,8 +157,22 @@
         border-radius: inherit;
         box-shadow: inset 0 0 0 1px var(--flat-study-photo-edge);
       }
-      a:not([data-card-link]) { color: var(--flat-study-progress); font-weight: 500; }
-      @media (hover: hover) { &:has([data-card-link]):hover [data-card-link] { color: var(--flat-study-progress); } }
+      &:has([data-card-link]) {
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--flat-study-well);
+            [data-card-link] { color: var(--flat-study-progress); }
+          }
+        }
+        &:active {
+          background-color: var(--flat-study-well);
+        }
+      }
+    }
+
+    :is(.matter-raised, .matter-glass, .matter-paper) [data-depth-part="card"][data-card-surface="paper"] {
+      background-color: var(--flat-study-well);
+      box-shadow: inset 0 0 0 1px var(--flat-edge);
     }
 
     [data-depth-part="spotlight-card"] {
@@ -210,15 +264,204 @@
       }
     }
 
-    /* Newly unified Depth data, feedback and navigation primitives. */
-    .matter-paper:has(> table) {
-      --surface-1: var(--flat-study-paper);
-      --surface-3: var(--flat-study-well);
+    /* Wave 3B Depth paper primitives: list, avatar, table, and states. */
+    [data-depth-part="list"][data-list-rows] {
       background-color: var(--flat-study-paper);
-      box-shadow: var(--flat-panel-lift);
-      thead th {
+      box-shadow: var(--flat-card-lift);
+      li:not(:last-child) {
+        border-bottom-color: var(--flat-edge);
+      }
+      :is(a, button) {
+        @media (hover: hover) {
+          &:hover { background-color: var(--flat-study-well); }
+        }
+        &:active {
+          background-color: color-mix(in oklab, var(--flat-study-ink) 6%, var(--flat-study-paper));
+        }
+      }
+    }
+
+    :is(.matter-raised, .matter-glass, .matter-paper) [data-depth-part="list"][data-list-rows] {
+      box-shadow: inset 0 0 0 1px var(--flat-edge);
+    }
+
+    [data-depth-part="list"][data-list-card] {
+      background-color: var(--flat-study-paper);
+      box-shadow: var(--flat-card-lift);
+      > span[aria-hidden="true"] {
+        border-color: transparent;
+      }
+      > .bg-surface-2 {
+        background-color: var(--flat-study-well);
+      }
+      @media (hover: hover) {
+        &:hover { background-color: var(--flat-study-well); }
+      }
+      &:active {
+        background-color: var(--flat-study-well);
+      }
+      &[data-selected] {
+        box-shadow: 0 0 0 2px var(--flat-study-progress);
+      }
+      input[type="checkbox"] {
+        accent-color: var(--flat-blue);
+      }
+    }
+
+    :is(.matter-raised, .matter-glass, .matter-paper) [data-depth-part="list"][data-list-card]:not([data-selected]) {
+      box-shadow: inset 0 0 0 1px var(--flat-edge);
+    }
+
+    [data-depth-part="list"][data-list-filters] {
+      button:not([aria-pressed="true"]) {
         color: var(--flat-study-muted);
-        letter-spacing: -.01em;
+        @media (hover: hover) {
+          &:hover {
+            color: var(--flat-study-ink);
+            background-color: color-mix(in oklab, var(--flat-study-ink) 6%, transparent);
+          }
+        }
+        &:active {
+          color: var(--flat-study-ink);
+          background-color: color-mix(in oklab, var(--flat-study-ink) 8%, transparent);
+        }
+      }
+      button[aria-pressed="true"] {
+        background-color: var(--flat-study-paper);
+        box-shadow: inset 0 0 0 1px var(--flat-edge);
+        color: var(--flat-study-ink);
+      }
+    }
+
+    [data-depth-part="avatar"][data-avatar-media] [data-avatar-edge] {
+      box-shadow: inset 0 0 0 1px var(--flat-study-photo-edge);
+    }
+
+    [data-depth-part="avatar"]:is([data-avatar-tone="neutral"], [data-avatar-more]) {
+      background-color: var(--flat-study-paper);
+      color: var(--flat-study-muted);
+      box-shadow: inset 0 0 0 1px var(--flat-edge);
+    }
+
+    :is(.matter-raised, .matter-glass, .matter-paper) [data-depth-part="avatar"]:is([data-avatar-tone="neutral"], [data-avatar-more]) {
+      background-color: var(--flat-study-well);
+      box-shadow: inset 0 0 0 1px var(--flat-edge);
+    }
+
+    [data-depth-part="table"] {
+      background-color: var(--flat-study-paper);
+      box-shadow: var(--flat-card-lift);
+      thead th {
+        background-color: var(--flat-study-paper);
+        border-bottom-color: var(--flat-edge);
+        color: var(--flat-study-muted);
+      }
+      tbody :is(td, th) {
+        border-bottom-color: var(--flat-edge);
+      }
+      tbody > tr:last-child > :is(td, th) {
+        border-bottom: 0;
+      }
+      tbody > tr:not([aria-hidden]):not(:has(> td[colspan])) {
+        > :is(td, th) {
+          background-color: var(--flat-study-paper);
+        }
+        @media (hover: hover) {
+          &:hover > :is(td, th) {
+            background-color: var(--flat-study-well);
+          }
+        }
+        @media (pointer: coarse) {
+          &:active > :is(td, th) {
+            background-color: var(--flat-study-well);
+          }
+        }
+        &[data-selected] > :is(td, th) {
+          background-color: color-mix(in oklab, var(--flat-study-progress) 8%, var(--flat-study-paper));
+        }
+        @media (hover: hover) {
+          &[data-selected]:hover > :is(td, th) {
+            background-color: color-mix(in oklab, var(--flat-study-progress) 12%, var(--flat-study-paper));
+          }
+        }
+        @media (pointer: coarse) {
+          &[data-selected]:active > :is(td, th) {
+            background-color: color-mix(in oklab, var(--flat-study-progress) 12%, var(--flat-study-paper));
+          }
+        }
+      }
+      tr > :is(td, th)::after {
+        background-color: var(--flat-edge);
+      }
+      tbody > tr[aria-hidden="true"] > td > span {
+        background-color: var(--flat-study-well);
+      }
+      thead th[aria-sort] button.matter-legend {
+        color: var(--flat-study-muted);
+        @media (hover: hover) {
+          &:hover {
+            color: var(--flat-study-ink);
+            background-color: var(--flat-study-well);
+          }
+        }
+        &:active {
+          color: var(--flat-study-ink);
+          background-color: var(--flat-study-well);
+        }
+      }
+      thead th:is([aria-sort="ascending"], [aria-sort="descending"]) button.matter-legend {
+        color: var(--flat-study-ink);
+      }
+      thead th button:not(.matter-legend) {
+        color: var(--flat-study-muted);
+        @media (hover: hover) {
+          &:hover {
+            color: var(--flat-study-ink);
+            background-color: var(--flat-study-well);
+          }
+        }
+        &:active {
+          color: var(--flat-study-ink);
+          background-color: var(--flat-study-well);
+        }
+      }
+      thead th button.bg-block {
+        background-color: var(--flat-study-well);
+        box-shadow: inset 0 0 0 1px var(--flat-edge);
+        color: var(--flat-study-ink);
+      }
+      [role="separator"] > span {
+        background-color: var(--flat-control-edge);
+      }
+      [role="separator"][data-dragging] > span {
+        background-color: var(--flat-study-progress);
+      }
+    }
+
+    :is(.matter-raised, .matter-glass, .matter-paper) [data-depth-part="table"] {
+      box-shadow: inset 0 0 0 1px var(--flat-edge);
+    }
+
+    [data-depth-part="states"]:is([data-states-kind="empty"], [data-states-kind="error"]) {
+      &:not([data-bare]) {
+        background-color: var(--flat-study-paper);
+        box-shadow: var(--flat-card-lift);
+      }
+      &[data-bare] {
+        background: transparent;
+        box-shadow: none;
+      }
+    }
+
+    :is(.matter-raised, .matter-glass, .matter-paper) [data-depth-part="states"]:is([data-states-kind="empty"], [data-states-kind="error"]):not([data-bare]) {
+      background-color: var(--flat-study-paper);
+      box-shadow: inset 0 0 0 1px var(--flat-edge);
+    }
+
+    [data-depth-part="states"][data-states-kind="skeleton"] {
+      &.bg-surface-2,
+      > .bg-surface-2 {
+        background-color: var(--flat-study-well);
       }
     }
 
@@ -246,10 +489,6 @@
 
     nav[aria-label] > ol a:focus-visible {
       outline-color: var(--flat-study-progress);
-    }
-
-    [role="img"].rounded-pill:has(> img) {
-      box-shadow: inset 0 0 0 1px var(--flat-study-photo-edge);
     }
   }
 }

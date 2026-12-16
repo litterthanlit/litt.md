@@ -1573,7 +1573,14 @@ export default function TablePage() {
         tier="responsive"
         align="start"
         code="StatesDemo"
-        byWorld={{ device: { demo: <CardStatesDemo key={stateKey} />, code: "CardStatesDemo" } }}
+        byWorld={{
+          flat: {
+            demo: <StatesDemo key={stateKey} />,
+            caption:
+              "Loading draws quiet grey bars at the real row height, still, with no shimmer, and the table says it is busy. Loaded rows fade in on the responsive tier. Empty is one sentence and one action, left-aligned, with no illustration.",
+          },
+          device: { demo: <CardStatesDemo key={stateKey} />, code: "CardStatesDemo" },
+        }}
         onReplay={resetStates}
         replayLabel="Reset"
         caption="Loading draws surface-2 bars at the real row height, still, with no shimmer, and the table says it is busy. Loaded rows fade in on the responsive tier. Empty is one sentence and one action, left-aligned, with no illustration."

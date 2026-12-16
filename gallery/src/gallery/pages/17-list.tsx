@@ -307,7 +307,14 @@ export default function ListPage() {
         size="lg"
         align="start"
         code="CardsDemo"
-        byWorld={{ device: { demo: <RecordingsCardsDemo key={cardsKey} />, code: "RecordingsCardsDemo" } }}
+        byWorld={{
+          flat: {
+            demo: <CardsDemo key={cardsKey} />,
+            caption:
+              "Pick a filter and the grid re-flows. Cards that stay slide to their new place on the responsive tier, as position only so text never stretches. Cards that leave fade and shrink to 0.98 with no travel. New project adds a card at the start on the same tier, because the list above holds this page's one expressive moment. Hover steps the paper fill one tone. The checkbox turns the card's ring blue.",
+          },
+          device: { demo: <RecordingsCardsDemo key={cardsKey} />, code: "RecordingsCardsDemo" },
+        }}
         onReplay={resetCards}
         replayLabel="Reset"
         caption="Pick a filter and the grid re-flows. Cards that stay slide to their new place on the responsive tier, as position only so text never stretches. Cards that leave fade and shrink to 0.98 with no travel. New project adds a card at the start on the same tier, because the list above holds this page's one expressive moment. Hover steps the hairline and the cover fill. The checkbox only turns the ring to the focus color."
