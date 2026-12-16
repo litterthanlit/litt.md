@@ -450,7 +450,7 @@ export default function InputPage() {
             title: "A site's fields",
             code: "SiteFieldsDemo",
             caption:
-              "Label above, hint below. Each field is a white pill on the grey ground, with no edge. Click into a field and the focus ring shows. The error marks the field in the danger color and says how to fix it in words. The disabled field fades back, muted and skipped by Tab. Each change fades on the instant tier, and the box never moves.",
+              "Label above, hint below. Each field is a paper pill with a 1px edge. Hover deepens the edge, focus draws a 2px blue ring, and an error marks the edge in red with the fix in words. The disabled field drops into a quiet well, muted and skipped by Tab. Each change fades on the instant tier, and the box never moves.",
           },
           device: {
             demo: <TakeFieldsDemo />,

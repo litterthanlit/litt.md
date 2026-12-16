@@ -4,34 +4,14 @@ import type { ChoiceBodyProps } from "@/components/checkbox";
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-/* The input is the box. The wash and the mark sit in the same grid cell. The input sits above the label's stretched
+/* The input is the box. The mark sits in the same grid cell. The input sits above the label's stretched
    click area (z-1), so a click on the box itself still lands on the input. */
 const box =
   "peer relative z-1 col-start-1 row-start-1 m-0 size-5 shrink-0 cursor-pointer appearance-none self-start " +
-  "bg-transparent shadow-[inset_0_0_0_1px_var(--line-control)] " +
-  "transition-[background-color] duration-(--dur-instant) ease-matter " +
-  "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] " +
-  "disabled:cursor-not-allowed disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
+  "transition-[background-color,box-shadow] duration-(--dur-instant) ease-matter " +
+  "disabled:cursor-not-allowed " +
   "forced-colors:border " + // forced colors drops box-shadow, so the edge becomes a real border
   focusRing;
-
-/* A checkbox can be both checked and mixed. The mixed dash takes priority. */
-const onCheckbox =
-  " checked:not-indeterminate:bg-fg checked:not-indeterminate:shadow-none aria-invalid:checked:not-indeterminate:shadow-[inset_0_0_0_1px_var(--danger)] disabled:checked:not-indeterminate:bg-surface-3";
-/* A radio matches :indeterminate whenever nothing in its group is picked, so it only reads :checked. */
-const onRadio = " checked:bg-fg checked:shadow-none aria-invalid:checked:shadow-[inset_0_0_0_1px_var(--danger)] disabled:checked:bg-surface-3";
-
-/* Hover and press, as a grey wash over the box. It is not tied to the input's own :hover, because the row is the target. */
-const wash =
-  "pointer-events-none relative z-1 col-start-1 row-start-1 size-5 self-start bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] opacity-0 " +
-  "transition-[opacity,background-color] duration-(--dur-instant) ease-matter " +
-  "group-hover/choice:opacity-100 group-active/choice:bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] group-active/choice:opacity-100 " +
-  /* A checked box is --fg, where an --fg wash would not show, so the wash there is --canvas. */
-  "peer-checked:bg-[color-mix(in_oklab,var(--canvas)_12%,transparent)] group-active/choice:peer-checked:bg-[color-mix(in_oklab,var(--canvas)_20%,transparent)] " +
-  "peer-disabled:hidden";
-/* A mixed box is an outline, so its wash stays the grey one, even if a page also sets it checked. */
-const mixedWash =
-  " peer-indeterminate:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] group-active/choice:peer-indeterminate:bg-[color-mix(in_oklab,var(--fg)_10%,transparent)]";
 
 /* A mark is centered in the box, and fades with the fill. */
 const mark =
@@ -57,16 +37,15 @@ export function ChoiceFlatBody({ kind, input, tick }: ChoiceBodyProps) {
   const radio = kind === "radio";
   return (
     <>
-      <input {...input} data-body="flat" data-depth-part="checkbox" className={box + (radio ? " rounded-pill" + onRadio : " rounded-control" + onCheckbox)} />
-      <span aria-hidden="true" className={wash + (radio ? " rounded-pill" : " rounded-control" + mixedWash)} />
+      <input {...input} data-body="flat" data-depth-part="checkbox" className={box + (radio ? " rounded-pill" : " rounded-control")} />
       {radio ? (
         <span aria-hidden="true" className={forcedDot} />
       ) : (
         <>
-          <span ref={tick} aria-hidden="true" className={mark + " text-canvas peer-checked:opacity-100 peer-indeterminate:opacity-0"}>
+          <span ref={tick} aria-hidden="true" className={mark + " peer-checked:opacity-100 peer-indeterminate:opacity-0"}>
             <CheckIcon />
           </span>
-          <span aria-hidden="true" className={mark + " text-fg peer-indeterminate:opacity-100"}>
+          <span aria-hidden="true" className={mark + " peer-indeterminate:opacity-100"}>
             <DashGlyph />
           </span>
         </>

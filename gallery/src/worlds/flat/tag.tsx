@@ -27,11 +27,12 @@ const HUE: Record<TagHue, string> = {
   sun: "bg-data-sun-tint text-data-sun-text",
 };
 
-const PLAIN = "rounded-control bg-block ";
-const RAISED = "rounded-[max(calc(var(--radius-control)-4px),min(calc(var(--radius-control)-2px),2px))] bg-surface-1 forced-colors:border ";
+const PLAIN = "rounded-control ";
+const RAISED = "rounded-[max(calc(var(--radius-control)-4px),min(calc(var(--radius-control)-2px),2px))] forced-colors:border ";
 
-/** Flat: a pill for a label or a value, a circle and a word for a status. */
+/** Flat: a paper pill with a 1px hairline for a label or value, a circle and a word for a status. */
 export function TagFlatBody({ status, hue, raised, label, rest, className }: TagBodyProps) {
+  const kind = hue ? "hue" : status ? "status" : raised ? "raised" : "plain";
   const shape = hue
     ? "px-3 forced-colors:border rounded-control " + HUE[hue]
     : status
@@ -40,6 +41,8 @@ export function TagFlatBody({ status, hue, raised, label, rest, className }: Tag
   return (
     <span
       data-body="flat"
+      data-depth-part="tag"
+      data-tag-kind={kind}
       className={"inline-flex h-6 max-w-full shrink-0 items-center whitespace-nowrap text-caption font-normal " + shape + " " + className}
       {...rest}
     >

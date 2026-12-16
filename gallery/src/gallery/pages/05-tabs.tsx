@@ -916,7 +916,7 @@ export default function TabsPage() {
             title: "A site's tabs",
             code: "SiteTabs",
             caption:
-              "A small site's dashboard: its overview, what happened, its letter and its settings. Pick a tab. The grey bubble slides to it on the responsive tier while the label only changes color, on the instant tier. The new panel fades in from the side you chose, about half the travel distance, and the old one fades out the other way.",
+              "A small site's dashboard: its overview, what happened, its letter and its settings. Pick a tab. The blue underline slides to it on the responsive tier while the label only changes color, on the instant tier. The new panel fades in from the side you chose, about half the travel distance, and the old one fades out the other way.",
           },
           device: {
             demo: <TakeTabs />,
