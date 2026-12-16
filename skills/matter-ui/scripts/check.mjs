@@ -826,8 +826,6 @@ else {
   if (flat.get("--raised-line") !== "transparent") flatFails.push(`flat: --raised-line is ${flat.get("--raised-line") ?? "unset"}, must be transparent (paper has no ring)`);
   // Only these roles can cast. Pin the geometry so a third elevation or a glow fails.
   const allowedDepth = new Map([
-    ["--flat-button-lift", ["0 1px 3px", "0 0 0 1px", "inset 0 1px"]],
-    ["--flat-button-press", ["inset 0 1px 3px"]],
     ["--flat-panel-lift", ["0 0 0 1px", "0 2px 4px -2px", "0 12px 24px -14px", "inset 0 1px"]],
   ]);
   for (const [role, geometry] of allowedDepth) {

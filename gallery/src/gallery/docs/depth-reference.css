@@ -4,11 +4,13 @@
   height: 40px;
   padding-inline: 1rem;
   border-radius: var(--radius-control);
-  color: var(--flat-study-paper);
-  background: var(--flat-button-light), var(--flat-study-ink);
-  box-shadow: var(--flat-button-lift);
+  color: var(--flat-study-ink);
+  background-color: var(--flat-study-paper);
+  background-image: var(--flat-glass);
+  box-shadow: var(--flat-glass-lift);
   @media (pointer: coarse) { height: 44px; }
-  @media (hover: hover) { &:hover { background-color: color-mix(in oklab, var(--flat-study-ink) 90%, var(--flat-study-paper)); } }
+  @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); } }
+  &:active { box-shadow: var(--flat-glass-press); }
 }
 
 /* Keep each export and its descriptions together. Wrap long TS declarations

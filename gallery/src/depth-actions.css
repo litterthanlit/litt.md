@@ -104,9 +104,12 @@
 
     :is([data-depth-part="subscribe-pill"] button, [data-depth-part="toast-stack"] > button,
         [data-depth-part="magnetic-button"], [data-depth-part="kudos"] button, [data-depth-part="hold-confirm"] button) {
-      background-image: var(--flat-button-light);
-      box-shadow: var(--flat-button-lift);
-      &:active { box-shadow: var(--flat-button-press); }
+      background-color: var(--flat-study-paper);
+      background-image: var(--flat-glass);
+      color: var(--flat-study-ink);
+      box-shadow: var(--flat-glass-lift);
+      @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); } }
+      &:active { box-shadow: var(--flat-glass-press); }
     }
 
     [data-depth-part="copy-button"] {
@@ -123,13 +126,7 @@
 
     [data-depth-part="magnetic-button"] {
       font-weight: 600;
-      background-color: var(--flat-study-ink);
-      color: var(--flat-study-paper);
-      &[aria-pressed="true"] {
-        background-color: var(--flat-study-paper);
-        color: var(--flat-study-ink);
-        svg { color: var(--success); }
-      }
+      &[aria-pressed="true"] svg { color: var(--success); }
     }
 
     [data-depth-part="hold-confirm"] {
@@ -137,13 +134,11 @@
       [data-part="lettering"]:not(.font-title) { color: var(--flat-study-muted); }
       button[aria-describedby] {
         color: color-mix(in oklab, var(--danger) 78%, var(--flat-study-ink));
-        background-color: color-mix(in oklab, var(--danger) 7%, var(--flat-study-paper));
       }
       [data-part="mark"] { background-color: var(--danger); color: var(--danger-fg); }
     }
 
     [data-depth-part="kudos"] [aria-pressed="true"] {
-      background-color: color-mix(in oklab, var(--data-rose) 9%, var(--flat-study-paper));
       svg { color: var(--data-rose-text); }
     }
 
@@ -161,15 +156,20 @@
       }
     }
 
-    :is([data-depth-part="subscribe-pill"] button[type="submit"], [data-depth-part="toast-stack"] > button) {
-      background-color: var(--flat-action);
-      color: var(--flat-action-fg);
-      @media (hover: hover) { &:hover { background-color: var(--flat-action-hover); opacity: 1; } }
+    :is([data-depth-part="subscribe-pill"] button[type="submit"], [data-depth-part="toast-stack"] > button,
+        [data-depth-part="magnetic-button"]:not([aria-pressed="true"]), [data-depth-part="kudos"] button[aria-pressed="false"]) {
+      background-color: var(--flat-glass-primary-base);
+      background-image: var(--flat-glass-primary);
+      box-shadow: var(--flat-glass-primary-lift);
+      color: var(--flat-glass-primary-ink);
+      text-shadow: var(--flat-glass-primary-etch);
+      @media (hover: hover) { &:hover { background-image: var(--flat-glass-primary-hover); opacity: 1; } }
+      &:active { box-shadow: var(--flat-glass-primary-press); }
     }
     [data-depth-part="subscribe-pill"] {
       input { caret-color: var(--flat-study-progress); }
       &:has(input[aria-invalid="true"]) { outline: 2px solid var(--danger); }
-      button[type="button"] { background-color: var(--flat-study-well); color: var(--success); }
+      button[type="button"] { color: var(--success); }
     }
 
     [data-depth-part="ticker"] [role="group"] {

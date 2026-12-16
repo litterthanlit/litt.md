@@ -24,19 +24,27 @@
   .study-line, .study-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .study-actions { margin-top: 20px; }
   .study-actions :is(button,select) {
-    background: var(--flat-button-light), var(--surface-1);
-    box-shadow: var(--flat-button-lift);
+    background-color: var(--surface-1);
+    background-image: var(--flat-glass);
+    color: var(--fg);
+    box-shadow: var(--flat-glass-lift);
     transition: transform var(--dur-instant) var(--ease-matter);
-    @media (hover: hover) { &:enabled:hover { background-color: var(--surface-3); } }
-    &:enabled:active { transform: scale(var(--press-scale)); box-shadow: var(--flat-button-press); }
-    &.blue { background: var(--flat-button-light), var(--flat-action); color: white; }
-    &.ink { background: var(--flat-button-light), var(--fg); color: var(--surface-1); }
+    @media (hover: hover) { &:enabled:hover { background-image: var(--flat-glass-hover); } }
+    &:enabled:active { transform: scale(var(--press-scale)); box-shadow: var(--flat-glass-press); }
+    &.blue, &.ink {
+      background-color: var(--flat-glass-primary-base);
+      background-image: var(--flat-glass-primary);
+      box-shadow: var(--flat-glass-primary-lift);
+      color: var(--flat-glass-primary-ink);
+      text-shadow: var(--flat-glass-primary-etch);
+      @media (hover: hover) { &:enabled:hover { background-image: var(--flat-glass-primary-hover); } }
+      &:enabled:active { box-shadow: var(--flat-glass-primary-press); }
+    }
   }
   .study-actions button, .scope {
     display: flex; align-items: center; justify-content: center; gap: 8px;
     flex: 1; min-height: 46px; font-size: 15px; font-weight: 600;
   }
-  @media (hover: hover) { .study-actions button:enabled:is(.blue,.ink):hover { filter: brightness(1.09); } }
   .study-symbol { width: 40px; flex: none; }
   .ticks { display: flex; gap: 3px; align-items: center; height: 18px; margin: 18px 0 12px; }
   .ticks i { flex: 1; height: 100%; background: var(--flat-study-track); border-radius: var(--radius-control); }
@@ -76,7 +84,7 @@
     .route { position: relative; margin: -26px 20px 0; flex: 1; border-top: 3px dotted var(--line); }
     span {
       position: absolute; left: 0; top: -18px; padding: 7px; border-radius: 11px;
-      color: var(--study-blue); background: var(--surface-1); box-shadow: var(--flat-button-lift);
+      color: var(--study-blue); background: var(--surface-1); box-shadow: 0 0 0 1px var(--flat-edge);
       transform: translateX(-50%);
       &[data-sent=true] { left: 100%; }
     }
@@ -159,7 +167,7 @@
     label:nth-child(6) { color: var(--flat-study-note-6); }
     label:nth-child(7) { color: var(--flat-study-note-7); }
     label:nth-child(8) { color: var(--flat-study-note-8); }
-    span { width: 100%; background: var(--flat-button-light),currentColor; border-radius: inherit; }
+    span { width: 100%; background: currentColor; border-radius: inherit; }
     input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ns-resize; writing-mode: vertical-lr; direction: rtl; }
     label:has(:focus-visible), label[data-playing=true] { outline: 2px solid var(--fg); outline-offset: 2px; }
     @media (prefers-reduced-motion: no-preference) {
@@ -180,8 +188,9 @@
     inset-inline-start: 4px;
     width: calc((100% - 8px) / 3);
     border-radius: inherit;
-    background: var(--flat-study-selected);
-    box-shadow: var(--flat-button-lift);
+    background-color: var(--flat-study-paper);
+    background-image: var(--flat-glass);
+    box-shadow: var(--flat-glass-lift);
     transition: transform var(--dur-responsive) var(--ease-responsive);
   }
   &:has(button:nth-child(2)[aria-pressed=true])::before { transform: translateX(var(--step, 100%)); }
