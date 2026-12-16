@@ -167,12 +167,12 @@ function Layer({ label, items, index, go, close, tier, returnFocus }: LayerProps
   };
 
   const previousButton = (
-    <Button iconOnly size="sm" aria-label="Previous image" disabled={!canPrevious} onClick={() => move(index - 1)} className={ROUND}>
+    <Button data-depth-float="lightbox" iconOnly size="sm" aria-label="Previous image" disabled={!canPrevious} onClick={() => move(index - 1)} className={ROUND}>
       <ChevronLeftIcon />
     </Button>
   );
   const nextButton = (
-    <Button iconOnly size="sm" aria-label="Next image" disabled={!canNext} onClick={() => move(index + 1)} className={ROUND}>
+    <Button data-depth-float="lightbox" iconOnly size="sm" aria-label="Next image" disabled={!canNext} onClick={() => move(index + 1)} className={ROUND}>
       <ChevronRightIcon />
     </Button>
   );
@@ -181,6 +181,7 @@ function Layer({ label, items, index, go, close, tier, returnFocus }: LayerProps
     <div className="fixed inset-0 z-50">
       <RadixDialog.Overlay forceMount asChild>
         <motion.div
+          data-depth-scrim="lightbox"
           className={SCRIM}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: fadeIn }}
@@ -207,6 +208,7 @@ function Layer({ label, items, index, go, close, tier, returnFocus }: LayerProps
       >
         <motion.div
           tabIndex={-1}
+          data-depth-lightbox=""
           className="absolute inset-0 grid grid-rows-[auto_minmax(0,1fr)_auto] gap-4 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[max(1rem,env(safe-area-inset-bottom,0px))] outline-none sm:gap-6 sm:py-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: fadeIn }}
@@ -220,7 +222,7 @@ function Layer({ label, items, index, go, close, tier, returnFocus }: LayerProps
               </p>
             </div>
             <RadixDialog.Close asChild>
-              <Button iconOnly size="sm" aria-label="Close" className={ROUND}>
+              <Button data-depth-float="lightbox" iconOnly size="sm" aria-label="Close" className={ROUND}>
                 <XIcon />
               </Button>
             </RadixDialog.Close>

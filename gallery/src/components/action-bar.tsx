@@ -23,13 +23,13 @@ import { AnimatePresence, motion } from "motion/react";
 import { useExit, useTransition, useTravel } from "@/motion";
 import { XIcon } from "@/components/icons";
 
-/** Flat: one ink pill; the actions inside read canvas, bare, with a faint bubble on hover. */
+/** Matte: one ink pill; the actions inside read canvas, bare, with a faint bubble on hover. Depth floats on frosted glass via depth-actions.css. */
 const FLAT_BAR =
-  "in-[[data-material=flat],[data-material=matte]]:rounded-control in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--fg)] in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat],[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=matte]]:[--glass-blur:0px] " +
-  "in-[[data-material=flat],[data-material=matte]]:[&_div_button]:bg-transparent! in-[[data-material=flat],[data-material=matte]]:[&_button]:text-canvas! " +
-  "in-[[data-material=flat],[data-material=matte]]:[&_div_button:hover]:bg-[color-mix(in_oklab,var(--canvas)_16%,transparent)]! " +
-  "in-[[data-material=flat],[data-material=matte]]:[&_button]:outline-canvas";
+  "in-[[data-material=matte]]:rounded-control in-[[data-material=matte]]:[--glass-bg:var(--fg)] in-[[data-material=matte]]:[--glass-border:transparent] " +
+  "in-[[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=matte]]:[--glass-blur:0px] " +
+  "in-[[data-material=matte]]:[&_div_button]:bg-transparent! in-[[data-material=matte]]:[&_button]:text-canvas! " +
+  "in-[[data-material=matte]]:[&_div_button:hover]:bg-[color-mix(in_oklab,var(--canvas)_16%,transparent)]! " +
+  "in-[[data-material=matte]]:[&_button]:outline-canvas";
 
 export type ActionBarProps = {
   /** How many are selected. The bar shows while it is above zero. */
@@ -119,6 +119,7 @@ function Bar({ count, noun, onClear, children }: Required<Pick<ActionBarProps, "
     <motion.div
       ref={bar}
       role="toolbar"
+      data-depth-float="action-bar"
       aria-label={`Actions for the selected ${noun}`}
       onFocus={onFocus}
       onBlur={(e) => {
@@ -130,15 +131,15 @@ function Bar({ count, noun, onClear, children }: Required<Pick<ActionBarProps, "
       animate={{ opacity: 1, y: 0, transition: enter }}
       exit={{ opacity: 0, y: travel / 2, transition: exit }}
     >
-      <span className="shrink-0 truncate pr-2 pl-3 text-small text-fg tabular-nums in-[[data-material=flat],[data-material=matte]]:pl-4 in-[[data-material=flat],[data-material=matte]]:text-canvas">{count} selected</span>
-      <span aria-hidden="true" className="h-5 w-px shrink-0 bg-line in-[[data-material=flat],[data-material=matte]]:hidden" />
+      <span className="shrink-0 truncate pr-2 pl-3 text-small text-fg tabular-nums in-[[data-material=matte]]:pl-4 in-[[data-material=matte]]:text-canvas">{count} selected</span>
+      <span aria-hidden="true" className="h-5 w-px shrink-0 bg-line in-[[data-material=matte]]:hidden" />
       <div className="flex min-w-0 items-center gap-1">{children}</div>
       <button
         type="button"
         aria-label="Clear selection"
         onClick={onClear}
         className={
-          "grid size-8 shrink-0 cursor-pointer place-items-center rounded-pill text-fg-muted in-[[data-material=flat],[data-material=matte]]:bg-[color-mix(in_oklab,var(--canvas)_16%,transparent)] in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:hover:bg-[color-mix(in_oklab,var(--canvas)_24%,transparent)] in-[[data-material=flat],[data-material=matte]]:hover:text-canvas in-[[data-material=flat],[data-material=matte]]:focus-visible:outline-canvas [-webkit-tap-highlight-color:transparent] " +
+          "grid size-8 shrink-0 cursor-pointer place-items-center rounded-pill text-fg-muted in-[[data-material=matte]]:bg-[color-mix(in_oklab,var(--canvas)_16%,transparent)] in-[[data-material=matte]]:text-canvas in-[[data-material=matte]]:hover:bg-[color-mix(in_oklab,var(--canvas)_24%,transparent)] in-[[data-material=matte]]:hover:text-canvas in-[[data-material=matte]]:focus-visible:outline-canvas [-webkit-tap-highlight-color:transparent] " +
           "transition-[background-color,color] duration-(--dur-instant) ease-matter " +
           "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:size-11"

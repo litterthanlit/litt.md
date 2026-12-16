@@ -851,7 +851,10 @@ function Hug({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
     const surface = ref.current?.closest<HTMLElement>("[data-popover-surface]");
-    if (surface) surface.style.width = "auto";
+    if (surface) {
+      surface.style.width = "auto";
+      surface.dataset.depthFloat = "date-picker";
+    }
   }, []);
   return (
     <div ref={ref} className="flex">

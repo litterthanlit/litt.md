@@ -257,16 +257,42 @@
     background: var(--flat-study-progress);
   }
 
-  /* Depth floating glass (B · Frost): overlays only (dialog, menu, context-menu, popover, tooltip).
+  /* Depth floating glass (B · Frost): floating surfaces only (dialog, menu, context-menu, popover, tooltip,
+     select listbox, combobox list, command-menu panel, hover-card, date-picker, color-picker).
      Everything on the page stays paper. */
-  [data-material="flat"] :is([data-depth-part="dialog"], [data-depth-part="menu"], [data-depth-part="popover"]).matter-glass {
+  [data-material="flat"] :is(
+    [data-depth-part="dialog"],
+    [data-depth-part="menu"],
+    [data-depth-part="popover"],
+    [data-depth-float="combobox"],
+    [data-depth-float="command-menu"],
+    [data-depth-float="hover-card"],
+    [data-depth-float="date-picker"],
+    [data-depth-float="color-picker"]
+  ).matter-glass {
     background: transparent;
     box-shadow: none;
     color: var(--flat-study-ink);
   }
 
-  [data-material="flat"] :is([data-depth-part="dialog"], [data-depth-part="menu"], [data-depth-part="popover"]).matter-glass::before,
-  [data-material="flat"] :is([data-depth-part="tooltip"], [data-depth-part="menu"]:not(.matter-glass), [data-depth-part="popover"]:not(.matter-glass)) {
+  [data-material="flat"] :is(
+    [data-depth-part="dialog"],
+    [data-depth-part="menu"],
+    [data-depth-part="popover"],
+    [data-depth-float="combobox"],
+    [data-depth-float="command-menu"],
+    [data-depth-float="hover-card"],
+    [data-depth-float="date-picker"],
+    [data-depth-float="color-picker"]
+  ).matter-glass::before,
+  [data-material="flat"] :is(
+    [data-depth-part="tooltip"],
+    [data-depth-part="menu"]:not(.matter-glass),
+    [data-depth-part="popover"]:not(.matter-glass),
+    [data-depth-float="select"],
+    [data-depth-float="combobox"]:not(.matter-glass),
+    [data-depth-float="hover-card"]:not(.matter-glass)
+  ) {
     background-color: var(--flat-float-tint);
     background-image: var(--flat-float-sheen);
     -webkit-backdrop-filter: blur(var(--flat-float-blur)) saturate(var(--flat-float-saturate));
@@ -274,20 +300,26 @@
     box-shadow: var(--flat-float-edge), var(--flat-float-ring), var(--flat-float-cast);
   }
 
-  [data-material="flat"] :is([data-depth-part="tooltip"], [data-depth-part="menu"]:not(.matter-glass), [data-depth-part="popover"]:not(.matter-glass)) {
+  [data-material="flat"] :is(
+    [data-depth-part="tooltip"],
+    [data-depth-part="menu"]:not(.matter-glass),
+    [data-depth-part="popover"]:not(.matter-glass),
+    [data-depth-float="select"],
+    [data-depth-float="combobox"]:not(.matter-glass),
+    [data-depth-float="hover-card"]:not(.matter-glass)
+  ) {
     color: var(--flat-study-ink);
   }
 
-  [data-material="flat"] [data-depth-part="popover"] {
+  [data-material="flat"] :is([data-depth-part="popover"], [data-depth-float="combobox"], [data-depth-float="hover-card"], [data-depth-float="date-picker"], [data-depth-float="color-picker"]) {
     border-radius: 16px;
   }
 
-  [data-material="flat"] [data-depth-part="dialog"] {
-    --flat-float-alpha: var(--flat-float-alpha-strong);
+  [data-material="flat"] :is([data-depth-part="dialog"], [data-depth-float="command-menu"]) {
     --flat-float-tint: var(--flat-float-tint-strong);
   }
 
-  [data-material="flat"] [data-depth-scrim="dialog"] {
+  [data-material="flat"] :is([data-depth-scrim="dialog"], [data-depth-scrim="command-menu"]) {
     background: var(--flat-float-scrim);
   }
 
@@ -298,39 +330,67 @@
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    [data-material="flat"] :is([data-depth-part="dialog"], [data-depth-part="menu"], [data-depth-part="popover"], [data-depth-part="tooltip"]) {
-      --flat-float-alpha: .97;
+    [data-material="flat"] :is(
+      [data-depth-part="dialog"],
+      [data-depth-part="menu"],
+      [data-depth-part="popover"],
+      [data-depth-part="tooltip"],
+      [data-depth-float="select"],
+      [data-depth-float="combobox"],
+      [data-depth-float="command-menu"],
+      [data-depth-float="hover-card"],
+      [data-depth-float="date-picker"],
+      [data-depth-float="color-picker"]
+    ) {
       --flat-float-tint: var(--flat-float-tint-solid);
     }
   }
 
   @media (prefers-reduced-transparency: reduce) {
-    [data-material="flat"] :is([data-depth-part="dialog"], [data-depth-part="menu"], [data-depth-part="popover"], [data-depth-part="tooltip"]) {
-      --flat-float-alpha: .98;
+    [data-material="flat"] :is(
+      [data-depth-part="dialog"],
+      [data-depth-part="menu"],
+      [data-depth-part="popover"],
+      [data-depth-part="tooltip"],
+      [data-depth-float="select"],
+      [data-depth-float="combobox"],
+      [data-depth-float="command-menu"],
+      [data-depth-float="hover-card"],
+      [data-depth-float="date-picker"],
+      [data-depth-float="color-picker"]
+    ) {
       --flat-float-tint: var(--flat-float-tint-opaque);
     }
 
-    [data-material="flat"] :is([data-depth-part="dialog"], [data-depth-part="menu"], [data-depth-part="popover"]).matter-glass::before,
-    [data-material="flat"] :is([data-depth-part="tooltip"], [data-depth-part="menu"]:not(.matter-glass), [data-depth-part="popover"]:not(.matter-glass)) {
+    [data-material="flat"] :is(
+      [data-depth-part="dialog"],
+      [data-depth-part="menu"],
+      [data-depth-part="popover"],
+      [data-depth-float="combobox"],
+      [data-depth-float="command-menu"],
+      [data-depth-float="hover-card"],
+      [data-depth-float="date-picker"],
+      [data-depth-float="color-picker"]
+    ).matter-glass::before,
+    [data-material="flat"] :is(
+      [data-depth-part="tooltip"],
+      [data-depth-part="menu"]:not(.matter-glass),
+      [data-depth-part="popover"]:not(.matter-glass),
+      [data-depth-float="select"],
+      [data-depth-float="combobox"]:not(.matter-glass),
+      [data-depth-float="hover-card"]:not(.matter-glass)
+    ) {
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
   }
 
-  [data-material="flat"] [data-depth-part="command-menu"][role="dialog"] {
-    --glass-bg: var(--flat-study-paper);
-    --glass-border: var(--flat-edge);
-    --glass-shadow: var(--shadow-modal);
-    color: var(--flat-study-ink);
-  }
-
-  [data-material="flat"] [data-depth-part="select"][data-depth-list] {
-    background: var(--flat-study-paper);
-    box-shadow: var(--shadow-float);
-  }
-
   [data-material="flat"] [data-depth-part="command-menu"] > [data-command-search] {
     background: var(--flat-study-well);
+  }
+
+  [data-material="flat"] [data-depth-float="command-menu"] [data-command-search] {
+    background: color-mix(in oklab, var(--flat-study-ink) 6%, transparent);
   }
 
   [data-material="flat"] [data-depth-part="command-menu"] > [data-command-search]:focus-within {
@@ -342,20 +402,24 @@
   }
 
   [data-material="flat"] [data-depth-part="select"] [role="option"]:not([data-disabled]),
+  [data-material="flat"] [data-depth-float="combobox"] [role="option"]:not([aria-disabled="true"]),
   [data-material="flat"] [data-depth-part="command-menu"] [role="option"]:not([aria-disabled="true"]) {
     color: var(--flat-study-ink);
   }
 
-  [data-material="flat"] [data-depth-part="select"] [role="option"][data-state="checked"]::before {
-    background: var(--flat-study-well);
+  /* Selected option in a frosted listbox gets a check, not a fill. */
+  [data-material="flat"] [data-depth-float="select"] [role="option"][data-state="checked"]::before {
+    background: transparent;
   }
 
   [data-material="flat"] [data-depth-part="select"] [role="option"][data-state="checked"] svg,
+  [data-material="flat"] [data-depth-float="combobox"] [role="option"][aria-selected="true"] svg,
   [data-material="flat"] [data-depth-part="menu"] [data-state="checked"] svg {
     color: var(--flat-study-progress);
   }
 
-  /* Menu & context-menu rows: hover = soft fill, highlighted row = Depth blue with white text, destructive stays red. */
+  /* Floating list rows (menu, context-menu, select, combobox, command-menu):
+     hover = soft fill, keyboard-active row = Depth blue with white text, destructive stays red. */
   [data-material="flat"] [data-depth-part="menu"] [data-glide-row]:not(.text-danger):not([data-disabled]) {
     color: var(--flat-study-ink);
   }
@@ -364,17 +428,24 @@
     color: light-dark(var(--danger), var(--data-rose-text));
   }
 
-  [data-material="flat"] [data-depth-part="menu"] [data-ring] {
+  [data-material="flat"] :is([data-depth-part="menu"], [data-depth-float="select"], [data-depth-float="combobox"], [data-depth-part="command-menu"]) [data-ring] {
     background: color-mix(in oklab, var(--flat-study-ink) 7%, transparent);
   }
 
-  [data-material="flat"] [data-depth-part="menu"]:not(:has([data-glide-row].text-danger[data-highlighted])) [data-ring="true"] {
+  [data-material="flat"] [data-depth-part="menu"]:not(:has([data-glide-row].text-danger[data-highlighted])) [data-ring="true"],
+  [data-material="flat"] :is([data-depth-float="select"], [data-depth-float="combobox"], [data-depth-part="command-menu"]) [data-ring="true"] {
     background: var(--flat-blue);
     box-shadow: none;
   }
 
   [data-material="flat"] [data-depth-part="menu"]:has([data-ring="true"]) [data-glide-row][data-highlighted]:not(.text-danger),
-  [data-material="flat"] [data-depth-part="menu"]:has([data-ring="true"]) [data-glide-row][data-highlighted]:not(.text-danger) :is(span, svg) {
+  [data-material="flat"] [data-depth-part="menu"]:has([data-ring="true"]) [data-glide-row][data-highlighted]:not(.text-danger) :is(span, svg),
+  [data-material="flat"] [data-depth-float="select"]:has([data-ring="true"]) [role="option"][data-highlighted],
+  [data-material="flat"] [data-depth-float="select"]:has([data-ring="true"]) [role="option"][data-highlighted] :is(span, svg),
+  [data-material="flat"] [data-depth-float="combobox"]:has([data-ring="true"]) [role="option"][data-active],
+  [data-material="flat"] [data-depth-float="combobox"]:has([data-ring="true"]) [role="option"][data-active] :is(span, svg),
+  [data-material="flat"] [data-depth-part="command-menu"]:has([data-ring="true"]) [role="option"][data-active],
+  [data-material="flat"] [data-depth-part="command-menu"]:has([data-ring="true"]) [role="option"][data-active] :is(span, svg) {
     color: var(--flat-action-fg);
   }
 
@@ -383,14 +454,11 @@
     box-shadow: none;
   }
 
-  [data-material="flat"] [data-depth-part="select"] [data-ring],
-  [data-material="flat"] [data-depth-part="command-menu"] [data-ring],
   [data-material="flat"] [data-popover-surface] [data-ring] {
-    background: color-mix(in oklab, var(--flat-study-progress) 10%, transparent);
+    background: color-mix(in oklab, var(--flat-study-ink) 7%, transparent);
   }
 
-  /* Non-Wave-1 popover surfaces (HoverCard, Combobox, DatePicker desktop panel) stay plain paper. */
-  [data-material="flat"] [data-popover-surface]:not([data-depth-part="popover"]) {
+  [data-material="flat"] [data-popover-surface]:not([data-depth-part="popover"]):not([data-depth-float]) {
     --glass-bg: var(--flat-study-paper);
     --glass-border: var(--flat-edge);
     --glass-shadow: var(--shadow-float);
@@ -400,10 +468,13 @@
     border-radius: 16px;
   }
 
-  [data-material="flat"] [data-popover-surface] [role="option"],
-  [data-material="flat"] [data-popover-surface] [data-glide-row] {
+  [data-material="flat"] :is([data-popover-surface], [data-depth-float="combobox"]) :is([role="option"], [data-glide-row]) {
     border-radius: 12px;
     letter-spacing: -.012em;
+  }
+
+  [data-material="flat"] [data-depth-float="combobox"] [data-ring] {
+    border-radius: 12px;
   }
 
   [data-material="flat"] [data-popover-surface] [data-day]:focus-visible {
@@ -423,7 +494,18 @@
 }
 
 @media (forced-colors: active) {
-  [data-material="flat"] :is([data-depth-part="dialog"], [data-depth-part="menu"], [data-depth-part="popover"], [data-depth-part="tooltip"]) {
+  [data-material="flat"] :is(
+    [data-depth-part="dialog"],
+    [data-depth-part="menu"],
+    [data-depth-part="popover"],
+    [data-depth-part="tooltip"],
+    [data-depth-float="select"],
+    [data-depth-float="combobox"],
+    [data-depth-float="command-menu"],
+    [data-depth-float="hover-card"],
+    [data-depth-float="date-picker"],
+    [data-depth-float="color-picker"]
+  ) {
     border: 1px solid CanvasText;
   }
 }

@@ -886,6 +886,7 @@ function Panel(props: PanelProps) {
     >
       <motion.div
         ref={el}
+        data-depth-float="combobox"
         className={
           "relative z-50 w-(--radix-popover-trigger-width) origin-(--radix-popover-content-transform-origin) rounded-surface outline-none " +
           "data-[state=closed]:pointer-events-none " +

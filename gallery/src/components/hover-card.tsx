@@ -253,6 +253,7 @@ function Surface({
       <motion.div
         ref={el}
         data-popover-surface=""
+        data-depth-float="hover-card"
         onPointerEnter={(e) => {
           if (e.pointerType !== "touch") ctx.hold();
         }}

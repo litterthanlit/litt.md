@@ -46,6 +46,7 @@ export function SelectFlatList({ root, glide, children }: SelectListBodyProps) {
       data-body="flat"
       data-depth-part="select"
       data-depth-list=""
+      data-depth-float="select"
       className={
         "group/list relative z-50 max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) " +
         "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) matter-paper rounded-control bg-surface-1 shadow-float outline-none forced-colors:border"
