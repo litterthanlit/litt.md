@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.01.03",
+  "latest": "2027.01.04",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -211,7 +211,7 @@
       "hash": "7f7ff21f3903ea29"
     },
     "context-menu": {
-      "version": "2026.12.18.2",
+      "version": "2027.01.04",
       "hash": "a1c5af090a9debc3"
     },
     "context-meter": {
@@ -459,8 +459,8 @@
       "hash": "adf8c2fe492c3c22"
     },
     "device-dialog": {
-      "version": "2026.12.29",
-      "hash": "e0f6d82b61d53132"
+      "version": "2027.01.04",
+      "hash": "03f79abacc9e3756"
     },
     "device-dot-plot": {
       "version": "2026.12.18.2",
@@ -551,8 +551,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "device-matter": {
-      "version": "2027.01.03",
-      "hash": "54b515267f36eef2"
+      "version": "2027.01.04",
+      "hash": "4522279afc02f58d"
     },
     "device-media": {
       "version": "2026.12.29",
@@ -599,8 +599,8 @@
       "hash": "b982fe563736d58d"
     },
     "device-popover": {
-      "version": "2026.12.29",
-      "hash": "6ada86c84420b61e"
+      "version": "2027.01.04",
+      "hash": "0bd00493e542bfb6"
     },
     "device-price": {
       "version": "2026.12.18.2",
@@ -783,8 +783,8 @@
       "hash": "ec7d07331b459ba2"
     },
     "dialog": {
-      "version": "2026.12.29",
-      "hash": "b6a046bcf95f4e9e"
+      "version": "2027.01.04",
+      "hash": "02fd4817efa3eb68"
     },
     "dither-card": {
       "version": "2026.12.18.2",
@@ -967,7 +967,7 @@
       "hash": "7f7ff21f3903ea29"
     },
     "flat-context-menu": {
-      "version": "2026.12.28",
+      "version": "2027.01.04",
       "hash": "a1c5af090a9debc3"
     },
     "flat-copy-button": {
@@ -1015,8 +1015,8 @@
       "hash": "adf8c2fe492c3c22"
     },
     "flat-dialog": {
-      "version": "2026.12.29",
-      "hash": "e0f6d82b61d53132"
+      "version": "2027.01.04",
+      "hash": "03f79abacc9e3756"
     },
     "flat-dither-card": {
       "version": "2026.12.18.2",
@@ -1135,15 +1135,15 @@
       "hash": "04ec08bc78731f3b"
     },
     "flat-matter": {
-      "version": "2027.01.03",
-      "hash": "d0f9ad64d6548b98"
+      "version": "2027.01.04",
+      "hash": "5ea45455af86a7f2"
     },
     "flat-media": {
       "version": "2026.12.28",
       "hash": "185720ef3d2a0469"
     },
     "flat-menu": {
-      "version": "2026.12.29",
+      "version": "2027.01.04",
       "hash": "683989f8787053fc"
     },
     "flat-message": {
@@ -1183,8 +1183,8 @@
       "hash": "538f5239c2a18084"
     },
     "flat-popover": {
-      "version": "2026.12.28",
-      "hash": "6ada86c84420b61e"
+      "version": "2027.01.04",
+      "hash": "0bd00493e542bfb6"
     },
     "flat-price": {
       "version": "2026.12.28",
@@ -1355,7 +1355,7 @@
       "hash": "345f2f0561cec74b"
     },
     "flat-toast": {
-      "version": "2026.12.29",
+      "version": "2027.01.04",
       "hash": "00cb698c6d6f2e7d"
     },
     "flat-toast-stack": {
@@ -1379,7 +1379,7 @@
       "hash": "d4249ed05b6084d5"
     },
     "flat-tooltip": {
-      "version": "2026.12.29",
+      "version": "2027.01.04",
       "hash": "8460e0c314790dfc"
     },
     "flat-tree": {
@@ -1551,8 +1551,8 @@
       "hash": "adf8c2fe492c3c22"
     },
     "heat-dialog": {
-      "version": "2026.12.29",
-      "hash": "e0f6d82b61d53132"
+      "version": "2027.01.04",
+      "hash": "03f79abacc9e3756"
     },
     "heat-dot-plot": {
       "version": "2026.12.18.2",
@@ -1639,8 +1639,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "heat-matter": {
-      "version": "2027.01.03",
-      "hash": "6b9520f2fe0aa8f0"
+      "version": "2027.01.04",
+      "hash": "090d8b02590ff9b4"
     },
     "heat-media": {
       "version": "2026.12.29",
@@ -1679,8 +1679,8 @@
       "hash": "b982fe563736d58d"
     },
     "heat-popover": {
-      "version": "2026.12.29",
-      "hash": "6ada86c84420b61e"
+      "version": "2027.01.04",
+      "hash": "0bd00493e542bfb6"
     },
     "heat-price": {
       "version": "2026.12.18.2",
@@ -2015,8 +2015,8 @@
       "hash": "adf8c2fe492c3c22"
     },
     "matte-dialog": {
-      "version": "2026.12.27",
-      "hash": "7f50e5efda75d8b2"
+      "version": "2027.01.04",
+      "hash": "47fca056efdb04d8"
     },
     "matte-dot-plot": {
       "version": "2026.12.28",
@@ -2099,8 +2099,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "matte-matter": {
-      "version": "2027.01.03",
-      "hash": "3f85acf79f89a0ae"
+      "version": "2027.01.04",
+      "hash": "8fcb1f4ff9fcbbb6"
     },
     "matte-media": {
       "version": "2026.12.28",
@@ -2139,8 +2139,8 @@
       "hash": "b982fe563736d58d"
     },
     "matte-popover": {
-      "version": "2026.12.28",
-      "hash": "6ada86c84420b61e"
+      "version": "2027.01.04",
+      "hash": "0bd00493e542bfb6"
     },
     "matte-price": {
       "version": "2026.12.28",
@@ -2295,8 +2295,8 @@
       "hash": "dd463d557a42e166"
     },
     "matter": {
-      "version": "2027.01.03",
-      "hash": "f9ea0e73a421c5d2"
+      "version": "2027.01.04",
+      "hash": "4c8beb9cc0beb0f5"
     },
     "media": {
       "version": "2026.12.29",
@@ -2307,7 +2307,7 @@
       "hash": "be6656cf62acde7c"
     },
     "menu": {
-      "version": "2026.12.29",
+      "version": "2027.01.04",
       "hash": "418e1debf5ca3cc5"
     },
     "message": {
@@ -2447,8 +2447,8 @@
       "hash": "adf8c2fe492c3c22"
     },
     "plain-dialog": {
-      "version": "2026.12.29",
-      "hash": "e0f6d82b61d53132"
+      "version": "2027.01.04",
+      "hash": "03f79abacc9e3756"
     },
     "plain-dot-plot": {
       "version": "2026.12.18.2",
@@ -2531,8 +2531,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "plain-matter": {
-      "version": "2027.01.03",
-      "hash": "d7d43bd8965001fe"
+      "version": "2027.01.04",
+      "hash": "b21f8afad2268298"
     },
     "plain-media": {
       "version": "2026.12.29",
@@ -2571,8 +2571,8 @@
       "hash": "b982fe563736d58d"
     },
     "plain-popover": {
-      "version": "2026.12.29",
-      "hash": "6ada86c84420b61e"
+      "version": "2027.01.04",
+      "hash": "0bd00493e542bfb6"
     },
     "plain-price": {
       "version": "2026.12.18.2",
@@ -2735,8 +2735,8 @@
       "hash": "538f5239c2a18084"
     },
     "popover": {
-      "version": "2026.12.29",
-      "hash": "6ada86c84420b61e"
+      "version": "2027.01.04",
+      "hash": "0bd00493e542bfb6"
     },
     "press-accordion": {
       "version": "2026.12.29",
@@ -2855,8 +2855,8 @@
       "hash": "adf8c2fe492c3c22"
     },
     "press-dialog": {
-      "version": "2026.12.29",
-      "hash": "e0f6d82b61d53132"
+      "version": "2027.01.04",
+      "hash": "03f79abacc9e3756"
     },
     "press-dot-plot": {
       "version": "2026.12.18.2",
@@ -2947,8 +2947,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "press-matter": {
-      "version": "2027.01.03",
-      "hash": "131675994e2566be"
+      "version": "2027.01.04",
+      "hash": "9800091d02398cc1"
     },
     "press-media": {
       "version": "2026.12.29",
@@ -2987,8 +2987,8 @@
       "hash": "b982fe563736d58d"
     },
     "press-popover": {
-      "version": "2026.12.29",
-      "hash": "6ada86c84420b61e"
+      "version": "2027.01.04",
+      "hash": "0bd00493e542bfb6"
     },
     "press-press-loader": {
       "version": "2026.12.18.2",
@@ -3295,8 +3295,8 @@
       "hash": "46adcb5d5249bfc3"
     },
     "rack-dialog": {
-      "version": "2026.12.29",
-      "hash": "e0f6d82b61d53132"
+      "version": "2027.01.04",
+      "hash": "03f79abacc9e3756"
     },
     "rack-dot-plot": {
       "version": "2026.12.18.2",
@@ -3379,8 +3379,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "rack-matter": {
-      "version": "2027.01.03",
-      "hash": "815fdd46b2cfef5a"
+      "version": "2027.01.04",
+      "hash": "876df4708256cc8a"
     },
     "rack-media": {
       "version": "2026.12.29",
@@ -3419,8 +3419,8 @@
       "hash": "b982fe563736d58d"
     },
     "rack-popover": {
-      "version": "2026.12.29",
-      "hash": "6ada86c84420b61e"
+      "version": "2027.01.04",
+      "hash": "0bd00493e542bfb6"
     },
     "rack-price": {
       "version": "2026.12.18.2",
@@ -3747,7 +3747,7 @@
       "hash": "345f2f0561cec74b"
     },
     "toast": {
-      "version": "2026.12.29",
+      "version": "2027.01.04",
       "hash": "ac1445967feafd11"
     },
     "toast-stack": {
@@ -3775,7 +3775,7 @@
       "hash": "d4249ed05b6084d5"
     },
     "tooltip": {
-      "version": "2026.12.29",
+      "version": "2027.01.04",
       "hash": "0b8e50aa8395169b"
     },
     "tree": {

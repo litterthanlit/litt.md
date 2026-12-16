@@ -181,14 +181,45 @@
     }
 
     [data-depth-part="toast"] {
-      --glass-bg: var(--flat-study-ink);
-      --glass-shadow: var(--flat-panel-lift);
+      background: transparent;
+      box-shadow: none;
+      color: var(--flat-study-ink);
       border-radius: var(--radius-surface);
+      &.matter-glass::before {
+        background-color: var(--flat-float-tint);
+        background-image: var(--flat-float-sheen);
+        -webkit-backdrop-filter: blur(var(--flat-float-blur)) saturate(var(--flat-float-saturate));
+        backdrop-filter: blur(var(--flat-float-blur)) saturate(var(--flat-float-saturate));
+        box-shadow: var(--flat-float-edge), var(--flat-float-ring), var(--flat-float-cast);
+      }
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        --flat-float-alpha: .97;
+        --flat-float-tint: var(--flat-float-tint-solid);
+      }
+      @media (prefers-reduced-transparency: reduce) {
+        --flat-float-alpha: .98;
+        --flat-float-tint: var(--flat-float-tint-opaque);
+        &.matter-glass::before {
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+        }
+      }
       > div > div { padding-inline: 16px; gap: 8px; }
-      > div > div > svg path { color: var(--flat-study-ink); }
-      &[data-tone="success"] > div > div > svg { color: light-dark(var(--flat-study-note-4), color-mix(in oklab, var(--success) 64%, black)); }
-      &[data-tone="error"] > div > div > svg { color: light-dark(var(--flat-study-note-2), color-mix(in oklab, var(--data-rose-text) 68%, black)); }
-      button:not([aria-label]) { background-color: color-mix(in oklab, var(--flat-study-paper) 14%, transparent); }
+      > div > div p:first-child { color: var(--flat-study-ink); }
+      > div > div p + p { color: var(--flat-study-muted); opacity: 1; }
+      > div > div > svg path { color: var(--flat-study-paper); }
+      &[data-tone="success"] > div > div > svg { color: var(--success); }
+      &[data-tone="error"] > div > div > svg { color: var(--danger); }
+      &[data-tone="error"] > div > div p:first-child { color: light-dark(var(--danger), var(--data-rose-text)); }
+      button {
+        color: var(--flat-study-ink);
+        @media (hover: hover) { &:hover { background-color: color-mix(in oklab, var(--flat-study-ink) 8%, transparent); } }
+        &:focus-visible { outline-color: var(--flat-study-progress); }
+      }
+      button:not([aria-label]) {
+        background-color: color-mix(in oklab, var(--flat-study-ink) 8%, transparent);
+        @media (hover: hover) { &:hover { background-color: color-mix(in oklab, var(--flat-study-ink) 12%, transparent); } }
+      }
     }
 
     [data-depth-part="toast-stack"] {
@@ -200,5 +231,11 @@
       [data-part="circle"] { background-color: var(--flat-study-well); color: var(--flat-study-muted); }
       @media (hover: hover) { [data-part="circle"]:hover { color: var(--flat-study-ink); } }
     }
+  }
+}
+
+@media (forced-colors: active) {
+  [data-material="flat"] [data-depth-part="toast"] {
+    border: 1px solid CanvasText;
   }
 }
