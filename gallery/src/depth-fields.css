@@ -219,14 +219,15 @@
     outline-offset: 3px;
   }
 
-  /* A switch is flat: a grey track (3:1) that fills flat Depth blue, under a white thumb with one tiny shadow. */
+  /* A switch is glass: a track recessed into the paper that fills Depth blue, under a glass bead thumb. */
   [data-material="flat"] [data-depth-part="switch"] {
-    background: var(--flat-control-edge);
-    box-shadow: none;
+    background: var(--flat-switch-track);
+    box-shadow: var(--flat-switch-well);
   }
 
   [data-material="flat"] [data-depth-part="switch"] > span:first-child {
-    background: var(--flat-blue);
+    background: var(--flat-switch-on);
+    box-shadow: var(--flat-switch-well);
   }
 
   [data-material="flat"] [data-depth-part="switch"] > span[data-state] {

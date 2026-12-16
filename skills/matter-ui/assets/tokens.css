@@ -282,15 +282,17 @@
      edge; the neutral glass is for anything else that IS a button (a select trigger, a segmented choice, a stepper).
      Hover is a touch brighter and a press drops the lift. Quiet buttons take no fill. The older --flat-button-* tokens
      further down stay for the parts a later sweep moves. */
-  --flat-glass-primary: linear-gradient(180deg, #2a6ae6, #1650cc);
-  --flat-glass-primary-hover: linear-gradient(180deg, #2e6fe9, #1a55d4);
-  --flat-glass-primary-lift: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.25),
-      0 8px 18px -8px rgba(22, 80, 204, 0.55);
-  --flat-glass-primary-press: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 1px 1px rgba(0, 0, 0, 0.2);
-  --flat-glass: linear-gradient(180deg, #ffffff, #eef0f4);
-  --flat-glass-hover: linear-gradient(180deg, #ffffff, #f7f8fb);
-  --flat-glass-lift: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.08), 0 6px 14px -8px rgba(0, 0, 0, 0.18);
-  --flat-glass-press: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(0, 0, 0, 0.1), 0 1px 1px rgba(0, 0, 0, 0.08);
+  --flat-switch-track: linear-gradient(180deg, #74777f, #8a8d95);
+  --flat-switch-on: linear-gradient(180deg, #1448bd, #2f6fe8);
+  --flat-switch-well: inset 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  --flat-glass-primary: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 48%, rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #2a6ae6 0%, #1a55d4 60%, #1448bd 100%);
+  --flat-glass-primary-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 48%, rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #2c6de9 0%, #1d59d8 60%, #164cc2 100%);
+  --flat-glass-primary-lift: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 3px rgba(140, 190, 255, 0.35), inset 0 0 0 1px rgba(8, 40, 120, 0.35), 0 1px 2px rgba(10, 40, 110, 0.35), 0 10px 22px -10px rgba(22, 80, 204, 0.7);
+  --flat-glass-primary-press: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 2px rgba(140, 190, 255, 0.25), inset 0 0 0 1px rgba(8, 40, 120, 0.4), 0 1px 1px rgba(10, 40, 110, 0.3);
+  --flat-glass: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.7) 48%, rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #f7f8fa, #e6e8ee);
+  --flat-glass-hover: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.8) 48%, rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #fbfbfc, #eceef3);
+  --flat-glass-lift: inset 0 1px 0 #ffffff, inset 0 -2px 3px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1), 0 8px 16px -10px rgba(0, 0, 0, 0.25);
+  --flat-glass-press: inset 0 1px 0 #ffffff, inset 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.08);
   /* Depth's flat parts: the blue of a switch that is on and a slider's fill, the edge of a field or an unchecked box
      (3:1 on paper and on a well), the track a fill runs in, and the card's one soft shadow with its lit top edge. */
   --flat-blue: #1364db;
@@ -300,8 +302,8 @@
   --flat-glass-primary-base: #1059c7;
   --flat-glass-primary-ink: #ffffff;
   --flat-glass-primary-etch: 0 1px 0 rgba(0, 0, 0, 0.18);
-  --flat-thumb: #ffffff;
-  --flat-thumb-lift: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --flat-thumb: radial-gradient(120% 90% at 50% 15%, #ffffff 0%, #ffffff 45%, #e9ecf2 100%);
+  --flat-thumb-lift: inset 0 -1px 1px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.25);
   /* Flat's ground and paper (v1.17, plans/024): the grey everything sits on, and the white a card, a field or a pill
      is. Each is one of the neutrals above, so check 11 holds it at chroma 0. */
   --flat-ground: var(--flat-surface-3);
@@ -882,16 +884,17 @@
   --flat-success: #3ec58f;
   --flat-danger: #f2566b;
   /* Depth's glass in dark: the same sheen as white over paper, so it reads as light on the glass, not a grey fill. */
-  --flat-glass-primary: linear-gradient(180deg, #2a6ae6, #1650cc);
-  --flat-glass-primary-hover: linear-gradient(180deg, #2e6fe9, #1a55d4);
-  --flat-glass-primary-lift: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.4),
-      0 8px 18px -8px rgba(22, 80, 204, 0.7);
-  --flat-glass-primary-press: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 1px 1px rgba(0, 0, 0, 0.3);
-  --flat-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
-  --flat-glass-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
-  --flat-glass-lift: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.35),
-      0 8px 18px -10px rgba(0, 0, 0, 0.6);
-  --flat-glass-press: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 1px rgba(0, 0, 0, 0.3);
+  --flat-switch-track: linear-gradient(180deg, #3a3b42, #50525a);
+  --flat-switch-on: linear-gradient(180deg, #1448bd, #2f6fe8);
+  --flat-switch-well: inset 0 1px 3px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+  --flat-glass-primary: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 48%, rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #2a6ae6 0%, #1a55d4 60%, #1448bd 100%);
+  --flat-glass-primary-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 48%, rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #2c6de9 0%, #1d59d8 60%, #164cc2 100%);
+  --flat-glass-primary-lift: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 3px rgba(140, 190, 255, 0.35), inset 0 0 0 1px rgba(8, 40, 120, 0.35), 0 1px 2px rgba(10, 40, 110, 0.35), 0 10px 22px -10px rgba(22, 80, 204, 0.7);
+  --flat-glass-primary-press: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 2px rgba(140, 190, 255, 0.25), inset 0 0 0 1px rgba(8, 40, 120, 0.4), 0 1px 1px rgba(10, 40, 110, 0.3);
+  --flat-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.07) 48%, rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #3a3b42, #26272c);
+  --flat-glass-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.09) 48%, rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #41424a, #2b2c32);
+  --flat-glass-lift: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 3px rgba(255, 255, 255, 0.06), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 20px -10px rgba(0, 0, 0, 0.7);
+  --flat-glass-press: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 1px 3px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 1px rgba(0, 0, 0, 0.4);
   --flat-blue: #2a6ce4;
   --flat-control-edge: #808080;
   --flat-track: #46464d;
@@ -899,8 +902,8 @@
   --flat-glass-primary-base: #1059c7;
   --flat-glass-primary-ink: #ffffff;
   --flat-glass-primary-etch: 0 1px 0 rgba(0, 0, 0, 0.18);
-  --flat-thumb: #ffffff;
-  --flat-thumb-lift: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --flat-thumb: radial-gradient(120% 90% at 50% 15%, #ffffff 0%, #ffffff 45%, #e3e6ec 100%);
+  --flat-thumb-lift: inset 0 -1px 1px rgba(0, 0, 0, 0.1), 0 1px 1px rgba(0, 0, 0, 0.4), 0 3px 6px rgba(0, 0, 0, 0.45);
   /* Flat's ground and paper (v1.24, New Flat): the near black everything sits on, and the lifted grey a card, a field
      or a pill is, lighter than the ground as a lit surface is. Each is one of the neutrals above, so check 11 holds
      it at chroma 0. */
@@ -1410,16 +1413,17 @@
     --flat-success: #3ec58f;
     --flat-danger: #f2566b;
     /* Depth's glass in dark: the same sheen as white over paper, so it reads as light on the glass, not a grey fill. */
-    --flat-glass-primary: linear-gradient(180deg, #2a6ae6, #1650cc);
-    --flat-glass-primary-hover: linear-gradient(180deg, #2e6fe9, #1a55d4);
-    --flat-glass-primary-lift: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.4),
-        0 8px 18px -8px rgba(22, 80, 204, 0.7);
-    --flat-glass-primary-press: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 1px 1px rgba(0, 0, 0, 0.3);
-    --flat-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
-    --flat-glass-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
-    --flat-glass-lift: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.35),
-        0 8px 18px -10px rgba(0, 0, 0, 0.6);
-    --flat-glass-press: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 1px rgba(0, 0, 0, 0.3);
+    --flat-switch-track: linear-gradient(180deg, #3a3b42, #50525a);
+    --flat-switch-on: linear-gradient(180deg, #1448bd, #2f6fe8);
+    --flat-switch-well: inset 0 1px 3px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+    --flat-glass-primary: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 48%, rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #2a6ae6 0%, #1a55d4 60%, #1448bd 100%);
+    --flat-glass-primary-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 48%, rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #2c6de9 0%, #1d59d8 60%, #164cc2 100%);
+    --flat-glass-primary-lift: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 3px rgba(140, 190, 255, 0.35), inset 0 0 0 1px rgba(8, 40, 120, 0.35), 0 1px 2px rgba(10, 40, 110, 0.35), 0 10px 22px -10px rgba(22, 80, 204, 0.7);
+    --flat-glass-primary-press: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 2px rgba(140, 190, 255, 0.25), inset 0 0 0 1px rgba(8, 40, 120, 0.4), 0 1px 1px rgba(10, 40, 110, 0.3);
+    --flat-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.07) 48%, rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #3a3b42, #26272c);
+    --flat-glass-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.09) 48%, rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #41424a, #2b2c32);
+    --flat-glass-lift: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 3px rgba(255, 255, 255, 0.06), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 20px -10px rgba(0, 0, 0, 0.7);
+    --flat-glass-press: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 1px 3px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 1px rgba(0, 0, 0, 0.4);
     --flat-blue: #2a6ce4;
     --flat-control-edge: #808080;
     --flat-track: #46464d;
@@ -1427,8 +1431,8 @@
     --flat-glass-primary-base: #1059c7;
     --flat-glass-primary-ink: #ffffff;
     --flat-glass-primary-etch: 0 1px 0 rgba(0, 0, 0, 0.18);
-    --flat-thumb: #ffffff;
-    --flat-thumb-lift: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --flat-thumb: radial-gradient(120% 90% at 50% 15%, #ffffff 0%, #ffffff 45%, #e3e6ec 100%);
+    --flat-thumb-lift: inset 0 -1px 1px rgba(0, 0, 0, 0.1), 0 1px 1px rgba(0, 0, 0, 0.4), 0 3px 6px rgba(0, 0, 0, 0.45);
     /* Flat's ground and paper (v1.24, New Flat): the near black everything sits on, and the lifted grey a card, a field
        or a pill is, lighter than the ground as a lit surface is. Each is one of the neutrals above, so check 11 holds
        it at chroma 0. */

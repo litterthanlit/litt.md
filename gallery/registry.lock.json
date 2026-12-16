@@ -552,7 +552,7 @@
     },
     "device-matter": {
       "version": "2027.01.02",
-      "hash": "bb36aa78a0d49177"
+      "hash": "54b515267f36eef2"
     },
     "device-media": {
       "version": "2026.12.29",
@@ -1136,7 +1136,7 @@
     },
     "flat-matter": {
       "version": "2027.01.02",
-      "hash": "3196cfa67e2892d9"
+      "hash": "2ac1498e90eb1cf8"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1268,7 +1268,7 @@
     },
     "flat-slider": {
       "version": "2027.01.02",
-      "hash": "abe62cdb1757d96a"
+      "hash": "b118e881bee237f1"
     },
     "flat-sources": {
       "version": "2026.12.28",
@@ -1315,7 +1315,7 @@
       "hash": "e7622666bc07ef6d"
     },
     "flat-switch": {
-      "version": "2026.12.25",
+      "version": "2027.01.02",
       "hash": "0e4c519865505b62"
     },
     "flat-table": {
@@ -1640,7 +1640,7 @@
     },
     "heat-matter": {
       "version": "2027.01.02",
-      "hash": "d0fcc9f270220429"
+      "hash": "6b9520f2fe0aa8f0"
     },
     "heat-media": {
       "version": "2026.12.29",
@@ -2100,7 +2100,7 @@
     },
     "matte-matter": {
       "version": "2027.01.02",
-      "hash": "d6b49fc0801f92c5"
+      "hash": "3f85acf79f89a0ae"
     },
     "matte-media": {
       "version": "2026.12.28",
@@ -2204,7 +2204,7 @@
     },
     "matte-slider": {
       "version": "2027.01.02",
-      "hash": "abe62cdb1757d96a"
+      "hash": "b118e881bee237f1"
     },
     "matte-sources": {
       "version": "2026.12.28",
@@ -2296,7 +2296,7 @@
     },
     "matter": {
       "version": "2027.01.02",
-      "hash": "1e682218373c09a4"
+      "hash": "d7a4666cc96d439e"
     },
     "media": {
       "version": "2026.12.29",
@@ -2532,7 +2532,7 @@
     },
     "plain-matter": {
       "version": "2027.01.02",
-      "hash": "7badb32d7b41f04b"
+      "hash": "d7d43bd8965001fe"
     },
     "plain-media": {
       "version": "2026.12.29",
@@ -2948,7 +2948,7 @@
     },
     "press-matter": {
       "version": "2027.01.02",
-      "hash": "5f2271fe1d93f35e"
+      "hash": "131675994e2566be"
     },
     "press-media": {
       "version": "2026.12.29",
@@ -3380,7 +3380,7 @@
     },
     "rack-matter": {
       "version": "2027.01.02",
-      "hash": "390b8275b8d755bf"
+      "hash": "815fdd46b2cfef5a"
     },
     "rack-media": {
       "version": "2026.12.29",
@@ -3656,7 +3656,7 @@
     },
     "slider": {
       "version": "2027.01.02",
-      "hash": "60dd76121336ce33"
+      "hash": "07976916acff0c10"
     },
     "sources": {
       "version": "2026.12.29",
@@ -3703,7 +3703,7 @@
       "hash": "e7622666bc07ef6d"
     },
     "switch": {
-      "version": "2026.12.29",
+      "version": "2027.01.02",
       "hash": "5d99654eda09fa92"
     },
     "table": {

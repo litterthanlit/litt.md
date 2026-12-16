@@ -37,7 +37,7 @@ const fillLook =
 const glides = " transition-transform duration-(--dur-responsive) ease-responsive";
 const capBox = "absolute top-1 -right-2.5 size-5 origin-center transition-[scale] duration-(--dur-instant) ease-matter";
 const capFace =
-  "absolute inset-0 rounded-pill bg-(--flat-thumb) shadow-(--flat-thumb-lift) forced-colors:border forced-colors:bg-[Canvas] forced-colors:shadow-none group-data-disabled:bg-surface-1";
+  "absolute inset-0 rounded-pill bg-(image:--flat-thumb) shadow-(--flat-thumb-lift) forced-colors:border forced-colors:bg-[Canvas] forced-colors:shadow-none group-data-disabled:bg-surface-1";
 /* One knob rings itself when the root has keyboard focus; on a range the focused knob rings itself (cap.ring). */
 const ringOne = " group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-focus";
 const ringOf = " outline-2 outline-offset-2 outline-focus";
