@@ -75,7 +75,7 @@
     /* Buttons are the glass (Nick: glassy buttons). Primary is the one blue sheen; secondary and danger are the neutral
        glass, with the words in the ink. A dialog's danger confirm stays a flat danger fill. A press only drops the lift
        (the 0.96 scale is the button's), hover is a touch brighter and quiet (ghost) buttons take no fill. */
-    [data-depth-part="button"]:enabled:is([data-variant="primary"], [data-variant="secondary"], [data-variant="danger"]):not([data-dialog-footer] *) {
+    [data-depth-part="button"]:enabled:is([data-variant="primary"], [data-variant="secondary"], [data-variant="danger"]):not([data-dialog-footer] *):not([data-depth-float]):not([data-depth-float="action-bar"] *) {
       background-color: var(--flat-study-paper);
       background-image: var(--flat-glass);
       box-shadow: var(--flat-glass-lift);
@@ -193,11 +193,9 @@
         box-shadow: var(--flat-float-edge), var(--flat-float-ring), var(--flat-float-cast);
       }
       @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-        --flat-float-alpha: .97;
         --flat-float-tint: var(--flat-float-tint-solid);
       }
       @media (prefers-reduced-transparency: reduce) {
-        --flat-float-alpha: .98;
         --flat-float-tint: var(--flat-float-tint-opaque);
         &.matter-glass::before {
           -webkit-backdrop-filter: none;
@@ -222,6 +220,80 @@
       }
     }
 
+    /* ActionBar: frosted floating bar (normal tint); actions sit cleanly in ink on the tint. */
+    [data-depth-float="action-bar"] {
+      background: transparent;
+      box-shadow: none;
+      color: var(--flat-study-ink);
+      border-radius: var(--radius-surface);
+      &.matter-glass::before {
+        background-color: var(--flat-float-tint);
+        background-image: var(--flat-float-sheen);
+        -webkit-backdrop-filter: blur(var(--flat-float-blur)) saturate(var(--flat-float-saturate));
+        backdrop-filter: blur(var(--flat-float-blur)) saturate(var(--flat-float-saturate));
+        box-shadow: var(--flat-float-edge), var(--flat-float-ring), var(--flat-float-cast);
+      }
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        --flat-float-tint: var(--flat-float-tint-solid);
+      }
+      @media (prefers-reduced-transparency: reduce) {
+        --flat-float-tint: var(--flat-float-tint-opaque);
+        &.matter-glass::before {
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+        }
+      }
+      > span:first-child { color: var(--flat-study-ink); }
+      button {
+        background: transparent;
+        box-shadow: none;
+        color: var(--flat-study-ink);
+        @media (hover: hover) { &:hover { background-color: color-mix(in oklab, var(--flat-study-ink) 8%, transparent); } }
+        &:focus-visible { outline-color: var(--flat-study-progress); }
+      }
+      button[data-variant="danger"] { color: light-dark(var(--danger), var(--data-rose-text)); }
+      > div button[data-variant="secondary"] {
+        background-color: color-mix(in oklab, var(--flat-study-ink) 8%, transparent);
+        @media (hover: hover) { &:hover { background-color: color-mix(in oklab, var(--flat-study-ink) 12%, transparent); } }
+      }
+      > button[aria-label="Clear selection"] {
+        background-color: color-mix(in oklab, var(--flat-study-ink) 8%, transparent);
+        @media (hover: hover) { &:hover { background-color: color-mix(in oklab, var(--flat-study-ink) 14%, transparent); } }
+      }
+    }
+
+    /* Lightbox: frosted scrim and floating controls only, never the picture. */
+    [data-depth-scrim="lightbox"] {
+      background: var(--flat-float-scrim);
+      -webkit-backdrop-filter: blur(var(--flat-float-blur)) saturate(var(--flat-float-saturate));
+      backdrop-filter: blur(var(--flat-float-blur)) saturate(var(--flat-float-saturate));
+      @media (prefers-reduced-transparency: reduce) {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+
+    [data-depth-lightbox] :is(h2, p) {
+      color: var(--flat-study-ink);
+    }
+
+    [data-depth-float="lightbox"] {
+      background-color: var(--flat-float-tint);
+      background-image: var(--flat-float-sheen);
+      -webkit-backdrop-filter: blur(var(--flat-float-blur)) saturate(var(--flat-float-saturate));
+      backdrop-filter: blur(var(--flat-float-blur)) saturate(var(--flat-float-saturate));
+      box-shadow: var(--flat-float-edge), var(--flat-float-ring), var(--flat-float-cast);
+      color: var(--flat-study-ink);
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        --flat-float-tint: var(--flat-float-tint-solid);
+      }
+      @media (prefers-reduced-transparency: reduce) {
+        --flat-float-tint: var(--flat-float-tint-opaque);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+
     [data-depth-part="toast-stack"] {
       li:first-child [data-notice] p:first-child {
         font-weight: 600;
@@ -235,7 +307,7 @@
 }
 
 @media (forced-colors: active) {
-  [data-material="flat"] [data-depth-part="toast"] {
+  [data-material="flat"] :is([data-depth-part="toast"], [data-depth-float="action-bar"], [data-depth-float="lightbox"]) {
     border: 1px solid CanvasText;
   }
 }

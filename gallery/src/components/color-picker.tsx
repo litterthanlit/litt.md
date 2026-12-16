@@ -49,6 +49,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -671,13 +672,15 @@ export function ColorPicker({
           </button>
         </PopoverTrigger>
         <PopoverContent label={label}>
-          <ColorPanel
-            label={label}
-            value={value ?? undefined}
-            onValueChange={change}
-            onValueCommit={onValueCommit}
-            swatches={swatches}
-          />
+          <ColorFloat>
+            <ColorPanel
+              label={label}
+              value={value ?? undefined}
+              onValueChange={change}
+              onValueCommit={onValueCommit}
+              swatches={swatches}
+            />
+          </ColorFloat>
         </PopoverContent>
       </Popover>
       {name && <input type="hidden" name={name} value={value ?? ""} />}
@@ -688,4 +691,14 @@ export function ColorPicker({
       )}
     </div>
   );
+}
+
+/** Stamps data-depth-float="color-picker" on the enclosing popover surface for Depth's floating glass guard. */
+function ColorFloat({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const surface = ref.current?.closest<HTMLElement>("[data-popover-surface]");
+    if (surface) surface.dataset.depthFloat = "color-picker";
+  }, []);
+  return <div ref={ref}>{children}</div>;
 }

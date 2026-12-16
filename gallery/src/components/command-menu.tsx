@@ -584,6 +584,7 @@ function Body({
     <Dialog.Portal container={overlayRoot} forceMount>
       <Dialog.Overlay asChild>
         <motion.div
+          data-depth-scrim="command-menu"
           className={scrimClass}
           initial={instant ? false : { opacity: 0 }}
           animate={{ opacity: 1, transition: enter }}
@@ -621,6 +622,7 @@ function Body({
           <motion.div
             ref={grow.ref}
             data-depth-part="command-menu"
+            data-depth-float="command-menu"
             data-part={material === "device" ? "screen" : undefined}
             className={
               matte

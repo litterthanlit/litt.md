@@ -303,14 +303,12 @@
   --flat-glass-primary-etch: 0 1px 0 rgba(0, 0, 0, 0.18);
   --flat-thumb: radial-gradient(120% 90% at 50% 15%, #ffffff 0%, #ffffff 45%, #e9ecf2 100%);
   --flat-thumb-lift: inset 0 -1px 1px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.25);
-  /* Depth's floating glass (B · Frost): frosted surfaces reserved strictly for overlays (menu, context-menu, popover,
-     tooltip, toast, dialog and its sheets). Everything on the page stays paper. */
-  --flat-float-alpha: .72;
-  --flat-float-alpha-strong: .80;
+  /* Depth's floating glass (B · Frost): frosted surfaces reserved strictly for floating overlays.
+     Everything on the page stays paper. Tint tokens are the alpha knobs (.72 normal, .80 strong, .97/@supports, .98 reduced transparency). */
   --flat-float-blur: 24px;
   --flat-float-saturate: 1.8;
-  --flat-float-tint: rgb(255 255 255 / var(--flat-float-alpha));
-  --flat-float-tint-strong: rgb(255 255 255 / var(--flat-float-alpha-strong));
+  --flat-float-tint: rgb(255 255 255 / .72);
+  --flat-float-tint-strong: rgb(255 255 255 / .80);
   --flat-float-tint-solid: rgb(255 255 255 / .97);
   --flat-float-tint-opaque: rgb(255 255 255 / .98);
   --flat-float-sheen: linear-gradient(180deg, rgb(255 255 255 / .10), rgb(255 255 255 / 0) 40%);
@@ -918,12 +916,10 @@
   --flat-glass-primary-etch: 0 1px 0 rgba(0, 0, 0, 0.18);
   --flat-thumb: radial-gradient(120% 90% at 50% 15%, #ffffff 0%, #ffffff 45%, #e3e6ec 100%);
   --flat-thumb-lift: inset 0 -1px 1px rgba(0, 0, 0, 0.1), 0 1px 1px rgba(0, 0, 0, 0.4), 0 3px 6px rgba(0, 0, 0, 0.45);
-  --flat-float-alpha: .72;
-  --flat-float-alpha-strong: .80;
   --flat-float-blur: 24px;
   --flat-float-saturate: 1.8;
-  --flat-float-tint: rgb(40 41 46 / var(--flat-float-alpha));
-  --flat-float-tint-strong: rgb(40 41 46 / var(--flat-float-alpha-strong));
+  --flat-float-tint: rgb(40 41 46 / .72);
+  --flat-float-tint-strong: rgb(40 41 46 / .80);
   --flat-float-tint-solid: rgb(40 41 46 / .97);
   --flat-float-tint-opaque: rgb(40 41 46 / .98);
   --flat-float-sheen: linear-gradient(180deg, rgb(255 255 255 / .10), rgb(255 255 255 / 0) 40%);
@@ -1460,12 +1456,10 @@
     --flat-glass-primary-etch: 0 1px 0 rgba(0, 0, 0, 0.18);
     --flat-thumb: radial-gradient(120% 90% at 50% 15%, #ffffff 0%, #ffffff 45%, #e3e6ec 100%);
     --flat-thumb-lift: inset 0 -1px 1px rgba(0, 0, 0, 0.1), 0 1px 1px rgba(0, 0, 0, 0.4), 0 3px 6px rgba(0, 0, 0, 0.45);
-    --flat-float-alpha: .72;
-    --flat-float-alpha-strong: .80;
     --flat-float-blur: 24px;
     --flat-float-saturate: 1.8;
-    --flat-float-tint: rgb(40 41 46 / var(--flat-float-alpha));
-    --flat-float-tint-strong: rgb(40 41 46 / var(--flat-float-alpha-strong));
+    --flat-float-tint: rgb(40 41 46 / .72);
+    --flat-float-tint-strong: rgb(40 41 46 / .80);
     --flat-float-tint-solid: rgb(40 41 46 / .97);
     --flat-float-tint-opaque: rgb(40 41 46 / .98);
     --flat-float-sheen: linear-gradient(180deg, rgb(255 255 255 / .10), rgb(255 255 255 / 0) 40%);

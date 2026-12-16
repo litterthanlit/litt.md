@@ -127,7 +127,8 @@ function isAllowedFloatSelector(selector) {
   const subject = subjectOf(s);
   return (
     /\[data-depth-part="(?:menu|context-menu|popover|tooltip|toast|dialog)"\]/.test(subject) ||
-    /\[data-depth-scrim="dialog"\]/.test(subject)
+    /\[data-depth-float="(?:select|combobox|command-menu|hover-card|date-picker|color-picker|action-bar|lightbox)"\]/.test(subject) ||
+    /\[data-depth-scrim="(?:dialog|command-menu|lightbox)"\]/.test(subject)
   );
 }
 
@@ -188,7 +189,7 @@ export function checkDepthCss(css, fileLabel) {
     const line = clean.slice(0, pos).split("\n").length;
     for (const token of tokens) {
       const targetDesc = token.startsWith("--flat-float-")
-        ? "menu/context-menu/popover/tooltip/toast/dialog parts (and dialog scrim)"
+        ? "floating overlay surfaces (menu/context-menu/popover/tooltip/toast/dialog or data-depth-float/scrim allowlist)"
         : "button/switch/slider/segmented/tabs parts";
       for (const rawSel of selectors) {
         for (const expanded of expandIsSelectors(rawSel)) {
@@ -322,7 +323,7 @@ function runSelfTest() {
 
   const floatOnCardBad = checkDepthCss(
     `[data-material="flat"] [data-depth-part="card"] {
-      --flat-float-alpha: .80;
+      --flat-float-tint: var(--flat-float-tint-strong);
       background-color: var(--flat-float-tint);
       backdrop-filter: blur(var(--flat-float-blur));
       box-shadow: var(--flat-float-edge), var(--flat-float-ring), var(--flat-float-cast);
@@ -332,15 +333,25 @@ function runSelfTest() {
   assert(floatOnCardBad.length >= 5, `Expected --flat-float-* tokens on a card to be caught, got: ${floatOnCardBad.join("\n")}`);
   assert(floatOnCardBad.some((e) => e.includes("--flat-float-tint") && e.includes('[data-depth-part="card"]')), floatOnCardBad.join("\n"));
 
-  const floatOnPaperAndNestedBad = checkDepthCss(
+  const floatOnSelectTriggerBad = checkDepthCss(
+    `[data-material="flat"] {
+      [data-depth-part="select"]:not([data-depth-list]) { background-color: var(--flat-float-tint); backdrop-filter: blur(var(--flat-float-blur)); }
+      [data-depth-part="select"] { box-shadow: var(--flat-float-cast); }
+    }`,
+    "self-test-float-select-trigger.css",
+  );
+  assert(floatOnSelectTriggerBad.length === 3, `Expected --flat-float-* on a select trigger to fail, got: ${floatOnSelectTriggerBad.join("\n")}`);
+
+  const floatOnPaperAndNonOverlayBad = checkDepthCss(
     `[data-material="flat"] {
       .matter-paper { background-color: var(--flat-float-tint); }
       [data-depth-part="dialog"] [data-depth-part="card"] { box-shadow: var(--flat-float-cast); }
       [data-depth-part="button"] { background-color: var(--flat-float-tint); }
+      [data-lightbox-image] { backdrop-filter: blur(var(--flat-float-blur)); }
     }`,
     "self-test-float-non-overlay.css",
   );
-  assert(floatOnPaperAndNestedBad.length === 3, `Expected --flat-float-* on paper/nested card/button to fail, got: ${floatOnPaperAndNestedBad.join("\n")}`);
+  assert(floatOnPaperAndNonOverlayBad.length === 4, `Expected --flat-float-* on paper/nested card/button/lightbox image to fail, got: ${floatOnPaperAndNonOverlayBad.join("\n")}`);
 
   const validControls = checkDepthCss(
     `[data-material="flat"] {
@@ -355,14 +366,19 @@ function runSelfTest() {
         backdrop-filter: blur(var(--flat-float-blur)) saturate(var(--flat-float-saturate));
         box-shadow: var(--flat-float-edge), var(--flat-float-ring), var(--flat-float-cast);
       }
-      [data-depth-part="dialog"] { --flat-float-alpha: var(--flat-float-alpha-strong); }
-      [data-depth-scrim="dialog"] { background: var(--flat-float-scrim); }
+      :is([data-depth-float="select"], [data-depth-float="combobox"], [data-depth-float="command-menu"], [data-depth-float="hover-card"], [data-depth-float="date-picker"], [data-depth-float="color-picker"], [data-depth-float="action-bar"], [data-depth-float="lightbox"]) {
+        background-color: var(--flat-float-tint);
+        backdrop-filter: blur(var(--flat-float-blur)) saturate(var(--flat-float-saturate));
+        box-shadow: var(--flat-float-edge), var(--flat-float-ring), var(--flat-float-cast);
+      }
+      :is([data-depth-part="dialog"], [data-depth-float="command-menu"]) { --flat-float-tint: var(--flat-float-tint-strong); }
+      :is([data-depth-scrim="dialog"], [data-depth-scrim="command-menu"], [data-depth-scrim="lightbox"]) { background: var(--flat-float-scrim); }
     }`,
     "self-test-valid.css",
   );
-  assert.deepEqual(validControls, [], "Expected valid button/switch/slider/segmented/tabs and floating-overlay rules to pass");
+  assert.deepEqual(validControls, [], "Expected valid interactive controls and Wave 1/Wave 2 floating overlays (including select listbox) to pass");
 
-  console.log("Depth self-test: glass guard catches pressable glass and floating glass (--flat-float-*) on cards/non-overlays and legacy --flat-button-*, and passes valid interactive controls and overlays.");
+  console.log("Depth self-test: glass guard catches pressable glass and floating glass (--flat-float-*) on select triggers, cards, paper, buttons, and lightbox images, and passes valid interactive controls and floating overlays (including select listbox).");
 }
 
 if (process.argv.includes("--self-test")) {
