@@ -368,7 +368,7 @@ export default function TagPage() {
             demo: <PostLabelsDemo />,
             code: "PostLabelsDemo",
             caption:
-              "A plain tag is 24px tall at the control radius: the word in a pill, in the sans at the caption size and the label weight in fg-muted. The pill is white on the grey ground and the grey bubble inside a card. It names a kind or a platform and never asks to be pressed. Nothing moves.",
+              "A plain tag is 24px tall at the control radius: the word in a paper pill with a 1px hairline, in the sans at the caption size in muted ink. It names a kind or a platform and never asks to be pressed. Nothing moves.",
           },
           device: {
             demo: <TakeLabelsDemo />,

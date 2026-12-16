@@ -3,11 +3,10 @@ import type { FieldBodyProps, InputBodyProps, InputSize, TextareaBodyProps } fro
 
 const flatField =
   "w-full min-w-0 bg-field font-normal text-field-ink placeholder:text-field-ink-subtle " +
-  "pointer-coarse:text-(length:--control-text-lg) shadow-none " +
+  "pointer-coarse:text-(length:--control-text-lg) " +
   "transition-[box-shadow,background-color] duration-(--dur-instant) ease-matter " +
-  "focus-visible:outline-none focus-visible:shadow-(--focus-ring) " +
-  "aria-invalid:bg-[color-mix(in_oklab,var(--danger)_12%,var(--cut))] " +
-  "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:placeholder:text-fg-disabled " +
+  "focus-visible:outline-none " +
+  "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled " +
   "forced-colors:border forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-offset-2";
 
 /* The text starts a little past the pill's curve, so the words clear the round end. */

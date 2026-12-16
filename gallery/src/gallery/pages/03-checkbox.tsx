@@ -14,6 +14,8 @@ export const meta: PageMeta = {
   summary:
     "Real checkboxes and radios, drawn as a small cut, like a field: a 20px box at the control radius, or a circle for a radio. On, the ink fills the box around its tick, and a chosen radio takes a small bead at its middle. The accent stays for the one primary action. The label sits on the right and the whole row is clickable. Fill, edge and mark fade on the instant tier, and nothing moves.",
   summaryByWorld: {
+    flat: "Real checkboxes and radios, drawn as a 20px paper outline (or a circle for a radio). On, the box fills in blue around a white mark, and a chosen radio takes a white dot. The label sits on the right and the whole row is clickable. Fill, edge and mark fade on the instant tier, and nothing moves.",
+    matte: "Real checkboxes and radios: a 20px well with a subtle ring, or a circle for a radio. On, the ink fills the box around its tick, and a chosen radio takes a small dot at its middle. The label sits on the right and the whole row is clickable. Fill, edge and mark fade on the instant tier, and nothing moves.",
     heat: "Real checkboxes and radios: a 20px square cell in a 1px line, or a ring for a radio. On, a checkbox takes four corner brackets and a lit check, and a chosen radio a small lit dot. The accent fill stays for the one primary action. The label sits on the right and the whole row is clickable. Edge, brackets and marks fade on the instant tier, and nothing moves.",
   },
   fun: "Check a box: it pops and draws its tick.",
@@ -355,7 +357,7 @@ export default function CheckboxPage() {
             demo: <IssueOptionsDemo />,
             code: "IssueOptionsDemo",
             caption:
-              "What goes in this week's issue. Click anywhere on a row, not only the box. An empty box is an outline and a checked one is the ink, and they fade on the instant tier. A description sits under the label. The paid plan's group is muted and skipped by Tab.",
+              "What goes in this week's issue. Click anywhere on a row, not only the box. An empty box is a paper outline and a checked one fills in blue, fading on the instant tier. A description sits under the label. The paid plan's group is muted and skipped by Tab.",
           },
           device: {
             demo: <RecordingOptionsDemo />,

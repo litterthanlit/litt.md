@@ -49,7 +49,7 @@ export function TabsTriggerFlatBody({ value, active, shapeClass, enter, classNam
           layoutId="tabs-indicator"
           transition={enter}
           aria-hidden="true"
-          className="absolute inset-0 -z-10 rounded-pill bg-block forced-colors:border-2 forced-colors:border-[Highlight] forced-colors:bg-transparent forced-colors:[forced-color-adjust:none]"
+          className="absolute inset-0 -z-10 rounded-pill forced-colors:border-2 forced-colors:border-[Highlight] forced-colors:bg-transparent forced-colors:[forced-color-adjust:none]"
         />
       )}
       <span className="matter-trim relative">{children}</span>
