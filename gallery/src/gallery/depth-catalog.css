@@ -71,13 +71,16 @@
     p { color: var(--flat-study-muted); }
     button {
       margin-top: 12px;
-      background: var(--flat-button-light), var(--flat-study-ink);
-      color: var(--flat-study-paper);
-      box-shadow: var(--flat-button-lift);
+      background-color: var(--flat-study-paper);
+      background-image: var(--flat-glass);
+      color: var(--flat-study-ink);
+      box-shadow: var(--flat-glass-lift);
       border-radius: 99px;
       padding-inline: 20px;
       font-size: 15px;
       font-weight: 500;
+      @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); } }
+      &:active { box-shadow: var(--flat-glass-press); }
     }
   }
   @media (width < 64rem) {

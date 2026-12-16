@@ -1,7 +1,326 @@
 import { strict as assert } from "node:assert";
-import ts from "typescript";
+import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import { depthItems } from "./depth-registry.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const galleryDir = path.resolve(here, "..");
+const repoDir = path.resolve(galleryDir, "..");
+
+const GLASS_TOKEN_RE = /var\(\s*(--flat-(?:glass[\w-]*|switch-[\w-]+|thumb[\w-]*))\b/g;
+const LEGACY_BUTTON_RE = /--flat-button-[\w-]+/g;
+
+function stripCommentsPreserveLines(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+}
+
+function splitTopLevel(text, sep) {
+  const parts = [];
+  let depthParen = 0;
+  let depthBracket = 0;
+  let quote = "";
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === "\\" && i + 1 < text.length) i++;
+      else if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === "(") {
+      depthParen++;
+    } else if (ch === ")") {
+      depthParen = Math.max(0, depthParen - 1);
+    } else if (ch === "[") {
+      depthBracket++;
+    } else if (ch === "]") {
+      depthBracket = Math.max(0, depthBracket - 1);
+    } else if (ch === sep && depthParen === 0 && depthBracket === 0) {
+      const part = text.slice(start, i).trim();
+      if (part) parts.push(part);
+      start = i + 1;
+    }
+  }
+  const tail = text.slice(start).trim();
+  if (tail) parts.push(tail);
+  return parts;
+}
+
+function combineSelectors(parents, children) {
+  if (!parents.length) return children;
+  const out = [];
+  for (const p of parents) {
+    for (const c of children) {
+      out.push(c.includes("&") ? c.replaceAll("&", p) : `${p} ${c}`);
+    }
+  }
+  return out;
+}
+
+function expandIsSelectors(selector) {
+  const m = /:(?:is|where)\(/.exec(selector);
+  if (!m) return [selector];
+  const open = m.index + m[0].length - 1;
+  let depth = 0;
+  let quote = "";
+  let close = -1;
+  for (let i = open; i < selector.length; i++) {
+    const ch = selector[i];
+    if (quote) {
+      if (ch === "\\" && i + 1 < selector.length) i++;
+      else if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === "(") depth++;
+    else if (ch === ")") {
+      depth--;
+      if (depth === 0) {
+        close = i;
+        break;
+      }
+    }
+  }
+  if (close < 0) return [selector];
+  const prefix = selector.slice(0, m.index);
+  const inner = selector.slice(open + 1, close);
+  const suffix = selector.slice(close + 1);
+  const branches = splitTopLevel(inner, ",");
+  const out = [];
+  for (const branch of branches) {
+    out.push(...expandIsSelectors(`${prefix}${branch}${suffix}`));
+  }
+  return out;
+}
+
+function subjectOf(selector) {
+  let depthParen = 0;
+  let depthBracket = 0;
+  let quote = "";
+  let lastSplit = 0;
+  for (let i = 0; i < selector.length; i++) {
+    const ch = selector[i];
+    if (quote) {
+      if (ch === "\\" && i + 1 < selector.length) i++;
+      else if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === "(") depthParen++;
+    else if (ch === ")") depthParen = Math.max(0, depthParen - 1);
+    else if (ch === "[") depthBracket++;
+    else if (ch === "]") depthBracket = Math.max(0, depthBracket - 1);
+    else if (depthParen === 0 && depthBracket === 0 && /[\s>+~]/.test(ch)) {
+      lastSplit = i + 1;
+    }
+  }
+  return selector.slice(lastSplit).trim();
+}
+
+function isAllowedControlSelector(selector, token) {
+  const s = selector.replace(/\s+/g, " ").trim();
+  const subject = subjectOf(s);
+  const isSwitch = /\[data-depth-part="switch"\]|\[role="switch"\]/.test(s);
+  const isSlider = /\[data-depth-part="slider"\]|\[role="slider"\]/.test(s);
+  if (token.startsWith("--flat-switch-")) return isSwitch;
+  if (token.startsWith("--flat-thumb")) return isSwitch || isSlider;
+
+  // --flat-glass*: allowed only on button, select trigger, button-styled link, switch, slider, segmented, or tabs parts.
+  const isButtonTarget =
+    /^(?:button|select)(?=$|[.#:[])/.test(subject) ||
+    /\[data-depth-part="(?:button|magnetic-button|select)"\]/.test(subject) ||
+    /\[role="(?:button|tab)"\]/.test(subject) ||
+    (/^a(?=$|[.#:[])/.test(subject) && !/matter-paper|card/.test(subject));
+  const isSegmentedOrTabs =
+    /\[data-depth-part="(?:segmented|tabs)"\]/.test(s) ||
+    /\[role="tab"\]/.test(s) ||
+    /(?:\.flat-filters|\.formats|\.depth-view)::before\b/.test(subject);
+
+  return isButtonTarget || isSwitch || isSlider || isSegmentedOrTabs;
+}
+
+export function checkDepthCss(css, fileLabel) {
+  const errors = [];
+  const clean = stripCommentsPreserveLines(css);
+
+  for (const m of css.matchAll(LEGACY_BUTTON_RE)) {
+    const line = css.slice(0, m.index).split("\n").length;
+    errors.push(`${fileLabel}:${line}: retired token ${m[0]} is forbidden`);
+  }
+
+  const stack = [];
+  let bufStart = 0;
+  let quote = "";
+  let depthParen = 0;
+
+  const activeSelectors = () => {
+    for (let i = stack.length - 1; i >= 0; i--) {
+      if (stack[i].kind === "rule") return stack[i].selectors;
+    }
+    return [];
+  };
+
+  const inspectDeclaration = (decl, pos) => {
+    const trimmed = decl.trim();
+    if (!trimmed || !trimmed.includes(":")) return;
+    const selectors = activeSelectors();
+    if (!selectors.length) return;
+    for (const m of trimmed.matchAll(GLASS_TOKEN_RE)) {
+      const token = m[1];
+      const line = clean.slice(0, pos).split("\n").length;
+      for (const rawSel of selectors) {
+        for (const expanded of expandIsSelectors(rawSel)) {
+          if (!isAllowedControlSelector(expanded, token)) {
+            errors.push(`${fileLabel}:${line}: ${token} is only allowed on button/switch/slider/segmented/tabs parts (found in "${expanded}")`);
+          }
+        }
+      }
+    }
+  };
+
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (quote) {
+      if (ch === "\\" && i + 1 < clean.length) i++;
+      else if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === "(") {
+      depthParen++;
+      continue;
+    }
+    if (ch === ")") {
+      depthParen = Math.max(0, depthParen - 1);
+      continue;
+    }
+    if (depthParen > 0) continue;
+
+    if (ch === "{") {
+      const prelude = clean.slice(bufStart, i).trim();
+      if (prelude.startsWith("@")) {
+        stack.push({ kind: "at", prelude });
+      } else {
+        const own = splitTopLevel(prelude, ",");
+        const resolved = combineSelectors(activeSelectors(), own);
+        stack.push({ kind: "rule", selectors: resolved });
+      }
+      bufStart = i + 1;
+    } else if (ch === ";") {
+      inspectDeclaration(clean.slice(bufStart, i), bufStart);
+      bufStart = i + 1;
+    } else if (ch === "}") {
+      inspectDeclaration(clean.slice(bufStart, i), bufStart);
+      stack.pop();
+      bufStart = i + 1;
+    }
+  }
+
+  return errors;
+}
+
+function collectCssFiles(dir, skipDirs = new Set()) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (skipDirs.has(entry.name)) continue;
+      out.push(...collectCssFiles(full, skipDirs));
+    } else if (entry.isFile() && entry.name.endsWith(".css")) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+function runGlassGuard() {
+  const files = [
+    path.join(repoDir, "skills/matter-ui/assets/tokens.css"),
+    ...collectCssFiles(path.join(galleryDir, "src"), new Set(["styles", "generated"])),
+  ];
+  const failures = [];
+  for (const file of files) {
+    const rel = path.relative(repoDir, file);
+    const content = fs.readFileSync(file, "utf8");
+    if (rel === "skills/matter-ui/assets/tokens.css") {
+      for (const m of content.matchAll(LEGACY_BUTTON_RE)) {
+        const line = content.slice(0, m.index).split("\n").length;
+        failures.push(`${rel}:${line}: retired token ${m[0]} is forbidden`);
+      }
+      continue;
+    }
+    failures.push(...checkDepthCss(content, rel));
+  }
+  if (failures.length) {
+    throw new Error("Depth glass guard failed:\n" + failures.map((f) => "  - " + f).join("\n"));
+  }
+  return files.length;
+}
+
+function runSelfTest() {
+  const cardBad = checkDepthCss(
+    `[data-material="flat"] [data-depth-part="card"] { background-image: var(--flat-glass); box-shadow: var(--flat-glass-lift); }`,
+    "self-test-card.css",
+  );
+  assert(cardBad.length >= 2, "Expected glass tokens on a card to be caught");
+  assert(cardBad.some((e) => e.includes("--flat-glass") && e.includes('[data-depth-part="card"]')), cardBad.join("\n"));
+
+  const paperBad = checkDepthCss(
+    `[data-material="flat"] { .matter-paper { box-shadow: var(--flat-glass-lift); } }`,
+    "self-test-paper.css",
+  );
+  assert(paperBad.length === 1, "Expected glass token on .matter-paper to be caught");
+
+  const isMixedBad = checkDepthCss(
+    `[data-material="flat"] :is(button, [data-depth-part="card"]) { background-image: var(--flat-glass); }`,
+    "self-test-is.css",
+  );
+  assert(isMixedBad.length === 1 && isMixedBad[0].includes('[data-depth-part="card"]'), "Expected :is() mixing button and card to be caught");
+
+  const thumbOnCardBad = checkDepthCss(
+    `[data-material="flat"] [data-depth-part="card"] > span { background: var(--flat-thumb); box-shadow: var(--flat-thumb-lift); }`,
+    "self-test-thumb.css",
+  );
+  assert(thumbOnCardBad.length === 2, "Expected --flat-thumb* on a card child to be caught");
+
+  const switchOnCardBad = checkDepthCss(
+    `[data-material="flat"] [data-depth-part="card"] { background: var(--flat-switch-on); }`,
+    "self-test-switch.css",
+  );
+  assert(switchOnCardBad.length === 1, "Expected --flat-switch-* on a card to be caught");
+
+  const legacyBad = checkDepthCss(
+    `[data-material="flat"] button { box-shadow: var(--flat-button-lift); }`,
+    "self-test-legacy.css",
+  );
+  assert(legacyBad.length === 1 && legacyBad[0].includes("--flat-button-lift"), "Expected --flat-button-* anywhere to be caught");
+
+  const validControls = checkDepthCss(
+    `[data-material="flat"] {
+      [data-depth-part="button"] { background-image: var(--flat-glass); box-shadow: var(--flat-glass-lift); &:active { box-shadow: var(--flat-glass-press); } }
+      [data-depth-part="switch"] { background: var(--flat-switch-track); > span[data-state] { background: var(--flat-thumb); box-shadow: var(--flat-thumb-lift); } }
+      [data-depth-part="knob"] [role="slider"][data-knob-track] > span:last-child > span { background: var(--flat-thumb); box-shadow: var(--flat-thumb-lift); }
+      [data-depth-part="segmented"] label[data-chosen] > span:first-child { background-image: var(--flat-glass); }
+      [data-depth-part="tabs"][data-variant="segmented"] [data-depth-indicator] { background-image: var(--flat-glass); }
+    }`,
+    "self-test-valid.css",
+  );
+  assert.deepEqual(validControls, [], "Expected valid button/switch/slider/segmented/tabs rules to pass");
+
+  console.log("Depth self-test: glass guard catches glass/switch/thumb on cards and legacy --flat-button-*, and passes valid interactive controls.");
+}
+
+if (process.argv.includes("--self-test")) {
+  runSelfTest();
+  process.exit(0);
+}
 
 const items = depthItems();
 assert.equal(items.length, 10);
@@ -42,4 +361,6 @@ host.readFile = file => files.get(file) ?? read(file);
 const program = ts.createProgram([...files.keys()].filter(file => file.endsWith(".tsx")), options, host);
 const errors = ts.getPreEmitDiagnostics(program);
 if (errors.length) throw Error(ts.formatDiagnostics(errors, host));
-console.log("Depth: all ten React examples compile independently with their styles.");
+
+const scanned = runGlassGuard();
+console.log(`Depth: all ten React examples compile independently with their styles; glass guard passed on ${scanned} CSS files.`);

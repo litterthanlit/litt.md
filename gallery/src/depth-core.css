@@ -42,7 +42,7 @@
   @media (forced-colors: none) {
     color: var(--flat-study-ink);
     border-color: var(--flat-edge);
-    background: var(--flat-button-light), var(--flat-study-paper);
+    background: var(--flat-study-paper);
     box-shadow: 0 1px 0 var(--line-strong), 0 2px 2px var(--flat-edge);
     :is(button, [role="tooltip"]) & {
       background: color-mix(in oklab, currentColor 10%, transparent);

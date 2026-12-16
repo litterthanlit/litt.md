@@ -1,21 +1,28 @@
 /* A running turn, its evidence, and the decision that follows it. Keep the
    action colour on buttons, the lighter progress ink on secondary signals. */
 [data-material="flat"] :is([data-depth-part^="agent-"], [data-depth-part="tool-use"]) {
-  [data-agent-action] {
+  button[data-agent-action] {
     min-height: 2.625rem;
     font-weight: 600;
     transition: transform var(--dur-instant) var(--ease-out), box-shadow var(--dur-instant) var(--ease-out);
     @media (pointer: coarse) { min-height: 44px; }
     @media (forced-colors: none) {
       &:not([aria-disabled="true"]) {
-        background: var(--flat-button-light), var(--flat-study-paper);
+        background-color: var(--flat-study-paper);
+        background-image: var(--flat-glass);
         color: var(--flat-study-ink);
-        box-shadow: var(--flat-button-lift);
+        box-shadow: var(--flat-glass-lift);
+        @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); } }
+        &:active { box-shadow: var(--flat-glass-press); }
         &[data-agent-action="primary"] {
-          background-color: var(--flat-action);
-          color: var(--flat-action-fg);
+          background-color: var(--flat-glass-primary-base);
+          background-image: var(--flat-glass-primary);
+          box-shadow: var(--flat-glass-primary-lift);
+          color: var(--flat-glass-primary-ink);
+          text-shadow: var(--flat-glass-primary-etch);
+          @media (hover: hover) { &:hover { background-image: var(--flat-glass-primary-hover); } }
+          &:active { box-shadow: var(--flat-glass-primary-press); }
         }
-        &:active { box-shadow: var(--flat-button-press); }
         @media (prefers-reduced-motion: no-preference) {
           &:active { transform: scale(var(--press-scale)); }
         }
@@ -195,7 +202,7 @@
 /* Compact bars retain visible values for forced colours and shared quotas. */
 [data-material="flat"] [data-depth-part="agent-usage"] {
   [role="progressbar"] { height: .75rem; background-color: var(--flat-study-track); }
-  [data-limit="normal"] > span { background: var(--flat-button-light), var(--flat-study-progress); }
+  [data-limit="normal"] > span { background: var(--flat-study-progress); }
   [data-share] {
     display: block;
     margin-inline-start: auto;
@@ -222,8 +229,8 @@
   box-shadow: var(--flat-panel-lift);
   > span:first-child {
     color: var(--flat-action-fg);
-    background: var(--flat-button-light), var(--flat-action);
-    box-shadow: var(--flat-button-lift);
+    background-color: var(--flat-action);
+    box-shadow: none;
   }
   &[data-phase="checking"] > span:first-child { background-color: var(--success); }
   b { font-weight: 600; letter-spacing: -.02em; }
@@ -251,6 +258,6 @@
   [data-tool-state="running"] [data-tool-label] + span { color: var(--flat-study-progress); }
   [data-tool-state="running"] > :first-child > :first-child {
     color: var(--flat-action-fg);
-    background: var(--flat-button-light), var(--flat-action);
+    background: var(--flat-action);
   }
 }

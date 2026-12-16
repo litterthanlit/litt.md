@@ -58,7 +58,15 @@
 .flat-toolbar {
   margin: 10px 0 34px;
   h1 { display: flex; align-items: center; gap: 14px; font-size: var(--type-h1-size); font-weight: var(--type-h1-weight); letter-spacing: -.045em; line-height: 1.15; }
-  > a { padding: 0 18px 0 16px; border-radius: 99px; background: var(--flat-study-paper); box-shadow: var(--flat-button-lift); }
+  > a {
+    padding: 0 18px 0 16px;
+    border-radius: 99px;
+    background-color: var(--flat-study-paper);
+    background-image: var(--flat-glass);
+    box-shadow: var(--flat-glass-lift);
+    @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); } }
+    &:active { box-shadow: var(--flat-glass-press); }
+  }
   button, a { cursor: pointer; border: 1px solid transparent; -webkit-tap-highlight-color: transparent; }
   button:enabled:active, a:active { transform: scale(var(--press-scale)); }
 }
@@ -115,9 +123,12 @@
       min-height: 44px;
       padding-inline: 18px;
       border-radius: 99px;
-      background: var(--flat-button-light), var(--flat-study-ink);
-      color: var(--flat-study-paper);
-      box-shadow: var(--flat-button-lift);
+      background-color: var(--flat-study-paper);
+      background-image: var(--flat-glass);
+      color: var(--flat-study-ink);
+      box-shadow: var(--flat-glass-lift);
+      @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); } }
+      &:active { box-shadow: var(--flat-glass-press); }
     }
   }
   .depth-options {
@@ -137,8 +148,9 @@
       &:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
       &[aria-pressed=true] {
         color: var(--flat-study-ink);
-        background: var(--flat-study-selected);
-        box-shadow: var(--flat-button-lift);
+        background-color: var(--flat-study-paper);
+        background-image: var(--flat-glass);
+        box-shadow: var(--flat-glass-lift);
         @media (forced-colors: active) { outline: 2px solid Highlight; }
       }
       @media (pointer: coarse) { min-height: 44px; }
@@ -175,10 +187,10 @@
       width: 100%;
       background: var(--flat-study-paper);
       border-radius: 12px;
-      box-shadow: var(--flat-button-lift);
+      box-shadow: 0 0 0 1px var(--flat-edge);
     }
     > span:nth-child(3), > span:last-child {
-      background: var(--flat-button-light), var(--flat-action);
+      background: var(--flat-action);
       color: var(--flat-action-fg);
     }
     svg { width: 19px; height: 19px; }

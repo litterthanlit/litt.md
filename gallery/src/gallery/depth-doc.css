@@ -16,11 +16,13 @@
       padding-inline: 16px;
       margin: 0;
       color: var(--flat-study-ink);
-      background: var(--flat-study-paper);
-      box-shadow: var(--flat-button-lift);
+      background-color: var(--flat-study-paper);
+      background-image: var(--flat-glass);
+      box-shadow: var(--flat-glass-lift);
       border-radius: 999px;
       @media (pointer: coarse) { height: 44px; }
-      @media (hover: hover) { &:hover { color: var(--flat-study-progress); } }
+      @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); color: var(--flat-study-progress); } }
+      &:active { box-shadow: var(--flat-glass-press); }
     }
   }
   .depth-install-placeholder { width: 140px; height: 40px; }

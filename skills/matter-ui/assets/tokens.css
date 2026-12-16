@@ -280,8 +280,7 @@
   /* Depth's glass (Nick, 2026-12-15): buttons are the glass, and gloss lives on buttons only. A top-to-bottom sheen, an inner
      top highlight, a darker lower lip and a soft lift. The primary is the one blue sheen, white words at 4.9:1 at its top
      edge; the neutral glass is for anything else that IS a button (a select trigger, a segmented choice, a stepper).
-     Hover is a touch brighter and a press drops the lift. Quiet buttons take no fill. The older --flat-button-* tokens
-     further down stay for the parts a later sweep moves. */
+     Hover is a touch brighter and a press drops the lift. Quiet buttons take no fill. */
   --flat-switch-track: linear-gradient(180deg, #74777f, #8a8d95);
   --flat-switch-on: linear-gradient(180deg, #1448bd, #2f6fe8);
   --flat-switch-well: inset 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.12);
@@ -2037,11 +2036,8 @@
   --flat-decision-size: 1.3125rem;
   --flat-panel-radius: 26px;
   --flat-edge: light-dark(rgb(30 34 55 / 7%), rgb(255 255 255 / 8%));
-  --flat-button-light: linear-gradient(rgb(255 255 255 / 10%), rgb(12 19 44 / 5%));
-  --flat-button-lift: 0 1px 3px rgb(0 0 0 / 13%), 0 0 0 1px var(--flat-edge), inset 0 1px var(--flat-edge);
   --flat-panel-lift: 0 0 0 1px var(--flat-edge), 0 2px 4px -2px rgb(0 0 0 / 12%),
       0 12px 24px -14px rgb(24 30 55 / 16%), inset 0 1px rgb(255 255 255 / 9%);
-  --flat-button-press: inset 0 1px 3px rgb(0 0 0 / 14%);
   --well: var(--flat-ground);
   --surface-1: var(--flat-paper);
   /* Its data hues, a step deeper in light for the grey ground. */

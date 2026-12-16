@@ -59,8 +59,11 @@
       height: 44px;
       width: 100%;
       padding-inline: 17px 39px;
-      background: var(--flat-button-light), var(--flat-study-paper);
-      box-shadow: var(--flat-button-lift);
+      background-color: var(--flat-study-paper);
+      background-image: var(--flat-glass);
+      box-shadow: var(--flat-glass-lift);
+      @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); } }
+      &:active { box-shadow: var(--flat-glass-press); }
     }
     svg { position: absolute; top: 14px; inset-inline-end: 14px; pointer-events: none; }
   }
@@ -79,8 +82,9 @@
       inset-inline-start: 4px;
       width: 44px;
       border-radius: inherit;
-      background: var(--flat-study-selected);
-      box-shadow: var(--flat-button-lift);
+      background-color: var(--flat-study-paper);
+      background-image: var(--flat-glass);
+      box-shadow: var(--flat-glass-lift);
       transition: transform var(--dur-responsive) var(--ease-responsive);
     }
     &:has(button:last-child[aria-pressed=true])::before { transform: translateX(var(--step, 100%)); }
