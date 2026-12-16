@@ -612,7 +612,7 @@
     },
     "device-progress": {
       "version": "2027.01.06",
-      "hash": "f448a5c3c9175661"
+      "hash": "3b1e2ed6307480b2"
     },
     "device-prompt-deck": {
       "version": "2026.12.18.2",
@@ -1136,7 +1136,7 @@
     },
     "flat-matter": {
       "version": "2027.01.06",
-      "hash": "c06825d8c20bc0e0"
+      "hash": "0dc39606a2cd6257"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1196,7 +1196,7 @@
     },
     "flat-progress": {
       "version": "2027.01.06",
-      "hash": "f448a5c3c9175661"
+      "hash": "3b1e2ed6307480b2"
     },
     "flat-prompt-box": {
       "version": "2027.01.03",
@@ -1692,7 +1692,7 @@
     },
     "heat-progress": {
       "version": "2027.01.06",
-      "hash": "f448a5c3c9175661"
+      "hash": "3b1e2ed6307480b2"
     },
     "heat-pursuit-meter": {
       "version": "2026.12.18.2",
@@ -2152,7 +2152,7 @@
     },
     "matte-progress": {
       "version": "2027.01.06",
-      "hash": "f448a5c3c9175661"
+      "hash": "3b1e2ed6307480b2"
     },
     "matte-range-chart": {
       "version": "2026.12.28",
@@ -2296,7 +2296,7 @@
     },
     "matter": {
       "version": "2027.01.06",
-      "hash": "404b1e32f64163c1"
+      "hash": "ba0cda536adaea73"
     },
     "media": {
       "version": "2026.12.29",
@@ -2584,7 +2584,7 @@
     },
     "plain-progress": {
       "version": "2027.01.06",
-      "hash": "f448a5c3c9175661"
+      "hash": "3b1e2ed6307480b2"
     },
     "plain-range-chart": {
       "version": "2026.12.18.2",
@@ -3004,7 +3004,7 @@
     },
     "press-progress": {
       "version": "2027.01.06",
-      "hash": "f448a5c3c9175661"
+      "hash": "3b1e2ed6307480b2"
     },
     "press-range-chart": {
       "version": "2026.12.18.2",
@@ -3160,7 +3160,7 @@
     },
     "progress": {
       "version": "2027.01.06",
-      "hash": "f448a5c3c9175661"
+      "hash": "3b1e2ed6307480b2"
     },
     "projects": {
       "version": "2026.12.18.2",
@@ -3432,7 +3432,7 @@
     },
     "rack-progress": {
       "version": "2027.01.06",
-      "hash": "f448a5c3c9175661"
+      "hash": "3b1e2ed6307480b2"
     },
     "rack-range-chart": {
       "version": "2026.12.18.2",

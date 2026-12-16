@@ -262,7 +262,7 @@ export default function ProgressPage() {
             title: "A picture going up, and every state",
             code: "FlatStatesDemo",
             caption:
-              "Press Upload: the fill is blue, one band that grows as the bytes go, never a gradient or a step of grey. Waiting is an empty track and a word. Failed keeps the fill where it stopped and says Failed in the danger color, since danger is a word, never a fill.",
+              "Press Upload: the fill is blue, one band that grows as the bytes go, never a gradient or a step of grey. Waiting is an empty track and a word. Failed turns the fill neutral grey where it stopped and says Failed in the danger color, since danger is a word, never a fill.",
           },
           heat: {
             demo: <HeatStatesDemo />,

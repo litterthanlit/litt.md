@@ -82,6 +82,10 @@
       background-color: var(--flat-study-progress);
     }
 
+    [role="progressbar"][data-progress-status="failed"] [data-progress-fill] {
+      background-color: var(--flat-study-muted);
+    }
+
     [data-depth-part="activity-timeline"] {
       background: var(--flat-study-paper);
       border-color: transparent;
