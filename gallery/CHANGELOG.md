@@ -4,6 +4,12 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-07 · Depth paper components, wave 3B
+
+- **changed** `matter`, `flat-matter`: in `depth-data.css`, added `[role="progressbar"][data-progress-status="failed"] [data-progress-fill]` using `--flat-study-muted` so Depth's active and failed progress fills are defined in one place in CSS.
+- **changed** `progress`, `flat-progress`: in Depth, turned failed progress bars neutral grey (`--flat-study-muted`) where they stopped so red words alone carry failure without conflicting with blue, added `data-progress-status` on `[role="progressbar"]`, removed the duplicate `isDepth` fill branch from `components/progress.tsx` so Depth's fills are controlled solely by `depth-data.css`, and updated Depth's failed-state page caption.
+- **changed** `press-progress`, `device-progress`, `plain-progress`, `rack-progress`, `heat-progress`, `matte-progress`: no change to what these worlds render; they install the shared `progress.tsx` contract, which gained `data-progress-status` and removed the Depth-only fill branch.
+
 ## 2027-01-06 · Depth paper components, wave 3A
 
 - **changed** `matter`, `flat-matter`: updated Depth's paper component CSS in `depth-fields.css` and `depth-data.css` for `input`, `checkbox` (incl. radio), `tabs`, and `tag` — plain `--flat-study-paper` fields with 1px `--flat-control-edge`, hover edge darkening, non-colliding error + blue focus ring, blue checked/mixed checkboxes and radios with visible dark-mode disabled outlines, blue focus rings and subtle hover tint on underline tabs, and `--flat-study-paper` + 1px `--flat-edge` hairlines on plain tags.
