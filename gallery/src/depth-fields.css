@@ -257,30 +257,76 @@
     background: var(--flat-study-progress);
   }
 
-  [data-material="flat"] [data-depth-part="dialog"],
-  [data-material="flat"] [data-depth-part="menu"],
-  [data-material="flat"] [data-depth-part="command-menu"][role="dialog"] {
-    --glass-bg: var(--flat-study-paper);
-    --glass-border: var(--flat-edge);
-    --glass-shadow: var(--shadow-float);
+  /* Depth floating glass (B · Frost): overlays only (dialog, menu, context-menu, popover, tooltip).
+     Everything on the page stays paper. */
+  [data-material="flat"] :is([data-depth-part="dialog"], [data-depth-part="menu"], [data-depth-part="popover"]).matter-glass {
+    background: transparent;
+    box-shadow: none;
     color: var(--flat-study-ink);
   }
 
-  [data-material="flat"] [data-depth-part="dialog"],
-  [data-material="flat"] [data-depth-part="command-menu"][role="dialog"] {
-    --glass-shadow: var(--shadow-modal);
+  [data-material="flat"] :is([data-depth-part="dialog"], [data-depth-part="menu"], [data-depth-part="popover"]).matter-glass::before,
+  [data-material="flat"] :is([data-depth-part="tooltip"], [data-depth-part="menu"]:not(.matter-glass), [data-depth-part="popover"]:not(.matter-glass)) {
+    background-color: var(--flat-float-tint);
+    background-image: var(--flat-float-sheen);
+    -webkit-backdrop-filter: blur(var(--flat-float-blur)) saturate(var(--flat-float-saturate));
+    backdrop-filter: blur(var(--flat-float-blur)) saturate(var(--flat-float-saturate));
+    box-shadow: var(--flat-float-edge), var(--flat-float-ring), var(--flat-float-cast);
   }
 
-  [data-material="flat"] [data-depth-part="select"][data-depth-list],
-  [data-material="flat"] [data-depth-part="menu"]:not(.matter-glass) {
+  [data-material="flat"] :is([data-depth-part="tooltip"], [data-depth-part="menu"]:not(.matter-glass), [data-depth-part="popover"]:not(.matter-glass)) {
+    color: var(--flat-study-ink);
+  }
+
+  [data-material="flat"] [data-depth-part="popover"] {
+    border-radius: 16px;
+  }
+
+  [data-material="flat"] [data-depth-part="dialog"] {
+    --flat-float-alpha: var(--flat-float-alpha-strong);
+    --flat-float-tint: var(--flat-float-tint-strong);
+  }
+
+  [data-material="flat"] [data-depth-scrim="dialog"] {
+    background: var(--flat-float-scrim);
+  }
+
+  [data-material="flat"] [data-depth-part="tooltip"] kbd {
+    color: var(--flat-study-muted);
+    background: color-mix(in oklab, var(--flat-study-ink) 8%, transparent);
+    opacity: 1;
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    [data-material="flat"] :is([data-depth-part="dialog"], [data-depth-part="menu"], [data-depth-part="popover"], [data-depth-part="tooltip"]) {
+      --flat-float-alpha: .97;
+      --flat-float-tint: var(--flat-float-tint-solid);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    [data-material="flat"] :is([data-depth-part="dialog"], [data-depth-part="menu"], [data-depth-part="popover"], [data-depth-part="tooltip"]) {
+      --flat-float-alpha: .98;
+      --flat-float-tint: var(--flat-float-tint-opaque);
+    }
+
+    [data-material="flat"] :is([data-depth-part="dialog"], [data-depth-part="menu"], [data-depth-part="popover"]).matter-glass::before,
+    [data-material="flat"] :is([data-depth-part="tooltip"], [data-depth-part="menu"]:not(.matter-glass), [data-depth-part="popover"]:not(.matter-glass)) {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  [data-material="flat"] [data-depth-part="command-menu"][role="dialog"] {
+    --glass-bg: var(--flat-study-paper);
+    --glass-border: var(--flat-edge);
+    --glass-shadow: var(--shadow-modal);
+    color: var(--flat-study-ink);
+  }
+
+  [data-material="flat"] [data-depth-part="select"][data-depth-list] {
     background: var(--flat-study-paper);
     box-shadow: var(--shadow-float);
-  }
-
-  [data-material="flat"] [data-depth-part="tooltip"] {
-    background: var(--flat-study-ink);
-    color: var(--flat-study-paper);
-    box-shadow: var(--shadow-tooltip);
   }
 
   [data-material="flat"] [data-depth-part="command-menu"] > [data-command-search] {
@@ -309,16 +355,42 @@
     color: var(--flat-study-progress);
   }
 
+  /* Menu & context-menu rows: hover = soft fill, highlighted row = Depth blue with white text, destructive stays red. */
+  [data-material="flat"] [data-depth-part="menu"] [data-glide-row]:not(.text-danger):not([data-disabled]) {
+    color: var(--flat-study-ink);
+  }
+
+  [data-material="flat"] [data-depth-part="menu"] [data-glide-row].text-danger {
+    color: light-dark(var(--danger), var(--data-rose-text));
+  }
+
+  [data-material="flat"] [data-depth-part="menu"] [data-ring] {
+    background: color-mix(in oklab, var(--flat-study-ink) 7%, transparent);
+  }
+
+  [data-material="flat"] [data-depth-part="menu"]:not(:has([data-glide-row].text-danger[data-highlighted])) [data-ring="true"] {
+    background: var(--flat-blue);
+    box-shadow: none;
+  }
+
+  [data-material="flat"] [data-depth-part="menu"]:has([data-ring="true"]) [data-glide-row][data-highlighted]:not(.text-danger),
+  [data-material="flat"] [data-depth-part="menu"]:has([data-ring="true"]) [data-glide-row][data-highlighted]:not(.text-danger) :is(span, svg) {
+    color: var(--flat-action-fg);
+  }
+
+  [data-material="flat"] [data-depth-part="menu"]:has([data-glide-row].text-danger[data-highlighted]) [data-ring] {
+    background: color-mix(in oklab, var(--danger) 12%, transparent);
+    box-shadow: none;
+  }
+
   [data-material="flat"] [data-depth-part="select"] [data-ring],
-  [data-material="flat"] [data-depth-part="menu"] [data-ring],
   [data-material="flat"] [data-depth-part="command-menu"] [data-ring],
   [data-material="flat"] [data-popover-surface] [data-ring] {
     background: color-mix(in oklab, var(--flat-study-progress) 10%, transparent);
   }
 
-  /* Newly unified Depth overlays (Popover, HoverCard, Combobox, DatePicker, ContextMenu). */
-  [data-material="flat"] [data-popover-surface],
-  [data-material="flat"] [data-radix-menu-content] {
+  /* Non-Wave-1 popover surfaces (HoverCard, Combobox, DatePicker desktop panel) stay plain paper. */
+  [data-material="flat"] [data-popover-surface]:not([data-depth-part="popover"]) {
     --glass-bg: var(--flat-study-paper);
     --glass-border: var(--flat-edge);
     --glass-shadow: var(--shadow-float);
@@ -347,6 +419,12 @@
 
   [data-material="flat"] [data-body="flat"]:has(input):not([data-disabled]):focus-within {
     --focus: var(--flat-study-progress);
+  }
+}
+
+@media (forced-colors: active) {
+  [data-material="flat"] :is([data-depth-part="dialog"], [data-depth-part="menu"], [data-depth-part="popover"], [data-depth-part="tooltip"]) {
+    border: 1px solid CanvasText;
   }
 }
 

@@ -238,7 +238,7 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, described = true, contentRef, 
       style={visible ? { top: visible.top, height: visible.height, bottom: "auto" } : undefined}
     >
       <RadixDialog.Overlay forceMount asChild>
-        <motion.div className={scrimClass} style={{ opacity: scrim }} />
+        <motion.div data-depth-scrim="dialog" className={scrimClass} style={{ opacity: scrim }} />
       </RadixDialog.Overlay>
 
       <RadixDialog.Content
@@ -489,6 +489,7 @@ export function DialogContent({
           >
             <RadixDialog.Overlay forceMount asChild>
               <motion.div
+                data-depth-scrim="dialog"
                 className={scrimClass}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1, transition: calm ? matteMotion.scrim : fadeIn }}

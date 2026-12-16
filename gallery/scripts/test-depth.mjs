@@ -9,7 +9,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const galleryDir = path.resolve(here, "..");
 const repoDir = path.resolve(galleryDir, "..");
 
-const GLASS_TOKEN_RE = /var\(\s*(--flat-(?:glass[\w-]*|switch-[\w-]+|thumb[\w-]*))\b/g;
+const GLASS_TOKEN_RE = /var\(\s*(--flat-(?:glass[\w-]*|switch-[\w-]+|thumb[\w-]*|float-[\w-]+))\b/g;
+const FLOAT_PROP_RE = /^(--flat-float-[\w-]+)\s*:/;
 const LEGACY_BUTTON_RE = /--flat-button-[\w-]+/g;
 
 function stripCommentsPreserveLines(css) {
@@ -121,7 +122,17 @@ function subjectOf(selector) {
   return selector.slice(lastSplit).trim();
 }
 
+function isAllowedFloatSelector(selector) {
+  const s = selector.replace(/\s+/g, " ").trim();
+  const subject = subjectOf(s);
+  return (
+    /\[data-depth-part="(?:menu|context-menu|popover|tooltip|toast|dialog)"\]/.test(subject) ||
+    /\[data-depth-scrim="dialog"\]/.test(subject)
+  );
+}
+
 function isAllowedControlSelector(selector, token) {
+  if (token.startsWith("--flat-float-")) return isAllowedFloatSelector(selector);
   const s = selector.replace(/\s+/g, " ").trim();
   const subject = subjectOf(s);
   const isSwitch = /\[data-depth-part="switch"\]|\[role="switch"\]/.test(s);
@@ -169,13 +180,20 @@ export function checkDepthCss(css, fileLabel) {
     if (!trimmed || !trimmed.includes(":")) return;
     const selectors = activeSelectors();
     if (!selectors.length) return;
-    for (const m of trimmed.matchAll(GLASS_TOKEN_RE)) {
-      const token = m[1];
-      const line = clean.slice(0, pos).split("\n").length;
+    const tokens = new Set();
+    const propMatch = FLOAT_PROP_RE.exec(trimmed);
+    if (propMatch) tokens.add(propMatch[1]);
+    for (const m of trimmed.matchAll(GLASS_TOKEN_RE)) tokens.add(m[1]);
+    if (!tokens.size) return;
+    const line = clean.slice(0, pos).split("\n").length;
+    for (const token of tokens) {
+      const targetDesc = token.startsWith("--flat-float-")
+        ? "menu/context-menu/popover/tooltip/toast/dialog parts (and dialog scrim)"
+        : "button/switch/slider/segmented/tabs parts";
       for (const rawSel of selectors) {
         for (const expanded of expandIsSelectors(rawSel)) {
           if (!isAllowedControlSelector(expanded, token)) {
-            errors.push(`${fileLabel}:${line}: ${token} is only allowed on button/switch/slider/segmented/tabs parts (found in "${expanded}")`);
+            errors.push(`${fileLabel}:${line}: ${token} is only allowed on ${targetDesc} (found in "${expanded}")`);
           }
         }
       }
@@ -302,6 +320,28 @@ function runSelfTest() {
   );
   assert(legacyBad.length === 1 && legacyBad[0].includes("--flat-button-lift"), "Expected --flat-button-* anywhere to be caught");
 
+  const floatOnCardBad = checkDepthCss(
+    `[data-material="flat"] [data-depth-part="card"] {
+      --flat-float-alpha: .80;
+      background-color: var(--flat-float-tint);
+      backdrop-filter: blur(var(--flat-float-blur));
+      box-shadow: var(--flat-float-edge), var(--flat-float-ring), var(--flat-float-cast);
+    }`,
+    "self-test-float-card.css",
+  );
+  assert(floatOnCardBad.length >= 5, `Expected --flat-float-* tokens on a card to be caught, got: ${floatOnCardBad.join("\n")}`);
+  assert(floatOnCardBad.some((e) => e.includes("--flat-float-tint") && e.includes('[data-depth-part="card"]')), floatOnCardBad.join("\n"));
+
+  const floatOnPaperAndNestedBad = checkDepthCss(
+    `[data-material="flat"] {
+      .matter-paper { background-color: var(--flat-float-tint); }
+      [data-depth-part="dialog"] [data-depth-part="card"] { box-shadow: var(--flat-float-cast); }
+      [data-depth-part="button"] { background-color: var(--flat-float-tint); }
+    }`,
+    "self-test-float-non-overlay.css",
+  );
+  assert(floatOnPaperAndNestedBad.length === 3, `Expected --flat-float-* on paper/nested card/button to fail, got: ${floatOnPaperAndNestedBad.join("\n")}`);
+
   const validControls = checkDepthCss(
     `[data-material="flat"] {
       [data-depth-part="button"] { background-image: var(--flat-glass); box-shadow: var(--flat-glass-lift); &:active { box-shadow: var(--flat-glass-press); } }
@@ -309,12 +349,20 @@ function runSelfTest() {
       [data-depth-part="knob"] [role="slider"][data-knob-track] > span:last-child > span { background: var(--flat-thumb); box-shadow: var(--flat-thumb-lift); }
       [data-depth-part="segmented"] label[data-chosen] > span:first-child { background-image: var(--flat-glass); }
       [data-depth-part="tabs"][data-variant="segmented"] [data-depth-indicator] { background-image: var(--flat-glass); }
+      :is([data-depth-part="menu"], [data-depth-part="context-menu"], [data-depth-part="popover"], [data-depth-part="tooltip"], [data-depth-part="toast"], [data-depth-part="dialog"]).matter-glass::before {
+        background-color: var(--flat-float-tint);
+        background-image: var(--flat-float-sheen);
+        backdrop-filter: blur(var(--flat-float-blur)) saturate(var(--flat-float-saturate));
+        box-shadow: var(--flat-float-edge), var(--flat-float-ring), var(--flat-float-cast);
+      }
+      [data-depth-part="dialog"] { --flat-float-alpha: var(--flat-float-alpha-strong); }
+      [data-depth-scrim="dialog"] { background: var(--flat-float-scrim); }
     }`,
     "self-test-valid.css",
   );
-  assert.deepEqual(validControls, [], "Expected valid button/switch/slider/segmented/tabs rules to pass");
+  assert.deepEqual(validControls, [], "Expected valid button/switch/slider/segmented/tabs and floating-overlay rules to pass");
 
-  console.log("Depth self-test: glass guard catches glass/switch/thumb on cards and legacy --flat-button-*, and passes valid interactive controls.");
+  console.log("Depth self-test: glass guard catches pressable glass and floating glass (--flat-float-*) on cards/non-overlays and legacy --flat-button-*, and passes valid interactive controls and overlays.");
 }
 
 if (process.argv.includes("--self-test")) {

@@ -382,6 +382,7 @@ function Surface({
       <motion.div
         ref={el}
         data-popover-surface=""
+        data-depth-part="popover"
         className={surface}
         initial={{ opacity: 0, scale: om.grow }}
         animate={{ opacity: placed ? 1 : 0, scale: placed ? 1 : om.grow, transition: enter }}
