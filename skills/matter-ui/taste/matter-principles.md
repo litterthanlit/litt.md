@@ -30,7 +30,11 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 - **Type & accent:** Helvetica Neue via `--font-sans`, Blue 4 accent (`--accent`), sizes capped at 18px h1.
 - **Motion:** Weighted responsive settle (`bounce: 0`), subtle 0.5px press sink. Travel over 8px needs a reason a user would state.
 
-### Flat (editorial, marketing, small sites)
+### Flat, shown as Depth (consumer apps, agents, small sites)
+- **Identity (Nick, 2026-12-15):** glassy buttons, approachable colours, fun agents. Fun, glassy, approachable.
+- **Glassy buttons:** buttons are the glass. A top-to-bottom sheen, an inner top highlight, a darker lower lip and a soft lift (the primary is a blue sheen with white words at 4.5:1 or better). Panels stay plain with a lit top edge; gloss lives on buttons, not on panels, discs, tracks or check marks.
+- **Approachable colour:** a friendly palette for agents and status (blue, violet, orange, green), bright and warm, never neon. One blue button per view. The ground stays a plain neutral with no gradient wash.
+- **Fun agents:** each agent has its own playful mark in its own colour, about 36px. A working agent's mark may move gently while it works and stops when it finishes. App tiles and folders may sit on a card as content, one per card.
 - **Material & depth:** Neutral `--flat-ground` canvas/well with flat white/black `--flat-paper` cards (a standalone card takes one soft shadow, `--flat-panel-lift`; in-flow and nested surfaces take no shadow and no border; `.matter-paper`), pill controls, grey `--surface-3` selected bubbles inside paper, outline-only unchecked controls, and `--shadow-float` reserved strictly for overlays. No standalone status dots, hardware metaphors, or divider rules (R5 lets a dot sit beside its word). Strictly borderless: a result groups in one borderless `--surface-3` well, and the answer row takes a `--surface-3` tint (R13).
 - **Type & accent:** Geist (`15px` reading body, `34px` weight-600 h1), blue primary by default, ink where Nick asks for monochrome, one large 600-weight figure per object (`28px` grouped, `44px` standalone `text-figure-lg`).
 - **Motion:** Expressive spring (bounce `0.28`) only for arrivals of something the user made and a rolling figure, from the interaction origin; `0` bounce on exits, hover and small moves; `0.96` press scale. Calm by default.

@@ -50,7 +50,7 @@ Technical precision, lit from above. Token values live only in `assets/tokens.cs
 - Travel over 8px needs a reason a user would state. Reduced motion shows each state at once.
 
 **Don't**
-- No glossy discs, gradient handles or inner-shadowed thumbs. A handle is a flat ink or paper shape.
+- Gradients are allowed when they read as light on a material: a glassy button, a sheen, a lit edge, a picture. Each world decides where (Depth's buttons are glass). No gradient washes behind content: no aurora, blobs or colour fields.
 - No illustrative clip-art, stock landscapes or decorative glyph sets. Use layout and type.
 - No dense rows of identical capsules or waveform bars to mean audio or progress.
 - No candy-saturated colour over large areas.
@@ -92,4 +92,4 @@ Ink primary, blue only for focus and links. In a shadcn project Matte reads `--b
 
 ## Never, unless Nick asks
 
-- Decorative or purple gradients, gradient text, emoji markers, accent rails on cards, repeated uppercase mono eyebrows, arrow suffixes on every link, off-scale sizes, radii or weights, idle motion, opacity-faded text at rest, or borrowing another world's materials. Any world may use a dial or a throw, drawn in its own materials.
+- Gradient washes behind content (aurora, blobs, colour fields), gradient text, emoji markers, accent rails on cards, repeated uppercase mono eyebrows, arrow suffixes on every link, off-scale sizes, radii or weights, idle motion, opacity-faded text at rest, or borrowing another world's materials. Any world may use a dial or a throw, drawn in its own materials.

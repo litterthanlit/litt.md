@@ -16,16 +16,20 @@
 }
 
 [data-material="flat"] [data-depth-part="segmented"] {
-  --segment-inset: 3px;
-  --radius-control: max(0px, calc(var(--radius-surface) - var(--segment-inset)));
+  --segment-inset: 4px;
+  --radius-control: 999px;
   --block: var(--flat-study-selected);
   > div {
     padding: var(--segment-inset);
-    border-radius: var(--radius-surface);
+    border-radius: 999px;
     background-color: var(--flat-study-filters);
-    box-shadow: inset 0 1px 2px var(--flat-edge);
-    label[data-chosen] > span:first-child {
-      box-shadow: var(--flat-button-lift);
+    /* The chosen item is a button, so it takes the neutral glass; the well around it stays flat. */
+    @media (forced-colors: none) {
+      label[data-chosen] > span:first-child {
+        background-color: var(--flat-study-paper);
+        background-image: var(--flat-glass);
+        box-shadow: var(--flat-glass-lift);
+      }
     }
   }
   label { font-weight: 500; }

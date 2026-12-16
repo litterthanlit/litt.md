@@ -4,6 +4,19 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-02 · Depth primitives
+
+- **changed** `button`, `flat-button`: Depth's buttons are the glass. Pills with a top-to-bottom sheen, an inner top highlight, a darker lower lip and a soft lift: a clear band of light across the top half and a soft reflected glow along the bottom edge: the primary is blue glass (`#2a6ae6` to `#1448bd`) with white words at 4.5:1 or better under every letter, secondary and danger take the neutral glass, quiet buttons take no fill. Hover is a touch brighter, a press scales to 0.96 and drops the lift, and the focus ring is blue.
+- **changed** `slider`, `flat-slider`: Depth's fill is flat Depth blue in a flat track, under a glass bead thumb. The ink fill is gone.
+- **changed** `progress`, `flat-progress`, `press-progress`, `device-progress`, `plain-progress`, `rack-progress`, `heat-progress`, `matte-progress`: in Depth the fill is flat Depth blue in a visible track, and a count past 8 segments is one solid track. No other world's output changed.
+- **changed** `matte-slider`: no change to what it renders; it installs the shared slider contract, which was edited for Depth.
+- **changed** `matter`, `flat-matter`, `press-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: new Flat tokens `--flat-glass-primary`, `--flat-glass-primary-hover`, `--flat-glass-primary-lift`, `--flat-glass-primary-press`, `--flat-glass`, `--flat-glass-hover`, `--flat-glass-lift`, `--flat-glass-press`, `--flat-blue`, `--flat-control-edge`, `--flat-track` and `--flat-card-lift`, with dark values. In Depth the select trigger, the chosen segment and a segmented tab are neutral glass; a switch and a slider are flat blue with a white thumb; a checked box is the ink; a field is a flat well with a 1px edge and a 2px blue focus ring at radius 16; tabs underline 2px blue; a standalone card takes one soft shadow (`--flat-card-lift`). The old `--flat-button-*` tokens stay for a later sweep.
+- **changed** `switch`, `flat-switch`: Depth's switch is glass. The track is recessed into the paper and fills with a blue sheen, under a glass bead thumb. New tokens `--flat-switch-track`, `--flat-switch-on` and `--flat-switch-well`; `--flat-thumb` is now the bead.
+
+## 2027-01-01 · Gradients as light
+
+- **changed** `matter`, `flat-matter`, `press-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`: the Matter UI skill allows gradients again when they read as light on a material (a glassy button, a sheen, a lit edge); gradient washes behind content stay out. Depth is defined as glassy buttons, approachable colours and fun agents. No token or component changed.
+
 ## 2026-12-31 · The surface is the state
 
 - **changed** `audio-player`, `flat-audio-player`: the card is the bar. One 64px line with a flat Play/Pause glyph, the title and quiet subtitle inline, and the time left (−0:28) on the right. While it plays a faint blue fill sweeps across the paper with a 2px blue line along its bottom edge, and dragging or clicking anywhere on the card scrubs it. The capsule waveform and the `peaks` prop are gone.

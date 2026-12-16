@@ -1,6 +1,7 @@
 /**
- * Flat uses blue for the primary decision unless a host accent is set.
- * Primary and secondary take a subtle top light. Ghost and danger stay matte.
+ * Depth's buttons are the glass: pills with a top-to-bottom sheen, an inner top highlight, a darker lower lip and a soft lift
+ * (depth-actions.css, the glass tokens). The primary is the one blue sheen; secondary and danger take the neutral glass.
+ * Quiet (ghost) buttons take no fill.
  * Disabled and busy buttons stay still. Reduced motion keeps the pressed shading.
  */
 import type { ButtonBodyProps, ButtonVariant } from "@/components/button";
@@ -32,19 +33,15 @@ const disabledLook = "disabled:bg-surface-3 disabled:text-fg-disabled disabled:s
 
 export function ButtonFlatBody({ variant, iconOnly, sizeClass, shapeClass, blockClass, className, fun, children, spinner, loading, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
-  const finish = variant === "primary" || variant === "secondary"
-    ? "enabled:bg-(image:--flat-button-light) enabled:shadow-(--flat-button-lift) enabled:not-data-loading:active:shadow-(--flat-button-press)"
-    : "";
-  const flatShape = iconOnly
-    ? shapeClass.replace("rounded-pill", "rounded-[calc(var(--radius-surface)-8px)]")
-    : "rounded-[calc(var(--radius-surface)-8px)]";
+  /* The glass is drawn in depth-actions.css from the glass tokens, so a press is only the 0.96 scale and a lighter lift. */
+  const flatShape = iconOnly ? shapeClass : "rounded-pill";
   return (
     <button
       {...root}
       data-body="flat"
       data-depth-part="button"
       data-variant={variant}
-      className={[base, sizeClass, variants[variant], finish, disabledLook, flatShape, blockClass, className].join(" ")}
+      className={[base, sizeClass, variants[variant], disabledLook, flatShape, blockClass, className].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >
       {children}

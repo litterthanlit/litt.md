@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2026.12.31",
+  "latest": "2027.01.02",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -115,8 +115,8 @@
       "hash": "c5a193ac555f14e4"
     },
     "button": {
-      "version": "2026.12.29",
-      "hash": "ea55d9b844200b80"
+      "version": "2027.01.02",
+      "hash": "e2cb9f8a3363e8e8"
     },
     "calendar": {
       "version": "2026.12.25",
@@ -551,8 +551,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "device-matter": {
-      "version": "2026.12.31",
-      "hash": "e72e8d7e760e3316"
+      "version": "2027.01.02",
+      "hash": "54b515267f36eef2"
     },
     "device-media": {
       "version": "2026.12.29",
@@ -611,8 +611,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "device-progress": {
-      "version": "2026.12.29",
-      "hash": "c7bc026014c7d052"
+      "version": "2027.01.02",
+      "hash": "66f637753151a29b"
     },
     "device-prompt-deck": {
       "version": "2026.12.18.2",
@@ -891,8 +891,8 @@
       "hash": "634fbdb93d22a976"
     },
     "flat-button": {
-      "version": "2026.12.25",
-      "hash": "e36443ba26da198c"
+      "version": "2027.01.02",
+      "hash": "10f5dda14e34e57e"
     },
     "flat-calendar": {
       "version": "2026.12.25",
@@ -1135,8 +1135,8 @@
       "hash": "04ec08bc78731f3b"
     },
     "flat-matter": {
-      "version": "2026.12.31",
-      "hash": "e17e1217beda6d64"
+      "version": "2027.01.02",
+      "hash": "2ac1498e90eb1cf8"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1195,8 +1195,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "flat-progress": {
-      "version": "2026.12.28",
-      "hash": "c7bc026014c7d052"
+      "version": "2027.01.02",
+      "hash": "66f637753151a29b"
     },
     "flat-prompt-box": {
       "version": "2026.12.29",
@@ -1267,8 +1267,8 @@
       "hash": "38dfdaf5fac2dc92"
     },
     "flat-slider": {
-      "version": "2026.12.28",
-      "hash": "e9e1e9f7638d9195"
+      "version": "2027.01.02",
+      "hash": "b118e881bee237f1"
     },
     "flat-sources": {
       "version": "2026.12.28",
@@ -1315,7 +1315,7 @@
       "hash": "e7622666bc07ef6d"
     },
     "flat-switch": {
-      "version": "2026.12.25",
+      "version": "2027.01.02",
       "hash": "0e4c519865505b62"
     },
     "flat-table": {
@@ -1639,8 +1639,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "heat-matter": {
-      "version": "2026.12.31",
-      "hash": "632f5dfe5f0cf323"
+      "version": "2027.01.02",
+      "hash": "6b9520f2fe0aa8f0"
     },
     "heat-media": {
       "version": "2026.12.29",
@@ -1691,8 +1691,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "heat-progress": {
-      "version": "2026.12.29",
-      "hash": "c7bc026014c7d052"
+      "version": "2027.01.02",
+      "hash": "66f637753151a29b"
     },
     "heat-pursuit-meter": {
       "version": "2026.12.18.2",
@@ -2099,8 +2099,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "matte-matter": {
-      "version": "2026.12.30",
-      "hash": "10ebaac31f8d11c4"
+      "version": "2027.01.02",
+      "hash": "3f85acf79f89a0ae"
     },
     "matte-media": {
       "version": "2026.12.28",
@@ -2151,8 +2151,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "matte-progress": {
-      "version": "2026.12.28",
-      "hash": "c7bc026014c7d052"
+      "version": "2027.01.02",
+      "hash": "66f637753151a29b"
     },
     "matte-range-chart": {
       "version": "2026.12.28",
@@ -2203,8 +2203,8 @@
       "hash": "38dfdaf5fac2dc92"
     },
     "matte-slider": {
-      "version": "2026.12.26",
-      "hash": "e9e1e9f7638d9195"
+      "version": "2027.01.02",
+      "hash": "b118e881bee237f1"
     },
     "matte-sources": {
       "version": "2026.12.28",
@@ -2295,8 +2295,8 @@
       "hash": "dd463d557a42e166"
     },
     "matter": {
-      "version": "2026.12.31",
-      "hash": "cad7a1dde8c11488"
+      "version": "2027.01.02",
+      "hash": "d7a4666cc96d439e"
     },
     "media": {
       "version": "2026.12.29",
@@ -2531,8 +2531,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "plain-matter": {
-      "version": "2026.12.31",
-      "hash": "1349576553474c3b"
+      "version": "2027.01.02",
+      "hash": "d7d43bd8965001fe"
     },
     "plain-media": {
       "version": "2026.12.29",
@@ -2583,8 +2583,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "plain-progress": {
-      "version": "2026.12.29",
-      "hash": "c7bc026014c7d052"
+      "version": "2027.01.02",
+      "hash": "66f637753151a29b"
     },
     "plain-range-chart": {
       "version": "2026.12.18.2",
@@ -2947,8 +2947,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "press-matter": {
-      "version": "2026.12.31",
-      "hash": "c7f997da4ce418c6"
+      "version": "2027.01.02",
+      "hash": "131675994e2566be"
     },
     "press-media": {
       "version": "2026.12.29",
@@ -3003,8 +3003,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "press-progress": {
-      "version": "2026.12.29",
-      "hash": "c7bc026014c7d052"
+      "version": "2027.01.02",
+      "hash": "66f637753151a29b"
     },
     "press-range-chart": {
       "version": "2026.12.18.2",
@@ -3159,8 +3159,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "progress": {
-      "version": "2026.12.29",
-      "hash": "c7bc026014c7d052"
+      "version": "2027.01.02",
+      "hash": "66f637753151a29b"
     },
     "projects": {
       "version": "2026.12.18.2",
@@ -3379,8 +3379,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "rack-matter": {
-      "version": "2026.12.31",
-      "hash": "510b8691e0943e5b"
+      "version": "2027.01.02",
+      "hash": "815fdd46b2cfef5a"
     },
     "rack-media": {
       "version": "2026.12.29",
@@ -3431,8 +3431,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "rack-progress": {
-      "version": "2026.12.29",
-      "hash": "c7bc026014c7d052"
+      "version": "2027.01.02",
+      "hash": "66f637753151a29b"
     },
     "rack-range-chart": {
       "version": "2026.12.18.2",
@@ -3655,8 +3655,8 @@
       "hash": "80463226c7721336"
     },
     "slider": {
-      "version": "2026.12.18.2",
-      "hash": "7d91debd16a1bc6b"
+      "version": "2027.01.02",
+      "hash": "07976916acff0c10"
     },
     "sources": {
       "version": "2026.12.29",
@@ -3703,7 +3703,7 @@
       "hash": "e7622666bc07ef6d"
     },
     "switch": {
-      "version": "2026.12.29",
+      "version": "2027.01.02",
       "hash": "5d99654eda09fa92"
     },
     "table": {

@@ -198,7 +198,7 @@
 
     [role="progressbar"]:not([data-depth-part] *):not(:has(> span + span, > i + i)) {
       border-radius: 999px;
-      background-color: var(--flat-study-well);
+      background-color: var(--flat-track);
     }
 
     nav[data-body="flat"] {
