@@ -28,7 +28,7 @@ export type Crumb = {
 export function Breadcrumb({ crumbs }: { crumbs: Crumb[] }): ReactElement | null {
   if (!crumbs.length) return null;
   return (
-    <nav aria-label="Breadcrumb" className="mb-3">
+    <nav aria-label="Page path" className="mb-3">
       <ol className="flex flex-wrap items-center gap-1.5 text-caption text-fg-subtle">
         {crumbs.map((c, idx) => {
           const last = idx === crumbs.length - 1;
@@ -49,7 +49,7 @@ export function Breadcrumb({ crumbs }: { crumbs: Crumb[] }): ReactElement | null
               ) : (
                 <a
                   href={routeHref(c.route)}
-                  className="truncate rounded-control text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus in-[[data-material=plain]]:hover:underline in-[[data-material=plain]]:hover:underline-offset-4"
+                  className="inline-flex min-h-6 min-w-6 items-center truncate rounded-control text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus in-[[data-material=plain]]:hover:underline in-[[data-material=plain]]:hover:underline-offset-4"
                 >
                   {c.label}
                 </a>
@@ -290,7 +290,7 @@ export function PageToc({
 
   return (
     <div className="min-w-0">
-      <div className="library-sidebar-scroll sticky top-18 grid max-h-[calc(100svh-5.5rem)] content-start gap-8 overflow-y-auto overscroll-contain pb-12">
+      <div className="library-sidebar-scroll sticky top-14 grid max-h-[calc(100dvh-3.5rem)] content-start gap-8 overflow-y-auto overscroll-contain pt-6 pb-12">
         <nav aria-label="On this page" className="grid gap-2">
           <p className="pl-3 text-caption font-title text-fg">On this page</p>
           {headings.length > 0 && (

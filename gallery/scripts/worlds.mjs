@@ -292,9 +292,10 @@ const CURRENT_CLAIM = 'the current sidebar item carries aria-current="page"';
 const PREV_NEXT_CLAIM = "prev and next page cards follow sidebar order";
 const TOC_CLAIM = "the On this page TOC exists at 1440 and not at 390";
 const ANCHOR_CLAIM = "an old /<world>#only-here anchor lands on /<world>/about";
+const SIDEBAR_HEADER_CLAIM = "no sidebar link's box is covered by the sticky header at 1440 after load";
 
 async function checkNavReworkClaims(mutateMap = {}, only = null) {
-  /* 1. Sidebar filter narrows the list and restores it on Esc */
+  /* 1. Sidebar filter narrows the list by item name only and restores it on Esc */
   if (!only || only === "filter") {
     const { ctx, pg } = await open("flat/button", { width: 1440, height: 900 });
     const nav = pg.locator('nav[aria-label="Components"]').first();
@@ -309,13 +310,14 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
     const filteredCount = await nav.locator("a[href]").count();
     const hasSelect = (await nav.locator('a[href="/depth/select"]').count()) === 1;
     const hidesButton = (await nav.locator('a[href="/depth/button"]').count()) === 0;
+    const hidesCalendar = (await nav.locator('a[href="/depth/calendar"]').count()) === 0;
     await input.press("Escape");
     await pg.waitForTimeout(100);
     const afterCount = await nav.locator("a[href]").count();
-    const ok = focused && filteredCount > 0 && filteredCount < beforeCount && hasSelect && hidesButton && afterCount === beforeCount;
+    const ok = focused && filteredCount > 0 && filteredCount < beforeCount && hasSelect && hidesButton && hidesCalendar && afterCount === beforeCount;
     claim(
       FILTER_CLAIM,
-      ok ? null : `focused=${focused}, before=${beforeCount}, filtered=${filteredCount}, hasSelect=${hasSelect}, hidesButton=${hidesButton}, after=${afterCount}`,
+      ok ? null : `focused=${focused}, before=${beforeCount}, filtered=${filteredCount}, hasSelect=${hasSelect}, hidesButton=${hidesButton}, hidesCalendar=${hidesCalendar}, after=${afterCount}`,
     );
     await ctx.close();
   }
@@ -414,6 +416,55 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
       await ctx.close();
     }
   }
+
+  /* 6. No sidebar link's box is covered by the sticky header (or filter) at 1440 after load */
+  if (!only || only === "sidebarHeader") {
+    for (const route of ["flat/details", "flat/button"]) {
+      const { ctx, pg } = await open(route, { width: 1440, height: 900 });
+      await pg.locator('nav[aria-label="Components"] a[aria-current="page"]').first().waitFor();
+      await pg.waitForTimeout(150);
+      if (mutateMap.sidebarHeader) await pg.evaluate(mutateMap.sidebarHeader);
+      const r = await pg.evaluate(() => {
+        const header = document.querySelector("header");
+        const nav = document.querySelector('nav[aria-label="Components"]');
+        const scroller = nav?.querySelector(".library-sidebar-scroll");
+        const filter = nav?.querySelector("input[data-sidebar-filter]")?.closest("div");
+        if (!header || !nav || !scroller) return { ok: false, reason: "missing header, nav, or scroller" };
+        const hdr = header.getBoundingClientRect();
+        const sc = scroller.getBoundingClientRect();
+        const filt = filter?.getBoundingClientRect() ?? null;
+        const scStyle = getComputedStyle(scroller);
+        const clipped = scStyle.overflowY === "auto" || scStyle.overflowY === "scroll" || scStyle.overflowY === "hidden";
+        if (window.scrollY !== 0) return { ok: false, reason: `window scrolled on load (scrollY=${window.scrollY})` };
+        if (sc.top < hdr.bottom - 0.5) return { ok: false, reason: `scroller top (${Math.round(sc.top)}) sits above header bottom (${Math.round(hdr.bottom)})` };
+        if (filt && sc.top < filt.bottom - 0.5) return { ok: false, reason: `scroller top (${Math.round(sc.top)}) overlaps filter bottom (${Math.round(filt.bottom)})` };
+        const covered = [];
+        for (const a of nav.querySelectorAll("a[href]")) {
+          const box = a.getBoundingClientRect();
+          if (box.width <= 0 || box.height <= 0) continue;
+          const clipTop = clipped ? Math.max(0, sc.top) : 0;
+          const clipBot = clipped ? Math.min(window.innerHeight, sc.bottom) : window.innerHeight;
+          const visTop = Math.max(box.top, clipTop);
+          const visBot = Math.min(box.bottom, clipBot);
+          if (visBot - visTop < 2) continue;
+          const cx = box.left + box.width / 2;
+          const cy = (visTop + visBot) / 2;
+          const hit = document.elementFromPoint(cx, cy);
+          if (hit && header.contains(hit)) {
+            covered.push(`${a.getAttribute("href")} (box ${Math.round(box.top)}..${Math.round(box.bottom)} behind header ${Math.round(hdr.top)}..${Math.round(hdr.bottom)})`);
+          } else if (filt && hit && filter.contains(hit)) {
+            covered.push(`${a.getAttribute("href")} (behind filter)`);
+          }
+        }
+        const active = nav.querySelector('a[aria-current="page"]')?.getBoundingClientRect();
+        const activeVisible = active ? active.top >= sc.top - 1 && active.bottom <= sc.bottom + 1 : false;
+        if (!activeVisible) return { ok: false, reason: `active link outside scroller (${active ? `${Math.round(active.top)}..${Math.round(active.bottom)}` : "none"} vs ${Math.round(sc.top)}..${Math.round(sc.bottom)})` };
+        return covered.length ? { ok: false, reason: covered.slice(0, 3).join("; ") } : { ok: true };
+      });
+      claim(SIDEBAR_HEADER_CLAIM, r.ok ? null : `${route}: ${r.reason}`);
+      await ctx.close();
+    }
+  }
 }
 
 if (selfTest) {
@@ -457,6 +508,7 @@ if (selfTest) {
     [TOC_CLAIM, "toc", { tocPhone: () => { const n = document.createElement("nav"); n.setAttribute("aria-label", "On this page"); document.body.append(n); } }],
     [TOC_CLAIM, "toc", { tocDesktop: () => document.querySelectorAll('nav[aria-label="On this page"]').forEach((el) => el.remove()) }],
     [ANCHOR_CLAIM, "anchor", { anchor: () => document.querySelector("section#only-here")?.remove() }],
+    [SIDEBAR_HEADER_CLAIM, "sidebarHeader", { sidebarHeader: () => { const sc = document.querySelector('nav[aria-label="Components"] .library-sidebar-scroll'); if (sc) sc.style.marginTop = "-80px"; } }],
   ];
   for (const [name, only, mutateMap] of navBreaks) {
     claims.clear();

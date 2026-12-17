@@ -174,7 +174,7 @@ function SwitcherBody({
               >
                 <span className="grid min-w-0 flex-1 gap-0.5">
                   <span className="truncate text-small font-title text-fg">{w.name}</span>
-                  <span className="truncate text-caption font-normal text-fg-muted">{w.tagline}</span>
+                  <span className="line-clamp-2 text-caption font-normal leading-snug text-fg-muted">{w.tagline}</span>
                 </span>
                 {isCurrent && (
                   <CheckIcon

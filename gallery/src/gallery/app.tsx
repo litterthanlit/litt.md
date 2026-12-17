@@ -147,11 +147,11 @@ function Shell({ page }: { page: PageEntry | undefined }) {
 
       <SiteHeader activeRoute={page?.id} pageTitle={page?.title} sidebarCurrentId={page?.id} />
 
-      <div className="mx-auto w-full max-w-wide px-gutter py-6">
+      <div className={"mx-auto w-full max-w-wide px-gutter " + (showSidebar ? "pb-6" : "py-6")}>
         <div className={showSidebar ? "relative gallery-shell-grid" : "relative grid min-w-0 gap-y-6"}>
           {showSidebar && <LibrarySidebar currentId={page?.id} material={look.material} />}
 
-          <main id="main" ref={mainRef} tabIndex={-1} className="min-w-0 outline-none">
+          <main id="main" ref={mainRef} tabIndex={-1} className={"min-w-0 outline-none" + (showSidebar ? " pt-6" : "")}>
             {/* Holds the page's room while its chunk loads, so the footer does not jump. */}
             <PageErrorBoundary resetKey={page?.id ?? ""}>
               <Suspense fallback={<div aria-hidden="true" className="min-h-svh" />}>

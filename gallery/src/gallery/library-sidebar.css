@@ -36,4 +36,8 @@
     grid-template-columns: 240px minmax(0, 1fr) 196px;
     column-gap: 2.5rem;
   }
+
+  .gallery-shell-grid--no-toc {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
 }

@@ -267,10 +267,10 @@ export function WorldSite({ material }: { material: Material }) {
           showMute={sounds}
         />
 
-        <div className="mx-auto w-full max-w-wide px-gutter py-6">
-          <div className="gallery-shell-grid">
+        <div className="mx-auto w-full max-w-wide px-gutter pb-6">
+          <div className={here === "components" ? "gallery-shell-grid gallery-shell-grid--no-toc" : "gallery-shell-grid"}>
             <LibrarySidebar currentId={sidebarId} material={material} />
-            <div className="min-w-0">
+            <div className="min-w-0 pt-6">
               <main ref={main} id="main" tabIndex={-1} className="min-w-0 outline-none">
                 <WorldContext.Provider value={material}>
                   <SoundProvider muted={muted}>
@@ -281,11 +281,13 @@ export function WorldSite({ material }: { material: Material }) {
               </main>
               <PrevNextNav material={material} currentId={sidebarId} />
             </div>
-            <PageToc
-              mainRef={main}
-              routeKey={route}
-              footer={here === "about" ? <WorldAboutRailExtra material={material} /> : undefined}
-            />
+            {here !== "components" && (
+              <PageToc
+                mainRef={main}
+                routeKey={route}
+                footer={here === "about" ? <WorldAboutRailExtra material={material} /> : undefined}
+              />
+            )}
           </div>
         </div>
       </div>

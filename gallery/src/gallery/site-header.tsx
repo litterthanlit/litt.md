@@ -159,12 +159,12 @@ export function SiteHeader({
   return (
     <header
       className={
-        "sticky top-0 z-30 w-full border-b border-line bg-canvas " +
+        "relative z-30 h-14 w-full border-b border-line bg-canvas min-[760px]:sticky min-[760px]:top-0 " +
         "in-[[data-material=flat]]:border-b-0 in-[[data-material=flat]]:bg-(--flat-study-ground) " +
         "in-[[data-material=matte]]:border-b-0"
       }
     >
-      <div className="mx-auto flex h-14 w-full max-w-wide flex-nowrap items-center justify-between gap-2 px-gutter">
+      <div className="mx-auto flex h-full w-full max-w-wide flex-nowrap items-center justify-between gap-2 px-gutter">
         {/* Left: Logo / World picker */}
         <div className="flex min-w-0 shrink-0 items-center gap-1">
           <a href={routeHref("systems")} aria-label="Matter UI home" className={WORDMARK_LINK}>
