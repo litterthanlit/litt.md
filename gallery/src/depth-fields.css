@@ -209,15 +209,16 @@
     color: var(--flat-study-progress);
   }
 
-  /* Unchecked is a paper outline (3:1). Checked and mixed fill in Depth blue, the one "on" accent. */
+  /* Unchecked is a paper outline (3:1). Checked and mixed use primary blue glass so every Depth control fill is glass. */
   [data-material="flat"] [data-depth-part="checkbox"]:enabled {
     background-color: var(--flat-study-paper);
     box-shadow: inset 0 0 0 1.5px var(--flat-control-edge);
   }
 
   [data-material="flat"] [data-depth-part="checkbox"]:enabled:is(:checked, [type="checkbox"]:indeterminate) {
-    background-color: var(--flat-blue);
-    box-shadow: none;
+    background-color: var(--flat-glass-primary-base);
+    background-image: var(--flat-glass-primary);
+    box-shadow: var(--flat-glass-primary-lift);
   }
 
   [data-material="flat"] [data-depth-part="checkbox"]:enabled:is(:checked, [type="checkbox"]:indeterminate) ~ span {
@@ -225,7 +226,7 @@
   }
 
   [data-material="flat"] [data-depth-part="checkbox"][type="radio"]:enabled:checked {
-    background-image: radial-gradient(circle, var(--flat-action-fg) 4px, transparent 4.5px);
+    background-image: radial-gradient(circle, var(--flat-action-fg) 4px, transparent 4.5px), var(--flat-glass-primary);
   }
 
   @media (hover: hover) {
@@ -235,7 +236,11 @@
     }
 
     [data-material="flat"] div:has(> [data-depth-part="checkbox"]:enabled):hover > [data-depth-part="checkbox"]:enabled:is(:checked, [type="checkbox"]:indeterminate) {
-      background-color: color-mix(in oklab, var(--flat-blue) 86%, var(--flat-study-ink));
+      background-image: var(--flat-glass-primary-hover);
+    }
+
+    [data-material="flat"] div:has(> [data-depth-part="checkbox"][type="radio"]:enabled):hover > [data-depth-part="checkbox"][type="radio"]:enabled:checked {
+      background-image: radial-gradient(circle, var(--flat-action-fg) 4px, transparent 4.5px), var(--flat-glass-primary-hover);
     }
   }
 
@@ -245,7 +250,7 @@
   }
 
   [data-material="flat"] div:has(> [data-depth-part="checkbox"]:enabled):active > [data-depth-part="checkbox"]:enabled:is(:checked, [type="checkbox"]:indeterminate) {
-    background-color: color-mix(in oklab, var(--flat-blue) 76%, var(--flat-study-ink));
+    box-shadow: var(--flat-glass-primary-press);
   }
 
   [data-material="flat"] [data-depth-part="checkbox"]:enabled[aria-invalid="true"] {
@@ -546,7 +551,7 @@
   }
 
   /* Slider, NumberField, TokenInput and Combobox inputs keep clean matte surfaces and Depth focus rings. */
-  [data-material="flat"] [data-body="flat"]:has(> [role="slider"]),
+  [data-material="flat"] [data-body="flat"]:has([role="slider"]),
   [data-material="flat"] [data-body="flat"][data-no-drag] {
     --focus: var(--flat-study-progress);
   }

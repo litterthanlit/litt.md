@@ -316,6 +316,20 @@
   --flat-float-ring: 0 0 0 .5px rgb(0 0 0 / .12);
   --flat-float-cast: 0 2px 6px -2px rgb(0 0 0 / .12), 0 18px 44px -14px rgb(20 30 60 / .30);
   --flat-float-scrim: rgb(18 18 20 / .18);
+  /* Depth's glass tube (Slider / RangeSlider): clear tube, internal blue fill, stationary top shine, and 24px glass bead. */
+  --flat-tube: linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.03));
+  --flat-tube-well: inset 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 -1px 1px rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --flat-tube-fill: radial-gradient(80% 60% at 50% 110%, rgba(150, 205, 255, 0.85), rgba(150, 205, 255, 0) 70%), linear-gradient(180deg, #3b7bf0, #1a55d4 55%, #1146b8);
+  --flat-tube-fill-lift: inset 0 -2px 4px rgba(170, 215, 255, 0.6), inset 0 0 0 1px rgba(8, 40, 120, 0.35);
+  --flat-tube-shine: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.1));
+  --flat-bead: radial-gradient(60% 45% at 50% 22%, #fff, rgba(255, 255, 255, 0) 70%), radial-gradient(100% 100% at 50% 30%, #fff, #e6e9ef);
+  --flat-bead-lift: inset 0 -2px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.25), 0 4px 10px rgba(0, 0, 0, 0.25);
+  /* Depth's glass sheet (CardToss): full-bleed photo sheets with a top glass sheen and frosted title strip. */
+  --flat-sheet-lift: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.08), 0 14px 28px -14px rgba(0, 0, 0, 0.35);
+  --flat-sheet-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 38%);
+  --flat-sheet-edge: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  --flat-frost: color-mix(in oklab, #fff 74%, transparent);
+  --flat-frost-edge: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.3), 0 4px 10px -6px rgba(0, 0, 0, 0.3);
   /* Flat's ground and paper (v1.17, plans/024): the grey everything sits on, and the white a card, a field or a pill
      is. Each is one of the neutrals above, so check 11 holds it at chroma 0. */
   --flat-ground: var(--flat-surface-3);
@@ -927,6 +941,18 @@
   --flat-float-ring: 0 0 0 .5px rgb(255 255 255 / .12);
   --flat-float-cast: 0 2px 6px -2px rgb(0 0 0 / .5), 0 18px 44px -14px rgb(0 0 0 / .7);
   --flat-float-scrim: rgb(0 0 0 / .40);
+  --flat-tube: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.1));
+  --flat-tube-well: inset 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 -1px 1px rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --flat-tube-fill: radial-gradient(80% 60% at 50% 110%, rgba(150, 205, 255, 0.85), rgba(150, 205, 255, 0) 70%), linear-gradient(180deg, #3b7bf0, #1a55d4 55%, #1146b8);
+  --flat-tube-fill-lift: inset 0 -2px 4px rgba(170, 215, 255, 0.6), inset 0 0 0 1px rgba(8, 40, 120, 0.35);
+  --flat-tube-shine: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
+  --flat-bead: radial-gradient(60% 45% at 50% 22%, #fff, rgba(255, 255, 255, 0) 70%), radial-gradient(100% 100% at 50% 30%, #fff, #e6e9ef);
+  --flat-bead-lift: inset 0 -2px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.25), 0 4px 10px rgba(0, 0, 0, 0.25);
+  --flat-sheet-lift: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.08), 0 14px 28px -14px rgba(0, 0, 0, 0.35);
+  --flat-sheet-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 38%);
+  --flat-sheet-edge: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --flat-frost: color-mix(in oklab, #202023 74%, transparent);
+  --flat-frost-edge: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 10px -6px rgba(0, 0, 0, 0.5);
   /* Flat's ground and paper (v1.24, New Flat): the near black everything sits on, and the lifted grey a card, a field
      or a pill is, lighter than the ground as a lit surface is. Each is one of the neutrals above, so check 11 holds
      it at chroma 0. */
@@ -1467,6 +1493,18 @@
     --flat-float-ring: 0 0 0 .5px rgb(255 255 255 / .12);
     --flat-float-cast: 0 2px 6px -2px rgb(0 0 0 / .5), 0 18px 44px -14px rgb(0 0 0 / .7);
     --flat-float-scrim: rgb(0 0 0 / .40);
+    --flat-tube: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.1));
+    --flat-tube-well: inset 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 -1px 1px rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --flat-tube-fill: radial-gradient(80% 60% at 50% 110%, rgba(150, 205, 255, 0.85), rgba(150, 205, 255, 0) 70%), linear-gradient(180deg, #3b7bf0, #1a55d4 55%, #1146b8);
+    --flat-tube-fill-lift: inset 0 -2px 4px rgba(170, 215, 255, 0.6), inset 0 0 0 1px rgba(8, 40, 120, 0.35);
+    --flat-tube-shine: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
+    --flat-bead: radial-gradient(60% 45% at 50% 22%, #fff, rgba(255, 255, 255, 0) 70%), radial-gradient(100% 100% at 50% 30%, #fff, #e6e9ef);
+    --flat-bead-lift: inset 0 -2px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.25), 0 4px 10px rgba(0, 0, 0, 0.25);
+    --flat-sheet-lift: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.08), 0 14px 28px -14px rgba(0, 0, 0, 0.35);
+    --flat-sheet-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 38%);
+    --flat-sheet-edge: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    --flat-frost: color-mix(in oklab, #202023 74%, transparent);
+    --flat-frost-edge: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 10px -6px rgba(0, 0, 0, 0.5);
     /* Flat's ground and paper (v1.24, New Flat): the near black everything sits on, and the lifted grey a card, a field
        or a pill is, lighter than the ground as a lit surface is. Each is one of the neutrals above, so check 11 holds
        it at chroma 0. */
@@ -3798,6 +3836,7 @@ textarea { border-radius: var(--radius-control); }
   --flat-study-note-8: #af59ee;
   --flat-study-ground: light-dark(#f2f2f5, #121214);
   --flat-study-paper: light-dark(#fff, #202023);
+  --flat-frost: color-mix(in oklab, var(--flat-study-paper) 74%, transparent);
   --flat-study-well: light-dark(#f2f3f6, #303035);
   --flat-study-ink: light-dark(#202024, #f8f8fa);
   --flat-study-muted: light-dark(#595a61, #bcbcc4);

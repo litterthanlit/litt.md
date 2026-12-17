@@ -15,4 +15,103 @@
     --touch-track: var(--flat-study-track);
     font-variant-numeric: tabular-nums;
   }
+
+  /* CardToss glass sheets: full-bleed art on 22px glass cards so lower cards show their own art at the edges,
+     an 8px-inset 44px frosted title strip, and glass Undo / Shuffle again buttons. */
+  [data-depth-part="card-toss"] {
+    [data-slot="stack"] { border-radius: 22px; }
+
+    [data-slot="card"] {
+      position: relative;
+      border-radius: 22px;
+      background-color: transparent;
+    }
+
+    [data-depth-art] {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    [data-depth-strip] {
+      position: absolute;
+      inset: auto 8px 8px 8px;
+      z-index: 1;
+      height: 44px;
+      padding-inline: 14px;
+      border-radius: 15px;
+    }
+
+    [data-slot="title"] { color: var(--flat-study-ink); }
+    [data-depth-count] { color: color-mix(in oklab, var(--flat-study-ink) 80%, var(--flat-study-paper)); }
+  }
+}
+
+@media (forced-colors: active) {
+  [data-material="flat"] [data-depth-part="card-toss"] {
+    [data-slot="card"] { border: 1px solid CanvasText; }
+    [data-depth-strip] {
+      background-color: Canvas;
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+@media (forced-colors: none) {
+  [data-material="flat"] [data-depth-part="card-toss"] {
+    [data-slot="card"] {
+      box-shadow: var(--flat-sheet-lift);
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        border-radius: inherit;
+        pointer-events: none;
+        background-image: var(--flat-sheet-sheen);
+        box-shadow: var(--flat-sheet-edge);
+      }
+    }
+
+    [data-depth-strip] {
+      background-color: var(--flat-frost);
+      backdrop-filter: blur(16px) saturate(1.7);
+      -webkit-backdrop-filter: blur(16px) saturate(1.7);
+      box-shadow: var(--flat-frost-edge);
+    }
+
+    @supports not (backdrop-filter: blur(1px)) {
+      [data-depth-strip] {
+        background-color: var(--flat-study-paper);
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      [data-depth-strip] {
+        background-color: var(--flat-study-paper);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+    }
+
+    button[data-depth-undo] {
+      background-color: var(--flat-study-paper);
+      background-image: var(--flat-glass);
+      color: var(--flat-study-ink);
+      box-shadow: var(--flat-glass-lift);
+      @media (hover: hover) { &:enabled:hover { background-image: var(--flat-glass-hover); } }
+      &:enabled:active { box-shadow: var(--flat-glass-press); }
+    }
+
+    button[data-depth-shuffle] {
+      background-color: var(--flat-glass-primary-base);
+      background-image: var(--flat-glass-primary);
+      color: var(--flat-glass-primary-ink);
+      text-shadow: var(--flat-glass-primary-etch);
+      box-shadow: var(--flat-glass-primary-lift);
+      @media (hover: hover) { &:hover { background-image: var(--flat-glass-primary-hover); } }
+      &:active { box-shadow: var(--flat-glass-primary-press); }
+    }
+  }
 }
