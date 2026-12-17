@@ -24,11 +24,18 @@ const OpenSearch = createContext<(by: OpenedBy) => void>(() => {});
 const Nested = createContext(false);
 let innerMounted = 0;
 
+/** Whether a key press landed in a text-entry control where "/" should be typed as text. */
+function isTextInput(target: EventTarget | null): boolean {
+  const el = target instanceof Element ? target : null;
+  if (!el) return false;
+  return !!el.closest("input, textarea, select, [contenteditable=''], [contenteditable='true'], [role='textbox'], [role='combobox']");
+}
+
 /** Whether a key press landed where the keyboard is writing or choosing: a field, a select, an editable, or an open dialog or menu. */
 function typing(target: EventTarget | null): boolean {
   const el = target instanceof Element ? target : null;
   if (!el) return false;
-  return !!el.closest("input, textarea, select, [contenteditable=''], [contenteditable='true'], [role='textbox'], [role='combobox'], [role='dialog'], [role='menu'], [role='listbox']");
+  return isTextInput(el) || !!el.closest("[role='dialog'], [role='menu'], [role='listbox']");
 }
 
 /** The gallery's search, for the page on screen. The Command menu's page keeps ⌘K for its own demo. */
@@ -55,14 +62,30 @@ export function SearchProvider({ pageId, world, children }: { pageId: string | u
     if (pageId === "command-menu") return;
     const onKey = (e: KeyboardEvent) => {
       if (!nested && innerMounted > 0) return;
-      /* "/" opens search like every quiet gallery does, but never steals the slash from a field, a menu or a dialog. */
-      if (e.key === "/" && !e.isComposing && !e.metaKey && !e.ctrlKey && !e.altKey && !typing(e.target)) {
-        e.preventDefault();
-        e.stopPropagation();
-        setOpenedBy("keyboard");
-        setUsed(true);
-        setOpen(true);
-        return;
+      /* "/" focuses the visible sidebar filter when one is on screen (desktop rail or open mobile sheet),
+         otherwise opens global search — never stealing "/" from a text field. */
+      if (e.key === "/" && !e.isComposing && !e.metaKey && !e.ctrlKey && !e.altKey && !isTextInput(e.target)) {
+        const filters = [...document.querySelectorAll<HTMLInputElement>("input[data-sidebar-filter]")].filter(
+          (el) => el.getClientRects().length > 0 && !el.closest("[inert]"),
+        );
+        const targetEl = e.target instanceof Element ? e.target : null;
+        const inDialog = targetEl?.closest("[role='dialog']");
+        const filter = (inDialog ? filters.find((f) => inDialog.contains(f)) : filters[0]) ?? null;
+        if (filter) {
+          e.preventDefault();
+          e.stopPropagation();
+          filter.focus();
+          filter.select();
+          return;
+        }
+        if (!typing(e.target)) {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpenedBy("keyboard");
+          setUsed(true);
+          setOpen(true);
+          return;
+        }
       }
       if (e.isComposing || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "k") return;
       e.preventDefault();

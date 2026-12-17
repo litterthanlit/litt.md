@@ -6,7 +6,6 @@
  * provides prev/next navigation across all ten Depth studies.
  */
 import { Suspense, useEffect, useState } from "react";
-import { ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
 import { DEPTH_STUDIES } from "../catalog";
 import { CodeBlock } from "../docs/code-block";
 import { CopyButton, ghostSm } from "../docs/copy";
@@ -37,11 +36,6 @@ const TOGGLE_BASE =
 
 const TOGGLE_IDLE = "text-fg-muted hover:text-fg";
 const TOGGLE_ACTIVE = "bg-surface-1 text-fg forced-colors:border";
-
-const NAV_CARD =
-  "matter-target relative flex min-h-14 min-w-0 items-center gap-3 rounded-surface bg-surface-1 px-4 py-3 " +
-  "transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 export function DepthStudyPage({ id }: { id: string }) {
   const index = DEPTH_STUDIES.findIndex((s) => s.id === id);
@@ -105,9 +99,6 @@ export function DepthStudyPage({ id }: { id: string }) {
   const shortCmd = `npx shadcn@latest add @matter/depth-${entry.id}`;
   const directCmd = installCommand(entry.id, "depth");
   const markdownHref = `${import.meta.env.BASE_URL}docs/depth-${entry.id}.md`;
-
-  const prev = DEPTH_STUDIES[(index - 1 + DEPTH_STUDIES.length) % DEPTH_STUDIES.length]!;
-  const next = DEPTH_STUDIES[(index + 1) % DEPTH_STUDIES.length]!;
 
   const usageExample = source
     ? `import { ${source.meta.component} } from "@/components/matter/depth-${entry.id}";\n\nexport default function Example() {\n  return <${source.meta.component} />;\n}`
@@ -281,36 +272,14 @@ export function DepthStudyPage({ id }: { id: string }) {
         </section>
       </div>
 
-      <nav aria-label="Study navigation" className="grid gap-6 pt-2">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <a href={routeHref(`flat/study/${prev.id}`)} className={NAV_CARD + " text-left"}>
-            <ArrowLeftIcon aria-hidden="true" className="shrink-0 text-fg-muted" />
-            <span className="grid min-w-0 gap-0.5">
-              <span className="text-caption font-normal text-fg-muted">Previous study</span>
-              <span className="truncate text-small font-title text-fg">{prev.title}</span>
-            </span>
-          </a>
-          <a
-            href={routeHref(`flat/study/${next.id}`)}
-            className={NAV_CARD + " justify-end text-right"}
-          >
-            <span className="grid min-w-0 gap-0.5">
-              <span className="text-caption font-normal text-fg-muted">Next study</span>
-              <span className="truncate text-small font-title text-fg">{next.title}</span>
-            </span>
-            <ArrowRightIcon aria-hidden="true" className="shrink-0 text-fg-muted" />
-          </a>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <a href={routeHref("showcase")} className={ghostSm}>
-            Back to Showcase
-          </a>
-          <a href={routeHref("instruments")} className={ghostSm}>
-            All Instruments
-          </a>
-        </div>
-      </nav>
+      <div className="flex flex-wrap items-center gap-2 pt-2">
+        <a href={routeHref("showcase")} className={ghostSm}>
+          Back to Showcase
+        </a>
+        <a href={routeHref("instruments")} className={ghostSm}>
+          All Instruments
+        </a>
+      </div>
     </article>
   );
 }

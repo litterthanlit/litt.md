@@ -145,6 +145,7 @@ const KNOWN = [
      row in the draft, plans/audits/plain-words.md, and names only the words that row replaces, so a new word on a Plain
      page, or another world named on one the draft does not cover, fails. When a row lands, its entry goes. */
   ...Object.entries({
+    "plain": ["cast", "sinks", "fades", "another world"],
     "plain/about": ["slides", "cast"],
     "plain/accordion": ["fades"],
     "plain/action-bar": ["rises"],
@@ -203,7 +204,7 @@ const worlds = (get("worlds", "") || Object.keys(WORDS).join(",")).split(",").fi
 /* The self-test reads each world's Button page and its player's Home; for Plain, Select in place of Button, whose
    shared lines wait on Nick in KNOWN (sinks, another world), so the words it expects can only be caught fresh there. A
    KNOWN entry that held the planted words on Plain's Select, as a "plain/*" entry did, would be seen. */
-const selfPages = (w) => [w === "plain" ? "plain/select" : `${w}/button`, w];
+const selfPages = (w) => (w === "plain" ? ["plain/select", "plain/input"] : [`${w}/button`, w]);
 const only = (get("pages", selfTest ? worlds.flatMap(selfPages).join(",") : "") || "").split(",").filter(Boolean);
 const inWorlds = routes().filter((r) => worlds.includes(r.split("/")[0]));
 const chosen = only.length ? inWorlds.filter((r) => only.includes(r) || only.some((o) => !o.includes("/") && r.endsWith(`/${o}`))) : inWorlds;

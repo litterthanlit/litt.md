@@ -69,6 +69,8 @@ export async function openVariants(pg) {
     await pg.locator("main #try-it").first().waitFor();
   }
   await openProps(pg);
+  /* Clicking a below-the-fold Variants/Try-it button scrolls the window down; return to top so page audits read the resting top-of-page layout (matching targets.mjs). */
+  await pg.evaluate(() => window.scrollTo(0, 0));
 }
 
 /**

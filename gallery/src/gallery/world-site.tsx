@@ -1,33 +1,46 @@
 /**
  * A world: everything at /<world> and under it (or /systems/<world> when mounted under matterui.dev/systems/).
  *
- * - /<world>: the world's curated set laid out as Flat's efficient 3-column wall of live tiles (WorldWallHome), each
- *   wearing that world's own materials and opening in the focus viewer. The players stay intact in play-object/ while
- *   hidden for now.
- * - /<world>/components: the world's gallery view (world-gallery.tsx), every component in the world as a live tile.
+ * Every non-fullscreen page in a world shares one unified documentation shell:
+ * sticky top bar, persistent sticky left sidebar (with live filter and collapsible sections),
+ * main column (breadcrumb above h1, page content, prev/next cards in sidebar order), and
+ * right-hand "On this page" table of contents (>= 1180px).
+ *
+ * - /<world>: renders the world's Button page directly inside the unified shell (keeping the URL clean).
+ * - /<world>/about: the world's system overview (world.tsx): live hero scenes, Foundations, Only here, Install & Copy prompt.
+ * - /<world>/components: the world's browsable component catalog (world-gallery.tsx).
  * - /<world>/<component>: that component's page, drawn in the world.
- * - /<world>/about: the world's system page (world.tsx): its scenes, foundations, Only here and Install.
- * - /device/sound: Device's four voices, to hear and tune by ear (sound-page.tsx, plans/021), a page of the gallery's own.
+ * - /device/sound: Device's four voices, to hear and tune by ear (sound-page.tsx).
+ * - /<world>/take/<id>: fullscreen Showcase view (showcase.tsx).
  */
-import { lazy, Suspense, useEffect, useRef, type ReactNode, type RefObject } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { depthStudyOf } from "./catalog";
-import { materialOf, type Material } from "./look";
-import { WorldWallHome } from "./studies-wall";
-import { inWorld, pages } from "./registry";
-import { hasNavigated, isPlayerRoute, routeHref, studyOfRoute, takeOfRoute, useRoute, worldTitle } from "./route";
-import { WorldContext } from "./kit";
-import { ShowcaseView } from "./showcase";
-import { World } from "./world";
-import { WorldGallery } from "./world-gallery";
 import { Related } from "./discovery";
-import { SearchProvider } from "./search";
-import { SoundProvider } from "@/motion/sound";
 import { useFinishSync } from "./finish";
-import { LibrarySidebar } from "./library-sidebar";
+import { WorldContext } from "./kit";
+import { LibrarySidebar, sidebarOrder, type SidebarSectionId } from "./library-sidebar";
+import { materialOf, type Material } from "./look";
 import { useMuted, useMuteKey } from "./mute";
+import { Breadcrumb, PageToc, PrevNextNav, type Crumb } from "./page-frame";
+import { inWorld, pages } from "./registry";
+import {
+  GALLERY_NAME,
+  hasNavigated,
+  isPlayerRoute,
+  routeHref,
+  studyOfRoute,
+  takeOfRoute,
+  useRoute,
+  worldTitle,
+} from "./route";
+import { SearchProvider } from "./search";
+import { ShowcaseView } from "./showcase";
 import { SiteHeader } from "./site-header";
 import { SoundPage } from "./sound-page";
+import { World, WorldAboutRailExtra } from "./world";
+import { WorldGallery } from "./world-gallery";
 import type { WorldHere } from "./world-switcher";
+import { SoundProvider } from "@/motion/sound";
 
 const DepthStudyPage = lazy(() => import("./flat/study-page").then((m) => ({ default: m.DepthStudyPage })));
 
@@ -55,6 +68,12 @@ function FocusPageTitle({ main }: { main: RefObject<HTMLElement | null> }) {
   return null;
 }
 
+function sectionCrumbRoute(section: SidebarSectionId, material: Material): string {
+  if (section === "docs") return `${material}/about`;
+  if (section === "components") return `${material}/components`;
+  return section;
+}
+
 export function WorldSite({ material }: { material: Material }) {
   const route = useRoute();
   const sub = route.split("/").slice(1).join("/");
@@ -65,14 +84,25 @@ export function WorldSite({ material }: { material: Material }) {
   const studyId = material === "flat" ? studyOfRoute(route) : null;
   const studyEntry = studyId ? depthStudyOf(studyId) : undefined;
   const own = !!sub && !!OWN_PAGES[material]?.includes(sub);
-  /* Every world currently lands on its curated 3-column wall while the players stay hidden in play-object/.
-     /<world>/take/<id> opens that component directly in Showcase Mode. */
-  const homeWall = !takeId && !studyId && isPlayerRoute(route, material);
-  const page =
-    sub && !takeId && !studyId && !homeWall && sub !== "about" && sub !== "components" && !own
+  const homeOpening = !takeId && !studyId && isPlayerRoute(route, material);
+  const buttonPage = useMemo(
+    () => pages.find((p) => p.id === "button" && inWorld(p, material)),
+    [material],
+  );
+  const subPage =
+    sub && !takeId && !studyId && !homeOpening && sub !== "about" && sub !== "components" && !own
       ? pages.find((p) => p.id === sub && p.group && p.group !== "Worlds" && !p.world && inWorld(p, material))
       : undefined;
-  const here: WorldHere = homeWall ? "home" : sub === "about" ? "about" : sub === "components" ? "components" : own ? "own" : "page";
+  const page = homeOpening ? buttonPage : subPage;
+  const here: WorldHere = homeOpening
+    ? "home"
+    : sub === "about"
+      ? "about"
+      : sub === "components"
+        ? "components"
+        : own
+          ? "own"
+          : "page";
   const main = useFocusOnArrival(route);
   const world = materialOf(material);
   const [muted, setMuted] = useMuted();
@@ -81,31 +111,25 @@ export function WorldSite({ material }: { material: Material }) {
   useFinishSync();
   const ownLabel = own ? sub.charAt(0).toUpperCase() + sub.slice(1) : undefined;
 
-  /* Every address names itself in the tab. */
-  const named = takeId
-    ? takePage
-      ? `${takePage.title} · Showcase`
-      : `Not in ${world.name}`
+  /* Every address keeps a unique tab title: /<world> uses "<World> · Matter UI Gallery",
+     /<world>/button uses "Button · <World> · Matter UI Gallery". */
+  const tabTitle = takeId
+    ? worldTitle(takePage ? `${takePage.title} · Showcase` : `Not in ${world.name}`, world.name)
     : studyId
-      ? studyEntry
-        ? studyEntry.title
-        : `Not in ${world.name}`
+      ? worldTitle(studyEntry ? studyEntry.title : `Not in ${world.name}`, world.name)
       : here === "home"
-        ? material === "flat"
-          ? "Studies"
-          : "Set"
+        ? `${world.name} · ${GALLERY_NAME}`
         : here === "about"
-          ? "About"
+          ? worldTitle("About", world.name)
           : here === "components"
-            ? "Components"
+            ? worldTitle("Components", world.name)
             : here === "own"
-              ? ownLabel ?? sub
-              : page
-                ? page.title
-                : `Not in ${world.name}`;
+              ? worldTitle(ownLabel ?? sub, world.name)
+              : worldTitle(page ? page.title : `Not in ${world.name}`, world.name);
+
   useEffect(() => {
-    document.title = worldTitle(named, world.name);
-  }, [named, world.name]);
+    document.title = tabTitle;
+  }, [tabTitle]);
 
   if (takeId && takePage) {
     return (
@@ -120,8 +144,7 @@ export function WorldSite({ material }: { material: Material }) {
   }
 
   let body: ReactNode;
-  if (here === "home") body = <WorldWallHome material={material} />;
-  else if (here === "about") body = <World material={material} />;
+  if (here === "about") body = <World material={material} />;
   else if (here === "components") body = <WorldGallery material={material} />;
   else if (here === "own") body = <SoundPage />;
   else if (studyEntry)
@@ -174,57 +197,100 @@ export function WorldSite({ material }: { material: Material }) {
     );
   }
 
-  const sidebarId = studyEntry ? `depth-${studyEntry.id}` : page?.id;
+  const sidebarId =
+    here === "about"
+      ? "about"
+      : here === "own"
+        ? sub
+        : studyEntry
+          ? `depth-${studyEntry.id}`
+          : page?.id;
+
+  const sidebarEntry = useMemo(
+    () => (sidebarId ? sidebarOrder(material).find((item) => item.id === sidebarId) : undefined),
+    [material, sidebarId],
+  );
+
+  const crumbs: Crumb[] = useMemo(() => {
+    if (here === "components") {
+      return [{ label: world.name, route: material }, { label: "Components" }];
+    }
+    if (sidebarEntry) {
+      return [
+        { label: world.name, route: material },
+        { label: sidebarEntry.sectionLabel, route: sectionCrumbRoute(sidebarEntry.section, material) },
+        { label: sidebarEntry.title },
+      ];
+    }
+    if (here === "about") {
+      return [
+        { label: world.name, route: material },
+        { label: "Docs", route: `${material}/about` },
+        { label: `About ${world.name}` },
+      ];
+    }
+    return [{ label: world.name, route: material }, { label: ownLabel ?? page?.title ?? studyEntry?.title ?? sub }];
+  }, [here, world.name, material, sidebarEntry, ownLabel, page?.title, studyEntry?.title, sub]);
+
+  const activeRouteStr = sub ? `${material}/${sub}` : material;
 
   return (
     <SearchProvider pageId={page?.id} world={material}>
-    <div
-      data-world={material}
-      className={
-        "min-h-dvh text-fg " +
-        (material === "flat" && (here === "home" || here === "components")
-          ? "flat-home"
-          : material === "flat" && ((page && !page.block) || studyEntry)
-            ? "flat-home depth-reader"
-            : "bg-canvas")
-      }
-    >
-      <button
-        type="button"
-        onClick={() => main.current?.focus()}
-        className="sr-only z-50 bg-fg px-4 py-2 font-title text-canvas focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+      <div
+        data-world={material}
+        className={
+          "min-h-dvh text-fg " +
+          (material === "flat" && here === "components"
+            ? "flat-home"
+            : material === "flat" && ((page && !page.block) || studyEntry)
+              ? "flat-home depth-reader"
+              : "bg-canvas")
+        }
       >
-        Skip to content
-      </button>
-      <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">
+        <button
+          type="button"
+          onClick={() => main.current?.focus()}
+          className="sr-only z-50 bg-fg px-4 py-2 font-title text-canvas focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+        >
+          Skip to content
+        </button>
+
         <SiteHeader
           material={material}
           here={here}
-          activeRoute={page ? `${material}/${page.id}` : sub ? `${material}/${sub}` : material}
-          pageTitle={page?.title ?? studyEntry?.title}
+          activeRoute={activeRouteStr}
+          pageTitle={page?.title ?? studyEntry?.title ?? (here === "about" ? `About ${world.name}` : undefined)}
           ownLabel={ownLabel}
+          sidebarCurrentId={sidebarId}
           muted={muted}
           onToggleMute={() => setMuted(!muted)}
           showMute={sounds}
         />
-        {here === "page" && sidebarId ? (
-          <div className="grid gap-y-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-x-10">
+
+        <div className="mx-auto w-full max-w-wide px-gutter pb-6">
+          <div className={here === "components" ? "gallery-shell-grid gallery-shell-grid--no-toc" : "gallery-shell-grid"}>
             <LibrarySidebar currentId={sidebarId} material={material} />
-            <main ref={main} id="main" tabIndex={-1} className="min-w-0 outline-none">
-              <WorldContext.Provider value={material}>
-                <SoundProvider muted={muted}>{body}</SoundProvider>
-              </WorldContext.Provider>
-            </main>
+            <div className="min-w-0 pt-6">
+              <main ref={main} id="main" tabIndex={-1} className="min-w-0 outline-none">
+                <WorldContext.Provider value={material}>
+                  <SoundProvider muted={muted}>
+                    <Breadcrumb crumbs={crumbs} />
+                    {body}
+                  </SoundProvider>
+                </WorldContext.Provider>
+              </main>
+              <PrevNextNav material={material} currentId={sidebarId} />
+            </div>
+            {here !== "components" && (
+              <PageToc
+                mainRef={main}
+                routeKey={route}
+                footer={here === "about" ? <WorldAboutRailExtra material={material} /> : undefined}
+              />
+            )}
           </div>
-        ) : (
-          <main ref={main} id="main" tabIndex={-1} className="min-w-0 outline-none">
-            <WorldContext.Provider value={material}>
-              <SoundProvider muted={muted}>{body}</SoundProvider>
-            </WorldContext.Provider>
-          </main>
-        )}
+        </div>
       </div>
-    </div>
     </SearchProvider>
   );
 }

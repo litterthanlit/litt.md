@@ -1,18 +1,21 @@
 /**
- * The gallery shell: glass header, page list and the page. Nothing is customized (plans/019): each world shows its
- * own look, and every other page the gallery's.
+ * The gallery shell: sticky top header, unified library sidebar (for non-wall pages), page
+ * content, right-hand TOC (>= 1180px), and app-level polite live announcer. Each world shows its
+ * own look, and every other page shows the gallery's.
  */
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { MotionDialProvider, useFun } from "@/motion";
-import { funPages, inWorld, pageRuns, pages, prefetchPage, type PageEntry } from "./registry";
-import { routeHref, useRoute } from "./route";
+import { MotionDialProvider } from "@/motion";
+import { pages, type PageEntry } from "./registry";
+import { useRoute } from "./route";
 import { Arrival, useLinkOrigins } from "./arrival";
 import { TooltipProvider } from "@/components/tooltip";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { Segmented } from "@/components/segmented";
 import { CustomizeProvider, useCustomize, type ThemeChoice } from "./customize-state";
-import { NavPreview } from "./nav-preview";
+import { LibrarySidebar } from "./library-sidebar";
+import { LiveAnnouncer } from "./live-announce";
+import { PageToc } from "./page-frame";
 import { SearchProvider } from "./search";
 import { SiteHeader } from "./site-header";
 import { MonitorIcon, MoonIcon, SunIcon } from "@/components/icons";
@@ -118,15 +121,7 @@ function FocusOnArrival({ main }: { main: RefObject<HTMLElement | null> }) {
 function Shell({ page }: { page: PageEntry | undefined }) {
   const mainRef = useRef<HTMLElement>(null);
   useLinkOrigins();
-  /* With fun mode on, the pages it changes come first: a Fun group after the site's own pages. They stay in their
-     own groups too, so the nav never reshuffles under you. */
-  const fun = useFun();
   const { look } = useCustomize();
-  /* The lists show a page only in the worlds it belongs to (meta.worlds). The page you are on stays open when a flip
-     of Material leaves it out; only the lists drop it. */
-  const inFun = funPages.filter((p) => inWorld(p, look.material));
-  const runs: { group?: string; pages: PageEntry[] }[] = pageRuns(pages.filter((p) => inWorld(p, look.material))).filter((r) => r.group !== "Worlds");
-  if (fun && inFun.length) runs.splice(runs[0]?.group ? 0 : 1, 0, { group: "Fun", pages: inFun });
 
   /* The page the gallery opened on keeps the document's focus; every page after it may take it (FocusOnArrival). */
   const [firstPage] = useState(page?.id);
@@ -138,30 +133,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
     document.title = !page || page.id === pages[0]?.id ? "Matter UI Gallery" : `${page.title} · Matter UI Gallery`;
   }, [page]);
 
-  /* A name under the pointer or in focus is about to be opened: its chunk starts now. A miss just loads on open. */
-  const warm = (p: PageEntry) => prefetchPage(p);
-
-  const navLink = (p: PageEntry, compact = false) => (
-    <a
-      key={p.id}
-      href={routeHref(p.id)}
-      aria-current={p.id === page?.id ? "page" : undefined}
-      data-preview={compact || !p.group ? undefined : p.id}
-      onPointerEnter={() => warm(p)}
-      onFocus={() => warm(p)}
-      className={
-        "flex items-center gap-2 rounded-control px-3 text-small select-none [-webkit-tap-highlight-color:transparent] " +
-        "transition-[background-color,color] duration-(--dur-instant) ease-matter " +
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-        (compact ? "h-control-sm shrink-0 " : "-mx-3 h-8 ") +
-        (p.id === page?.id
-          ? "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=matte]]:shadow-none forced-colors:border"
-          : "text-fg-subtle hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg")
-      }
-    >
-      {p.title}
-    </a>
-  );
+  const showSidebar = Boolean(page && !page.wall);
 
   return (
     <div className={"relative min-h-svh text-fg " + (page?.id === "systems" ? "bg-(--flat-paper)" : "bg-canvas")}>
@@ -173,34 +145,13 @@ function Shell({ page }: { page: PageEntry | undefined }) {
         Skip to content
       </button>
 
-      <div className="mx-auto grid w-full max-w-wide gap-6 px-gutter py-6">
-        <SiteHeader activeRoute={page?.id} pageTitle={page?.title} />
+      <SiteHeader activeRoute={page?.id} pageTitle={page?.title} sidebarCurrentId={page?.id} />
 
-        {/* A wall page (systems, overview) is its own way in, so it takes the sidebar's column too. */}
-        <div className={"relative grid gap-x-12 " + (page?.wall ? "" : "lg:grid-cols-[176px_minmax(0,1fr)]")}>
-          <nav aria-label="Components" className={page?.wall ? "hidden" : "hidden lg:block"}>
-            <NavPreview className="h-full">
-              <div className="sticky top-6 -mx-3 grid max-h-[calc(100svh-3rem)] content-start overflow-y-auto px-3 pb-12 [scrollbar-width:none]">
-                {runs.map((run) =>
-                  run.group ? (
-                    <div key={run.group} role="group" aria-labelledby={`nav-${run.group}`} className="grid border-t border-line py-4 in-[[data-material=flat],[data-material=matte]]:border-t-0">
-                      <p className="flex items-baseline justify-between pb-2 text-caption">
-                        <span id={`nav-${run.group}`} className="text-fg-muted">{run.group}</span>
-                        <span aria-hidden="true" className="font-normal text-fg-subtle tabular-nums">{run.pages.length}</span>
-                      </p>
-                      {run.pages.map((p) => navLink(p))}
-                    </div>
-                  ) : (
-                    <div key={run.pages[0]!.id} className="grid border-t border-line py-4 first:border-t-0 first:pt-0 in-[[data-material=flat],[data-material=matte]]:border-t-0">
-                      {run.pages.map((p) => navLink(p))}
-                    </div>
-                  ),
-                )}
-              </div>
-            </NavPreview>
-          </nav>
+      <div className={"mx-auto w-full max-w-wide px-gutter " + (showSidebar ? "pb-6" : "py-6")}>
+        <div className={showSidebar ? "relative gallery-shell-grid" : "relative grid min-w-0 gap-y-6"}>
+          {showSidebar && <LibrarySidebar currentId={page?.id} material={look.material} />}
 
-          <main id="main" ref={mainRef} tabIndex={-1} className="min-w-0 outline-none">
+          <main id="main" ref={mainRef} tabIndex={-1} className={"min-w-0 outline-none" + (showSidebar ? " pt-6" : "")}>
             {/* Holds the page's room while its chunk loads, so the footer does not jump. */}
             <PageErrorBoundary resetKey={page?.id ?? ""}>
               <Suspense fallback={<div aria-hidden="true" className="min-h-svh" />}>
@@ -216,6 +167,8 @@ function Shell({ page }: { page: PageEntry | undefined }) {
               </Suspense>
             </PageErrorBoundary>
           </main>
+
+          {showSidebar && <PageToc mainRef={mainRef} routeKey={page?.id ?? ""} />}
         </div>
       </div>
 
@@ -242,7 +195,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
 
 export function App() {
   const route = useRoute();
-  /* A world owns the routes under it: #device/button is Button's page, in Device. */
+  /* A world owns the routes under it: /device/button is Button's page, in Device. */
   const page = pages.find((p) => p.id === route || route.startsWith(`${p.id}/`)) ?? pages[0];
   const searchPageId = page?.world ? route.split("/").pop() : page?.id;
   return (
@@ -251,6 +204,7 @@ export function App() {
     <MotionDialProvider tuning={page?.tune === true}>
       <CustomizeProvider>
         <TooltipProvider>
+          <LiveAnnouncer />
           {route === "canvas" ? (
             <PageErrorBoundary resetKey={route}>
               <Suspense fallback={null}>

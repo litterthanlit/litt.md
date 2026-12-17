@@ -14,7 +14,7 @@
  * - The rail's links are anchors on the page's own route: the hash is the route here, so a click scrolls and focuses
  *   the section's title and never writes the hash.
  */
-import { lazy, Suspense, use, useMemo, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import { lazy, Suspense, use, useEffect, useMemo, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
 import { DeviceProvider } from "@/motion";
@@ -111,25 +111,10 @@ export function WorldHero({ material }: { material: Material }) {
   );
 }
 
-/** A system page's own anchors after its scenes, in the order the page runs them. */
-const TAIL = [
-  { id: "foundations", title: "foundations-title", label: "Foundations" },
-  { id: "only-here", title: "only-here-title", label: "Only here" },
-  { id: "start", title: "start-title", label: "Install" },
-] as const;
-
-type Anchor = { id: string; title: string; label: string };
-
 const LINK =
   "flex min-h-7 items-center rounded-control px-3 py-1 text-small text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:min-h-control-md " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
-
-/** Scroll to a section and put focus on its title, without writing the hash (the hash is the route). */
-function goTo(a: Anchor) {
-  document.getElementById(a.id)?.scrollIntoView({ block: "start" });
-  document.getElementById(a.title)?.focus({ preventScroll: true });
-}
 
 /** What a coding agent is handed for this system: the plugin, then the look's own setup (look.ts). */
 function promptFor(material: Material) {
@@ -146,46 +131,28 @@ function promptFor(material: Material) {
 
 const RAIL_HEAD = "text-small font-title text-fg";
 
-/** The right rail: the page's anchors, then the system's install for an agent, then who made it. */
-function Rail({ material, anchors }: { material: Material; anchors: Anchor[] }) {
+/** The world-about actions placed below the shared PageToc in the right rail (>= 1180px): agent prompt and maker link. */
+export function WorldAboutRailExtra({ material }: { material: Material }) {
   const prompt = useMemo(() => promptFor(material), [material]);
   return (
-    <aside aria-label={`${materialOf(material).name}, on this page`} className="hidden xl:block">
-      <div className="sticky top-24 grid gap-8">
-        <nav aria-labelledby="rail-title" className="grid gap-2">
-          <p id="rail-title" className={RAIL_HEAD}>
-            On this page
-          </p>
-          <ul className="-mx-3 grid">
-            {anchors.map((a) => (
-              <li key={a.id}>
-                <a
-                  href={routeHref(`${material}/about`)}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    goTo(a);
-                  }}
-                  className={LINK}
-                >
-                  {a.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="grid justify-items-start gap-2">
-          <p className={RAIL_HEAD}>Install</p>
-          <p className="text-small text-fg-muted">For your coding agent</p>
-          <CopyButton text={prompt}>Copy prompt</CopyButton>
-        </div>
-        <div className="grid gap-1">
-          <p className={RAIL_HEAD}>Made by</p>
-          <a href="https://x.com/litterthanli7" target="_blank" rel="noopener noreferrer" className="w-fit text-small text-fg-muted underline decoration-line underline-offset-4 hover:text-fg">
-            Nick
-          </a>
-        </div>
+    <div className="grid gap-6 pl-3">
+      <div className="grid justify-items-start gap-2">
+        <p className={RAIL_HEAD}>Install</p>
+        <p className="text-small text-fg-muted">For your coding agent</p>
+        <CopyButton text={prompt}>Copy prompt</CopyButton>
       </div>
-    </aside>
+      <div className="grid gap-1">
+        <p className={RAIL_HEAD}>Made by</p>
+        <a
+          href="https://x.com/litterthanli7"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-fit text-small text-fg-muted underline decoration-line underline-offset-4 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          Nick
+        </a>
+      </div>
+    </div>
   );
 }
 
@@ -274,45 +241,59 @@ function Scenes({ material, scenes }: { material: Material; scenes: Scene[] }) {
   );
 }
 
-/** The page once its scenes have loaded: the anchors come from them, so the rail lists what is on the page. */
+/** The page once its scenes have loaded: handles any incoming #anchor fragment (e.g. redirected from /<world>#only-here). */
 function SystemBody({ material, header }: { material: Material; header: ReactNode }) {
   const { scenes } = use(scenesOf(material));
-  const anchors: Anchor[] = [...scenes.map((s) => ({ id: s.id, title: `${s.id}-title`, label: s.title })), ...TAIL];
   const world = materialOf(material);
+
+  useEffect(() => {
+    const raw = location.hash.slice(1);
+    if (!raw) return;
+    let id = raw;
+    try {
+      id = decodeURIComponent(raw);
+    } catch {
+      /* keep raw */
+    }
+    const section = document.getElementById(id);
+    if (!section) return;
+    requestAnimationFrame(() => {
+      section.scrollIntoView({ block: "start" });
+      const title = document.getElementById(`${id}-title`) ?? section.querySelector<HTMLElement>("h2, h3");
+      (title ?? section).focus({ preventScroll: true });
+    });
+  }, [material]);
+
   return (
-    <>
-      <div className="grid min-w-0 content-start gap-16">
-        {header}
-        <Scenes material={material} scenes={scenes} />
+    <div className="grid min-w-0 content-start gap-16">
+      {header}
+      <Scenes material={material} scenes={scenes} />
 
-        <section id="foundations" aria-labelledby="foundations-title" className="grid scroll-mt-24 gap-4">
-          <SectionHead id="foundations-title" title="Foundations" line={`What ${world.name} is made of, in five lines.`} />
-          <ul className="grid">
-            {FOUNDATIONS.map(([key, name]) => (
-              <li key={key} className="grid min-w-0 gap-1 py-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6">
-                <h3 className="text-small font-title text-fg">{name}</h3>
-                <p className="max-w-[60ch] text-small text-fg-muted">{world.foundations[key]}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <section id="foundations" aria-labelledby="foundations-title" className="grid scroll-mt-24 gap-4">
+        <SectionHead id="foundations-title" title="Foundations" line={`What ${world.name} is made of, in five lines.`} />
+        <ul className="grid">
+          {FOUNDATIONS.map(([key, name]) => (
+            <li key={key} className="grid min-w-0 gap-1 py-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6">
+              <h3 className="text-small font-title text-fg">{name}</h3>
+              <p className="max-w-[60ch] text-small text-fg-muted">{world.foundations[key]}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <OnlyHere material={material} />
+      <OnlyHere material={material} />
 
-        <div id="start" className="scroll-mt-24">
-          <Start material={material} />
-        </div>
+      <div id="start" className="scroll-mt-24">
+        <Start material={material} />
       </div>
-      <Rail material={material} anchors={anchors} />
-    </>
+    </div>
   );
 }
 
 /**
- * A system: one world as its own page, after design.how's systems. The app's sidebar is the system's index (the
- * worlds, then every component in this one); the page opens on the name and its line, runs the system's scenes, then
- * its foundations, what only it has, and how to install it; the rail on the right is the page's anchors and the
- * prompt for a coding agent.
+ * A system: one world's overview page at /<world>/about. Opens on the name and tagline, runs the
+ * system's scenes, then its foundations, what only it has, and how to install it. The unified
+ * shell provides the sidebar on the left and the "On this page" TOC + Copy prompt on the right.
  */
 export function World({ material }: { material: Material }) {
   const world = materialOf(material);
@@ -330,14 +311,14 @@ export function World({ material }: { material: Material }) {
         <Button variant="primary" onClick={toStart}>
           Install
         </Button>
-        <a href={routeHref(material)} className={LINK + " h-control-md"}>
-          Explore {world.name}
+        <a href={routeHref(`${material}/components`)} className={LINK + " h-control-md"}>
+          Browse components
         </a>
       </div>
     </header>
   );
   return (
-    <article aria-labelledby={`page-${material}`} className="grid gap-12 pt-8 pb-24 xl:grid-cols-[minmax(0,1fr)_12rem] xl:gap-x-16">
+    <article aria-labelledby={`page-${material}`} className="grid min-w-0 gap-12 pt-2 pb-16">
       <Suspense
         fallback={
           <div className="grid min-w-0 content-start gap-16">

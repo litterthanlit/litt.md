@@ -84,7 +84,7 @@ export const PRESS_KINDS = ["surface", "tray", "cut", "block", "plate", "slot", 
 /** Breaks not fixed yet, as "page · theme · rule · what": printed, never failing, and failing once gone. */
 const KNOWN = [];
 
-const only = (get("pages", selfTest ? "device/button,flat,heat,rack,press" : "") || "").split(",").filter(Boolean);
+const only = (get("pages", selfTest ? "device/button,flat/about,heat,rack,press" : "") || "").split(",").filter(Boolean);
 /* #device is the player: the recorder and what its screen shows, read since plan 024's phase 4 drew it in Device's materials.
    Flat, Heat, Rack, and Press are read on their players and their gallery views, which between them draw every world body. */
 const PAGES = only.length
@@ -402,8 +402,8 @@ if (selfTest) {
       box.removeAttribute("data-part");
       box.classList.add("matter-raised");
     }],
-    /* Flat's address draws the studies wall (its player is hidden for now), so the break goes on a study's paper. */
-    ["a Device key's kind on Flat's studies", "kind", () => {
+    /* Flat's /about draws its hero study, so the break goes on the study's paper. */
+    ["a Device key's kind on Flat's /about study", "kind", () => {
       document.querySelector('main [data-part="paper"]').setAttribute("data-part", "key");
     }, FLAT],
     ["a rounded slab on Heat", "radius", () => {
