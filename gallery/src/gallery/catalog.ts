@@ -58,6 +58,7 @@ export const SECTION_LABELS: Record<CatalogSection, string> = {
 
 const CATEGORY_ORDER: Record<CatalogSection, readonly string[]> = {
   components: [
+    "Foundations",
     "Buttons",
     "Inputs",
     "Selection",
@@ -162,8 +163,8 @@ function isCatalogPage(page: Pick<PageEntry, "group" | "world" | "wall">): boole
 }
 
 /** Maps any catalog page to its section and subcategory. */
-export function itemMeta(page: Pick<PageEntry, "id" | "group" | "block" | "worlds">): CatalogItemMeta {
-  const { id, group } = page;
+export function itemMeta(page: Pick<PageEntry, "id" | "group" | "category" | "block" | "worlds">): CatalogItemMeta {
+  const { id, group, category } = page;
 
   if (id in SCREEN_CATEGORIES) {
     return {
@@ -208,7 +209,7 @@ export function itemMeta(page: Pick<PageEntry, "id" | "group" | "block" | "world
   return {
     id,
     section: "components",
-    category: (group && GROUP_TO_COMPONENT_CATEGORY[group]) || "Layout",
+    category: category ?? ((group && GROUP_TO_COMPONENT_CATEGORY[group]) || "Layout"),
   };
 }
 

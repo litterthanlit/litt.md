@@ -33,12 +33,18 @@ export default function SearchMenu({ open, onOpenChange, openedBy, world }: { op
   ];
 
   const toItem = (p: (typeof pages)[number]): CommandItem => ({ id: p.id, label: p.title });
+  const explicitCategories = [...new Set(pages.map((p) => p.category).filter((c): c is string => Boolean(c)))];
+  const groupNames = [
+    ...(!world ? ["Worlds"] : []),
+    ...explicitCategories,
+    ...PAGE_GROUPS.filter((g) => g !== "Worlds" && (!world || g !== "Blocks") && !explicitCategories.includes(g)),
+  ];
   /* Components first, since they are what people come to find; the site's own pages and the actions after them. */
   const groups: CommandGroup[] = [
-    ...PAGE_GROUPS.filter((g) => !world || (g !== "Worlds" && g !== "Blocks")).map((g) => ({
+    ...groupNames.map((g) => ({
       id: g,
       heading: g,
-      items: pages.filter((p) => p.group === g && !(world && p.world) && inWorld(p, material)).map(toItem),
+      items: pages.filter((p) => (p.category ?? p.group) === g && !(world && p.world) && inWorld(p, material)).map(toItem),
     })),
     ...(world ? [] : [{ id: "site", heading: "Pages", items: pages.filter((p) => !p.group).map(toItem) }]),
     { id: "actions", heading: "Customize", items: actions.map(({ id, label, icon }) => ({ id, label, icon })) },

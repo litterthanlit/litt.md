@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-09 · Foundations group for Icons and Kbd
+
+- **changed** `icons`, `kbd`: added `Foundations` as the first entry of `CATEGORY_ORDER.components` in `catalog.ts`, added optional `meta.category` (preferred over `GROUP_TO_COMPONENT_CATEGORY`, keeping the group mapping as fallback), moved `icons` and `kbd` into `Foundations` across the desktop sidebar, phone sheet, `⌘K` search, and Prev/Next pagination while keeping `/<world>` opening on `Button`.
+
 ## 2027-01-08 · Depth glass pass for Slider, RangeSlider and CardToss
 
 - **changed** `matter`, `flat-matter`, `press-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: added Depth's glass tube tokens (`--flat-tube`, `--flat-tube-well`, `--flat-tube-fill`, `--flat-tube-fill-lift`, `--flat-tube-shine`, `--flat-bead`, `--flat-bead-lift`) and glass sheet tokens (`--flat-sheet-lift`, `--flat-sheet-sheen`, `--flat-sheet-edge`, `--flat-frost`, `--flat-frost-edge`) in light, dark, and `@media (prefers-color-scheme: dark)` blocks of `tokens.css`, and extended `test-depth.mjs` (with `--self-test` cases) to guard the new tokens and fail whenever any Depth control body (`slider`, `switch`, `progress`, checked `checkbox`) uses flat `--flat-blue` as a fill.
