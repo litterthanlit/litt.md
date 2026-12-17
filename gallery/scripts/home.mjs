@@ -131,7 +131,7 @@ for (const phone of [false, true]) {
 
 /* Depth studies share their live state with the preview while inspecting files. */
 {
-  const { ctx, pg, errors } = await open("depth", { phone: true });
+  const { ctx, pg, errors } = await open("showcase", { phone: true });
   const trigger = pg.getByRole("button", { name: "Open Permission request large" });
   await trigger.click();
   const viewer = pg.locator("[data-flat-viewer]");
@@ -368,13 +368,11 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
 {
   const { ctx, pg, errors } = await openPath("/depth/button");
   await pg.locator("main h1").first().waitFor();
-  const sidebarAside = pg.locator('aside[aria-label="Library navigation"]').first();
-  const sidebar = sidebarAside.locator('nav[aria-label="Library"]').first();
+  const sidebar = pg.locator('nav[aria-label="Components"]').first();
   await sidebar.waitFor();
-  const filterInputCount = await sidebarAside.getByLabel("Filter library").count();
-  const removedPillCount = await sidebarAside.getByRole("button", { name: /^(All|Saved|Save|Free|Pro)\b/i }).count();
-  const hasNoSidebarClutter = filterInputCount === 0 && removedPillCount === 0;
-  const docsHeadingVisible = await sidebar.getByText("Docs", { exact: true }).isVisible();
+  const filterInputCount = await sidebar.locator("input[data-sidebar-filter]").count();
+  const removedPillCount = await sidebar.getByRole("button", { name: /^(All|Saved|Save|Free|Pro)\b/i }).count();
+  const hasFilterAndNoPills = filterInputCount === 1 && removedPillCount === 0;
   const docsLinksOk = (
     await Promise.all([
       sidebar.locator('a[href="/depth/about"]').count(),
@@ -383,25 +381,17 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
     ])
   ).every((n) => n >= 1);
   const sidebarText = await sidebar.innerText();
-  const hasSectionsAndCounts = ["Components", "Blocks", "Screens", "Instruments"].every((label) =>
+  const hasSectionsAndCounts = ["Docs", "Components", "Blocks", "Screens"].every((label) =>
     new RegExp(`${label}[\\s\\S]{0,24}\\b[1-9]\\d*\\b`).test(sidebarText),
   );
-  const sectionLinksOk = (
-    await Promise.all([
-      sidebar.locator('a[href="/depth/components"]').count(),
-      sidebar.locator('a[href="/blocks"]').count(),
-      sidebar.locator('a[href="/screens"]').count(),
-      sidebar.locator('a[href="/instruments"]').count(),
-    ])
-  ).every((n) => n >= 1);
+  const buttonMarkedCurrent = (await sidebar.locator('a[href="/depth/button"][aria-current="page"]').count()) === 1;
   check(
     (await sidebar.isVisible()) &&
-      docsHeadingVisible &&
       docsLinksOk &&
       hasSectionsAndCounts &&
-      sectionLinksOk &&
-      hasNoSidebarClutter,
-    "/depth/button renders the persistent library sidebar on desktop (1440px) with Docs, 4 section directory links and counts, and no Filter library input or Saved pills",
+      buttonMarkedCurrent &&
+      hasFilterAndNoPills,
+    "/depth/button renders the persistent Components sidebar on desktop (1440px) with Filter input, Docs/Components/Blocks/Screens sections with counts, and Button marked current",
   );
 
   const studiesHeading = sidebar.getByText("Interactive Studies", { exact: true });

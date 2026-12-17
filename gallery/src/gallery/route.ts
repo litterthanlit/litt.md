@@ -86,22 +86,36 @@ export function routeFromHref(href: string | null | undefined): string | null {
   return canonical(raw || homePage());
 }
 
-/** The current route from the clean pathname (automatically upgrading legacy #... URLs to clean paths). */
+/** The current route from the clean pathname (automatically upgrading legacy #... URLs and /<world>#anchor links). */
 export function readRoute(): string {
   const pathRaw = pathToRaw(location.pathname);
   let hashRaw = "";
+  let hashAnchor = "";
   if (location.hash.length > 1) {
     try {
-      hashRaw = decodeURIComponent(location.hash.slice(1)).replace(/^\/+/, "").replace(/\/+$/, "");
+      const decoded = decodeURIComponent(location.hash.slice(1));
+      /* Legacy double-hash URLs such as /index.html#flat#only-here split into route + in-page anchor. */
+      const secondHash = decoded.indexOf("#");
+      if (secondHash > 0) {
+        hashRaw = decoded.slice(0, secondHash).replace(/^\/+/, "").replace(/\/+$/, "");
+        hashAnchor = decoded.slice(secondHash + 1).replace(/^\/+/, "").replace(/\/+$/, "");
+      } else {
+        hashRaw = decoded.replace(/^\/+/, "").replace(/\/+$/, "");
+      }
     } catch {
       hashRaw = "";
+      hashAnchor = "";
     }
   }
 
-  /* Legacy #... URLs (e.g. #flat/button, #device, #button) upgrade cleanly in place to path URLs. */
+  /* Legacy #... URLs (e.g. #flat/button, #device, #button, #flat#only-here) upgrade cleanly in place to path URLs. */
   if (hashRaw && (!pathRaw || pathRaw === homePage() || isKnownRoute(hashRaw))) {
-    const now = canonical(hashRaw);
-    const target = routeHref(now) + location.search;
+    let now = canonical(hashRaw);
+    if (hashAnchor && WORLDS.includes(now)) {
+      now = `${now}/about`;
+    }
+    const fragment = hashAnchor ? `#${encodeURIComponent(hashAnchor)}` : "";
+    const target = routeHref(now) + location.search + fragment;
     if (location.pathname + location.search + location.hash !== target) {
       history.replaceState(history.state, "", target);
     }
@@ -109,11 +123,19 @@ export function readRoute(): string {
   }
 
   const route = pathRaw || homePage();
-  const now = canonical(route);
+  let now = canonical(route);
+
+  /* Old world-page anchors (e.g. /flat#only-here, /depth#foundations, /systems/device#only-here) land on /<world>/about#<anchor>. */
+  const keepAnchor = Boolean(hashRaw && !isKnownRoute(hashRaw));
+  if (keepAnchor && WORLDS.includes(now)) {
+    now = `${now}/about`;
+  }
+
   const wantPath = routeHref(now);
+  const fragment = keepAnchor ? `#${encodeURIComponent(hashRaw)}` : "";
   if (now !== route || wantPath !== location.pathname) {
-    const target = wantPath + location.search;
-    if (location.pathname + location.search !== target) {
+    const target = wantPath + location.search + fragment;
+    if (location.pathname + location.search + location.hash !== target) {
       history.replaceState(history.state, "", target);
     }
   }
@@ -184,7 +206,7 @@ const SEEN = "matterSeen";
 function claimEntry(dropQuery: boolean) {
   const state: unknown = history.state;
   if (state && typeof state === "object" && SEEN in state) return;
-  const url = dropQuery ? location.pathname + lookSearch(location.search) : location.pathname + location.search;
+  const url = (dropQuery ? location.pathname + lookSearch(location.search) : location.pathname + location.search) + location.hash;
   history.replaceState({ ...(state && typeof state === "object" ? state : {}), [SEEN]: true }, "", url);
 }
 

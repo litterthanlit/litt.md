@@ -41,7 +41,7 @@ export function JumpRow({ docs }: { docs: PageDocs }) {
   /* The page's own clean address, so the link names where it is without a #; the click scrolls and focuses. */
   const here = location.pathname + location.search;
   return (
-    <nav aria-label="On this page" data-jump="" className="-mt-6 min-w-0">
+    <nav aria-label="Jump to section" data-jump="" className="-mt-6 min-w-0 min-[1180px]:hidden">
       <ul className="-ml-2 flex overflow-x-auto overscroll-x-contain">
         {jumpsOf(docs).map((j) => (
           <li key={j.id} className="flex">
