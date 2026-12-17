@@ -51,9 +51,9 @@
       background: var(--flat-study-paper);
       border-radius: var(--flat-panel-radius);
       box-shadow: var(--flat-panel-lift);
-      &:has(.matter-paper) {
+      &:has(.matter-paper, [data-depth-surface="paper"]) {
         background: color-mix(in oklab, var(--flat-study-paper) 44%, var(--flat-study-ground));
-        .matter-paper { box-shadow: var(--flat-panel-lift); }
+        .matter-paper:not([data-depth-part]):not([data-depth-surface="paper"]) { box-shadow: var(--flat-panel-lift); }
       }
     }
   }
@@ -113,3 +113,26 @@
     }
   }
 }
+
+/* Gallery demo card wrappers in Depth share the same paper surface as the components beside them:
+   --flat-study-paper with --flat-card-lift standalone, or a 1px --flat-edge hairline when nested. */
+@media (forced-colors: none) {
+  [data-material="flat"] [data-depth-surface="paper"]:is(.matter-raised, .matter-paper, [data-depth-surface="paper"]) {
+    --surface-1: var(--flat-study-paper);
+    --surface-3: var(--flat-study-well);
+    --fg: var(--flat-study-ink);
+    --fg-muted: var(--flat-study-muted);
+    --fg-subtle: var(--fg-muted);
+    background-color: var(--flat-study-paper);
+    box-shadow: var(--flat-card-lift);
+  }
+
+  [data-material="flat"] :is(.matter-raised, .matter-glass, .matter-paper, [data-depth-surface="paper"]) [data-depth-surface="paper"]:is(.matter-raised, .matter-paper, [data-depth-surface="paper"]) {
+    box-shadow: inset 0 0 0 1px var(--flat-edge);
+  }
+
+  [data-material="flat"] [data-depth-surface="paper"] [data-depth-divider] {
+    border-color: var(--flat-edge);
+  }
+}
+

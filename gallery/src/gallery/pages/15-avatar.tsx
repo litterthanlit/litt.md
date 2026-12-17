@@ -484,7 +484,7 @@ function ReaderSizesDemo() {
 function ReplyStackDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-8">
-      <div className="matter-raised flex items-center justify-between gap-4 rounded-surface p-4">
+      <div data-depth-surface="paper" className="matter-raised flex items-center justify-between gap-4 rounded-surface p-4">
         <div className="grid min-w-0 gap-1">
           <span className="truncate text-body font-title text-fg">Open water</span>
           <span className="truncate text-small text-fg-subtle">Spring series, 26 replies</span>
