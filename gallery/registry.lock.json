@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.01.07",
+  "latest": "2027.01.08",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -135,8 +135,8 @@
       "hash": "f54b3247f9dc3de5"
     },
     "card-toss": {
-      "version": "2026.12.28",
-      "hash": "018cf6e7374fa685"
+      "version": "2027.01.08",
+      "hash": "ea422f43a800af0e"
     },
     "carousel": {
       "version": "2026.12.18.2",
@@ -155,7 +155,7 @@
       "hash": "5dab1535c6e530cb"
     },
     "checkbox": {
-      "version": "2027.01.06",
+      "version": "2027.01.08",
       "hash": "a8e104ed7f79cc5b"
     },
     "checkpoint-rail": {
@@ -551,8 +551,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "device-matter": {
-      "version": "2027.01.05",
-      "hash": "c78d7dd3e6bfa42d"
+      "version": "2027.01.08",
+      "hash": "9cb3d2425a5d9164"
     },
     "device-media": {
       "version": "2026.12.29",
@@ -911,8 +911,8 @@
       "hash": "ad13034dad6fca8f"
     },
     "flat-card-toss": {
-      "version": "2026.12.28",
-      "hash": "018cf6e7374fa685"
+      "version": "2027.01.08",
+      "hash": "ea422f43a800af0e"
     },
     "flat-carousel": {
       "version": "2026.12.28",
@@ -927,7 +927,7 @@
       "hash": "f6e07b879567b597"
     },
     "flat-checkbox": {
-      "version": "2027.01.06",
+      "version": "2027.01.08",
       "hash": "69ff697116f885d3"
     },
     "flat-checkpoint-rewind": {
@@ -1135,8 +1135,8 @@
       "hash": "04ec08bc78731f3b"
     },
     "flat-matter": {
-      "version": "2027.01.07",
-      "hash": "1111dd66625cc3cf"
+      "version": "2027.01.08",
+      "hash": "259de23d66e3fef4"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1267,8 +1267,8 @@
       "hash": "38dfdaf5fac2dc92"
     },
     "flat-slider": {
-      "version": "2027.01.02",
-      "hash": "b118e881bee237f1"
+      "version": "2027.01.08",
+      "hash": "c1669a039d0fc6ad"
     },
     "flat-sources": {
       "version": "2026.12.28",
@@ -1639,8 +1639,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "heat-matter": {
-      "version": "2027.01.05",
-      "hash": "273a27a4027877fb"
+      "version": "2027.01.08",
+      "hash": "a178db9a6a7a8cc9"
     },
     "heat-media": {
       "version": "2026.12.29",
@@ -2099,8 +2099,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "matte-matter": {
-      "version": "2027.01.05",
-      "hash": "c25579d6445ddb2c"
+      "version": "2027.01.08",
+      "hash": "51aaf2732f6b078e"
     },
     "matte-media": {
       "version": "2026.12.28",
@@ -2203,8 +2203,8 @@
       "hash": "38dfdaf5fac2dc92"
     },
     "matte-slider": {
-      "version": "2027.01.02",
-      "hash": "b118e881bee237f1"
+      "version": "2027.01.08",
+      "hash": "c1669a039d0fc6ad"
     },
     "matte-sources": {
       "version": "2026.12.28",
@@ -2295,8 +2295,8 @@
       "hash": "dd463d557a42e166"
     },
     "matter": {
-      "version": "2027.01.07",
-      "hash": "8d9e2b3888a00fcb"
+      "version": "2027.01.08",
+      "hash": "7ebd9863849d55ee"
     },
     "media": {
       "version": "2026.12.29",
@@ -2531,8 +2531,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "plain-matter": {
-      "version": "2027.01.05",
-      "hash": "6300e1be5c2b7849"
+      "version": "2027.01.08",
+      "hash": "66cff86caca595b2"
     },
     "plain-media": {
       "version": "2026.12.29",
@@ -2947,8 +2947,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "press-matter": {
-      "version": "2027.01.05",
-      "hash": "dfada24b3915b833"
+      "version": "2027.01.08",
+      "hash": "a2a7e06cada04ce3"
     },
     "press-media": {
       "version": "2026.12.29",
@@ -3379,8 +3379,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "rack-matter": {
-      "version": "2027.01.05",
-      "hash": "52403332ff5572f9"
+      "version": "2027.01.08",
+      "hash": "69ffa703ba99d96e"
     },
     "rack-media": {
       "version": "2026.12.29",
@@ -3655,8 +3655,8 @@
       "hash": "80463226c7721336"
     },
     "slider": {
-      "version": "2027.01.02",
-      "hash": "07976916acff0c10"
+      "version": "2027.01.08",
+      "hash": "9b75a9913c53eee3"
     },
     "sources": {
       "version": "2026.12.29",

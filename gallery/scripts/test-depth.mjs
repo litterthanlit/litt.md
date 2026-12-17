@@ -9,12 +9,20 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const galleryDir = path.resolve(here, "..");
 const repoDir = path.resolve(galleryDir, "..");
 
-const GLASS_TOKEN_RE = /var\(\s*(--flat-(?:glass[\w-]*|switch-[\w-]+|thumb[\w-]*|float-[\w-]+))\b/g;
+const GLASS_TOKEN_RE = /var\(\s*(--flat-(?:glass[\w-]*|switch-[\w-]+|thumb[\w-]*|float-[\w-]+|tube[\w-]*|bead[\w-]*|sheet-[\w-]+|frost[\w-]*))\b/g;
 const FLOAT_PROP_RE = /^(--flat-float-[\w-]+)\s*:/;
 const LEGACY_BUTTON_RE = /--flat-button-[\w-]+/g;
+const FLAT_BLUE_CSS_FILL_RE = /^background(?:-color|-image)?\s*:[\s\S]*\bvar\(\s*--flat-blue\b/;
+const FLAT_BLUE_TSX_FILL_RE = /\bbg-\(--flat-blue\)|\bbg-\[var\(--flat-blue\)\]|\bbg-\(image:--flat-blue\)|background(?:-color|-image)?\s*[:=][^\n;]*--flat-blue\b/g;
 
 function stripCommentsPreserveLines(css) {
   return css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+}
+
+function stripTsxCommentsPreserveLines(src) {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "))
+    .replace(/(^|[^:\\])\/\/[^\n]*/g, (m, p) => p + " ".repeat(m.length - p.length));
 }
 
 function splitTopLevel(text, sep) {
@@ -132,16 +140,30 @@ function isAllowedFloatSelector(selector) {
   );
 }
 
+function isControlBodyFillSelector(selector) {
+  const s = selector.replace(/\s+/g, " ").trim();
+  return (
+    /\[data-depth-part="slider"\]|\[role="slider"\]/.test(s) ||
+    /\[data-depth-part="switch"\]|\[role="switch"\]/.test(s) ||
+    /\[data-depth-part="progress"\]|\[role="progressbar"\]|\[data-progress-fill\]/.test(s) ||
+    /\[data-depth-part="checkbox"\]|\[type="(?:checkbox|radio)"\]/.test(s)
+  );
+}
+
 function isAllowedControlSelector(selector, token) {
   if (token.startsWith("--flat-float-")) return isAllowedFloatSelector(selector);
   const s = selector.replace(/\s+/g, " ").trim();
   const subject = subjectOf(s);
   const isSwitch = /\[data-depth-part="switch"\]|\[role="switch"\]/.test(s);
   const isSlider = /\[data-depth-part="slider"\]|\[role="slider"\]/.test(s);
+  const isCheckbox = /\[data-depth-part="checkbox"\]/.test(subject);
+  const isCardToss = /\[data-depth-part="card-toss"\]/.test(s);
   if (token.startsWith("--flat-switch-")) return isSwitch;
   if (token.startsWith("--flat-thumb")) return isSwitch || isSlider;
+  if (token.startsWith("--flat-tube") || token.startsWith("--flat-bead")) return isSlider;
+  if (token.startsWith("--flat-sheet-") || token.startsWith("--flat-frost")) return isCardToss;
 
-  // --flat-glass*: allowed only on button, select trigger, button-styled link, switch, slider, segmented, or tabs parts.
+  // --flat-glass*: allowed only on button, select trigger, button-styled link, checkbox, switch, slider, segmented, or tabs parts.
   const isButtonTarget =
     /^(?:button|select)(?=$|[.#:[])/.test(subject) ||
     /\[data-depth-part="(?:button|magnetic-button|select)"\]/.test(subject) ||
@@ -152,7 +174,7 @@ function isAllowedControlSelector(selector, token) {
     /\[role="tab"\]/.test(s) ||
     /(?:\.flat-filters|\.formats|\.depth-view)::before\b/.test(subject);
 
-  return isButtonTarget || isSwitch || isSlider || isSegmentedOrTabs;
+  return isButtonTarget || isCheckbox || isSwitch || isSlider || isSegmentedOrTabs;
 }
 
 export function checkDepthCss(css, fileLabel) {
@@ -181,16 +203,31 @@ export function checkDepthCss(css, fileLabel) {
     if (!trimmed || !trimmed.includes(":")) return;
     const selectors = activeSelectors();
     if (!selectors.length) return;
+    const line = clean.slice(0, pos).split("\n").length;
+
+    if (FLAT_BLUE_CSS_FILL_RE.test(trimmed)) {
+      for (const rawSel of selectors) {
+        for (const expanded of expandIsSelectors(rawSel)) {
+          if (isControlBodyFillSelector(expanded)) {
+            errors.push(`${fileLabel}:${line}: Depth control body must use a glass token instead of flat --flat-blue fill (found in "${expanded}")`);
+          }
+        }
+      }
+    }
+
     const tokens = new Set();
     const propMatch = FLOAT_PROP_RE.exec(trimmed);
     if (propMatch) tokens.add(propMatch[1]);
     for (const m of trimmed.matchAll(GLASS_TOKEN_RE)) tokens.add(m[1]);
     if (!tokens.size) return;
-    const line = clean.slice(0, pos).split("\n").length;
     for (const token of tokens) {
       const targetDesc = token.startsWith("--flat-float-")
         ? "floating overlay surfaces (menu/context-menu/popover/tooltip/toast/dialog or data-depth-float/scrim allowlist)"
-        : "button/switch/slider/segmented/tabs parts";
+        : token.startsWith("--flat-tube") || token.startsWith("--flat-bead")
+          ? "slider parts"
+          : token.startsWith("--flat-sheet-") || token.startsWith("--flat-frost")
+            ? "card-toss parts"
+            : "button/checkbox/switch/slider/segmented/tabs parts";
       for (const rawSel of selectors) {
         for (const expanded of expandIsSelectors(rawSel)) {
           if (!isAllowedControlSelector(expanded, token)) {
@@ -245,6 +282,16 @@ export function checkDepthCss(css, fileLabel) {
   return errors;
 }
 
+export function checkDepthControlTsx(tsx, fileLabel) {
+  const errors = [];
+  const clean = stripTsxCommentsPreserveLines(tsx);
+  for (const m of clean.matchAll(FLAT_BLUE_TSX_FILL_RE)) {
+    const line = clean.slice(0, m.index).split("\n").length;
+    errors.push(`${fileLabel}:${line}: Depth control body must use a glass token instead of flat --flat-blue fill ("${m[0]}")`);
+  }
+  return errors;
+}
+
 function collectCssFiles(dir, skipDirs = new Set()) {
   const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -258,6 +305,13 @@ function collectCssFiles(dir, skipDirs = new Set()) {
   }
   return out;
 }
+
+const CONTROL_BODY_TSX = [
+  "gallery/src/worlds/flat/slider.tsx",
+  "gallery/src/worlds/flat/switch.tsx",
+  "gallery/src/worlds/flat/checkbox.tsx",
+  "gallery/src/components/progress.tsx",
+];
 
 function runGlassGuard() {
   const files = [
@@ -276,6 +330,11 @@ function runGlassGuard() {
       continue;
     }
     failures.push(...checkDepthCss(content, rel));
+  }
+  for (const rel of CONTROL_BODY_TSX) {
+    const file = path.join(repoDir, rel);
+    if (!fs.existsSync(file)) continue;
+    failures.push(...checkDepthControlTsx(fs.readFileSync(file, "utf8"), rel));
   }
   if (failures.length) {
     throw new Error("Depth glass guard failed:\n" + failures.map((f) => "  - " + f).join("\n"));
@@ -315,11 +374,50 @@ function runSelfTest() {
   );
   assert(switchOnCardBad.length === 1, "Expected --flat-switch-* on a card to be caught");
 
+  const tubeAndSheetOnCardBad = checkDepthCss(
+    `[data-material="flat"] [data-depth-part="card"] {
+      background-image: var(--flat-tube-fill);
+      box-shadow: var(--flat-bead-lift);
+      background-color: var(--flat-frost);
+    }`,
+    "self-test-tube-sheet-card.css",
+  );
+  assert(tubeAndSheetOnCardBad.length === 3, `Expected tube/bead/frost tokens on a card to be caught, got: ${tubeAndSheetOnCardBad.join("\n")}`);
+
   const legacyBad = checkDepthCss(
     `[data-material="flat"] button { box-shadow: var(--flat-button-lift); }`,
     "self-test-legacy.css",
   );
   assert(legacyBad.length === 1 && legacyBad[0].includes("--flat-button-lift"), "Expected --flat-button-* anywhere to be caught");
+
+  const flatBlueControlsCssBad = checkDepthCss(
+    `[data-material="flat"] {
+      [data-depth-part="checkbox"]:enabled:checked { background-color: var(--flat-blue); }
+      [data-depth-part="switch"] > span:first-child { background: var(--flat-blue); }
+      [role="progressbar"] [data-progress-fill] { background-color: var(--flat-blue); }
+      [role="slider"] > span { background-color: var(--flat-blue); }
+    }`,
+    "self-test-flat-blue-controls.css",
+  );
+  assert(
+    flatBlueControlsCssBad.length === 4,
+    `Expected flat --flat-blue fill on checkbox/switch/progress/slider in CSS to be caught, got: ${flatBlueControlsCssBad.join("\n")}`,
+  );
+
+  const flatBlueSliderTsxBad = checkDepthControlTsx(
+    `const fillLook = "bg-(--flat-blue) forced-colors:bg-[Highlight]";`,
+    "self-test-slider.tsx",
+  );
+  assert(
+    flatBlueSliderTsxBad.length === 1 && flatBlueSliderTsxBad[0].includes("--flat-blue"),
+    `Expected flat --flat-blue fill in a TSX control body to be caught, got: ${flatBlueSliderTsxBad.join("\n")}`,
+  );
+
+  const validSliderTsx = checkDepthControlTsx(
+    `/* Replaces flat --flat-blue with glass tube fill. */\nconst fillLook = "bg-(image:--flat-tube-fill) shadow-(--flat-tube-fill-lift)";`,
+    "self-test-slider-ok.tsx",
+  );
+  assert.deepEqual(validSliderTsx, [], "Expected glass tube fill in slider TSX body to pass");
 
   const floatOnCardBad = checkDepthCss(
     `[data-material="flat"] [data-depth-part="card"] {
@@ -356,8 +454,15 @@ function runSelfTest() {
   const validControls = checkDepthCss(
     `[data-material="flat"] {
       [data-depth-part="button"] { background-image: var(--flat-glass); box-shadow: var(--flat-glass-lift); &:active { box-shadow: var(--flat-glass-press); } }
+      [data-depth-part="checkbox"]:enabled:checked { background-color: var(--flat-glass-primary-base); background-image: var(--flat-glass-primary); box-shadow: var(--flat-glass-primary-lift); }
       [data-depth-part="switch"] { background: var(--flat-switch-track); > span[data-state] { background: var(--flat-thumb); box-shadow: var(--flat-thumb-lift); } }
       [data-depth-part="knob"] [role="slider"][data-knob-track] > span:last-child > span { background: var(--flat-thumb); box-shadow: var(--flat-thumb-lift); }
+      [data-depth-part="card-toss"] {
+        [data-slot="card"] { box-shadow: var(--flat-sheet-lift); &::after { background-image: var(--flat-sheet-sheen); box-shadow: var(--flat-sheet-edge); } }
+        [data-depth-strip] { background-color: var(--flat-frost); box-shadow: var(--flat-frost-edge); }
+        button[data-depth-undo] { background-image: var(--flat-glass); box-shadow: var(--flat-glass-lift); }
+        button[data-depth-shuffle] { background-image: var(--flat-glass-primary); box-shadow: var(--flat-glass-primary-lift); }
+      }
       [data-depth-part="segmented"] label[data-chosen] > span:first-child { background-image: var(--flat-glass); }
       [data-depth-part="tabs"][data-variant="segmented"] [data-depth-indicator] { background-image: var(--flat-glass); }
       :is([data-depth-part="menu"], [data-depth-part="context-menu"], [data-depth-part="popover"], [data-depth-part="tooltip"], [data-depth-part="toast"], [data-depth-part="dialog"]).matter-glass::before {
@@ -376,9 +481,9 @@ function runSelfTest() {
     }`,
     "self-test-valid.css",
   );
-  assert.deepEqual(validControls, [], "Expected valid interactive controls and Wave 1/Wave 2 floating overlays (including select listbox) to pass");
+  assert.deepEqual(validControls, [], "Expected valid interactive controls, glass sheets, and Wave 1/Wave 2 floating overlays to pass");
 
-  console.log("Depth self-test: glass guard catches pressable glass and floating glass (--flat-float-*) on select triggers, cards, paper, buttons, and lightbox images, and passes valid interactive controls and floating overlays (including select listbox).");
+  console.log("Depth self-test: glass guard catches pressable glass, tube/bead/sheet/frost tokens on cards, flat --flat-blue fills on Depth control bodies (slider/switch/progress/checkbox in CSS and TSX), and floating glass (--flat-float-*) on non-overlays; passes valid glass controls, sheets, and floating overlays.");
 }
 
 if (process.argv.includes("--self-test")) {

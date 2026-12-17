@@ -159,14 +159,14 @@ function CardFace({ card, index, total, rig, pull, z }: { card: TossCardItem; in
         style={{ x: rig.x, y: rig.y, rotate: tilt, opacity: away }}
         className="flex size-full origin-bottom flex-col overflow-hidden rounded-surface bg-block will-change-transform"
       >
-        <div className="min-h-0 flex-1">
+        <div data-depth-art="" className="min-h-0 flex-1">
           <Art tone={card.tone} seed={index + 1} />
         </div>
-        <div className="flex h-14 shrink-0 items-center justify-between gap-3 px-4">
+        <div data-depth-strip="" className="flex h-14 shrink-0 items-center justify-between gap-3 px-4">
           <span data-slot="title" className="truncate text-body font-title text-fg">
             {card.title}
           </span>
-          <span className="shrink-0 text-small tabular-nums text-fg-muted">
+          <span data-depth-count="" className="shrink-0 text-small tabular-nums text-fg-muted">
             {index + 1} / {total}
           </span>
         </div>
@@ -346,6 +346,7 @@ export function CardToss({ cards = DEFAULT_CARDS, label = "Photo stack", onToss,
             <p className="text-body text-fg-muted">All {cards.length} tossed.</p>
             <button
               type="button"
+              data-depth-shuffle=""
               onClick={shuffle}
               className="matter-target relative inline-flex h-control-md cursor-pointer items-center rounded-pill bg-accent px-5 text-small font-title text-accent-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:active:scale-[var(--press-scale)] forced-colors:border [-webkit-tap-highlight-color:transparent]"
             >
@@ -358,6 +359,7 @@ export function CardToss({ cards = DEFAULT_CARDS, label = "Photo stack", onToss,
       <div className="flex w-full items-center justify-between gap-3">
         <button
           type="button"
+          data-depth-undo=""
           onClick={undo}
           disabled={gone.length === 0}
           className="matter-target relative inline-flex h-control-md cursor-pointer items-center gap-2 rounded-pill bg-block px-4 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-(--block-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-40 motion-safe:active:scale-[var(--press-scale)] forced-colors:border [-webkit-tap-highlight-color:transparent]"
