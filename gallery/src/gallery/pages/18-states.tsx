@@ -65,6 +65,17 @@ import { Empty, ErrorState, Loading, Skeleton } from "@/components/states";
     "Write the action's label as what it does: \"Retry deploy\", not \"Retry\" or \"OK\". It is a Button, so it is 44px tall by default.",
     "Nothing in these components moves, so there is nothing to reduce under reduced motion.",
   ],
+  a11yByWorld: {
+    flat: [
+      "Loading is a role=\"status\" whose only text is its label, so a screen reader says \"Loading projects\" once and not a row of empty boxes. Skeleton blocks are hidden from screen readers.",
+      "Remove the Loading group when the content arrives. Focus is not moved, so keep it where it was.",
+      "ErrorState is a role=\"alert\", so it is announced as soon as it appears. Pass role=\"status\" when the news is not urgent. The icon is hidden from screen readers, and the words say it failed, so color is never the message.",
+      "Empty is not announced by itself. When it appears in answer to a filter or a search, pass role=\"status\", as ProjectsEmpty does.",
+      "The text reaches 4.5:1 on the paper panel in light and dark. The skeleton blocks carry no information, so their faint fill needs no contrast.",
+      "Write the action's label as what it does: \"Retry deploy\", not \"Retry\" or \"OK\". It is a Button, so it is 44px tall by default.",
+      "Nothing in these components moves, so there is nothing to reduce under reduced motion.",
+    ],
+  },
 };
 
 /* ---------------------------------------------------------------- empty */
@@ -128,13 +139,13 @@ function EmptyDemo() {
 
 /* -------------------------------------------------------------- loading */
 
-const LIST_BOX = "matter-paper w-full max-w-3xl rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none";
+const LIST_BOX = "matter-paper w-full max-w-3xl rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=matte]]:bg-surface-1 in-[[data-material=matte]]:shadow-none";
 const SAMPLE = PROJECTS.slice(0, 5);
 
 /** One row at ProjectList's size: 64px tall, 16px sides, the name and client, a status tag and a date. */
 function RowSkeleton() {
   return (
-    <div className="h-16 border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent last:border-b-0">
+    <div data-depth-divider="" className="h-16 border-b border-line in-[[data-material=matte]]:border-transparent last:border-b-0">
       <div className="flex size-full items-center gap-4 px-4">
         <div className="grid min-w-0 flex-1 gap-1">
           <Skeleton text="body" className="w-3/5 max-w-60" />
@@ -163,7 +174,7 @@ function LoadingListDemo() {
       {loaded ? (
         <ProjectList projects={SAMPLE} />
       ) : (
-        <Loading label="Loading projects" className={LIST_BOX}>
+        <Loading label="Loading projects" data-depth-surface="paper" className={LIST_BOX}>
           {SAMPLE.map((p) => (
             <RowSkeleton key={p.id} />
           ))}
@@ -176,7 +187,7 @@ function LoadingListDemo() {
 /** One card at ProjectCard's size: a cover at 8 to 5, a name and a line of text, and two tags. */
 function CardSkeleton() {
   return (
-    <div className="matter-raised flex h-full flex-col rounded-surface p-1">
+    <div data-depth-surface="paper" className="matter-raised flex h-full flex-col rounded-surface p-1">
       <Skeleton radius="cover" className="aspect-[8/5] shrink-0" />
       <div className="grid gap-1 px-3 pt-4">
         <Skeleton text="body" className="w-3/5" />
@@ -238,7 +249,8 @@ function DeployFailed() {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none"
+      data-depth-surface="paper"
+      className="flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=matte]]:bg-surface-1 in-[[data-material=matte]]:shadow-none"
     >
       {phase === "retrying" ? (
         <>
@@ -270,8 +282,8 @@ function SyncFailed() {
   }, [trying]);
 
   return (
-    <section aria-label="Framer sync" className="matter-raised grid rounded-surface">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-6 py-4">
+    <section aria-label="Framer sync" data-depth-surface="paper" className="matter-raised grid rounded-surface">
+      <div data-depth-divider="" className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-line in-[[data-material=matte]]:border-transparent px-6 py-4">
         <h3 className="text-small text-fg">Framer sync</h3>
         <p className="text-caption text-fg-subtle">Last synced 12 min ago</p>
       </div>
@@ -530,8 +542,8 @@ function FirstPost() {
 
 function ReadersCard() {
   return (
-    <section aria-label="Readers" className="matter-raised grid content-start self-start rounded-surface">
-      <h3 className="border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-6 py-4 text-small text-fg">Readers</h3>
+    <section aria-label="Readers" data-depth-surface="paper" className="matter-raised grid content-start self-start rounded-surface">
+      <h3 data-depth-divider="" className="border-b border-line in-[[data-material=matte]]:border-transparent px-6 py-4 text-small text-fg">Readers</h3>
       <div className="p-6">
         <Empty bare title="No readers yet." action={<Button icon={<CopyIcon />}>Copy the sign-up link</Button>}>
           Share the link and each new subscriber is listed here.
@@ -598,6 +610,11 @@ export default function StatesPage() {
         onReplay={resetList}
         replayLabel="Reset"
         byWorld={{
+          flat: {
+            demo: <LoadingListDemo key={listKey} />,
+            caption:
+              "The skeleton rows have the real rows' height, padding and columns, so the list lands without anything moving. The blocks are static grey blocks. The spec allows one short opacity pulse, but no tier token gives a pulse its duration, so they stay still and never shimmer. Press Load projects and the rows arrive in the page's one expressive cascade.",
+          },
           device: {
             demo: <MixesListDemo key={listKey} />,
             code: "MixesListDemo",

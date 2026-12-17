@@ -395,6 +395,7 @@ export function Table({
         ref={region}
         layoutScroll
         data-body={material}
+        data-depth-part="table"
         {...(scrolls ? { role: "group", "aria-labelledby": captionId, tabIndex: 0 } : {})}
         aria-busy={busy || undefined}
         className={

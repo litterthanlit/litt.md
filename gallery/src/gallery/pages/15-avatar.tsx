@@ -484,7 +484,7 @@ function ReaderSizesDemo() {
 function ReplyStackDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-8">
-      <div className="matter-raised flex items-center justify-between gap-4 rounded-surface p-4">
+      <div data-depth-surface="paper" className="matter-raised flex items-center justify-between gap-4 rounded-surface p-4">
         <div className="grid min-w-0 gap-1">
           <span className="truncate text-body font-title text-fg">Open water</span>
           <span className="truncate text-small text-fg-subtle">Spring series, 26 replies</span>
@@ -570,7 +570,15 @@ export default function AvatarPage() {
         title="Sizes and hues"
         align="start"
         code="SizesAndHuesDemo"
-        byWorld={{ flat: { demo: <ReaderSizesDemo />, code: "ReaderSizesDemo" }, device: { demo: <CrewSizesDemo />, code: "CrewSizesDemo" } }}
+        byWorld={{
+          flat: {
+            demo: <ReaderSizesDemo />,
+            code: "ReaderSizesDemo",
+            caption:
+              "Small is 24 for dense rows and md is 32 for list rows. Large is 44 for a profile header. Initials step from caption to small to body, always at weight 400. The fill is the hue's tint and the letters are its text tone, with no ring around tinted circles. Neutral sits on paper with a hairline, for a mark with no identity color.",
+          },
+          device: { demo: <CrewSizesDemo />, code: "CrewSizesDemo" },
+        }}
         caption="Small is 24 for dense rows and md is 32 for list rows. Large is 44 for a profile header. Initials step from caption to small to body, always at weight 400. The fill is the hue's tint, the letters are its text tone, and a hairline of the hue edges the circle, like a hue tag. Neutral is for a mark with no identity color."
       >
         <SizesAndHuesDemo />

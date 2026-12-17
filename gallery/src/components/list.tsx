@@ -188,6 +188,8 @@ export function ProjectList({ projects, onOpen, entrance = true, label = "Projec
   const stagger = useStagger();
   return (
     <ul
+      data-depth-part="list"
+      data-list-rows=""
       aria-label={label}
       className={"w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none " + className}
     >
@@ -250,13 +252,15 @@ export function ProjectCard({ project, selected = false, onSelectedChange, onOpe
         checked={selected}
         onChange={(e) => onSelectedChange?.(e.target.checked)}
         aria-label={`Select ${project.name}`}
-        className="size-4 cursor-pointer rounded-control accent-fg"
+        className="size-4 cursor-pointer rounded-control accent-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       />
     </label>
   );
   return (
     <article
-      data-selected={selected || undefined}
+      data-depth-part="list"
+      data-list-card=""
+      data-selected={selected ? "" : undefined}
       className={"matter-raised group relative flex h-full flex-col rounded-surface p-1 " + className}
     >
       {/* The ring. It changes color only, on the instant tier. */}
@@ -336,7 +340,13 @@ export function ProjectFilters({
   className?: string;
 }) {
   return (
-    <div role="group" aria-label="Filter projects" className={"flex flex-wrap gap-2 " + className}>
+    <div
+      data-depth-part="list"
+      data-list-filters=""
+      role="group"
+      aria-label="Filter projects"
+      className={"flex flex-wrap gap-2 " + className}
+    >
       {FILTERS.map((f) => {
         const on = value === f.id;
         return (

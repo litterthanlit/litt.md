@@ -62,10 +62,10 @@ export function Progress({ label, value, max = 100, valueText, status = "active"
   const tone = status === "failed" ? "text-danger" : "text-fg-subtle";
   const material = useMaterial();
   const isHeat = material === "heat";
-  /* The ink in every world but Heat, which lights amber dashes in a square channel; failed turns it danger, but in
-     Flat, where danger is a word and never a fill. */
+  /* The ink in every world but Heat, which lights amber dashes in a square channel; failed turns it danger.
+     Depth overrides active and failed fills via [data-progress-fill] in depth-data.css. */
   const isDepth = material === "flat";
-  const fill = isDepth ? "bg-(--flat-blue)" : status === "failed" ? "bg-danger" : isHeat ? "bg-accent-text" : "bg-fg";
+  const fill = status === "failed" ? "bg-danger" : isHeat ? "bg-accent-text" : "bg-fg";
   /* Depth counts whole things only up to 8 ticks; past that the slot is one solid track. */
   const wanted = segments !== undefined ? Math.max(1, Math.round(segments)) : isHeat ? 16 : 0;
   const count = isDepth && wanted > 8 ? 0 : wanted;
@@ -83,6 +83,7 @@ export function Progress({ label, value, max = 100, valueText, status = "active"
       </div>
       <div
         role="progressbar"
+        data-progress-status={status}
         aria-labelledby={labelId}
         aria-describedby={message ? messageId : undefined}
         aria-valuemin={0}

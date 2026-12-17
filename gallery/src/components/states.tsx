@@ -43,7 +43,13 @@ export type EmptyProps = HTMLAttributes<HTMLDivElement> & {
  */
 export function Empty({ title, children, action, bare = false, className = "", ...rest }: EmptyProps) {
   return (
-    <div className={"grid justify-items-start gap-6 " + (bare ? "" : PANEL + " ") + className} {...rest}>
+    <div
+      data-depth-part="states"
+      data-states-kind="empty"
+      data-bare={bare ? "" : undefined}
+      className={"grid justify-items-start gap-6 " + (bare ? "" : PANEL + " ") + className}
+      {...rest}
+    >
       <div className="grid max-w-(--measure) gap-1">
         {title && <p className="text-body font-title text-fg-muted">{title}</p>}
         <p className={"text-pretty " + (title ? "text-small text-fg-subtle" : "text-body text-fg-muted")}>{children}</p>
@@ -94,12 +100,26 @@ export type SkeletonProps = HTMLAttributes<HTMLDivElement> & {
 export function Skeleton({ text, radius = "control", className = "", ...rest }: SkeletonProps) {
   if (text) {
     return (
-      <div aria-hidden="true" className={`flex h-lh items-center ${TEXT[text]} ${className}`} {...rest}>
+      <div
+        data-depth-part="states"
+        data-states-kind="skeleton"
+        aria-hidden="true"
+        className={`flex h-lh items-center ${TEXT[text]} ${className}`}
+        {...rest}
+      >
         <div className={`h-[0.75em] w-full bg-surface-2 ${RADIUS[radius]}`} />
       </div>
     );
   }
-  return <div aria-hidden="true" className={`bg-surface-2 ${RADIUS[radius]} ${className}`} {...rest} />;
+  return (
+    <div
+      data-depth-part="states"
+      data-states-kind="skeleton"
+      aria-hidden="true"
+      className={`bg-surface-2 ${RADIUS[radius]} ${className}`}
+      {...rest}
+    />
+  );
 }
 
 export type LoadingProps = HTMLAttributes<HTMLDivElement> & {
@@ -121,7 +141,7 @@ export function Loading({ label = "Loading", children, className = "", ...rest }
     return () => cancelAnimationFrame(frame);
   }, []);
   return (
-    <div role="status" className={className} {...rest}>
+    <div data-depth-part="states" data-states-kind="loading" role="status" className={className} {...rest}>
       <span className="sr-only">{said ? label : ""}</span>
       {children}
     </div>
@@ -151,7 +171,14 @@ export type ErrorStateProps = HTMLAttributes<HTMLDivElement> & {
  */
 export function ErrorState({ title, children, action, bare = false, className = "", ...rest }: ErrorStateProps) {
   return (
-    <div role="alert" className={"flex items-start gap-2 " + (bare ? "" : PANEL + " ") + className} {...rest}>
+    <div
+      data-depth-part="states"
+      data-states-kind="error"
+      data-bare={bare ? "" : undefined}
+      role="alert"
+      className={"flex items-start gap-2 " + (bare ? "" : PANEL + " ") + className}
+      {...rest}
+    >
       {/* The wrapper takes the title's line height, so the 16px icon centres on the first line. */}
       <span className="grid h-lh shrink-0 place-items-center text-body text-danger">
         <AlertIcon />
