@@ -53,6 +53,8 @@ export type PageMeta = {
   order: number;
   /** The sidebar group. Overview and Playground have none, so they sit above and below the groups. */
   group?: PageGroup;
+  /** Optional explicit catalog subcategory (e.g. "Foundations"), preferred over GROUP_TO_COMPONENT_CATEGORY in catalog.ts. */
+  category?: string;
   /** What a person does with the component, for the overview's filter. Leave it out for a static piece. */
   verbs?: Verb[];
   /** One sentence: what the component is and what its motion does. */
