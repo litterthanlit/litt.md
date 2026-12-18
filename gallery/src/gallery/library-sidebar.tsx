@@ -326,7 +326,7 @@ export function SidebarContent({
         className={
           "relative flex w-full min-w-0 items-center rounded-control bg-surface-1 outline-1 -outline-offset-1 outline-line-control " +
           "focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-focus " +
-          "in-[[data-material=flat]]:bg-(--flat-study-paper) in-[[data-material=flat]]:outline-(--flat-control-edge) " +
+          "in-[[data-material=flat]]:bg-[light-dark(var(--flat-well-ground),var(--flat-study-paper))] in-[[data-material=flat]]:outline-(--flat-control-edge) " +
           "in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-canvas " +
           (touch ? "min-h-11" : "h-control-sm pointer-coarse:min-h-11")
         }

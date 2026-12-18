@@ -317,7 +317,7 @@
   --flat-float-cast: 0 2px 6px -2px rgb(0 0 0 / .12), 0 18px 44px -14px rgb(20 30 60 / .30);
   --flat-float-scrim: rgb(18 18 20 / .18);
   /* Depth's glass tube (Slider / RangeSlider): clear tube, internal blue fill, stationary top shine, and 24px glass bead. */
-  --flat-tube: linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.03));
+  --flat-tube: linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.03)), linear-gradient(var(--flat-well-ground), var(--flat-well-ground));
   --flat-tube-well: inset 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 -1px 1px rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
   --flat-tube-fill: radial-gradient(80% 60% at 50% 110%, rgba(150, 205, 255, 0.85), rgba(150, 205, 255, 0) 70%), linear-gradient(180deg, #3b7bf0, #1a55d4 55%, #1146b8);
   --flat-tube-fill-lift: inset 0 -2px 4px rgba(170, 215, 255, 0.6), inset 0 0 0 1px rgba(8, 40, 120, 0.35);
@@ -340,11 +340,11 @@
   --agent-dawn: oklch(0.8 0.17 78);
   --agent-equinox: oklch(0.62 0.21 352);
   --agent-beni: oklch(0.58 0.2 22);
-  /* Flat's ground and paper (v1.17, plans/024): the grey everything sits on, and the white a card, a field or a pill
-     is. Each is one of the neutrals above, so check 11 holds it at chroma 0. */
-  --flat-ground: var(--flat-surface-3);
+  /* Depth uses white paper on white, with a separate grey for recessed controls. */
+  --flat-ground: var(--flat-surface-1);
+  --flat-well-ground: var(--flat-surface-2);
   --flat-paper: var(--flat-surface-1);
-  /* Matte's own pair (it keeps Flat's v1.24 ground, a step lighter than Depth's). */
+  /* Matte keeps its own ground and paper. */
   --matte-flat-ground: var(--flat-surface-2);
   --matte-flat-paper: var(--flat-surface-1);
   /* Flat's depth (v1.24, New Flat): soft light from above, three steps. Paper in the flow lifts 1, what a hand holds
@@ -976,6 +976,7 @@
      or a pill is, lighter than the ground as a lit surface is. Each is one of the neutrals above, so check 11 holds
      it at chroma 0. */
   --flat-ground: var(--flat-surface-2);
+  --flat-well-ground: var(--flat-surface-2);
   --flat-paper: var(--flat-canvas);
   /* Matte's own pair in dark: the near black ground and the lifted grey paper. */
   --matte-flat-ground: var(--flat-canvas);
@@ -1537,6 +1538,7 @@
        or a pill is, lighter than the ground as a lit surface is. Each is one of the neutrals above, so check 11 holds
        it at chroma 0. */
     --flat-ground: var(--flat-surface-2);
+    --flat-well-ground: var(--flat-surface-2);
     --flat-paper: var(--flat-canvas);
     /* Matte's own pair in dark: the near black ground and the lifted grey paper. */
     --matte-flat-ground: var(--flat-canvas);
@@ -2127,7 +2129,7 @@
    -------------------------------------------------------------------------- */
 :root[data-material="flat"],
 [data-material="flat"] {
-  /* The ground and paper: the canvas is the grey ground, and a part shown on its own stands on it too. */
+  /* The canvas and recessed controls have separate roles. */
   --canvas: var(--flat-ground);
   /* One elevation for a standalone panel. Only tangible actions take a lit face.
      Ink remains the general accent so ordinary text and fields stay neutral. */
@@ -2136,12 +2138,12 @@
   --flat-action-fg: #fff;
   --flat-decision-size: 1.3125rem;
   --flat-panel-radius: 26px;
-  --flat-edge: light-dark(rgb(30 34 55 / 7%), rgb(255 255 255 / 8%));
+  --flat-edge: light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 8%));
   --flat-panel-lift: 0 0 0 1px var(--flat-edge), 0 2px 4px -2px rgb(0 0 0 / 12%),
       0 12px 24px -14px rgb(24 30 55 / 16%), inset 0 1px rgb(255 255 255 / 9%);
-  --well: var(--flat-ground);
+  --well: var(--flat-well-ground);
   --surface-1: var(--flat-paper);
-  /* Its data hues, a step deeper in light for the grey ground. */
+  /* Depth data hues retain their contrast on both paper and wells. */
   --data-blue: var(--flat-data-blue);
   --data-blue-text: var(--flat-data-blue-text);
   --data-amber: var(--flat-data-amber);
@@ -2184,14 +2186,15 @@
   --tray: transparent;
   /* No frame around a group (rule 2): a tray is the place, and only a control that is off keeps an edge. */
   --tray-shade: inset 0 0 0 0 transparent;
-  /* A field and a block are paper on the ground (v1.17), no outline. */
-  --cut: var(--surface-1);
+  /* Fields and tracks sit in wells. Blocks stay on paper. */
+  --cut: light-dark(var(--flat-well-ground), var(--surface-1));
+  --field: var(--cut);
   --cut-shade: inset 0 0 0 0 transparent;
   --block: var(--surface-1);
   --block-lift: 0 0 0 0 transparent;
   --block-press: 0 0 0 0 transparent;
   --key-lift: 0 0 0 0 transparent;
-  --slot: var(--surface-1);
+  --slot: var(--cut);
   --slot-shade: inset 0 0 0 0 transparent;
   --slot-fill: color-mix(in oklab, var(--surface-3), var(--fg) 14%);
   /* Paper has no edge (v1.17): .matter-raised draws no ring under Flat. Only what floats keeps a shadow. */
@@ -2326,7 +2329,7 @@
    -------------------------------------------------------------------------- */
 :root[data-material="matte"],
 [data-material="matte"] {
-  /* The ground and paper: the canvas is the grey ground, and a part shown on its own stands on it too. */
+  /* The canvas and recessed controls have separate roles. */
   --canvas: var(--matte-flat-ground);
   --well: var(--matte-flat-ground);
   --surface-1: var(--matte-flat-paper);
@@ -3671,16 +3674,20 @@ textarea { border-radius: var(--radius-control); }
     box-shadow: inset 0 0 0 1px var(--raised-line, var(--line)), var(--highlight);
   }
 
-  /* Paper under Flat (v1.17): on the grey ground what a hand uses is white, and on paper (a raised surface, a floating
-     sheet, or any panel marked .matter-paper) it is the grey bubble again, so a field, a block or a slot set into a card
-     reads as it always has. Outside Flat .matter-paper does nothing. */
+  /* Inset controls on paper keep their own fill. Matte uses surface-3.
+     Depth keeps the same recessed grey inside and outside light paper. */
   [data-material="matte"] :is(.matter-raised, .matter-glass, .matter-paper),
-:is(.matter-raised, .matter-glass, .matter-paper)[data-material="matte"],
-[data-material="flat"] :is(.matter-raised, .matter-glass, .matter-paper),
-:is(.matter-raised, .matter-glass, .matter-paper)[data-material="flat"] {
+  :is(.matter-raised, .matter-glass, .matter-paper)[data-material="matte"] {
     --block: var(--surface-3);
     --cut: var(--surface-3);
     --slot: var(--surface-3);
+    --block-hover: color-mix(in oklab, var(--surface-3), var(--fg) 2.5%);
+  }
+  [data-material="flat"] :is(.matter-raised, .matter-glass, .matter-paper),
+  :is(.matter-raised, .matter-glass, .matter-paper)[data-material="flat"] {
+    --block: var(--surface-3);
+    --cut: light-dark(var(--flat-well-ground), var(--surface-3));
+    --slot: var(--cut);
     --block-hover: color-mix(in oklab, var(--surface-3), var(--fg) 2.5%);
   }
   /* Rows inside glass run full-bleed between hairlines, with no card inside the card. */
@@ -3862,10 +3869,10 @@ textarea { border-radius: var(--radius-control); }
   --flat-study-note-6: #248aff;
   --flat-study-note-7: #685eff;
   --flat-study-note-8: #af59ee;
-  --flat-study-ground: light-dark(#f2f2f5, #121214);
+  --flat-study-ground: light-dark(var(--flat-ground), #121214);
   --flat-study-paper: light-dark(#fff, #202023);
   --flat-frost: color-mix(in oklab, var(--flat-study-paper) 74%, transparent);
-  --flat-study-well: light-dark(#f2f3f6, #303035);
+  --flat-study-well: light-dark(var(--flat-well-ground), #303035);
   --flat-study-ink: light-dark(#202024, #f8f8fa);
   --flat-study-muted: light-dark(#595a61, #bcbcc4);
   --flat-study-progress: light-dark(#1364db, #72aeff);

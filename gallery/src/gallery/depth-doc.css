@@ -51,7 +51,7 @@
       border-radius: var(--flat-panel-radius);
       box-shadow: var(--flat-panel-lift);
       &:has(.matter-paper, [data-depth-surface="paper"]) {
-        background: color-mix(in oklab, var(--flat-study-paper) 44%, var(--flat-study-ground));
+        background: light-dark(var(--flat-study-paper), color-mix(in oklab, var(--flat-study-paper) 44%, var(--flat-study-ground)));
         .matter-paper:not([data-depth-part]):not([data-depth-surface="paper"]) { box-shadow: var(--flat-panel-lift); }
       }
     }
