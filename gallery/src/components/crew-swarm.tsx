@@ -15,7 +15,7 @@
  */
 import { motion } from "motion/react";
 import { useTransition } from "@/motion";
-import { CrewAvatar, CrewFigure, CrewStatus, HUE_FILL, type CrewAgent, type CrewState } from "@/components/crew-status";
+import { CrewAvatar, CrewFigure, CrewStatus, crewToMarkState, HUE_FILL, type CrewAgent, type CrewState } from "@/components/crew-status";
 
 export type CrewMember = CrewAgent & {
   /** Where it is. */
@@ -59,7 +59,7 @@ export function CrewSwarm({ title = "Swarm", members, done, total, className = "
       <ul className="m-0 list-none p-0">
         {members.map((m) => (
           <li key={m.name} className="grid grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-2 border-line px-4 py-2.5 not-first:border-t sm:px-5">
-            <CrewAvatar agent={m} className="row-span-2" />
+            <CrewAvatar agent={m} state={crewToMarkState(m.state)} className="row-span-2" />
             <span className="min-w-0 truncate text-body">
               <span className="font-label">{m.name}</span>
               {m.line && <span className="text-fg-muted"> {m.line}</span>}

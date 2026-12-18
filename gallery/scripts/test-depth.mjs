@@ -1,7 +1,8 @@
 import { strict as assert } from "node:assert";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
 import { depthItems } from "./depth-registry.mjs";
 
@@ -14,6 +15,8 @@ const FLOAT_PROP_RE = /^(--flat-float-[\w-]+)\s*:/;
 const LEGACY_BUTTON_RE = /--flat-button-[\w-]+/g;
 const FLAT_BLUE_CSS_FILL_RE = /^background(?:-color|-image)?\s*:[\s\S]*\bvar\(\s*--flat-blue\b/;
 const FLAT_BLUE_TSX_FILL_RE = /\bbg-\(--flat-blue\)|\bbg-\[var\(--flat-blue\)\]|\bbg-\(image:--flat-blue\)|background(?:-color|-image)?\s*[:=][^\n;]*--flat-blue\b/g;
+const AGENT_TOKEN_CSS_RE = /var\(\s*(--agent-[\w-]+)\b/g;
+const AGENT_TOKEN_TSX_RE = /--agent-[\w-]+/g;
 
 function stripCommentsPreserveLines(css) {
   return css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
@@ -140,6 +143,18 @@ function isAllowedFloatSelector(selector) {
   );
 }
 
+function isButtonOrStatusSelector(selector) {
+  const s = selector.replace(/\s+/g, " ").trim();
+  const subject = subjectOf(s);
+  return (
+    /^button(?=$|[.#:[])/.test(subject) ||
+    /\[data-depth-part="(?:button|magnetic-button|copy-button|hold-confirm|slide-confirm|tag|toast|callout|agent-status|assistant-status|crew-status|working-loader)"\]/.test(s) ||
+    /\[role="(?:button|status|alert)"\]/.test(s) ||
+    /\[data-status(?:=|\])/.test(s) ||
+    /\[data-tone(?:=|\])/.test(s)
+  );
+}
+
 function isControlBodyFillSelector(selector) {
   const s = selector.replace(/\s+/g, " ").trim();
   return (
@@ -210,6 +225,17 @@ export function checkDepthCss(css, fileLabel) {
         for (const expanded of expandIsSelectors(rawSel)) {
           if (isControlBodyFillSelector(expanded)) {
             errors.push(`${fileLabel}:${line}: Depth control body must use a glass token instead of flat --flat-blue fill (found in "${expanded}")`);
+          }
+        }
+      }
+    }
+
+    for (const m of trimmed.matchAll(AGENT_TOKEN_CSS_RE)) {
+      const token = m[1];
+      for (const rawSel of selectors) {
+        for (const expanded of expandIsSelectors(rawSel)) {
+          if (isButtonOrStatusSelector(expanded)) {
+            errors.push(`${fileLabel}:${line}: ${token} must not appear on buttons or status ("an agent's colour only marks that agent", found in "${expanded}")`);
           }
         }
       }
@@ -292,6 +318,64 @@ export function checkDepthControlTsx(tsx, fileLabel) {
   return errors;
 }
 
+export function checkAgentTokenInTsx(tsx, fileLabel) {
+  const errors = [];
+  const clean = stripTsxCommentsPreserveLines(tsx);
+  for (const m of clean.matchAll(AGENT_TOKEN_TSX_RE)) {
+    const line = clean.slice(0, m.index).split("\n").length;
+    errors.push(`${fileLabel}:${line}: ${m[0]} must not appear on buttons or status ("an agent's colour only marks that agent")`);
+  }
+  return errors;
+}
+
+export function checkAgentTeam(agents, glyphs, tokensCss = null) {
+  const errors = [];
+  const seenGlyphs = new Map();
+  const seenColours = new Map();
+  const seenTokens = new Map();
+  for (const a of agents) {
+    const token = a.token ?? `--agent-${a.id}`;
+    if (!glyphs[a.glyph] || !glyphs[a.glyph].length) {
+      errors.push(`agent "${a.id}": missing glyph "${a.glyph}" in GLYPHS`);
+    }
+    if (seenGlyphs.has(a.glyph)) {
+      errors.push(`agent "${a.id}" shares glyph "${a.glyph}" with "${seenGlyphs.get(a.glyph)}"`);
+    } else {
+      seenGlyphs.set(a.glyph, a.id);
+    }
+    if (a.colour) {
+      if (seenColours.has(a.colour)) {
+        errors.push(`agent "${a.id}" shares colour "${a.colour}" with "${seenColours.get(a.colour)}"`);
+      } else {
+        seenColours.set(a.colour, a.id);
+      }
+    }
+    if (seenTokens.has(token)) {
+      errors.push(`agent "${a.id}" shares colour token "${token}" with "${seenTokens.get(token)}"`);
+    } else {
+      seenTokens.set(token, a.id);
+    }
+    if (tokensCss && !new RegExp(`${token}\\s*:`).test(tokensCss)) {
+      errors.push(`agent "${a.id}": colour token "${token}" is not defined in tokens.css`);
+    }
+  }
+  return errors;
+}
+
+async function loadAgentGlyphs() {
+  const file = path.join(galleryDir, "src/components/agent-glyphs.ts");
+  const src = fs.readFileSync(file, "utf8");
+  const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "matter-agent-glyphs-"));
+  const tmp = path.join(dir, "agent-glyphs.mjs");
+  fs.writeFileSync(tmp, js);
+  try {
+    return await import(pathToFileURL(tmp).href);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 function collectCssFiles(dir, skipDirs = new Set()) {
   const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -313,9 +397,28 @@ const CONTROL_BODY_TSX = [
   "gallery/src/components/progress.tsx",
 ];
 
-function runGlassGuard() {
+const BUTTON_AND_STATUS_TSX = [
+  "gallery/src/components/button.tsx",
+  "gallery/src/worlds/flat/button.tsx",
+  "gallery/src/components/magnetic-button.tsx",
+  "gallery/src/components/copy-button.tsx",
+  "gallery/src/components/hold-confirm.tsx",
+  "gallery/src/components/slide-confirm.tsx",
+  "gallery/src/components/tag.tsx",
+  "gallery/src/worlds/flat/tag.tsx",
+  "gallery/src/components/toast.tsx",
+  "gallery/src/components/callout.tsx",
+  "gallery/src/components/crew-status.tsx",
+  "gallery/src/components/agent-status.tsx",
+  "gallery/src/components/assistant-status.tsx",
+  "gallery/src/components/working-loader.tsx",
+];
+
+async function runGlassGuard() {
+  const tokensPath = path.join(repoDir, "skills/matter-ui/assets/tokens.css");
+  const tokensCss = fs.readFileSync(tokensPath, "utf8");
   const files = [
-    path.join(repoDir, "skills/matter-ui/assets/tokens.css"),
+    tokensPath,
     ...collectCssFiles(path.join(galleryDir, "src"), new Set(["styles", "generated"])),
   ];
   const failures = [];
@@ -336,13 +439,20 @@ function runGlassGuard() {
     if (!fs.existsSync(file)) continue;
     failures.push(...checkDepthControlTsx(fs.readFileSync(file, "utf8"), rel));
   }
+  for (const rel of BUTTON_AND_STATUS_TSX) {
+    const file = path.join(repoDir, rel);
+    if (!fs.existsSync(file)) continue;
+    failures.push(...checkAgentTokenInTsx(fs.readFileSync(file, "utf8"), rel));
+  }
+  const { AGENTS, GLYPHS } = await loadAgentGlyphs();
+  failures.push(...checkAgentTeam(AGENTS, GLYPHS, tokensCss));
   if (failures.length) {
     throw new Error("Depth glass guard failed:\n" + failures.map((f) => "  - " + f).join("\n"));
   }
   return files.length;
 }
 
-function runSelfTest() {
+async function runSelfTest() {
   const cardBad = checkDepthCss(
     `[data-material="flat"] [data-depth-part="card"] { background-image: var(--flat-glass); box-shadow: var(--flat-glass-lift); }`,
     "self-test-card.css",
@@ -451,6 +561,78 @@ function runSelfTest() {
   );
   assert(floatOnPaperAndNonOverlayBad.length === 4, `Expected --flat-float-* on paper/nested card/button/lightbox image to fail, got: ${floatOnPaperAndNonOverlayBad.join("\n")}`);
 
+  /* Agent team uniqueness self-tests: shared glyph and shared colour token must both fail. */
+  const { AGENTS, GLYPHS } = await loadAgentGlyphs();
+  const dupGlyphBad = checkAgentTeam(
+    [
+      { id: "vesper", glyph: "vesper", colour: "ruri", token: "--agent-vesper" },
+      { id: "oriel", glyph: "vesper", colour: "sumire", token: "--agent-oriel" },
+    ],
+    GLYPHS,
+  );
+  assert(
+    dupGlyphBad.length === 1 && dupGlyphBad[0].includes('shares glyph "vesper"'),
+    `Expected duplicate agent glyph to fail, got: ${dupGlyphBad.join("\n")}`,
+  );
+
+  const dupTokenBad = checkAgentTeam(
+    [
+      { id: "vesper", glyph: "vesper", colour: "ruri", token: "--agent-vesper" },
+      { id: "oriel", glyph: "oriel", colour: "sumire", token: "--agent-vesper" },
+    ],
+    GLYPHS,
+  );
+  assert(
+    dupTokenBad.length === 1 && dupTokenBad[0].includes('shares colour token "--agent-vesper"'),
+    `Expected duplicate agent colour token to fail, got: ${dupTokenBad.join("\n")}`,
+  );
+
+  const dupColourBad = checkAgentTeam(
+    [
+      { id: "vesper", glyph: "vesper", colour: "ruri", token: "--agent-vesper" },
+      { id: "oriel", glyph: "oriel", colour: "ruri", token: "--agent-oriel" },
+    ],
+    GLYPHS,
+  );
+  assert(
+    dupColourBad.length === 1 && dupColourBad[0].includes('shares colour "ruri"'),
+    `Expected duplicate agent colour name to fail, got: ${dupColourBad.join("\n")}`,
+  );
+
+  const realTeamOk = checkAgentTeam(AGENTS, GLYPHS, fs.readFileSync(path.join(repoDir, "skills/matter-ui/assets/tokens.css"), "utf8"));
+  assert.deepEqual(realTeamOk, [], `Expected real agent team to pass, got: ${realTeamOk.join("\n")}`);
+
+  /* --agent-* on button or status self-tests (CSS and TSX) must fail; on agent-mark must pass. */
+  const agentOnButtonStatusCssBad = checkDepthCss(
+    `[data-material="flat"] {
+      [data-depth-part="button"] { background-color: var(--agent-vesper); }
+      button.primary { color: var(--agent-rill); }
+      [role="status"] { color: var(--agent-oriel); }
+      [data-depth-part="tag"][data-status="success"] { background-color: var(--agent-moss); }
+      [data-depth-part="crew-status"] { color: var(--agent-dawn); }
+    }`,
+    "self-test-agent-button-status.css",
+  );
+  assert(
+    agentOnButtonStatusCssBad.length === 5,
+    `Expected --agent-* on buttons and status in CSS to fail, got: ${agentOnButtonStatusCssBad.join("\n")}`,
+  );
+
+  const agentOnButtonTsxBad = checkAgentTokenInTsx(
+    `const cls = "bg-(--agent-vesper) text-white";`,
+    "self-test-button.tsx",
+  );
+  assert(
+    agentOnButtonTsxBad.length === 1 && agentOnButtonTsxBad[0].includes("--agent-vesper"),
+    `Expected --agent-* in button/status TSX to fail, got: ${agentOnButtonTsxBad.join("\n")}`,
+  );
+
+  const agentOnMarkCssOk = checkDepthCss(
+    `[data-material="flat"] [data-depth-part="agent-mark"] { color: var(--agent-vesper); }`,
+    "self-test-agent-mark-ok.css",
+  );
+  assert.deepEqual(agentOnMarkCssOk, [], `Expected --agent-* on agent-mark to pass, got: ${agentOnMarkCssOk.join("\n")}`);
+
   const validControls = checkDepthCss(
     `[data-material="flat"] {
       [data-depth-part="button"] { background-image: var(--flat-glass); box-shadow: var(--flat-glass-lift); &:active { box-shadow: var(--flat-glass-press); } }
@@ -483,11 +665,11 @@ function runSelfTest() {
   );
   assert.deepEqual(validControls, [], "Expected valid interactive controls, glass sheets, and Wave 1/Wave 2 floating overlays to pass");
 
-  console.log("Depth self-test: glass guard catches pressable glass, tube/bead/sheet/frost tokens on cards, flat --flat-blue fills on Depth control bodies (slider/switch/progress/checkbox in CSS and TSX), and floating glass (--flat-float-*) on non-overlays; passes valid glass controls, sheets, and floating overlays.");
+  console.log("Depth self-test: glass guard catches pressable glass, tube/bead/sheet/frost tokens on cards, flat --flat-blue fills on Depth control bodies, floating glass (--flat-float-*) on non-overlays, shared agent glyphs or colour tokens, and --agent-* colours on buttons or status; passes valid glass controls, sheets, floating overlays, and the eight-agent team.");
 }
 
 if (process.argv.includes("--self-test")) {
-  runSelfTest();
+  await runSelfTest();
   process.exit(0);
 }
 
@@ -531,5 +713,5 @@ const program = ts.createProgram([...files.keys()].filter(file => file.endsWith(
 const errors = ts.getPreEmitDiagnostics(program);
 if (errors.length) throw Error(ts.formatDiagnostics(errors, host));
 
-const scanned = runGlassGuard();
-console.log(`Depth: all ten React examples compile independently with their styles; glass guard passed on ${scanned} CSS files.`);
+const scanned = await runGlassGuard();
+console.log(`Depth: all ten React examples compile independently with their styles; glass & agent guards passed on ${scanned} CSS files.`);

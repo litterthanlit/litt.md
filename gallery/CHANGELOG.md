@@ -4,6 +4,28 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-14 · Admiral
+
+- **fixed** `agent-mark`, `flat-agent-mark`: Admiral now uses the four original wing paths from Astra Inlet.
+
+## 2027-01-13 · Rill
+
+- **changed** `agent-mark`, `flat-agent-mark`: Rill now has two filled waves. The lower wave is centred and 5% wider than in the original Nested study.
+
+## 2027-01-12 · Oriel
+
+- **fixed** `agent-mark`, `flat-agent-mark`: Oriel now has four separate arcs with rounded ends.
+
+## 2027-01-11 · Depth agent marks
+
+- **fixed** `agent-mark`, `flat-agent-mark`: now apply the full colour gradient and sheen to each glyph part. Done shows a white check on a circle in the agent’s colour.
+
+## 2027-01-10 · Depth's words, AgentMark and the agent team
+
+- **added** `agent-mark`, `flat-agent-mark`: added Depth's `AgentMark` (`components/agent-mark.tsx` + `components/agent-glyphs.ts`) with the eight named agents (`Vesper`, `Oriel`, `Rill`, `Admiral`, `Crocus`, `Moss`, `Dawn`, `Equinox`), each drawn with its own 24-unit SVG glyph (`class="p"` parts in pulse order), 3-stop hue gradient, 24px+ white screen sheen, hue drop shadow, `<24px` 16% wash at 72% glyph size, six states (`idle`, `thinking`, `working`, `waiting`, `done`, `sorry` in Beni), reduced-motion static fallbacks, and prepended `agent-mark` to `SET.flat` in `takes.ts`.
+- **changed** `matter`, `flat-matter`, `press-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: added the eight `--agent-<id>` tokens and `--agent-beni` (`oklch(0.58 0.2 22)`) in light, dark, and `@media (prefers-color-scheme: dark)` blocks of `tokens.css`; updated Depth's words and `Depth blue` accent in `look.ts`, `00-flat.tsx`, `SKILL.md`, and `matter-principles.md`; extended `test-depth.mjs` (with `--self-test` cases) to verify no two agents share a glyph or colour token and `--agent-*` never appears on buttons or status.
+- **changed** `crew-status`, `flat-crew-status`, `crew-swarm`, `flat-crew-swarm`, `crew-run`, `flat-crew-run`, `crew-approval`, `flat-crew-approval`, `crew-changes`, `flat-crew-changes`, `crew-composer`, `flat-crew-composer`, `crew-context`, `flat-crew-context`, `agent-swarm`, `flat-agent-swarm`, `agent-shapes`, `flat-agent-shapes`, `device-agent-shapes`, `assistant-status`, `flat-assistant-status`: replaced the old Depth pebble/circle agent marks with `AgentMark` across `CrewAvatar`, the crew parts, `AgentSwarm`, `AgentShapes` (Depth body; Device unchanged), and `AssistantStatus`.
+
 ## 2027-01-09 · Foundations group for Icons and Kbd
 
 - **changed** `icons`, `kbd`: added `Foundations` as the first entry of `CATEGORY_ORDER.components` in `catalog.ts`, added optional `meta.category` (preferred over `GROUP_TO_COMPONENT_CATEGORY`, keeping the group mapping as fallback), moved `icons` and `kbd` into `Foundations` across the desktop sidebar, phone sheet, `⌘K` search, and Prev/Next pagination while keeping `/<world>` opening on `Button`.

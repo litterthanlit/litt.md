@@ -620,6 +620,7 @@ function targetOf(file) {
 function itemOf(file) {
   const r = norm(path.relative(srcDir, file));
   if (r.startsWith("motion/")) return "motion";
+  if (r === "components/agent-glyphs.ts") return "agent-mark";
   // A body (proposals/worlds.md, Bodies) ships inside the part it is named after: worlds/flat/switch.tsx is the switch's.
   const body = BODY_FILE.exec(r);
   if (body) return body[2];
@@ -1108,10 +1109,15 @@ const COPY = {
     description: "Notifications on one white Flat pill that types each message as it arrives, with the count and two grey circles to step through the queue; a long message slides with its caret and glides back. Warnings and alerts lead with words. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass messages ({ id, text, tone? }) oldest first and append as they arrive; messages there at mount show whole. Hover or focus holds it.",
   },
+  "agent-mark": {
+    title: "Agent mark",
+    description: "Depth's eight agent glyphs (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn, Equinox), each in its own traditional Japanese colour with a three-stop gradient, top sheen from 24px up, 16% wash below 24px, and six states (idle, thinking, working, waiting, done, sorry). A Depth part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass agent, size (16 to 112), and state; pass decorative when the agent's name already sits beside it.",
+  },
   "agent-shapes": {
     title: "Agent shapes",
-    description: "Eight pure 2D Flat geometric marks following an agent's run on white paper — built from solid pills, circles and rounded tiles in ink and grey (radial pills, scan tracks, 2x2 sorting tiles, balance bars, morphing pill, flat bricks, parting tiles and prose pills), with the step in one sentence and short ink progress pills. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass phase, a label sentence, and step and steps for the pills; tie paused to your run so the mark moves only while the work does.",
+    description: "Depth's AgentMark following an agent's run on white paper with the step in one sentence and short progress pills (or Device's dot-matrix screen under Device). A Depth and Device part.",
+    docs: "Needs data-material=\"flat\" on <html> (or data-material=\"device\" for the dot-matrix screen). Pass phase, a label sentence, and step and steps for the pills; tie paused to your run so the mark moves only while the work does.",
   },
   "assistant-status": {
     title: "Assistant status",
@@ -1967,8 +1973,9 @@ function build(demos = []) {
     if (!pageFiles.some((f) => f.replace(/^\d+-/, "") === `${b}.tsx`)) fail(`src/blocks/${b}.tsx: no gallery page with the id "${b}" shows it. A block is named after its page (src/gallery/pages/<NN>-${b}.tsx).`);
   }
 
+  const componentHelpers = fs.readdirSync(componentsDir).filter((f) => f.endsWith(".ts")).sort().map((f) => path.join(componentsDir, f));
   const targets = new Map();
-  for (const f of [...componentFiles, ...bodyFiles, ...motionFiles, ...blockFiles]) targets.set(f, targetOf(f));
+  for (const f of [...componentFiles, ...componentHelpers, ...bodyFiles, ...motionFiles, ...blockFiles]) targets.set(f, targetOf(f));
 
   // 2. Transform every file once.
   const transformed = new Map();

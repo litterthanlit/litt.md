@@ -67,7 +67,7 @@ Technical precision, lit from above. Token values live only in `assets/tokens.cs
 
 ## Worlds
 
-Matte is the default. Flat is the world the gallery calls Depth (id `flat`). Each world's grammar is in `taste/matter-principles.md`. Flat: one soft shadow on a standalone card (`--flat-panel-lift`), nested groups matte, only primary and secondary buttons lit, dialogs open from 98% over about 350ms with zero bounce and close in 150ms.
+Matte is the default. Flat is the world the gallery calls Depth (id `flat`). Each world's grammar is in `taste/matter-principles.md`. Depth: glass you press (buttons, switches, tube sliders, checked boxes), white paper you read, frosted glass on floating overlays, Depth blue for the one action that moves work forward, and eight agents each marked only by its own glyph and traditional Japanese colour.
 
 ## Judgment summary (R1 to R14)
 

@@ -10,10 +10,10 @@ import type { CrewSource } from "@/components/crew-context";
 import type { CrewFile } from "@/components/crew-changes";
 import type { CrewStep } from "@/components/crew-run";
 
-export const SCOUT: CrewAgent = { name: "Scout", hue: "sky" };
-export const BUILDER: CrewAgent = { name: "Builder", hue: "violet" };
-export const TESTER: CrewAgent = { name: "Tester", hue: "bubblegum" };
-export const DOCS: CrewAgent = { name: "Docs", hue: "amber" };
+export const SCOUT: CrewAgent = { name: "Scout", hue: "sky", agent: "crocus" };
+export const BUILDER: CrewAgent = { name: "Builder", hue: "violet", agent: "oriel" };
+export const TESTER: CrewAgent = { name: "Tester", hue: "bubblegum", agent: "equinox" };
+export const DOCS: CrewAgent = { name: "Docs", hue: "amber", agent: "dawn" };
 
 export const TASK = "Fix checkout retry";
 export const PHASES = ["Plan", "Read", "Edit", "Test"];

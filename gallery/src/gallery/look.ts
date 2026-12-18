@@ -7,10 +7,10 @@
  * run it alone under Node. index.html keeps a hand copy of the link's grammar for the first paint, and test-look runs
  * that copy against this one.
  */
-/** "world" is the world's own accent (proposals/worlds.md, decision 14): Blue 4 on Press, neutral ink and blue actions on Depth, the ink with
+/** "world" is the world's own accent (proposals/worlds.md, decision 14): Blue 4 on Press, Depth blue on Depth, the ink with
     orange only in a lamp on Device (plans/024), yellow on Rack, amber on Heat, tokens.css with no data-accent. The others ask for one accent in any world. */
 export type Accent = "world" | "blue4" | "mono" | "pink";
-/** The depth ladder said in press (raised blocks in sunken trays, lit from the top), flat (fill alone, on greys), device
+/** The depth ladder said in press (raised blocks in sunken trays, lit from the top), flat (Depth: glass you press, paper you read, frosted floats, and a colourful agent team), device
     (keys, wells and LCD glass on an aluminium body, proposals/device.md), plain (1px lines on white paper, the way HTML
     draws a page, proposals/plain.md) or rack (grey panels in 1px outlines and bright clip colours, what is on lit
     yellow, after Ableton Live, proposals/rack.md) or heat (black slabs and cream words, what is selected lit amber inside corner
@@ -31,7 +31,7 @@ export type AccentInfo = {
 
 /** The accents a look can ask for, each said in words (R5). The world's own comes first and is named by its world. */
 export const ACCENTS: readonly AccentInfo[] = [
-  { id: "world", name: "The world's own", note: "Blue 4 on Press, neutral ink and blue actions on Depth, the ink and an orange lamp on Device, link blue on Plain, yellow on Rack, amber on Heat, sky blue on Quiet", attribute: null },
+  { id: "world", name: "The world's own", note: "Blue 4 on Press, Depth blue on Depth, the ink and an orange lamp on Device, link blue on Plain, yellow on Rack, amber on Heat, Monochrome on Matte", attribute: null },
   { id: "blue4", name: "Blue 4", note: "Matter's cobalt, Press's own", attribute: "blue" },
   { id: "mono", name: "Monochrome", short: "Mono", note: "Ink for controls and selections", attribute: "mono" },
   { id: "pink", name: "Pink", note: "A hot raspberry at Blue 4's weight", attribute: "pink" },
@@ -113,28 +113,28 @@ export const MATERIALS: readonly MaterialInfo[] = [
   {
     id: "flat",
     name: "Depth",
-    note: "Matte cards and softly lit actions",
+    note: "Glass you press, paper you read",
     attribute: "flat",
-    ownAccent: "mono",
-    accentName: "Monochrome",
+    ownAccent: null,
+    accentName: "Depth blue",
     face: "Geist",
-    tagline: "Quiet surfaces. Clear actions.",
-    audience: "Sites, portfolios and reading. What the gallery opens in.",
+    tagline: "Glass you can press. Colour that's glad to see you.",
+    audience: "Apps and tools where people work alongside agents. What the gallery opens in.",
     object: "page",
-    line: "Grey and quiet, for sites, portfolios and reading",
+    line: "Glassy, colourful and friendly, for apps with agents in them",
     hero: "case-study",
     foundations: {
-      color: "Blue marks the primary button. Neutral ink carries the labels, and status always has a word. Explicit accent choices take precedence.",
+      color: "Blue glass marks the one action that moves work forward. Each agent has its own colour from a traditional Japanese palette, and it only ever marks that agent. Status always has a word.",
       type: "Geist at 15px for reading, 14px for supporting detail and 21px for a decision.",
-      light: "A soft shadow separates a standalone card from its background. Only primary and secondary buttons catch a top light.",
+      light: "Everything you press is glass, lit from the top. Content sits on white paper. Anything that floats is frosted.",
       shape: "Use 16px corners on dense cards and up to 26px on a standalone panel. Keep nested corners concentric.",
       motion: "Press for 100ms. Glide between choices in about 200ms. A dialog opens from its trigger in about 350ms and closes in 150ms.",
     },
     abilities: [
-      "A button compresses under the pointer and returns on release.",
-      "The selection moves while the labels stay still.",
-      "A decision opens from its trigger without a bounce.",
-      "With reduced motion, labels and shading show the new state immediately.",
+      "Pressing glass: buttons, switches and checked boxes catch light from the top and compress under the pointer.",
+      "The tube slider: a clear glass tube with Depth blue inside, a still top shine and a glass bead that squeezes while held.",
+      "A frosted float: menus, popovers, tooltips, toasts and dialogs frost over the page with a lit edge.",
+      "The agent team: eight agents, each with its own glyph and traditional Japanese colour, moving only while work runs.",
     ],
   },
   {
@@ -343,7 +343,7 @@ export const LOOKS: readonly Look[] = MATERIALS.flatMap((m) =>
 /** The link's query parameter. Never one of the Table page's (status, q, sort, site, time). */
 export const LOOK_PARAM = "look";
 
-/** The same look on screen: Monochrome asked for on Flat is Flat's own. */
+/** The same look on screen: Monochrome asked for on Matte is Matte's own. */
 export const sameLook = (a: Look, b: Look) =>
   a.material === b.material && a.fun === b.fun && canonicalAccent(a.accent, a.material) === canonicalAccent(b.accent, b.material);
 export const encodeLook = (look: Look): LookSlug => {
@@ -354,7 +354,7 @@ export const encodeLook = (look: Look): LookSlug => {
 /** The link's grammar. index.html keeps a hand copy for the first paint, and test-look runs it against this one. */
 const SLUG = /^(?:(press|flat|device|plain|rack|heat|matte)|(blue4|mono|pink)(?:-(flat|device|plain|rack|heat|matte))?)(-fun)?$/;
 /** Strict, because it reads the address: anything but the grammar is null, and the caller ignores it. A link from before
-    decision 14 still reads: blue4 is press, mono-flat is flat, each the world's own. */
+    decision 14 still reads: blue4 is press, each the world's own. */
 export const decodeLook = (raw: string | null | undefined): Look | null => {
   const m = SLUG.exec(raw ?? "");
   if (!m) return null;
@@ -422,7 +422,7 @@ function edits(look: Look): string[] {
         `The material: ${attr} on <html>.`,
         `   Next.js, app/layout.tsx: <html lang="en" ${attr}>    Vite, index.html: <html lang="en" ${attr}>`,
         material === "flat"
-          ? `   Depth uses neutral surfaces, softly lit buttons and blue primary actions. Its face is Geist (load it at 400, 500 and 600). Never set it from an effect.`
+          ? `   Depth uses glass for pressable controls, white paper for content, frosted glass for floating overlays, Depth blue for the one primary action, and a traditional Japanese palette for agents. Its face is Geist (load it at 400, 500 and 600). Never set it from an effect.`
           : material === "plain"
           ? `   Plain draws the page the way HTML does: white paper, black words in the system's own face (nothing to load), link blue for links in running text, which are underlined, controls as words (grey, the main action and the current choice in the ink inside four corner marks), a field as one line under the text, square corners, and no shadow, glass or motion. Never set it from an effect.`
           : material === "rack"

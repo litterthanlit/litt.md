@@ -13,10 +13,10 @@ export const meta: PageMeta = {
   verbs: ["select", "watch"],
   worlds: ["flat"],
   summary:
-    "One white pill on the grey ground saying what a writing assistant is doing while it drafts: an ink circle with a small glyph that moves its own way for each phase (thinking, searching, reading, weighing, checking, writing), and the phase in words. It belongs to Depth.",
+    "One white pill on the ground saying what a writing assistant is doing while it drafts: Depth's AgentMark paired with the phase and detail in words. It belongs to Depth.",
   tiers: ["instant", "expressive"],
   mechanism:
-    "Nothing moves until you say the work does: the glyph runs only while paused is false, which an app ties to its stream, and here only after Play or a pick. Each glyph is stepped ahead before it paints, so it is never seen at rest, and paused it holds the frame it is on. A new phase arrives on Depth's expressive spring: the glyph grows in from 86%, and the new words rise in while the old ones leave up with no bounce. Under reduced motion nothing moves and the words change in place.",
+    "Nothing moves until you say the work does: the mark animates only while paused is false, breathing on thinking phases and pulsing while working. A new phase arrives on Depth's expressive spring while the old words exit cleanly with no bounce. Under reduced motion nothing moves and the words change in place.",
 };
 
 export const docs: PageDocs = {

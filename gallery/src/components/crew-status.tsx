@@ -19,6 +19,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useMotionDial, useTransition } from "@/motion";
+import { AGENTS, AgentMark, type AgentId, type AgentMarkState } from "@/components/agent-mark";
 
 /** A crew agent's hue, from Flat's data hues. Give a crew's agents sky, violet, bubblegum then amber, in that order. */
 export type CrewHue = "sky" | "violet" | "bubblegum" | "amber";
@@ -26,12 +27,40 @@ export type CrewHue = "sky" | "violet" | "bubblegum" | "amber";
 /** Where a crew agent is. Only working is live. */
 export type CrewState = "queued" | "working" | "waiting" | "done" | "stopped" | "failed";
 
-/** One agent of a crew: its name and the hue it keeps across every part. */
+/** One agent of a crew: its name, optional Depth agent id, and the hue it keeps across every part. */
 export type CrewAgent = {
-  /** Its name, said in full: "Builder". Its first letter is its avatar. */
+  /** Its name, said in full: "Builder". */
   name: string;
   hue: CrewHue;
+  /** Optional Depth AgentMark id; defaults from its name or hue. */
+  agent?: AgentId;
 };
+
+const HUE_AGENT: Record<CrewHue, AgentId> = {
+  sky: "crocus",
+  violet: "oriel",
+  bubblegum: "equinox",
+  amber: "dawn",
+};
+
+/** Maps a crew hue to a distinct Depth AgentMark id. */
+export const hueToAgent = (hue: CrewHue): AgentId => HUE_AGENT[hue];
+
+/** Resolves a CrewAgent to its Depth AgentMark id. */
+export function crewAgentId(agent: CrewAgent): AgentId {
+  if (agent.agent) return agent.agent;
+  const byName = AGENTS.find((a) => a.id === agent.name.toLowerCase());
+  return byName ? byName.id : HUE_AGENT[agent.hue];
+}
+
+/** Maps a CrewState to the matching AgentMark state. */
+export function crewToMarkState(state: CrewState): AgentMarkState {
+  if (state === "working") return "working";
+  if (state === "waiting") return "waiting";
+  if (state === "done") return "done";
+  if (state === "failed") return "sorry";
+  return "idle";
+}
 
 /** The hue's fill, for an avatar, a bar, a square or a mark. */
 export const HUE_FILL: Record<CrewHue, string> = {
@@ -163,16 +192,19 @@ export function CrewFigure({ value, unit, className = "" }: CrewFigureProps) {
   );
 }
 
-/** An agent's round avatar: its first letter on its hue. */
-export function CrewAvatar({ agent, className = "" }: { agent: CrewAgent; className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={"grid size-7 shrink-0 place-items-center rounded-pill text-caption font-title text-canvas forced-colors:border " + HUE_FILL[agent.hue] + " " + className}
-    >
-      {agent.name.slice(0, 1).toUpperCase()}
-    </span>
-  );
+/** An agent's mark: its Depth AgentMark glyph in its traditional Japanese colour. */
+export function CrewAvatar({
+  agent,
+  size = 28,
+  state = "idle",
+  className = "",
+}: {
+  agent: CrewAgent;
+  size?: number;
+  state?: AgentMarkState;
+  className?: string;
+}) {
+  return <AgentMark agent={crewAgentId(agent)} size={size} state={state} decorative className={className} />;
 }
 
 /** The shared press: Flat's press scale, the instant tier, the focus ring. Pair it with a size and a fill. */

@@ -36,17 +36,17 @@ const check = (ok, claim) => (ok ? passed : problems).push(claim);
 const SITE = "https://matterui.dev";
 
 /* ---------- the link ---------- */
-check(L.LOOKS.length === 50 && new Set(L.LOOKS.map(L.encodeLook)).size === 50, `fifty looks, fifty spellings (${L.LOOKS.map(L.encodeLook).join(", ")})`);
+check(L.LOOKS.length === 52 && new Set(L.LOOKS.map(L.encodeLook)).size === 52, `fifty-two looks, fifty-two spellings (${L.LOOKS.map(L.encodeLook).join(", ")})`);
 check(L.encodeLook(L.GALLERY_LOOK) === "matte" && L.encodeLook(L.REGISTRY_LOOK) === "press", "the gallery opens in calm (Matte), the registry installs press, each the world's own accent");
 check(L.sameLook(L.decodeLook("pink-fun"), { accent: "pink", material: "press", fun: true }), "a link from before Flat reads as press");
-check(L.encodeLook(L.decodeLook("blue4")) === "press" && L.encodeLook(L.decodeLook("mono-flat")) === "flat" && L.encodeLook(L.decodeLook("mono-flat-fun")) === "flat-fun", "a link from before decision 14 reads as the world's own: blue4 is press, mono-flat is flat");
-check(L.encodeLook(L.decodeLook("blue4-flat")) === "blue4-flat" && L.encodeLook(L.decodeLook("blue4-device")) === "blue4-device", "Blue 4 asked for on Flat or Device is its own look");
+check(L.encodeLook(L.decodeLook("blue4")) === "press" && L.encodeLook(L.decodeLook("mono-matte")) === "matte" && L.encodeLook(L.decodeLook("mono-matte-fun")) === "matte-fun", "a link naming a world's own accent reads as the world alone: blue4 is press, mono-matte is matte");
+check(L.encodeLook(L.decodeLook("blue4-flat")) === "blue4-flat" && L.encodeLook(L.decodeLook("mono-flat")) === "mono-flat" && L.encodeLook(L.decodeLook("blue4-device")) === "blue4-device", "Blue 4 or Monochrome asked for on Depth (or Blue 4 on Device) is its own look");
 check(L.sameLook({ accent: "mono", material: "matte", fun: false }, L.GALLERY_LOOK) && !L.sameLook({ accent: "mono", material: "press", fun: false }, L.REGISTRY_LOOK), "Monochrome asked for on Matte is its own, and on Press is not");
-check(L.accentName("world", "press") === "Blue 4" && L.accentName("world", "flat") === "Monochrome" && L.accentName("world", "device") === "Monochrome with orange lamps" && L.accentName("world", "plain") === "Link blue" && L.accentName("world", "rack") === "Yellow" && L.accentName("world", "heat") === "Amber", "each world names its own accent");
+check(L.accentName("world", "press") === "Blue 4" && L.accentName("world", "flat") === "Depth blue" && L.accentName("world", "device") === "Monochrome with orange lamps" && L.accentName("world", "plain") === "Link blue" && L.accentName("world", "rack") === "Yellow" && L.accentName("world", "heat") === "Amber", "each world names its own accent");
 check(L.accentsIn("plain").map((a) => a.id).join() === "world,blue4,mono,pink", "Plain offers link blue first, then every other accent");
 check(L.encodeLook({ accent: "pink", material: "plain", fun: false }) === "pink-plain" && L.encodeLook(L.decodeLook("plain")) === "plain", "Plain spells -plain, and alone for link blue");
 check(JSON.stringify(L.lookAttributes({ accent: "world", material: "plain" }, false)) === JSON.stringify({ "data-theme": "light", "data-material": "plain" }), "Plain's own link blue is the material and nothing else");
-check(L.accentsIn("press").map((a) => a.id).join() === "world,mono,pink" && L.accentsIn("flat").map((a) => a.id).join() === "world,blue4,pink" && L.accentsIn("device").map((a) => a.id).join() === "world,blue4,mono,pink", "a picker offers the world's own first, then every other accent");
+check(L.accentsIn("press").map((a) => a.id).join() === "world,mono,pink" && L.accentsIn("flat").map((a) => a.id).join() === "world,blue4,mono,pink" && L.accentsIn("device").map((a) => a.id).join() === "world,blue4,mono,pink", "a picker offers the world's own first, then every other accent");
 check(L.decodeLook("pink-fun-flat") === null, "the material comes before the motion in a slug");
 check(L.decodeLook("pink-fun-device") === null && L.decodeLook("pink-flat-device") === null, "one material per slug, before the motion");
 check(L.encodeLook({ accent: "mono", material: "device", fun: true }) === "mono-device-fun", "Device spells -device");
@@ -158,7 +158,8 @@ const materialsNamed = L.MATERIALS.map((m) => m.attribute).filter((a) => a !== n
 check(materialsNamed.length === materialsAnswered.size && materialsNamed.every((x) => materialsAnswered.has(x)), `tokens.css answers exactly the materials here (${[...materialsAnswered].join(", ")})`);
 check(L.MATERIALS.find((m) => m.id === L.REGISTRY_LOOK.material)?.attribute === null, "the registry's look is the material with no attribute");
 check(JSON.stringify(L.lookAttributes({ accent: "blue4", material: "flat" }, true)) === JSON.stringify({ "data-theme": "dark", "data-accent": "blue", "data-material": "flat" }), "a nested scope carries the material, and Blue 4 asked for on Flat");
-check(JSON.stringify(L.lookAttributes({ accent: "mono", material: "flat" }, false)) === JSON.stringify({ "data-theme": "light", "data-material": "flat" }), "Monochrome on Flat is Flat's own: no data-accent");
+check(JSON.stringify(L.lookAttributes({ accent: "world", material: "flat" }, false)) === JSON.stringify({ "data-theme": "light", "data-material": "flat" }), "Depth's own Depth blue is the material and nothing else");
+check(JSON.stringify(L.lookAttributes({ accent: "mono", material: "flat" }, false)) === JSON.stringify({ "data-theme": "light", "data-accent": "mono", "data-material": "flat" }), "Monochrome asked for on Flat carries data-accent=\"mono\"");
 check(JSON.stringify(L.lookAttributes({ accent: "pink", material: "device" }, false)) === JSON.stringify({ "data-theme": "light", "data-accent": "pink", "data-material": "device" }), "a nested scope carries Device");
 check(JSON.stringify(L.lookAttributes({ accent: "blue4", material: "press" }, false)) === JSON.stringify({ "data-theme": "light" }), "Blue 4 on press is a theme and nothing else");
 check(JSON.stringify(L.lookAttributes({ accent: "world", material: "device" }, false)) === JSON.stringify({ "data-theme": "light", "data-material": "device" }), "Device's own orange is the material and nothing else");

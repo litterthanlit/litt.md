@@ -115,19 +115,58 @@
   > p:not([data-part]) { line-height: 1.55; letter-spacing: -.012em; }
 }
 
-/* Let the phase determine the hue of the existing moving glyph. */
-[data-material="flat"] [data-depth-part="agent-shapes"] {
-  > span:first-child {
-    --fg: var(--flat-study-progress);
-    --block: color-mix(in oklab, var(--fg) 20%, var(--flat-study-paper));
+/* Depth's AgentMark: keep SVG part transforms centred on each wrapper group, drive state motion via CSS keyframes, and drop shadows off in forced colours. */
+@keyframes depth-agent-think {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes depth-agent-pulse {
+  0%, 42%, 100% { opacity: 0.45; transform: scale(0.94); }
+  21% { opacity: 1; transform: scale(1.04); }
+}
+@keyframes depth-agent-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+@keyframes depth-agent-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px); }
+  40% { transform: translateX(2.4px); }
+  60% { transform: translateX(-1.5px); }
+  80% { transform: translateX(0.8px); }
+}
+
+[data-material="flat"] [data-depth-part="agent-mark"] {
+  svg { isolation: isolate; }
+  [data-p-wrap] { transform-box: fill-box; transform-origin: center; }
+  &[data-state="thinking"]:not([data-reduced]) [data-agent-stage] {
+    animation: depth-agent-think 2.2s ease-in-out infinite; /* matter-allow: Depth AgentMark thinking breathe */
   }
-  &:is([data-phase="thinking"], [data-phase="reasoning"], [data-phase="planning"]) > span:first-child {
-    --fg: var(--data-violet);
+  &[data-state="working"]:not([data-reduced]) [data-p-wrap] {
+    animation: depth-agent-pulse 1.2s ease-in-out infinite; /* matter-allow: Depth AgentMark working pulse */
   }
-  &[data-phase="running"] > span:first-child { --fg: var(--success); }
+  &[data-state="working"]:not([data-reduced]) [data-p-index="0"] { animation-delay: 0ms; } /* matter-allow: Depth AgentMark 150ms stagger */
+  &[data-state="working"]:not([data-reduced]) [data-p-index="1"] { animation-delay: 150ms; } /* matter-allow: Depth AgentMark 150ms stagger */
+  &[data-state="working"]:not([data-reduced]) [data-p-index="2"] { animation-delay: 300ms; } /* matter-allow: Depth AgentMark 150ms stagger */
+  &[data-state="working"]:not([data-reduced]) [data-p-index="3"] { animation-delay: 450ms; } /* matter-allow: Depth AgentMark 150ms stagger */
+  &[data-state="working"]:not([data-reduced]) [data-p-index="4"] { animation-delay: 600ms; } /* matter-allow: Depth AgentMark 150ms stagger */
+  &[data-state="waiting"]:not([data-reduced]) [data-agent-stage] {
+    animation: depth-agent-bob 1.8s ease-in-out infinite; /* matter-allow: Depth AgentMark waiting bob */
+  }
+  &[data-state="sorry"]:not([data-reduced]) [data-agent-stage] {
+    animation: depth-agent-shake 420ms ease-out 1; /* matter-allow: Depth AgentMark sorry shake once */
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-agent-stage], [data-p-wrap] { animation: none; }
+  }
   @media (forced-colors: active) {
-    &[data-phase] > span:first-child { --fg: CanvasText; --block: GrayText; }
+    svg { filter: none; }
+    [data-agent-ring] { border-color: Highlight; }
   }
+}
+
+/* AgentShapes carries Depth's AgentMark; keep the large sentence scale and step-pill tint. */
+[data-material="flat"] [data-depth-part="agent-shapes"] {
   &[data-size="lg"] > span:nth-child(2) {
     font-size: var(--flat-decision-size);
     font-weight: 600;
@@ -227,12 +266,6 @@
 [data-material="flat"] [data-depth-part="assistant-status"] {
   background: var(--flat-study-paper);
   box-shadow: var(--flat-panel-lift);
-  > span:first-child {
-    color: var(--flat-action-fg);
-    background-color: var(--flat-action);
-    box-shadow: none;
-  }
-  &[data-phase="checking"] > span:first-child { background-color: var(--success); }
   b { font-weight: 600; letter-spacing: -.02em; }
 }
 

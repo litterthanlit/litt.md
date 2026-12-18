@@ -4,11 +4,11 @@ import type { PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "flat",
   title: "Depth",
-  lede: "Quiet surfaces. Clear actions.",
+  lede: "Glass you can press. Colour that's glad to see you.",
   order: 0.2,
   group: "Worlds",
   world: "flat",
-  summary: "Any product, from an agent to a shop to a phone app, and what the gallery opens in. White paper lifts on a soft shadow, Blue 4 marks the one thing to do, and things come from where you touched them.",
+  summary: "Apps and tools where people work alongside agents. Everything you press is glass, content sits on white paper, floating overlays are frosted, Depth blue marks the one primary action, and each agent keeps its own traditional Japanese colour.",
   tiers: [],
 };
 
