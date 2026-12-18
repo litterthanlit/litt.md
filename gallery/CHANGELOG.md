@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-12 · Oriel
+
+- **fixed** `agent-mark`, `flat-agent-mark`: Oriel now has four separate arcs with rounded ends.
+
 ## 2027-01-11 · Depth agent marks
 
 - **fixed** `agent-mark`, `flat-agent-mark`: now apply the full colour gradient and sheen to each glyph part. Done shows a white check on a circle in the agent’s colour.
