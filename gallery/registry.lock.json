@@ -27,7 +27,7 @@
       "hash": "5a71d41849d17e52"
     },
     "agent-diff": {
-      "version": "2027.01.03",
+      "version": "2027.01.18",
       "hash": "836b3a85198fbed6"
     },
     "agent-dispatch": {
@@ -1144,7 +1144,7 @@
     },
     "flat-matter": {
       "version": "2027.01.18",
-      "hash": "9f2c787d849013d2"
+      "hash": "ca95a1ce2cd79d86"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -2304,7 +2304,7 @@
     },
     "matter": {
       "version": "2027.01.18",
-      "hash": "01bb306c2d22a604"
+      "hash": "9faeea18b5974ac6"
     },
     "media": {
       "version": "2026.12.29",
@@ -2739,7 +2739,7 @@
       "hash": "50506b316ed25490"
     },
     "poll": {
-      "version": "2027.01.03",
+      "version": "2027.01.18",
       "hash": "538f5239c2a18084"
     },
     "popover": {

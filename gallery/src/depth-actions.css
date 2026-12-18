@@ -130,6 +130,12 @@
       &:enabled:active { box-shadow: var(--flat-glass-press); }
     }
 
+    /* Full-width row buttons leave 8px beside the content and the vote bar. */
+    :is([data-depth-part="agent-diff"], [data-depth-part="tool-use"]) button[aria-expanded],
+    [data-depth-part="poll"] button[aria-pressed] {
+      border-radius: min(8px, var(--radius-surface));
+    }
+
     button:is([data-agent-action="primary"], .matter-lit.bg-accent, [data-compose-action="send"]):enabled:not([aria-disabled="true"]) {
       background: var(--flat-glass-primary);
       color: var(--flat-glass-primary-ink);

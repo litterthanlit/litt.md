@@ -8,7 +8,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 - **changed** `matter`, `flat-matter`, `input`, `flat-input`, `select`, `flat-select`, `combobox`, `flat-combobox`, `number-field`, `flat-number-field`, `token-input`, `flat-token-input`, `code-input`, `flat-code-input`, `command-menu`, `flat-command-menu`: Depth fields and search use recessed glass, a blue focus rim and frost when disabled.
 - **changed** `button`, `flat-button`, `checkbox`, `flat-checkbox`, `file-drop`, `flat-file-drop`: Quiet buttons light up on hover and focus. Disabled controls frost over. Upload icons sit on a clear bead.
-- **changed** `audio-player`, `streak`, `step-sequencer`, `ticker`, `reaction-bar`, `steps`, `agent-run`, `agent-timeline`, `tool-use`, `tool-connectors`, `plan`, `run-card`, `composer`, `date-picker`, `color-picker`, `subscribe-pill`: Depth uses glass on small actions, check marks and editing surfaces.
+- **changed** `audio-player`, `streak`, `step-sequencer`, `ticker`, `reaction-bar`, `steps`, `agent-run`, `agent-timeline`, `agent-diff`, `poll`, `tool-use`, `tool-connectors`, `plan`, `run-card`, `composer`, `date-picker`, `color-picker`, `subscribe-pill`: Depth uses glass on small actions, check marks and editing surfaces.
 - **changed** `matte-code-input`, `matte-file-drop`, `matte-number-field`, `matte-token-input`: Shared source carries Depth hooks. Matte keeps its existing finishes.
 
 ## 2027-01-16 · Depth fields and crew
