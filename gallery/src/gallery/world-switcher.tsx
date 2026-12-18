@@ -96,7 +96,7 @@ export function resolveWorldTarget(
 /* Keep the inner curve concentric with its panel, including square worlds. */
 const ROW_BASE =
   "matter-target relative flex w-full min-w-0 min-h-15 items-center justify-between gap-3 px-3 py-1 text-left " +
-  "rounded-[max(0px,calc(var(--radius-surface)_-_var(--world-inset)))] " +
+  "rounded-control [--radius-control:max(0px,calc(var(--radius-surface)_-_var(--world-inset)))] " +
   "select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ";
 
