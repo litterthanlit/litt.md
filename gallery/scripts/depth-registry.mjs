@@ -75,7 +75,7 @@ function styles(id) {
     .replaceAll(".study-panel", panel)
     .replaceAll("study-turn", id + "-turn").replaceAll("study-breathe", id + "-breathe");
   const variables = [...new Set(css.match(/--flat-[\w-]+/g))].map(k => k.slice(2));
-  variables.push("flat-panel-lift", "flat-study-paper", "flat-study-ink", "flat-study-muted", "flat-study-well",
+  variables.push("flat-surface-2", "flat-well-ground", "flat-panel-lift", "flat-study-paper", "flat-study-ink", "flat-study-muted", "flat-study-well",
     "flat-study-progress", "dur-instant", "dur-responsive", "ease-responsive", "press-scale");
   return `${panel} {
   ${variables.map(k => "--" + k + ": " + value(k) + ";").join("\n  ")}

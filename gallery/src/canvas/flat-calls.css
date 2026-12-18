@@ -5,7 +5,8 @@
  * the components' utilities. The one value no token holds yet (call 8's figure) carries matter-allow.
  */
 
-/* Call 1, the grey ground. Light: the ground is Flat's surface-3 grey and what sits on it is white (paper, a block, a
+/* Keep this historical grey proposal distinct from the live white canvas beside it.
+   Call 1, the grey ground. Light: the ground is Flat's surface-3 grey and what sits on it is white (paper, a block, a
    field, the slider's track) or the ink. Dark: the ground is Flat's surface-2 and what sits on it is the black of
    Flat's canvas, or the ink (white). The grey bubble for what is chosen inside a white or black thing stays surface-3.
    Two attributes, so it wins over the theme's and Flat's own blocks whatever the order. */

@@ -209,13 +209,10 @@ const inkAccent = (out) => {
   return out;
 };
 
-/* Flat (proposals/flat.md): data-material="flat" maps each neutral onto its --flat-* mirror, which every theme block
-   declares, but for the ground and paper (v1.17, plans/024): the canvas and the well are --flat-ground, and surface-1
-   is --flat-paper, each one of the mirrors in every theme block. A theme under Flat is that theme's map with them
-   swapped in, and the fills Flat gives the press tokens: a block and a cut are paper, and a tray has no fill, so what
-   shows through it is the ground. */
+/* Depth maps the canvas, wells and paper independently to neutral mirrors.
+   In light mode fields sit in wells. Dark fields retain their paper fill. */
 const FLAT_NEUTRALS = ["--canvas", "--well", "--surface-1", "--surface-2", "--surface-3", "--line", "--line-strong", "--line-control", "--fg", "--fg-muted", "--fg-subtle", "--fg-disabled"];
-const FLAT_ROLES = { "--canvas": "--flat-ground", "--well": "--flat-ground", "--surface-1": "--flat-paper" };
+const FLAT_ROLES = { "--canvas": "--flat-ground", "--well": "--flat-well-ground", "--surface-1": "--flat-paper" };
 const flatName = (n) => `--flat-${n.slice(2)}`;
 const flatOf = (theme, map) => {
   const out = new Map(map);
@@ -226,7 +223,7 @@ const flatOf = (theme, map) => {
   }
   for (const [k, v] of map) if (k.startsWith("--flat-data-")) out.set(`--data-${k.slice(12)}`, v); // a step deeper in light (v1.17)
   out.set("--block", out.get("--surface-1"));
-  out.set("--cut", out.get("--surface-1"));
+  out.set("--cut", out.get(theme === "light" ? "--well" : "--surface-1"));
   out.set("--tray", out.get("--canvas"));
   return inkAccent(out); // Flat's own accent is the ink (decision 14); Blue 4 and pink run as --accent-blue and --accent-pink
 };
@@ -815,7 +812,12 @@ else {
     const name = FLAT_ROLES[n] ?? flatName(n);
     if (flat.get(n) !== `var(${name})`) flatFails.push(`the flat block maps ${n} to ${flat.get(n) ?? "nothing"}, not var(${name})`);
   }
-  /* The ground and paper are each one of Flat's mirrors in every theme block, so they stay chroma 0 (v1.17). */
+  // Keep the white page independent of grey wells. The media block must match rawDark (check 1).
+  for (const [theme, raw, ground] of [["light", rawLight, "var(--flat-surface-1)"], ["dark", rawDark, "var(--flat-surface-2)"]]) {
+    if (raw.get("--flat-ground") !== ground) flatFails.push(`${theme}: Depth canvas must use ${ground}`);
+    if (raw.get("--flat-well-ground") !== "var(--flat-surface-2)") flatFails.push(`${theme}: Depth wells must use surface-2`);
+  }
+  // All three roles must reference neutral mirrors.
   const mirrors = new Set(FLAT_NEUTRALS.map(flatName));
   for (const [theme, raw] of [["light", rawLight], ["dark", rawDark]])
     for (const role of new Set(Object.values(FLAT_ROLES))) {

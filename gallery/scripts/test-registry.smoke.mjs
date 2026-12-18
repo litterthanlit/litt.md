@@ -1024,7 +1024,7 @@ export function readExpectedAccent(tokensCssPath) {
     pink: tones(declsOf((p) => p.includes('[data-accent="pink"]'), 'data-accent="pink"')),
     mono: tones(declsOf((p) => p.includes('[data-accent="mono"]'), 'data-accent="mono"')),
     /* Flat's greys in each theme, from the --flat-* mirrors every theme block declares: what data-material="flat" maps
-       the canvas (the grey ground, --flat-ground), a raised block (paper, --flat-paper) and the ink onto (v1.17). */
+       the canvas (the page ground, --flat-ground), a raised block (paper, --flat-paper) and the ink onto (v1.17). */
     flat: Object.fromEntries(
       Object.keys(themes).map((t) => [
         t,
@@ -4343,7 +4343,7 @@ const READ_MATERIAL = `(() => {
 
 /**
  * The material a host sets in its markup, data-material="flat" on <html>: in light, under .dark and in the system's
- * dark the canvas is Flat's grey ground (on <html> and on a node appended to <body>), the secondary Button is paper on it
+ * dark the canvas is Flat's theme ground (on <html> and on a node appended to <body>), the secondary Button is paper on it
  * that casts nothing (v1.17), and removing the attribute at runtime gives the press material back.
  */
 async function materialContract(browser, url, { accent }, record) {

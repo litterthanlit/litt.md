@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.01.14",
+  "latest": "2027.01.15",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -275,44 +275,44 @@
       "hash": "926c5b423da7ec9e"
     },
     "depth-composer": {
-      "version": "2027.01.03",
-      "hash": "174b4d807e544cd3"
+      "version": "2027.01.15",
+      "hash": "e0454794fce63e72"
     },
     "depth-context": {
-      "version": "2027.01.03",
-      "hash": "892f054167259026"
+      "version": "2027.01.15",
+      "hash": "8ca89e08836f160e"
     },
     "depth-handoff": {
-      "version": "2027.01.03",
-      "hash": "ab50ddb05d4ae28a"
+      "version": "2027.01.15",
+      "hash": "8d9d0b72d23326ce"
     },
     "depth-image-export": {
-      "version": "2027.01.03",
-      "hash": "494bca6d9ab1aab7"
+      "version": "2027.01.15",
+      "hash": "27a37841333ae5aa"
     },
     "depth-parallel": {
-      "version": "2027.01.03",
-      "hash": "9ab524475c315f75"
+      "version": "2027.01.15",
+      "hash": "04475f0390788a3b"
     },
     "depth-permission": {
-      "version": "2027.01.03",
-      "hash": "81e5680e106f1c1b"
+      "version": "2027.01.15",
+      "hash": "cdd04539c2951496"
     },
     "depth-review": {
-      "version": "2027.01.03",
-      "hash": "c6aab2d92a78993b"
+      "version": "2027.01.15",
+      "hash": "d0c90b466f1252ac"
     },
     "depth-rewind": {
-      "version": "2027.01.03",
-      "hash": "ee36b1b8f61387cb"
+      "version": "2027.01.15",
+      "hash": "4fef37dfe3cadb9f"
     },
     "depth-sequence": {
-      "version": "2027.01.03",
-      "hash": "d107d4220585b115"
+      "version": "2027.01.15",
+      "hash": "a226ab7923b7ea93"
     },
     "depth-thinking": {
-      "version": "2027.01.03",
-      "hash": "6492f9eb969c4f05"
+      "version": "2027.01.15",
+      "hash": "4a1debb28ab5ef2c"
     },
     "details": {
       "version": "2026.12.29",
@@ -555,8 +555,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "device-matter": {
-      "version": "2027.01.10",
-      "hash": "49751b0451cbbd01"
+      "version": "2027.01.15",
+      "hash": "ce6b87daa3b2748b"
     },
     "device-media": {
       "version": "2026.12.29",
@@ -1143,8 +1143,8 @@
       "hash": "04ec08bc78731f3b"
     },
     "flat-matter": {
-      "version": "2027.01.10",
-      "hash": "ed23f59a9c36bcfb"
+      "version": "2027.01.15",
+      "hash": "b6160ecc96afd8b7"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1647,8 +1647,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "heat-matter": {
-      "version": "2027.01.10",
-      "hash": "3783fcc1717af701"
+      "version": "2027.01.15",
+      "hash": "f6a519834e86ae1d"
     },
     "heat-media": {
       "version": "2026.12.29",
@@ -2107,8 +2107,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "matte-matter": {
-      "version": "2027.01.10",
-      "hash": "2844c5f4779e6090"
+      "version": "2027.01.15",
+      "hash": "8907e31fa5e1d50d"
     },
     "matte-media": {
       "version": "2026.12.28",
@@ -2303,8 +2303,8 @@
       "hash": "dd463d557a42e166"
     },
     "matter": {
-      "version": "2027.01.10",
-      "hash": "91c02f91ad73ac4d"
+      "version": "2027.01.15",
+      "hash": "ec7f5a87e24e5457"
     },
     "media": {
       "version": "2026.12.29",
@@ -2539,8 +2539,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "plain-matter": {
-      "version": "2027.01.10",
-      "hash": "46c2b31651991ae3"
+      "version": "2027.01.15",
+      "hash": "3547d327fa94d9c9"
     },
     "plain-media": {
       "version": "2026.12.29",
@@ -2955,8 +2955,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "press-matter": {
-      "version": "2027.01.10",
-      "hash": "8459609ab5c3f6d0"
+      "version": "2027.01.15",
+      "hash": "9aba4beacc4bd582"
     },
     "press-media": {
       "version": "2026.12.29",
@@ -3387,8 +3387,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "rack-matter": {
-      "version": "2027.01.10",
-      "hash": "47ed245878fd7c9a"
+      "version": "2027.01.15",
+      "hash": "13e7bdd1ca6ffa5b"
     },
     "rack-media": {
       "version": "2026.12.29",

@@ -159,7 +159,8 @@ export function SiteHeader({
   return (
     <header
       className={
-        "relative z-30 h-14 w-full border-b border-line bg-canvas min-[760px]:sticky min-[760px]:top-0 " +
+        "relative z-30 h-14 w-full border-b border-line min-[760px]:sticky min-[760px]:top-0 " +
+        (activeRoute === "systems" ? "bg-[light-dark(var(--flat-paper),var(--canvas))] " : "bg-canvas ") +
         "in-[[data-material=flat]]:border-b-0 in-[[data-material=flat]]:bg-(--flat-study-ground) " +
         "in-[[data-material=matte]]:border-b-0"
       }
