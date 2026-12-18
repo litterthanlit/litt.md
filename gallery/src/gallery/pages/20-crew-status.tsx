@@ -1,5 +1,5 @@
 import { Button } from "@/components/button";
-import { CrewFigure, CrewStatus, type CrewHue, type CrewState } from "@/components/crew-status";
+import { CrewFigure, CrewStatus, crewLabel, type CrewHue, type CrewState } from "@/components/crew-status";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 import { useCrewTask } from "../crew-task";
 import { useSelfRun } from "../self-run";
@@ -53,7 +53,7 @@ function CrewDemo() {
     <ul className="m-0 grid w-full max-w-xs list-none gap-3 p-0">
       {CREW.map((a) => (
         <li key={a.name} className="flex items-center justify-between gap-4 text-body">
-          <span className="font-label">{a.name}</span>
+          <span className="font-label">{crewLabel(a)}</span>
           <CrewStatus state={a.state} hue={a.hue} />
         </li>
       ))}
@@ -74,7 +74,7 @@ function LiveDemo() {
       <ul className="m-0 grid list-none gap-3 p-0">
         {task.members.map((m) => (
           <li key={m.name} className="flex items-center justify-between gap-4 text-body">
-            <span className="font-label">{m.name}</span>
+            <span className="font-label">{crewLabel(m)}</span>
             <CrewStatus state={m.state} hue={m.hue} />
           </li>
         ))}
