@@ -41,7 +41,7 @@
 
   /* Keep a folded notice's line breaks measurable without revealing text
      behind a shorter front card. */
-  [data-depth-part="toast-stack"] [data-notice]:has(button.invisible) { opacity: 0; }
+  [data-depth-part="toast-stack"] [data-notice][data-clipped] { opacity: 0; }
 
   [data-depth-part="subscribe-pill"]:has(input:focus-visible) {
     outline: 2px solid var(--focus);
@@ -61,9 +61,9 @@
         gap: 6px;
         border-radius: var(--radius-surface);
         grid-template-columns: 1fr auto;
-        > span.relative { grid-area: 1 / 1 / 2 / -1; height: 1.5em; }
-        > .font-title { grid-area: 1 / 1 / 2 / -1; }
-        > .font-title + span.relative { grid-row: 2; }
+        > [data-ticker-view] { grid-area: 1 / 1 / 2 / -1; height: 1.5em; }
+        > [data-ticker-tone] { grid-area: 1 / 1 / 2 / -1; }
+        > [data-ticker-tone] + [data-ticker-view] { grid-row: 2; }
         > span:last-child { grid-column: 2; }
       }
     }
@@ -75,7 +75,7 @@
     /* Buttons are the glass (Nick: glassy buttons). Primary is the one blue sheen; secondary and danger are the neutral
        glass, with the words in the ink. A dialog's danger confirm stays a flat danger fill. A press only drops the lift
        (the 0.96 scale is the button's), hover is a touch brighter and quiet buttons light up on hover and focus. */
-    [data-depth-part="button"]:enabled:not([data-icon-only]):is([data-variant="primary"], [data-variant="secondary"], [data-variant="danger"]):not([data-dialog-footer] *):not([data-depth-float]):not([data-depth-float="action-bar"] *) {
+    [data-depth-part="button"]:enabled:is([data-variant="primary"], [data-variant="secondary"]:not([data-icon-only]), [data-variant="danger"]:not([data-icon-only])):not([data-dialog-footer] *):not([data-depth-float]):not([data-depth-float="action-bar"] *) {
       background-color: var(--flat-study-paper);
       background-image: var(--flat-glass);
       box-shadow: var(--flat-glass-lift);
@@ -96,11 +96,11 @@
       &[data-variant="primary"]:active { box-shadow: var(--flat-glass-primary-press); }
     }
 
-    button[data-depth-part="button"]:enabled:is([data-icon-only], [data-variant="ghost"]) {
+    button[data-depth-part="button"]:enabled:is([data-icon-only]:not([data-variant="primary"]), [data-variant="ghost"]) {
       background: transparent;
       color: var(--flat-study-ink);
       box-shadow: none;
-      &:is(:hover, :focus, :active) {
+      &:is(:hover, :focus-visible, :active) {
         background: var(--flat-glass-hover);
         box-shadow: var(--flat-glass-lift);
       }
@@ -109,19 +109,28 @@
 
     button[data-depth-part="button"]:disabled {
       background: var(--flat-frost);
-      backdrop-filter: blur(var(--flat-float-blur));
       color: var(--flat-study-muted);
       box-shadow: none;
     }
 
-    /* The small controls used by crew, calendar and media demos share the Button face.
-       Day cells and choices retain their moving selection layer. */
-    button:where(.rounded-pill, [data-part="pill"], [data-part="circle"], [data-agent-action], [data-compose-action]):not(
-      [data-depth-part="button"], [data-day], [data-iso], [role="tab"], [role="radio"],
-      [data-depth-part="number-field"] *, [data-depth-part="token-input"] *,
-      [data-depth-part="tag"] *, [data-depth-part="card-toss"] *, [data-segment],
-      [data-r], [data-depth-float] *
-    ) {
+    /* Standalone actions in custom controls. Shared Button owns its own states. */
+    button[data-agent-action],
+    button[data-compose-action],
+    button[data-help-trigger],
+    [data-depth-part="agent-run"] button[aria-expanded],
+    [data-depth-part="agent-diff"] button[aria-expanded],
+    [data-depth-part="tool-use"] button[aria-expanded],
+    [data-depth-part="step-sequencer"] button[aria-pressed]:not([data-r]),
+    [data-depth-part="streak"] button:not([data-segment]),
+    [data-notice] > button,
+    :is(
+      [data-depth-part="audio-player"], [data-depth-part="scrub-wave"],
+      [data-depth-part="context-budget"], [data-depth-part="goal-ring"],
+      [data-depth-part="legend"], [data-depth-part="pagination"], [data-depth-part="poll"],
+      [data-depth-part="reading-progress"], [data-depth-part="reaction-bar"],
+      [data-depth-part="copy-button"], [data-depth-part="slide-confirm"],
+      [data-depth-part="ticker"], [data-depth-part="worktree-merge"]
+    ) button:not([data-depth-part="button"], [role="tab"], [role="radio"]) {
       background-color: var(--flat-study-paper);
       background-image: var(--flat-glass);
       color: var(--flat-study-ink);
@@ -136,18 +145,14 @@
       border-radius: min(8px, var(--radius-surface));
     }
 
-    button:is([data-agent-action="primary"], .matter-lit.bg-accent, [data-compose-action="send"]):enabled:not([aria-disabled="true"]) {
+    button:is([data-agent-action="primary"], [data-compose-action="send"]):enabled:not([aria-disabled="true"]) {
       background: var(--flat-glass-primary);
       color: var(--flat-glass-primary-ink);
       box-shadow: var(--flat-glass-primary-lift);
       &:hover { background-image: var(--flat-glass-primary-hover); }
     }
 
-    [data-depth-bead],
-    [data-depth-part="tool-use"] span.size-8.rounded-pill:has(> svg),
-    [data-depth-part="tool-connectors"] span[data-tool-logo]:has(> svg),
-    span.rounded-pill.bg-fg:has(> svg),
-    [data-depth-part="agent-timeline"] [data-step="done"] > div:first-child > span.rounded-pill:has(> svg) {
+    [data-depth-bead] {
       background: var(--flat-bead);
       box-shadow: var(--flat-bead-lift);
       color: light-dark(var(--flat-study-ink), var(--flat-paper));
@@ -171,7 +176,7 @@
 
     [data-depth-part="copy-button"] {
       code { font-size: var(--type-small-size); }
-      > span .text-fg-muted { color: var(--flat-study-progress); font-weight: 600; }
+      > span [aria-hidden]:has(+ code) { color: var(--flat-study-progress); font-weight: 600; }
       > button {
         color: var(--flat-study-ink);
         background-color: var(--flat-study-well);
@@ -188,7 +193,7 @@
 
     [data-depth-part="hold-confirm"] {
       [data-part="figure"] { font-weight: 600; font-size: var(--flat-decision-size); }
-      [data-part="lettering"]:not(.font-title) { color: var(--flat-study-muted); }
+      [data-part="lettering"]:has(~ [data-part="figure"]), [data-part="figure"] ~ [data-part="lettering"] { color: var(--flat-study-muted); }
       button[aria-describedby] {
         color: color-mix(in oklab, var(--danger) 78%, var(--flat-study-ink));
       }
@@ -232,9 +237,9 @@
     [data-depth-part="ticker"] [role="group"] {
       [aria-disabled] { color: var(--flat-study-ink); background-color: var(--flat-study-well); }
       @media (hover: hover) { [aria-disabled="false"]:hover { color: var(--flat-study-progress); } }
-      &[data-tone="warn"] > .font-title { color: var(--data-amber-text); }
-      &[data-tone="alert"] > .font-title { color: var(--danger); }
-      .relative > .bg-fg { background-color: var(--flat-study-progress); }
+      &[data-tone="warn"] > [data-ticker-tone] { color: var(--data-amber-text); }
+      &[data-tone="alert"] > [data-ticker-tone] { color: var(--danger); }
+      [data-ticker-caret] { background-color: var(--flat-study-progress); }
     }
 
     [data-depth-part="toast"] {
@@ -354,11 +359,11 @@
     [data-depth-part="toast-stack"] {
       li:first-child [data-notice] p:first-child {
         font-weight: 600;
-        .tabular-nums { color: var(--flat-study-progress); }
+        > span { color: var(--flat-study-progress); }
       }
       [data-notice] p + p { color: var(--flat-study-muted); }
-      [data-part="circle"] { background-color: var(--flat-study-well); color: var(--flat-study-muted); }
-      @media (hover: hover) { [data-part="circle"]:hover { color: var(--flat-study-ink); } }
+      [data-notice] > button { background-color: var(--flat-study-well); color: var(--flat-study-muted); }
+      @media (hover: hover) { [data-notice] > button:hover { color: var(--flat-study-ink); } }
     }
   }
 }

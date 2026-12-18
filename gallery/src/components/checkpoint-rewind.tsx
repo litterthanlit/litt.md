@@ -342,14 +342,14 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
                   {u.restores.length > 0 && (
                     <>
                       <span className="text-fg-muted">Brings back </span>
-                      <span className="font-mono">{u.restores.join(", ")}</span>
+                      <span data-file-detail="" className="font-mono">{u.restores.join(", ")}</span>
                     </>
                   )}
                   {u.restores.length > 0 && u.removes.length > 0 && <span className="text-fg-muted"> · </span>}
                   {u.removes.length > 0 && (
                     <>
                       <span className="text-fg-muted">Removes </span>
-                      <span className="font-mono">{u.removes.join(", ")}</span>
+                      <span data-file-detail="" className="font-mono">{u.removes.join(", ")}</span>
                     </>
                   )}
                 </>
@@ -446,11 +446,11 @@ function CheckpointLine({
       </motion.span>
       <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
         <span className="sr-only @sm:not-sr-only @sm:shrink-0 @sm:text-fg-muted">{VERB[c.kind]}</span>
-        <span className={"min-w-0 truncate font-mono transition-colors duration-(--dur-instant) ease-matter " + ink + (undone ? " line-through" : "")}>{c.target}</span>
+        <span data-file-detail="" className={"min-w-0 truncate font-mono transition-colors duration-(--dur-instant) ease-matter " + ink + (undone ? " line-through" : "")}>{c.target}</span>
       </span>
       {undone && <span className="sr-only">, to be undone</span>}
       {answer && <span className="sr-only">, rewinds to here</span>}
-      <span className="flex shrink-0 items-baseline gap-1.5 font-mono tabular-nums">
+      <span data-file-detail="" className="flex shrink-0 items-baseline gap-1.5 font-mono tabular-nums">
         {c.result ? (
           <span className={"font-sans font-title " + (undone ? "text-fg-muted" : c.result.good ? "text-success" : "text-danger")}>{c.result.text}</span>
         ) : (

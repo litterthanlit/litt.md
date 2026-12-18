@@ -273,7 +273,7 @@ export function ProjectCard({ project, selected = false, onSelectedChange, onOpe
       />
 
       {project.image || project.cover ? (
-        <div className="relative aspect-[8/5] shrink-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] bg-surface-2 transition-[background-color] duration-(--dur-instant) ease-matter group-hover:bg-surface-3 pointer-coarse:group-active:bg-surface-3">
+        <div data-list-cover="" className="relative aspect-[8/5] shrink-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] bg-surface-2 transition-[background-color] duration-(--dur-instant) ease-matter group-hover:bg-surface-3 pointer-coarse:group-active:bg-surface-3">
           {project.image ? (
             <img
               src={project.image.src}

@@ -195,7 +195,7 @@ export function Plan({ label, steps, bare = false, className = "" }: PlanProps) 
                 {step.status === "done" ? (
                   <>
                     <StatusIcon status="done" className="in-[[data-material=flat],[data-material=matte]]:hidden" />
-                    <span className="hidden size-4 place-items-center rounded-pill bg-fg text-canvas in-[[data-material=flat],[data-material=matte]]:grid forced-colors:border">
+                    <span data-depth-bead="" className="hidden size-4 place-items-center rounded-pill bg-fg text-canvas in-[[data-material=flat],[data-material=matte]]:grid forced-colors:border">
                       <CheckIcon className="size-3" />
                     </span>
                   </>

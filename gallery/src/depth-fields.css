@@ -150,10 +150,10 @@
   /* One tube around the whole editing area, including chips, steppers and search icons. */
   [data-material="flat"] :is(
     input[data-depth-part="input"], textarea, [data-depth-part="subscribe-pill"] input,
-    button[class~="group/trigger"]:not([data-orientation]):not([data-depth-part]),
+    button[aria-haspopup="dialog"][aria-labelledby]:not([data-depth-part]),
     [data-depth-part="select"]:not([data-depth-list]),
     [data-depth-part="number-field"], [data-depth-part="token-input"],
-    .bg-field:has(input[role="combobox"]), [data-command-search],
+    [data-combobox-field], [data-command-search],
     div:has(> input[data-sidebar-filter]), [data-depth-part="code-input"] > span
   ) {
     background: var(--flat-tube) var(--flat-study-paper);
@@ -465,11 +465,11 @@
 
   /* Floating list rows (menu, context-menu, select, combobox, command-menu):
      hover = soft fill, keyboard-active row = Depth blue with white text, destructive stays red. */
-  [data-material="flat"] [data-depth-part="menu"] [data-glide-row]:not(.text-danger):not([data-disabled]) {
+  [data-material="flat"] [data-depth-part="menu"] [data-glide-row]:not([data-destructive]):not([data-disabled]) {
     color: var(--flat-study-ink);
   }
 
-  [data-material="flat"] [data-depth-part="menu"] [data-glide-row].text-danger {
+  [data-material="flat"] [data-depth-part="menu"] [data-glide-row][data-destructive] {
     color: light-dark(var(--danger), var(--data-rose-text));
   }
 
@@ -477,14 +477,14 @@
     background: color-mix(in oklab, var(--flat-study-ink) 7%, transparent);
   }
 
-  [data-material="flat"] [data-depth-part="menu"]:not(:has([data-glide-row].text-danger[data-highlighted])) [data-ring="true"],
+  [data-material="flat"] [data-depth-part="menu"]:not(:has([data-glide-row][data-destructive][data-highlighted])) [data-ring="true"],
   [data-material="flat"] :is([data-depth-float="select"], [data-depth-float="combobox"], [data-depth-part="command-menu"]) [data-ring="true"] {
     background: var(--flat-blue);
     box-shadow: none;
   }
 
-  [data-material="flat"] [data-depth-part="menu"]:has([data-ring="true"]) [data-glide-row][data-highlighted]:not(.text-danger),
-  [data-material="flat"] [data-depth-part="menu"]:has([data-ring="true"]) [data-glide-row][data-highlighted]:not(.text-danger) :is(span, svg),
+  [data-material="flat"] [data-depth-part="menu"]:has([data-ring="true"]) [data-glide-row][data-highlighted]:not([data-destructive]),
+  [data-material="flat"] [data-depth-part="menu"]:has([data-ring="true"]) [data-glide-row][data-highlighted]:not([data-destructive]) :is(span, svg),
   [data-material="flat"] [data-depth-float="select"]:has([data-ring="true"]) [role="option"][data-highlighted],
   [data-material="flat"] [data-depth-float="select"]:has([data-ring="true"]) [role="option"][data-highlighted] :is(span, svg),
   [data-material="flat"] [data-depth-float="combobox"]:has([data-ring="true"]) [role="option"][data-active],
@@ -494,7 +494,7 @@
     color: var(--flat-action-fg);
   }
 
-  [data-material="flat"] [data-depth-part="menu"]:has([data-glide-row].text-danger[data-highlighted]) [data-ring] {
+  [data-material="flat"] [data-depth-part="menu"]:has([data-glide-row][data-destructive][data-highlighted]) [data-ring] {
     background: color-mix(in oklab, var(--danger) 12%, transparent);
     box-shadow: none;
   }

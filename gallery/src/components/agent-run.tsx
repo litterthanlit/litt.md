@@ -276,10 +276,10 @@ function AgentRunFlatBody({
                           initial={reduced ? false : { scale: 0.6, opacity: 0 }}
                           animate={{ scale: 1, opacity: 1 }}
                           transition={arrive}
-                          data-step-done=""
+                          data-step-done="" data-depth-bead=""
                           className="absolute inset-0 grid place-items-center rounded-pill bg-fg text-canvas forced-colors:bg-[CanvasText] forced-colors:text-[Canvas]"
                         >
-                          <svg width={20} height={20} viewBox="0 0 20 20" fill="none">
+                          <svg data-step-spinner="" width={20} height={20} viewBox="0 0 20 20" fill="none">
                             <path d="m6 10.4 2.7 2.6L14 7.4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
                         </motion.span>

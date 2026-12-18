@@ -15,6 +15,7 @@ export function SlideConfirmFlatBody({ label, confirmedLabel, done, disabled, tr
     <div
       ref={box}
       data-body="flat"
+      data-depth-part="slide-confirm"
       data-no-drag=""
       className={
         "relative isolate flex w-full items-center overflow-hidden rounded-pill p-1 transition-colors duration-(--dur-instant) ease-matter select-none forced-colors:border " +

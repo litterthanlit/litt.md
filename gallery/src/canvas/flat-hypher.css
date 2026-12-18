@@ -47,7 +47,7 @@
 [data-flat-hypher~="buttons"] button[data-hy-secondary] {
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
-[data-flat-hypher~="buttons"] input.bg-field:not(:focus-visible) {
+[data-flat-hypher~="buttons"] input[data-depth-part="input"]:not(:focus-visible) {
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 

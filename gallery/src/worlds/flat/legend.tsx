@@ -39,7 +39,7 @@ const DASH: Partial<Record<LegendHue, string>> = { teal: "5 2", violet: "2 2", r
 /** Flat: words with a hue dot, a hidden one grey with an outline dot. */
 export function LegendFlatBody({ label, items, lines, className, noteId, note, press, keyDown }: LegendBodyProps) {
   return (
-    <div data-body="flat" role="group" aria-label={label} className={"flex flex-wrap " + className}>
+    <div data-body="flat" data-depth-part="legend" role="group" aria-label={label} className={"flex flex-wrap " + className}>
       {items.map((item) => {
         const { shown, hue, last } = item;
         return (

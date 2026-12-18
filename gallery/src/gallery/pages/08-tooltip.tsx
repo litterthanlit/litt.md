@@ -162,6 +162,7 @@ function LongText() {
           <button
             type="button"
             aria-label="Production status"
+            data-help-trigger=""
             className="grid size-6 shrink-0 cursor-help place-items-center rounded-pill text-fg-subtle hover:text-fg"
           >
             <InfoIcon />

@@ -83,7 +83,7 @@ export function TableFilter({ column, options, value, onValueChange, multiple = 
   const hint = (o: TableFilterOption): string | undefined => (o.count === undefined ? undefined : COUNT.format(o.count));
 
   const trigger = (
-    <button type="button" aria-label={`Filter ${name}${said}`} className={button + " " + (active ? on : idle)}>
+    <button type="button" data-filter-active={active || undefined} aria-label={`Filter ${name}${said}`} className={button + " " + (active ? on : idle)}>
       <FilterIcon />
       {active && multiple && (
         <span aria-hidden="true" className="text-caption font-normal tabular-nums">

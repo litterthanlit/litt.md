@@ -555,7 +555,7 @@ function OverlapPanel({
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-2 px-2 pb-2">
-      <div role="group" aria-label={`Line ${overlap.line}`} className="grid min-w-0 grid-cols-1 gap-0.5 font-mono text-small font-normal">
+      <div data-file-detail="" role="group" aria-label={`Line ${overlap.line}`} className="grid min-w-0 grid-cols-1 gap-0.5 font-mono text-small font-normal">
         <p className="flex min-w-0 items-baseline gap-2">
           <span aria-hidden="true" className="w-2 shrink-0 text-danger">−</span>
           <span className="sr-only">{target} has: </span>
@@ -574,6 +574,7 @@ function OverlapPanel({
           <button
             key={c.id}
             type="button"
+            data-preview={preview === c.id || undefined}
             onPointerEnter={() => setPreview(c.id)}
             onFocus={() => setPreview(c.id)}
             onClick={() => onResolve(c)}
@@ -600,7 +601,7 @@ function RowLine({ worktree: w, reduced, trailing }: { worktree: Worktree; reduc
       <span aria-hidden="true" className="grid size-3.5 shrink-0 place-items-center">
         <SwapMark state={w.state} reduced={reduced} />
       </span>
-      <span className="flex min-w-0 flex-1 items-baseline font-mono">
+      <span data-branch="" className="flex min-w-0 flex-1 items-baseline font-mono">
         {dir && <span className="hidden min-w-0 truncate text-fg-muted @xs:inline">{dir}</span>}
         <span className="min-w-0 truncate text-fg">{name}</span>
       </span>
@@ -610,17 +611,17 @@ function RowLine({ worktree: w, reduced, trailing }: { worktree: Worktree; reduc
           <span className="font-title text-danger" aria-hidden="true">
             Overlap
           </span>
-          <span className="font-mono text-fg-muted">L{w.overlap?.line}</span>
+          <span data-file-detail="" className="font-mono text-fg-muted">L{w.overlap?.line}</span>
         </span>
       ) : (
-        <span className="flex shrink-0 items-baseline gap-1.5 font-mono tabular-nums">
+        <span data-file-detail="" className="flex shrink-0 items-baseline gap-1.5 font-mono tabular-nums">
           <SwapText id={`a${w.added}`} reduced={reduced} className="text-success">
             +{w.added}
           </SwapText>
           <SwapText id={`d${w.removed}`} reduced={reduced} className="text-danger">
             −{w.removed}
           </SwapText>
-          <span className="w-14 text-right text-fg-muted">{formatElapsed(w.elapsed)}</span>
+          <span data-elapsed="" className="w-14 text-right text-fg-muted">{formatElapsed(w.elapsed)}</span>
         </span>
       )}
       {trailing && (
@@ -739,7 +740,7 @@ function CommitCard({
         }
       >
         <CheckIcon size={13} className="shrink-0 text-success" aria-hidden="true" />
-        <span className="shrink-0 font-mono text-fg">{commit}</span>
+        <span data-commit="" className="shrink-0 font-mono text-fg">{commit}</span>
         <span className="min-w-0 flex-1 truncate text-fg-muted">Merge {branch}</span>
         <span className="shrink-0 text-fg-muted tabular-nums">
           {count} {count === 1 ? "worktree" : "worktrees"}
