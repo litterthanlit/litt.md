@@ -11,6 +11,10 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `audio-player`, `streak`, `step-sequencer`, `ticker`, `reaction-bar`, `steps`, `agent-run`, `agent-timeline`, `agent-diff`, `poll`, `tool-use`, `tool-connectors`, `plan`, `run-card`, `composer`, `date-picker`, `color-picker`, `subscribe-pill`: Depth uses glass on small actions, check marks and editing surfaces.
 - **changed** `matte-code-input`, `matte-file-drop`, `matte-number-field`, `matte-token-input`: Shared source carries Depth hooks. Matte keeps its existing finishes.
 
+## 2027-01-17 · World controls
+
+- **changed** `button`, `press-button`, `flat-button`, `device-button`, `plain-button`, `rack-button`, `heat-button`, `matte-button`: Icon buttons follow each world’s text button corners. Rack shows its outlined key on hover. The world menu aligns its rows and fits each highlight to the panel corners.
+
 ## 2027-01-16 · Depth fields and crew
 
 - **changed** `matter`, `flat-matter`, `input`, `flat-input`: Disabled text fields show muted values without the well or border.

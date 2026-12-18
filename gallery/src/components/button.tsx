@@ -36,8 +36,7 @@
  *   sink's timing changes; fills keep the instant tier. Still CSS, no script per press. Reduced motion turns it off.
  * - Flat: primary uses blue by default. Primary and secondary share a shallow top light,
  *   a ghost is words alone, and a disabled button is a grey fill with --fg-disabled words and no hairline.
- * - Corners: rounded-control (4px in Matter UI v0.5). Icon-only buttons are
- *   round (pill) and need an aria-label.
+ * - Corners: rounded-control (4px in Matter UI v0.5). Icon-only buttons use their world’s control corners and need an aria-label.
  * - Bodies (proposals/worlds.md): this file is the contract (props, the real <button>, aria-busy and aria-disabled,
  *   the sizes, the label, the spinner) and Press's body. It resolves them once into ButtonBodyProps and picks a body
  *   by the material on <html> (byWorld, useMaterial). Flat's pill is worlds/flat/button.tsx; Device's key on its 2px
@@ -69,7 +68,7 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   icon?: ReactNode;
   /** 16px icon after the label. */
   iconRight?: ReactNode;
-  /** Round icon-only button. Requires aria-label. */
+  /** Icon-only button with the same corners as the world’s text button. Requires aria-label. */
   iconOnly?: boolean;
   /** Fills the width of its container. */
   block?: boolean;
@@ -161,7 +160,7 @@ export type ButtonBodyProps = {
   disabled: boolean | undefined;
   /** The control scale's height, side padding and text size for this size. */
   sizeClass: string;
-  /** The corner: rounded-control, or a round icon-only button's width and pill. */
+  /** Control corners, plus the matching width for an icon-only button. */
   shapeClass: string;
   /** w-full when the button fills its container, else empty. */
   blockClass: string;
@@ -240,7 +239,7 @@ export function Button({
       loading={loading}
       disabled={disabled}
       sizeClass={sizes[size]}
-      shapeClass={iconOnly ? `${iconSizes[size]} px-0 rounded-pill` : "rounded-control"}
+      shapeClass={iconOnly ? `${iconSizes[size]} px-0 rounded-control` : "rounded-control"}
       blockClass={block ? "w-full" : ""}
       className={className}
       fun={press}

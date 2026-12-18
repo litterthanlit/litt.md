@@ -47,13 +47,16 @@ const variants: Record<ButtonVariant, string> = {
 
 const disabledLook = "disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-[inset_0_0_0_1px_var(--line)]";
 
-export function ButtonRackBody({ variant, sizeClass, shapeClass, blockClass, className, children, spinner, loading, rootProps }: ButtonBodyProps) {
+export function ButtonRackBody({ variant, iconOnly, sizeClass, shapeClass, blockClass, className, children, spinner, loading, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
+  const face = iconOnly && variant === "ghost"
+    ? "bg-transparent text-fg-muted enabled:hover:bg-block enabled:hover:text-fg enabled:hover:shadow-(--block-lift) " + press
+    : variants[variant];
   return (
     <button
       {...root}
       data-body="rack"
-      className={[base, sizeClass, variants[variant], disabledLook, shapeClass, blockClass, className].join(" ")}
+      className={[base, sizeClass, face, disabledLook, shapeClass, blockClass, className].join(" ")}
       style={style}
     >
       {children}

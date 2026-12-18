@@ -31,7 +31,7 @@ const PRIMARY_NAV: readonly { key: NavKey; label: string; route: string }[] = [
 ];
 
 const WORDMARK_LINK =
-  "matter-target relative inline-flex h-control-sm shrink-0 items-center rounded-control px-2 text-small font-title text-fg whitespace-nowrap " +
+  "matter-target relative inline-flex h-control-sm shrink-0 items-center rounded-control px-2 text-small font-title text-fg whitespace-nowrap sm:min-w-26 " +
   "select-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
 
 const NAV_LINK_BASE =
@@ -171,7 +171,7 @@ export function SiteHeader({
           <a href={routeHref("systems")} aria-label="Matter UI home" className={WORDMARK_LINK}>
             <span className="matter-wordmark">Matter UI</span>
           </a>
-          <span aria-hidden="true" className="select-none text-small text-fg-subtle">
+          <span aria-hidden="true" className="select-none text-small text-fg-subtle sm:w-2 sm:text-center">
             /
           </span>
           <WorldSwitcher

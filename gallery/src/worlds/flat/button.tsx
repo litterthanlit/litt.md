@@ -34,7 +34,7 @@ const disabledLook = "disabled:bg-surface-3 disabled:text-fg-disabled disabled:s
 export function ButtonFlatBody({ variant, iconOnly, sizeClass, shapeClass, blockClass, className, fun, children, spinner, loading, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
   /* The glass is drawn in depth-actions.css from the glass tokens, so a press is only the 0.96 scale and a lighter lift. */
-  const flatShape = iconOnly ? shapeClass : "rounded-pill";
+  const flatShape = iconOnly ? shapeClass.replace("rounded-control", "rounded-pill") : "rounded-pill";
   return (
     <button
       {...root}
