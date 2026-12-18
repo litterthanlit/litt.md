@@ -11,7 +11,7 @@
  *   24px up, and a hue-matched drop shadow.
  * - Below 24px: a 16% wash of the agent colour behind the glyph, with the glyph drawn at 72%.
  * - Motion: thinking breathes to 1.06; working pulses each `.p` part in order, 150ms apart; waiting bobs inside a
- *   Depth blue ring; done pops once into a check in the agent colour; sorry turns Beni and shakes once. Under reduced
+ *   Depth blue ring; done pops once into a white check on a circle in the agent’s colour; sorry turns Beni and shakes once. Under reduced
  *   motion every state is static.
  * - Semantics: `role="img"` with `aria-label` by default (naming the agent and active state, or your `label`); pass
  *   `decorative` to hide it from assistive technology when the agent is already named beside it.
@@ -59,7 +59,7 @@ export const AGENT_TOKENS: Record<AgentId, string> = {
 
 const AGENT_MAP: Record<AgentId, AgentInfo> = Object.fromEntries(AGENTS.map((a) => [a.id, a])) as Record<AgentId, AgentInfo>;
 const BENI = { L: 0.58, C: 0.2, h: 22 } as const;
-const DONE_PATH = "M5.4 12.6L10 17.2L18.8 7.6";
+const DONE_PATH = "m7 12.5 3.5 3.5 6.5-7.5";
 
 export type AgentMarkProps = {
   /** Which agent to draw: vesper, oriel, rill, admiral, crocus, moss, dawn or equinox. */
@@ -167,6 +167,24 @@ export function AgentMark({ agent, size = 36, state = "idle", label, decorative 
   const paint = `url(#${gradId})`;
   const sheenPaint = `url(#${sheenId})`;
 
+  // SVG defaults to objectBoundingBox, so even the smallest petal gets the full light range.
+  const gradients = (
+    <defs>
+      <linearGradient id={gradId} x2="0" y2="1">
+        <stop offset="0%" stopColor={top} />
+        <stop offset="50%" stopColor={`var(${token})`} />
+        <stop offset="100%" stopColor={bot} />
+      </linearGradient>
+      {!small && (
+        <linearGradient id={sheenId} x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--flat-glass-primary-ink)" stopOpacity="0.55" />
+          <stop offset="45%" stopColor="var(--flat-glass-primary-ink)" stopOpacity="0" />
+          <stop offset="100%" stopColor="var(--flat-glass-primary-ink)" stopOpacity="0" />
+        </linearGradient>
+      )}
+    </defs>
+  );
+
   const ariaLabel = label ?? (state === "idle" ? info.name : `${info.name}, ${AGENT_STATE_WORDS[state]}`);
   const shadowY = round4(Math.max(1, px * 0.055));
   const shadowBlur = round4(Math.max(2, px * 0.13));
@@ -220,41 +238,20 @@ export function AgentMark({ agent, size = 36, state = "idle", label, decorative 
             style={svgStyle}
             className="block overflow-visible forced-colors:filter-none"
           >
-            <defs>
-              <linearGradient id={gradId} gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="22">
-                <stop offset="0%" stopColor={top} />
-                <stop offset="50%" stopColor={`var(${token})`} />
-                <stop offset="100%" stopColor={bot} />
-              </linearGradient>
-              {!small && (
-                <linearGradient id={sheenId} gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="22">
-                  <stop offset="0%" stopColor="var(--flat-glass-primary-ink)" stopOpacity="0.55" />
-                  <stop offset="45%" stopColor="var(--flat-glass-primary-ink)" stopOpacity="0" />
-                  <stop offset="100%" stopColor="var(--flat-glass-primary-ink)" stopOpacity="0" />
-                </linearGradient>
-              )}
-            </defs>
+            {gradients}
+            <circle className="p forced-colors:fill-[CanvasText]" cx="12" cy="12" r="10" fill={paint} />
+            {!small && (
+              <circle className="mix-blend-screen forced-colors:hidden" cx="12" cy="12" r="10" fill={sheenPaint} />
+            )}
             <path
-              className="p forced-colors:stroke-[CanvasText]"
+              className="forced-colors:stroke-[Canvas]"
               d={DONE_PATH}
               fill="none"
-              stroke={paint}
-              strokeWidth={3.4}
+              stroke="var(--flat-glass-primary-ink)"
+              strokeWidth={2.6}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            {!small && (
-              <g style={{ mixBlendMode: "screen" }} className="pointer-events-none forced-colors:hidden">
-                <path
-                  d={DONE_PATH}
-                  fill="none"
-                  stroke={sheenPaint}
-                  strokeWidth={3.4}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </g>
-            )}
           </motion.svg>
         ) : (
           <svg
@@ -264,20 +261,7 @@ export function AgentMark({ agent, size = 36, state = "idle", label, decorative 
             style={svgStyle}
             className="block overflow-visible forced-colors:filter-none"
           >
-            <defs>
-              <linearGradient id={gradId} gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="22">
-                <stop offset="0%" stopColor={top} />
-                <stop offset="50%" stopColor={`var(${token})`} />
-                <stop offset="100%" stopColor={bot} />
-              </linearGradient>
-              {!small && (
-                <linearGradient id={sheenId} gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="22">
-                  <stop offset="0%" stopColor="var(--flat-glass-primary-ink)" stopOpacity="0.55" />
-                  <stop offset="45%" stopColor="var(--flat-glass-primary-ink)" stopOpacity="0" />
-                  <stop offset="100%" stopColor="var(--flat-glass-primary-ink)" stopOpacity="0" />
-                </linearGradient>
-              )}
-            </defs>
+            {gradients}
             <g>
               {parts.map((part, i) => renderPart(part, i, paint, "base", false))}
             </g>

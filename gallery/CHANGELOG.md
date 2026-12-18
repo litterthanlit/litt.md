@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-11 · Depth agent marks
+
+- **fixed** `agent-mark`, `flat-agent-mark`: now apply the full colour gradient and sheen to each glyph part. Done shows a white check on a circle in the agent’s colour.
+
 ## 2027-01-10 · Depth's words, AgentMark and the agent team
 
 - **added** `agent-mark`, `flat-agent-mark`: added Depth's `AgentMark` (`components/agent-mark.tsx` + `components/agent-glyphs.ts`) with the eight named agents (`Vesper`, `Oriel`, `Rill`, `Admiral`, `Crocus`, `Moss`, `Dawn`, `Equinox`), each drawn with its own 24-unit SVG glyph (`class="p"` parts in pulse order), 3-stop hue gradient, 24px+ white screen sheen, hue drop shadow, `<24px` 16% wash at 72% glyph size, six states (`idle`, `thinking`, `working`, `waiting`, `done`, `sorry` in Beni), reduced-motion static fallbacks, and prepended `agent-mark` to `SET.flat` in `takes.ts`.

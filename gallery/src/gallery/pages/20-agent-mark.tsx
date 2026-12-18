@@ -15,7 +15,7 @@ export const meta: PageMeta = {
     "Depth's eight agent marks — Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn and Equinox — each drawn in a three-stop gradient from a traditional Japanese palette, with a top sheen from 24px up, a 16% tinted wash below 24px, and six states (idle, thinking, working, waiting, done and sorry). An agent's colour only ever marks that agent; Beni is reserved for sorry. It belongs to Depth.",
   tiers: ["expressive"],
   mechanism:
-    "Nothing moves at rest. Thinking breathes gently to 1.06; working pulses each glyph part in order, 150ms apart; waiting bobs inside a Depth blue ring; done pops once into a check in the agent colour on Depth's expressive spring; sorry turns Beni and shakes once. Under reduced motion every state stands still.",
+    "Nothing moves at rest. Thinking breathes gently to 1.06; working pulses each glyph part in order, 150ms apart; waiting bobs inside a Depth blue ring; done pops once into a white check on a circle in the agent’s colour on Depth's expressive spring; sorry turns Beni and shakes once. Under reduced motion every state stands still.",
 };
 
 export const docs: PageDocs = {
