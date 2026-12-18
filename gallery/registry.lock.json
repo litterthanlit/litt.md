@@ -120,7 +120,7 @@
     },
     "button": {
       "version": "2027.01.17",
-      "hash": "381b52fc093abaf1"
+      "hash": "29ba5571d1853340"
     },
     "calendar": {
       "version": "2027.01.03",
@@ -372,7 +372,7 @@
     },
     "device-button": {
       "version": "2027.01.17",
-      "hash": "b963847466c440b5"
+      "hash": "1fc4c6192a4c3b1d"
     },
     "device-callout": {
       "version": "2026.12.29",
@@ -900,7 +900,7 @@
     },
     "flat-button": {
       "version": "2027.01.17",
-      "hash": "6b59b26d9864871c"
+      "hash": "83a814494a8e885f"
     },
     "flat-calendar": {
       "version": "2027.01.03",

@@ -53,7 +53,7 @@ const variants: Record<ButtonVariant, string> = {
     "in-[[data-dialog-footer]]:enabled:hover:[--key:color-mix(in_oklab,var(--danger),var(--fg)_10%)] " +
     "in-[[data-dialog-footer]]:enabled:active:[--key:color-mix(in_oklab,var(--danger),var(--fg)_18%)]",
   ghost:
-    "text-fg-muted [--key:transparent] [--key-edge:0_0_0_0_transparent] disabled:text-fg-disabled disabled:[--key:var(--surface-2)] " +
+    "text-fg-muted [--key:transparent] disabled:text-fg-disabled disabled:[--key:var(--surface-2)] " +
     "disabled:[--key-edge:inset_0_0_0_1px_var(--line)] " +
     "hover:text-fg hover:[--key:color-mix(in_oklab,var(--fg)_6%,transparent)] " +
     "enabled:not-data-loading:active:text-fg enabled:not-data-loading:active:[--key:var(--tray)] enabled:not-data-loading:active:[--key-edge:var(--tray-shade)]",
@@ -104,7 +104,8 @@ export function ButtonDeviceBody({ variant, sizeClass, shapeClass, blockClass, c
       <span
         data-part={ghost ? undefined : "key"}
         className={
-          "pointer-events-none absolute inset-0 bg-(--key) shadow-(--key-edge) " + round + " " +
+          "pointer-events-none absolute inset-0 bg-(--key) " + round + " " +
+          (ghost ? "group-disabled:shadow-(--key-edge) group-active:shadow-(--key-edge) " : "shadow-(--key-edge) ") +
           "transition-[background-color,translate] duration-(--dur-instant) ease-matter " +
           (ghost ? "" : down + " ") +
           "forced-colors:border"
