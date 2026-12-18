@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-17 · World controls
+
+- **changed** `button`, `press-button`, `flat-button`, `device-button`, `plain-button`, `rack-button`, `heat-button`, `matte-button`: Icon buttons follow each world’s text button corners. Rack shows its outlined key on hover. The world menu aligns its rows and fits each highlight to the panel corners.
+
 ## 2027-01-16 · Depth fields and crew
 
 - **changed** `matter`, `flat-matter`, `input`, `flat-input`: Disabled text fields show muted values without the well or border.

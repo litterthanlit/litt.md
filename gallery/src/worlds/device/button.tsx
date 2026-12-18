@@ -15,8 +15,7 @@
  *   label a half step down.
  * - A disabled button lies flat: no skirt, a hairline, --fg-disabled words. Loading keeps the label mounted at
  *   opacity 0 and puts the spinner behind a small well of LCD glass (--field, --field-ink), so the width holds.
- * - Corners: the key's own em radius, --radius-key (0.7em of its label's size, R9's exception for Device); an
- *   icon-only key stays round. The face is `data-part="key"`.
+ * - Corners: the key's own em radius, --radius-key (0.7em of its label's size, R9's exception for Device). The face is `data-part="key"`.
  * - The contract (props, aria-busy, aria-disabled, sizes, label, spinner) is button.tsx's.
  */
 import type { KeyboardEvent, PointerEvent } from "react";
@@ -63,12 +62,12 @@ const variants: Record<ButtonVariant, string> = {
 const down = "group-[:enabled:not([data-loading]):active]:translate-y-(--press-depth)";
 const downHalf = "group-[:enabled:not([data-loading]):active]:translate-y-[calc(var(--press-depth)/2)]";
 
-export function ButtonDeviceBody({ variant, iconOnly, sizeClass, shapeClass, blockClass, className, children, spinner, loading, disabled, rootProps }: ButtonBodyProps) {
+export function ButtonDeviceBody({ variant, sizeClass, shapeClass, blockClass, className, children, spinner, loading, disabled, rootProps }: ButtonBodyProps) {
   const { style, onPointerDown, onPointerUp, onKeyDown, onKeyUp, ...root } = rootProps;
   const { play } = useSound();
   const quiet = !!disabled || loading || "data-silent" in root;
   const ghost = variant === "ghost";
-  const round = iconOnly ? "rounded-pill" : "rounded-key";
+  const round = "rounded-key";
   return (
     <button
       {...root}

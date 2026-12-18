@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.01.16",
+  "latest": "2027.01.17",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -119,8 +119,8 @@
       "hash": "c5a193ac555f14e4"
     },
     "button": {
-      "version": "2027.01.02",
-      "hash": "e2cb9f8a3363e8e8"
+      "version": "2027.01.17",
+      "hash": "381b52fc093abaf1"
     },
     "calendar": {
       "version": "2027.01.03",
@@ -371,8 +371,8 @@
       "hash": "e3c85c68f8dc6092"
     },
     "device-button": {
-      "version": "2026.12.18.2",
-      "hash": "ccc5f1b1c81e5098"
+      "version": "2027.01.17",
+      "hash": "b963847466c440b5"
     },
     "device-callout": {
       "version": "2026.12.29",
@@ -899,8 +899,8 @@
       "hash": "634fbdb93d22a976"
     },
     "flat-button": {
-      "version": "2027.01.02",
-      "hash": "10f5dda14e34e57e"
+      "version": "2027.01.17",
+      "hash": "6b59b26d9864871c"
     },
     "flat-calendar": {
       "version": "2027.01.03",
@@ -1483,8 +1483,8 @@
       "hash": "e3c85c68f8dc6092"
     },
     "heat-button": {
-      "version": "2026.12.18.2",
-      "hash": "2e757d65f1405206"
+      "version": "2027.01.17",
+      "hash": "b6036e580ec95c99"
     },
     "heat-callout": {
       "version": "2026.12.29",
@@ -1947,8 +1947,8 @@
       "hash": "634fbdb93d22a976"
     },
     "matte-button": {
-      "version": "2026.12.26",
-      "hash": "95f3f65d4fb4017f"
+      "version": "2027.01.17",
+      "hash": "b37b608c0a8a5a9b"
     },
     "matte-callout": {
       "version": "2026.12.28",
@@ -2379,8 +2379,8 @@
       "hash": "e3c85c68f8dc6092"
     },
     "plain-button": {
-      "version": "2026.12.18.2",
-      "hash": "8a4f65f65f0df2f2"
+      "version": "2027.01.17",
+      "hash": "0625d4bf04cd0aee"
     },
     "plain-callout": {
       "version": "2026.12.29",
@@ -2783,8 +2783,8 @@
       "hash": "e3c85c68f8dc6092"
     },
     "press-button": {
-      "version": "2026.12.18.2",
-      "hash": "fe86fb5ebfa78682"
+      "version": "2027.01.17",
+      "hash": "da86aee4b1542c7e"
     },
     "press-callout": {
       "version": "2026.12.29",
@@ -3219,8 +3219,8 @@
       "hash": "e3c85c68f8dc6092"
     },
     "rack-button": {
-      "version": "2026.12.18.2",
-      "hash": "408e9cb52ba63fa5"
+      "version": "2027.01.17",
+      "hash": "1a398904dafd4fb2"
     },
     "rack-callout": {
       "version": "2026.12.29",

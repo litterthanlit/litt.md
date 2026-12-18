@@ -93,21 +93,16 @@ export function resolveWorldTarget(
   };
 }
 
+/* Keep the inner curve concentric with its panel, including square worlds. */
 const ROW_BASE =
-  "matter-target relative flex w-full min-w-0 items-center justify-between gap-3 rounded-control px-2.5 py-2 text-left " +
+  "matter-target relative flex w-full min-w-0 min-h-15 items-center justify-between gap-3 px-3 py-1 text-left " +
+  "rounded-[max(0px,calc(var(--radius-surface)_-_var(--world-inset)))] " +
   "select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
-  "in-[[data-material=plain]]:rounded-none " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ";
 
-const ROW_IDLE =
-  "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg " +
-  "in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:hover:underline";
-
+const ROW_IDLE = "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]";
 const ROW_CURRENT =
-  "bg-surface-2 text-fg " +
-  "in-[[data-material=flat]]:bg-(--flat-study-well) in-[[data-material=matte]]:bg-surface-3 " +
-  "in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:underline " +
-  "forced-colors:border";
+  "bg-surface-2 in-[[data-material=flat]]:bg-(--flat-study-well) in-[[data-material=matte]]:bg-surface-3 forced-colors:outline";
 
 /** Keyboard-operable 7-world list shared by the desktop popover and the phone bottom sheet. */
 function SwitcherBody({
@@ -173,16 +168,16 @@ function SwitcherBody({
                 className={ROW_BASE + (isCurrent ? ROW_CURRENT : ROW_IDLE)}
               >
                 <span className="grid min-w-0 flex-1 gap-0.5">
-                  <span className="truncate text-small font-title text-fg">{w.name}</span>
-                  <span className="line-clamp-2 text-caption font-normal leading-snug text-fg-muted">{w.tagline}</span>
+                  <span className="truncate text-small leading-4.5 font-title text-fg">{w.name}</span>
+                  <span className="line-clamp-2 text-caption font-normal leading-4 text-fg-muted">{w.tagline}</span>
                 </span>
-                {isCurrent && (
+                {isCurrent ? (
                   <CheckIcon
                     size={14}
                     aria-hidden="true"
                     className="shrink-0 text-(--focus-blue) forced-colors:text-[Highlight]"
                   />
-                )}
+                ) : <span aria-hidden="true" className="w-3.5 shrink-0" />}
                 {isCurrent && <span className="sr-only"> (current)</span>}
               </a>
             </li>
@@ -281,7 +276,7 @@ function DesktopPanel({
         {...motionProps}
         style={{ transformOrigin: "var(--radix-popover-content-transform-origin)" }}
         className={
-          "matter-glass z-50 w-[min(22rem,calc(100vw-1.5rem))] max-h-[min(var(--radix-popover-content-available-height),34rem)] overflow-y-auto overscroll-contain rounded-surface p-2 text-fg outline-none [--glass-shadow:var(--shadow-modal)] " +
+          "matter-glass z-50 w-[min(22rem,calc(100vw-1.5rem))] max-h-[min(var(--radix-popover-content-available-height),34rem)] overflow-y-auto overscroll-contain rounded-surface [--world-inset:0.25rem] p-(--world-inset) text-fg outline-none [--glass-shadow:var(--shadow-modal)] " +
           "in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-none in-[[data-material=plain]]:outline-1 in-[[data-material=plain]]:-outline-offset-1 in-[[data-material=plain]]:outline-line-control " +
           "in-[[data-material=heat]]:rounded-none " +
           (overFloating ? "[--glass-bg:var(--surface-2)] " : "") +
@@ -387,7 +382,7 @@ export function WorldSwitcher({
               </Button>
             </RadixDialog.Close>
           </div>
-          <div style={{ gridArea: "body" }} className="overflow-y-auto overscroll-contain px-3 pt-1 pb-(--sheet-foot)">
+          <div style={{ gridArea: "body" }} className="overflow-y-auto overscroll-contain [--world-inset:0.75rem] px-(--world-inset) pt-1 pb-(--sheet-foot)">
             <SwitcherBody
               current={current}
               activeRoute={activeRoute}

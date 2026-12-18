@@ -564,6 +564,7 @@ for (const world of WORLDS) for (const scheme of ["light", "dark"]) {
   await ctx.close();
 }
 
+let menuReference;
 /* ---------- a world is closed at rest, draws the gallery sidebar, and wears only its world ---------- */
 for (const world of WORLDS) {
   for (const sub of ["", "/about", "/components", "/button"]) {
@@ -593,6 +594,41 @@ for (const world of WORLDS) {
         ? null
         : `${where}: sidebar=${r.sidebar}, markedCurrent=${r.markedCurrent}, material=${r.material}`,
     );
+    if (sub === "/button") {
+      await pg.emulateMedia({ reducedMotion: "reduce" });
+      await pg.locator('header button[aria-label*="switch world"]').first().click();
+      const panel = pg.locator('[data-popover-surface][aria-label="Switch world"]');
+      await panel.locator('[data-world-option]:not([aria-current])').first().hover();
+      const menu = await panel.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        const pad = parseFloat(style.paddingLeft);
+        const radius = Math.max(0, parseFloat(style.borderTopLeftRadius) - pad);
+        const rows = [...el.querySelectorAll("[data-world-option]")].map((row) => {
+          const box = row.getBoundingClientRect();
+          const [title, description] = row.firstElementChild.children;
+          return {
+            left: box.left - rect.left, right: rect.right - box.right, height: box.height,
+            radius: parseFloat(getComputedStyle(row).borderTopLeftRadius),
+            x: title.getBoundingClientRect().x, descriptionX: description.getBoundingClientRect().x,
+          };
+        });
+        return { rows, pad, radius, tick: el.querySelector('[aria-current] svg').getBoundingClientRect().x,
+          top: el.querySelector("a").getBoundingClientRect().top - rect.top,
+          bottom: rect.bottom - el.querySelector("li:last-child a").getBoundingClientRect().bottom };
+      });
+      const { rows, pad, radius, tick, top, bottom } = menu;
+      menuReference ??= { x: rows[0].x, height: rows[0].height, tick };
+      const ref = menuReference;
+      const report = where + " " + JSON.stringify(menu);
+      claim("world menu highlights have equal insets on all four sides",
+        top === pad && bottom === pad && rows.every(r => r.left === pad && r.right === pad) ? null : report);
+      claim("world menu row corners follow the panel radius less padding",
+        rows.every(r => Math.abs(r.radius - radius) <= 1) ? null : report);
+      claim("world menu text, ticks and row heights align across all seven worlds",
+        rows.length === WORLDS.length && tick === ref.tick &&
+        rows.every(r => r.x === ref.x && r.descriptionX === ref.x && r.height === ref.height) ? null : report);
+    }
     for (const e of errors) claim("a world page throws nothing", `${where}: ${e}`);
     await ctx.close();
   }
