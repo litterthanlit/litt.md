@@ -2,7 +2,7 @@
  * File drop, the Flat body (proposals/worlds.md, Bodies; material.md, 7): ground, then paper, then part.
  *
  * - The area is a sheet of paper on the grey ground (--surface-1, marked matter-paper and data-part="paper", 16px
- *   corners), with no edge and nothing cast, as every Flat card is. On it, centred: an ink circle holding the up arrow,
+ *   corners), with no edge and nothing cast, as every Flat card is. On it, centred: a glass bead holding the up arrow,
  *   the words in ink at the title weight, the hint in grey under them, and the choose pill. Inside paper the pill is
  *   the grey bubble (--block), so it reads as the one thing to press.
  * - The words are the contract's: "Drop files here", or "Add files" on a touch screen, where nothing is dragged in.
@@ -36,6 +36,7 @@ export function FileDropFlatBody({ area, words, hint, hintId, dragging, disabled
     >
       <span
         aria-hidden="true"
+        data-depth-bead=""
         className={"grid size-10 place-items-center rounded-pill forced-colors:border " + (disabled ? "bg-surface-3 text-fg-subtle" : "bg-fg text-surface-1")}
       >
         <ArrowUpIcon />

@@ -236,11 +236,6 @@
       [data-current][data-state="done"] [data-bar] { background: var(--flat-study-progress); opacity: 1; }
       [data-current] [data-part="lettering"] { color: var(--flat-study-ink); font-weight: 600; }
       [data-segment]:not([data-current]) [data-part="lettering"] { color: var(--flat-study-muted); }
-      [data-part="pill"] {
-        color: var(--flat-study-paper);
-        background: var(--flat-study-ink);
-        box-shadow: none;
-      }
     }
 
     [data-depth-part="tape-progress"] {

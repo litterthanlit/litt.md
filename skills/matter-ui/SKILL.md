@@ -67,7 +67,7 @@ Technical precision, lit from above. Token values live only in `assets/tokens.cs
 
 ## Worlds
 
-Matte is the default. Flat is the world the gallery calls Depth (id `flat`). Each world's grammar is in `taste/matter-principles.md`. Depth: glass you press (buttons, switches, tube sliders, checked boxes), white paper you read, frosted glass on floating overlays, Depth blue for the one action that moves work forward, and eight agents each marked only by its own glyph and traditional Japanese colour.
+Matte is the default. Flat is the world the gallery calls Depth (id `flat`). Each world's grammar is in `taste/matter-principles.md`. Depth: glass is anything you touch (press, type or slide). Buttons catch light from above. Fields and tracks are recessed glass with light below. Disabled fields are frosted. Use white paper for content, frosted glass on floating overlays, Depth blue for the one action that moves work forward, and eight agents each marked only by its own glyph and traditional Japanese colour.
 
 ## Judgment summary (R1 to R14)
 

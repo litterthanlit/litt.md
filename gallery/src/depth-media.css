@@ -8,7 +8,6 @@
   @media (forced-colors: none) {
     [data-fill] { background: color-mix(in oklab, var(--flat-study-progress) 6%, var(--flat-study-paper)); }
     [data-line] { background: var(--flat-study-progress); }
-    button[aria-pressed] { color: var(--flat-study-ink); background: none; box-shadow: none; }
     .text-fg-muted { color: var(--flat-study-muted); }
   }
   @media (forced-colors: active) {
@@ -168,7 +167,8 @@
       }
     }
     .matter-paper > div:not([role]):last-of-type button[aria-pressed=true] {
-      background: var(--flat-study-well);
+      background-color: var(--flat-study-well);
+      box-shadow: var(--flat-glass-press);
     }
   }
   [role="gridcell"] [data-current-step] i { outline: 2px solid var(--fg); outline-offset: -2px; }

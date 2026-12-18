@@ -74,8 +74,8 @@
   [data-material="flat"] {
     /* Buttons are the glass (Nick: glassy buttons). Primary is the one blue sheen; secondary and danger are the neutral
        glass, with the words in the ink. A dialog's danger confirm stays a flat danger fill. A press only drops the lift
-       (the 0.96 scale is the button's), hover is a touch brighter and quiet (ghost) buttons take no fill. */
-    [data-depth-part="button"]:enabled:is([data-variant="primary"], [data-variant="secondary"], [data-variant="danger"]):not([data-dialog-footer] *):not([data-depth-float]):not([data-depth-float="action-bar"] *) {
+       (the 0.96 scale is the button's), hover is a touch brighter and quiet buttons light up on hover and focus. */
+    [data-depth-part="button"]:enabled:not([data-icon-only]):is([data-variant="primary"], [data-variant="secondary"], [data-variant="danger"]):not([data-dialog-footer] *):not([data-depth-float]):not([data-depth-float="action-bar"] *) {
       background-color: var(--flat-study-paper);
       background-image: var(--flat-glass);
       box-shadow: var(--flat-glass-lift);
@@ -94,6 +94,57 @@
       }
       &:active { box-shadow: var(--flat-glass-press); }
       &[data-variant="primary"]:active { box-shadow: var(--flat-glass-primary-press); }
+    }
+
+    button[data-depth-part="button"]:enabled:is([data-icon-only], [data-variant="ghost"]) {
+      background: transparent;
+      color: var(--flat-study-ink);
+      box-shadow: none;
+      &:is(:hover, :focus, :active) {
+        background: var(--flat-glass-hover);
+        box-shadow: var(--flat-glass-lift);
+      }
+      &:active { box-shadow: var(--flat-glass-press); }
+    }
+
+    button[data-depth-part="button"]:disabled {
+      background: var(--flat-frost);
+      backdrop-filter: blur(var(--flat-float-blur));
+      color: var(--flat-study-muted);
+      box-shadow: none;
+    }
+
+    /* The small controls used by crew, calendar and media demos share the Button face.
+       Day cells and choices retain their moving selection layer. */
+    button:where(.rounded-pill, [data-part="pill"], [data-part="circle"], [data-agent-action], [data-compose-action]):not(
+      [data-depth-part="button"], [data-day], [data-iso], [role="tab"], [role="radio"],
+      [data-depth-part="number-field"] *, [data-depth-part="token-input"] *,
+      [data-depth-part="tag"] *, [data-depth-part="card-toss"] *, [data-segment],
+      [data-r], [data-depth-float] *
+    ) {
+      background-color: var(--flat-study-paper);
+      background-image: var(--flat-glass);
+      color: var(--flat-study-ink);
+      box-shadow: var(--flat-glass-lift);
+      &:enabled:hover { background-image: var(--flat-glass-hover); }
+      &:enabled:active { box-shadow: var(--flat-glass-press); }
+    }
+
+    button:is([data-agent-action="primary"], .matter-lit.bg-accent, [data-compose-action="send"]):enabled:not([aria-disabled="true"]) {
+      background: var(--flat-glass-primary);
+      color: var(--flat-glass-primary-ink);
+      box-shadow: var(--flat-glass-primary-lift);
+      &:hover { background-image: var(--flat-glass-primary-hover); }
+    }
+
+    [data-depth-bead],
+    [data-depth-part="tool-use"] span.size-8.rounded-pill:has(> svg),
+    [data-depth-part="tool-connectors"] span[data-tool-logo]:has(> svg),
+    span.rounded-pill.bg-fg:has(> svg),
+    [data-depth-part="agent-timeline"] [data-step="done"] > div:first-child > span.rounded-pill:has(> svg) {
+      background: var(--flat-bead);
+      box-shadow: var(--flat-bead-lift);
+      color: light-dark(var(--flat-study-ink), var(--flat-paper));
     }
 
     :is([data-depth-part="copy-button"], [data-depth-part="ticker"] [role="group"],

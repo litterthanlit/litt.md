@@ -10,7 +10,7 @@
 /** "world" is the world's own accent (proposals/worlds.md, decision 14): Blue 4 on Press, Depth blue on Depth, the ink with
     orange only in a lamp on Device (plans/024), yellow on Rack, amber on Heat, tokens.css with no data-accent. The others ask for one accent in any world. */
 export type Accent = "world" | "blue4" | "mono" | "pink";
-/** The depth ladder said in press (raised blocks in sunken trays, lit from the top), flat (Depth: glass you press, paper you read, frosted floats, and a colourful agent team), device
+/** The depth ladder said in press (raised blocks in sunken trays, lit from the top), flat (Depth: glass you touch, paper you read, frosted floats, and a colourful agent team), device
     (keys, wells and LCD glass on an aluminium body, proposals/device.md), plain (1px lines on white paper, the way HTML
     draws a page, proposals/plain.md) or rack (grey panels in 1px outlines and bright clip colours, what is on lit
     yellow, after Ableton Live, proposals/rack.md) or heat (black slabs and cream words, what is selected lit amber inside corner
@@ -113,12 +113,12 @@ export const MATERIALS: readonly MaterialInfo[] = [
   {
     id: "flat",
     name: "Depth",
-    note: "Glass you press, paper you read",
+    note: "Glass you touch, paper you read",
     attribute: "flat",
     ownAccent: null,
     accentName: "Depth blue",
     face: "Geist",
-    tagline: "Glass you can press. Colour that's glad to see you.",
+    tagline: "Glass you can touch. Colour that's glad to see you.",
     audience: "Apps and tools where people work alongside agents. What the gallery opens in.",
     object: "page",
     line: "Glassy, colourful and friendly, for apps with agents in them",
@@ -126,12 +126,12 @@ export const MATERIALS: readonly MaterialInfo[] = [
     foundations: {
       color: "Blue glass marks the one action that moves work forward. Each agent has its own colour from a traditional Japanese palette, and it only ever marks that agent. Status always has a word.",
       type: "Geist at 15px for reading, 14px for supporting detail and 21px for a decision.",
-      light: "Everything you press is glass, lit from the top. Content sits on white paper. Anything that floats is frosted.",
+      light: "Glass is anything you touch. Press a button, type in a field or slide a bead. Buttons catch light above. Recessed fields and tracks catch light below. Content sits on white paper. Anything that floats is frosted.",
       shape: "Use 16px corners on dense cards and up to 26px on a standalone panel. Keep nested corners concentric.",
       motion: "Press for 100ms. Glide between choices in about 200ms. A dialog opens from its trigger in about 350ms and closes in 150ms.",
     },
     abilities: [
-      "Pressing glass: buttons, switches and checked boxes catch light from the top and compress under the pointer.",
+      "Buttons catch light from above. Fields catch light along the lower edge and show a blue rim on focus.",
       "The tube slider: a clear glass tube with Depth blue inside, a still top shine and a glass bead that squeezes while held.",
       "A frosted float: menus, popovers, tooltips, toasts and dialogs frost over the page with a lit edge.",
       "The agent team: eight agents, each with its own glyph and traditional Japanese colour, moving only while work runs.",
@@ -422,7 +422,7 @@ function edits(look: Look): string[] {
         `The material: ${attr} on <html>.`,
         `   Next.js, app/layout.tsx: <html lang="en" ${attr}>    Vite, index.html: <html lang="en" ${attr}>`,
         material === "flat"
-          ? `   Depth uses glass for pressable controls, white paper for content, frosted glass for floating overlays, Depth blue for the one primary action, and a traditional Japanese palette for agents. Its face is Geist (load it at 400, 500 and 600). Never set it from an effect.`
+          ? `   Depth uses glass for everything you touch (press, type or slide), white paper for content, frosted glass for floating overlays, Depth blue for the one primary action, and a traditional Japanese palette for agents. Its face is Geist (load it at 400, 500 and 600). Never set it from an effect.`
           : material === "plain"
           ? `   Plain draws the page the way HTML does: white paper, black words in the system's own face (nothing to load), link blue for links in running text, which are underlined, controls as words (grey, the main action and the current choice in the ink inside four corner marks), a field as one line under the text, square corners, and no shadow, glass or motion. Never set it from an effect.`
           : material === "rack"

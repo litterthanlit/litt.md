@@ -120,14 +120,6 @@
       [data-compose-action="stop"]:enabled { background-color: var(--flat-study-ink); color: var(--flat-study-paper); }
     }
 
-    [data-depth-part="tool-connectors"] {
-      [data-tool-logo] { background: var(--flat-study-well); }
-      [data-connected="true"] [data-tool-logo] {
-        background: var(--flat-study-paper);
-        box-shadow: inset 0 0 0 1px var(--flat-edge);
-      }
-    }
-
     [data-depth-part="context-budget"] {
       [role="meter"] {
         background: var(--flat-study-track);

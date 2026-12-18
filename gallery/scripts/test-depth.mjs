@@ -3,8 +3,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import ts from "typescript";
-import { depthItems } from "./depth-registry.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const galleryDir = path.resolve(here, "..");
@@ -166,16 +164,20 @@ function isControlBodyFillSelector(selector) {
 }
 
 function isAllowedControlSelector(selector, token) {
-  if (token.startsWith("--flat-float-")) return isAllowedFloatSelector(selector);
   const s = selector.replace(/\s+/g, " ").trim();
   const subject = subjectOf(s);
   const isSwitch = /\[data-depth-part="switch"\]|\[role="switch"\]/.test(s);
   const isSlider = /\[data-depth-part="slider"\]|\[role="slider"\]/.test(s);
   const isCheckbox = /\[data-depth-part="checkbox"\]/.test(subject);
   const isCardToss = /\[data-depth-part="card-toss"\]/.test(s);
+  const field = /textarea|group\/trigger|subscribe-pill|\[data-depth-part="(?:input|select|number-field|token-input|code-input)"\]|\[data-command-search\]|\[data-sidebar-filter\]|\.bg-field:has\(input\[role="combobox"\]\)/.test(s);
+  const disabledControl = (field || isCheckbox || subject.includes('[data-depth-part="button"]')) && /:disabled|\[data-disabled\]|\[aria-disabled="true"\]/.test(s);
+  if (token.startsWith("--flat-float-")) return isAllowedFloatSelector(selector) || (disabledControl && token === "--flat-float-blur");
   if (token.startsWith("--flat-switch-")) return isSwitch;
   if (token.startsWith("--flat-thumb")) return isSwitch || isSlider;
-  if (token.startsWith("--flat-tube") || token.startsWith("--flat-bead")) return isSlider;
+  if (token.startsWith("--flat-tube")) return isSlider || field;
+  if (token.startsWith("--flat-bead")) return isSlider || /data-depth-bead|data-tool-logo|rounded-pill(?:\.bg-fg)?:has/.test(subject);
+  if (token === "--flat-frost" && disabledControl) return true;
   if (token.startsWith("--flat-sheet-") || token.startsWith("--flat-frost")) return isCardToss;
 
   // --flat-glass*: allowed only on button, select trigger, button-styled link, checkbox, switch, slider, segmented, or tabs parts.
@@ -234,6 +236,8 @@ export function checkDepthCss(css, fileLabel) {
       const token = m[1];
       for (const rawSel of selectors) {
         for (const expanded of expandIsSelectors(rawSel)) {
+          // Beni is the error colour, never an identity. Permit it only on an invalid rim.
+          if (token === "--agent-beni" && /^box-shadow:/.test(trimmed) && /\[aria-invalid="true"\]|\[data-invalid\]|\[data-error-cell\]/.test(expanded)) continue;
           if (isButtonOrStatusSelector(expanded)) {
             errors.push(`${fileLabel}:${line}: ${token} must not appear on buttons or status ("an agent's colour only marks that agent", found in "${expanded}")`);
           }
@@ -250,7 +254,7 @@ export function checkDepthCss(css, fileLabel) {
       const targetDesc = token.startsWith("--flat-float-")
         ? "floating overlay surfaces (menu/context-menu/popover/tooltip/toast/dialog or data-depth-float/scrim allowlist)"
         : token.startsWith("--flat-tube") || token.startsWith("--flat-bead")
-          ? "slider parts"
+          ? "slider, field or icon bead parts"
           : token.startsWith("--flat-sheet-") || token.startsWith("--flat-frost")
             ? "card-toss parts"
             : "button/checkbox/switch/slider/segmented/tabs parts";
@@ -363,6 +367,7 @@ export function checkAgentTeam(agents, glyphs, tokensCss = null) {
 }
 
 async function loadAgentGlyphs() {
+  const { default: ts } = await import("typescript");
   const file = path.join(galleryDir, "src/components/agent-glyphs.ts");
   const src = fs.readFileSync(file, "utf8");
   const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
@@ -668,50 +673,128 @@ async function runSelfTest() {
   console.log("Depth self-test: glass guard catches pressable glass, tube/bead/sheet/frost tokens on cards, flat --flat-blue fills on Depth control bodies, floating glass (--flat-float-*) on non-overlays, shared agent glyphs or colour tokens, and --agent-* colours on buttons or status; passes valid glass controls, sheets, floating overlays, and the eight-agent team.");
 }
 
-if (process.argv.includes("--self-test")) {
-  await runSelfTest();
-  process.exit(0);
+/** Runs in the page after examples and Try it open. Only a control's own face or
+ * its specific editing shell can satisfy the test. A glass ancestor cannot. */
+export function inspectDepthControls(id) {
+  const selector = 'button,input,textarea,[role="combobox"],[role="spinbutton"],[role="switch"],[role="slider"],[data-depth-part="code-input"] > span';
+  const exceptions = [
+    ['a[href]:not([role]), summary, [contenteditable="true"]',
+      "Text links navigate, summaries expand, and rich text edits the document in place."],
+    ['button[data-depth-part="button"]:is([data-variant="ghost"],[data-icon-only]):enabled:not(:hover,:focus)',
+      "Quiet buttons are transparent until hover or keyboard focus."],
+    ['header button[aria-label*="switch world"], nav button[aria-expanded], button[data-variants], button[data-try-toggle], button[data-props]',
+      "Navigation and documentation disclosures are text labels with a chevron."],
+    ['button[role="tab"], button[role="radio"], button[data-day], button[data-iso]',
+      "Tabs, segmented choices and dates share a moving selection surface. Separate fills obscure the selected item."],
+    ['input[type="radio"], input[type="checkbox"]:not([data-depth-part])',
+      "Native selection indicators and segmented inputs use the browser or a sibling to draw their state."],
+    ['button[data-r][data-c], button[data-segment]',
+      "A sequencer step or streak segment displays data. A button face would hide the value."],
+    ['button[class~="group/media"], [data-list-card] > button.absolute',
+      "The media or card is the hit area. Painting the overlay would cover the content."],
+    ['button[aria-label^="Remove "].size-6, button[aria-label^="Remove "].size-5, button[aria-label^="Remove "].size-4',
+      "A chip owns its remove glyph. It has no separate button surface."],
+    ['button[aria-expanded][class~="group/trigger"], button[class~="group/row"], button[aria-expanded][class~="group/block"]',
+      "Disclosure rows expand in place and use the enclosing list surface."],
+  ];
+  const byPage = {
+    "activity-timeline": ['button.matter-target:is(.group,.h-8)', "Timeline rows and their inline log link share the event list."],
+    "agent-timeline": ['button.matter-target.relative.min-h-8', "Each step opens its details on the timeline."],
+    "bar-list": ['li button.grid-cols-subgrid', "The full row is the bar and its label."],
+    "context-menu": ['button.text-left.rounded-control', "Right-click targets are the document rows and thumbnail cards."],
+    "file-changes": ['button.grid.flex-1', "File names expand a diff in place."],
+    "inspector": ['button.w-full.text-left', "Section headings expand the settings below."],
+    "tune": ['button.w-full.text-left', "Section headings expand the settings below."],
+    "list": ['[data-list-rows] li button.text-left, [data-list-filters] button', "Rows and filter labels share the list selection layer."],
+    "run-list": ['[data-glide-row] button.grid', "The shared highlight follows the active run."],
+    "scroll-area": ['button.text-left', "The contact list scrolls as one surface."],
+    "table": ['th button', "Sort and filter labels stay in the table header."],
+    "thinking": ['[data-state] > button.group', "Disclosure text expands the transcript in place."],
+    "tooltip": ['p button[data-state]', "The definition trigger is an inline word."],
+    "audio-player": ['[role="slider"]', "The card itself is the scrub surface and its fill is playback progress."],
+    "range-chart": ['[role="slider"], button.h-full.matter-target', "The transparent hit area must leave the plotted data visible."],
+    "scrub-wave": ['[role="slider"]', "The waveform is the scrub surface."],
+    "time-scrubber": ['[role="slider"]', "The timeline and ticks carry the scrub position."],
+    "fling-ruler": ['[role="slider"]', "The ruler needs its tick scale visible."],
+    "step-sequencer": ['[role="slider"]', "Tempo is adjusted by dragging the printed number."],
+    "knob": ['[role="slider"]', "The dial and its pointer convey rotation."],
+    "fader": ['[role="slider"]', "The fader draws its rail and handle separately from the drag area."],
+    "checkpoint-rewind": ['[role="slider"]', "The rewind line and checkpoint handle are separate from the drag target."],
+  };
+  if (byPage[id]) exceptions.push(byPage[id]);
+  const rows = [];
+  for (const el of document.querySelectorAll(selector)) {
+    const rect = el.getBoundingClientRect();
+    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ||
+        !rect.width || !rect.height || el.closest(".sr-only") || getComputedStyle(el).clipPath === "inset(50%)") continue;
+    const shell = el.matches('input,textarea,[data-depth-part="number-field"] button[aria-controls],button[aria-label="Show options"]') && el.closest('[data-depth-part="number-field"],[data-depth-part="token-input"],[data-command-search],.bg-field:has(input[role="combobox"]),div:has(> input[data-sidebar-filter])');
+    const style = getComputedStyle(shell || el);
+    const reason = exceptions.find(([sel]) => el.matches(sel))?.[1];
+    rows.push({ name: el.getAttribute("aria-label") || el.innerText?.trim().slice(0, 38) || el.outerHTML.slice(0, 90),
+      image: style.backgroundImage, backdrop: style.backdropFilter, reason });
+  }
+  return rows;
 }
 
-const items = depthItems();
-assert.equal(items.length, 10);
-const files = new Map();
-for (const item of items) {
-  assert.match(item.name, /^depth-[a-z0-9-]+$/);
-  assert.equal(item.type, "registry:block");
-  assert.equal(item.$schema, "https://ui.shadcn.com/schema/registry-item.json");
-  assert.match(item.meta?.component ?? "", /^[A-Z][A-Za-z0-9]*$/);
-  const [component, style] = item.files;
-  for (const file of item.files) {
-    assert.equal(file.type, "registry:file");
-    assert.equal(file.path, file.target);
-    assert(!files.has(file.target));
-    files.set(file.target, file.content);
-  }
-  assert(component.content.includes('import "./' + path.basename(style.target) + '"'));
-  assert(style.content.includes("." + item.name + " {"));
-  assert.equal(component.content.match(/^export function /gm)?.length, 1);
-  assert(component.content.includes("export function " + item.meta.component + "("));
-  assert(!component.content.includes("@/"));
-  assert(!style.content.includes(".flat-filters"));
-  assert(!style.content.includes(".study-panel"));
-  assert(!style.content.includes("undefined"));
-  if (item.name === "depth-image-export") assert(style.content.includes(".depth-image-export .formats {"));
-  const css = style.content;
-  for (const [, token] of css.matchAll(/var\((--[\w-]+)/g)) {
-    assert(css.includes(token + ":") || component.content.includes('"' + token + '"') || token === "--tick-delay", token);
-  }
+export function flatControls(rows) {
+  return rows.filter(({ image, backdrop, reason }) => !reason && !/gradient\(/.test(image) && (!backdrop || backdrop === "none"));
 }
-// Type-check the files as installed, without the gallery's import aliases.
-const options = { strict: true, noUnusedLocals: true, skipLibCheck: true, noEmit: true, erasableSyntaxOnly: true,
-  target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext,
-  moduleResolution: ts.ModuleResolutionKind.Bundler, types: ["react"] };
-const host = ts.createCompilerHost(options);
-const read = host.readFile;
-host.readFile = file => files.get(file) ?? read(file);
-const program = ts.createProgram([...files.keys()].filter(file => file.endsWith(".tsx")), options, host);
-const errors = ts.getPreEmitDiagnostics(program);
-if (errors.length) throw Error(ts.formatDiagnostics(errors, host));
 
-const scanned = await runGlassGuard();
-console.log(`Depth: all ten React examples compile independently with their styles; glass & agent guards passed on ${scanned} CSS files.`);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+
+async function main() {
+  if (process.argv.includes("--self-test")) {
+    await runSelfTest();
+    const field = { name: "Deliberately flat field", image: "none", backdrop: "none" };
+    assert.deepEqual(flatControls([field, { ...field, image: "linear-gradient(white, grey)" },
+      { ...field, backdrop: "blur(24px)" }]), [field]);
+    console.log("Depth surface self-test caught: " + field.name);
+    process.exit(0);
+  }
+
+  // Browser shards import the surface guard without installing the TypeScript compiler.
+  const { default: ts } = await import("typescript");
+  const { depthItems } = await import("./depth-registry.mjs");
+  const items = depthItems();
+  assert.equal(items.length, 10);
+  const files = new Map();
+  for (const item of items) {
+    assert.match(item.name, /^depth-[a-z0-9-]+$/);
+    assert.equal(item.type, "registry:block");
+    assert.equal(item.$schema, "https://ui.shadcn.com/schema/registry-item.json");
+    assert.match(item.meta?.component ?? "", /^[A-Z][A-Za-z0-9]*$/);
+    const [component, style] = item.files;
+    for (const file of item.files) {
+      assert.equal(file.type, "registry:file");
+      assert.equal(file.path, file.target);
+      assert(!files.has(file.target));
+      files.set(file.target, file.content);
+    }
+    assert(component.content.includes('import "./' + path.basename(style.target) + '"'));
+    assert(style.content.includes("." + item.name + " {"));
+    assert.equal(component.content.match(/^export function /gm)?.length, 1);
+    assert(component.content.includes("export function " + item.meta.component + "("));
+    assert(!component.content.includes("@/"));
+    assert(!style.content.includes(".flat-filters"));
+    assert(!style.content.includes(".study-panel"));
+    assert(!style.content.includes("undefined"));
+    if (item.name === "depth-image-export") assert(style.content.includes(".depth-image-export .formats {"));
+    const css = style.content;
+    for (const [, token] of css.matchAll(/var\((--[\w-]+)/g)) {
+      assert(css.includes(token + ":") || component.content.includes('"' + token + '"') || token === "--tick-delay", token);
+    }
+  }
+  // Type-check the files as installed, without the gallery's import aliases.
+  const options = { strict: true, noUnusedLocals: true, skipLibCheck: true, noEmit: true, erasableSyntaxOnly: true,
+    target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler, types: ["react"] };
+  const host = ts.createCompilerHost(options);
+  const read = host.readFile;
+  host.readFile = file => files.get(file) ?? read(file);
+  const program = ts.createProgram([...files.keys()].filter(file => file.endsWith(".tsx")), options, host);
+  const errors = ts.getPreEmitDiagnostics(program);
+  if (errors.length) throw Error(ts.formatDiagnostics(errors, host));
+
+  const scanned = await runGlassGuard();
+  console.log(`Depth: all ten React examples compile independently with their styles; glass & agent guards passed on ${scanned} CSS files.`);
+}

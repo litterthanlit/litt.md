@@ -21,6 +21,8 @@ export function CodeInputFlatBody({ length, code, at, focused, disabled, error, 
           <span
             key={i}
             data-current={current || undefined}
+            data-disabled={disabled || undefined}
+            data-error-cell={error || undefined}
             className={
               cellHeight + " relative grid min-w-0 place-items-center overflow-hidden rounded-surface tabular-nums " +
               "transition-[box-shadow,color] duration-(--dur-instant) ease-matter forced-colors:border " +

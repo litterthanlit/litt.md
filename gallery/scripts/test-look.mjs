@@ -42,6 +42,9 @@ check(L.sameLook(L.decodeLook("pink-fun"), { accent: "pink", material: "press", 
 check(L.encodeLook(L.decodeLook("blue4")) === "press" && L.encodeLook(L.decodeLook("mono-matte")) === "matte" && L.encodeLook(L.decodeLook("mono-matte-fun")) === "matte-fun", "a link naming a world's own accent reads as the world alone: blue4 is press, mono-matte is matte");
 check(L.encodeLook(L.decodeLook("blue4-flat")) === "blue4-flat" && L.encodeLook(L.decodeLook("mono-flat")) === "mono-flat" && L.encodeLook(L.decodeLook("blue4-device")) === "blue4-device", "Blue 4 or Monochrome asked for on Depth (or Blue 4 on Device) is its own look");
 check(L.sameLook({ accent: "mono", material: "matte", fun: false }, L.GALLERY_LOOK) && !L.sameLook({ accent: "mono", material: "press", fun: false }, L.REGISTRY_LOOK), "Monochrome asked for on Matte is its own, and on Press is not");
+const depth = L.materialOf("flat");
+check(depth.tagline.includes("Glass you can touch") && /press.*type.*slide/i.test(depth.foundations.light),
+  "Depth describes glass for pressing, typing and sliding");
 check(L.accentName("world", "press") === "Blue 4" && L.accentName("world", "flat") === "Depth blue" && L.accentName("world", "device") === "Monochrome with orange lamps" && L.accentName("world", "plain") === "Link blue" && L.accentName("world", "rack") === "Yellow" && L.accentName("world", "heat") === "Amber", "each world names its own accent");
 check(L.accentsIn("plain").map((a) => a.id).join() === "world,blue4,mono,pink", "Plain offers link blue first, then every other accent");
 check(L.encodeLook({ accent: "pink", material: "plain", fun: false }) === "pink-plain" && L.encodeLook(L.decodeLook("plain")) === "plain", "Plain spells -plain, and alone for link blue");
