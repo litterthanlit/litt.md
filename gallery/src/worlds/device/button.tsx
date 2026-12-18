@@ -15,8 +15,7 @@
  *   label a half step down.
  * - A disabled button lies flat: no skirt, a hairline, --fg-disabled words. Loading keeps the label mounted at
  *   opacity 0 and puts the spinner behind a small well of LCD glass (--field, --field-ink), so the width holds.
- * - Corners: the key's own em radius, --radius-key (0.7em of its label's size, R9's exception for Device); an
- *   icon-only key stays round. The face is `data-part="key"`.
+ * - Corners: the key's own em radius, --radius-key (0.7em of its label's size, R9's exception for Device). The face is `data-part="key"`.
  * - The contract (props, aria-busy, aria-disabled, sizes, label, spinner) is button.tsx's.
  */
 import type { KeyboardEvent, PointerEvent } from "react";
@@ -54,21 +53,20 @@ const variants: Record<ButtonVariant, string> = {
     "in-[[data-dialog-footer]]:enabled:hover:[--key:color-mix(in_oklab,var(--danger),var(--fg)_10%)] " +
     "in-[[data-dialog-footer]]:enabled:active:[--key:color-mix(in_oklab,var(--danger),var(--fg)_18%)]",
   ghost:
-    "text-fg-muted [--key:transparent] [--key-edge:0_0_0_0_transparent] disabled:text-fg-disabled disabled:[--key:var(--surface-2)] " +
-    "disabled:[--key-edge:inset_0_0_0_1px_var(--line)] " +
-    "hover:text-fg hover:[--key:color-mix(in_oklab,var(--fg)_6%,transparent)] " +
+    "text-fg-muted [--key:transparent] disabled:text-fg-disabled " +
+    "enabled:hover:text-fg enabled:hover:[--key:color-mix(in_oklab,var(--fg)_6%,transparent)] " +
     "enabled:not-data-loading:active:text-fg enabled:not-data-loading:active:[--key:var(--tray)] enabled:not-data-loading:active:[--key-edge:var(--tray-shade)]",
 };
 
 const down = "group-[:enabled:not([data-loading]):active]:translate-y-(--press-depth)";
 const downHalf = "group-[:enabled:not([data-loading]):active]:translate-y-[calc(var(--press-depth)/2)]";
 
-export function ButtonDeviceBody({ variant, iconOnly, sizeClass, shapeClass, blockClass, className, children, spinner, loading, disabled, rootProps }: ButtonBodyProps) {
+export function ButtonDeviceBody({ variant, sizeClass, shapeClass, blockClass, className, children, spinner, loading, disabled, rootProps }: ButtonBodyProps) {
   const { style, onPointerDown, onPointerUp, onKeyDown, onKeyUp, ...root } = rootProps;
   const { play } = useSound();
   const quiet = !!disabled || loading || "data-silent" in root;
   const ghost = variant === "ghost";
-  const round = iconOnly ? "rounded-pill" : "rounded-key";
+  const round = "rounded-key";
   return (
     <button
       {...root}
@@ -105,7 +103,8 @@ export function ButtonDeviceBody({ variant, iconOnly, sizeClass, shapeClass, blo
       <span
         data-part={ghost ? undefined : "key"}
         className={
-          "pointer-events-none absolute inset-0 bg-(--key) shadow-(--key-edge) " + round + " " +
+          "pointer-events-none absolute inset-0 bg-(--key) " + round + " " +
+          (ghost ? "group-[:enabled:active]:shadow-(--key-edge) " : "shadow-(--key-edge) ") +
           "transition-[background-color,translate] duration-(--dur-instant) ease-matter " +
           (ghost ? "" : down + " ") +
           "forced-colors:border"
