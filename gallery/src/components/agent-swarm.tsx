@@ -18,6 +18,7 @@
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from "motion/react";
+import { AGENTS, AgentMark, type AgentMarkState } from "@/components/agent-mark";
 import { CheckIcon, WarningIcon } from "@/components/icons";
 import { useExit, useMotionDial, useTransition } from "@/motion";
 
@@ -422,22 +423,17 @@ function Report({ flyer: f, onLand }: { flyer: Flyer; onLand: (key: string) => v
   );
 }
 
-const GLYPHS = [
-  { color: "fill-data-blue", path: "M16 1a5 5 0 0 1 5 6 5 5 0 0 1 6 6 5 5 0 0 1 0 8 5 5 0 0 1-6 6 5 5 0 0 1-10 0 5 5 0 0 1-6-6 5 5 0 0 1 0-8 5 5 0 0 1 6-6 5 5 0 0 1 5-6M16 11a5 5 0 1 0 0 10 5 5 0 0 0 0-10" },
-  { color: "fill-data-violet", path: "M1 9 16 1l15 8-15 8ZM1 16l4-2 11 6 11-6 4 2-15 8ZM1 23l4-2 11 6 11-6 4 2-15 8Z" },
-  { color: "fill-data-teal", path: "M4 5h10v22H4a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3M18 5h10a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H18Z" },
-  { color: "fill-data-amber", path: "M9 5h6L7 27H1Zm9 0h6l-8 22h-6Zm9 0h5l-8 22h-5Z" },
-  { color: "fill-data-rose", path: "M2 5h28v6H2zm0 9h22v6H2zm0 9h15v6H2z" },
-];
+function swarmToMarkState(state: SwarmAgent["state"]): AgentMarkState {
+  if (state === "running") return "working";
+  if (state === "looping") return "sorry";
+  if (state === "done") return "done";
+  return "idle";
+}
 
-/** The glyph identifies the worker. Its separate state mark changes as each call settles. */
-function AgentGlyph({ index, quiet }: { index: number; quiet: boolean }) {
-  const glyph = GLYPHS[index % GLYPHS.length]!;
-  return (
-    <svg aria-hidden="true" className={"size-6 shrink-0 " + (quiet ? "fill-fg-muted" : glyph.color)} viewBox="0 0 32 32">
-      <path d={glyph.path} fillRule="evenodd" />
-    </svg>
-  );
+/** The AgentMark identifies the worker in its own traditional Japanese colour and state. */
+function AgentGlyph({ index, state }: { index: number; state: SwarmAgent["state"] }) {
+  const agent = AGENTS[index % AGENTS.length]!.id;
+  return <AgentMark agent={agent} size={28} state={swarmToMarkState(state)} decorative />;
 }
 
 function AgentLine({
@@ -464,7 +460,7 @@ function AgentLine({
   const quiet = a.state === "queued" || a.state === "stopped" || stopping || dim;
   return (
     <li data-agent-state={a.state} onPointerEnter={() => onPoint(true)} onPointerLeave={() => onPoint(false)} className="flex min-h-14 min-w-0 items-center gap-2 py-1 text-small font-normal">
-      <AgentGlyph index={index} quiet={quiet} />
+      <AgentGlyph index={index} state={shown} />
       <div className="grid min-w-0 flex-1 gap-0.5">
         <span className={"truncate font-title " + (quiet ? "text-fg-muted" : "text-fg") + (stopping ? " line-through" : "")}>
           {a.name}

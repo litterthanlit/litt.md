@@ -1,0 +1,48 @@
+/* Depth agent glyphs. 24-unit viewBox. Each entry is one part (class="p"), in pulse order.
+   Filled unless "stroke" (a round-capped line of that width, no fill). "edge" = also stroke the fill
+   with that width and round joins, to soften its tips. */
+export type GlyphPart =
+  | { el: "path"; d: string; stroke?: number; edge?: number }
+  | { el: "circle"; cx: number; cy: number; r: number }
+  | { el: "ellipse"; cx: number; cy: number; rx: number; ry: number; transform?: string }
+  | { el: "rect"; x: number; y: number; width: number; height: number; rx: number };
+
+export const GLYPHS = { "vesper": [
+  { "el": "ellipse", "cx": 12, "cy": 5.4, "rx": 2.7, "ry": 3.5, "transform": "rotate(0 12 12.6)" },
+  { "el": "ellipse", "cx": 12, "cy": 5.4, "rx": 2.7, "ry": 3.5, "transform": "rotate(72 12 12.6)" },
+  { "el": "ellipse", "cx": 12, "cy": 5.4, "rx": 2.7, "ry": 3.5, "transform": "rotate(144 12 12.6)" },
+  { "el": "ellipse", "cx": 12, "cy": 5.4, "rx": 2.7, "ry": 3.5, "transform": "rotate(216 12 12.6)" },
+  { "el": "ellipse", "cx": 12, "cy": 5.4, "rx": 2.7, "ry": 3.5, "transform": "rotate(288 12 12.6)" } ], "oriel": [
+  { "el": "path", "d": "M11.93 2.4A9.6 9.6 0 0 1 21.6 12.07L16.9 12.03A4.9 4.9 0 0 0 11.97 7.1Z" },
+  { "el": "path", "d": "M21.6 11.93A9.6 9.6 0 0 1 11.93 21.6L11.97 16.9A4.9 4.9 0 0 0 16.9 11.97Z" },
+  { "el": "path", "d": "M12.07 21.6A9.6 9.6 0 0 1 2.4 11.93L7.1 11.97A4.9 4.9 0 0 0 12.03 16.9Z" },
+  { "el": "path", "d": "M2.4 12.07A9.6 9.6 0 0 1 12.07 2.4L12.03 7.1A4.9 4.9 0 0 0 7.1 12.03Z" } ], "rill": [
+  { "el": "path", "d": "M3.5 9.2C6.5 6 9.2 6.4 12 8.6s5.5 2.6 8.5-.6", "stroke": 3.6 },
+  { "el": "path", "d": "M3.5 16.2C6.5 13 9.2 13.4 12 15.6s5.5 2.6 8.5-.6", "stroke": 3.6 } ], "admiral": [
+  { "el": "ellipse", "cx": 7.6, "cy": 7.6, "rx": 3.3, "ry": 5.4, "transform": "rotate(-38 7.6 7.6)" },
+  { "el": "ellipse", "cx": 16.4, "cy": 7.6, "rx": 3.3, "ry": 5.4, "transform": "rotate(38 16.4 7.6)" },
+  { "el": "ellipse", "cx": 15.4, "cy": 17.2, "rx": 2.9, "ry": 3.8, "transform": "rotate(-28 15.4 17.2)" },
+  { "el": "ellipse", "cx": 8.6, "cy": 17.2, "rx": 2.9, "ry": 3.8, "transform": "rotate(28 8.6 17.2)" } ], "crocus": [
+  { "el": "path", "d": "M8.4 20.2C5.6 19 4.2 16.2 4.3 12.6", "stroke": 3.6 },
+  { "el": "ellipse", "cx": 12, "cy": 9.4, "rx": 2.8, "ry": 6.6 },
+  { "el": "path", "d": "M15.6 20.2C18.4 19 19.8 16.2 19.7 12.6", "stroke": 3.6 } ], "moss": [
+  { "el": "circle", "cx": 7.9, "cy": 7.6, "r": 4.4 },
+  { "el": "ellipse", "cx": 17.3, "cy": 9.2, "rx": 3.3, "ry": 5.6, "transform": "rotate(-18 17.3 9.2)" },
+  { "el": "ellipse", "cx": 9.6, "cy": 18, "rx": 4.8, "ry": 3.2, "transform": "rotate(-10 9.6 18)" } ], "dawn": [
+  { "el": "path", "d": "M4.4 11.6a7.6 7.6 0 0 1 15.2 0Z", "edge": 1 },
+  { "el": "rect", "x": 2.6, "y": 13.9, "width": 18.8, "height": 3.2, "rx": 1.6 },
+  { "el": "rect", "x": 7, "y": 19, "width": 10, "height": 3, "rx": 1.5 } ], "equinox": [
+  { "el": "path", "d": "M3.6 13.2C5.2 8.4 9.6 4.6 15.6 3.6 14 8.6 9.6 12.2 3.6 13.2Z", "edge": 1.6 },
+  { "el": "path", "d": "M20.4 10.8C18.8 15.6 14.4 19.4 8.4 20.4 10 15.4 14.4 11.8 20.4 10.8Z", "edge": 1.6 } ] } as const satisfies Record<string, GlyphPart[]>;
+
+/* Colour: oklch(L C h). Beni oklch(.58 .20 22) is reserved for "sorry". */
+export const AGENTS = [
+  { id: "vesper", name: "Vesper", glyph: "vesper", colour: "ruri", label: "瑠璃 Ruri", h: 258, L: 0.56, C: 0.19 },
+  { id: "oriel", name: "Oriel", glyph: "oriel", colour: "sumire", label: "菫 Sumire", h: 300, L: 0.56, C: 0.19 },
+  { id: "rill", name: "Rill", glyph: "rill", colour: "shu", label: "朱 Shu", h: 40, L: 0.66, C: 0.2 },
+  { id: "admiral", name: "Admiral", glyph: "admiral", colour: "wakatake", label: "若竹 Wakatake", h: 160, L: 0.66, C: 0.15 },
+  { id: "crocus", name: "Crocus", glyph: "crocus", colour: "asagi", label: "浅葱 Asagi", h: 215, L: 0.68, C: 0.13 },
+  { id: "moss", name: "Moss", glyph: "moss", colour: "moegi", label: "萌黄 Moegi", h: 128, L: 0.72, C: 0.18 },
+  { id: "dawn", name: "Dawn", glyph: "dawn", colour: "yamabuki", label: "山吹 Yamabuki", h: 78, L: 0.8, C: 0.17 },
+  { id: "equinox", name: "Equinox", glyph: "equinox", colour: "tsutsuji", label: "躑躅 Tsutsuji", h: 352, L: 0.62, C: 0.21 },
+] as const;

@@ -13,7 +13,7 @@
  */
 import { AnimatePresence, motion } from "motion/react";
 import { useMotionDial, useTransition } from "@/motion";
-import { CREW_PRIMARY, CREW_QUIET, HUE_FILL, type CrewAgent } from "@/components/crew-status";
+import { CrewAvatar, CREW_PRIMARY, CREW_QUIET, type CrewAgent } from "@/components/crew-status";
 
 export type CrewFile = {
   /** The file's path: "checkout/pay.tsx". */
@@ -59,9 +59,9 @@ export function CrewChanges({ files, committed = false, onReview, onCommit, clas
                 initial={reduced ? false : { y: 8, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={rise}
-                className="grid grid-cols-[0.5rem_minmax(0,1fr)_auto_auto] items-center gap-2.5 border-line px-4 py-2 not-first:border-t sm:px-5"
+                className="grid grid-cols-[1.125rem_minmax(0,1fr)_auto_auto] items-center gap-2.5 border-line px-4 py-2 not-first:border-t sm:px-5"
               >
-                <span aria-hidden="true" className={"size-2 rounded-pill forced-colors:bg-[CanvasText] " + HUE_FILL[f.agent.hue]} />
+                <CrewAvatar agent={f.agent} size={18} />
                 <span aria-hidden="true" className="min-w-0 truncate font-mono text-small">{f.path}</span>
                 <span aria-hidden="true" className="font-mono text-small whitespace-nowrap tabular-nums">
                   <span className="text-success">+{f.added}</span>

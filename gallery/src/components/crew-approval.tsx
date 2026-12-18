@@ -18,7 +18,7 @@
 import { useId } from "react";
 import { motion } from "motion/react";
 import { useMotionDial, useTransition } from "@/motion";
-import { CREW_PRIMARY, CREW_QUIET, HUE_TEXT, type CrewAgent } from "@/components/crew-status";
+import { CrewAvatar, CREW_PRIMARY, CREW_QUIET, HUE_TEXT, type CrewAgent } from "@/components/crew-status";
 
 export type CrewAnswer = "deny" | "always" | "once";
 
@@ -69,7 +69,10 @@ export function CrewApproval({ question = "Run this command?", command, where, a
       className={"matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}
     >
       <div className="flex min-w-0 items-center justify-between gap-3">
-        <span className="min-w-0 truncate text-body font-label">{question}</span>
+        <span className="flex min-w-0 items-center gap-2.5">
+          <CrewAvatar agent={agent} size={22} state={answer === "deny" ? "sorry" : answer ? "done" : "waiting"} />
+          <span className="min-w-0 truncate text-body font-label">{question}</span>
+        </span>
         <span className={"inline-grid overflow-hidden text-small font-label whitespace-nowrap " + (answer === "deny" ? "text-fg-muted" : answer ? "text-success" : "text-warning")}>
           <motion.span key={answer ?? "wait"} initial={reduced || !answer ? false : { y: "0.5em", opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={arrive}>
             {out ? out.word : "Needs you"}

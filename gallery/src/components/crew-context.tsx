@@ -13,7 +13,8 @@
  */
 import { motion } from "motion/react";
 import { useTransition } from "@/motion";
-import { CrewFigure, HUE_FILL, type CrewHue } from "@/components/crew-status";
+import { AgentMark } from "@/components/agent-mark";
+import { CrewFigure, HUE_FILL, hueToAgent, type CrewHue } from "@/components/crew-status";
 
 export type CrewSource = {
   /** What it is: "Code", "Docs", "Tests", "Chat". */
@@ -80,8 +81,8 @@ export function CrewContext({ sources, limit, className = "" }: CrewContextProps
 
       <ul className="m-0 grid list-none gap-1.5 p-0">
         {sources.map((s) => (
-          <li key={s.name} className="grid grid-cols-[0.625rem_minmax(0,1fr)_auto] items-center gap-2 text-body">
-            <span aria-hidden="true" className={"size-2.5 forced-colors:bg-[CanvasText] " + HUE_FILL[s.hue]} />
+          <li key={s.name} className="grid grid-cols-[1.125rem_minmax(0,1fr)_auto] items-center gap-2 text-body">
+            <AgentMark agent={hueToAgent(s.hue)} size={18} decorative />
             <span className="min-w-0 truncate">{s.name}</span>
             <span className="text-small tabular-nums text-fg-muted">{k(s.tokens)}</span>
           </li>
