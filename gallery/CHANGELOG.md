@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-14 · Admiral
+
+- **fixed** `agent-mark`, `flat-agent-mark`: Admiral now uses the four original wing paths from Astra Inlet.
+
 ## 2027-01-13 · Rill
 
 - **changed** `agent-mark`, `flat-agent-mark`: Rill now has two filled waves. The lower wave is centred and 5% wider than in the original Nested study.
