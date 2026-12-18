@@ -200,6 +200,7 @@ export function ToolUse({
               <>
                 <span
                   aria-hidden="true"
+                  data-depth-bead=""
                   className={
                     "grid size-8 shrink-0 place-items-center rounded-pill transition-colors duration-(--dur-instant) ease-matter " +
                     BADGE[item.status]

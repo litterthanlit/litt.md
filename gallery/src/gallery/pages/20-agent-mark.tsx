@@ -129,6 +129,7 @@ function SizesDemo() {
         {AGENTS.map((a) => (
           <button
             key={a.id}
+            data-agent-action="select"
             type="button"
             aria-pressed={agent === a.id}
             onClick={() => setAgent(a.id)}

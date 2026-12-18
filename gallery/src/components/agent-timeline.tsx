@@ -129,6 +129,7 @@ export function AgentTimeline({
               <span className="grid min-w-0 flex-1 grid-cols-1 gap-0.5 text-left">
                 <span className="flex min-w-0 items-baseline justify-between gap-2">
                   <span
+                    data-step-title=""
                     className={
                       "min-w-0 truncate text-small " +
                       (step.status === "pending" ? "font-normal text-fg-muted" : "font-title text-fg")
@@ -179,6 +180,7 @@ export function AgentTimeline({
                 <div className="flex flex-col items-center">
                   <span
                     aria-hidden="true"
+                    data-depth-bead={step.status === "done" ? "" : undefined}
                     className={
                       "mt-1 grid size-6 shrink-0 place-items-center rounded-pill text-caption font-title tabular-nums transition-colors duration-(--dur-instant) ease-matter " +
                       NODE[step.status]

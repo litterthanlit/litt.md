@@ -96,7 +96,7 @@ export function ToolConnectors({
                     <span className="flex min-w-0 flex-1 items-center gap-3">
                       <span
                         aria-hidden="true"
-                        data-tool-logo=""
+                        data-tool-logo="" data-depth-bead=""
                         className={
                           "grid size-8 shrink-0 place-items-center rounded-pill transition-colors duration-(--dur-instant) ease-matter " +
                           (on ? "bg-block text-fg" : "bg-block text-fg-subtle")
@@ -106,7 +106,7 @@ export function ToolConnectors({
                       </span>
                       <span className="grid min-w-0 flex-1 grid-cols-1">
                         <span className="min-w-0 truncate text-small font-title text-fg">{item.name}</span>
-                        {item.scope && <span className="min-w-0 truncate text-caption font-normal text-fg-muted">{item.scope}</span>}
+                        {item.scope && <span data-tool-scope="" className="min-w-0 truncate text-caption font-normal text-fg-muted">{item.scope}</span>}
                       </span>
                     </span>
                   }

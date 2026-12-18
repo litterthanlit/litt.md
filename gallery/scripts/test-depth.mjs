@@ -170,13 +170,13 @@ function isAllowedControlSelector(selector, token) {
   const isSlider = /\[data-depth-part="slider"\]|\[role="slider"\]/.test(s);
   const isCheckbox = /\[data-depth-part="checkbox"\]/.test(subject);
   const isCardToss = /\[data-depth-part="card-toss"\]/.test(s);
-  const field = /textarea|group\/trigger|subscribe-pill|\[data-depth-part="(?:input|select|number-field|token-input|code-input)"\]|\[data-command-search\]|\[data-sidebar-filter\]|\.bg-field:has\(input\[role="combobox"\]\)/.test(s);
+  const field = /textarea|\[aria-haspopup="dialog"\]\[aria-labelledby\]|subscribe-pill|\[data-depth-part="(?:input|select|number-field|token-input|code-input)"\]|\[data-command-search\]|\[data-sidebar-filter\]|\[data-combobox-field\]/.test(s);
   const disabledControl = (field || isCheckbox || subject.includes('[data-depth-part="button"]')) && /:disabled|\[data-disabled\]|\[aria-disabled="true"\]/.test(s);
   if (token.startsWith("--flat-float-")) return isAllowedFloatSelector(selector) || (disabledControl && token === "--flat-float-blur");
   if (token.startsWith("--flat-switch-")) return isSwitch;
   if (token.startsWith("--flat-thumb")) return isSwitch || isSlider;
   if (token.startsWith("--flat-tube")) return isSlider || field;
-  if (token.startsWith("--flat-bead")) return isSlider || /data-depth-bead|data-tool-logo|rounded-pill(?:\.bg-fg)?:has/.test(subject);
+  if (token.startsWith("--flat-bead")) return isSlider || /\[data-depth-bead\]/.test(subject);
   if (token === "--flat-frost" && disabledControl) return true;
   if (token.startsWith("--flat-sheet-") || token.startsWith("--flat-frost")) return isCardToss;
 
@@ -194,7 +194,12 @@ function isAllowedControlSelector(selector, token) {
   return isButtonTarget || isCheckbox || isSwitch || isSlider || isSegmentedOrTabs;
 }
 
-export function checkDepthCss(css, fileLabel) {
+// Depth styles may use shared material surfaces and gallery structure, never
+// Tailwind utilities. Check nested rules before expanding their parent lists.
+const utilityClass = /^(?:(?:inline-)?(?:flex|grid|block)|relative|absolute|sticky|fixed|hidden|invisible|truncate|tabular-nums|sr-only)$/;
+const utilityPrefix = /^(?:matter-lit|rounded|bg|size|[hw]|min-[hw]|max-[hw]|[pm][xysetrbl]?|text|font|shadow|border|ring|outline|opacity|animate|gap|grid|flex|items|justify|overflow|whitespace|leading|tracking|inset|translate|scale|transition|duration|cursor|pointer-events|shrink|grow)(?:-|$)/;
+
+export function checkDepthCss(css, fileLabel, tailwind) {
   const errors = [];
   const clean = stripCommentsPreserveLines(css);
 
@@ -296,6 +301,15 @@ export function checkDepthCss(css, fileLabel) {
       } else {
         const own = splitTopLevel(prelude, ",");
         const resolved = combineSelectors(activeSelectors(), own);
+        if (/(?:^|\/)(?:depth|flat)[^/]*\.css$/.test(fileLabel) ||
+            resolved.some(sel => /\[data-(?:material=["']flat["']|depth-)/.test(sel))) {
+          const selector = prelude.replace(/\[(?:[^\]"']|"[^"]*"|'[^']*')*\]/g, "");
+          for (const [, name] of selector.matchAll(/\.(?:[\w-]+\\:)*-?([a-zA-Z_][\w-]*)/g)) {
+            if (!utilityClass.test(name) && !utilityPrefix.test(name) && !tailwind?.candidatesToCss([name])[0]) continue;
+            const line = clean.slice(0, i - prelude.length).split("\n").length;
+            errors.push(`${fileLabel}:${line}: Depth selector .${name} must use a semantic hook instead of a Tailwind utility`);
+          }
+        }
         stack.push({ kind: "rule", selectors: resolved });
       }
       bufStart = i + 1;
@@ -419,7 +433,7 @@ const BUTTON_AND_STATUS_TSX = [
   "gallery/src/components/working-loader.tsx",
 ];
 
-async function runGlassGuard() {
+async function runGlassGuard(tailwind) {
   const tokensPath = path.join(repoDir, "skills/matter-ui/assets/tokens.css");
   const tokensCss = fs.readFileSync(tokensPath, "utf8");
   const files = [
@@ -437,7 +451,7 @@ async function runGlassGuard() {
       }
       continue;
     }
-    failures.push(...checkDepthCss(content, rel));
+    failures.push(...checkDepthCss(content, rel, tailwind));
   }
   for (const rel of CONTROL_BODY_TSX) {
     const file = path.join(repoDir, rel);
@@ -457,7 +471,13 @@ async function runGlassGuard() {
   return files.length;
 }
 
-async function runSelfTest() {
+async function runSelfTest(tailwind) {
+  for (const utility of ["rounded-pill", "bg-block", "size-8", "h-9", "px-4", "matter-lit", "font-title", "isolate"]) {
+    const bad = checkDepthCss(`[data-material="flat"] { span.${utility} { color: inherit; } }`, "depth-test.css", tailwind);
+    assert(bad.some(message => message.includes("." + utility) && message.includes("Tailwind utility")));
+  }
+  assert.deepEqual(checkDepthCss('[data-depth-bead] { opacity: .8; } .matter-paper { color: inherit; }', "depth-test.css"), []);
+  console.log("Depth selector self-test caught span.rounded-pill and seven other utility selectors.");
   const cardBad = checkDepthCss(
     `[data-material="flat"] [data-depth-part="card"] { background-image: var(--flat-glass); box-shadow: var(--flat-glass-lift); }`,
     "self-test-card.css",
@@ -680,7 +700,7 @@ export function inspectDepthControls(id) {
   const exceptions = [
     ['a[href]:not([role]), summary, [contenteditable="true"]',
       "Text links navigate, summaries expand, and rich text edits the document in place."],
-    ['button[data-depth-part="button"]:is([data-variant="ghost"],[data-icon-only]):enabled:not(:hover,:focus)',
+    ['button[data-depth-part="button"]:is([data-variant="ghost"],[data-icon-only]):enabled:not(:hover,:focus-visible,:active)',
       "Quiet buttons are transparent until hover or keyboard focus."],
     ['header button[aria-label*="switch world"], nav button[aria-expanded], button[data-variants], button[data-try-toggle], button[data-props]',
       "Navigation and documentation disclosures are text labels with a chevron."],
@@ -727,9 +747,21 @@ export function inspectDepthControls(id) {
     const rect = el.getBoundingClientRect();
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ||
         !rect.width || !rect.height || el.closest(".sr-only") || getComputedStyle(el).clipPath === "inset(50%)") continue;
-    const shell = el.matches('input,textarea,[data-depth-part="number-field"] button[aria-controls],button[aria-label="Show options"]') && el.closest('[data-depth-part="number-field"],[data-depth-part="token-input"],[data-command-search],.bg-field:has(input[role="combobox"]),div:has(> input[data-sidebar-filter])');
+    const shell = el.matches('input,textarea,[data-depth-part="number-field"] button[aria-controls],button[aria-label="Show options"]') && el.closest('[data-depth-part="number-field"],[data-depth-part="token-input"],[data-command-search],[data-combobox-field],div:has(> input[data-sidebar-filter])');
     const style = getComputedStyle(shell || el);
-    const reason = exceptions.find(([sel]) => el.matches(sel))?.[1];
+    // A disabled Button uses the frost tint alone. Verify the actual paint,
+    // so an arbitrary flat disabled face still fails.
+    let reason = exceptions.find(([sel]) => el.matches(sel))?.[1];
+    if (el.matches('button[data-depth-part="button"]:disabled')) {
+      const probe = document.createElement("span");
+      probe.style.backgroundColor = "var(--flat-frost)";
+      el.append(probe);
+      const tint = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      if (style.backgroundColor === tint && tint !== "rgba(0, 0, 0, 0)" && style.backdropFilter === "none") {
+        reason = "Disabled buttons use the frost tint without blurring the page.";
+      }
+    }
     rows.push({ name: el.getAttribute("aria-label") || el.innerText?.trim().slice(0, 38) || el.outerHTML.slice(0, 90),
       image: style.backgroundImage, backdrop: style.backdropFilter, reason });
   }
@@ -743,8 +775,11 @@ export function flatControls(rows) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
 
 async function main() {
+  // Browser shards import inspectDepthControls without installing Tailwind.
+  const { loadTailwind } = await import("./gallery-tailwind.mjs");
+  const tailwind = await loadTailwind();
   if (process.argv.includes("--self-test")) {
-    await runSelfTest();
+    await runSelfTest(tailwind);
     const field = { name: "Deliberately flat field", image: "none", backdrop: "none" };
     assert.deepEqual(flatControls([field, { ...field, image: "linear-gradient(white, grey)" },
       { ...field, backdrop: "blur(24px)" }]), [field]);
@@ -795,6 +830,6 @@ async function main() {
   const errors = ts.getPreEmitDiagnostics(program);
   if (errors.length) throw Error(ts.formatDiagnostics(errors, host));
 
-  const scanned = await runGlassGuard();
+  const scanned = await runGlassGuard(tailwind);
   console.log(`Depth: all ten React examples compile independently with their styles; glass & agent guards passed on ${scanned} CSS files.`);
 }

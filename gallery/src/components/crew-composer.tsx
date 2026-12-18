@@ -10,10 +10,11 @@
  * - Send is off until there is something to send.
  * - Semantics: a form named by its label. The field is a textarea labelled by it. Send is named "Send".
  */
+import { Button } from "@/components/button";
 import { useId, type FormEvent } from "react";
 import { Segmented } from "@/components/segmented";
 import { AgentMark } from "@/components/agent-mark";
-import { CREW_BUTTON, hueToAgent, type CrewHue } from "@/components/crew-status";
+import { hueToAgent, type CrewHue } from "@/components/crew-status";
 
 export type CrewChip = {
   /** What it is: "pay.tsx", "Stripe docs". */
@@ -109,11 +110,11 @@ export function CrewComposer<M extends string>({
 
       <div className="flex items-center justify-between gap-3">
         {modes ? <Segmented legend="Mode" size="sm" options={modes} value={mode} onValueChange={(v) => onModeChange?.(v as M)} /> : <span />}
-        <button type="submit" aria-label="Send" disabled={!can} className={CREW_BUTTON + " size-9 shrink-0 bg-accent text-accent-fg hover:bg-accent-hover disabled:cursor-default disabled:bg-block disabled:text-fg-disabled"}>
+        <Button size="sm" variant="primary" iconOnly type="submit" aria-label="Send" disabled={!can}>
           <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]">
             <path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" />
           </svg>
-        </button>
+        </Button>
       </div>
     </form>
   );

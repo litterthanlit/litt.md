@@ -29,7 +29,7 @@ const OTHER = "bg-transparent text-fg-muted hover:bg-block hover:text-fg pointer
 /** Flat, the page: the range in ink words, grey word pills for the ends, bare numbers between. */
 export function PaginationFlatBody({ label, className, range, current, count, items, previous, next, onPage }: PaginationBodyProps) {
   return (
-    <nav data-body="flat" aria-label={label} className={"@container " + className}>
+    <nav data-body="flat" data-depth-part="pagination" aria-label={label} className={"@container " + className}>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <p aria-live="polite" aria-atomic="true" className="text-small font-normal tabular-nums text-fg">
           {range}

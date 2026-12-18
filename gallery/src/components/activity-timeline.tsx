@@ -598,7 +598,7 @@ export function ActivityTimeline({
                             >
                               <div className="grid min-w-0 flex-1 gap-0.5 pt-0.5">
                                 <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                                  <span className="text-small font-title text-fg">{event.title}</span>
+                                  <span data-event-title="" className="text-small font-title text-fg">{event.title}</span>
                                   {event.refLabel && (
                                     <span className="shrink-0 font-mono text-caption text-fg-subtle">{event.refLabel}</span>
                                   )}

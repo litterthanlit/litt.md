@@ -7,13 +7,14 @@
  *   keeps them (R11's exception: "+12 −3" in success and danger), and five blocks that show the share added and
  *   removed. A new row rises in on the responsive spring.
  * - Before any file, one muted line says where they will come from.
- * - Review is a quiet block and Commit the pop (R6). Commit says Committed once it is pressed.
+ * - Review and Commit use secondary buttons. Commit says Committed once it is pressed.
  * - Semantics: a group named "Changes"; the files are a list, each row said as "checkout/pay.tsx, 12 added, 3 removed,
  *   by Builder". The blocks and squares are aria-hidden.
  */
+import { Button } from "@/components/button";
 import { AnimatePresence, motion } from "motion/react";
 import { useMotionDial, useTransition } from "@/motion";
-import { CrewAvatar, CREW_PRIMARY, CREW_QUIET, type CrewAgent } from "@/components/crew-status";
+import { CrewAvatar, type CrewAgent } from "@/components/crew-status";
 
 export type CrewFile = {
   /** The file's path: "checkout/pay.tsx". */
@@ -80,12 +81,12 @@ export function CrewChanges({ files, committed = false, onReview, onCommit, clas
       </ul>
 
       <div className="flex justify-end gap-2 px-4 pt-2 pb-2 sm:px-5">
-        <button type="button" onClick={onReview} disabled={!files.length} className={CREW_QUIET + " disabled:cursor-default disabled:text-fg-disabled"}>
+        <Button size="sm" variant="secondary" type="button" onClick={onReview} disabled={!files.length}>
           Review
-        </button>
-        <button type="button" onClick={onCommit} disabled={!files.length || committed} className={(committed ? CREW_QUIET : CREW_PRIMARY) + " disabled:cursor-default"}>
+        </Button>
+        <Button size="sm" variant="secondary" type="button" onClick={onCommit} disabled={!files.length || committed}>
           {committed ? "Committed" : "Commit"}
-        </button>
+        </Button>
       </div>
     </div>
   );

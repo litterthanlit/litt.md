@@ -32,9 +32,9 @@
   [data-depth-part="tool-connectors"] {
     [data-tool-logo] { border-radius: 10px; }
     li + li { border-top: 1px solid var(--flat-edge); }
-    li .text-caption { font-size: .8125rem; }
+    li [data-tool-scope] { font-size: .8125rem; }
     @container (width < 320px) {
-      li .text-caption { font-size: var(--type-caption-size); white-space: normal; overflow-wrap: anywhere; }
+      li [data-tool-scope] { font-size: var(--type-caption-size); white-space: normal; overflow-wrap: anywhere; }
     }
   }
 
@@ -52,11 +52,11 @@
   :is([data-depth-part="checkpoint-rewind"], [data-depth-part="worktree-merge"]) {
     header + div { align-items: start; }
     header + div > :last-child { gap: var(--space-1); }
-    header + div > :last-child > .font-title { font-size: var(--type-body-size); }
+    header + div > :last-child > span:last-child { font-size: var(--type-body-size); }
     @container (width < 352px) {
-      .font-mono { font-size: var(--type-caption-size); }
+      [data-depth-part="worktree-merge"] h3, [data-file-detail], [data-branch], [data-commit] { font-size: var(--type-caption-size); }
       header { gap: var(--space-2); }
-      li, li > span.flex { column-gap: var(--space-1); }
+      li, li > span:has(> span) { column-gap: var(--space-1); }
     }
   }
 
@@ -83,16 +83,16 @@
     }
     @container (width < 352px) {
       header { flex-wrap: wrap; }
-      li .w-14 { width: auto; }
+      li [data-elapsed] { width: auto; }
     }
   }
 }
 
 @media (forced-colors: none) {
   [data-material="flat"] {
-    [data-depth-part="calendar"] button.bg-block:enabled:not([data-iso], [role="radio"]),
-    [data-depth-part="checkpoint-rewind"] button.bg-block:not([aria-disabled]),
-    [data-depth-part="worktree-merge"] button.bg-surface-1 {
+    [data-depth-part="calendar"] button:not([data-iso], [role="radio"], [data-depth-part="button"]),
+    [data-depth-part="checkpoint-rewind"] button:not([data-depth-part="button"]),
+    [data-depth-part="worktree-merge"] button[data-preview] {
       background-color: var(--flat-study-paper);
       background-image: var(--flat-glass);
       box-shadow: var(--flat-glass-lift);

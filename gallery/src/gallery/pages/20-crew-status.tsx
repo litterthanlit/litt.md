@@ -68,7 +68,7 @@ function LiveDemo() {
   }, { every: 3000, first: 400 });
   return (
     <div ref={self.ref} className="grid w-full max-w-xs gap-4">
-      <Button size="sm" onClick={task.live ? task.stop : task.start} className="justify-self-start">
+      <Button size="sm" variant={task.live ? "secondary" : "primary"} onClick={task.live ? task.stop : task.start} className="justify-self-start">
         {task.live ? "Stop" : "Run the task"}
       </Button>
       <ul className="m-0 grid list-none gap-3 p-0">

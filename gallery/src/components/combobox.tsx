@@ -543,6 +543,7 @@ export function Combobox<Multiple extends boolean = false>({
         <PopoverPrimitive.Anchor asChild>
           <div
             ref={fieldRef}
+            data-combobox-field=""
             data-invalid={error ? "" : undefined}
             data-disabled={disabled ? "" : undefined}
             className={[FIELD, RADIUS[size], many ? MANY_FIELD[size] : ONE_FIELD[size], TEXT_SIZE[size]].join(" ")}

@@ -14,7 +14,7 @@
   [data-depth-part="stat"] {
     > dt { font-weight: 500; }
     [data-figure] { font-weight: 600; letter-spacing: -.025em; }
-    dd > .text-small { font-weight: 500; }
+    dd > span:not([data-figure]) { font-weight: 500; }
     @container (width < 340px) {
       padding: 16px;
       fieldset[data-body="flat"] label { padding-inline: 2px; font-size: var(--type-small-size); }
@@ -23,10 +23,10 @@
 
   [data-depth-part="spotlight-card"] {
     article > span { font-size: var(--type-small-size); font-weight: 500; }
-    article p > .tabular-nums { font-weight: 600; letter-spacing: -.025em; }
+    article p > span:first-child { font-weight: 600; letter-spacing: -.025em; }
     @container (width < 300px) {
       article { padding: 12px; }
-      article p > .tabular-nums { font-size: 22px; }
+      article p > span:first-child { font-size: 22px; }
     }
   }
 
@@ -47,7 +47,7 @@
       padding: 0;
       overflow: hidden;
       :is(a, button) { border-radius: 0; }
-      .text-caption:not(time):not([data-depth-part="tag"]) { font-weight: 400; }
+      span:has(> span) > span:nth-child(2):not([data-depth-part="tag"]) { font-weight: 400; }
     }
     &[data-list-card] input[type="checkbox"]:focus-visible {
       outline: 2px solid var(--flat-study-progress);
@@ -73,7 +73,7 @@
 
   [data-depth-part="plan-card"] {
     > div:first-child > p { font-weight: 600; letter-spacing: -.025em; }
-    .text-figure-lg { font-weight: 600; letter-spacing: -.025em; }
+    [data-plan-price] { font-weight: 600; letter-spacing: -.025em; }
     ul { gap: 10px; }
   }
 
@@ -139,7 +139,7 @@
         border-color: var(--flat-edge);
         box-shadow: none;
       }
-      [aria-expanded="true"] .font-title { color: var(--flat-study-progress); }
+      [aria-expanded="true"] [data-event-title] { color: var(--flat-study-progress); }
     }
 
     /* Standalone paper cards keep one soft lift (tokens.css); nested paper cards
@@ -208,7 +208,7 @@
       [role="group"] button[aria-pressed=true] {
         [data-part="circle"] { color: var(--flat-study-progress); }
         [data-part="bubble"] { background: var(--flat-study-progress); }
-        .tabular-nums { color: var(--flat-study-progress); }
+        > span:first-child > span:last-child { color: var(--flat-study-progress); }
       }
       [role="group"] button > [aria-hidden] {
         background: var(--flat-study-well);
@@ -286,7 +286,7 @@
       > span[aria-hidden="true"] {
         border-color: transparent;
       }
-      > .bg-surface-2 {
+      > [data-list-cover] {
         background-color: var(--flat-study-well);
       }
       @media (hover: hover) {
@@ -420,7 +420,7 @@
           background-color: var(--flat-study-well);
         }
       }
-      thead th button.bg-block {
+      thead th button[data-filter-active] {
         background-color: var(--flat-study-well);
         box-shadow: inset 0 0 0 1px var(--flat-edge);
         color: var(--flat-study-ink);
@@ -454,8 +454,8 @@
     }
 
     [data-depth-part="states"][data-states-kind="skeleton"] {
-      &.bg-surface-2,
-      > .bg-surface-2 {
+      &:empty,
+      > div {
         background-color: var(--flat-study-well);
       }
     }
