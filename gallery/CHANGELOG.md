@@ -4,6 +4,11 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-16 · Depth fields and crew
+
+- **changed** `matter`, `flat-matter`, `input`, `flat-input`: Disabled text fields show muted values without the well or border.
+- **changed** `crew-swarm`, `flat-crew-swarm`, `crew-run`, `flat-crew-run`, `crew-status`, `flat-crew-status`, `crew-approval`, `flat-crew-approval`: Crew labels pair agent names with roles. The swarm demo starts with a blue glass button.
+
 ## 2027-01-15 · White pages in Depth
 
 - **changed** `matter`, `flat-matter`, `press-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: Depth light pages and demo stages are white. Recessed fields and tracks keep a grey well. Paper keeps its soft lift with a fine edge. Home’s header matches the page. The shared token bundles retain the other worlds’ grounds.

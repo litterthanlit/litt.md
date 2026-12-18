@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.01.15",
+  "latest": "2027.01.16",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -227,8 +227,8 @@
       "hash": "b6745868ac836828"
     },
     "crew-approval": {
-      "version": "2027.01.10",
-      "hash": "fdcf5e37d955ab3c"
+      "version": "2027.01.16",
+      "hash": "0c2242f6407514c4"
     },
     "crew-changes": {
       "version": "2027.01.10",
@@ -243,16 +243,16 @@
       "hash": "4303ade633dd76ea"
     },
     "crew-run": {
-      "version": "2027.01.10",
-      "hash": "06bd5a36cf35311d"
+      "version": "2027.01.16",
+      "hash": "a7da43023e1aaf64"
     },
     "crew-status": {
-      "version": "2027.01.10",
-      "hash": "e22e217ee3ac195d"
+      "version": "2027.01.16",
+      "hash": "911effd239461048"
     },
     "crew-swarm": {
-      "version": "2027.01.10",
-      "hash": "910e64d285cf2dac"
+      "version": "2027.01.16",
+      "hash": "01f4b9708f200717"
     },
     "curve-editor": {
       "version": "2026.12.29",
@@ -983,8 +983,8 @@
       "hash": "906b347e08516f19"
     },
     "flat-crew-approval": {
-      "version": "2027.01.10",
-      "hash": "fdcf5e37d955ab3c"
+      "version": "2027.01.16",
+      "hash": "0c2242f6407514c4"
     },
     "flat-crew-changes": {
       "version": "2027.01.10",
@@ -999,16 +999,16 @@
       "hash": "4303ade633dd76ea"
     },
     "flat-crew-run": {
-      "version": "2027.01.10",
-      "hash": "06bd5a36cf35311d"
+      "version": "2027.01.16",
+      "hash": "a7da43023e1aaf64"
     },
     "flat-crew-status": {
-      "version": "2027.01.10",
-      "hash": "e22e217ee3ac195d"
+      "version": "2027.01.16",
+      "hash": "911effd239461048"
     },
     "flat-crew-swarm": {
-      "version": "2027.01.10",
-      "hash": "910e64d285cf2dac"
+      "version": "2027.01.16",
+      "hash": "01f4b9708f200717"
     },
     "flat-curve-editor": {
       "version": "2026.12.28",
@@ -1099,7 +1099,7 @@
       "hash": "15be101e7ed00453"
     },
     "flat-input": {
-      "version": "2027.01.06",
+      "version": "2027.01.16",
       "hash": "58d9f7d2fa38cff1"
     },
     "flat-inspector": {
@@ -1143,8 +1143,8 @@
       "hash": "04ec08bc78731f3b"
     },
     "flat-matter": {
-      "version": "2027.01.15",
-      "hash": "b6160ecc96afd8b7"
+      "version": "2027.01.16",
+      "hash": "1411dc99fa4c756a"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1863,7 +1863,7 @@
       "hash": "15be101e7ed00453"
     },
     "input": {
-      "version": "2027.01.06",
+      "version": "2027.01.16",
       "hash": "510662fd4e04d568"
     },
     "insights": {
@@ -2303,8 +2303,8 @@
       "hash": "dd463d557a42e166"
     },
     "matter": {
-      "version": "2027.01.15",
-      "hash": "ec7f5a87e24e5457"
+      "version": "2027.01.16",
+      "hash": "a7edbb98f0c748e7"
     },
     "media": {
       "version": "2026.12.29",

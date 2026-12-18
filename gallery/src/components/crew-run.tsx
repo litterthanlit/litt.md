@@ -20,7 +20,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMotionDial, useTransition } from "@/motion";
-import { CrewAvatar, CrewFigure, CrewStatus, crewToMarkState, CREW_QUIET, HUE_TINT, type CrewAgent, type CrewState } from "@/components/crew-status";
+import { CrewAvatar, CrewFigure, CrewStatus, crewLabel, crewToMarkState, CREW_QUIET, HUE_TINT, type CrewAgent, type CrewState } from "@/components/crew-status";
 
 export type CrewStep = {
   /** A stable key for the step. */
@@ -94,7 +94,10 @@ export function CrewRun({ task, agent, state, elapsed, phases, phase, steps, onS
       <div className="flex min-w-0 items-center justify-between gap-3">
         <span className="flex min-w-0 items-center gap-2">
           <CrewAvatar agent={agent} size={22} state={crewToMarkState(state)} />
-          <span className="min-w-0 truncate text-body font-label">{task}</span>
+          <span className="grid min-w-0">
+            <span className="text-body font-label">{crewLabel(agent)}</span>
+            <span className="text-small text-fg-muted">{task}</span>
+          </span>
         </span>
         <CrewStatus state={state} hue={agent.hue} />
       </div>

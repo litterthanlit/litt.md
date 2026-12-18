@@ -29,7 +29,7 @@ export type CrewState = "queued" | "working" | "waiting" | "done" | "stopped" | 
 
 /** One agent of a crew: its name, optional Depth agent id, and the hue it keeps across every part. */
 export type CrewAgent = {
-  /** Its name, said in full: "Builder". */
+  /** Role shown beside the mark’s name, for example "Builder". A matching agent name appears just once. */
   name: string;
   hue: CrewHue;
   /** Optional Depth AgentMark id; defaults from its name or hue. */
@@ -51,6 +51,14 @@ export function crewAgentId(agent: CrewAgent): AgentId {
   if (agent.agent) return agent.agent;
   const byName = AGENTS.find((a) => a.id === agent.name.toLowerCase());
   return byName ? byName.id : HUE_AGENT[agent.hue];
+}
+
+/** Use the same identity as the mark, including for crews that only supply a hue. */
+export function crewLabel(agent: CrewAgent): string {
+  const id = crewAgentId(agent);
+  const { name } = AGENTS.find((a) => a.id === id)!;
+  const role = agent.name.trim();
+  return !role || role.toLowerCase() === id ? name : `${name} · ${role}`;
 }
 
 /** Maps a CrewState to the matching AgentMark state. */

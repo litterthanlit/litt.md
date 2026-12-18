@@ -1,3 +1,4 @@
+import { Button } from "@/components/button";
 import { CrewSwarm } from "@/components/crew-swarm";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 import { useCrewTask } from "../crew-task";
@@ -49,9 +50,9 @@ function SwarmDemo() {
   return (
     <div ref={self.ref} className="grid w-full justify-items-center gap-4">
       <CrewSwarm members={task.members} done={task.done} total={6} />
-      <button type="button" onClick={task.live ? task.stop : task.start} className="text-small font-label text-accent-text underline-offset-4 hover:underline">
+      <Button variant={task.live ? "secondary" : "primary"} onClick={task.live ? task.stop : task.start}>
         {task.live ? "Stop the task" : "Run the task"}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -59,7 +60,7 @@ function SwarmDemo() {
 export default function CrewSwarmPage() {
   return (
     <Page meta={meta} docs={docs} tile={<SwarmDemo />}>
-      <Stage title="Three agents, three colors" tier="expressive" code="SwarmDemo" caption="Run the task. Scout reads, Builder writes the fix, Tester runs the tests: each in its own color, so you can follow who did what.">
+      <Stage title="Three agents, one task" tier="expressive" code="SwarmDemo" caption="Crocus reads the docs. Oriel writes the fix. Equinox runs the tests.">
         <SwarmDemo />
       </Stage>
     </Page>

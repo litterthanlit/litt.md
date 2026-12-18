@@ -5,8 +5,7 @@
  *
  * - Colour is light (v1.25): while it waits for an answer its paper glows amber, and the glow goes once you answer.
  * - Paper on the grey ground. The head asks the question and says "Needs you" in warning's words until it is answered.
- * - The command sits in a grey well in the mono face; under it, where it runs and the agent that asked, its name in its
- *   own hue.
+ * - The command sits in a grey well. The line below names the working directory, agent and role.
  * - The risk is said in words in warning's color, with a small dot beside the word (R5): "Changes the database".
  * - The answers: Deny and Always allow as quiet blocks, Allow once in the pop (R6), the answer a person usually gives.
  *   Once answered, the answers make way for what happens next and an Undo, and the head says Allowed, Always allowed or
@@ -18,7 +17,7 @@
 import { useId } from "react";
 import { motion } from "motion/react";
 import { useMotionDial, useTransition } from "@/motion";
-import { CrewAvatar, CREW_PRIMARY, CREW_QUIET, HUE_TEXT, type CrewAgent } from "@/components/crew-status";
+import { CrewAvatar, CREW_PRIMARY, CREW_QUIET, crewLabel, type CrewAgent } from "@/components/crew-status";
 
 export type CrewAnswer = "deny" | "always" | "once";
 
@@ -29,7 +28,7 @@ export type CrewApprovalProps = {
   command: string;
   /** Where it runs: "checkout-service". */
   where?: string;
-  /** The agent that asked. Its name takes its hue. */
+  /** The agent that asked, identified by name and role. */
   agent: CrewAgent;
   /** The risk, in words: "Changes the database". Leave it out for a safe command. */
   risk?: string;
@@ -83,7 +82,7 @@ export function CrewApproval({ question = "Run this command?", command, where, a
       <div className="grid gap-0.5 rounded-control bg-block px-3 py-2.5">
         <code className="truncate font-mono text-small text-fg">{command}</code>
         <span className="text-small text-fg-muted">
-          {where && <>in {where}, </>}asked by <span className={"font-label " + HUE_TEXT[agent.hue]}>{agent.name}</span>
+          {where && <>in {where}, </>}<span className="inline-block">asked by <span className="font-label text-fg">{crewLabel(agent)}</span></span>
         </span>
       </div>
 
@@ -95,7 +94,7 @@ export function CrewApproval({ question = "Run this command?", command, where, a
 
       {answer ? (
         <motion.div initial={reduced ? false : { y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={rise} className="flex min-h-9 items-center justify-between gap-3">
-          <span className="min-w-0 text-body text-fg-muted">{out!.next(agent.name)}</span>
+          <span className="min-w-0 text-body text-fg-muted">{out!.next(crewLabel(agent))}</span>
           <button type="button" onClick={() => onAnswer?.(null)} className={CREW_QUIET}>
             Undo
           </button>
@@ -115,7 +114,7 @@ export function CrewApproval({ question = "Run this command?", command, where, a
       )}
 
       <span role="status" className="sr-only">
-        {out ? `${out.word}. ${out.next(agent.name)}` : ""}
+        {out ? `${out.word}. ${out.next(crewLabel(agent))}` : ""}
       </span>
     </div>
   );
