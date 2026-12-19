@@ -11,25 +11,11 @@
  *   Nothing animates. The parts are also a real list for screen readers.
  */
 import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { DEVICE_PLATE, WorldContext, type PageStudy } from "./kit";
+import { stageBox, WorldContext, type PageStudy } from "./kit";
 
-/** The stage box of `Stage`, so the object sits where a stage's demo does. */
-export const STAGE_BOX =
-  "matter-raised relative grid overflow-visible rounded-surface text-fg p-4 min-[24rem]:p-8 sm:p-12 in-[[data-material=flat],[data-material=matte]]:bg-well in-[[data-material=flat],[data-material=matte]]:shadow-none " +
-  /* Under Flat the box is the ground, not paper, so what sits on it stays white (v1.17). */
-  "in-[[data-material=flat],[data-material=matte]]:[--block:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--cut:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--slot:var(--surface-1)] " +
-  "in-[[data-material=flat],[data-material=matte]]:[--block-hover:color-mix(in_oklab,var(--surface-1),var(--fg)_2.5%)]";
-
-/**
- * A study stage's box in the page's world. Under Device it is the part's plate, as the lead stage's is (`Stage` in
- * kit.tsx; plans/024, phase 2; plans/audits/device.md, finding 4): `data-part="plate"` painting --plate-face, never the
- * dark slab of `matter-raised`. Elsewhere it is STAGE_BOX. Each is marked `data-stage="study"`, so test:materials reads
- * it as a stage. Spread it on the box, then add the stage's own height.
- */
-export function useStageBox(): { className: string; "data-part"?: "plate"; "data-stage": "study" } {
-  return useContext(WorldContext) === "device"
-    ? { className: DEVICE_PLATE + " relative grid overflow-visible text-fg p-4 min-[24rem]:p-8 sm:p-12", "data-part": "plate", "data-stage": "study" }
-    : { className: STAGE_BOX, "data-stage": "study" };
+export function useStageBox() {
+  const frame = stageBox(useContext(WorldContext), "study");
+  return { ...frame, className: frame.className + " p-4 min-[24rem]:p-8 sm:p-12" };
 }
 
 /** The wrapper every drawing of the object shares, in Anatomy and under each material, so it renders the same. */

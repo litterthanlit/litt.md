@@ -1258,7 +1258,7 @@ console.log("Sound (Device's voice)");
 console.log('Matte (data-material="matte")');
 {
   const matteFails = [];
-  const NAMES = ["ground", "paper", "well", "hairline", "line-strong", "line-control", "ink", "on-ink", "text", "muted", "disabled", "icon", "ok", "warn", "bad", "focus", "link",
+  const NAMES = ["ground", "paper", "well", "well-ground", "hairline", "line-strong", "line-control", "ink", "on-ink", "text", "muted", "disabled", "icon", "ok", "warn", "bad", "focus", "link",
     "sky", "sky-text", "violet", "violet-text", "gum", "gum-text", "pink-text", "amber", "amber-text", "tint-strength", "ring", "key-ring", "ink-ring", "key-white-a", "key-white-b", "key-hi", "key-lo",
     "glow", "ink-glow", "drop-1", "drop-2", "drop-key", "pop", "backdrop"];
   for (const n of NAMES) for (const [theme, map] of [["light", light], ["dark", dark]]) if (!map.has(`--matte-${n}`)) matteFails.push(`${theme}: --matte-${n} is missing`);
@@ -1270,7 +1270,7 @@ console.log('Matte (data-material="matte")');
     const q = matteDecls;
     if (baseAt < 0 || matteAt < baseAt) matteFails.push("the calm block must come after the Flat-like base it shares (the block that opens :root[data-material=matte])");
     /* The shadcn bridge: each Matter token falls back to a standard shadcn variable, then to the calm value, in the calm block alone. */
-    const BRIDGE = { "--canvas": ["background", "ground"], "--well": ["background", "ground"], "--surface-1": ["card", "paper"], "--line": ["border", "hairline"], "--fg": ["foreground", "ink"],
+    const BRIDGE = { "--canvas": ["background", "ground"], "--well": ["background", "well-ground"], "--surface-1": ["card", "paper"], "--line": ["border", "hairline"], "--fg": ["foreground", "ink"],
       "--fg-muted": ["muted-foreground", "muted"], "--fg-subtle": ["muted-foreground", "muted"], "--focus": ["ring", "focus"], "--matte-accent": ["primary", "ink"], "--matte-on-accent": ["primary-foreground", "on-ink"] };
     for (const [k, [shad, own]] of Object.entries(BRIDGE)) if (q.get(k) !== `var(--${shad}, var(--matte-${own}))`) matteFails.push(`the calm block maps ${k} to ${q.get(k) ?? "nothing"}, not var(--${shad}, var(--matte-${own}))`);
     if (q.get("--radius-control") !== "var(--radius, 14px)" || q.get("--radius-surface") !== "calc(var(--radius, 14px) + 8px)") matteFails.push("matte: --radius-control must be var(--radius, 14px) and --radius-surface calc(var(--radius, 14px) + 8px) (14px and 22px)");

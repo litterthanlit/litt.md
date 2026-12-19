@@ -725,10 +725,11 @@
      paper, a grey well, a hairline), the ink as the primary, jobs (ok, warn, bad) always beside a word, blue only for focus
      and links, and four agent hues that show as a 22% tint or a 6px dot. Depth is a 0.5px ring and a top glow, never a
      border. Check 20 holds every text token to WCAG on the surfaces it sits on, in both themes. */
-  --matte-ground: #f2f2f2;
+  --matte-ground: #ffffff;
+  --matte-well-ground: var(--matte-well);
   --matte-paper: #ffffff;
   --matte-well: #f5f4f4;
-  --matte-hairline: #ececec;
+  --matte-hairline: #f0f0f0;
   --matte-line-strong: #dcdcdc;
   --matte-line-control: #858585;
   --matte-ink: #141414;
@@ -752,7 +753,7 @@
   --matte-amber: #da6203;
   --matte-amber-text: #a24702;
   --matte-tint-strength: 22%;
-  --matte-ring: rgba(0, 0, 0, 0.07);
+  --matte-ring: rgba(0, 0, 0, 0.06);
   --matte-key-ring: rgba(0, 0, 0, 0.08);
   --matte-ink-ring: rgba(0, 0, 0, 0.4);
   --matte-key-white-a: #ffffff;
@@ -762,6 +763,7 @@
   --matte-glow: rgba(255, 255, 255, 0.9);
   --matte-ink-glow: rgba(255, 255, 255, 0.22);
   --matte-drop-1: rgba(0, 0, 0, 0.03);
+  --matte-stage-shadow: 0 0 0 1px var(--matte-ring), 0 1px 2px var(--matte-drop-1);
   --matte-drop-2: rgba(0, 0, 0, 0.08);
   --matte-drop-key: rgba(0, 0, 0, 0.05);
   --matte-pop: rgba(0, 0, 0, 0.25);
@@ -1333,6 +1335,7 @@
      and links, and four agent hues that show as a 22% tint or a 6px dot. Depth is a 0.5px ring and a top glow, never a
      border. Check 20 holds every text token to WCAG on the surfaces it sits on, in both themes. */
   --matte-ground: #0b0b0b;
+  --matte-well-ground: var(--matte-ground);
   --matte-paper: #171717;
   --matte-well: #202020;
   --matte-hairline: #242424;
@@ -1369,6 +1372,7 @@
   --matte-glow: rgba(255, 255, 255, 0.07);
   --matte-ink-glow: rgba(255, 255, 255, 1);
   --matte-drop-1: rgba(0, 0, 0, 0.4);
+  --matte-stage-shadow: 0 0 0 1px var(--matte-ring), 0 1px 2px var(--matte-drop-1);
   --matte-drop-2: rgba(0, 0, 0, 0.6);
   --matte-drop-key: rgba(0, 0, 0, 0.4);
   --matte-pop: rgba(0, 0, 0, 0.25);
@@ -1895,6 +1899,7 @@
        and links, and four agent hues that show as a 22% tint or a 6px dot. Depth is a 0.5px ring and a top glow, never a
        border. Check 20 holds every text token to WCAG on the surfaces it sits on, in both themes. */
     --matte-ground: #0b0b0b;
+    --matte-well-ground: var(--matte-ground);
     --matte-paper: #171717;
     --matte-well: #202020;
     --matte-hairline: #242424;
@@ -1931,6 +1936,7 @@
     --matte-glow: rgba(255, 255, 255, 0.07);
     --matte-ink-glow: rgba(255, 255, 255, 1);
     --matte-drop-1: rgba(0, 0, 0, 0.4);
+    --matte-stage-shadow: 0 0 0 1px var(--matte-ring), 0 1px 2px var(--matte-drop-1);
     --matte-drop-2: rgba(0, 0, 0, 0.6);
     --matte-drop-key: rgba(0, 0, 0, 0.4);
     --matte-pop: rgba(0, 0, 0, 0.25);
@@ -2499,8 +2505,10 @@
 [data-material="matte"][data-material="matte"] {
   --canvas: var(--background, var(--matte-ground));
   /* A track is a grey well, as a field is: white paper would vanish on a card. */
-  --slot: color-mix(in oklab, var(--fg) 8%, transparent);
-  --well: var(--background, var(--matte-ground));
+  --well: var(--background, var(--matte-well-ground));
+  --cut: light-dark(var(--matte-well-ground), var(--surface-1));
+  --field: var(--cut);
+  --slot: light-dark(var(--matte-well-ground), color-mix(in oklab, var(--fg) 8%, transparent));
   --surface-1: var(--card, var(--matte-paper));
   --surface-2: var(--matte-well);
   --surface-3: var(--matte-well);
@@ -3692,7 +3700,7 @@ textarea { border-radius: var(--radius-control); }
   }
   /* Rows inside glass run full-bleed between hairlines, with no card inside the card. */
 
-  /* Paper under Matte: white on the grey ground, edged by a 0.5px ring and lit by a glow at its top edge
+  /* Paper under Matte: white on white, edged by a 0.5px ring and lit by a glow at its top edge
      instead of a border, with a short soft fall of shadow. A card set inside paper is the grey well with a ring of its
      own and no second shadow, so depth never stacks. Rows inside run between hairlines. */
   [data-material="matte"] :is(.matter-raised, .matter-paper),

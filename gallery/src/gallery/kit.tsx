@@ -232,6 +232,26 @@ export function partsIn(study: Pick<PageStudy, "parts" | "partsByWorld">, world:
 export const DEVICE_PLATE =
   "matter-grain isolate after:-z-10 [--grain-opacity:var(--plate-grain)] in-[[data-material=device]]:rounded-plate [background:var(--plate-face)] shadow-(--plate-edge)";
 
+/** Frames are independent of the demo's layout. A stage is not a parent card:
+ * nesting a real paper component in it must not flatten that component. */
+const STAGE_BOX: Record<Material, string> = {
+  press: "rounded-surface bg-tray shadow-(--plate-lift)",
+  flat: "bg-(--flat-study-paper) shadow-(--flat-panel-lift)",
+  device: DEVICE_PLATE,
+  plain: "rounded-surface outline-1 -outline-offset-1 outline-line",
+  rack: "rounded-surface bg-surface-1 outline-1 -outline-offset-1 outline-line",
+  heat: "rounded-none bg-surface-1 outline-1 -outline-offset-1 outline-line",
+  matte: "rounded-surface bg-surface-1 shadow-(--matte-stage-shadow)",
+};
+
+export function stageBox(world: Material | null, kind: "demo" | "study") {
+  return {
+    "data-stage": kind,
+    "data-part": world === "device" ? "plate" : undefined,
+    className: STAGE_BOX[world ?? "press"] + " relative grid min-w-0 overflow-visible text-fg forced-colors:outline",
+  };
+}
+
 /**
  * A stage's demo in one world (Stage's `byWorld`): the same component with the same contract props, in the world's own
  * words. `title` and `caption` replace the stage's where the demo says something else, and `code` names its function
@@ -714,13 +734,14 @@ export function Stage(props: StageProps) {
     </Button>
   );
 
+  const frame = stageBox(world, "demo");
   const box = (body: ReactNode, padded: boolean) => (
     <div
       data-demo-box={world === "flat" ? "" : undefined}
-      data-part={world === "device" ? "plate" : undefined}
+      {...frame}
       className={
-        (world === "device" ? DEVICE_PLATE : "rounded-surface bg-surface-1 shadow-[inset_0_0_0_1px_var(--raised-line,var(--line)),var(--highlight)] in-[[data-material=flat],[data-material=matte]]:bg-well in-[[data-material=flat],[data-material=matte]]:shadow-none") +
-        " relative col-span-2 row-start-1 grid overflow-visible text-fg " +
+        frame.className +
+        " col-span-2 row-start-1 " +
         (padded ? "p-4 min-[24rem]:p-8 sm:p-12 " + place + " " : "") +
         height
       }
