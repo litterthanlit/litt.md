@@ -218,10 +218,6 @@
       "version": "2026.12.18.2",
       "hash": "7f7ff21f3903ea29"
     },
-    "context-menu": {
-      "version": "2027.01.04",
-      "hash": "a1c5af090a9debc3"
-    },
     "context-meter": {
       "version": "2026.12.18.2",
       "hash": "c5982e6678751537"
@@ -450,10 +446,6 @@
       "version": "2027.01.25",
       "hash": "8a8063656ea03795"
     },
-    "device-context-menu": {
-      "version": "2026.12.18.2",
-      "hash": "a1c5af090a9debc3"
-    },
     "device-context-meter": {
       "version": "2026.12.18.2",
       "hash": "c5982e6678751537"
@@ -579,8 +571,8 @@
       "hash": "be6656cf62acde7c"
     },
     "device-menu": {
-      "version": "2027.01.20",
-      "hash": "190c16556a2e4a92"
+      "version": "2027.01.25",
+      "hash": "90052f50ef70381e"
     },
     "device-message": {
       "version": "2027.01.21",
@@ -970,10 +962,6 @@
       "version": "2026.12.18.2",
       "hash": "7f7ff21f3903ea29"
     },
-    "flat-context-menu": {
-      "version": "2027.01.04",
-      "hash": "a1c5af090a9debc3"
-    },
     "flat-copy-button": {
       "version": "2026.12.18.2",
       "hash": "906b347e08516f19"
@@ -1143,8 +1131,8 @@
       "hash": "185720ef3d2a0469"
     },
     "flat-menu": {
-      "version": "2027.01.20",
-      "hash": "190c16556a2e4a92"
+      "version": "2027.01.25",
+      "hash": "90052f50ef70381e"
     },
     "flat-message": {
       "version": "2027.01.21",
@@ -1514,10 +1502,6 @@
       "version": "2027.01.25",
       "hash": "3918ad3ef19e5cf6"
     },
-    "heat-context-menu": {
-      "version": "2026.12.18.2",
-      "hash": "a1c5af090a9debc3"
-    },
     "heat-curve-editor": {
       "version": "2026.12.29",
       "hash": "00ef2c7fdf4b71b0"
@@ -1627,8 +1611,8 @@
       "hash": "185720ef3d2a0469"
     },
     "heat-menu": {
-      "version": "2027.01.20",
-      "hash": "190c16556a2e4a92"
+      "version": "2027.01.25",
+      "hash": "90052f50ef70381e"
     },
     "heat-message": {
       "version": "2027.01.21",
@@ -1970,10 +1954,6 @@
       "version": "2027.01.25",
       "hash": "0d2ef2498b641c85"
     },
-    "matte-context-menu": {
-      "version": "2026.12.28",
-      "hash": "a1c5af090a9debc3"
-    },
     "matte-curve-editor": {
       "version": "2026.12.28",
       "hash": "00ef2c7fdf4b71b0"
@@ -2079,8 +2059,8 @@
       "hash": "185720ef3d2a0469"
     },
     "matte-menu": {
-      "version": "2027.01.20",
-      "hash": "ce36231eba76a4b6"
+      "version": "2027.01.25",
+      "hash": "11ff39cd4dc619b0"
     },
     "matte-message": {
       "version": "2027.01.21",
@@ -2271,8 +2251,8 @@
       "hash": "be6656cf62acde7c"
     },
     "menu": {
-      "version": "2027.01.20",
-      "hash": "212e7cea4a972433"
+      "version": "2027.01.25",
+      "hash": "bc2e6f14bbf72e16"
     },
     "message": {
       "version": "2027.01.21",
@@ -2398,10 +2378,6 @@
       "version": "2027.01.25",
       "hash": "430c6a7237fa7c13"
     },
-    "plain-context-menu": {
-      "version": "2026.12.18.2",
-      "hash": "a1c5af090a9debc3"
-    },
     "plain-curve-editor": {
       "version": "2026.12.29",
       "hash": "00ef2c7fdf4b71b0"
@@ -2507,8 +2483,8 @@
       "hash": "185720ef3d2a0469"
     },
     "plain-menu": {
-      "version": "2027.01.20",
-      "hash": "190c16556a2e4a92"
+      "version": "2027.01.25",
+      "hash": "90052f50ef70381e"
     },
     "plain-message": {
       "version": "2027.01.21",
@@ -2798,10 +2774,6 @@
       "version": "2027.01.25",
       "hash": "430c6a7237fa7c13"
     },
-    "press-context-menu": {
-      "version": "2026.12.18.2",
-      "hash": "a1c5af090a9debc3"
-    },
     "press-curve-editor": {
       "version": "2026.12.29",
       "hash": "00ef2c7fdf4b71b0"
@@ -2919,8 +2891,8 @@
       "hash": "185720ef3d2a0469"
     },
     "press-menu": {
-      "version": "2027.01.20",
-      "hash": "190c16556a2e4a92"
+      "version": "2027.01.25",
+      "hash": "90052f50ef70381e"
     },
     "press-message": {
       "version": "2027.01.21",
@@ -3234,10 +3206,6 @@
       "version": "2027.01.25",
       "hash": "6035330b3d02da61"
     },
-    "rack-context-menu": {
-      "version": "2026.12.18.2",
-      "hash": "a1c5af090a9debc3"
-    },
     "rack-curve-editor": {
       "version": "2026.12.29",
       "hash": "00ef2c7fdf4b71b0"
@@ -3347,8 +3315,8 @@
       "hash": "185720ef3d2a0469"
     },
     "rack-menu": {
-      "version": "2027.01.20",
-      "hash": "190c16556a2e4a92"
+      "version": "2027.01.25",
+      "hash": "90052f50ef70381e"
     },
     "rack-message": {
       "version": "2027.01.21",

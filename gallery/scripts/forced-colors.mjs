@@ -109,7 +109,6 @@ const CASES = {
   select: MENU('main button[role="combobox"]', "Enter"),
   combobox: MENU('main input[role="combobox"]', "ArrowDown"),
   "command-menu": MENU('main [role="tabpanel"] button', "Enter"),
-  "context-menu": MENU('main [role="tabpanel"] button', "Shift+F10"),
   /* The whole tab: each world draws the current one its own way (Press a folder tab standing forward, Flat a bubble,
      Device a lamp), and in forced colors each must still tell it from its neighbour. */
   tabs: {

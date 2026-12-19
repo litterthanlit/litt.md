@@ -135,7 +135,7 @@ function isAllowedFloatSelector(selector) {
   const s = selector.replace(/\s+/g, " ").trim();
   const subject = subjectOf(s);
   return (
-    /\[data-depth-part="(?:menu|context-menu|popover|tooltip|toast|dialog)"\]/.test(subject) ||
+    /\[data-depth-part="(?:menu|popover|tooltip|toast|dialog)"\]/.test(subject) ||
     /\[data-depth-float="(?:select|combobox|command-menu|hover-card|date-picker|color-picker|action-bar|lightbox)"\]/.test(subject) ||
     /\[data-depth-scrim="(?:dialog|command-menu|lightbox)"\]/.test(subject)
   );
@@ -257,7 +257,7 @@ export function checkDepthCss(css, fileLabel, tailwind) {
     if (!tokens.size) return;
     for (const token of tokens) {
       const targetDesc = token.startsWith("--flat-float-")
-        ? "floating overlay surfaces (menu/context-menu/popover/tooltip/toast/dialog or data-depth-float/scrim allowlist)"
+        ? "floating overlay surfaces (menu/popover/tooltip/toast/dialog or data-depth-float/scrim allowlist)"
         : token.startsWith("--flat-tube") || token.startsWith("--flat-bead")
           ? "slider, field or icon bead parts"
           : token.startsWith("--flat-sheet-") || token.startsWith("--flat-frost")
@@ -671,7 +671,7 @@ async function runSelfTest(tailwind) {
       }
       [data-depth-part="segmented"] label[data-chosen] > span:first-child { background-image: var(--flat-glass); }
       [data-depth-part="tabs"][data-variant="segmented"] [data-depth-indicator] { background-image: var(--flat-glass); }
-      :is([data-depth-part="menu"], [data-depth-part="context-menu"], [data-depth-part="popover"], [data-depth-part="tooltip"], [data-depth-part="toast"], [data-depth-part="dialog"]).matter-glass::before {
+      :is([data-depth-part="menu"], [data-depth-part="popover"], [data-depth-part="tooltip"], [data-depth-part="toast"], [data-depth-part="dialog"]).matter-glass::before {
         background-color: var(--flat-float-tint);
         background-image: var(--flat-float-sheen);
         backdrop-filter: blur(var(--flat-float-blur)) saturate(var(--flat-float-saturate));
@@ -720,7 +720,7 @@ export function inspectDepthControls(id) {
     "activity-timeline": ['button.matter-target:is(.group,.h-8)', "Timeline rows and their inline log link share the event list."],
     "agent-timeline": ['button.matter-target.relative.min-h-8', "Each step opens its details on the timeline."],
     "bar-list": ['li button.grid-cols-subgrid', "The full row is the bar and its label."],
-    "context-menu": ['button.text-left.rounded-control', "Right-click targets are the document rows and thumbnail cards."],
+    "menu": ['button.text-left.rounded-control', "The pointer menu's targets are the document rows and thumbnail cards."],
     "file-changes": ['button.grid.flex-1', "File names expand a diff in place."],
     "inspector": ['button.w-full.text-left', "Section headings expand the settings below."],
     "tune": ['button.w-full.text-left', "Section headings expand the settings below."],

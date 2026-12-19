@@ -35,7 +35,6 @@ export const depthDescriptions: Record<string, string> = {
   "command-menu": "Search for pages and run commands from the keyboard.",
   composer: "Write prompts, attach files and send or stop an agent reply.",
   "context-budget": "Choose which sources fit in the assistant’s context window.",
-  "context-menu": "Open a menu of contextual actions at the pointer.",
   "copy-button": "Copy a command or snippet to the clipboard.",
   "curve-editor": "Shape a cubic Bézier easing curve directly by dragging handles.",
   "date-picker": "Pick a single date or a date range from a month calendar.",

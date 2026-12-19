@@ -1506,11 +1506,6 @@ const COPY = {
     description: "Where a page sits, with a slash between the levels and the current page in the foreground. Past four levels the middle folds into a round ghost button that opens the Menu, and phones show the last two levels. No motion of its own.",
     docs: "Import Breadcrumb from components/matter/breadcrumb. Pass items as { label, href }, the last one being the current page. Pass renderLink and onNavigate to route with your router, and maxVisible to change where the trail folds.",
   },
-  "context-menu": {
-    title: "Context menu",
-    description: "The Menu at the pointer: a right-click, Shift+F10 or a 500ms hold on touch. The same glass, rows, gliding highlight and solid submenus as the Menu, grown from the pointer's corner, and on a phone a submenu that replaces the list in place.",
-    docs: "Import ContextMenu from components/matter/context-menu and fill it with the Menu's rows from components/matter/menu. Pass the target element as trigger and a label. Every action in it must also be reachable another way, such as a Menu on the row.",
-  },
   progress: {
     title: "Progress",
     description: "A thin rail for work that is happening now, such as an upload or an import. It fills on the instant tier, ends done or failed in words, and with no value yet stays empty: nothing sweeps, pulses or shimmers.",

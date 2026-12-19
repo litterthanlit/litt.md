@@ -4,13 +4,17 @@ import {
   ArchiveIcon,
   ChevronDownIcon,
   CopyIcon,
+  EditIcon,
   FileIcon,
   FolderIcon,
   MoreIcon,
+  PlayIcon,
   ShareIcon,
   SlidersIcon,
   TrashIcon,
 } from "@/components/icons";
+import { StatusTag, type ProjectStatus } from "@/components/list";
+import { Tag, type TagStatus } from "@/components/tag";
 import { DeviceProvider } from "@/motion";
 import {
   Menu,
@@ -27,12 +31,12 @@ import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "menu",
   title: "Menu",
-  lede: "A dropdown of actions with one gliding highlight.",
+  lede: "A dropdown of actions with one gliding highlight, from a button or where you clicked.",
   ledeByWorld: { heat: "A slab of actions, with brackets on the row under the keys or the pointer." },
   order: 5.04, group: "Overlays",
   verbs: ["open", "select"],
   summary:
-    "A dropdown of actions with one highlight that follows the keys and the pointer. It opens from its trigger, on the side it really opens on. On a phone a submenu replaces the list in the same panel.",
+    "A dropdown of actions with one highlight that follows the keys and the pointer. It opens from its trigger, on the side it really opens on. On a phone a submenu replaces the list in the same panel. With at=\"pointer\" the same menu opens where you clicked: a right-click, Shift+F10 or a press and hold on touch. Every action in it is also somewhere else.",
   summaryByWorld: {
     heat: "A square slab of actions in a 1px line. The row under the keys or the pointer takes a darker cell, corner brackets and lit words, and nothing glides between rows. It slides out from the side it really opens on and never grows. On a phone a submenu replaces the list in the same slab.",
   },
@@ -77,15 +81,24 @@ import {
   <MenuRadioItem value="comfortable">Comfortable</MenuRadioItem>
   <MenuRadioItem value="compact">Compact</MenuRadioItem>
 </MenuRadioGroup>
-<MenuCheckboxItem checked={thumbs} onCheckedChange={setThumbs}>Thumbnails</MenuCheckboxItem>`,
+<MenuCheckboxItem checked={thumbs} onCheckedChange={setThumbs}>Thumbnails</MenuCheckboxItem>
+
+// Where you clicked: the same rows, opened at the pointer from a target. Put the actions somewhere else too.
+<Menu at="pointer" label="Founder landing actions" trigger={<li><button type="button" onClick={open}>Founder landing</button></li>}>
+  <MenuItem icon={<FileIcon />} onSelect={open}>Open</MenuItem>
+  <MenuSeparator />
+  <MenuItem icon={<TrashIcon />} destructive onSelect={remove}>Delete</MenuItem>
+</Menu>`,
   use: [
     "Several related actions behind one control, such as Open, Duplicate, Move and Delete on a project.",
     "A more-actions button on a row or a card. It keeps the row quiet until someone needs the rest.",
     "View options that change in one visit. Checkbox and radio rows keep the menu open, so several can change at once.",
     "A destructive action. Put it last, after a separator, and mark it destructive so it takes the danger color.",
+    "Actions on the thing under the pointer, a project row, a file or a card: at=\"pointer\" opens the same menu where you right-clicked. It is a shortcut for people who right-click out of habit, never the only way.",
     "Submenus that must also work on a phone. Below 640px a submenu replaces the list inside the same panel, with a Back row first, so it can never land off the screen.",
   ],
   skip: [
+    "The only way to an action is a right-click. A pointer menu is a shortcut that touch and keyboard users may never find, so put the actions on a ⋯ Menu, a toolbar or a shortcut first.",
     "The click goes to another page. Use a link (<a>), because a menu row has no href and cannot open in a new tab.",
     "There is only one action. Use a Button.",
     "Switching between views of the same content. Use Tabs.",
@@ -103,6 +116,7 @@ import {
     [["ArrowLeft"], "In a submenu: closes it and returns to the row that opened it. On a phone it does what the Back row does."],
     [["Enter", "Space"], "On the Back row of a phone submenu: returns to the list and puts focus on the row that opened the submenu."],
     [["Escape"], "Closes the menu and returns focus to the trigger. From a submenu it closes the whole menu."],
+    [["Shift+F10", "Menu key"], "With at=\"pointer\", on something focused inside the target: opens the menu at that element's bottom-left corner and lights the first row."],
     [["Tab"], "Does nothing while the menu is open. Focus stays inside it until it closes."],
   ],
   a11y: [
@@ -116,6 +130,7 @@ import {
     "Name a destructive row with a verb, such as Delete or Stop sharing. The danger color only backs the word up.",
     "On a phone a submenu is a list inside the same menu, not a second menu. Its first row is Back, a real menu item that takes the same keys as any other. The list that is not showing is hidden and its rows are disabled, so the arrow keys, Home, End and typeahead only reach what is on screen. After a keyboard move focus rests on a row (Back going in, the opening row going back). After a tap focus rests on the menu itself, so no row is lit. Name the Back row for your language with backLabel.",
     "Rows are 44px on every screen. On touch screens a row fills while it is pressed, which is the only feedback a finger gets, because there is no hover.",
+    "A pointer menu has no trigger name to lend it, so label is required. Nothing tells a screen reader a target has one, which is why every action must also be reachable another way. On touch it opens after a 500ms press and hold; lifting early, moving or scrolling cancels it and the tap the hold leaves behind is swallowed. A target inside another opens its own menu, never both.",
     "Under reduced motion the menu appears and leaves at once, with no travel, and the highlight jumps to the row. On a phone the two lists swap in place with no slide.",
   ],
 };
@@ -465,6 +480,503 @@ function DeployRowMenu() {
   );
 }
 
+/* ---------------------------------------------------------------- at the pointer */
+
+const PROJECTS: { id: string; name: string; client: string; status: ProjectStatus }[] = [
+  { id: "founder", name: "Founder landing", client: "Marlow Labs", status: "live" },
+  { id: "foundry", name: "Type foundry site", client: "Grotta Type", status: "review" },
+  { id: "archive", name: "Newsletter archive", client: "Sidebar Weekly", status: "draft" },
+  { id: "identity", name: "Gallery identity", client: "Halden Gallery", status: "live" },
+];
+
+/** One set of rows for both ways in: the context menu and the row's ⋯ Menu. */
+function ProjectActions({ name, pick }: { name: string; pick: (what: string) => void }) {
+  return (
+    <>
+      <MenuItem icon={<FileIcon />} shortcut="↵" onSelect={() => pick(`Opened ${name}`)}>
+        Open
+      </MenuItem>
+      <MenuItem icon={<EditIcon />} onSelect={() => pick(`Renaming ${name}`)}>
+        Rename
+      </MenuItem>
+      <MenuItem icon={<CopyIcon />} shortcut="⌘D" onSelect={() => pick(`Duplicated ${name}`)}>
+        Duplicate
+      </MenuItem>
+      <MenuSub icon={<FolderIcon />} label="Move to">
+        {FOLDERS.map((f) => (
+          <MenuItem key={f} icon={<FolderIcon />} onSelect={() => pick(`Moved ${name} to ${f}`)}>
+            {f}
+          </MenuItem>
+        ))}
+      </MenuSub>
+      <MenuSeparator />
+      <MenuItem icon={<ArchiveIcon />} onSelect={() => pick(`Archived ${name}`)}>
+        Archive
+      </MenuItem>
+      <MenuItem icon={<TrashIcon />} destructive onSelect={() => pick(`Deleted ${name}`)}>
+        Delete
+      </MenuItem>
+    </>
+  );
+}
+
+/* The row fills on hover, while it is pressed on a touch screen, and while its context menu is open
+   (the target carries data-state="open"), so you can see which row the menu belongs to. */
+const rowFill =
+  "flex size-full items-center gap-2 rounded-control pr-2 transition-[background-color] duration-(--dur-instant) ease-matter " +
+  "group-hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] group-data-[state=open]:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
+  "pointer-coarse:group-active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]";
+const rowButton =
+  "flex h-full min-w-0 flex-1 cursor-pointer items-center gap-4 rounded-control pl-4 text-left [-webkit-tap-highlight-color:transparent] " +
+  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+
+/* ----------------------------------------------------------------------- demos */
+
+function ProjectRowsDemo() {
+  const [last, setLast] = useState("Nothing picked yet");
+  return (
+    <div className="grid w-full max-w-xl gap-4">
+      <ul aria-label="Projects" className="matter-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
+        {PROJECTS.map((p) => (
+          <Menu
+          at="pointer"
+            key={p.id}
+            label={`${p.name} actions`}
+            trigger={
+              <li className="group h-16 border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent last:border-b-0">
+                <div className={rowFill}>
+                  <button type="button" className={rowButton} onClick={() => setLast(`Opened ${p.name}`)}>
+                    <span className="grid min-w-0 flex-1 gap-1">
+                      <span className="truncate text-body font-title text-fg">{p.name}</span>
+                      <span className="truncate text-caption text-fg-subtle">{p.client}</span>
+                    </span>
+                    <StatusTag status={p.status} className="shrink-0" />
+                  </button>
+                  <Menu
+                    label={`${p.name} actions`}
+                    align="end"
+                    trigger={
+                      <Button iconOnly variant="ghost" aria-label={`More actions for ${p.name}`}>
+                        <MoreIcon />
+                      </Button>
+                    }
+                  >
+                    <ProjectActions name={p.name} pick={setLast} />
+                  </Menu>
+                </div>
+              </li>
+            }
+          >
+            <ProjectActions name={p.name} pick={setLast} />
+          </Menu>
+        ))}
+      </ul>
+      <p role="status" className="text-caption font-normal text-fg-subtle">
+        {last}
+      </p>
+    </div>
+  );
+}
+
+function PhoneRowsDemo() {
+  return (
+    <DeviceProvider mode="phone">
+      <div className="mx-auto w-full max-w-sm">
+        <ProjectRowsDemo />
+      </div>
+    </DeviceProvider>
+  );
+}
+
+type Sort = "name" | "edited" | "size";
+type AssetFile = { name: string; ext: string; kb: number; edited: string; hidden?: boolean };
+
+const ASSETS: AssetFile[] = [
+  { name: "hero", ext: "png", kb: 1240, edited: "2026-10-16" },
+  { name: "og-image", ext: "png", kb: 312, edited: "2026-10-12" },
+  { name: "logo", ext: "svg", kb: 8, edited: "2026-09-30" },
+  { name: "brand-guide", ext: "pdf", kb: 4810, edited: "2026-09-21" },
+  { name: "launch-copy", ext: "md", kb: 6, edited: "2026-10-18" },
+  { name: "type-specimen", ext: "pdf", kb: 2210, edited: "2026-10-02" },
+  { name: ".env", ext: "local", kb: 1, edited: "2026-10-01", hidden: true },
+  { name: ".DS_Store", ext: "", kb: 6, edited: "2026-10-18", hidden: true },
+];
+
+const size = (kb: number) => (kb >= 1000 ? `${(kb / 1000).toFixed(1)} MB` : `${kb} KB`);
+const ORDER: Record<Sort, (a: AssetFile, b: AssetFile) => number> = {
+  name: (a, b) => a.name.replace(/^\./, "").localeCompare(b.name.replace(/^\./, "")),
+  edited: (a, b) => b.edited.localeCompare(a.edited),
+  size: (a, b) => b.kb - a.kb,
+};
+
+/** The folder's view options: the same rows in the context menu and in the toolbar's View menu. */
+function FolderOptions({
+  hidden,
+  onHidden,
+  extensions,
+  onExtensions,
+  sort,
+  onSort,
+}: {
+  hidden: boolean;
+  onHidden: (on: boolean) => void;
+  extensions: boolean;
+  onExtensions: (on: boolean) => void;
+  sort: Sort;
+  onSort: (sort: Sort) => void;
+}) {
+  return (
+    <>
+      <MenuCheckboxItem checked={hidden} onCheckedChange={onHidden}>
+        Show hidden files
+      </MenuCheckboxItem>
+      <MenuCheckboxItem checked={extensions} onCheckedChange={onExtensions}>
+        Show file extensions
+      </MenuCheckboxItem>
+      <MenuSeparator />
+      <MenuLabel>Sort by</MenuLabel>
+      <MenuRadioGroup value={sort} onValueChange={(v) => onSort(v as Sort)}>
+        <MenuRadioItem value="name">Name</MenuRadioItem>
+        <MenuRadioItem value="edited">Last edited</MenuRadioItem>
+        <MenuRadioItem value="size">Size</MenuRadioItem>
+      </MenuRadioGroup>
+    </>
+  );
+}
+
+function FileGridDemo() {
+  const [hidden, setHidden] = useState(false);
+  const [extensions, setExtensions] = useState(true);
+  const [sort, setSort] = useState<Sort>("name");
+  const [last, setLast] = useState("Nothing opened yet");
+  const options = (
+    <FolderOptions hidden={hidden} onHidden={setHidden} extensions={extensions} onExtensions={setExtensions} sort={sort} onSort={setSort} />
+  );
+  const files = ASSETS.filter((f) => hidden || !f.hidden).sort(ORDER[sort]);
+  const fileName = (f: AssetFile) => (extensions && f.ext ? `${f.name}.${f.ext}` : f.name);
+  return (
+    <div className="grid w-full max-w-2xl gap-4">
+      <Menu
+          at="pointer"
+        label="Assets folder options"
+        trigger={
+          <section aria-label="Assets folder" className="matter-paper grid gap-4 rounded-surface p-4 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
+            <div className="flex items-center justify-between gap-4">
+              <div className="grid min-w-0 gap-1">
+                <h3 className="truncate text-body text-fg">Assets</h3>
+                <p className="truncate text-caption text-fg-subtle">Marlow Labs · {files.length} files</p>
+              </div>
+              <Menu
+                label="View options"
+                align="end"
+                trigger={
+                  <Button size="sm" icon={<SlidersIcon />} iconRight={<ChevronDownIcon />}>
+                    View
+                  </Button>
+                }
+              >
+                {options}
+              </Menu>
+            </div>
+            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {files.map((f) => (
+                <li key={f.name}>
+                  <button
+                    type="button"
+                    onClick={() => setLast(`Opened ${f.name}${f.ext ? "." + f.ext : ""}`)}
+                    className={
+                      "grid w-full cursor-pointer gap-3 rounded-control p-3 text-left [-webkit-tap-highlight-color:transparent] " +
+                      "transition-[background-color] duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
+                      "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
+                      "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                    }
+                  >
+                    <span className="grid size-10 place-items-center rounded-control bg-surface-2 text-fg-muted">
+                      <FileIcon />
+                    </span>
+                    <span className="grid min-w-0 gap-1">
+                      <span className="truncate text-small font-title text-fg">{fileName(f)}</span>
+                      <span className="tabular-nums text-caption font-normal text-fg-subtle">{size(f.kb)}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        }
+      >
+        {options}
+      </Menu>
+      <p role="status" className="text-caption font-normal text-fg-subtle">
+        {last} · {hidden ? "hidden files shown" : "hidden files hidden"} · by {sort === "edited" ? "last edited" : sort}
+      </p>
+    </div>
+  );
+}
+
+/* ---------- Device's own (plans/024, phase 3): a card's takes, and the card's own folder ---------- */
+
+const TAKES: { id: string; name: string; scene: string; status: TagStatus; word: string }[] = [
+  { id: "take_04", name: "take_04.wav", scene: "Scene A · interview", status: "success", word: "Saved" },
+  { id: "take_05", name: "take_05.wav", scene: "Scene A · room tone", status: "warning", word: "Copying" },
+  { id: "take_06", name: "take_06.wav", scene: "Scene B · scratch", status: "neutral", word: "Scratch" },
+  { id: "take_07", name: "take_07.wav", scene: "Scene B · the marsh", status: "success", word: "Saved" },
+];
+const SCENES = ["Scene A", "Scene B", "Scene C", "Archive 2026"];
+
+/** One set of rows for both ways in: the context menu and the row's ⋯ Menu. */
+function TakeActions({ name, pick }: { name: string; pick: (what: string) => void }) {
+  return (
+    <>
+      <MenuItem icon={<PlayIcon />} shortcut="↵" onSelect={() => pick(`Playing ${name}`)}>
+        Play
+      </MenuItem>
+      <MenuItem icon={<EditIcon />} onSelect={() => pick(`Renaming ${name}`)}>
+        Rename
+      </MenuItem>
+      <MenuItem icon={<CopyIcon />} shortcut="⌘D" onSelect={() => pick(`Duplicated ${name}`)}>
+        Duplicate
+      </MenuItem>
+      <MenuSub icon={<FolderIcon />} label="Move to">
+        {SCENES.map((s) => (
+          <MenuItem key={s} icon={<FolderIcon />} onSelect={() => pick(`Moved ${name} to ${s}`)}>
+            {s}
+          </MenuItem>
+        ))}
+      </MenuSub>
+      <MenuSeparator />
+      <MenuItem icon={<ArchiveIcon />} onSelect={() => pick(`Archived ${name}`)}>
+        Archive
+      </MenuItem>
+      <MenuItem icon={<TrashIcon />} destructive onSelect={() => pick(`Deleted ${name}`)}>
+        Delete take
+      </MenuItem>
+    </>
+  );
+}
+
+function TakeRowsDemo() {
+  const [last, setLast] = useState("Nothing picked yet");
+  return (
+    <div className="grid w-full max-w-xl gap-4">
+      <ul aria-label="Takes on card A" className="matter-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
+        {TAKES.map((t) => (
+          <Menu
+          at="pointer"
+            key={t.id}
+            label={`${t.name} actions`}
+            trigger={
+              <li className="group h-16 border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent last:border-b-0">
+                <div className={rowFill}>
+                  <button type="button" className={rowButton} onClick={() => setLast(`Playing ${t.name}`)}>
+                    <span className="grid min-w-0 flex-1 gap-1">
+                      <span className="truncate text-body font-title text-fg">{t.name}</span>
+                      <span className="truncate text-caption text-fg-subtle">{t.scene}</span>
+                    </span>
+                    <Tag status={t.status} className="shrink-0">{t.word}</Tag>
+                  </button>
+                  <Menu
+                    label={`${t.name} actions`}
+                    align="end"
+                    trigger={
+                      <Button iconOnly variant="ghost" aria-label={`More actions for ${t.name}`}>
+                        <MoreIcon />
+                      </Button>
+                    }
+                  >
+                    <TakeActions name={t.name} pick={setLast} />
+                  </Menu>
+                </div>
+              </li>
+            }
+          >
+            <TakeActions name={t.name} pick={setLast} />
+          </Menu>
+        ))}
+      </ul>
+      <p role="status" className="text-caption font-normal text-fg-subtle">
+        {last}
+      </p>
+    </div>
+  );
+}
+
+function PhoneTakeRowsDemo() {
+  return (
+    <DeviceProvider mode="phone">
+      <div className="mx-auto w-full max-w-sm">
+        <TakeRowsDemo />
+      </div>
+    </DeviceProvider>
+  );
+}
+
+const CARD_FILES: AssetFile[] = [
+  { name: "take_04", ext: "wav", kb: 13000, edited: "2026-10-18" },
+  { name: "take_03", ext: "wav", kb: 9200, edited: "2026-10-18" },
+  { name: "take_02", ext: "wav", kb: 345600, edited: "2026-10-16" },
+  { name: "take_01", ext: "wav", kb: 2100, edited: "2026-10-12" },
+  { name: "take_04_mix", ext: "mp3", kb: 1880, edited: "2026-10-18" },
+  { name: "slate", ext: "jpg", kb: 412, edited: "2026-10-12" },
+  { name: ".index", ext: "db", kb: 88, edited: "2026-10-18", hidden: true },
+  { name: ".trashes", ext: "", kb: 1, edited: "2026-10-01", hidden: true },
+];
+
+function CardFolderDemo() {
+  const [hidden, setHidden] = useState(false);
+  const [extensions, setExtensions] = useState(true);
+  const [sort, setSort] = useState<Sort>("name");
+  const [last, setLast] = useState("Nothing opened yet");
+  const options = (
+    <FolderOptions hidden={hidden} onHidden={setHidden} extensions={extensions} onExtensions={setExtensions} sort={sort} onSort={setSort} />
+  );
+  const files = CARD_FILES.filter((f) => hidden || !f.hidden).sort(ORDER[sort]);
+  const fileName = (f: AssetFile) => (extensions && f.ext ? `${f.name}.${f.ext}` : f.name);
+  return (
+    <div className="grid w-full max-w-2xl gap-4">
+      <Menu
+          at="pointer"
+        label="Card A folder options"
+        trigger={
+          <section aria-label="Card A folder" className="matter-paper grid gap-4 rounded-surface p-4 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
+            <div className="flex items-center justify-between gap-4">
+              <div className="grid min-w-0 gap-1">
+                <h3 className="truncate text-body text-fg">Card A</h3>
+                <p className="truncate text-caption text-fg-subtle">Scene A · {files.length} files</p>
+              </div>
+              <Menu
+                label="View options"
+                align="end"
+                trigger={
+                  <Button size="sm" icon={<SlidersIcon />} iconRight={<ChevronDownIcon />}>
+                    View
+                  </Button>
+                }
+              >
+                {options}
+              </Menu>
+            </div>
+            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {files.map((f) => (
+                <li key={f.name}>
+                  <button
+                    type="button"
+                    onClick={() => setLast(`Opened ${f.name}${f.ext ? "." + f.ext : ""}`)}
+                    className={
+                      "grid w-full cursor-pointer gap-3 rounded-control p-3 text-left [-webkit-tap-highlight-color:transparent] " +
+                      "transition-[background-color] duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
+                      "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
+                      "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                    }
+                  >
+                    <span className="grid size-10 place-items-center rounded-control bg-surface-2 text-fg-muted">
+                      <FileIcon />
+                    </span>
+                    <span className="grid min-w-0 gap-1">
+                      <span className="truncate text-small font-title text-fg">{fileName(f)}</span>
+                      <span className="tabular-nums text-caption font-normal text-fg-subtle">{size(f.kb)}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        }
+      >
+        {options}
+      </Menu>
+      <p role="status" className="text-caption font-normal text-fg-subtle">
+        {last} · {hidden ? "hidden files shown" : "hidden files hidden"} · by {sort === "edited" ? "last edited" : sort}
+      </p>
+    </div>
+  );
+}
+
+/* ---------- Flat's own (plans/024, phase 3): the posts of a small site ---------- */
+
+const SITE_POSTS: { id: string; name: string; note: string; status: TagStatus; word: string }[] = [
+  { id: "open-water", name: "Open water", note: "Spring series · 4 min read", status: "success", word: "Published" },
+  { id: "dusk-tide", name: "Dusk tide", note: "Spring series · 3 min read", status: "warning", word: "Friday" },
+  { id: "silk", name: "Notes on a slow shutter", note: "No series yet · 6 min read", status: "neutral", word: "Draft" },
+  { id: "garden", name: "What the garden did", note: "The garden · 5 min read", status: "success", word: "Published" },
+];
+
+function PostActions({ name, pick }: { name: string; pick: (what: string) => void }) {
+  return (
+    <>
+      <MenuItem icon={<FileIcon />} shortcut="↵" onSelect={() => pick(`Opened ${name}`)}>
+        Open
+      </MenuItem>
+      <MenuItem icon={<EditIcon />} onSelect={() => pick(`Renaming ${name}`)}>
+        Rename
+      </MenuItem>
+      <MenuItem icon={<CopyIcon />} shortcut="⌘D" onSelect={() => pick(`Duplicated ${name}`)}>
+        Duplicate
+      </MenuItem>
+      <MenuSub icon={<FolderIcon />} label="Move to">
+        {SERIES_NAMES.map((s) => (
+          <MenuItem key={s} icon={<FolderIcon />} onSelect={() => pick(`Moved ${name} to ${s}`)}>
+            {s}
+          </MenuItem>
+        ))}
+      </MenuSub>
+      <MenuSeparator />
+      <MenuItem icon={<ArchiveIcon />} onSelect={() => pick(`Hid ${name} from the site`)}>
+        Hide from the site
+      </MenuItem>
+      <MenuItem icon={<TrashIcon />} destructive onSelect={() => pick(`Deleted ${name}`)}>
+        Delete post
+      </MenuItem>
+    </>
+  );
+}
+
+function PostRowsDemo() {
+  const [last, setLast] = useState("Nothing picked yet");
+  return (
+    <div className="grid w-full max-w-xl gap-4">
+      <ul aria-label="Posts" className="matter-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
+        {SITE_POSTS.map((p) => (
+          <Menu
+          at="pointer"
+            key={p.id}
+            label={`${p.name} actions`}
+            trigger={
+              <li className="group h-16 border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent last:border-b-0">
+                <div className={rowFill}>
+                  <button type="button" className={rowButton} onClick={() => setLast(`Opened ${p.name}`)}>
+                    <span className="grid min-w-0 flex-1 gap-1">
+                      <span className="truncate text-body font-title text-fg">{p.name}</span>
+                      <span className="truncate text-caption text-fg-subtle">{p.note}</span>
+                    </span>
+                    <Tag status={p.status} className="shrink-0">{p.word}</Tag>
+                  </button>
+                  <Menu
+                    label={`${p.name} actions`}
+                    align="end"
+                    trigger={
+                      <Button iconOnly variant="ghost" aria-label={`More actions for ${p.name}`}>
+                        <MoreIcon />
+                      </Button>
+                    }
+                  >
+                    <PostActions name={p.name} pick={setLast} />
+                  </Menu>
+                </div>
+              </li>
+            }
+          >
+            <PostActions name={p.name} pick={setLast} />
+          </Menu>
+        ))}
+      </ul>
+      <p role="status" className="text-caption font-normal text-fg-subtle">
+        {last}
+      </p>
+    </div>
+  );
+}
+
 export default function MenuPage() {
   return (
     <Page meta={meta} docs={docs}>
@@ -552,6 +1064,72 @@ export default function MenuPage() {
         caption="This trigger sits in the bottom-right corner, so the menu flips up. The entrance follows the side it opens on: it rises out of the trigger instead of sinking, and the scale grows from the bottom-right corner."
       >
         <FlipMenu />
+      </Stage>
+
+      <Stage
+        title="Right-click a project"
+        tier="responsive"
+        size="lg"
+        align="start"
+        code="ProjectRowsDemo"
+        caption="Right-click a row, or focus one and press Shift+F10. It is the Menu, opened at the pointer: the same glass and rows, and one highlight that glides between them. It grows from the pointer's corner and slides a quarter of the travel from the side it opens on. Move to opens a solid submenu. The row keeps its fill while its menu is open. Every action is also on the row's ⋯ button, because a context menu is a shortcut that touch and keyboard users may never find."
+        byWorld={{
+          flat: {
+            demo: <PostRowsDemo />,
+            title: "Right-click a post",
+            code: "PostRowsDemo",
+            caption:
+              "A small site's posts. Right-click a row, or focus one and press Shift+F10. It is the Menu, opened at the pointer, and one highlight glides between its rows. It grows from the pointer's corner and slides a quarter of the travel from the side it opens on. Move to opens a submenu of series. The row keeps its fill while its menu is open. Every action is also on the row's ⋯ button, because a context menu is a shortcut that touch and keyboard users may never find.",
+          },
+          device: {
+            demo: <TakeRowsDemo />,
+            title: "Right-click a take",
+            code: "TakeRowsDemo",
+            caption:
+              "The takes on a recorder's card. Right-click a row, or focus one and press Shift+F10. It is the Menu, opened at the pointer: the same glass and rows, and the chosen row lit. It grows from the pointer's corner and slides a quarter of the travel from the side it opens on. Move to opens a submenu of scenes. The row keeps its fill while its menu is open. Every action is also on the row's ⋯ button, because a context menu is a shortcut that touch and keyboard users may never find.",
+          },
+        }}
+      >
+        <ProjectRowsDemo />
+      </Stage>
+
+      <Stage
+        title="On a phone"
+        tier="responsive"
+        size="lg"
+        align="start"
+        code="PhoneRowsDemo"
+        caption="On a touch screen a press and hold opens it at the finger, the same hold that opens a tooltip, and the tap that follows does not also open the project. The browser's callout and text selection stay off on the row. The menu stays beside the finger, and Move to replaces the list in place with a Back row first. This stage forces the phone behavior, so a mouse press and hold stands in for the finger."
+        byWorld={{
+          device: {
+            demo: <PhoneTakeRowsDemo />,
+            code: "PhoneTakeRowsDemo",
+            caption:
+              "On a touch screen a press and hold opens it at the finger, the same hold that opens a tooltip, and the tap that follows does not also play the take. The browser's callout and text selection stay off on the row. The menu stays beside the finger, and Move to replaces the list in place with a Back row first. This stage forces the phone behaviour, so a mouse press and hold stands in for the finger.",
+          },
+        }}
+      >
+        <PhoneRowsDemo />
+      </Stage>
+
+      <Stage
+        title="View options on a folder"
+        tier="responsive"
+        size="lg"
+        align="start"
+        code="FileGridDemo"
+        caption="Right-click anywhere in the folder. The checks sit in a fixed 16px cell, so a label never shifts, and the menu stays open while you change several options. The grid follows at once. The View button holds the same rows, so nothing lives only in the context menu."
+        byWorld={{
+          device: {
+            demo: <CardFolderDemo />,
+            title: "View options on a card",
+            code: "CardFolderDemo",
+            caption:
+              "Right-click anywhere on the card's folder. The checks sit in a fixed 16px cell, so a label never shifts, and the menu stays open while you change several options. The grid follows at once. The View button holds the same rows, so nothing lives only in the context menu.",
+          },
+        }}
+      >
+        <FileGridDemo />
       </Stage>
     </Page>
   );

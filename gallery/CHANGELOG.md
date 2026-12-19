@@ -30,6 +30,9 @@ To update an item, read the entries since your version, then reinstall it with `
   Migrate: Replace `SlideConfirm` with `Confirm`, imported from `components/confirm`; drop `size`, the track is one size (44, 56 on a coarse pointer).
 - **added** `confirm`, `press-confirm`, `flat-confirm`, `device-confirm`, `plain-confirm`, `rack-confirm`, `heat-confirm`, `matte-confirm`: `Confirm` slides a thumb (the default) or, with `method="hold"`, fills a button while it is held.
 - **changed** `settings`: Imports Confirm where they imported SlideConfirm.
+- **removed** `context-menu`, `press-context-menu`, `flat-context-menu`, `device-context-menu`, `plain-context-menu`, `rack-context-menu`, `heat-context-menu`, `matte-context-menu`: Use `menu` with `at="pointer"`: the same rows, opened where you right-clicked, on Shift+F10 or on a press and hold.
+  Migrate: Replace `<ContextMenu label trigger>` with `<Menu at="pointer" label trigger>`; the rows are unchanged. Import from `components/menu`, not `components/context-menu`.
+- **changed** `menu`, `press-menu`, `flat-menu`, `device-menu`, `plain-menu`, `rack-menu`, `heat-menu`, `matte-menu`: `Menu` takes `at` (`button`, the default, or `pointer`), and the Radix context-menu parts it needs now ship with it.
 
 ## 2027-01-22 · Crew approval in Depth
 

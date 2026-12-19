@@ -109,7 +109,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   tree: [P, C],
   popover: [P],
   tooltip: [],
-  "context-menu": [P, C],
   "hover-card": [],
   lightbox: [P, S],
   pagination: [P],

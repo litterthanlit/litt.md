@@ -134,29 +134,26 @@ const RECIPES = {
         </Tabs>`,
   },
   menu: {
-    needs: ["Menu", "MenuItem", "MenuSeparator"],
-    jsx: `<Menu trigger={<@Btn type="button" data-testid="menu-trigger">Actions</@Btn>} label="Project actions">
+    needs: ["Menu", "MenuItem", "MenuSub", "MenuCheckboxItem", "MenuSeparator"],
+    state: [`const [ctxHidden, setCtxHidden] = useState(false);`, `const [ctxOpened, setCtxOpened] = useState(0);`],
+    jsx: `<div className="grid gap-6"><Menu trigger={<@Btn type="button" data-testid="menu-trigger">Actions</@Btn>} label="Project actions">
           <MenuItem>Duplicate</MenuItem>
           <MenuItem>Rename</MenuItem>
           <MenuSeparator />
           <MenuItem destructive>Delete</MenuItem>
-        </Menu>`,
-  },
-  breadcrumb: {
-    needs: ["Breadcrumb"],
-    jsx: `<div className="w-full max-w-xl" data-testid="matter-breadcrumb"><Breadcrumb label="Smoke docs" items={[{ label: "Docs", href: "#docs" }, { label: "Guides", href: "#guides" }, { label: "Publishing", href: "#publishing" }, { label: "Domains", href: "#domains" }, { label: "Custom domains", href: "#custom" }, { label: "DNS records", href: "#dns" }, { label: "Verify ownership", href: "#verify" }]} /></div>`,
-  },
-  "context-menu": {
-    needs: ["ContextMenu", "MenuItem", "MenuSub", "MenuCheckboxItem", "MenuSeparator"],
-    state: [`const [ctxHidden, setCtxHidden] = useState(false);`, `const [ctxOpened, setCtxOpened] = useState(0);`],
-    jsx: `<ContextMenu label="Founder landing actions" trigger={<div data-testid="ctx-target" data-opened={ctxOpened} className="grid h-24 w-72 place-items-center"><button type="button" data-testid="ctx-focus" onClick={() => setCtxOpened((n) => n + 1)}>Founder landing</button></div>}>
+        </Menu>
+        <Menu at="pointer" label="Founder landing actions" trigger={<div data-testid="ctx-target" data-opened={ctxOpened} className="grid h-24 w-72 place-items-center"><button type="button" data-testid="ctx-focus" onClick={() => setCtxOpened((n) => n + 1)}>Founder landing</button></div>}>
           <MenuItem>Open</MenuItem>
           <MenuItem>Rename</MenuItem>
           <MenuSub label="Move to"><MenuItem>Templates</MenuItem><MenuItem>Archive 2025</MenuItem></MenuSub>
           <MenuCheckboxItem checked={ctxHidden} onCheckedChange={setCtxHidden}>Show hidden files</MenuCheckboxItem>
           <MenuSeparator />
           <MenuItem destructive>Delete</MenuItem>
-        </ContextMenu>`,
+        </Menu></div>`,
+  },
+  breadcrumb: {
+    needs: ["Breadcrumb"],
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-breadcrumb"><Breadcrumb label="Smoke docs" items={[{ label: "Docs", href: "#docs" }, { label: "Guides", href: "#guides" }, { label: "Publishing", href: "#publishing" }, { label: "Domains", href: "#domains" }, { label: "Custom domains", href: "#custom" }, { label: "DNS records", href: "#dns" }, { label: "Verify ownership", href: "#verify" }]} /></div>`,
   },
   "command-menu": {
     needs: ["CommandMenu"],
@@ -1508,9 +1505,9 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           return `${got.levels.length} items, folded ${rows.length}${phoneDetail}`;
         });
       }
-      if (has("context-menu")) {
+      if (has("menu")) {
         await attempt("context menu opens at the pointer, from Shift+F10 and on a 500ms hold, with the Menu's glass and rows", async () => {
-          const target = item("context-menu").locator("[data-testid=ctx-target]");
+          const target = item("menu").locator("[data-testid=ctx-target]");
           await target.scrollIntoViewIfNeeded();
           const box = await target.boundingBox();
           const at = { x: Math.round(box.x + 24), y: Math.round(box.y + 12) };
@@ -1538,7 +1535,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
               };
             });
           const p = await panel();
-          await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-context-menu.png`) });
+          await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-menu-at-pointer.png`) });
           await page.keyboard.press("Escape");
           await menu.waitFor({ state: "hidden", timeout: 4000 });
           if (!p.glass || !p.blur || p.blur === "none") throw new Error(`the panel is not matter glass: ${JSON.stringify({ glass: p.glass, blur: p.blur })}`);
@@ -1551,7 +1548,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (p.focused) throw new Error(`a right-click lit ${p.focused}; a pointer open lights nothing`);
 
           // Shift+F10 on something focused inside the target: at its bottom-left corner, first row focused, focus back on Esc.
-          const focusable = item("context-menu").locator("[data-testid=ctx-focus]");
+          const focusable = item("menu").locator("[data-testid=ctx-focus]");
           await focusable.focus();
           const fb = await focusable.boundingBox();
           await page.keyboard.press("Shift+F10");
@@ -1587,14 +1584,14 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
             try {
               const p2 = await phone.newPage();
               await p2.goto(url, { waitUntil: "load", timeout: 30000 });
-              const button = p2.locator("[data-item=context-menu] [data-testid=ctx-focus]");
+              const button = p2.locator("[data-item=menu] [data-testid=ctx-focus]");
               await button.waitFor({ state: "visible", timeout: 10000 });
               await button.scrollIntoViewIfNeeded();
               await p2.waitForTimeout(400);
               await button.tap();
               await p2.waitForTimeout(800);
               if (await p2.getByRole("menu").count()) throw new Error("a tap opened the menu");
-              if ((await p2.locator("[data-item=context-menu] [data-testid=ctx-target]").getAttribute("data-opened")) !== "1") throw new Error("a tap did not run the target's own action");
+              if ((await p2.locator("[data-item=menu] [data-testid=ctx-target]").getAttribute("data-opened")) !== "1") throw new Error("a tap did not run the target's own action");
               const b2 = await button.boundingBox();
               /* Two times from the touch: `open`, when the hold asks for the menu (the contextmenu event it sends at the
                  target, or the browser's own long press), and `menu`, when Radix has drawn it. The bound is on `open`,
@@ -1606,7 +1603,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
                 window.__ctxAt = { touch: 0, open: 0, menu: 0 };
                 document.addEventListener("pointerdown", () => (window.__ctxAt.touch = performance.now()), { capture: true, once: true });
                 document
-                  .querySelector("[data-item=context-menu] [data-testid=ctx-target]")
+                  .querySelector("[data-item=menu] [data-testid=ctx-target]")
                   .addEventListener("contextmenu", () => (window.__ctxAt.open ||= performance.now()), { capture: true });
                 new MutationObserver((_, obs) => {
                   if (!document.querySelector("[role=menu]")) return;
@@ -1625,7 +1622,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
               const after = Math.round(t.open - t.touch);
               if (after > 650) throw new Error(`the hold asked for the menu ${after}ms into the hold, not at 500ms`);
               if (!t.menu || t.menu > t.touch + 900) throw new Error(`a press and hold did not draw the menu before the finger lifted at 900ms${t.menu ? ` (drawn at ${Math.round(t.menu - t.touch)}ms)` : ""}`);
-              if ((await p2.locator("[data-item=context-menu] [data-testid=ctx-target]").getAttribute("data-opened")) !== "1") throw new Error("the hold also ran the target's own action");
+              if ((await p2.locator("[data-item=menu] [data-testid=ctx-target]").getAttribute("data-opened")) !== "1") throw new Error("the hold also ran the target's own action");
               const still = await p2.getByRole("menu", { name: "Founder landing actions" }).isVisible();
               if (!still) throw new Error("the menu closed when the finger lifted");
               held = `; a hold opened it after ${after}ms, drawn after ${Math.round(t.menu - t.touch)}ms`;

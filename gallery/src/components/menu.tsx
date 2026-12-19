@@ -47,15 +47,23 @@
  *   shortcut hints are hidden. On coarse the glide does not light a row on touch, so the press
  *   fill is the one feedback.
  *
- * Shared with the context menu (context-menu.tsx)
+ * At the pointer (`at="pointer"`)
  * - Radix scopes each menu family to its own root, so a DropdownMenu.Item cannot live inside a
- *   ContextMenu. The rows and the panel take their Radix parts from a context instead (MenuParts):
- *   DropdownMenu's by default and in Menu, ContextMenu's in ContextMenu. So the same rows work in
+ *   the pointer menu. The rows and the panel take their Radix parts from a context instead (MenuParts):
+ *   DropdownMenu's by default and in Menu, ContextMenu's under `at="pointer"`. So the same rows work in
  *   both, with the same panel, glide, focus by modality, solid submenus and phone drill-down.
- * - MenuPanel is the panel itself, exported for ContextMenu. Menu and ContextMenu each pass their
- *   parts to it, so a Menu inside a context menu's target (a row's "⋯" button) keeps its own.
+ * - Open. A right-click opens it at the pointer. Shift+F10 or the menu key opens it on the focused element inside
+ *   the target, at that element's bottom-left corner, with the first row lit and ringed. On touch a press and hold of
+ *   500ms (the tooltip's hold: an interaction delay, not a motion token) opens it at the finger; lifting early,
+ *   drifting past a small slop or scrolling cancels the hold, and the click a hold may leave behind is swallowed.
+ * - The target takes only Radix's open handler, because Radix holds for 700ms and React bubbles events out of
+ *   portals rendered from inside the target (a row's "⋯" Menu, a Dialog). Nested targets work: the innermost opens.
+ *   While it is open the browser's own menu is held back.
+ * - MenuPanel is the panel itself. Each way in passes its
+ *   parts to it, so a Menu inside a pointer menu's target (a row's "⋯" button) keeps its own.
  */
 import {
+  cloneElement,
   createContext,
   useCallback,
   useContext,
@@ -64,6 +72,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type ComponentProps,
   type MouseEvent,
@@ -72,6 +81,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import * as ContextMenuPrimitive from "@radix-ui/react-context-menu";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { AnimatePresence, animate, motion, useMotionValue, usePresence } from "motion/react";
 import { byWorld, useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel } from "@/motion";
@@ -1035,9 +1045,15 @@ export function MenuPanel({
 /* ------------------------------------------------------------------ root */
 
 export type MenuProps = {
-  /** The element that opens the menu. It receives the Radix trigger props. */
+  /**
+   * Where it opens. `button` (the default) opens under its trigger, on the side it really opens on. `pointer` makes
+   * the trigger a target instead: a right-click, Shift+F10 or the menu key on something focused inside it, or on
+   * touch a press and hold, opens the menu where you clicked. Put every action in a pointer menu somewhere else too.
+   */
+  at?: "button" | "pointer";
+  /** The element that opens the menu. It receives the Radix trigger props. With `at="pointer"`, the target: one element, such as a row, a card or a file grid, with something focusable inside it so the keys can reach it. */
   trigger: ReactElement;
-  /** The menu's accessible name. Without it, the menu is named by its trigger, so name the trigger either way. */
+  /** The menu's accessible name. Without it, the menu is named by its trigger, so name the trigger either way. A pointer menu has no name to borrow, so it is required there. */
   label?: string;
   /** The side of the trigger the menu opens on first. It flips to the other side when there is no room. */
   side?: "top" | "bottom";
@@ -1055,8 +1071,8 @@ export type MenuProps = {
   children: ReactNode;
 };
 
-/** The root. It wraps your trigger and the rows, and owns its open state, so there is no open prop. */
-export function Menu({
+/** A dropdown from a button. It wraps your trigger and the rows, and owns its open state, so there is no open prop. */
+function ButtonMenu({
   trigger,
   label,
   side = "bottom",
@@ -1066,7 +1082,7 @@ export function Menu({
   backLabel = "Back",
   dense,
   children,
-}: MenuProps) {
+}: Omit<MenuProps, "at">) {
   const [open, setOpen] = useState(false);
   const overlayRoot = useOverlayRoot();
   return (
@@ -1095,4 +1111,197 @@ export function Menu({
       </AnimatePresence>
     </DropdownMenu.Root>
   );
+}
+
+/* ---------------------------------------------------------------- at the pointer */
+
+const HOLD_DELAY = 500; // ms of press and hold before it opens on touch: the tooltip's hold (an interaction delay, not animation)
+const HOLD_SLOP = 10; // px a finger may drift during the hold before it counts as a scroll or a drag
+const CLICK_WINDOW = 500; // ms after a hold ends in which the click it may leave behind is swallowed
+
+const CONTEXT_PARTS: MenuParts = {
+  Item: ContextMenuPrimitive.Item,
+  CheckboxItem: ContextMenuPrimitive.CheckboxItem,
+  ItemIndicator: ContextMenuPrimitive.ItemIndicator,
+  RadioGroup: ContextMenuPrimitive.RadioGroup,
+  RadioItem: ContextMenuPrimitive.RadioItem,
+  Label: ContextMenuPrimitive.Label,
+  Group: ContextMenuPrimitive.Group,
+  Separator: ContextMenuPrimitive.Separator,
+  Sub: ContextMenuPrimitive.Sub,
+  SubTrigger: ContextMenuPrimitive.SubTrigger,
+  SubContent: ContextMenuPrimitive.SubContent,
+  Portal: ContextMenuPrimitive.Portal,
+  /* It takes no side, align or sideOffset: it opens to the right of the pointer, and flips. */
+  Content: ContextMenuPrimitive.Content as MenuParts["Content"],
+  origin: "origin-(--radix-context-menu-content-transform-origin)",
+  fit: "max-h-(--radix-context-menu-content-available-height)",
+};
+
+/** The handlers and looks the target element may already have. Each one still runs, before the menu's own. */
+type OwnProps = {
+  className?: string;
+  style?: CSSProperties;
+  onContextMenu?: (e: MouseEvent<HTMLElement>) => void;
+  onKeyDown?: (e: KeyboardEvent<HTMLElement>) => void;
+  onPointerDown?: (e: PointerEvent<HTMLElement>) => void;
+  onPointerMove?: (e: PointerEvent<HTMLElement>) => void;
+  onPointerUp?: (e: PointerEvent<HTMLElement>) => void;
+  onPointerCancel?: (e: PointerEvent<HTMLElement>) => void;
+  onClickCapture?: (e: MouseEvent<HTMLElement>) => void;
+};
+
+type TargetProps = {
+  element: ReactElement;
+  coarse: boolean;
+  /* What Radix's trigger hands its child through asChild. Its touch handlers (the 700ms hold) arrive too, and are dropped. */
+  onContextMenu?: (e: MouseEvent<HTMLElement>) => void;
+  style?: CSSProperties;
+  "data-state"?: string;
+};
+
+/** An event from an element that really sits inside the target, not one React bubbled out of a portal. */
+const inside = (e: { currentTarget: EventTarget; target: EventTarget }) => (e.currentTarget as Node).contains(e.target as Node);
+
+/** Open at a point through the path a right-click takes, so Radix puts its anchor there. */
+const openAt = (el: Element, x: number, y: number) =>
+  el.dispatchEvent(new window.MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 2 }));
+
+/** The target element, with the menu's ways in added to its own handlers. */
+function Target({ element, coarse, onContextMenu: open, style, "data-state": state }: TargetProps) {
+  const own = element.props as OwnProps;
+  /* `pending` is the hold's timer and where it started. `held` is true from the moment a hold opens the menu until
+     that press ends; `swallowUntil` then covers the click the release may cause. */
+  const pending = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const held = useRef(false);
+  const swallowUntil = useRef(0);
+  const cancelHold = () => {
+    if (pending.current) window.clearTimeout(pending.current.timer);
+    pending.current = null;
+  };
+  useEffect(() => cancelHold, []);
+
+  return cloneElement(element as ReactElement<OwnProps & { "data-state"?: string }>, {
+    "data-state": state,
+    style: { ...style, ...own.style },
+    className: [own.className, "pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]"].filter(Boolean).join(" "),
+    onContextMenu: (e: MouseEvent<HTMLElement>) => {
+      own.onContextMenu?.(e);
+      /* Handled already: by the element, by a target nested in this one, or held back while a menu is open. */
+      if (e.defaultPrevented || !inside(e)) return;
+      if (e.nativeEvent.isTrusted && pending.current) {
+        /* The browser's own long press got there first: that open stands for the hold. */
+        cancelHold();
+        held.current = true;
+      }
+      open?.(e);
+    },
+    onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
+      own.onKeyDown?.(e);
+      if (e.defaultPrevented || e.repeat || !inside(e) || !open) return;
+      const menuKey = e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey);
+      if (!menuKey) return;
+      /* Ours, so the browser does not open its own menu as well. */
+      e.preventDefault();
+      const el = e.target as Element;
+      const r = el.getBoundingClientRect();
+      openAt(el, r.left, r.bottom);
+    },
+    onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      own.onPointerDown?.(e);
+      cancelHold();
+      held.current = false;
+      swallowUntil.current = 0;
+      if (!inside(e) || !e.isPrimary || e.button !== 0) return;
+      /* A mouse right-clicks. A finger or a pen holds, and so does a mouse while a phone is previewed. */
+      if (e.pointerType === "mouse" && !coarse) return;
+      const el = e.target as Element;
+      const x = e.clientX;
+      const y = e.clientY;
+      pending.current = {
+        x,
+        y,
+        timer: window.setTimeout(() => {
+          pending.current = null;
+          held.current = true;
+          openAt(el, x, y);
+        }, HOLD_DELAY),
+      };
+    },
+    onPointerMove: (e: PointerEvent<HTMLElement>) => {
+      own.onPointerMove?.(e);
+      const at = pending.current;
+      if (at && Math.hypot(e.clientX - at.x, e.clientY - at.y) > HOLD_SLOP) cancelHold();
+    },
+    onPointerUp: (e: PointerEvent<HTMLElement>) => {
+      own.onPointerUp?.(e);
+      cancelHold();
+      if (held.current) swallowUntil.current = performance.now() + CLICK_WINDOW;
+      held.current = false;
+    },
+    onPointerCancel: (e: PointerEvent<HTMLElement>) => {
+      own.onPointerCancel?.(e);
+      cancelHold();
+      held.current = false;
+    },
+    onClickCapture: (e: MouseEvent<HTMLElement>) => {
+      own.onClickCapture?.(e);
+      /* Opening the menu is not choosing the target. */
+      if (performance.now() < swallowUntil.current) {
+        swallowUntil.current = 0;
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+  });
+}
+
+type PointerMenuProps = {
+  /** The target: one element, such as a list row, a card or a file grid, or a component that passes its props on to one. A right-click on it, a press and hold, or Shift+F10 on something focused inside it opens the menu. Put something focusable inside it, so the keys can reach it. */
+  trigger: ReactElement;
+  /** The menu's accessible name, for example "Founder landing actions". A target has no name to lend it, so it is required. */
+  label: string;
+  /** The text of the Back row that leaves a submenu on a phone, where a submenu replaces the list instead of flying out. Translate it with the rest of your labels. */
+  backLabel?: string;
+  /** The rows, the Menu's own: MenuItem, MenuSub, MenuCheckboxItem, MenuRadioGroup, MenuLabel, MenuGroup and MenuSeparator. Put every one of these actions somewhere else too. */
+  children: ReactNode;
+};
+
+/** The Menu at the pointer. It wraps your target and the rows, and owns its open state, so there is no open prop. */
+function PointerMenu({ trigger, label, backLabel = "Back", children }: PointerMenuProps) {
+  const [open, setOpen] = useState(false);
+  const { coarse } = useDevice();
+  const overlayRoot = useOverlayRoot();
+
+  /* While it is open, the browser's own menu stays shut: no native menu stacks on top of this one. */
+  useEffect(() => {
+    if (!open) return;
+    const hold = (e: Event) => e.preventDefault();
+    document.addEventListener("contextmenu", hold, true);
+    return () => document.removeEventListener("contextmenu", hold, true);
+  }, [open]);
+
+  return (
+    /* Modal, unlike the Menu: opened by a press and hold, it must outlast the finger lifting, which a non-modal menu
+       would take for a press outside. */
+    <ContextMenuPrimitive.Root open={open} onOpenChange={setOpen}>
+      <ContextMenuPrimitive.Trigger asChild>
+        <Target element={trigger} coarse={coarse} />
+      </ContextMenuPrimitive.Trigger>
+      <AnimatePresence>
+        {open && (
+          <ContextMenuPrimitive.Portal container={overlayRoot} forceMount key="menu">
+            <MenuPanel parts={CONTEXT_PARTS} label={label} backLabel={backLabel}>
+              {children}
+            </MenuPanel>
+          </ContextMenuPrimitive.Portal>
+        )}
+      </AnimatePresence>
+    </ContextMenuPrimitive.Root>
+  );
+}
+
+/** A dropdown of actions with one gliding highlight: under its button, or with `at="pointer"` where you clicked. */
+export function Menu({ at = "button", ...rest }: MenuProps) {
+  return at === "pointer" ? <PointerMenu trigger={rest.trigger} label={rest.label ?? ""} backLabel={rest.backLabel}>{rest.children}</PointerMenu> : <ButtonMenu {...rest} />;
 }
