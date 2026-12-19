@@ -13,6 +13,7 @@ Approved by Nick. Each part names its one loud thing first, then what stays quie
 - One muted meta line; risk is an amber triangle in that line.
 - Actions: "Always allow" ghost on the left, then Deny, then "Allow once" as the primary with ↵.
 - Answering swaps state in the same grid cell, so nothing below moves. Undo takes focus. Esc denies.
+- Press follows the world's press tokens, not a scale of its own.
 
 ## Run
 **Loud:** the answer.
@@ -54,6 +55,6 @@ Approved by Nick. Each part names its one loud thing first, then what stays quie
 
 ## Material per world
 - **Depth:** glass primary, cobalt, round.
-- **Rack:** grey, 2px corners. Yellow fills only the primary and a switch that is on. Data is drawn in ink.
-- **Matte:** ink primary, 22 / 10 radii, hairline shadow.
+- **Rack:** grey, 2px corners. Yellow fills only the primary and a switch that is on. A single data series is drawn in ink; track clips keep their track tints. Never yellow data.
+- **Matte:** ink primary, corners 22 (panel), 14 (well), 10 (controls), held by a 0.5px ring.
 - **Heat:** black slab, cream words, amber, square corners.

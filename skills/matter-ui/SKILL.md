@@ -35,14 +35,14 @@ Technical precision, lit from above. Token values live only in `assets/tokens.cs
 ## Restraint
 
 **Budgets** (count them, do not feel them)
-- One accent per view. Accent and data hues together paint 8% of the view area or less.
+- One accent per view: the primary action. A Rack switch that is on is a state, not an action, and does not count. Accent and data hues together paint 8% of the view area or less.
 - At most 8 identical repeated marks in a row. More than that is a track or a fill.
 - One large figure per object.
 - A hue only on thin marks (2 to 4px lines, a figure, one segmented track). No hue floods a card.
 - No card inside a card. A tinted row or well inside paper is allowed only as the one answer (R13).
 
 **Motion** (tiers are in `assets/tokens.css`)
-- Press: instant tier, 100ms, scale 0.98 (Flat 0.96, Matte 0.97). Selections and menus: responsive spring, 200ms visual time, bounce 0. Arrivals: expressive spring, 350ms, bounce 0.12 (Flat 0.28). Exits: 150ms, no bounce. Cascade gap 40ms.
+- Press: instant tier, 100ms. Every control answers in its world's terms (`--press-scale`, `--press-depth`, `--press-filter`): Press and Heat scale 0.98, Flat 0.96, Matte 0.97; Device and Rack travel 1px as keys and darken; Plain dims its ink. Use the tokens, never a hard-coded scale. Selections and menus: responsive spring, 200ms visual time, bounce 0. Arrivals: expressive spring, 350ms, bounce 0.12 (Flat 0.28). Exits: 150ms, no bounce. Cascade gap 40ms.
 - Animate only what a hand did or what live data is doing. One moving thing at a time. Static at rest.
 - Overshoot only when an object the user made arrives, once per view. Never on hover, loops, or data refresh.
 - Never animate keyboard actions, anything repeated more than a few times a minute, or mount and refresh.
@@ -86,15 +86,15 @@ Matte is the default. Flat is the world the gallery calls Depth (id `flat`). Eac
 - **R2 Top light:** Highlights catch top edges (`--highlight`) on raised parts and lower lips on cut trays. Light and dark are both first-class.
 - **R3 Depth ladder:** Four tiers: sunken, flat (hairline), raised, floating. Each world draws them in its own material.
 - **R4 Hand wins:** Use the tiers in Restraint. Animate transform and opacity. A drag follows 1:1.
-- **R5 Words, not dots:** States are explicit words (`Healthy`, `Stalled`, `Ready`, `Failed`), sentence case, never colour, dot or position alone. A dot or status colour may sit beside its word.
-- **R6 One accent as light:** At most one accent fill per view (primary action or main switch). Elsewhere accent is only light (focus ring, links), OKLab 0.12 or more from data hues. Page ground, paper and chrome are neutrals.
+- **R5 Words, not dots:** States are explicit words (`Healthy`, `Stalled`, `Ready`, `Failed`), sentence case, never colour, dot or position alone. A dot or status colour may sit beside its word. In a list row whose icon already says the state (a crew row's check, spinner or empty ring), the word may leave the screen but stays as accessible text.
+- **R6 One accent as light:** At most one accent fill per view: the primary action. A Rack switch that is on is a state and does not count. Elsewhere accent is only light (focus ring, links), OKLab 0.12 or more from data hues. Page ground, paper and chrome are neutrals.
 - **R7 Data hues:** Five ordered hues (`blue`, `amber`, `teal`, `violet`, `rose`) with `-text` and `-tint` carry data only, never chrome. An agent is data: in a crew each agent keeps one hue (sky, violet, bubblegum, amber) on a small identity mark only, its 6px dot or avatar, never on a bar fill, a card or an action. Rows stay neutral. Amber means waiting on you.
 - **R8 Weight and type rank:** Text 400, titles and controls 500, 12px labels and Flat's one figure 600. Tabular figures. Mono only for code.
 - **R9 Scale discipline:** 8px grid, controls 32/44/56, targets of at least 24px under any pointer and 44px on touch (`matter-target relative`), world radii only.
 - **R10 Easy, then felt:** A stranger names the answer in 2 seconds with no text. Feeling comes only from spacing, type size and the world's one material.
 - **R11 One anchor, readable rest:** One figure per part (`text-figure`, 28 to 32px, unit muted). Rows 13 to 14px; 12px for labels and units. Changes read before to after (`412 → 356 lines`, `Saves $27.75`), never bare symbols. Code diffs keep `+12 −3`.
 - **R12 Dim with ink, not opacity:** Dimmed or superseded text uses `--fg-muted` and replaced values strike through. Never fade resting text.
-- **R13 Mark the answer once:** At most one tinted row per part, the answer, marked `data-answer`, never behind an error. To group a result, one borderless well per part.
+- **R13 Mark the answer once:** At most one tinted row per part: the answer, marked `data-answer`, or in a crew the row that needs you (a soft fill, not a frame). Never behind an error. To group a result, one borderless well per part.
 - **R14 Calm at rest, alive in the hand:** Hand motion is springs, FLIP reorders (transform only), `0fr → 1fr` disclosure (never inside a dragged or held element), blur only on content swaps, cascades within 180ms total. Default is zero flourishes. Add one only when a state change has no other cue, and make it from the world's material. Plain and reduced motion snap to 0ms.
 
 ## Rules from Nick's references
@@ -114,15 +114,15 @@ Colour goes in a mark; words stay ink or muted. The mark never carries meaning a
 
 ## Rack yellow
 
-Yellow leads in Rack. `#ffc933` fills the one primary action on a screen and a switch that is on. Never text, never a link.
+Yellow leads in Rack. `#ffc933` fills the one primary action on a screen and a switch that is on. Never text, never a link, never data: a single series (a usage line, a meter, a step bar) is drawn in ink, and track clips keep their track tints.
 
 ## Avatars (a rule now, built later)
 
 Shape follows the world's radius: round in Depth, Matte and Press; 6px in Device; 2px in Rack; 0 in Heat. Fill is the world's data tint picked by a hash of the name, with dark initials. A photo comes first. An agent keeps its glyph. A presence dot only when presence is real.
 
-## Crew family (a rule now, built later)
+## Crew family
 
-Sort by urgency. The one that needs you is a lifted row (a soft fill, not a frame) with its question and actions inline. Others are quiet rows with an icon for status. Name in ink, role in grey.
+The full anatomy is in `taste/anatomies.md` (Crew, Approval). Sort by urgency. The one that needs you is a lifted row (a soft fill, not a frame) with its question and actions inline. Others are quiet rows with an icon for status. Name in ink, role in grey.
 
 ## Matte and shadcn
 
