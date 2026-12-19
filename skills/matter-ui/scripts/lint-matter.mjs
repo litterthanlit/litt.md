@@ -156,7 +156,7 @@ const TEXT_WARNING_KNOWN = new Set([
 const STATUS_TEXT = (name) => new RegExp(`(?<![\\w-])(?:[\\w[\\]=:()-]+:)*text-${name}(?![\\w-])`);
 const WELL_FACE = /(?<![\w-])bg-(?:well|surface-[12])(?![\w-])/;
 /* What marks a box as a control, chip, key or tooltip, which keep rounded-control on a grey face. */
-const CONTROL_SIGNAL = /(?<![\w-])(?:matter-target|cursor-(?:pointer|text|grab)|h-(?:\d|control)|min-h-control|size-\d|py-0\.5|inline-grid|focus-within:|has-\[:focus|whitespace-nowrap|shadow-tooltip|shadow-\(--(?:key|plate)-lift\))/;
+const CONTROL_SIGNAL = /(?<![\w-])(?:matter-target|cursor-(?:pointer|text|grab)|h-(?:\d|control)|min-h-control|size-\d|py-0\.5|inline-grid|focus-within:|outline-line-control|group\/readout|has-\[:focus|whitespace-nowrap|shadow-tooltip|shadow-\(--(?:key|plate)-lift\))/;
 
 /** Lint the gallery's own source. Returns { fails, warns } of { file, line, rule, message }. */
 function lintGallery(files, root, full = false) {
