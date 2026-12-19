@@ -1,10 +1,7 @@
+import { useId, useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { Button } from "@/components/button";
-import { useId, useLayoutEffect, useRef, type KeyboardEventHandler, type Ref } from "react";
-import { motion } from "motion/react";
-import { CrewApprovalFlatBody } from "@/worlds/flat/crew-approval";
-import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
-import { CheckCircleIcon, WarningIcon } from "@/components/icons";
 import { CrewAvatar, crewLabel, type CrewAgent } from "@/components/crew-status";
+import { WarningIcon } from "@/components/icons";
 
 export type CrewAnswer = "deny" | "always" | "once";
 
@@ -26,42 +23,31 @@ export type CrewApprovalProps = {
   className?: string;
 };
 
-const OUTCOME: Record<CrewAnswer, { word: string; next: (a: string) => string }> = {
-  once: { word: "Allowed", next: () => "Running it now." },
-  always: { word: "Always allowed", next: (a) => `${a} won't ask again here.` },
-  deny: { word: "Denied", next: (a) => `${a} will find another way.` },
-};
+const outcome = { once: "Allowed once", always: "Always allowed", deny: "Denied" };
 
-export type CrewApprovalBodyProps = CrewApprovalProps & {
-  riskId: string;
-  onKeyDown: KeyboardEventHandler<HTMLDivElement>;
-  undoRef: Ref<HTMLButtonElement>;
-  allowRef: Ref<HTMLButtonElement>;
-};
-
-/** An agent asking before it runs a command. The caller owns the answer. */
-export function CrewApproval(props: CrewApprovalProps) {
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: CrewApprovalFlatBody, matte: PressBody });
+/** An agent asking before it runs a command in Depth. The caller owns the answer. */
+export function CrewApproval({
+  request: { command, where, risk, question }, agent, answer, onAnswer, className = "",
+}: CrewApprovalProps) {
   const riskId = useId();
-  const undoRef = useRef<HTMLButtonElement>(null);
-  const allowRef = useRef<HTMLButtonElement>(null);
+  const focusTarget = useRef<HTMLButtonElement>(null);
   const pending = useRef(false);
 
-  // Only move focus after an interaction here, never on a gallery tile's automatic updates.
+  // The gallery tile also updates automatically. Move focus only after a local decision.
   useLayoutEffect(() => {
     if (!pending.current) return;
     pending.current = false;
-    (props.answer ? undoRef : allowRef).current?.focus({ preventScroll: true });
-  }, [props.answer]);
+    focusTarget.current?.focus({ preventScroll: true });
+  }, [answer]);
 
-  function decide(answer: CrewAnswer | null) {
+  function decide(next: CrewAnswer | null) {
     pending.current = true;
-    props.onAnswer?.(answer);
+    onAnswer?.(next);
   }
 
-  const onKeyDown: KeyboardEventHandler<HTMLDivElement> = (e) => {
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     if (e.nativeEvent.isComposing || (e.key !== "Escape" && e.key !== "Enter")) return;
-    if (props.answer) {
+    if (answer) {
       // Holding Enter after approval must not activate the newly focused Undo.
       if (e.key === "Enter" && e.repeat) e.preventDefault();
       return;
@@ -69,80 +55,62 @@ export function CrewApproval(props: CrewApprovalProps) {
     e.preventDefault();
     e.stopPropagation();
     if (!e.repeat) decide(e.key === "Escape" ? "deny" : "once");
-  };
+  }
 
-  return <Body {...props} riskId={riskId} onAnswer={decide} onKeyDown={onKeyDown} undoRef={undoRef} allowRef={allowRef} />;
-}
-
-function PressBody({ request: { question = "Run this command?", command, where, risk }, agent, answer, onAnswer, className = "", riskId, onKeyDown, undoRef, allowRef }: CrewApprovalBodyProps) {
-  const { reduced } = useMotionDial();
-  const arrive = useTransition("expressive");
-  const rise = useTransition("responsive");
-  const out = answer ? OUTCOME[answer] : null;
+  const template = question
+    ? question.includes("{command}") ? question : question + " {command}"
+    : `Run {command}${where ? " in " + where : ""}?`;
+  const [before, after] = template.split("{command}");
+  const description = risk ? riskId : undefined;
+  const control = "min-w-0 max-w-full shrink! h-auto! min-h-control-sm whitespace-normal! py-1 @max-[20rem]:px-1! @max-[20rem]:gap-1!";
 
   return (
     <div
-      role="group"
-      aria-label={question}
-      data-part="paper" data-depth-part="crew-approval"
-      data-body="press"
+      data-body="flat" data-part="paper" data-depth-part="crew-approval"
+      role="group" aria-label={answer ? outcome[answer] : template.replace("{command}", () => command)}
       onKeyDown={onKeyDown}
-      data-lit={answer ? undefined : "ask"}
-      className={"matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}
+      className={"matter-paper @container grid w-full min-w-0 max-w-md rounded-panel bg-surface-1 p-4 text-fg wrap-anywhere forced-colors:border " + className}
     >
-      <div className="flex min-w-0 items-center justify-between gap-3">
-        <span className="flex min-w-0 items-center gap-2.5">
-          <CrewAvatar agent={agent} size={22} state={answer === "deny" ? "sorry" : answer ? "done" : "waiting"} />
-          <span className="min-w-0 truncate text-body font-label">{question}</span>
-        </span>
-        {out && (
-          <span className={"inline-flex items-center gap-1.5 overflow-hidden text-small font-label whitespace-nowrap " + (answer === "deny" ? "text-fg-muted" : "text-fg")}>
-            {answer !== "deny" && <CheckCircleIcon size={14} aria-hidden="true" className="shrink-0 text-success-mark" />}
-            <motion.span key={answer} initial={reduced ? false : { y: "0.5em", opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={arrive}>
-              {out.word}
-            </motion.span>
+      {/* Both layers size the same track. Visibility removes the inactive controls from tab order. */}
+      <div className={"col-start-1 row-start-1 min-w-0 " + (answer ? "invisible" : "")}>
+        <h3 className="m-0 text-h4">
+          {before}<code className="font-mono">{command}</code>{after}
+        </h3>
+        <p className="mt-1 text-small text-fg-muted">
+          {risk && (
+            <span id={riskId}>
+              <WarningIcon size={14} aria-hidden="true" className="mr-1 inline-block align-text-bottom text-warning-mark" />
+              {risk} ·{" "}
+            </span>
+          )}
+          asked by{" "}
+          <span className="inline-block max-w-full">
+            <CrewAvatar agent={agent} size={14} className="inline-block align-text-bottom" /> {crewLabel(agent)}
           </span>
-        )}
-      </div>
-
-      <div className="grid gap-0.5 rounded-well bg-block px-3 py-2.5">
-        <code className="truncate font-mono text-small text-fg">{command}</code>
-        <span className="text-small text-fg-muted">
-          {where && <>in {where}, </>}<span className="inline-block">asked by <span className="font-label text-fg">{crewLabel(agent)}</span></span>
-        </span>
-      </div>
-
-      {risk && (
-        <p id={riskId} className="m-0 flex items-center gap-1.5 text-small font-label text-fg">
-          <WarningIcon size={14} aria-hidden="true" className="shrink-0 text-warning-mark" />
-          {risk}
         </p>
-      )}
-
-      {answer ? (
-        <motion.div initial={reduced ? false : { y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={rise} className="flex min-h-9 items-center justify-between gap-3">
-          <span className="min-w-0 text-body text-fg-muted">{out!.next(crewLabel(agent))}</span>
-          <Button ref={undoRef} size="sm" variant="secondary" type="button" onClick={() => onAnswer?.(null)}>
-            Undo
-          </Button>
-        </motion.div>
-      ) : (
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button size="sm" variant="secondary" type="button" aria-describedby={risk ? riskId : undefined} aria-keyshortcuts="Escape" onClick={() => onAnswer?.("deny")}>
-            Deny
-          </Button>
-          <Button size="sm" variant="secondary" type="button" aria-describedby={risk ? riskId : undefined} onClick={() => onAnswer?.("always")}>
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-2 @max-[20rem]:gap-1">
+          <Button size="sm" type="button" className={"mr-auto " + control} variant="ghost" aria-describedby={description} onClick={() => decide("always")}>
             Always allow
           </Button>
-          <Button ref={allowRef} size="sm" variant="primary" type="button" aria-describedby={risk ? riskId : undefined} onClick={() => onAnswer?.("once")}>
-            Allow once
-          </Button>
+          <div className="flex min-w-0 flex-wrap justify-end gap-2">
+            <Button size="sm" type="button" className={control} variant="secondary" aria-describedby={description} aria-keyshortcuts="Escape" onClick={() => decide("deny")}>
+              Deny
+            </Button>
+            <Button ref={answer ? null : focusTarget} size="sm" type="button" className={control} variant="primary" aria-describedby={description} aria-keyshortcuts="Enter" onClick={() => decide("once")}>
+              Allow once <span aria-hidden="true">↵</span>
+            </Button>
+          </div>
         </div>
-      )}
-
-      <span role="status" className="sr-only">
-        {out ? `${out.word}. ${out.next(crewLabel(agent))}` : ""}
-      </span>
+      </div>
+      <div className={"col-start-1 row-start-1 flex min-w-0 flex-wrap self-end items-center justify-between gap-2 rounded-well " + (answer ? "" : "invisible")}>
+        <span className="min-w-0 text-body">
+          {outcome[answer ?? "always"]} <span className="text-fg-muted">· <code className="font-mono">{command}</code></span>
+        </span>
+        <Button ref={answer ? focusTarget : null} size="sm" type="button" className={control} variant="secondary" onClick={() => decide(null)}>
+          Undo
+        </Button>
+      </div>
+      <span role="status" className="sr-only">{answer ? `${outcome[answer]} · ${command}` : ""}</span>
     </div>
   );
 }
