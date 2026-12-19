@@ -86,6 +86,33 @@ Matte is the default. Flat is the world the gallery calls Depth (id `flat`). Eac
 - **R13 Mark the answer once:** At most one tinted row per part, the answer, marked `data-answer`, never behind an error. To group a result, one borderless well per part.
 - **R14 Calm at rest, alive in the hand:** Hand motion is springs, FLIP reorders (transform only), `0fr → 1fr` disclosure (never inside a dragged or held element), blur only on content swaps, cascades within 180ms total. Default is zero flourishes. Add one only when a state change has no other cue, and make it from the world's material. Plain and reduced motion snap to 0ms.
 
+## Rules from Nick's references
+
+1. **The object sits on the canvas.** One object, no stage behind it.
+2. **A frame must carry something.** An outer layer with no header, footer or action is deleted. A shell that stays has nested corners.
+3. **Corners nest.** Inner radius = outer radius less the gap between them. `rounded-control` is for controls only (buttons, inputs, tabs, kbd, menu rows, tooltips, chips). A well takes `rounded-well` (the panel less 8px, never under 2px), a panel `rounded-panel` (the world's surface). Plain and Heat are 0, Rack's well 2px.
+4. **Status is an icon.** A dot, check, triangle, ring or fill carries it, beside words.
+5. **Warnings are ink.** An amber mark (a filled triangle) next to words in `--fg`. No brown or amber text anywhere.
+6. **Hierarchy inside one line.** Lead-in in grey, value in ink.
+7. **One dark or primary action, keys shown.**
+8. **Labels, not boxes.** A section is a small grey label over rows, not a bordered card.
+
+## Status
+
+Colour goes in a mark; words stay ink or muted. The mark never carries meaning alone, the words do. Every world owns its own `--warning`, `--success`, `--danger`, `--info` text tokens, `--status-{warning,success,danger,info}-mark` (bright, for a dot, icon or triangle: `fill-warning-mark`, `bg-danger-mark`) and `-fill` (a pale tint in light, a deep tint in dark, for a pill or a lifted row: `bg-warning-fill`). `--warning` text is the world's ink. Exceptions, and only these: code diff counts (`+276 −23`) keep green and red, and an inline form-field validation error may keep danger text (4.5:1). No world borrows a status or data token from Press or another world unless this file says it is deliberately identical; `npm run test:tokens --prefix gallery` enforces it.
+
+## Rack yellow
+
+Yellow leads in Rack. `#ffc933` fills the one primary action on a screen. Never text, never a link.
+
+## Avatars (a rule now, built later)
+
+Shape follows the world's radius: round in Depth, Matte and Press; 6px in Device; 2px in Rack; 0 in Heat. Fill is the world's data tint picked by a hash of the name, with dark initials. A photo comes first. An agent keeps its glyph. A presence dot only when presence is real.
+
+## Crew family (a rule now, built later)
+
+Sort by urgency. The one that needs you is a lifted row (a soft fill, not a frame) with its question and actions inline. Others are quiet rows with an icon for status. Name in ink, role in grey.
+
 ## Matte and shadcn
 
 Ink primary, blue only for focus and links. In a shadcn project Matte reads `--background`, `--foreground`, `--card`, `--primary`, `--ring` and `--radius` first.
