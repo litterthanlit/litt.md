@@ -83,10 +83,10 @@
     td { color: var(--fg); }
     tr:not(:last-child) > *, thead th { border-bottom: 1px solid var(--flat-edge); }
     th span { max-width: 100%; }
-    th span.inline-flex { flex-wrap: wrap; row-gap: .25rem; }
+    th span:has(kbd) { flex-wrap: wrap; row-gap: .25rem; }
     @media (width < 30rem) {
       tr > :first-child { width: 46%; padding-inline: .75rem .5rem; }
-      th span.inline-flex { column-gap: .25rem; }
+      th span:has(kbd) { column-gap: .25rem; }
     }
     kbd {
       min-width: 1.625rem;

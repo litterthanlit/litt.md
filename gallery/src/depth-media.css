@@ -4,12 +4,11 @@
 [data-material="flat"] [data-depth-part="audio-player"] {
   .matter-paper { padding: 0 20px 0 12px; gap: 12px; }
   [id] { font-size: 1rem; letter-spacing: -.025em; }
-  .tabular-nums { font-size: .875rem; }
+  section > p:last-child { font-size: .875rem; }
   @media (forced-colors: none) {
     [data-fill] { background: color-mix(in oklab, var(--flat-study-progress) 6%, var(--flat-study-paper)); }
     [data-line] { background: var(--flat-study-progress); }
-    button[aria-pressed] { color: var(--flat-study-ink); background: none; box-shadow: none; }
-    .text-fg-muted { color: var(--flat-study-muted); }
+    p:not([id]) { color: var(--flat-study-muted); }
   }
   @media (forced-colors: active) {
     [data-line] { background: Highlight; }
@@ -26,7 +25,7 @@
   }
   .matter-paper > div:has([role="radiogroup"]) {
     padding: 2px 8px 8px;
-    .truncate { font-size: clamp(1.25rem, 6cqi, 1.625rem); white-space: normal; overflow-wrap: anywhere; }
+    p:first-child { font-size: clamp(1.25rem, 6cqi, 1.625rem); white-space: normal; overflow-wrap: anywhere; }
     @container (width < 355px) { flex-direction: column; text-align: center; }
   }
   [role="radiogroup"] { flex-wrap: wrap; justify-content: center; flex-shrink: 0; max-width: 100%; }
@@ -57,7 +56,7 @@
       background: color-mix(in oklab, var(--project-color) 14%, var(--flat-study-paper));
       color: color-mix(in oklab, var(--project-color) 65%, var(--flat-study-ink));
     }
-    .truncate {
+    span:has(> canvas) + span {
       padding-inline: 0;
       font-size: clamp(.75rem, 4cqi, .875rem);
       text-align: center;
@@ -168,7 +167,8 @@
       }
     }
     .matter-paper > div:not([role]):last-of-type button[aria-pressed=true] {
-      background: var(--flat-study-well);
+      background-color: var(--flat-study-well);
+      box-shadow: var(--flat-glass-press);
     }
   }
   [role="gridcell"] [data-current-step] i { outline: 2px solid var(--fg); outline-offset: -2px; }

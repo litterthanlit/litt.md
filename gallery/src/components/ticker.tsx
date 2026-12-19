@@ -247,18 +247,18 @@ function TickerFlatBody({ messages, label = "Notifications", emptyLabel = "You'r
         className="flex h-13 w-full min-w-0 items-center gap-2.5 rounded-pill bg-surface-1 ps-5 pe-1.5 sm:pe-2.5 text-fg select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border sm:h-15 sm:ps-6"
       >
         {word && (
-          <span aria-hidden="true" className="shrink-0 text-body font-title">
+          <span data-ticker-tone="" aria-hidden="true" className="shrink-0 text-body font-title">
             {word}
           </span>
         )}
-        <span ref={view} aria-hidden="true" className={"relative h-full min-w-0 flex-1 overflow-hidden " + mask}>
+        <span data-ticker-view="" ref={view} aria-hidden="true" className={"relative h-full min-w-0 flex-1 overflow-hidden " + mask}>
           {current ? (
             <>
               <span
                 ref={text}
                 className={"absolute top-1/2 left-0 -translate-y-1/2 text-body font-label " + (reduced && long ? "max-w-full truncate" : "whitespace-pre")}
               />
-              {phase === "typing" && <span ref={caret} className="absolute top-1/2 left-0 -mt-2.5 h-5 w-0.5 rounded-pill bg-fg" />}
+              {phase === "typing" && <span data-ticker-caret="" ref={caret} className="absolute top-1/2 left-0 -mt-2.5 h-5 w-0.5 rounded-pill bg-fg" />}
             </>
           ) : (
             <span className="absolute inset-0 flex items-center text-body text-fg-muted">{emptyLabel}</span>

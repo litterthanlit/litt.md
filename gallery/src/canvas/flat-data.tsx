@@ -8,7 +8,7 @@
  * - `FlatDataPalette`: the same live parts under one candidate palette (flat-data-palettes.ts). The frame sets the
  *   palette's first five hues as Flat's own --flat-data-* properties, so every part reads them through its public
  *   `hue` prop, unchanged. What no prop can reach is drawn here from tokens and marked "drawn": the sequential ramp
- *   on the Heatmap's and the Cohort grid's dots (flat-data.css swaps their four mixes for the ramp's four steps), a
+ *   on the Heatmap's and the Cohort grid's dots (flat-data.css supplies the four ramp tokens), a
  *   gauge whose ticks walk the ramp, a diverging bar, and slots six to eight.
  * - `FlatDataScreen`: one airy screen, a person's own site and letter (no site name), in the palette recommended.
  *
@@ -324,7 +324,7 @@ function DataParts({ palette }: { palette?: DataPaletteId }) {
       </Paper>
       <Paper title="Heatmap" note={palette ? "The ramp's four steps on the dots, drawn over the part's four mixes." : "One hue's four mixes over the paper."} className="col-span-2">
         <div {...ramp}>
-          <Heatmap label="Reads by hour, this week" rows={HEAT} columns={HOURS} columnTicks={[0, 6, 12, 18].map((i) => ({ index: i, label: HOURS[i] }))} hue="blue" unit={["read", "reads"]} cell={14} />
+          <Heatmap label="Reads by hour, this week" rows={HEAT} columns={HOURS} columnTicks={[0, 6, 12, 18].map((i) => ({ index: i, label: HOURS[i] }))} hue={palette ? undefined : "blue"} unit={["read", "reads"]} cell={14} />
         </div>
       </Paper>
       <Paper title="Bar chart">
@@ -413,7 +413,7 @@ function DataParts({ palette }: { palette?: DataPaletteId }) {
       </Paper>
       <Paper title="Cohort grid" note={palette ? "The ramp's steps on the dots, as the Heatmap." : undefined}>
         <div {...ramp}>
-          <CohortGrid label="Readers still opening, by signup week" hue="blue" cohorts={COHORTS} />
+          <CohortGrid label="Readers still opening, by signup week" hue={palette ? undefined : "blue"} cohorts={COHORTS} />
         </div>
       </Paper>
       <Paper title="Spread">
@@ -524,7 +524,7 @@ function Screen({ palette, dark }: { palette: DataPaletteId; dark: boolean }) {
           <p className="text-caption text-fg-subtle">Friday mornings, when the letter lands</p>
         </div>
         <div data-fd-ramp="">
-          <Heatmap label="Reads by hour, this week" rows={HEAT} columns={HOURS} columnTicks={[0, 6, 12, 18].map((i) => ({ index: i, label: HOURS[i] }))} hue="blue" unit={["read", "reads"]} cell={24} />
+          <Heatmap label="Reads by hour, this week" rows={HEAT} columns={HOURS} columnTicks={[0, 6, 12, 18].map((i) => ({ index: i, label: HOURS[i] }))} unit={["read", "reads"]} cell={24} />
         </div>
       </section>
 

@@ -291,6 +291,7 @@ export function MenuItem({ icon, shortcut, destructive, disabled, onSelect, href
       disabled={disabled || off}
       onSelect={onSelect}
       onFocus={(e) => glide.focusRow(e.currentTarget)}
+      data-destructive={destructive || undefined}
       className={rowOf(look, dense, destructive ? look.toneDanger : look.tone)}
     >
       {href !== undefined ? <a href={href}>{content}</a> : content}

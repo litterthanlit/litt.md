@@ -23,8 +23,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { openVariants, routes } from "./routes.mjs";
+import { openVariants, routes, pageMetas } from "./routes.mjs";
 import { costsOf, parseShard, recordCosts, reportShard, shardOf } from "./shard.mjs";
+
+const depthPages = new Set(pageMetas().filter(p => p.group && !["Worlds", "Blocks"].includes(p.group) &&
+  !p.world && (!p.worlds || p.worlds.includes("flat"))).map(p => "flat/" + p.id));
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -118,6 +121,25 @@ async function check(ctx, id, theme, label) {
     /* A page that never goes quiet (Flat's wall, whose tiles run themselves) can be caught mid-fade: finish what is in
        flight, so axe reads every animated element at its resting colours. */
     await pg.evaluate(() => document.getAnimations().forEach((a) => { try { a.finish(); } catch { /* an endless one */ } }));
+    if (depthPages.has(id)) {
+      const { inspectDepthControls, flatControls } = await import("./test-depth.mjs");
+      if (id === "flat/input") {
+        await pg.evaluate(() => {
+          const field = document.createElement("input");
+          field.id = "depth-flat-probe";
+          field.setAttribute("aria-label", "Deliberately flat field");
+          field.style.background = "white";
+          document.body.append(field);
+        });
+        const probe = flatControls(await pg.evaluate(inspectDepthControls, "input"));
+        await pg.evaluate(() => document.getElementById("depth-flat-probe").remove());
+        if (!probe.some(row => row.name === "Deliberately flat field")) throw new Error("Depth missed the flat field probe");
+      }
+      const rows = await pg.evaluate(inspectDepthControls, id.slice(5));
+      const misses = flatControls(rows);
+      if (misses.length) found.push({ page: id, theme, viewport: label, id: "depth-surface", impact: "serious",
+        help: "Depth controls need glass or frost", nodes: misses.map(r => r.name) });
+    }
     await pg.addScriptTag({ content: axeSource });
     const violations = await pg.evaluate(async (tags) => {
       const r = await window.axe.run(document, { runOnly: { type: "tag", values: tags }, resultTypes: ["violations"] });

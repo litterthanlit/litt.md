@@ -590,7 +590,7 @@ function SwapMark({ state, reduced }: { state: Mark; reduced: boolean }) {
         className="grid place-items-center"
       >
         {state === "running" ? (
-          <svg width={12} height={12} viewBox="0 0 12 12" fill="none" className="animate-spin text-fg-muted motion-reduce:animate-none" /* matter-allow: the loading spinner */>
+          <svg data-step-spinner="" width={12} height={12} viewBox="0 0 12 12" fill="none" className="animate-spin text-fg-muted motion-reduce:animate-none" /* matter-allow: the loading spinner */>
             <circle cx="6" cy="6" r="4.75" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1.5" />
             <path d="M6 1.25a4.75 4.75 0 0 1 4.75 4.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>

@@ -14,10 +14,11 @@
  * - Semantics: a group named by the question; the command is code; the risk is part of each answer's description, so a
  *   screen reader hears it with the choice. The outcome is said in a polite status.
  */
+import { Button } from "@/components/button";
 import { useId } from "react";
 import { motion } from "motion/react";
 import { useMotionDial, useTransition } from "@/motion";
-import { CrewAvatar, CREW_PRIMARY, CREW_QUIET, crewLabel, type CrewAgent } from "@/components/crew-status";
+import { CrewAvatar, crewLabel, type CrewAgent } from "@/components/crew-status";
 
 export type CrewAnswer = "deny" | "always" | "once";
 
@@ -95,21 +96,21 @@ export function CrewApproval({ question = "Run this command?", command, where, a
       {answer ? (
         <motion.div initial={reduced ? false : { y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={rise} className="flex min-h-9 items-center justify-between gap-3">
           <span className="min-w-0 text-body text-fg-muted">{out!.next(crewLabel(agent))}</span>
-          <button type="button" onClick={() => onAnswer?.(null)} className={CREW_QUIET}>
+          <Button size="sm" variant="secondary" type="button" onClick={() => onAnswer?.(null)}>
             Undo
-          </button>
+          </Button>
         </motion.div>
       ) : (
         <div className="flex flex-wrap justify-end gap-2">
-          <button type="button" aria-describedby={risk ? riskId : undefined} aria-keyshortcuts="Escape" onClick={() => onAnswer?.("deny")} className={CREW_QUIET}>
+          <Button size="sm" variant="secondary" type="button" aria-describedby={risk ? riskId : undefined} aria-keyshortcuts="Escape" onClick={() => onAnswer?.("deny")}>
             Deny
-          </button>
-          <button type="button" aria-describedby={risk ? riskId : undefined} onClick={() => onAnswer?.("always")} className={CREW_QUIET}>
+          </Button>
+          <Button size="sm" variant="secondary" type="button" aria-describedby={risk ? riskId : undefined} onClick={() => onAnswer?.("always")}>
             Always allow
-          </button>
-          <button type="button" aria-describedby={risk ? riskId : undefined} onClick={() => onAnswer?.("once")} className={CREW_PRIMARY}>
+          </Button>
+          <Button size="sm" variant="primary" type="button" aria-describedby={risk ? riskId : undefined} onClick={() => onAnswer?.("once")}>
             Allow once
-          </button>
+          </Button>
         </div>
       )}
 

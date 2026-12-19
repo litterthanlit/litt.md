@@ -32,29 +32,7 @@
   box-shadow: none;
 }
 
-/* Call 6's proposal, a status is its word in the ink after a small circle in the status's colour. The pill stays the
-   grey one inside paper; colour sits only on the circle, where it says something. */
-[data-flat-call~="status-dot"] span[data-body="flat"]:is(.text-success, .text-warning, .text-danger, .text-fg-subtle) {
-  gap: var(--space-2);
-  color: var(--fg);
-}
-[data-flat-call~="status-dot"] span[data-body="flat"]:is(.text-success, .text-warning, .text-danger, .text-fg-subtle)::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background: var(--fg-subtle);
-}
-[data-flat-call~="status-dot"] span[data-body="flat"].text-success::before {
-  background: var(--success);
-}
-[data-flat-call~="status-dot"] span[data-body="flat"].text-warning::before {
-  background: var(--warning);
-}
-[data-flat-call~="status-dot"] span[data-body="flat"].text-danger::before {
-  background: var(--danger);
-}
+/* Call 6 is now the standard status tag. Its body supplies the coloured mark. */
 
 /* Call 7's alternative, the reference's filled half: a switch that is off is a fill on the ground (white in light,
    black in dark) with no outline, its knob the grey it has today. */

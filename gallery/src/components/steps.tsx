@@ -72,7 +72,7 @@ function Label({ step, state, onSelect }: { step: Step; state: State; onSelect?:
         status={MARK[state]}
         className={"shrink-0 in-[[data-material=flat],[data-material=matte]]:hidden " + (state === "current" ? "text-fg" : state === "done" ? "text-fg-muted" : "text-fg-subtle")}
       />
-      <span aria-hidden="true" className={"hidden size-4 shrink-0 place-items-center rounded-pill in-[[data-material=flat],[data-material=matte]]:grid " + FLAT_MARK[state]}>
+      <span aria-hidden="true" data-depth-bead={state === "done" ? "" : undefined} className={"hidden size-4 shrink-0 place-items-center rounded-pill in-[[data-material=flat],[data-material=matte]]:grid " + FLAT_MARK[state]}>
         {state === "done" && <CheckIcon className="size-3" />}
       </span>
     </>

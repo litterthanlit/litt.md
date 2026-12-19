@@ -4,6 +4,26 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-19 · Shared crew controls
+
+- **changed** `crew-approval`, `crew-run`, `crew-changes`, `crew-composer`, `crew-status`, `flat-crew-approval`, `flat-crew-run`, `flat-crew-changes`, `flat-crew-composer`, `flat-crew-status`, `button`, `flat-button`: Crew actions use Button. Quiet buttons light on hover and keyboard focus. Disabled buttons keep the frost tint without blur.
+- **changed** `matter`, `flat-matter`: Depth uses semantic hooks for control surfaces and icon beads.
+- **changed** `list`, `flat-list`, `checkpoint-rewind`, `flat-checkpoint-rewind`, `press-list`, `device-list`, `plain-list`, `rack-list`, `heat-list`, `matte-list`, `activity-timeline`, `agent-run`, `agent-swarm`, `agent-timeline`, `combobox`, `legend`, `menu`, `pagination`, `plan`, `plan-card`, `slide-confirm`, `steps`, `table-filter`, `ticker`, `toast-stack`, `tool-connectors`, `tool-use`, `worktree-merge`: Depth uses explicit control and bead hooks.
+- **changed** `flat-activity-timeline`, `flat-agent-run`, `flat-agent-swarm`, `flat-agent-timeline`, `flat-combobox`, `flat-legend`, `flat-menu`, `flat-pagination`, `flat-plan`, `flat-plan-card`, `flat-slide-confirm`, `flat-steps`, `flat-table-filter`, `flat-ticker`, `flat-toast-stack`, `flat-tool-connectors`, `flat-tool-use`, `flat-worktree-merge`: Depth uses explicit control and bead hooks.
+- **changed** `press-combobox`, `press-menu`, `press-plan`, `press-steps`, `press-table-filter`: Shared markup includes Depth hooks. The Press finish is unchanged.
+- **changed** `device-combobox`, `device-menu`, `device-plan`, `device-steps`, `device-table-filter`: Shared markup includes Depth hooks. The Device finish is unchanged.
+- **changed** `plain-combobox`, `plain-menu`, `plain-plan`, `plain-steps`, `plain-table-filter`: Shared markup includes Depth hooks. The Plain finish is unchanged.
+- **changed** `rack-combobox`, `rack-menu`, `rack-plan`, `rack-steps`, `rack-table-filter`: Shared markup includes Depth hooks. The Rack finish is unchanged.
+- **changed** `heat-combobox`, `heat-menu`, `heat-plan`, `heat-steps`, `heat-table-filter`: Shared markup includes Depth hooks. The Heat finish is unchanged.
+- **changed** `matte-activity-timeline`, `matte-combobox`, `matte-legend`, `matte-menu`, `matte-pagination`, `matte-plan`, `matte-slide-confirm`, `matte-steps`, `matte-table-filter`, `matte-tool-use`: Shared markup includes Depth hooks. The Matte finish is unchanged.
+
+## 2027-01-18 · Glass for touch
+
+- **changed** `matter`, `flat-matter`, `input`, `flat-input`, `select`, `flat-select`, `combobox`, `flat-combobox`, `number-field`, `flat-number-field`, `token-input`, `flat-token-input`, `code-input`, `flat-code-input`, `command-menu`, `flat-command-menu`: Depth fields and search use recessed glass, a blue focus rim and frost when disabled.
+- **changed** `button`, `flat-button`, `checkbox`, `flat-checkbox`, `file-drop`, `flat-file-drop`: Quiet buttons light up on hover and focus. Disabled controls frost over. Upload icons sit on a clear bead.
+- **changed** `audio-player`, `streak`, `step-sequencer`, `ticker`, `reaction-bar`, `steps`, `agent-run`, `agent-timeline`, `agent-diff`, `poll`, `tool-use`, `tool-connectors`, `plan`, `run-card`, `composer`, `date-picker`, `color-picker`, `subscribe-pill`: Depth uses glass on small actions, check marks and editing surfaces.
+- **changed** `matte-code-input`, `matte-file-drop`, `matte-number-field`, `matte-token-input`: Shared source carries Depth hooks. Matte keeps its existing finishes.
+
 ## 2027-01-17 · World controls
 
 - **changed** `button`, `press-button`, `flat-button`, `device-button`, `plain-button`, `rack-button`, `heat-button`, `matte-button`: Icon buttons follow each world’s text button corners. Rack shows its outlined key on hover. The world menu aligns its rows and fits each highlight to the panel corners.

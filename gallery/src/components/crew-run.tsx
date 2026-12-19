@@ -17,10 +17,11 @@
  * - Semantics: a group named by the task. The steps are a list; the state is said in a polite status when it changes.
  *   The ticking figure is aria-hidden.
  */
+import { Button } from "@/components/button";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMotionDial, useTransition } from "@/motion";
-import { CrewAvatar, CrewFigure, CrewStatus, crewLabel, crewToMarkState, CREW_QUIET, HUE_TINT, type CrewAgent, type CrewState } from "@/components/crew-status";
+import { CrewAvatar, CrewFigure, CrewStatus, crewLabel, crewToMarkState, HUE_TINT, type CrewAgent, type CrewState } from "@/components/crew-status";
 
 export type CrewStep = {
   /** A stable key for the step. */
@@ -146,9 +147,9 @@ export function CrewRun({ task, agent, state, elapsed, phases, phase, steps, onS
       </ul>
 
       <div className="flex justify-end">
-        <button type="button" aria-keyshortcuts={working ? "Escape" : undefined} onClick={() => (working ? onStop?.() : onRun?.())} className={CREW_QUIET}>
+        <Button size="sm" variant="secondary" type="button" aria-keyshortcuts={working ? "Escape" : undefined} onClick={() => (working ? onStop?.() : onRun?.())}>
           {working ? "Stop" : state === "queued" ? "Run" : "Run again"}
-        </button>
+        </Button>
       </div>
 
       <span role="status" className="sr-only">

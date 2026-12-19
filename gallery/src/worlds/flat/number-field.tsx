@@ -32,6 +32,7 @@ export function NumberFieldFlatBody({ sz, invalid, disabled, unit, input, inputR
   return (
     <div
       data-body="flat"
+      data-depth-part="number-field"
       data-invalid={invalid ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       className={pill + (invalid && !disabled ? pillInvalid : pillRest) + " " + sz.field}

@@ -126,7 +126,7 @@ export function PlanCard({
 
         <div className="grid gap-1">
           <p className="flex items-baseline gap-1.5 text-fg">
-            <span className="inline-flex items-center text-figure-lg leading-none tabular-nums">
+            <span data-plan-price="" className="inline-flex items-center text-figure-lg leading-none tabular-nums">
               <span>{currency}</span>
               <RollingNumber value={price} />
             </span>

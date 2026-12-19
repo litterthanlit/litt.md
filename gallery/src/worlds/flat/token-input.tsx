@@ -93,6 +93,7 @@ export function TokenInputFlatBody({ size, invalid, disabled, className, label, 
 
       <div
         ref={field.ref}
+        data-depth-part="token-input"
         data-invalid={invalid ? "" : undefined}
         data-disabled={disabled ? "" : undefined}
         className={[FIELD, RADIUS[size], FIELD_SIZE[size], TEXT_SIZE[size], "pointer-coarse:text-(length:--control-text-lg)"].join(" ")}

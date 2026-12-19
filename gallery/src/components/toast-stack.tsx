@@ -187,7 +187,7 @@ export function ToastStack({ defaultNotices = DEFAULT_NOTICES, visible = 3, arri
                     pointerEvents: hidden ? "none" : undefined,
                   }}
                 >
-                  <div data-notice={item.id} className="flex items-start gap-2.5 py-3 pr-2.5 pl-4">
+                  <div data-notice={item.id} data-clipped={clipped || undefined} className="flex items-start gap-2.5 py-3 pr-2.5 pl-4">
                     <div className="grid min-w-0 flex-1 gap-0.5">
                       <p className="m-0 flex min-w-0 items-baseline gap-2 text-body font-title text-fg">
                         <span className="truncate">{item.title}</span>
