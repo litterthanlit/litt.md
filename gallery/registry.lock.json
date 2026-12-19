@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.01.19",
+  "latest": "2027.01.20",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -555,8 +555,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "device-matter": {
-      "version": "2027.01.15",
-      "hash": "ce6b87daa3b2748b"
+      "version": "2027.01.20",
+      "hash": "da48c7e20127fc09"
     },
     "device-media": {
       "version": "2026.12.29",
@@ -1143,8 +1143,8 @@
       "hash": "04ec08bc78731f3b"
     },
     "flat-matter": {
-      "version": "2027.01.19",
-      "hash": "08ae2296e5a6a78b"
+      "version": "2027.01.20",
+      "hash": "6b0b706f28b1b1e8"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1647,8 +1647,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "heat-matter": {
-      "version": "2027.01.15",
-      "hash": "f6a519834e86ae1d"
+      "version": "2027.01.20",
+      "hash": "4fdcb161650bc4c7"
     },
     "heat-media": {
       "version": "2026.12.29",
@@ -2107,8 +2107,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "matte-matter": {
-      "version": "2027.01.15",
-      "hash": "8907e31fa5e1d50d"
+      "version": "2027.01.20",
+      "hash": "9aacbd327fd4d3bd"
     },
     "matte-media": {
       "version": "2026.12.28",
@@ -2303,8 +2303,8 @@
       "hash": "dd463d557a42e166"
     },
     "matter": {
-      "version": "2027.01.19",
-      "hash": "d0d27fbc557346d7"
+      "version": "2027.01.20",
+      "hash": "74c6cb64441cbb53"
     },
     "media": {
       "version": "2026.12.29",
@@ -2539,8 +2539,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "plain-matter": {
-      "version": "2027.01.15",
-      "hash": "3547d327fa94d9c9"
+      "version": "2027.01.20",
+      "hash": "1e3f869bffffb184"
     },
     "plain-media": {
       "version": "2026.12.29",
@@ -2955,8 +2955,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "press-matter": {
-      "version": "2027.01.15",
-      "hash": "9aba4beacc4bd582"
+      "version": "2027.01.20",
+      "hash": "ba539e6d4bf3fc29"
     },
     "press-media": {
       "version": "2026.12.29",
@@ -3387,8 +3387,8 @@
       "hash": "d4b76e9e85674f5a"
     },
     "rack-matter": {
-      "version": "2027.01.15",
-      "hash": "13e7bdd1ca6ffa5b"
+      "version": "2027.01.20",
+      "hash": "c5dd075e0740d184"
     },
     "rack-media": {
       "version": "2026.12.29",

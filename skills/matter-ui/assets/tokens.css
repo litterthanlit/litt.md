@@ -221,7 +221,11 @@
   --select-ink: var(--accent-fg);
   --glass-sheen: none;
   --radius-plate: var(--radius-surface);
-  --radius-well: var(--radius-control);
+  /* Radius roles. A control (button, input, tab, kbd, menu row, tooltip, chip) takes --radius-control. A panel is the
+     world's surface. A well sits inside a panel and is the panel less 8px (never under 2px), so its corner shares the
+     panel's centre: inner = outer less the gap between them. Square worlds keep 0, Rack its 2px. */
+  --radius-panel: var(--radius-surface);
+  --radius-well: max(calc(var(--radius-surface) - 8px), 2px);
   --radius-key: var(--radius-control);
   --radius-chip: var(--radius-control);
 }
@@ -2449,6 +2453,8 @@
   /* Flat opens at the Pill shape (proposals/flat-pill.md, rule 1); the Customize shapes still override it. */
   --radius-control: 28px;
   --radius-surface: 16px;
+  --radius-panel: var(--radius-surface);
+  --radius-well: calc(var(--radius-surface) - 8px);
 
   --highlight: inset 0 0 0 0 transparent;
   --tray: transparent;
@@ -2656,6 +2662,8 @@
   /* Flat opens at the Pill shape (proposals/flat-pill.md, rule 1); the Customize shapes still override it. */
   --radius-control: 28px;
   --radius-surface: 16px;
+  --radius-panel: var(--radius-surface);
+  --radius-well: calc(var(--radius-surface) - 8px);
 
   --highlight: inset 0 0 0 0 transparent;
   --tray: transparent;
@@ -2847,11 +2855,13 @@
   --glass-blur: 0px;
   --glass-saturate: 100%;
   --raised-line: transparent;
-  /* Concentric corners, and the shadcn radius when the host has one: 22 card, 18 popover, 14 control, 10 chip, 7 check. */
-  --radius-control: var(--radius, 14px);
+  /* Concentric corners, and the shadcn radius when the host has one: 22 paper, 18 popover, 10 control, 6 chip, 7 check. Inner = outer less the gap. A control sits 12px in from the 22px paper, a chip 16px, a well 8px. */
+  --radius-control: calc(var(--radius, 14px) - 4px);
   --radius-surface: calc(var(--radius, 14px) + 8px);
+  --radius-panel: var(--radius-surface);
+  --radius-well: calc(var(--radius-surface) - 8px);
   --matte-r-popover: 18px;
-  --matte-r-chip: 10px;
+  --matte-r-chip: 6px;
   --matte-r-check: 7px;
   /* Heights: row 42, control 40, small 32, large 48. */
   --control-sm: 32px;
@@ -3076,6 +3086,7 @@
      size, so a part scales as one piece. Plate 1.25, well 1.05, key or LCD 0.7, chip 0.4. */
   --radius-plate: 1.25em;
   --radius-well: 1.05em;
+  --radius-panel: var(--radius-plate);
   --radius-key: 0.7em;
   --radius-chip: 0.4em;
   /* No light falls in the orange (plans/024): orange is a hand on it, never a wash on a card or a hero. */
@@ -3372,6 +3383,8 @@
   /* Square, as a page is: the Customize shapes still override it. */
   --radius-control: 0px;
   --radius-surface: 0px;
+  --radius-panel: 0px;
+  --radius-well: 0px;
 
   /* Nothing floats: an overlay is the page again, inside one line. */
   --glass-bg: var(--canvas);
@@ -3577,6 +3590,8 @@
   /* Rack opens square: 2px controls in 6px panels (a Customize shape still overrides it). */
   --radius-control: 2px;
   --radius-surface: 6px;
+  --radius-panel: var(--radius-surface);
+  --radius-well: 2px;
 
   --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus);
   /* A clip is a fill you see: each tint is the rack's own value, a pastel in light and a deep colour in dark. */
@@ -3746,6 +3761,8 @@
   /* Heat is square: every corner 0, as a cut sheet of metal (a Customize shape still overrides it). */
   --radius-control: 0px;
   --radius-surface: 0px;
+  --radius-panel: 0px;
+  --radius-well: 0px;
 
   --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus);
   --data-blue-tint: color-mix(in oklab, var(--data-blue) var(--tint-strength), var(--surface-1));

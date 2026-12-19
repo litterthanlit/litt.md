@@ -540,6 +540,9 @@ const radiusFails = [];
 const allowedRadius = new Set(["0", "0px", "inherit", "999px", "50%",
   "var(--radius-control)", "var(--radius-surface)", "var(--radius-pill)"]);
 const radiusTokens = new Set(["--radius-control", "--radius-surface", "--radius-pill"]);
+/* Radius roles: a panel is the world's surface, a well is the panel less 8px (2px at least), 0 in a square world, 2px in Rack.
+   Device keeps its own em well in its block. */
+const ROLE_RADII = { "--radius-panel": ["var(--radius-surface)", "var(--radius-plate)", "0px"], "--radius-well": ["calc(var(--radius-surface) - 8px)", "max(calc(var(--radius-surface) - 8px), 2px)", "0px", "2px"] };
 /* R9's exception (Nick, 2026-11-17: "all yes"): Device nests the components repo's em radii, in its own block only. */
 const DEVICE_RADII_EM = { "--radius-plate": 1.25, "--radius-well": 1.05, "--radius-key": 0.7, "--radius-chip": 0.4 };
 const deviceBlockRe = /:root\[data-material="device"\],\s*\[data-material="device"\]\s*\{(?=\s*--canvas)/;
@@ -550,7 +553,7 @@ if (rc !== 4) radiusFails.push(`tokens.css: --radius-control is ${rc || "missing
 if (rs !== rc + 4) radiusFails.push(`tokens.css: --radius-surface is ${rs || "missing"}, must be control + the 4px inset (8px)`);
 if (rp !== 999) radiusFails.push(`tokens.css: --radius-pill is ${rp || "missing"}, must be 999px`);
 // rounded-*, with an optional side (rounded-t-surface) and any variant prefix (md:, hover:).
-const okRounded = /^!?rounded(?:-(?:t|r|b|l|s|e|tl|tr|bl|br|ss|se|es|ee))?-(?:control|surface|pill|none)$/;
+const okRounded = /^!?rounded(?:-(?:t|r|b|l|s|e|tl|tr|bl|br|ss|se|es|ee))?-(?:control|surface|panel|well|pill|none)$/;
 for (const f of assetFiles) {
   const text = strip(read(f));
   for (const m of text.matchAll(/border(?:-[a-z]+)*-radius\s*:\s*([^;}"]+)/g)) {
@@ -564,6 +567,12 @@ for (const f of assetFiles) {
   }
   for (const m of text.matchAll(/(--radius-[\w-]+)\s*:\s*([^;]*);/g)) {
     if (radiusTokens.has(m[1])) continue;
+    if (m[1] in ROLE_RADII) {
+      if (f.endsWith("tailwind.css") && m[2].trim() === `var(${m[1]})`) continue;
+      if (f.endsWith("tokens.css") && ROLE_RADII[m[1]].includes(m[2].trim())) continue;
+      if (f.endsWith("tokens.css") && m[1] === "--radius-well" && m[2].trim().endsWith("em")) { /* Device's block, checked below */ }
+      else { radiusFails.push(`${f}: ${m[1]} is ${m[2].trim()}, must be one of ${ROLE_RADII[m[1]].join(" | ")}`); continue; }
+    }
     if (m[1] in DEVICE_RADII_EM) {
       if (f.endsWith("tailwind.css") && m[2].trim() === `var(${m[1]})`) continue;
       if (f.endsWith("tokens.css")) {
@@ -1273,7 +1282,7 @@ console.log('Matte (data-material="matte")');
     const BRIDGE = { "--canvas": ["background", "ground"], "--well": ["background", "ground"], "--surface-1": ["card", "paper"], "--line": ["border", "hairline"], "--fg": ["foreground", "ink"],
       "--fg-muted": ["muted-foreground", "muted"], "--fg-subtle": ["muted-foreground", "muted"], "--focus": ["ring", "focus"], "--matte-accent": ["primary", "ink"], "--matte-on-accent": ["primary-foreground", "on-ink"] };
     for (const [k, [shad, own]] of Object.entries(BRIDGE)) if (q.get(k) !== `var(--${shad}, var(--matte-${own}))`) matteFails.push(`the calm block maps ${k} to ${q.get(k) ?? "nothing"}, not var(--${shad}, var(--matte-${own}))`);
-    if (q.get("--radius-control") !== "var(--radius, 14px)" || q.get("--radius-surface") !== "calc(var(--radius, 14px) + 8px)") matteFails.push("matte: --radius-control must be var(--radius, 14px) and --radius-surface calc(var(--radius, 14px) + 8px) (14px and 22px)");
+    if (q.get("--radius-control") !== "calc(var(--radius, 14px) - 4px)" || q.get("--radius-surface") !== "calc(var(--radius, 14px) + 8px)") matteFails.push("matte: --radius-control must be calc(var(--radius, 14px) - 4px) and --radius-surface calc(var(--radius, 14px) + 8px) (10px and 22px, a 12px gap)");
     for (const n of ["surface-2", "surface-3", "line-strong", "line-control", "fg-disabled", "success", "warning", "danger"]) {
       const want = { "surface-2": "well", "surface-3": "well", "line-strong": "line-strong", "line-control": "line-control", "fg-disabled": "disabled", success: "ok", warning: "warn", danger: "bad" }[n];
       if (q.get(`--${n}`) !== `var(--matte-${want})`) matteFails.push(`the calm block maps --${n} to ${q.get(`--${n}`) ?? "nothing"}, not var(--matte-${want})`);
@@ -1361,7 +1370,7 @@ console.log('Matte (data-material="matte")');
     }
   }
   if (process.argv.includes("--table") || matteFails.length) for (const l of table) console.log(`    ${l}`);
-  matteFails.length ? matteFails.forEach(fail) : ok(`matte: ${NAMES.length} tokens in both themes, after the base it shares, 14px controls in 22px paper, ink as the primary with --matte-accent the one swap, shadcn fallbacks in the calm block alone, a 1px ring on a low-resolution screen; ${count} WCAG pairs pass (text, muted, ink, the keys' words and the agent hues at 4.5:1, worst ${worst.toFixed(2)}:1; icon, focus and an off control's edge at 3:1)`);
+  matteFails.length ? matteFails.forEach(fail) : ok(`matte: ${NAMES.length} tokens in both themes, after the base it shares, 10px controls in 22px paper, ink as the primary with --matte-accent the one swap, shadcn fallbacks in the calm block alone, a 1px ring on a low-resolution screen; ${count} WCAG pairs pass (text, muted, ink, the keys' words and the agent hues at 4.5:1, worst ${worst.toFixed(2)}:1; icon, focus and an off control's edge at 3:1)`);
 }
 
 // 18. Retired P# rule IDs -------------------------------------------------

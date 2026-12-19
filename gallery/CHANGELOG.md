@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-20 · Foundations: status marks, radius roles
+
+- **changed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: Every world owns its status tokens: `--warning`, `--success`, `--danger`, `--info`, plus `--status-{warning,success,danger,info}-mark` and `-fill` (Tailwind `bg-warning-fill`, `text-warning-mark`, `fill-warning-mark`). A status is a mark beside words in ink; warning text is the world's ink, never brown. Plain declares its own statuses and data hues, and Heat dark has its own palette. Every world sets `--radius-panel` and `--radius-well` (`rounded-panel`, `rounded-well`), and Matte's controls and chips nest concentrically in its surfaces.
+
 ## 2027-01-19 · Shared crew controls
 
 - **changed** `crew-approval`, `crew-run`, `crew-changes`, `crew-composer`, `crew-status`, `flat-crew-approval`, `flat-crew-run`, `flat-crew-changes`, `flat-crew-composer`, `flat-crew-status`, `button`, `flat-button`: Crew actions use Button. Quiet buttons light on hover and keyboard focus. Disabled buttons keep the frost tint without blur.

@@ -213,6 +213,7 @@
   --radius-pill: var(--radius-pill);
   /* Device's em radii (R9's exception): rounded-plate, -well, -key and -chip, set under Device only. */
   --radius-plate: var(--radius-plate);
+  --radius-panel: var(--radius-panel);   /* a panel is the world's surface; rounded-well sits 8px inside it */
   --radius-well: var(--radius-well);
   --radius-key: var(--radius-key);
   --radius-chip: var(--radius-chip);
