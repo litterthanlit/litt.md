@@ -9,10 +9,10 @@ Approved by Nick. Each part names its one loud thing first, then what stays quie
 - Every other agent is a quiet row: status icon, name in ink, activity in grey, time in grey mono.
 
 ## Approval
-**Loud:** the question, as the title (17px, 600), with the command inline in mono.
+**Loud:** the question, as the title (`text-h4` at the label weight), with the command inline in mono.
 - One muted meta line; risk is an amber triangle in that line.
 - Actions: "Always allow" ghost on the left, then Deny, then "Allow once" as the primary with ↵.
-- Answering swaps state in the same grid cell, so nothing below moves. Undo takes focus. Esc denies.
+- Answering swaps only the action row for the outcome and Undo in the same grid cell; the question stays, muted, so the card still says what was decided and nothing below moves. Undo takes focus. Esc denies.
 - Press follows the world's press tokens, not a scale of its own.
 
 ## Run

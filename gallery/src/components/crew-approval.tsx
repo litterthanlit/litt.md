@@ -69,26 +69,26 @@ export function CrewApproval({
       data-body="flat" data-part="paper" data-depth-part="crew-approval"
       role="group" aria-label={answer ? outcome[answer] : template.replace("{command}", () => command)}
       onKeyDown={onKeyDown}
-      className={"matter-paper @container grid w-full min-w-0 max-w-md rounded-panel bg-surface-1 p-4 text-fg wrap-anywhere forced-colors:border " + className}
+      className={"matter-paper @container w-full min-w-0 max-w-md rounded-panel bg-surface-1 p-4 text-fg wrap-anywhere forced-colors:border " + className}
     >
-      {/* Both layers size the same track. Visibility removes the inactive controls from tab order. */}
-      <div className={"col-start-1 row-start-1 min-w-0 " + (answer ? "invisible" : "")}>
-        <h3 className="m-0 text-h4">
-          {before}<code className="font-mono">{command}</code>{after}
-        </h3>
-        <p className="mt-1 text-small text-fg-muted">
-          {risk && (
-            <span id={riskId}>
-              <WarningIcon size={14} aria-hidden="true" className="mr-1 inline-block align-text-bottom text-warning-mark" />
-              {risk} ·{" "}
-            </span>
-          )}
-          asked by{" "}
-          <span className="inline-block max-w-full">
-            <CrewAvatar agent={agent} size={14} className="inline-block align-text-bottom" /> {crewLabel(agent)}
+      <h3 className={"m-0 min-w-0 text-h4 font-label! transition-colors duration-(--dur-responsive) ease-responsive " + (answer ? "text-fg-muted" : "")}>
+        {before}<code className="font-mono">{command}</code>{after}
+      </h3>
+      <p className="mt-1 text-small text-fg-muted">
+        {risk && (
+          <span id={riskId}>
+            <WarningIcon size={14} aria-hidden="true" className="mr-1 inline-block align-text-bottom text-warning-mark" />
+            {risk} ·{" "}
           </span>
-        </p>
-        <div className="mt-4 flex flex-wrap items-center justify-end gap-2 @max-[20rem]:gap-1">
+        )}
+        asked by{" "}
+        <span className="inline-block max-w-full">
+          <CrewAvatar agent={agent} size={14} className="inline-block align-text-bottom" /> {crewLabel(agent)}
+        </span>
+      </p>
+      {/* Both rows share one cell, so answering swaps them and nothing below moves. Visibility keeps the hidden row out of the tab order. */}
+      <div className="mt-4 grid min-w-0">
+        <div className={"col-start-1 row-start-1 flex min-w-0 flex-wrap items-center justify-end gap-2 @max-[20rem]:gap-1 " + (answer ? "invisible" : "")}>
           <Button size="sm" type="button" className={"mr-auto " + control} variant="ghost" aria-describedby={description} onClick={() => decide("always")}>
             Always allow
           </Button>
@@ -101,14 +101,12 @@ export function CrewApproval({
             </Button>
           </div>
         </div>
-      </div>
-      <div className={"col-start-1 row-start-1 flex min-w-0 flex-wrap self-end items-center justify-between gap-2 rounded-well " + (answer ? "" : "invisible")}>
-        <span className="min-w-0 text-body">
-          {outcome[answer ?? "always"]} <span className="text-fg-muted">· <code className="font-mono">{command}</code></span>
-        </span>
-        <Button ref={answer ? focusTarget : null} size="sm" type="button" className={control} variant="secondary" onClick={() => decide(null)}>
-          Undo
-        </Button>
+        <div className={"col-start-1 row-start-1 flex min-w-0 flex-wrap items-center justify-between gap-2 " + (answer ? "" : "invisible")}>
+          <span className="min-w-0 text-body">{outcome[answer ?? "always"]}</span>
+          <Button ref={answer ? focusTarget : null} size="sm" type="button" className={control} variant="secondary" onClick={() => decide(null)}>
+            Undo
+          </Button>
+        </div>
       </div>
       <span role="status" className="sr-only">{answer ? `${outcome[answer]} · ${command}` : ""}</span>
     </div>
