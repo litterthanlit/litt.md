@@ -974,11 +974,6 @@ const COPY = {
     description: "A framed Flat paper card showing an editorial assistant turn from plain steps to streamed prose with a collapsible step toggle and one-tap replay. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Tap Run again to step through the turn and stream the draft, or fold steps behind Hide steps.",
   },
-  "toast-stack": {
-    title: "Toast stack",
-    description: "Stacked Flat paper notices that tuck behind the newest card and fan out smoothly on hover, focus, or tap. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Hover or tap Fan out to spread notices apart, dismiss individual items, or add fresh notices to the deck.",
-  },
   "crew-status": {
     title: "Crew status",
     description: "A crew agent's state in words, with a wave of three squares in its own hue while it works. Holds the crew's hues (sky, violet, bubblegum, amber), the rolling figure and the avatar. A Flat part.",
@@ -1103,11 +1098,6 @@ const COPY = {
     title: "Gradient keys",
     description: "A cover picker on white Flat paper: one live long exposure of streaks in the chosen cover's five colour stops, its name as the figure, and a swatch circle per cover. Nothing moves until a hand does; a new cover runs out along the streaks. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html> and WebGL (it falls back to a still gradient). Pass covers ({ id, name, line?, stops: five colours dark to light, seed? }) and value with onValueChange, or defaultValue.",
-  },
-  ticker: {
-    title: "Ticker",
-    description: "Notifications on one white Flat pill that types each message as it arrives, with the count and two grey circles to step through the queue; a long message slides with its caret and glides back. Warnings and alerts lead with words. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass messages ({ id, text, tone? }) oldest first and append as they arrive; messages there at mount show whole. Hover or focus holds it.",
   },
   "agent-mark": {
     title: "Agent mark",

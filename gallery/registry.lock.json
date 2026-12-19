@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.01.22",
+  "latest": "2027.01.25",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -742,10 +742,6 @@
       "version": "2026.12.29",
       "hash": "3545cbfcb480888a"
     },
-    "device-ticker": {
-      "version": "2026.12.18.2",
-      "hash": "5d6b364f4c55dd7e"
-    },
     "device-time-scrubber": {
       "version": "2026.12.29",
       "hash": "f46f92f7e27a33a7"
@@ -755,8 +751,8 @@
       "hash": "f46ce6c95cb6d316"
     },
     "device-toast": {
-      "version": "2027.01.21",
-      "hash": "cba69a18048cfd8e"
+      "version": "2027.01.25",
+      "hash": "fa5b6bfa24128122"
     },
     "device-token-input": {
       "version": "2027.01.21",
@@ -1143,8 +1139,8 @@
       "hash": "04ec08bc78731f3b"
     },
     "flat-matter": {
-      "version": "2027.01.21",
-      "hash": "4fd0c9277cce3251"
+      "version": "2027.01.25",
+      "hash": "7ab1e42fa43038ad"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1350,10 +1346,6 @@
       "version": "2026.12.28",
       "hash": "3545cbfcb480888a"
     },
-    "flat-ticker": {
-      "version": "2027.01.19",
-      "hash": "60ea4e0cc61204b8"
-    },
     "flat-time-scrubber": {
       "version": "2026.12.28",
       "hash": "f46f92f7e27a33a7"
@@ -1363,12 +1355,8 @@
       "hash": "f46ce6c95cb6d316"
     },
     "flat-toast": {
-      "version": "2027.01.21",
-      "hash": "cba69a18048cfd8e"
-    },
-    "flat-toast-stack": {
-      "version": "2027.01.19",
-      "hash": "c70b552072642960"
+      "version": "2027.01.25",
+      "hash": "a1d9e3353d3527b0"
     },
     "flat-token-input": {
       "version": "2027.01.21",
@@ -1819,8 +1807,8 @@
       "hash": "f46ce6c95cb6d316"
     },
     "heat-toast": {
-      "version": "2027.01.21",
-      "hash": "cba69a18048cfd8e"
+      "version": "2027.01.25",
+      "hash": "a1d9e3353d3527b0"
     },
     "heat-token-input": {
       "version": "2027.01.21",
@@ -2275,8 +2263,8 @@
       "hash": "f46ce6c95cb6d316"
     },
     "matte-toast": {
-      "version": "2027.01.21",
-      "hash": "28dda71e21d1ca8c"
+      "version": "2027.01.25",
+      "hash": "b1a50f7be160a64b"
     },
     "matte-token-input": {
       "version": "2027.01.21",
@@ -2303,8 +2291,8 @@
       "hash": "dd463d557a42e166"
     },
     "matter": {
-      "version": "2027.01.21",
-      "hash": "89413fcb9da0b0c6"
+      "version": "2027.01.25",
+      "hash": "3816a16b97ac361c"
     },
     "media": {
       "version": "2026.12.29",
@@ -2707,8 +2695,8 @@
       "hash": "f46ce6c95cb6d316"
     },
     "plain-toast": {
-      "version": "2027.01.21",
-      "hash": "cba69a18048cfd8e"
+      "version": "2027.01.25",
+      "hash": "a1d9e3353d3527b0"
     },
     "plain-token-input": {
       "version": "2027.01.21",
@@ -3131,8 +3119,8 @@
       "hash": "f46ce6c95cb6d316"
     },
     "press-toast": {
-      "version": "2027.01.21",
-      "hash": "cba69a18048cfd8e"
+      "version": "2027.01.25",
+      "hash": "a1d9e3353d3527b0"
     },
     "press-token-input": {
       "version": "2027.01.21",
@@ -3559,8 +3547,8 @@
       "hash": "f46ce6c95cb6d316"
     },
     "rack-toast": {
-      "version": "2027.01.21",
-      "hash": "cba69a18048cfd8e"
+      "version": "2027.01.25",
+      "hash": "a1d9e3353d3527b0"
     },
     "rack-token-input": {
       "version": "2027.01.21",
@@ -3742,10 +3730,6 @@
       "version": "2026.12.29",
       "hash": "3545cbfcb480888a"
     },
-    "ticker": {
-      "version": "2027.01.19",
-      "hash": "592073bb2a4b0564"
-    },
     "time-scrubber": {
       "version": "2026.12.29",
       "hash": "f46f92f7e27a33a7"
@@ -3755,12 +3739,8 @@
       "hash": "f46ce6c95cb6d316"
     },
     "toast": {
-      "version": "2027.01.21",
-      "hash": "9415e3766c411517"
-    },
-    "toast-stack": {
-      "version": "2027.01.19",
-      "hash": "c70b552072642960"
+      "version": "2027.01.25",
+      "hash": "04d563e7a2e7de7e"
     },
     "token-input": {
       "version": "2027.01.21",

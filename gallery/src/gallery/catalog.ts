@@ -128,7 +128,6 @@ const SURFACES_MOTION_IDS = new Set([
   "gradient-keys",
   "hold-confirm",
   "slide-confirm",
-  "toast-stack",
   "kudos",
   "reaction-bar",
   "poll",

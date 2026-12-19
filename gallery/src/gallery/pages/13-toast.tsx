@@ -16,7 +16,7 @@ export const meta: PageMeta = {
   order: 5.09, group: "Overlays",
   verbs: ["press", "watch"],
   summary:
-    "Toasts arrive from just below the corner and settle, and they leave sideways by the same small distance. Older ones stack behind the newest and open into a list when you hover or tab into them. On a phone they drop away on a timeout, and a swipe sends them off sideways.",
+    "Toasts arrive from just below the corner and settle, and they leave sideways by the same small distance. Older ones stack behind the newest and open into a list when you hover or tab into them, or, under a Toaster with line, wait behind it so the corner holds one line at a time. On a phone they drop away on a timeout, and a swipe sends them off sideways.",
   summaryByWorld: {
     flat: "Each toast floats on frosted glass with ink words and buttons, and an error keeps its title in red. Toasts arrive from just below the corner and leave sideways by the same small distance. Older ones stack behind the newest and open into a list when you hover or tab into them. On a phone they drop away on a timeout, and a swipe sends them off sideways.",
     matte: "Each toast is an ink pill with its words and buttons in the canvas color, and an error keeps them so. Toasts arrive from just below the corner and leave sideways by the same small distance. Older ones stack behind the newest and open into a list when you hover or tab into them. On a phone they drop away on a timeout, and a swipe sends them off sideways.",
@@ -33,6 +33,11 @@ export const docs: PageDocs = {
 
 // Mount one Toaster around the part of the app that fires toasts.
 <Toaster>
+  <App />
+</Toaster>
+
+// Or one line at a time: only the newest shows, and the older ones wait behind it.
+<Toaster line>
   <App />
 </Toaster>
 
@@ -58,6 +63,7 @@ dismiss(id);`,
     "A result that arrives later, such as a finished deploy. Add an action like View or Undo when the next step is obvious.",
     "A problem that does not block the work, like a failed build. Errors stay until dismissed and are announced at once.",
     "Several results in a row. They stack with the newest in front, and open into a list on hover or focus. On touch, tap the stack to open it.",
+    "A feed of small news, one line at a time, such as a site reporting in. Give the Toaster `line`: only the newest shows, and the next takes its place when it goes.",
     "A message from outside a component, such as an API client. Call toast() without the hook.",
   ],
   skip: [
@@ -199,6 +205,30 @@ function LongDemo() {
         Publish matterui.dev
       </Button>
     </Launcher>
+  );
+}
+
+const LINE_NEWS = ["Issue 05 is scheduled", "12 new readers this week", "Your domain renews in 3 days", "Backup done"];
+
+function LineButtons() {
+  const { toast, dismissAll } = useToast(); // needs a <Toaster> above it
+  const next = useRef(0);
+  return (
+    <Launcher note="Notify twice: the second sits in front, and the first is back when it goes.">
+      <Button onClick={() => toast({ title: LINE_NEWS[next.current++ % LINE_NEWS.length]! })}>Notify me</Button>
+      <Button variant="ghost" onClick={dismissAll}>
+        Clear all
+      </Button>
+    </Launcher>
+  );
+}
+
+/** One line at a time: the newest toast shows alone, and the ones before it wait out of sight. */
+function LineDemo() {
+  return (
+    <Toaster line>
+      <LineButtons />
+    </Toaster>
   );
 }
 
@@ -579,6 +609,15 @@ export default function ToastPage() {
           <LongDemo />
         </Stage>
       </Toaster>
+
+      <Stage
+        title="One line"
+        tier="expressive"
+        code="LineDemo"
+        caption="Under a Toaster with line, only the newest toast shows and nothing peeks behind it. The older ones wait out of sight with their clocks held, and the next takes its place when the one in front goes. In Device the strip is an LCD with one key for the action and one to dismiss."
+      >
+        <LineDemo />
+      </Stage>
 
       <Stage
         title="On a phone"

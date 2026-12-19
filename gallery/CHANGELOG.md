@@ -4,6 +4,13 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-25 · Subtraction 5: the general parts merge
+
+- **removed** `toast-stack`, `flat-toast-stack`: Use `toast`. A Toaster already stacks the newest in front and fans the stack out on hover, focus or tap.
+- **removed** `ticker`, `flat-ticker`, `device-ticker`: Use `toast` under `<Toaster line>`: one line at a time, the newest, with the older toasts waiting behind it. Device draws it as an LCD strip.
+- **changed** `toast`, `press-toast`, `flat-toast`, `device-toast`, `plain-toast`, `rack-toast`, `heat-toast`, `matte-toast`: `Toaster` takes `line` (one toast at a time instead of a stack), and Device has a body of its own, an LCD strip with one key for the action and one to dismiss.
+- **changed** `matter`, `flat-matter`: Depth's styles drop the rules of the parts merged into others (the ticker and the toast stack).
+
 ## 2027-01-22 · Crew approval in Depth
 
 - **breaking** `crew-approval`, `flat-crew-approval`: Move `command`, `where`, `risk` and `question` into `request`. Depth puts the command in the question and swaps only the action row for the decision and Undo, keeping the question in muted ink above it; the question is `text-h4` at the label weight. Buttons follow the world’s press settings.

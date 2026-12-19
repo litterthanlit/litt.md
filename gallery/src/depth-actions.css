@@ -39,35 +39,11 @@
     }
   }
 
-  /* Keep a folded notice's line breaks measurable without revealing text
-     behind a shorter front card. */
-  [data-depth-part="toast-stack"] [data-notice][data-clipped] { opacity: 0; }
-
   [data-depth-part="subscribe-pill"]:has(input:focus-visible) {
     outline: 2px solid var(--focus);
     outline-offset: 3px;
   }
 
-  /* At card widths the message gets a full line. Keep the queue position
-     and controls on a second line rather than clipping the message. */
-  [data-depth-part="ticker"] {
-    container-type: inline-size;
-    [role="group"] > span:last-child { gap: 6px; }
-    @container (width < 400px) {
-      [role="group"] {
-        display: grid;
-        height: auto;
-        padding: 12px 16px;
-        gap: 6px;
-        border-radius: var(--radius-surface);
-        grid-template-columns: 1fr auto;
-        > [data-ticker-view] { grid-area: 1 / 1 / 2 / -1; height: 1.5em; }
-        > [data-ticker-tone] { grid-area: 1 / 1 / 2 / -1; }
-        > [data-ticker-tone] + [data-ticker-view] { grid-row: 2; }
-        > span:last-child { grid-column: 2; }
-      }
-    }
-  }
 }
 
 @media (forced-colors: none) {
@@ -128,14 +104,13 @@
     [data-depth-part="tool-use"] button[aria-expanded],
     [data-depth-part="step-sequencer"] button[aria-pressed]:not([data-r]),
     [data-depth-part="streak"] button:not([data-segment]),
-    [data-notice] > button,
     :is(
       [data-depth-part="audio-player"], [data-depth-part="scrub-wave"],
       [data-depth-part="context-budget"], [data-depth-part="goal-ring"],
       [data-depth-part="legend"], [data-depth-part="pagination"], [data-depth-part="poll"],
       [data-depth-part="reading-progress"], [data-depth-part="reaction-bar"],
       [data-depth-part="copy-button"], [data-depth-part="slide-confirm"],
-      [data-depth-part="ticker"], [data-depth-part="worktree-merge"]
+      [data-depth-part="worktree-merge"]
     ) button:not([data-depth-part="button"], [role="tab"], [role="radio"]) {
       background-color: var(--flat-study-paper);
       background-image: var(--flat-glass);
@@ -164,14 +139,12 @@
       color: light-dark(var(--flat-study-ink), var(--flat-paper));
     }
 
-    :is([data-depth-part="copy-button"], [data-depth-part="ticker"] [role="group"],
-        .matter-paper:has([data-depth-part="magnetic-button"])) {
+    :is([data-depth-part="copy-button"], .matter-paper:has([data-depth-part="magnetic-button"])) {
       background-color: var(--flat-study-paper);
       box-shadow: var(--flat-panel-lift);
     }
 
-    :is([data-depth-part="subscribe-pill"] button, [data-depth-part="toast-stack"] > button,
-        [data-depth-part="magnetic-button"], [data-depth-part="kudos"] button, [data-depth-part="hold-confirm"] button) {
+    :is([data-depth-part="subscribe-pill"] button, [data-depth-part="magnetic-button"], [data-depth-part="kudos"] button, [data-depth-part="hold-confirm"] button) {
       background-color: var(--flat-study-paper);
       background-image: var(--flat-glass);
       color: var(--flat-study-ink);
@@ -224,8 +197,7 @@
       }
     }
 
-    :is([data-depth-part="subscribe-pill"] button[type="submit"], [data-depth-part="toast-stack"] > button,
-        [data-depth-part="magnetic-button"]:not([aria-pressed="true"]), [data-depth-part="kudos"] button[aria-pressed="false"]) {
+    :is([data-depth-part="subscribe-pill"] button[type="submit"], [data-depth-part="magnetic-button"]:not([aria-pressed="true"]), [data-depth-part="kudos"] button[aria-pressed="false"]) {
       background-color: var(--flat-glass-primary-base);
       background-image: var(--flat-glass-primary);
       box-shadow: var(--flat-glass-primary-lift);
@@ -238,13 +210,6 @@
       input { caret-color: var(--flat-study-progress); }
       &:has(input[aria-invalid="true"]) { outline: 2px solid var(--danger); }
       button[type="button"] { color: var(--status-success-mark); }
-    }
-
-    [data-depth-part="ticker"] [role="group"] {
-      [aria-disabled] { color: var(--flat-study-ink); background-color: var(--flat-study-well); }
-      @media (hover: hover) { [aria-disabled="false"]:hover { color: var(--flat-study-progress); } }
-      &[data-tone="warn"] > [data-ticker-tone], &[data-tone="alert"] > [data-ticker-tone] { color: var(--flat-study-ink); }
-      [data-ticker-caret] { background-color: var(--flat-study-progress); }
     }
 
     [data-depth-part="toast"] {
@@ -360,15 +325,6 @@
       }
     }
 
-    [data-depth-part="toast-stack"] {
-      li:first-child [data-notice] p:first-child {
-        font-weight: 600;
-        > span { color: var(--flat-study-progress); }
-      }
-      [data-notice] p + p { color: var(--flat-study-muted); }
-      [data-notice] > button { background-color: var(--flat-study-well); color: var(--flat-study-muted); }
-      @media (hover: hover) { [data-notice] > button:hover { color: var(--flat-study-ink); } }
-    }
   }
 }
 
