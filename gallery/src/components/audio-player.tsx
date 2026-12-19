@@ -1,84 +1,86 @@
 /**
- * AudioPlayer, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): play and scrub a short track, studio take
- * or voice note. The card is the bar.
+ * AudioPlayer: play and scrub one clip, a studio take or a voice note. The scrubber is the surface the clip is drawn on.
  *
- * - One line, 64px tall: a flat Play/Pause glyph (44px target), the track title with its quiet subtitle inline, and the
- *   remaining time (tabular, "−0:28") on the right.
- * - The surface is the state: as it plays a faint blue fill sweeps across the card from the left and a 2px blue line runs
- *   along its bottom edge to the same width. Nothing else is added to show progress.
- * - Dragging or clicking anywhere on the card scrubs 1:1 with pointer capture. The card is one native-semantics slider
- *   (role="slider", name and value text); Space/Enter play and pause, arrows seek, Home/End jump.
- * - Plays a real `src` audio file when given, or runs a built-in clock (with an optional soft Web Audio ambient motif
- *   when `synth` is true and a human presses Play — never on load or during self-run).
+ * - The engine is here and the body is the world's. One slider (role="slider", name and value text) takes a drag or a click
+ *   anywhere and scrubs 1:1 with pointer capture; Space/Enter play and pause, arrows seek, Home/End jump.
+ * - Depth's body (below): the card is the bar. One line, 64px tall: a flat Play/Pause glyph (44px target), the title with its
+ *   quiet subtitle inline, and the time left on the right ("−0:28"). As it plays a faint blue fill sweeps across the card
+ *   from the left and a 2px line runs along its bottom edge to the same width. Nothing else shows progress.
+ * - Device's body (worlds/device/audio-player.tsx): the waveform is the scrubber. A hairline deck: the title and spec on
+ *   top, a monochrome waveform with a signal-red playhead, a Play key and a smoked-LCD timecode.
+ * - Plays a real `src` audio file when given, or runs a built-in clock with a soft Web Audio motif that sounds only after
+ *   a hand presses Play, never on load.
  * - Progress follows the clock with no easing, so reduced motion changes nothing about it. Forced colors keeps a border.
  */
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useMotionDial, useTransition } from "@/motion";
+import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { AudioPlayerDeviceBody } from "@/worlds/device/audio-player";
 import { PauseIcon, PlayIcon } from "./icons";
 
 export type AudioPlayerProps = {
   /** Track or clip title, e.g. "Kyoto rain, take 3". */
   title: string;
-  /** Quiet detail under the title, e.g. "Field recording · Tape". */
+  /** Quiet detail beside the title, e.g. "Field recording · Tape". */
   subtitle?: string;
-  /** Optional audio file URL. When omitted, the player runs its built-in clock. */
+  /** Optional audio file URL. When omitted, the player runs its built-in clock and a soft motif. */
   src?: string;
   /** Track length in seconds when no `src` is given (or before metadata loads). Default 42. */
   length?: number;
-  /** Controlled playing state. Pair with `onPlayingChange`. */
-  playing?: boolean;
-  /** Starting playing state when uncontrolled. Default false. */
-  defaultPlaying?: boolean;
-  /** Fires when playback starts or pauses. */
-  onPlayingChange?: (playing: boolean) => void;
-  /** Controlled playhead position in seconds. Pair with `onTimeChange`. */
-  currentTime?: number;
-  /** Starting playhead position in seconds when uncontrolled. Default 0. */
+  /** Starting playhead position in seconds. Default 0. */
   defaultTime?: number;
-  /** Fires when the playhead moves (scrubbing or playback). */
-  onTimeChange?: (seconds: number) => void;
-  /** Play a gentle built-in Web Audio motif when `src` is omitted and the user presses Play. Default false. */
-  synth?: boolean;
   className?: string;
 };
 
-function fmtTime(seconds: number): string {
+/** What a body draws a player from: the clock, the slider's handlers and the words. A body spreads nothing else and carries data-body. */
+export type AudioPlayerBodyProps = {
+  title: string;
+  subtitle?: string;
+  playing: boolean;
+  /** The playhead, in seconds. */
+  time: number;
+  /** The clip's length, in seconds. */
+  total: number;
+  /** Said once in a polite status. */
+  live: string;
+  titleId: string;
+  /** Goes on the one slider. */
+  trackRef: React.RefObject<HTMLDivElement | null>;
+  slider: {
+    onPointerDown: (e: PointerEvent<HTMLDivElement>) => void;
+    onPointerMove: (e: PointerEvent<HTMLDivElement>) => void;
+    onPointerUp: (e: PointerEvent<HTMLDivElement>) => void;
+    onPointerCancel: (e: PointerEvent<HTMLDivElement>) => void;
+    onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => void;
+  };
+  toggle: () => void;
+  className: string;
+};
+
+export function fmtTime(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
   const m = Math.floor(s / 60);
   const r = s % 60;
   return `${m}:${String(r).padStart(2, "0")}`;
 }
 
-/* Soft pentatonic motif (C major 9 / F major 7) played gently at -18 dBFS when `synth` is enabled by hand. */
+/* Soft pentatonic motif (C major 9 / F major 7) played gently at -18 dBFS once a hand presses Play. */
 const MOTIF_HZ = [261.63, 329.63, 392.0, 493.88, 440.0, 349.23, 392.0, 293.66];
 
-/** Flat's mini audio player: one line where the card is the bar, a flat Play/Pause glyph, the title, and the time left. */
-export function AudioPlayer({
-  title,
-  subtitle,
-  src,
-  length = 42,
-  playing: controlledPlaying,
-  defaultPlaying = false,
-  onPlayingChange,
-  currentTime: controlledTime,
-  defaultTime = 0,
-  onTimeChange,
-  synth = false,
-  className = "",
-}: AudioPlayerProps) {
-  const { reduced } = useMotionDial();
-  const swap = useTransition("responsive");
+/** Play and scrub one clip: a card that is its own bar in Depth, a waveform deck in Device. */
+export function AudioPlayer({ title, subtitle, src, length = 42, defaultTime = 0, className = "" }: AudioPlayerProps) {
+  const view = useAudioPlayer({ title, src, length, defaultTime });
+  const Body = byWorld(useMaterial(), { press: AudioPlayerDepthBody, device: AudioPlayerDeviceBody });
+  return <Body {...view} subtitle={subtitle} className={className} />;
+}
+
+function useAudioPlayer({ title, src, length, defaultTime }: Pick<AudioPlayerProps, "title" | "src"> & { length: number; defaultTime: number }) {
   const titleId = useId();
 
-  const [ownPlaying, setOwnPlaying] = useState(defaultPlaying);
-  const isPlaying = controlledPlaying !== undefined ? controlledPlaying : ownPlaying;
-
-  const [ownTime, setOwnTime] = useState(() => Math.max(0, Math.min(length, defaultTime)));
+  const [isPlaying, setOwnPlaying] = useState(false);
+  const [time, setOwnTime] = useState(() => Math.max(0, Math.min(length, defaultTime)));
   const [mediaLength, setMediaLength] = useState<number | null>(null);
   const total = Math.max(1, mediaLength ?? length);
-  const time = Math.max(0, Math.min(total, controlledTime !== undefined ? controlledTime : ownTime));
 
   const [live, setLive] = useState("");
   const dragging = useRef(false);
@@ -88,25 +90,23 @@ export function AudioPlayer({
 
   const setPlaying = useCallback(
     (next: boolean, announce = true) => {
-      if (controlledPlaying === undefined) setOwnPlaying(next);
-      onPlayingChange?.(next);
+      setOwnPlaying(next);
       if (announce) setLive(next ? `Playing ${title}` : `Paused ${title}`);
     },
-    [controlledPlaying, onPlayingChange, title],
+    [title],
   );
 
   const setTime = useCallback(
     (next: number) => {
       const clamped = Math.max(0, Math.min(total, next));
-      if (controlledTime === undefined) setOwnTime(clamped);
-      onTimeChange?.(clamped);
+      setOwnTime(clamped);
       if (audioRef.current && Number.isFinite(audioRef.current.duration)) {
         if (Math.abs(audioRef.current.currentTime - clamped) > 0.15) {
           audioRef.current.currentTime = clamped;
         }
       }
     },
-    [controlledTime, onTimeChange, total],
+    [total],
   );
 
   /* Optional real <audio> synchronization when `src` is provided. */
@@ -124,8 +124,7 @@ export function AudioPlayer({
     };
     const onTime = () => {
       if (!dragging.current) {
-        if (controlledTime === undefined) setOwnTime(el.currentTime);
-        onTimeChange?.(el.currentTime);
+        setOwnTime(el.currentTime);
       }
     };
     const onEnded = () => {
@@ -181,7 +180,7 @@ export function AudioPlayer({
     return () => cancelAnimationFrame(raf);
   }, [src, isPlaying, total, setPlaying]);
 
-  /* Optional gentle Web Audio ambient notes while playing (only when `synth` is true and no `src`). */
+  /* Optional gentle Web Audio ambient notes while playing (only with no `src`, and only once a hand has pressed Play). */
   const stopSynth = useCallback(() => {
     const s = synthRef.current;
     if (!s) return;
@@ -191,7 +190,7 @@ export function AudioPlayer({
   }, []);
 
   useEffect(() => {
-    if (!synth || src || !isPlaying) {
+    if (src || !isPlaying) {
       stopSynth();
       return;
     }
@@ -226,7 +225,7 @@ export function AudioPlayer({
     synthRef.current = { ctx, timer, step };
     return stopSynth;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [synth, src, isPlaying, stopSynth]);
+  }, [src, isPlaying, stopSynth]);
 
   const timeFromClientX = (clientX: number) => {
     const rect = trackRef.current?.getBoundingClientRect();
@@ -274,6 +273,23 @@ export function AudioPlayer({
     }
   };
 
+  return {
+    title,
+    playing: isPlaying,
+    time,
+    total,
+    live,
+    titleId,
+    trackRef,
+    slider: { onPointerDown: onTrackDown, onPointerMove: onTrackMove, onPointerUp: endTrack, onPointerCancel: endTrack, onKeyDown: onTrackKey },
+    toggle: () => setPlaying(!isPlaying),
+  };
+}
+
+/** Depth's body: the card is the bar. */
+function AudioPlayerDepthBody({ title, subtitle, playing: isPlaying, time, total, live, titleId, trackRef, slider, toggle, className }: AudioPlayerBodyProps) {
+  const { reduced } = useMotionDial();
+  const swap = useTransition("responsive");
   const progress = total > 0 ? time / total : 0;
   const pct = `${(progress * 100).toFixed(3)}%`;
 
@@ -299,11 +315,7 @@ export function AudioPlayer({
           aria-valuemax={Math.round(total)}
           aria-valuenow={Math.round(time)}
           aria-valuetext={`${fmtTime(time)} of ${fmtTime(total)}`}
-          onPointerDown={onTrackDown}
-          onPointerMove={onTrackMove}
-          onPointerUp={endTrack}
-          onPointerCancel={endTrack}
-          onKeyDown={onTrackKey}
+          {...slider}
           className="absolute inset-0 z-[2] cursor-ew-resize touch-pan-y outline-none select-none [-webkit-tap-highlight-color:transparent]"
         />
 
@@ -312,7 +324,7 @@ export function AudioPlayer({
           data-part="pill"
           aria-label={isPlaying ? `Pause ${title}` : `Play ${title}`}
           aria-pressed={isPlaying}
-          onClick={() => setPlaying(!isPlaying)}
+          onClick={toggle}
           className="matter-target relative z-[3] grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill text-fg transition-[opacity,transform] duration-(--dur-instant) ease-matter hover:opacity-70 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
         >
           <AnimatePresence mode="wait" initial={false}>

@@ -59,11 +59,11 @@ const BUILD_FEED: EventTapeEntry[] = [
     id: "b2",
     kind: "file",
     verb: "Edited",
-    target: "gallery/src/components/waveform-player.tsx",
+    target: "gallery/src/components/audio-player.tsx",
     status: "done",
     duration: "0.4s",
     timecode: "01M 06S 21F",
-    output: ["+ WaveformPlayer with 1:1 pointer scrubbing", "+ smoked-LCD timecode pill"],
+    output: ["+ AudioPlayer with 1:1 pointer scrubbing", "+ smoked-LCD timecode pill"],
   },
   {
     id: "b3",

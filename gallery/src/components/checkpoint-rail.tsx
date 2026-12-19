@@ -46,7 +46,7 @@ export type CheckpointRailProps = {
 
 export const DEFAULT_CHECKPOINTS: SessionCheckpoint[] = [
   { id: "cp1", step: "01", hash: "7fc3fca", label: "Baseline clean main", delta: "0 files", time: "14:40", detail: "Clean checkout off origin/main" },
-  { id: "cp2", step: "02", hash: "b4b14e4", label: "Add waveform & click wheel", delta: "+486 -12", time: "15:04", detail: "Added WaveformPlayer, ClickWheel, EventTape" },
+  { id: "cp2", step: "02", hash: "b4b14e4", label: "Add waveform & click wheel", delta: "+486 -12", time: "15:04", detail: "Added AudioPlayer, ClickWheel, EventTape" },
   { id: "cp3", step: "03", hash: "128aaec", label: "Add patch gate & tool rack", delta: "+612 -8", time: "15:45", detail: "Added PatchGate, ContextMeter, ToolRack, PromptDeck" },
   { id: "cp4", step: "04", hash: "78a5d0f", label: "Verify corners & reflow", delta: "+14 -4", time: "15:52", detail: "Zero gaps, zero overflow across 320px and 390px" },
 ];

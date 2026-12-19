@@ -124,7 +124,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   plan: [P],
   "run-list": [P, C],
   "tool-rack": [P],
-  "waveform-player": [D, P],
   "click-wheel": [D, P],
   "magnetic-button": [P],
   "reaction-bar": [P],

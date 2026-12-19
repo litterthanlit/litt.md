@@ -10,6 +10,12 @@ To update an item, read the entries since your version, then reinstall it with `
 - **removed** `ticker`, `flat-ticker`, `device-ticker`: Use `toast` under `<Toaster line>`: one line at a time, the newest, with the older toasts waiting behind it. Device draws it as an LCD strip.
 - **changed** `toast`, `press-toast`, `flat-toast`, `device-toast`, `plain-toast`, `rack-toast`, `heat-toast`, `matte-toast`: `Toaster` takes `line` (one toast at a time instead of a stack), and Device has a body of its own, an LCD strip with one key for the action and one to dismiss.
 - **changed** `matter`, `flat-matter`: Depth's styles drop the rules of the parts merged into others (the ticker and the toast stack).
+- **removed** `scrub-wave`, `flat-scrub-wave`: Use `audio-player`. Drag the card to scrub.
+- **removed** `waveform-player`, `device-waveform-player`: Use `audio-player`. Device draws it as a deck where the waveform is the scrubber, with a Play key and an LCD timecode.
+- **breaking** `audio-player`, `flat-audio-player`: Props are now `title`, `subtitle`, `src`, `length`, `defaultTime` and `className`. `playing`, `defaultPlaying`, `onPlayingChange`, `currentTime`, `onTimeChange` and `synth` are gone: the player keeps its own clock, and with no `src` it plays its soft motif only after a hand presses Play.
+  Migrate: Drop the controlled props; pass `defaultTime` for a starting position.
+- **added** `device-audio-player`: Device body of `audio-player`.
+- **changed** `checkpoint-rail`, `device-checkpoint-rail`: The sample commit names AudioPlayer, where it named the WaveformPlayer that merged into it.
 
 ## 2027-01-22 · Crew approval in Depth
 

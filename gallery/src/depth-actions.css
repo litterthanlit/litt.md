@@ -105,7 +105,7 @@
     [data-depth-part="step-sequencer"] button[aria-pressed]:not([data-r]),
     [data-depth-part="streak"] button:not([data-segment]),
     :is(
-      [data-depth-part="audio-player"], [data-depth-part="scrub-wave"],
+      [data-depth-part="audio-player"],
       [data-depth-part="context-budget"], [data-depth-part="goal-ring"],
       [data-depth-part="legend"], [data-depth-part="pagination"], [data-depth-part="poll"],
       [data-depth-part="reading-progress"], [data-depth-part="reaction-bar"],

@@ -733,7 +733,6 @@ export function inspectDepthControls(id) {
     "tooltip": ['p button[data-state]', "The definition trigger is an inline word."],
     "audio-player": ['[role="slider"]', "The card itself is the scrub surface and its fill is playback progress."],
     "range-chart": ['[role="slider"], button.h-full.matter-target', "The transparent hit area must leave the plotted data visible."],
-    "scrub-wave": ['[role="slider"]', "The waveform is the scrub surface."],
     "time-scrubber": ['[role="slider"]', "The timeline and ticks carry the scrub position."],
     "fling-ruler": ['[role="slider"]', "The ruler needs its tick scale visible."],
     "step-sequencer": ['[role="slider"]', "Tempo is adjusted by dragging the printed number."],

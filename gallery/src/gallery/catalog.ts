@@ -108,7 +108,6 @@ const HARDWARE_AUDIO_IDS = new Set([
   "device-rack",
   "vu-meter",
   "audio-player",
-  "waveform-player",
   "click-wheel",
   "seven-segment",
   "lap-timer",

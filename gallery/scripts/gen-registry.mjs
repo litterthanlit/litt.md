@@ -860,11 +860,6 @@ const COPY = {
     description: "A ruler of ticks and numbers under a fixed needle that you drag and fling: it coasts, slows and lands on a whole unit, and gives like a rubber band past either end. The number it reads stands above it as one large light figure. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass label, unit, min, max and a value or defaultValue; onChange fires as the needle crosses units and onCommit once at rest. Arrow keys move one unit. Under reduced motion there is no coast and the ruler lands on the unit at once.",
   },
-  "scrub-wave": {
-    title: "Scrub wave",
-    description: "A waveform drawn from a seed that you drag or tap to scrub, the played part in ink and the rest in grey, with a play button that runs a tiny built-in tone sequence and the time as one figure. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass label, seed and length; scrubbing while playing seeks. Nothing sounds before a press on Play, and sound={false} keeps it silent. Under reduced motion playback and scrubbing continue.",
-  },
   "card-toss": {
     title: "Card toss",
     description: "A stack of photo cards drawn inline that you throw off the top with a flick: the card tilts with the drag, the next one rises, a short pull springs back, Undo brings the last one back and Shuffle again deals them anew. A Flat part.",
@@ -1646,11 +1641,6 @@ const COPY = {
     title: "File browser",
     description: "A Device hardware file browser with a cobalt screen-blue selection bar, Quick Look split preview pane, monochrome WaveformPreview with red playhead, and tactile micro-keycap footer.",
     docs: "Needs data-material=\"device\" on <html>. Import FileBrowser, WaveformGlyph and WaveformPreview from components/matter/file-browser.",
-  },
-  "waveform-player": {
-    title: "Waveform player",
-    description: "A frameless Device waveform scrubber with 1:1 pointer drag, a knife-thin signal-red playhead, sculpted micro-keycap transport controls, playback speed toggle, and a compact smoked-LCD timecode readout.",
-    docs: "Needs data-material=\"device\" on <html>. Import WaveformPlayer from components/matter/waveform-player.",
   },
   "click-wheel": {
     title: "Click wheel",

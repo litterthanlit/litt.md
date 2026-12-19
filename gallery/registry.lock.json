@@ -91,8 +91,8 @@
       "hash": "7b843ba464f92fd5"
     },
     "audio-player": {
-      "version": "2027.01.18",
-      "hash": "4d81c8bb32286941"
+      "version": "2027.01.25",
+      "hash": "c8445c8ea7f05194"
     },
     "autonomy-gate": {
       "version": "2026.12.18.2",
@@ -163,8 +163,8 @@
       "hash": "9358b2b565a367e8"
     },
     "checkpoint-rail": {
-      "version": "2027.01.20",
-      "hash": "a813b5b4ccc6ea62"
+      "version": "2027.01.25",
+      "hash": "e5d058009c67aef9"
     },
     "checkpoint-rewind": {
       "version": "2027.01.20",
@@ -354,6 +354,10 @@
       "version": "2027.01.21",
       "hash": "2b9cfb8ab3939bbc"
     },
+    "device-audio-player": {
+      "version": "2027.01.25",
+      "hash": "de6fdce400a967c5"
+    },
     "device-avatar": {
       "version": "2027.01.07",
       "hash": "0f24018924d6a1d4"
@@ -403,8 +407,8 @@
       "hash": "46d620ba284d7f71"
     },
     "device-checkpoint-rail": {
-      "version": "2027.01.20",
-      "hash": "a813b5b4ccc6ea62"
+      "version": "2027.01.25",
+      "hash": "e5d058009c67aef9"
     },
     "device-click-wheel": {
       "version": "2026.12.18.2",
@@ -778,10 +782,6 @@
       "version": "2026.12.29",
       "hash": "dd463d557a42e166"
     },
-    "device-waveform-player": {
-      "version": "2026.12.18.2",
-      "hash": "ec7d07331b459ba2"
-    },
     "dialog": {
       "version": "2027.01.04",
       "hash": "02fd4817efa3eb68"
@@ -875,8 +875,8 @@
       "hash": "7b843ba464f92fd5"
     },
     "flat-audio-player": {
-      "version": "2026.12.31",
-      "hash": "4d81c8bb32286941"
+      "version": "2027.01.25",
+      "hash": "05d3a7f8db9803b8"
     },
     "flat-avatar": {
       "version": "2027.01.07",
@@ -1140,7 +1140,7 @@
     },
     "flat-matter": {
       "version": "2027.01.25",
-      "hash": "7ab1e42fa43038ad"
+      "hash": "6abc19adea3712f0"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1241,10 +1241,6 @@
     "flat-scroll-area": {
       "version": "2026.12.28",
       "hash": "b133f62d4c5797e2"
-    },
-    "flat-scrub-wave": {
-      "version": "2026.12.28",
-      "hash": "4aad9395675930c7"
     },
     "flat-segmented": {
       "version": "2026.12.25",
@@ -2292,7 +2288,7 @@
     },
     "matter": {
       "version": "2027.01.25",
-      "hash": "3816a16b97ac361c"
+      "hash": "f3d6f11063be73c3"
     },
     "media": {
       "version": "2026.12.29",
@@ -3614,10 +3610,6 @@
       "version": "2026.12.29",
       "hash": "b133f62d4c5797e2"
     },
-    "scrub-wave": {
-      "version": "2026.12.28",
-      "hash": "4aad9395675930c7"
-    },
     "segmented": {
       "version": "2026.12.29",
       "hash": "29c77c73f9860206"
@@ -3785,10 +3777,6 @@
     "vu-meter": {
       "version": "2027.01.20",
       "hash": "96f949caabd5afc5"
-    },
-    "waveform-player": {
-      "version": "2026.12.18.2",
-      "hash": "ec7d07331b459ba2"
     },
     "working-loader": {
       "version": "2026.12.18.2",
