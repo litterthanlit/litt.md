@@ -183,7 +183,6 @@
   small { letter-spacing: normal; }
   [data-vu-track] { height: 20px; border-radius: 5px; }
   @media (forced-colors: none) {
-    &[data-level="good"] b { color: var(--success); }
     [data-vu-track] {
       background: var(--flat-study-well);
       > span:first-child {

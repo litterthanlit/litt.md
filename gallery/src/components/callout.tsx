@@ -11,7 +11,7 @@
  *   Button or a Kbd); and, with `onDismiss`, an icon-only ghost close button at the top end.
  *   Padding is space-4 and the gap space-3. Everything lines up on the title's first line through
  *   a one-line-tall cell (`1lh`), so a taller button hangs evenly above and below the line.
- * - Color: only the icon, in the tone's status color. Neutral is fg-subtle. A non-neutral tone also
+ * - Color: only the icon, in the tone's mark color; the words stay in ink. Neutral is fg-subtle. A non-neutral tone also
  *   puts hidden text before the title ("Warning: "), so color is never the only signal.
  * - Container: the callout measures itself (a container query), not the window. Under 28rem wide
  *   the action drops below the text, aligned with it, so a narrow column or a phone never squeezes
@@ -26,7 +26,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { Button } from "@/components/button";
 import { CheckCircleIcon, InfoIcon, WarningIcon, XCircleIcon, XIcon } from "@/components/icons";
 
-/** Neutral for a tip or a note. Success, warning and danger color the icon and add a hidden word before the title. */
+/** Neutral for a tip or a note. Success, warning and danger color the icon (never the words) and add a hidden word before the title. */
 export type CalloutTone = "neutral" | "success" | "warning" | "danger";
 
 const ICON: Record<CalloutTone, ReactNode> = {
@@ -38,9 +38,9 @@ const ICON: Record<CalloutTone, ReactNode> = {
 
 const COLOR: Record<CalloutTone, string> = {
   neutral: "text-fg-subtle",
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-danger",
+  success: "text-success-mark",
+  warning: "text-warning-mark",
+  danger: "text-danger-mark",
 };
 
 /* What a screen reader hears before the title, so the icon's color is never the only signal. */

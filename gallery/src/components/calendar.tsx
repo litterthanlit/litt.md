@@ -344,7 +344,7 @@ export function Calendar({
             >
               <div className="grid gap-1">
                 <p className="flex items-center gap-1.5 text-small text-fg-muted">
-                  <CheckCircleIcon size={16} aria-hidden="true" className="text-success" />
+                  <CheckCircleIcon size={16} aria-hidden="true" className="text-success-mark" />
                   Booked
                 </p>
                 <p id={headingId} className="text-figure tabular-nums text-fg @md:text-figure-lg">

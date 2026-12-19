@@ -51,7 +51,7 @@ export type AgentTimelineProps = {
 const NODE: Record<AgentTimelineStatus, string> = {
   done: "bg-block text-fg",
   active: "bg-fg text-canvas",
-  failed: "bg-danger-tint text-danger",
+  failed: "bg-danger-fill text-danger-mark",
   pending: "border border-line-control bg-surface-1 text-fg-subtle",
 };
 
@@ -102,7 +102,7 @@ export function AgentTimeline({
           <span
             className={
               "shrink-0 text-small tabular-nums " +
-              (hasFailed ? "font-title text-danger" : allDone ? "font-title text-fg" : "font-normal text-fg-muted")
+              (hasFailed ? "font-title text-fg" : allDone ? "font-title text-fg" : "font-normal text-fg-muted")
             }
           >
             {meta ?? status}
@@ -143,7 +143,7 @@ export function AgentTimeline({
                         className={
                           "text-small tabular-nums " +
                           (step.status === "failed"
-                            ? "font-title text-danger"
+                            ? "font-title text-fg"
                             : step.status === "active"
                               ? "font-title text-fg"
                               : "font-normal text-fg-muted")

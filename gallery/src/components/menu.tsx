@@ -213,7 +213,7 @@ const row =
   "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_7%,transparent)] in-[[data-material=plain]]:pointer-coarse:active:bg-transparent forced-colors:data-[highlighted]:[forced-color-adjust:none] forced-colors:data-[highlighted]:text-[HighlightText] forced-colors:data-[highlighted]:**:text-[HighlightText]";
 const tone =
   "text-fg-muted data-[highlighted]:text-fg pointer-coarse:active:text-fg in-[[data-material=plain]]:data-[state=checked]:text-fg in-[[data-material=heat]]:data-[highlighted]:text-accent-text";
-const toneDanger = "text-danger";
+const toneDanger = "text-fg-muted data-[highlighted]:text-fg before:pointer-events-none before:absolute before:top-1/2 before:left-1 before:size-1.5 before:-translate-y-1/2 before:rounded-pill before:bg-danger-mark";
 /** The group label row, and the caption that names a submenu's list. */
 const labelRow = "flex h-control-sm items-center px-3 text-caption text-fg-subtle matter-legend";
 

@@ -15,8 +15,9 @@
  *   in the sans with tabular numbers (a figure that updates does not wobble), and a unit follows the value at the same
  *   size in regular fg-subtle. The value carries the title weight, and the label and delta stay at the text weight (R8).
  * - Delta: a word and the number ("Up 12% on last week") at the caption size. The word says the direction. The
- *   color says whether it is news: success for good, danger for bad, fg-subtle for neither. Hidden text repeats
- *   the judgment ("good news"), so color is never the only signal. No arrow glyph, no dot.
+ *   words stay in ink (fg-subtle for neither); the color is a small mark before them, an arrow when the words say Up
+ *   or Down and a dot otherwise: success for good, danger for bad. Hidden text repeats the judgment ("good news"),
+ *   so color is never the only signal.
  * - Trend: an optional slot at the foot of the tile, under the delta and the full width of the tile, for a Sparkline.
  *   It sits at the bottom whatever else the tile holds, so the trends in a row of tiles line up even when only some
  *   tiles have a delta. It is part of the description, so a screen reader reads the value, the delta, then the trend.
@@ -33,6 +34,7 @@
  *   arrive together. While it counts, screen readers get the value itself. At rest it is the static tile exactly.
  */
 import { createContext, useContext, type ReactNode } from "react";
+import { ArrowDownIcon, ArrowUpIcon, MARK_TEXT, StatusDot, type StatusTone } from "@/components/icons";
 import { byWorld, useFun, useFunValue, useMaterial } from "@/motion";
 import { StatFlatBody } from "@/worlds/flat/stat";
 import { StatDeviceBody } from "@/worlds/device/stat";
@@ -42,11 +44,23 @@ import { StatHeatBody } from "@/worlds/heat/stat";
 /** Whether a change is good news, bad news or neither. It sets the delta's color, and a hidden word for screen readers. */
 export type StatTone = "good" | "bad" | "neutral";
 
+/** The delta's words are ink; the colour is the arrow or dot before them (SKILL.md, Status). */
 const TONE: Record<StatTone, string> = {
-  good: "text-success",
-  bad: "text-danger",
+  good: "text-fg",
+  bad: "text-fg",
   neutral: "text-fg-subtle",
 };
+const MARK: Record<StatTone, StatusTone> = { good: "success", bad: "danger", neutral: "neutral" };
+
+/** The mark before a delta: an arrow when the words say Up or Down (or lead with + or −), otherwise a dot, in the tone's mark colour. */
+export function deltaMark(delta: string, tone: StatTone): ReactNode {
+  const up = /^(up|\+|increase)/i.test(delta);
+  const down = /^(down|[−-]|decrease)/i.test(delta);
+  const cls = "shrink-0 " + MARK_TEXT[MARK[tone]];
+  if (up) return <ArrowUpIcon size={12} aria-hidden="true" className={cls} />;
+  if (down) return <ArrowDownIcon size={12} aria-hidden="true" className={cls} />;
+  return <StatusDot tone={MARK[tone]} />;
+}
 const TONE_WORD: Record<StatTone, string> = { good: ", good news", bad: ", bad news", neutral: "" };
 
 const InGroup = createContext(false);
@@ -77,8 +91,10 @@ export type StatBodyProps = {
   figure: ReactNode;
   unit?: string;
   delta?: string;
-  /** The delta's color class: success, danger or the subtle ink. */
+  /** The delta's text class: ink, or the subtle ink for neutral. Never a status color. */
   toneClass: string;
+  /** The mark drawn before the delta's words, in the tone's mark color. */
+  mark: ReactNode;
   /** Hidden words after the delta: ", good news", ", bad news" or nothing. */
   toneWord: string;
   trend?: ReactNode;
@@ -88,7 +104,7 @@ export type StatBodyProps = {
 };
 
 /** Press: a calm warm-stone surface (.matter-raised), the label quiet along the top, and the figure standing directly on it with no raised button box. */
-function PressBody({ label, figure, unit, delta, toneClass, toneWord, trend, className }: StatBodyProps) {
+function PressBody({ label, figure, unit, delta, toneClass, mark, toneWord, trend, className }: StatBodyProps) {
   return (
     <div
       data-body="press"
@@ -102,7 +118,8 @@ function PressBody({ label, figure, unit, delta, toneClass, toneWord, trend, cla
           {unit && <span className="font-normal text-fg-subtle">{unit}</span>}
         </span>
         {delta && (
-          <span data-part="lettering" className={"text-caption font-normal " + toneClass}>
+          <span data-part="lettering" className={"inline-flex items-center gap-1.5 text-caption font-normal " + toneClass}>
+            {mark}
             {delta}
             <span className="sr-only">{toneWord}</span>
           </span>
@@ -131,7 +148,7 @@ export function Stat({ label, value, unit, delta, tone = "neutral", trend, class
       value
     );
   const tile = (
-    <Body label={label} value={value} figure={figure} unit={unit} delta={delta} toneClass={TONE[tone]} toneWord={TONE_WORD[tone]} trend={trend} alone={!grouped} className={className} />
+    <Body label={label} value={value} figure={figure} unit={unit} delta={delta} toneClass={TONE[tone]} mark={delta ? deltaMark(delta, tone) : null} toneWord={TONE_WORD[tone]} trend={trend} alone={!grouped} className={className} />
   );
   return grouped ? tile : <dl className="@container">{tile}</dl>;
 }

@@ -22,7 +22,7 @@ import type { StatBodyProps } from "@/components/stat";
 import { useStagger, useTransition } from "@/motion";
 
 /** Flat: one figure on a paper card, that rolls to a new value. */
-export function StatFlatBody({ label, value, figure, unit, delta, toneClass, toneWord, trend, alone, className }: StatBodyProps) {
+export function StatFlatBody({ label, value, figure, unit, delta, toneClass, mark, toneWord, trend, alone, className }: StatBodyProps) {
   const rolls = (typeof value === "number" || typeof value === "string") && figure === value;
   return (
     <div
@@ -38,7 +38,8 @@ export function StatFlatBody({ label, value, figure, unit, delta, toneClass, ton
           {unit && <span className="text-fg-subtle">{unit}</span>}
         </span>
         {delta && (
-          <span className={"text-small " + toneClass}>
+          <span className={"inline-flex items-center gap-1.5 " + "text-small " + toneClass}>
+            {mark}
             {delta}
             <span className="sr-only">{toneWord}</span>
           </span>

@@ -352,7 +352,7 @@ export function Message({
             {failed && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <p className="flex min-w-0 items-start gap-2 text-small text-fg-muted">
-                  <span className="flex h-[1lh] shrink-0 items-center text-danger">
+                  <span className="flex h-[1lh] shrink-0 items-center text-danger-mark">
                     <AlertIcon />
                   </span>
                   <span className="min-w-0">{words}</span>

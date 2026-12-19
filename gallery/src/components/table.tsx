@@ -655,7 +655,7 @@ export function TableVirtualBody({
             <td colSpan={columns} className={"h-control-md px-4 py-1 align-middle " + dress.error}>
               {/* Sticky, so the words and Retry stay in view in a table scrolled sideways. */}
               <div role="alert" className={"sticky start-4 flex w-max items-center gap-3 text-small " + dress.alert}>
-                <span className="text-danger">
+                <span className="text-danger-mark">
                   <AlertIcon />
                 </span>
                 {loadError}

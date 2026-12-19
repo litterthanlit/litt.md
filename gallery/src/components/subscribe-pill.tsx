@@ -174,6 +174,7 @@ export function SubscribePill({
       </form>
 
       {error && (
+        /* status-ok: field error */
         <p id={errorId} role="alert" className="mt-2 px-5 text-caption font-normal text-danger @sm:px-6">
           {error}
         </p>

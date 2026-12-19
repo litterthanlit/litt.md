@@ -80,7 +80,7 @@
       background-image: var(--flat-glass);
       box-shadow: var(--flat-glass-lift);
       color: var(--flat-study-ink);
-      &[data-variant="danger"] { color: var(--danger); }
+      &[data-variant="danger"] { background-color: var(--status-danger-fill); }
       &[data-variant="primary"] {
         background-color: var(--flat-glass-primary-base);
         background-image: var(--flat-glass-primary);
@@ -182,8 +182,8 @@
         background-color: var(--flat-study-well);
         @media (hover: hover) { &:hover { background-color: var(--flat-study-filters); } }
       }
-      &[data-copy-state="copied"] > button { color: var(--success); background-color: color-mix(in oklab, var(--success) 10%, var(--flat-study-paper)); }
-      &[data-copy-state="failed"] > button { color: var(--danger); }
+      &[data-copy-state="copied"] > button { color: var(--status-success-mark); background-color: var(--status-success-fill); }
+      &[data-copy-state="failed"] > button { color: var(--status-danger-mark); }
     }
 
     [data-depth-part="magnetic-button"] {
@@ -195,7 +195,7 @@
       [data-part="figure"] { font-weight: 600; font-size: var(--flat-decision-size); }
       [data-part="lettering"]:has(~ [data-part="figure"]), [data-part="figure"] ~ [data-part="lettering"] { color: var(--flat-study-muted); }
       button[aria-describedby] {
-        color: color-mix(in oklab, var(--danger) 78%, var(--flat-study-ink));
+        background-color: var(--status-danger-fill);
       }
       [data-part="mark"] { background-color: var(--danger); color: var(--danger-fg); }
     }
@@ -231,14 +231,13 @@
     [data-depth-part="subscribe-pill"] {
       input { caret-color: var(--flat-study-progress); }
       &:has(input[aria-invalid="true"]) { outline: 2px solid var(--danger); }
-      button[type="button"] { color: var(--success); }
+      button[type="button"] { color: var(--status-success-mark); }
     }
 
     [data-depth-part="ticker"] [role="group"] {
       [aria-disabled] { color: var(--flat-study-ink); background-color: var(--flat-study-well); }
       @media (hover: hover) { [aria-disabled="false"]:hover { color: var(--flat-study-progress); } }
-      &[data-tone="warn"] > [data-ticker-tone] { color: var(--data-amber-text); }
-      &[data-tone="alert"] > [data-ticker-tone] { color: var(--danger); }
+      &[data-tone="warn"] > [data-ticker-tone], &[data-tone="alert"] > [data-ticker-tone] { color: var(--flat-study-ink); }
       [data-ticker-caret] { background-color: var(--flat-study-progress); }
     }
 
@@ -268,9 +267,8 @@
       > div > div p:first-child { color: var(--flat-study-ink); }
       > div > div p + p { color: var(--flat-study-muted); opacity: 1; }
       > div > div > svg path { color: var(--flat-study-paper); }
-      &[data-tone="success"] > div > div > svg { color: var(--success); }
-      &[data-tone="error"] > div > div > svg { color: var(--danger); }
-      &[data-tone="error"] > div > div p:first-child { color: light-dark(var(--danger), var(--data-rose-text)); }
+      &[data-tone="success"] > div > div > svg { color: var(--status-success-mark); }
+      &[data-tone="error"] > div > div > svg { color: var(--status-danger-mark); }
       button {
         color: var(--flat-study-ink);
         @media (hover: hover) { &:hover { background-color: color-mix(in oklab, var(--flat-study-ink) 8%, transparent); } }
@@ -313,7 +311,7 @@
         @media (hover: hover) { &:hover { background-color: color-mix(in oklab, var(--flat-study-ink) 8%, transparent); } }
         &:focus-visible { outline-color: var(--flat-study-progress); }
       }
-      button[data-variant="danger"] { color: light-dark(var(--danger), var(--data-rose-text)); }
+      button[data-variant="danger"] { background-color: var(--status-danger-fill); }
       > div button[data-variant="secondary"] {
         background-color: color-mix(in oklab, var(--flat-study-ink) 8%, transparent);
         @media (hover: hover) { &:hover { background-color: color-mix(in oklab, var(--flat-study-ink) 12%, transparent); } }

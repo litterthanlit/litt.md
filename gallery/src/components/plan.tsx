@@ -67,7 +67,7 @@ const ICON_TONE: Record<StepStatus, string> = {
   pending: "text-fg-subtle",
   running: "text-fg in-[[data-material=flat],[data-material=matte]]:text-fg",
   done: "text-fg-muted",
-  failed: "text-danger",
+  failed: "text-danger-mark",
   skipped: "text-fg-subtle",
 };
 

@@ -18,7 +18,7 @@ const corners =
   "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";
 
 /** Heat: a telemetry slab with a hazard-striped label band, corner marks and a flat square figure cell. */
-export function StatHeatBody({ label, figure, unit, delta, toneClass, toneWord, trend, className }: StatBodyProps) {
+export function StatHeatBody({ label, figure, unit, delta, toneClass, mark, toneWord, trend, className }: StatBodyProps) {
   return (
     <div data-body="heat" className={"relative flex h-full min-w-0 flex-col rounded-none border border-line bg-canvas forced-colors:border " + className}>
       <span aria-hidden="true" className={corners} />
@@ -31,7 +31,8 @@ export function StatHeatBody({ label, figure, unit, delta, toneClass, toneWord, 
           {unit && <span className="text-fg-subtle">{unit}</span>}
         </span>
         {delta && (
-          <span className={"text-caption " + toneClass}>
+          <span className={"inline-flex items-center gap-1.5 " + "text-caption " + toneClass}>
+            {mark}
             {delta}
             <span className="sr-only">{toneWord}</span>
           </span>

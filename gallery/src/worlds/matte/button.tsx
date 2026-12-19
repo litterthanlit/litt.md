@@ -34,7 +34,7 @@ const variants: Record<ButtonVariant, string> = {
   secondary: "matter-lit-soft bg-surface-1 text-fg forced-colors:border hover:brightness-[0.97] enabled:pointer-coarse:active:brightness-[0.97]",
   ghost: "bg-transparent text-fg-muted hover:text-fg enabled:pointer-coarse:active:text-fg",
   danger:
-    "matter-lit-soft bg-surface-1 text-danger forced-colors:border hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " +
+    "matter-lit-soft bg-danger-fill text-fg forced-colors:border hover:bg-[color-mix(in_oklab,var(--status-danger-fill),var(--fg)_6%)] enabled:pointer-coarse:active:bg-[color-mix(in_oklab,var(--status-danger-fill),var(--fg)_6%)] " +
     /* A dialog's confirm. These rules sort after the button's, so they win its ties (hover, a finger's press). */
     "in-[[data-dialog-footer]]:enabled:bg-danger in-[[data-dialog-footer]]:enabled:text-danger-fg " +
     "in-[[data-dialog-footer]]:enabled:hover:bg-[color-mix(in_oklab,var(--danger),var(--fg)_10%)] " +

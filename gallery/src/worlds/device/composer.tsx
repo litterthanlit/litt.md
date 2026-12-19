@@ -87,7 +87,7 @@ export function ComposerDeviceBody({ className, disabled, dragging, big, suggest
             <span
               id={count.id}
               style={steps}
-              className={"flex shrink-0 items-center gap-1.5 px-1.5 text-caption font-normal tabular-nums " + (count.full ? "text-danger" : "text-fg-subtle")}
+              className={"flex shrink-0 items-center gap-1.5 px-1.5 text-caption font-normal tabular-nums " + (count.full ? "text-danger" : "text-fg-subtle")} /* status-ok: field error */
             >
               <span className="sr-only">Characters used: </span>
               {count.used} / {count.max}

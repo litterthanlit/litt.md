@@ -96,6 +96,7 @@ function diffRows(lines: string[]): Row[] {
 }
 
 const SIGN: Partial<Record<Kind, string>> = { add: "+", remove: "-" };
+/* status-ok: diff count */
 const SIGN_COLOR: Partial<Record<Kind, string>> = { add: "text-success", remove: "text-danger" };
 /* What a screen reader hears before a changed line. */
 const SAID: Partial<Record<Kind, string>> = { add: "Added: ", remove: "Removed: " };

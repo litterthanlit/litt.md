@@ -262,6 +262,7 @@ function Counts({ added, removed }: { added: number; removed: number }) {
     <span className="shrink-0 whitespace-nowrap text-caption font-normal tabular-nums text-fg-muted">
       {added > 0 && (
         <>
+          {/* status-ok: diff count */}
           <span className="text-success">+</span>
           {added}
         </>
@@ -269,6 +270,7 @@ function Counts({ added, removed }: { added: number; removed: number }) {
       {added > 0 && removed > 0 && " "}
       {removed > 0 && (
         <>
+          {/* status-ok: diff count */}
           <span className="text-danger">{"−"}</span>
           {removed}
         </>

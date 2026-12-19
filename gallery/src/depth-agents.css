@@ -109,8 +109,8 @@
   }
   [aria-disabled="true"] > span:first-child, [data-step-spinner] { --fg: var(--flat-study-progress); color: var(--flat-study-progress); } /* matter-allow: tint the existing loading spinner */
   [data-step-done] {
-    color: var(--success);
-    background-color: color-mix(in oklab, var(--success) 12%, var(--flat-study-paper));
+    color: var(--status-success-mark);
+    background-color: var(--status-success-fill);
   }
   > p:not([data-part]) { line-height: 1.55; letter-spacing: -.012em; }
 }
@@ -183,7 +183,6 @@
   > div:first-child > span:first-child { font-weight: 600; white-space: normal; }
   > div:first-child, > div:has([data-elapsed]) > div { flex-wrap: wrap; row-gap: .25rem; }
   [data-elapsed] { font-size: 2.25rem; line-height: 1.15; font-weight: 600; }
-  &[data-state="done"] > div:first-child > span:last-child { color: var(--success); }
   [data-phase-state] {
     padding-inline: .125rem;
     border-radius: .625rem;
@@ -191,7 +190,7 @@
     line-height: 1.25;
     background-color: var(--flat-study-well);
   }
-  [data-phase-state="passed"] { color: var(--success); }
+  [data-phase-state="passed"] { background-color: var(--status-success-fill); }
   [data-phase-state="here"] {
     color: var(--flat-study-progress);
     box-shadow: inset 0 -2px currentColor;
@@ -230,8 +229,8 @@
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--flat-study-progress) 15%, transparent);
   }
   [data-step="done"] > div:first-child > span {
-    background-color: color-mix(in oklab, var(--success) 14%, var(--flat-study-paper));
-    color: var(--success);
+    background-color: var(--status-success-fill);
+    color: var(--status-success-mark);
   }
   [data-step] [data-step-summary], [data-step] [data-step-title] { white-space: normal; overflow-wrap: anywhere; }
   [data-step-summary] { font-size: .8125rem; line-height: 1.4; white-space: normal; }

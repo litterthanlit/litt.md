@@ -14,6 +14,7 @@
 import { motion } from "motion/react";
 import { useTransition } from "@/motion";
 import { AgentMark } from "@/components/agent-mark";
+import { WarningIcon } from "@/components/icons";
 import { CrewFigure, HUE_FILL, hueToAgent, type CrewHue } from "@/components/crew-status";
 
 export type CrewSource = {
@@ -47,7 +48,8 @@ export function CrewContext({ sources, limit, className = "" }: CrewContextProps
     <div role="group" aria-label="Context" data-part="paper" data-depth-part="crew-context" className={"matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}>
       <div className="flex min-w-0 items-center justify-between gap-3">
         <span className="text-body font-label">Context</span>
-        <span className={"text-small whitespace-nowrap tabular-nums " + (nearly ? "font-label text-warning" : "text-fg-muted")}>
+        <span className={"inline-flex items-center gap-1.5 text-small whitespace-nowrap tabular-nums " + (nearly ? "font-label text-fg" : "text-fg-muted")}>
+          {nearly && <WarningIcon size={14} aria-hidden="true" className="shrink-0 text-warning-mark" />}
           {nearly ? "Nearly full, " : ""}
           {`${k(used)} of ${k(limit)}`}
         </span>

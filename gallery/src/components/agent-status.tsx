@@ -27,6 +27,7 @@
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { StatusDot } from "@/components/icons";
 import { useExit, useMotionDial, useTransition } from "@/motion";
 
 export type AgentRunState = "ready" | "thinking" | "tool" | "writing" | "waiting" | "done" | "error" | "stopped";
@@ -102,7 +103,7 @@ const PILL: Record<Light, string> = {
   off: "border-transparent text-fg-muted",
   passed: "border-transparent bg-block text-fg",
   here: "border-transparent bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
-  fault: "border-transparent bg-block text-danger",
+  fault: "border-transparent bg-danger-fill text-fg",
 };
 
 /** An agent's run on one white paper: the task, the time it has been live, what it is doing, its phases and the actions that apply. A Flat part. */
@@ -199,7 +200,7 @@ export function AgentStatus({ task, state, step, tokens = 0, elapsed = 0, onRun,
   const goLabel = waiting ? "Allow" : state === "error" ? "Try again" : state === "ready" ? "Run" : "Run again";
   const grow = waiting && mounted.current && !reduced;
   const stateWord = WORDS[state];
-  const stateTone = state === "error" ? "font-label text-danger" : state === "ready" || state === "stopped" ? "text-fg-muted" : "font-label text-fg";
+  const stateTone = state === "error" ? "font-label text-fg" : state === "ready" || state === "stopped" ? "text-fg-muted" : "font-label text-fg";
 
   return (
     <div
@@ -218,7 +219,7 @@ export function AgentStatus({ task, state, step, tokens = 0, elapsed = 0, onRun,
     >
       <div aria-hidden="true" className="flex min-w-0 items-baseline gap-3">
         <span className="min-w-0 flex-1 truncate text-body font-label">{task}</span>
-        <span className={"shrink-0 text-small " + stateTone}>{stateWord}</span>
+        <span className={"inline-flex shrink-0 items-center gap-1.5 text-small " + stateTone}>{state === "error" && <StatusDot tone="danger" />}{stateWord}</span>
       </div>
 
       <div aria-hidden="true" className="grid gap-1.5">

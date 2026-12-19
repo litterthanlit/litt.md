@@ -37,8 +37,8 @@ const variants: Record<ButtonVariant, string> = {
     "bg-transparent text-fg-muted shadow-none hover:text-fg hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
     "enabled:not-data-loading:active:text-fg enabled:not-data-loading:active:bg-[color-mix(in_oklab,var(--fg)_10%,transparent)]",
   danger:
-    "bg-block text-danger shadow-(--block-lift) hover:bg-(--block-hover) forced-colors:border " + press +
-    " enabled:not-data-loading:active:bg-(--block-hover) " +
+    "bg-danger-fill text-fg shadow-(--block-lift) hover:bg-[color-mix(in_oklab,var(--status-danger-fill),var(--fg)_6%)] forced-colors:border " + press +
+    " enabled:not-data-loading:active:bg-[color-mix(in_oklab,var(--status-danger-fill),var(--fg)_6%)] " +
     /* A dialog's confirm. These rules sort after the key's, so they win its ties (hover, press). */
     "in-[[data-dialog-footer]]:enabled:bg-danger in-[[data-dialog-footer]]:enabled:text-danger-fg " +
     "in-[[data-dialog-footer]]:enabled:hover:bg-[color-mix(in_oklab,var(--danger),var(--fg)_10%)] " +

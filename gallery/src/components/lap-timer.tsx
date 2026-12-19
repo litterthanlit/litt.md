@@ -18,6 +18,7 @@
  */
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
+import { ArrowDownIcon, ArrowUpIcon } from "@/components/icons";
 import { Kbd } from "@/components/kbd";
 import { Tag, type TagStatus } from "@/components/tag";
 import { useMotionDial } from "@/motion";
@@ -208,10 +209,12 @@ export function LapTimer({
               <span className="text-caption text-fg-subtle">Delta</span>
               <span
                 className={
-                  "font-mono text-h3 font-title tabular-nums " +
-                  (totalDelta < 0 ? "text-success" : totalDelta > 0 ? "text-danger" : "text-fg-muted")
+                  "inline-flex items-center gap-1.5 font-mono text-h3 font-title tabular-nums " +
+                  (totalDelta === 0 ? "text-fg-muted" : "text-fg")
                 }
               >
+                {totalDelta < 0 && <ArrowDownIcon size={16} aria-hidden="true" className="shrink-0 text-success-mark" />}
+                {totalDelta > 0 && <ArrowUpIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />}
                 {formatDelta(totalDelta)}
               </span>
             </div>
@@ -241,10 +244,12 @@ export function LapTimer({
                     <span className="font-mono text-small tabular-nums text-fg">{formatSector(s.seconds)}</span>
                     <span
                       className={
-                        "min-w-[8ch] text-right font-mono text-caption font-title tabular-nums " +
-                        (faster ? "text-success" : s.delta > 0 ? "text-danger" : "text-fg-subtle")
+                        "inline-flex min-w-[8ch] items-center justify-end gap-1 font-mono text-caption font-title tabular-nums " +
+                        (faster || s.delta > 0 ? "text-fg" : "text-fg-subtle")
                       }
                     >
+                      {faster && <ArrowDownIcon size={12} aria-hidden="true" className="shrink-0 text-success-mark" />}
+                      {!faster && s.delta > 0 && <ArrowUpIcon size={12} aria-hidden="true" className="shrink-0 text-danger-mark" />}
                       {formatDelta(s.delta)}
                     </span>
                   </button>

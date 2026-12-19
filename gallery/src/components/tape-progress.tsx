@@ -26,6 +26,7 @@
  *   reading as aria-valuetext, as Progress is. Ending done or failed is said once in a polite status.
  */
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { StatusDot } from "@/components/icons";
 import { byWorld, useMaterial, useMotionDial } from "@/motion";
 import { TapeProgressFlatBody } from "@/worlds/flat/tape-progress";
 
@@ -103,7 +104,7 @@ function PressBody({ label, value, max = 100, valueText, status = "active", mess
   const share = status === "done" ? 1 : max > 0 && value !== undefined ? Math.max(0, Math.min(1, value / max)) : 0;
   const reading =
     status === "done" ? "Done" : status === "failed" ? "Failed" : value === undefined ? (valueText ?? "Waiting") : (valueText ?? `${Math.round(share * 100)}%`);
-  const tone = status === "failed" ? "text-danger" : "text-fg-subtle";
+  const tone = status === "failed" ? "text-fg" : "text-fg-subtle";
   const recording = status === "active" && known && share < 1;
 
   const supply = useRef<HTMLDivElement>(null);
@@ -190,7 +191,7 @@ function PressBody({ label, value, max = 100, valueText, status = "active", mess
         <span id={labelId} className="min-w-0 truncate text-small text-fg">
           {label}
         </span>
-        <span className={"shrink-0 text-caption font-normal tabular-nums " + tone}>{reading}</span>
+        <span className={"inline-flex shrink-0 items-center gap-1.5 text-caption font-normal tabular-nums " + tone}>{status === "failed" && <StatusDot tone="danger" />}{reading}</span>
       </div>
       <div
         role="progressbar"
@@ -215,7 +216,8 @@ function PressBody({ label, value, max = 100, valueText, status = "active", mess
         {reelOf(TAKE_UP, false, takeUp)}
       </div>
       {message && (
-        <p id={messageId} className={"text-small " + (status === "failed" ? "text-danger" : "text-fg-subtle")}>
+        <p id={messageId} className={"flex items-center gap-1.5 text-small " + (status === "failed" ? "text-fg" : "text-fg-subtle")}>
+          {status === "failed" && <StatusDot tone="danger" />}
           {message}
         </p>
       )}

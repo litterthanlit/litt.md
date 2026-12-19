@@ -16,6 +16,7 @@
  * - Semantics: a group named by `label`, whose figure and word are its description; the bars are hidden from a screen
  *   reader, since they repeat the figure.
  */
+import { StatusDot } from "@/components/icons";
 import { useEffect, useId, useRef, useState } from "react";
 import { useMotionDial } from "@/motion";
 
@@ -175,7 +176,7 @@ export function VuMeter({ levels, channels = ["L", "R"], label = "Mic check", cl
         </span>
         <span aria-hidden="true" className="grid justify-items-end gap-0.5 text-end">
           <span className="text-small text-fg-muted">{label}</span>
-          <b className={"text-body font-label " + (loud ? "text-danger" : word === "good" ? "text-fg" : "text-fg-muted")}>{WORDS[word]}</b>
+          <b className={"inline-flex items-center gap-1.5 text-body font-label " + (loud || word === "good" ? "text-fg" : "text-fg-muted")}>{loud && <StatusDot tone="danger" />}{WORDS[word]}</b>
         </span>
       </div>
       <div aria-hidden="true" className="grid gap-2">

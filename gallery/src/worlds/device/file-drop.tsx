@@ -129,6 +129,7 @@ export function FileRowDeviceBody({ name, size, progress, error, uploading, onRe
               </div>
             </>
           )}
+          {/* status-ok: field error */}
           <span className={"shrink-0 text-right text-caption tabular-nums " + (error ? "text-danger" : "text-fg-subtle")}>
             {showing ? error ? <span className="hidden sm:inline">Failed</span> : reading : size !== undefined ? formatSize(size) : ""}
           </span>
@@ -147,6 +148,7 @@ export function FileRowDeviceBody({ name, size, progress, error, uploading, onRe
         </div>
       </div>
       {error && (
+        /* status-ok: field error */
         <p id={messageId} className="flex items-center gap-2 text-caption text-danger">
           <span aria-hidden="true" data-part="light" className="size-1.5 shrink-0 rounded-pill bg-signal forced-colors:border" />
           <span>{error}</span>

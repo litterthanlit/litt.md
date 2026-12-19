@@ -15,7 +15,7 @@
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
-import { EditIcon, PlusIcon, TerminalIcon, TrashIcon } from "@/components/icons";
+import { EditIcon, PlusIcon, StatusDot, TerminalIcon, TrashIcon } from "@/components/icons";
 import { useExit, useMotionDial, useTransition } from "@/motion";
 
 export type Checkpoint = {
@@ -452,10 +452,15 @@ function CheckpointLine({
       {answer && <span className="sr-only">, rewinds to here</span>}
       <span data-file-detail="" className="flex shrink-0 items-baseline gap-1.5 font-mono tabular-nums">
         {c.result ? (
-          <span className={"font-sans font-title " + (undone ? "text-fg-muted" : c.result.good ? "text-success" : "text-danger")}>{c.result.text}</span>
+          <span className={"inline-flex items-center gap-1.5 font-sans font-title " + (undone ? "text-fg-muted" : "text-fg")}>
+            {!undone && <StatusDot tone={c.result.good ? "success" : "danger"} />}
+            {c.result.text}
+          </span>
         ) : (
           <>
+            {/* status-ok: diff count */}
             {c.added > 0 && <span className={undone ? "text-fg-muted" : "text-success"}>+{c.added}</span>}
+            {/* status-ok: diff count */}
             {c.removed > 0 && <span className={undone ? "text-fg-muted" : "text-danger"}>−{c.removed}</span>}
           </>
         )}

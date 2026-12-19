@@ -17,7 +17,7 @@
  *   reaches 3:1 against the surface for the people who ask for it. Nobody else sees an outline.
  * - Forced colors drops the cast, so a raised block carries a 1px transparent outline that forced colors draws as its
  *   edge. Focus replaces it with the --focus outline.
- * - Danger (R7): a destructive action is the same raised block with its words in --danger. Inside a dialog's footer
+ * - Danger (R7): a destructive action is the same raised block on a pale red fill, its words in ink. Inside a dialog's footer
  *   ([data-dialog-footer], matched structurally with Tailwind's in-* variant) it is the confirm of the dialog that
  *   asks, the one red fill: --danger with --danger-fg words and the primary's lit top edge, with no cast and no glow
  *   (the glow is the primary's, R6). Until the dialog's condition is met it is disabled, so it lies flat like any
@@ -119,8 +119,8 @@ const variants: Record<ButtonVariant, string> = {
     "bg-transparent text-fg-muted hover:text-fg hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
     "enabled:pointer-coarse:active:text-fg enabled:pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]",
   danger:
-    edge + "bg-block text-danger shadow-(--block-lift) enabled:not-data-loading:active:shadow-(--block-press) " +
-    "hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " + moreContrastDanger + " " +
+    edge + "bg-danger-fill text-fg shadow-(--block-lift) enabled:not-data-loading:active:shadow-(--block-press) " +
+    "hover:bg-[color-mix(in_oklab,var(--status-danger-fill),var(--fg)_6%)] enabled:pointer-coarse:active:bg-[color-mix(in_oklab,var(--status-danger-fill),var(--fg)_6%)] " + moreContrastDanger + " " +
     /* A dialog's confirm. These rules sort after the block's, so they win its ties (active, a finger's press). */
     "in-[[data-dialog-footer]]:enabled:bg-danger in-[[data-dialog-footer]]:enabled:text-danger-fg " +
     "in-[[data-dialog-footer]]:enabled:shadow-none in-[[data-dialog-footer]]:enabled:active:shadow-none " +

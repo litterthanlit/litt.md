@@ -140,7 +140,7 @@ const STATUS: Record<RunStatus, Look> = {
     voice: (title) => `${title} needs you`,
   },
   done: { word: "Done", wordLook: "", mark: "done", markTone: "text-fg-muted", titleTone: "text-fg-muted", needsYou: false, verb: "archive", voice: (title) => `${title} is done` },
-  failed: { word: "Failed", wordLook: "", mark: "failed", markTone: "text-danger", titleTone: "text-fg", needsYou: false, verb: "archive", voice: (title) => `${title} failed` },
+  failed: { word: "Failed", wordLook: "", mark: "failed", markTone: "text-danger-mark", titleTone: "text-fg", needsYou: false, verb: "archive", voice: (title) => `${title} failed` },
   stopped: { word: "Stopped", wordLook: "", mark: "skipped", markTone: "text-fg-subtle", titleTone: "text-fg", needsYou: false, verb: "archive", voice: null },
 };
 

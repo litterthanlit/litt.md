@@ -78,15 +78,13 @@ const ICON_TONE: Record<TimelineStatus, string> = {
   running: "text-fg",
   pending: "text-fg-subtle in-[[data-material=flat],[data-material=matte]]:text-line-control",
   skipped: "text-fg-subtle in-[[data-material=flat],[data-material=matte]]:text-line-control",
-  failed: "text-danger",
+  failed: "text-danger-mark",
 };
-/* Flat (v1.17, call 6): a status is its word in the ink after an 8px circle in the status color. */
-const FLAT_DOT =
-  "in-[[data-material=flat],[data-material=matte]]:text-fg in-[[data-material=flat],[data-material=matte]]:before:mr-2 in-[[data-material=flat],[data-material=matte]]:before:inline-block " +
-  "in-[[data-material=flat],[data-material=matte]]:before:size-2 in-[[data-material=flat],[data-material=matte]]:before:rounded-pill ";
+/* A result is its word in the ink after an 8px circle in the status's mark color (SKILL.md, Status). */
+const RESULT_DOT = "text-fg before:mr-2 before:inline-block before:size-2 before:rounded-pill ";
 const RESULT_TONE: Record<TimelineTone, string> = {
-  success: "text-success " + FLAT_DOT + "in-[[data-material=flat],[data-material=matte]]:before:bg-success",
-  danger: "text-danger " + FLAT_DOT + "in-[[data-material=flat],[data-material=matte]]:before:bg-danger",
+  success: RESULT_DOT + "before:bg-success-mark",
+  danger: RESULT_DOT + "before:bg-danger-mark",
   neutral: "text-fg",
 };
 const RESULT_WORD: Record<TimelineTone, string> = { success: ", success", danger: ", error", neutral: "" };

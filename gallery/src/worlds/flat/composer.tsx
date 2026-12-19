@@ -92,7 +92,7 @@ export function ComposerFlatBody({ className, disabled, dragging, big, suggestio
                 id={count.id}
                 className={
                   "shrink-0 px-2 text-caption font-normal tabular-nums transition-colors duration-(--dur-instant) ease-matter " +
-                  (count.full ? "text-danger" : "text-field-ink-subtle")
+                  (count.full ? "text-danger" : "text-field-ink-subtle") /* status-ok: field error */
                 }
               >
                 <span className="sr-only">Characters used: </span>

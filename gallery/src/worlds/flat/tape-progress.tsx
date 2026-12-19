@@ -14,6 +14,7 @@
  */
 import { useEffect, useId, useRef } from "react";
 import { useMotionDial } from "@/motion";
+import { StatusDot } from "@/components/icons";
 import { DAMPING, STEP, STIFFNESS, type TapeProgressProps } from "@/components/tape-progress";
 
 const clipOf = (p: number) => `inset(0 ${((1 - p) * 100).toFixed(3)}% 0 0 round 999px)`;
@@ -80,7 +81,7 @@ export function TapeProgressFlatBody({ label, value, max = 100, valueText, statu
           <span id={labelId} className="truncate text-body font-label">
             {label}
           </span>
-          {state && <span className={"text-small " + (status === "failed" ? "text-danger" : "text-fg-muted")}>{state}</span>}
+          {state && <span className="inline-flex items-center gap-1.5 text-small text-fg-muted">{status === "failed" && <StatusDot tone="danger" />}{state}</span>}
         </span>
         <span aria-hidden="true" className="shrink-0 text-figure-lg leading-none whitespace-nowrap tabular-nums">
           <span ref={figure}>{Math.round(first.current * 100)}</span>
@@ -102,7 +103,8 @@ export function TapeProgressFlatBody({ label, value, max = 100, valueText, statu
       {(message || action) && (
         <div className="flex min-w-0 items-center justify-between gap-3">
           {message ? (
-            <p id={messageId} className={"min-w-0 text-small tabular-nums [overflow-wrap:anywhere] " + (status === "failed" ? "text-danger" : "text-fg-muted")}>
+            <p id={messageId} className={"flex min-w-0 items-center gap-1.5 text-small tabular-nums [overflow-wrap:anywhere] " + (status === "failed" ? "text-fg" : "text-fg-muted")}>
+              {status === "failed" && <StatusDot tone="danger" />}
               {message}
             </p>
           ) : (

@@ -77,7 +77,7 @@ import { useMatteMotion } from "@/motion/deal";
 import { ToastMatteBody } from "@/worlds/matte/toast";
 import { useDismissDrag, type DismissInfo } from "@/motion/drag";
 import { Button } from "@/components/button";
-import { XIcon } from "@/components/icons";
+import { StatusDot, XIcon } from "@/components/icons";
 
 export type ToastTone = "neutral" | "success" | "error";
 
@@ -158,7 +158,10 @@ function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showCon
             </svg>
           )}
           <div ref={wordsRef} className="min-w-0 flex-1">
-            <p className={"line-clamp-2 text-small font-title in-[[data-material=flat],[data-material=matte]]:text-canvas " + (tone === "error" ? "text-danger" : "text-fg")}>{title}</p>
+            <p className="line-clamp-2 text-small font-title text-fg in-[[data-material=flat],[data-material=matte]]:text-canvas">
+              {tone === "error" && <StatusDot tone="danger" className="mr-2 align-middle in-[[data-material=flat],[data-material=matte]]:hidden" />}
+              {title}
+            </p>
             {description && <p className="line-clamp-4 text-caption font-normal text-fg-subtle in-[[data-material=plain]]:text-fg-muted in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:opacity-80">{description}</p>}
           </div>
           {action && (

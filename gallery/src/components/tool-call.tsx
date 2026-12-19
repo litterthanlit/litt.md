@@ -55,7 +55,7 @@ const MARK: Record<ToolCallStatus, StepStatus> = { running: "running", done: "do
 const TONE: Record<ToolCallStatus, string> = {
   running: "text-fg",
   done: "text-fg-muted",
-  failed: "text-danger",
+  failed: "text-danger-mark",
   waiting: "text-fg-subtle",
   denied: "text-fg-subtle",
 };

@@ -94,7 +94,7 @@ export function ComposerHeatBody({ className, disabled, dragging, big, suggestio
               id={count.id}
               className={
                 "shrink-0 px-1 font-mono text-caption font-normal tabular-nums transition-colors duration-(--dur-instant) ease-matter " +
-                (count.full ? "text-danger" : "text-accent-text")
+                (count.full ? "text-danger" : "text-accent-text") /* status-ok: field error */
               }
             >
               <span className="sr-only">Characters used: </span>

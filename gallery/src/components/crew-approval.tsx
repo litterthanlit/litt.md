@@ -4,9 +4,10 @@
  * pop.
  *
  * - Colour is light (v1.25): while it waits for an answer its paper glows amber, and the glow goes once you answer.
- * - Paper on the grey ground. The head asks the question and says "Needs you" in warning's words until it is answered.
+ * - Paper on the grey ground. The head asks the question; the amber glow is the whole signal that it waits, so no word
+ *   repeats it. Once answered the head says the outcome in ink with a green check (a grey one for Denied).
  * - The command sits in a grey well. The line below names the working directory, agent and role.
- * - The risk is said in words in warning's color, with a small dot beside the word (R5): "Changes the database".
+ * - The risk is said in ink words after an amber triangle (SKILL.md, Status: warnings are ink): "Changes the database".
  * - The answers: Deny and Always allow as quiet blocks, Allow once in the pop (R6), the answer a person usually gives.
  *   Once answered, the answers make way for what happens next and an Undo, and the head says Allowed, Always allowed or
  *   Denied, rolling in on the expressive spring.
@@ -18,6 +19,7 @@ import { Button } from "@/components/button";
 import { useId } from "react";
 import { motion } from "motion/react";
 import { useMotionDial, useTransition } from "@/motion";
+import { CheckCircleIcon, WarningIcon } from "@/components/icons";
 import { CrewAvatar, crewLabel, type CrewAgent } from "@/components/crew-status";
 
 export type CrewAnswer = "deny" | "always" | "once";
@@ -73,11 +75,14 @@ export function CrewApproval({ question = "Run this command?", command, where, a
           <CrewAvatar agent={agent} size={22} state={answer === "deny" ? "sorry" : answer ? "done" : "waiting"} />
           <span className="min-w-0 truncate text-body font-label">{question}</span>
         </span>
-        <span className={"inline-grid overflow-hidden text-small font-label whitespace-nowrap " + (answer === "deny" ? "text-fg-muted" : answer ? "text-success" : "text-warning")}>
-          <motion.span key={answer ?? "wait"} initial={reduced || !answer ? false : { y: "0.5em", opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={arrive}>
-            {out ? out.word : "Needs you"}
-          </motion.span>
-        </span>
+        {out && (
+          <span className={"inline-flex items-center gap-1.5 overflow-hidden text-small font-label whitespace-nowrap " + (answer === "deny" ? "text-fg-muted" : "text-fg")}>
+            {answer !== "deny" && <CheckCircleIcon size={14} aria-hidden="true" className="shrink-0 text-success-mark" />}
+            <motion.span key={answer} initial={reduced ? false : { y: "0.5em", opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={arrive}>
+              {out.word}
+            </motion.span>
+          </span>
+        )}
       </div>
 
       <div className="grid gap-0.5 rounded-control bg-block px-3 py-2.5">
@@ -88,7 +93,8 @@ export function CrewApproval({ question = "Run this command?", command, where, a
       </div>
 
       {risk && (
-        <p id={riskId} className="m-0 text-small font-label text-warning">
+        <p id={riskId} className="m-0 flex items-center gap-1.5 text-small font-label text-fg">
+          <WarningIcon size={14} aria-hidden="true" className="shrink-0 text-warning-mark" />
           {risk}
         </p>
       )}

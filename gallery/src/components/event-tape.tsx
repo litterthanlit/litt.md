@@ -309,7 +309,7 @@ export function EventTape({
                             data-part="light"
                             className={"inline-block size-1.5 shrink-0 rounded-pill forced-colors:border " + LAMP_TONE[entry.status]}
                           />
-                          <span className={entry.status === "failed" ? "text-danger" : ""}>{STATUS_WORD[entry.status]}</span>
+                          <span>{STATUS_WORD[entry.status]}</span>
                         </span>
                       </div>
                     );

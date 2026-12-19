@@ -286,7 +286,7 @@ export function AgentDispatch({
 
           {/* Selected channel task line */}
           <div className="flex min-w-0 items-center justify-between gap-2 border-t border-field-line pt-2 text-caption">
-            <span className={"truncate font-mono font-normal " + (active.status === "fault" ? "text-danger" : "text-lcd-dim")}>
+            <span className={"truncate font-mono font-normal " + (active.status === "fault" ? "text-fg" : "text-lcd-dim")}>
               {active.task}
             </span>
           </div>

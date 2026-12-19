@@ -118,7 +118,7 @@ export function ToolLogo({ brand }: { brand: ToolBrand }) {
 const BADGE: Record<ToolUseStatus, string> = {
   running: "bg-fg text-canvas",
   done: "bg-block text-fg",
-  failed: "bg-danger-tint text-danger",
+  failed: "bg-danger-fill text-danger-mark",
   queued: "bg-block text-fg-subtle",
 };
 
@@ -168,7 +168,7 @@ export function ToolUse({
           <span
             className={
               "shrink-0 text-small tabular-nums " +
-              (failedCount > 0 && runningCount === 0 ? "font-title text-danger" : runningCount > 0 ? "font-title text-fg" : "font-normal text-fg-muted")
+              (failedCount > 0 && runningCount === 0 ? "font-title text-fg" : runningCount > 0 ? "font-title text-fg" : "font-normal text-fg-muted")
             }
           >
             {headerWord}
@@ -218,7 +218,7 @@ export function ToolUse({
                   className={
                     "shrink-0 text-small tabular-nums " +
                     (item.status === "failed"
-                      ? "font-title text-danger"
+                      ? "font-title text-fg"
                       : item.status === "running"
                         ? "font-title text-fg"
                         : "font-normal text-fg-muted")

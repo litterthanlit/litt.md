@@ -10,10 +10,10 @@
 import type { TagBodyProps, TagHue, TagStatus } from "@/components/tag";
 
 const STATUS: Record<TagStatus, { text: string; bar: string }> = {
-  success: { text: "text-success", bar: "bg-success" },
-  warning: { text: "text-warning", bar: "bg-warning" },
-  danger: { text: "text-danger", bar: "bg-danger" },
-  neutral: { text: "text-fg-subtle", bar: "bg-fg-subtle" },
+  success: { text: "text-fg", bar: "bg-success-mark" },
+  warning: { text: "text-fg", bar: "bg-warning-mark" },
+  danger: { text: "text-fg", bar: "bg-danger-mark" },
+  neutral: { text: "text-fg-muted", bar: "bg-fg-subtle" },
 };
 
 const HUE: Record<TagHue, string> = {

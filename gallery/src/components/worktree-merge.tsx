@@ -15,7 +15,7 @@
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
-import { ArrowRightIcon, CheckIcon, ChevronRightIcon, GitBranchIcon, WarningIcon } from "@/components/icons";
+import { ArrowRightIcon, CheckIcon, ChevronRightIcon, GitBranchIcon, StatusDot, WarningIcon } from "@/components/icons";
 import { useExit, useMotionDial, useTransition } from "@/motion";
 
 export type WorktreeChoice = {
@@ -268,9 +268,9 @@ export function WorktreeMerge({
   const inkWords = useTransform(progress, (p) => `translateX(${(1 - p) * 100}%)`);
 
   const status = merged
-    ? { word: "Merged", tone: "text-success" }
+    ? { word: "Merged", tone: "text-fg", mark: "success" as const }
     : overlapping.length
-      ? { word: `${overlapping.length} ${overlapping.length === 1 ? "overlap" : "overlaps"}`, tone: "text-danger" }
+      ? { word: `${overlapping.length} ${overlapping.length === 1 ? "overlap" : "overlaps"}`, tone: "text-fg", mark: "danger" as const }
       : running.length
         ? { word: "Agents running", tone: "text-fg" }
         : { word: ready ? "Ready" : "No worktrees", tone: "text-fg" };
@@ -300,9 +300,12 @@ export function WorktreeMerge({
             <span className="sr-only">into</span>
             <span className="shrink-0 text-fg-muted">{target}</span>
           </h3>
-          <SwapText id={status.word} className={"shrink-0 font-title tabular-nums " + status.tone} reduced={reduced}>
-            {status.word}
-          </SwapText>
+          <span className="inline-flex shrink-0 items-center gap-1.5">
+            {status.mark && <StatusDot tone={status.mark} />}
+            <SwapText id={status.word} className={"font-title tabular-nums " + status.tone} reduced={reduced}>
+              {status.word}
+            </SwapText>
+          </span>
         </header>
 
         <div className="flex min-w-0 items-end justify-between gap-4">
@@ -557,11 +560,13 @@ function OverlapPanel({
     <div className="grid min-w-0 grid-cols-1 gap-2 px-2 pb-2">
       <div data-file-detail="" role="group" aria-label={`Line ${overlap.line}`} className="grid min-w-0 grid-cols-1 gap-0.5 font-mono text-small font-normal">
         <p className="flex min-w-0 items-baseline gap-2">
+          {/* status-ok: diff count */}
           <span aria-hidden="true" className="w-2 shrink-0 text-danger">−</span>
           <span className="sr-only">{target} has: </span>
           <span className="min-w-0 break-words text-fg-muted">{overlap.base}</span>
         </p>
         <p className="flex min-w-0 items-baseline gap-2">
+          {/* status-ok: diff count */}
           <span aria-hidden="true" className="w-2 shrink-0 text-success">+</span>
           <span className="sr-only">{shown.label} writes: </span>
           <SwapText id={shown.id} reduced={reduced} block className="min-w-0 break-words text-fg">
@@ -608,16 +613,19 @@ function RowLine({ worktree: w, reduced, trailing }: { worktree: Worktree; reduc
       <span className="sr-only">, {word}</span>
       {w.state === "overlap" ? (
         <span className="flex shrink-0 items-baseline gap-1.5 tabular-nums">
-          <span className="font-title text-danger" aria-hidden="true">
+          <span className="inline-flex items-center gap-1.5 font-title text-fg" aria-hidden="true">
+            <StatusDot tone="danger" />
             Overlap
           </span>
           <span data-file-detail="" className="font-mono text-fg-muted">L{w.overlap?.line}</span>
         </span>
       ) : (
         <span data-file-detail="" className="flex shrink-0 items-baseline gap-1.5 font-mono tabular-nums">
+          {/* status-ok: diff count */}
           <SwapText id={`a${w.added}`} reduced={reduced} className="text-success">
             +{w.added}
           </SwapText>
+          {/* status-ok: diff count */}
           <SwapText id={`d${w.removed}`} reduced={reduced} className="text-danger">
             −{w.removed}
           </SwapText>
@@ -652,9 +660,9 @@ function SwapMark({ state, reduced }: { state: Worktree["state"]; reduced: boole
             <path d="M6 1.25a4.75 4.75 0 0 1 4.75 4.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
         ) : state === "overlap" ? (
-          <WarningIcon size={12} className="text-danger" />
+          <WarningIcon size={12} className="text-danger-mark" />
         ) : (
-          <CheckIcon size={13} className="text-success" />
+          <CheckIcon size={13} className="text-success-mark" />
         )}
       </motion.span>
     </AnimatePresence>
@@ -739,7 +747,7 @@ function CommitCard({
           " flex h-11 min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-4px)] bg-block px-3 text-left text-small font-normal transition-transform duration-(--dur-instant) ease-matter motion-safe:active:scale-[0.99]"
         }
       >
-        <CheckIcon size={13} className="shrink-0 text-success" aria-hidden="true" />
+        <CheckIcon size={13} className="shrink-0 text-success-mark" aria-hidden="true" />
         <span data-commit="" className="shrink-0 font-mono text-fg">{commit}</span>
         <span className="min-w-0 flex-1 truncate text-fg-muted">Merge {branch}</span>
         <span className="shrink-0 text-fg-muted tabular-nums">
