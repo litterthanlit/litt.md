@@ -383,7 +383,7 @@ function SignUpFilesDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-2xl gap-6">
       <CodeBlock lang="tsx" filename="SignUp.tsx" code={SIGN_UP} />
-      <CodeBlock lang="shell" label="A test send of issue 14" code={TEST_SEND} />
+      <CodeBlock lang="shell" wrap label="A test send of issue 14" code={TEST_SEND} />
     </div>
   );
 }

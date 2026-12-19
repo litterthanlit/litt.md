@@ -40,3 +40,20 @@
   @apply rounded-matter-surface bg-matter-surface-1 text-matter-body font-normal shadow-matter-float;
 }
 @keyframes rise { from { opacity: 0 } to { opacity: 1 } }
+.tier-hover:hover { /* expect: other */
+  color: var(--matter-fg);
+}
+.tier-hover-nested {
+  &:hover { /* expect: other */
+    color: var(--matter-fg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { color: var(--matter-fg); }
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .tier-hover-gated:hover { color: var(--matter-fg); }
+}
+@media (hover: none) {
+  .tier-hover-none:hover { color: var(--matter-fg); } /* expect: other */
+}

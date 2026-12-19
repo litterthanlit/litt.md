@@ -1111,7 +1111,7 @@ console.log('Rack (data-material="rack")');
     for (const n of RACK_MAPPED) if (rack.get(n) !== `var(${rackName(n)})`) rackFails.push(`the rack block maps ${n} to ${rack.get(n) ?? "nothing"}, not var(${rackName(n)})`);
     if (rack.get("--focus-pink") !== "var(--rack-accent-pink)") rackFails.push("the rack block must map --focus-pink to var(--rack-accent-pink)");
     for (const [k, v] of rack) if (/(^|[\s,(])none($|[\s,)])/.test(v) && k !== "--light") rackFails.push(`rack: ${k} is "${v}" (an empty shadow is 0 0 0 0 transparent)`);
-    if (rack.get("--press-depth") !== "0px") rackFails.push(`rack: --press-depth is ${rack.get("--press-depth") ?? "unset"}, must be 0px (nothing sinks)`);
+    if (rack.get("--press-depth") !== "1px") rackFails.push(`rack: --press-depth is ${rack.get("--press-depth") ?? "unset"}, must be 1px (a key goes down a pixel)`);
     if (rack.get("--light") !== "none") rackFails.push("rack: --light must be none (no light falls on a rack)");
     const ring = rack.get("--focus-ring") || "";
     if (!/var\(--focus\)/.test(ring) || /#|rgb/.test(ring)) rackFails.push(`rack: --focus-ring must restate the ring with var(--focus) (is "${ring}")`);

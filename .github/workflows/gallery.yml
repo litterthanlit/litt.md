@@ -132,6 +132,7 @@ jobs:
           npm run test:motion --prefix gallery -- --pages "$PAGES"
           npm run test:reflow --prefix gallery -- --pages "$PAGES"
           npm run test:targets --prefix gallery -- --pages "$PAGES"
+          npm run test:press --prefix gallery -- --pages "$PAGES"
 
       - uses: actions/upload-artifact@v6
         if: steps.plan.outputs.mode == 'full'
@@ -174,6 +175,15 @@ jobs:
           - { timed: true, name: "Reduced motion 3/5", run: "run_gallery_check npm run test:motion --prefix gallery -- --shard 3/5" }
           - { timed: true, name: "Reduced motion 4/5", run: "run_gallery_check npm run test:motion --prefix gallery -- --shard 4/5" }
           - { timed: true, name: "Reduced motion 5/5", run: "run_gallery_check npm run test:motion --prefix gallery -- --shard 5/5" }
+          # Every control must change while it is held, so a press is never silent. The self-test freezes every look and every
+          # control must then be reported.
+          - timed: true
+            name: Press 1/3
+            run: |
+              run_gallery_check npm run test:press --prefix gallery -- --shard 1/3
+              run_gallery_check npm run test:press --prefix gallery -- --self-test
+          - { timed: true, name: "Press 2/3", run: "run_gallery_check npm run test:press --prefix gallery -- --shard 2/3" }
+          - { timed: true, name: "Press 3/3", run: "run_gallery_check npm run test:press --prefix gallery -- --shard 3/3" }
           # Pack the unsharded suites into 9 balanced jobs (20 total in pages) so
           # none outruns the weighted shards. Only worlds and corners import
           # gallery dependencies (TypeScript and esbuild respectively).

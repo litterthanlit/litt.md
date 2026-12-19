@@ -173,6 +173,8 @@ export function ProjectCard({ open }: { open: boolean }) {
       <span className="before:size-2 before:rounded-pill in-[[data-material=device]]:size-1.5 in-[[data-material=device]]:rounded-pill" />
       <span className="in-[[data-material=flat]]:before:size-2 in-[[data-material=flat]]:before:rounded-pill" /> {/* expect: other */}
       <Button size="lg">Open</Button>
+      <table className="[&_tbody_tr:hover>td]:bg-surface-1" /> {/* expect: other */}
+      <table className="[@media(hover:hover)_and_(pointer:fine)]:[&_tbody_tr:hover>td]:bg-surface-1 hover:bg-surface-1 in-[[data-material=flat]]:hover:bg-surface-2" />
     </div>
   );
 }

@@ -332,7 +332,7 @@ export function EventTape({
       {active && (
         <div className="grid min-w-0 gap-2">
           <div className="flex min-w-0 items-center justify-between gap-3">
-            <p className="min-w-0 truncate text-small">
+            <p title={`${active.verb} ${active.target}`} className="min-w-0 truncate text-small">
               <span className="font-title">{active.verb}</span>{" "}
               <span className="font-mono text-caption text-fg-muted">{active.target}</span>
             </p>

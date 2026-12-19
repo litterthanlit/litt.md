@@ -103,7 +103,7 @@ Colour goes in a mark; words stay ink or muted. The mark never carries meaning a
 
 ## Rack yellow
 
-Yellow leads in Rack. `#ffc933` fills the one primary action on a screen. Never text, never a link.
+Yellow leads in Rack. `#ffc933` fills the one primary action on a screen and a switch that is on. Never text, never a link.
 
 ## Avatars (a rule now, built later)
 

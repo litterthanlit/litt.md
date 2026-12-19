@@ -29,14 +29,14 @@ export const tableHeatDress: TableDress = {
   sticky1: [
     "[&_tr>*:first-child]:sticky [&_tr>*:first-child]:start-0",
     "[&_thead_tr>*:first-child]:z-20 [&_tbody_tr>*:first-child]:z-1 [&_tbody_tr>*:first-child]:bg-canvas",
-    "[&_tbody_tr:hover>*:first-child]:bg-surface-1 [&_tbody_tr[data-selected]>*:first-child]:bg-block",
+    "[@media(hover:hover)_and_(pointer:fine)]:[&_tbody_tr:hover>*:first-child]:bg-surface-1 [&_tbody_tr[data-selected]>*:first-child]:bg-block",
     "[&_tr>*:first-child]:after:pointer-events-none [&_tr>*:first-child]:after:absolute [&_tr>*:first-child]:after:inset-y-0 [&_tr>*:first-child]:after:end-0",
     "[&_tr>*:first-child]:after:w-px [&_tr>*:first-child]:after:bg-line [&_tr>*:first-child]:after:opacity-0 data-scrolled:[&_tr>*:first-child]:after:opacity-100",
   ].join(" "),
   sticky2: [
     "[&_tr>*:nth-child(-n+2)]:sticky [&_tr>*:first-child]:start-0 [&_tr>*:nth-child(2)]:start-(--sticky-2)",
     "[&_thead_tr>*:nth-child(-n+2)]:z-20 [&_tbody_tr>*:nth-child(-n+2)]:z-1 [&_tbody_tr>*:nth-child(-n+2)]:bg-canvas",
-    "[&_tbody_tr:hover>*:nth-child(-n+2)]:bg-surface-1 [&_tbody_tr[data-selected]>*:nth-child(-n+2)]:bg-block",
+    "[@media(hover:hover)_and_(pointer:fine)]:[&_tbody_tr:hover>*:nth-child(-n+2)]:bg-surface-1 [&_tbody_tr[data-selected]>*:nth-child(-n+2)]:bg-block",
     "[&_tr>*:nth-child(2)]:after:pointer-events-none [&_tr>*:nth-child(2)]:after:absolute [&_tr>*:nth-child(2)]:after:inset-y-0 [&_tr>*:nth-child(2)]:after:end-0",
     "[&_tr>*:nth-child(2)]:after:w-px [&_tr>*:nth-child(2)]:after:bg-line [&_tr>*:nth-child(2)]:after:opacity-0 data-scrolled:[&_tr>*:nth-child(2)]:after:opacity-100",
   ].join(" "),

@@ -4,6 +4,16 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-21 · Every press answers, hover only where there is one
+
+- **changed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: Every button, tab, switch and radio scales by its world's `--press-scale` and goes down by `--press-depth` while held, at zero specificity so a part's own press still wins. Heat presses at 0.98, Rack's key goes down 1px, Device and Rack darken the key and Plain dims its ink (`--press-filter`). Reduced motion zeroes the scale and travel in Heat, Rack and Plain as it does elsewhere.
+- **changed** `action-bar`, `press-action-bar`, `flat-action-bar`, `device-action-bar`, `plain-action-bar`, `rack-action-bar`, `heat-action-bar`, `matte-action-bar`, `message`, `press-message`, `flat-message`, `device-message`, `plain-message`, `rack-message`, `heat-message`, `matte-message`, `table`, `flat-table`, `device-table`, `rack-table`, `heat-table`, `press-table`, `plain-table`, `matte-table`: Hover rules written as arbitrary variants (`[&_tbody_tr:hover>td]:`, a link's underline) sit behind `[@media(hover:hover)_and_(pointer:fine)]:`, so a tap no longer leaves a row lit.
+- **changed** `switch`, `rack-switch`: A Rack switch that is on lights in Rack's yellow with `--accent-fg` words, in every tone, as the primary action does.
+- **changed** `press-agent-workspace`: A pre-flight command, an approval command and a file path wrap instead of truncating or scrolling, and truncated titles carry a title.
+- **changed** `activity-timeline`, `flat-activity-timeline`, `matte-activity-timeline`: Choosing a filter keeps the card at the tallest height it has had, so the page below does not jump.
+- **changed** `event-tape`, `device-event-tape`: The selected event's verb and target carry a title when the line truncates.
+- **changed** `team`: The person column truncates with the full name and email as a title, and the role select is 112px, so the table fits a 540px stage.
+
 ## 2027-01-20 · Foundations: status marks, radius roles
 
 - **changed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: Every world owns its status tokens: `--warning`, `--success`, `--danger`, `--info`, plus `--status-{warning,success,danger,info}-mark` and `-fill` (Tailwind `bg-warning-fill`, `text-warning-mark`, `fill-warning-mark`). A status is a mark beside words in ink; warning text is the world's ink, never brown. Plain declares its own statuses and data hues, and Heat dark has its own palette. Every world sets `--radius-panel` and `--radius-well` (`rounded-panel`, `rounded-well`), and Matte's controls and chips nest concentrically in its surfaces.

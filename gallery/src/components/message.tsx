@@ -402,7 +402,7 @@ const PROSE = [
   /* Lists: the marker steps back to --fg-subtle. A nested list tucks under its item. */
   "[&_ul]:list-disc [&_ol]:list-decimal [&_:is(ul,ol)]:ps-6 [&_li+li]:mt-1 [&_li::marker]:text-fg-subtle [&_li_:is(ul,ol)]:mt-1",
   /* Links: accent text, always underlined, so color is never the only mark. */
-  "[&_a]:text-accent-text [&_a]:underline [&_a]:decoration-[color-mix(in_oklab,var(--accent-text)_40%,transparent)] [&_a]:underline-offset-2 [&_a:hover]:decoration-accent-text",
+  "[&_a]:text-accent-text [&_a]:underline [&_a]:decoration-[color-mix(in_oklab,var(--accent-text)_40%,transparent)] [&_a]:underline-offset-2 [@media(hover:hover)_and_(pointer:fine)]:[&_a:hover]:decoration-accent-text",
   /* Strong steps to the title weight in --fg, never bold, and emphasis steps to --fg. No italic (R8). */
   "[&_:is(strong,b)]:font-title [&_:is(strong,b)]:text-fg [&_:is(em,i)]:not-italic [&_:is(em,i)]:text-fg",
   /* Inline code: the mono on fg 6% at the control radius. A pre resets it below. */

@@ -23,9 +23,6 @@
           @media (hover: hover) { &:hover { background-image: var(--flat-glass-primary-hover); } }
           &:active { box-shadow: var(--flat-glass-primary-press); }
         }
-        @media (prefers-reduced-motion: no-preference) {
-          &:active { transform: scale(var(--press-scale)); }
-        }
       }
     }
   }

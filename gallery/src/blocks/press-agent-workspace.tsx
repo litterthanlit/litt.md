@@ -1695,7 +1695,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                                 <SourceMark source={item.source} />
                               )}
                             </span>
-                            <p className="min-w-0 flex-1 truncate text-body font-title text-fg">{item.title}</p>
+                            <p title={item.title} className="min-w-0 flex-1 truncate text-body font-title text-fg">{item.title}</p>
                           </div>
 
                           <div className="flex shrink-0 items-center gap-2">
@@ -2017,8 +2017,8 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                           )}
                         </span>
                         <div className="grid min-w-0 flex-1 gap-0.5">
-                          <span className="truncate text-body font-title text-fg">{task.title}</span>
-                          <span className="truncate text-caption text-fg-muted">{task.subtitle}</span>
+                          <span title={task.title} className="truncate text-body font-title text-fg">{task.title}</span>
+                          <span title={task.subtitle} className="truncate text-caption text-fg-muted">{task.subtitle}</span>
                         </div>
                       </div>
 
@@ -2049,7 +2049,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                           <ShieldIcon size={14} className="shrink-0 text-data-amber-text" />
                           <span>{task.approval.title}</span>
                         </div>
-                        <div className="overflow-x-auto rounded-control bg-cut px-3 py-2 font-mono text-caption text-fg shadow-(--cut-shade)">
+                        <div className="rounded-control bg-cut px-3 py-2 font-mono text-caption text-fg shadow-(--cut-shade) whitespace-pre-wrap [overflow-wrap:anywhere]">
                           {task.approval.command}
                         </div>
                         <p className="text-caption text-fg-muted">{task.approval.scope}</p>
@@ -2632,7 +2632,7 @@ function PressPrBody({
             <ShieldIcon size={14} className="shrink-0 text-data-amber-text" />
             <span>Confirm squash &amp; merge into main</span>
           </div>
-          <div className="overflow-x-auto rounded-control bg-cut px-3 py-2 font-mono text-caption text-fg shadow-(--cut-shade)">
+          <div className="rounded-control bg-cut px-3 py-2 font-mono text-caption text-fg shadow-(--cut-shade) whitespace-pre-wrap [overflow-wrap:anywhere]">
             gh pr merge 194 --squash --delete-branch
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -2665,7 +2665,7 @@ function PressPrBody({
                 }
               >
                 <FileIcon size={13} className="shrink-0 text-fg-subtle" />
-                <span className="min-w-0 flex-1 truncate font-mono text-caption font-title text-fg">{file.path}</span>
+                <span className="min-w-0 flex-1 font-mono text-caption font-title text-fg whitespace-pre-wrap [overflow-wrap:anywhere]">{file.path}</span>
                 {patchNotes[file.id] && (
                   <span className="rounded-control bg-surface-2 px-1.5 py-0.5 text-caption font-title text-fg">
                     Patched
@@ -2801,7 +2801,7 @@ function PressCommandTrace({ label, commands }: { label?: string; commands: Comm
                 }
               >
                 <TerminalIcon size={13} className="shrink-0 text-fg-subtle" />
-                <span className="min-w-0 flex-1 truncate font-mono text-caption text-fg">{run.cmd}</span>
+                <span className="min-w-0 flex-1 font-mono text-caption text-fg whitespace-pre-wrap [overflow-wrap:anywhere]">{run.cmd}</span>
                 <span
                   className="inline-flex shrink-0 items-center gap-1.5 text-caption font-title text-fg"
                 >

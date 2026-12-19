@@ -57,7 +57,7 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 - **Structure:** Semantic HTML first (`<dl>`/`<dt>`/`<dd>` for labeled stats, native controls where fitting, concise labels, zero clutter). Standalone and grouped layouts must read cleanly at 200% text zoom and down to 320px width.
 
 ### Rack (pro audio, live instruments, multi-parameter control)
-- **Material & aesthetic:** Ableton-inspired dense studio panels with zero-offset `1px` outlines (`0px` cast), high-information density, dark/light calibrated grey surfaces, track-colored data clips (`--data-*-tint`), and yellow leads: `--accent` (`#ffc933`) fills the one primary action on a screen. Never text, never a link (outlines carry contrast by day).
+- **Material & aesthetic:** Ableton-inspired dense studio panels with zero-offset `1px` outlines (`0px` cast), high-information density, dark/light calibrated grey surfaces, track-colored data clips (`--data-*-tint`), and yellow leads: `--accent` (`#ffc933`) fills the one primary action on a screen and a switch that is on. Never text, never a link (outlines carry contrast by day).
 - **Type & motion:** Inter (`--font-sans`), frame-instant cuts (`0` travel).
 
 ### Heat (night racing menus, live events, HUD telemetry)
