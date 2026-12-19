@@ -28,7 +28,7 @@ const FLAT_BAR =
   "in-[[data-material=matte]]:rounded-control in-[[data-material=matte]]:[--glass-bg:var(--fg)] in-[[data-material=matte]]:[--glass-border:transparent] " +
   "in-[[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=matte]]:[--glass-blur:0px] " +
   "in-[[data-material=matte]]:[&_div_button]:bg-transparent! in-[[data-material=matte]]:[&_button]:text-canvas! " +
-  "in-[[data-material=matte]]:[&_div_button:hover]:bg-[color-mix(in_oklab,var(--canvas)_16%,transparent)]! " +
+  "in-[[data-material=matte]]:[@media(hover:hover)_and_(pointer:fine)]:[&_div_button:hover]:bg-[color-mix(in_oklab,var(--canvas)_16%,transparent)]! " +
   "in-[[data-material=matte]]:[&_button]:outline-canvas";
 
 export type ActionBarProps = {

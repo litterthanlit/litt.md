@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Text zoom check (WCAG 1.4.4): at 200% text size no line of text runs into the next, on every page, from a build.
+ * Text zoom check (WCAG 1.4.4, 1.4.10): at 200% text size no line of text runs into the next, no page scrolls sideways
+ * and no cell loses its words, on every page, from a build.
  *
  *   npm run build && npm run test:text-zoom
  *   node scripts/text-zoom.mjs --dist dist --pages button,form
@@ -9,10 +10,14 @@
  * It loads each page at 1280 by 900, sets html{font-size:200%}, as a reader's larger text does, and reads every
  * visible element in main that holds text of its own. It fails when one's line height is under 0.95 times its font
  * size: a leading set in px stays put while the text doubles, so the lines overlap. Leading in rem or a unitless
- * number grows with the text. Visually hidden text (sr-only, a 1px clip) and line-height: normal are skipped.
+ * number grows with the text. Visually hidden text (sr-only, a 1px clip) and line-height: normal are skipped. It also
+ * fails when the document is wider than the window (a column sized in rem outgrows the page as the text doubles, as
+ * Depth's props table did), and when a table cell clips its own visible words (overflow hidden, and not the ellipsis a
+ * fixed table draws on purpose; a decoration that spills past a cell, as Press's slat faces do, is not words).
  *
  * The self-test puts back `--type-body-leading: 22px`, the leading before it was rem, on a few pages (over any world's
- * own leading), and fails if any of them passes.
+ * own leading), widens each page past the window, and shrinks the table's header cells under their words, and fails if
+ * any of them passes.
  *
  * Needs Playwright, found as a11y.mjs finds it (A11Y_TOOLS, then here, then the cloud container's global copy).
  */
@@ -61,6 +66,8 @@ const port = server.address().port;
 const ZOOM = "html{font-size:200% !important}";
 /* Important, so it also beats a world's own body leading (Flat's block sets one since v1.22). */
 const OLD_LEADING = ":root,[data-material]{--type-body-leading:22px !important}";
+const WIDE = "main{position:relative}main::after{content:'';position:absolute;top:0;left:0;width:3000px;height:1px}";
+const CLIPPED = "th{max-width:24px !important;overflow:hidden !important;text-overflow:clip !important}";
 
 /* Read in the page: visible text whose line height is less than its font size, so its lines would overlap. */
 function measure() {
@@ -84,7 +91,28 @@ function measure() {
     const text = (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 32);
     tight.push(`<${el.tagName.toLowerCase()}> "${text}" is ${size}px on a ${leading}px line`);
   }
-  return { read, tight };
+  const root = document.documentElement;
+  const over = root.scrollWidth - root.clientWidth;
+  const clipped = [];
+  for (const cell of document.querySelectorAll("main th, main td")) {
+    const cs = getComputedStyle(cell);
+    if (cs.overflowX === "visible" || cs.textOverflow === "ellipsis" || hidden(cell)) continue;
+    const box = cell.getBoundingClientRect();
+    const words = document.createRange();
+    let seen = false;
+    for (const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT); walker.nextNode();) {
+      const node = walker.currentNode;
+      if (!node.textContent.trim() || node.parentElement.closest(".sr-only, [hidden]")) continue;
+      let ellipsis = false;
+      for (let el = node.parentElement; el && el !== cell && !ellipsis; el = el.parentElement) ellipsis = getComputedStyle(el).textOverflow === "ellipsis";
+      if (ellipsis) continue;
+      words.selectNodeContents(node);
+      const r = words.getBoundingClientRect();
+      if (r.width && (r.right > box.right + 1 || r.left < box.left - 1)) seen = true;
+    }
+    if (seen) clipped.push(`<${cell.tagName.toLowerCase()}> "${(cell.textContent || "").trim().replace(/\s+/g, " ").slice(0, 24)}" loses words to its ${Math.round(box.width)}px cell`);
+  }
+  return { read, tight, over, clipped };
 }
 
 const browser = await chromium.launch();
@@ -99,12 +127,14 @@ async function checkPage(id) {
     await pg.waitForSelector("main h1", { timeout: 15_000 });
     await pg.waitForLoadState("networkidle");
     await openVariants(pg);
-    await pg.addStyleTag({ content: selfTest ? ZOOM + OLD_LEADING : ZOOM });
+    await pg.addStyleTag({ content: selfTest ? ZOOM + OLD_LEADING + WIDE + CLIPPED : ZOOM });
     await pg.evaluate(() => document.fonts.ready);
     await pg.waitForTimeout(200);
     const r = await pg.evaluate(measure);
     read += r.read;
     if (r.tight.length) found.push({ id, what: `${r.tight.length} overlapping: ${r.tight.slice(0, 4).join("; ")}` });
+    if (r.over > 1) found.push({ id, what: `scrolls ${r.over}px sideways` });
+    if (r.clipped.length) found.push({ id, what: `${r.clipped.length} clipped: ${r.clipped.slice(0, 4).join("; ")}` });
   } catch (e) {
     found.push({ id, what: `running the check: ${String(e.message || e).split("\n")[0]}` });
   }
@@ -121,17 +151,24 @@ server.close();
 const took = `${Math.round((Date.now() - started) / 1000)}s`;
 
 if (selfTest) {
-  const caught = found.filter((f) => / overlapping: /.test(f.what)).map((f) => f.id);
-  const missed = pages.filter((id) => !caught.includes(id));
-  console.log(`text zoom self-test: the old 22px body leading was caught on ${caught.length} of ${pages.length} pages (${took}).`);
+  const caughtBy = (re) => found.filter((f) => re.test(f.what)).map((f) => f.id);
+  const leading = caughtBy(/ overlapping: /);
+  const sideways = caughtBy(/ sideways/);
+  const clipped = caughtBy(/ clipped: /);
+  const missed = [
+    ...pages.filter((id) => !leading.includes(id)).map((id) => `${id} (leading)`),
+    ...pages.filter((id) => !sideways.includes(id)).map((id) => `${id} (sideways)`),
+    ...pages.filter((id) => id.endsWith("/table") && !clipped.includes(id)).map((id) => `${id} (clipped cell)`),
+  ];
+  console.log(`text zoom self-test: the old 22px body leading was caught on ${leading.length} of ${pages.length} pages, a 3000px page on ${sideways.length}, shrunken header cells on ${clipped.length} (${took}).`);
   if (missed.length) { console.log(`✗ not caught on ${missed.join(", ")}: the check has gone blind.`); process.exit(1); }
   process.exit(0);
 }
 
 if (!found.length) {
-  console.log(`text zoom: ${pages.length} pages at 200% text, ${read} text elements, no lines overlap (${took}).`);
+  console.log(`text zoom: ${pages.length} pages at 200% text, ${read} text elements, no lines overlap, no page scrolls sideways, no cell loses words (${took}).`);
   process.exit(0);
 }
 for (const f of found) console.log(`✗ ${f.id}: ${f.what}`);
-console.log(`\ntext zoom: lines overlap at 200% text on ${found.length} of ${pages.length} pages.`);
+console.log(`\ntext zoom: ${new Set(found.map((f) => f.id)).size} of ${pages.length} pages fail at 200% text.`);
 process.exit(1);

@@ -95,7 +95,7 @@ function ReplayDemo() {
   return (
     <div className="grid w-full max-w-xl gap-4">
       <TimeScrubber label="Replay" max={48} value={at} onValueChange={setAt} formatValue={(s) => `+${s}s`} marks={RUN_MARKS} />
-      <LogView label="Build log, replayed" height="14rem" lines={lines} />
+      <LogView label="Build log, replayed" wrap height="14rem" lines={lines} />
     </div>
   );
 }
@@ -153,7 +153,7 @@ function TakeLogDemo() {
   return (
     <div className="grid w-full max-w-xl gap-4">
       <TimeScrubber label="take_04" max={48} value={at} onValueChange={setAt} formatValue={seconds} marks={TAKE_MARKS} />
-      <LogView label="take_04's log, replayed" height="14rem" lines={lines} />
+      <LogView label="take_04's log, replayed" wrap height="14rem" lines={lines} />
     </div>
   );
 }
@@ -204,7 +204,7 @@ function SendingLogDemo() {
   return (
     <div className="grid w-full max-w-xl gap-4">
       <TimeScrubber label="Issue 14" max={48} value={at} onValueChange={setAt} formatValue={(s) => `+${s}s`} marks={SENDING_MARKS} />
-      <LogView label="Sending issue 14, replayed" height="14rem" lines={lines} />
+      <LogView label="Sending issue 14, replayed" wrap height="14rem" lines={lines} />
     </div>
   );
 }
@@ -245,7 +245,7 @@ function ArrangementPlayheadDemo() {
         formatValue={(b) => `Bar ${b}`}
         marks={CUE_MARKS}
       />
-      <LogView label="Arrangement cue markers" height="14rem" lines={lines} />
+      <LogView label="Arrangement cue markers" wrap height="14rem" lines={lines} />
     </div>
   );
 }

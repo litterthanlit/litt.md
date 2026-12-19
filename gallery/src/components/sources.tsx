@@ -253,8 +253,8 @@ const chip = (lit: boolean) => CHIP + " " + (lit ? CHIP_LIT : CHIP_REST);
 /* MessageText styles every `a` inside it at (0,1,1); the data-citation variant compiles to (0,2,0) and wins. */
 const MARK_LINK = "data-citation:no-underline";
 const markInk = (lit: boolean) => (lit ? "data-citation:text-fg" : "data-citation:text-fg-muted");
-/* 44px tall and 24px wide on a finger: marks sit 4px apart in a line, so the box cannot be wider. */
-const MARK_HIT = "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-3.5";
+/* 24px square under a mouse, 44px tall and 24px wide on a finger: marks sit 4px apart in a line, so the box cannot be wider. */
+const MARK_HIT = "relative after:absolute after:-inset-1 pointer-coarse:after:-inset-y-3.5";
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** How many waves apart the marks of one source pop in fun mode. One wave is tuned for neighbouring bars; marks sit a clause apart. */

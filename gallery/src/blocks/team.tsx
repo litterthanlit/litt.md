@@ -179,14 +179,14 @@ export function Team() {
           {members.map((m) => (
             <TableRow key={m.id}>
               <TableCell primary>
-                <span className="flex items-center gap-3">
+                <span className="flex max-w-40 items-center gap-3">
                   <Avatar name={m.name} size="sm" decorative />
                   <span className="grid min-w-0">
                     <span className="flex items-center gap-2">
-                      <span className="truncate">{m.invited ? m.email : m.name}</span>
+                      <span title={m.invited ? m.email : m.name} className="truncate">{m.invited ? m.email : m.name}</span>
                       {m.invited && <Tag status="neutral">Invited</Tag>}
                     </span>
-                    {!m.invited && <span className="truncate text-small text-fg-subtle">{m.email}</span>}
+                    {!m.invited && <span title={m.email} className="truncate text-small text-fg-subtle">{m.email}</span>}
                   </span>
                 </span>
               </TableCell>
@@ -194,7 +194,7 @@ export function Team() {
                 {m.role === "owner" ? (
                   <span className="text-small text-fg-muted">Owner</span>
                 ) : (
-                  <div className="w-32">
+                  <div className="w-28">
                     <Select size="sm" aria-label={`Role for ${m.name}`} value={m.role} onValueChange={(v) => setRole(m.id, v as Role)} options={ROLES} />
                   </div>
                 )}

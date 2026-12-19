@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useTravel } from "@/motion";
 import { Button } from "@/components/button";
@@ -64,6 +64,14 @@ const card = useTune("Plan card", (t) => ({
   ],
 };
 
+/* Floating the panel takes it out of the page, which would pull the stage up by its height: the stage keeps the height it had. */
+function useStageHold() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [minHeight, setMinHeight] = useState<number>();
+  const hold = () => setMinHeight(Math.max(minHeight ?? 0, ref.current?.offsetHeight ?? 0));
+  return { ref, style: { minHeight }, hold };
+}
+
 /* ---------- a plan card, tuned ---------- */
 
 function PlanCard() {
@@ -104,13 +112,14 @@ function PlanCard() {
 
 function PlanCardDemo() {
   const [float, setFloat] = useState(false);
+  const stage = useStageHold();
   return (
-    <div className="@container w-full">
+    <div ref={stage.ref} style={stage.style} className="@container w-full">
       <div className="grid w-full items-start gap-6 @2xl:grid-cols-[1fr_auto]">
         <TuneRoot inline={!float} enabled className={float ? "" : "justify-self-center"}>
           <div className="grid w-full justify-items-center gap-8 pt-4">
             <PlanCard />
-            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={setFloat} className="w-full max-w-xs" />
+            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-xs" />
           </div>
         </TuneRoot>
       </div>
@@ -180,13 +189,14 @@ function BackupPlanCard() {
 
 function BackupPlanDemo() {
   const [float, setFloat] = useState(false);
+  const stage = useStageHold();
   return (
-    <div className="@container w-full">
+    <div ref={stage.ref} style={stage.style} className="@container w-full">
       <div className="grid w-full items-start gap-6 @2xl:grid-cols-[1fr_auto]">
         <TuneRoot inline={!float} enabled className={float ? "" : "justify-self-center"}>
           <div className="grid w-full justify-items-center gap-8 pt-4">
             <BackupPlanCard />
-            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={setFloat} className="w-full max-w-xs" />
+            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-xs" />
           </div>
         </TuneRoot>
       </div>
@@ -254,13 +264,14 @@ function SupporterCard() {
 
 function SupporterDemo() {
   const [float, setFloat] = useState(false);
+  const stage = useStageHold();
   return (
-    <div className="@container w-full">
+    <div ref={stage.ref} style={stage.style} className="@container w-full">
       <div className="grid w-full items-start gap-6 @2xl:grid-cols-[1fr_auto]">
         <TuneRoot inline={!float} enabled className={float ? "" : "justify-self-center"}>
           <div className="grid w-full justify-items-center gap-8 pt-4">
             <SupporterCard />
-            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={setFloat} className="w-full max-w-xs" />
+            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-xs" />
           </div>
         </TuneRoot>
       </div>

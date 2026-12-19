@@ -182,7 +182,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
           </a>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="font-normal">Matter UI Gallery v{__GALLERY_VERSION__} · tokens from Matter UI v{__MATTER_UI_VERSION__}</span>
-            <a href={REPO} target="_blank" rel="noreferrer" className="flex items-center gap-2 transition-colors duration-(--dur-instant) ease-matter hover:text-fg">
+            <a href={REPO} target="_blank" rel="noreferrer" className="flex min-h-6 items-center gap-2 transition-colors duration-(--dur-instant) ease-matter hover:text-fg">
               <GitHubMark />
               litterthanlit/matter-ui
             </a>

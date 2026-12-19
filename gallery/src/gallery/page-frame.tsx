@@ -289,7 +289,7 @@ export function PageToc({
   };
 
   return (
-    <div className="min-w-0">
+    <aside aria-label="Page rail" className="min-w-0">
       <div className="library-sidebar-scroll sticky top-14 grid max-h-[calc(100dvh-3.5rem)] content-start gap-8 overflow-y-auto overscroll-contain pt-6 pb-12">
         <nav aria-label="On this page" className="grid gap-2">
           <p className="pl-3 text-caption font-title text-fg">On this page</p>
@@ -315,6 +315,6 @@ export function PageToc({
         </nav>
         {footer}
       </div>
-    </div>
+    </aside>
   );
 }

@@ -20,8 +20,8 @@
  * transitions without a provider (src/motion/index.tsx), so this should never find anything. It is here so that
  * stays true, and so the Markdown docs can say so.
  *
- * The one exception is the loading spinner (svg.animate-spin): its turn says "still working", which reduced motion
- * keeps, as the operating systems do.
+ * There is no exception: a loading spinner holds still too (motion-reduce:animate-none), and aria-busy says the work
+ * is running.
  *
  * Needs Playwright, found as a11y.mjs finds it (A11Y_TOOLS, then here, then the cloud container's global copy).
  */
@@ -95,7 +95,6 @@ function install() {
     const label = el.getAttribute("aria-label") || el.getAttribute("data-testid") || "";
     return `<${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${cls ? "." + cls : ""}>${label ? ` [${label}]` : ""}${text ? ` "${text}"` : ""}`;
   };
-  const exempt = (el) => el.closest("svg.animate-spin") !== null;
   // An identity is no transform at all: a press at scale 1 swaps "none" for the identity matrix and back, and nothing moves.
   const IDENTITY = new Set(["none", "matrix(1, 0, 0, 1, 0, 0)", "matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)", "1", "1 1", "0px", "0px 0px", "0deg"]);
   const still = (v) => (IDENTITY.has(v) ? "none" : v);
@@ -147,7 +146,7 @@ function install() {
           }
           if (now - start < ms) requestAnimationFrame(frame);
           else {
-            const moving = [...seen.values()].filter((r) => r.moving && r.el.isConnected && !exempt(r.el));
+            const moving = [...seen.values()].filter((r) => r.moving && r.el.isConnected);
             resolve(moving.slice(0, 6).map((r) => `${describe(r.el)} moved through ${r.values} values`));
           }
         };
@@ -158,7 +157,7 @@ function install() {
       const out = [];
       for (const el of document.body.querySelectorAll("*")) {
         const cs = getComputedStyle(el);
-        if (cs.display === "none" || exempt(el)) continue;
+        if (cs.display === "none") continue;
         const ms = (list) => Math.max(...list.split(",").map((s) => parseFloat(s) * (s.trim().endsWith("ms") ? 1 : 1000)));
         const t = cs.transitionProperty !== "none" ? ms(cs.transitionDuration) + ms(cs.transitionDelay) : 0;
         const a = cs.animationName !== "none" ? ms(cs.animationDuration) : 0;

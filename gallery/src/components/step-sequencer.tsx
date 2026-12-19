@@ -227,7 +227,7 @@ function RackBody({
             "grid min-w-[17rem] gap-1 sm:min-w-[22rem] sm:gap-1.5 " +
             /* The lane's name, then STEPS steps (`--seq-steps`, so the columns follow the constant). Under a finger each step
                keeps 44px, and the grid scrolls sideways inside its panel instead of shrinking them. */
-            "grid-cols-[minmax(3.25rem,4.5rem)_repeat(var(--seq-steps),minmax(1.375rem,1fr))] pointer-coarse:grid-cols-[minmax(3.25rem,4.5rem)_repeat(var(--seq-steps),minmax(2.75rem,1fr))]"
+            "grid-cols-[minmax(3.25rem,4.5rem)_repeat(var(--seq-steps),minmax(1.5rem,1fr))] pointer-coarse:grid-cols-[minmax(3.25rem,4.5rem)_repeat(var(--seq-steps),minmax(2.75rem,1fr))]"
           }
         >
           {/* Step index ruler, for the eye: each step's name says its number */}

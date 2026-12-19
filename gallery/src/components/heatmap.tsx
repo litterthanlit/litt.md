@@ -618,7 +618,7 @@ export function Heatmap({
             </div>
           )}
 
-          <div role="grid" aria-label={label} aria-describedby={sumId} onKeyDown={onKeyDown} onFocus={(e) => {
+          <div role="grid" data-pointer-layer="" aria-label={label} aria-describedby={sumId} onKeyDown={onKeyDown} onFocus={(e) => {
             const c = cellFrom(e.target);
             if (c) {
               setFocus(c);

@@ -1,3 +1,6 @@
+@source not "../public";
+@source not "../scripts";
+@source not "./gallery/docs/copy-prompt.ts";
 @import "./styles/matter.css";
 @import "./flat-studies.css";
 @import "./gallery/flat/objects.css";

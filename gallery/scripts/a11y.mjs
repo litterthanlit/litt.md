@@ -9,7 +9,8 @@
  *   node scripts/a11y.mjs --record-costs             write each page's seconds to page-costs.json (run every page)
  *   node scripts/a11y.mjs --concurrency 2            tabs open at once (default 6)
  *
- * Runs the WCAG 2.0, 2.1 and 2.2 A and AA rules and exits 1 on any violation, printing each one with
+ * Runs the WCAG 2.0, 2.1 and 2.2 A and AA rules, and the outline rules (one main, one h1, headings in order, text inside
+ * a landmark, landmark names that differ), and exits 1 on any violation, printing each one with
  * its page, theme, viewport and the selectors it hit. Pages come from src/gallery/pages (the file is
  * <NN>-<id>.tsx, and the id is the route). It renders each page as loaded: overlays that open on a
  * click are not covered here.
@@ -73,6 +74,13 @@ const server = http.createServer((req, res) => {
 const port = server.address().port;
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+/* A page's outline: one main, one h1, headings that step down one level, every word inside a landmark and no two
+   landmarks with the same name. These are best-practice rules, which the tags above leave out. A demo window of an app
+   (a region with a tabindex and a name: AppFrame, the app shell's Frame) holds a whole screen of its own, and an example
+   or the try-it panel shows a component the page also shows elsewhere, so their landmarks stay out of the uniqueness rule;
+   a demo window's main and h1 do not, since a Framed screen must not add either to the page. */
+const OUTLINE = ["heading-order", "page-has-heading-one", "landmark-one-main", "landmark-no-duplicate-main", "landmark-main-is-top-level", "region"];
+const DEMO_WINDOW = '[role="region"][tabindex="0"][aria-label], main [role="tabpanel"], #try-it, [id*="-slot-"], figure, [data-depth-part]';
 /*
  * Then wait for data to land: nothing marked aria-busy, and no rows added and no role or tabindex changed for `still`
  * ms, or `most` ms at the outside (a page that shows a loading state on purpose stays busy). A page still loading can
@@ -145,8 +153,16 @@ async function check(ctx, id, theme, label) {
       const r = await window.axe.run(document, { runOnly: { type: "tag", values: tags }, resultTypes: ["violations"] });
       return r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.map((n) => n.target.join(" ")) }));
     }, TAGS);
+    const outline = await pg.evaluate(async ({ rules, windowSelector }) => {
+      const pick = (r) => r.violations.map((v) => ({ id: v.id, impact: v.impact ?? "moderate", help: v.help, nodes: v.nodes.map((n) => n.target.join(" ")) }));
+      const body = pick(await window.axe.run(document, { runOnly: { type: "rule", values: rules }, resultTypes: ["violations"] }));
+      const names = pick(await window.axe.run({ include: [document], exclude: [[windowSelector]] }, { runOnly: { type: "rule", values: ["landmark-unique"] }, resultTypes: ["violations"] }));
+      const h1 = [...document.querySelectorAll("h1")].filter((h) => h.getClientRects().length && !h.closest("[hidden], [aria-hidden=true]"));
+      const many = h1.length > 1 ? [{ id: "one-h1", impact: "moderate", help: `A page has one h1, this one has ${h1.length}`, nodes: h1.map((h) => (h.textContent || "").trim().slice(0, 30)) }] : [];
+      return [...body, ...names, ...many];
+    }, { rules: OUTLINE, windowSelector: DEMO_WINDOW });
     runs++;
-    for (const v of violations) found.push({ page: id, theme, viewport: label, ...v });
+    for (const v of [...violations, ...outline]) found.push({ page: id, theme, viewport: label, ...v });
   } catch (e) {
     found.push({ page: id, theme, viewport: label, id: "check-error", impact: "critical", help: String(e.message || e).split("\n")[0], nodes: [] });
   }

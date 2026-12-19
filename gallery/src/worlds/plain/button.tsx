@@ -34,11 +34,11 @@ const sizes: Record<ButtonSize, string> = {
 };
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "font-title text-fg",
-  secondary: "font-normal text-fg-muted enabled:hover:text-fg enabled:pointer-coarse:active:text-fg",
+  primary: "font-title text-fg forced-colors:border-2",
+  secondary: "font-normal text-fg-muted forced-colors:border enabled:hover:text-fg enabled:pointer-coarse:active:text-fg",
   ghost: "font-normal text-fg-muted enabled:hover:text-fg enabled:pointer-coarse:active:text-fg",
   /* status-ok: destructive action. Its red word names what it does, not a state. */
-  danger: "font-normal text-danger in-[[data-dialog-footer]]:font-title",
+  danger: "font-normal text-danger forced-colors:border in-[[data-dialog-footer]]:font-title",
 };
 
 /* When the brackets show: always for the main action, under the hand for the rest. */

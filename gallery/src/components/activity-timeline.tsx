@@ -10,7 +10,7 @@
  *   revealing rich visual proof (deploy bar, diff ratio, token swatches, metrics, command & copyable SHA)
  *   only when you open a row, and expressive spring drop-in when new events arrive.
  */
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import {
   CheckIcon,
@@ -435,6 +435,13 @@ export function ActivityTimeline({
 
   const [filter, setFilter] = useState<"all" | ActivityEventKind>("all");
   const [openId, setOpenId] = useState<string | null>(defaultOpenId ?? null);
+  /* A filter shows fewer events, but the card keeps the height it had, so what sits below does not jump. */
+  const card = useRef<HTMLElement>(null);
+  const [held, setHeld] = useState(0);
+  const pick = (next: "all" | ActivityEventKind) => {
+    setHeld((h) => Math.max(h, card.current?.offsetHeight ?? 0));
+    setFilter(next);
+  };
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const presentKinds = useMemo(() => {
@@ -473,10 +480,12 @@ export function ActivityTimeline({
   return (
     <LayoutGroup id={uid}>
       <section
+        ref={card}
+        style={{ minHeight: held || undefined }}
         data-depth-part="activity-timeline"
         aria-label={title ?? "Activity timeline"}
         className={
-          "grid w-full min-w-0 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 text-fg " +
+          "grid w-full min-w-0 content-start overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 text-fg " +
           className
         }
       >
@@ -505,7 +514,7 @@ export function ActivityTimeline({
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      onClick={() => setFilter(tab)}
+                      onClick={() => pick(tab)}
                       className={
                         "matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
                         (active ? "text-surface-1" : "text-fg-muted hover:text-fg")
@@ -535,7 +544,7 @@ export function ActivityTimeline({
             {filter !== "all" && (
               <button
                 type="button"
-                onClick={() => setFilter("all")}
+                onClick={() => pick("all")}
                 className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 Show all

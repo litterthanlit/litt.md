@@ -97,8 +97,9 @@ function inspect(heading) {
   const marks = [];
   for (const el of document.querySelectorAll("main *")) {
     /* A block's picture (Miniature) is a whole screen drawn small and out of reach: its fills are part of the picture.
-       A skip link is out of sight until it has focus. */
-    if (el.closest("[aria-hidden=true], .sr-only") || getComputedStyle(el).backgroundColor !== accent) continue;
+       A skip link is out of sight until it has focus. A switch that is on is a state, not the view's action: Rack lights
+       it in its yellow (SKILL.md, Rack yellow), so it does not spend the one accent fill. */
+    if (el.closest("[aria-hidden=true], .sr-only, [role=switch][aria-checked=true]") || getComputedStyle(el).backgroundColor !== accent) continue;
     const box = el.getBoundingClientRect();
     if (box.width < 24 || box.height < 16) continue;
     const what = `${name(el)} ("${(el.textContent || "").trim().slice(0, 32)}")`;

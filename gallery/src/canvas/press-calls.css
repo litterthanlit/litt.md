@@ -31,8 +31,10 @@
 [data-press-call~="unraised"] [data-body="press"] > table td::before {
   display: none;
 }
-[data-press-call~="unraised"] [data-body="press"] > table tbody tr:hover > * {
-  background: color-mix(in oklab, var(--fg) 6%, var(--canvas));
+@media (hover: hover) and (pointer: fine) {
+  [data-press-call~="unraised"] [data-body="press"] > table tbody tr:hover > * {
+    background: color-mix(in oklab, var(--fg) 6%, var(--canvas));
+  }
 }
 
 /* Call 2, only a fault takes colour: a status that is fine is the ink word; danger keeps its red, and the word. */

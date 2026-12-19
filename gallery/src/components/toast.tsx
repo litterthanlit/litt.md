@@ -219,6 +219,11 @@ const ToastContext = createContext<ToastApi | null>(null);
 
 /** Toasters that are mounted, newest last. toast() talks to the last one. */
 const sinks: Array<(options: ToastOptions) => string> = [];
+const sinkWatchers = new Set<() => void>();
+const watchSinks = (notify: () => void) => {
+  sinkWatchers.add(notify);
+  return () => void sinkWatchers.delete(notify);
+};
 
 /**
  * Fire a toast from anywhere, without a hook. It goes to the Toaster mounted last, and does nothing
@@ -275,18 +280,22 @@ function ToasterRoot({ children }: { children?: ReactNode }) {
 
   useEffect(() => {
     sinks.push(push);
+    sinkWatchers.forEach((notify) => notify());
     return () => {
       const at = sinks.indexOf(push);
       if (at >= 0) sinks.splice(at, 1);
+      sinkWatchers.forEach((notify) => notify());
     };
   }, [push]);
+  /* Two Toasters on one page (a page of separate demos) must not share a region name. */
+  const place = useSyncExternalStore(watchSinks, () => sinks.indexOf(push), () => 0);
 
   const api = useMemo<ToastApi>(() => ({ toast: push, dismiss, dismissAll }), [push, dismiss, dismissAll]);
 
   return (
     <ToastContext value={api}>
       {children}
-      {mounted && createPortal(<ToastRegion items={items} dismiss={dismiss} />, overlayRoot ?? document.body)}
+      {mounted && createPortal(<ToastRegion items={items} dismiss={dismiss} place={place} />, overlayRoot ?? document.body)}
     </ToastContext>
   );
 }
@@ -325,7 +334,7 @@ function spoken(words: HTMLElement): string {
     .join(" ");
 }
 
-function ToastRegion({ items, dismiss }: { items: ToastItem[]; dismiss: (id: string) => void }) {
+function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (id: string) => void; place: number }) {
   const { compact, coarse } = useDevice();
   const live = useAnnouncer();
   /* The edge is chosen while the stack is empty and kept until it empties again, so a toast never jumps. */
@@ -411,7 +420,7 @@ function ToastRegion({ items, dismiss }: { items: ToastItem[]; dismiss: (id: str
   return (
     <section
       ref={regionRef}
-      aria-label="Notifications (F8)"
+      aria-label={place > 0 ? `Notifications ${place + 1} (F8)` : "Notifications (F8)"}
       className={
         "fixed z-60 " +
         (top

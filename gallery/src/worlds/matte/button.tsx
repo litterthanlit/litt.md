@@ -30,7 +30,7 @@ const sizes: Record<ButtonSize, string> = {
 const iconSizes: Record<ButtonSize, string> = { sm: "size-control-sm", md: "size-control-md", lg: "size-control-lg" };
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "matter-lit bg-(--matte-accent) text-(--matte-on-accent) hover:brightness-125 enabled:pointer-coarse:active:brightness-125",
+  primary: "matter-lit forced-colors:border-2 bg-(--matte-accent) text-(--matte-on-accent) hover:brightness-125 enabled:pointer-coarse:active:brightness-125",
   secondary: "matter-lit-soft bg-surface-1 text-fg forced-colors:border hover:brightness-[0.97] enabled:pointer-coarse:active:brightness-[0.97]",
   ghost: "bg-transparent text-fg-muted hover:text-fg enabled:pointer-coarse:active:text-fg",
   danger:

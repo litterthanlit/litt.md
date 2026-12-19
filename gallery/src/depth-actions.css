@@ -100,9 +100,15 @@
       background: transparent;
       color: var(--flat-study-ink);
       box-shadow: none;
-      &:is(:hover, :focus-visible, :active) {
+      &:is(:focus-visible, :active) {
         background: var(--flat-glass-hover);
         box-shadow: var(--flat-glass-lift);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          background: var(--flat-glass-hover);
+          box-shadow: var(--flat-glass-lift);
+        }
       }
       &:active { box-shadow: var(--flat-glass-press); }
     }
@@ -135,7 +141,7 @@
       background-image: var(--flat-glass);
       color: var(--flat-study-ink);
       box-shadow: var(--flat-glass-lift);
-      &:enabled:hover { background-image: var(--flat-glass-hover); }
+      @media (hover: hover) and (pointer: fine) { &:enabled:hover { background-image: var(--flat-glass-hover); } }
       &:enabled:active { box-shadow: var(--flat-glass-press); }
     }
 
@@ -149,7 +155,7 @@
       background: var(--flat-glass-primary);
       color: var(--flat-glass-primary-ink);
       box-shadow: var(--flat-glass-primary-lift);
-      &:hover { background-image: var(--flat-glass-primary-hover); }
+      @media (hover: hover) and (pointer: fine) { &:hover { background-image: var(--flat-glass-primary-hover); } }
     }
 
     [data-depth-bead] {

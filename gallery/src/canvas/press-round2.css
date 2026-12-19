@@ -12,8 +12,10 @@
 [data-press-call~="r2-one-tray"] [data-body="press"] > table tbody tr:not(:last-child) > :is(td, th) {
   border-bottom-color: var(--line-strong);
 }
-[data-press-call~="r2-one-tray"] [data-body="press"] > table tbody tr:hover > :is(td, th) {
-  background: color-mix(in oklab, var(--fg) 5%, var(--tray));
+@media (hover: hover) and (pointer: fine) {
+  [data-press-call~="r2-one-tray"] [data-body="press"] > table tbody tr:hover > :is(td, th) {
+    background: color-mix(in oklab, var(--fg) 5%, var(--tray));
+  }
 }
 
 /* The status Building as a word on a block, as the other statuses are: the block it already is, the blue word. */

@@ -147,6 +147,7 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);          /* instant tier and every exit */
   --press-scale: 0.98;
   --press-depth: 0.5px;              /* how far a pressed block sinks (R4) */
+  --press-filter: none;              /* what a pressed control's face does besides moving: Plain dims its ink, a key darkens */
   --block-wall: 2px;                 /* a raised button's thickness, the wall along its foot (Plain has none) */
 
   /* Responsive: bounce 0. Menus, tabs, tooltips, the gliding highlight. */
@@ -3030,6 +3031,7 @@
   --cap-grip: var(--device-cap-grip);
   /* A key's full travel: it sinks onto its skirt. */
   --press-depth: 2px;
+  --press-filter: brightness(0.92);
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 4%);
 
   --field: var(--device-field);
@@ -3422,6 +3424,7 @@
   --cap-grip: var(--line-control);
   --press-depth: 0px;
   --press-scale: 1;
+  --press-filter: opacity(0.55);
   --block-wall: 0px;
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 5%);
 
@@ -3575,8 +3578,9 @@
   --glass-bg: var(--rack-glass-bg);
   --glass-bg-solid: var(--rack-glass-bg-solid);
   --glass-border: var(--rack-glass-border);
-  /* Nothing sinks: a pressed key answers with its outline and fill, on the frame. */
-  --press-depth: 0px;
+  /* A pressed key drops its cast and goes down 1px, on the frame. */
+  --press-depth: 1px;
+  --press-filter: brightness(0.92);
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 6%);
 
   /* What you type sits in the cut, a light box in the control outline, in the rack's sans. */
@@ -3746,8 +3750,9 @@
   --glass-bg: var(--heat-glass-bg);
   --glass-bg-solid: var(--heat-glass-bg-solid);
   --glass-border: var(--heat-glass-border);
-  /* Nothing sinks: a pressed key answers with its outline and fill, on the frame. */
+  /* Nothing sinks: a pressed key answers with its outline, its fill and a 0.98 scale, on the frame. */
   --press-depth: 0px;
+  --press-scale: 0.98;
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 6%);
 
   /* What you type sits in the cut, a slot in the slab. */
@@ -3915,7 +3920,13 @@
 :root[data-material="flat"],
 [data-material="flat"],
 :root[data-material="device"],
-[data-material="device"] {
+[data-material="device"],
+:root[data-material="heat"],
+[data-material="heat"],
+:root[data-material="rack"],
+[data-material="rack"],
+:root[data-material="plain"],
+[data-material="plain"] {
     --dur-instant: 0ms;
     --dur-responsive: 0ms;
     --dur-expressive: 0ms;
@@ -4133,18 +4144,31 @@ textarea { border-radius: var(--radius-control); }
     box-shadow: inset 0 0 0 0 transparent;
   }
 
-  /* A touch target: on a coarse pointer, an invisible ::before grows the place a finger can land to at least
-     44 by 44px around the control, without changing how it looks or the room it takes. Put it on a positioned
-     control (relative or absolute) that does not use ::before itself. */
+  /* Every control answers a press, in the world's own terms: it scales by --press-scale and goes down by --press-depth
+     (Press .98, Flat .96, Matte .97, Heat .98; Device and Rack travel as keys), and its face takes --press-filter (Plain
+     dims its ink, Device and Rack darken the key). Zero specificity: a part's own press (a shadow, a fill) still wins. */
+  :where(:is(button, [role="tab"], [role="switch"], [role="radio"], [role="menuitemradio"], [role="menuitemcheckbox"]):not(:disabled, [aria-disabled="true"], [data-press="off"])):active {
+    scale: var(--press-scale);
+    translate: 0 var(--press-depth);
+    filter: var(--press-filter);
+  }
+
+  /* A touch target: an invisible ::before grows the place a pointer can land to at least 24 by 24px around the
+     control (WCAG 2.5.8), and 44 by 44px on a coarse pointer, without changing how it looks or the room it takes. Put
+     it on a positioned control (relative or absolute) that does not use ::before itself. */
+  .matter-target::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 24px);
+    height: max(100%, 24px);
+    translate: -50% -50%;
+  }
   @media (pointer: coarse) {
     .matter-target::before {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
       width: max(100%, 44px);
       height: max(100%, 44px);
-      translate: -50% -50%;
     }
   }
 

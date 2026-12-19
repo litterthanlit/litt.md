@@ -190,7 +190,7 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
 
   const lit = playing ? head.step : -1;
   const at = { r: Math.min(stop.r, lanes.length - 1), c: cols.includes(stop.c) ? stop.c : cols[0] };
-  const template = { gridTemplateColumns: `minmax(3.2em, 4em) repeat(${cols.length}, minmax(0, 1fr))` };
+  const template = { gridTemplateColumns: `minmax(3.2em, 4em) repeat(${cols.length}, minmax(24px, 1fr))` };
 
   return (
     <div ref={root} data-body="flat" data-depth-part="step-sequencer" role="group" aria-label={typeof title === "string" ? title : "Step sequencer"} className={"w-full max-w-xl min-w-0 " + className}>
@@ -236,9 +236,9 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
           </button>
         </div>
 
-        <div role="grid" aria-label="Pattern" onKeyDown={onGridKey} className="grid gap-1">
+        <div role="grid" aria-label="Pattern" onKeyDown={onGridKey} className="-m-1 grid gap-1 overflow-x-auto p-1">
           {lanes.map((lane, r) => (
-            <div key={lane.id} data-lane-hue={lane.hue} role="row" className="grid items-center gap-1" style={template}>
+            <div key={lane.id} data-lane-hue={lane.hue} role="row" className="grid w-max min-w-full items-center gap-1" style={template}>
               <span role="rowheader" className={"truncate text-small " + (lit >= 0 && lane.steps[lit] ? "text-fg" : "text-fg-muted")}>
                 {lane.name}
               </span>

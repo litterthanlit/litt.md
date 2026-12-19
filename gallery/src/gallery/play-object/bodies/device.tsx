@@ -281,10 +281,10 @@ const DETENT = 15; // degrees of turn per component, as the player's dial clicks
 /* An edge's word, in the readout's chip, under the collar: shown while that edge is under the pointer. Each
    rule is its own string, so no two classes on one chip set the same property under the same variant. */
 const LEGEND_ON = {
-  prev: "group-has-[[data-side=prev]:hover]/dial:flex",
-  next: "group-has-[[data-side=next]:hover]/dial:flex",
-  up: "group-has-[[data-side=up]:hover]/dial:flex",
-  down: "group-has-[[data-side=down]:hover]/dial:flex",
+  prev: "[@media(hover:hover)_and_(pointer:fine)]:group-has-[[data-side=prev]:hover]/dial:flex",
+  next: "[@media(hover:hover)_and_(pointer:fine)]:group-has-[[data-side=next]:hover]/dial:flex",
+  up: "[@media(hover:hover)_and_(pointer:fine)]:group-has-[[data-side=up]:hover]/dial:flex",
+  down: "[@media(hover:hover)_and_(pointer:fine)]:group-has-[[data-side=down]:hover]/dial:flex",
 } as const;
 const legend =
   "pointer-events-none absolute top-[calc(100%+0.25rem)] left-1/2 z-10 hidden -translate-x-1/2 items-center whitespace-nowrap rounded-chip bg-chip px-1.5 py-0.5 " +

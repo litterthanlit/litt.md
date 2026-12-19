@@ -208,7 +208,7 @@ function SendingDemo() {
     timer = window.setTimeout(next, 400);
     return () => window.clearTimeout(timer);
   }, []);
-  return <LogView label="Issue 14, sending" lines={lines} height="16rem" className="w-full max-w-3xl" />;
+  return <LogView label="Issue 14, sending" wrap lines={lines} height="16rem" className="w-full max-w-3xl" />;
 }
 
 export default function LogViewPage() {

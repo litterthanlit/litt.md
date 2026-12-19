@@ -3,6 +3,7 @@ import { AppShell, SidebarLink, SidebarNav } from "@/components/app-shell";
 import { Card, CardBody, CardDescription, CardTitle } from "@/components/card";
 import { FolderIcon, SettingsIcon, UserIcon } from "@/components/icons";
 import { DatabaseIcon, FileIcon } from "@/components/icons";
+import { Framed } from "@/components/framed";
 import { DeviceProvider } from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
@@ -84,9 +85,8 @@ const PROJECTS = [
   ["Case study template", "The template behind the studio's case studies."],
 ];
 
-/* `title` is the page title's level: h1 in a page of its own, h3 inside a tile, where the tile's name is the h2. The
-   card titles sit one level under it. */
-function DemoPage({ page, title: Title = "h1" }: { page: PageName; title?: "h1" | "h3" }) {
+/* The demo is Framed, so the gallery page keeps its one main and h1: the demo's page title is an h3 under the page's examples, and the card titles sit one level under it. */
+function DemoPage({ page, title: Title = "h3" }: { page: PageName; title?: "h3" }) {
   return (
     <div className="grid gap-6">
       <Title className="text-h3 text-fg">{page}</Title>
@@ -95,7 +95,7 @@ function DemoPage({ page, title: Title = "h1" }: { page: PageName; title?: "h1" 
           <li key={name}>
             <Card as="div">
               <CardBody>
-                <CardTitle as={Title === "h1" ? "h2" : "h4"}>{name}</CardTitle>
+                <CardTitle as="h4">{name}</CardTitle>
                 <CardDescription>{text}</CardDescription>
               </CardBody>
             </Card>
@@ -119,7 +119,7 @@ function Frame({ label, className = "", children }: { label: string; className?:
         className
       }
     >
-      {children}
+      <Framed>{children}</Framed>
     </div>
   );
 }
@@ -236,7 +236,7 @@ const TAKES = [
   ["Wild lines · Ana", "Lav 1 · 6 takes · 03M 40S 02F. Recorded yesterday."],
 ];
 
-function LibraryDemoPage({ page, title: Title = "h1" }: { page: LibraryPage; title?: "h1" | "h3" }) {
+function LibraryDemoPage({ page, title: Title = "h3" }: { page: LibraryPage; title?: "h3" }) {
   return (
     <div className="grid gap-6">
       <Title className="text-h3 text-fg">{page}</Title>
@@ -245,7 +245,7 @@ function LibraryDemoPage({ page, title: Title = "h1" }: { page: LibraryPage; tit
           <li key={name}>
             <Card as="div">
               <CardBody>
-                <CardTitle as={Title === "h1" ? "h2" : "h4"}>{name}</CardTitle>
+                <CardTitle as="h4">{name}</CardTitle>
                 <CardDescription>{text}</CardDescription>
               </CardBody>
             </Card>
@@ -362,7 +362,7 @@ const SITE_POSTS = [
   ["A winter series", "An idea: the same pier, in the cold."],
 ];
 
-function SiteDemoPage({ page, title: Title = "h1" }: { page: SitePageName; title?: "h1" | "h3" }) {
+function SiteDemoPage({ page, title: Title = "h3" }: { page: SitePageName; title?: "h3" }) {
   return (
     <div className="grid gap-6">
       <Title className="text-h3 text-fg">{page}</Title>
@@ -371,7 +371,7 @@ function SiteDemoPage({ page, title: Title = "h1" }: { page: SitePageName; title
           <li key={name}>
             <Card as="div">
               <CardBody>
-                <CardTitle as={Title === "h1" ? "h2" : "h4"}>{name}</CardTitle>
+                <CardTitle as="h4">{name}</CardTitle>
                 <CardDescription>{text}</CardDescription>
               </CardBody>
             </Card>

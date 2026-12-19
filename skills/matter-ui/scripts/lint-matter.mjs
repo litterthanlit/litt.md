@@ -196,6 +196,7 @@ function lintGallery(files, root, full = false) {
         else if (!["glow", "float", "modal", "tooltip", "none"].includes(v) && !/^\(/.test(v)) fail("shadow", `shadow-${v}: use shadow-float, shadow-modal, shadow-tooltip or shadow-glow`);
       }
       if (/\btransition-all\b|transition:\s*['"]?all\b|transitionProperty:\s*['"]all/.test(line)) fail("motion", "transition-all: name the properties (transform, opacity, color, background-color)");
+      if (!f.endsWith(".css") && !isCommentLine(line) && ungatedHoverClass(line)) fail("other", HOVER_CLASS_MESSAGE);
       if (/\b(duration|delay)-(\d+|\[\d)/.test(line)) fail("motion", "literal duration/delay class: use duration-(--dur-instant) or the motion hooks");
       if (/(?:^|[{,]\s*)(visualDuration|stiffness|damping|mass|bounce|duration|delay|staggerChildren|delayChildren)\s*:\s*[\d.]/.test(line)) fail("motion", "literal motion timing: use useTransition/useExit/useStagger from @/motion");
       if (/\bease\s*:\s*['"](linear|easeIn|easeInOut|circIn|backIn|backOut|anticipate)['"]/.test(line)) fail("motion", "easing: Matter UI uses --ease-out or the spring tokens");
@@ -255,6 +256,7 @@ function lintGallery(files, root, full = false) {
       if (/\btext-\[\d/.test(line)) warn("type", "arbitrary text size: use text-display, text-h1…h4, text-reading, text-body, text-small, text-caption");
       if (/\bonMouse(Enter|Over)\b/.test(line)) warn("other", "onMouseEnter: make sure touch and keyboard users get the same thing");
     });
+    if (f.endsWith(".css")) for (const line of ungatedHovers(text)) if (!lines[line - 1].includes("matter-allow")) fails.push({ file: rel(f), line, rule: "other", message: HOVER_MESSAGE });
     if (!f.endsWith(".css")) {
       const lines = text.split("\n");
       for (const line of new Set(unpositionedTargets(text))) if (!lines[line - 1].includes("matter-allow")) fails.push({ file: rel(f), line, rule: "other", message: TARGET_MESSAGE });
@@ -593,6 +595,44 @@ function unpositionedTargets(text) {
   }
   return [...scopes.values()].filter((s) => s.targets.length && !s.positioned && !s.dynamic).flatMap((s) => s.targets);
 }
+const HOVER_CLASS_MESSAGE = "ungated :hover in an arbitrary variant: Tailwind's hover: gates itself, [&_x:hover]: does not. Prefix it with [@media(hover:hover)_and_(pointer:fine)]:";
+const HOVER_MESSAGE = "ungated :hover: a touch screen sticks hover after a tap. Put it inside @media (hover: hover) and (pointer: fine), or in a Tailwind hover: variant";
+
+/** Lines of a stylesheet with a :hover selector that no enclosing @media (hover: hover) gates. */
+function ungatedHovers(text) {
+  const bare = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+  const stack = [];
+  const out = [];
+  let start = 0;
+  for (let i = 0; i < bare.length; i++) {
+    const c = bare[i];
+    if (c !== "{" && c !== ";" && c !== "}") continue;
+    if (c === "}") stack.pop();
+    else if (c === ";") { /* a declaration or an @import */ } else {
+      const prelude = bare.slice(start, i);
+      const at = prelude.search(/:hover\b/);
+      if (at >= 0 && !prelude.trim().startsWith("@") && !stack.some((p) => /^@media[^{]*\bhover:\s*hover\b/.test(p))) out.push(1 + bare.slice(0, start + at).split("\n").length - 1);
+      stack.push(prelude.trim());
+    }
+    start = i + 1;
+  }
+  return out;
+}
+
+/** A class that puts :hover inside an arbitrary variant ([&_tr:hover>td]:, group-has-[[x]:hover]/g:) escapes Tailwind's gated hover: variant. */
+function ungatedHoverClass(code) {
+  for (const tok of code.match(/[^\s"'`]+/g) ?? []) {
+    if (tok.includes("@media(hover:hover)")) continue;
+    let depth = 0;
+    for (let i = 0; i < tok.length; i++) {
+      if (tok[i] === "[") depth++;
+      else if (tok[i] === "]") depth--;
+      else if (depth > 0 && tok.startsWith(":hover", i)) return true;
+    }
+  }
+  return false;
+}
+
 const TARGET_MESSAGE = "matter-target with no relative, absolute, fixed or sticky in its class list: its ::before grows to the nearest positioned ancestor and takes its neighbours' taps; write matter-target relative";
 
 /* ---------------------------------------------------------------------- Flat's dots */
@@ -895,6 +935,7 @@ function lintHostFile(file, text, rel) {
 
   // class lists
   if (css) {
+    for (const line of ungatedHovers(sc.code)) add("fail", line, "other", HOVER_MESSAGE);
     for (const m of sc.code.matchAll(/@apply\s+([^;}]+)/g)) {
       const start = m.index + m[0].indexOf(m[1]);
       checkTokens([{ pos: start, line: sc.lineAt(start), text: m[1], lit: 0, openLeft: false, openRight: false, scope: `a${start}` }], codeLines, add);
@@ -924,6 +965,8 @@ function lintHostFile(file, text, rel) {
     if (!line.trim()) return;
     const fail = (rule, message) => add("fail", ln, rule, message);
     const warn = (rule, message) => add("warn", ln, rule, message);
+
+    if (!css && ungatedHoverClass(line)) fail("other", HOVER_CLASS_MESSAGE);
 
     // raw colors: hex anywhere, and the color functions the matter tokens replace
     if (/(bg|text|border|fill|stroke|outline|ring|shadow|from|to|via|accent|caret|decoration)-\[#|color\s*:\s*['"]#/.test(line) ||
