@@ -82,7 +82,7 @@ function BuyingPower() {
           $2,140<span className="text-fg-muted">.18</span>
         </p>
         <p className="text-small text-fg-muted">
-          <span className="font-title text-success">+$600.00</span> this week
+          <span className="inline-flex items-center gap-1 font-title text-fg"><ArrowUpIcon size={12} aria-hidden="true" className="shrink-0 text-success-mark" />$600.00</span> this week
         </p>
       </header>
       <div className="grid gap-5 border-t border-line px-6 py-5">
@@ -134,7 +134,7 @@ function Activity() {
                 <span className="text-small text-fg-muted">{m.when}</span>
               </span>
             </span>
-            <span className={"shrink-0 text-body font-title tabular-nums " + (m.gain ? "text-success" : "text-fg")}>{m.amount}</span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-body font-title tabular-nums text-fg">{m.gain && <ArrowUpIcon size={12} aria-hidden="true" className="shrink-0 text-success-mark" />}{m.amount}</span>
           </li>
         ))}
       </ul>

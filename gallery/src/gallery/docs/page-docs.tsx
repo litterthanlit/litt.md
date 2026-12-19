@@ -4,7 +4,7 @@
  * data, the highlighter and the prompt builder stay out of every other page.
  */
 import { Component, useMemo, type ErrorInfo, type ReactNode } from "react";
-import { ArrowUpRightIcon } from "@/components/icons";
+import { ArrowUpRightIcon, StatusDot } from "@/components/icons";
 import type { PageDocs, PageMeta } from "../kit";
 import { useCustomize } from "../customize-state";
 import { componentDoc } from "../docs-data";
@@ -28,7 +28,8 @@ export class DocsBoundary extends Component<{ children: ReactNode }, { error: Er
   render() {
     if (!this.state.error) return this.props.children;
     return (
-      <p role="alert" className="text-small text-danger">
+      <p role="alert" className="flex items-center gap-1.5 text-small text-fg">
+        <StatusDot tone="danger" />
         Docs failed to render: <span className="font-mono text-fg-muted">{this.state.error.message}</span>
       </p>
     );

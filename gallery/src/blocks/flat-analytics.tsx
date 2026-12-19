@@ -25,6 +25,8 @@ import {
   MenuIcon,
   ShieldIcon,
   SlidersIcon,
+  StatusDot,
+  WarningIcon,
   XIcon,
 } from "@/components/icons";
 import { RangeChart, type RangeChartBar, type RangeChartSegment, type RangeChartTick } from "@/components/range-chart";
@@ -558,7 +560,8 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
         >
           <div className="flex items-baseline justify-between gap-2 text-caption">
             <span className="font-title text-fg">Monthly cap</span>
-            <span className={"font-mono tabular-nums " + (nearCap ? "font-title text-danger" : "text-fg-muted")}>
+            <span className={"inline-flex items-center gap-1.5 font-mono tabular-nums " + (nearCap ? "font-title text-fg" : "text-fg-muted")}>
+              {nearCap && <WarningIcon size={12} aria-hidden="true" className="shrink-0 text-warning-mark" />}
               {capUsedPct}%
             </span>
           </div>
@@ -745,7 +748,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                         <RollingNumber value={Math.round(totals.tokensM)} />
                         <span className="text-h3 font-normal text-fg-subtle">M</span>
                       </p>
-                      <span className="text-caption text-success">{totals.cachePct}% cache hit rate</span>
+                      <span className="text-caption text-fg-muted">{totals.cachePct}% cache hit rate</span>
                     </div>
 
                     <div className="grid min-w-0 gap-1 sm:pl-6">
@@ -1065,7 +1068,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
 
                                 <div className="flex shrink-0 items-baseline gap-4 font-mono text-caption tabular-nums">
                                   <span className="hidden text-fg-subtle md:inline">{ws.runs.toLocaleString()} runs</span>
-                                  <span className="hidden text-success sm:inline">{ws.cachePct}% cached</span>
+                                  <span className="hidden text-fg-muted sm:inline">{ws.cachePct}% cached</span>
                                   <span className="text-fg-muted">{ws.tokensM}M</span>
                                   <span className="min-w-[3.5rem] text-right font-title text-fg">${ws.cost}</span>
                                 </div>
@@ -1129,9 +1132,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                                     "transition-colors duration-(--dur-instant) ease-matter " +
                                     (hoveredSplit === part.key
                                       ? "font-title text-fg"
-                                      : part.key === "cached"
-                                        ? "text-success"
-                                        : "text-fg-muted")
+                                      : "text-fg-muted")
                                   }
                                 >
                                   {part.label} {part.pct}%
@@ -1210,7 +1211,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                               </div>
                               <div className="grid justify-items-end font-mono text-caption tabular-nums">
                                 <span className="font-title text-fg">{m.p50} p50</span>
-                                <span className="text-success">{m.cachePct}% cached</span>
+                                <span className="text-fg-muted">{m.cachePct}% cached</span>
                               </div>
                               <motion.span
                                 aria-hidden="true"
@@ -1279,7 +1280,8 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                     />
 
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-caption">
-                      <span className={nearCap ? "font-title text-danger" : "text-fg-muted"}>
+                      <span className={"inline-flex items-center gap-1.5 " + (nearCap ? "font-title text-fg" : "text-fg-muted")}>
+                        {nearCap && <WarningIcon size={14} aria-hidden="true" className="shrink-0 text-warning-mark" />}
                         {nearCap
                           ? `Cap nearly reached (${capUsedPct}% used) — raise ceiling or enable Haiku routing.`
                           : `${capUsedPct}% of monthly cap used ($${(monthlyCap - currentMonthSpend).toLocaleString()} remaining).`}
@@ -1366,7 +1368,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                           </div>
                           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5 text-caption">
                             <span className="inline-flex items-center gap-1.5 text-fg-subtle">
-                              <ShieldIcon size={12} className="text-success" />
+                              <ShieldIcon size={12} className="text-success-mark" />
                               <span>Visa ending 4242 · Auto-pay active</span>
                             </span>
                             <button
@@ -1374,7 +1376,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                               onClick={() => handleCopyId(inv.id)}
                               className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 font-mono text-caption text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                             >
-                              {isCopied ? <CheckIcon size={11} className="text-success" /> : <CopyIcon size={11} className="text-fg-subtle" />}
+                              {isCopied ? <CheckIcon size={11} className="text-success-mark" /> : <CopyIcon size={11} className="text-fg-subtle" />}
                               <span>{isCopied ? "Copied" : inv.id}</span>
                             </button>
                           </div>
@@ -1402,10 +1404,11 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                             <div className="flex shrink-0 items-center gap-3">
                               <span
                                 className={
-                                  "hidden text-caption font-title sm:inline " +
-                                  (inv.status === "Paid" ? "text-success" : "text-data-blue-text")
+                                  "hidden items-center gap-1.5 text-caption font-title sm:inline-flex " +
+                                  (inv.status === "Paid" ? "text-fg" : "text-data-blue-text")
                                 }
                               >
+                                {inv.status === "Paid" && <StatusDot tone="success" />}
                                 {inv.status}
                               </span>
                               <span className="font-mono text-small font-title tabular-nums text-fg">

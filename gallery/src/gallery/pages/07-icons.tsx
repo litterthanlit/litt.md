@@ -46,7 +46,7 @@ import { AlertIcon, SettingsIcon, ShareIcon } from "@/components/icons";
 
 // It takes the text color, so a status color goes on the icon, next to its words.
 <p className="flex items-center gap-2 text-small text-fg">
-  <AlertIcon className="text-danger" />
+  <AlertIcon className="text-danger-mark" />
   The deploy failed.
 </p>
 
@@ -474,15 +474,15 @@ function ContextDemo() {
       </div>
       <ul className="grid gap-3 text-small text-fg">
         <li className="flex items-center gap-2">
-          <CheckCircleIcon className="shrink-0 text-success" />
+          <CheckCircleIcon className="shrink-0 text-success-mark" />
           Deployed to production
         </li>
         <li className="flex items-center gap-2">
-          <WarningIcon className="shrink-0 text-warning" />
+          <WarningIcon className="shrink-0 text-warning-mark" />
           The certificate renews in 3 days
         </li>
         <li className="flex items-center gap-2">
-          <AlertIcon className="shrink-0 text-danger" />
+          <AlertIcon className="shrink-0 text-danger-mark" />
           The build failed on step 4
         </li>
       </ul>

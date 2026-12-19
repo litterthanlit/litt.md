@@ -20,6 +20,7 @@ import { TextField } from "@/components/input";
 import { Kbd } from "@/components/kbd";
 import { Pad, type PadValue } from "@/components/pad";
 import { Segmented } from "@/components/segmented";
+import { deltaMark } from "@/components/stat";
 import { Tag } from "@/components/tag";
 import { Timeline, TimelineBar, TimelinePhase, TimelineResult, TimelineStep } from "@/components/timeline";
 import { TokenInput } from "@/components/token-input";
@@ -123,7 +124,8 @@ function Figure({ value, word, delta }: { value: string; word: string; delta: st
         <span className="text-h3 tabular-nums text-fg">{value}</span>
         <span className="text-small text-fg-subtle">{word}</span>
       </p>
-      <p className="text-caption text-success">
+      <p className="flex items-center gap-1.5 text-caption text-fg">
+        {deltaMark(delta, "good")}
         {delta}
         <span className="sr-only">, good news</span>
       </p>

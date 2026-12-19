@@ -39,6 +39,7 @@ import {
   ShieldIcon,
   SidebarIcon,
   SlidersIcon,
+  StatusDot,
   StopIcon,
   TerminalIcon,
   UndoIcon,
@@ -1415,7 +1416,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                     </>
                   ) : (
                     <>
-                      <CheckIcon size={12} className="shrink-0 text-success" />
+                      <CheckIcon size={12} className="shrink-0 text-success-mark" />
                       <span>Last sweep</span>
                       <span className="font-normal tabular-nums text-fg-subtle">3.2s</span>
                     </>
@@ -1467,7 +1468,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                           }
                         >
                           <span className="truncate">{st.label}</span>
-                          <span className={done ? "font-title text-success" : current ? "font-title text-accent-text" : "text-fg-subtle"}>
+                          <span className={done ? "font-title text-fg" : current ? "font-title text-accent-text" : "text-fg-subtle"}>
                             {done ? "Done" : current ? "Now" : "Queued"}
                           </span>
                         </li>
@@ -1598,7 +1599,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                           className={
                             "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-control)-2px)] " +
                             (isDone
-                              ? "text-success"
+                              ? "text-success-mark"
                               : isActive
                                 ? "bg-transparent"
                                 : "bg-surface-1")
@@ -1629,7 +1630,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                           className={
                             "shrink-0 px-1 text-caption " +
                             (isDone
-                              ? "font-title text-success"
+                              ? "font-title text-fg"
                               : isActive
                                 ? "font-title text-fg"
                                 : "font-normal text-fg-subtle")
@@ -1689,7 +1690,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                               className="grid size-7 shrink-0 place-items-center rounded-control bg-surface-1 shadow-[var(--highlight),var(--block-lift)]"
                             >
                               {isPrCard && prStage === "merged" ? (
-                                <CheckIcon size={14} className="text-success" />
+                                <CheckIcon size={14} className="text-success-mark" />
                               ) : (
                                 <SourceMark source={item.source} />
                               )}
@@ -1701,7 +1702,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                             <span
                               className={
                                 "hidden rounded-control bg-tray px-2 py-0.5 text-caption font-title shadow-(--tray-shade) sm:inline " +
-                                (isPrCard && prStage === "merged" ? "text-success" : "text-fg-muted")
+                                (isPrCard && prStage === "merged" ? "text-fg" : "text-fg-muted")
                               }
                             >
                               {headerTag}
@@ -1903,7 +1904,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                 {visibleReviews.length === 0 && !sweeping && (
                   <div className={PRESS_RAISED_PLATE + " grid min-h-64 place-items-center p-10 text-center"}>
                     <div className="grid max-w-[34ch] justify-items-center gap-3">
-                      <span className="grid size-10 place-items-center rounded-control bg-surface-1 text-success shadow-[var(--highlight),var(--block-lift)]">
+                      <span className="grid size-10 place-items-center rounded-control bg-surface-1 text-success-mark shadow-[var(--highlight),var(--block-lift)]">
                         <CheckIcon size={18} />
                       </span>
                       <p className="text-body font-title text-fg">Everything is clear</p>
@@ -2012,7 +2013,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                           ) : task.tools[0] ? (
                             <BrandLogo brand={task.tools[0]} colored />
                           ) : (
-                            <CheckIcon size={14} className="text-success" />
+                            <CheckIcon size={14} className="text-success-mark" />
                           )}
                         </span>
                         <div className="grid min-w-0 flex-1 gap-0.5">
@@ -2023,17 +2024,9 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
 
                       <div className="flex shrink-0 items-center gap-3">
                         <span
-                          className={
-                            "text-caption font-title " +
-                            (task.status === "waiting"
-                              ? "text-data-amber-text"
-                              : task.status === "running"
-                                ? "text-accent-text"
-                                : task.status === "denied"
-                                  ? "text-danger"
-                                  : "text-success")
-                          }
+                          className="inline-flex items-center gap-1.5 text-caption font-title text-fg"
                         >
+                          <StatusDot tone={task.status === "waiting" ? "warning" : task.status === "running" ? "info" : task.status === "denied" ? "danger" : "success"} />
                           {task.status === "waiting" ? "Needs approval" : task.status === "running" ? "Running" : task.status === "denied" ? "Stopped" : "Done"}
                         </span>
                         <span className="hidden text-caption tabular-nums text-fg-subtle sm:inline">{task.duration}</span>
@@ -2570,7 +2563,7 @@ function PressPrBody({
       <div className="grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-tray px-4 py-3.5 shadow-(--tray-shade)">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-7 shrink-0 place-items-center rounded-control bg-surface-1 text-success shadow-[var(--highlight),var(--block-lift)]">
+            <span className="grid size-7 shrink-0 place-items-center rounded-control bg-surface-1 text-success-mark shadow-[var(--highlight),var(--block-lift)]">
               <CheckIcon size={14} />
             </span>
             <div className="grid min-w-0 gap-0.5">
@@ -2599,7 +2592,9 @@ function PressPrBody({
         </span>
         <span className="flex shrink-0 items-baseline gap-2 font-mono text-caption tabular-nums">
           <span className="text-fg-muted">{files.length} files</span>
+          {/* status-ok: diff count */}
           <span className="font-title text-success">+{totalAdded}</span>
+          {/* status-ok: diff count */}
           <span className="text-danger">−{totalRemoved}</span>
         </span>
       </div>
@@ -2672,12 +2667,14 @@ function PressPrBody({
                 <FileIcon size={13} className="shrink-0 text-fg-subtle" />
                 <span className="min-w-0 flex-1 truncate font-mono text-caption font-title text-fg">{file.path}</span>
                 {patchNotes[file.id] && (
-                  <span className="rounded-control bg-surface-2 px-1.5 py-0.5 text-caption font-title text-success">
+                  <span className="rounded-control bg-surface-2 px-1.5 py-0.5 text-caption font-title text-fg">
                     Patched
                   </span>
                 )}
                 <span className="flex shrink-0 items-baseline gap-1.5 font-mono text-caption tabular-nums">
+                  {/* status-ok: diff count */}
                   <span className="font-title text-success">+{file.added}</span>
+                  {/* status-ok: diff count */}
                   <span className="text-danger">−{file.removed}</span>
                 </span>
                 <ChevronRightIcon
@@ -2711,7 +2708,7 @@ function PressPrBody({
                             aria-hidden="true"
                             className={
                               "w-3 shrink-0 select-none " +
-                              (line.type === "add" ? "font-title text-success" : line.type === "del" ? "text-danger" : "text-fg-subtle")
+                              (line.type === "add" ? /* status-ok: diff sign */ "font-title text-success" : line.type === "del" ? /* status-ok: diff sign */ "text-danger" : "text-fg-subtle")
                             }
                           >
                             {line.type === "add" ? "+" : line.type === "del" ? "-" : " "}
@@ -2806,17 +2803,9 @@ function PressCommandTrace({ label, commands }: { label?: string; commands: Comm
                 <TerminalIcon size={13} className="shrink-0 text-fg-subtle" />
                 <span className="min-w-0 flex-1 truncate font-mono text-caption text-fg">{run.cmd}</span>
                 <span
-                  className={
-                    "shrink-0 text-caption font-title " +
-                    (run.status === "failed"
-                      ? "text-danger"
-                      : run.status === "running"
-                        ? "text-accent-text"
-                        : run.status === "waiting"
-                          ? "text-data-amber-text"
-                          : "text-success")
-                  }
+                  className="inline-flex shrink-0 items-center gap-1.5 text-caption font-title text-fg"
                 >
+                  <StatusDot tone={run.status === "failed" ? "danger" : run.status === "running" ? "info" : run.status === "waiting" ? "warning" : "success"} />
                   {run.status === "passed" ? "Passed" : run.status === "running" ? "Running" : run.status === "waiting" ? "Waiting" : "Stopped"}
                 </span>
                 <span className="hidden shrink-0 font-mono text-caption tabular-nums text-fg-subtle sm:inline">{run.duration}</span>
@@ -2867,7 +2856,7 @@ function PressWorkerRow({
                 aria-hidden="true"
                 className={
                   "grid size-6 shrink-0 place-items-center rounded-control bg-block shadow-[var(--highlight),var(--block-lift)] " +
-                  (worker.status === "done" ? "text-success" : "text-fg-muted")
+                  (worker.status === "done" ? "text-success-mark" : "text-fg-muted")
                 }
               >
                 {worker.status === "done" ? <CheckIcon size={12} /> : <GitBranchIcon size={12} />}
@@ -2881,16 +2870,12 @@ function PressWorkerRow({
         <div className="flex shrink-0 items-center gap-2">
           <span
             className={
-              "text-caption tabular-nums " +
-              (worker.status === "done"
-                ? "font-title text-success"
-                : worker.status === "stopped"
-                  ? "font-title text-danger"
-                  : worker.status === "running"
-                    ? "font-title text-fg"
-                    : "text-fg-subtle")
+              "inline-flex items-center gap-1.5 text-caption tabular-nums " +
+              (worker.status === "done" || worker.status === "stopped" || worker.status === "running" ? "font-title text-fg" : "text-fg-subtle")
             }
           >
+            {worker.status === "done" && <StatusDot tone="success" />}
+            {worker.status === "stopped" && <StatusDot tone="danger" />}
             {worker.status === "running" ? `${worker.progress}%` : worker.status === "done" ? "Ready" : worker.status === "stopped" ? "Stopped" : "Standby"}
           </span>
           {worker.status === "running" && (

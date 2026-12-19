@@ -5,6 +5,7 @@
  */
 import { Fragment, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
+import { StatusDot } from "@/components/icons";
 import { CodeBlock } from "@/components/code-block";
 import lock from "../../registry.lock.json";
 import { lineIn, partsIn, STATES, WorldContext, type PageDocs, type PageMeta, type PageStudy } from "./kit";
@@ -105,7 +106,7 @@ function Source({ stem, headingId }: { stem: string; headingId: string }) {
       <div id={panel} hidden={!open} className="min-w-0">
         {open && code !== null && <CodeBlock code={code} lang="tsx" label={`${stem} source`} maxHeight="36rem" />}
         {open && code === null && !failed && <div aria-hidden="true" className="min-h-40" />}
-        {open && failed && <p role="alert" className="text-small text-danger">The source could not be loaded.</p>}
+        {open && failed && <p role="alert" className="flex items-center gap-1.5 text-small text-fg"><StatusDot tone="danger" />The source could not be loaded.</p>}
       </div>
     </section>
   );

@@ -143,7 +143,7 @@ function TunedToast({ look, run }: { look: ToastLook; run: number }) {
             className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float" : "shadow-[inset_0_0_0_1px_var(--line)]")}
             style={{ borderRadius: look.radius, padding: look.padding }}
           >
-            <CheckCircleIcon className="shrink-0 text-success" />
+            <CheckCircleIcon className="shrink-0 text-success-mark" />
             <p className="text-small text-fg">Invoice sent to Atelier Nord.</p>
           </motion.div>
         )}
@@ -461,7 +461,7 @@ function TunedSentNote({ look, run }: { look: ToastLook; run: number }) {
             className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float" : "shadow-[inset_0_0_0_1px_var(--line)]")}
             style={{ borderRadius: look.radius, padding: look.padding }}
           >
-            <CheckCircleIcon className="shrink-0 text-success" />
+            <CheckCircleIcon className="shrink-0 text-success-mark" />
             <p className="text-small text-fg">Issue 14 went out to 412 subscribers.</p>
           </motion.div>
         )}

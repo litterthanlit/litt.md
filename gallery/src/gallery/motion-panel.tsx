@@ -12,7 +12,7 @@ import { PRESET_LABEL, TRAVELS, useMaterial, useMotionDial, type PresetName } fr
 import { curve, overshoot, toCss, type Spring } from "@/motion/spring";
 import { checkRules, diffFromLocked, tokensSnippet } from "@/motion/rules";
 import { Button } from "@/components/button";
-import { CheckIcon, CopyIcon } from "@/components/icons";
+import { CheckIcon, CopyIcon, WarningIcon } from "@/components/icons";
 import { Tag } from "@/components/tag";
 
 /** A slider's range always includes its current value, so a token outside the usual range still shows. */
@@ -135,7 +135,8 @@ export function MotionPanel() {
           </Button>
         </div>
         {reduced && (
-          <p className="text-caption font-normal text-warning">
+          <p className="flex items-center gap-1.5 text-caption font-normal text-fg">
+            <WarningIcon size={12} aria-hidden="true" className="shrink-0 text-warning-mark" />
             {reducedPreview ? "Previewing reduced motion: everything is instant." : "Your system asks for reduced motion, so every component is instant."}
           </p>
         )}
