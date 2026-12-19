@@ -146,13 +146,9 @@ const LAYOUT_KEYS = /(^|[\s,{])(width|height|top|left|right|bottom|margin\w*|pad
 
 /* ============================================================================ gallery mode */
 
-/* A status is a mark beside words in ink (SKILL.md, Status). text-warning fails: a warning is an amber mark and ink words.
-   These files still carry it and warn until the status sweep takes it out; the sweep empties this list. */
-const TEXT_WARNING_KNOWN = new Set([
-  "src/components/crew-context.tsx", "src/components/log-view.tsx", "src/components/crew-approval.tsx", "src/components/tag.tsx",
-  "src/components/crew-status.tsx", "src/components/callout.tsx", "src/worlds/rack/tag.tsx", "src/worlds/heat/tag.tsx",
-  "src/gallery/pages/07-icons.tsx", "src/gallery/motion-panel.tsx",
-]);
+/* A status is a mark beside words in ink (SKILL.md, Status). The words never take a status colour, with two exceptions:
+   a code diff count (+276 −23) and a form field's validation note. Mark a diff count with "status-ok: diff count" on its
+   line or the line above; a note is recognised by its id (noteId, or a -note id) and may keep text-danger. */
 const STATUS_TEXT = (name) => new RegExp(`(?<![\\w-])(?:[\\w[\\]=:()-]+:)*text-${name}(?![\\w-])`);
 const WELL_FACE = /(?<![\w-])bg-(?:block|well|surface-[12])(?![\w-])/;
 
@@ -233,10 +229,13 @@ function lintGallery(files, root, full = false) {
           const fades = /(?<![\w-])transition-colors(?![\w-])/.test(classes) ||
             [...classes.matchAll(/(?<![\w-])transition-\[([^\]]*)\]/g)].some((m) => m[1].split(",").some((x) => FADES.has(x.trim())));
           if (fades) for (const d of classes.matchAll(/(?<![\w-])duration-\((--dur-[\w-]+)\)/g)) if (d[1] !== "--dur-instant") fail("motion", `color fades run at --dur-instant only, not ${d[1]}`);
-          // Status: colour goes in a mark, words stay ink. text-warning fails; text-success and text-danger warn until swept.
-          if (STATUS_TEXT("warning").test(classes)) (TEXT_WARNING_KNOWN.has(rel(f)) ? warn : fail)("color", "text-warning: a warning is an amber mark (bg-warning-mark, fill-warning-mark) beside words in ink, never brown text");
-          if (STATUS_TEXT("success").test(classes)) warn("color", "text-success: a status is a mark beside words in ink (text-success-mark does not exist; use fill-success-mark or bg-success-mark)");
-          if (STATUS_TEXT("danger").test(classes)) warn("color", "text-danger: a status is a mark beside words in ink; only a form field's validation error and code diff counts keep danger text");
+          // Status: colour goes in a mark, words stay ink. The only words that keep a status colour are marked.
+          for (const name of ["warning", "success", "danger"]) {
+            if (!STATUS_TEXT(name).test(classes)) continue;
+            const marked = /status-ok/.test(line) || /status-ok/.test(lines[i - 1] ?? "") || /status-ok/.test(lines[i - 2] ?? "");
+            const fieldNote = name === "danger" && /\bnoteId\b|-note`/.test(line);
+            if (!marked && !fieldNote) fail("color", `text-${name}: a status is a mark (bg-${name}-mark, text-${name}-mark on an icon, bg-${name}-fill) beside words in ink. Only a diff count (status-ok) and a field's validation note keep it`);
+          }
           if (/(?<![\w-])rounded-control(?![\w-])/.test(classes) && WELL_FACE.test(classes)) warn("radius", "rounded-control on a well or panel face: a well takes rounded-well and a panel rounded-panel (rounded-control is for controls)");
           // The accent is a fill. As text it can fall under 4.5:1 in dark, so text takes --accent-text.
           if (/(?<![\w-])(?:text|decoration)-accent(?![\w-])/.test(classes)) fail("color", "text-accent: the accent is a fill; accent text and links use text-accent-text");
@@ -669,7 +668,6 @@ function flatPartOf(file, text, host) {
    stops happening, so take the entry out with the fix. */
 const KNOWN_DOTS = {
   "flat/tag": "the status tag's mark (data-status-mark) is a dot tag; the status word alone is the Flat way",
-  timeline: "a result is its word after an 8px circle behind Flat's variant (v1.17, call 6), which v1.22 takes back",
 };
 /* Parts whose round mark is a series key, not a dot: the swatch beside a series' name says which series, as a chart's
    own marks do (taste v1.22, Nick, 2026-11-23: a series key is data). Never a status. */
