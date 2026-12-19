@@ -231,28 +231,28 @@
       "hash": "d3afb6e2decfa1dd"
     },
     "crew-changes": {
-      "version": "2027.01.20",
-      "hash": "1b8e745fbf5aa8b7"
+      "version": "2027.01.23",
+      "hash": "eee02660263ae4ad"
     },
     "crew-composer": {
-      "version": "2027.01.19",
-      "hash": "de9710cdab5309ce"
+      "version": "2027.01.23",
+      "hash": "2b769fd1cd62624c"
     },
     "crew-context": {
-      "version": "2027.01.20",
-      "hash": "22dce56895aa1094"
+      "version": "2027.01.23",
+      "hash": "3208a01c93d3a0c2"
     },
     "crew-run": {
-      "version": "2027.01.19",
-      "hash": "41e93ec32589d1de"
+      "version": "2027.01.23",
+      "hash": "88c925c7a8e41665"
     },
     "crew-status": {
-      "version": "2027.01.20",
-      "hash": "d0ef945bbc974ee9"
+      "version": "2027.01.23",
+      "hash": "c03b97e96544f4e1"
     },
     "crew-swarm": {
-      "version": "2027.01.16",
-      "hash": "01f4b9708f200717"
+      "version": "2027.01.23",
+      "hash": "eace8b4c2f0f36da"
     },
     "curve-editor": {
       "version": "2027.01.24",
@@ -987,28 +987,28 @@
       "hash": "d3afb6e2decfa1dd"
     },
     "flat-crew-changes": {
-      "version": "2027.01.20",
-      "hash": "1b8e745fbf5aa8b7"
+      "version": "2027.01.23",
+      "hash": "eee02660263ae4ad"
     },
     "flat-crew-composer": {
-      "version": "2027.01.19",
-      "hash": "de9710cdab5309ce"
+      "version": "2027.01.23",
+      "hash": "2b769fd1cd62624c"
     },
     "flat-crew-context": {
-      "version": "2027.01.20",
-      "hash": "22dce56895aa1094"
+      "version": "2027.01.23",
+      "hash": "3208a01c93d3a0c2"
     },
     "flat-crew-run": {
-      "version": "2027.01.19",
-      "hash": "41e93ec32589d1de"
+      "version": "2027.01.23",
+      "hash": "88c925c7a8e41665"
     },
     "flat-crew-status": {
-      "version": "2027.01.20",
-      "hash": "d0ef945bbc974ee9"
+      "version": "2027.01.23",
+      "hash": "c03b97e96544f4e1"
     },
     "flat-crew-swarm": {
-      "version": "2027.01.16",
-      "hash": "01f4b9708f200717"
+      "version": "2027.01.23",
+      "hash": "eace8b4c2f0f36da"
     },
     "flat-curve-editor": {
       "version": "2026.12.28",
@@ -1136,7 +1136,7 @@
     },
     "flat-matter": {
       "version": "2027.01.24",
-      "hash": "54a4f5269cd4d371"
+      "hash": "183408619a3592f4"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -2272,7 +2272,7 @@
     },
     "matter": {
       "version": "2027.01.24",
-      "hash": "a3b36cd6f9846f84"
+      "hash": "25f804aed128a5ae"
     },
     "media": {
       "version": "2026.12.29",
