@@ -137,9 +137,13 @@ export function buildSidebarSections(material: Material): SidebarSection[] {
           },
         ]
       : []),
+    ...catalogSectionGroups("instruments", worldPages.filter(isCoreComponent)).map((g) => ({
+      category: g.category,
+      items: g.items.map((p) => toItem(p, "components", "Components", g.category)),
+    })),
   ];
 
-  const instrumentGroups: SidebarGroup[] = catalogSectionGroups("instruments", worldPages).map((g) => ({
+  const instrumentGroups: SidebarGroup[] = catalogSectionGroups("instruments", worldPages.filter((p) => !isCoreComponent(p))).map((g) => ({
     category: g.category,
     items: g.items.map((p) => toItem(p, "instruments", "Instruments", g.category)),
   }));
