@@ -26,14 +26,17 @@ export const docs: PageDocs = {
 <ReactionBar subject="Issue 18" />
 
 // With the combined total as the standing figure.
-<ReactionBar subject="Issue 18" prominent />`,
+<ReactionBar subject="Issue 18" prominent />
+
+// One cheer a reader can give up to five times (kudos): max above 1, and the heart's id once per time given.
+<ReactionBar subject="Dusk tide" items={[{ id: "kudos", label: "Kudos", icon: "heart", count: 142, max: 5 }]} />`,
   use: [
     "At the foot of an essay, portfolio case study or newsletter issue under Depth, where readers want minimal multi-choice reactions.",
     "Light feedback from readers that stays quiet: grey and ink, nothing else.",
+    "A cheer a reader can give several times, such as kudos on a post: give the reaction a max, and each press gives one more.",
   ],
   skip: [
     "Another world's page. ReactionBar is drawn in Depth's paper, outlines and grey bubble; it needs data-material=\"flat\" on <html>.",
-    "A single cheer a reader can give up to five times. Use Kudos.",
     "A formal mutually exclusive vote with share bars. Use Poll.",
   ],
   keyboard: [
@@ -47,6 +50,10 @@ export const docs: PageDocs = {
     "Under reduced motion nothing rolls; the pill and its count change at once.",
   ],
 };
+
+function KudosDemo() {
+  return <ReactionBar subject="Dusk tide" items={[{ id: "kudos", label: "Kudos", icon: "heart", count: 142, max: 5 }]} defaultValue={["kudos", "kudos"]} prominent />;
+}
 
 function EssayReactionsDemo() {
   return <ReactionBar subject="Issue 18" defaultValue={["love", "spark"]} prominent />;
@@ -113,6 +120,14 @@ export default function ReactionBarPage() {
         caption="Without the total, every reaction is outlined until you choose it."
       >
         <CompactReactionsDemo />
+      </Stage>
+      <Stage
+        title="Kudos: up to five times"
+        tier="expressive"
+        code="KudosDemo"
+        caption="A reaction with max 5 is a cheer: each press gives one more and rolls the total up, the pill says how many you gave, and one past five clears yours, so a hand always wins."
+      >
+        <KudosDemo />
       </Stage>
       <TryIt
         of="ReactionBar"

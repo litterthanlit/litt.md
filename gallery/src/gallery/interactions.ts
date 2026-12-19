@@ -122,7 +122,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "click-wheel": [D, P],
   "magnetic-button": [P],
   "reaction-bar": [P],
-  kudos: [P],
   "option-picker": [P],
   cart: [P, T],
   "product-card": [P, S],

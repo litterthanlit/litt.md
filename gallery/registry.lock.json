@@ -1074,10 +1074,6 @@
       "version": "2027.01.03",
       "hash": "341f5c5dc7964d04"
     },
-    "flat-kudos": {
-      "version": "2027.01.25",
-      "hash": "fa3b8a145d3699f9"
-    },
     "flat-legend": {
       "version": "2027.01.19",
       "hash": "3570fe3c0993f59c"
@@ -1104,7 +1100,7 @@
     },
     "flat-matter": {
       "version": "2027.01.25",
-      "hash": "7b5f4f8f3c8e1db2"
+      "hash": "510a0c11b0d0c764"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1176,7 +1172,7 @@
     },
     "flat-reaction-bar": {
       "version": "2027.01.25",
-      "hash": "1db348da3374d04a"
+      "hash": "92c1a4aa9c436377"
     },
     "flat-reading-progress": {
       "version": "2027.01.03",
@@ -1794,10 +1790,6 @@
       "version": "2027.01.03",
       "hash": "341f5c5dc7964d04"
     },
-    "kudos": {
-      "version": "2027.01.25",
-      "hash": "fa3b8a145d3699f9"
-    },
     "lap-timer": {
       "version": "2027.01.20",
       "hash": "781f246c13e999ff"
@@ -2204,7 +2196,7 @@
     },
     "matter": {
       "version": "2027.01.25",
-      "hash": "b0d78f99e86ce9de"
+      "hash": "0e2d8171fd3a6236"
     },
     "media": {
       "version": "2026.12.29",
@@ -3452,7 +3444,7 @@
     },
     "reaction-bar": {
       "version": "2027.01.25",
-      "hash": "1db348da3374d04a"
+      "hash": "92c1a4aa9c436377"
     },
     "reading-progress": {
       "version": "2027.01.03",

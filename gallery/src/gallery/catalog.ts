@@ -125,7 +125,6 @@ const SURFACES_MOTION_IDS = new Set([
   "magnetic-button",
   "gradient-keys",
   "confirm",
-  "kudos",
   "reaction-bar",
   "poll",
   "streak",

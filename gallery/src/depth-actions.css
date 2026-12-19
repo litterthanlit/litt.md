@@ -7,23 +7,6 @@
     &:focus-visible { outline-color: var(--flat-study-progress); }
   }
 
-  [data-depth-part="kudos"] {
-    max-width: 100%;
-    padding: 20px;
-    [data-part="figure"] { letter-spacing: -.04em; font-weight: 600; }
-    > div:has([data-kudos-meter]) { flex-direction: column; margin-top: 0; }
-    [data-kudos-meter] {
-      display: flex;
-      gap: 4px;
-      > span { width: .75rem; height: 4px; border-radius: 2px; background: var(--flat-study-track); }
-      > [data-filled] { background: var(--data-rose); }
-      @media (forced-colors: active) {
-        > span { border: 1px solid CanvasText; }
-        > [data-filled] { background: Highlight; forced-color-adjust: none; }
-      }
-    }
-  }
-
   [data-depth-part="reaction-bar"] {
     max-width: 100%;
     padding: 20px;
@@ -144,7 +127,7 @@
       box-shadow: var(--flat-panel-lift);
     }
 
-    :is([data-depth-part="subscribe-pill"] button, [data-depth-part="magnetic-button"], [data-depth-part="kudos"] button, [data-depth-part="confirm"] button) {
+    :is([data-depth-part="subscribe-pill"] button, [data-depth-part="magnetic-button"], [data-depth-part="confirm"] button) {
       background-color: var(--flat-study-paper);
       background-image: var(--flat-glass);
       color: var(--flat-study-ink);
@@ -175,10 +158,6 @@
       [data-part="hold"] > [data-part="mark"] { background-color: var(--danger); color: var(--danger-fg); }
     }
 
-    [data-depth-part="kudos"] [aria-pressed="true"] {
-      svg { color: var(--data-rose-text); }
-    }
-
     [data-depth-part="reaction-bar"] button {
       --reaction-ink: var(--flat-study-progress);
       &[data-reaction="heart"] { --reaction-ink: var(--data-rose-text); }
@@ -193,7 +172,7 @@
       }
     }
 
-    :is([data-depth-part="subscribe-pill"] button[type="submit"], [data-depth-part="magnetic-button"]:not([aria-pressed="true"]), [data-depth-part="kudos"] button[aria-pressed="false"]) {
+    :is([data-depth-part="subscribe-pill"] button[type="submit"], [data-depth-part="magnetic-button"]:not([aria-pressed="true"])) {
       background-color: var(--flat-glass-primary-base);
       background-image: var(--flat-glass-primary);
       box-shadow: var(--flat-glass-primary-lift);

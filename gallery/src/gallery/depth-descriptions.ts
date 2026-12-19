@@ -56,7 +56,6 @@ export const depthDescriptions: Record<string, string> = {
   inspector: "Adjust properties for a selected item in a compact side panel.",
   kbd: "Show the keyboard shortcut for an action.",
   knob: "Recall a preset and fine-tune its values.",
-  kudos: "Give a post up to five cheers or take them back.",
   legend: "Toggle individual series on and off inside a chart.",
   lightbox: "Inspect an image set full screen with keyboard navigation.",
   list: "Scan structured rows and cards with clean spacing and actions.",

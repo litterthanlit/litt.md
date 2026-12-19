@@ -845,11 +845,6 @@ const COPY = {
     description: "How long a run has lasted, such as a weekly letter sent or days read: the count as one large figure and a pill for each week or day, each a step warmer, with the current one outlined until it is logged. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass the slots and unit; mark the latest slot current so readers can toggle it. Under reduced motion the count and pill update at once.",
   },
-  kudos: {
-    title: "Kudos",
-    description: "A way for readers to cheer a post, up to five times each: a pill whose heart fills in ink and a +N that rises. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass count and subject; one more at the cap clears the reader's kudos. Under reduced motion nothing springs or floats and the count updates at once.",
-  },
   "fling-ruler": {
     title: "Fling ruler",
     description: "A ruler of ticks and numbers under a fixed needle that you drag and fling: it coasts, slows and lands on a whole unit, and gives like a rubber band past either end. The number it reads stands above it as one large light figure. A Flat part.",
