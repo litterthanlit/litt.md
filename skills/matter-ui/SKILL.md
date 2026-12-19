@@ -65,6 +65,17 @@ Technical precision, lit from above. Token values live only in `assets/tokens.cs
 5. Nothing moves at rest.
 6. Check light, dark, 320px and reduced motion.
 
+## Subtraction (every part)
+
+Every element earns its place. A part passes all five:
+1. **One loud thing.** One element in full ink at weight; everything else grey or regular.
+2. **No box unless it carries.** A frame, well or card stays only if it holds a header, a footer or an action.
+3. **Say it once.** A state appears once, as a mark plus words. Never a pill, a word and a colour for the same fact.
+4. **Show it when reached for.** Secondary actions and details appear on hover, focus or open, and stay reachable by keyboard.
+5. **Five props or fewer.** A part's API names its job. Looks belong to the world, not to a variant prop.
+
+Each approved part's loud thing and layout is in `taste/anatomies.md`. The hierarchy never changes between worlds; only the material does.
+
 ## Worlds
 
 Matte is the default. Flat is the world the gallery calls Depth (id `flat`). Each world's grammar is in `taste/matter-principles.md`. Depth: glass is anything you touch (press, type or slide). Buttons catch light from above. Fields and tracks are recessed glass with light below. Disabled fields are frosted. Use white paper for content, frosted glass on floating overlays, Depth blue for the one action that moves work forward, and eight agents each marked only by its own glyph and traditional Japanese colour.
