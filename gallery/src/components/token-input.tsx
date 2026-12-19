@@ -160,7 +160,7 @@ const REMOVE =
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
   "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled disabled:shadow-none disabled:hover:bg-transparent disabled:hover:text-fg-disabled " +
   /* An invisible 44px target around the 20px block on a finger. */
-  "pointer-coarse:before:absolute pointer-coarse:before:-inset-3";
+  "matter-target";
 
 const SEPARATOR = /[,;\r\n]/;
 

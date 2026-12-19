@@ -123,10 +123,10 @@ const REMOVE =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle " +
   "hover:bg-surface-2 hover:text-fg " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
-  "pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 forced-colors:border";
+  "matter-target forced-colors:border";
 
 /** Device, the file chip: crisp hairline chip in Geist. */
-export function FileChipDeviceBody({ name, sizeText, uploading, percent, onRemove, coarse, className }: FileChipBodyProps) {
+export function FileChipDeviceBody({ name, sizeText, uploading, percent, onRemove, className }: FileChipBodyProps) {
   return (
     <span
       data-body="device"
@@ -157,7 +157,7 @@ export function FileChipDeviceBody({ name, sizeText, uploading, percent, onRemov
         <button
           type="button"
           aria-label={`Remove ${name}`}
-          className={REMOVE + (coarse ? " before:absolute before:-inset-2.5" : "")}
+          className={REMOVE}
           onClick={onRemove}
         >
           <XIcon />

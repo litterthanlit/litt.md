@@ -30,6 +30,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { openVariants } from "./routes.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -73,6 +74,7 @@ const BROKEN = [
   'main [aria-hidden="true"]>span{outline:none!important}',
   "[data-play-index] button[data-current],[data-play-index] button[data-current] *{forced-color-adjust:auto!important;background:transparent!important;color:CanvasText!important}",
   "[data-play-index] button[data-current] path{fill:none!important;stroke:currentColor!important}",
+  "main button[data-variant]{border-width:0!important;outline:none!important}",
 ].join("\n");
 
 /**
@@ -137,6 +139,35 @@ const CASES = {
     },
   },
 };
+/* Each variant's edge in forced colors: its border, or its outline when it has no border. The primary is the filled shape
+   a forced palette flattens, so it needs an edge of its own, one the ghost (the bare text button) does not have. */
+const VARIANTS = {
+  inspect: async (pg) => {
+    await openVariants(pg);
+    return pg.evaluate(() => {
+    const edge = (b) => {
+      const s = getComputedStyle(b);
+      const w = parseFloat(s.borderTopWidth);
+      if (w > 0 && s.borderTopStyle !== "none") return `${w}px ${s.borderTopStyle}`;
+      const o = parseFloat(s.outlineWidth);
+      return o > 0 && s.outlineStyle !== "none" ? `${o}px outline` : "none";
+    };
+    const first = {};
+    for (const b of document.querySelectorAll("main button[data-variant]")) {
+      const r = b.getBoundingClientRect();
+      if (b.disabled || !r.width || b.closest("[role=tablist], [hidden], [aria-hidden=true]")) continue;
+      first[b.dataset.variant] ??= edge(b);
+    }
+    const missing = ["primary", "secondary", "ghost", "danger"].filter((v) => !(v in first));
+    if (missing.length) return `no ${missing.join(", ")} button on the page`;
+    const bare = ["primary", "secondary", "danger"].filter((v) => first[v] === "none");
+    if (bare.length) return `${bare.join(", ")} ${bare.length > 1 ? "have" : "has"} no edge in forced colors`;
+    if (first.primary === first.ghost) return `the primary and the ghost button share an edge (${first.primary})`;
+    return "";
+    });
+  },
+};
+for (const w of ["press", "flat", "device", "plain", "rack", "heat", "matte"]) CASES[`${w}/button`] = VARIANTS;
 const pages = Object.keys(CASES).filter((id) => !only.length || only.includes(id));
 if (!pages.length) { console.error("No pages matched."); process.exit(1); }
 
@@ -181,6 +212,13 @@ for (const theme of ["light", "dark"]) {
       await pg.waitForLoadState("networkidle");
       if (selfTest) await pg.addStyleTag({ content: BROKEN });
       await pg.evaluate(() => document.fonts.ready);
+      if (CASES[id].inspect) {
+        const bad = await CASES[id].inspect(pg);
+        seen.push(`${id} ${theme} ${bad ? "✗" : "ok"}`);
+        if (bad) found.push({ id, theme, what: bad });
+        await pg.close();
+        return;
+      }
       const why = await CASES[id].arrange(pg);
       if (why) throw new Error(why);
       const shot = async (which) => {

@@ -12,7 +12,7 @@ import { CheckIcon } from "@/components/icons";
 import type { ChoiceBodyProps } from "@/components/checkbox";
 
 const box =
-  "peer relative z-1 col-start-1 row-start-1 m-0 size-5 shrink-0 cursor-pointer appearance-none self-start bg-transparent " +
+  "peer matter-target relative z-1 col-start-1 row-start-1 m-0 size-5 shrink-0 cursor-pointer appearance-none self-start bg-transparent " +
   "shadow-[inset_0_0_0_1px_var(--line-control)] checked:shadow-[inset_0_0_0_1px_var(--fg)] indeterminate:shadow-[inset_0_0_0_1px_var(--fg)] " +
   "group-hover/choice:shadow-[inset_0_0_0_1px_var(--fg)] " +
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] " +

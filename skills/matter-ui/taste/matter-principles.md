@@ -8,7 +8,7 @@ Design judgment in two layers: a shared floor every world keeps, and each world'
 2. **A hand always wins (R4).** Any drag/press follows 1:1 and cancels ambient demos permanently. Reduced motion resolves at rest immediately.
 3. **Subtraction (R6, R7).** Before adding an element, ask whether a surface already on screen can carry it (SKILL.md, Before you add anything). One accent fill per view; accent and data hues paint 8% of the view or less; no redundant badges, repeated labels or extra boxes.
 4. **Say states in words (R5).** Labels and statuses use clear sentence-case words paired with accessible hidden qualifiers when tone matters (`", good news"`, `", bad news"`).
-5. **Native accessibility.** Real button/link/listbox/dl roles, single tab stop per composite widget, visible focus rings, polite live announcements on state transitions, 44px coarse touch targets (`matter-target relative`), 320px reflow, and 200% text-zoom safety.
+5. **Native accessibility.** Real button/link/listbox/dl roles, single tab stop per composite widget, visible focus rings, polite live announcements on state transitions, 24px minimum targets and 44px on a coarse pointer (`matter-target relative`), 320px reflow, and 200% text-zoom safety.
 6. **Craft without explanation.** Ship clean product patterns with real domain data and units (`s`, `%`, `dB`, `kHz`), never placeholder copy or callout badges telling people what to admire.
 7. **Easy, then felt (R10).** Two-second clarity first; emotional resonance comes from the world's material precision.
 8. **Legible first (R11, R12).** One `text-figure` anchor per part, 13–14px rows, before → after wording, and dimmed text in `--fg-muted` (never opacity), struck through when superseded.

@@ -45,7 +45,7 @@ export function NumberFieldFlatBody({ sz, invalid, disabled, unit, input, inputR
         <input
           ref={inputRef}
           {...input}
-          className={"field-sizing-content min-w-[2ch] max-w-full bg-transparent text-center font-title tabular-nums outline-none placeholder:text-field-ink-subtle disabled:cursor-not-allowed disabled:font-normal " + type}
+          className={"field-sizing-content min-h-6 min-w-6 max-w-full bg-transparent text-center font-title tabular-nums outline-none placeholder:text-field-ink-subtle disabled:cursor-not-allowed disabled:font-normal " + type}
         />
         {unit && (
           <span aria-hidden="true" className={"shrink-0 " + (disabled ? "text-fg-disabled " : "text-field-ink-subtle ") + type}>

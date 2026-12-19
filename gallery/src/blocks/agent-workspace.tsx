@@ -2910,7 +2910,7 @@ function WorkspaceInner({
                       <button
                         type="button"
                         onClick={() => setShortcutsOpen(true)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
+                        className="inline-flex min-h-6 cursor-pointer items-center gap-1.5 transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
                       >
                         <Kbd>?</Kbd>
                         <span>shortcuts</span>

@@ -79,7 +79,7 @@ Matte is the default. Flat is the world the gallery calls Depth (id `flat`). Eac
 - **R6 One accent as light:** At most one accent fill per view (primary action or main switch). Elsewhere accent is only light (focus ring, links), OKLab 0.12 or more from data hues. Page ground, paper and chrome are neutrals.
 - **R7 Data hues:** Five ordered hues (`blue`, `amber`, `teal`, `violet`, `rose`) with `-text` and `-tint` carry data only, never chrome. An agent is data: in a crew each agent keeps one hue (sky, violet, bubblegum, amber) on a small identity mark only, its 6px dot or avatar, never on a bar fill, a card or an action. Rows stay neutral. Amber means waiting on you.
 - **R8 Weight and type rank:** Text 400, titles and controls 500, 12px labels and Flat's one figure 600. Tabular figures. Mono only for code.
-- **R9 Scale discipline:** 8px grid, controls 32/44/56, 44px touch targets (`matter-target relative`), world radii only.
+- **R9 Scale discipline:** 8px grid, controls 32/44/56, targets of at least 24px under any pointer and 44px on touch (`matter-target relative`), world radii only.
 - **R10 Easy, then felt:** A stranger names the answer in 2 seconds with no text. Feeling comes only from spacing, type size and the world's one material.
 - **R11 One anchor, readable rest:** One figure per part (`text-figure`, 28 to 32px, unit muted). Rows 13 to 14px; 12px for labels and units. Changes read before to after (`412 → 356 lines`, `Saves $27.75`), never bare symbols. Code diffs keep `+12 −3`.
 - **R12 Dim with ink, not opacity:** Dimmed or superseded text uses `--fg-muted` and replaced values strike through. Never fade resting text.

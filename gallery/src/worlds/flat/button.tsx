@@ -16,7 +16,7 @@ const base =
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    "enabled:bg-(--flat-action) enabled:text-(color:--flat-action-fg) enabled:hover:bg-(--flat-action-hover) " +
+    "forced-colors:border-2 enabled:bg-(--flat-action) enabled:text-(color:--flat-action-fg) enabled:hover:bg-(--flat-action-hover) " +
     "enabled:pointer-coarse:active:bg-(--flat-action-hover) " +
     "in-[[data-accent]]:enabled:bg-accent in-[[data-accent]]:enabled:text-accent-fg in-[[data-accent]]:enabled:hover:bg-accent-hover",
   secondary: "bg-block text-fg forced-colors:border hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover)",

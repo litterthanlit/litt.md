@@ -147,7 +147,7 @@ export function WorldAboutRailExtra({ material }: { material: Material }) {
           href="https://x.com/litterthanli7"
           target="_blank"
           rel="noopener noreferrer"
-          className="w-fit text-small text-fg-muted underline decoration-line underline-offset-4 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="inline-flex min-h-6 w-fit items-center text-small text-fg-muted underline decoration-line underline-offset-4 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           Nick
         </a>
@@ -232,10 +232,10 @@ function Scenes({ material, scenes }: { material: Material; scenes: Scene[] }) {
   return (
     <>
       {scenes.map((scene, i) => (
-        <section key={scene.id} id={scene.id} aria-labelledby={`${scene.id}-title`} data-world-hero={i === 0 ? "" : undefined} className="grid scroll-mt-24 gap-4">
+        <div role="group" key={scene.id} id={scene.id} aria-labelledby={`${scene.id}-title`} data-world-hero={i === 0 ? "" : undefined} className="grid scroll-mt-24 gap-4">
           <SectionHead id={`${scene.id}-title`} title={scene.title} line={scene.line} />
           <SceneStage world={world.name} scene={scene} />
-        </section>
+        </div>
       ))}
     </>
   );

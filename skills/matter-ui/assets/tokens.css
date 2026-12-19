@@ -4153,18 +4153,22 @@ textarea { border-radius: var(--radius-control); }
     filter: var(--press-filter);
   }
 
-  /* A touch target: on a coarse pointer, an invisible ::before grows the place a finger can land to at least
-     44 by 44px around the control, without changing how it looks or the room it takes. Put it on a positioned
-     control (relative or absolute) that does not use ::before itself. */
+  /* A touch target: an invisible ::before grows the place a pointer can land to at least 24 by 24px around the
+     control (WCAG 2.5.8), and 44 by 44px on a coarse pointer, without changing how it looks or the room it takes. Put
+     it on a positioned control (relative or absolute) that does not use ::before itself. */
+  .matter-target::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 24px);
+    height: max(100%, 24px);
+    translate: -50% -50%;
+  }
   @media (pointer: coarse) {
     .matter-target::before {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
       width: max(100%, 44px);
       height: max(100%, 44px);
-      translate: -50% -50%;
     }
   }
 

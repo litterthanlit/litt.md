@@ -147,7 +147,7 @@ export function AppShell({
 }
 
 const wordmarkRow =
-  "flex h-(--header-h) shrink-0 items-center text-body font-title text-fg [&_a]:rounded-control [&_a:focus-visible]:outline-2 " +
+  "flex h-(--header-h) shrink-0 items-center text-body font-title text-fg [&_a]:inline-flex [&_a]:min-h-6 [&_a]:items-center [&_a]:rounded-control [&_a:focus-visible]:outline-2 " +
   "[&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-focus pointer-coarse:[&_a]:inline-flex " +
   "pointer-coarse:[&_a]:h-control-md pointer-coarse:[&_a]:items-center";
 

@@ -164,7 +164,7 @@ export function PromptDeck({
                   CHIP_REMOVE_RADIUS +
                   " hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
                   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
-                  "pointer-coarse:before:absolute pointer-coarse:before:-inset-3"
+                  "matter-target"
                 }
               >
                 <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3 fill-none stroke-current [stroke-linecap:round] [stroke-width:1.6]">

@@ -136,7 +136,7 @@ function TrendDemo() {
 
 function NarrowDemo() {
   return (
-    <div className="grid w-full max-w-3xl items-start gap-8 sm:grid-cols-[22rem_16rem]">
+    <div className="grid w-full max-w-3xl items-start gap-8 sm:grid-cols-[minmax(0,22rem)_minmax(0,16rem)]">
       <div className="grid gap-2">
         <p className="text-caption font-normal text-fg-subtle">A group 22rem wide</p>
         <StatGroup>
@@ -281,7 +281,7 @@ function TakesTrendDemo() {
 
 function ShootNarrowDemo() {
   return (
-    <div className="grid w-full max-w-3xl items-start gap-8 sm:grid-cols-[22rem_16rem]">
+    <div className="grid w-full max-w-3xl items-start gap-8 sm:grid-cols-[minmax(0,22rem)_minmax(0,16rem)]">
       <div className="grid gap-2">
         <p className="text-caption font-normal text-fg-subtle">A group 22rem wide</p>
         <StatGroup>

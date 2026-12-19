@@ -53,7 +53,7 @@ const REMOVE =
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-none disabled:hover:bg-surface-2 " +
   "forced-colors:border " +
   /* An invisible 44px target around the 20px key on a finger. */
-  "pointer-coarse:before:absolute pointer-coarse:before:-inset-3";
+  "matter-target";
 
 /** A 16px cross, drawn inside the 20px key. */
 function Cross() {
