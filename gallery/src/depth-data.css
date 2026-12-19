@@ -71,7 +71,7 @@
     --focus: var(--flat-study-progress);
   }
 
-  [data-depth-part="plan-card"] {
+  [data-depth-part="price-plan"] {
     > div:first-child > p { font-weight: 600; letter-spacing: -.025em; }
     [data-plan-price] { font-weight: 600; letter-spacing: -.025em; }
     ul { gap: 10px; }
@@ -81,8 +81,8 @@
      the gaps so the titles scale down less. */
   .depth-tile-preview {
     [data-depth-part="card"] [data-card-cover] { max-height: 100px; }
-    [data-depth-part="plan-card"] { gap: 12px; }
-    [data-depth-part="plan-card"] ul { gap: 6px; }
+    [data-depth-part="price-plan"] { gap: 12px; }
+    [data-depth-part="price-plan"] ul { gap: 6px; }
   }
 
   [data-depth-part="reading-progress"] {
@@ -183,7 +183,7 @@
       &[data-lit] article > span { color: var(--flat-study-ink); }
     }
 
-    [data-depth-part="plan-card"] {
+    [data-depth-part="price-plan"] {
       li svg {
         color: var(--status-success-mark);
         width: 18px;

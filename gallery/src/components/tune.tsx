@@ -562,7 +562,7 @@ const NO_NAMES: readonly string[] = [];
 /**
  * Live, typed values for one component, and a panel to tune them in under the nearest TuneRoot. Without a root that
  * shows its panels (in a production build, by default), it returns the defaults.
- * @param name The panel's title, and how Copy tokens names the custom properties ("Plan card" starts them with plan-card). Components that share a name share one panel and its values.
+ * @param name The panel's title, and how Copy tokens names the custom properties ("Cover picker" starts them with cover-picker). Components that share a name share one panel and its values.
  * @param schema Gets the builders as t and returns a field per value: t.radius, t.space, t.spring, t.easing, t.toggle, t.choice, t.number, and t.action for a button.
  */
 export function useTune<S extends TuneSchema>(name: string, schema: (t: TuneKinds) => S): TuneValues<S> {

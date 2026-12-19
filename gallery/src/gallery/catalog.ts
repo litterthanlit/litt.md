@@ -133,7 +133,6 @@ const SURFACES_MOTION_IDS = new Set([
   "deploy-status",
   "env-switch",
   "release-rail",
-  "plan-card",
 ]);
 
 const GROUP_TO_COMPONENT_CATEGORY: Record<string, string> = {

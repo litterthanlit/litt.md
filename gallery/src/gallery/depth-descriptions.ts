@@ -67,7 +67,6 @@ export const depthDescriptions: Record<string, string> = {
   pad: "Control two linked values simultaneously on a two-axis surface.",
   pagination: "Move through multi-page results with range counts and page controls.",
   plan: "Show an agent’s multi-step checklist updating as work progresses.",
-  "plan-card": "Compare monthly and yearly pricing for a subscription.",
   poll: "Vote on a question and see how others answered.",
   popover: "Anchor a compact form or detail panel directly to its trigger.",
   price: "Format current, discounted and recurring prices clearly.",

@@ -595,8 +595,8 @@
       "hash": "0bd00493e542bfb6"
     },
     "device-price": {
-      "version": "2026.12.18.2",
-      "hash": "1b624ab55ac54910"
+      "version": "2027.01.25",
+      "hash": "3b82d78b70a9043e"
     },
     "device-product-card": {
       "version": "2026.12.29",
@@ -747,8 +747,8 @@
       "hash": "74e4ae53bdc60d3a"
     },
     "device-tune": {
-      "version": "2026.12.29",
-      "hash": "dd463d557a42e166"
+      "version": "2027.01.25",
+      "hash": "51feeb2111ac4398"
     },
     "dialog": {
       "version": "2027.01.04",
@@ -1084,7 +1084,7 @@
     },
     "flat-matter": {
       "version": "2027.01.25",
-      "hash": "a3c2aacf6ce7ba97"
+      "hash": "4c2f4d6e8e880a1a"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1122,10 +1122,6 @@
       "version": "2027.01.20",
       "hash": "190785cc43ce1916"
     },
-    "flat-plan-card": {
-      "version": "2027.01.25",
-      "hash": "7bfd5f42aaa49049"
-    },
     "flat-poll": {
       "version": "2027.01.25",
       "hash": "4ea8de4e0a6d520b"
@@ -1135,8 +1131,8 @@
       "hash": "0bd00493e542bfb6"
     },
     "flat-price": {
-      "version": "2026.12.28",
-      "hash": "1b624ab55ac54910"
+      "version": "2027.01.25",
+      "hash": "3b82d78b70a9043e"
     },
     "flat-product-card": {
       "version": "2026.12.28",
@@ -1303,8 +1299,8 @@
       "hash": "74e4ae53bdc60d3a"
     },
     "flat-tune": {
-      "version": "2026.12.28",
-      "hash": "dd463d557a42e166"
+      "version": "2027.01.25",
+      "hash": "51feeb2111ac4398"
     },
     "flat-vu-meter": {
       "version": "2027.01.20",
@@ -1595,8 +1591,8 @@
       "hash": "0bd00493e542bfb6"
     },
     "heat-price": {
-      "version": "2026.12.18.2",
-      "hash": "1b624ab55ac54910"
+      "version": "2027.01.25",
+      "hash": "3b82d78b70a9043e"
     },
     "heat-product-card": {
       "version": "2026.12.29",
@@ -1731,8 +1727,8 @@
       "hash": "74e4ae53bdc60d3a"
     },
     "heat-tune": {
-      "version": "2026.12.29",
-      "hash": "dd463d557a42e166"
+      "version": "2027.01.25",
+      "hash": "51feeb2111ac4398"
     },
     "heat-tune-menu": {
       "version": "2026.12.18.2",
@@ -2035,8 +2031,8 @@
       "hash": "0bd00493e542bfb6"
     },
     "matte-price": {
-      "version": "2026.12.28",
-      "hash": "1b624ab55ac54910"
+      "version": "2027.01.25",
+      "hash": "3b82d78b70a9043e"
     },
     "matte-product-card": {
       "version": "2026.12.28",
@@ -2171,12 +2167,12 @@
       "hash": "74e4ae53bdc60d3a"
     },
     "matte-tune": {
-      "version": "2026.12.28",
-      "hash": "dd463d557a42e166"
+      "version": "2027.01.25",
+      "hash": "51feeb2111ac4398"
     },
     "matter": {
       "version": "2027.01.25",
-      "hash": "fcd3914bcce287fd"
+      "hash": "64631d74122d76e5"
     },
     "media": {
       "version": "2026.12.29",
@@ -2455,8 +2451,8 @@
       "hash": "0bd00493e542bfb6"
     },
     "plain-price": {
-      "version": "2026.12.18.2",
-      "hash": "1b624ab55ac54910"
+      "version": "2027.01.25",
+      "hash": "3b82d78b70a9043e"
     },
     "plain-product-card": {
       "version": "2026.12.29",
@@ -2587,16 +2583,12 @@
       "hash": "74e4ae53bdc60d3a"
     },
     "plain-tune": {
-      "version": "2026.12.29",
-      "hash": "dd463d557a42e166"
+      "version": "2027.01.25",
+      "hash": "51feeb2111ac4398"
     },
     "plan": {
       "version": "2027.01.20",
       "hash": "190785cc43ce1916"
-    },
-    "plan-card": {
-      "version": "2027.01.25",
-      "hash": "7bfd5f42aaa49049"
     },
     "poll": {
       "version": "2027.01.25",
@@ -2863,8 +2855,8 @@
       "hash": "976402448e7257f1"
     },
     "press-price": {
-      "version": "2026.12.18.2",
-      "hash": "1b624ab55ac54910"
+      "version": "2027.01.25",
+      "hash": "3b82d78b70a9043e"
     },
     "press-product-card": {
       "version": "2026.12.29",
@@ -2999,12 +2991,12 @@
       "hash": "74e4ae53bdc60d3a"
     },
     "press-tune": {
-      "version": "2026.12.29",
-      "hash": "dd463d557a42e166"
+      "version": "2027.01.25",
+      "hash": "51feeb2111ac4398"
     },
     "price": {
-      "version": "2026.12.18.2",
-      "hash": "1b624ab55ac54910"
+      "version": "2027.01.25",
+      "hash": "3b82d78b70a9043e"
     },
     "product": {
       "version": "2026.12.18.2",
@@ -3279,8 +3271,8 @@
       "hash": "0bd00493e542bfb6"
     },
     "rack-price": {
-      "version": "2026.12.18.2",
-      "hash": "1b624ab55ac54910"
+      "version": "2027.01.25",
+      "hash": "3b82d78b70a9043e"
     },
     "rack-product-card": {
       "version": "2026.12.29",
@@ -3415,8 +3407,8 @@
       "hash": "74e4ae53bdc60d3a"
     },
     "rack-tune": {
-      "version": "2026.12.29",
-      "hash": "dd463d557a42e166"
+      "version": "2027.01.25",
+      "hash": "51feeb2111ac4398"
     },
     "range-chart": {
       "version": "2027.01.25",
@@ -3599,8 +3591,8 @@
       "hash": "74e4ae53bdc60d3a"
     },
     "tune": {
-      "version": "2026.12.29",
-      "hash": "dd463d557a42e166"
+      "version": "2027.01.25",
+      "hash": "51feeb2111ac4398"
     },
     "tune-menu": {
       "version": "2026.12.18.2",
