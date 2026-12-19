@@ -109,7 +109,6 @@ export const depthDescriptions: Record<string, string> = {
   table: "Sort, scan and filter structured rows with native table semantics.",
   tabs: "Switch between related views without leaving the page.",
   tag: "Label categories, filters or statuses concisely.",
-  "tape-progress": "Show how much of a task is complete.",
   thinking: "Disclose an agent’s live reasoning while keeping answers uncluttered.",
   "time-scrubber": "Scrub across a run’s timeline ruler to inspect marked events.",
   timeline: "Follow ordered milestones and status changes across a run.",

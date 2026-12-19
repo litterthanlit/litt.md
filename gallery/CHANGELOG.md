@@ -20,6 +20,10 @@ To update an item, read the entries since your version, then reinstall it with `
   Migrate: Import `RollingNumber` from `components/stat`, not `components/rolling-number`.
 - **changed** `stat`, `press-stat`, `flat-stat`, `device-stat`, `plain-stat`, `rack-stat`, `heat-stat`, `matte-stat`: Exports `RollingNumber`, and a numeric `value` rolls to its new figure in Press.
 - **changed** `activity-timeline`, `agent-usage`, `agent-workspace`, `cart`, `file-changes`, `flat-analytics`, `flat-settings`, `kudos`, `plan-card`, `poll`, `press-agent-workspace`, `range-chart`, `reaction-bar`, `run-card`, `press-cart`, `press-file-changes`, `press-range-chart`, `press-run-card`, `flat-activity-timeline`, `flat-agent-usage`, `flat-cart`, `flat-file-changes`, `flat-kudos`, `flat-plan-card`, `flat-poll`, `flat-range-chart`, `flat-reaction-bar`, `flat-run-card`, `device-cart`, `device-file-changes`, `device-range-chart`, `device-run-card`, `plain-cart`, `plain-file-changes`, `plain-range-chart`, `plain-run-card`, `rack-cart`, `rack-file-changes`, `rack-range-chart`, `rack-run-card`, `heat-cart`, `heat-file-changes`, `heat-range-chart`, `heat-run-card`, `matte-activity-timeline`, `matte-cart`, `matte-file-changes`, `matte-range-chart`, `matte-run-card`: Import `RollingNumber` from `components/stat`, which now holds it.
+- **removed** `tape-progress`, `flat-tape-progress`, `device-tape-progress`: Use `progress`. Device draws it as tape moving between two reels; Depth keeps one fill.
+  Migrate: Replace `TapeProgress` with `Progress`; its `action` prop is gone, so put the control beside it.
+- **changed** `progress`, `press-progress`, `flat-progress`, `device-progress`, `plain-progress`, `rack-progress`, `heat-progress`, `matte-progress`: Device has a body of its own, the tape reels that `tape-progress` drew. Same props as before.
+- **changed** `device-agent-workspace`: The reel transport shows Progress where it showed TapeProgress.
 
 ## 2027-01-22 · Crew approval in Depth
 

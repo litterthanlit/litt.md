@@ -46,7 +46,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "code-input": [T],
   "step-sequencer": [P, D],
   knob: [D],
-  "tape-progress": [],
   "vu-meter": [],
   "agent-run": [P],
   "spotlight-card": [P],

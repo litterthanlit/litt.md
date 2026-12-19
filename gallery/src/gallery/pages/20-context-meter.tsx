@@ -30,7 +30,7 @@ export const docs: PageDocs = {
   ],
   skip: [
     "Monthly billing spend or subscription quota summaries—use AgentUsage.",
-    "Simple percentage progress on a finite task—use TapeProgress or Progress.",
+    "Simple percentage progress on a finite task—use Progress.",
   ],
   keyboard: [
     [["ArrowUp", "ArrowDown"], "Steps through context buckets and highlights the selected bucket's share on the LCD meter."],

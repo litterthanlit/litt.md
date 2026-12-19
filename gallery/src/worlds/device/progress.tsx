@@ -1,56 +1,25 @@
 /**
- * Tape progress: Progress said as two tape reels in a window (proposals/device-studies.md, Tape reels). A Device and
- * Flat part (components.md, "Tape progress"). It takes Progress's props and says the value the way Progress does.
+ * Progress, the Device body (after the old tape progress): Progress said as two tape reels in a window of LCD glass
+ * (--field, --field-ink, --field-shade). The tape between the reels is Device's way of showing how far along the work is.
  *
- * - One contract, two bodies. Device's, below (the default), is the reels in a window of LCD glass (--field,
- *   --field-ink, --field-shade). Flat's (worlds/flat/tape-progress.tsx, the Flat studies' Tape reels) is the progress
- *   underneath the reels: a large percentage over a fat ink pill on white paper, eased by the same spring.
- *
- * - Anatomy: the label and the reading above, as Progress has them, then a smoked window (200 by 110 in its own units,
- *   at most 440px wide): the supply reel on the left emptying, the take-up on the right filling, the tape between them
- *   over two guides and across a head, and a record light that is lit while the work runs (red, --signal: REC under
- *   Device's color rule, plans/024), `data-part="light"` in the window, `data-part="window"`.
- * - The reels are discs. A reel's pack is a disc whose radius follows the value by area: the supply is
- *   sqrt(hub^2 + (1 - p) * span) and the take-up sqrt(hub^2 + p * span), both 15 to 38, so the tape on one is the tape
- *   gone from the other. Each reel sets two local properties, --tape-r (the pack radius) and --tape-a (the hub's angle),
- *   and the tape is one path whose ends are tangent to the packs.
- * - The pace is constant, so a reel's angular velocity is span / (K * r) times the change in value: it goes with 1/r, the
- *   emptying reel speeding up and the filling one slowing down, about eight turns end to end.
- * - Motion: the value is eased by a critically damped spring (stiffness 140, damping 24), so a change glides and a
- *   steady stream of small ones reads as one pace. The loop writes the two properties and the tape's path from the
- *   spring each frame, never React state, and stops when the spring has settled. Nothing moves on its own (R4), and the
- *   first render sits at the value. Reduced motion jumps to each new value.
+ * - Anatomy: the label and the reading above, as Progress has them, then a smoked window (200 by 110 in its own units, at
+ *   most 440px wide): the supply reel on the left emptying, the take-up on the right filling, the tape between them over two
+ *   guides and across a head, and a record light that is lit while the work runs (red, --signal), `data-part="light"` and
+ *   `data-part="window"`.
+ * - A reel's pack is a disc whose radius follows the value by area, so the tape on one is the tape gone from the other. The
+ *   pace is constant, so the emptying reel speeds up and the filling one slows down, about eight turns end to end.
+ * - Motion: the value is eased by a critically damped spring (stiffness 140, damping 24), so a change glides and a steady
+ *   stream of small ones reads as one pace. The loop writes the reels' properties and the tape's path each frame, never
+ *   React state, and stops when the spring has settled. The first render sits at the value. Reduced motion jumps.
  * - Ending: done fills the take-up and the reading says Done; failed stops the reels where they are, the record light goes
- *   out and the reading says Failed in ink after a danger dot. With no value yet the reels sit at the start and the reading says Waiting.
- * - Accessibility: the window is a progressbar named by the label with aria-valuenow while the value is known and the
- *   reading as aria-valuetext, as Progress is. Ending done or failed is said once in a polite status.
+ *   out and the reading says Failed in ink after a danger dot. With no value yet the reels sit at the start and it says Waiting.
+ * - Accessibility: the window is the progressbar, named by the label, as Progress has it. Segments are not drawn: the reels
+ *   already count.
  */
-import { useEffect, useId, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useRef, type CSSProperties, type RefObject } from "react";
 import { StatusDot } from "@/components/icons";
-import { byWorld, useMaterial, useMotionDial } from "@/motion";
-import { TapeProgressFlatBody } from "@/worlds/flat/tape-progress";
-
-export type TapeProgressStatus = "active" | "done" | "failed";
-
-export type TapeProgressProps = {
-  /** What is in progress: "Exporting the reel", "Importing 1,204 pages". */
-  label: ReactNode;
-  /** How far along it is, from 0 to max. Leave it out while that is not known yet: the reels sit at the start. */
-  value?: number;
-  /** The value that means finished. */
-  max?: number;
-  /** The reading at the end of the label row, and what a screen reader hears: "412 of 1,204". Default: the percent. */
-  valueText?: string;
-  /** active while it runs; done fills the take-up and says Done; failed stops where it is and says Failed. */
-  status?: TapeProgressStatus;
-  /** A line under the window: the time left, or what failed and what to do about it. */
-  message?: ReactNode;
-  /** Hides the label row but keeps it as the name, for a row that already shows the name. */
-  hideLabel?: boolean;
-  /** A control at the foot, beside the message: Pause, Resume, Download. */
-  action?: ReactNode;
-  className?: string;
-};
+import { useMotionDial } from "@/motion";
+import type { ProgressProps } from "@/components/progress";
 
 /* The window's geometry, in its own units (the studies' numbers). */
 const FULL = 38; // the full pack
@@ -64,9 +33,9 @@ const GUIDE_R = { x: 187, y: 96 };
 const TAPE_Y = 91;
 
 /* The spring that eases the value: critically damped, integrated in fixed steps. */
-export const STIFFNESS = 140;
-export const DAMPING = 24;
-export const STEP = 1 / 240;
+const STIFFNESS = 140;
+const DAMPING = 24;
+const STEP = 1 / 240;
 
 const packRadius = (p: number, supply: boolean) => Math.sqrt(HUB * HUB + (supply ? 1 - p : p) * SPAN);
 
@@ -88,15 +57,8 @@ const tapePath = (p: number) => {
 
 const inkMix = (pct: number) => `color-mix(in oklab, var(--field-ink) ${pct}%, transparent)`;
 
-/** Progress as two tape reels: the supply empties and the take-up fills, each turning at the pace its radius gives it. */
-/** One contract, two bodies: Device's reels, below, are the default; worlds/flat/tape-progress.tsx is Flat's pill. */
-export function TapeProgress(props: TapeProgressProps) {
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: TapeProgressFlatBody });
-  return <Body {...props} />;
-}
-
-/** Device's body: the reels in a window. */
-function PressBody({ label, value, max = 100, valueText, status = "active", message, hideLabel = false, action, className = "" }: TapeProgressProps) {
+/** Device's progress: the reels in a window. */
+export function ProgressDeviceBody({ label, value, max = 100, valueText, status = "active", message, hideLabel = false, className = "" }: ProgressProps) {
   const labelId = useId();
   const messageId = useId();
   const { reduced } = useMotionDial();
@@ -186,7 +148,7 @@ function PressBody({ label, value, max = 100, valueText, status = "active", mess
   );
 
   return (
-    <div className={"grid min-w-0 gap-2 " + className}>
+    <div data-body="device" className={"grid min-w-0 gap-2 " + className}>
       <div className={hideLabel ? "sr-only" : "flex items-baseline justify-between gap-4"}>
         <span id={labelId} className="min-w-0 truncate text-small text-fg">
           {label}
@@ -221,7 +183,6 @@ function PressBody({ label, value, max = 100, valueText, status = "active", mess
           {message}
         </p>
       )}
-      {action && <div className="flex justify-end">{action}</div>}
       {/* The end is said once, so nobody has to watch the reels. Kept mounted, so the change is announced. */}
       <span role="status" className="sr-only">
         {status === "active" ? "" : `${typeof label === "string" ? `${label}: ` : ""}${status === "done" ? "done" : "failed"}.`}

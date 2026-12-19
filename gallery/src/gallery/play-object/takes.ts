@@ -29,7 +29,7 @@ export type Take = {
 const SET: Record<Material, string[]> = {
   press: ["autonomy-gate", "deploy-status", "env-switch", "release-rail", "stat", "button", "switch", "segmented", "slider", "input", "select", "menu"],
   /* Depth opens with a mix of gestures and visual styles across the three masonry columns; the crew and the three
-     things to touch lead, so Nick can inspect them first. The set holds at most 36, so Depth's own tail (fader, switch, code-input, tape-progress, vu-meter, agent-run, spotlight-card, stat) stays
+     things to touch lead, so Nick can inspect them first. The set holds at most 36, so Depth's own tail (fader, switch, code-input, vu-meter, agent-run, spotlight-card, stat) stays
      in the gallery's shelves, not in the set. */
   flat: ["agent-mark", "crew-run", "crew-approval", "crew-swarm", "crew-composer", "crew-context", "crew-changes", "crew-status", "fling-ruler", "card-toss", "gradient-keys", "audio-player", "calendar", "knob", "prompt-box", "checkpoint-rewind", "command-menu", "heatmap", "step-sequencer", "agent-swarm", "hold-confirm", "worktree-merge", "activity-timeline", "tool-connectors", "agent-diff", "tool-use", "agent-timeline", "agent-usage", "agent-shapes", "working-loader", "assistant-status", "subscribe-pill", "poll", "agent-status", "plan-card"],
   device: ["agent-shapes", "agent-run", "code-input", "copy-button", "toast", "file-browser", "command-menu", "memory-bank", "event-tape", "context-meter", "checkpoint-rail", "agent-dispatch"],

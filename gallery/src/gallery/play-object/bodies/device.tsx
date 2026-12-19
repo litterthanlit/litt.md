@@ -554,7 +554,6 @@ const LIVE_SCALE: Record<string, PartScale> = {
   button: 1.5,
   "command-menu": 1,
   slider: 1,
-  "tape-progress": 1,
   message: 0.75,
 };
 

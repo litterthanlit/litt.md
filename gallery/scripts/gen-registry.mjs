@@ -829,11 +829,6 @@ const COPY = {
     description: "A key that copies a command, beside the line that shows it. Under Device the line is LCD glass whose glyphs decode back in a wave; under Flat it is a white pill whose line swaps to Copied to clipboard. A Device and Flat part.",
     docs: "Needs data-material=\"device\" or \"flat\" on <html>. Pass the text to copy; it says Copied for a moment and goes back. Under reduced motion the line changes at once.",
   },
-  "tape-progress": {
-    title: "Tape progress",
-    description: "Progress that eases in on a critically damped spring. Under Device, two tape reels: the supply empties and the take-up fills, each turning at the speed the tape's constant pace gives its radius. Under Flat, a large percentage over a fat ink pill on white paper. A Device and Flat part.",
-    docs: "Needs data-material=\"device\" or \"flat\" on <html>. The same props as Progress (label, value, max, status), with message and an optional action at the foot. Under reduced motion it jumps to the value.",
-  },
   "seven-segment": {
     title: "Seven-segment readout",
     description: "A figure or a count on seven-segment digits behind LCD glass, each digit's segments lit from the ink and fading like phosphor when they change. A Device part.",
