@@ -132,7 +132,7 @@ function LightboxDemo() {
   const slides = useRef<HTMLDivElement>(null);
   return (
     <div ref={slides} className="w-full max-w-3xl">
-      <Carousel label="Field studies" perView="two" index={slide} onIndexChange={setSlide}>
+      <Carousel label="Field studies, enlarge on click" perView="two" index={slide} onIndexChange={setSlide}>
         <CarouselContent>
           {SERIES.map((image, i) => (
             <CarouselItem key={image.id} label={image.name}>

@@ -43,7 +43,7 @@ export function NumberFieldHeatBody({ sz, invalid, disabled, unit, input, inputR
           ref={inputRef}
           {...input}
           className={
-            "h-full min-w-0 flex-1 bg-transparent tabular-nums outline-none placeholder:text-field-ink-subtle disabled:cursor-not-allowed " +
+            "h-full min-h-6 min-w-6 flex-1 bg-transparent tabular-nums outline-none placeholder:text-field-ink-subtle disabled:cursor-not-allowed " +
             "pointer-coarse:text-(length:--control-text-lg) " +
             sz.pad +
             " " +

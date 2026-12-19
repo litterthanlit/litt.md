@@ -29,7 +29,7 @@ const pads: Record<ButtonSize, string> = {
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    "border border-line-control bg-accent text-accent-fg hover:bg-accent-hover enabled:pointer-coarse:active:bg-accent-hover forced-colors:border",
+    "border border-line-control bg-accent text-accent-fg hover:bg-accent-hover enabled:pointer-coarse:active:bg-accent-hover forced-colors:border-2",
   secondary:
     "border border-line bg-block text-fg hover:border-line-strong hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) forced-colors:border",
   ghost:

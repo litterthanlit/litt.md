@@ -468,6 +468,8 @@ export function Page({
           </header>
           {/* A jump to each docs section, so a phone is not fifteen screens with no way down (jump-row.tsx). */}
           {docs && <JumpRow docs={docs} />}
+          {/* The stages hold demos with headings of their own (a card's title is an h3), so they sit under an h2 and the outline never skips from the h1. */}
+          <h2 className="sr-only">Examples</h2>
           {slotted}
           {depth && reference}
           {study && (
@@ -742,7 +744,7 @@ export function Stage(props: StageProps) {
   const panels = (
     <TabsPanels className="grid min-w-0 grid-cols-[minmax(0,1fr)]">
       {/* The preview remounts when you come back to it, so a replay always starts clean. */}
-      <TabsPanel value="preview" tabIndex={-1} className={"grid min-w-0 p-4 min-[24rem]:p-8 sm:p-12 " + place}>
+      <TabsPanel value="preview" tabIndex={-1} className={"grid min-w-0 grid-cols-[minmax(0,1fr)] p-4 min-[24rem]:p-8 sm:p-12 " + place}>
         {children}
       </TabsPanel>
       <TabsPanel value="code" tabIndex={-1} className="min-w-0">
@@ -781,7 +783,7 @@ export function Stage(props: StageProps) {
 
   if (lead) {
     return (
-      <section data-arrive="stage" aria-label={title} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3">
+      <section data-arrive="stage" aria-label={`${title}, example`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3">
         {stage}
         {variants && (
           <div className="col-start-1 row-start-2 flex min-w-0 items-center" data-demo-tools="">
@@ -805,7 +807,7 @@ export function Stage(props: StageProps) {
   }
 
   return (
-    <section id={id} hidden={!open} data-arrive="stage" aria-label={title} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3">
+    <section id={id} hidden={!open} data-arrive="stage" aria-label={`${title}, example`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3">
       {open && (
         <>
           {stage}

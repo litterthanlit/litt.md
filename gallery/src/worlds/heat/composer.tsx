@@ -131,10 +131,10 @@ const REMOVE =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-none text-fg-muted " +
   "transition-[color,background-color] duration-(--dur-instant) ease-matter hover:bg-accent-tint hover:text-accent-text " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
-  "pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5";
+  "matter-target";
 
 /** Heat, the chip: a sharp square telemetry cell with a 2px amber left rail while removable. */
-export function FileChipHeatBody({ name, sizeText, uploading, percent, onRemove, coarse, className }: FileChipBodyProps) {
+export function FileChipHeatBody({ name, sizeText, uploading, percent, onRemove, className }: FileChipBodyProps) {
   return (
     <span
       data-body="heat"
@@ -165,7 +165,7 @@ export function FileChipHeatBody({ name, sizeText, uploading, percent, onRemove,
         <button
           type="button"
           aria-label={`Remove ${name}`}
-          className={REMOVE + (coarse ? " before:absolute before:-inset-2.5" : "")}
+          className={REMOVE}
           onClick={onRemove}
         >
           <XIcon />

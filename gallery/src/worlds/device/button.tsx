@@ -39,14 +39,14 @@ const keyed =
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    keyed + " text-canvas [--key:var(--fg)] hover:[--key:color-mix(in_oklab,var(--fg),var(--canvas)_12%)] " +
+    keyed + " forced-colors:border-2 text-canvas [--key:var(--fg)] hover:[--key:color-mix(in_oklab,var(--fg),var(--canvas)_12%)] " +
     "enabled:active:[--key:color-mix(in_oklab,var(--fg),var(--canvas)_20%)]",
   secondary:
-    keyed + " text-fg [--key:var(--block)] hover:[--key:var(--block-hover)] " +
+    keyed + " forced-colors:border text-fg [--key:var(--block)] hover:[--key:var(--block-hover)] " +
     "enabled:active:[--key:color-mix(in_oklab,var(--block),var(--fg)_10%)]",
   danger:
     /* The red words lean a third toward --fg and the key goes darker under the hand, so the words keep 4.5:1 on the key in both themes. */
-    keyed + " text-[color-mix(in_oklab,var(--danger),var(--fg)_35%)] [--key:var(--block)] hover:[--key:color-mix(in_oklab,var(--block),black_6%)] " +
+    keyed + " forced-colors:border text-[color-mix(in_oklab,var(--danger),var(--fg)_35%)] [--key:var(--block)] hover:[--key:color-mix(in_oklab,var(--block),black_6%)] " +
     "enabled:active:[--key:color-mix(in_oklab,var(--block),black_14%)] " +
     /* A dialog's confirm: the one red key. These rules sort after the key's, so they win its ties (hover, press). */
     "in-[[data-dialog-footer]]:enabled:text-danger-fg in-[[data-dialog-footer]]:enabled:[--key:var(--danger)] " +

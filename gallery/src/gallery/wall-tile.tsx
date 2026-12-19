@@ -300,7 +300,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
       data-part={device ? "plate" : undefined}
       className={"group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] " + (device ? DEVICE_PLATE : "rounded-surface bg-well")}
     >
-      <div inert={!settled} data-open-zone={zone} className={"col-span-2 grid min-h-80 min-w-0 place-items-center p-6 sm:p-10 md:min-h-96"}>
+      <div inert={!settled} data-open-zone={zone} className={"relative col-span-2 grid min-h-80 min-w-0 place-items-center overflow-x-clip p-6 sm:p-10 md:min-h-96"}>
         {near && (
           <StillMotion active={!awake}>
             <div data-open-zone={zone} className="grid w-full min-w-0 place-items-center [&>*]:min-w-0">

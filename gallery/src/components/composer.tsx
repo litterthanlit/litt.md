@@ -133,8 +133,6 @@ export type FileChipBodyProps = {
   percent: number;
   /** The remove handler; undefined for a file that was already sent, which has no button. */
   onRemove: ((event: MouseEvent<HTMLButtonElement>) => void) | undefined;
-  /** True on a coarse pointer: the remove button's target grows to 44px. */
-  coarse: boolean;
   className: string;
 };
 
@@ -143,10 +141,10 @@ const REMOVE =
   "transition-[color] duration-(--dur-instant) ease-matter hover:text-fg " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
   /* An invisible 44px target around the 24px button on a finger. */
-  "pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5";
+  "matter-target";
 
 /** Press, the chip: a raised block while it can be removed, a plain label when it cannot. */
-function ChipPressBody({ name, sizeText, uploading, percent, onRemove, coarse, className }: FileChipBodyProps) {
+function ChipPressBody({ name, sizeText, uploading, percent, onRemove, className }: FileChipBodyProps) {
   return (
     <span
       data-body="press"
@@ -177,7 +175,7 @@ function ChipPressBody({ name, sizeText, uploading, percent, onRemove, coarse, c
         <button
           type="button"
           aria-label={`Remove ${name}`}
-          className={REMOVE + (coarse ? " before:absolute before:-inset-2.5" : "")}
+          className={REMOVE}
           onClick={onRemove}
         >
           <XIcon />
@@ -193,7 +191,6 @@ function ChipPressBody({ name, sizeText, uploading, percent, onRemove, coarse, c
  * onRemove it lies flat, a plain label for the files of a message already sent.
  */
 export function FileChip({ name, size, progress, onRemove, className = "" }: FileChipProps) {
-  const { coarse } = useDevice();
   const Body = byWorld(useMaterial(), { press: ChipPressBody, flat: FileChipFlatBody, device: FileChipDeviceBody, rack: FileChipRackBody, heat: FileChipHeatBody });
   const percent = Math.round(Math.min(100, Math.max(0, progress ?? 100)));
   return (
@@ -203,7 +200,6 @@ export function FileChip({ name, size, progress, onRemove, className = "" }: Fil
       uploading={progress !== undefined && progress < 100}
       percent={percent}
       onRemove={onRemove}
-      coarse={coarse}
       className={className}
     />
   );

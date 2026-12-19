@@ -174,7 +174,7 @@ export type ButtonBodyProps = {
   /** The 16px spinner, for the body to place while loading. */
   spinner: ReactNode;
   /** type, disabled, aria-busy, aria-disabled, data-loading, the caller's style and other attributes, and the click handler that ignores presses while loading. */
-  rootProps: ComponentPropsWithRef<"button"> & { "data-loading"?: true };
+  rootProps: ComponentPropsWithRef<"button"> & { "data-loading"?: true; "data-variant"?: ButtonVariant };
 };
 
 /** Press's body: a block standing on the surface, raised once by its cast, sinking half a pixel when pressed. The default, and what a world without a body of its own gets. */
@@ -251,6 +251,7 @@ export function Button({
         "aria-busy": loading || undefined,
         "aria-disabled": loading || undefined,
         "data-loading": loading || undefined,
+        "data-variant": variant,
         style,
         ...rest,
         onClick: loading ? (e) => e.preventDefault() : onClick,
@@ -272,7 +273,7 @@ export function Button({
   );
 }
 
-/** 16px spinner, 1.5px stroke, currentColor. The rotation is a loading signal, not decoration. */
+/** 16px spinner, 1.5px stroke, currentColor. The rotation is a loading signal, not decoration; under reduced motion the arc holds still and aria-busy says the rest. */
 export function Spinner({
   size = 16,
 }: {
@@ -280,7 +281,7 @@ export function Spinner({
   size?: number;
 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" className="animate-spin" /* matter-allow: spinner */>
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" className="animate-spin motion-reduce:animate-none" /* matter-allow: spinner */>
       <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeOpacity=".25" strokeWidth="1.5" />
       <path d="M14.25 8A6.25 6.25 0 0 0 8 1.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>

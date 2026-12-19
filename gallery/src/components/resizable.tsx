@@ -285,11 +285,11 @@ export function ResizableHandle({ label = "Resize", className = "" }: ResizableH
         "in-[[data-material=flat],[data-material=matte]]:bg-transparent in-[[data-material=flat],[data-material=matte]]:hover:bg-transparent in-[[data-material=flat],[data-material=matte]]:data-[dragging]:bg-transparent in-[[data-material=flat],[data-material=matte]]:after:absolute in-[[data-material=flat],[data-material=matte]]:after:top-1/2 in-[[data-material=flat],[data-material=matte]]:after:left-1/2 in-[[data-material=flat],[data-material=matte]]:after:-translate-1/2 in-[[data-material=flat],[data-material=matte]]:after:rounded-pill in-[[data-material=flat],[data-material=matte]]:after:bg-line-strong in-[[data-material=flat],[data-material=matte]]:hover:after:bg-fg-subtle in-[[data-material=flat],[data-material=matte]]:data-[dragging]:after:bg-fg-subtle",
         "transition-[background-color] duration-(--dur-instant) ease-matter hover:bg-line-strong data-[dragging]:bg-fg-subtle",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-        /* The hit area: 12px, or 44px under a finger, centered on the hairline. */
+        /* The hit area: 24px, or 44px under a finger, centered on the hairline. */
         "before:absolute",
         horizontal
-          ? "w-px in-[[data-material=flat],[data-material=matte]]:after:h-8 in-[[data-material=flat],[data-material=matte]]:after:w-1 cursor-col-resize self-stretch before:inset-y-0 before:-inset-x-1.5 pointer-coarse:before:-inset-x-5"
-          : "h-px in-[[data-material=flat],[data-material=matte]]:after:h-1 in-[[data-material=flat],[data-material=matte]]:after:w-8 cursor-row-resize self-stretch before:inset-x-0 before:-inset-y-1.5 pointer-coarse:before:-inset-y-5",
+          ? "w-px in-[[data-material=flat],[data-material=matte]]:after:h-8 in-[[data-material=flat],[data-material=matte]]:after:w-1 cursor-col-resize self-stretch before:inset-y-0 before:-inset-x-3 pointer-coarse:before:-inset-x-5"
+          : "h-px in-[[data-material=flat],[data-material=matte]]:after:h-1 in-[[data-material=flat],[data-material=matte]]:after:w-8 cursor-row-resize self-stretch before:inset-x-0 before:-inset-y-3 pointer-coarse:before:-inset-y-5",
         className,
       ].join(" ")}
     />

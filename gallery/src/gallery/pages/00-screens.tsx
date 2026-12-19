@@ -227,7 +227,7 @@ export default function ScreensPage() {
                                 <h3 className="text-h4 text-fg">
                                   <a
                                     href={href}
-                                    className="rounded-control text-fg transition-colors duration-(--dur-instant) ease-matter hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                    className="inline-flex min-h-6 items-center rounded-control text-fg transition-colors duration-(--dur-instant) ease-matter hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                   >
                                     {page.title}
                                   </a>

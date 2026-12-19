@@ -122,10 +122,10 @@ const REMOVE =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-none text-fg-subtle " +
   "transition-[color,background-color] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) hover:text-fg " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
-  "pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5";
+  "matter-target";
 
 /** Rack, the chip: a small flat key while it can be removed, a flat label when it cannot. */
-export function FileChipRackBody({ name, sizeText, uploading, percent, onRemove, coarse, className }: FileChipBodyProps) {
+export function FileChipRackBody({ name, sizeText, uploading, percent, onRemove, className }: FileChipBodyProps) {
   return (
     <span
       data-body="rack"
@@ -156,7 +156,7 @@ export function FileChipRackBody({ name, sizeText, uploading, percent, onRemove,
         <button
           type="button"
           aria-label={`Remove ${name}`}
-          className={REMOVE + (coarse ? " before:absolute before:-inset-2.5" : "")}
+          className={REMOVE}
           onClick={onRemove}
         >
           <XIcon />

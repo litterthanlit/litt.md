@@ -55,7 +55,7 @@ const REMOVE =
   "hover:bg-(--block-hover) hover:text-fg active:bg-surface-3 " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
   "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled disabled:hover:bg-transparent disabled:hover:text-fg-disabled " +
-  "pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5";
+  "matter-target";
 
 function Cross() {
   return (

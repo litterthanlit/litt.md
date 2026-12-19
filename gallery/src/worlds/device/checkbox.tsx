@@ -29,7 +29,7 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 /* The key is the input. It sits above the label's stretched click area (z-1), so a press on it still lands on the input.
    Latched (checked or mixed), it stays sunk. Under the hand it sinks the same 2px. */
 const key =
-  "peer relative z-1 col-start-1 row-start-1 m-0.5 size-5 shrink-0 cursor-pointer appearance-none self-start " +
+  "peer matter-target relative z-1 col-start-1 row-start-1 m-0.5 size-5 shrink-0 cursor-pointer appearance-none self-start " +
   "rounded-[calc(var(--radius-control)-2px)] bg-block shadow-(--key-lift) " +
   "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
   "enabled:group-active/choice:[transform:translateY(var(--press-depth))] enabled:group-active/choice:shadow-(--block-press) " +

@@ -20,7 +20,7 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 /* The input is the box. The wash and the mark sit in the same grid cell. The input sits above the label's stretched
    click area (z-1), so a click on the box itself still lands on the input. */
 const box =
-  "peer relative z-1 col-start-1 row-start-1 m-0 size-5 shrink-0 cursor-pointer appearance-none self-start " +
+  "peer matter-target relative z-1 col-start-1 row-start-1 m-0 size-5 shrink-0 cursor-pointer appearance-none self-start " +
   "bg-slot shadow-[inset_0_0_0_1px_var(--line-control)] " +
   "transition-[background-color] duration-(--dur-instant) ease-matter " +
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] " +

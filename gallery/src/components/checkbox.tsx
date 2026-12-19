@@ -78,7 +78,7 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
    sits above the label's stretched click area (z-1), so a click on the chip itself still lands on the input, as test
    tools expect. */
 const cutBase =
-  "peer relative z-1 col-start-1 row-start-1 m-0 size-5 shrink-0 cursor-pointer appearance-none self-start " +
+  "peer matter-target relative z-1 col-start-1 row-start-1 m-0 size-5 shrink-0 cursor-pointer appearance-none self-start " +
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger),var(--cut-shade)] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border " + // forced colors drops box-shadow, so the edge becomes a real border

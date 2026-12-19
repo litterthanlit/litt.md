@@ -51,6 +51,7 @@
     p { color: var(--flat-study-muted, var(--fg-muted)); }
     /* Cells carry Tailwind's overflow-wrap: anywhere; identifiers should break only when a single word cannot fit. */
     :is(th, td, p, span, code) { overflow-wrap: break-word; }
+    container-type: inline-size;
     table { table-layout: auto; }
     th[scope="row"], thead th:first-child { min-width: 9rem; }
     :is(th, td):not(:last-child) { padding-inline-end: 1rem; }
@@ -69,6 +70,12 @@
     li { border-bottom: 0; }
     tbody tr:last-child { border-bottom: 0; }
     tbody tr:last-child > * { padding-bottom: 0; }
+  }
+  /* The table's first column keeps 9rem, so at large text four columns outgrow the page. When the export's own width is under
+     32rem the stacked list takes over, as it does on a phone. */
+  @container (width < 32rem) {
+    .docs-export table { display: none; }
+    .docs-export ul { display: block; }
   }
   :is(.docs-export, [aria-labelledby="keyboard"]) thead th {
     font-size: .875rem;
