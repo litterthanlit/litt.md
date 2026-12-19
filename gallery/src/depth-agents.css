@@ -204,6 +204,15 @@
   }
   [data-agent-state] > svg { width: 1.75rem; height: 1.75rem; }
   [data-agent-state] + [data-agent-state] { border-top: 1px solid var(--flat-edge); }
+  [data-agent-state="looping"] > button {
+    @media (forced-colors: none) {
+      background-color: var(--flat-study-paper);
+      background-image: var(--flat-glass);
+      box-shadow: var(--flat-glass-lift);
+      @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); } }
+      &:active { box-shadow: var(--flat-glass-press); }
+    }
+  }
   [data-agent-state="running"] svg[data-step-spinner] { color: var(--flat-study-progress); } /* matter-allow: tint the existing loading spinner */
   [data-agent-state] [title] > span { font-family: inherit; font-size: .8125rem; font-weight: 400; line-height: 1.3; }
   @container (width < 22rem) {

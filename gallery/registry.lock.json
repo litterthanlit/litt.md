@@ -59,7 +59,7 @@
       "hash": "e04418faf9be64be"
     },
     "agent-swarm": {
-      "version": "2027.01.20",
+      "version": "2027.01.21",
       "hash": "575ecd967d633920"
     },
     "agent-throttle": {
@@ -1144,7 +1144,7 @@
     },
     "flat-matter": {
       "version": "2027.01.21",
-      "hash": "0ef13c57930b686e"
+      "hash": "4fd0c9277cce3251"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -2304,7 +2304,7 @@
     },
     "matter": {
       "version": "2027.01.21",
-      "hash": "c0b884a9c80f48ef"
+      "hash": "89413fcb9da0b0c6"
     },
     "media": {
       "version": "2026.12.29",
