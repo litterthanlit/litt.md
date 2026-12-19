@@ -824,11 +824,6 @@ const COPY = {
     description: "What an agent is doing, in hardware: a seven-segment chase for thinking, a tuner for searching, stereo meters for reading, a dot matrix for reasoning, step lights for running and tape reels for writing, each moving only while tokens arrive. A Device part.",
     docs: "Needs data-material=\"device\" on <html>. Pass the phase and it crossfades between mechanisms; pass paused to hold it. Under reduced motion each holds one frame. It says the phase in words for a screen reader.",
   },
-  "copy-button": {
-    title: "Copy button",
-    description: "A key that copies a command, beside the line that shows it. Under Device the line is LCD glass whose glyphs decode back in a wave; under Flat it is a white pill whose line swaps to Copied to clipboard. A Device and Flat part.",
-    docs: "Needs data-material=\"device\" or \"flat\" on <html>. Pass the text to copy; it says Copied for a moment and goes back. Under reduced motion the line changes at once.",
-  },
   "seven-segment": {
     title: "Seven-segment readout",
     description: "A figure or a count on seven-segment digits behind LCD glass, each digit's segments lit from the ink and fading like phosphor when they change. A Device part.",

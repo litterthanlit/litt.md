@@ -550,7 +550,6 @@ const LIVE_SCALE: Record<string, PartScale> = {
   "agent-indicator": 1.25,
   "seven-segment": 1.5,
   gauge: 1.5,
-  "copy-button": 1.5,
   button: 1.5,
   "command-menu": 1,
   slider: 1,

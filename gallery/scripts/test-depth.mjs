@@ -146,7 +146,7 @@ function isButtonOrStatusSelector(selector) {
   const subject = subjectOf(s);
   return (
     /^button(?=$|[.#:[])/.test(subject) ||
-    /\[data-depth-part="(?:button|magnetic-button|copy-button|confirm|tag|toast|callout|agent-status|assistant-status|crew-status|working-loader)"\]/.test(s) ||
+    /\[data-depth-part="(?:button|magnetic-button|copy|confirm|tag|toast|callout|agent-status|assistant-status|crew-status|working-loader)"\]/.test(s) ||
     /\[role="(?:button|status|alert)"\]/.test(s) ||
     /\[data-status(?:=|\])/.test(s) ||
     /\[data-tone(?:=|\])/.test(s)
@@ -420,7 +420,6 @@ const BUTTON_AND_STATUS_TSX = [
   "gallery/src/components/button.tsx",
   "gallery/src/worlds/flat/button.tsx",
   "gallery/src/components/magnetic-button.tsx",
-  "gallery/src/components/copy-button.tsx",
   "gallery/src/components/confirm.tsx",
   "gallery/src/components/tag.tsx",
   "gallery/src/worlds/flat/tag.tsx",

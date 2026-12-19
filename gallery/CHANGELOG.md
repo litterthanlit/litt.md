@@ -51,6 +51,9 @@ To update an item, read the entries since your version, then reinstall it with `
 - **removed** `kudos`, `flat-kudos`: Use `reaction-bar` with one reaction whose `max` is 5.
   Migrate: Replace `<Kudos count subject />` with `<ReactionBar subject items={[{ id: "kudos", label: "Kudos", icon: "heart", count, max: 5 }]} />`; `value` and `defaultValue` list the id once per kudos given.
 - **changed** `reaction-bar`, `flat-reaction-bar`: A reaction takes `max`: above 1 each press gives one more, and one past it clears.
+- **removed** `copy-button`, `flat-copy-button`, `device-copy-button`: Use `button`: `CopyButton` is exported from `components/button`, a key beside the line it copies.
+  Migrate: Import `CopyButton` from `components/button`, not `components/copy-button`; its props are unchanged.
+- **changed** `button`, `press-button`, `flat-button`, `device-button`, `plain-button`, `rack-button`, `heat-button`, `matte-button`: Exports `CopyButton` (the glitch-wave copy key), and Flat and Device draw it.
 
 ## 2027-01-22 · Crew approval in Depth
 

@@ -60,7 +60,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   input: [T],
   select: [P, T, C],
   menu: [P, C],
-  "copy-button": [P],
   "file-browser": [P, C],
   "memory-bank": [P, C],
   "event-tape": [C],

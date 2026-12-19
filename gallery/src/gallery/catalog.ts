@@ -135,7 +135,6 @@ const SURFACES_MOTION_IDS = new Set([
   "env-switch",
   "release-rail",
   "plan-card",
-  "copy-button",
 ]);
 
 const GROUP_TO_COMPONENT_CATEGORY: Record<string, string> = {

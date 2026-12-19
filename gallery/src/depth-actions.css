@@ -92,7 +92,7 @@
       [data-depth-part="context-budget"], [data-depth-part="goal-ring"],
       [data-depth-part="legend"], [data-depth-part="pagination"], [data-depth-part="poll"],
       [data-depth-part="reading-progress"], [data-depth-part="reaction-bar"],
-      [data-depth-part="copy-button"],
+      [data-depth-part="copy"],
       [data-depth-part="worktree-merge"]
     ) button:not([data-depth-part="button"], [role="tab"], [role="radio"]) {
       background-color: var(--flat-study-paper);
@@ -122,7 +122,7 @@
       color: light-dark(var(--flat-study-ink), var(--flat-paper));
     }
 
-    :is([data-depth-part="copy-button"], .matter-paper:has([data-depth-part="magnetic-button"])) {
+    :is([data-depth-part="copy"], .matter-paper:has([data-depth-part="magnetic-button"])) {
       background-color: var(--flat-study-paper);
       box-shadow: var(--flat-panel-lift);
     }
@@ -136,7 +136,7 @@
       &:active { box-shadow: var(--flat-glass-press); }
     }
 
-    [data-depth-part="copy-button"] {
+    [data-depth-part="copy"] {
       code { font-size: var(--type-small-size); }
       > span [aria-hidden]:has(+ code) { color: var(--flat-study-progress); font-weight: 600; }
       > button {
