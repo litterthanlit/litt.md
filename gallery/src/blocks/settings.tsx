@@ -1805,6 +1805,6 @@ function DepthSettings({
 
 /** An account's settings: the form, or under Depth the studio's full-bleed settings. */
 export function Settings(props: SettingsProps) {
-  const Body = byWorld(useMaterial(), { press: SettingsForm, flat: DepthSettings });
+  const Body = byWorld(useMaterial(), { press: SettingsForm, flat: DepthSettings, matte: SettingsForm });
   return <Body {...props} />;
 }

@@ -134,8 +134,8 @@ export function ReactionBar({
           const isOn = mine > 0;
           const count = item.count + mine;
           return (
+            <span key={item.id} className="inline-flex items-center gap-2">
             <motion.button
-              key={item.id}
               type="button"
               title={item.label}
               data-part="pill"
@@ -155,12 +155,13 @@ export function ReactionBar({
             >
               <Glyph icon={item.icon} filled={isOn} />
               <RollingNumber value={count} />
-              {cap > 1 && isOn && (
-                <span aria-hidden="true" className="font-normal text-fg-muted tabular-nums">
-                  {mine} of {cap}
-                </span>
-              )}
             </motion.button>
+            {cap > 1 && isOn && (
+              <span aria-hidden="true" className="text-small text-fg-muted tabular-nums">
+                {mine} of {cap}
+              </span>
+            )}
+            </span>
           );
         })}
       </div>

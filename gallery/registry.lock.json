@@ -1148,7 +1148,7 @@
     },
     "flat-reaction-bar": {
       "version": "2027.01.25",
-      "hash": "92c1a4aa9c436377"
+      "hash": "6c39312ce6bfc1c7"
     },
     "flat-reading-progress": {
       "version": "2027.01.03",
@@ -3404,7 +3404,7 @@
     },
     "reaction-bar": {
       "version": "2027.01.25",
-      "hash": "92c1a4aa9c436377"
+      "hash": "6c39312ce6bfc1c7"
     },
     "reading-progress": {
       "version": "2027.01.03",
@@ -3448,7 +3448,7 @@
     },
     "settings": {
       "version": "2027.01.25",
-      "hash": "f0c62dcd6f0d0696"
+      "hash": "5669b52ef1331311"
     },
     "seven-segment": {
       "version": "2026.12.18.2",
