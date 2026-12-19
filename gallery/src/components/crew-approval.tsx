@@ -80,7 +80,7 @@ export function CrewApproval({ question = "Run this command?", command, where, a
         </span>
       </div>
 
-      <div className="grid gap-0.5 rounded-control bg-block px-3 py-2.5">
+      <div className="grid gap-0.5 rounded-well bg-block px-3 py-2.5">
         <code className="truncate font-mono text-small text-fg">{command}</code>
         <span className="text-small text-fg-muted">
           {where && <>in {where}, </>}<span className="inline-block">asked by <span className="font-label text-fg">{crewLabel(agent)}</span></span>

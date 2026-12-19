@@ -221,7 +221,7 @@ export function MotionPanel() {
         </Button>
         {open && (
           <div className="grid gap-3">
-            <pre id="lock-snippet" tabIndex={0} role="region" aria-label="Tokens to paste into tokens.css" className="max-h-64 overflow-auto rounded-control bg-surface-2 p-4 font-mono text-caption font-normal text-fg-muted shadow-[inset_0_0_0_1px_var(--line)]">
+            <pre id="lock-snippet" tabIndex={0} role="region" aria-label="Tokens to paste into tokens.css" className="max-h-64 overflow-auto rounded-well bg-surface-2 p-4 font-mono text-caption font-normal text-fg-muted shadow-[inset_0_0_0_1px_var(--line)]">
               {snippet}
             </pre>
             <Button size="sm" icon={copied ? <CheckIcon /> : <CopyIcon />} onClick={copy}>

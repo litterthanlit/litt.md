@@ -52,7 +52,7 @@ const APPLIED_PATCH: PatchFile[] = [
     lines: [
       { kind: "ctx", text: "  <div className={isDevice ? \"px-2 pt-2 pb-1.5\" : \"\"}>" },
       { kind: "rem", text: "-   rounded-surface bg-surface-1 px-3" },
-      { kind: "add", text: "+   rounded-control bg-surface-1 px-3" },
+      { kind: "add", text: "+   rounded-well bg-surface-1 px-3" },
     ],
   },
   {

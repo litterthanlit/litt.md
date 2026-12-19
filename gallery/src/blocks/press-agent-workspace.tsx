@@ -2453,7 +2453,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                     {studioRules.map((rule, idx) => (
                       <li
                         key={`${idx}-${rule.slice(0, 10)}`}
-                        className="flex items-start justify-between gap-2 rounded-control bg-surface-1 px-3 py-2 text-caption text-fg shadow-[var(--highlight),var(--block-lift)]"
+                        className="flex items-start justify-between gap-2 rounded-well bg-surface-1 px-3 py-2 text-caption text-fg shadow-[var(--highlight),var(--block-lift)]"
                       >
                         <span className="min-w-0 flex-1 leading-relaxed">{rule}</span>
                         <button

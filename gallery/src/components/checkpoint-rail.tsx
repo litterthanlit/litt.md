@@ -272,7 +272,7 @@ export function CheckpointRail({
       </div>
 
       {/* Selected snapshot monospace detail */}
-      <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2 rounded-control border border-line bg-surface-1 px-2.5 py-1.5 font-mono text-caption text-fg-muted">
+      <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2 rounded-well border border-line bg-surface-1 px-2.5 py-1.5 font-mono text-caption text-fg-muted">
         <span className="min-w-0 truncate">{selected.detail}</span>
         <span className="shrink-0 tabular-nums text-fg-subtle">
           {selected.hash} · {selected.time}

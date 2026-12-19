@@ -154,7 +154,9 @@ const TEXT_WARNING_KNOWN = new Set([
   "src/gallery/pages/07-icons.tsx", "src/gallery/motion-panel.tsx",
 ]);
 const STATUS_TEXT = (name) => new RegExp(`(?<![\\w-])(?:[\\w[\\]=:()-]+:)*text-${name}(?![\\w-])`);
-const WELL_FACE = /(?<![\w-])bg-(?:block|well|surface-[12])(?![\w-])/;
+const WELL_FACE = /(?<![\w-])bg-(?:well|surface-[12])(?![\w-])/;
+/* What marks a box as a control, chip, key or tooltip, which keep rounded-control on a grey face. */
+const CONTROL_SIGNAL = /(?<![\w-])(?:matter-target|cursor-(?:pointer|text|grab)|h-(?:\d|control)|min-h-control|size-\d|py-0\.5|inline-grid|focus-within:|has-\[:focus|whitespace-nowrap|shadow-tooltip|shadow-\(--(?:key|plate)-lift\))/;
 
 /** Lint the gallery's own source. Returns { fails, warns } of { file, line, rule, message }. */
 function lintGallery(files, root, full = false) {
@@ -237,7 +239,7 @@ function lintGallery(files, root, full = false) {
           if (STATUS_TEXT("warning").test(classes)) (TEXT_WARNING_KNOWN.has(rel(f)) ? warn : fail)("color", "text-warning: a warning is an amber mark (bg-warning-mark, fill-warning-mark) beside words in ink, never brown text");
           if (STATUS_TEXT("success").test(classes)) warn("color", "text-success: a status is a mark beside words in ink (text-success-mark does not exist; use fill-success-mark or bg-success-mark)");
           if (STATUS_TEXT("danger").test(classes)) warn("color", "text-danger: a status is a mark beside words in ink; only a form field's validation error and code diff counts keep danger text");
-          if (/(?<![\w-])rounded-control(?![\w-])/.test(classes) && WELL_FACE.test(classes)) warn("radius", "rounded-control on a well or panel face: a well takes rounded-well and a panel rounded-panel (rounded-control is for controls)");
+          if (/(?<![\w-])rounded-control(?![\w-])/.test(classes) && WELL_FACE.test(classes) && !CONTROL_SIGNAL.test(classes)) fail("radius", "rounded-control on a well or panel face: a well takes rounded-well and a panel rounded-panel (rounded-control is for controls)");
           // The accent is a fill. As text it can fall under 4.5:1 in dark, so text takes --accent-text.
           if (/(?<![\w-])(?:text|decoration)-accent(?![\w-])/.test(classes)) fail("color", "text-accent: the accent is a fill; accent text and links use text-accent-text");
           // A data hue's mark tone reaches 3:1, not 4.5:1, and its tint is a fill. Text in a hue takes its -text tone (R7).

@@ -158,7 +158,7 @@ function WorldPreview({ at }: { at: number }) {
       viewBox="0 0 240 150"
       role="img"
       aria-label={`Preview of the world: ${SAID_AT[at]}`}
-      className="block h-auto w-full rounded-control bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]"
+      className="block h-auto w-full rounded-well bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]"
     >
       <g fill="none" strokeWidth={1}>
         {HILLS.map((h) =>
@@ -319,7 +319,7 @@ function MixPreview({ at }: { at: number }) {
       viewBox="0 0 240 150"
       role="img"
       aria-label={`Preview of the mix: ${WAVE_SAID[at]}`}
-      className="block h-auto w-full rounded-control bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]"
+      className="block h-auto w-full rounded-well bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]"
     >
       <line x1={0} x2={240} y1={75} y2={75} strokeWidth={1} className="stroke-line" />
       {WAVE.map((a, i) => {
@@ -439,7 +439,7 @@ function SeriesPreview({ at }: { at: number }) {
   return (
     <ul aria-label={`Preview of the series page: ${shown} of ${SERIES.length} pictures`} className="grid grid-cols-3 gap-2">
       {SERIES.map((plate, i) => (
-        <li key={plate.id} className="relative aspect-[4/3] overflow-hidden rounded-control bg-surface-2">
+        <li key={plate.id} className="relative aspect-[4/3] overflow-hidden rounded-well bg-surface-2">
           {i < shown && <img src={plate.src} srcSet={plate.srcSet} sizes="8rem" alt={plate.alt} className="absolute inset-0 size-full object-cover" />}
         </li>
       ))}

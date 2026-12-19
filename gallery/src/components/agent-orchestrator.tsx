@@ -340,7 +340,7 @@ export function AgentOrchestrator({
             </span>
             <span className="font-mono text-caption tabular-nums text-fg-subtle">{active.tokensK.toFixed(1)}k tok</span>
           </div>
-          <p className="truncate rounded-control border border-line bg-surface-1 px-2.5 py-1.5 font-mono text-caption text-fg-muted">
+          <p className="truncate rounded-well border border-line bg-surface-1 px-2.5 py-1.5 font-mono text-caption text-fg-muted">
             {active.note}
           </p>
         </div>

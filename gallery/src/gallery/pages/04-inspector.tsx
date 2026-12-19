@@ -592,7 +592,7 @@ function AutoFilterInspectorDemo() {
           </div>
           <dl className="grid grid-cols-2 gap-1">
             {values.map(([name, shown]) => (
-              <div key={name} className="grid gap-0.5 rounded-control border border-line bg-surface-2 px-2 py-1.5">
+              <div key={name} className="grid gap-0.5 rounded-well border border-line bg-surface-2 px-2 py-1.5">
                 <dt className="text-caption text-fg-subtle">{name}</dt>
                 <dd className={"font-mono text-caption tabular-nums " + (f.on ? "text-fg" : "text-fg-subtle")}>{shown}</dd>
               </div>
