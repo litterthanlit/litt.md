@@ -221,7 +221,7 @@ export function Allowance({
           "matter-paper grid grid-cols-1 rounded-surface bg-surface-1 text-fg forced-colors:border gap-4 p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4"
         }
       >
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
           <p id={titleId} className="text-body font-title text-fg">
             {title}
           </p>
