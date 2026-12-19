@@ -4,6 +4,17 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-22 · Crew parts in Depth: one loud thing each
+
+- **breaking** `crew-status`, `flat-crew-status`: `CrewStatus` is now the crew's roster, not one agent's state word. Pass `agents` (each with `state`, `line`, `time` and, while waiting, `question`) and handle `onAnswer`. The old inline word with its wave is `CrewStateWord`, which `crew-swarm` and `flat-crew-swarm` now use; `HUE_TINT` and `HUE_TEXT` are gone, since an agent's colour is a mark, never text.
+- **changed** `crew-status`, `flat-crew-status`: Sorted by urgency, the agent that needs you is the one lifted row (soft warning fill, `rounded-well`, no border) with its question and Deny and Allow inline. Every other agent is a quiet row with its glyph, name, activity, time and a status icon (spinner, tinted check, empty ring); the state word stays as text for a screen reader. A decision is announced and focus rests on the answered row.
+- **changed** `crew-swarm`, `flat-crew-swarm`: Its state words use `CrewStateWord`, the renamed inline word and wave. Nothing you see changes.
+- **breaking** `crew-run`, `flat-crew-run`: Pass `answer`, `steps`, `elapsed`, `state` and `onStop`. `task`, `agent`, `phases`, `phase` and `onRun` are gone. The answer is the one line in ink; the steps fold into one grey line ("4 steps · 1m 12s") that opens on demand, and Stop shows only while it works.
+- **breaking** `crew-context`, `flat-crew-context`: A source is `{ name, tokens }` with no `hue`. The percent is the one figure over one bar in steps of one hue, with the parts listed in grey under it. Pass `onCompact` for Compact, which shows on hover or focus.
+- **breaking** `crew-changes`, `flat-crew-changes`: A file is `{ path, added, removed }` with no `agent`, and `committed`, `onReview` and `onCommit` are replaced by `onUndo`, `onUndoAll` and `onKeep`. Each name is in ink with its folder grey, Undo per file shows on hover or focus, and the footer is "3 files", Undo all as a ghost and Keep as the primary.
+- **changed** `matter`, `flat-matter`: A textarea marked `data-bare` takes no recessed tube in Depth, for a field that sits on its own paper (`crew-composer`).
+- **breaking** `crew-composer`, `flat-crew-composer`: A chip is `{ name, file?, onRemove? }` with no `hue`, and `label`, `placeholder`, `modes`, `mode`, `onModeChange` and `onRemoveChip` are replaced by `model` (`{ label, onPick }`). The ask is body text with no frame, the chips are grey, the model is a ghost button and Send is the primary with ⌘↵ (Enter breaks the line).
+
 ## 2027-01-21 · Every press answers; targets, text zoom and forced colours hold
 
 - **changed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: Every button, tab, switch and radio scales by its world's `--press-scale` and goes down by `--press-depth` while held, at zero specificity so a part's own press still wins. Heat presses at 0.98, Rack's key goes down 1px, Device and Rack darken the key and Plain dims its ink (`--press-filter`). Reduced motion zeroes the scale and travel in Heat, Rack and Plain as it does elsewhere.

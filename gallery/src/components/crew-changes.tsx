@@ -1,95 +1,146 @@
 /**
- * CrewChanges, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat; v1.25): the files a crew changed, each
- * marked in the hue of the agent that saved it, with the code's own counts.
+ * CrewChanges, a Depth part (skills/matter-ui/taste/anatomies.md, File changes): the files a crew changed. The loud thing
+ * is each file name, in ink.
  *
- * - Paper on the grey ground. The head says "Changes" and how many files in the muted ink.
- * - A row per file, hairlines between: a small square in the agent's hue, the path in the mono face, the counts as code
- *   keeps them (R11's exception: "+12 −3" in success and danger), and five blocks that show the share added and
- *   removed. A new row rises in on the responsive spring.
- * - Before any file, one muted line says where they will come from.
- * - Review and Commit use secondary buttons. Commit says Committed once it is pressed.
- * - Semantics: a group named "Changes"; the files are a list, each row said as "checkout/pay.tsx, 12 added, 3 removed,
- *   by Builder". The blocks and squares are aria-hidden.
+ * - Paper on the grey ground; no header, since the footer already says "3 files". A row per file: the folder in grey, the
+ *   name in ink, and the code's own counts (R11's exception: "+12" in success, "−3" in danger).
+ * - Undo, a ghost button for that file, shows on hover or focus (always on touch), so the row is quiet at rest. It stays in
+ *   the tab order, and focus moves to a neighbouring row (or Keep) when its file goes.
+ * - The footer, over a hairline: "3 files" in grey, Undo all as a ghost, Keep as the one primary. A new row rises in on the
+ *   responsive spring.
+ * - Semantics: a group named "Changes"; the files are a list, each row's counts read as "12 added, 3 removed". A polite
+ *   status says what was undone or kept.
  */
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/button";
 import { AnimatePresence, motion } from "motion/react";
 import { useMotionDial, useTransition } from "@/motion";
-import { CrewAvatar, type CrewAgent } from "@/components/crew-status";
 
 export type CrewFile = {
-  /** The file's path: "checkout/pay.tsx". */
+  /** The file's path: "checkout/pay.tsx". The folder is grey, the name ink. */
   path: string;
   /** Lines added. */
   added: number;
   /** Lines removed. */
   removed: number;
-  /** The agent that saved it. Its hue marks the row. */
-  agent: CrewAgent;
 };
 
 export type CrewChangesProps = {
   /** The changed files, in the order they were saved. */
   files: CrewFile[];
-  /** Whether the changes are committed. */
-  committed?: boolean;
-  onReview?: () => void;
-  onCommit?: () => void;
+  /** Called with a file's path by its Undo. Leave it out and there is no per-file Undo. */
+  onUndo?: (path: string) => void;
+  /** Called by Undo all. */
+  onUndoAll?: () => void;
+  /** Called by Keep. */
+  onKeep?: () => void;
   className?: string;
 };
 
-/** The files a crew changed, each in the hue of the agent that saved it, with +/− counts. A Flat part. */
-export function CrewChanges({ files, committed = false, onReview, onCommit, className = "" }: CrewChangesProps) {
+const split = (path: string) => {
+  const i = path.lastIndexOf("/") + 1;
+  return [path.slice(0, i), path.slice(i)] as const;
+};
+
+/** The files a crew changed: names in ink, folders grey, Undo on hover, and Undo all and Keep below. A Depth part. */
+export function CrewChanges({ files, onUndo, onUndoAll, onKeep, className = "" }: CrewChangesProps) {
   const { reduced } = useMotionDial();
   const rise = useTransition("responsive");
+  const root = useRef<HTMLDivElement>(null);
+  const focusAfter = useRef<string | null>(null);
+  const [said, setSaid] = useState("");
+  const count = `${files.length} file${files.length === 1 ? "" : "s"}`;
+
+  /* The row that held focus is gone; focus goes to a neighbour, or the group, so it never drops to the body. */
+  useEffect(() => {
+    const want = focusAfter.current;
+    if (want === null) return;
+    focusAfter.current = null;
+    const el = want ? root.current?.querySelector<HTMLElement>(`[data-undo="${CSS.escape(want)}"]`) : null;
+    (el ?? root.current)?.focus();
+  });
 
   return (
-    <div role="group" aria-label="Changes" data-part="paper" data-depth-part="crew-changes" className={"matter-paper grid w-full max-w-md min-w-0 rounded-surface bg-surface-1 py-2 text-fg forced-colors:border " + className}>
-      <div className="flex min-w-0 items-center justify-between gap-3 px-4 pt-2 pb-1 sm:px-5">
-        <span className="text-body font-label">Changes</span>
-        <span className="text-small tabular-nums text-fg-muted">{files.length ? `${files.length} file${files.length === 1 ? "" : "s"}` : "No files yet"}</span>
-      </div>
-
-      <ul className="m-0 min-h-12 list-none p-0">
+    <div ref={root} role="group" aria-label="Changes" tabIndex={-1} data-body="flat" data-depth-part="crew-changes" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 gap-1 rounded-surface bg-surface-1 p-2 text-fg outline-none forced-colors:border " + className}>
+      <ul className="m-0 grid min-h-10 list-none content-start p-0">
         <AnimatePresence initial={false}>
-          {files.map((f) => {
-            const adds = f.added + f.removed ? Math.round((5 * f.added) / (f.added + f.removed)) : 0;
+          {files.map((f, i) => {
+            const [dir, name] = split(f.path);
             return (
               <motion.li
                 key={f.path}
-                aria-label={`${f.path}, ${f.added} added, ${f.removed} removed, by ${f.agent.name}`}
                 initial={reduced ? false : { y: 8, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={rise}
-                className="grid grid-cols-[1.125rem_minmax(0,1fr)_auto_auto] items-center gap-2.5 border-line px-4 py-2 not-first:border-t sm:px-5"
+                className="group/file flex min-h-10 min-w-0 items-center gap-2 px-3"
               >
-                <CrewAvatar agent={f.agent} size={18} />
-                <span aria-hidden="true" className="min-w-0 truncate font-mono text-small">{f.path}</span>
+                <span title={f.path} className="flex min-w-0 flex-1 text-body">
+                  {dir && <span className="min-w-0 truncate text-fg-muted">{dir}</span>}
+                  <span className="shrink-0 truncate text-fg max-w-full">{name}</span>
+                </span>
+                {onUndo && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    type="button"
+                    data-undo={f.path}
+                    aria-label={`Undo ${f.path}`}
+                    onClick={() => {
+                      focusAfter.current = (files[i + 1] ?? files[i - 1])?.path ?? "";
+                      setSaid(`Undid ${f.path}`);
+                      onUndo(f.path);
+                    }}
+                    className="[@media(hover:hover)_and_(pointer:fine)]:not-group-hover/file:not-group-focus-within/file:opacity-0"
+                  >
+                    Undo
+                  </Button>
+                )}
                 <span aria-hidden="true" className="font-mono text-small whitespace-nowrap tabular-nums">
                   {/* status-ok: diff count */}
                   <span className="text-success">+{f.added}</span>
                   {/* status-ok: diff count */}
                   {f.removed > 0 && <span className="text-danger"> −{f.removed}</span>}
                 </span>
-                <span aria-hidden="true" className="flex gap-0.5">
-                  {Array.from({ length: 5 }, (_, i) => (
-                    <span key={i} className={"size-[7px] forced-colors:bg-[CanvasText] " + (i < adds ? "bg-success-mark" : f.removed ? "bg-danger-mark" : "bg-block")} />
-                  ))}
-                </span>
+                <span className="sr-only">{`${f.added} added${f.removed ? `, ${f.removed} removed` : ""}`}</span>
               </motion.li>
             );
           })}
         </AnimatePresence>
-        {files.length === 0 && <li className="px-4 py-3 text-body text-fg-muted sm:px-5">Files appear as the agents save them.</li>}
+        {files.length === 0 && <li className="flex min-h-10 items-center px-3 text-body text-fg-muted">Files appear as the agents save them.</li>}
       </ul>
 
-      <div className="flex justify-end gap-2 px-4 pt-2 pb-2 sm:px-5">
-        <Button size="sm" variant="secondary" type="button" onClick={onReview} disabled={!files.length}>
-          Review
+      <div className="mx-1 flex min-h-12 items-center gap-2 border-t border-line px-2 pt-1">
+        <span className="min-w-0 flex-1 text-small tabular-nums text-fg-muted">{files.length ? count : "No files"}</span>
+        <Button
+          size="sm"
+          variant="ghost"
+          type="button"
+          disabled={!files.length}
+          onClick={() => {
+            focusAfter.current = "";
+            setSaid("Undid all changes");
+            onUndoAll?.();
+          }}
+        >
+          Undo all
         </Button>
-        <Button size="sm" variant="secondary" type="button" onClick={onCommit} disabled={!files.length || committed}>
-          {committed ? "Committed" : "Commit"}
+        <Button
+          size="sm"
+          variant="primary"
+          type="button"
+          disabled={!files.length}
+          onClick={() => {
+            focusAfter.current = "";
+            setSaid(`Kept ${count}`);
+            onKeep?.();
+          }}
+        >
+          Keep
         </Button>
       </div>
+      <span role="status" className="sr-only">
+        {said}
+      </span>
     </div>
   );
 }

@@ -1,26 +1,25 @@
 /**
- * CrewStatus, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat, Color and Motion; v1.25): how one agent
- * of a crew says where it is, in words, with a small wave of squares in its own hue while it works. It is the atom of
- * Flat's agent parts (CrewRun, CrewSwarm, CrewApproval, CrewContext, CrewChanges, CrewComposer), which share its hues
- * and its rolling figure.
+ * CrewStatus, a Depth part (skills/matter-ui/taste/anatomies.md, Crew): where each agent of a crew is, sorted by urgency.
+ * The loud thing is the agent that needs you.
  *
- * - An agent is data (R7): a crew gives each agent one hue, sky, violet, bubblegum then amber, and the agent keeps it
- *   on its avatar, its bar, its files and its share of the context. A hue is never on chrome, a button or the pop.
- * - The word carries the state (R5), in ink (Queued and Stopped muted), and a small mark beside it shows it (SKILL.md,
- *   Status): an empty ring for Queued, the wave for Working, an amber triangle for Needs you, a green check for Done, a
- *   square for Stopped and a red cross for Didn't finish. Colour is in the mark, never the words.
- * - Work you can watch (R14): only while the state is working, three 3px squares in the agent's hue swell one after
- *   another beside the word. Any other state has no wave, so a quiet screen is still. Reduced motion shows the word
- *   alone.
- * - CrewFigure is the one large figure a crew part holds (`text-figure-lg`, tabular). When its value changes, the new
- *   value rises in on the expressive spring (Flat's 0.28), the one bounce in the part. A value that changes again within
- *   0.6s swaps in place, so a figure fed many times a second never reads blank mid-roll.
- * - Semantics: the status is plain text. The wave is aria-hidden, so a screen reader hears the word alone.
+ * - Paper on the grey ground. The agent that needs you is the one lifted row (R13): a soft warning fill at `rounded-well`,
+ *   no border, its question beside the name (the only semibold name) and Deny and Allow inline, Allow the one primary.
+ * - Every other agent is a quiet row: its glyph (the agent's colour is the mark, never text), the name in ink at regular
+ *   weight, the activity in grey, the time in grey tabular, and a status icon: a spinner while it works, a tinted check
+ *   when done, an empty ring when queued, a square when stopped, a red cross when it didn't finish. The state word leaves
+ *   the screen because the icon says it (R5) but stays as text for a screen reader.
+ * - Sorted: needs you, didn't finish, working, done, queued, stopped. Each row keeps its place in the DOM by name.
+ * - A decision is announced in a polite status. Focus moves to the row that was answered, so it never drops to the body.
+ * - Press follows the world's press tokens through Button. Nothing moves at rest; the spinner turns only while it works.
+ * - Semantics: a list named "Crew"; the lifted row is a group named for its question.
+ *
+ * CrewStateWord, CrewFigure and CrewAvatar stay here as the atoms CrewSwarm, CrewRun and CrewApproval share.
  */
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useMotionDial, useTransition } from "@/motion";
 import { CheckCircleIcon, StatusIcon, StopIcon, WarningIcon, XCircleIcon } from "@/components/icons";
+import { Button, Spinner } from "@/components/button";
 import { AGENTS, AgentMark, type AgentId, type AgentMarkState } from "@/components/agent-mark";
 
 /** A crew agent's hue, from Flat's data hues. Give a crew's agents sky, violet, bubblegum then amber, in that order. */
@@ -78,22 +77,6 @@ export const HUE_FILL: Record<CrewHue, string> = {
   violet: "bg-data-violet",
   bubblegum: "bg-data-bubblegum",
   amber: "bg-data-amber",
-};
-
-/** The hue as a 22% tint under ink words, for a step or a chip that carries text. */
-export const HUE_TINT: Record<CrewHue, string> = {
-  sky: "bg-[color-mix(in_oklab,var(--data-sky)_22%,transparent)]",
-  violet: "bg-[color-mix(in_oklab,var(--data-violet)_22%,transparent)]",
-  bubblegum: "bg-[color-mix(in_oklab,var(--data-bubblegum)_22%,transparent)]",
-  amber: "bg-[color-mix(in_oklab,var(--data-amber)_22%,transparent)]",
-};
-
-/** The hue's words, for a name or a path set in the agent's own color. */
-export const HUE_TEXT: Record<CrewHue, string> = {
-  sky: "text-data-sky-text",
-  violet: "text-data-violet-text",
-  bubblegum: "text-data-bubblegum-text",
-  amber: "text-data-amber-text",
 };
 
 /** Flat's order for a crew: the first agent is sky, the second violet, then bubblegum and amber. */
@@ -163,7 +146,7 @@ function Wave({ hue }: { hue: CrewHue }) {
   );
 }
 
-export type CrewStatusProps = {
+export type CrewStateWordProps = {
   /** Where the agent is. The wave runs only while it is working. */
   state: CrewState;
   /** The agent's hue, for the wave. Default sky. */
@@ -173,10 +156,10 @@ export type CrewStatusProps = {
   className?: string;
 };
 
-/** A crew agent's state in words, with a wave of squares in its hue while it works. A Flat part. */
-export function CrewStatus({ state, hue = "sky", children, className = "" }: CrewStatusProps) {
+/** A crew agent's state in words, with a wave of squares in its hue while it works. */
+export function CrewStateWord({ state, hue = "sky", children, className = "" }: CrewStateWordProps) {
   return (
-    <span data-state={state} data-depth-part="crew-status" className={"inline-flex items-center gap-2 text-small font-label whitespace-nowrap " + TONE[state] + " " + className}>
+    <span data-state={state} className={"inline-flex items-center gap-2 text-small font-label whitespace-nowrap " + TONE[state] + " " + className}>
       {state === "working" ? <Wave hue={hue} /> : <CrewStateMark state={state} />}
       {children ?? WORD[state]}
     </span>
@@ -226,4 +209,117 @@ export function CrewAvatar({
   className?: string;
 }) {
   return <AgentMark agent={crewAgentId(agent)} size={size} state={state} decorative className={className} />;
+}
+
+/** One agent in the roster. */
+export type CrewRow = CrewAgent & {
+  /** Where it is. */
+  state: CrewState;
+  /** What it is doing or did, in grey: "Running tests". */
+  line?: string;
+  /** How long, in grey: "1:12", "4m". */
+  time?: string;
+  /** What it asks while waiting: "wants to run a migration". Shown only for the state "waiting". */
+  question?: string;
+};
+
+export type CrewAnswer = "deny" | "allow";
+
+export type CrewStatusProps = {
+  /** The crew. Sorted by urgency for you, so pass them in any order. */
+  agents: CrewRow[];
+  /** Called with the agent and the answer by Deny and Allow on the row that needs you. */
+  onAnswer?: (agent: CrewRow, answer: CrewAnswer) => void;
+  className?: string;
+};
+
+const URGENCY: CrewState[] = ["waiting", "failed", "working", "done", "queued", "stopped"];
+
+/** The icon that says a state: a spinner while it works, else its mark. The word stays as text for a screen reader. */
+export function CrewStateIcon({ state }: { state: CrewState }) {
+  if (state === "working") return <Spinner size={14} />;
+  return <CrewStateMark state={state} />;
+}
+
+/** A crew's roster by urgency: the agent that needs you is one lifted row with its question and Deny and Allow; the rest are quiet rows. A Depth part. */
+export function CrewStatus({ agents, onAnswer, className = "" }: CrewStatusProps) {
+  const [said, setSaid] = useState("");
+  const rows = useRef(new Map<string, HTMLLIElement>());
+  const focusAfter = useRef<string | null>(null);
+  const labelId = useId();
+  const sorted = [...agents].sort((a, b) => URGENCY.indexOf(a.state) - URGENCY.indexOf(b.state));
+
+  const answer = (a: CrewRow, ans: CrewAnswer) => {
+    setSaid(`${crewLabel(a)}: ${ans === "allow" ? "allowed" : "denied"}`);
+    focusAfter.current = a.name;
+    onAnswer?.(a, ans);
+  };
+  /* The answered row may re-sort or swap its buttons for a quiet row; focus follows it so it never drops to the body. */
+  useEffect(() => {
+    if (!focusAfter.current) return;
+    rows.current.get(focusAfter.current)?.focus();
+    focusAfter.current = null;
+  });
+
+  return (
+    <div data-body="flat" data-depth-part="crew-status" data-part="paper" className={"matter-paper w-full max-w-md min-w-0 rounded-surface bg-surface-1 p-2 text-fg forced-colors:border " + className}>
+      <span id={labelId} className="sr-only">
+        Crew
+      </span>
+      <ul aria-labelledby={labelId} className="m-0 grid list-none gap-0.5 p-0">
+        {sorted.map((a) => {
+          const asking = a.state === "waiting";
+          return (
+            <li
+              key={a.name}
+              ref={(el) => {
+                if (el) rows.current.set(a.name, el);
+                else rows.current.delete(a.name);
+              }}
+              tabIndex={-1}
+              data-state={a.state}
+              {...(asking ? { "data-answer": "" } : {})}
+              className={"min-w-0 outline-none " + (asking ? "grid gap-2 rounded-well bg-warning-fill px-3 py-2.5" : "")}
+            >
+              <div className={"grid min-w-0 items-center gap-x-2.5 " + (asking ? "grid-cols-[1.375rem_minmax(0,1fr)_auto]" : "min-h-9 grid-cols-[1.375rem_auto_minmax(0,1fr)_auto_1rem] px-3")}>
+                <CrewAvatar agent={a} size={22} />
+                {asking ? (
+                  <>
+                    <span className="min-w-0 text-body">
+                      <span className="font-label">{crewLabel(a)}</span> <span className="text-fg-muted">{a.question}</span>
+                    </span>
+                    <WarningIcon size={14} aria-hidden="true" className="shrink-0 text-warning-mark forced-colors:text-[CanvasText]" />
+                    <span className="sr-only">Needs you</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="min-w-0 truncate text-body">{crewLabel(a)}</span>
+                    <span className="min-w-0 truncate text-body text-fg-muted">{a.line}</span>
+                    <span className="text-small tabular-nums whitespace-nowrap text-fg-muted">{a.time}</span>
+                    <span className="grid place-items-center text-fg-muted forced-colors:text-[CanvasText]">
+                      <CrewStateIcon state={a.state} />
+                    </span>
+                    <span className="sr-only">{WORD[a.state]}</span>
+                  </>
+                )}
+              </div>
+              {asking && (
+                <div role="group" aria-label={`${crewLabel(a)}: ${a.question ?? "needs you"}`} className="flex justify-end gap-2">
+                  <Button size="sm" variant="secondary" type="button" onClick={() => answer(a, "deny")}>
+                    Deny
+                  </Button>
+                  <Button size="sm" variant="primary" type="button" onClick={() => answer(a, "allow")}>
+                    Allow
+                  </Button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <span role="status" className="sr-only">
+        {said}
+      </span>
+    </div>
+  );
 }

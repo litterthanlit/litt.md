@@ -981,13 +981,13 @@ const COPY = {
   },
   "crew-status": {
     title: "Crew status",
-    description: "A crew agent's state in words, with a wave of three squares in its own hue while it works. Holds the crew's hues (sky, violet, bubblegum, amber), the rolling figure and the avatar. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Give a crew's agents the hues in CREW_ORDER and keep each agent's hue across every crew part.",
+    description: "A crew's roster by urgency: the agent that needs you is one lifted row with its question and Deny and Allow, the rest are quiet rows with a glyph, name, activity, time and a status icon. A Depth part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass agents with their state, line, time and question, and handle onAnswer.",
   },
   "crew-run": {
     title: "Crew run",
-    description: "One agent's run in its hue on a Flat paper: the time as the figure, the phases with the current one in the agent's hue, and each step as it lands. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass state, elapsed, phase and steps, and handle onStop and onRun. Escape stops a working run.",
+    description: "One agent's run: the answer in ink, and its steps folded into one grey line (4 steps · 1m 12s) that opens on demand. Stop shows only while it works. A Depth part.",
+    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass state, elapsed, steps and answer, and handle onStop. Escape stops a working run.",
   },
   "crew-approval": {
     title: "Crew approval",
@@ -1001,18 +1001,18 @@ const COPY = {
   },
   "crew-context": {
     title: "Crew context",
-    description: "A crew's context window: the share used as the figure, a stack of sources in the hue of the agent that brought each, and a legend with tokens. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass sources with tokens and the window's limit.",
+    description: "A crew's context window: the percent as the one figure, one bar of the sources, the parts listed in grey under it, and Compact on hover or focus. A Depth part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass sources with tokens and the window's limit, and onCompact to show Compact.",
   },
   "crew-changes": {
     title: "Crew changes",
-    description: "The files a crew changed, each marked in the hue of the agent that saved it, with +/− counts and Review and Commit. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass files in the order saved, and handle onReview and onCommit.",
+    description: "The files a crew changed: each name in ink with its folder in grey, +/− counts, Undo per file on hover or focus, and a footer with the count, Undo all and Keep. A Depth part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass files in the order saved, and handle onUndo, onUndoAll and onKeep.",
   },
   "crew-composer": {
     title: "Crew composer",
-    description: "Asking a crew for something: the ask, context chips in each agent's hue, the mode and a round Send in the pop. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass value and onValueChange, and handle onSend. Enter sends.",
+    description: "Asking a crew for something: the ask is the loud thing, with quiet context chips, a ghost model picker and Send with ⌘↵. A Depth part.",
+    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass value and onValueChange, and handle onSend. ⌘↵ sends.",
   },
   "agent-status": {
     title: "Agent status",

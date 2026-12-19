@@ -1,65 +1,45 @@
 /**
- * CrewComposer, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat; v1.25): where a person asks a crew for
- * something, with the context each agent will use as chips in that agent's hue.
+ * CrewComposer, a Depth part (skills/matter-ui/taste/anatomies.md, Composer): where a person asks a crew for something.
+ * The loud thing is what you write.
  *
- * - Paper on the grey ground. A muted label ("Ask the crew"), then the ask in a borderless field that grows with it.
- * - The context chips: grey pills with a small square in the hue of the agent that will read each one, the name in the
- *   mono face for a file. Each has a remove button named for it.
- * - Under them, the mode as Flat's segmented control (Fast, Deep), and Send: a round button in the pop (R6), the one
- *   accent in the view, pressing in on Flat's press scale. Enter sends, Shift+Enter breaks the line.
- * - Send is off until there is something to send.
- * - Semantics: a form named by its label. The field is a textarea labelled by it. Send is named "Send".
+ * - Paper on the grey ground. The ask is body text in ink in a borderless field that grows with it: no frame inside the
+ *   composer. A focus ring shows around it from the keyboard.
+ * - Under it one quiet row: the context chips in grey (a name, removable, the X showing on hover or focus), then the
+ *   model picker as a ghost button, then Send, the one primary, with ⌘↵ shown.
+ * - ⌘↵ or Ctrl+Enter sends; Enter breaks the line. Send is off until there is something to send.
+ * - The agent's colour is not here: a chip is a name.
+ * - Semantics: a form named "Ask the crew". The field is a textarea labelled by it. Each remove button is named for its chip.
  */
-import { Button } from "@/components/button";
 import { useId, type FormEvent } from "react";
-import { Segmented } from "@/components/segmented";
-import { AgentMark } from "@/components/agent-mark";
-import { hueToAgent, type CrewHue } from "@/components/crew-status";
+import { Button } from "@/components/button";
+import { ChevronDownIcon, XIcon } from "@/components/icons";
+import { Kbd } from "@/components/kbd";
 
 export type CrewChip = {
   /** What it is: "pay.tsx", "Stripe docs". */
   name: string;
-  /** The hue of the agent that will read it. */
-  hue: CrewHue;
   /** Sets the name in the mono face, for a file or a path. */
   file?: boolean;
+  /** Called by the chip's remove button. Leave it out and the chip can't be removed. */
+  onRemove?: () => void;
 };
 
-export type CrewComposerProps<M extends string> = {
-  /** The label above the field. Default "Ask the crew". */
-  label?: string;
+export type CrewComposerProps = {
   /** The ask. */
   value: string;
   onValueChange: (value: string) => void;
+  /** Called by Send and by ⌘↵ with the ask. */
+  onSend: (value: string) => void;
   /** The context the crew will use. */
   chips?: CrewChip[];
-  /** Called with a chip's name by its remove button. Leave it out and chips can't be removed. */
-  onRemoveChip?: (name: string) => void;
-  /** The modes, in order: [{ value: "fast", label: "Fast" }, …]. */
-  modes?: { value: M; label: string }[];
-  mode?: M;
-  onModeChange?: (mode: M) => void;
-  /** Called by Send and by Enter with the ask. */
-  onSend: (value: string) => void;
-  placeholder?: string;
+  /** The model picker: its current name, and what it does when pressed. Leave it out for no picker. */
+  model?: { label: string; onPick: () => void };
   className?: string;
 };
 
-/** Where a person asks a crew for something: the ask, the context in each agent's hue, the mode and Send. A Flat part. */
-export function CrewComposer<M extends string>({
-  label = "Ask the crew",
-  value,
-  onValueChange,
-  chips = [],
-  onRemoveChip,
-  modes,
-  mode,
-  onModeChange,
-  onSend,
-  placeholder = "Describe the task",
-  className = "",
-}: CrewComposerProps<M>) {
-  const labelId = useId();
+/** Where a person asks a crew for something: the ask, quiet context chips, a ghost model picker and Send with ⌘↵. A Depth part. */
+export function CrewComposer({ value, onValueChange, onSend, chips = [], model, className = "" }: CrewComposerProps) {
+  const id = useId();
   const can = value.trim().length > 0;
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
@@ -67,54 +47,55 @@ export function CrewComposer<M extends string>({
   };
 
   return (
-    <form aria-labelledby={labelId} onSubmit={submit} data-part="paper" data-depth-part="crew-composer" className={"matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}>
-      <label id={labelId} htmlFor={labelId + "f"} className="text-small text-fg-muted">
-        {label}
+    <form aria-label="Ask the crew" onSubmit={submit} data-body="flat" data-depth-part="crew-composer" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}>
+      <label htmlFor={id} className="sr-only">
+        Ask the crew
       </label>
       <textarea
-        id={labelId + "f"}
+        id={id}
+        data-bare=""
         value={value}
         rows={2}
-        placeholder={placeholder}
+        placeholder="Ask the crew to change something…"
+        aria-keyshortcuts="Meta+Enter Control+Enter"
         onChange={(e) => onValueChange(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e);
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.nativeEvent.isComposing) submit(e);
         }}
-        className="field-sizing-content max-h-40 min-h-11 w-full resize-none border-0 bg-transparent -mx-0.5 px-0.5 py-0 text-body text-fg outline-none placeholder:text-fg-muted"
+        className="field-sizing-content max-h-40 -mx-0.5 min-h-13 w-[calc(100%+4px)] resize-none rounded-control border-0 bg-transparent px-0.5 py-0 text-body text-fg outline-none placeholder:text-fg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
       />
 
-      {chips.length > 0 && (
-        <ul aria-label="Context" className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-          {chips.map((c) => (
-            <li key={c.name} className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-pill bg-block ps-2 pe-1 text-small">
-              <AgentMark agent={hueToAgent(c.hue)} size={16} decorative />
-              <span className={"min-w-0 truncate " + (c.file ? "font-mono" : "")}>{c.name}</span>
-              {onRemoveChip ? (
-                <button
-                  type="button"
-                  aria-label={`Remove ${c.name}`}
-                  onClick={() => onRemoveChip(c.name)}
-                  className="matter-target relative grid size-5 cursor-pointer place-items-center rounded-pill text-fg-muted hover:bg-(--block-hover) hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
-                >
-                  <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3 fill-none stroke-current stroke-2 [stroke-linecap:round]">
-                    <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
-                  </svg>
-                </button>
-              ) : (
-                <span className="w-1.5" />
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <div className="flex items-center justify-between gap-3">
-        {modes ? <Segmented legend="Mode" size="sm" options={modes} value={mode} onValueChange={(v) => onModeChange?.(v as M)} /> : <span />}
-        <Button size="sm" variant="primary" iconOnly type="submit" aria-label="Send" disabled={!can}>
-          <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]">
-            <path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" />
-          </svg>
-        </Button>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2">
+        {chips.length > 0 && (
+          <ul aria-label="Context" className="m-0 flex min-w-0 basis-full list-none flex-wrap gap-1.5 p-0">
+            {chips.map((c) => (
+              <li key={c.name} className="group/chip inline-flex h-7 max-w-full items-center gap-0.5 rounded-pill bg-block ps-2.5 pe-1 text-small text-fg-muted">
+                <span className={"min-w-0 truncate " + (c.file ? "font-mono" : "")}>{c.name}</span>
+                {c.onRemove && (
+                  <button
+                    type="button"
+                    aria-label={`Remove ${c.name}`}
+                    onClick={c.onRemove}
+                    className="matter-target relative grid size-5 cursor-pointer place-items-center rounded-pill text-fg-muted hover:bg-(--block-hover) hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus [@media(hover:hover)_and_(pointer:fine)]:not-group-hover/chip:not-group-focus-within/chip:opacity-0"
+                  >
+                    <XIcon size={12} aria-hidden="true" />
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="ms-auto flex shrink-0 items-center gap-2">
+          {model && (
+            <Button size="sm" variant="ghost" type="button" iconRight={<ChevronDownIcon />} onClick={model.onPick}>
+              {model.label}
+            </Button>
+          )}
+          <Button size="sm" variant="primary" type="submit" disabled={!can} aria-keyshortcuts="Meta+Enter Control+Enter">
+            Send
+            <Kbd>⌘↵</Kbd>
+          </Button>
+        </div>
       </div>
     </form>
   );
