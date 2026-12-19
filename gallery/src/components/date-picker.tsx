@@ -68,7 +68,7 @@ import {
   type Ref,
 } from "react";
 import { AnimatePresence, motion, useIsPresent, type Variants } from "motion/react";
-import { useDevice, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
+import { useDevice, useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
 import { Button } from "@/components/button";
 import { CalendarIcon, CheckCircleIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
@@ -990,6 +990,8 @@ export function BookingCalendar({
   actionLabel = "Book",
   className = "",
 }: BookingCalendarProps) {
+  /* These parts are named in Depth's materials, so only Depth names them. */
+  const depth = useMaterial() === "flat";
   const { reduced } = useMotionDial();
   const arrive = useTransition("expressive");
   const swap = useTransition("responsive");
@@ -1182,7 +1184,7 @@ export function BookingCalendar({
       <section
         aria-labelledby={headingId}
         data-depth-part="booking-calendar"
-        data-part="paper"
+        data-part={depth ? "paper" : undefined}
         className="matter-paper rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @md:p-5"
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -1218,7 +1220,7 @@ export function BookingCalendar({
                     }
                   }}
                   type="button"
-                  data-part="pill"
+                  data-part={depth ? "pill" : undefined}
                   onClick={edit}
                   className="matter-target relative inline-flex h-10 cursor-pointer items-center rounded-pill bg-block px-5 text-small font-label text-fg transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
                 >
@@ -1370,7 +1372,7 @@ export function BookingCalendar({
                 <div className="grid gap-1.5 pt-1 in-[.flat-stage]:hidden in-[.depth-tile]:hidden">
                   <button
                     type="button"
-                    data-part="pill"
+                    data-part={depth ? "pill" : undefined}
                     data-book=""
                     disabled={!selectedSlot}
                     onClick={confirm}

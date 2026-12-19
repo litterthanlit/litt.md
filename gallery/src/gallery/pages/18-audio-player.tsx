@@ -13,7 +13,7 @@ export const meta: PageMeta = {
   verbs: ["press", "drag"],
   worlds: ["flat", "device"],
   summary:
-    "A compact audio player on one line of white Depth paper: a flat Play/Pause glyph, the track title with its quiet subtitle, and the time left. The card is the bar: a faint blue fill sweeps across it as it plays with a blue line along its bottom edge. Pass any audio URL or drive it from your own player. Device draws the same player as a frameless deck where the waveform is the scrubber, with a Play key and an LCD timecode.",
+    "A compact audio player on one line of white Depth paper: a flat Play/Pause glyph, the track title with its quiet subtitle, and the time left. The card is the bar: a faint blue fill sweeps across it as it plays with a blue line along its bottom edge. Pass any audio URL or drive it from your own player. Device draws the same player as a frameless deck where the waveform is the scrubber, with a Play key and a timecode.",
   tiers: ["instant", "responsive"],
   mechanism:
     "Nothing moves on load. Pressing Play swaps the glyph on Depth's responsive spring and the card's own fill and bottom line advance with the clock; dragging or clicking anywhere on the card scrubs 1:1 with pointer capture, and pressing the glyph shrinks it to 0.96. Under reduced motion every change lands at once.",
@@ -35,7 +35,7 @@ export const docs: PageDocs = {
     "A clean title with tabular time left, where the card itself shows progress and nothing else is added.",
   ],
   skip: [
-    "Another world's page. AudioPlayer is drawn in Depth and Device, and needs data-material=\"flat\" or \"device\" on <html>.",
+    "Another world's page. AudioPlayer has its own body for Depth and Device, and needs data-material=\"flat\" or \"device\" on <html>.",
     "Long-form podcast apps that need queues, chapter lists, speed controls or volume mixers.",
     "Live microphone metering. Use VU meter.",
   ],

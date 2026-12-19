@@ -451,6 +451,8 @@ const straight = (t: number) => t;
 
 /** A button that fills while it is held. Let go early and it runs back; full, it confirms once. */
 function HoldConfirm({ label, confirmedLabel = "Done", onConfirm, disabled = false, className = "" }: Omit<ConfirmProps, "method" | "confirmText">) {
+  /* These parts are named in Depth's materials, so only Depth names them. */
+  const depth = useMaterial() === "flat";
   const { reduced } = useMotionDial();
   const hintId = useId();
   const fill = useMotionValue(0);
@@ -489,7 +491,7 @@ function HoldConfirm({ label, confirmedLabel = "Done", onConfirm, disabled = fal
     <div data-depth-part="confirm" className={"w-full " + className}>
       <button
         type="button"
-        data-part="hold"
+        data-part={depth ? "hold" : undefined}
         aria-describedby={hintId}
         aria-disabled={done || undefined}
         disabled={disabled}
@@ -524,7 +526,7 @@ function HoldConfirm({ label, confirmedLabel = "Done", onConfirm, disabled = fal
         {/* The fill: an ink band slid in from the left under the button's own clip, its words held still, so only a transform changes. */}
         <motion.span
           aria-hidden="true"
-          data-part="mark"
+          data-part={depth ? "mark" : undefined}
           className="absolute inset-0 overflow-hidden bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
           style={{ x: outer }}
         >

@@ -19,7 +19,7 @@ import { Distribution } from "@/components/distribution";
 import { Segmented } from "@/components/segmented";
 import { RollingNumber, Stat, StatGroup } from "@/components/stat";
 import { Tag } from "@/components/tag";
-import { useMotionDial, useTransition } from "@/motion";
+import { useMaterial, useMotionDial, useTransition } from "@/motion";
 
 /* ----------------------------------------------------------------- data */
 
@@ -189,6 +189,8 @@ export function Allowance({
   defaultWindowId,
   onWindowChange,
 }: AllowanceProps) {
+  /* These parts are named in Depth's materials, so only Depth names them. */
+  const depth = useMaterial() === "flat";
   const { reduced } = useMotionDial();
   const spring = useTransition("expressive");
   const titleId = useId();
@@ -216,7 +218,7 @@ export function Allowance({
       <section
         aria-labelledby={titleId}
         data-depth-part="allowance"
-        data-part="paper"
+        data-part={depth ? "paper" : undefined}
         className={
           "matter-paper grid grid-cols-1 rounded-surface bg-surface-1 text-fg forced-colors:border gap-4 p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4"
         }

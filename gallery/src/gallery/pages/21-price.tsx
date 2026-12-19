@@ -39,7 +39,7 @@ formatMoney({ amount: 12.5, currencyCode: "EUR" });`,
     "Any amount someone pays: a product, a variant, a cart line, a plan.",
     "A sale, where the old price matters to the choice. Pass compareAt; it shows only when it is higher.",
     "A product sold by volume or weight, where the unit price helps compare. Pass unitPrice.",
-    "A subscription with a Monthly/Yearly choice, in Depth: PlanCard, one white paper with a rolling figure and one action.",
+    "A subscription with a Monthly/Yearly choice: PlanCard, one white paper with a rolling figure and one action.",
   ],
   skip: [
     "A total that changes while someone watches, such as a cart's subtotal after a quantity changes. Use Rolling number with a currency format.",

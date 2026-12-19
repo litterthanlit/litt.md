@@ -47,7 +47,7 @@ const [plan, setPlan] = useState("pro");
   use: [
     "One choice from two to six where seeing each answer helps: a plan with its price, an onboarding question, a theme or a layout.",
     "A plan or a question in a form. The cards are native radios, so name, required and the form value work as usual.",
-    "Choosing the header art for a site, a letter or a profile from a few covers you made: CoverPicker, in Depth.",
+    "Choosing the header art for a site, a letter or a profile from a few covers you made: CoverPicker.",
     "A setting with two to five pictures, such as a layout or a theme. Use size sm, the tiles in the gallery's Customize panel.",
   ],
   skip: [

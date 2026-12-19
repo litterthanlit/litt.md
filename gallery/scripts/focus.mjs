@@ -11,7 +11,7 @@
  * - tile: Enter on the overview's Button tile goes to #button, and focus lands on that page's h1, not the body.
  * - sign-in: Enter on #sign-in's submit with the fields filled; 150ms later, while it is busy, the submit still has
  *   focus (a disabled button drops it; the busy button is aria-disabled).
- * - type-to-confirm: on #settings, "Or type to confirm", the studio's name typed, Enter; focus is not on the body.
+ * - type-to-confirm: on #press/settings (Depth draws the settings studio instead), "Or type to confirm", the studio's name typed, Enter; focus is not on the body.
  * - confirm: Enter on #confirm's thumb; focus is not on the body (the confirmed thumb is aria-disabled).
  * - grid-clip-launcher, grid-step-sequencer: Rack's two grids are one tab stop each (principle 5; plans/audits/rack.md,
  *   finding 5). From the control just before the lead's grid, one Tab lands in the grid, → moves focus to another cell
@@ -215,7 +215,7 @@ const SCENARIOS = {
   "type-to-confirm": {
     context: DESKTOP,
     async run(pg) {
-      await open(pg, "settings");
+      await open(pg, "press/settings");
       await pg.getByRole("button", { name: "Or type to confirm" }).first().focus();
       await pg.keyboard.press("Enter");
       const field = pg.getByLabel(/^Type ".+" to confirm$/).first();
