@@ -29,9 +29,9 @@ const STEPS: (CrewStep & { at: number; phase: number })[] = [
 ];
 
 const FILES: (CrewFile & { at: number })[] = [
-  { at: 5.5, path: "checkout/pay.tsx", added: 12, removed: 3, agent: BUILDER },
-  { at: 7, path: "checkout/retry.test.ts", added: 41, removed: 0, agent: TESTER },
-  { at: 8, path: "lib/backoff.ts", added: 7, removed: 1, agent: BUILDER },
+  { at: 5.5, path: "checkout/pay.tsx", added: 12, removed: 3 },
+  { at: 7, path: "checkout/retry.test.ts", added: 41, removed: 0 },
+  { at: 8, path: "lib/backoff.ts", added: 7, removed: 1 },
 ];
 
 const CREW: { agent: CrewAgent; doing: string; did: string; from: number; to: number }[] = [
@@ -40,11 +40,11 @@ const CREW: { agent: CrewAgent; doing: string; did: string; from: number; to: nu
   { agent: TESTER, doing: "Running tests", did: "14 tests passed", from: 6.5, to: 10.5 },
 ];
 
-const CONTEXT: { name: string; agent: CrewAgent; from: number; to: number }[] = [
-  { name: "Code", agent: BUILDER, from: 30000, to: 52000 },
-  { name: "Docs", agent: SCOUT, from: 12000, to: 26000 },
-  { name: "Tests", agent: TESTER, from: 4000, to: 14000 },
-  { name: "Chat", agent: DOCS, from: 10000, to: 14000 },
+const CONTEXT: { name: string; from: number; to: number }[] = [
+  { name: "Files", from: 30000, to: 52000 },
+  { name: "Conversation", from: 12000, to: 26000 },
+  { name: "Tools", from: 4000, to: 14000 },
+  { name: "Other", from: 10000, to: 14000 },
 ];
 
 /** The task at a moment: everything each crew part shows. */
@@ -58,7 +58,7 @@ export function taskAt(t: number, live: boolean) {
     return { ...agent, state: own, progress, line: own === "done" ? did : own === "working" ? doing : "Waiting" };
   });
   const k = at / END;
-  const sources: CrewSource[] = CONTEXT.map((c) => ({ name: c.name, hue: c.agent.hue, tokens: Math.round(c.from + (c.to - c.from) * k) }));
+  const sources: CrewSource[] = CONTEXT.map((c) => ({ name: c.name, tokens: Math.round(c.from + (c.to - c.from) * k) }));
   return {
     state,
     elapsed: Math.floor(at),
@@ -67,7 +67,7 @@ export function taskAt(t: number, live: boolean) {
     members,
     done: members.reduce((n, m) => n + (m.state === "done" ? 2 : 0), 0),
     sources,
-    files: FILES.filter((f) => at >= f.at).map(({ path, added, removed, agent }) => ({ path, added, removed, agent })),
+    files: FILES.filter((f) => at >= f.at).map(({ path, added, removed }) => ({ path, added, removed })),
   };
 }
 

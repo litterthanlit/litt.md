@@ -7,7 +7,7 @@
  * - Paper on the grey ground. The head names the swarm and says how many are working, with the wave in the first
  *   working agent's hue; "All done" in success's words once every agent is done.
  * - A row per agent, hairlines between (Flat's grouped list): its avatar in its hue, its name, what it is doing in the
- *   muted ink, its CrewStatus, and a bar in its hue. The bar grows on the responsive spring as you pass progress.
+ *   muted ink, its CrewStateWord, and a bar in its hue. The bar grows on the responsive spring as you pass progress.
  * - The figure is the tasks done (CrewFigure, rolling on the expressive spring), "of" the total in the muted ink.
  * - Controlled: pass each agent's state, line and progress; it never moves on its own.
  * - Semantics: a group named by the title; the agents are a list; each bar is a progressbar named by its agent. The
@@ -15,7 +15,7 @@
  */
 import { motion } from "motion/react";
 import { useTransition } from "@/motion";
-import { CrewAvatar, CrewFigure, CrewStatus, crewLabel, crewToMarkState, HUE_FILL, type CrewAgent, type CrewState } from "@/components/crew-status";
+import { CrewAvatar, CrewFigure, CrewStateWord, crewLabel, crewToMarkState, HUE_FILL, type CrewAgent, type CrewState } from "@/components/crew-status";
 
 export type CrewMember = CrewAgent & {
   /** Where it is. */
@@ -51,9 +51,9 @@ export function CrewSwarm({ title = "Swarm", members, done, total, className = "
     <div role="group" aria-label={title} data-part="paper" data-depth-part="crew-swarm" data-lit={lit} className={"matter-paper grid w-full max-w-md min-w-0 rounded-surface bg-surface-1 py-2 text-fg forced-colors:border " + className}>
       <div className="flex min-w-0 items-center justify-between gap-3 px-4 pt-2 pb-1 sm:px-5">
         <span className="min-w-0 truncate text-body font-label">{title}</span>
-        <CrewStatus state={head} hue={working[0]?.hue}>
+        <CrewStateWord state={head} hue={working[0]?.hue}>
           {working.length ? `${working.length} working` : allDone ? "All done" : undefined}
-        </CrewStatus>
+        </CrewStateWord>
       </div>
 
       <ul className="m-0 list-none p-0">
@@ -64,7 +64,7 @@ export function CrewSwarm({ title = "Swarm", members, done, total, className = "
               <span className="font-label">{crewLabel(m)}</span>
               {m.line && <span className="text-small text-fg-muted">{m.line}</span>}
             </span>
-            <CrewStatus state={m.state} hue={m.hue} />
+            <CrewStateWord state={m.state} hue={m.hue} />
             <span
               role="progressbar"
               aria-label={crewLabel(m)}
