@@ -1,6 +1,6 @@
 /**
- * Unified library sidebar: live filter ("/" to focus, Esc to clear), four collapsible
- * sections (Docs, Components, Blocks, Screens) with localStorage persistence, group subheads
+ * Unified library sidebar: live filter ("/" to focus, Esc to clear), five collapsible
+ * sections (Docs, Components, Instruments, Blocks, Screens) with localStorage persistence, group subheads
  * with counts, active 2px blue leading bar, and automatic scroll-into-view.
  *
  * Used identically in the sticky desktop rail (>= 760px) and inside the phone navigation
@@ -18,14 +18,14 @@ import {
   type ReactElement,
 } from "react";
 import { ChevronDownIcon, SearchIcon, XIcon } from "@/components/icons";
-import { catalogSectionGroups, DEPTH_STUDIES } from "./catalog";
+import { catalogSectionGroups, DEPTH_STUDIES, isCoreComponent } from "./catalog";
 import { materialOf, type Material } from "./look";
 import { NavPreview } from "./nav-preview";
 import { inWorld, pages, prefetchPage, type PageEntry } from "./registry";
 import { routeHref } from "./route";
 import "./library-sidebar.css";
 
-export type SidebarSectionId = "docs" | "components" | "blocks" | "screens";
+export type SidebarSectionId = "docs" | "components" | "instruments" | "blocks" | "screens";
 
 export type SidebarItem = {
   /** Matches `currentId` passed by WorldSite/Shell ("about", "sound", "button", "depth-permission", "ai", ...). */
@@ -54,6 +54,7 @@ const STORAGE_KEY = "matter-gallery:sidebar-sections";
 const DEFAULT_OPEN: Record<SidebarSectionId, boolean> = {
   docs: true,
   components: true,
+  instruments: true,
   blocks: true,
   screens: true,
 };
@@ -66,6 +67,7 @@ function loadOpenState(): Record<SidebarSectionId, boolean> {
     return {
       docs: typeof parsed.docs === "boolean" ? parsed.docs : true,
       components: typeof parsed.components === "boolean" ? parsed.components : true,
+      instruments: typeof parsed.instruments === "boolean" ? parsed.instruments : true,
       blocks: typeof parsed.blocks === "boolean" ? parsed.blocks : true,
       screens: typeof parsed.screens === "boolean" ? parsed.screens : true,
     };
@@ -85,7 +87,7 @@ function saveOpenState(next: Record<SidebarSectionId, boolean>) {
 const sectionCache = new Map<Material, SidebarSection[]>();
 const orderCache = new Map<Material, SidebarItem[]>();
 
-/** Builds (and caches) the four sidebar sections (Docs, Components, Blocks, Screens) for a world. */
+/** Builds (and caches) the five sidebar sections (Docs, Components, Instruments, Blocks, Screens) for a world. */
 export function buildSidebarSections(material: Material): SidebarSection[] {
   const cached = sectionCache.get(material);
   if (cached) return cached;
@@ -116,7 +118,7 @@ export function buildSidebarSections(material: Material): SidebarSection[] {
   });
 
   const componentGroups: SidebarGroup[] = [
-    ...catalogSectionGroups("components", worldPages).map((g) => ({
+    ...catalogSectionGroups("components", worldPages.filter(isCoreComponent)).map((g) => ({
       category: g.category,
       items: g.items.map((p) => toItem(p, "components", "Components", g.category)),
     })),
@@ -135,11 +137,16 @@ export function buildSidebarSections(material: Material): SidebarSection[] {
           },
         ]
       : []),
-    ...catalogSectionGroups("instruments", worldPages).map((g) => ({
+    ...catalogSectionGroups("instruments", worldPages.filter(isCoreComponent)).map((g) => ({
       category: g.category,
       items: g.items.map((p) => toItem(p, "components", "Components", g.category)),
     })),
   ];
+
+  const instrumentGroups: SidebarGroup[] = catalogSectionGroups("instruments", worldPages.filter((p) => !isCoreComponent(p))).map((g) => ({
+    category: g.category,
+    items: g.items.map((p) => toItem(p, "instruments", "Instruments", g.category)),
+  }));
 
   const blockGroups: SidebarGroup[] = catalogSectionGroups("blocks", worldPages).map((g) => ({
     category: g.category,
@@ -158,6 +165,12 @@ export function buildSidebarSections(material: Material): SidebarSection[] {
       label: "Components",
       groups: componentGroups,
       total: componentGroups.reduce((n, g) => n + g.items.length, 0),
+    },
+    {
+      id: "instruments",
+      label: "Instruments",
+      groups: instrumentGroups,
+      total: instrumentGroups.reduce((n, g) => n + g.items.length, 0),
     },
     {
       id: "blocks",

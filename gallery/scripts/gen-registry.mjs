@@ -840,16 +840,6 @@ const COPY = {
     docs: "Needs data-material=\"device\" on <html>. Pass a value and the digits; a change rolls the segments on the instant tier. Under reduced motion they switch at once.",
   },
   /* Flat's own parts (skills/matter-ui/taste/matter-principles.md, Flat): each needs data-material="flat" on <html>; its page says so. */
-  poll: {
-    title: "Poll",
-    description: "A question for your readers, its choices as pills, with everyone's share as a bar and the total votes as one large figure once they vote. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass the question and choices; choosing one reveals or moves your vote and announces the share in words. Under reduced motion the bars land at once.",
-  },
-  streak: {
-    title: "Streak",
-    description: "How long a run has lasted, such as a weekly letter sent or days read: the count as one large figure and a pill for each week or day, each a step warmer, with the current one outlined until it is logged. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass the slots and unit; mark the latest slot current so readers can toggle it. Under reduced motion the count and pill update at once.",
-  },
   kudos: {
     title: "Kudos",
     description: "A way for readers to cheer a post, up to five times each: a pill whose heart fills in ink and a +N that rises. A Flat part.",
@@ -874,16 +864,6 @@ const COPY = {
     title: "Reaction bar",
     description: "Quick reactions to a post, each a pill with a symbol and its count, outlined until a reader chooses it and tinted once they have. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass subject and optional items; choosing a reaction tints it and announces the updated count once. Under reduced motion nothing springs or floats.",
-  },
-  "reading-progress": {
-    title: "Reading progress",
-    description: "How far a reader is through a long post, chapter by chapter: the percent read as one large figure, the time left, and a bar of chapters to jump between. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass title and chapters; choosing a chapter jumps to it and announces the progress once.",
-  },
-  "goal-ring": {
-    title: "Goal ring",
-    description: "Progress toward one goal you can count, such as books read this year: a ring that fills, the count inside it as one large figure, and round − and + keys. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass title, target and unit; the circular − and + keys step the ring and announce progress once.",
   },
   /* Heat's own parts (proposals/heat.md; taste/matter-principles.md, Heat): each needs data-material="heat" on <html>; its page says so. */
   "pursuit-meter": {
@@ -1054,11 +1034,6 @@ const COPY = {
     description: "An agent usage and quota card on one white Flat paper: a period switcher beside the title, percentage used as a rolling standing figure, one ink pill bar (warning in danger at 90%+), a reset line and quiet breakdown rows. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass windows ({ id, label, usedPct, summary, reset?, items }[]); control windowId/onWindowChange if needed.",
   },
-  "subscribe-pill": {
-    title: "Subscribe pill",
-    description: "A newsletter or waitlist sign-up on one white Flat pill: an email field beside an ink submit pill that morphs on Flat's expressive spring into a confirmation line and a self-drawing check circle. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass placeholder, actionLabel, confirmedLabel and onSubscribe(email); invalid addresses show one quiet line underneath.",
-  },
   "plan-card": {
     title: "Plan card",
     description: "A calm pricing card on one white Flat paper: the plan name beside a Monthly/Yearly segmented pill, the price as the standing rolling figure, a short list of included lines and one ink action pill. A Flat part.",
@@ -1128,11 +1103,6 @@ const COPY = {
     title: "Working loader",
     description: "Four Flat ways to say an assistant is working (shimmering words, a wave of squares, a stepping arc, typing pills), with what it is doing and how long. No dots. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pick variant, pass label, and tie paused to your stream; pass seconds to show a time you keep.",
-  },
-  "magnetic-button": {
-    title: "Magnetic button",
-    description: "A Flat ink pill with a little gravity: it leans toward a pointer that comes near on the responsive spring and springs home on Flat's expressive spring. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Use it for the one action a page is for; pressed makes it a toggle, strength and reach set the pull.",
   },
   "spotlight-card": {
     title: "Spotlight card",

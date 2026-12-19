@@ -21,7 +21,7 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 
 ## Reference pair
 
-`gallery/src/components/audio-player.tsx` (the card fills as it plays, a blue line on its bottom edge) and `gallery/src/components/streak.tsx` (one track of seven segments). Each lets the surface carry the state. Copy that move, not their markup.
+`gallery/src/components/audio-player.tsx` (the card fills as it plays, a blue line on its bottom edge) and `gallery/src/components/gauge.tsx` (one arc of fine ticks, the figure in the opening). Each lets the surface carry the state. Copy that move, not their markup.
 
 ## Each world's own grammar
 

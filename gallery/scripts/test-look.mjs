@@ -114,7 +114,7 @@ const locations = [
   ["/device/button", ""],
   ["/systems/device/button", ""],
   ["/systems/press", ""],
-  ["/flat/take/poll", ""],
+  ["/flat/take/plan-card", ""],
   ["/rack/select", ""],
   ["/playground/device", ""],
   ["/button", ""],

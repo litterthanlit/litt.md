@@ -43,11 +43,6 @@
      behind a shorter front card. */
   [data-depth-part="toast-stack"] [data-notice][data-clipped] { opacity: 0; }
 
-  [data-depth-part="subscribe-pill"]:has(input:focus-visible) {
-    outline: 2px solid var(--focus);
-    outline-offset: 3px;
-  }
-
   /* At card widths the message gets a full line. Keep the queue position
      and controls on a second line rather than clipping the message. */
   [data-depth-part="ticker"] {
@@ -127,13 +122,11 @@
     [data-depth-part="agent-diff"] button[aria-expanded],
     [data-depth-part="tool-use"] button[aria-expanded],
     [data-depth-part="step-sequencer"] button[aria-pressed]:not([data-r]),
-    [data-depth-part="streak"] button:not([data-segment]),
     [data-notice] > button,
     :is(
       [data-depth-part="audio-player"], [data-depth-part="scrub-wave"],
-      [data-depth-part="context-budget"], [data-depth-part="goal-ring"],
-      [data-depth-part="legend"], [data-depth-part="pagination"], [data-depth-part="poll"],
-      [data-depth-part="reading-progress"], [data-depth-part="reaction-bar"],
+      [data-depth-part="context-budget"],
+      [data-depth-part="legend"], [data-depth-part="pagination"], [data-depth-part="reaction-bar"],
       [data-depth-part="copy-button"], [data-depth-part="slide-confirm"],
       [data-depth-part="ticker"], [data-depth-part="worktree-merge"]
     ) button:not([data-depth-part="button"], [role="tab"], [role="radio"]) {
@@ -145,9 +138,8 @@
       &:enabled:active { box-shadow: var(--flat-glass-press); }
     }
 
-    /* Full-width row buttons leave 8px beside the content and the vote bar. */
-    :is([data-depth-part="agent-diff"], [data-depth-part="tool-use"]) button[aria-expanded],
-    [data-depth-part="poll"] button[aria-pressed] {
+    /* Full-width row buttons leave 8px beside the content. */
+    :is([data-depth-part="agent-diff"], [data-depth-part="tool-use"]) button[aria-expanded] {
       border-radius: min(8px, var(--radius-surface));
     }
 
@@ -164,14 +156,12 @@
       color: light-dark(var(--flat-study-ink), var(--flat-paper));
     }
 
-    :is([data-depth-part="copy-button"], [data-depth-part="ticker"] [role="group"],
-        .matter-paper:has([data-depth-part="magnetic-button"])) {
+    :is([data-depth-part="copy-button"], [data-depth-part="ticker"] [role="group"]) {
       background-color: var(--flat-study-paper);
       box-shadow: var(--flat-panel-lift);
     }
 
-    :is([data-depth-part="subscribe-pill"] button, [data-depth-part="toast-stack"] > button,
-        [data-depth-part="magnetic-button"], [data-depth-part="kudos"] button, [data-depth-part="hold-confirm"] button) {
+    :is([data-depth-part="toast-stack"] > button, [data-depth-part="kudos"] button, [data-depth-part="hold-confirm"] button) {
       background-color: var(--flat-study-paper);
       background-image: var(--flat-glass);
       color: var(--flat-study-ink);
@@ -190,11 +180,6 @@
       }
       &[data-copy-state="copied"] > button { color: var(--status-success-mark); background-color: var(--status-success-fill); }
       &[data-copy-state="failed"] > button { color: var(--status-danger-mark); }
-    }
-
-    [data-depth-part="magnetic-button"] {
-      font-weight: 600;
-      &[aria-pressed="true"] svg { color: var(--success); }
     }
 
     [data-depth-part="hold-confirm"] {
@@ -224,8 +209,7 @@
       }
     }
 
-    :is([data-depth-part="subscribe-pill"] button[type="submit"], [data-depth-part="toast-stack"] > button,
-        [data-depth-part="magnetic-button"]:not([aria-pressed="true"]), [data-depth-part="kudos"] button[aria-pressed="false"]) {
+    :is([data-depth-part="toast-stack"] > button, [data-depth-part="kudos"] button[aria-pressed="false"]) {
       background-color: var(--flat-glass-primary-base);
       background-image: var(--flat-glass-primary);
       box-shadow: var(--flat-glass-primary-lift);
@@ -234,12 +218,6 @@
       @media (hover: hover) { &:hover { background-image: var(--flat-glass-primary-hover); opacity: 1; } }
       &:active { box-shadow: var(--flat-glass-primary-press); }
     }
-    [data-depth-part="subscribe-pill"] {
-      input { caret-color: var(--flat-study-progress); }
-      &:has(input[aria-invalid="true"]) { outline: 2px solid var(--danger); }
-      button[type="button"] { color: var(--status-success-mark); }
-    }
-
     [data-depth-part="ticker"] [role="group"] {
       [aria-disabled] { color: var(--flat-study-ink); background-color: var(--flat-study-well); }
       @media (hover: hover) { [aria-disabled="false"]:hover { color: var(--flat-study-progress); } }

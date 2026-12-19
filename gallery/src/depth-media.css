@@ -212,35 +212,3 @@
     outline-offset: 1px;
   }
 }
-
-/* Keep the goal title above the ring and its actions together below. */
-[data-material="flat"] [data-depth-part="goal-ring"] {
-  max-width: 100%;
-  min-width: min(100%, 14rem);
-  gap: 18px;
-  text-align: center;
-  > div:last-of-type { display: contents; }
-  > div:last-of-type > [data-part="lettering"] {
-    order: -1;
-    color: var(--flat-study-ink);
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: -.025em;
-  }
-  [role="progressbar"] { width: 148px; height: 148px; }
-  [data-part="figure"] { letter-spacing: -.05em; }
-  button { width: 44px; height: 44px; font-size: 1.25rem; }
-  @media (forced-colors: none) {
-    circle:first-child { stroke: var(--flat-study-well); }
-    circle:last-child { stroke: var(--flat-study-progress); }
-    &[data-complete] circle:last-child { stroke: var(--success); }
-    button:enabled {
-      color: var(--flat-study-ink);
-      background-color: var(--flat-study-paper);
-      background-image: var(--flat-glass);
-      box-shadow: var(--flat-glass-lift);
-      @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); } }
-      &:active { box-shadow: var(--flat-glass-press); }
-    }
-  }
-}

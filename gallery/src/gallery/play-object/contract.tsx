@@ -209,7 +209,7 @@ function Loaded({ material, dark, lead, actions }: Props) {
 
   const where = body.name === "bare" ? `in ${world.name}` : `in ${world.name}, on its ${world.object}`;
 
-  /* The tab names the take showing, so the player never shares a title with the take's own page ("Poll · Press"). */
+  /* The tab names the take showing, so the player never shares a title with the take's own page ("Button · Press"). */
   const titled = `${take ? take.title : "Index"}, on the ${body.name === "bare" ? "player" : world.object}`;
   useEffect(() => {
     document.title = worldTitle(titled, world.name);

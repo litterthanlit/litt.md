@@ -4,7 +4,7 @@
  *
  * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
  * - One standing figure: percentage used rolling cleanly via RollingNumber, paired with a quiet reset line.
- * - One crisp 10px pill bar (inset(... round 999px) like VuMeter and Poll, so caps stay true semicircles at every share)
+ * - One crisp 10px pill bar (inset(... round 999px) like VuMeter, so caps stay true semicircles at every share)
  *   in full Flat ink (turning danger only when at or above 90%).
  * - Optional period switch (Segmented size="sm", e.g. Today / Week) and 2–4 quiet category lines underneath.
  * - Reduced motion updates figures and bar width immediately with no spring.

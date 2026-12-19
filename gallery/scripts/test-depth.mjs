@@ -146,7 +146,7 @@ function isButtonOrStatusSelector(selector) {
   const subject = subjectOf(s);
   return (
     /^button(?=$|[.#:[])/.test(subject) ||
-    /\[data-depth-part="(?:button|magnetic-button|copy-button|hold-confirm|slide-confirm|tag|toast|callout|agent-status|assistant-status|crew-status|working-loader)"\]/.test(s) ||
+    /\[data-depth-part="(?:button|copy-button|hold-confirm|slide-confirm|tag|toast|callout|agent-status|assistant-status|crew-status|working-loader)"\]/.test(s) ||
     /\[role="(?:button|status|alert)"\]/.test(s) ||
     /\[data-status(?:=|\])/.test(s) ||
     /\[data-tone(?:=|\])/.test(s)
@@ -170,7 +170,7 @@ function isAllowedControlSelector(selector, token) {
   const isSlider = /\[data-depth-part="slider"\]|\[role="slider"\]/.test(s);
   const isCheckbox = /\[data-depth-part="checkbox"\]/.test(subject);
   const isCardToss = /\[data-depth-part="card-toss"\]/.test(s);
-  const field = /textarea|\[aria-haspopup="dialog"\]\[aria-labelledby\]|subscribe-pill|\[data-depth-part="(?:input|select|number-field|token-input|code-input)"\]|\[data-command-search\]|\[data-sidebar-filter\]|\[data-combobox-field\]/.test(s);
+  const field = /textarea|\[aria-haspopup="dialog"\]\[aria-labelledby\]|\[data-depth-part="(?:input|select|number-field|token-input|code-input)"\]|\[data-command-search\]|\[data-sidebar-filter\]|\[data-combobox-field\]/.test(s);
   const disabledControl = (field || isCheckbox || subject.includes('[data-depth-part="button"]')) && /:disabled|\[data-disabled\]|\[aria-disabled="true"\]/.test(s);
   if (token.startsWith("--flat-float-")) return isAllowedFloatSelector(selector) || (disabledControl && token === "--flat-float-blur");
   if (token.startsWith("--flat-switch-")) return isSwitch;
@@ -183,7 +183,7 @@ function isAllowedControlSelector(selector, token) {
   // --flat-glass*: allowed only on button, select trigger, button-styled link, checkbox, switch, slider, segmented, or tabs parts.
   const isButtonTarget =
     /^(?:button|select)(?=$|[.#:[])/.test(subject) ||
-    /\[data-depth-part="(?:button|magnetic-button|select)"\]/.test(subject) ||
+    /\[data-depth-part="(?:button|select)"\]/.test(subject) ||
     /\[role="(?:button|tab)"\]/.test(subject) ||
     (/^a(?=$|[.#:[])/.test(subject) && !/matter-paper|card/.test(subject));
   const isSegmentedOrTabs =
@@ -419,7 +419,6 @@ const CONTROL_BODY_TSX = [
 const BUTTON_AND_STATUS_TSX = [
   "gallery/src/components/button.tsx",
   "gallery/src/worlds/flat/button.tsx",
-  "gallery/src/components/magnetic-button.tsx",
   "gallery/src/components/copy-button.tsx",
   "gallery/src/components/hold-confirm.tsx",
   "gallery/src/components/slide-confirm.tsx",
@@ -709,7 +708,7 @@ export function inspectDepthControls(id) {
     ['input[type="radio"], input[type="checkbox"]:not([data-depth-part])',
       "Native selection indicators and segmented inputs use the browser or a sibling to draw their state."],
     ['button[data-r][data-c], button[data-segment]',
-      "A sequencer step or streak segment displays data. A button face would hide the value."],
+      "A sequencer step displays data. A button face would hide the value."],
     ['button[class~="group/media"], [data-list-card] > button.absolute',
       "The media or card is the hit area. Painting the overlay would cover the content."],
     ['button[aria-label^="Remove "].size-6, button[aria-label^="Remove "].size-5, button[aria-label^="Remove "].size-4',

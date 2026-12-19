@@ -4,6 +4,18 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-24 · Fewer parts: six deleted, twenty-five move to Instruments
+
+- **removed** `magnetic-button`, `flat-magnetic-button`: A button that moves away from the hand. Use `button`.
+- **removed** `poll`, `flat-poll`: Left over from the newsletter direction. Use `segmented` or `radio` for a choice, and `bar-list` for shares.
+- **removed** `reading-progress`, `flat-reading-progress`: Left over from the newsletter direction. Use `progress`.
+- **removed** `streak`, `flat-streak`: Left over from the newsletter direction. Use `stat` for a count, or `progress`.
+- **removed** `subscribe-pill`, `flat-subscribe-pill`: Left over from the newsletter direction. Use `form` with `input` and `button`.
+- **removed** `goal-ring`, `flat-goal-ring`: Left over from the newsletter direction. Use `gauge`, which holds one value against a goal.
+- **changed** `matter`, `flat-matter`: Depth's styles for the six deleted parts are gone, so a project that kept one of them keeps its own copy of those rules.
+- **changed** `agent-usage`, `flat-agent-usage`: A comment no longer names Poll. Nothing else changed.
+- **changed** `memory-bank`, `schedule-deck`, `file-browser`, `event-tape`, `click-wheel`, `seven-segment`, `knob`, `fader`, `pad`, `step-sequencer`, `clip-launcher`, `device-rack`, `vu-meter`, `lap-timer`, `pursuit-meter`, `spring-editor`, `curve-editor`, `tune`, `tune-menu`, `agent-throttle`, `env-switch`, `card-toss`, `fling-ruler`, `spotlight-card`, `dither-card`: These now live in Instruments, not in the core Components list, in the sidebar and in each world's Components index. They install the same way, under the same names and URLs.
+
 ## 2027-01-23 · Crew parts in Depth: one loud thing each
 
 - **changed** `crew-status`, `flat-crew-status`: The needs-you row's corner nests in the paper (the surface radius less its 8px inset), so it stays concentric at every corner setting.

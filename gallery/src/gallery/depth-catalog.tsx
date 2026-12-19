@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ExpandIcon } from "@/components/icons";
 import { Toaster } from "@/components/toast";
+import { isCoreComponent } from "./catalog";
 import { depthDescriptions } from "./depth-descriptions";
 import type { PageEntry } from "./registry";
 import { DepthControls } from "./depth-controls";
@@ -19,7 +20,7 @@ const description = (page: PageEntry) => depthDescriptions[page.id] ?? lineIn(pa
 const opening = ["gradient-keys", "audio-player", "heatmap", "agent-shapes", "prompt-box", "calendar", "checkpoint-rewind", "agent-swarm"];
 
 function catalogPages() {
-  const parts = shelvesOf("flat").flatMap(s => s.pages);
+  const parts = shelvesOf("flat").flatMap(s => s.pages).filter(isCoreComponent);
   const rank = new Map(opening.map((id, index) => [id, index]));
   return parts.sort((a, b) => (rank.get(a.id) ?? opening.length) - (rank.get(b.id) ?? opening.length));
 }
