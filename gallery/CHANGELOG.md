@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-20 · White Matte and framed stages
+
+- **changed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: Matte uses a white page with grey wells in light mode. Demo and study stages share a frame in each of the seven worlds.
+
 ## 2027-01-19 · Shared crew controls
 
 - **changed** `crew-approval`, `crew-run`, `crew-changes`, `crew-composer`, `crew-status`, `flat-crew-approval`, `flat-crew-run`, `flat-crew-changes`, `flat-crew-composer`, `flat-crew-status`, `button`, `flat-button`: Crew actions use Button. Quiet buttons light on hover and keyboard focus. Disabled buttons keep the frost tint without blur.

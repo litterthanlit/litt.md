@@ -7,7 +7,7 @@
  *
  *   npm run build && npm run test:materials
  *   node scripts/materials.mjs --pages device/button,device/tag
- *   node scripts/materials.mjs --self-test     injects 12 material breaks across Device, Flat, Heat, Rack and Press, fails if missed
+ *   node scripts/materials.mjs --self-test     injects 13 material breaks across Device, Flat, Heat, Rack and Press, fails if missed
  *
  * It fails when, anywhere on a Device page:
  * - an element carries a data-part kind that is not one of Device's (KINDS, after matter-principles.md, Device's materials,
@@ -48,6 +48,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { stageFailures } from "./stage-boundary.mjs";
 import { openVariants, routes } from "./routes.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -345,6 +346,7 @@ async function check(route, theme, mutate) {
     const w = worldOf(route);
     const rules = [w === "flat" ? FLAT_KINDS : w === "press" ? PRESS_KINDS : KINDS, w, route];
     const found = (await pg.evaluate(read, rules)).map(([rule, what]) => `${route} · ${theme} · ${rule} · ${what}`);
+    for (const issue of await pg.evaluate(stageFailures)) found.push(`${route} · ${theme} · stage · ${issue}`);
     /* The player: Home, then every take on its screen, stepped with the tape's keys as a person would. */
     const slider = pg.locator("[data-play-object] [role=slider][aria-label=Take]");
     if ((route === "device" || route === "flat") && !mutate && (await slider.count())) {
@@ -366,10 +368,14 @@ async function check(route, theme, mutate) {
 }
 
 if (selfTest) {
-  /* Twelve breaks: Device's 5 checks on #device/button (the ground twice: a lead stage and an Anatomy stage), Flat's 2 checks on #flat, Heat's 2 checks (radius & shadow)
+  /* Thirteen breaks: Device's 6 checks on #device/button (the ground twice: a lead stage and an Anatomy stage), Flat's 2 checks on #flat, Heat's 2 checks (radius & shadow)
      on #heat, Rack's cast-shadow check on #rack, and Press's 2 checks (outline & kind) on #press. */
   const [DEVICE, FLAT, HEAT, RACK, PRESS] = PAGES;
   const breaks = [
+    ["an invisible demo stage", "stage", () => {
+      const stage = document.querySelector('[data-stage="demo"]');
+      stage.style.cssText = "background: transparent !important; border: none !important; outline: none !important; box-shadow: none !important";
+    }],
     ["an orange primary key", "orange", () => {
       const b = document.createElement("button");
       b.textContent = "Start a project";

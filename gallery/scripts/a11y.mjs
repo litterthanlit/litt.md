@@ -23,6 +23,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { stageFailures } from "./stage-boundary.mjs";
 import { openVariants, routes, pageMetas } from "./routes.mjs";
 import { costsOf, parseShard, recordCosts, reportShard, shardOf } from "./shard.mjs";
 
@@ -121,6 +122,9 @@ async function check(ctx, id, theme, label) {
     /* A page that never goes quiet (Flat's wall, whose tiles run themselves) can be caught mid-fade: finish what is in
        flight, so axe reads every animated element at its resting colours. */
     await pg.evaluate(() => document.getAnimations().forEach((a) => { try { a.finish(); } catch { /* an endless one */ } }));
+    for (const help of await pg.evaluate(stageFailures)) {
+      found.push({ page: id, theme, viewport: label, id: "stage-boundary", impact: "serious", help, nodes: [] });
+    }
     if (depthPages.has(id)) {
       const { inspectDepthControls, flatControls } = await import("./test-depth.mjs");
       if (id === "flat/input") {
