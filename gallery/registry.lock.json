@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.01.22",
+  "latest": "2027.01.23",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -231,27 +231,27 @@
       "hash": "d3afb6e2decfa1dd"
     },
     "crew-changes": {
-      "version": "2027.01.22",
+      "version": "2027.01.23",
       "hash": "eee02660263ae4ad"
     },
     "crew-composer": {
-      "version": "2027.01.22",
+      "version": "2027.01.23",
       "hash": "2b769fd1cd62624c"
     },
     "crew-context": {
-      "version": "2027.01.22",
+      "version": "2027.01.23",
       "hash": "3208a01c93d3a0c2"
     },
     "crew-run": {
-      "version": "2027.01.22",
+      "version": "2027.01.23",
       "hash": "88c925c7a8e41665"
     },
     "crew-status": {
-      "version": "2027.01.22",
+      "version": "2027.01.23",
       "hash": "3d71e09fb483b697"
     },
     "crew-swarm": {
-      "version": "2027.01.22",
+      "version": "2027.01.23",
       "hash": "eace8b4c2f0f36da"
     },
     "curve-editor": {
@@ -987,27 +987,27 @@
       "hash": "d3afb6e2decfa1dd"
     },
     "flat-crew-changes": {
-      "version": "2027.01.22",
+      "version": "2027.01.23",
       "hash": "eee02660263ae4ad"
     },
     "flat-crew-composer": {
-      "version": "2027.01.22",
+      "version": "2027.01.23",
       "hash": "2b769fd1cd62624c"
     },
     "flat-crew-context": {
-      "version": "2027.01.22",
+      "version": "2027.01.23",
       "hash": "3208a01c93d3a0c2"
     },
     "flat-crew-run": {
-      "version": "2027.01.22",
+      "version": "2027.01.23",
       "hash": "88c925c7a8e41665"
     },
     "flat-crew-status": {
-      "version": "2027.01.22",
+      "version": "2027.01.23",
       "hash": "3d71e09fb483b697"
     },
     "flat-crew-swarm": {
-      "version": "2027.01.22",
+      "version": "2027.01.23",
       "hash": "eace8b4c2f0f36da"
     },
     "flat-curve-editor": {
@@ -1143,7 +1143,7 @@
       "hash": "04ec08bc78731f3b"
     },
     "flat-matter": {
-      "version": "2027.01.22",
+      "version": "2027.01.23",
       "hash": "23006419c05a4d30"
     },
     "flat-media": {
@@ -2303,7 +2303,7 @@
       "hash": "dd463d557a42e166"
     },
     "matter": {
-      "version": "2027.01.22",
+      "version": "2027.01.23",
       "hash": "435f46df235e2661"
     },
     "media": {
