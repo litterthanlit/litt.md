@@ -4,7 +4,7 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
-## 2027-01-22 · Crew parts in Depth: one loud thing each
+## 2027-01-23 · Crew parts in Depth: one loud thing each
 
 - **breaking** `crew-status`, `flat-crew-status`: `CrewStatus` is now the crew's roster, not one agent's state word. Pass `agents` (each with `state`, `line`, `time` and, while waiting, `question`) and handle `onAnswer`. The old inline word with its wave is `CrewStateWord`, which `crew-swarm` and `flat-crew-swarm` now use; `HUE_TINT` and `HUE_TEXT` are gone, since an agent's colour is a mark, never text.
 - **changed** `crew-status`, `flat-crew-status`: Sorted by urgency, the agent that needs you is the one lifted row (soft warning fill, `rounded-well`, no border) with its question and Deny and Allow inline. Every other agent is a quiet row with its glyph, name, activity, time and a status icon (spinner, tinted check, empty ring); the state word stays as text for a screen reader. A decision is announced and focus rests on the answered row.
@@ -14,6 +14,10 @@ To update an item, read the entries since your version, then reinstall it with `
 - **breaking** `crew-changes`, `flat-crew-changes`: A file is `{ path, added, removed }` with no `agent`, and `committed`, `onReview` and `onCommit` are replaced by `onUndo`, `onUndoAll` and `onKeep`. Each name is in ink with its folder grey, Undo per file shows on hover or focus, and the footer is "3 files", Undo all as a ghost and Keep as the primary.
 - **changed** `matter`, `flat-matter`: A textarea marked `data-bare` takes no recessed tube in Depth, for a field that sits on its own paper (`crew-composer`).
 - **breaking** `crew-composer`, `flat-crew-composer`: A chip is `{ name, file?, onRemove? }` with no `hue`, and `label`, `placeholder`, `modes`, `mode`, `onModeChange` and `onRemoveChip` are replaced by `model` (`{ label, onPick }`). The ask is body text with no frame, the chips are grey, the model is a ghost button and Send is the primary with ⌘↵ (Enter breaks the line).
+
+## 2027-01-22 · Crew approval in Depth
+
+- **breaking** `crew-approval`, `flat-crew-approval`: Move `command`, `where`, `risk` and `question` into `request`. Depth puts the command in the question and swaps only the action row for the decision and Undo, keeping the question in muted ink above it; the question is `text-h4` at the label weight. Buttons follow the world’s press settings.
 
 ## 2027-01-21 · Every press answers; targets, text zoom and forced colours hold
 
