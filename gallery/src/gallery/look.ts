@@ -300,12 +300,12 @@ export const GALLERY_LOOK: Look = { accent: "world", material: "matte", fun: fal
 // Keep the installed material, registry names and saved looks stable.
 // Translate only complete gallery segments, including the two named spaces.
 export function publicRoute(route: string): string {
-  if (route === "flat/flat-settings" || route === "flat-settings") return "depth/studio-settings";
   if (route === "flat/flat-analytics" || route === "flat-analytics") return "depth/usage-analytics";
   return route.replace(/^flat(?=\/|$)/, "depth");
 }
 export function internalRoute(route: string): string {
-  if (route === "depth/studio-settings") return "flat/flat-settings";
+  // The studio settings merged into Settings; its old address lands there.
+  if (route === "depth/studio-settings") return "flat/settings";
   if (route === "depth/usage-analytics") return "flat/flat-analytics";
   // Quiet Flat's old address and retired Quiet's both land on Matte.
   return route.replace(/^depth(?=\/|$)/, "flat").replace(/^(?:calm|quiet)(?=\/|$)/, "matte");

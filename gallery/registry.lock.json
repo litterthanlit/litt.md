@@ -1214,10 +1214,6 @@
       "version": "2027.01.20",
       "hash": "f805646fea08fed6"
     },
-    "flat-settings": {
-      "version": "2027.01.25",
-      "hash": "b41747eaf4c28403"
-    },
     "flat-shopify": {
       "version": "2026.12.28",
       "hash": "5fb3de6c9c64c8f2"
@@ -3528,7 +3524,7 @@
     },
     "settings": {
       "version": "2027.01.25",
-      "hash": "82b46a4b4800b8d0"
+      "hash": "f0c62dcd6f0d0696"
     },
     "seven-segment": {
       "version": "2026.12.18.2",

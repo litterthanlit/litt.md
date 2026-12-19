@@ -81,7 +81,6 @@ const SCREEN_CATEGORIES: Record<string, string> = {
   "device-agent-workspace": "Workspaces",
   "flat-analytics": "Dashboards",
   dashboard: "Dashboards",
-  "flat-settings": "Settings",
   settings: "Settings",
   projects: "Projects",
   deployment: "Projects",
