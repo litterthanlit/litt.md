@@ -729,6 +729,7 @@ export function inspectDepthControls(id) {
     "run-list": ['[data-glide-row] button.grid', "The shared highlight follows the active run."],
     "scroll-area": ['button.text-left', "The contact list scrolls as one surface."],
     "table": ['th button', "Sort and filter labels stay in the table header."],
+    "crew-run": ['button[aria-expanded][aria-controls].text-small', "The steps line is one grey line that opens the steps in place (anatomy: Run)."],
     "thinking": ['[data-state] > button.group', "Disclosure text expands the transcript in place."],
     "tooltip": ['p button[data-state]', "The definition trigger is an inline word."],
     "audio-player": ['[role="slider"]', "The card itself is the scrub surface and its fill is playback progress."],

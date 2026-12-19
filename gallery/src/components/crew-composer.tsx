@@ -62,7 +62,7 @@ export function CrewComposer({ value, onValueChange, onSend, chips = [], model, 
         onKeyDown={(e) => {
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.nativeEvent.isComposing) submit(e);
         }}
-        className="field-sizing-content max-h-40 -mx-0.5 min-h-13 w-[calc(100%+4px)] resize-none rounded-control border-0 bg-transparent px-0.5 py-0 text-body text-fg outline-none placeholder:text-fg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+        className="field-sizing-content max-h-40 min-h-13 -mx-1.5 w-[calc(100%+12px)] resize-none rounded-control border-0 bg-transparent px-1.5 py-0 text-body text-fg outline-none placeholder:text-fg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
       />
 
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2">
@@ -76,7 +76,7 @@ export function CrewComposer({ value, onValueChange, onSend, chips = [], model, 
                     type="button"
                     aria-label={`Remove ${c.name}`}
                     onClick={c.onRemove}
-                    className="matter-target relative grid size-5 cursor-pointer place-items-center rounded-pill text-fg-muted hover:bg-(--block-hover) hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus [@media(hover:hover)_and_(pointer:fine)]:not-group-hover/chip:not-group-focus-within/chip:opacity-0"
+                    className="matter-target relative grid size-5 cursor-pointer place-items-center rounded-pill text-fg-muted hover:bg-(--block-hover) hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus [@media(hover:hover)_and_(pointer:fine)]:not-group-hover/chip:not-group-focus-within/chip:w-0 [@media(hover:hover)_and_(pointer:fine)]:not-group-hover/chip:not-group-focus-within/chip:opacity-0"
                   >
                     <XIcon size={12} aria-hidden="true" />
                   </button>

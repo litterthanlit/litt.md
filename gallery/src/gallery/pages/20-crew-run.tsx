@@ -1,7 +1,7 @@
 import { Button } from "@/components/button";
 import { CrewRun } from "@/components/crew-run";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
-import { useCrewTask } from "../crew-task";
+import { useCrewTask, END } from "../crew-task";
 import { useSelfRun } from "../self-run";
 
 export const meta: PageMeta = {
@@ -50,7 +50,7 @@ export const docs: PageDocs = {
 const ANSWER = "Checkout now retries on network errors, three times with backoff. I added a test for the third attempt.";
 
 function RunDemo() {
-  const task = useCrewTask();
+  const task = useCrewTask(END);
   return (
     <div className="grid w-full max-w-md gap-3">
       <CrewRun state={task.state} elapsed={task.elapsed} steps={task.steps} answer={task.state === "done" ? ANSWER : undefined} onStop={task.stop} />

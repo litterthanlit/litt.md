@@ -52,7 +52,7 @@ function ComposerDemo() {
       value={ask}
       onValueChange={setAsk}
       chips={chips.map((c) => ({ ...c, onRemove: () => setChips((all) => all.filter((x) => x.name !== c.name)) }))}
-      model={{ label: "Model", onPick: () => {} }}
+      model={{ label: "Opus", onPick: () => {} }}
       onSend={() => setAsk("")}
     />
   );
@@ -61,7 +61,7 @@ function ComposerDemo() {
 /* The wall's tile holds no accent fill (R6): an empty ask, so Send waits in grey. */
 function ComposerTile() {
   const [ask, setAsk] = useState("");
-  return <CrewComposer value={ask} onValueChange={setAsk} chips={START} model={{ label: "Model", onPick: () => {} }} onSend={() => setAsk("")} />;
+  return <CrewComposer value={ask} onValueChange={setAsk} chips={START} model={{ label: "Opus", onPick: () => {} }} onSend={() => setAsk("")} />;
 }
 
 export default function CrewComposerPage() {
