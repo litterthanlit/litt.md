@@ -66,7 +66,7 @@ export const DEFAULT_EVENT_TAPE: EventTapeEntry[] = [
     status: "done",
     duration: "0.6s",
     timecode: "00M 11S 02F",
-    output: ["+ rounded-control bg-surface-1 px-3", "+ borderless ghost Cancel on touch"],
+    output: ["+ rounded-well bg-surface-1 px-3", "+ borderless ghost Cancel on touch"],
   },
   {
     id: "e3",

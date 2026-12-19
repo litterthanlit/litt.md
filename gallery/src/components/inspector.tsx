@@ -319,7 +319,7 @@ export function Inspector<T>({
                 id={tokensId}
                 tabIndex={0}
                 aria-label="Tokens to paste"
-                className="max-h-64 overflow-auto rounded-control bg-surface-2 p-3 font-mono text-caption font-normal whitespace-pre text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none"
+                className="max-h-64 overflow-auto rounded-well bg-surface-2 p-3 font-mono text-caption font-normal whitespace-pre text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none"
               >
                 {text}
               </pre>

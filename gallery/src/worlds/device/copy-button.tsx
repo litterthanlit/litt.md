@@ -23,7 +23,7 @@ function ScreenFace({ label, shown, state, onPress, className }: CopyButtonBodyP
   const done = state === "copied";
   return (
     <span data-body="device" className={"inline-flex w-full max-w-lg items-center gap-2 text-body " + className}>
-      <span data-part="screen" className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-control bg-block px-3 py-2.5 shadow-[var(--window-rim),inset_0_0_0_1px_var(--line-strong)]">
+      <span data-part="screen" className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-well bg-block px-3 py-2.5 shadow-[var(--window-rim),inset_0_0_0_1px_var(--line-strong)]">
         <span aria-hidden="true" className="font-mono text-small text-fg-muted select-none">
           $
         </span>

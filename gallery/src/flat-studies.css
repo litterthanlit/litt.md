@@ -161,7 +161,7 @@
     min-width: 0;
     h3 { font-weight: 600; margin-bottom: 12px; }
     .depth-options { width: fit-content; margin: 24px 0 12px; }
-    pre { background: var(--flat-study-paper); border-radius: 18px; max-height: 38svh; }
+    pre { background: var(--flat-study-paper); border-radius: calc(var(--flat-panel-radius) - 8px); max-height: 38svh; }
     pre[aria-label="Install command"], pre[aria-label="Usage code"] { white-space: pre-wrap; overflow-wrap: anywhere; }
     p { margin-top: 12px; font-size: 14px; color: var(--flat-study-muted); }
   }

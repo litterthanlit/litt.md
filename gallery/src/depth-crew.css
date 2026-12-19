@@ -19,11 +19,11 @@
   /* CardToss glass sheets: full-bleed art on 22px glass cards so lower cards show their own art at the edges,
      an 8px-inset 44px frosted title strip, and glass Undo / Shuffle again buttons. */
   [data-depth-part="card-toss"] {
-    [data-slot="stack"] { border-radius: 22px; }
+    [data-slot="stack"] { border-radius: var(--flat-panel-radius); }
 
     [data-slot="card"] {
       position: relative;
-      border-radius: 22px;
+      border-radius: var(--flat-panel-radius);
       background-color: transparent;
     }
 
@@ -39,7 +39,7 @@
       z-index: 1;
       height: 44px;
       padding-inline: 14px;
-      border-radius: 15px;
+      border-radius: calc(var(--flat-panel-radius) - 8px);
     }
 
     [data-slot="title"] { color: var(--flat-study-ink); }

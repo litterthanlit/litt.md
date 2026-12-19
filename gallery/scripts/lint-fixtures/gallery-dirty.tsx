@@ -25,7 +25,7 @@ export function ProjectCard({ open }: { open: boolean }) {
       {/* status-ok: diff count */}
       <span className="text-success">+12</span>
       <p id={noteId} className={error ? "text-danger" : "text-fg-subtle"} />
-      <span className="rounded-control bg-surface-2 p-2" /> {/* warn: radius */}
+      <span className="rounded-control bg-surface-2 p-2" /> {/* expect: radius */}
       <span className="rounded-well bg-surface-2 p-2" />
       <span className="rounded-panel bg-block p-2 text-warning-mark" />
       <span className="rounded-control bg-surface-3 p-2" />

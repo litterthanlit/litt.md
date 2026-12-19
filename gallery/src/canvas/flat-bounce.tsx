@@ -96,7 +96,7 @@ function Stage({ children, className = "", onClick, label }: { children: ReactNo
   );
 }
 
-const card = "rounded-control bg-surface-1 shadow-[inset_0_0_0_1px_var(--line)]";
+const card = "rounded-panel bg-surface-1 shadow-[inset_0_0_0_1px_var(--line)]";
 const zoneName = "text-caption text-fg-subtle";
 
 /** The spring's curve, at the size of a word: where it overshoots, and how far. */

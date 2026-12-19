@@ -176,7 +176,7 @@ const pressDress: TableDress = {
   secondary: "text-fg-subtle",
   /* A loading row is a slat too, its bars on the face. */
   skeleton: SLAT,
-  bar: "rounded-control bg-surface-2",
+  bar: "rounded-well bg-surface-2",
   error: SLAT,
   alert: "text-fg-subtle",
   retry: "ghost",

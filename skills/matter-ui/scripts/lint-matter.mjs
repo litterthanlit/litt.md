@@ -151,7 +151,9 @@ const LAYOUT_KEYS = /(^|[\s,{])(width|height|top|left|right|bottom|margin\w*|pad
    destructive action with "status-ok: <why>" on its
    line or the line above; a note is recognised by its id (noteId, or a -note id) and may keep text-danger. */
 const STATUS_TEXT = (name) => new RegExp(`(?<![\\w-])(?:[\\w[\\]=:()-]+:)*text-${name}(?![\\w-])`);
-const WELL_FACE = /(?<![\w-])bg-(?:block|well|surface-[12])(?![\w-])/;
+const WELL_FACE = /(?<![\w-])bg-(?:well|surface-[12])(?![\w-])/;
+/* What marks a box as a control, chip, key or tooltip, which keep rounded-control on a grey face. */
+const CONTROL_SIGNAL = /(?<![\w-])(?:matter-target|cursor-(?:pointer|text|grab)|h-(?:\d|control)|min-h-control|size-\d|py-0\.5|inline-grid|focus-within:|outline-line-control|group\/readout|has-\[:focus|whitespace-nowrap|shadow-tooltip|shadow-\(--(?:key|plate)-lift\))/;
 
 /** Lint the gallery's own source. Returns { fails, warns } of { file, line, rule, message }. */
 function lintGallery(files, root, full = false) {
@@ -237,7 +239,7 @@ function lintGallery(files, root, full = false) {
             const fieldNote = name === "danger" && /\bnoteId\b|-note`/.test(line);
             if (!marked && !fieldNote) fail("color", `text-${name}: a status is a mark (bg-${name}-mark, text-${name}-mark on an icon, bg-${name}-fill) beside words in ink. Only a diff count, a destructive action (status-ok) and a field's validation note keep it`);
           }
-          if (/(?<![\w-])rounded-control(?![\w-])/.test(classes) && WELL_FACE.test(classes)) warn("radius", "rounded-control on a well or panel face: a well takes rounded-well and a panel rounded-panel (rounded-control is for controls)");
+          if (/(?<![\w-])rounded-control(?![\w-])/.test(classes) && WELL_FACE.test(classes) && !CONTROL_SIGNAL.test(classes)) fail("radius", "rounded-control on a well or panel face: a well takes rounded-well and a panel rounded-panel (rounded-control is for controls)");
           // The accent is a fill. As text it can fall under 4.5:1 in dark, so text takes --accent-text.
           if (/(?<![\w-])(?:text|decoration)-accent(?![\w-])/.test(classes)) fail("color", "text-accent: the accent is a fill; accent text and links use text-accent-text");
           // A data hue's mark tone reaches 3:1, not 4.5:1, and its tint is a fill. Text in a hue takes its -text tone (R7).

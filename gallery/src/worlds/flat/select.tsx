@@ -49,7 +49,7 @@ export function SelectFlatList({ root, glide, children }: SelectListBodyProps) {
       data-depth-float="select"
       className={
         "group/list relative z-50 max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) " +
-        "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) matter-paper rounded-control bg-surface-1 shadow-float outline-none forced-colors:border"
+        "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) matter-paper rounded-panel bg-surface-1 shadow-float outline-none forced-colors:border"
       }
     >
       <SelectPrimitive.Viewport
