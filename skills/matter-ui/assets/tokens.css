@@ -2856,8 +2856,8 @@
   --glass-saturate: 100%;
   --raised-line: transparent;
   /* Concentric corners, and the shadcn radius when the host has one: 22 paper, 18 popover, 10 control, 6 chip, 7 check. Inner = outer less the gap. A control sits 12px in from the 22px paper, a chip 16px, a well 8px. */
-  --radius-control: calc(var(--radius, 14px) - 4px);
-  --radius-surface: calc(var(--radius, 14px) + 8px);
+  --radius-control: var(--radius, 10px);
+  --radius-surface: calc(var(--radius, 10px) + 12px);
   --radius-panel: var(--radius-surface);
   --radius-well: calc(var(--radius-surface) - 8px);
   --matte-r-popover: 18px;
