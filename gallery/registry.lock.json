@@ -74,10 +74,6 @@
       "version": "2026.12.18.2",
       "hash": "19c8b8ea759b880e"
     },
-    "agent-usage": {
-      "version": "2027.01.25",
-      "hash": "08e9054e259af77f"
-    },
     "agent-workspace": {
       "version": "2027.01.25",
       "hash": "44f4f771022e41be"
@@ -842,13 +838,9 @@
       "version": "2027.01.20",
       "hash": "5bed6ce94a19e145"
     },
-    "flat-agent-usage": {
-      "version": "2027.01.25",
-      "hash": "08e9054e259af77f"
-    },
     "flat-analytics": {
       "version": "2027.01.25",
-      "hash": "a944d386af99937f"
+      "hash": "32189673c26430fa"
     },
     "flat-app-shell": {
       "version": "2027.01.21",
@@ -1116,7 +1108,7 @@
     },
     "flat-matter": {
       "version": "2027.01.25",
-      "hash": "0e93e3c28ee4bb76"
+      "hash": "7b5f4f8f3c8e1db2"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -2232,7 +2224,7 @@
     },
     "matter": {
       "version": "2027.01.25",
-      "hash": "50ae31ef1c373fa6"
+      "hash": "b0d78f99e86ce9de"
     },
     "media": {
       "version": "2026.12.29",
@@ -3679,8 +3671,8 @@
       "hash": "969b4976ff5bec5e"
     },
     "usage": {
-      "version": "2026.12.18.2",
-      "hash": "392e17b1a0fd85ba"
+      "version": "2027.01.25",
+      "hash": "4fddba335cefd94e"
     },
     "vu-meter": {
       "version": "2027.01.20",

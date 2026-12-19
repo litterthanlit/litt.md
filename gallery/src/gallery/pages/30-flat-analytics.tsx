@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   worlds: ["flat"],
   verbs: ["press", "select", "drag"],
   summary:
-    "A full-bleed Depth usage and analytics studio on pure white paper with a whisper-soft left section rail, gliding window switcher (7d / 30d / 90d), standing RollingNumber KPIs synced live to a brushable RangeChart, click-to-filter pure-2D model mix bar, sortable workspace spend list with authentic brand marks inside pure-white tiles, Sparkline model latency trends, interactive monthly spend cap Slider with guardrail Switches and AgentUsage allowance, and expandable itemized invoices. It belongs to Depth.",
+    "A full-bleed Depth usage and analytics studio on pure white paper with a whisper-soft left section rail, gliding window switcher (7d / 30d / 90d), standing RollingNumber KPIs synced live to a brushable RangeChart, click-to-filter pure-2D model mix bar, sortable workspace spend list with authentic brand marks inside pure-white tiles, Sparkline model latency trends, interactive monthly spend cap Slider with guardrail Switches and Allowance card, and expandable itemized invoices. It belongs to Depth.",
   tiers: ["instant", "responsive", "expressive"],
   block: "flat-analytics",
 };

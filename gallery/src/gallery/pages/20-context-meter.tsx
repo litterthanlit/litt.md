@@ -29,7 +29,7 @@ export const docs: PageDocs = {
     "Highlighting how much of the window each category occupies right on a smoked-LCD bar meter.",
   ],
   skip: [
-    "Monthly billing spend or subscription quota summaries—use AgentUsage.",
+    "Monthly billing spend or subscription quota summaries—use Allowance in the Usage block.",
     "Simple percentage progress on a finite task—use Progress.",
   ],
   keyboard: [

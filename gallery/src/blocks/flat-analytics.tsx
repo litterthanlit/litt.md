@@ -8,12 +8,12 @@
  * - One hero working surface: an interactive brushed RangeChart live-linked to standing RollingNumber KPIs, a pure-2D
  *   segmented model mix bar (click any model to filter the whole view), and a sortable workspace spend breakdown.
  * - Four focused views: Overview, Models (with Sparkline trends and token splits), Budgets (live Slider spend cap +
- *   guardrail Switches + AgentUsage), and Invoices (expandable itemized receipts + copyable invoice IDs).
+ *   guardrail Switches + Allowance), and Invoices (expandable itemized receipts + copyable invoice IDs).
  * - Reduced motion lands every figure, bar, and drawer immediately in one frame.
  */
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { AgentUsage, type UsageWindow } from "@/components/agent-usage";
+import { Allowance, type UsageWindow } from "@/blocks/usage";
 import {
   ChartBarIcon,
   ChartLineIcon,
@@ -1326,7 +1326,7 @@ export function FlatAnalytics({ headingAs = "h2", topActions, className = "" }: 
                   <section aria-label="Live allowance" className="grid min-w-0 gap-3">
                     <h2 className="text-body font-title text-fg">Studio allowance</h2>
                     <div className="grid place-items-center rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-2 p-6">
-                      <AgentUsage title="Monthly allowance" windows={usageWindows} />
+                      <Allowance title="Monthly allowance" windows={usageWindows} />
                     </div>
                   </section>
                 </div>

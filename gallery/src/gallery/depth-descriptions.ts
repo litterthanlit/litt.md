@@ -9,7 +9,6 @@ export const depthDescriptions: Record<string, string> = {
   "agent-status": "Start, stop, approve or retry an agent’s task.",
   "agent-swarm": "Ask several agents one question and compare their findings.",
   "agent-timeline": "Track completed steps and see where a task stalled.",
-  "agent-usage": "Check your token usage and when your allowance resets.",
   "app-shell": "Frame an application with a sidebar, header and scrolling content.",
   "assistant-status": "Show what a writing assistant is doing before it replies.",
   "audio-player": "Play a clip or jump to a point on its waveform.",

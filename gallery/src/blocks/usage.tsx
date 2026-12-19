@@ -5,14 +5,21 @@
  * Trends sit in thin lines at the foot of the figures, storage and bandwidth split by kind of file, the plan's limits
  * carry their budgets, and build times spread by site. Each hue names one kind of file across the whole screen (R7),
  * everything else stays in the foreground, and nothing moves. The grid measures itself, so it stacks in a narrow box.
+ *
+ * Allowance is the same plan's quota as one small card, for an agent's tokens: the share used as the one standing
+ * figure, one pill bar (danger at 90% and above), a period switch and quiet category lines. It stands alone in a
+ * settings panel or a sidebar, where the whole block would be too much.
  */
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
+import { motion } from "motion/react";
 import { Breakdown, type BreakdownItem } from "@/components/breakdown";
 import { Meter } from "@/components/chart";
 import { Sparkline } from "@/components/sparkline";
 import { Spread } from "@/components/spread";
-import { Stat, StatGroup } from "@/components/stat";
+import { Segmented } from "@/components/segmented";
+import { RollingNumber, Stat, StatGroup } from "@/components/stat";
 import { Tag } from "@/components/tag";
+import { useMotionDial, useTransition } from "@/motion";
 
 /* ----------------------------------------------------------------- data */
 
@@ -131,6 +138,163 @@ export function Usage() {
           <Spread label="Build times by site, last 40 builds" items={SITES} hue="rose" domain={[0, 120]} ticks={[0, 40, 80, 120].map((v) => ({ value: v, label: `${v} s` }))} formatValue={(v) => `${Math.round(v)} s`} goal={60} goalLabel="60 s goal" />
         </Section>
       </div>
+    </div>
+  );
+}
+
+/* ----------------------------------------------------------------- the allowance */
+
+export type UsageBreakdownItem = {
+  /** Category or model name, e.g. "Coding", "Search", "Review". */
+  label: string;
+  /** Formatted amount shown on the right, e.g. "348k" or "$4.20". */
+  amount: string;
+  /** Share of the window (0 to 100), shown quietly beside the amount. */
+  share?: number;
+};
+
+export type UsageWindow = {
+  /** Stable id for the Segmented option, e.g. "today" or "week". */
+  id: string;
+  /** Short tab label, e.g. "Today" or "This week". */
+  label: string;
+  /** Percentage of allowance used (0 to 100). */
+  usedPct: number;
+  /** Total tokens or requests used in this window, e.g. "612k of 900k tokens". */
+  summary: string;
+  /** Quiet reset note, e.g. "Resets in 2h 14m" or "Resets Mon 00:00". */
+  reset?: string;
+  /** Category or model breakdown lines. */
+  items: UsageBreakdownItem[];
+};
+
+export type AllowanceProps = {
+  /** Card title, e.g. "Usage". */
+  title?: string;
+  /** One or more usage windows (two or three show the Segmented switcher). */
+  windows: UsageWindow[];
+  /** Controlled active window id. Pair with `onWindowChange`. */
+  windowId?: string;
+  /** Initial window id when uncontrolled. Defaults to the first window. */
+  defaultWindowId?: string;
+  /** Fires when the person switches windows. */
+  onWindowChange?: (id: string) => void;
+};
+
+/** The agent's allowance card: one white paper, rolling allowance figure, one ink pill bar, and quiet breakdown lines. */
+export function Allowance({
+  title = "Usage",
+  windows,
+  windowId: controlledId,
+  defaultWindowId,
+  onWindowChange,
+}: AllowanceProps) {
+  const { reduced } = useMotionDial();
+  const spring = useTransition("expressive");
+  const titleId = useId();
+  const [live, setLive] = useState("");
+
+  const [ownId, setOwnId] = useState(() => defaultWindowId ?? windows[0]?.id ?? "");
+  const activeId = controlledId ?? ownId;
+  const shown = windows.find((w) => w.id === activeId) ?? windows[0];
+
+  if (!shown) return null;
+
+  const pct = Math.max(0, Math.min(100, Math.round(shown.usedPct)));
+  const nearLimit = pct >= 90;
+  const barFrac = Math.max(0.02, pct / 100);
+
+  const pickWindow = (next: string) => {
+    if (controlledId === undefined) setOwnId(next);
+    onWindowChange?.(next);
+    const target = windows.find((w) => w.id === next);
+    if (target) setLive(`${target.label}: ${Math.round(target.usedPct)}% used, ${target.summary}`);
+  };
+
+  return (
+    <div className={"@container w-full max-w-sm min-w-0"}>
+      <section
+        aria-labelledby={titleId}
+        data-depth-part="allowance"
+        data-part="paper"
+        className={
+          "matter-paper grid grid-cols-1 rounded-surface bg-surface-1 text-fg forced-colors:border gap-4 p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4"
+        }
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <p id={titleId} className="text-body font-title text-fg">
+            {title}
+          </p>
+          {windows.length > 1 && (
+            <Segmented
+              legend="Usage period"
+              size="sm"
+              value={shown.id}
+              onValueChange={pickWindow}
+              options={windows.map((w) => ({ value: w.id, label: w.label }))}
+            />
+          )}
+        </div>
+
+        <div className={"grid grid-cols-1 " + "gap-2 in-[.flat-stage]:gap-1.5"}>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <p className="flex items-baseline gap-1.5">
+              <span
+                className="inline-flex items-center font-title leading-none tabular-nums text-figure-lg text-fg"
+              >
+                <RollingNumber value={pct} />
+                <span>%</span>
+              </span>
+              <span className="text-small font-normal text-fg-muted">used</span>
+            </p>
+            {shown.reset && <span className="text-caption font-normal tabular-nums text-fg-muted">{shown.reset}</span>}
+          </div>
+
+          <div
+            data-limit={nearLimit ? "near" : "normal"}
+            role="progressbar"
+            aria-label={`${title}, ${shown.label}`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={pct}
+            aria-valuetext={`${pct}% used, ${shown.summary}`}
+            className={"relative w-full overflow-hidden rounded-pill bg-block h-2.5"}
+          >
+            <motion.span
+              aria-hidden="true"
+              initial={reduced ? false : { clipPath: "inset(0 100% 0 0 round 999px)" }}
+              animate={{ clipPath: `inset(0 ${((1 - barFrac) * 100).toFixed(2)}% 0 0 round 999px)` }}
+              transition={spring}
+              className={"block size-full transition-colors duration-(--dur-instant) ease-matter " + (nearLimit ? "bg-danger" : "bg-fg")}
+            />
+          </div>
+
+          <p className="text-small font-normal tabular-nums text-fg-muted">{shown.summary}</p>
+        </div>
+
+        {shown.items.length > 0 && (
+          <ul className="grid gap-2 pt-0.5 text-small in-[.flat-stage]:gap-1.5">
+            {shown.items.map((item) => (
+              <li key={item.label} className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 truncate text-fg">{item.label}</span>
+                {item.share !== undefined && (
+                  <span aria-hidden="true" data-share="" className="hidden">
+                    <span style={{ width: Math.max(0, Math.min(100, item.share)) + "%" }} />
+                  </span>
+                )}
+                <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
+                  <span className="font-title text-fg">{item.amount}</span>
+                  {item.share !== undefined && <span className="w-10 text-right font-normal text-fg-muted">{item.share}%</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <p role="status" aria-live="polite" className="sr-only">
+          {live}
+        </p>
+      </section>
     </div>
   );
 }

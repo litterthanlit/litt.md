@@ -73,7 +73,7 @@ const PATCH_FILES: AgentDiffFile[] = [
   },
   {
     id: "usage",
-    path: "components/agent-usage.tsx",
+    path: "components/usage-card.tsx",
     added: 18,
     removed: 6,
     lines: [
@@ -106,7 +106,7 @@ const TILE_FILES: AgentDiffFile[] = [
   },
   {
     id: "usage",
-    path: "agent-usage.tsx",
+    path: "usage-card.tsx",
     added: 18,
     removed: 6,
     lines: [
