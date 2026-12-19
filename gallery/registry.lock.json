@@ -120,7 +120,7 @@
     },
     "button": {
       "version": "2027.01.20",
-      "hash": "6ab05e0042e34cce"
+      "hash": "96dd6f11dda2226d"
     },
     "calendar": {
       "version": "2027.01.20",
@@ -372,7 +372,7 @@
     },
     "device-button": {
       "version": "2027.01.20",
-      "hash": "fdc2abaca890448b"
+      "hash": "1d4b1da6e0aeab62"
     },
     "device-callout": {
       "version": "2027.01.20",
@@ -568,7 +568,7 @@
     },
     "device-menu": {
       "version": "2027.01.20",
-      "hash": "3823c82203282413"
+      "hash": "190c16556a2e4a92"
     },
     "device-message": {
       "version": "2027.01.20",
@@ -900,7 +900,7 @@
     },
     "flat-button": {
       "version": "2027.01.20",
-      "hash": "dd043cbb17fe2f21"
+      "hash": "55acb9aefbaa8504"
     },
     "flat-calendar": {
       "version": "2027.01.20",
@@ -1152,7 +1152,7 @@
     },
     "flat-menu": {
       "version": "2027.01.20",
-      "hash": "3823c82203282413"
+      "hash": "190c16556a2e4a92"
     },
     "flat-message": {
       "version": "2027.01.20",
@@ -1484,7 +1484,7 @@
     },
     "heat-button": {
       "version": "2027.01.20",
-      "hash": "995bee2abcde7756"
+      "hash": "3c28137d706d1c6e"
     },
     "heat-callout": {
       "version": "2027.01.20",
@@ -1656,7 +1656,7 @@
     },
     "heat-menu": {
       "version": "2027.01.20",
-      "hash": "3823c82203282413"
+      "hash": "190c16556a2e4a92"
     },
     "heat-message": {
       "version": "2027.01.20",
@@ -1948,7 +1948,7 @@
     },
     "matte-button": {
       "version": "2027.01.20",
-      "hash": "8c6eb63877a0ebcc"
+      "hash": "7495e779b7bcbf8d"
     },
     "matte-callout": {
       "version": "2027.01.20",
@@ -2116,7 +2116,7 @@
     },
     "matte-menu": {
       "version": "2027.01.20",
-      "hash": "075c6f7d16853515"
+      "hash": "ce36231eba76a4b6"
     },
     "matte-message": {
       "version": "2027.01.20",
@@ -2316,7 +2316,7 @@
     },
     "menu": {
       "version": "2027.01.20",
-      "hash": "bffeebcfd0acd008"
+      "hash": "212e7cea4a972433"
     },
     "message": {
       "version": "2027.01.20",
@@ -2380,7 +2380,7 @@
     },
     "plain-button": {
       "version": "2027.01.20",
-      "hash": "763db262a7e442cd"
+      "hash": "2ae410995a4df904"
     },
     "plain-callout": {
       "version": "2027.01.20",
@@ -2548,7 +2548,7 @@
     },
     "plain-menu": {
       "version": "2027.01.20",
-      "hash": "3823c82203282413"
+      "hash": "190c16556a2e4a92"
     },
     "plain-message": {
       "version": "2027.01.20",
@@ -2784,7 +2784,7 @@
     },
     "press-button": {
       "version": "2027.01.20",
-      "hash": "e323e753d2f4b453"
+      "hash": "f14be32bcac7b0dc"
     },
     "press-callout": {
       "version": "2027.01.20",
@@ -2964,7 +2964,7 @@
     },
     "press-menu": {
       "version": "2027.01.20",
-      "hash": "3823c82203282413"
+      "hash": "190c16556a2e4a92"
     },
     "press-message": {
       "version": "2027.01.20",
@@ -3220,7 +3220,7 @@
     },
     "rack-button": {
       "version": "2027.01.20",
-      "hash": "654b41cd4953c6d4"
+      "hash": "5f19f68be07882ca"
     },
     "rack-callout": {
       "version": "2027.01.20",
@@ -3396,7 +3396,7 @@
     },
     "rack-menu": {
       "version": "2027.01.20",
-      "hash": "3823c82203282413"
+      "hash": "190c16556a2e4a92"
     },
     "rack-message": {
       "version": "2027.01.20",

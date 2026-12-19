@@ -3,7 +3,7 @@
  *
  * - Nothing is filled, lined or underlined. Primary is --fg at the title weight inside four 6px corner marks, the one
  *   framed thing on a screen, so the main action is found without a fill. Secondary and ghost are --fg-muted words
- *   that come to --fg, and take the brackets, under the hand. Danger is quiet words that take danger-coloured brackets under the hand;
+ *   that come to --fg, and take the brackets, under the hand. Danger is --danger words that take them under the hand;
  *   in a dialog's footer the confirm is framed at the title weight.
  * - The brackets are the word's own color (currentColor), drawn as a background, so they move nothing.
  * - The height is the control scale's, so the hit area holds (WCAG 2.5.8), with no side padding: the words line up
@@ -37,7 +37,8 @@ const variants: Record<ButtonVariant, string> = {
   primary: "font-title text-fg",
   secondary: "font-normal text-fg-muted enabled:hover:text-fg enabled:pointer-coarse:active:text-fg",
   ghost: "font-normal text-fg-muted enabled:hover:text-fg enabled:pointer-coarse:active:text-fg",
-  danger: "font-normal text-fg-muted enabled:hover:text-fg enabled:pointer-coarse:active:text-fg in-[[data-dialog-footer]]:font-title in-[[data-dialog-footer]]:text-fg",
+  /* status-ok: destructive action. Its red word names what it does, not a state. */
+  danger: "font-normal text-danger in-[[data-dialog-footer]]:font-title",
 };
 
 /* When the brackets show: always for the main action, under the hand for the rest. */
@@ -46,7 +47,7 @@ const framed: Record<ButtonVariant, string> = {
   secondary: "opacity-0 group-enabled/btn:group-hover/btn:opacity-100 group-enabled/btn:pointer-coarse:group-active/btn:opacity-100",
   ghost: "opacity-0 group-enabled/btn:group-hover/btn:opacity-100 group-enabled/btn:pointer-coarse:group-active/btn:opacity-100",
   danger:
-    "text-danger-mark opacity-0 group-enabled/btn:group-hover/btn:opacity-100 group-enabled/btn:pointer-coarse:group-active/btn:opacity-100 in-[[data-dialog-footer]]:opacity-100",
+    "opacity-0 group-enabled/btn:group-hover/btn:opacity-100 group-enabled/btn:pointer-coarse:group-active/btn:opacity-100 in-[[data-dialog-footer]]:opacity-100",
 };
 
 export function ButtonPlainBody({ variant, size, shapeClass, blockClass, className, fun, children, spinner, loading, rootProps }: ButtonBodyProps) {

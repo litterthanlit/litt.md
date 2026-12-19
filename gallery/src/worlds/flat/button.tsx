@@ -22,7 +22,8 @@ const variants: Record<ButtonVariant, string> = {
   secondary: "bg-block text-fg forced-colors:border hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover)",
   ghost: "bg-transparent text-fg-muted hover:text-fg enabled:pointer-coarse:active:text-fg",
   danger:
-    "bg-danger-fill text-fg forced-colors:border hover:bg-[color-mix(in_oklab,var(--status-danger-fill),var(--fg)_6%)] enabled:pointer-coarse:active:bg-[color-mix(in_oklab,var(--status-danger-fill),var(--fg)_6%)] " +
+    /* status-ok: destructive action. Its red word names what it does, not a state. */
+    "bg-block text-danger forced-colors:border hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " +
     /* A dialog's confirm. These rules sort after the pill's, so they win its ties (hover, a finger's press). */
     "in-[[data-dialog-footer]]:enabled:bg-danger in-[[data-dialog-footer]]:enabled:text-danger-fg " +
     "in-[[data-dialog-footer]]:enabled:hover:bg-[color-mix(in_oklab,var(--danger),var(--fg)_10%)] " +

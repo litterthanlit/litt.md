@@ -146,8 +146,9 @@ const LAYOUT_KEYS = /(^|[\s,{])(width|height|top|left|right|bottom|margin\w*|pad
 
 /* ============================================================================ gallery mode */
 
-/* A status is a mark beside words in ink (SKILL.md, Status). The words never take a status colour, with two exceptions:
-   a code diff count (+276 −23) and a form field's validation note. Mark a diff count with "status-ok: diff count" on its
+/* A status is a mark beside words in ink (SKILL.md, Status). The words never take a status colour, with three exceptions:
+   a code diff count (+276 −23), a destructive action's label and a form field's validation note. Mark a diff count or a
+   destructive action with "status-ok: <why>" on its
    line or the line above; a note is recognised by its id (noteId, or a -note id) and may keep text-danger. */
 const STATUS_TEXT = (name) => new RegExp(`(?<![\\w-])(?:[\\w[\\]=:()-]+:)*text-${name}(?![\\w-])`);
 const WELL_FACE = /(?<![\w-])bg-(?:block|well|surface-[12])(?![\w-])/;
@@ -234,7 +235,7 @@ function lintGallery(files, root, full = false) {
             if (!STATUS_TEXT(name).test(classes)) continue;
             const marked = /status-ok/.test(line) || /status-ok/.test(lines[i - 1] ?? "") || /status-ok/.test(lines[i - 2] ?? "");
             const fieldNote = name === "danger" && /\bnoteId\b|-note`/.test(line);
-            if (!marked && !fieldNote) fail("color", `text-${name}: a status is a mark (bg-${name}-mark, text-${name}-mark on an icon, bg-${name}-fill) beside words in ink. Only a diff count (status-ok) and a field's validation note keep it`);
+            if (!marked && !fieldNote) fail("color", `text-${name}: a status is a mark (bg-${name}-mark, text-${name}-mark on an icon, bg-${name}-fill) beside words in ink. Only a diff count, a destructive action (status-ok) and a field's validation note keep it`);
           }
           if (/(?<![\w-])rounded-control(?![\w-])/.test(classes) && WELL_FACE.test(classes)) warn("radius", "rounded-control on a well or panel face: a well takes rounded-well and a panel rounded-panel (rounded-control is for controls)");
           // The accent is a fill. As text it can fall under 4.5:1 in dark, so text takes --accent-text.

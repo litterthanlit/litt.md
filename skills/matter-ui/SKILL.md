@@ -99,7 +99,7 @@ Matte is the default. Flat is the world the gallery calls Depth (id `flat`). Eac
 
 ## Status
 
-Colour goes in a mark; words stay ink or muted. The mark never carries meaning alone, the words do. Every world owns its own `--warning`, `--success`, `--danger`, `--info` text tokens, `--status-{warning,success,danger,info}-mark` (bright, for a dot, icon or triangle: `fill-warning-mark`, `bg-danger-mark`) and `-fill` (a pale tint in light, a deep tint in dark, for a pill or a lifted row: `bg-warning-fill`). `--warning` text is the world's ink. Exceptions, and only these: code diff counts (`+276 −23`) keep green and red, and an inline form-field validation error may keep danger text (4.5:1). No world borrows a status or data token from Press or another world unless this file says it is deliberately identical; `npm run test:tokens --prefix gallery` enforces it.
+Colour goes in a mark; words stay ink or muted. The mark never carries meaning alone, the words do. Every world owns its own `--warning`, `--success`, `--danger`, `--info` text tokens, `--status-{warning,success,danger,info}-mark` (bright, for a dot, icon or triangle: `fill-warning-mark`, `bg-danger-mark`) and `-fill` (a pale tint in light, a deep tint in dark, for a pill or a lifted row: `bg-warning-fill`). `--warning` text is the world's ink. Exceptions, and only these: code diff counts (`+276 −23`) keep green and red, a destructive action (Delete, Remove) keeps its danger words because the red names what it does, not a state, and an inline form-field validation error may keep danger text (4.5:1). No world borrows a status or data token from Press or another world unless this file says it is deliberately identical; `npm run test:tokens --prefix gallery` enforces it.
 
 ## Rack yellow
 

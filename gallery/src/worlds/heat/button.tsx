@@ -35,7 +35,8 @@ const variants: Record<ButtonVariant, string> = {
   ghost:
     "border border-transparent bg-transparent text-fg-muted hover:bg-surface-1 hover:text-fg enabled:pointer-coarse:active:bg-surface-1 enabled:pointer-coarse:active:text-fg",
   danger:
-    "border border-line bg-danger-fill text-fg hover:border-line-strong hover:bg-[color-mix(in_oklab,var(--status-danger-fill),var(--fg)_6%)] enabled:pointer-coarse:active:bg-[color-mix(in_oklab,var(--status-danger-fill),var(--fg)_6%)] forced-colors:border " +
+    /* status-ok: destructive action. Its red word names what it does, not a state. */
+    "border border-line bg-block text-danger hover:border-line-strong hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) forced-colors:border " +
     "in-[[data-dialog-footer]]:enabled:border-danger in-[[data-dialog-footer]]:enabled:bg-danger in-[[data-dialog-footer]]:enabled:text-danger-fg " +
     "in-[[data-dialog-footer]]:enabled:hover:bg-[color-mix(in_oklab,var(--danger),var(--fg)_10%)] " +
     "in-[[data-dialog-footer]]:enabled:pointer-coarse:active:bg-[color-mix(in_oklab,var(--danger),var(--fg)_10%)]",
@@ -55,7 +56,8 @@ const brackets =
 
 export function ButtonHeatBody({ variant, size, iconOnly, sizeClass, shapeClass, blockClass, className, fun, children, spinner, loading, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
-  const bracketTone = variant === "primary" ? " text-accent-fg" : variant === "danger" ? " text-danger-mark" : " text-accent-text";
+  /* status-ok: destructive action. Its red word names what it does, not a state. */
+  const bracketTone = variant === "primary" ? " text-accent-fg" : variant === "danger" ? " text-danger" : " text-accent-text";
   const squareShape = shapeClass.replace(/\brounded-\S+/g, "rounded-none");
   return (
     <button
