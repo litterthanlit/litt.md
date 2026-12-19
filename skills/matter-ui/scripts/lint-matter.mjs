@@ -77,6 +77,8 @@ const objectRadius = (v, prefix) => v === `var(--${prefix}object-radius)`;
    or LCD 0.7 and chip 0.4 (rounded-plate, -well, -key, -chip), in Device alone: a body in worlds/device/ (installed as
    <part>.device.tsx), a part only Device has, or a class behind Device's variant. Anywhere else they fail. */
 const DEVICE_RADII = ["plate", "well", "key", "chip"];
+/* Radius roles (SKILL.md, Shape): a panel is the world's surface and a well sits 8px inside it, in every world. */
+const ROLE_RADIUS = /^rounded(?:-(?:t|b|l|r|s|e|ss|se|es|ee|tl|tr|bl|br))?-(?:well|panel)$/;
 /* Each by name, or one less a step of the spacing scale for a part set that far into another (the glass 4px into a well). */
 const deviceRadius = (v, prefix) =>
   new RegExp(`^rounded(?:-(?:t|b|l|r|s|e|ss|se|es|ee|tl|tr|bl|br))?-(?:${prefix}(?:${DEVICE_RADII.join("|")})|\\[calc\\(var\\(--${prefix}radius-(?:${DEVICE_RADII.join("|")})\\)-(?:2|4|8)px\\)\\])$`).test(v);
@@ -144,6 +146,16 @@ const LAYOUT_KEYS = /(^|[\s,{])(width|height|top|left|right|bottom|margin\w*|pad
 
 /* ============================================================================ gallery mode */
 
+/* A status is a mark beside words in ink (SKILL.md, Status). text-warning fails: a warning is an amber mark and ink words.
+   These files still carry it and warn until the status sweep takes it out; the sweep empties this list. */
+const TEXT_WARNING_KNOWN = new Set([
+  "src/components/crew-context.tsx", "src/components/log-view.tsx", "src/components/crew-approval.tsx", "src/components/tag.tsx",
+  "src/components/crew-status.tsx", "src/components/callout.tsx", "src/worlds/rack/tag.tsx", "src/worlds/heat/tag.tsx",
+  "src/gallery/pages/07-icons.tsx", "src/gallery/motion-panel.tsx",
+]);
+const STATUS_TEXT = (name) => new RegExp(`(?<![\\w-])(?:[\\w[\\]=:()-]+:)*text-${name}(?![\\w-])`);
+const WELL_FACE = /(?<![\w-])bg-(?:block|well|surface-[12])(?![\w-])/;
+
 /** Lint the gallery's own source. Returns { fails, warns } of { file, line, rule, message }. */
 function lintGallery(files, root, full = false) {
   const fails = [], warns = [];
@@ -165,13 +177,14 @@ function lintGallery(files, root, full = false) {
         const v = m[0];
         if (v === "rounded" && !/class(Name)?=|\bcn\(|\bclsx\(/.test(line)) continue; // the word in prose
         if (CONCENTRIC.some((c) => v === `rounded-[${c}]`) || concentricInset(v.replace(/^rounded-\[(.*)\]$/, "$1"), "") || objectRadius(v.replace(/^rounded-\[(.*)\]$/, "$1"), "")) continue;
+        if (ROLE_RADIUS.test(v)) continue;
         if (deviceRadius(v, "")) {
           const token = line.slice(0, m.index).split(/[\s"'`]/).pop() + v;
           if (deviceFile(f) || DEVICE_VARIANT.test(token)) continue;
           fail("radius", `${v}: Device's em radii (R9's exception) belong to Device alone: a body in worlds/device/, a Device part, or behind in-[[data-material=device]]:`);
           continue;
         }
-        if (!/^rounded(-(t|b|l|r|s|e|ss|se|es|ee|tl|tr|bl|br))?-(pill|none|control|surface)$/.test(v)) fail("radius", `${v}: use rounded-control (controls, rows, inputs), rounded-surface (cards, menus, dialogs, toasts) or rounded-pill (avatars, icon-only buttons)`);
+        if (!/^rounded(-(t|b|l|r|s|e|ss|se|es|ee|tl|tr|bl|br))?-(pill|none|control|surface)$/.test(v)) fail("radius", `${v}: use rounded-control (controls, rows, inputs), rounded-surface or rounded-panel (cards, menus, dialogs, toasts), rounded-well (a well inside a panel) or rounded-pill (avatars, icon-only buttons)`);
       }
       if (/borderRadius\s*:\s*['"]?(?!0\b|999|9999|var\(--radius-(pill|control|surface)\))[\d.]/.test(line)) fail("radius", "borderRadius: use the radius tokens");
       for (const m of line.matchAll(/\binset-shadow-\[([^\]]+)\]/g)) {
@@ -220,6 +233,11 @@ function lintGallery(files, root, full = false) {
           const fades = /(?<![\w-])transition-colors(?![\w-])/.test(classes) ||
             [...classes.matchAll(/(?<![\w-])transition-\[([^\]]*)\]/g)].some((m) => m[1].split(",").some((x) => FADES.has(x.trim())));
           if (fades) for (const d of classes.matchAll(/(?<![\w-])duration-\((--dur-[\w-]+)\)/g)) if (d[1] !== "--dur-instant") fail("motion", `color fades run at --dur-instant only, not ${d[1]}`);
+          // Status: colour goes in a mark, words stay ink. text-warning fails; text-success and text-danger warn until swept.
+          if (STATUS_TEXT("warning").test(classes)) (TEXT_WARNING_KNOWN.has(rel(f)) ? warn : fail)("color", "text-warning: a warning is an amber mark (bg-warning-mark, fill-warning-mark) beside words in ink, never brown text");
+          if (STATUS_TEXT("success").test(classes)) warn("color", "text-success: a status is a mark beside words in ink (text-success-mark does not exist; use fill-success-mark or bg-success-mark)");
+          if (STATUS_TEXT("danger").test(classes)) warn("color", "text-danger: a status is a mark beside words in ink; only a form field's validation error and code diff counts keep danger text");
+          if (/(?<![\w-])rounded-control(?![\w-])/.test(classes) && WELL_FACE.test(classes)) warn("radius", "rounded-control on a well or panel face: a well takes rounded-well and a panel rounded-panel (rounded-control is for controls)");
           // The accent is a fill. As text it can fall under 4.5:1 in dark, so text takes --accent-text.
           if (/(?<![\w-])(?:text|decoration)-accent(?![\w-])/.test(classes)) fail("color", "text-accent: the accent is a fill; accent text and links use text-accent-text");
           // A data hue's mark tone reaches 3:1, not 4.5:1, and its tint is a fill. Text in a hue takes its -text tone (R7).
@@ -271,7 +289,7 @@ const HOST_ADVICE = {
   type: "use text-matter-display, -h1..h4, -reading, -body, -small or -caption",
   color: "use a matter token (bg-matter-surface-1, text-matter-fg-muted, border-matter-line, bg-matter-accent)",
 };
-const RADIUS_OK = new Set(["matter-control", "matter-surface", "matter-pill", "none"]);
+const RADIUS_OK = new Set(["matter-control", "matter-surface", "matter-panel", "matter-well", "matter-pill", "none"]);
 const SIDES = "s|e|t|r|b|l|ss|se|ee|es|tl|tr|br|bl";
 const RADIUS_RE = new RegExp(`^rounded(?:-(${SIDES}))?(?:-(.+))?$`);
 
@@ -304,8 +322,8 @@ const SHADCN_TO_MATTER = {
 };
 const SHADCN_VAR_RE = new RegExp(`var\\(--(?:${SHADCN})\\)`, "g");
 /* Matter UI's own names without the namespace: they do not exist in a host, so the class does nothing. */
-const MATTER_COLOR = /^matter-(?:canvas|surface-[123]|line(?:-strong|-control)?|fg(?:-muted|-subtle|-disabled)?|accent(?:-hover|-fg|-tint)?|focus|success|warning|danger|data-(?:blue|amber|teal|violet|rose)(?:-text|-tint)?)(?:\/[\w.[\]%-]+)?$/;
-const PLAIN_COLOR_RE = /^(bg|text|border(?:-[xytrblse])?|ring|outline|fill|stroke|divide|decoration|caret|from|via|to|placeholder)-(canvas|surface-[123]|line(?:-strong|-control)?|fg(?:-muted|-subtle|-disabled)?|accent-(?:hover|fg|tint)|focus|success|warning|danger|data-(?:blue|amber|teal|violet|rose)(?:-text|-tint)?)(\/[\w.[\]%-]+)?$/;
+const MATTER_COLOR = /^matter-(?:canvas|surface-[123]|line(?:-strong|-control)?|fg(?:-muted|-subtle|-disabled)?|accent(?:-hover|-fg|-tint)?|focus|success|warning|danger|info|(?:success|warning|danger|info)-(?:mark|fill)|data-(?:blue|amber|teal|violet|rose)(?:-text|-tint)?)(?:\/[\w.[\]%-]+)?$/;
+const PLAIN_COLOR_RE = /^(bg|text|border(?:-[xytrblse])?|ring|outline|fill|stroke|divide|decoration|caret|from|via|to|placeholder)-(canvas|surface-[123]|line(?:-strong|-control)?|fg(?:-muted|-subtle|-disabled)?|accent-(?:hover|fg|tint)|focus|success|warning|danger|info|(?:success|warning|danger|info)-(?:mark|fill)|data-(?:blue|amber|teal|violet|rose)(?:-text|-tint)?)(\/[\w.[\]%-]+)?$/;
 const PLAIN_TYPE_RE = /^text-(display|h[1-4]|reading|body|small|caption)(\/[\w.[\]-]+)?$/;
 const PLAIN_SPACE_RE = /^(p[xytrblse]?|m[xytrblse]?|gap(?:-[xy])?|space-[xy]|[hw]|min-[hw]|size|inset(?:-[xy])?|top|bottom|left|right)-(section|gutter|control(?:-(?:sm|md|lg))?|control-pad-(?:sm|md|lg))$/;
 const PLAIN_CONTAINER_RE = /^max-w-(reading|content|wide)$/;

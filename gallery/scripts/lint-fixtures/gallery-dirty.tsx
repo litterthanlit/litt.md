@@ -17,6 +17,14 @@ export function ProjectCard({ open }: { open: boolean }) {
       <h3
         className="text-h4 font-bold text-fg" // expect: weight
       />
+      <span className="text-warning" /> {/* expect: color */}
+      <span className="hover:text-warning" /> {/* expect: color */}
+      <span className="text-success" /> {/* warn: color */}
+      <span className="text-danger" /> {/* warn: color */}
+      <span className="rounded-control bg-surface-2 p-2" /> {/* warn: radius */}
+      <span className="rounded-well bg-surface-2 p-2" />
+      <span className="rounded-panel bg-block p-2 text-warning-mark" />
+      <span className="rounded-control bg-surface-3 p-2" />
       <h3
         className="text-h4 text-fg"
         style={{ fontWeight: 700 }} // expect: weight
