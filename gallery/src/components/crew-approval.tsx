@@ -1,44 +1,28 @@
-/**
- * CrewApproval, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat; v1.25): an agent of a crew asking before
- * it runs something. The command, where and who asked, the risk in words, and three answers with the usual one in the
- * pop.
- *
- * - Colour is light (v1.25): while it waits for an answer its paper glows amber, and the glow goes once you answer.
- * - Paper on the grey ground. The head asks the question; the amber glow is the whole signal that it waits, so no word
- *   repeats it. Once answered the head says the outcome in ink with a green check (a grey one for Denied).
- * - The command sits in a grey well. The line below names the working directory, agent and role.
- * - The risk is said in ink words after an amber triangle (SKILL.md, Status: warnings are ink): "Changes the database".
- * - The answers: Deny and Always allow as quiet blocks, Allow once in the pop (R6), the answer a person usually gives.
- *   Once answered, the answers make way for what happens next and an Undo, and the head says Allowed, Always allowed or
- *   Denied, rolling in on the expressive spring.
- * - Controlled: pass `answer` and act on onAnswer. Escape gives Deny.
- * - Semantics: a group named by the question; the command is code; the risk is part of each answer's description, so a
- *   screen reader hears it with the choice. The outcome is said in a polite status.
- */
 import { Button } from "@/components/button";
-import { useId } from "react";
+import { useId, useLayoutEffect, useRef, type KeyboardEventHandler, type Ref } from "react";
 import { motion } from "motion/react";
-import { useMotionDial, useTransition } from "@/motion";
+import { CrewApprovalFlatBody } from "@/worlds/flat/crew-approval";
+import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
 import { CheckCircleIcon, WarningIcon } from "@/components/icons";
 import { CrewAvatar, crewLabel, type CrewAgent } from "@/components/crew-status";
 
 export type CrewAnswer = "deny" | "always" | "once";
 
 export type CrewApprovalProps = {
-  /** The question in the head. Default "Run this command?". */
-  question?: string;
-  /** The exact command: "npm run db:migrate". */
-  command: string;
-  /** Where it runs: "checkout-service". */
-  where?: string;
+  /** The command, optional location, risk and question. Use {command} in a custom Depth question. */
+  request: {
+    command: string;
+    where?: string;
+    risk?: string;
+    question?: string;
+  };
   /** The agent that asked, identified by name and role. */
   agent: CrewAgent;
-  /** The risk, in words: "Changes the database". Leave it out for a safe command. */
-  risk?: string;
   /** The answer given, or null while it waits. */
   answer: CrewAnswer | null;
   /** Called with the answer, and with null by Undo. */
   onAnswer?: (answer: CrewAnswer | null) => void;
+  /** Extra classes on the card. */
   className?: string;
 };
 
@@ -48,12 +32,52 @@ const OUTCOME: Record<CrewAnswer, { word: string; next: (a: string) => string }>
   deny: { word: "Denied", next: (a) => `${a} will find another way.` },
 };
 
-/** An agent asking before it runs a command: the command, the risk in words and three answers. A Flat part. */
-export function CrewApproval({ question = "Run this command?", command, where, agent, risk, answer, onAnswer, className = "" }: CrewApprovalProps) {
+export type CrewApprovalBodyProps = CrewApprovalProps & {
+  riskId: string;
+  onKeyDown: KeyboardEventHandler<HTMLDivElement>;
+  undoRef: Ref<HTMLButtonElement>;
+  allowRef: Ref<HTMLButtonElement>;
+};
+
+/** An agent asking before it runs a command. The caller owns the answer. */
+export function CrewApproval(props: CrewApprovalProps) {
+  const Body = byWorld(useMaterial(), { press: PressBody, flat: CrewApprovalFlatBody, matte: PressBody });
+  const riskId = useId();
+  const undoRef = useRef<HTMLButtonElement>(null);
+  const allowRef = useRef<HTMLButtonElement>(null);
+  const pending = useRef(false);
+
+  // Only move focus after an interaction here, never on a gallery tile's automatic updates.
+  useLayoutEffect(() => {
+    if (!pending.current) return;
+    pending.current = false;
+    (props.answer ? undoRef : allowRef).current?.focus({ preventScroll: true });
+  }, [props.answer]);
+
+  function decide(answer: CrewAnswer | null) {
+    pending.current = true;
+    props.onAnswer?.(answer);
+  }
+
+  const onKeyDown: KeyboardEventHandler<HTMLDivElement> = (e) => {
+    if (e.nativeEvent.isComposing || (e.key !== "Escape" && e.key !== "Enter")) return;
+    if (props.answer) {
+      // Holding Enter after approval must not activate the newly focused Undo.
+      if (e.key === "Enter" && e.repeat) e.preventDefault();
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    if (!e.repeat) decide(e.key === "Escape" ? "deny" : "once");
+  };
+
+  return <Body {...props} riskId={riskId} onAnswer={decide} onKeyDown={onKeyDown} undoRef={undoRef} allowRef={allowRef} />;
+}
+
+function PressBody({ request: { question = "Run this command?", command, where, risk }, agent, answer, onAnswer, className = "", riskId, onKeyDown, undoRef, allowRef }: CrewApprovalBodyProps) {
   const { reduced } = useMotionDial();
   const arrive = useTransition("expressive");
   const rise = useTransition("responsive");
-  const riskId = useId();
   const out = answer ? OUTCOME[answer] : null;
 
   return (
@@ -61,12 +85,8 @@ export function CrewApproval({ question = "Run this command?", command, where, a
       role="group"
       aria-label={question}
       data-part="paper" data-depth-part="crew-approval"
-      onKeyDown={(e) => {
-        if (e.key !== "Escape" || answer) return;
-        e.preventDefault();
-        e.stopPropagation();
-        onAnswer?.("deny");
-      }}
+      data-body="press"
+      onKeyDown={onKeyDown}
       data-lit={answer ? undefined : "ask"}
       className={"matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}
     >
@@ -102,7 +122,7 @@ export function CrewApproval({ question = "Run this command?", command, where, a
       {answer ? (
         <motion.div initial={reduced ? false : { y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={rise} className="flex min-h-9 items-center justify-between gap-3">
           <span className="min-w-0 text-body text-fg-muted">{out!.next(crewLabel(agent))}</span>
-          <Button size="sm" variant="secondary" type="button" onClick={() => onAnswer?.(null)}>
+          <Button ref={undoRef} size="sm" variant="secondary" type="button" onClick={() => onAnswer?.(null)}>
             Undo
           </Button>
         </motion.div>
@@ -114,7 +134,7 @@ export function CrewApproval({ question = "Run this command?", command, where, a
           <Button size="sm" variant="secondary" type="button" aria-describedby={risk ? riskId : undefined} onClick={() => onAnswer?.("always")}>
             Always allow
           </Button>
-          <Button size="sm" variant="primary" type="button" aria-describedby={risk ? riskId : undefined} onClick={() => onAnswer?.("once")}>
+          <Button ref={allowRef} size="sm" variant="primary" type="button" aria-describedby={risk ? riskId : undefined} onClick={() => onAnswer?.("once")}>
             Allow once
           </Button>
         </div>

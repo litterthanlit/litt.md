@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.01.21",
+  "latest": "2027.01.22",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -227,8 +227,8 @@
       "hash": "2c2e47c1010eb5cf"
     },
     "crew-approval": {
-      "version": "2027.01.20",
-      "hash": "de02448c34698477"
+      "version": "2027.01.22",
+      "hash": "3d8b3c3a0de6ae17"
     },
     "crew-changes": {
       "version": "2027.01.20",
@@ -983,8 +983,8 @@
       "hash": "906b347e08516f19"
     },
     "flat-crew-approval": {
-      "version": "2027.01.20",
-      "hash": "de02448c34698477"
+      "version": "2027.01.22",
+      "hash": "7659645ee061e9f6"
     },
     "flat-crew-changes": {
       "version": "2027.01.20",
