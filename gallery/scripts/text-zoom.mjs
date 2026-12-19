@@ -103,6 +103,9 @@ function measure() {
     for (const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT); walker.nextNode();) {
       const node = walker.currentNode;
       if (!node.textContent.trim() || node.parentElement.closest(".sr-only, [hidden]")) continue;
+      let ellipsis = false;
+      for (let el = node.parentElement; el && el !== cell && !ellipsis; el = el.parentElement) ellipsis = getComputedStyle(el).textOverflow === "ellipsis";
+      if (ellipsis) continue;
       words.selectNodeContents(node);
       const r = words.getBoundingClientRect();
       if (r.width && (r.right > box.right + 1 || r.left < box.left - 1)) seen = true;
