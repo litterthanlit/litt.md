@@ -2,7 +2,6 @@ import { Button } from "@/components/button";
 import type { CrewApprovalBodyProps } from "@/components/crew-approval";
 import { CrewAvatar, crewLabel } from "@/components/crew-status";
 import { WarningIcon } from "@/components/icons";
-import { useMotionDial } from "@/motion";
 
 const outcome = { once: "Allowed once", always: "Always allowed", deny: "Denied" };
 
@@ -10,14 +9,12 @@ export function CrewApprovalFlatBody({
   request: { command, where, risk, question }, agent, answer, onAnswer, className = "",
   riskId, onKeyDown, undoRef, allowRef,
 }: CrewApprovalBodyProps) {
-  const { reduced } = useMotionDial();
   const template = question
     ? question.includes("{command}") ? question : question + " {command}"
     : `Run {command}${where ? " in " + where : ""}?`;
   const [before, after] = template.split("{command}");
   const description = risk ? riskId : undefined;
-  const control = "min-w-0 max-w-full shrink! h-auto! min-h-control-sm whitespace-normal! py-1 @max-[20rem]:px-1! @max-[20rem]:gap-1! " +
-    (reduced ? "[--press-scale:1] [--dur-instant:0ms]" : "[--press-scale:0.97] [--dur-instant:140ms]");
+  const control = "min-w-0 max-w-full shrink! h-auto! min-h-control-sm whitespace-normal! py-1 @max-[20rem]:px-1! @max-[20rem]:gap-1!";
 
   return (
     <div

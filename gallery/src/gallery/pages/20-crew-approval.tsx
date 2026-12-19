@@ -14,7 +14,7 @@ export const meta: PageMeta = {
   worlds: ["flat"],
   summary: "Review the command and its risk, then allow it once, always allow it or deny it.",
   tiers: ["instant"],
-  mechanism: "Buttons scale to 97% for 140ms. The decision replaces the question in place, with focus on Undo. Reduced motion is immediate.",
+  mechanism: "Buttons follow Depth’s press settings. The decision replaces the question in place, with focus on Undo. Reduced motion is immediate.",
 };
 
 export const docs: PageDocs = {

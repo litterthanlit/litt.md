@@ -6,7 +6,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-01-22 · Crew approval in Depth
 
-- **breaking** `crew-approval`, `flat-crew-approval`: Move `command`, `where`, `risk` and `question` into `request`. Depth puts the command in the question and replaces it in place with the decision and Undo.
+- **breaking** `crew-approval`, `flat-crew-approval`: Move `command`, `where`, `risk` and `question` into `request`. Depth puts the command in the question and replaces it in place with the decision and Undo. Buttons follow the world’s press settings.
 
 ## 2027-01-21 · Every press answers; targets, text zoom and forced colours hold
 
