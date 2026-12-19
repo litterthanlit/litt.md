@@ -119,18 +119,49 @@ const HARDWARE_AUDIO_IDS = new Set([
 const SURFACES_MOTION_IDS = new Set([
   "dither-card",
   "spotlight-card",
-  "magnetic-button",
+  "card-toss",
+  "fling-ruler",
   "confirm",
   "reaction-bar",
-  "poll",
-  "streak",
-  "goal-ring",
-  "reading-progress",
-  "subscribe-pill",
   "deploy-status",
   "env-switch",
   "release-rail",
 ]);
+
+/**
+ * Parts that live in Instruments and not in the core Components list: they stay installable and keep their pages, but the
+ * Components sidebar and a world's Components index leave them out (the Instruments page and sidebar section hold them).
+ */
+const MOVED_TO_INSTRUMENTS: ReadonlySet<string> = new Set([
+  "memory-bank",
+  "schedule-deck",
+  "file-browser",
+  "event-tape",
+  "click-wheel",
+  "seven-segment",
+  "knob",
+  "fader",
+  "pad",
+  "step-sequencer",
+  "clip-launcher",
+  "device-rack",
+  "vu-meter",
+  "lap-timer",
+  "pursuit-meter",
+  "spring-editor",
+  "curve-editor",
+  "tune",
+  "tune-menu",
+  "agent-throttle",
+  "env-switch",
+  "card-toss",
+  "fling-ruler",
+  "spotlight-card",
+  "dither-card",
+]);
+
+/** Whether a page belongs in the core Components list (the sidebar's Components section and a world's Components index). */
+export const isCoreComponent = (page: Pick<PageEntry, "id">): boolean => !MOVED_TO_INSTRUMENTS.has(page.id);
 
 const GROUP_TO_COMPONENT_CATEGORY: Record<string, string> = {
   Actions: "Buttons",

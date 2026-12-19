@@ -9,6 +9,7 @@
  * tiles that do not pass, and is written to the address.
  */
 import { useId, useMemo } from "react";
+import { isCoreComponent } from "./catalog";
 import { DepthCatalog } from "./depth-catalog";
 import { Toaster } from "@/components/toast";
 import { DiscoveryBar, NoMatches, openRandom, useDiscovery } from "./discovery";
@@ -30,7 +31,10 @@ export function WorldGallery({ material }: { material: Material }) {
 
 function GroupedGallery({ material }: { material: Material }) {
   const world = materialOf(material);
-  const everything = shelvesOf(material);
+  const everything = useMemo(
+    () => shelvesOf(material).map((s) => ({ ...s, pages: s.pages.filter(isCoreComponent) })).filter((s) => s.pages.length),
+    [material],
+  );
   const id = useId();
   const discovery = useDiscovery(everything.flatMap((s) => s.pages));
   const shelves = useMemo(

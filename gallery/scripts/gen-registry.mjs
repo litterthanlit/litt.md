@@ -830,15 +830,6 @@ const COPY = {
     docs: "Needs data-material=\"device\" on <html>. Pass a value and the digits; a change rolls the segments on the instant tier. Under reduced motion they switch at once.",
   },
   /* Flat's own parts (skills/matter-ui/taste/matter-principles.md, Flat): each needs data-material="flat" on <html>; its page says so. */
-  poll: {
-    title: "Poll",
-    description: "A question for your readers, its choices as pills, with everyone's share as a bar and the total votes as one large figure once they vote. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass the question and choices; choosing one reveals or moves your vote and announces the share in words. Under reduced motion the bars land at once.",
-  },
-  streak: {
-    title: "Streak",
-    description: "How long a run has lasted, such as a weekly letter sent or days read: the count as one large figure and a pill for each week or day, each a step warmer, with the current one outlined until it is logged. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass the slots and unit; mark the latest slot current so readers can toggle it. Under reduced motion the count and pill update at once.",
   },
   "fling-ruler": {
     title: "Fling ruler",
@@ -854,16 +845,6 @@ const COPY = {
     title: "Reaction bar",
     description: "Quick reactions to a post, each a pill with a symbol and its count, outlined until a reader chooses it and tinted once they have. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass subject and optional items; choosing a reaction tints it and announces the updated count once. Under reduced motion nothing springs or floats.",
-  },
-  "reading-progress": {
-    title: "Reading progress",
-    description: "How far a reader is through a long post, chapter by chapter: the percent read as one large figure, the time left, and a bar of chapters to jump between. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass title and chapters; choosing a chapter jumps to it and announces the progress once.",
-  },
-  "goal-ring": {
-    title: "Goal ring",
-    description: "Progress toward one goal you can count, such as books read this year: a ring that fills, the count inside it as one large figure, and round − and + keys. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass title, target and unit; the circular − and + keys step the ring and announce progress once.",
   },
   /* Heat's own parts (proposals/heat.md; taste/matter-principles.md, Heat): each needs data-material="heat" on <html>; its page says so. */
   "pursuit-meter": {
@@ -951,13 +932,13 @@ const COPY = {
   },
   "crew-status": {
     title: "Crew status",
-    description: "A crew agent's state in words, with a wave of three squares in its own hue while it works. Holds the crew's hues (sky, violet, bubblegum, amber), the rolling figure and the avatar. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Give a crew's agents the hues in CREW_ORDER and keep each agent's hue across every crew part.",
+    description: "A crew's roster by urgency: the agent that needs you is one lifted row with its question and Deny and Allow, the rest are quiet rows with a glyph, name, activity, time and a status icon. A Depth part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass agents with their state, line, time and question, and handle onAnswer.",
   },
   "crew-run": {
     title: "Crew run",
-    description: "One agent's run in its hue on a Flat paper: the time as the figure, the phases with the current one in the agent's hue, and each step as it lands. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass state, elapsed, phase and steps, and handle onStop and onRun. Escape stops a working run.",
+    description: "One agent's run: the answer in ink, and its steps folded into one grey line (4 steps · 1m 12s) that opens on demand. Stop shows only while it works. A Depth part.",
+    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass state, elapsed, steps and answer, and handle onStop. Escape stops a working run.",
   },
   "crew-approval": {
     title: "Crew approval",
@@ -971,18 +952,18 @@ const COPY = {
   },
   "crew-context": {
     title: "Crew context",
-    description: "A crew's context window: the share used as the figure, a stack of sources in the hue of the agent that brought each, and a legend with tokens. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass sources with tokens and the window's limit.",
+    description: "A crew's context window: the percent as the one figure, one bar of the sources, the parts listed in grey under it, and Compact on hover or focus. A Depth part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass sources with tokens and the window's limit, and onCompact to show Compact.",
   },
   "crew-changes": {
     title: "Crew changes",
-    description: "The files a crew changed, each marked in the hue of the agent that saved it, with +/− counts and Review and Commit. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass files in the order saved, and handle onReview and onCommit.",
+    description: "The files a crew changed: each name in ink with its folder in grey, +/− counts, Undo per file on hover or focus, and a footer with the count, Undo all and Keep. A Depth part.",
+    docs: "Needs data-material=\"flat\" on <html>. Pass files in the order saved, and handle onUndo, onUndoAll and onKeep.",
   },
   "crew-composer": {
     title: "Crew composer",
-    description: "Asking a crew for something: the ask, context chips in each agent's hue, the mode and a round Send in the pop. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass value and onValueChange, and handle onSend. Enter sends.",
+    description: "Asking a crew for something: the ask is the loud thing, with quiet context chips, a ghost model picker and Send with ⌘↵. A Depth part.",
+    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass value and onValueChange, and handle onSend. ⌘↵ sends.",
   },
   "agent-status": {
     title: "Agent status",
@@ -1019,10 +1000,6 @@ const COPY = {
     description: "A chronological Flat timeline for release changelogs, deploys, PR merges, and studio audit streams on pure white paper: 1px hairline rail, pure-white bordered icon tiles with color inside only (zero dots, zero duotone), interactive kind filters, and expandable receipts with copyable SHAs. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass events ({ id, group, kind, title, actor, time, status?, brand?, detail?, command?, sha? }[]), optional filterable and density (\"comfortable\" | \"compact\").",
   },
-  "subscribe-pill": {
-    title: "Subscribe pill",
-    description: "A newsletter or waitlist sign-up on one white Flat pill: an email field beside an ink submit pill that morphs on Flat's expressive spring into a confirmation line and a self-drawing check circle. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass placeholder, actionLabel, confirmedLabel and onSubscribe(email); invalid addresses show one quiet line underneath.",
   },
   compare: {
     title: "Compare",
@@ -1073,11 +1050,6 @@ const COPY = {
     title: "Working loader",
     description: "Four Flat ways to say an assistant is working (shimmering words, a wave of squares, a stepping arc, typing pills), with what it is doing and how long. No dots. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pick variant, pass label, and tie paused to your stream; pass seconds to show a time you keep.",
-  },
-  "magnetic-button": {
-    title: "Magnetic button",
-    description: "A Flat ink pill with a little gravity: it leans toward a pointer that comes near on the responsive spring and springs home on Flat's expressive spring. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Use it for the one action a page is for; pressed makes it a toggle, strength and reach set the pull.",
   },
   "spotlight-card": {
     title: "Spotlight card",

@@ -716,7 +716,6 @@ const KNOWN_DOTS = {
    own marks do (taste v1.22, Nick, 2026-11-23: a series key is data). Never a status. */
 const SERIES_KEYS = {
   "flat/legend": "each series' swatch beside its name is the key to which series is which",
-  "crew-changes": "the dot before a file is its agent's series hue, the key to which agent made the change (R7: an agent is data)",
 };
 /** Fail (or, for a KNOWN part, warn) every dot in a file. `shipped` says a KNOWN entry may excuse it. Returns the parts excused. */
 function lintDots(file, text, host, shipped, push) {

@@ -57,15 +57,18 @@ export function routes({ only = [] } = {}) {
  */
 export async function openVariants(pg) {
   const button = pg.locator('main button[data-variants][aria-expanded="false"]');
+  /* Pressed in the page, as openProps does: a pointer click waits for the button to hold still, and the lazy docs
+     sections above and below it are still taking their heights on a slow runner (a 2s timeout on agent-swarm and table). */
   if (await button.count()) {
-    await button.first().click({ timeout: 2000 });
+    await button.first().evaluate((b) => b.click());
+    await pg.waitForSelector('main button[data-variants][aria-expanded="true"]', { state: "attached", timeout: 5000 }).catch(() => {});
     await pg.waitForLoadState("networkidle");
     await pg.waitForTimeout(100);
   }
   // Depth gives Try it its own control. Include it in the same page audits.
   const controls = pg.locator('main button[data-try-toggle][aria-expanded="false"]');
   if (await controls.count()) {
-    await controls.first().click({ timeout: 2000 });
+    await controls.first().evaluate((b) => b.click());
     await pg.locator("main #try-it").first().waitFor();
   }
   await openProps(pg);

@@ -37,7 +37,6 @@ export const docs: PageDocs = {
   ],
   skip: [
     "Another world's page. ReactionBar is drawn in Depth's paper, outlines and grey bubble; it needs data-material=\"flat\" on <html>.",
-    "A formal mutually exclusive vote with share bars. Use Poll.",
   ],
   keyboard: [
     [["Tab"], "Moves focus between reaction pills."],

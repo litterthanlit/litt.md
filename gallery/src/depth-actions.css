@@ -22,11 +22,6 @@
     }
   }
 
-  [data-depth-part="subscribe-pill"]:has(input:focus-visible) {
-    outline: 2px solid var(--focus);
-    outline-offset: 3px;
-  }
-
 }
 
 @media (forced-colors: none) {
@@ -86,12 +81,10 @@
     [data-depth-part="agent-diff"] button[aria-expanded],
     [data-depth-part="tool-use"] button[aria-expanded],
     [data-depth-part="step-sequencer"] button[aria-pressed]:not([data-r]),
-    [data-depth-part="streak"] button:not([data-segment]),
     :is(
       [data-depth-part="audio-player"],
-      [data-depth-part="context-budget"], [data-depth-part="goal-ring"],
-      [data-depth-part="legend"], [data-depth-part="pagination"], [data-depth-part="poll"],
-      [data-depth-part="reading-progress"], [data-depth-part="reaction-bar"],
+      [data-depth-part="context-budget"],
+      [data-depth-part="legend"], [data-depth-part="pagination"], [data-depth-part="reaction-bar"],
       [data-depth-part="copy"],
       [data-depth-part="worktree-merge"]
     ) button:not([data-depth-part="button"], [role="tab"], [role="radio"]) {
@@ -103,9 +96,8 @@
       &:enabled:active { box-shadow: var(--flat-glass-press); }
     }
 
-    /* Full-width row buttons leave 8px beside the content and the vote bar. */
-    :is([data-depth-part="agent-diff"], [data-depth-part="tool-use"]) button[aria-expanded],
-    [data-depth-part="poll"] button[aria-pressed] {
+    /* Full-width row buttons leave 8px beside the content. */
+    :is([data-depth-part="agent-diff"], [data-depth-part="tool-use"]) button[aria-expanded] {
       border-radius: min(8px, var(--radius-surface));
     }
 
@@ -122,12 +114,12 @@
       color: light-dark(var(--flat-study-ink), var(--flat-paper));
     }
 
-    :is([data-depth-part="copy"], .matter-paper:has([data-depth-part="magnetic-button"])) {
+    [data-depth-part="copy"] {
       background-color: var(--flat-study-paper);
       box-shadow: var(--flat-panel-lift);
     }
 
-    :is([data-depth-part="subscribe-pill"] button, [data-depth-part="magnetic-button"], [data-depth-part="confirm"] button) {
+    [data-depth-part="confirm"] button {
       background-color: var(--flat-study-paper);
       background-image: var(--flat-glass);
       color: var(--flat-study-ink);
@@ -148,11 +140,6 @@
       &[data-copy-state="failed"] > button { color: var(--status-danger-mark); }
     }
 
-    [data-depth-part="magnetic-button"] {
-      font-weight: 600;
-      &[aria-pressed="true"] svg { color: var(--success); }
-    }
-
     [data-depth-part="confirm"] {
       button[data-part="hold"] { background-color: var(--status-danger-fill); }
       [data-part="hold"] > [data-part="mark"] { background-color: var(--danger); color: var(--danger-fg); }
@@ -170,21 +157,6 @@
         background-color: color-mix(in oklab, var(--reaction-ink) 10%, var(--flat-study-paper));
         svg { color: var(--reaction-ink); }
       }
-    }
-
-    :is([data-depth-part="subscribe-pill"] button[type="submit"], [data-depth-part="magnetic-button"]:not([aria-pressed="true"])) {
-      background-color: var(--flat-glass-primary-base);
-      background-image: var(--flat-glass-primary);
-      box-shadow: var(--flat-glass-primary-lift);
-      color: var(--flat-glass-primary-ink);
-      text-shadow: var(--flat-glass-primary-etch);
-      @media (hover: hover) { &:hover { background-image: var(--flat-glass-primary-hover); opacity: 1; } }
-      &:active { box-shadow: var(--flat-glass-primary-press); }
-    }
-    [data-depth-part="subscribe-pill"] {
-      input { caret-color: var(--flat-study-progress); }
-      &:has(input[aria-invalid="true"]) { outline: 2px solid var(--danger); }
-      button[type="button"] { color: var(--status-success-mark); }
     }
 
     [data-depth-part="toast"] {

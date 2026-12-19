@@ -1,156 +1,123 @@
 /**
- * CrewRun, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat; v1.25): one agent's run on a white paper,
- * worn in the agent's hue. The task and the agent's status, the time it has been at it as the one large figure, the
- * phases it passes through, and each step as it lands.
+ * CrewRun, a Depth part (skills/matter-ui/taste/anatomies.md, Run): one agent's run. The loud thing is the answer.
  *
- * - Colour is light (v1.25): while it works its paper glows in the agent's hue, and amber while it waits on you.
- * - Paper on the grey ground (`matter-paper bg-surface-1 rounded-surface`). The head is the task at the label weight and
- *   a CrewStatus, with the wave in the agent's hue while it works.
- * - The figure is the time you pass (`elapsed`, whole seconds), drawn by CrewFigure: each new second rolls in on the
- *   expressive spring, the one bounce in the part. The part keeps no clock of its own, so it never moves unless you
- *   move it (R4).
- * - The phases are pills: passed ones the grey bubble with a check in success's color, the current one filled with the
- *   agent's hue, later ones muted. A change is a color change on the instant tier.
- * - The steps are a list. A new step rises in on the responsive spring, no bounce, with its detail beside it in the
- *   muted ink ("212 lines", "+12 −3").
- * - One action that applies: Stop while it works, Run again otherwise, a quiet grey block. Escape stops a working run.
- * - Semantics: a group named by the task. The steps are a list; the state is said in a polite status when it changes.
- *   The ticking figure is aria-hidden.
+ * - Paper on the grey ground. The answer is the one line in full ink (`text-body`). Until there is one, the state says
+ *   itself once, in grey: an icon and its word ("Working", "Didn't finish").
+ * - The steps fold into one grey line ("4 steps · 1m 12s") above it that opens on demand, `0fr` to `1fr` on the responsive
+ *   tier, and the steps inside are inert and hidden until it opens. Each step is a grey line with its detail on the right.
+ * - Stop appears only while the run works, a ghost button on that line, and Escape stops it too.
+ * - Semantics: a group named "Run". The fold is a button with `aria-expanded` controlling the steps list. The state is said in a polite
+ *   status when it changes.
  */
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { useMotionDial, useTransition } from "@/motion";
-import { CrewAvatar, CrewFigure, CrewStatus, crewLabel, crewToMarkState, HUE_TINT, type CrewAgent, type CrewState } from "@/components/crew-status";
+import { ChevronRightIcon } from "@/components/icons";
+import { CrewStateIcon, type CrewState } from "@/components/crew-status";
 
 export type CrewStep = {
   /** A stable key for the step. */
   id: string;
   /** What it did, in words: "Read checkout/pay.tsx". */
   text: ReactNode;
-  /** The detail beside it, in the muted ink: "212 lines". */
+  /** The detail beside it, in grey: "212 lines". */
   detail?: ReactNode;
 };
 
 export type CrewRunProps = {
-  /** The task, as asked: "Fix checkout retry". It names the card. */
-  task: string;
-  /** The agent doing it. Its hue fills the current phase and its wave. */
-  agent: CrewAgent;
-  /** Where the run is. */
-  state: CrewState;
-  /** Seconds it has been at it. Pass a whole number each second while it works. */
-  elapsed: number;
-  /** The phases it passes through, in order: ["Plan", "Read", "Edit", "Test"]. */
-  phases: string[];
-  /** The phase it is in, by index. Past the last one, every phase reads as passed. */
-  phase: number;
-  /** What it has done so far, oldest first. */
+  /** The answer, in full ink. Leave it out until there is one. */
+  answer?: ReactNode;
+  /** What it did, oldest first. They fold into one line. */
   steps: CrewStep[];
+  /** Seconds the run took or has taken. */
+  elapsed: number;
+  /** Where the run is. Only working shows Stop. */
+  state: CrewState;
   /** Called by Stop and by Escape while it works. */
   onStop?: () => void;
-  /** Called by Run again. */
-  onRun?: () => void;
   className?: string;
 };
 
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const WORD: Record<CrewState, string> = { queued: "Queued", working: "Working", waiting: "Needs you", done: "Done", stopped: "Stopped", failed: "Didn't finish" };
 
-function Check() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 shrink-0 fill-none stroke-success stroke-2 [stroke-linecap:round] [stroke-linejoin:round]">
-      <path d="M3.5 8.5l3 3 6-7" />
-    </svg>
-  );
-}
+const took = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m ${Math.floor(s % 60)}s` : `${Math.floor(s)}s`);
 
-/** One agent's run on a white paper, in the agent's hue: the time, the phases and each step as it lands. A Flat part. */
-export function CrewRun({ task, agent, state, elapsed, phases, phase, steps, onStop, onRun, className = "" }: CrewRunProps) {
-  const { reduced } = useMotionDial();
-  const rise = useTransition("responsive");
-  const working = state === "working";
+/** One agent's run: the answer in ink, and its steps folded into one grey line. A Depth part. */
+export function CrewRun({ answer, steps, elapsed, state, onStop, className = "" }: CrewRunProps) {
+  const [open, setOpen] = useState(false);
   const [said, setSaid] = useState("");
   const last = useRef(state);
+  const listId = useId();
+  const working = state === "working";
+
   useEffect(() => {
     if (last.current === state) return;
     last.current = state;
-    setSaid(`${task}: ${state === "working" ? "working" : state === "done" ? "done" : state === "failed" ? "didn't finish" : state}`);
-  }, [state, task]);
+    setSaid(WORD[state]);
+  }, [state]);
 
   return (
     <div
       role="group"
-      aria-label={task}
-      data-part="paper" data-depth-part="crew-run"
+      aria-label="Run"
+      data-body="flat"
+      data-depth-part="crew-run"
+      data-part="paper"
       data-state={state}
-      data-lit={working ? agent.hue : state === "waiting" ? "ask" : undefined}
       onKeyDown={(e) => {
         if (e.key !== "Escape" || !working) return;
         e.preventDefault();
         e.stopPropagation();
         onStop?.();
       }}
-      className={"matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}
+      className={"matter-paper grid w-full max-w-md min-w-0 gap-2 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}
     >
-      <div className="flex min-w-0 items-center justify-between gap-3">
-        <span className="flex min-w-0 items-center gap-2">
-          <CrewAvatar agent={agent} size={22} state={crewToMarkState(state)} />
-          <span className="grid min-w-0">
-            <span className="text-body font-label">{crewLabel(agent)}</span>
-            <span className="text-small text-fg-muted">{task}</span>
+      {(steps.length > 0 || working) && (
+      <div className="flex min-h-8 items-center justify-between gap-3">
+        {steps.length > 0 ? (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={listId}
+          onClick={() => setOpen((o) => !o)}
+          className="matter-target relative -ms-1 inline-flex min-h-6 cursor-pointer items-center gap-1.5 rounded-control px-1 text-small tabular-nums text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:active:scale-[var(--press-scale)]"
+        >
+          <ChevronRightIcon size={12} aria-hidden="true" className={"shrink-0 transition-[rotate] duration-(--dur-responsive) ease-responsive " + (open ? "rotate-90" : "")} />
+          {steps.length} {steps.length === 1 ? "step" : "steps"} · {took(elapsed)}
+        </button>
+        ) : (
+          <span />
+        )}
+        {working && (
+          <Button size="sm" variant="ghost" type="button" aria-keyshortcuts="Escape" onClick={() => onStop?.()}>
+            Stop
+          </Button>
+        )}
+      </div>
+      )}
+
+      <div className={"grid transition-[grid-template-rows] duration-(--dur-responsive) ease-responsive " + (open ? "grid-rows-[1fr]" : "grid-rows-[0fr]") /* matter-allow: R14 0fr to 1fr disclosure */}>
+        <div className="overflow-hidden">
+          <ul id={listId} aria-label="Steps" inert={!open} className="m-0 grid list-none gap-1.5 p-0 pb-2 ps-5 text-small text-fg-muted">
+            {steps.map((s) => (
+              <li key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                <span className="min-w-0">{s.text}</span>
+                {s.detail && <span className="whitespace-nowrap tabular-nums">{s.detail}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {answer ? (
+        <p className="m-0 text-body text-fg">{answer}</p>
+      ) : (
+        <p className="m-0 flex items-center gap-2 text-body text-fg-muted">
+          <span aria-hidden="true" className="grid shrink-0 place-items-center">
+            <CrewStateIcon state={state} />
           </span>
-        </span>
-        <CrewStatus state={state} hue={agent.hue} />
-      </div>
-
-      <div aria-hidden="true">
-        <CrewFigure value={clock(elapsed)} unit="elapsed" />
-      </div>
-
-      <ol aria-label="Phases" className="m-0 flex list-none flex-wrap gap-1 p-0">
-        {phases.map((name, i) => {
-          const passed = i < phase;
-          const here = i === phase && state !== "done";
-          return (
-            <li
-              key={name}
-              aria-current={here ? "step" : undefined}
-              className={
-                "inline-flex h-7 items-center gap-1.5 rounded-pill px-3 text-small font-label transition-colors duration-(--dur-instant) ease-matter " +
-                (here ? HUE_TINT[agent.hue] + " text-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : passed || state === "done" ? "bg-block text-fg" : "bg-block text-fg-muted")
-              }
-            >
-              {(passed || state === "done") && <Check />}
-              {name}
-            </li>
-          );
-        })}
-      </ol>
-
-      <ul aria-label="Steps" className="m-0 grid min-h-28 list-none content-start gap-0.5 p-0">
-        <AnimatePresence initial={false}>
-          {steps.map((s) => (
-            <motion.li
-              key={s.id}
-              initial={reduced ? false : { y: 8, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={rise}
-              className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-2 py-1 text-body"
-            >
-              <Check />
-              <span className="min-w-0 truncate">{s.text}</span>
-              {s.detail && <span className="text-small whitespace-nowrap tabular-nums text-fg-muted">{s.detail}</span>}
-            </motion.li>
-          ))}
-        </AnimatePresence>
-        {steps.length === 0 && <li className="py-1 text-body text-fg-muted">Not started yet</li>}
-      </ul>
-
-      <div className="flex justify-end">
-        <Button size="sm" variant="secondary" type="button" aria-keyshortcuts={working ? "Escape" : undefined} onClick={() => (working ? onStop?.() : onRun?.())}>
-          {working ? "Stop" : state === "queued" ? "Run" : "Run again"}
-        </Button>
-      </div>
+          {WORD[state]}
+        </p>
+      )}
 
       <span role="status" className="sr-only">
         {said}

@@ -84,20 +84,6 @@
     [data-depth-part="price-plan"] { gap: 12px; }
     [data-depth-part="price-plan"] ul { gap: 6px; }
   }
-
-  [data-depth-part="reading-progress"] {
-    header [id] { white-space: normal; }
-    [role="group"] { gap: 4px; }
-    [data-part="bubble"] { height: 8px; }
-    [aria-current] [data-part="bubble"] { height: 12px; }
-  }
-
-  [data-depth-part="streak"] {
-    padding: 20px;
-    [role="listitem"] { min-width: 0; }
-    [data-segment] [data-part="lettering"] { font-size: 12px; }
-    @container (width < 340px) { padding: 16px; }
-  }
 }
 
 @media (forced-colors: none) {
@@ -202,40 +188,6 @@
         &:active { box-shadow: var(--flat-glass-primary-press); }
       }
       > button[aria-pressed=true] svg { color: var(--success); }
-    }
-
-    [data-depth-part="poll"] {
-      [role="group"] button[aria-pressed=true] {
-        [data-part="circle"] { color: var(--flat-study-progress); }
-        [data-part="bubble"] { background: var(--flat-study-progress); }
-        > span:first-child > span:last-child { color: var(--flat-study-progress); }
-      }
-      [role="group"] button > [aria-hidden] {
-        background: var(--flat-study-well);
-        box-shadow: inset 0 1px 2px var(--flat-edge);
-      }
-    }
-
-    [data-depth-part="reading-progress"] {
-      [data-part="bubble"] { background: var(--flat-study-track); }
-      [data-part="ink"] { background: var(--flat-study-progress); }
-      [aria-current] [data-part="bubble"] { box-shadow: 0 0 0 1px var(--flat-edge); }
-    }
-
-    /* One track: done weeks are ink, a missed one the grey track, and the open week is Depth blue
-       at low opacity until it is logged. The status word keeps the success colour. */
-    [data-depth-part="streak"] {
-      --completed: var(--success);
-      &[data-active="true"] [data-status] { color: var(--completed); }
-      [data-part="figure"] { font-weight: 600; letter-spacing: -.04em; }
-      [data-bar] { background: var(--flat-study-track); }
-      [role="listitem"]:first-child [data-bar] { border-radius: 4px 0 0 4px; }
-      [role="listitem"]:last-child [data-bar] { border-radius: 0 4px 4px 0; }
-      [data-state="done"] [data-bar] { background: var(--flat-study-ink); }
-      [data-state="open"] [data-bar] { background: var(--flat-study-progress); opacity: .35; }
-      [data-current][data-state="done"] [data-bar] { background: var(--flat-study-progress); opacity: 1; }
-      [data-current] [data-part="lettering"] { color: var(--flat-study-ink); font-weight: 600; }
-      [data-segment]:not([data-current]) [data-part="lettering"] { color: var(--flat-study-muted); }
     }
 
     /* Wave 3B Depth paper primitives: list, avatar, table, and states. */
