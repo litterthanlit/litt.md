@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { TextField } from "@/components/input";
-import { CalendarIcon, CheckIcon, ChevronDownIcon, CopyIcon, FolderIcon, ShareIcon, SlidersIcon, UserIcon } from "@/components/icons";
+import { CalendarIcon, CheckIcon, ChevronDownIcon, CopyIcon, FolderIcon, ShareIcon, SlidersIcon, StatusDot, UserIcon } from "@/components/icons";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { DeviceProvider, useDevice } from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
@@ -186,7 +186,8 @@ function ShareDemo() {
               {state === "copied" ? "Copied" : "Copy"}
             </Button>
           </div>
-          <p role="status" className={state === "failed" ? "text-small text-danger" : "sr-only"}>
+          <p role="status" className={state === "failed" ? "flex items-center gap-1.5 text-small text-fg" : "sr-only"}>
+            {state === "failed" && <StatusDot tone="danger" />}
             {state === "copied" && "Link copied."}
             {state === "failed" && "The browser would not copy it. Select the link and press the copy shortcut."}
           </p>
@@ -618,7 +619,8 @@ function ShareTakeDemo() {
               {state === "copied" ? "Copied" : "Copy"}
             </Button>
           </div>
-          <p role="status" className={state === "failed" ? "text-small text-danger" : "sr-only"}>
+          <p role="status" className={state === "failed" ? "flex items-center gap-1.5 text-small text-fg" : "sr-only"}>
+            {state === "failed" && <StatusDot tone="danger" />}
             {state === "copied" && "Link copied."}
             {state === "failed" && "The browser would not copy it. Select the link and press the copy shortcut."}
           </p>
@@ -1021,7 +1023,8 @@ function ShareDraftDemo() {
               {state === "copied" ? "Copied" : "Copy"}
             </Button>
           </div>
-          <p role="status" className={state === "failed" ? "text-small text-danger" : "sr-only"}>
+          <p role="status" className={state === "failed" ? "flex items-center gap-1.5 text-small text-fg" : "sr-only"}>
+            {state === "failed" && <StatusDot tone="danger" />}
             {state === "copied" && "Link copied."}
             {state === "failed" && "The browser would not copy it. Select the link and press the copy shortcut."}
           </p>

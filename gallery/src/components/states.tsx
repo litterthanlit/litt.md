@@ -180,7 +180,7 @@ export function ErrorState({ title, children, action, bare = false, className = 
       {...rest}
     >
       {/* The wrapper takes the title's line height, so the 16px icon centres on the first line. */}
-      <span className="grid h-lh shrink-0 place-items-center text-body text-danger">
+      <span className="grid h-lh shrink-0 place-items-center text-body text-danger-mark">
         <AlertIcon />
       </span>
       <div className="grid min-w-0 max-w-(--measure) justify-items-start gap-6">

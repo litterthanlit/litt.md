@@ -5,7 +5,7 @@
  * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
  * - Built-in crisp 16px monochrome vector logos (GitHub, Linear, Figma, Slack, Postgres, Terminal, Browser, Notion)
  *   rendered in `currentColor` inside 32px pill badges: quiet grey bubble (`bg-block text-fg`) when done/queued, pure
- *   Flat ink (`bg-fg text-canvas`) when actively running, and soft danger tint (`bg-danger-tint text-danger`) on failure.
+ *   Flat ink (`bg-fg text-canvas`) when actively running, and a pale danger fill (`bg-danger-fill text-danger-mark`) on failure.
  *   Hosts can also pass any custom `logo` node.
  * - Rows with `detail` expand cleanly on Flat's responsive transition into a quiet grey bubble payload well.
  * - Zero status dots, zero spinning loaders, zero external favicon fetches.
@@ -118,7 +118,7 @@ export function ToolLogo({ brand }: { brand: ToolBrand }) {
 const BADGE: Record<ToolUseStatus, string> = {
   running: "bg-fg text-canvas",
   done: "bg-block text-fg",
-  failed: "bg-danger-tint text-danger",
+  failed: "bg-danger-fill text-danger-mark",
   queued: "bg-block text-fg-subtle",
 };
 
@@ -168,7 +168,7 @@ export function ToolUse({
           <span
             className={
               "shrink-0 text-small tabular-nums " +
-              (failedCount > 0 && runningCount === 0 ? "font-title text-danger" : runningCount > 0 ? "font-title text-fg" : "font-normal text-fg-muted")
+              (failedCount > 0 && runningCount === 0 ? "font-title text-fg" : runningCount > 0 ? "font-title text-fg" : "font-normal text-fg-muted")
             }
           >
             {headerWord}
@@ -218,7 +218,7 @@ export function ToolUse({
                   className={
                     "shrink-0 text-small tabular-nums " +
                     (item.status === "failed"
-                      ? "font-title text-danger"
+                      ? "font-title text-fg"
                       : item.status === "running"
                         ? "font-title text-fg"
                         : "font-normal text-fg-muted")

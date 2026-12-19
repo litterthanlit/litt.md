@@ -37,6 +37,7 @@ const variants: Record<ButtonVariant, string> = {
   primary: "font-title text-fg",
   secondary: "font-normal text-fg-muted enabled:hover:text-fg enabled:pointer-coarse:active:text-fg",
   ghost: "font-normal text-fg-muted enabled:hover:text-fg enabled:pointer-coarse:active:text-fg",
+  /* status-ok: destructive action. Its red word names what it does, not a state. */
   danger: "font-normal text-danger in-[[data-dialog-footer]]:font-title",
 };
 

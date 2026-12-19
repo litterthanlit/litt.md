@@ -15,7 +15,7 @@
 import type { StatBodyProps } from "@/components/stat";
 
 /** Rack: a value box on a panel, the delta a small clip. */
-export function StatRackBody({ label, figure, unit, delta, toneClass, toneWord, trend, className }: StatBodyProps) {
+export function StatRackBody({ label, figure, unit, delta, toneClass, mark, toneWord, trend, className }: StatBodyProps) {
   return (
     <div data-body="rack" className={"flex h-full min-w-0 flex-col gap-2 rounded-surface border border-line-strong bg-surface-1 p-3 @min-[48rem]:p-4 " + className}>
       <dt className="text-small text-fg-subtle">{label}</dt>
@@ -25,7 +25,8 @@ export function StatRackBody({ label, figure, unit, delta, toneClass, toneWord, 
           {unit && <span className="text-field-ink-subtle">{unit}</span>}
         </span>
         {delta && (
-          <span className={"w-fit rounded-control bg-block px-1.5 py-0.5 text-caption shadow-(--block-lift) forced-colors:border " + toneClass}>
+          <span className={"inline-flex items-center gap-1.5 " + "w-fit rounded-control bg-block px-1.5 py-0.5 text-caption shadow-(--block-lift) forced-colors:border " + toneClass}>
+            {mark}
             {delta}
             <span className="sr-only">{toneWord}</span>
           </span>

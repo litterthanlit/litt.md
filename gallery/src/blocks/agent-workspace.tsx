@@ -48,6 +48,7 @@ import {
   ShieldIcon,
   SidebarIcon,
   SlidersIcon,
+  StatusDot,
   StopIcon,
   TerminalIcon,
   UndoIcon,
@@ -2950,7 +2951,7 @@ function WorkspaceInner({
                           className={
                             "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-12px)] transition-transform duration-(--dur-instant) ease-matter " +
                             (isDone
-                              ? "border border-line bg-surface-1 text-success"
+                              ? "border border-line bg-surface-1 text-success-mark"
                               : isSnoozed || isDismissed
                                 ? "bg-surface-2 text-fg-subtle"
                                 : tone.tile)
@@ -2981,7 +2982,7 @@ function WorkspaceInner({
                           className={
                             "shrink-0 rounded-[calc(var(--radius-surface)-12px)] px-1.5 py-0.5 text-caption " +
                             (isDone
-                              ? "font-title text-success"
+                              ? "font-title text-fg"
                               : isSnoozed || isDismissed
                                 ? "bg-surface-2 font-normal text-fg-subtle"
                                 : isActive
@@ -3062,7 +3063,7 @@ function WorkspaceInner({
                               className={
                                 "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-12px)] " +
                                 (isPrCard && prStage === "merged"
-                                  ? "border border-line bg-surface-1 text-success"
+                                  ? "border border-line bg-surface-1 text-success-mark"
                                   : tone.tile)
                               }
                             >
@@ -3076,7 +3077,7 @@ function WorkspaceInner({
                               className={
                                 "hidden rounded-[calc(var(--radius-surface)-12px)] px-2 py-0.5 text-caption font-title sm:inline " +
                                 (isPrCard && prStage === "merged"
-                                  ? "border border-line bg-surface-1 text-success"
+                                  ? "border border-line bg-surface-1 text-fg"
                                   : tone.pill)
                               }
                             >
@@ -3263,7 +3264,7 @@ function WorkspaceInner({
                     className="grid min-h-72 place-items-center rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 p-10 text-center"
                   >
                     <div className="grid max-w-[34ch] justify-items-center gap-3">
-                      <span className="grid size-10 place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 text-success">
+                      <span className="grid size-10 place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 text-success-mark">
                         <CheckIcon size={18} />
                       </span>
                       <p className="text-body font-title text-fg">Everything is clear</p>
@@ -4011,12 +4012,16 @@ function DiffCardBody({
                   {dir && <span className="hidden min-w-0 truncate font-mono text-caption font-normal text-fg-subtle sm:inline">{dir}</span>}
                 </span>
                 {patchNote && (
-                  <span className="hidden shrink-0 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-1.5 py-0.5 text-caption font-title text-success sm:inline">
+                  <span className="hidden shrink-0 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-1.5 py-0.5 text-caption font-title text-fg sm:inline">
                     Patched
                   </span>
                 )}
                 <span className="flex shrink-0 items-baseline gap-1.5 font-mono text-caption tabular-nums">
+                  {/* status-ok: diff count */}
+                  {/* status-ok: diff count */}
                   <span className="font-title text-success">+{file.added}</span>
+                  {/* status-ok: diff count */}
+                  {/* status-ok: diff count */}
                   <span className="font-normal text-danger">−{file.removed}</span>
                 </span>
                 <span
@@ -4066,9 +4071,9 @@ function DiffCardBody({
                                   className={
                                     "w-3 shrink-0 select-none " +
                                     (line.type === "add"
-                                      ? "font-title text-success"
+                                      ? /* status-ok: diff sign */ "font-title text-success"
                                       : line.type === "del"
-                                        ? "text-danger"
+                                        ? /* status-ok: diff sign */ "text-danger"
                                         : "text-fg-subtle")
                                   }
                                 >
@@ -4096,9 +4101,9 @@ function DiffCardBody({
                                   className={
                                     "w-3 shrink-0 select-none " +
                                     (line.type === "add"
-                                      ? "font-title text-success"
+                                      ? /* status-ok: diff sign */ "font-title text-success"
                                       : line.type === "del"
-                                        ? "text-danger"
+                                        ? /* status-ok: diff sign */ "text-danger"
                                         : "text-fg-subtle")
                                   }
                                 >
@@ -4476,18 +4481,8 @@ function CommandTrace({ label, commands }: { label?: string; commands: CommandRu
               >
                 <TerminalIcon size={13} className="shrink-0 text-fg-subtle" />
                 <span className="min-w-0 flex-1 truncate font-mono text-caption text-fg">{run.cmd}</span>
-                <span
-                  className={
-                    "shrink-0 text-caption " +
-                    (run.status === "failed"
-                      ? "font-title text-danger"
-                      : run.status === "running"
-                        ? "font-title text-data-blue-text"
-                        : run.status === "waiting"
-                          ? "font-title text-data-amber-text"
-                          : "font-title text-success")
-                  }
-                >
+                <span className="inline-flex shrink-0 items-center gap-1.5 text-caption font-title text-fg">
+                  <StatusDot tone={run.status === "failed" ? "danger" : run.status === "running" ? "info" : run.status === "waiting" ? "warning" : "success"} />
                   {statusLabel}
                 </span>
                 <span className="hidden shrink-0 font-mono text-caption tabular-nums text-fg-subtle sm:inline">
@@ -4562,7 +4557,7 @@ function PullRequestCardBody({
       <div className="grid min-w-0 gap-4">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-4 py-3.5">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-7 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 text-success">
+            <span className="grid size-7 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 text-success-mark">
               <CheckIcon size={14} />
             </span>
             <div className="grid min-w-0 gap-0.5">
@@ -4572,7 +4567,7 @@ function PullRequestCardBody({
               </p>
             </div>
           </div>
-          <span className="shrink-0 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 py-0.5 font-mono text-caption font-title text-success">
+          <span className="shrink-0 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 py-0.5 font-mono text-caption font-title text-fg">
             2d679ae
           </span>
         </div>
@@ -4610,7 +4605,11 @@ function PullRequestCardBody({
         </span>
         <span className="flex shrink-0 items-baseline gap-2 font-mono text-caption tabular-nums">
           <span className="text-fg-muted">{files.length} files</span>
+          {/* status-ok: diff count */}
+          {/* status-ok: diff count */}
           <span className="font-title text-success">+{totalAdded}</span>
+          {/* status-ok: diff count */}
+          {/* status-ok: diff count */}
           <span className="text-danger">−{totalRemoved}</span>
         </span>
       </div>
@@ -4782,10 +4781,10 @@ function ActivityTaskCard({
                 : task.status === "running"
                   ? "border border-line bg-surface-1 text-data-blue-text"
                   : task.status === "denied"
-                    ? "border border-line bg-surface-1 text-danger"
+                    ? "border border-line bg-surface-1 text-danger-mark"
                     : task.tools[0]
                       ? BRAND_TINT[task.tools[0]]
-                      : "border border-line bg-surface-1 text-success")
+                      : "border border-line bg-surface-1 text-success-mark")
             }
           >
             {task.status === "waiting" ? (
@@ -4805,18 +4804,8 @@ function ActivityTaskCard({
         </div>
 
         <div className="flex shrink-0 items-center gap-3">
-          <span
-            className={
-              "text-caption " +
-              (task.status === "denied"
-                ? "font-title text-danger"
-                : task.status === "waiting"
-                  ? "font-title text-data-amber-text"
-                  : task.status === "running"
-                    ? "font-title text-data-blue-text"
-                    : "font-title text-success")
-            }
-          >
+          <span className="inline-flex items-center gap-1.5 text-caption font-title text-fg">
+            <StatusDot tone={task.status === "denied" ? "danger" : task.status === "waiting" ? "warning" : task.status === "running" ? "info" : "success"} />
             {statusWord}
           </span>
           <span className="hidden text-caption tabular-nums text-fg-subtle sm:inline">{task.duration}</span>
@@ -5002,7 +4991,7 @@ function ParallelWorkersPanel({
                         aria-hidden="true"
                         className={
                           "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] " +
-                          (worker.status === "done" ? "border border-line bg-surface-1 text-success" : tone.chip)
+                          (worker.status === "done" ? "border border-line bg-surface-1 text-success-mark" : tone.chip)
                         }
                       >
                         {worker.status === "done" ? <CheckIcon size={12} /> : <GitBranchIcon size={12} />}
@@ -5016,16 +5005,14 @@ function ParallelWorkersPanel({
                 <div className="flex shrink-0 items-center gap-2">
                   <span
                     className={
-                      "text-caption tabular-nums " +
-                      (worker.status === "stopped"
-                        ? "font-title text-danger"
-                        : worker.status === "done"
-                          ? "font-title text-success"
-                          : worker.status === "running"
-                            ? "font-title text-fg"
-                            : "font-normal text-fg-subtle")
+                      "inline-flex items-center gap-1.5 text-caption tabular-nums " +
+                      (worker.status === "stopped" || worker.status === "done" || worker.status === "running"
+                        ? "font-title text-fg"
+                        : "font-normal text-fg-subtle")
                     }
                   >
+                    {worker.status === "stopped" && <StatusDot tone="danger" />}
+                    {worker.status === "done" && <StatusDot tone="success" />}
                     {statusLabel}
                   </span>
 

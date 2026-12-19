@@ -83,6 +83,16 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-danger-fg: var(--danger-fg);
+  --color-info: var(--info);
+  /* A status is a mark beside words in ink (SKILL.md, Status): -mark is bright, for a dot, icon or triangle; -fill is the pale tint of a pill or a lifted row. */
+  --color-warning-mark: var(--status-warning-mark);
+  --color-warning-fill: var(--status-warning-fill);
+  --color-success-mark: var(--status-success-mark);
+  --color-success-fill: var(--status-success-fill);
+  --color-danger-mark: var(--status-danger-mark);
+  --color-danger-fill: var(--status-danger-fill);
+  --color-info-mark: var(--status-info-mark);
+  --color-info-fill: var(--status-info-fill);
   /* Data hues (R7): marks (fill-data-blue), text (text-data-blue-text) and tints
      (bg-data-blue-tint). Never on chrome. */
   --color-data-blue: var(--data-blue);
@@ -203,6 +213,7 @@
   --radius-pill: var(--radius-pill);
   /* Device's em radii (R9's exception): rounded-plate, -well, -key and -chip, set under Device only. */
   --radius-plate: var(--radius-plate);
+  --radius-panel: var(--radius-panel);   /* a panel is the world's surface; rounded-well sits 8px inside it */
   --radius-well: var(--radius-well);
   --radius-key: var(--radius-key);
   --radius-chip: var(--radius-chip);

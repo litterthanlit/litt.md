@@ -12,8 +12,8 @@
  *   segment per thing, 4px apart, each its own slot; a segment lights in the fill once its share is done, never half.
  * - Flat (taste v1.22, monochrome): the fill is the ink, one fill, as in every other world. A continuous fill is one ink
  *   band and every done segment lights in the same ink, never a step per segment. Danger is never a fill in Flat, so a failed fill stays the ink where it stopped and
- *   the reading and the message say Failed in --danger.
- * - Ending: done fills the slot and the reading says "Done"; failed keeps the fill where it stopped, in --danger (a status
+ *   the reading and the message say Failed in ink after a danger dot.
+ * - Ending: done fills the slot and the reading says "Done"; failed keeps the fill where it stopped, in the danger color (a status
  *   mark, which R7 allows), and the reading says "Failed". A message under the slot says the rest (what failed and what
  *   to do, or the time left).
  * - Not known yet: with no value the slot stays empty and the reading says so in words ("Waiting"). Nothing moves on its
@@ -27,6 +27,7 @@
  *   as aria-valuetext. Ending done or failed is said once in a polite status, so a long wait need not be watched.
  */
 import { useId, type ReactNode } from "react";
+import { StatusDot } from "@/components/icons";
 import { useMaterial } from "@/motion";
 
 export type ProgressStatus = "active" | "done" | "failed";
@@ -59,7 +60,7 @@ export function Progress({ label, value, max = 100, valueText, status = "active"
   const share = status === "done" ? 1 : max > 0 && value !== undefined ? Math.max(0, Math.min(1, value / max)) : 0;
   const reading =
     status === "done" ? "Done" : status === "failed" ? "Failed" : value === undefined ? (valueText ?? "Waiting") : (valueText ?? `${Math.round(share * 100)}%`);
-  const tone = status === "failed" ? "text-danger" : "text-fg-subtle";
+  const tone = status === "failed" ? "text-fg" : "text-fg-subtle";
   const material = useMaterial();
   const isHeat = material === "heat";
   /* The ink in every world but Heat, which lights amber dashes in a square channel; failed turns it danger.
@@ -79,7 +80,7 @@ export function Progress({ label, value, max = 100, valueText, status = "active"
         <span id={labelId} className="min-w-0 truncate text-small text-fg in-[[data-material=flat]]:font-title">
           {label}
         </span>
-        <span className={"shrink-0 text-caption font-normal tabular-nums " + tone}>{reading}</span>
+        <span className={"inline-flex shrink-0 items-center gap-1.5 text-caption font-normal tabular-nums " + tone}>{status === "failed" && <StatusDot tone="danger" />}{reading}</span>
       </div>
       <div
         role="progressbar"
@@ -130,7 +131,8 @@ export function Progress({ label, value, max = 100, valueText, status = "active"
         )}
       </div>
       {message && (
-        <p id={messageId} className={"text-small " + (status === "failed" ? "text-danger" : "text-fg-subtle")}>
+        <p id={messageId} className={"flex items-center gap-1.5 text-small " + (status === "failed" ? "text-fg" : "text-fg-subtle")}>
+          {status === "failed" && <StatusDot tone="danger" />}
           {message}
         </p>
       )}

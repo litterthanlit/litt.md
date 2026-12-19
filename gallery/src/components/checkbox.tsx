@@ -271,7 +271,7 @@ function Choice({
       {description && (
         <p
           id={descriptionId}
-          /* A disabled box keeps its description readable: it is often what says why the box is off-limits. */
+          /* A disabled box keeps its description readable: it is often what says why the box is off-limits. status-ok: field error */
           className={"col-start-2 row-start-2 mt-1 text-small " + (invalidProp ? "text-danger" : "text-fg-subtle")}
         >
           {description}

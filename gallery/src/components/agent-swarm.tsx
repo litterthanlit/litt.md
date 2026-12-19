@@ -219,7 +219,7 @@ export function AgentSwarm({
   const hotFinding = hot?.finding ? findings.find((f) => f.id === hot.finding) : undefined;
 
   const status = answered
-    ? { word: "Answered", tone: "text-success" }
+    ? { word: "Answered", tone: "text-fg" }
     : active.length
       ? agreed
         ? { word: "Converging", tone: "text-fg" }
@@ -477,7 +477,7 @@ function AgentLine({
       </span>
       {a.state === "looping" ? (
         <>
-          <span aria-hidden="true" className="shrink-0 font-title text-danger">
+          <span aria-hidden="true" className="shrink-0 font-title text-fg">
             Looping
           </span>
           <span className="shrink-0 tabular-nums text-fg-muted">
@@ -554,7 +554,7 @@ function FindingLine({
         (answer ? "bg-surface-3" : "bg-transparent")
       }
     >
-      <span className={"w-16 shrink-0 font-title tabular-nums " + (agreed && !dim ? "text-success" : "text-fg-muted")}>
+      <span className={"w-16 shrink-0 font-title tabular-nums " + (agreed && !dim ? "text-fg" : "text-fg-muted")}>
         <Swap id={`n${count}`} reduced={reduced} rise>
           {count}
         </Swap>
@@ -599,9 +599,9 @@ function SwapMark({ state, reduced }: { state: Mark; reduced: boolean }) {
             <circle cx="6" cy="6" r="4.75" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1.5" strokeDasharray="2 2.2" />
           </svg>
         ) : state === "looping" ? (
-          <WarningIcon size={12} className="text-danger" />
+          <WarningIcon size={12} className="text-danger-mark" />
         ) : state === "done" ? (
-          <CheckIcon size={13} className="text-success" />
+          <CheckIcon size={13} className="text-success-mark" />
         ) : (
           <svg width={12} height={12} viewBox="0 0 12 12" className="text-fg-muted">
             <rect x="3" y="3" width="6" height="6" rx="1.5" fill="currentColor" />

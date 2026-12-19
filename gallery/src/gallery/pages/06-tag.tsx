@@ -8,7 +8,7 @@ export const meta: PageMeta = {
   lede: "A small label that names, files or reports.",
   order: 3.08, group: "Selection",
   summary:
-    "A small label that names a thing, files it under a category or reports its state. A status tag colors its text, never the fill, and always says the status in words. A category can take one of the five data hues. A value in a field, one you can lift back out, takes the raised prop. Nothing about it moves.",
+    "A small label that names a thing, files it under a category or reports its state. A status tag is a small mark in the status color beside the word in ink, and always says the status in words. A category can take one of the five data hues. A value in a field, one you can lift back out, takes the raised prop. Nothing about it moves.",
   tiers: [],
 };
 
@@ -20,7 +20,7 @@ export const docs: PageDocs = {
 // A plain label: the kind of thing, the client, the platform.
 <Tag>Framer</Tag>
 
-// A status: the text takes the status color, never the fill.
+// A status: a dot in the status color, and the word in ink.
 <Tag status="success">Live</Tag>
 <Tag status="warning">In review</Tag>
 <Tag status="danger">Failed</Tag>
@@ -55,7 +55,7 @@ export const docs: PageDocs = {
   a11y: [
     "A tag is a plain span of text, so a screen reader reads its label like any other text.",
     "The status is the word, never the color alone. Write \"Failed\", not \"Red\", and check that the label would still make sense in grayscale.",
-    "Every status color reaches 4.5:1 on the tag's block in light and dark, so the caption text is readable.",
+    "The words are always the ink, which reaches 4.5:1 on the tag's block in light and dark. The status mark reaches 3:1 as a graphic.",
     "A hue tag's text is the hue's text tone, which reaches 4.5:1 on its own tint in light and dark (check.mjs checks every pair). The category is in the word, so the hue is never the only signal.",
     "At 24px a tag is too small to be a touch target. If it must be pressed, build a chip or a Button at 32 or 44px.",
     "Nothing moves, so there is nothing to reduce under reduced motion.",
@@ -383,7 +383,7 @@ export default function TagPage() {
 
       <Stage
         title="Status"
-        caption="Only the text takes the status color. The fill stays the tag's own, so a row of tags stays calm. Device adds a lamp in the status color, but every tag says its state in words, and neutral Draft and Idea differ by theirs."
+        caption="Only the mark takes the status color. The word stays in ink and the fill stays the tag's own, so a row of tags stays calm. Device adds a lamp in the status color, but every tag says its state in words, and neutral Draft and Idea differ by theirs."
         code="StatusDemo"
         byWorld={{
           flat: {

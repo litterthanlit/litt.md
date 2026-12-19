@@ -65,12 +65,14 @@ export function CrewChanges({ files, committed = false, onReview, onCommit, clas
                 <CrewAvatar agent={f.agent} size={18} />
                 <span aria-hidden="true" className="min-w-0 truncate font-mono text-small">{f.path}</span>
                 <span aria-hidden="true" className="font-mono text-small whitespace-nowrap tabular-nums">
+                  {/* status-ok: diff count */}
                   <span className="text-success">+{f.added}</span>
+                  {/* status-ok: diff count */}
                   {f.removed > 0 && <span className="text-danger"> −{f.removed}</span>}
                 </span>
                 <span aria-hidden="true" className="flex gap-0.5">
                   {Array.from({ length: 5 }, (_, i) => (
-                    <span key={i} className={"size-[7px] forced-colors:bg-[CanvasText] " + (i < adds ? "bg-success" : f.removed ? "bg-danger" : "bg-block")} />
+                    <span key={i} className={"size-[7px] forced-colors:bg-[CanvasText] " + (i < adds ? "bg-success-mark" : f.removed ? "bg-danger-mark" : "bg-block")} />
                   ))}
                 </span>
               </motion.li>

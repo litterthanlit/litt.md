@@ -10,9 +10,9 @@ import type { TagBodyProps, TagHue, TagStatus } from "@/components/tag";
 
 /** The status's circle: 8px, round, in the status's color; the neutral one in the quiet ink. */
 const MARK: Record<TagStatus, string> = {
-  success: "bg-success",
-  warning: "bg-warning",
-  danger: "bg-danger",
+  success: "bg-success-mark",
+  warning: "bg-warning-mark",
+  danger: "bg-danger-mark",
   neutral: "bg-fg-subtle",
 };
 

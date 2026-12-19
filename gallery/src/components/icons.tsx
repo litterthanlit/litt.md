@@ -185,3 +185,27 @@ export function StatusIcon({ status, ...p }: IconProps & { status: StepStatus })
     </Icon>
   );
 }
+
+/** The tones a status mark can take. Colour sits in the mark and the words beside it stay in ink (SKILL.md, Status). */
+export type StatusTone = "success" | "warning" | "danger" | "info" | "neutral";
+
+/** A mark's colour as a fill (a dot, a bar) and as text colour (an icon drawn in currentColor), by tone. */
+export const MARK_BG: Record<StatusTone, string> = {
+  success: "bg-success-mark",
+  warning: "bg-warning-mark",
+  danger: "bg-danger-mark",
+  info: "bg-info-mark",
+  neutral: "bg-fg-subtle",
+};
+export const MARK_TEXT: Record<StatusTone, string> = {
+  success: "text-success-mark",
+  warning: "text-warning-mark",
+  danger: "text-danger-mark",
+  info: "text-info-mark",
+  neutral: "text-fg-subtle",
+};
+
+/** A status dot: 8px, round, in the tone's mark colour. Decorative, so the words beside it say the status. */
+export function StatusDot({ tone, className = "" }: { tone: StatusTone; className?: string }) {
+  return <span aria-hidden="true" data-status-mark="" className={`inline-block size-2 shrink-0 rounded-pill forced-colors:bg-[CanvasText] ${MARK_BG[tone]} ${className}`} />;
+}

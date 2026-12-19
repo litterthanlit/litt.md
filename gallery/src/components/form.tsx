@@ -239,7 +239,7 @@ export function ErrorSummary({ errors, title, focusKey, className = "" }: ErrorS
       <div className="grid gap-3">
         <div className="flex items-start gap-2">
           {/* The wrapper takes the heading's line height, so the 16px icon centres on its first line. */}
-          <span className="grid h-lh shrink-0 place-items-center text-body text-danger">
+          <span className="grid h-lh shrink-0 place-items-center text-body text-danger-mark">
             <AlertIcon />
           </span>
           <h2 id={titleId} className="text-body font-title text-fg">

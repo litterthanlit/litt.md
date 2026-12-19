@@ -372,6 +372,7 @@ function PressBody({ className, disabled, dragging, big, suggestions, drop, chip
               id={count.id}
               className={
                 "shrink-0 px-1 text-caption font-normal tabular-nums transition-colors duration-(--dur-instant) ease-matter " +
+                /* status-ok: field error (over the limit) */
                 (count.full ? "text-danger" : "text-fg-muted")
               }
             >

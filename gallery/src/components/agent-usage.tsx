@@ -120,7 +120,7 @@ export function AgentUsage({
                 className={
                   "inline-flex items-center font-title leading-none tabular-nums " +
                   (compact ? "text-figure " : "text-figure-lg ") +
-                  (nearLimit ? "text-danger" : "text-fg")
+                  "text-fg"
                 }
               >
                 <RollingNumber value={pct} />

@@ -13,8 +13,8 @@
  *   not the window: under 28rem the bar moves under the label at the full width of the row, and the lead, the
  *   value and the delta stay on the first line.
  * - Delta: a word and the number ("Up 15%"), at the caption size. The word says the direction. The color says
- *   whether it is news: `--success` for good, `--danger` for bad, `--fg-subtle` for neither, with the judgment in
- *   hidden text ("good news"), exactly as the Stat does. Never an arrow glyph alone, never a dot.
+ *   whether it is news by a mark before the words (an arrow or a dot, success for good, danger for bad, the words
+ *   stay ink), with the judgment in hidden text ("good news"), exactly as the Stat does.
  * - Rows: a row with an `href` is a link, and a row without one is a button when the list has `onSelect`. Both
  *   fill with fg at 4% on hover, at the control radius, on the instant tier, and with fg at 6% while pressed on a
  *   coarse pointer. Their focus ring is inset (2px `outline-focus`, -2px offset), because the row is flush with its
@@ -32,6 +32,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { animate, motion, useTransform } from "motion/react";
 import { useFun, useFunValue } from "@/motion";
+import { deltaMark } from "@/components/stat";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type BarListHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -52,8 +53,8 @@ const HUE: Record<BarListHue, string> = {
 };
 
 const TONE: Record<Tone, string> = {
-  good: "text-success",
-  bad: "text-danger",
+  good: "text-fg",
+  bad: "text-fg",
   neutral: "text-fg-subtle",
 };
 const TONE_WORD: Record<Tone, string> = { good: ", good news", bad: ", bad news", neutral: "" };
@@ -165,7 +166,8 @@ function Row({
         {said && <span className="sr-only">{said}</span>}
       </span>
       {item.delta && (
-        <span className={"col-start-[delta] row-start-1 pl-4 text-caption whitespace-nowrap " + TONE[tone]}>
+        <span className={"col-start-[delta] row-start-1 inline-flex items-center gap-1.5 pl-4 text-caption whitespace-nowrap " + TONE[tone]}>
+          {deltaMark(item.delta, tone)}
           {item.delta}
           <span className="sr-only">{TONE_WORD[tone]}</span>
         </span>

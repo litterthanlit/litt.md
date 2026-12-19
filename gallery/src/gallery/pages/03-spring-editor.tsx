@@ -89,7 +89,7 @@ function ToastPreview({ spring, run }: { spring: Spring; run: number }) {
       transition={reduced ? still : own}
       className="flex items-center gap-3 rounded-surface bg-surface-1 p-4 shadow-float"
     >
-      <CheckCircleIcon className="shrink-0 text-success" />
+      <CheckCircleIcon className="shrink-0 text-success-mark" />
       <p className="text-small text-fg">Invoice sent to Atelier Nord.</p>
     </motion.div>
   );
@@ -241,7 +241,7 @@ function SentNotePreview({ spring, run }: { spring: Spring; run: number }) {
       transition={reduced ? still : own}
       className="flex items-center gap-3 rounded-surface bg-surface-1 p-4 shadow-float"
     >
-      <CheckCircleIcon className="shrink-0 text-success" />
+      <CheckCircleIcon className="shrink-0 text-success-mark" />
       <p className="text-small text-fg">Issue 14 went out to 412 subscribers.</p>
     </motion.div>
   );

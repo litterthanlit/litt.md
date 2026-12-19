@@ -31,6 +31,7 @@ import {
   TrashIcon,
   UserIcon,
   XIcon,
+  StatusDot,
 } from "@/components/icons";
 import { Kbd } from "@/components/kbd";
 import { RollingNumber } from "@/components/rolling-number";
@@ -1159,7 +1160,7 @@ export function FlatSettings({
                                 className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                               >
                                 {copied ? (
-                                  <CheckIcon size={12} className="text-success" />
+                                  <CheckIcon size={12} className="text-success-mark" />
                                 ) : (
                                   <CopyIcon size={12} className="text-fg-subtle" />
                                 )}
@@ -1168,7 +1169,7 @@ export function FlatSettings({
                               <button
                                 type="button"
                                 onClick={() => handleRevokeKey(item)}
-                                className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-danger transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-danger-fill px-2.5 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                               >
                                 Revoke
                               </button>
@@ -1227,10 +1228,11 @@ export function FlatSettings({
                                 <span className="truncate text-small font-title text-fg">{item.name}</span>
                                 <span
                                   className={
-                                    "shrink-0 text-caption " +
-                                    (item.connected ? "font-title text-success" : "font-normal text-fg-subtle")
+                                    "inline-flex shrink-0 items-center gap-1.5 text-caption " +
+                                    (item.connected ? "font-title text-fg" : "font-normal text-fg-subtle")
                                   }
                                 >
+                                  {item.connected && <StatusDot tone="success" />}
                                   {item.connected ? `Connected · ${item.lastSync}` : "Disconnected"}
                                 </span>
                               </span>
@@ -1341,7 +1343,7 @@ export function FlatSettings({
                     <div className="grid gap-1">
                       <div className="flex items-baseline gap-2">
                         <span className="text-body font-title text-fg">Studio Pro</span>
-                        <span className="text-caption font-title text-success">Active</span>
+                        <span className="inline-flex items-center gap-1.5 text-caption font-title text-fg"><StatusDot tone="success" />Active</span>
                       </div>
                       <p className="text-caption text-fg-muted">Next invoice on Jan 1 · Visa ending in 4242</p>
                     </div>
@@ -1387,7 +1389,7 @@ export function FlatSettings({
                     <div className="flex min-w-0 items-center gap-3">
                       <span
                         aria-hidden="true"
-                        className="grid size-8 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 text-danger"
+                        className="grid size-8 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 text-danger-mark"
                       >
                         <TrashIcon size={14} />
                       </span>
@@ -1421,7 +1423,7 @@ export function FlatSettings({
                           setDeleteSlugInput("");
                           setDeleteModalOpen(true);
                         }}
-                        className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-danger transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-danger-fill px-3 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                       >
                         Delete workspace…
                       </button>

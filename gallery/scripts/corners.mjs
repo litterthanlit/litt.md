@@ -74,8 +74,10 @@ const { SHAPES, shapeName, shapeSurface, DEVICE_RADII_EM } = await import(`data:
 const shapes = (get("shapes", "") ? get("shapes").split(",").map(Number) : SHAPES.filter((r) => r > 0));
 /* Each world is closed (plans/019) and shows only its own shape, so a page in a world is checked there; the gallery's
    own world, Flat, is checked at every shape, as the Customize panel once offered them, since a host can still reshape
-   the tokens. Plain and Heat are square, which hides nothing to check. */
-const OWN = { press: 4, device: 4, rack: 2, plain: 0, heat: 0, matte: 0 };
+   the tokens. Plain and Heat are square, which hides nothing to check. Matte is checked at its own 10px control in a 22px surface. */
+const OWN = { press: 4, device: 4, rack: 2, plain: 0, heat: 0, matte: 10 };
+/* Matte's own surface is its control plus 12px (22px), not the 4px the Customize panel adds. */
+const OWN_SURFACE = { matte: 22 };
 const shapesFor = (id) => {
   const world = id.split("/")[0];
   return world in OWN ? (OWN[world] > 0 ? [OWN[world]] : []) : shapes;
@@ -84,7 +86,25 @@ if (!shapes.length || shapes.some((r) => !SHAPES.includes(r))) { console.error(`
 
 /* Breaks the check knows about and has not fixed yet: each prints, and none fails the run, but one that no longer happens
    does, so the entry goes when the fix lands. Anything else that rubs a curve fails as usual. */
-const KNOWN = [];
+const KNOWN = [
+  { page: "combobox", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "context-menu", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "command-menu", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "accordion", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "card", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "funnel", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "states", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "code-block", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "file-changes", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "message", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "plan", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "run-card", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "run-list", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "sources", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "thinking", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "tool-call", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "collection", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+];
 /* A known break is the part's, in whichever world it shows (an address is #<world>/<part>). */
 const knownFor = (f) => KNOWN.find((k) => k.page === f.id.split("/").pop() && k.radius === f.radius && k.what.test(f.what));
 
@@ -313,7 +333,7 @@ async function checkPage(id) {
       document.body.style.setProperty("--radius-control", `${control}px`);
       document.body.style.setProperty("--radius-surface", `${surface}px`);
       return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-    }, [radius, shapeSurface(radius)]);
+    }, [radius, OWN_SURFACE[id.split("/")[0]] ?? shapeSurface(radius)]);
     /* The page at rest at every shape first, before any slider moves. */
     for (const radius of shapesFor(id)) {
       await shape(radius);

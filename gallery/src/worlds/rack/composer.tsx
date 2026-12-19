@@ -85,7 +85,7 @@ export function ComposerRackBody({ className, disabled, dragging, big, suggestio
               id={count.id}
               className={
                 "shrink-0 px-1 text-caption font-normal tabular-nums transition-colors duration-(--dur-instant) ease-matter " +
-                (count.full ? "text-danger" : "text-fg-muted")
+                (count.full ? "text-danger" : "text-fg-muted") /* status-ok: field error */
               }
             >
               <span className="sr-only">Characters used: </span>

@@ -22,8 +22,10 @@ import {
   GitBranchIcon,
   MessageIcon,
   ShieldIcon,
+  StatusDot,
   TerminalIcon,
   XCircleIcon,
+  type StatusTone,
 } from "@/components/icons";
 import { RollingNumber } from "@/components/rolling-number";
 import { ToolLogo, type ToolBrand } from "@/components/tool-use";
@@ -143,12 +145,12 @@ const STATUS_WORD: Record<ActivityEventStatus, string> = {
   failed: "Failed",
 };
 
-const STATUS_TEXT_CLASS: Record<ActivityEventStatus, string> = {
-  shipped: "text-success",
-  merged: "text-success",
-  running: "text-data-blue-text",
-  warning: "text-data-amber-text",
-  failed: "text-danger",
+const STATUS_TONE: Record<ActivityEventStatus, StatusTone> = {
+  shipped: "success",
+  merged: "success",
+  running: "info",
+  warning: "warning",
+  failed: "danger",
 };
 
 function BrandInsideMark({ brand }: { brand: ToolBrand }) {
@@ -207,7 +209,7 @@ function BrandInsideMark({ brand }: { brand: ToolBrand }) {
 
 function EventInsideMark({ event }: { event: ActivityEvent }) {
   if (event.status === "failed") {
-    return <XCircleIcon size={14} className="text-danger" />;
+    return <XCircleIcon size={14} className="text-danger-mark" />;
   }
   if (event.brand) {
     return <BrandInsideMark brand={event.brand} />;
@@ -216,7 +218,7 @@ function EventInsideMark({ event }: { event: ActivityEvent }) {
     case "deploy":
       return <CloudIcon size={14} className="text-data-blue-text" />;
     case "pr":
-      return <GitBranchIcon size={14} className="text-success" />;
+      return <GitBranchIcon size={14} className="text-success-mark" />;
     case "review":
       return <MessageIcon size={14} className="text-data-sky-text" />;
     case "security":
@@ -290,7 +292,9 @@ function DetailVisual({
             ))}
           </div>
           <span className="flex shrink-0 items-baseline gap-1.5 font-mono text-caption tabular-nums">
+            {/* status-ok: diff count */}
             <span className="font-title text-success">+{visual.added}</span>
+            {/* status-ok: diff count */}
             <span className="text-danger">−{visual.removed}</span>
           </span>
         </div>
@@ -342,7 +346,7 @@ function DetailVisual({
               />
               <span className="flex items-center justify-between gap-1 px-2 py-1 font-mono text-caption text-fg-muted">
                 <span className="truncate">{isCopied ? "Copied" : sw.label}</span>
-                {isCopied && <CheckIcon size={10} className="shrink-0 text-success" />}
+                {isCopied && <CheckIcon size={10} className="shrink-0 text-success-mark" />}
               </span>
             </motion.button>
           );
@@ -398,9 +402,11 @@ function DetailVisual({
           <span
             className={
               "truncate text-body font-title tabular-nums " +
-              (m.tone === "success" ? "text-success" : m.tone === "danger" ? "text-danger" : "text-fg")
+              (m.tone ? "inline-flex items-center gap-1.5 text-fg" : "text-fg")
             }
           >
+            {m.tone === "success" && <StatusDot tone="success" />}
+            {m.tone === "danger" && <StatusDot tone="danger" />}
             {m.value}
           </span>
           <span className="truncate text-caption text-fg-subtle">{m.label}</span>
@@ -609,7 +615,8 @@ export function ActivityTimeline({
                                 <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-caption text-fg-subtle">
                                   <span>{event.actor}</span>
                                   {event.status && (
-                                    <span className={"font-title sm:hidden " + STATUS_TEXT_CLASS[event.status]}>
+                                    <span className="inline-flex items-center gap-1.5 text-fg font-title sm:hidden">
+                                      <StatusDot tone={STATUS_TONE[event.status]} />
                                       {STATUS_WORD[event.status]}
                                     </span>
                                   )}
@@ -619,7 +626,8 @@ export function ActivityTimeline({
 
                               <div className="flex shrink-0 items-center gap-2.5 pt-1">
                                 {event.status && (
-                                  <span className={"hidden text-caption font-title sm:inline " + STATUS_TEXT_CLASS[event.status]}>
+                                  <span className="hidden items-center gap-1.5 text-fg text-caption font-title sm:inline-flex">
+                                    <StatusDot tone={STATUS_TONE[event.status]} />
                                     {STATUS_WORD[event.status]}
                                   </span>
                                 )}
@@ -651,7 +659,8 @@ export function ActivityTimeline({
                                 <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-caption text-fg-subtle">
                                   <span>{event.actor}</span>
                                   {event.status && (
-                                    <span className={"font-title sm:hidden " + STATUS_TEXT_CLASS[event.status]}>
+                                    <span className="inline-flex items-center gap-1.5 text-fg font-title sm:hidden">
+                                      <StatusDot tone={STATUS_TONE[event.status]} />
                                       {STATUS_WORD[event.status]}
                                     </span>
                                   )}
@@ -660,7 +669,8 @@ export function ActivityTimeline({
                               </div>
                               <div className="hidden shrink-0 items-center gap-2.5 pt-0.5 sm:flex">
                                 {event.status && (
-                                  <span className={"text-caption font-title " + STATUS_TEXT_CLASS[event.status]}>
+                                  <span className="inline-flex items-center gap-1.5 text-fg text-caption font-title">
+                                    <StatusDot tone={STATUS_TONE[event.status]} />
                                     {STATUS_WORD[event.status]}
                                   </span>
                                 )}
@@ -694,9 +704,11 @@ export function ActivityTimeline({
                                 <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                                   <div className="flex flex-wrap items-center gap-3 font-mono text-caption tabular-nums">
                                     {typeof event.metrics?.added === "number" && (
+                                      /* status-ok: diff count */
                                       <span className="font-title text-success">+{event.metrics.added}</span>
                                     )}
                                     {typeof event.metrics?.removed === "number" && (
+                                      /* status-ok: diff count */
                                       <span className="text-danger">−{event.metrics.removed}</span>
                                     )}
                                     {event.metrics?.duration && (
@@ -711,7 +723,7 @@ export function ActivityTimeline({
                                       className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 font-mono text-caption text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                     >
                                       {isCopied ? (
-                                        <CheckIcon size={11} className="text-success" />
+                                        <CheckIcon size={11} className="text-success-mark" />
                                       ) : (
                                         <CopyIcon size={11} className="text-fg-subtle" />
                                       )}
@@ -754,9 +766,11 @@ export function ActivityTimeline({
                                       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                                         <div className="flex flex-wrap items-center gap-3 font-mono text-caption tabular-nums">
                                           {typeof event.metrics?.added === "number" && (
+                                            /* status-ok: diff count */
                                             <span className="font-title text-success">+{event.metrics.added}</span>
                                           )}
                                           {typeof event.metrics?.removed === "number" && (
+                                            /* status-ok: diff count */
                                             <span className="text-danger">−{event.metrics.removed}</span>
                                           )}
                                           {event.metrics?.duration && (
@@ -771,7 +785,7 @@ export function ActivityTimeline({
                                             className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-12px)] border border-line bg-surface-1 px-2 font-mono text-caption text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                           >
                                             {isCopied ? (
-                                              <CheckIcon size={11} className="text-success" />
+                                              <CheckIcon size={11} className="text-success-mark" />
                                             ) : (
                                               <CopyIcon size={11} className="text-fg-subtle" />
                                             )}

@@ -686,6 +686,7 @@ const VALUE_CELL =
   "min-w-0 col-start-4 row-start-1 @max-[30rem]:col-span-2 @max-[30rem]:col-start-2 @max-[30rem]:row-start-2 " +
   "@max-[22rem]:col-span-full @max-[22rem]:row-start-auto";
 const END_CELL = "col-start-5 row-start-1 @max-[30rem]:col-start-4 @max-[22rem]:col-start-3";
+/* status-ok: field error */
 const ERROR_CELL =
   "col-span-3 col-start-2 row-start-2 pb-1 text-small text-danger @max-[30rem]:col-span-2 @max-[30rem]:row-start-3 " +
   "@max-[22rem]:col-span-full @max-[22rem]:row-start-auto @max-[22rem]:px-1";

@@ -20,7 +20,7 @@ export const tableRackDress: TableDress = {
   primary: "text-fg",
   secondary: "text-fg-subtle",
   skeleton: "border-b border-line",
-  bar: "rounded-control bg-surface-2",
+  bar: "rounded-well bg-surface-2",
   error: "border-b border-line",
   alert: "text-fg-subtle",
   retry: "secondary",

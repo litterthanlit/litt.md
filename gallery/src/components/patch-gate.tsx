@@ -236,7 +236,7 @@ export function PatchGate({
 
       {/* Monochrome Geist Mono diff preview */}
       {active && (
-        <div className="grid min-w-0 gap-0.5 rounded-control border border-line bg-surface-1 px-2.5 py-2 font-mono text-caption">
+        <div className="grid min-w-0 gap-0.5 rounded-well border border-line bg-surface-1 px-2.5 py-2 font-mono text-caption">
           {active.lines.map((line, i) => (
             <div
               key={i}

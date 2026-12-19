@@ -125,7 +125,7 @@ export function Parallel() {
         {workers.map(([name, task, result], i) => (
           <div className="worker" key={name}>
             <SymbolMark index={i} /><div><strong>{name}</strong><small>{totals[i] === 100 ? result : task}</small></div>
-            {totals[i] === 100 ? <span className="text-success"><CheckCircleIcon size={20}/><span className="sr-only">Done</span></span> : <small>{totals[i]}%</small>}
+            {totals[i] === 100 ? <span className="text-success-mark"><CheckCircleIcon size={20}/><span className="sr-only">Done</span></span> : <small>{totals[i]}%</small>}
           </div>
         ))}
         <div className="study-actions">
@@ -230,14 +230,17 @@ export function Review() {
   const [applied, decide] = useState<boolean | null>(null);
   return (
     <Panel type="review">
+      {/* status-ok: diff count */}
       <div className="study-line"><CodeIcon/><strong>checkout.ts</strong><small><span className="text-success">+1</span>　<span className="text-danger">−1</span></small></div>
       <h3>Limit payment retries</h3>
       <p>Retry a failed request twice to keep checkout responsive.</p>
       <div className="diff">
+        {/* status-ok: diff code */}
         {applied !== true && <code className="text-danger">−　const maxRetries = 5</code>}
+        {/* status-ok: diff code */}
         {applied !== false && <code className="text-success">+　const maxRetries = 2</code>}
       </div>
-      <small role="status"><CheckCircleIcon className="text-success"/>{applied === null ? "12 tests passed" : applied ? "Edit applied to preview" : "Edit skipped"}</small>
+      <small role="status"><CheckCircleIcon className="text-success-mark"/>{applied === null ? "12 tests passed" : applied ? "Edit applied to preview" : "Edit skipped"}</small>
       <div className="study-actions">
         {applied === null && <button onClick={() => decide(false)}>Skip</button>}
         <button className="ink" onClick={() => decide(applied === null ? true : null)}>{applied === null ? "Apply edit" : applied ? "Undo edit" : "Review again"}</button>

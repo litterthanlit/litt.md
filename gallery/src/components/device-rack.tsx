@@ -163,7 +163,7 @@ function MacroDial({
   return (
     <div
       className={
-        "flex flex-col items-center gap-1.5 rounded-control border border-line bg-surface-2 px-2 py-2.5 transition-opacity duration-(--dur-instant) ease-matter " +
+        "flex flex-col items-center gap-1.5 rounded-well border border-line bg-surface-2 px-2 py-2.5 transition-opacity duration-(--dur-instant) ease-matter " +
         (disabled ? "opacity-50" : "")
       }
     >

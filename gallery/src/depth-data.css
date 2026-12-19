@@ -185,7 +185,7 @@
 
     [data-depth-part="plan-card"] {
       li svg {
-        color: var(--success);
+        color: var(--status-success-mark);
         width: 18px;
         height: 18px;
         padding: 2px;

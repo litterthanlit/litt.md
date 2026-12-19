@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import { Button } from "@/components/button";
+import { StatusDot } from "@/components/icons";
 import { Switch } from "@/components/switch";
 import { ACCENTS, accentVars } from "./accents";
 
@@ -12,7 +13,8 @@ function Ratio({ label, value }: { label: string; value: number }) {
   return (
     <>
       <dt className="text-fg-subtle">{label}</dt>
-      <dd className={"tabular-nums " + (pass ? "text-fg" : "text-danger")}>
+      <dd className="flex items-center gap-1.5 tabular-nums text-fg">
+        {!pass && <StatusDot tone="danger" />}
         {value.toFixed(2)}:1 {pass ? "" : "fails"}
       </dd>
     </>

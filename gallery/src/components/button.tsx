@@ -119,6 +119,7 @@ const variants: Record<ButtonVariant, string> = {
     "bg-transparent text-fg-muted hover:text-fg hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
     "enabled:pointer-coarse:active:text-fg enabled:pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]",
   danger:
+    /* status-ok: destructive action. Its red word names what it does, not a state. */
     edge + "bg-block text-danger shadow-(--block-lift) enabled:not-data-loading:active:shadow-(--block-press) " +
     "hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " + moreContrastDanger + " " +
     /* A dialog's confirm. These rules sort after the block's, so they win its ties (active, a finger's press). */

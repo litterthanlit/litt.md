@@ -11,7 +11,7 @@ import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, 
 import { DeviceProvider, StillMotion, useFun, type Tier } from "@/motion";
 import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
-import { ChevronDownIcon, ExpandIcon, SparkleIcon } from "@/components/icons";
+import { ChevronDownIcon, ExpandIcon, SparkleIcon, StatusDot } from "@/components/icons";
 import type { Material } from "./look";
 import { takeAddress } from "./route";
 import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from "@/components/tabs";
@@ -719,7 +719,7 @@ export function Stage(props: StageProps) {
       data-demo-box={world === "flat" ? "" : undefined}
       data-part={world === "device" ? "plate" : undefined}
       className={
-        (world === "device" ? DEVICE_PLATE : "rounded-surface bg-surface-1 shadow-[inset_0_0_0_1px_var(--raised-line,var(--line)),var(--highlight)] in-[[data-material=flat],[data-material=matte]]:bg-well in-[[data-material=flat],[data-material=matte]]:shadow-none") +
+        (world === "device" ? DEVICE_PLATE : "rounded-surface bg-surface-1 shadow-[inset_0_0_0_1px_var(--raised-line,var(--line)),var(--highlight)] in-[[data-material=flat],[data-material=matte]]:bg-transparent in-[[data-material=flat],[data-material=matte]]:shadow-none") +
         " relative col-span-2 row-start-1 grid overflow-visible text-fg " +
         (padded ? "p-4 min-[24rem]:p-8 sm:p-12 " + place + " " : "") +
         height
@@ -750,7 +750,8 @@ export function Stage(props: StageProps) {
           {pageId && code ? (
             <StageCode pageId={pageId} name={code} title={title} />
           ) : (
-            <p role="alert" className="p-2 text-small text-danger">
+            <p role="alert" className="flex items-center gap-1.5 p-2 text-small text-fg">
+              <StatusDot tone="danger" />
               A Stage with a code prop must sit inside a Page.
             </p>
           )}

@@ -5,8 +5,8 @@
  * - Press (a small block): 24px tall at the control radius, a --block with --block-lift (its lit top edge and a short
  *   cast, no drawn line), and the sans at the caption size and the label weight (R8, v0.12), in sentence case, the word
  *   on its face. A plain tag is fg-muted.
- * - A status tag colors its text with the status color, never the fill, and there is no dot.
- *   The label says the status in words, so color never carries it alone.
+ * - A status tag is a mark and the word: a small dot in the status's mark color, then the word in --fg (SKILL.md, Status).
+ *   The word says the status, so color never carries it alone, and the status color never reaches the text.
  * - The status set is the tokens' own: success, warning and danger, plus neutral (fg-subtle).
  *   There is no accent status: the accent is chosen per project, and it does not promise
  *   4.5:1 for caption text.
@@ -22,7 +22,7 @@
  *   hairline. A hue tag keeps its tint as a pill, and a raised tag is a --surface-1 pill, so it stands out of the grey
  *   field it sits in.
  * - Rack, worlds/rack/tag.tsx: a small square key. A hue tag is a clip (the tint, its text tone and a 1px edge of its mark
- *   tone at 40%), a status tag a flat outlined key with the status words, a raised tag the key itself.
+ *   tone at 40%), a status tag a flat outlined key with a square mark and the word in --fg, a raised tag the key itself.
  * - One contract, four bodies (proposals/worlds.md, Bodies). This file is the contract: the props and the plain span with
  *   its label. It resolves them once into TagBodyProps and renders the body the material picks (byWorld). PressBody, below,
  *   is the default; worlds/flat/tag.tsx and worlds/device/tag.tsx are the other two, each drawing its own span with data-body.
@@ -32,6 +32,7 @@
  *   focus. If you need something to press, use Button or a chip.
  */
 import type { HTMLAttributes, ReactNode } from "react";
+import { StatusDot } from "@/components/icons";
 import { byWorld, useMaterial } from "@/motion";
 import { TagDeviceBody } from "@/worlds/device/tag";
 import { TagFlatBody } from "@/worlds/flat/tag";
@@ -43,13 +44,6 @@ export type TagStatus = "success" | "warning" | "danger" | "neutral";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type TagHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
-
-const STATUS: Record<TagStatus, string> = {
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-danger",
-  neutral: "text-fg-subtle",
-};
 
 const HUE: Record<TagHue, string> = {
   blue: "bg-data-blue-tint text-data-blue-text shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--data-blue)_24%,transparent),var(--highlight)]",
@@ -67,7 +61,7 @@ const PLAIN = "rounded-control bg-block shadow-(--block-lift) ";
 const RAISED = "rounded-[max(calc(var(--radius-control)-4px),min(calc(var(--radius-control)-2px),2px))] bg-block shadow-(--block-lift) forced-colors:border ";
 
 export type TagProps = HTMLAttributes<HTMLSpanElement> & {
-  /** Leave it out for a plain label. Set it for a status: the text takes that color, and the fill never does. */
+  /** Leave it out for a plain label. Set it for a status: a dot takes the status's mark color and the word stays in ink. */
   status?: TagStatus;
   /** Files the thing under a category with one of the data hues: a tinted fill and the hue's text tone. Use one hue per category in a view, and never for a status. `sky`, `bubblegum` and `sun` are Flat's slots six to eight; in every other world they are its teal, rose and amber. */
   hue?: TagHue;
@@ -99,19 +93,20 @@ const BASE = "inline-flex h-6 max-w-full shrink-0 items-center whitespace-nowrap
 
 /** Press, the block: today's chip (the flat step), or the raised block for a value in a field. */
 function PressBody({ status, hue, raised, label, rest, className }: TagBodyProps) {
-  const ink = status ? STATUS[status] : raised ? "text-fg" : "text-fg-muted";
+  const ink = status || raised ? "text-fg" : "text-fg-muted";
   return (
     <span
       data-body="press"
-      className={BASE + (hue ? "rounded-control " + HUE[hue] : (raised ? RAISED : PLAIN) + ink) + " " + className}
+      className={BASE + (hue ? "rounded-control " + HUE[hue] : (raised ? RAISED : PLAIN) + ink) + (status && !hue ? " gap-1.5" : "") + " " + className}
       {...rest}
     >
+      {status && !hue && <StatusDot tone={status} />}
       {label}
     </span>
   );
 }
 
-/** A 24px label at the control radius, in the sans at the label weight. Add `status` to color its text, `hue` to file it under a category, or `raised` for a value in a field. */
+/** A 24px label at the control radius, in the sans at the label weight. Add `status` for a dot and the word in ink, `hue` to file it under a category, or `raised` for a value in a field. */
 export function Tag({ status, hue, raised = false, children, className = "", ...rest }: TagProps) {
   const Body = byWorld(useMaterial(), { press: PressBody, flat: TagFlatBody, device: TagDeviceBody, rack: TagRackBody, heat: TagHeatBody, matte: TagMatteBody });
   const label = typeof children === "string" || typeof children === "number" ? <span className="min-w-0 truncate">{children}</span> : children;

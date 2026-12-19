@@ -278,7 +278,7 @@ export function ClipLauncher({
                 </div>
               );
             })}
-            <div role="columnheader" className="flex items-center justify-center rounded-control border border-line bg-surface-2 px-2 py-1.5 text-caption font-label text-fg-muted">
+            <div role="columnheader" className="flex items-center justify-center rounded-well border border-line bg-surface-2 px-2 py-1.5 text-caption font-label text-fg-muted">
               Master
             </div>
           </div>

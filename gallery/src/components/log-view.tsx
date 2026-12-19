@@ -8,9 +8,9 @@
  * - Flat: a grey card (--surface-3) with no hairline, and Copy a round white key.
  * - A line: its number in a gutter (mono caption, --fg-subtle, never selected or copied), its time when it has one
  *   (in one right-aligned column as wide as the longest time, so the text stays in line as "+9.6s" becomes "+10.2s"),
- *   then the text. Info is --fg-muted, debug --fg-subtle. A warning's text is --warning and an error's --danger, each
- *   with the alert mark in the gutter and a hidden "Warning:" or "Error:" before it, so color is never the only
- *   signal; success is --success and says so in its own words.
+ *   then the text. Info is --fg-muted, debug --fg-subtle, and success, warning and error read in --fg: the level is a
+ *   mark in the gutter (a green check, an amber triangle, a red alert), never colored words. A warning and an error
+ *   also carry a hidden "Warning:" or "Error:" before the text, so color is never the only signal.
  * - Following: while the view is at the bottom, new lines keep it there, as a terminal does. Scroll up to read and it
  *   stays put; a "Jump to latest" button appears at the bottom with how many lines came since, and takes you back
  *   (smoothly, or at once under reduced motion) and follows again.
@@ -24,7 +24,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useMotionDial } from "@/motion";
 import { Button } from "@/components/button";
-import { AlertIcon, ArrowDownIcon, CheckIcon, CopyIcon } from "@/components/icons";
+import { AlertIcon, ArrowDownIcon, CheckIcon, CopyIcon, WarningIcon } from "@/components/icons";
 
 export type LogLevel = "debug" | "info" | "success" | "warn" | "error";
 
@@ -42,9 +42,14 @@ export type LogLine = {
 const TEXT: Record<LogLevel, string> = {
   debug: "text-fg-subtle",
   info: "text-fg-muted",
-  success: "text-success",
-  warn: "text-warning",
-  error: "text-danger",
+  success: "text-fg",
+  warn: "text-fg",
+  error: "text-fg",
+};
+const MARK: Partial<Record<LogLevel, ReactNode>> = {
+  success: <CheckIcon size={12} className="text-success-mark" />,
+  warn: <WarningIcon size={12} className="text-warning-mark" />,
+  error: <AlertIcon size={12} className="text-danger-mark" />,
 };
 const SAID: Partial<Record<LogLevel, string>> = { warn: "Warning: ", error: "Error: " };
 
@@ -183,13 +188,12 @@ export function LogView({
           >
             {lines.map((line, i) => {
               const level = line.level ?? "info";
-              const marked = level === "warn" || level === "error";
               return (
                 <li key={line.id ?? firstNumber + i} className="flex items-baseline gap-3 px-4 [contain-intrinsic-size:auto_1.25rem] [content-visibility:auto]">
-                  {/* The gutter: the number, then a 12px cell for a warning's or an error's mark. */}
+                  {/* The gutter: the number, then a 12px cell for the level's mark. */}
                   <span aria-hidden="true" className="flex shrink-0 items-baseline gap-1.5 select-none">
                     {lineNumbers && <span className="w-(--log-gutter) text-right text-caption text-fg-subtle tabular-nums">{firstNumber + i}</span>}
-                    <span className={"inline-grid w-3 translate-y-0.5 place-items-center " + TEXT[level]}>{marked && <AlertIcon size={12} />}</span>
+                    <span className="inline-grid w-3 translate-y-0.5 place-items-center">{MARK[level]}</span>
                   </span>
                   {timeWidth > 0 && <span className="w-(--log-time) shrink-0 text-right text-caption text-fg-subtle tabular-nums">{line.time}</span>}
                   <span className={"min-w-0 grow " + TEXT[level] + " " + (wrap ? "whitespace-pre-wrap [overflow-wrap:anywhere]" : "whitespace-pre")}>

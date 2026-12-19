@@ -5,7 +5,7 @@
  *
  * - Paper on the grey ground (`matter-paper bg-surface-1 rounded-surface`, no outline and nothing cast). The head is the
  *   task in the ink at the label weight with the state after it in words ("Thinking", "Needs your OK", "Didn't
- *   finish" in danger's words); no dot, no badge.
+ *   finish" in ink with a red dot); no other badge.
  * - The time (`text-figure-lg`, tabular): minutes, seconds and tenths while the run is live; it holds while a call
  *   waits on your OK and when the run ends, and starts again from 0 when a new run starts. Under reduced motion it
  *   shows whole seconds. The token count sits beside it in the muted ink.
@@ -14,7 +14,7 @@
  *   rule 5).
  * - The phases: Think, Use tools and Write as pills. Outlined (`--line-control`) until reached, the grey bubble once
  *   passed, the ink while it is there (and while a tool call waits on you); after an error the phase it stopped in
- *   is the bubble with danger's words. Each change is a jump on the instant tier, color only.
+ *   is the bubble on a pale red fill with ink words. Each change is a jump on the instant tier, color only.
  * - The actions, only the ones that apply: Stop while it runs or waits; Run, Try again or Run again in the ink when it
  *   does not; and Allow in the ink beside Stop while a call waits on you, growing in from 85% on the expressive
  *   spring. Escape stops a run that can be stopped, and gives Escape back to the page otherwise. A button that goes
@@ -27,6 +27,7 @@
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { StatusDot } from "@/components/icons";
 import { useExit, useMotionDial, useTransition } from "@/motion";
 
 export type AgentRunState = "ready" | "thinking" | "tool" | "writing" | "waiting" | "done" | "error" | "stopped";
@@ -102,7 +103,7 @@ const PILL: Record<Light, string> = {
   off: "border-transparent text-fg-muted",
   passed: "border-transparent bg-block text-fg",
   here: "border-transparent bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
-  fault: "border-transparent bg-block text-danger",
+  fault: "border-transparent bg-danger-fill text-fg",
 };
 
 /** An agent's run on one white paper: the task, the time it has been live, what it is doing, its phases and the actions that apply. A Flat part. */
@@ -199,7 +200,7 @@ export function AgentStatus({ task, state, step, tokens = 0, elapsed = 0, onRun,
   const goLabel = waiting ? "Allow" : state === "error" ? "Try again" : state === "ready" ? "Run" : "Run again";
   const grow = waiting && mounted.current && !reduced;
   const stateWord = WORDS[state];
-  const stateTone = state === "error" ? "font-label text-danger" : state === "ready" || state === "stopped" ? "text-fg-muted" : "font-label text-fg";
+  const stateTone = state === "error" ? "font-label text-fg" : state === "ready" || state === "stopped" ? "text-fg-muted" : "font-label text-fg";
 
   return (
     <div
@@ -218,7 +219,7 @@ export function AgentStatus({ task, state, step, tokens = 0, elapsed = 0, onRun,
     >
       <div aria-hidden="true" className="flex min-w-0 items-baseline gap-3">
         <span className="min-w-0 flex-1 truncate text-body font-label">{task}</span>
-        <span className={"shrink-0 text-small " + stateTone}>{stateWord}</span>
+        <span className={"inline-flex shrink-0 items-center gap-1.5 text-small " + stateTone}>{state === "error" && <StatusDot tone="danger" />}{stateWord}</span>
       </div>
 
       <div aria-hidden="true" className="grid gap-1.5">

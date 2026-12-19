@@ -982,7 +982,7 @@ export default function MessagePage() {
               "Replay it. The answer streams a few words and then the connection drops. The line under the text says so: the alert icon in red, the colour Device keeps for a fault, the words in fg-muted and a Retry button. Only the icon takes the colour, and a polite status says Matter stopped answering. A stopped turn has no actions. Retry streams the answer again, and the actions come back when it ends.",
           },
         }}
-        caption="Replay it. The answer streams a few words and then the connection drops. The line under the text says so: the alert icon in danger, the words in fg-muted and a Retry button. Only the icon takes the status color, and a polite status says Matter stopped answering. A stopped turn has no actions. Retry streams the answer again, and the actions come back when it ends."
+        caption="Replay it. The answer streams a few words and then the connection drops. The line under the text says so: the alert icon in the danger mark color, the words in fg-muted and a Retry button. Only the icon takes the status color, and a polite status says Matter stopped answering. A stopped turn has no actions. Retry streams the answer again, and the actions come back when it ends."
       >
         <div key={errorKey} className="w-full">
           <ErrorDemo replayed={errorKey > 0} />

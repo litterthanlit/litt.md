@@ -4,19 +4,19 @@
  * - A hue tag files the thing under a category, so it is a clip: the hue's tint as the fill, its -text tone for the word
  *   (4.5:1 on the tint, check 5) and a 1px edge of the hue's mark tone at 40%, drawn inside the box. One hue, one category.
  * - A plain tag is a grey key (--surface-3) with its word in --fg-muted, no outline.
- * - A status tag is a flat outlined key: --block inside a 1px line of --line-control, the word in the status colour. The
- *   word says the status, so colour never carries it alone.
+ * - A status tag is a flat outlined key: --block inside a 1px line of --line-control, a 6px square in the status's mark colour and the word
+ *   in --fg. The word says the status, so colour never carries it alone.
  * - A raised tag (a value lifted out of a field) is the key itself: --block in the 1px outline of --block-lift, the word in
  *   --fg, at the field's radius less 4px (never under 2px) so it sits concentric in its field.
  * - Nothing moves, and it takes no focus. Forced colors drops shadows, so every key keeps a border.
  */
 import type { TagBodyProps, TagHue, TagStatus } from "@/components/tag";
 
-const STATUS: Record<TagStatus, string> = {
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-danger",
-  neutral: "text-fg-subtle",
+const MARK: Record<TagStatus, string> = {
+  success: "bg-success-mark",
+  warning: "bg-warning-mark",
+  danger: "bg-danger-mark",
+  neutral: "bg-fg-subtle",
 };
 
 const HUE: Record<TagHue, string> = {
@@ -36,13 +36,14 @@ const RAISED = "rounded-[max(calc(var(--radius-control)-4px),min(calc(var(--radi
 
 /** Rack: a small key, a clip for a category. */
 export function TagRackBody({ status, hue, raised, label, rest, className }: TagBodyProps) {
-  const look = hue ? "rounded-control " + HUE[hue] : status ? OUTLINED + STATUS[status] : raised ? RAISED : PLAIN;
+  const look = hue ? "rounded-control " + HUE[hue] : status ? OUTLINED + "gap-1.5 text-fg" : raised ? RAISED : PLAIN;
   return (
     <span
       data-body="rack"
       className={"inline-flex h-6 max-w-full shrink-0 items-center whitespace-nowrap px-2 text-caption forced-colors:border " + look + " " + className}
       {...rest}
     >
+      {status && !hue && <span aria-hidden="true" data-status-mark="" className={"size-1.5 shrink-0 forced-colors:bg-[CanvasText] " + MARK[status]} />}
       {label}
     </span>
   );

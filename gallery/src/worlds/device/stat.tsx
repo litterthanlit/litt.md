@@ -17,7 +17,7 @@ import type { StatBodyProps } from "@/components/stat";
 const SEGMENTS = /^[0-9. -]+$/;
 
 /** Device: an LCD window on a plate. */
-export function StatDeviceBody({ label, value, figure, unit, delta, toneClass, toneWord, trend, className }: StatBodyProps) {
+export function StatDeviceBody({ label, value, figure, unit, delta, toneClass, mark, toneWord, trend, className }: StatBodyProps) {
   const text = typeof value === "number" ? String(value) : typeof value === "string" ? value : null;
   return (
     <div data-body="device" className={"flex h-full min-w-0 flex-col gap-2 rounded-surface bg-block p-4 shadow-(--plate-lift) forced-colors:border @min-[48rem]:p-6 " + className}>
@@ -32,7 +32,8 @@ export function StatDeviceBody({ label, value, figure, unit, delta, toneClass, t
           {unit && <span className="matter-legend text-caption text-fg-subtle">{unit}</span>}
         </span>
         {delta && (
-          <span className={"text-caption " + toneClass}>
+          <span className={"inline-flex items-center gap-1.5 " + "text-caption " + toneClass}>
+            {mark}
             {delta}
             <span className="sr-only">{toneWord}</span>
           </span>

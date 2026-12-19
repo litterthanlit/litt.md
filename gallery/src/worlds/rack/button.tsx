@@ -37,6 +37,7 @@ const variants: Record<ButtonVariant, string> = {
     "bg-transparent text-fg-muted shadow-none hover:text-fg hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
     "enabled:not-data-loading:active:text-fg enabled:not-data-loading:active:bg-[color-mix(in_oklab,var(--fg)_10%,transparent)]",
   danger:
+    /* status-ok: destructive action. Its red word names what it does, not a state. */
     "bg-block text-danger shadow-(--block-lift) hover:bg-(--block-hover) forced-colors:border " + press +
     " enabled:not-data-loading:active:bg-(--block-hover) " +
     /* A dialog's confirm. These rules sort after the key's, so they win its ties (hover, press). */

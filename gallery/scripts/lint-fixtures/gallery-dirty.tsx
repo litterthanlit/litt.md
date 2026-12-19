@@ -17,6 +17,18 @@ export function ProjectCard({ open }: { open: boolean }) {
       <h3
         className="text-h4 font-bold text-fg" // expect: weight
       />
+      <span className="text-warning" /> {/* expect: color */}
+      <span className="hover:text-warning" /> {/* expect: color */}
+      <span className="text-success" /> {/* expect: color */}
+      <span className="text-danger" /> {/* expect: color */}
+      <span className="text-success-mark" />
+      {/* status-ok: diff count */}
+      <span className="text-success">+12</span>
+      <p id={noteId} className={error ? "text-danger" : "text-fg-subtle"} />
+      <span className="rounded-control bg-surface-2 p-2" /> {/* expect: radius */}
+      <span className="rounded-well bg-surface-2 p-2" />
+      <span className="rounded-panel bg-block p-2 text-warning-mark" />
+      <span className="rounded-control bg-surface-3 p-2" />
       <h3
         className="text-h4 text-fg"
         style={{ fontWeight: 700 }} // expect: weight

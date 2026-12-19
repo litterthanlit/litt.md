@@ -6,8 +6,9 @@
  *
  * - An agent is data (R7): a crew gives each agent one hue, sky, violet, bubblegum then amber, and the agent keeps it
  *   on its avatar, its bar, its files and its share of the context. A hue is never on chrome, a button or the pop.
- * - The word carries the state (R5): Queued and Stopped in the muted ink, Working in the ink, Needs you in warning's
- *   words, Done in success's and Didn't finish in danger's.
+ * - The word carries the state (R5), in ink (Queued and Stopped muted), and a small mark beside it shows it (SKILL.md,
+ *   Status): an empty ring for Queued, the wave for Working, an amber triangle for Needs you, a green check for Done, a
+ *   square for Stopped and a red cross for Didn't finish. Colour is in the mark, never the words.
  * - Work you can watch (R14): only while the state is working, three 3px squares in the agent's hue swell one after
  *   another beside the word. Any other state has no wave, so a quiet screen is still. Reduced motion shows the word
  *   alone.
@@ -19,6 +20,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useMotionDial, useTransition } from "@/motion";
+import { CheckCircleIcon, StatusIcon, StopIcon, WarningIcon, XCircleIcon } from "@/components/icons";
 import { AGENTS, AgentMark, type AgentId, type AgentMarkState } from "@/components/agent-mark";
 
 /** A crew agent's hue, from Flat's data hues. Give a crew's agents sky, violet, bubblegum then amber, in that order. */
@@ -109,11 +111,22 @@ const WORD: Record<CrewState, string> = {
 const TONE: Record<CrewState, string> = {
   queued: "text-fg-muted",
   working: "text-fg",
-  waiting: "text-warning",
-  done: "text-success",
+  waiting: "text-fg",
+  done: "text-fg",
   stopped: "text-fg-muted",
-  failed: "text-danger",
+  failed: "text-fg",
 };
+
+/** The state's mark: an empty ring, an amber triangle, a green check, a square, a red cross. Working has the wave instead. */
+export function CrewStateMark({ state, size = 14 }: { state: CrewState; size?: number }) {
+  const cls = "shrink-0 forced-colors:text-[CanvasText] ";
+  if (state === "queued") return <StatusIcon status="pending" size={size} aria-hidden="true" className={cls + "text-fg-subtle"} />;
+  if (state === "waiting") return <WarningIcon size={size} aria-hidden="true" className={cls + "text-warning-mark"} />;
+  if (state === "done") return <CheckCircleIcon size={size} aria-hidden="true" className={cls + "text-success-mark"} />;
+  if (state === "failed") return <XCircleIcon size={size} aria-hidden="true" className={cls + "text-danger-mark"} />;
+  if (state === "stopped") return <StopIcon size={size} aria-hidden="true" className={cls + "text-fg-subtle"} />;
+  return null;
+}
 
 /**
  * The wave of squares: three squares in the hue, swelling one after another while the work runs. One frame loop writes
@@ -155,7 +168,7 @@ export type CrewStatusProps = {
   state: CrewState;
   /** The agent's hue, for the wave. Default sky. */
   hue?: CrewHue;
-  /** Words to say in place of the state's own ("3 working", "All done"). The state still sets the color and the wave. */
+  /** Words to say in place of the state's own ("3 working", "All done"). The state still sets the mark and the wave. */
   children?: ReactNode;
   className?: string;
 };
@@ -164,7 +177,7 @@ export type CrewStatusProps = {
 export function CrewStatus({ state, hue = "sky", children, className = "" }: CrewStatusProps) {
   return (
     <span data-state={state} data-depth-part="crew-status" className={"inline-flex items-center gap-2 text-small font-label whitespace-nowrap " + TONE[state] + " " + className}>
-      {state === "working" && <Wave hue={hue} />}
+      {state === "working" ? <Wave hue={hue} /> : <CrewStateMark state={state} />}
       {children ?? WORD[state]}
     </span>
   );

@@ -161,6 +161,7 @@ export function FileDrop({ label, accept, maxSize, multiple = true, onFiles, onR
       {/* What was turned away, and why. An alert, because it answers what the person just did. */}
       <div role="alert" className="grid gap-1 empty:hidden">
         {turnedAway.map((r) => (
+          /* status-ok: field error */
           <p key={r.file.name + r.file.size} className="text-small text-danger">
             {r.reason}
           </p>

@@ -26,6 +26,7 @@ export const MENU_CALM_LOOK: MenuLook = {
     "data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled pointer-coarse:active:bg-surface-3 " +
     "forced-colors:data-[highlighted]:[forced-color-adjust:none] forced-colors:data-[highlighted]:text-[HighlightText] forced-colors:data-[highlighted]:**:text-[HighlightText]",
   tone: "text-(--matte-text) data-[highlighted]:text-fg pointer-coarse:active:text-fg",
+  /* status-ok: destructive action. Its red word names what it does, not a state. */
   toneDanger: "text-danger",
   labelRow: "flex h-8 items-end px-3 pb-1 text-small font-normal text-fg-muted",
   separator: "mx-2 my-1 h-px bg-line",

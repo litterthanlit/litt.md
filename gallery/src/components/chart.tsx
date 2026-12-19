@@ -763,7 +763,7 @@ function PressBody({ width, height, text, g, labels, fmt, marks, band }: ChartBo
   return (
     <>
       <div aria-hidden="true" data-well="" className="absolute -z-10 rounded-control bg-tray shadow-(--tray-shade)" style={{ left: g.left, top: g.top, width: g.plotW, height: g.plotH }} />
-      <div aria-hidden="true" className="absolute -z-10 rounded-control bg-block shadow-(--block-lift)" style={{ left: g.left, top: g.base + 6, width: g.plotW, height: AXIS - 8 }} />
+      <div aria-hidden="true" className="absolute -z-10 rounded-well bg-block shadow-(--block-lift)" style={{ left: g.left, top: g.base + 6, width: g.plotW, height: AXIS - 8 }} />
       <svg width={width} height={height} role="img" aria-label={text} className="block overflow-visible">
         <Grid g={g} labels={labels} fmt={fmt} />
         {band && <rect {...band} className="fill-[color-mix(in_oklab,var(--fg)_4%,transparent)]" />}
