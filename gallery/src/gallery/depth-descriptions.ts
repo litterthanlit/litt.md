@@ -85,7 +85,6 @@ export const depthDescriptions: Record<string, string> = {
   "reaction-bar": "React to a post and see each reaction’s count.",
   "reading-progress": "Jump between chapters and check how much reading time remains.",
   resizable: "Drag a divider to resize adjacent panes smoothly.",
-  "rolling-number": "Animate only the digits that change when a number updates.",
   "rule-builder": "Compose conditional filter and automation rules row by row.",
   "run-card": "Watch a live agent run and fold it into a compact summary.",
   "run-list": "Prioritize agent runs that need approval above completed work.",

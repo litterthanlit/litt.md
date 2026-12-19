@@ -34,7 +34,7 @@ import {
   StatusDot,
 } from "@/components/icons";
 import { Kbd } from "@/components/kbd";
-import { RollingNumber } from "@/components/rolling-number";
+import { RollingNumber } from "@/components/stat";
 import { Segmented } from "@/components/segmented";
 import { Select, SelectField } from "@/components/select";
 import { Switch } from "@/components/switch";

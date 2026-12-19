@@ -166,7 +166,6 @@ const KNOWN = [
     "plain/pad": ["fades"],
     "plain/plan": ["fades"],
     "plain/range-chart": ["rises"],
-    "plain/rolling-number": ["fades", "rises"],
     "plain/rule-builder": ["settles"],
     "plain/settings": ["expressive"],
     "plain/shopify": ["settles"],

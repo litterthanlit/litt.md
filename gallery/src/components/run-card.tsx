@@ -60,7 +60,7 @@ import { AnimatePresence, LayoutGroup, motion, useMotionValueEvent } from "motio
 import { Button } from "@/components/button";
 import { ChevronDownIcon, ChevronUpIcon } from "@/components/icons";
 import { Plan, type PlanStep } from "@/components/plan";
-import { RollingNumber } from "@/components/rolling-number";
+import { RollingNumber } from "@/components/stat";
 import { countText, useDevice, useExit, useFun, useFunValue, useTransition, useTravel } from "@/motion";
 
 export type RunCardProps = {

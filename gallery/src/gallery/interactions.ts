@@ -133,7 +133,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "product-card": [P, S],
   streak: [],
   "goal-ring": [],
-  "rolling-number": [],
   "seven-segment": [],
   gauge: [],
   sparkline: [],

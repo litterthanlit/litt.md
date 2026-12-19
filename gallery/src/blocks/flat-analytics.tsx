@@ -30,7 +30,7 @@ import {
   XIcon,
 } from "@/components/icons";
 import { RangeChart, type RangeChartBar, type RangeChartSegment, type RangeChartTick } from "@/components/range-chart";
-import { RollingNumber } from "@/components/rolling-number";
+import { RollingNumber } from "@/components/stat";
 import { Slider } from "@/components/slider";
 import { Sparkline, type SparklineHue } from "@/components/sparkline";
 import { Switch } from "@/components/switch";

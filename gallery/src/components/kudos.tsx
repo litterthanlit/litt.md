@@ -16,7 +16,7 @@
  */
 import { useState } from "react";
 import { motion } from "motion/react";
-import { RollingNumber } from "@/components/rolling-number";
+import { RollingNumber } from "@/components/stat";
 import { useMotionDial, useTransition } from "@/motion";
 
 export type KudosProps = {

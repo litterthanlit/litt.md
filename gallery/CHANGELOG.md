@@ -16,6 +16,10 @@ To update an item, read the entries since your version, then reinstall it with `
   Migrate: Drop the controlled props; pass `defaultTime` for a starting position.
 - **added** `device-audio-player`: Device body of `audio-player`.
 - **changed** `checkpoint-rail`, `device-checkpoint-rail`: The sample commit names AudioPlayer, where it named the WaveformPlayer that merged into it.
+- **removed** `rolling-number`, `press-rolling-number`, `flat-rolling-number`, `device-rolling-number`, `plain-rolling-number`, `rack-rolling-number`, `heat-rolling-number`, `matte-rolling-number`: Use `stat`. A Stat figure rolls to its new value in Press and Depth, and `RollingNumber` is exported from `stat` for a count that updates in place inside another part.
+  Migrate: Import `RollingNumber` from `components/stat`, not `components/rolling-number`.
+- **changed** `stat`, `press-stat`, `flat-stat`, `device-stat`, `plain-stat`, `rack-stat`, `heat-stat`, `matte-stat`: Exports `RollingNumber`, and a numeric `value` rolls to its new figure in Press.
+- **changed** `activity-timeline`, `agent-usage`, `agent-workspace`, `cart`, `file-changes`, `flat-analytics`, `flat-settings`, `kudos`, `plan-card`, `poll`, `press-agent-workspace`, `range-chart`, `reaction-bar`, `run-card`, `press-cart`, `press-file-changes`, `press-range-chart`, `press-run-card`, `flat-activity-timeline`, `flat-agent-usage`, `flat-cart`, `flat-file-changes`, `flat-kudos`, `flat-plan-card`, `flat-poll`, `flat-range-chart`, `flat-reaction-bar`, `flat-run-card`, `device-cart`, `device-file-changes`, `device-range-chart`, `device-run-card`, `plain-cart`, `plain-file-changes`, `plain-range-chart`, `plain-run-card`, `rack-cart`, `rack-file-changes`, `rack-range-chart`, `rack-run-card`, `heat-cart`, `heat-file-changes`, `heat-range-chart`, `heat-run-card`, `matte-activity-timeline`, `matte-cart`, `matte-file-changes`, `matte-range-chart`, `matte-run-card`: Import `RollingNumber` from `components/stat`, which now holds it.
 
 ## 2027-01-22 · Crew approval in Depth
 

@@ -14,7 +14,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { CheckIcon } from "@/components/icons";
-import { RollingNumber } from "@/components/rolling-number";
+import { RollingNumber } from "@/components/stat";
 import { useMotionDial, useTransition } from "@/motion";
 
 /** One choice in a Poll. */

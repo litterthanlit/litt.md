@@ -1,7 +1,7 @@
 /* Figures keep the same weight and rhythm as values change. Fade the
    entering glyph at the rim of the reel without clipping its resting form. */
 [data-material="flat"] {
-  [data-depth-part="rolling-number"] {
+  [data-depth-part="rolling-figure"] {
     font-variant-numeric: lining-nums tabular-nums;
     letter-spacing: -.025em;
     @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {

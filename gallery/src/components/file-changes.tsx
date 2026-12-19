@@ -62,7 +62,7 @@ import { animate, AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/button";
 import { CodeBlock } from "@/components/code-block";
 import { CheckIcon, ChevronRightIcon, FileIcon, UndoIcon } from "@/components/icons";
-import { RollingNumber } from "@/components/rolling-number";
+import { RollingNumber } from "@/components/stat";
 import { Tooltip } from "@/components/tooltip";
 import { useDevice, useExit, useFun, useTransition, useTravel } from "@/motion";
 

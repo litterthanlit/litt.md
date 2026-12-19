@@ -11,7 +11,7 @@
  */
 import { useId, useState } from "react";
 import { motion } from "motion/react";
-import { RollingNumber } from "@/components/rolling-number";
+import { RollingNumber } from "@/components/stat";
 import { Segmented } from "@/components/segmented";
 import { useMotionDial, useTransition } from "@/motion";
 

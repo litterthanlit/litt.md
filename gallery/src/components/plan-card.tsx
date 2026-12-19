@@ -11,7 +11,7 @@
 import { useId, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CheckIcon } from "@/components/icons";
-import { RollingNumber } from "@/components/rolling-number";
+import { RollingNumber } from "@/components/stat";
 import { Segmented } from "@/components/segmented";
 import { useExit, useMotionDial, useTransition } from "@/motion";
 

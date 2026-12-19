@@ -358,10 +358,6 @@ const RECIPES = {
     ],
     jsx: `<form className="w-full max-w-2xl" data-testid="matter-rule-builder" onSubmit={(e) => e.preventDefault()}><RuleBuilder label="Expense approval" name="rule" fields={SMOKE_FIELDS} defaultValue={SMOKE_RULE} /></form>`,
   },
-  "rolling-number": {
-    needs: ["RollingNumber"],
-    jsx: `<p className="text-xl" data-testid="matter-rolling-number"><RollingNumber value={12480} /> <RollingNumber value={0.64} format={{ style: "percent" }} /></p>`,
-  },
   stat: {
     needs: ["Stat", "StatGroup"],
     jsx: `<div className="w-full max-w-xl" data-testid="matter-stats"><StatGroup><Stat label="Active projects" value={12} /><Stat label="Median build" value={41} unit="s" delta="Down 6 s on last week" tone="good" trend={<span data-testid="stat-trend">Last 14 days</span>} /></StatGroup></div>`,
