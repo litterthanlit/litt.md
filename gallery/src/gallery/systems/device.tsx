@@ -18,7 +18,7 @@ import { Switch } from "@/components/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
 import { Tag } from "@/components/tag";
 import { ToolCall, ToolCallGroup } from "@/components/tool-call";
-import { SlideConfirm } from "@/components/slide-confirm";
+import { Confirm } from "@/components/confirm";
 import type { PlanStep } from "@/components/plan";
 import type { SystemScenes } from "./scene";
 
@@ -136,7 +136,7 @@ function Approve() {
     <div className="grid min-w-0 gap-3">
       <p className="font-mono text-small text-fg-muted">2 files · +2 −2 · build passes in 14s</p>
       <CodeBlock lang="diff" filename="src/app/layout.tsx" code={DIFF} />
-      <SlideConfirm
+      <Confirm
         label="Slide to deploy to halo.studio"
         confirmedLabel="Deploying"
         onConfirm={() => setDone(true)}

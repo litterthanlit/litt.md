@@ -24,6 +24,12 @@ To update an item, read the entries since your version, then reinstall it with `
   Migrate: Replace `TapeProgress` with `Progress`; its `action` prop is gone, so put the control beside it.
 - **changed** `progress`, `press-progress`, `flat-progress`, `device-progress`, `plain-progress`, `rack-progress`, `heat-progress`, `matte-progress`: Device has a body of its own, the tape reels that `tape-progress` drew. Same props as before.
 - **changed** `device-agent-workspace`: The reel transport shows Progress where it showed TapeProgress.
+- **removed** `hold-confirm`, `flat-hold-confirm`: Use `confirm` with `method="hold"`: a button that fills while it is held, and runs back if let go early. The draft card around it is gone; put the pill under your own content.
+  Migrate: Replace `HoldConfirm` with `<Confirm method="hold" label="Hold to delete the draft" confirmedLabel="Draft deleted" onConfirm={…} />`; `eyebrow`, `title`, `readyNote`, `doneNote`, `doneLabel`, `holdingLabel`, `duration`, `onUndo` and `rehearse` are gone, and Undo is yours to offer in a toast.
+- **removed** `slide-confirm`, `press-slide-confirm`, `flat-slide-confirm`, `device-slide-confirm`, `plain-slide-confirm`, `rack-slide-confirm`, `heat-slide-confirm`, `matte-slide-confirm`: Renamed `confirm`, now with a `method` prop.
+  Migrate: Replace `SlideConfirm` with `Confirm`, imported from `components/confirm`; drop `size`, the track is one size (44, 56 on a coarse pointer).
+- **added** `confirm`, `press-confirm`, `flat-confirm`, `device-confirm`, `plain-confirm`, `rack-confirm`, `heat-confirm`, `matte-confirm`: `Confirm` slides a thumb (the default) or, with `method="hold"`, fills a button while it is held.
+- **changed** `settings`: Imports Confirm where they imported SlideConfirm.
 
 ## 2027-01-22 · Crew approval in Depth
 

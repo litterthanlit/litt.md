@@ -20,7 +20,7 @@
  */
 import type { CSSProperties } from "react";
 import { motion } from "motion/react";
-import type { SlideConfirmBodyProps } from "@/components/slide-confirm";
+import type { ConfirmBodyProps } from "@/components/confirm";
 
 const ring = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
@@ -44,7 +44,7 @@ const keyDisabled = "cursor-not-allowed bg-surface-2 text-fg-disabled shadow-[in
 const glassSize = { md: "inset-x-11.5 pointer-coarse:inset-x-14", lg: "inset-x-14" };
 
 /** Device, the latch key: a key pushed along a well to a stop, its words on an LCD strip and a lamp that lights at the stop. */
-export function SlideConfirmDeviceBody({ label, confirmedLabel, done, disabled, size, track, box, band, words, glyph, thumb, tail }: SlideConfirmBodyProps) {
+export function ConfirmDeviceBody({ label, confirmedLabel, done, disabled, size, track, box, band, words, glyph, thumb, tail }: ConfirmBodyProps) {
   return (
     <div
       ref={box}

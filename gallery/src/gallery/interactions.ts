@@ -49,7 +49,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "vu-meter": [],
   "agent-run": [P],
   "spotlight-card": [P],
-  "hold-confirm": [P],
   stat: [],
 
   /* The other worlds' sets. */
@@ -100,7 +99,7 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "file-drop": [D, P],
   "token-input": [T, P],
   "color-picker": [D, P],
-  "slide-confirm": [D],
+  "confirm": [D],
   "spring-editor": [D],
   "card-picker": [P],
   accordion: [P],

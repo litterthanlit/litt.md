@@ -12,7 +12,7 @@
  * - sign-in: Enter on #sign-in's submit with the fields filled; 150ms later, while it is busy, the submit still has
  *   focus (a disabled button drops it; the busy button is aria-disabled).
  * - type-to-confirm: on #settings, "Or type to confirm", the studio's name typed, Enter; focus is not on the body.
- * - slide-confirm: Enter on #slide-confirm's thumb; focus is not on the body (the confirmed thumb is aria-disabled).
+ * - confirm: Enter on #confirm's thumb; focus is not on the body (the confirmed thumb is aria-disabled).
  * - grid-clip-launcher, grid-step-sequencer: Rack's two grids are one tab stop each (principle 5; plans/audits/rack.md,
  *   finding 5). From the control just before the lead's grid, one Tab lands in the grid, → moves focus to another cell
  *   in it, and one more Tab leaves it.
@@ -232,10 +232,10 @@ const SCENARIOS = {
     },
     broken: blurAfterEnter,
   },
-  "slide-confirm": {
+  "confirm": {
     context: DESKTOP,
     async run(pg) {
-      await open(pg, "slide-confirm");
+      await open(pg, "confirm");
       await pg.locator('main button[aria-label^="Slide to"]').first().focus();
       await pg.keyboard.press("Enter");
       await pg.waitForTimeout(600);

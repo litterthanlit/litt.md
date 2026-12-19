@@ -12,7 +12,7 @@
  * - Forced colors keeps borders and Highlight for the passed band.
  */
 import { motion } from "motion/react";
-import type { SlideConfirmBodyProps } from "@/components/slide-confirm";
+import type { ConfirmBodyProps } from "@/components/confirm";
 
 const stripes = "[background-image:repeating-linear-gradient(135deg,var(--surface-3)_0_6px,transparent_6px_12px)]";
 
@@ -29,7 +29,7 @@ const doneBrackets =
   "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";
 
 /** Heat, the hazard-striped slide channel with an amber-bracketed square handle. */
-export function SlideConfirmHeatBody({ label, confirmedLabel, done, disabled, track, box, band, words, glyph, thumb, tail }: SlideConfirmBodyProps) {
+export function ConfirmHeatBody({ label, confirmedLabel, done, disabled, track, box, band, words, glyph, thumb, tail }: ConfirmBodyProps) {
   const ink = done ? "text-accent-text" : disabled ? "text-fg-subtle" : "text-fg";
   return (
     <div

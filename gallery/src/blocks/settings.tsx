@@ -14,7 +14,7 @@ import { ErrorSummary, Fieldset, FormActions, FormSection, type FormError } from
 import { TextField } from "@/components/input";
 import { Segmented } from "@/components/segmented";
 import { SelectField } from "@/components/select";
-import { SlideConfirm } from "@/components/slide-confirm";
+import { Confirm } from "@/components/confirm";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
 import { toast } from "@/components/toast";
@@ -202,7 +202,7 @@ export function Settings() {
       {/* Apart from the form: it is not saved with it, and a slide is harder to do by accident than a press. */}
       <div className="border-t border-line pt-12">
         <FormSection title="Delete studio" description={`Removes ${STUDIO}, its projects and every deploy. This cannot be undone.`}>
-          <SlideConfirm
+          <Confirm
             label={`Slide to delete ${STUDIO}`}
             confirmedLabel="Studio deleted"
             confirmText={STUDIO}

@@ -1,45 +1,49 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/button";
-import { SlideConfirm } from "@/components/slide-confirm";
+import { Confirm } from "@/components/confirm";
 import { useMotionDial } from "@/motion";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta, type PageStudy } from "../kit";
 
 export const meta: PageMeta = {
-  id: "slide-confirm",
-  title: "Slide to confirm",
-  lede: "A deliberate yes to something that cannot be undone.",
+  id: "confirm",
+  title: "Confirm",
+  lede: "A deliberate yes to something that cannot be undone, by sliding or by holding.",
   order: 3.04,
   group: "Selection",
   verbs: ["drag", "press"],
   summary:
-    "A track and a thumb to slide to the end, for an action that cannot be undone, such as deleting a project on a phone. The thumb follows the finger one to one; let go early and it goes back to the start, reach the end and it confirms. The thumb is also a button, so Enter, Space or a screen reader confirms too, and with confirmText anyone who cannot drag can type the name instead.",
+    "A deliberate yes for an action that cannot be undone, such as deleting a project. By default a track and a thumb to slide to the end, made for a phone; with method=\"hold\" a button that fills while it is pressed, made for a mouse. The thumb follows the finger one to one; let go early and it goes back to the start, reach the end and it confirms. The thumb is also a button, so Enter, Space or a screen reader confirms too, and with confirmText anyone who cannot drag can type the name instead. Held, the button fills from the left and runs back if let go early; reach the end and it confirms.",
   fun: "Throw the thumb: with enough speed it coasts to the end, squashes against it and confirms.",
   tiers: ["responsive"],
   mechanism:
-    "Press the thumb and it follows the finger one to one, with no easing. Let go early and it goes home; reach the end and it confirms once, and the words change. Enter and Space confirm too. Reduced motion sends the thumb home at once.",
+    "Press the thumb and it follows the finger one to one, with no easing. Let go early and it goes home; reach the end and it confirms once, and the words change. Enter and Space confirm too. Reduced motion sends the thumb home at once. With method=\"hold\" the ink fills the button for 1.2 seconds while it is pressed, and a single press confirms under reduced motion.",
 };
 
 export const docs: PageDocs = {
-  components: ["slide-confirm"],
-  exports: ["SlideConfirm"],
-  usage: `import { SlideConfirm } from "@/components/slide-confirm";
+  components: ["confirm"],
+  exports: ["Confirm"],
+  usage: `import { Confirm } from "@/components/confirm";
 
-<SlideConfirm
+<Confirm
   label="Slide to delete Atelier Nord"
   confirmedLabel="Deleting Atelier Nord"
   onConfirm={() => deleteProject("atelier-nord")}
 />
 
 // For a mouse or a pen that cannot drag: "Or type to confirm" under the track.
-<SlideConfirm label="Slide to delete Atelier Nord" confirmText="Atelier Nord" onConfirm={…} />`,
+<Confirm label="Slide to delete Atelier Nord" confirmText="Atelier Nord" onConfirm={…} />
+
+// Hold the button until it fills, on a desktop.
+<Confirm method="hold" label="Hold to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" onConfirm={…} />`,
   use: [
     "An action that cannot be undone, on a screen people use with a finger: deleting a project, cancelling a plan, publishing to a client's live domain.",
     "A confirmation inside a sheet or a card, where a second dialog would stack one surface on another.",
     "A place where a stray tap is likely, such as a phone in a pocket or a crowded toolbar.",
+    "A desktop, where a held button is easier than a drag: method=\"hold\".",
   ],
   skip: [
     "Anything that can be undone. Do it at once and offer Undo in a toast.",
-    "A desktop form. A Dialog with the action named on its button is clearer for a mouse.",
+    "Something that needs a typed name or a reason. Use a Dialog.",
     "The primary action of a view. It is a safeguard, not a call to action, so it never takes the accent.",
   ],
   keyboard: [
@@ -47,6 +51,7 @@ export const docs: PageDocs = {
     [["Enter", "Space"], "Confirms. A key press is already deliberate."],
     [["Esc"], "While dragging, sends the thumb back to the start. In the typing field, closes it."],
     [["Enter"], "In the typing field, confirms once the words match."],
+    [["Space", "Enter"], "Hold method: hold to fill the button and confirm; release early to cancel. Under reduced motion, a single press confirms."],
   ],
   a11y: [
     "The thumb is a real button named by the label, described by \"Drag the thumb to the end, or press Enter.\" A screen reader's activate confirms, because sliding is not a gesture it can make.",
@@ -55,6 +60,7 @@ export const docs: PageDocs = {
     "Once it confirms, the thumb is aria-disabled rather than disabled, so focus stays on it, and a polite status says the confirmed label.",
     "The words in the track are hidden from screen readers, because the thumb's name already says them.",
     "Under reduced motion the thumb goes back at once.",
+    "The held button is a native button described by how to use it. Pointer capture and the keyboard share one hold, letting go early says so in a polite status, and confirming says the confirmed label.",
   ],
 };
 
@@ -72,7 +78,7 @@ function ReplayConfirm() {
   }, [reduced]);
   return (
     <div ref={box} className="w-full max-w-sm">
-      <SlideConfirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" />
+      <Confirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" />
     </div>
   );
 }
@@ -80,7 +86,7 @@ function ReplayConfirm() {
 export const study: PageStudy = {
   object: (
     <div className="w-full max-w-sm">
-      <SlideConfirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" />
+      <Confirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" />
     </div>
   ),
   parts: [
@@ -93,12 +99,12 @@ export const study: PageStudy = {
   states: {
     default: (
       <div className="w-full max-w-sm">
-        <SlideConfirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" />
+        <Confirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" />
       </div>
     ),
     disabled: (
       <div className="w-full max-w-sm">
-        <SlideConfirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" disabled />
+        <Confirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" disabled />
       </div>
     ),
   },
@@ -127,7 +133,7 @@ function DeleteProjectDemo() {
         <p className="text-body font-title text-fg">Delete Atelier Nord</p>
         <p className="text-small text-fg-muted">The site, its 41 deploys and the atelier-nord.com domain go for good.</p>
       </div>
-      <SlideConfirm
+      <Confirm
         key={round}
         label="Slide to delete Atelier Nord"
         confirmedLabel="Deleting Atelier Nord"
@@ -156,7 +162,7 @@ function TypeDemo() {
   const [said, setSaid] = useState("");
   return (
     <div className="grid w-full max-w-sm gap-4">
-      <SlideConfirm
+      <Confirm
         key={round}
         label="Slide to delete Atelier Nord"
         confirmedLabel="Deleting Atelier Nord"
@@ -184,8 +190,8 @@ function TypeDemo() {
 function PublishDemo() {
   return (
     <div className="grid w-full max-w-sm gap-6">
-      <SlideConfirm size="lg" label="Slide to publish to marlowlabs.com" confirmedLabel="Publishing to marlowlabs.com" />
-      <SlideConfirm label="Slide to cancel the Studio plan" disabled />
+      <Confirm label="Slide to publish to marlowlabs.com" confirmedLabel="Publishing to marlowlabs.com" />
+      <Confirm label="Slide to cancel the Studio plan" disabled />
     </div>
   );
 }
@@ -201,7 +207,7 @@ function EraseCardDemo() {
         <p className="text-body font-title text-fg">Erase card A</p>
         <p className="text-small text-fg-muted">All 38 takes on the card, 41.2 GB, go for good.</p>
       </div>
-      <SlideConfirm
+      <Confirm
         key={round}
         label="Slide to erase card A"
         confirmedLabel="Erasing card A"
@@ -230,7 +236,7 @@ function TypeSceneDemo() {
   const [said, setSaid] = useState("");
   return (
     <div className="grid w-full max-w-sm gap-4">
-      <SlideConfirm
+      <Confirm
         key={round}
         label="Slide to delete scene A"
         confirmedLabel="Deleting scene A"
@@ -258,8 +264,8 @@ function TypeSceneDemo() {
 function FirmwareDemo() {
   return (
     <div className="grid w-full max-w-sm gap-6">
-      <SlideConfirm size="lg" label="Slide to update the firmware to 2.4.1" confirmedLabel="Updating the firmware" />
-      <SlideConfirm label="Slide to erase card B" disabled />
+      <Confirm label="Slide to update the firmware to 2.4.1" confirmedLabel="Updating the firmware" />
+      <Confirm label="Slide to erase card B" disabled />
     </div>
   );
 }
@@ -275,7 +281,7 @@ function DeleteSeriesDemo() {
         <p className="text-body font-title text-fg">Delete the spring series</p>
         <p className="text-small text-fg-muted">Its 6 posts, their 214 replies and the series page go for good. Past letters keep their copy.</p>
       </div>
-      <SlideConfirm
+      <Confirm
         key={round}
         label="Slide to delete the spring series"
         confirmedLabel="Deleting the spring series"
@@ -299,7 +305,41 @@ function DeleteSeriesDemo() {
   );
 }
 
-export default function SlideConfirmPage() {
+function HoldDemo() {
+  const [round, setRound] = useState(0);
+  const [said, setSaid] = useState("");
+  return (
+    <div className="grid w-full max-w-sm gap-4">
+      <div className="grid gap-1">
+        <p className="text-body font-title text-fg">Delete the draft</p>
+        <p className="text-small text-fg-muted">Spring issue, 412 words, edited Tuesday.</p>
+      </div>
+      <Confirm
+        key={round}
+        method="hold"
+        label="Hold to delete the draft"
+        confirmedLabel="Draft deleted"
+        onConfirm={() => setSaid("onConfirm ran: deleting spring-issue")}
+      />
+      <div className="flex items-center justify-between gap-4">
+        <Status>{said}</Status>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={!said}
+          onClick={() => {
+            setRound((r) => r + 1);
+            setSaid("");
+          }}
+        >
+          Reset
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export default function ConfirmPage() {
   return (
     <Page meta={meta} docs={docs} study={study}>
       <Stage
@@ -334,17 +374,27 @@ export default function SlideConfirmPage() {
       </Stage>
 
       <Stage
-        title="Sizes and disabled"
+        title="Disabled"
         tier="responsive"
         align="start"
         code="PublishDemo"
-        caption="lg is 56 tall; md is 44, and grows to 56 on a coarse pointer, because a finger does the sliding. Disabled is flat, skipped by Tab and ignores the pointer; its words stay readable, because they still say what it would do."
+        caption="It is 44 tall, and grows to 56 on a coarse pointer, because a finger does the sliding. Disabled is flat, skipped by Tab and ignores the pointer; its words stay readable, because they still say what it would do."
         byWorld={{ device: { demo: <FirmwareDemo />, code: "FirmwareDemo" } }}
       >
         <PublishDemo />
       </Stage>
 
-      <TryIt of="SlideConfirm" component={SlideConfirm} props={{ label: "Slide to delete Atelier Nord", confirmedLabel: "Deleting Atelier Nord", className: "max-w-sm" }} controls={["label", "confirmedLabel", "confirmText", "size", "disabled"]} />
+      <Stage
+        title="Hold to confirm"
+        tier="responsive"
+        align="start"
+        code="HoldDemo"
+        caption="method=&quot;hold&quot; swaps the track for a button. Press and hold it, with a mouse, a finger, or Space or Enter: the ink fills it from the left, its words turning to paper as it passes. Let go early and the ink runs back, with nothing changed. Full, it confirms once and says the confirmed label. Under reduced motion a single press confirms."
+      >
+        <HoldDemo />
+      </Stage>
+
+      <TryIt of="Confirm" component={Confirm} props={{ label: "Slide to delete Atelier Nord", confirmedLabel: "Deleting Atelier Nord", className: "max-w-sm" }} controls={["label", "confirmedLabel", "confirmText", "method", "disabled"]} />
     </Page>
   );
 }

@@ -169,7 +169,7 @@ const KNOWN = [
     "plain/rule-builder": ["settles"],
     "plain/settings": ["expressive"],
     "plain/shopify": ["settles"],
-    "plain/slide-confirm": ["slides"],
+    "plain/confirm": ["slides"],
     "plain/slider": ["plate", "cap", "cast", "raised", "sinks", "glides", "another world"],
     "plain/spring-editor": ["settles", "expressive"],
     "plain/switch": ["tray", "cast", "sinks", "another world"],

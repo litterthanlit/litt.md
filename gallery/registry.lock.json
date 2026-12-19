@@ -210,6 +210,10 @@
       "version": "2027.01.21",
       "hash": "52cd5eb33f254682"
     },
+    "confirm": {
+      "version": "2027.01.25",
+      "hash": "17ee3181cff81bda"
+    },
     "context-budget": {
       "version": "2026.12.18.2",
       "hash": "7f7ff21f3903ea29"
@@ -441,6 +445,10 @@
     "device-composer": {
       "version": "2027.01.21",
       "hash": "e3730e7d63730f6c"
+    },
+    "device-confirm": {
+      "version": "2027.01.25",
+      "hash": "8a8063656ea03795"
     },
     "device-context-menu": {
       "version": "2026.12.18.2",
@@ -677,10 +685,6 @@
     "device-shopify-cart": {
       "version": "2026.12.18.2",
       "hash": "eff6f201ac8371a5"
-    },
-    "device-slide-confirm": {
-      "version": "2026.12.18.2",
-      "hash": "72f148de6924735b"
     },
     "device-slider": {
       "version": "2026.12.18.2",
@@ -958,6 +962,10 @@
       "version": "2027.01.21",
       "hash": "3dfd032385ce608c"
     },
+    "flat-confirm": {
+      "version": "2027.01.25",
+      "hash": "0d2ef2498b641c85"
+    },
     "flat-context-budget": {
       "version": "2026.12.18.2",
       "hash": "7f7ff21f3903ea29"
@@ -1074,10 +1082,6 @@
       "version": "2027.01.21",
       "hash": "950f56381a2cc7cf"
     },
-    "flat-hold-confirm": {
-      "version": "2027.01.03",
-      "hash": "79e3c8231f909942"
-    },
     "flat-hover-card": {
       "version": "2027.01.05",
       "hash": "987f9c9d23e686e0"
@@ -1132,7 +1136,7 @@
     },
     "flat-matter": {
       "version": "2027.01.25",
-      "hash": "d4e4fd30aee11dc9"
+      "hash": "138194092c7a9cca"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1249,10 +1253,6 @@
     "flat-shopify-cart": {
       "version": "2026.12.28",
       "hash": "eff6f201ac8371a5"
-    },
-    "flat-slide-confirm": {
-      "version": "2027.01.19",
-      "hash": "2998d896f96ffa70"
     },
     "flat-slider": {
       "version": "2027.01.08",
@@ -1510,6 +1510,10 @@
       "version": "2027.01.21",
       "hash": "b3133f11cf781947"
     },
+    "heat-confirm": {
+      "version": "2027.01.25",
+      "hash": "3918ad3ef19e5cf6"
+    },
     "heat-context-menu": {
       "version": "2026.12.18.2",
       "hash": "a1c5af090a9debc3"
@@ -1714,10 +1718,6 @@
       "version": "2026.12.18.2",
       "hash": "eff6f201ac8371a5"
     },
-    "heat-slide-confirm": {
-      "version": "2026.12.18.2",
-      "hash": "d5ccd4995a85092f"
-    },
     "heat-slider": {
       "version": "2026.12.18.2",
       "hash": "e75b668447f77edd"
@@ -1813,10 +1813,6 @@
     "heatmap": {
       "version": "2027.01.21",
       "hash": "622a063ecfd2ddee"
-    },
-    "hold-confirm": {
-      "version": "2027.01.03",
-      "hash": "79e3c8231f909942"
     },
     "hover-card": {
       "version": "2027.01.05",
@@ -1969,6 +1965,10 @@
     "matte-composer": {
       "version": "2027.01.21",
       "hash": "3dfd032385ce608c"
+    },
+    "matte-confirm": {
+      "version": "2027.01.25",
+      "hash": "0d2ef2498b641c85"
     },
     "matte-context-menu": {
       "version": "2026.12.28",
@@ -2166,10 +2166,6 @@
       "version": "2026.12.28",
       "hash": "eff6f201ac8371a5"
     },
-    "matte-slide-confirm": {
-      "version": "2027.01.19",
-      "hash": "2998d896f96ffa70"
-    },
     "matte-slider": {
       "version": "2027.01.08",
       "hash": "c1669a039d0fc6ad"
@@ -2264,7 +2260,7 @@
     },
     "matter": {
       "version": "2027.01.25",
-      "hash": "198ac18976a0c221"
+      "hash": "0add55e4eda89cf5"
     },
     "media": {
       "version": "2026.12.29",
@@ -2397,6 +2393,10 @@
     "plain-composer": {
       "version": "2027.01.21",
       "hash": "02b76dd0c24dbe43"
+    },
+    "plain-confirm": {
+      "version": "2027.01.25",
+      "hash": "430c6a7237fa7c13"
     },
     "plain-context-menu": {
       "version": "2026.12.18.2",
@@ -2593,10 +2593,6 @@
     "plain-shopify-cart": {
       "version": "2026.12.18.2",
       "hash": "eff6f201ac8371a5"
-    },
-    "plain-slide-confirm": {
-      "version": "2026.12.18.2",
-      "hash": "b0b673c59855ffe2"
     },
     "plain-slider": {
       "version": "2026.12.18.2",
@@ -2797,6 +2793,10 @@
     "press-composer": {
       "version": "2027.01.21",
       "hash": "02b76dd0c24dbe43"
+    },
+    "press-confirm": {
+      "version": "2027.01.25",
+      "hash": "430c6a7237fa7c13"
     },
     "press-context-menu": {
       "version": "2026.12.18.2",
@@ -3014,10 +3014,6 @@
       "version": "2026.12.18.2",
       "hash": "eff6f201ac8371a5"
     },
-    "press-slide-confirm": {
-      "version": "2026.12.18.2",
-      "hash": "b0b673c59855ffe2"
-    },
     "press-slider": {
       "version": "2026.12.18.2",
       "hash": "699c70dfa359572e"
@@ -3234,6 +3230,10 @@
       "version": "2027.01.21",
       "hash": "d458d370317566e1"
     },
+    "rack-confirm": {
+      "version": "2027.01.25",
+      "hash": "6035330b3d02da61"
+    },
     "rack-context-menu": {
       "version": "2026.12.18.2",
       "hash": "a1c5af090a9debc3"
@@ -3434,10 +3434,6 @@
       "version": "2026.12.18.2",
       "hash": "eff6f201ac8371a5"
     },
-    "rack-slide-confirm": {
-      "version": "2026.12.18.2",
-      "hash": "fd1e0885a0c8df27"
-    },
     "rack-slider": {
       "version": "2026.12.18.2",
       "hash": "09cb41978a238be7"
@@ -3579,8 +3575,8 @@
       "hash": "2c97324e82a27a7a"
     },
     "settings": {
-      "version": "2026.12.18.2",
-      "hash": "0d7893d7ff67fd96"
+      "version": "2027.01.25",
+      "hash": "82b46a4b4800b8d0"
     },
     "seven-segment": {
       "version": "2026.12.18.2",
@@ -3597,10 +3593,6 @@
     "sign-in": {
       "version": "2027.01.21",
       "hash": "0263d466e8c6298d"
-    },
-    "slide-confirm": {
-      "version": "2027.01.19",
-      "hash": "682e0251d0a22e28"
     },
     "slider": {
       "version": "2027.01.08",

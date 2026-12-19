@@ -345,9 +345,9 @@ const RECIPES = {
     needs: ["RangeChart"],
     jsx: `<div className="w-full max-w-xl" data-testid="matter-range-chart"><RangeChart label="Smoke visitors" unit="visitors" bars={Array.from({ length: 60 }, (_, i) => ({ label: \`Day \${i + 1}\`, value: 100 + (i % 7) * 10 }))} segments={[{ label: "Before", start: 0 }, { label: "Launch", start: 20 }, { label: "Since", start: 40 }]} defaultValue={[20, 39]} /></div>`,
   },
-  "slide-confirm": {
-    needs: ["SlideConfirm"],
-    jsx: `<div className="w-full max-w-sm" data-testid="matter-slide-confirm"><SlideConfirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" /></div>`,
+  "confirm": {
+    needs: ["Confirm"],
+    jsx: `<div className="w-full max-w-sm" data-testid="matter-confirm"><Confirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" /></div>`,
   },
   "rule-builder": {
     needs: ["RuleBuilder"],
