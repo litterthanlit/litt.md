@@ -10,7 +10,7 @@
  * - a world page does not load with one main and one h1, or the page throws,
  * - a world's page (#<world>/about) does not wear the world: data-material on <html> is not the world's (none for
  *   Press), whatever was once saved (plans/019: each world is closed),
- * - the hero block is not live: section[data-world-hero] has no framed block, nothing in it takes focus, or two worlds
+ * - the hero block is not live: [data-world-hero] has no framed block, nothing in it takes focus, or two worlds
  *   open on the same block,
  * - the first screen does not hold exactly one accent fill (R6; the Install button; none on Device, whose Install is
  *   the ink key, or on Plain, whose Install is
@@ -163,7 +163,7 @@ function inspect() {
   const close = marks.slice(1).filter((m, i) => m.y - marks[i].y < innerHeight).map((m) => m.what);
 
   const shown = (el) => !el.closest("[aria-hidden=true],[inert]") && el.getClientRects().length > 0;
-  const hero = document.querySelector("section[data-world-hero]");
+  const hero = document.querySelector("[data-world-hero]");
   const frames = hero ? [...hero.querySelectorAll("[role=region][aria-label], [role=group][aria-label]")].filter(shown).map((f) => f.getAttribute("aria-label")) : [];
   const name = (el) => el.getAttribute("aria-label") || (el.textContent || "").trim() || el.getAttribute("title") || "";
   const reach = hero ? [...hero.querySelectorAll("button, a[href]")].filter((el) => shown(el) && name(el)) : [];
@@ -205,7 +205,7 @@ async function open(hash, { width, height, scheme = "light", query = "", phone =
 async function audit(world, size, scheme, mutate) {
   const where = `${world.id} · ${scheme} · ${size.label}`;
   const { ctx, pg, errors } = await open(`${world.id}/about`, { ...size, scheme });
-  await pg.locator("section[data-world-hero] :is(button, a[href])").first().waitFor();
+  await pg.locator("[data-world-hero] :is(button, a[href])").first().waitFor();
   await pg.waitForLoadState("networkidle");
   const attr = world.attribute ?? undefined;
   if (mutate) await pg.evaluate(mutate);
@@ -487,7 +487,7 @@ if (selfTest) {
     ["a world page has an Only here section listing the world's abilities from look.ts and exactly its own parts", () => document.querySelector("[data-only-here-abilities] li").remove()],
     ["a world page has an Only here section listing the world's abilities from look.ts and exactly its own parts", () => { const a = document.createElement("a"); a.href = "#not-mine"; const li = document.createElement("li"); li.append(a); const ul = document.createElement("ul"); ul.setAttribute("data-only-here-parts", ""); ul.append(li); document.querySelector("section#only-here").append(ul); }],
     ["a world page does not scroll sideways at 1440 or 390", () => { const d = document.createElement("div"); d.style.cssText = "width:3000px;height:4px"; document.querySelector("main").append(d); }],
-    ["the hero block is framed and live: a labelled frame, and a named button or link in it takes focus", () => document.querySelectorAll("section[data-world-hero] :is(button, a[href])").forEach((el) => el.remove())],
+    ["the hero block is framed and live: a labelled frame, and a named button or link in it takes focus", () => document.querySelectorAll("[data-world-hero] :is(button, a[href])").forEach((el) => el.remove())],
     [NOT, () => { document.querySelector("section#foundations li p").textContent = "A cool aluminium body, orange as its own accent."; }, "device"],
     [NOT, () => { const write = navigator.clipboard.writeText.bind(navigator.clipboard); navigator.clipboard.writeText = (t) => write(`${t} Dark LCD screens for panels and overlays.`); }, "device"],
   ];
@@ -557,7 +557,7 @@ for (const world of WORLDS) {
 /* ---------- 320 wide ---------- */
 for (const world of WORLDS) for (const scheme of ["light", "dark"]) {
   const { ctx, pg } = await open(`${world.id}/about`, { width: 320, height: 640, scheme, phone: true });
-  await pg.locator("section[data-world-hero] :is(button, a[href])").first().waitFor();
+  await pg.locator("[data-world-hero] :is(button, a[href])").first().waitFor();
   await pg.waitForLoadState("networkidle");
   const wide = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   claim("a world page does not scroll sideways at 1440 or 390", wide > 0 ? `${world.id} · ${scheme} · 320: the page is ${wide}px wider than the screen` : null);
