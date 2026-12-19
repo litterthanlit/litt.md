@@ -42,6 +42,12 @@ To update an item, read the entries since your version, then reinstall it with `
 - **removed** `flat-settings`: Use `settings`. Under Depth the `Settings` block is the studio's full-bleed settings, with the section rail, live search, API keys, connected apps and billing.
   Migrate: Replace `FlatSettings` from `blocks/flat-settings` with `Settings` from `blocks/settings`; `headingAs`, `topActions`, `theme`, `onThemeChange` and `className` carry over.
 - **changed** `settings`: `Settings` draws the studio's full-bleed settings under Depth, and takes the props `FlatSettings` took (`headingAs`, `topActions`, `theme`, `onThemeChange`, `className`); the form it drew before is the other worlds' body, and takes none.
+- **removed** `spread`, `press-spread`, `flat-spread`, `device-spread`, `plain-spread`, `rack-spread`, `heat-spread`, `matte-spread`: Use `distribution` with `items`: one thin rail per row on a shared scale.
+  Migrate: Replace `<Spread items …>` with `<Distribution items …>`, imported from `components/distribution`; `SpreadItem` is `DistributionItem`.
+- **removed** `dot-plot`, `press-dot-plot`, `flat-dot-plot`, `device-dot-plot`, `plain-dot-plot`, `rack-dot-plot`, `heat-dot-plot`, `matte-dot-plot`: Renamed `distribution`.
+  Migrate: Replace `<DotPlot values …>` with `<Distribution values …>`, imported from `components/distribution`; the props are unchanged.
+- **added** `distribution`, `press-distribution`, `flat-distribution`, `device-distribution`, `plain-distribution`, `rack-distribution`, `heat-distribution`, `matte-distribution`: One component for how values spread: a dot plot from `values`, or rails from `items`.
+- **changed** `insights`: x
 
 ## 2027-01-22 · Crew approval in Depth
 

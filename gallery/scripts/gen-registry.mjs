@@ -1311,10 +1311,10 @@ const COPY = {
     description: "The steps of a run in order, such as a deploy: when each started, a status icon on a hairline rail, the label and how long it took, grouped into phases. In a proportional timeline long steps draw their time as a bar in the phase's data hue, with the last run beside it. A strip shows the whole run at a glance.",
     docs: "Import Timeline, TimelinePhase, TimelineStep, TimelineResult and TimelineBar from components/matter/timeline. Put steps in phases, give each step an at, a label, a status and its seconds, and close with a TimelineResult. Feed TimelineBar the same data as the list, and keep it beside the list.",
   },
-  "dot-plot": {
-    title: "Dot plot",
-    description: "A distribution drawn as stacks of dots, mirrored about a center line, so you see where most values fall. With a goal, dots inside it take a data hue and the rest stay gray; the median is a line, an outlier can be named, and the legend gives the shares in numbers.",
-    docs: "Import DotPlot from components/matter/dot-plot. Pass a label, the values, a scale (log for durations) and a formatValue. Add a goal to split the dots, markers to name outliers. It measures its container, so give it a width. Each non-empty column is reachable with the arrow keys.",
+  distribution: {
+    title: "Distribution",
+    description: "How values spread, in one of two drawings by what you give it. Values draw a dot plot: stacks of dots mirrored about a center line, so you see where most values fall. Items draw rails: one thin row each on a shared scale, the full range faint, the middle half in a data hue, the median a tick. A distribution drawn as stacks of dots, mirrored about a center line, so you see where most values fall. With a goal, dots inside it take a data hue and the rest stay gray; the median is a line, an outlier can be named, and the legend gives the shares in numbers.",
+    docs: "Import Distribution from components/matter/distribution. Pass items ({ label, values } or { label, min, p25, median, p75, max }) for rails, one per row on a shared scale, or values for a dot plot. Both take a scale, domain, ticks, formatValue, unit, hue and goal. For the dots: pass a label, the values, a scale (log for durations) and a formatValue. Add a goal to split the dots, markers to name outliers. It measures its container, so give it a width. Each non-empty column is reachable with the arrow keys.",
   },
   heatmap: {
     title: "Heatmap",
@@ -1387,11 +1387,6 @@ const COPY = {
     title: "Sparkline",
     description: "A trend in one thin line, with no axes, gridlines or labels: a 2px line in the foreground or a data hue, a dot on the latest value and an optional dashed baseline. For a stat tile, a table cell or a list row. It shows shape, not values.",
     docs: "Import Sparkline from components/matter/sparkline. Pass a label and the values, oldest first. It fills its container's width, so give a table cell a wrapper with a width, and fix min and max so rows compare. Put the exact figure beside it. Stat takes one in its trend prop.",
-  },
-  spread: {
-    title: "Spread",
-    description: "How values spread, one thin rail per row on a shared scale: the full range faint, the middle half in a data hue, the median as a tick and in mono at the end. Build times by site, reply times by client. A row gives its values or its quartiles, a goal is a dashed line through every rail, and under 28rem the label moves above its rail. Static, with a legend in words.",
-    docs: "Import Spread from components/matter/spread. Pass a label and items of { label, values } or { label, min, p25, median, p75, max }, and a formatValue that includes the unit. Rows share one scale (linear or log, with an optional domain and ticks) and an optional goal. It fills its container's width, so give the container a width.",
   },
   /* The agents step: chat, thinking and tool calls. Each entry is owned by the agent that builds the item. */
   message: {

@@ -499,10 +499,24 @@ const RECIPES = {
           <Heatmap label="Deploys per day" hue="teal" unit={["deploy", "deploys"]} columns={["1 Oct", "2 Oct", "3 Oct", "4 Oct", "5 Oct"]} rows={[{ label: "Week 1", values: [0, 2, 5, 9, null], total: "16" }, { label: "Week 2", values: [4, 1, 7, 3, 6], total: "21" }]} />
         </div>`,
   },
-  "dot-plot": {
-    needs: ["DotPlot"],
+  distribution: {
+    needs: ["Distribution"],
     top: [`const DOT_VALUES = Array.from({ length: 60 }, (_, i) => 10 + ((i * 37) % 60)); // 10 to 69 s, once each`],
-    jsx: `<div className="w-full max-w-xl" data-testid="matter-dotplot"><DotPlot label="Build times" values={DOT_VALUES} domain={[0, 80]} formatValue={(v) => Math.round(v) + " s"} unit={["build", "builds"]} goal={50} goalLabel="50 s goal" height={160} /></div>`,
+    jsx: `<div className="grid w-full max-w-xl gap-8"><div data-testid="matter-dotplot"><Distribution label="Build times" values={DOT_VALUES} domain={[0, 80]} formatValue={(v) => Math.round(v) + " s"} unit={["build", "builds"]} goal={50} goalLabel="50 s goal" height={160} /></div>
+          <div data-testid="matter-spread">
+          <Distribution
+            label="Smoke build times"
+            hue="blue"
+            goal={50}
+            goalLabel="50 s goal"
+            formatValue={(v) => Math.round(v) + " s"}
+            items={[
+              { label: "Halo site", values: [71, 22, 41, 48, 32] },
+              { label: "Northwind", min: 15, p25: 24, median: 29, p75: 38, max: 56 },
+              { label: "Atlas portfolio", values: [40, 55, 62, 70, 90] },
+            ]}
+          />
+        </div></div>`,
   },
   avatar: {
     needs: ["Avatar", "AvatarGroup"],
@@ -537,23 +551,6 @@ const RECIPES = {
           <div data-testid="spark-quiet"><Sparkline label="Median build time" values={[44, 46, 41, 37, 45, 43, 41]} formatValue={(v) => v + " s"} baseline={45} /></div>
           <div data-testid="spark-blue"><Sparkline label="Deploys per day" values={[5, 7, 4, 9]} hue="blue" height={48} /></div>
           <div data-testid="spark-empty"><Sparkline label="Visits per day" values={[]} /></div>
-        </div>`,
-  },
-  spread: {
-    needs: ["Spread"],
-    jsx: `<div className="w-full max-w-xl" data-testid="matter-spread">
-          <Spread
-            label="Smoke build times"
-            hue="blue"
-            goal={50}
-            goalLabel="50 s goal"
-            formatValue={(v) => Math.round(v) + " s"}
-            items={[
-              { label: "Halo site", values: [71, 22, 41, 48, 32] },
-              { label: "Northwind", min: 15, p25: 24, median: 29, p75: 38, max: 56 },
-              { label: "Atlas portfolio", values: [40, 55, 62, 70, 90] },
-            ]}
-          />
         </div>`,
   },
   breakdown: {
@@ -2490,9 +2487,9 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           return detail;
         });
       }
-      if (has("spread")) {
+      if (has("distribution")) {
         await attempt("spread reads each row in words, lines the rails up on one scale, draws the middle half in the data hue and runs the goal through every rail", async () => {
-          const box = item("spread").locator("[data-testid=matter-spread]");
+          const box = item("distribution").locator("[data-testid=matter-spread]");
           const list = box.getByRole("list", { name: "Smoke build times" });
           await list.waitFor({ state: "visible", timeout: 8000 });
           const rows = list.getByRole("listitem");
@@ -3239,9 +3236,9 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           return `fullest dot ${top}, summary read, ${dots} dots`;
         });
       }
-      if (has("dot-plot")) {
+      if (has("distribution")) {
         await attempt("dot plot splits the dots at the goal, reads right and moves with the keys", async () => {
-          const box = item("dot-plot").locator("[data-testid=matter-dotplot]");
+          const box = item("distribution").locator("[data-testid=matter-dotplot]");
           const svg = box.locator("svg[role=img]").first();
           await svg.waitFor({ state: "visible", timeout: 8000 });
           await page.waitForTimeout(700);

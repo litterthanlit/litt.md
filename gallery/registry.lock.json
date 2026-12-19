@@ -462,9 +462,9 @@
       "version": "2027.01.04",
       "hash": "03f79abacc9e3756"
     },
-    "device-dot-plot": {
-      "version": "2026.12.18.2",
-      "hash": "44d831e20971a76f"
+    "device-distribution": {
+      "version": "2027.01.25",
+      "hash": "e2d97bab4fae8713"
     },
     "device-event-tape": {
       "version": "2027.01.21",
@@ -682,10 +682,6 @@
       "version": "2026.12.18.2",
       "hash": "07422897b855c47a"
     },
-    "device-spread": {
-      "version": "2026.12.18.2",
-      "hash": "c92ebb6cc3634d4e"
-    },
     "device-spring-editor": {
       "version": "2026.12.29",
       "hash": "e867dd8c34cc87f7"
@@ -766,13 +762,13 @@
       "version": "2027.01.04",
       "hash": "02fd4817efa3eb68"
     },
+    "distribution": {
+      "version": "2027.01.25",
+      "hash": "e2d97bab4fae8713"
+    },
     "dither-card": {
       "version": "2026.12.18.2",
       "hash": "9d89891b1aadf3a7"
-    },
-    "dot-plot": {
-      "version": "2026.12.18.2",
-      "hash": "44d831e20971a76f"
     },
     "env-switch": {
       "version": "2026.12.18.2",
@@ -994,13 +990,13 @@
       "version": "2027.01.04",
       "hash": "03f79abacc9e3756"
     },
+    "flat-distribution": {
+      "version": "2027.01.25",
+      "hash": "e2d97bab4fae8713"
+    },
     "flat-dither-card": {
       "version": "2026.12.18.2",
       "hash": "9d89891b1aadf3a7"
-    },
-    "flat-dot-plot": {
-      "version": "2026.12.28",
-      "hash": "44d831e20971a76f"
     },
     "flat-fader": {
       "version": "2027.01.03",
@@ -1237,10 +1233,6 @@
     "flat-spotlight-card": {
       "version": "2026.12.18.2",
       "hash": "f42888996698aa1a"
-    },
-    "flat-spread": {
-      "version": "2026.12.28",
-      "hash": "c92ebb6cc3634d4e"
     },
     "flat-spring-editor": {
       "version": "2026.12.28",
@@ -1498,9 +1490,9 @@
       "version": "2027.01.04",
       "hash": "03f79abacc9e3756"
     },
-    "heat-dot-plot": {
-      "version": "2026.12.18.2",
-      "hash": "44d831e20971a76f"
+    "heat-distribution": {
+      "version": "2027.01.25",
+      "hash": "e2d97bab4fae8713"
     },
     "heat-file-changes": {
       "version": "2027.01.25",
@@ -1694,10 +1686,6 @@
       "version": "2026.12.18.2",
       "hash": "f39c99fa3c2c5685"
     },
-    "heat-spread": {
-      "version": "2026.12.18.2",
-      "hash": "c92ebb6cc3634d4e"
-    },
     "heat-spring-editor": {
       "version": "2026.12.29",
       "hash": "e867dd8c34cc87f7"
@@ -1791,8 +1779,8 @@
       "hash": "510662fd4e04d568"
     },
     "insights": {
-      "version": "2027.01.20",
-      "hash": "569eecc3cf6af9c5"
+      "version": "2027.01.25",
+      "hash": "8217eb631b54e7cf"
     },
     "inspector": {
       "version": "2027.01.20",
@@ -1950,9 +1938,9 @@
       "version": "2027.01.04",
       "hash": "47fca056efdb04d8"
     },
-    "matte-dot-plot": {
-      "version": "2026.12.28",
-      "hash": "44d831e20971a76f"
+    "matte-distribution": {
+      "version": "2027.01.25",
+      "hash": "e2d97bab4fae8713"
     },
     "matte-file-changes": {
       "version": "2027.01.25",
@@ -2137,10 +2125,6 @@
     "matte-sparkline": {
       "version": "2026.12.28",
       "hash": "2611e1493eb83060"
-    },
-    "matte-spread": {
-      "version": "2026.12.28",
-      "hash": "c92ebb6cc3634d4e"
     },
     "matte-spring-editor": {
       "version": "2026.12.28",
@@ -2374,9 +2358,9 @@
       "version": "2027.01.04",
       "hash": "03f79abacc9e3756"
     },
-    "plain-dot-plot": {
-      "version": "2026.12.18.2",
-      "hash": "44d831e20971a76f"
+    "plain-distribution": {
+      "version": "2027.01.25",
+      "hash": "e2d97bab4fae8713"
     },
     "plain-file-changes": {
       "version": "2027.01.25",
@@ -2561,10 +2545,6 @@
     "plain-sparkline": {
       "version": "2026.12.18.2",
       "hash": "41308ea308d79fd0"
-    },
-    "plain-spread": {
-      "version": "2026.12.18.2",
-      "hash": "c92ebb6cc3634d4e"
     },
     "plain-spring-editor": {
       "version": "2026.12.29",
@@ -2774,9 +2754,9 @@
       "version": "2027.01.04",
       "hash": "03f79abacc9e3756"
     },
-    "press-dot-plot": {
-      "version": "2026.12.18.2",
-      "hash": "44d831e20971a76f"
+    "press-distribution": {
+      "version": "2027.01.25",
+      "hash": "e2d97bab4fae8713"
     },
     "press-env-switch": {
       "version": "2026.12.18.2",
@@ -2977,10 +2957,6 @@
     "press-sparkline": {
       "version": "2026.12.18.2",
       "hash": "41308ea308d79fd0"
-    },
-    "press-spread": {
-      "version": "2026.12.18.2",
-      "hash": "c92ebb6cc3634d4e"
     },
     "press-spring-editor": {
       "version": "2026.12.29",
@@ -3206,9 +3182,9 @@
       "version": "2027.01.04",
       "hash": "03f79abacc9e3756"
     },
-    "rack-dot-plot": {
-      "version": "2026.12.18.2",
-      "hash": "44d831e20971a76f"
+    "rack-distribution": {
+      "version": "2027.01.25",
+      "hash": "e2d97bab4fae8713"
     },
     "rack-file-changes": {
       "version": "2027.01.25",
@@ -3394,10 +3370,6 @@
       "version": "2026.12.18.2",
       "hash": "19484827e8589a1c"
     },
-    "rack-spread": {
-      "version": "2026.12.18.2",
-      "hash": "c92ebb6cc3634d4e"
-    },
     "rack-spring-editor": {
       "version": "2026.12.29",
       "hash": "e867dd8c34cc87f7"
@@ -3558,10 +3530,6 @@
       "version": "2026.12.18.2",
       "hash": "f42888996698aa1a"
     },
-    "spread": {
-      "version": "2026.12.18.2",
-      "hash": "c92ebb6cc3634d4e"
-    },
     "spring-editor": {
       "version": "2026.12.29",
       "hash": "e867dd8c34cc87f7"
@@ -3668,7 +3636,7 @@
     },
     "usage": {
       "version": "2027.01.25",
-      "hash": "4fddba335cefd94e"
+      "hash": "18b2efa772e7bad2"
     },
     "vu-meter": {
       "version": "2027.01.20",

@@ -13,7 +13,7 @@ import { BarList } from "@/components/bar-list";
 import { Button } from "@/components/button";
 import { Meter } from "@/components/chart";
 import { Callout } from "@/components/callout";
-import { DotPlot } from "@/components/dot-plot";
+import { Distribution } from "@/components/distribution";
 import { Gauge } from "@/components/gauge";
 import { Heatmap } from "@/components/heatmap";
 import { TextField } from "@/components/input";
@@ -153,7 +153,7 @@ function ReplySpeed() {
           ]}
         />
       </div>
-      <DotPlot
+      <Distribution
         label="Reply times, last 14 days"
         values={values}
         scale="log"

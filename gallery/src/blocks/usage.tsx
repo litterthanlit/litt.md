@@ -15,7 +15,7 @@ import { motion } from "motion/react";
 import { Breakdown, type BreakdownItem } from "@/components/breakdown";
 import { Meter } from "@/components/chart";
 import { Sparkline } from "@/components/sparkline";
-import { Spread } from "@/components/spread";
+import { Distribution } from "@/components/distribution";
 import { Segmented } from "@/components/segmented";
 import { RollingNumber, Stat, StatGroup } from "@/components/stat";
 import { Tag } from "@/components/tag";
@@ -135,7 +135,7 @@ export function Usage() {
         </div>
 
         <Section title="Build times by site" note="The last 40 builds of each site. Rose is build time.">
-          <Spread label="Build times by site, last 40 builds" items={SITES} hue="rose" domain={[0, 120]} ticks={[0, 40, 80, 120].map((v) => ({ value: v, label: `${v} s` }))} formatValue={(v) => `${Math.round(v)} s`} goal={60} goalLabel="60 s goal" />
+          <Distribution label="Build times by site, last 40 builds" items={SITES} hue="rose" domain={[0, 120]} ticks={[0, 40, 80, 120].map((v) => ({ value: v, label: `${v} s` }))} formatValue={(v) => `${Math.round(v)} s`} goal={60} goalLabel="60 s goal" />
         </Section>
       </div>
     </div>

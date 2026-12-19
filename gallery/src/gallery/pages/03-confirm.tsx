@@ -8,7 +8,7 @@ export const meta: PageMeta = {
   id: "confirm",
   title: "Confirm",
   lede: "A deliberate yes to something that cannot be undone, by sliding or by holding.",
-  order: 3.04,
+  order: 0.41,
   group: "Selection",
   verbs: ["drag", "press"],
   summary:
