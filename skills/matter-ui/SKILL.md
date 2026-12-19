@@ -14,7 +14,7 @@ Before adding an element (bar, meter, badge, icon, border, shadow, colour, anima
 
 Worked pair, read both before you build:
 - `gallery/src/components/audio-player.tsx`: no bar, no waveform. The card fills as it plays, with a blue line on its bottom edge. Drag the card to scrub.
-- `gallery/src/components/streak.tsx`: no bubbles. One track of seven segments holds the weeks.
+- `gallery/src/components/gauge.tsx`: no needle, no glow. One arc of fine ticks holds the value, with the figure in the opening.
 
 Technical precision, lit from above. Token values live only in `assets/tokens.css`. Skill directory: `${CLAUDE_SKILL_DIR}`; paths below are relative to it.
 

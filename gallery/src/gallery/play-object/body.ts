@@ -14,7 +14,7 @@ export type PlayObjectBodyProps = {
   /** The take showing, or null on Index: the world's introduction and its set, inside the screen. */
   at: number | null;
   /** Spread on the element that picks the take, the tape or its stand-in: role="slider" over Index (0) and the takes,
-      named Take (never Components, the top row's link beside it that goes elsewhere), its spoken value ("Poll, 2 of
+      named Take (never Components, the top row's link beside it that goes elsewhere), its spoken value ("Button, 2 of
       12"), and keys (Right and Down to the next, Left and Up to the previous, wrapping through Index; the
       Home key for Index, End for the last). One tab stop. */
   selector: HTMLAttributes<HTMLElement>;
@@ -116,7 +116,7 @@ export type PlayObjectHomeProps = {
       component, 97 in 12 groups") as the link's text. */
   everything: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; "data-play-everything": ""; children: string };
   /** The current row's part, live, drawn as its wall tile (PreviewContext "tile"), keyed by the take so it remounts
-      as the current row moves, and marked data-play-live with a group name ("Poll, live"). `scale` is the size the
+      as the current row moves, and marked data-play-live with a group name ("Button, live"). `scale` is the size the
       body picks (1, real size, by default; 0.75 for a small slot such as a phone's, up to 1.5 for a wide one), drawn
       with CSS zoom so its box and hit areas scale with it; `className` goes on the outer box (placement, a min height).
       Returns null on a phone unless the body's `phonePart` is "above". Call it once per render. */

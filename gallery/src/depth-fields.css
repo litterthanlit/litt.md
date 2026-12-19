@@ -149,7 +149,7 @@
 @media (forced-colors: none) {
   /* One tube around the whole editing area, including chips, steppers and search icons. */
   [data-material="flat"] :is(
-    input[data-depth-part="input"], textarea, [data-depth-part="subscribe-pill"] input,
+    input[data-depth-part="input"], textarea,
     button[aria-haspopup="dialog"][aria-labelledby]:not([data-depth-part]),
     [data-depth-part="select"]:not([data-depth-list]),
     [data-depth-part="number-field"], [data-depth-part="token-input"],
@@ -191,7 +191,7 @@
     color: var(--flat-study-progress);
   }
 
-  [data-material="flat"] :is(textarea:not([data-depth-part]), [data-depth-part="subscribe-pill"] input) {
+  [data-material="flat"] textarea:not([data-depth-part]) {
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-surface);
   }

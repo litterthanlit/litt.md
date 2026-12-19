@@ -151,7 +151,7 @@ export const readHash = readRoute;
  * steps) and read on load, so Back from a part's page returns to the take it was opened from.
  */
 export const TAKE = "take";
-/** The take a player address names: "flat/take/poll" is "poll"; "flat" and any other address name none. */
+/** The take a player address names: "flat/take/button" is "button"; "flat" and any other address name none. */
 export function takeOfRoute(route: string): string | null {
   const clean = route.replace(/^#/, "").replace(/^\/+/, "").replace(/^systems(?:\/|$)/, "");
   const [, seg, id, ...rest] = clean.split("/");
