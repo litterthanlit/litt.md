@@ -1,14 +1,21 @@
-import { Dashboard } from "@/blocks/dashboard";
-import { AppFrame, Page, Stage, useReplay, type PageMeta } from "../kit";
+import { useContext } from "react";
+import { Dashboard, Growth, Insights } from "@/blocks/dashboard";
+import { useMaterial } from "@/motion";
+import { AppFrame, Page, PreviewContext, Stage, useReplay, type PageMeta } from "../kit";
+import { SpaceTopNav } from "../world-switcher";
 
 export const meta: PageMeta = {
   id: "dashboard",
   title: "Dashboard",
   lede: "A deploy dashboard, built from the parts.",
+  ledeByWorld: { flat: "A full-bleed Depth usage and analytics studio: brushed daily spend, rolling KPIs, model mix, budgets, and invoices." },
   order: 30.1, group: "Blocks",
   verbs: ["hover"],
   summary:
     "The studio's deploy dashboard, built from the parts: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day, and a table of recent deploys with its pagination. On a phone the sidebar becomes the bottom sheet. One accent fill in the view would be a primary button, and this view has none.",
+  summaryByWorld: {
+    flat: "A full-bleed Depth usage and analytics studio on pure white paper with a whisper-soft left section rail, gliding window switcher (7d / 30d / 90d), standing RollingNumber KPIs synced live to a brushable RangeChart, click-to-filter pure-2D model mix bar, sortable workspace spend list with authentic brand marks inside pure-white tiles, Sparkline model latency trends, interactive monthly spend cap Slider with guardrail Switches and Allowance card, and expandable itemized invoices. It belongs to Depth.",
+  },
   tiers: ["instant", "responsive"],
   block: "dashboard",
 };
@@ -29,9 +36,40 @@ function PhoneDemo() {
   );
 }
 
+function GrowthDemo() {
+  return <Growth />;
+}
+
+function GrowthPhoneDemo() {
+  return (
+    <AppFrame label="Growth, phone" phone>
+      <Growth />
+    </AppFrame>
+  );
+}
+function InsightsDemo() {
+  return <Insights />;
+}
+
+function InsightsPhoneDemo() {
+  return (
+    <AppFrame label="Insights, phone" phone>
+      <Insights />
+    </AppFrame>
+  );
+}
 export default function DashboardPage() {
+  const material = useMaterial();
+  const preview = useContext(PreviewContext);
+
   const [desktop, replayDesktop] = useReplay();
   const [phone, replayPhone] = useReplay();
+  const [insights, replayInsights] = useReplay();
+  /* Under Depth it is the studio's full-bleed usage and analytics, not the deploy dashboard in a frame. */
+  if (material === "flat") {
+    if (preview) return <Dashboard />;
+    return <Dashboard headingAs="h1" topActions={<SpaceTopNav material="flat" activeSpace="dashboard" />} />;
+  }
   return (
     <Page meta={meta}>
       <Stage
@@ -54,6 +92,47 @@ export default function DashboardPage() {
         caption="The sidebar becomes a top bar with a menu button, and the nav opens in the bottom sheet that Dialog and Popover use. The tiles go two across, the chart fits the screen with every other label thinned out, and the table scrolls inside its own box. The sheet does not use up the view's one expressive moment."
       >
         <PhoneDemo key={phone} />
+      </Stage>
+
+      <Stage
+        title="Twelve weeks, in rails"
+        size="lg"
+        align="start"
+        code="GrowthDemo"
+        caption="Sign-ups by source stack into one thin rail per week, a hue per source. The legend hides a source and the slider narrows the weeks: the chart redraws at once, and the colors stay with their sources because a hue belongs to the series, not its place. The funnel is one quantity in one hue, and retention is a table whose dots step through one hue, with the number in every cell. Nothing is boxed; air separates the sections."
+      >
+        <GrowthDemo />
+      </Stage>
+
+      <Stage
+        title="Growth on a phone"
+        align="start"
+        code="GrowthPhoneDemo"
+        caption="The same page in one column. The figures go two across, the filters stack above the chart, the funnel and retention follow, and the retention table scrolls sideways inside its own box with the signup week held at the start."
+      >
+        <GrowthPhoneDemo />
+      </Stage>
+
+      <Stage
+        title="The studio this fortnight"
+        tier="responsive"
+        size="lg"
+        align="start"
+        code="InsightsDemo"
+        onReplay={replayInsights}
+        caption="Seven panels, one idea each. Color carries data and nothing else: blue is a reply within the goal, violet a press of a shortcut, amber the Finance label and teal the credits, in the gauge and in the heatmap alike. The deploy and the credit meters need no hue, so they stay in the quiet foreground. The panels are raised and flat, with no glass and no shadow, and Create rule is the one accent fill. The dot plot fades in once on the responsive tier; nothing else moves on its own."
+      >
+        <InsightsDemo key={insights} />
+      </Stage>
+
+      <Stage
+        title="Insights on a phone"
+        tier="instant"
+        align="start"
+        code="InsightsPhoneDemo"
+        caption="The same panels in one column. The grid measures itself, so the frame is enough to stack it. The bar list keeps its rails aligned, the months of credits scroll sideways inside their own box and start at today, and the token field folds its senders until you tap it."
+      >
+        <InsightsPhoneDemo />
       </Stage>
     </Page>
   );

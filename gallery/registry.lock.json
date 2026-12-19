@@ -247,8 +247,8 @@
       "hash": "00ef2c7fdf4b71b0"
     },
     "dashboard": {
-      "version": "2026.12.18.2",
-      "hash": "03a946c59f5167c7"
+      "version": "2027.01.25",
+      "hash": "2a61f1e9f698d3ee"
     },
     "date-picker": {
       "version": "2027.01.25",
@@ -826,10 +826,6 @@
       "version": "2027.01.20",
       "hash": "5bed6ce94a19e145"
     },
-    "flat-analytics": {
-      "version": "2027.01.25",
-      "hash": "32189673c26430fa"
-    },
     "flat-app-shell": {
       "version": "2027.01.21",
       "hash": "2b9cfb8ab3939bbc"
@@ -1342,10 +1338,6 @@
       "version": "2027.01.03",
       "hash": "097b2dc7c4bea33b"
     },
-    "growth": {
-      "version": "2026.12.18.2",
-      "hash": "b58a76642c864326"
-    },
     "header": {
       "version": "2027.01.21",
       "hash": "210572a7f03cc37b"
@@ -1749,10 +1741,6 @@
     "input": {
       "version": "2027.01.18",
       "hash": "510662fd4e04d568"
-    },
-    "insights": {
-      "version": "2027.01.25",
-      "hash": "8217eb631b54e7cf"
     },
     "inspector": {
       "version": "2027.01.20",

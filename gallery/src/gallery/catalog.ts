@@ -79,7 +79,6 @@ const SCREEN_CATEGORIES: Record<string, string> = {
   "agent-workspace": "Workspaces",
   "press-agent-workspace": "Workspaces",
   "device-agent-workspace": "Workspaces",
-  "flat-analytics": "Dashboards",
   dashboard: "Dashboards",
   settings: "Settings",
   projects: "Projects",
@@ -90,8 +89,6 @@ const SCREEN_CATEGORIES: Record<string, string> = {
 
 const BLOCK_CATEGORIES: Record<string, string> = {
   agent: "AI & Agents",
-  growth: "Analytics",
-  insights: "Analytics",
   usage: "Analytics",
   "sign-in": "Auth",
   activity: "Team & Activity",

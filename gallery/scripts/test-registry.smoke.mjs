@@ -818,10 +818,8 @@ const RECIPES = {
     jsx: `<div className="flex items-center gap-3" data-testid="matter-table-filter"><span>Status{tfQuery}</span><TableFilter column="Status" value={tfOn} onValueChange={setTfOn} options={[{ value: "ready", label: "Ready", count: 9214 }, { value: "failed", label: "Failed", count: 786 }]} /></div>`,
   },
   /* Blocks: whole screens, rendered as they ship, sample data and all. The agent chat is the finished one, so no script runs. */
-  dashboard: { needs: ["Dashboard"], jsx: `<div className="w-full" data-testid="matter-block-dashboard"><Dashboard label="Smoke dashboard" viewportHeight="32rem" /></div>` },
+  dashboard: { needs: ["Dashboard", "Growth", "Insights"], jsx: `<div className="w-full" data-testid="matter-block-dashboard"><Dashboard label="Smoke dashboard" viewportHeight="32rem" /><div className="w-full" data-testid="matter-block-growth"><Growth /></div><div className="w-full" data-testid="matter-block-insights"><Insights /></div></div>` },
   usage: { needs: ["Usage"], jsx: `<div className="w-full" data-testid="matter-block-usage"><Usage /></div>` },
-  growth: { needs: ["Growth"], jsx: `<div className="w-full" data-testid="matter-block-growth"><Growth /></div>` },
-  insights: { needs: ["Insights"], jsx: `<div className="w-full" data-testid="matter-block-insights"><Insights /></div>` },
   agent: { needs: ["AgentChat"], jsx: `<div className="h-[36rem] w-full max-w-3xl" data-testid="matter-block-agent"><AgentChat finished label="Smoke agent chat" /></div>` },
   projects: { needs: ["Projects"], jsx: `<div className="w-full" data-testid="matter-block-projects"><Projects /></div>` },
   settings: { needs: ["Settings"], jsx: `<div className="w-full" data-testid="matter-block-settings"><Settings /></div>` },

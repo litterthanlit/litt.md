@@ -203,7 +203,7 @@ export const MATERIALS: readonly MaterialInfo[] = [
     audience: "Creative tools, editors and pro apps: screens full of parameters you touch all day.",
     object: "module",
     line: "Grey panels and coloured clips, for creative tools and pro apps",
-    hero: "insights",
+    hero: "dashboard",
     foundations: {
       color: "Neutral greys, so the colour is the music's: five clip colours, a pastel clip with a dark mark in light and a deep clip with a bright mark in dark, each meaning one thing everywhere it shows. Yellow, its own accent, lights a switch that is on; links and the focus ring are the ink. A project may ask for Blue 4, monochrome or pink.",
       type: "Inter in the three role weights, dense and small. 12px labels stay in sentence case. Nothing above 18px.",
@@ -300,13 +300,12 @@ export const GALLERY_LOOK: Look = { accent: "world", material: "matte", fun: fal
 // Keep the installed material, registry names and saved looks stable.
 // Translate only complete gallery segments, including the two named spaces.
 export function publicRoute(route: string): string {
-  if (route === "flat/flat-analytics" || route === "flat-analytics") return "depth/usage-analytics";
   return route.replace(/^flat(?=\/|$)/, "depth");
 }
 export function internalRoute(route: string): string {
-  // The studio settings merged into Settings; its old address lands there.
+  // The studio settings merged into Settings, and the usage and analytics into Dashboard; their old addresses land there.
   if (route === "depth/studio-settings") return "flat/settings";
-  if (route === "depth/usage-analytics") return "flat/flat-analytics";
+  if (route === "depth/usage-analytics") return "flat/dashboard";
   // Quiet Flat's old address and retired Quiet's both land on Matte.
   return route.replace(/^depth(?=\/|$)/, "flat").replace(/^(?:calm|quiet)(?=\/|$)/, "matte");
 }

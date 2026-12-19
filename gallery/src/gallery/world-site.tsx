@@ -181,7 +181,7 @@ export function WorldSite({ material }: { material: Material }) {
     );
 
   const fullApp =
-    (material === "flat" && here === "page" && (sub === "agent-workspace" || sub === "flat-analytics" || sub === "settings")) ||
+    (material === "flat" && here === "page" && (sub === "agent-workspace" || sub === "dashboard" || sub === "settings")) ||
     (material === "press" && here === "page" && sub === "press-agent-workspace") ||
     (material === "device" && here === "page" && sub === "device-agent-workspace");
 
