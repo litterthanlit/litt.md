@@ -1,3 +1,5 @@
+[data-material="flat"] [data-stage] { border-radius: var(--flat-panel-radius); }
+
 /* Depth doc content inside the unified 3-column shell. */
 .depth-doc {
   display: grid;

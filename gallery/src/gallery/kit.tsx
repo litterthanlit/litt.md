@@ -236,12 +236,12 @@ export const DEVICE_PLATE =
  * nesting a real paper component in it must not flatten that component. */
 const STAGE_BOX: Record<Material, string> = {
   press: "rounded-surface bg-tray shadow-(--plate-lift)",
-  flat: "rounded-(--flat-panel-radius) bg-(--flat-study-paper) shadow-(--flat-panel-lift)",
+  flat: "bg-(--flat-study-paper) shadow-(--flat-panel-lift)",
   device: DEVICE_PLATE,
   plain: "rounded-surface outline-1 -outline-offset-1 outline-line",
   rack: "rounded-surface bg-surface-1 outline-1 -outline-offset-1 outline-line",
   heat: "rounded-none bg-surface-1 outline-1 -outline-offset-1 outline-line",
-  matte: "rounded-surface bg-surface-1 shadow-[0_0_0_1px_var(--matte-ring),0_1px_2px_var(--matte-drop-1)]",
+  matte: "rounded-surface bg-surface-1 shadow-(--matte-stage-shadow)",
 };
 
 export function stageBox(world: Material | null, kind: "demo" | "study") {
