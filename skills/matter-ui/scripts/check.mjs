@@ -548,7 +548,7 @@ const DEVICE_RADII_EM = { "--radius-plate": 1.25, "--radius-well": 1.05, "--radi
 const deviceBlockRe = /:root\[data-material="device"\],\s*\[data-material="device"\]\s*\{(?=\s*--canvas)/;
 const tokenPx = (n) => Number((strip(css).match(new RegExp(`(?<![\\w-])${n}\\s*:\\s*(\\d+)px\\s*;`)) || [])[1]);
 const [rc, rs, rp] = [tokenPx("--radius-control"), tokenPx("--radius-surface"), tokenPx("--radius-pill")];
-if (!/--flat-panel-radius\s*:\s*var\(--radius-panel\)\s*;/.test(strip(css))) radiusFails.push("tokens.css: --flat-panel-radius must be var(--radius-panel), the panel role");
+if (tokenPx("--flat-panel-radius") !== 16) radiusFails.push("tokens.css: the Flat decision panel radius must be 16px, the panel role");
 if (rc !== 4) radiusFails.push(`tokens.css: --radius-control is ${rc || "missing"}, must be 4px`);
 if (rs !== rc + 4) radiusFails.push(`tokens.css: --radius-surface is ${rs || "missing"}, must be control + the 4px inset (8px)`);
 if (rp !== 999) radiusFails.push(`tokens.css: --radius-pill is ${rp || "missing"}, must be 999px`);
