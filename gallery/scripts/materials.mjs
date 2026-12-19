@@ -7,7 +7,7 @@
  *
  *   npm run build && npm run test:materials
  *   node scripts/materials.mjs --pages device/button,device/tag
- *   node scripts/materials.mjs --self-test     injects 13 material breaks across Device, Flat, Heat, Rack and Press, fails if missed
+ *   node scripts/materials.mjs --self-test     injects 12 material breaks across Device, Flat, Heat, Rack and Press, fails if missed
  *
  * It fails when, anywhere on a Device page:
  * - an element carries a data-part kind that is not one of Device's (KINDS, after matter-principles.md, Device's materials,
@@ -368,7 +368,7 @@ async function check(route, theme, mutate) {
 }
 
 if (selfTest) {
-  /* Thirteen breaks: Device's 6 checks on #device/button (the ground twice: a lead stage and an Anatomy stage), Flat's 2 checks on #flat, Heat's 2 checks (radius & shadow)
+  /* Twelve breaks: Device's 6 checks on #device/button (the ground twice: a lead stage and an Anatomy stage), Flat's kind check on #flat/about, Heat's 2 checks (radius & shadow)
      on #heat, Rack's cast-shadow check on #rack, and Press's 2 checks (outline & kind) on #press. */
   const [DEVICE, FLAT, HEAT, RACK, PRESS] = PAGES;
   const breaks = [
