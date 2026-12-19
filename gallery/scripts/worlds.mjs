@@ -310,7 +310,7 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
     const filteredCount = await nav.locator("a[href]").count();
     const hasSelect = (await nav.locator('a[href="/depth/select"]').count()) === 1;
     const hidesButton = (await nav.locator('a[href="/depth/button"]').count()) === 0;
-    const hidesCalendar = (await nav.locator('a[href="/depth/calendar"]').count()) === 0;
+    const hidesCalendar = (await nav.locator('a[href="/depth/date-picker"]').count()) === 0;
     await input.press("Escape");
     await pg.waitForTimeout(100);
     const afterCount = await nav.locator("a[href]").count();

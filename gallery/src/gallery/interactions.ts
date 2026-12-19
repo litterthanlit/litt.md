@@ -36,7 +36,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "plan-card": [P, S],
   poll: [P],
   "audio-player": [D, P],
-  calendar: [P, S],
   heatmap: [P],
   "gradient-keys": [P, D],
   "agent-status": [],

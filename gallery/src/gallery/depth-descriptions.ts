@@ -18,7 +18,6 @@ export const depthDescriptions: Record<string, string> = {
   breadcrumb: "Show where the current page sits and jump back up the trail.",
   breakdown: "Split one total across named parts on a single proportional bar.",
   button: "Trigger an action and show when it’s complete.",
-  calendar: "Pick an available date and time to book a meeting.",
   callout: "Surface a note, warning or tip inline with the page.",
   card: "Preview an item and open its details.",
   "card-picker": "Choose one option from a set of descriptive cards.",

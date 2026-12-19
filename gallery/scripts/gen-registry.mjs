@@ -1054,11 +1054,6 @@ const COPY = {
     description: "A compact audio player on one white Flat paper: an ink Play/Pause circle, track title, tabular elapsed and total time, and a scrubbable bar waveform in ink over grey bubbles. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass title, subtitle?, src? or length + peaks?; pass playing/onPlayingChange and currentTime/onTimeChange to control playback.",
   },
-  calendar: {
-    title: "Calendar",
-    description: "A timeslot booking calendar on one white Flat paper: open days in the ink, unavailable days quiet, the chosen day in an ink circle, and that day's timeslots as grey bubble pills that turn ink when picked; confirming turns the paper into the booked time as the standing figure. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass availability ({ date: 'YYYY-MM-DD', slots: string[] }[]) and handle onBook; pass day/onDayChange and slot/onSlotChange to control selection.",
-  },
   "vu-meter": {
     title: "VU meter",
     description: "A level meter for a mic check on white Flat paper: the level as the large figure, its meaning in words, and a pill bar per channel with a peak mark that holds and falls, on the VU standard's ballistics. A Flat part.",

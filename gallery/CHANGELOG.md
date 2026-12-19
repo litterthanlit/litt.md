@@ -33,6 +33,9 @@ To update an item, read the entries since your version, then reinstall it with `
 - **removed** `context-menu`, `press-context-menu`, `flat-context-menu`, `device-context-menu`, `plain-context-menu`, `rack-context-menu`, `heat-context-menu`, `matte-context-menu`: Use `menu` with `at="pointer"`: the same rows, opened where you right-clicked, on Shift+F10 or on a press and hold.
   Migrate: Replace `<ContextMenu label trigger>` with `<Menu at="pointer" label trigger>`; the rows are unchanged. Import from `components/menu`, not `components/context-menu`.
 - **changed** `menu`, `press-menu`, `flat-menu`, `device-menu`, `plain-menu`, `rack-menu`, `heat-menu`, `matte-menu`: `Menu` takes `at` (`button`, the default, or `pointer`), and the Radix context-menu parts it needs now ship with it.
+- **removed** `calendar`, `flat-calendar`: Use `date-picker`. The booking card is now `BookingCalendar`, exported from `components/date-picker`.
+  Migrate: Replace `Calendar` from `components/calendar` with `BookingCalendar` from `components/date-picker`; its props are unchanged, and the types are `BookingDay` and `Booked`. (`Calendar` in `date-picker` is still the plain month grid.)
+- **changed** `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `heat-date-picker`, `matte-date-picker`: Exports `BookingCalendar`, a day and timeslot booking card, with `BookingDay` and `Booked`.
 
 ## 2027-01-22 · Crew approval in Depth
 
