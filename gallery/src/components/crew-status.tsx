@@ -2,7 +2,7 @@
  * CrewStatus, a Depth part (skills/matter-ui/taste/anatomies.md, Crew): where each agent of a crew is, sorted by urgency.
  * The loud thing is the agent that needs you.
  *
- * - Paper on the grey ground. The agent that needs you is the one lifted row (R13): a soft warning fill at `rounded-well`,
+ * - Paper on the grey ground. The agent that needs you is the one lifted row (R13): a soft warning fill with its corner nested in the paper (the surface radius less the 8px inset),
  *   no border, its question beside the name (the only semibold name) and Deny and Allow inline, Allow the one primary.
  * - Every other agent is a quiet row: its glyph (the agent's colour is the mark, never text), the name in ink at regular
  *   weight, the activity in grey, the time in grey tabular, and a status icon: a spinner while it works, a tinted check
@@ -279,7 +279,7 @@ export function CrewStatus({ agents, onAnswer, className = "" }: CrewStatusProps
               tabIndex={-1}
               data-state={a.state}
               {...(asking ? { "data-answer": "" } : {})}
-              className={"min-w-0 outline-none " + (asking ? "grid gap-2 rounded-well bg-warning-fill px-3 py-2.5" : "")}
+              className={"min-w-0 outline-none " + (asking ? "grid gap-2 rounded-[calc(var(--radius-surface)-8px)] bg-warning-fill px-3 py-2.5" : "")}
             >
               <div className={"grid min-w-0 items-center gap-x-2.5 " + (asking ? "grid-cols-[1.375rem_minmax(0,1fr)_auto]" : "min-h-9 grid-cols-[1.375rem_auto_minmax(0,1fr)_auto_1rem] px-3")}>
                 <CrewAvatar agent={a} size={22} />

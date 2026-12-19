@@ -6,6 +6,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-01-23 · Crew parts in Depth: one loud thing each
 
+- **changed** `crew-status`, `flat-crew-status`: The needs-you row's corner nests in the paper (the surface radius less its 8px inset), so it stays concentric at every corner setting.
 - **breaking** `crew-status`, `flat-crew-status`: `CrewStatus` is now the crew's roster, not one agent's state word. Pass `agents` (each with `state`, `line`, `time` and, while waiting, `question`) and handle `onAnswer`. The old inline word with its wave is `CrewStateWord`, which `crew-swarm` and `flat-crew-swarm` now use; `HUE_TINT` and `HUE_TEXT` are gone, since an agent's colour is a mark, never text.
 - **changed** `crew-status`, `flat-crew-status`: Sorted by urgency, the agent that needs you is the one lifted row (soft warning fill, `rounded-well`, no border) with its question and Deny and Allow inline. Every other agent is a quiet row with its glyph, name, activity, time and a status icon (spinner, tinted check, empty ring); the state word stays as text for a screen reader. A decision is announced and focus rests on the answered row.
 - **changed** `crew-swarm`, `flat-crew-swarm`: Its state words use `CrewStateWord`, the renamed inline word and wave. Nothing you see changes.
