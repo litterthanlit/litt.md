@@ -171,7 +171,7 @@ function PressDashboard({ label = "Studio", viewportHeight }: PressDashboardProp
   );
 }
 
-/* ---------------------------------------------------------------- Depth's usage and analytics studio (formerly the flat-analytics block) */
+/* ---------------------------------------------------------------- Depth's usage and analytics studio, formerly its own block */
 
 /*
  * FlatAnalytics: a full-bleed Flat usage & analytics studio on pure white paper with a whisper-soft left rail.
