@@ -14,7 +14,7 @@
  *   title weight, --fg; a done run --fg-muted; cut at the end) over the status line (caption, --fg-subtle: "Running ·
  *   Step 2 of 5 · 40%", cut at the end) with the `updated` words at its end, tabular. Marks and words come from one
  *   table: running is the half-filled ring in --fg, needs you the empty ring in --fg with "Needs you" in --fg at the
- *   title weight, done the check in --fg-muted, failed the x in --danger with "Failed", stopped the dashed ring in
+ *   title weight, done the check in --fg-muted, failed the x in the danger mark color with "Failed", stopped the dashed ring in
  *   --fg-subtle. Color sits on the mark only (R5, R7). A row is a link (`href`) or a button.
  * - Selected is raised (R3): a text-free backplate of the block (--block, --block-lift) with a layoutId, so it glides
  *   from row to row, and aria-current on the row. Hover is the Glide's one highlight moving row to row, under the block.

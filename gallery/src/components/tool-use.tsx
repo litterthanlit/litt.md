@@ -5,7 +5,7 @@
  * - Ground, then paper, then part: one white paper (.matter-paper, rounded-surface, no outline and nothing cast).
  * - Built-in crisp 16px monochrome vector logos (GitHub, Linear, Figma, Slack, Postgres, Terminal, Browser, Notion)
  *   rendered in `currentColor` inside 32px pill badges: quiet grey bubble (`bg-block text-fg`) when done/queued, pure
- *   Flat ink (`bg-fg text-canvas`) when actively running, and soft danger tint (`bg-danger-tint text-danger`) on failure.
+ *   Flat ink (`bg-fg text-canvas`) when actively running, and a pale danger fill (`bg-danger-fill text-danger-mark`) on failure.
  *   Hosts can also pass any custom `logo` node.
  * - Rows with `detail` expand cleanly on Flat's responsive transition into a quiet grey bubble payload well.
  * - Zero status dots, zero spinning loaders, zero external favicon fetches.

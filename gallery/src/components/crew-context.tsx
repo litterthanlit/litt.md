@@ -7,7 +7,7 @@
  * - The stack: one rounded segment per source in the hue of the agent that brought it, sized by its tokens, and the
  *   free space in the grey block. Segments resize on the responsive spring. Under it, a legend row per source: a
  *   square in its hue, its name, and its tokens in the muted ink, tabular.
- * - Past 90% the head's count takes warning's color with the words "Nearly full".
+ * - Past 90% the head's count gains an amber triangle and the words "Nearly full", in ink.
  * - Semantics: a group named "Context"; the stack is a meter with the share used and the full sentence as its value
  *   text; the legend is a list. The stack's segments are aria-hidden.
  */

@@ -195,7 +195,7 @@ export default function AgentStatusPage() {
         title="A send that fails"
         tier="expressive"
         code="SendDemo"
-        caption="Run it: the send stops in Use tools with Didn't finish in danger's words, and Try again takes a gentler path."
+        caption="Run it: the send stops in Use tools with Didn't finish marked with a red dot, and Try again takes a gentler path."
       >
         <SendDemo />
       </Stage>

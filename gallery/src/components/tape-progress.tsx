@@ -21,7 +21,7 @@
  *   spring each frame, never React state, and stops when the spring has settled. Nothing moves on its own (R4), and the
  *   first render sits at the value. Reduced motion jumps to each new value.
  * - Ending: done fills the take-up and the reading says Done; failed stops the reels where they are, the record light goes
- *   out and the reading says Failed in --danger. With no value yet the reels sit at the start and the reading says Waiting.
+ *   out and the reading says Failed in ink after a danger dot. With no value yet the reels sit at the start and the reading says Waiting.
  * - Accessibility: the window is a progressbar named by the label with aria-valuenow while the value is known and the
  *   reading as aria-valuetext, as Progress is. Ending done or failed is said once in a polite status.
  */

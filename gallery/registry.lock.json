@@ -56,7 +56,7 @@
     },
     "agent-status": {
       "version": "2027.01.20",
-      "hash": "b887b210ad901d27"
+      "hash": "e04418faf9be64be"
     },
     "agent-swarm": {
       "version": "2027.01.20",
@@ -240,7 +240,7 @@
     },
     "crew-context": {
       "version": "2027.01.20",
-      "hash": "fedb9efef1a5e017"
+      "hash": "22dce56895aa1094"
     },
     "crew-run": {
       "version": "2027.01.19",
@@ -480,7 +480,7 @@
     },
     "device-file-changes": {
       "version": "2027.01.20",
-      "hash": "52b366cbb14e0723"
+      "hash": "655f95dc7f20eb87"
     },
     "device-file-drop": {
       "version": "2027.01.20",
@@ -616,7 +616,7 @@
     },
     "device-progress": {
       "version": "2027.01.20",
-      "hash": "346e7bec8a3edc85"
+      "hash": "bb35bef8f50ea4fc"
     },
     "device-prompt-deck": {
       "version": "2026.12.18.2",
@@ -648,7 +648,7 @@
     },
     "device-run-list": {
       "version": "2027.01.20",
-      "hash": "1564b52486e64c81"
+      "hash": "e223d57fb88a14bb"
     },
     "device-schedule-deck": {
       "version": "2026.12.18.2",
@@ -736,7 +736,7 @@
     },
     "device-tape-progress": {
       "version": "2027.01.20",
-      "hash": "d34f92656090780a"
+      "hash": "f050917e4ca94760"
     },
     "device-thinking": {
       "version": "2026.12.29",
@@ -816,7 +816,7 @@
     },
     "file-changes": {
       "version": "2027.01.20",
-      "hash": "52b366cbb14e0723"
+      "hash": "655f95dc7f20eb87"
     },
     "file-drop": {
       "version": "2027.01.20",
@@ -852,7 +852,7 @@
     },
     "flat-agent-status": {
       "version": "2027.01.20",
-      "hash": "b887b210ad901d27"
+      "hash": "e04418faf9be64be"
     },
     "flat-agent-swarm": {
       "version": "2027.01.20",
@@ -996,7 +996,7 @@
     },
     "flat-crew-context": {
       "version": "2027.01.20",
-      "hash": "fedb9efef1a5e017"
+      "hash": "22dce56895aa1094"
     },
     "flat-crew-run": {
       "version": "2027.01.19",
@@ -1040,7 +1040,7 @@
     },
     "flat-file-changes": {
       "version": "2027.01.20",
-      "hash": "52b366cbb14e0723"
+      "hash": "655f95dc7f20eb87"
     },
     "flat-file-drop": {
       "version": "2027.01.20",
@@ -1204,7 +1204,7 @@
     },
     "flat-progress": {
       "version": "2027.01.20",
-      "hash": "346e7bec8a3edc85"
+      "hash": "bb35bef8f50ea4fc"
     },
     "flat-prompt-box": {
       "version": "2027.01.03",
@@ -1240,7 +1240,7 @@
     },
     "flat-run-list": {
       "version": "2027.01.20",
-      "hash": "1564b52486e64c81"
+      "hash": "e223d57fb88a14bb"
     },
     "flat-scroll-area": {
       "version": "2026.12.28",
@@ -1344,7 +1344,7 @@
     },
     "flat-tape-progress": {
       "version": "2027.01.20",
-      "hash": "9214981168b69e16"
+      "hash": "32c01d56dd148af0"
     },
     "flat-thinking": {
       "version": "2026.12.28",
@@ -1384,7 +1384,7 @@
     },
     "flat-tool-use": {
       "version": "2027.01.20",
-      "hash": "2df1fc1523c16b93"
+      "hash": "756bcf7f7eed2797"
     },
     "flat-tooltip": {
       "version": "2027.01.04",
@@ -1568,7 +1568,7 @@
     },
     "heat-file-changes": {
       "version": "2027.01.20",
-      "hash": "52b366cbb14e0723"
+      "hash": "655f95dc7f20eb87"
     },
     "heat-file-drop": {
       "version": "2027.01.20",
@@ -1700,7 +1700,7 @@
     },
     "heat-progress": {
       "version": "2027.01.20",
-      "hash": "346e7bec8a3edc85"
+      "hash": "bb35bef8f50ea4fc"
     },
     "heat-pursuit-meter": {
       "version": "2026.12.18.2",
@@ -1728,7 +1728,7 @@
     },
     "heat-run-list": {
       "version": "2027.01.20",
-      "hash": "1564b52486e64c81"
+      "hash": "e223d57fb88a14bb"
     },
     "heat-scroll-area": {
       "version": "2026.12.29",
@@ -2032,7 +2032,7 @@
     },
     "matte-file-changes": {
       "version": "2027.01.20",
-      "hash": "52b366cbb14e0723"
+      "hash": "655f95dc7f20eb87"
     },
     "matte-file-drop": {
       "version": "2027.01.20",
@@ -2160,7 +2160,7 @@
     },
     "matte-progress": {
       "version": "2027.01.20",
-      "hash": "346e7bec8a3edc85"
+      "hash": "bb35bef8f50ea4fc"
     },
     "matte-range-chart": {
       "version": "2026.12.28",
@@ -2184,7 +2184,7 @@
     },
     "matte-run-list": {
       "version": "2027.01.20",
-      "hash": "1564b52486e64c81"
+      "hash": "e223d57fb88a14bb"
     },
     "matte-scroll-area": {
       "version": "2026.12.28",
@@ -2288,7 +2288,7 @@
     },
     "matte-tool-use": {
       "version": "2027.01.20",
-      "hash": "2df1fc1523c16b93"
+      "hash": "756bcf7f7eed2797"
     },
     "matte-tooltip": {
       "version": "2026.12.27",
@@ -2464,7 +2464,7 @@
     },
     "plain-file-changes": {
       "version": "2027.01.20",
-      "hash": "52b366cbb14e0723"
+      "hash": "655f95dc7f20eb87"
     },
     "plain-file-drop": {
       "version": "2027.01.20",
@@ -2592,7 +2592,7 @@
     },
     "plain-progress": {
       "version": "2027.01.20",
-      "hash": "346e7bec8a3edc85"
+      "hash": "bb35bef8f50ea4fc"
     },
     "plain-range-chart": {
       "version": "2026.12.18.2",
@@ -2616,7 +2616,7 @@
     },
     "plain-run-list": {
       "version": "2027.01.20",
-      "hash": "1564b52486e64c81"
+      "hash": "e223d57fb88a14bb"
     },
     "plain-scroll-area": {
       "version": "2026.12.29",
@@ -2876,7 +2876,7 @@
     },
     "press-file-changes": {
       "version": "2027.01.20",
-      "hash": "52b366cbb14e0723"
+      "hash": "655f95dc7f20eb87"
     },
     "press-file-drop": {
       "version": "2027.01.20",
@@ -3012,7 +3012,7 @@
     },
     "press-progress": {
       "version": "2027.01.20",
-      "hash": "346e7bec8a3edc85"
+      "hash": "bb35bef8f50ea4fc"
     },
     "press-range-chart": {
       "version": "2026.12.18.2",
@@ -3040,7 +3040,7 @@
     },
     "press-run-list": {
       "version": "2027.01.20",
-      "hash": "1564b52486e64c81"
+      "hash": "e223d57fb88a14bb"
     },
     "press-scroll-area": {
       "version": "2026.12.29",
@@ -3168,7 +3168,7 @@
     },
     "progress": {
       "version": "2027.01.20",
-      "hash": "346e7bec8a3edc85"
+      "hash": "bb35bef8f50ea4fc"
     },
     "projects": {
       "version": "2026.12.18.2",
@@ -3312,7 +3312,7 @@
     },
     "rack-file-changes": {
       "version": "2027.01.20",
-      "hash": "52b366cbb14e0723"
+      "hash": "655f95dc7f20eb87"
     },
     "rack-file-drop": {
       "version": "2027.01.20",
@@ -3440,7 +3440,7 @@
     },
     "rack-progress": {
       "version": "2027.01.20",
-      "hash": "346e7bec8a3edc85"
+      "hash": "bb35bef8f50ea4fc"
     },
     "rack-range-chart": {
       "version": "2026.12.18.2",
@@ -3464,7 +3464,7 @@
     },
     "rack-run-list": {
       "version": "2027.01.20",
-      "hash": "1564b52486e64c81"
+      "hash": "e223d57fb88a14bb"
     },
     "rack-scroll-area": {
       "version": "2026.12.29",
@@ -3616,7 +3616,7 @@
     },
     "run-list": {
       "version": "2027.01.20",
-      "hash": "1564b52486e64c81"
+      "hash": "e223d57fb88a14bb"
     },
     "schedule-deck": {
       "version": "2026.12.18.2",
@@ -3732,7 +3732,7 @@
     },
     "tape-progress": {
       "version": "2027.01.20",
-      "hash": "9d88e66a1a6eadd1"
+      "hash": "9b10121dadece759"
     },
     "team": {
       "version": "2026.12.18.2",
@@ -3780,7 +3780,7 @@
     },
     "tool-use": {
       "version": "2027.01.20",
-      "hash": "2df1fc1523c16b93"
+      "hash": "756bcf7f7eed2797"
     },
     "tooltip": {
       "version": "2027.01.04",

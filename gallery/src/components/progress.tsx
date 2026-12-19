@@ -12,8 +12,8 @@
  *   segment per thing, 4px apart, each its own slot; a segment lights in the fill once its share is done, never half.
  * - Flat (taste v1.22, monochrome): the fill is the ink, one fill, as in every other world. A continuous fill is one ink
  *   band and every done segment lights in the same ink, never a step per segment. Danger is never a fill in Flat, so a failed fill stays the ink where it stopped and
- *   the reading and the message say Failed in --danger.
- * - Ending: done fills the slot and the reading says "Done"; failed keeps the fill where it stopped, in --danger (a status
+ *   the reading and the message say Failed in ink after a danger dot.
+ * - Ending: done fills the slot and the reading says "Done"; failed keeps the fill where it stopped, in the danger color (a status
  *   mark, which R7 allows), and the reading says "Failed". A message under the slot says the rest (what failed and what
  *   to do, or the time left).
  * - Not known yet: with no value the slot stays empty and the reading says so in words ("Waiting"). Nothing moves on its

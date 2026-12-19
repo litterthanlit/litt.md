@@ -14,7 +14,7 @@
  *   chevron, a 16px FileIcon in --fg-subtle and the path in mono at the small size, the directory in --fg-subtle and
  *   cut first, from its start so the nearest folder stays ("…styles/fonts.css"), the file name in --fg and never
  *   cut. After it, in the caption size: the kind in words for added, deleted and renamed in --fg-muted (modified
- *   shows none), the counts "+24 −6" (tabular, the sign in --success or --danger, the figures in --fg-muted, the minus
+ *   shows none), the counts "+24 −6" (tabular, the sign in --success or --danger (a diff count keeps its color), the figures in --fg-muted, the minus
  *   U+2212), and a decided file's word: "Kept" with the check in --fg-muted, or "Undone" with the undo mark in
  *   --fg-subtle. A rename's old
  *   path is a line of its own under it ("from src/styles/typography.css"). Below 28rem the kind, the counts and the

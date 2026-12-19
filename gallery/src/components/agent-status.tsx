@@ -5,7 +5,7 @@
  *
  * - Paper on the grey ground (`matter-paper bg-surface-1 rounded-surface`, no outline and nothing cast). The head is the
  *   task in the ink at the label weight with the state after it in words ("Thinking", "Needs your OK", "Didn't
- *   finish" in danger's words); no dot, no badge.
+ *   finish" in ink with a red dot); no other badge.
  * - The time (`text-figure-lg`, tabular): minutes, seconds and tenths while the run is live; it holds while a call
  *   waits on your OK and when the run ends, and starts again from 0 when a new run starts. Under reduced motion it
  *   shows whole seconds. The token count sits beside it in the muted ink.
@@ -14,7 +14,7 @@
  *   rule 5).
  * - The phases: Think, Use tools and Write as pills. Outlined (`--line-control`) until reached, the grey bubble once
  *   passed, the ink while it is there (and while a tool call waits on you); after an error the phase it stopped in
- *   is the bubble with danger's words. Each change is a jump on the instant tier, color only.
+ *   is the bubble on a pale red fill with ink words. Each change is a jump on the instant tier, color only.
  * - The actions, only the ones that apply: Stop while it runs or waits; Run, Try again or Run again in the ink when it
  *   does not; and Allow in the ink beside Stop while a call waits on you, growing in from 85% on the expressive
  *   spring. Escape stops a run that can be stopped, and gives Escape back to the page otherwise. A button that goes

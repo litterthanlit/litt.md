@@ -13,7 +13,7 @@ export const meta: PageMeta = {
   verbs: ["press"],
   worlds: ["flat"],
   summary:
-    "An agent of a crew asking before it runs a command: the command in a grey well, where it runs and who asked in that agent's hue, the risk in warning's words, and three answers with the usual one, Allow once, in the pop. Once answered, it says what happens next and offers Undo. It belongs to Flat.",
+    "An agent of a crew asking before it runs a command: the command in a grey well, where it runs and who asked in that agent's hue, the risk in ink words after an amber triangle, and three answers with the usual one, Allow once, in the pop. Once answered, it says what happens next and offers Undo. It belongs to Flat.",
   tiers: ["instant", "responsive", "expressive"],
   mechanism:
     "Nothing moves until you answer. The answer word rolls into the head on Flat's expressive spring, and the line of what happens next rises in on the responsive spring. A press squeezes the button to Flat's press scale. Under reduced motion both change in place.",
