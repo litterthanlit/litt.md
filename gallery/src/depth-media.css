@@ -49,10 +49,10 @@
   a.matter-paper {
     --frame: clamp(6px, 2cqi, 10px);
     padding: var(--frame) var(--frame) 12px;
-    border-radius: calc(12px + var(--frame));
+    border-radius: calc(var(--radius-well) + var(--frame));
     > span:first-child { gap: 10px; }
     span:has(> canvas) {
-      border-radius: 12px;
+      border-radius: var(--radius-well);
       background: color-mix(in oklab, var(--project-color) 14%, var(--flat-study-paper));
       color: color-mix(in oklab, var(--project-color) 65%, var(--flat-study-ink));
     }

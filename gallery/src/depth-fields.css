@@ -99,13 +99,13 @@
 [data-material="flat"] [data-depth-part="menu"],
 [data-material="flat"] [data-depth-part="select"][data-depth-list],
 [data-material="flat"] [data-depth-part="select"] [data-radix-select-viewport] {
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
 }
 
 [data-material="flat"] [data-depth-part="select"] [role="option"],
 [data-material="flat"] [data-depth-part="menu"] [data-glide-row],
 [data-material="flat"] [data-depth-part="command-menu"] [role="option"] {
-  border-radius: 12px;
+  border-radius: calc(var(--radius-panel) - 4px);
   font-size: 15px;
   letter-spacing: -.015em;
 }
@@ -114,7 +114,7 @@
 [data-material="flat"] [data-depth-part="select"] [data-ring],
 [data-material="flat"] [data-depth-part="menu"] [data-ring],
 [data-material="flat"] [data-depth-part="command-menu"] [data-ring] {
-  border-radius: 12px;
+  border-radius: calc(var(--radius-panel) - 4px);
 }
 
 [data-material="flat"] [data-depth-part="command-menu"][role="dialog"] {
@@ -369,7 +369,7 @@
   }
 
   [data-material="flat"] :is([data-depth-part="popover"], [data-depth-float="combobox"], [data-depth-float="hover-card"], [data-depth-float="date-picker"], [data-depth-float="color-picker"]) {
-    border-radius: 16px;
+    border-radius: var(--radius-panel);
   }
 
   [data-material="flat"] :is([data-depth-part="dialog"], [data-depth-float="command-menu"]) {
@@ -510,16 +510,16 @@
     background-color: var(--flat-study-paper);
     color: var(--flat-study-ink);
     box-shadow: var(--shadow-float);
-    border-radius: 16px;
+    border-radius: var(--radius-panel);
   }
 
   [data-material="flat"] :is([data-popover-surface], [data-depth-float="combobox"]) :is([role="option"], [data-glide-row]) {
-    border-radius: 12px;
+    border-radius: calc(var(--radius-panel) - 4px);
     letter-spacing: -.012em;
   }
 
   [data-material="flat"] [data-depth-float="combobox"] [data-ring] {
-    border-radius: 12px;
+    border-radius: calc(var(--radius-panel) - 4px);
   }
 
   [data-material="flat"] [data-popover-surface] [data-day]:focus-visible {

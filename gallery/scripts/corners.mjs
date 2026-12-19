@@ -74,8 +74,10 @@ const { SHAPES, shapeName, shapeSurface, DEVICE_RADII_EM } = await import(`data:
 const shapes = (get("shapes", "") ? get("shapes").split(",").map(Number) : SHAPES.filter((r) => r > 0));
 /* Each world is closed (plans/019) and shows only its own shape, so a page in a world is checked there; the gallery's
    own world, Flat, is checked at every shape, as the Customize panel once offered them, since a host can still reshape
-   the tokens. Plain and Heat are square, which hides nothing to check. */
-const OWN = { press: 4, device: 4, rack: 2, plain: 0, heat: 0, matte: 0 };
+   the tokens. Plain and Heat are square, which hides nothing to check. Matte is checked at its own 10px control in a 22px surface. */
+const OWN = { press: 4, device: 4, rack: 2, plain: 0, heat: 0, matte: 10 };
+/* Matte's own surface is its control plus 12px (22px), not the 4px the Customize panel adds. */
+const OWN_SURFACE = { matte: 22 };
 const shapesFor = (id) => {
   const world = id.split("/")[0];
   return world in OWN ? (OWN[world] > 0 ? [OWN[world]] : []) : shapes;
@@ -313,7 +315,7 @@ async function checkPage(id) {
       document.body.style.setProperty("--radius-control", `${control}px`);
       document.body.style.setProperty("--radius-surface", `${surface}px`);
       return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-    }, [radius, shapeSurface(radius)]);
+    }, [radius, OWN_SURFACE[id.split("/")[0]] ?? shapeSurface(radius)]);
     /* The page at rest at every shape first, before any slider moves. */
     for (const radius of shapesFor(id)) {
       await shape(radius);

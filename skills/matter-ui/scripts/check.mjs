@@ -548,7 +548,7 @@ const DEVICE_RADII_EM = { "--radius-plate": 1.25, "--radius-well": 1.05, "--radi
 const deviceBlockRe = /:root\[data-material="device"\],\s*\[data-material="device"\]\s*\{(?=\s*--canvas)/;
 const tokenPx = (n) => Number((strip(css).match(new RegExp(`(?<![\\w-])${n}\\s*:\\s*(\\d+)px\\s*;`)) || [])[1]);
 const [rc, rs, rp] = [tokenPx("--radius-control"), tokenPx("--radius-surface"), tokenPx("--radius-pill")];
-if (tokenPx("--flat-panel-radius") !== 26) radiusFails.push("tokens.css: the Flat decision panel radius must be 26px");
+if (!/--flat-panel-radius\s*:\s*var\(--radius-panel\)\s*;/.test(strip(css))) radiusFails.push("tokens.css: --flat-panel-radius must be var(--radius-panel), the panel role");
 if (rc !== 4) radiusFails.push(`tokens.css: --radius-control is ${rc || "missing"}, must be 4px`);
 if (rs !== rc + 4) radiusFails.push(`tokens.css: --radius-surface is ${rs || "missing"}, must be control + the 4px inset (8px)`);
 if (rp !== 999) radiusFails.push(`tokens.css: --radius-pill is ${rp || "missing"}, must be 999px`);
@@ -557,7 +557,7 @@ const okRounded = /^!?rounded(?:-(?:t|r|b|l|s|e|tl|tr|bl|br|ss|se|es|ee))?-(?:co
 for (const f of assetFiles) {
   const text = strip(read(f));
   for (const m of text.matchAll(/border(?:-[a-z]+)*-radius\s*:\s*([^;}"]+)/g)) {
-    // The decision panel follows smaller custom shapes and caps the default pill at 26px.
+    // The decision panel follows smaller custom shapes and stays inside the control radius.
     if (m[1].trim() === "min(var(--flat-panel-radius), var(--radius-control))" &&
         /\[data-material="flat"\] \[data-decision-panel\]\s*\{\s*$/.test(text.slice(0, m.index))) continue;
     /* A block set 2px into a control takes the control radius less that inset (the Shape decision). */

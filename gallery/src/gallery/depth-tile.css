@@ -3,7 +3,7 @@
 .depth-tile {
   .depth-tile-preview {
     height: 252px;
-    border-radius: 22px;
+    border-radius: var(--radius-panel);
     background: linear-gradient(var(--flat-study-paper), color-mix(in oklab, var(--flat-study-paper) 65%, var(--flat-study-ground)));
     box-shadow: 0 0 0 1px var(--flat-edge), 0 3px 8px -4px color-mix(in oklab, var(--flat-study-ink) 12%, transparent);
     @media (forced-colors: active) { outline: 1px solid CanvasText; }
