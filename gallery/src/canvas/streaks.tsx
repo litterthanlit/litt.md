@@ -1,7 +1,7 @@
 /**
  * Long exposures: candidate pictures for Flat, moving, on the language canvas (proposals/long-exposures.md). The
  * picture is Nick's own, from Gradient Keys in the components repo (github.com/litterthanlit/components,
- * src/registry/components/gradient-keys.tsx): a camera swung through foliage with the shutter open, in a traditional
+ * the litterthanlit/components repository): a camera swung through foliage with the shutter open, in a traditional
  * Japanese palette. Streaks fan from a root outside the frame, the fan keeps turning while the streaks flow along it,
  * and the sum runs through five stops in linear light under a little grain. One number, strength, gives it more
  * presence; at strength 0, in the first cut, it is Gradient Keys' picture exactly.

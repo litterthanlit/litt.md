@@ -27,7 +27,7 @@ import {
   XCircleIcon,
   type StatusTone,
 } from "@/components/icons";
-import { RollingNumber } from "@/components/rolling-number";
+import { RollingNumber } from "@/components/stat";
 import { ToolLogo, type ToolBrand } from "@/components/tool-use";
 import { useExit, useMotionDial, useStagger, useTransition } from "@/motion";
 

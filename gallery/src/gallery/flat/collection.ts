@@ -28,7 +28,7 @@ export type FlatFilter = typeof filters[number];
 
 export function flatCollection(parts: PageEntry[], filter: FlatFilter = "All"): WallEntry[] {
   if (filter === "Agents") return agents;
-  const extras = parts.filter(p => p.id === "calendar" || p.id === "command-menu");
+  const extras = parts.filter(p => p.id === "date-picker" || p.id === "command-menu");
   if (filter === "Tools") return [...tools, ...extras];
   const [permission, parallel, context, thinking, ...rest] = agents;
   return [tools[0], permission, parallel, thinking, tools[1], context, ...rest, ...extras];

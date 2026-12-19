@@ -5,7 +5,7 @@
  * and Heat at 1440, light. *
  *   npm run build && npm run test:study
  *   node scripts/study.mjs --dist dist
- *   node scripts/study.mjs --only slide-confirm   one study page
+ *   node scripts/study.mjs --only confirm   one study page
  *   node scripts/study.mjs --shard 1/3        every third study page, from the first (CI runs three shards at once)
  *   node scripts/study.mjs --self-test        breaks claims on purpose and fails if the check misses them
  *

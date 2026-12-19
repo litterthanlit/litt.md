@@ -824,36 +824,16 @@ const COPY = {
     description: "What an agent is doing, in hardware: a seven-segment chase for thinking, a tuner for searching, stereo meters for reading, a dot matrix for reasoning, step lights for running and tape reels for writing, each moving only while tokens arrive. A Device part.",
     docs: "Needs data-material=\"device\" on <html>. Pass the phase and it crossfades between mechanisms; pass paused to hold it. Under reduced motion each holds one frame. It says the phase in words for a screen reader.",
   },
-  "copy-button": {
-    title: "Copy button",
-    description: "A key that copies a command, beside the line that shows it. Under Device the line is LCD glass whose glyphs decode back in a wave; under Flat it is a white pill whose line swaps to Copied to clipboard. A Device and Flat part.",
-    docs: "Needs data-material=\"device\" or \"flat\" on <html>. Pass the text to copy; it says Copied for a moment and goes back. Under reduced motion the line changes at once.",
-  },
-  "tape-progress": {
-    title: "Tape progress",
-    description: "Progress that eases in on a critically damped spring. Under Device, two tape reels: the supply empties and the take-up fills, each turning at the speed the tape's constant pace gives its radius. Under Flat, a large percentage over a fat ink pill on white paper. A Device and Flat part.",
-    docs: "Needs data-material=\"device\" or \"flat\" on <html>. The same props as Progress (label, value, max, status), with message and an optional action at the foot. Under reduced motion it jumps to the value.",
-  },
   "seven-segment": {
     title: "Seven-segment readout",
     description: "A figure or a count on seven-segment digits behind LCD glass, each digit's segments lit from the ink and fading like phosphor when they change. A Device part.",
     docs: "Needs data-material=\"device\" on <html>. Pass a value and the digits; a change rolls the segments on the instant tier. Under reduced motion they switch at once.",
   },
   /* Flat's own parts (skills/matter-ui/taste/matter-principles.md, Flat): each needs data-material="flat" on <html>; its page says so. */
-  kudos: {
-    title: "Kudos",
-    description: "A way for readers to cheer a post, up to five times each: a pill whose heart fills in ink and a +N that rises. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass count and subject; one more at the cap clears the reader's kudos. Under reduced motion nothing springs or floats and the count updates at once.",
-  },
   "fling-ruler": {
     title: "Fling ruler",
     description: "A ruler of ticks and numbers under a fixed needle that you drag and fling: it coasts, slows and lands on a whole unit, and gives like a rubber band past either end. The number it reads stands above it as one large light figure. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass label, unit, min, max and a value or defaultValue; onChange fires as the needle crosses units and onCommit once at rest. Arrow keys move one unit. Under reduced motion there is no coast and the ruler lands on the unit at once.",
-  },
-  "scrub-wave": {
-    title: "Scrub wave",
-    description: "A waveform drawn from a seed that you drag or tap to scrub, the played part in ink and the rest in grey, with a play button that runs a tiny built-in tone sequence and the time as one figure. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass label, seed and length; scrubbing while playing seeks. Nothing sounds before a press on Play, and sound={false} keeps it silent. Under reduced motion playback and scrubbing continue.",
   },
   "card-toss": {
     title: "Card toss",
@@ -944,20 +924,10 @@ const COPY = {
     description: "Parallel agent worktrees landing on one branch, a line each on one Flat paper: an overlap opens in place with a two-line diff and a previewed fix, and holding the merge pulls the rows together into one stacked commit. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass worktrees from your agents and re-run one on onResolve; hold the pill by pointer, touch, or Space/Enter to merge, and press the commit to fan its worktrees out.",
   },
-  "hold-confirm": {
-    title: "Hold to confirm",
-    description: "A framed Flat paper publishing card where holding the pill fills one ink bar alongside a live 28px percentage readout, then settles with one-tap Undo. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Hold the pill by pointer, touch, or Space/Enter to confirm, release early to rewind, or tap Undo once complete.",
-  },
   "agent-run": {
     title: "Agent run",
     description: "A framed Flat paper card showing an editorial assistant turn from plain steps to streamed prose with a collapsible step toggle and one-tap replay. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Tap Run again to step through the turn and stream the draft, or fold steps behind Hide steps.",
-  },
-  "toast-stack": {
-    title: "Toast stack",
-    description: "Stacked Flat paper notices that tuck behind the newest card and fan out smoothly on hover, focus, or tap. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Hover or tap Fan out to spread notices apart, dismiss individual items, or add fresh notices to the deck.",
   },
   "crew-status": {
     title: "Crew status",
@@ -1029,16 +999,6 @@ const COPY = {
     description: "A chronological Flat timeline for release changelogs, deploys, PR merges, and studio audit streams on pure white paper: 1px hairline rail, pure-white bordered icon tiles with color inside only (zero dots, zero duotone), interactive kind filters, and expandable receipts with copyable SHAs. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass events ({ id, group, kind, title, actor, time, status?, brand?, detail?, command?, sha? }[]), optional filterable and density (\"comfortable\" | \"compact\").",
   },
-  "agent-usage": {
-    title: "Agent usage",
-    description: "An agent usage and quota card on one white Flat paper: a period switcher beside the title, percentage used as a rolling standing figure, one ink pill bar (warning in danger at 90%+), a reset line and quiet breakdown rows. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass windows ({ id, label, usedPct, summary, reset?, items }[]); control windowId/onWindowChange if needed.",
-  },
-  "plan-card": {
-    title: "Plan card",
-    description: "A calm pricing card on one white Flat paper: the plan name beside a Monthly/Yearly segmented pill, the price as the standing rolling figure, a short list of included lines and one ink action pill. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass name, monthlyPrice, optional yearlyPrice, features and onSelect(billing); control billing/onBillingChange to link two cards.",
-  },
   compare: {
     title: "Compare",
     description: "A before-and-after visual comparison on one white Flat paper: two layered frames separated by a crisp seam and a scrubbable ink handle, with quiet corner pills that step out of the way before the divider reaches them. A Flat part.",
@@ -1048,11 +1008,6 @@ const COPY = {
     title: "Audio player",
     description: "A compact audio player on one white Flat paper: an ink Play/Pause circle, track title, tabular elapsed and total time, and a scrubbable bar waveform in ink over grey bubbles. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass title, subtitle?, src? or length + peaks?; pass playing/onPlayingChange and currentTime/onTimeChange to control playback.",
-  },
-  calendar: {
-    title: "Calendar",
-    description: "A timeslot booking calendar on one white Flat paper: open days in the ink, unavailable days quiet, the chosen day in an ink circle, and that day's timeslots as grey bubble pills that turn ink when picked; confirming turns the paper into the booked time as the standing figure. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass availability ({ date: 'YYYY-MM-DD', slots: string[] }[]) and handle onBook; pass day/onDayChange and slot/onSlotChange to control selection.",
   },
   "vu-meter": {
     title: "VU meter",
@@ -1073,16 +1028,6 @@ const COPY = {
     title: "Dither cards",
     description: "A row of project cards on Flat's grey ground, each a white paper with a creature (a butterfly, a jellyfish, a bloom) in three-tone ordered dither drawn in the ink. Nothing moves on its own: the card under the hand lifts and its picture quickens, a press rings out. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html> and WebGL (without it the picture is the paper). Pass projects ({ id, title, line, year?, href, creature }) and, to feature one, active.",
-  },
-  "gradient-keys": {
-    title: "Gradient keys",
-    description: "A cover picker on white Flat paper: one live long exposure of streaks in the chosen cover's five colour stops, its name as the figure, and a swatch circle per cover. Nothing moves until a hand does; a new cover runs out along the streaks. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html> and WebGL (it falls back to a still gradient). Pass covers ({ id, name, line?, stops: five colours dark to light, seed? }) and value with onValueChange, or defaultValue.",
-  },
-  ticker: {
-    title: "Ticker",
-    description: "Notifications on one white Flat pill that types each message as it arrives, with the count and two grey circles to step through the queue; a long message slides with its caret and glides back. Warnings and alerts lead with words. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass messages ({ id, text, tone? }) oldest first and append as they arrive; messages there at mount show whole. Hover or focus holds it.",
   },
   "agent-mark": {
     title: "Agent mark",
@@ -1316,10 +1261,10 @@ const COPY = {
     description: "The steps of a run in order, such as a deploy: when each started, a status icon on a hairline rail, the label and how long it took, grouped into phases. In a proportional timeline long steps draw their time as a bar in the phase's data hue, with the last run beside it. A strip shows the whole run at a glance.",
     docs: "Import Timeline, TimelinePhase, TimelineStep, TimelineResult and TimelineBar from components/matter/timeline. Put steps in phases, give each step an at, a label, a status and its seconds, and close with a TimelineResult. Feed TimelineBar the same data as the list, and keep it beside the list.",
   },
-  "dot-plot": {
-    title: "Dot plot",
-    description: "A distribution drawn as stacks of dots, mirrored about a center line, so you see where most values fall. With a goal, dots inside it take a data hue and the rest stay gray; the median is a line, an outlier can be named, and the legend gives the shares in numbers.",
-    docs: "Import DotPlot from components/matter/dot-plot. Pass a label, the values, a scale (log for durations) and a formatValue. Add a goal to split the dots, markers to name outliers. It measures its container, so give it a width. Each non-empty column is reachable with the arrow keys.",
+  distribution: {
+    title: "Distribution",
+    description: "How values spread, in one of two drawings by what you give it. Values draw a dot plot: stacks of dots mirrored about a center line, so you see where most values fall. Items draw rails: one thin row each on a shared scale, the full range faint, the middle half in a data hue, the median a tick. A distribution drawn as stacks of dots, mirrored about a center line, so you see where most values fall. With a goal, dots inside it take a data hue and the rest stay gray; the median is a line, an outlier can be named, and the legend gives the shares in numbers.",
+    docs: "Import Distribution from components/matter/distribution. Pass items ({ label, values } or { label, min, p25, median, p75, max }) for rails, one per row on a shared scale, or values for a dot plot. Both take a scale, domain, ticks, formatValue, unit, hue and goal. For the dots: pass a label, the values, a scale (log for durations) and a formatValue. Add a goal to split the dots, markers to name outliers. It measures its container, so give it a width. Each non-empty column is reachable with the arrow keys.",
   },
   heatmap: {
     title: "Heatmap",
@@ -1393,11 +1338,6 @@ const COPY = {
     description: "A trend in one thin line, with no axes, gridlines or labels: a 2px line in the foreground or a data hue, a dot on the latest value and an optional dashed baseline. For a stat tile, a table cell or a list row. It shows shape, not values.",
     docs: "Import Sparkline from components/matter/sparkline. Pass a label and the values, oldest first. It fills its container's width, so give a table cell a wrapper with a width, and fix min and max so rows compare. Put the exact figure beside it. Stat takes one in its trend prop.",
   },
-  spread: {
-    title: "Spread",
-    description: "How values spread, one thin rail per row on a shared scale: the full range faint, the middle half in a data hue, the median as a tick and in mono at the end. Build times by site, reply times by client. A row gives its values or its quartiles, a goal is a dashed line through every rail, and under 28rem the label moves above its rail. Static, with a legend in words.",
-    docs: "Import Spread from components/matter/spread. Pass a label and items of { label, values } or { label, min, p25, median, p75, max }, and a formatValue that includes the unit. Rows share one scale (linear or log, with an optional domain and ticks) and an optional goal. It fills its container's width, so give the container a width.",
-  },
   /* The agents step: chat, thinking and tool calls. Each entry is owned by the agent that builds the item. */
   message: {
     title: "Message",
@@ -1446,10 +1386,10 @@ const COPY = {
     description: "A moment in a run that already happened, found by dragging a ruler of its time under a fixed needle: ticks every step, labelled times, and what happened along the run marked in its status color. The ruler follows the pointer one to one and settles on the nearest step or an event, Page Up and Page Down go from event to event, and in fun mode it can be thrown.",
     docs: "Import TimeScrubber from components/matter/time-scrubber. Give it a label, max (and min), the run's events as marks ({ at, label, tone }) and a formatValue for the units (\"+12s\", \"09:30\"). Hold the value in state and show what it replays beside it, such as a LogView with the lines up to the needle. A setting that stays is a Slider.",
   },
-  "slide-confirm": {
-    title: "Slide to confirm",
-    description: "A deliberate yes to something that cannot be undone: the segmented control's track and a raised thumb to slide to the end. The thumb follows the finger one to one, springs back on the responsive tier if let go early, and confirms at the end with a check. The thumb is also a button: Enter, Space or a screen reader confirms, a mouse click alone does not.",
-    docs: "Import SlideConfirm from components/matter/slide-confirm. Give it a label that says what happens (\"Slide to delete Atelier Nord\"), a confirmedLabel and onConfirm, which runs once. Remount it with a new key to ask again. Use it for what cannot be undone, on touch screens; anything that can be undone should just happen, with Undo in a toast.",
+  confirm: {
+    title: "Confirm",
+    description: "A deliberate yes to something that cannot be undone, by one of two gestures. Slide drags a thumb to the end of a track: it follows the finger one to one, springs back if let go early and confirms at the end with a check; the thumb is also a button, so Enter, Space or a screen reader confirms. Hold fills a button while it is pressed and runs back if let go early.",
+    docs: "Import Confirm from components/matter/confirm. Give it a label that says what happens (\"Slide to delete Atelier Nord\"), a confirmedLabel and onConfirm, which runs once, and method=\"hold\" for a button held until it fills instead of a track to slide. Add confirmText so anyone who cannot drag can type the name instead. Remount it with a new key to ask again. Use it for what cannot be undone; anything that can be undone should just happen, with Undo in a toast.",
   },
   "range-chart": {
     title: "Range chart",
@@ -1481,11 +1421,6 @@ const COPY = {
     description: "An agent's runs for a sidebar or an inbox: each run's title, its status in words and a mark (running, needs you, done, failed, stopped), where it has got and when it last changed, the runs that need you first, the selected run as a raised block that glides from row to row, a filter by status with counts, and Stop or Archive on a row.",
     docs: "Import RunList from components/matter/run-list. Pass runs ({ id, title, status, detail?, progress?, updated, href? }) in your order, selectedId and onSelect, and onStop and onArchive for the row actions. updated is words you give (\"2m ago\"): the list reads no clock.",
   },
-  "rolling-number": {
-    title: "Rolling number",
-    description: "A figure whose changed digits roll to the new value: each leaves half of the travel token and fades as the new one comes in from the other side, on the responsive tier, up when the value rises and down when it falls. Any Intl.NumberFormat format, tabular figures, the whole figure as text for screen readers. The first render and reduced motion just show the number.",
-    docs: "Import RollingNumber from components/matter/rolling-number and pass it a number as value, with Intl.NumberFormat options as format and a locale. It takes the font, size and color of where it sits: pass it as a Stat's value to roll a tile, since Stat itself stays still. A change is not announced; say it in a live region if it matters.",
-  },
   "date-picker": {
     title: "Date picker",
     description: "A day or a range from a month calendar, as YYYY-MM-DD strings. A field in the Select trigger's look opens the calendar in a popover, a bottom sheet on a phone, with optional presets. Day numbers in mono, the picked day filled with the foreground, today ringed, six weeks always, the full date-grid keyboard, and months that slide in from the side they come from.",
@@ -1505,11 +1440,6 @@ const COPY = {
     title: "Breadcrumb",
     description: "Where a page sits, with a slash between the levels and the current page in the foreground. Past four levels the middle folds into a round ghost button that opens the Menu, and phones show the last two levels. No motion of its own.",
     docs: "Import Breadcrumb from components/matter/breadcrumb. Pass items as { label, href }, the last one being the current page. Pass renderLink and onNavigate to route with your router, and maxVisible to change where the trail folds.",
-  },
-  "context-menu": {
-    title: "Context menu",
-    description: "The Menu at the pointer: a right-click, Shift+F10 or a 500ms hold on touch. The same glass, rows, gliding highlight and solid submenus as the Menu, grown from the pointer's corner, and on a phone a submenu that replaces the list in place.",
-    docs: "Import ContextMenu from components/matter/context-menu and fill it with the Menu's rows from components/matter/menu. Pass the target element as trigger and a label. Every action in it must also be reachable another way, such as a Menu on the row.",
   },
   progress: {
     title: "Progress",
@@ -1589,23 +1519,13 @@ const COPY = {
   /* Blocks: whole screens. The docs line says where the sample data is, because that is the first thing to change. */
   dashboard: {
     title: "Dashboard block",
-    description: "A deploy dashboard as one screen: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day and a table of recent deploys with its pagination. On a phone the sidebar becomes a top bar and its nav opens in the bottom sheet.",
-    docs: "Import Dashboard from components/matter-blocks/dashboard and render it as a whole page. The sample deploys and the sidebar links sit at the top of the file: replace them with your data and your routes.",
+    description: "A deploy dashboard as one screen: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day and a table of recent deploys with its pagination. On a phone the sidebar becomes a top bar and its nav opens in the bottom sheet. Under Depth it is the full-bleed usage and analytics studio instead. The file also exports Growth (twelve weeks of sign-ups, the funnel and retention) and Insights (inbox and build panels in the data colors).",
+    docs: "Import Dashboard from components/matter-blocks/dashboard and render it as a whole page; under Depth set data-material=\"flat\" on <html>, render it full-bleed and pass headingAs=\"h1\" and topActions. The sample deploys and the sidebar links sit at the top of the file: replace them with your data and your routes. Growth and Insights are exported from the same file and each is a whole view.",
   },
   usage: {
     title: "Usage block",
     description: "A plan's usage as one screen, drawn only in rails: trends under the figures, storage and bandwidth by kind of file, the plan's limits against their budgets and build times by site. Each kind of file keeps one data hue on the whole screen, and nothing moves.",
     docs: "Import Usage from components/matter-blocks/usage. The sample data sits at the top of the file: keep one hue per kind of thing across the screen when you replace it.",
-  },
-  growth: {
-    title: "Growth block",
-    description: "Twelve weeks of growth as one screen: sign-ups by source as thin stacked columns with a legend and a week range that filter them, the funnel from visit to paid and retention by signup week. Each source keeps one data hue.",
-    docs: "Import Growth from components/matter-blocks/growth. The sample weeks and sources sit at the top of the file: give each of your sources its own hue and keep it when the legend hides one.",
-  },
-  insights: {
-    title: "Insights block",
-    description: "Seven raised panels, one idea each: reply times as a dot plot, shortcuts as a bar list, a mail rule, a voice pad, a deploy timeline, a credits gauge and a heatmap of credits by day. Two columns when wide, one on a phone, and Create rule is the one accent fill.",
-    docs: "Import Insights from components/matter-blocks/insights, or copy the panels you need: each is its own function in the file, with its sample data above it.",
   },
   agent: {
     title: "Agent block",
@@ -1626,11 +1546,6 @@ const COPY = {
     title: "File browser",
     description: "A Device hardware file browser with a cobalt screen-blue selection bar, Quick Look split preview pane, monochrome WaveformPreview with red playhead, and tactile micro-keycap footer.",
     docs: "Needs data-material=\"device\" on <html>. Import FileBrowser, WaveformGlyph and WaveformPreview from components/matter/file-browser.",
-  },
-  "waveform-player": {
-    title: "Waveform player",
-    description: "A frameless Device waveform scrubber with 1:1 pointer drag, a knife-thin signal-red playhead, sculpted micro-keycap transport controls, playback speed toggle, and a compact smoked-LCD timecode readout.",
-    docs: "Needs data-material=\"device\" on <html>. Import WaveformPlayer from components/matter/waveform-player.",
   },
   "click-wheel": {
     title: "Click wheel",
@@ -1696,16 +1611,6 @@ const COPY = {
     title: "Settings block",
     description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart behind a slide to confirm. A failed save puts a summary on top that takes focus, and a good one ends in a toast.",
     docs: "Import Settings from components/matter-blocks/settings and render it inside your app's shell, with the Toaster mounted once near your root. The saved values sit at the top of the file, and useSave stands in for your request.",
-  },
-  "flat-analytics": {
-    title: "Flat usage & analytics",
-    description: "A full-bleed Flat usage and analytics studio on pure white paper with a whisper-soft left section rail, gliding window switcher (7d / 30d / 90d), standing RollingNumber KPIs synced live to a brushed RangeChart, click-to-filter pure-2D model mix bar, sortable workspace spend list with authentic brand marks inside pure-white tiles, Sparkline model latency trends, interactive monthly spend cap Slider with guardrail Switches and AgentUsage allowance, and expandable itemized invoices.",
-    docs: "Needs data-material=\"flat\" on <html>. Import FlatAnalytics from components/matter-blocks/flat-analytics and render it full-bleed; pass headingAs=\"h1\" and topActions when it owns the page.",
-  },
-  "flat-settings": {
-    title: "Flat studio settings",
-    description: "A full-bleed Flat settings interface on pure white paper with a whisper-soft section rail, live '/' search filter, unsaved-changes bar (⌘S), Profile & Appearance, API key lifecycle (create, reveal, copy, revoke), connected apps with authentic company logos, embedded ActivityTimeline audit log, Billing, and a slug-confirmed Danger zone.",
-    docs: "Needs data-material=\"flat\" on <html>. Import FlatSettings from components/matter-blocks/flat-settings and render it full-bleed; pass headingAs=\"h1\", theme/onThemeChange, and topActions when it owns the page.",
   },
   team: {
     title: "Team block",

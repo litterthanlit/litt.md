@@ -88,7 +88,7 @@ if (!shapes.length || shapes.some((r) => !SHAPES.includes(r))) { console.error(`
    does, so the entry goes when the fix lands. Anything else that rubs a curve fails as usual. */
 const KNOWN = [
   { page: "combobox", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
-  { page: "context-menu", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "menu", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
   { page: "command-menu", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
   { page: "accordion", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
   { page: "card", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },

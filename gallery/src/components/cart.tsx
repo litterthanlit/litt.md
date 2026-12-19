@@ -38,7 +38,7 @@ import { Media } from "@/components/media";
 import { NumberField } from "@/components/number-field";
 import { formatMoney, multiplyMoney, sumMoney, Price, type Money } from "@/components/price";
 import type { ProductImage } from "@/components/product-card";
-import { RollingNumber } from "@/components/rolling-number";
+import { RollingNumber } from "@/components/stat";
 import { Empty } from "@/components/states";
 import { toast } from "@/components/toast";
 

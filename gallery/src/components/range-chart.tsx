@@ -58,7 +58,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { LayoutGroup, animate, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import { Button } from "@/components/button";
-import { RollingNumber } from "@/components/rolling-number";
+import { RollingNumber } from "@/components/stat";
 import { useDevice, useFun, useFunGrab, useTransition } from "@/motion";
 import { snap, useHand, useSettle } from "@/motion/hand";
 

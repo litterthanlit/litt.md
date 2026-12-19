@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Segmented } from "@/components/segmented";
 import { Sparkline } from "@/components/sparkline";
-import { Stat, StatGroup } from "@/components/stat";
+import { Button } from "@/components/button";
+import { RollingNumber, Stat, StatGroup } from "@/components/stat";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 import { useSelfRun } from "../self-run";
 
@@ -26,7 +27,7 @@ export const meta: PageMeta = {
 
 export const docs: PageDocs = {
   components: ["stat"],
-  exports: ["Stat", "StatGroup"],
+  exports: ["Stat", "StatGroup", "RollingNumber"],
   usage: `import { Stat, StatGroup } from "@/components/stat";
 
 // A row of tiles. The group measures its own width: two across, four across from 40rem.
@@ -39,6 +40,12 @@ export const docs: PageDocs = {
 
 // Say the direction in words. The tone says whether it is good or bad news, which is not the same thing.
 <Stat label="Failed deploys" value={3} delta="Up 2 on last week" tone="bad" />
+
+// A figure that changes rolls to its new value: only the digits that differ move. Pass a number.
+<Stat label="Deploys this week" value={deploys} />
+
+// The figure on its own, inside another part (a total, a percent, a price).
+<RollingNumber value={12480.5} format={{ style: "currency", currency: "EUR" }} />
 
 // A trend sits at the foot of the tile. Pass a React node, for example a summary of the last week.
 <Stat
@@ -59,14 +66,14 @@ export const docs: PageDocs = {
     "You need to compare values across a series. Use a Chart, or a Table when the numbers matter more than the shape.",
     "The tile should open something. Use a Card, which has a link and a hover.",
     "The figure is progress toward a limit, such as storage used. Use a Meter.",
-    "You want the number to count up or change when you look at it. Matter does not animate a figure.",
+    "A figure that loads once, or one that changes many times a second, such as a timer. A roll on first render would confirm nothing, so it does not roll; use plain tabular figures for a clock.",
   ],
   a11y: [
     "The group is a description list: each label is a term and its value is the description, so a screen reader reads \"Active projects, 12\".",
     "Color is never the only signal. The words in the delta say the direction, and a hidden \"good news\" or \"bad news\" says the judgment that the green or the red shows.",
     "Success and danger text reach 4.5:1 on the tile in light and dark. A neutral delta is fg-subtle, which does too.",
     "A trend is part of the same description, read after the value and the delta. A Sparkline in it is an image named by its summary, so the exact figure stays in the value above it.",
-    "The tile has no hover, no focus stop and no motion, so there is nothing to reduce under reduced motion.",
+    "The tile has no hover and no focus stop. A figure that changes rolls its digits; the digits are hidden from screen readers, who get the whole value as text, and a change is not announced, so say it in a live region if it should be. Under reduced motion the new figure is set at once.",
     "Write the unit in the unit prop or in the label. A bare \"41\" says nothing.",
   ],
 };
@@ -431,6 +438,56 @@ function RaceTrendDemo() {
   );
 }
 
+/** One figure and the button that changes it, so the roll is yours to start. */
+function RollDemo() {
+  const [deploys, setDeploys] = useState(38);
+  const [credits, setCredits] = useState(20830);
+  const [said, setSaid] = useState("");
+  return (
+    <div className="grid w-full max-w-xl gap-4">
+      <StatGroup>
+        <Stat label="Deploys this week" value={deploys} delta="Up 12% on last week" tone="good" />
+        <Stat label="Credits left" value={credits} delta="About 120 a deploy" />
+      </StatGroup>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button
+          variant="primary"
+          onClick={() => {
+            setDeploys((d) => d + 1);
+            setCredits((c) => c - 120);
+            setSaid("Deployed atelier-nord.com. 120 credits used.");
+          }}
+        >
+          Deploy
+        </Button>
+        <p role="status" className="text-small text-fg-subtle">
+          {said}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** The figure on its own, in a line of words. */
+function InlineRollDemo() {
+  const [cents, setCents] = useState(1248050);
+  return (
+    <div className="grid w-full max-w-sm gap-4">
+      <p className="text-body text-fg">
+        Revenue in October: <RollingNumber value={cents / 100} format={{ style: "currency", currency: "EUR" }} className="font-title" />
+      </p>
+      <div className="flex flex-wrap gap-3">
+        <Button size="sm" onClick={() => setCents((c) => c + 89900)}>
+          Add the Halden invoice
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => setCents((c) => Math.max(0, c - 12500))}>
+          Refund €125
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export default function StatPage() {
   return (
     <Page meta={meta} docs={docs} tile={<StatTile />} tileByWorld={{ device: <TakesTile />, flat: <ReadersTile />, heat: <RaceStatTile /> }}>
@@ -523,6 +580,22 @@ export default function StatPage() {
         caption="The group measures its own width, not the window's. At 22rem it stays two across, and under 20rem it drops to one. The same group works in a phone-wide frame, beside a sidebar and on a full page. Four across needs 40rem."
       >
         <NarrowDemo />
+      </Stage>
+
+      <Stage
+        title="A figure that changes"
+        code="RollDemo"
+        caption="Press Deploy: only the digits that changed roll to their new value, up when the number rises and down when it falls. The first paint is still, and reduced motion sets the new figure at once."
+      >
+        <RollDemo />
+      </Stage>
+
+      <Stage
+        title="The figure on its own"
+        code="InlineRollDemo"
+        caption="RollingNumber is the figure with no tile, for a count that updates in place inside another part. It takes any Intl.NumberFormat format, here euros, and the font and color of where it sits."
+      >
+        <InlineRollDemo />
       </Stage>
 
       <TryIt of="Stat" component={Stat} props={{ label: "Median build", value: "41", unit: "s", delta: "Down 6 s on last week" }} />

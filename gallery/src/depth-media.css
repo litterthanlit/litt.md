@@ -15,7 +15,7 @@
   }
 }
 
-[data-material="flat"] [data-depth-part="gradient-keys"] {
+[data-material="flat"] [data-depth-part="cover-picker"] {
   container-type: inline-size;
   .matter-paper { padding: 10px; border-radius: var(--flat-panel-radius); }
   .matter-paper > div:has(canvas) {

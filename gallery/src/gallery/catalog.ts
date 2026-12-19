@@ -79,9 +79,7 @@ const SCREEN_CATEGORIES: Record<string, string> = {
   "agent-workspace": "Workspaces",
   "press-agent-workspace": "Workspaces",
   "device-agent-workspace": "Workspaces",
-  "flat-analytics": "Dashboards",
   dashboard: "Dashboards",
-  "flat-settings": "Settings",
   settings: "Settings",
   projects: "Projects",
   deployment: "Projects",
@@ -91,8 +89,6 @@ const SCREEN_CATEGORIES: Record<string, string> = {
 
 const BLOCK_CATEGORIES: Record<string, string> = {
   agent: "AI & Agents",
-  growth: "Analytics",
-  insights: "Analytics",
   usage: "Analytics",
   "sign-in": "Auth",
   activity: "Team & Activity",
@@ -108,7 +104,6 @@ const HARDWARE_AUDIO_IDS = new Set([
   "device-rack",
   "vu-meter",
   "audio-player",
-  "waveform-player",
   "click-wheel",
   "seven-segment",
   "lap-timer",
@@ -126,17 +121,11 @@ const SURFACES_MOTION_IDS = new Set([
   "spotlight-card",
   "card-toss",
   "fling-ruler",
-  "gradient-keys",
-  "hold-confirm",
-  "slide-confirm",
-  "toast-stack",
-  "kudos",
+  "confirm",
   "reaction-bar",
   "deploy-status",
   "env-switch",
   "release-rail",
-  "plan-card",
-  "copy-button",
 ]);
 
 /**

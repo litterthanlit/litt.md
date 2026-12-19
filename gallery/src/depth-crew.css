@@ -10,7 +10,7 @@
 
   [data-depth-part="crew-composer"] textarea { caret-color: var(--flat-study-progress); }
 
-  :is([data-depth-part="fling-ruler"], [data-depth-part="scrub-wave"], [data-depth-part="card-toss"]) {
+  :is([data-depth-part="fling-ruler"], [data-depth-part="card-toss"]) {
     --touch-mark: var(--flat-study-progress);
     --touch-track: var(--flat-study-track);
     font-variant-numeric: tabular-nums;

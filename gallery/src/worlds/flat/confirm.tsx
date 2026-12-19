@@ -3,19 +3,19 @@
  * (--surface-3, no frame, nothing cast) and a plain ink circle (--fg) with nothing on it, no chevron. The words sit in
  * the pill in ink and fade by the circle's position; the part it has passed is not drawn. Confirmed, the whole pill
  * turns ink and the words and the check go --canvas. A disabled circle is a flat --surface-3 on --surface-2. The drag,
- * the keys and the thresholds are slide-confirm.tsx's.
+ * the keys and the thresholds are confirm.tsx's.
  */
 import { motion } from "motion/react";
-import type { SlideConfirmBodyProps } from "@/components/slide-confirm";
+import type { ConfirmBodyProps } from "@/components/confirm";
 
 /** Flat, the pill: a grey pill, an ink circle that slides in it, and ink words. */
-export function SlideConfirmFlatBody({ label, confirmedLabel, done, disabled, track, box, band, words, glyph, thumb, tail }: SlideConfirmBodyProps) {
+export function ConfirmFlatBody({ label, confirmedLabel, done, disabled, track, box, band, words, glyph, thumb, tail }: ConfirmBodyProps) {
   const ink = done ? "text-canvas" : disabled ? "text-fg-subtle" : "text-fg"; // disabled words stay fg-subtle: they still say what it would do
   return (
     <div
       ref={box}
       data-body="flat"
-      data-depth-part="slide-confirm"
+      data-depth-part="confirm"
       data-no-drag=""
       className={
         "relative isolate flex w-full items-center overflow-hidden rounded-pill p-1 transition-colors duration-(--dur-instant) ease-matter select-none forced-colors:border " +

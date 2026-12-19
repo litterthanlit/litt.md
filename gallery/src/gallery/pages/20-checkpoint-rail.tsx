@@ -30,7 +30,7 @@ export const docs: PageDocs = {
   ],
   skip: [
     "Reviewing line-by-line code hunks before approving a pending write—use PatchGate.",
-    "Scrubbing audio recordings—use WaveformPlayer.",
+    "Scrubbing audio recordings—use AudioPlayer.",
   ],
   keyboard: [
     [["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"], "Steps the cobalt preview selection across saved checkpoints."],

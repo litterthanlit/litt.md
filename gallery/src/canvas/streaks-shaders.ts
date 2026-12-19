@@ -2,7 +2,7 @@
  * The long exposure's shader, in three parts: a head (the uniforms, the noise, the five-stop ramp in linear light), the
  * fan, and a main (the press ring, the palette sweep, the seam of a pair, the hand's light and the grain).
  *
- * The fan is Nick's, from Gradient Keys (github.com/litterthanlit/components, src/registry/components/gradient-keys.tsx),
+ * The fan is Nick's, from Gradient Keys (github.com/litterthanlit/components),
  * cut into these parts with its geometry as uniforms and otherwise unchanged. Its own numbers are the first cut
  * (streaks-cuts.ts), and with them it draws exactly what Gradient Keys draws. If Nick retunes Gradient Keys, copy the
  * change across, and into the first cut.

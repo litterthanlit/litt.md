@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/components/button";
+import { Button, CopyButton } from "@/components/button";
 import { ArrowUpRightIcon, CopyIcon, MoreIcon, PlusIcon, SettingsIcon, TrashIcon } from "@/components/icons";
 import { motion } from "motion/react";
 import { Avatar, AvatarGroup, type AvatarHue } from "@/components/avatar";
 import { useMotionDial, useTransition } from "@/motion";
+import { useSelfRun } from "../self-run";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta, type PageStudy } from "../kit";
 
 export const meta: PageMeta = {
@@ -33,7 +34,7 @@ export const meta: PageMeta = {
 
 export const docs: PageDocs = {
   components: ["button", "icons"],
-  exports: ["Button", "Spinner"],
+  exports: ["Button", "Spinner", "CopyButton"],
   usage: `import { Button } from "@/components/button";
 import { PlusIcon, SettingsIcon } from "@/components/icons";
 
@@ -45,16 +46,22 @@ import { PlusIcon, SettingsIcon } from "@/components/icons";
 
 // A destructive action is a block with red words. In a dialog's footer the same variant is the confirm,
 // the one red fill, and it stays flat while it is disabled (see Dialog).
-<Button variant="danger" icon={<TrashIcon />}>Delete project</Button>`,
+<Button variant="danger" icon={<TrashIcon />}>Delete project</Button>
+
+// A key that copies a command, beside the line that shows it. Press it and the line says Copied.
+<CopyButton text="npx shadcn@latest add https://matterui.dev/r/button.json" />
+<CopyButton text={"curl -H 'Authorization: Bearer $KEY' https://api.halden.studio/v1/projects"} command="curl api.halden.studio/v1/projects" />`,
   use: [
     "A person does something: save, create, send, start a project.",
     "The main action in a view. Make it primary, because one action per view takes the primary fill.",
     "Other important actions (secondary), and quiet ones like Cancel or a toolbar action (ghost).",
     "An action that destroys something, such as Delete project or Revoke key. Use danger: the button says it in red words. The confirm in the dialog that asks is the same variant, and only there does it fill red.",
     "A page form's submit and its paired Cancel. Keep both md, like the fields, in a page form and in a dialog. lg is for a hero CTA.",
+    "A command or snippet someone will paste into a terminal, an install line or a curl call: CopyButton, a key beside the line it copies.",
     "A compact, familiar action such as copy, settings or more. Use iconOnly and give it an aria-label.",
   ],
   skip: [
+    "A value in a row of details, such as a domain or an id. Use the copy icon button the Details row carries. A long block of code has its own copy action.",
     "The click goes to another page. Use a link (<a>), because Button always renders a <button>.",
     "A second main action in the same view. Keep one primary and make the rest secondary.",
     "Danger for an action that can be undone, such as Remove from list. Red words are for loss, so keep them rare.",
@@ -449,6 +456,66 @@ function RollbackDangerDemo() {
   );
 }
 
+/* ---------------------------------------------------------------- copy a command */
+
+const INSTALL = "npx shadcn@latest add https://matterui.dev/r/button.json";
+
+function InstallDemo() {
+  return <CopyButton text={INSTALL} />;
+}
+
+function ShortLineDemo() {
+  return (
+    <div className="grid w-full max-w-lg gap-6">
+      <CopyButton
+        text={"curl -H 'Authorization: Bearer $HALDEN_KEY' https://api.halden.studio/v1/projects"}
+        command="curl api.halden.studio/v1/projects"
+        label="Copy the projects call"
+      />
+      <CopyButton text="vercel deploy --prod --yes" label="Copy the deploy command" />
+    </div>
+  );
+}
+
+/* ---------- Device's own (plans/024, phase 3): the commands that move a take off the card ---------- */
+
+function TakeCommandsDemo() {
+  return (
+    <div className="grid w-full max-w-lg gap-6">
+      <CopyButton
+        text="ffmpeg -i take_04.wav -ar 48000 -c:a pcm_s24le take_04_48k.wav"
+        command="ffmpeg -i take_04.wav … take_04_48k.wav"
+        label="Copy the convert command"
+      />
+      <CopyButton text="rec export --card A --format wav" label="Copy the export command" />
+    </div>
+  );
+}
+
+/* ---------- Flat's own: a small site's commands ---------- */
+
+/** Flat's lead: the install line. It never presses itself, since a press writes to the visitor's clipboard. */
+/* On Flat's wall (and in its viewer) the copy plays itself every few seconds, with nothing put on the clipboard. */
+function FlatInstallDemo() {
+  const [rehearse, setRehearse] = useState(0);
+  const run = useSelfRun((n) => setRehearse(n + 1), { every: 3200, first: 1200 });
+  return (
+    <div ref={run.ref} className="grid w-full justify-items-center">
+      <CopyButton text={INSTALL} command="npx shadcn add button" rehearse={rehearse} />
+    </div>
+  );
+}
+
+function PostCommandsDemo() {
+  return (
+    <div className="grid w-full max-w-md gap-4">
+      <CopyButton text="npx create-site@latest spring-letters" label="Copy the new site command" />
+      <CopyButton text="git push origin main" label="Copy the publish command" />
+    </div>
+  );
+}
+
+
 export default function ButtonPage() {
   return (
     <Page meta={meta} docs={docs} study={study}>
@@ -544,6 +611,34 @@ export default function ButtonPage() {
 
       <Stage title="Icons" tier="instant" caption="16px solid icons, 8px from the label. Pass one as the icon prop, or as a child before the label, as shadcn writes it: both sit the same. Icon-only buttons are round and labelled for screen readers. An arrow appears only when a button leaves the site." code="IconsDemo" byWorld={{ flat: { demo: <PostIconsDemo />, code: "PostIconsDemo" }, device: { demo: <TakeIconsDemo />, code: "TakeIconsDemo" }, rack: { demo: <TrackIconsDemo />, code: "TrackIconsDemo" }, heat: { demo: <GarageIconsDemo />, code: "GarageIconsDemo" } }}>
         <IconsDemo />
+      </Stage>
+
+      <Stage
+        title="Copy a command"
+        tier="responsive"
+        align="start"
+        code="InstallDemo"
+        byWorld={{
+          flat: {
+            demo: <FlatInstallDemo />,
+            code: "FlatInstallDemo",
+            caption: "Press the circle. It gives a little, the glyph turns into a check that draws itself, and the line says Copied to clipboard while the command steps away, then gives it back. Press again before it does and it holds a little longer.",
+          },
+        }}
+        caption="Press the key. It sinks onto its skirt, the copy glyph gives way to a check that draws in, and the glass says Copied while the command scrambles away from the right, then decodes back in from the left. Press again mid-wave and it reverses from where it is."
+      >
+        <InstallDemo />
+      </Stage>
+
+      <Stage
+        title="A shorter line"
+        tier="responsive"
+        align="start"
+        code="ShortLineDemo"
+        byWorld={{ device: { demo: <TakeCommandsDemo />, code: "TakeCommandsDemo" }, flat: { demo: <PostCommandsDemo />, code: "PostCommandsDemo" } }}
+        caption="The line can show less than the key copies: pass command for the glass and text for the clipboard. A hidden character keeps its width, so nothing shifts while the wave runs."
+      >
+        <ShortLineDemo />
       </Stage>
 
       <TryIt of="Button" component={Button} props={{ children: "Deploy site" }} controls={["variant", "size", "loading", "block", { name: "disabled", type: "boolean" }]} />

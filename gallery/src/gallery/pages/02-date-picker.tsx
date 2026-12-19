@@ -2,10 +2,12 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
 import {
   addDays,
+  BookingCalendar,
   Calendar,
   DatePicker,
   getToday,
   getWeekday,
+  type BookingDay,
   type DatePreset,
   type DateRange,
 } from "@/components/date-picker";
@@ -14,7 +16,7 @@ import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "date-picker",
   title: "Date picker",
-  lede: "A day or a range, picked from a month.",
+  lede: "A day or a range, picked from a month, or a day and a timeslot to book.",
   order: 2.08,
   group: "Inputs",
   verbs: ["select", "open"],
@@ -25,8 +27,8 @@ export const meta: PageMeta = {
 
 export const docs: PageDocs = {
   components: ["date-picker"],
-  exports: ["DatePicker", "Calendar", "getToday", "addDays", "getWeekday"],
-  usage: `import { DatePicker, Calendar, getToday, addDays, getWeekday } from "@/components/date-picker";
+  exports: ["DatePicker", "Calendar", "BookingCalendar", "getToday", "addDays", "getWeekday"],
+  usage: `import { DatePicker, Calendar, BookingCalendar, getToday, addDays, getWeekday } from "@/components/date-picker";
 
 // One day. Values are YYYY-MM-DD strings, never Date objects.
 const [launch, setLaunch] = useState<string | null>(null);
@@ -47,17 +49,31 @@ const today = getToday();
 />
 
 // The calendar on its own, with weekends ruled out.
-<Calendar label="Handover call" value={day} onValueChange={setDay} isDisabled={(d) => [0, 6].includes(getWeekday(d))} />`,
+<Calendar label="Handover call" value={day} onValueChange={setDay} isDisabled={(d) => [0, 6].includes(getWeekday(d))} />
+
+// A day and a timeslot to book: only the days and times that are open.
+<BookingCalendar
+  title="Portfolio chat"
+  detail="20 min · Video"
+  today="2026-12-08"
+  availability={[
+    { date: "2026-12-08", slots: ["14:00", "16:30"] },
+    { date: "2026-12-10", slots: ["09:30", "11:00", "14:00"] },
+  ]}
+  onBook={(booking) => console.log(booking)}
+/>`,
   use: [
     "A day for something that happens once: a launch, a deadline, a handover call. Use DatePicker in a form, with min or max where the past or the future makes no sense.",
     "A report's period. Use mode=\"range\" and give it presets such as Last 7 days, because most people want one of a few periods.",
     "A calendar that stays on the page beside what it filters, such as a schedule. Use Calendar on its own.",
+    "Booking a short call or office hours, where a day and a time together are the job: BookingCalendar, with only the days and times that are actually open.",
     "Days that cannot be picked: before min, after max, or any day isDisabled rules out, such as weekends.",
     "Dates that must not drift. The values are plain YYYY-MM-DD strings, so no time zone can move a day on its way to the server.",
   ],
   skip: [
     "A time as well as a day. This picks whole days; pair it with a Select of times.",
     "A birth date or another day years away. Paging there month by month is slow, so use an Input with the format in its hint.",
+    "A booking that needs more than one slot, recurring schedules or a team calendar. Keep BookingCalendar to one slot.",
     "Several separate days. A range is one start and one end.",
     "A relative period with no calendar, such as Last 7 days or Last 30 days alone. Use Segmented or Select.",
     "Typing a date. The field is a button that opens the calendar; a typed date needs locale-aware parsing, which this does not do.",
@@ -81,9 +97,48 @@ const today = getToday();
     "The popover is a dialog named by the label. Focus lands on the picked day, or today, and goes back to the field when a pick closes it. On a phone it is a bottom sheet with the label as its heading, a Close button and Esc.",
     "Focus is an inset 2px ring in the focus color. The picked day is a foreground fill with canvas text, never the accent, and today is a hairline ring, so neither depends on color alone: the names say both.",
     "Days are 40px, and 44px on a coarse pointer, as are previous and next. Under reduced motion the month changes at once, with no slide.",
+    "BookingCalendar's timeslots are a radiogroup named for the chosen day, each change and the confirmation are announced once in a polite status, and its days read in full (\"Thu, 10 December 2026, 4 open\").",
     "A form gets YYYY-MM-DD through a hidden field named name, or name-start and name-end for a range. Validate on submit yourself and pass the message to error.",
   ],
 };
+
+/* ---------------------------------------------------------- book a timeslot */
+
+/** Real upcoming availability across December 2026 and January 2027, with natural busy days and varying slots. */
+const AVAILABILITY: BookingDay[] = [
+  { date: "2026-12-08", slots: ["14:00", "15:30", "16:30"] },
+  { date: "2026-12-09", slots: ["10:00", "13:30", "15:00", "16:30"] },
+  { date: "2026-12-10", slots: ["09:30", "11:00", "14:00", "15:30"] },
+  { date: "2026-12-11", slots: ["10:30", "13:00", "15:00", "17:00"] },
+  { date: "2026-12-15", slots: ["09:30", "11:30", "14:30", "16:00"] },
+  { date: "2026-12-16", slots: ["10:00", "14:00", "15:30", "17:00"] },
+  { date: "2026-12-17", slots: ["09:30", "11:00", "13:30", "15:00"] },
+  { date: "2026-12-18", slots: ["10:00", "11:30", "14:00", "16:30"] },
+  { date: "2027-01-05", slots: ["09:30", "11:00", "14:00", "15:30"] },
+  { date: "2027-01-06", slots: ["10:30", "13:30", "15:00", "16:30"] },
+  { date: "2027-01-07", slots: ["09:30", "11:30", "14:30", "17:00"] },
+  { date: "2027-01-08", slots: ["10:00", "13:00", "15:30", "16:30"] },
+];
+
+const TODAY = "2026-12-08";
+
+function BookingDemo() {
+  return <BookingCalendar title="Portfolio chat" detail="20 min · Video" today={TODAY} availability={AVAILABILITY} defaultDay="2026-12-10" defaultSlot="11:00" />;
+}
+
+function BookedDemo() {
+  return (
+    <BookingCalendar
+      title="Office hours"
+      detail="30 min · Studio call"
+      today={TODAY}
+      availability={AVAILABILITY}
+      defaultDay="2026-12-15"
+      defaultSlot="14:30"
+      defaultBooked={{ date: "2026-12-15", slot: "14:30" }}
+    />
+  );
+}
 
 /** A quiet status line beside a field, so each stage shows what it did. */
 function Status({ children }: { children: string }) {
@@ -491,6 +546,24 @@ export default function DatePickerPage() {
         caption="isDisabled rules out weekends and min rules out the past. Those days are dimmed and take no hover, and the arrow keys still reach them, so a screen reader can say why. A day under the pointer fills on the instant tier."
       >
         <WeekdaysDemo />
+      </Stage>
+
+      <Stage
+        title="Book a timeslot"
+        tier="expressive"
+        code="BookingDemo"
+        caption="BookingCalendar: pick any open day and its timeslots swap in beside it. Choose a time and press Book to land on the confirmation, or Change time to pick another. Unavailable days are quiet and out of reach."
+      >
+        <BookingDemo />
+      </Stage>
+
+      <Stage
+        title="Booked"
+        tier="expressive"
+        code="BookedDemo"
+        caption="Once confirmed, the booked day and time stand up as the one figure, with Change time to go back."
+      >
+        <BookedDemo />
       </Stage>
     </Page>
   );

@@ -111,8 +111,8 @@ const WORLD_LEDES: Record<Exclude<Material, "flat">, string> = {
 const WORLD_SPACES: Partial<Record<Material, { label: string; route: string }[]>> = {
   flat: [
     { label: "Agent workspace", route: "flat/agent-workspace" },
-    { label: "Usage & analytics", route: "flat/flat-analytics" },
-    { label: "Studio settings", route: "flat/flat-settings" },
+    { label: "Usage & analytics", route: "flat/dashboard" },
+    { label: "Studio settings", route: "flat/settings" },
   ],
   press: [{ label: "Agent workspace", route: "press/press-agent-workspace" }],
 };
