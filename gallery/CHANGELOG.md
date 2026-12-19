@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-22 · Crew approval in Depth
+
+- **breaking** `crew-approval`, `flat-crew-approval`: Move `command`, `where`, `risk` and `question` into `request`. Depth puts the command in the question and swaps only the action row for the decision and Undo, keeping the question in muted ink above it; the question is `text-h4` at the label weight. Buttons follow the world’s press settings.
+
 ## 2027-01-21 · Every press answers; targets, text zoom and forced colours hold
 
 - **changed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: Every button, tab, switch and radio scales by its world's `--press-scale` and goes down by `--press-depth` while held, at zero specificity so a part's own press still wins. Heat presses at 0.98, Rack's key goes down 1px, Device and Rack darken the key and Plain dims its ink (`--press-filter`). Reduced motion zeroes the scale and travel in Heat, Rack and Plain as it does elsewhere.
