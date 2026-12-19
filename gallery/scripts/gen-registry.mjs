@@ -830,7 +830,6 @@ const COPY = {
     docs: "Needs data-material=\"device\" on <html>. Pass a value and the digits; a change rolls the segments on the instant tier. Under reduced motion they switch at once.",
   },
   /* Flat's own parts (skills/matter-ui/taste/matter-principles.md, Flat): each needs data-material="flat" on <html>; its page says so. */
-  },
   "fling-ruler": {
     title: "Fling ruler",
     description: "A ruler of ticks and numbers under a fixed needle that you drag and fling: it coasts, slows and lands on a whole unit, and gives like a rubber band past either end. The number it reads stands above it as one large light figure. A Flat part.",
@@ -999,7 +998,6 @@ const COPY = {
     title: "Activity timeline",
     description: "A chronological Flat timeline for release changelogs, deploys, PR merges, and studio audit streams on pure white paper: 1px hairline rail, pure-white bordered icon tiles with color inside only (zero dots, zero duotone), interactive kind filters, and expandable receipts with copyable SHAs. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass events ({ id, group, kind, title, actor, time, status?, brand?, detail?, command?, sha? }[]), optional filterable and density (\"comfortable\" | \"compact\").",
-  },
   },
   compare: {
     title: "Compare",
