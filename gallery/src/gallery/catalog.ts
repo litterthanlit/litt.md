@@ -123,7 +123,6 @@ const SURFACES_MOTION_IDS = new Set([
   "dither-card",
   "spotlight-card",
   "magnetic-button",
-  "gradient-keys",
   "confirm",
   "reaction-bar",
   "poll",

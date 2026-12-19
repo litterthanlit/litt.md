@@ -54,6 +54,8 @@ To update an item, read the entries since your version, then reinstall it with `
 - **removed** `copy-button`, `flat-copy-button`, `device-copy-button`: Use `button`: `CopyButton` is exported from `components/button`, a key beside the line it copies.
   Migrate: Import `CopyButton` from `components/button`, not `components/copy-button`; its props are unchanged.
 - **changed** `button`, `press-button`, `flat-button`, `device-button`, `plain-button`, `rack-button`, `heat-button`, `matte-button`: Exports `CopyButton` (the glitch-wave copy key), and Flat and Device draw it.
+- **removed** `gradient-keys`, `flat-gradient-keys`: Use `card-picker`. Its `CoverPicker` is the same live cover with its swatches, under the card picker's page.
+- **changed** `card-picker`, `press-card-picker`, `flat-card-picker`, `device-card-picker`, `plain-card-picker`, `rack-card-picker`, `heat-card-picker`, `matte-card-picker`: card-picker now also exports `CoverPicker`, the gradient-keys cover picker.
 
 ## 2027-01-22 · Crew approval in Depth
 

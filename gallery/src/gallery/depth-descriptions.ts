@@ -46,7 +46,6 @@ export const depthDescriptions: Record<string, string> = {
   funnel: "Track how many people advance from one step to the next.",
   gauge: "Compare a single reading against a limit on a semicircular scale.",
   "goal-ring": "Update a count and track progress toward a goal.",
-  "gradient-keys": "Preview and choose a cover for a site or newsletter.",
   header: "Pin top-level navigation and actions that fold cleanly on narrow screens.",
   heatmap: "Spot patterns in activity across days or weeks.",
   "hover-card": "Preview extra context about a link or person on hover or focus.",
