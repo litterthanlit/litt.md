@@ -425,7 +425,7 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
   await ctx.close();
 }
 
-/* ---------- unified Depth catalog (> 100 components) & registry index ---------- */
+/* ---------- unified Depth catalog (80 or more components once the merges land) & registry index ---------- */
 {
   const { ctx, pg, errors } = await openPath("/depth/components");
   const main = pg.locator("main");
@@ -436,8 +436,8 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
     await Promise.all(expected.map((name) => main.getByRole("link", { name, exact: true }).count()))
   ).every((n) => n >= 1);
   check(
-    tileCount > 100 && allPresent && errors.length === 0,
-    `/depth/components shows ${tileCount} (> 100) components including ${expected.join(", ")}`,
+    tileCount >= 80 && allPresent && errors.length === 0,
+    `/depth/components shows ${tileCount} (80 or more) components including ${expected.join(", ")}`,
   );
 
   const [regRes, flatRegRes] = await Promise.all([

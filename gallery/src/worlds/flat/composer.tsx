@@ -52,7 +52,7 @@ export function ComposerFlatBody({ className, disabled, dragging, big, suggestio
           <ul role="list" aria-label="Context" className={"m-0 hidden min-w-0 basis-full list-none flex-wrap p-0 has-[li]:flex " + (coarse ? "gap-3" : "gap-1.5")}>
             <AnimatePresence initial={false}>{chips}</AnimatePresence>
           </ul>
-          <div className="ms-auto flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-2">
+          <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
             {attach && (
               <>
                 {attach.picker}
