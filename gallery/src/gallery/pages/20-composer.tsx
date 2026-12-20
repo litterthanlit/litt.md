@@ -69,8 +69,8 @@ const screen = useVisibleScreen(compact);
     "A long form field that a page submits. A composer sends on Enter, so it does not belong in a form.",
   ],
   keyboard: [
-    [["⌘Enter", "Ctrl+Enter"], "Sends in Depth and Matte, where Enter starts a new line. While the answer streams it sends nothing."],
-    [["Enter"], "Sends in the other worlds, and adds a new line in Depth and Matte. While the answer streams it sends nothing."],
+    [["⌘Enter", "Ctrl+Enter"], "Sends from the field. While the answer streams it sends nothing."],
+    [["Enter"], "Sends where this world sends on Enter, and otherwise adds a new line. While the answer streams it sends nothing."],
     [["Shift+Enter"], "Starts a new line."],
     [["Esc"], "Stops the answer while it streams and the field has focus."],
     [["Tab"], "Moves through each chip's remove button, the field, your tools and Send. A disabled Send is skipped."],
