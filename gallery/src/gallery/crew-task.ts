@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CrewAgent, CrewState } from "@/components/crew-status";
 import type { CrewMember } from "@/components/crew-swarm";
-import type { CrewSource } from "@/components/crew-context";
+import type { ContextSource } from "@/components/context-meter";
 import type { CrewFile } from "@/components/crew-changes";
 import type { CrewStep } from "@/components/crew-run";
 
@@ -58,7 +58,7 @@ export function taskAt(t: number, live: boolean) {
     return { ...agent, state: own, progress, line: own === "done" ? did : own === "working" ? doing : "Waiting" };
   });
   const k = at / END;
-  const sources: CrewSource[] = CONTEXT.map((c) => ({ name: c.name, tokens: Math.round(c.from + (c.to - c.from) * k) }));
+  const sources: ContextSource[] = CONTEXT.map((c) => ({ name: c.name, tokens: Math.round(c.from + (c.to - c.from) * k) }));
   return {
     state,
     elapsed: Math.floor(at),

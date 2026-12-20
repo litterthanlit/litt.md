@@ -17,7 +17,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "rea
 import { AnimatePresence, motion } from "motion/react";
 import { Approval, type ApprovalAnswer } from "@/components/approval";
 import { CommandMenu, type CommandGroup, type CommandItem } from "@/components/command-menu";
-import { ContextBudget, type ContextSource } from "@/components/context-budget";
+import { ContextMeter } from "@/components/context-meter";
 import {
   ActivityIcon,
   ArrowUpIcon,
@@ -533,6 +533,9 @@ const CONNECTORS: { id: string; brand: ToolBrand; name: string; scope: string }[
   { id: "slack", brand: "slack", name: "Slack", scope: "#design-reviews" },
 ];
 
+/** A source of the studio's context window. */
+type ContextSource = { id: string; label: string; tokens: number };
+
 const CONTEXT_SOURCES: ContextSource[] = [
   { id: "press-spec", label: "Press principles & depth ladder", tokens: 18400 },
   { id: "press-loader", label: "components/press-loader.tsx", tokens: 11200 },
@@ -681,7 +684,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
   const [cmdOpenedBy, setCmdOpenedBy] = useState<"keyboard" | "pointer">("keyboard");
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
-  const [contextIds, setContextIds] = useState<string[]>(CONTEXT_SOURCES.map((s) => s.id));
+  const [contextIds] = useState<string[]>(CONTEXT_SOURCES.map((s) => s.id));
   const [studioRules, setStudioRules] = useState<string[]>([
     "Press buttons carry top-lit shadows, never outlines.",
     "Use PressLoader mechanisms for live agent work.",
@@ -2403,12 +2406,10 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
               </div>
 
               <div className="grid flex-1 content-start gap-6 overflow-y-auto px-5 py-5">
-                <ContextBudget
+                <ContextMeter
                   title="Active window"
-                  sources={CONTEXT_SOURCES}
-                  capacity={128000}
-                  includedIds={contextIds}
-                  onIncludedChange={setContextIds}
+                  sources={CONTEXT_SOURCES.filter((s) => contextIds.includes(s.id)).map((s) => ({ name: s.label, tokens: s.tokens }))}
+                  limit={128000}
                   className="max-w-none!"
                 />
 

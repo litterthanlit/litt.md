@@ -83,7 +83,6 @@
     [data-depth-part="step-sequencer"] button[aria-pressed]:not([data-r]),
     :is(
       [data-depth-part="audio-player"],
-      [data-depth-part="context-budget"],
       [data-depth-part="legend"], [data-depth-part="pagination"], [data-depth-part="reaction-bar"],
       [data-depth-part="copy"],
       [data-depth-part="worktree-merge"]

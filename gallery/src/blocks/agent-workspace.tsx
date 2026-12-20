@@ -26,7 +26,7 @@ import type { AgentDiffFile } from "@/components/agent-diff";
 import { AgentShapes, type AgentShapePhase } from "@/components/agent-shapes";
 import { AgentTimeline, type AgentTimelineStep } from "@/components/agent-timeline";
 import { CommandMenu, useCommandShortcut, type CommandGroup, type CommandItem } from "@/components/command-menu";
-import { ContextBudget, type ContextSource } from "@/components/context-budget";
+import { ContextMeter } from "@/components/context-meter";
 import {
   ActivityIcon,
   ArrowUpIcon,
@@ -784,6 +784,9 @@ const INITIAL_AUTOMATIONS: AutomationRule[] = [
 
 /* ---------- Context Window, Studio Memory & Artifacts ---------- */
 
+/** A source of the studio's context window, left in or out by the pill beside it. */
+type ContextSource = { id: string; label: string; tokens: number; included?: boolean };
+
 const STUDIO_CONTEXT_SOURCES: ContextSource[] = [
   { id: "ctx-skill", label: "skills/matter-ui/SKILL.md", tokens: 18000, included: true },
   { id: "ctx-tokens", label: "assets/tokens.css", tokens: 14000, included: true },
@@ -1093,7 +1096,7 @@ function WorkspaceInner({
 
   /* Context, Studio Memory & Artifacts Drawer + ⌘K Command Menu */
   const [contextOpen, setContextOpen] = useState(false);
-  const [contextIds, setContextIds] = useState<string[]>(() =>
+  const [contextIds] = useState<string[]>(() =>
     STUDIO_CONTEXT_SOURCES.filter((s) => s.included !== false).map((s) => s.id),
   );
   const [studioRules, setStudioRules] = useState<string[]>(INITIAL_STUDIO_RULES);
@@ -3784,13 +3787,11 @@ function WorkspaceInner({
               </div>
 
               <div className="grid flex-1 content-start gap-7 overflow-y-auto px-5 py-5">
-                {/* Real matter Flat ContextBudget */}
-                <ContextBudget
+                {/* Real matter ContextMeter */}
+                <ContextMeter
                   title="Active window"
-                  sources={STUDIO_CONTEXT_SOURCES}
-                  capacity={128000}
-                  includedIds={contextIds}
-                  onIncludedChange={setContextIds}
+                  sources={STUDIO_CONTEXT_SOURCES.filter((s) => contextIds.includes(s.id)).map((s) => ({ name: s.label, tokens: s.tokens }))}
+                  limit={128000}
                   className="max-w-none! p-0!"
                 />
 

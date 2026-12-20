@@ -1,5 +1,5 @@
 /**
- * CrewContext, a Depth part (skills/matter-ui/taste/anatomies.md, Context meter): how much of a crew's context window is
+ * ContextMeter, the Depth body (skills/matter-ui/taste/anatomies.md, Context meter): how much of the context window is
  * used. The loud thing is the percent.
  *
  * - Paper on the grey ground. The percent is the one figure (CrewFigure, "62%" "of context"), rolling on the expressive
@@ -9,7 +9,7 @@
  * - The parts are listed in grey under the bar, in the bar's order, each with its share of the window. Colour never says
  *   which is which; the names do.
  * - Compact appears on demand: a ghost button that shows on hover or focus (always on touch) when `onCompact` is passed.
- * - Semantics: a group named "Context"; the bar is a meter with the share used and the full sentence as its value text and
+ * - Semantics: a group named by the title; the bar is a meter with the share used and the full sentence as its value text and
  *   its segments aria-hidden; the parts are a list.
  */
 import { motion } from "motion/react";
@@ -17,39 +17,18 @@ import { useTransition } from "@/motion";
 import { WarningIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { CrewFigure } from "@/components/crew-status";
-
-export type CrewSource = {
-  /** What it is: "Files", "Conversation", "Tools". */
-  name: string;
-  /** Tokens it takes. */
-  tokens: number;
-};
-
-export type CrewContextProps = {
-  /** The sources in the window, largest first reads best. */
-  sources: CrewSource[];
-  /** The window's size in tokens: 128000. */
-  limit: number;
-  /** Called by Compact. Leave it out and there is no Compact. */
-  onCompact?: () => void;
-  className?: string;
-};
+import type { ContextMeterBodyProps } from "@/components/context-meter";
 
 const k = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : String(Math.round(n)));
 
 /** Each source a step lighter than the last, all one hue. */
 const STEP = ["bg-data-blue", "bg-[color-mix(in_oklab,var(--data-blue)_60%,var(--surface-1))]", "bg-[color-mix(in_oklab,var(--data-blue)_35%,var(--surface-1))]", "bg-[color-mix(in_oklab,var(--data-blue)_18%,var(--surface-1))]"];
 
-/** A crew's context window: the share used as the one figure, one bar, its parts in grey beneath. A Depth part. */
-export function CrewContext({ sources, limit, onCompact, className = "" }: CrewContextProps) {
+/** Depth: the share used as the one figure, one bar, its parts in grey beneath. */
+export function ContextMeterFlatBody({ title, sources, limit, used, free, share, nearly, onCompact, className }: ContextMeterBodyProps) {
   const grow = useTransition("responsive");
-  const used = sources.reduce((a, s) => a + s.tokens, 0);
-  const share = Math.min(100, Math.round((used / limit) * 100));
-  const nearly = share >= 90;
-  const free = Math.max(0, limit - used);
-
   return (
-    <div role="group" aria-label="Context" data-body="flat" data-depth-part="crew-context" data-part="paper" className={"group matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}>
+    <div role="group" aria-label={title} data-body="flat" data-depth-part="context-meter" data-part="paper" className={"group matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}>
       <div className="flex min-w-0 items-center justify-between gap-3">
         <span aria-hidden="true" className="min-w-0">
           <CrewFigure

@@ -899,11 +899,6 @@ const COPY = {
     description: "Four tactile warm-stone agentic loaders built from Press trays, carved slots and top-lit blocks (keys, carriage, steps and draft). A Press part.",
     docs: "Uses Press's default warm-stone materials. Pick variant (keys, carriage, steps, draft) or pass phase, with size=\"sm\" for inline rows and paused tied to your live stream.",
   },
-  "context-budget": {
-    title: "Context budget",
-    description: "A framed Flat paper (or ink) context window picker pairing a 28px standing percentage, one ink bar and plain source rows. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass title, sources and capacity; tapping any source tag attaches or excludes it.",
-  },
   "checkpoint-rewind": {
     title: "Checkpoint rewind",
     description: "An agent's turns as checkpoints, a line each on one Flat paper, and a Now line you pull back up through them: a figure says how many turns a rewind undoes, each turn it passes turns muted and struck through and turns its mark back, the turn it lands on takes the one tint, the footer names what comes back, and Rewind and Redo apply it. A Flat part.",
@@ -943,11 +938,6 @@ const COPY = {
     title: "Crew swarm",
     description: "A crew of agents on one task: a row and a bar per agent in its own hue, its status with the working wave, and the tasks done as the figure. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Controlled: pass each member's state, line and progress, and done of total.",
-  },
-  "crew-context": {
-    title: "Crew context",
-    description: "A crew's context window: the percent as the one figure, one bar of the sources, the parts listed in grey under it, and Compact on hover or focus. A Depth part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass sources with tokens and the window's limit, and onCompact to show Compact.",
   },
   "crew-changes": {
     title: "Crew changes",
@@ -1559,8 +1549,8 @@ const COPY = {
   },
   "context-meter": {
     title: "Context meter",
-    description: "A frameless Device context-window instrument with a 24-segment monochrome smoked-LCD bar meter inside a concentric aluminium well, interactive bucket selection highlighted in cobalt, high-water red ceiling warning, and one-key trace compaction.",
-    docs: "Needs data-material=\"device\" on <html>. Import ContextMeter from components/matter/context-meter.",
+    description: "How full the context window is, and what filled it: the percent as the one figure, one bar of the sources, the parts listed in grey under it, and Compact on hover or focus. Device draws it as a smoked-LCD bar with the sources as a listbox.",
+    docs: "Import ContextMeter from components/matter/context-meter. Pass sources with name and tokens and the window's limit, and onCompact to show Compact.",
   },
   "tool-rack": {
     title: "Tool rack",

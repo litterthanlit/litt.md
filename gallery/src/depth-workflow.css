@@ -1,7 +1,7 @@
 /* Booking and agent workflows. A filled blue face commits an action or
    marks a movable value. Pale blue identifies a reversible selection. */
 [data-material="flat"] {
-  :is([data-depth-part="booking-calendar"], [data-depth-part="context-budget"], [data-depth-part="prompt-box"],
+  :is([data-depth-part="booking-calendar"], [data-depth-part="prompt-box"],
       [data-depth-part="checkpoint-rewind"], [data-depth-part="worktree-merge"], [data-depth-part="tool-connectors"]) {
     --choice-fill: color-mix(in oklab, var(--flat-study-progress) 10%, var(--flat-study-paper));
     --choice-ink: color-mix(in oklab, var(--flat-study-progress) 76%, var(--flat-study-ink));
@@ -38,16 +38,6 @@
     }
   }
 
-  [data-depth-part="context-budget"] {
-    container-type: inline-size;
-    header > span { color: var(--fg); font-weight: var(--weight-title); font-size: var(--type-body-size); }
-    [role="group"] { gap: var(--space-2); }
-    [data-context-summary] { padding-block-start: var(--space-3); border-top: 1px solid var(--flat-edge); }
-    @container (width < 300px) {
-      [role="group"] button { width: 100%; justify-content: space-between; }
-      [data-context-summary] button { margin-inline: auto; }
-    }
-  }
 
   :is([data-depth-part="checkpoint-rewind"], [data-depth-part="worktree-merge"]) {
     header + div { align-items: start; }
@@ -120,18 +110,6 @@
       [data-compose-action="stop"]:enabled { background-color: var(--flat-study-ink); color: var(--flat-study-paper); }
     }
 
-    [data-depth-part="context-budget"] {
-      [role="meter"] {
-        background: var(--flat-study-track);
-        mask-image: repeating-linear-gradient(to right, black 0 calc(4% - 2px), transparent calc(4% - 2px) 4%);
-        > span { background: var(--flat-study-progress); }
-        &[data-over-budget="true"] > span { background: var(--danger); }
-      }
-      [aria-pressed="true"] { background-color: var(--choice-fill); color: var(--choice-ink); }
-      @media (hover: hover) { [aria-pressed="true"]:hover { background-color: color-mix(in oklab, var(--flat-study-progress) 15%, var(--flat-study-paper)); } }
-      [aria-pressed="false"] { box-shadow: inset 0 0 0 1px var(--flat-study-track); }
-      [data-context-summary] button { color: var(--choice-ink); }
-    }
 
     [data-depth-part="checkpoint-rewind"] {
       [data-answer] { background-color: var(--choice-fill); }
