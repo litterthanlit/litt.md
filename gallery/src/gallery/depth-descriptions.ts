@@ -68,7 +68,6 @@ export const depthDescriptions: Record<string, string> = {
   price: "Format current, discounted and recurring prices clearly.",
   "product-card": "Showcase a product image, title, price and quick action in a grid.",
   progress: "Indicate determinate or ongoing progress for a background task.",
-  "prompt-box": "Choose a model and review attached files before sending a prompt.",
   "range-chart": "Brush across dense bars to inspect totals for any time span.",
   "reaction-bar": "React to a post and see each reaction’s count.",
   resizable: "Drag a divider to resize adjacent panes smoothly.",

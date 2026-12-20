@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { Button } from "@/components/button";
+import { ChevronDownIcon } from "@/components/icons";
 import { Composer, type ComposerFile } from "@/components/composer";
 import { Select } from "@/components/select";
 import { DeviceProvider, useDevice } from "@/motion";
@@ -515,6 +517,28 @@ function LetterChatDemo() {
   );
 }
 
+/* ---------- Ask a crew: context chips, a ghost model picker and the ask ---------- */
+
+function CrewAskDemo() {
+  const [chips, setChips] = useState<ComposerFile[]>([
+    { id: "plans", name: "plans.ts" },
+    { id: "tax", name: "tax.ts" },
+    { id: "docs", name: "Stripe docs" },
+  ]);
+  return (
+    <div className="grid w-full max-w-md">
+      <Composer
+        label="Ask the crew"
+        placeholder="Ask the crew to change something…"
+        defaultValue="Make checkout retry on network errors, and add a test for it"
+        files={chips}
+        onRemoveFile={(f) => setChips((all) => all.filter((x) => x.id !== f.id))}
+        tools={<Button size="sm" variant="ghost" type="button" iconRight={<ChevronDownIcon />}>Opus</Button>}
+      />
+    </div>
+  );
+}
+
 export default function ComposerPage() {
   const [empty, replayEmpty] = useReplay();
   return (
@@ -530,7 +554,7 @@ export default function ComposerPage() {
             title: "Ask about the letter",
             code: "LetterChatDemo",
             caption:
-              "A message to Matter about this week's issue, with the draft and a picture attached. The box is white paper on the grey ground, the text field inside it, and a row under it holds Attach, the model picker and Send. Each attached file is a chip with its size, and one is still uploading at 64%. Send stays off while the field is empty. Send a message and it becomes Stop for a few seconds, or press Esc in the field to stop it. The two swap at once. Drop or paste a file to add a chip. The field grows a line at a time and snaps, never eases.",
+              "A message to Matter about this week's issue, with the draft and a picture attached. What you write is the loud thing: it sits on white paper with no frame inside, and one quiet row under it holds the context chips in grey, the model picker and Send with ⌘↵. A chip shows its X on hover or focus, and one is still uploading at 64%. Send stays off while the field is empty; ⌘↵ sends and Enter breaks the line. Send a message and it becomes Stop for a few seconds, or press Esc in the field to stop it. Drop or paste a file to add a chip.",
           },
           device: {
             demo: <TakesChatDemo />,
@@ -543,6 +567,15 @@ export default function ComposerPage() {
         caption="A message to Matter in the studio. In Press the box is a plate with a deep well cut into it for the text, and each file chip is a raised block you can lift back out of the well. Under it a rail of blocks holds Attach, the model picker and Send. The toolbar holds Attach and a model picker, and one file is still uploading at 64%. Send stays off while the field is empty. Send a message and it becomes Stop for a few seconds, or press Esc in the field to stop it. The two swap at once. Drop or paste a file to add a chip: it fades in with a slight scale on the responsive tier and leaves on the exit token. The field grows a line at a time and snaps, never eases."
       >
         <StudioDemo />
+      </Stage>
+
+      <Stage
+        title="Ask the crew"
+        tier="instant"
+        code="CrewAskDemo"
+        caption="The same field for a crew: the ask, quiet context chips, the model as a ghost button in the tools, and Send."
+      >
+        <CrewAskDemo />
       </Stage>
 
       <Stage

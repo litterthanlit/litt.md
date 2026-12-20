@@ -1,7 +1,7 @@
 /* Booking and agent workflows. A filled blue face commits an action or
    marks a movable value. Pale blue identifies a reversible selection. */
 [data-material="flat"] {
-  :is([data-depth-part="booking-calendar"], [data-depth-part="prompt-box"],
+  :is([data-depth-part="booking-calendar"],
       [data-depth-part="checkpoint-rewind"], [data-depth-part="worktree-merge"], [data-depth-part="tool-connectors"]) {
     --choice-fill: color-mix(in oklab, var(--flat-study-progress) 10%, var(--flat-study-paper));
     --choice-ink: color-mix(in oklab, var(--flat-study-progress) 76%, var(--flat-study-ink));
@@ -16,18 +16,6 @@
     [data-book] { border-radius: min(var(--radius-pill), var(--radius-surface)); }
   }
 
-  [data-depth-part="prompt-box"] {
-    textarea { letter-spacing: -.012em; caret-color: var(--flat-study-progress); }
-    li { font-size: .8125rem; font-weight: var(--weight-label); }
-    li button { width: 24px; height: 24px; }
-    [data-compose-toolbar] { flex-wrap: wrap; row-gap: var(--space-3); }
-    [data-compose-toolbar] > :last-child { margin-inline-start: auto; max-width: 100%; }
-    [data-compose-action] svg { width: 18px; height: 18px; }
-    @container (width < 340px) {
-      fieldset label { padding-inline: var(--space-2); }
-    }
-    &:has(textarea:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-  }
 
   [data-depth-part="tool-connectors"] {
     [data-tool-logo] { border-radius: 10px; }
@@ -103,12 +91,6 @@
       }
     }
 
-    [data-depth-part="prompt-box"] {
-      li { background: var(--flat-study-well); }
-      li > svg { color: var(--choice-ink); }
-      @media (hover: hover) { li button:hover { background-color: var(--flat-study-track); color: var(--fg); } }
-      [data-compose-action="stop"]:enabled { background-color: var(--flat-study-ink); color: var(--flat-study-paper); }
-    }
 
 
     [data-depth-part="checkpoint-rewind"] {
@@ -130,7 +112,6 @@
       [data-part="mark"] { background: var(--flat-action); color: var(--flat-action-fg); }
     }
 
-    [data-depth-part="prompt-box"] button[data-compose-action="send"]:enabled,
     [data-depth-part="booking-calendar"] button[data-book]:enabled,
     [data-depth-part="checkpoint-rewind"] button[aria-disabled="false"] {
       background-color: var(--flat-glass-primary-base);

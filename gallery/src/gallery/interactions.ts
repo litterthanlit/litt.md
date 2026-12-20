@@ -23,7 +23,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "agent-swarm": [P],
   "worktree-merge": [D, P],
   "activity-timeline": [P, C],
-  "prompt-box": [T, P],
   "tool-connectors": [P],
   "agent-diff": [P, C],
   "tool-use": [P],
@@ -45,6 +44,7 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
 
   /* The other worlds' sets. */
   approval: [P],
+  composer: [T, P],
   "deploy-status": [P],
   "env-switch": [P],
   "release-rail": [P, S],
@@ -107,7 +107,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   list: [P, C, S],
   "log-view": [C],
   timeline: [C],
-  composer: [T, P],
   message: [P],
   plan: [P],
   "run-list": [P, C],

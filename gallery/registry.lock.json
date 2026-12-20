@@ -191,8 +191,8 @@
       "hash": "aba751149a33e5f1"
     },
     "composer": {
-      "version": "2027.01.21",
-      "hash": "52cd5eb33f254682"
+      "version": "2027.01.27",
+      "hash": "38d1f8aaf359594a"
     },
     "confirm": {
       "version": "2027.01.25",
@@ -205,10 +205,6 @@
     "crew-changes": {
       "version": "2027.01.23",
       "hash": "eee02660263ae4ad"
-    },
-    "crew-composer": {
-      "version": "2027.01.23",
-      "hash": "2b769fd1cd62624c"
     },
     "crew-run": {
       "version": "2027.01.27",
@@ -411,8 +407,8 @@
       "hash": "bdee36940a7161de"
     },
     "device-composer": {
-      "version": "2027.01.21",
-      "hash": "e3730e7d63730f6c"
+      "version": "2027.01.27",
+      "hash": "1372326482e48c47"
     },
     "device-confirm": {
       "version": "2027.01.25",
@@ -589,10 +585,6 @@
     "device-progress": {
       "version": "2027.01.25",
       "hash": "5bd88bfafc18d45e"
-    },
-    "device-prompt-deck": {
-      "version": "2027.01.21",
-      "hash": "cfb9ffb315fc4340"
     },
     "device-rack": {
       "version": "2027.01.24",
@@ -903,8 +895,8 @@
       "hash": "bdee36940a7161de"
     },
     "flat-composer": {
-      "version": "2027.01.21",
-      "hash": "3dfd032385ce608c"
+      "version": "2027.01.27",
+      "hash": "34ddc5a9d3d43e9d"
     },
     "flat-confirm": {
       "version": "2027.01.25",
@@ -917,10 +909,6 @@
     "flat-crew-changes": {
       "version": "2027.01.23",
       "hash": "eee02660263ae4ad"
-    },
-    "flat-crew-composer": {
-      "version": "2027.01.23",
-      "hash": "2b769fd1cd62624c"
     },
     "flat-crew-run": {
       "version": "2027.01.27",
@@ -1044,7 +1032,7 @@
     },
     "flat-matter": {
       "version": "2027.01.27",
-      "hash": "15f2c07aa3cc307e"
+      "hash": "ca457742d35b9cc4"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1097,10 +1085,6 @@
     "flat-progress": {
       "version": "2027.01.25",
       "hash": "9ab5403c60c1d09a"
-    },
-    "flat-prompt-box": {
-      "version": "2027.01.03",
-      "hash": "7dee586b4f77e93d"
     },
     "flat-range-chart": {
       "version": "2027.01.25",
@@ -1383,8 +1367,8 @@
       "hash": "bdee36940a7161de"
     },
     "heat-composer": {
-      "version": "2027.01.21",
-      "hash": "b3133f11cf781947"
+      "version": "2027.01.27",
+      "hash": "86fc8a08757b0938"
     },
     "heat-confirm": {
       "version": "2027.01.25",
@@ -1835,8 +1819,8 @@
       "hash": "4a7768f5d616b390"
     },
     "matte-composer": {
-      "version": "2027.01.21",
-      "hash": "3dfd032385ce608c"
+      "version": "2027.01.27",
+      "hash": "34ddc5a9d3d43e9d"
     },
     "matte-confirm": {
       "version": "2027.01.25",
@@ -2128,7 +2112,7 @@
     },
     "matter": {
       "version": "2027.01.27",
-      "hash": "fb16682550709347"
+      "hash": "47f509fc92a161cf"
     },
     "media": {
       "version": "2026.12.29",
@@ -2271,8 +2255,8 @@
       "hash": "bdee36940a7161de"
     },
     "plain-composer": {
-      "version": "2027.01.21",
-      "hash": "02b76dd0c24dbe43"
+      "version": "2027.01.27",
+      "hash": "d278fd907953683b"
     },
     "plain-confirm": {
       "version": "2027.01.25",
@@ -2667,8 +2651,8 @@
       "hash": "bdee36940a7161de"
     },
     "press-composer": {
-      "version": "2027.01.21",
-      "hash": "02b76dd0c24dbe43"
+      "version": "2027.01.27",
+      "hash": "d278fd907953683b"
     },
     "press-confirm": {
       "version": "2027.01.25",
@@ -2986,14 +2970,6 @@
       "version": "2026.12.18.2",
       "hash": "c9cf4a609372380c"
     },
-    "prompt-box": {
-      "version": "2027.01.03",
-      "hash": "7dee586b4f77e93d"
-    },
-    "prompt-deck": {
-      "version": "2027.01.21",
-      "hash": "cfb9ffb315fc4340"
-    },
     "pursuit-meter": {
       "version": "2027.01.24",
       "hash": "86d257b9692236c9"
@@ -3103,8 +3079,8 @@
       "hash": "bdee36940a7161de"
     },
     "rack-composer": {
-      "version": "2027.01.21",
-      "hash": "d458d370317566e1"
+      "version": "2027.01.27",
+      "hash": "64e60308070d7a1a"
     },
     "rack-confirm": {
       "version": "2027.01.25",

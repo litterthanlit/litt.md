@@ -52,7 +52,8 @@
  * - Bodies (proposals/worlds.md): this file resolves the state once into ComposerBodyProps and FileChipBodyProps and
  *   renders the body the material picks (byWorld). Press, here, is the cut box above. Flat, Device and Rack live in
  *   worlds/flat/composer.tsx, worlds/device/composer.tsx and worlds/rack/composer.tsx and draw the same contract their own
- *   way. Rack is a panel field: a light box in a 1px control line with a row of keys under it, and a chip a small flat key.
+ *   way. Depth is the crew's composer: what you write on its own paper with no frame, quiet context chips, the model as a ghost button
+ *   in the tools and Send with ⌘↵. Rack is a panel field: a light box in a 1px control line with a row of keys under it, and a chip a small flat key.
  */
 import {
   useCallback,
@@ -415,7 +416,7 @@ function pastedFiles(data: DataTransfer): File[] {
 /**
  * The composer: a growing text field, file chips, a toolbar for your controls and a round Send that becomes
  * Stop while the agent answers. Hold the text yourself with value and onValueChange, or let it keep its own, and
- * call your agent in onSend. Enter sends, Shift+Enter starts a new line, and Esc stops an answer.
+ * call your agent in onSend. Enter sends, Shift+Enter starts a new line, and Esc stops an answer (in Depth, ⌘↵ sends and Enter starts a new line).
  */
 export function Composer({
   value: valueProp,
@@ -453,8 +454,9 @@ export function Composer({
 
   const { compact, coarse } = useDevice();
   const big = compact || coarse;
-  const enterSends = enterSendsProp ?? !coarse;
   const material = useMaterial();
+  /* Depth and Matte take the crew's composer: Enter breaks the line and ⌘↵ sends, until a caller says otherwise. */
+  const enterSends = enterSendsProp ?? (!coarse && material !== "flat" && material !== "matte");
   const om = useOverlayMotion();
   /* Rack cuts a chip in and out in place (opacity alone on the instant tier); the other worlds grow it and slide its neighbors. */
   const cuts = material === "rack" && om.switches;

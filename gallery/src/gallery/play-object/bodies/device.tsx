@@ -542,7 +542,6 @@ const LIVE_SCALE: Record<string, PartScale> = {
   "patch-gate": 1,
   "context-meter": 1,
   "tool-rack": 1,
-  "prompt-deck": 1,
   "click-wheel": 1,
   "event-tape": 1,
   "agent-dispatch": 1,

@@ -930,20 +930,10 @@ const COPY = {
     description: "The files a crew changed: each name in ink with its folder in grey, +/− counts, Undo per file on hover or focus, and a footer with the count, Undo all and Keep. A Depth part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass files in the order saved, and handle onUndo, onUndoAll and onKeep.",
   },
-  "crew-composer": {
-    title: "Crew composer",
-    description: "Asking a crew for something: the ask is the loud thing, with quiet context chips, a ghost model picker and Send with ⌘↵. A Depth part.",
-    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass value and onValueChange, and handle onSend. ⌘↵ sends.",
-  },
   "agent-status": {
     title: "Agent status",
     description: "Where each agent of a crew is, one row each, sorted by urgency: a glyph, the name in ink, what it is doing and the time in grey, and a status icon. The agent that needs you is one lifted row with its question and Deny and Allow. One agent that is working is a loader. Device marks a working row with step lights on an LCD cell.",
     docs: "Import AgentStatus from components/matter/agent-status. Pass agents with their state, line, time and question, and handle onAnswer.",
-  },
-  "prompt-box": {
-    title: "Prompt box",
-    description: "An agent prompt composer on one white Flat paper: optional removable file context chips above a clean borderless field, a quiet model pill switch on the bottom left, and one circular ink send/stop button. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass models, optional context chips, running, onSubmit and onStop; Enter sends and Shift+Enter adds a newline.",
   },
   "tool-connectors": {
     title: "Tool connectors",
@@ -1532,11 +1522,6 @@ const COPY = {
     title: "Tool rack",
     description: "A frameless Device agent tool and MCP permission matrix with recessed signal lamps, Geist Mono capability scopes, concentric 3-way Off/Ask/Auto selector wells, Safe mode and Lock all keys, and a smoked-LCD armed readout.",
     docs: "Needs data-material=\"device\" on <html>. Import ToolRack from components/matter/tool-rack.",
-  },
-  "prompt-deck": {
-    title: "Prompt deck",
-    description: "A frameless Device agent prompt console with removable Geist Mono context file chips, a borderless All Geist multiline input, a recessed 3-key Fast/Balanced/Deep effort well, tactile Dispatch/Stop key, and a smoked-LCD run readout.",
-    docs: "Needs data-material=\"device\" on <html>. Import PromptDeck from components/matter/prompt-deck.",
   },
   "agent-orchestrator": {
     title: "Agent orchestrator",
