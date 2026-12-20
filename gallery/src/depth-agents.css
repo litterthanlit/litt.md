@@ -49,30 +49,6 @@
   }
 }
 
-/* The request stays visually distinct from the assistant's answer. */
-[data-material="flat"] [data-depth-part="agent-run"] {
-  [data-part="bubble"] {
-    border-radius: 1.125rem 1.125rem .375rem 1.125rem;
-    background: color-mix(in oklab, var(--flat-study-progress) 11%, var(--flat-study-paper));
-    line-height: 1.45;
-  }
-  button[aria-expanded] {
-    font-size: .9375rem;
-    > span:first-child { white-space: normal; overflow-wrap: anywhere; }
-  }
-  @media (width < 390px) {
-    padding-inline: 1rem;
-    button[aria-expanded] { font-size: .875rem; gap: .25rem; }
-    [data-agent-action] { padding-inline: .75rem; }
-  }
-  [aria-disabled="true"] > span:first-child, [data-step-spinner] { --fg: var(--flat-study-progress); color: var(--flat-study-progress); } /* matter-allow: tint the existing loading spinner */
-  [data-step-done] {
-    color: var(--status-success-mark);
-    background-color: var(--status-success-fill);
-  }
-  > p:not([data-part]) { line-height: 1.55; letter-spacing: -.012em; }
-}
-
 /* Depth's AgentMark: keep SVG part transforms centred on each wrapper group, drive state motion via CSS keyframes, and drop shadows off in forced colours. */
 @keyframes depth-agent-think {
   0%, 100% { transform: scale(1); }

@@ -37,7 +37,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "step-sequencer": [P, D],
   knob: [D],
   "vu-meter": [],
-  "agent-run": [P],
   "spotlight-card": [P],
   stat: [],
 
@@ -59,7 +58,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "context-meter": [],
   "checkpoint-rail": [P, D],
   "agent-dispatch": [P],
-  "agent-transcript": [C, P],
   form: [T, P],
   checkbox: [P],
   table: [P, C],

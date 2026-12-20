@@ -98,7 +98,7 @@ const KNOWN = [
   { page: "file-changes", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
   { page: "message", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
   { page: "plan", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
-  { page: "run-card", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "run", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
   { page: "run-list", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
   { page: "sources", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
   { page: "thinking", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },

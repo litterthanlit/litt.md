@@ -31,9 +31,9 @@ const SET: Record<Material, string[]> = {
   /* Depth opens with a mix of gestures and visual styles across the three masonry columns; the crew and the three
      things to touch lead, so Nick can inspect them first. The set holds at most 36, so Depth's own tail (fader, switch, code-input, vu-meter, agent-run, spotlight-card, stat) stays
      in the gallery's shelves, not in the set. */
-  flat: ["distribution", "confirm", "agent-mark", "crew-run", "approval", "crew-swarm", "composer", "context-meter", "file-changes", "fling-ruler", "card-toss", "card-picker", "audio-player", "date-picker", "knob", "checkpoint-rewind", "command-menu", "heatmap", "step-sequencer", "agent-swarm", "worktree-merge", "activity-timeline", "tool-connectors", "tool-use", "agent-timeline", "agent-shapes", "agent-status"],
-  device: ["agent-shapes", "agent-run", "code-input", "button", "toast", "file-browser", "command-menu", "memory-bank", "event-tape", "context-meter", "checkpoint-rail", "agent-dispatch"],
-  plain: ["agent-transcript", "form", "input", "select", "checkbox", "button", "table", "details", "callout", "breadcrumb", "tabs", "dialog"],
+  flat: ["distribution", "confirm", "agent-mark", "run", "approval", "crew-swarm", "composer", "context-meter", "file-changes", "fling-ruler", "card-toss", "card-picker", "audio-player", "date-picker", "knob", "checkpoint-rewind", "command-menu", "heatmap", "step-sequencer", "agent-swarm", "worktree-merge", "activity-timeline", "tool-connectors", "tool-use", "agent-timeline", "agent-shapes", "agent-status"],
+  device: ["agent-shapes", "run", "code-input", "button", "toast", "file-browser", "command-menu", "memory-bank", "event-tape", "context-meter", "checkpoint-rail", "agent-dispatch"],
+  plain: ["run", "form", "input", "select", "checkbox", "button", "table", "details", "callout", "breadcrumb", "tabs", "dialog"],
   rack: ["agent-chain", "clip-launcher", "device-rack", "step-sequencer", "slider", "curve-editor", "pad", "time-scrubber", "inspector", "number-field", "segmented", "switch"],
   /* Matte, the default: the everyday parts a product is made of, twelve, for Nick to inspect at the top. The table is not here (it has no Flat-like page), and the crew and agent parts are Depth's (meta.worlds), so the twelve-part cap leaves them in /depth. */
   matte: ["button", "input", "select", "switch", "checkbox", "segmented", "tabs", "dialog", "toast", "command-menu", "tooltip", "menu"],

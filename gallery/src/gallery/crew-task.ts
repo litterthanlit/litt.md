@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CrewAgent, CrewState } from "@/components/agent-crew";
 import type { CrewMember } from "@/components/crew-swarm";
 import type { ContextSource } from "@/components/context-meter";
-import type { CrewStep } from "@/components/crew-run";
+import type { RunStep } from "@/components/run";
 
 export const SCOUT: CrewAgent = { name: "Scout", hue: "sky", agent: "crocus" };
 export const BUILDER: CrewAgent = { name: "Builder", hue: "violet", agent: "oriel" };
@@ -18,7 +18,7 @@ export const TASK = "Fix checkout retry";
 export const PHASES = ["Plan", "Read", "Edit", "Test"];
 export const END = 11;
 
-const STEPS: (CrewStep & { at: number; phase: number })[] = [
+const STEPS: (RunStep & { at: number; phase: number })[] = [
   { id: "plan", at: 1, phase: 0, text: "Split into 3 jobs for the swarm", detail: "3 jobs" },
   { id: "read-pay", at: 2.5, phase: 1, text: "Read checkout/pay.tsx", detail: "212 lines" },
   { id: "read-docs", at: 4, phase: 1, text: "Read the Stripe retry docs", detail: "4 pages" },

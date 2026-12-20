@@ -905,16 +905,6 @@ const COPY = {
     description: "Parallel agent worktrees landing on one branch, a line each on one Flat paper: an overlap opens in place with a two-line diff and a previewed fix, and holding the merge pulls the rows together into one stacked commit. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass worktrees from your agents and re-run one on onResolve; hold the pill by pointer, touch, or Space/Enter to merge, and press the commit to fan its worktrees out.",
   },
-  "agent-run": {
-    title: "Agent run",
-    description: "A framed Flat paper card showing an editorial assistant turn from plain steps to streamed prose with a collapsible step toggle and one-tap replay. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Tap Run again to step through the turn and stream the draft, or fold steps behind Hide steps.",
-  },
-  "crew-run": {
-    title: "Crew run",
-    description: "One agent's run: the answer in ink, and its steps folded into one grey line (4 steps · 1m 12s) that opens on demand. Stop shows only while it works. A Depth part.",
-    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass state, elapsed, steps and answer, and handle onStop. Escape stops a working run.",
-  },
   "approval": {
     title: "Approval",
     description: "An agent asking before it runs something: the question as the title with the command inline in mono, one muted line for the risk and who asked, and Always allow, Deny and Allow once. Answering swaps the buttons for the outcome and Undo in the same place.",
@@ -1009,11 +999,6 @@ const COPY = {
     title: "Agent throttle",
     description: "A street-racing HUD steering and overdrive slab framed by corner brackets and hazard stripes with three 12-dash tuning rows and an instant Halt kill-switch. A Heat part.",
     docs: "Needs data-material=\"heat\" on <html>. Focus the slab to drive rows with Up and Down, tune dashes with Left and Right, press H to halt or R to reset to Cruise.",
-  },
-  "agent-transcript": {
-    title: "Agent transcript",
-    description: "A document-native agent step ledger with 1px rules, four corner brackets on the active filter, inline link-blue Approve, Skip, Inspect and Rollback controls, and zero motion. A Plain part.",
-    docs: "Needs data-material=\"plain\" on <html>. Filter steps by state, inspect raw payloads inline, approve or skip queued steps or roll back after any applied step.",
   },
   matter: {
     title: "Matter UI tokens",
@@ -1337,11 +1322,6 @@ const COPY = {
     description: "One quantity over time as a barcode of thin bars, with labelled segments and their shares in a tray above, and a range you brush by hand: drag across the bars, drag either edge, or drag the whole span. The edges follow the pointer one to one and settle on a bar or a segment start; the segment that matches the range is raised. The total of what is brushed rolls as you go, its last group of digits in the quiet ink. In fun mode the span can be thrown and the bars it sweeps rise and settle.",
     docs: "Import RangeChart from components/matter/range-chart. Give it a label, bars as { label, value }, and optionally segments as { label, start }, axis ticks and a unit. Hold the range in state with value and onValueChange ([first, last], both inclusive), or load on onValueCommit, which fires once the edges have settled. The figure is a sum, so the values must add up. A single moment in a run is a TimeScrubber; a value that stays is a Slider.",
   },
-  "run-card": {
-    title: "Run card",
-    description: "An agent's run as a card: what it is making, how far it has got in words (Step 2 of 3) and in a ring, and its steps. Hide folds it into a raised block you press to open again; the ring travels between the two while the words glide, and the height snaps. A polite status keeps saying the step while the card is folded.",
-    docs: "Import RunCard from components/matter/run-card. Give it a title and the run's steps as Plan takes them (label, status, an id), and optionally progress from 0 to 1, a preview, actions such as a Stop button, and open with onOpenChange. Update steps in place as the agent works. A plan with no run behind it is a Plan.",
-  },
   "rule-builder": {
     title: "Rule builder",
     description: "Conditions built from rows: a field, an operator and a value, joined by And or Or, grouped and nested, added, removed and reordered by a handle. A row picked up by its handle rises into a raised block and the others make room; the new order is committed once it has settled. Space lifts a row for the arrow keys.",
@@ -1356,6 +1336,11 @@ const COPY = {
     title: "File changes",
     description: "What an agent changed in a codebase, to review before keeping it: the files added, modified, deleted and renamed, each with its lines added and removed said in words and figures, each opening to its diff, each kept or undone on its row, and Keep all and Undo all for the rest. Send keeps the view's accent fill: Keep all is a raised block unless accent is set on a screen with no composer.",
     docs: "Import FileChanges from components/matter/file-changes. Pass changes ({ id, path, kind, diff?, added?, removed?, from? for a rename, state? }) and onDecide(ids, decision), and set each change's state from it: the component holds no decision of its own. Use one change in an edit call's details and every change at the end of the turn.",
+  },
+  "run": {
+    title: "Run",
+    description: "One agent's run: the answer in ink, and the steps it took folded into one line (\"4 steps · 1m 12s\") that opens on demand, with Stop while it works. Depth draws a paper, Press a raised card, Device an instrument with a screen and an LCD, and Plain a numbered ledger.",
+    docs: "Import Run from components/matter/run. Pass state, steps ({ id, text, detail? }), answer once there is one, elapsed in seconds and onStop, and give the run a title.",
   },
   "run-list": {
     title: "Run list",

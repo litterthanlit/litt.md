@@ -4,13 +4,12 @@
  * so no sliders (they light in the accent) and no primary keys (R6).
  */
 import { useState } from "react";
-import { Button } from "@/components/button";
 import { CodeBlock } from "@/components/code-block";
 import { Composer, type ComposerFile } from "@/components/composer";
 import { Legend } from "@/components/legend";
 import { Message, MessageText } from "@/components/message";
 import { NumberField } from "@/components/number-field";
-import { RunCard } from "@/components/run-card";
+import { Run } from "@/components/run";
 import { Segmented } from "@/components/segmented";
 import { SevenSegment } from "@/components/seven-segment";
 import { Citation, SourceList, Sources, type Source } from "@/components/sources";
@@ -19,40 +18,25 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tag } from "@/components/tag";
 import { ToolCall, ToolCallGroup } from "@/components/tool-call";
 import { Confirm } from "@/components/confirm";
-import type { PlanStep } from "@/components/plan";
 import type { SystemScenes } from "./scene";
 
 /* A. An agent run: a failing build, the steps, the calls, the clock and Stop. */
 
-const RUN_STEPS: PlanStep[] = [
-  { id: "read", label: "Read the build log", status: "done" },
-  { id: "find", label: "Find the missing font import", status: "done", detail: "src/styles/fonts.css, line 3" },
-  { id: "edit", label: "Switch to next/font", status: "running" },
-  { id: "build", label: "Run the build", status: "pending" },
-  { id: "pr", label: "Open the pull request", status: "pending" },
+const RUN_STEPS = [
+  { id: "read", text: "Read the build log" },
+  { id: "find", text: "Find the missing font import", detail: "src/styles/fonts.css, line 3" },
+  { id: "edit", text: "Switch to next/font" },
 ];
 
 function AgentRun() {
   const [stopped, setStopped] = useState(false);
-  const steps: PlanStep[] = stopped
-    ? RUN_STEPS.map((s) => (s.status === "done" ? s : { ...s, status: "skipped" as const }))
-    : RUN_STEPS;
   return (
     <div className="grid min-w-0 gap-3">
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
         <SevenSegment value="241" digits={4} label="Elapsed seconds" />
         <span className="font-mono text-caption text-fg-muted">s elapsed · 6 calls</span>
       </div>
-      <RunCard
-        title="Fix the Halo build"
-        steps={steps}
-        progress={0.4}
-        actions={
-          <Button variant="secondary" size="sm" disabled={stopped} onClick={() => setStopped(true)}>
-            {stopped ? "Stopped" : "Stop"}
-          </Button>
-        }
-      />
+      <Run title="Fix the Halo build" steps={RUN_STEPS} state={stopped ? "stopped" : "working"} elapsed={241} onStop={() => setStopped(true)} />
       <ToolCallGroup summary={stopped ? "Read 2 files, edited 1" : "Read 2 files, editing 1"} defaultOpen>
         <ToolCall status="done" action="Read" target="package.json" duration={0.1} />
         <ToolCall status="done" action="Ran" target="npm run build" duration={14} result="Exit 1" />
@@ -225,11 +209,11 @@ function Ask() {
 
 export const device: SystemScenes = {
   scenes: [
-    { id: "agent-run", title: "An agent run", line: "A run you can read at a glance: steps, calls, an LCD clock and Stop as a plain key.", Render: AgentRun },
+    { id: "run", title: "An agent run", line: "A run you can read at a glance: steps, calls, an LCD clock and Stop as a plain key.", Render: AgentRun },
     { id: "runs", title: "Runs", line: "Statuses as tags and times in mono, with a legend that decides which rows show.", Render: Runs },
     { id: "approve", title: "Approve", line: "A diff on a code window and a slide that holds the deploy until you mean it.", Render: Approve },
     { id: "controls", title: "Controls", line: "Settings as keys and wells: a model switch, numbers to dial in and a lamp for web access.", Render: Controls },
     { id: "ask", title: "Ask", line: "The agent's short answer with its source, and your draft with a file attached.", Render: Ask },
   ],
-  cover: "agent-run",
+  cover: "run",
 };

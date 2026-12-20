@@ -1,30 +1,30 @@
 import { Button } from "@/components/button";
-import { CrewRun } from "@/components/crew-run";
+import { Run } from "@/components/run";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 import { useCrewTask, END } from "../crew-task";
 import { useSelfRun } from "../self-run";
 
 export const meta: PageMeta = {
-  id: "crew-run",
-  title: "Crew run",
+  id: "run",
+  title: "Run",
   lede: "One agent's run: the answer, and its steps folded into one line.",
   order: 0.502,
   group: "Agents",
   verbs: ["press", "watch"],
-  worlds: ["flat"],
   summary:
-    "An agent's run on a white paper. The answer is the one line in ink. The steps fold into one grey line (4 steps · 1m 12s) that opens on demand, and Stop shows only while it works. It belongs to Depth.",
+    "One agent's run. The answer is the one line in ink. The steps fold into one grey line (4 steps · 1m 12s) that opens on demand, and Stop shows only while it works. Depth draws it on a white paper, Press as a raised card with its title and state, Device as an instrument with a screen and an LCD, and Plain as a numbered ledger.",
   tiers: ["instant", "responsive"],
   mechanism:
     "Nothing moves at rest. The fold opens by growing its rows from 0fr to 1fr on the responsive tier and its chevron turns a quarter, with no bounce. A press squeezes a button to Depth's press scale. Under reduced motion it opens at once.",
 };
 
 export const docs: PageDocs = {
-  components: ["crew-run"],
-  exports: ["CrewRun"],
-  usage: `import { CrewRun } from "@/components/crew-run";
+  components: ["run"],
+  exports: ["Run"],
+  usage: `import { Run } from "@/components/run";
 
-<CrewRun
+<Run
+  title="Fix checkout retry"
   state="done"
   elapsed={72}
   steps={steps}
@@ -32,9 +32,9 @@ export const docs: PageDocs = {
 />`,
   use: ["One agent's turn where the answer matters and the steps are there if someone asks."],
   skip: [
-    "Another world's page. CrewRun belongs to Depth.",
-    "A single assistant with no crew, where the state and its approval matter most. Use AgentStatus.",
-    "A whole turn with its tool calls open. Use AgentRun.",
+    "Who is working and who needs you, across several agents. Use AgentStatus.",
+    "A list of runs to pick from, stop or archive. Use RunList.",
+    "A run's tool calls one by one, each with its own result. Put ToolCalls under the steps line, or use ToolCall.",
   ],
   keyboard: [
     [["Tab"], "Moves to the steps line, then to Stop while it works."],
@@ -53,10 +53,25 @@ function RunDemo() {
   const task = useCrewTask(END);
   return (
     <div className="grid w-full max-w-md gap-3">
-      <CrewRun state={task.state} elapsed={task.elapsed} steps={task.steps} answer={task.state === "done" ? ANSWER : undefined} onStop={task.stop} />
+      <Run title="Fix checkout retry" state={task.state} elapsed={task.elapsed} steps={task.steps} answer={task.state === "done" ? ANSWER : undefined} onStop={task.stop} />
       <Button size="sm" variant="secondary" onClick={() => !task.live && task.start()} aria-disabled={task.live} className="justify-self-start">
         {task.state === "queued" ? "Run it" : "Run again"}
       </Button>
+    </div>
+  );
+}
+
+const DONE_STEPS = [
+  { id: "read", text: "Read checkout/pay.tsx", detail: "212 lines" },
+  { id: "edit", text: "Edited checkout/pay.tsx", detail: "+12 −3" },
+  { id: "test", text: "Ran 14 tests", detail: "14 passed" },
+];
+
+function EndsDemo() {
+  return (
+    <div className="grid w-full max-w-md gap-4">
+      <Run title="Fix checkout retry" state="done" elapsed={72} steps={DONE_STEPS} answer={ANSWER} />
+      <Run title="Move the Northwind site" state="failed" elapsed={41} steps={DONE_STEPS.slice(0, 2)} />
     </div>
   );
 }
@@ -68,16 +83,20 @@ function RunTile() {
   }, { every: 3000, first: 1200 });
   return (
     <div ref={self.ref} className="grid w-full justify-items-center">
-      <CrewRun state={task.state} elapsed={task.elapsed} steps={task.steps} answer={task.state === "done" ? ANSWER : undefined} onStop={task.stop} />
+      <Run title="Fix checkout retry" state={task.state} elapsed={task.elapsed} steps={task.steps} answer={task.state === "done" ? ANSWER : undefined} onStop={task.stop} />
     </div>
   );
 }
 
-export default function CrewRunPage() {
+export default function RunPage() {
   return (
     <Page meta={meta} docs={docs} tile={<RunTile />}>
       <Stage title="Fix checkout retry" tier="responsive" code="RunDemo" caption="Run it, then open the steps line to see what it did, and Stop or Escape halts it.">
         <RunDemo />
+      </Stage>
+
+      <Stage title="Finished and failed" tier="instant" code="EndsDemo" caption="A finished run leads with its answer and keeps the steps one press away. One that did not finish says so in words, with what it got through.">
+        <EndsDemo />
       </Stage>
     </Page>
   );

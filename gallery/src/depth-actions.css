@@ -77,7 +77,6 @@
     button[data-agent-action],
     button[data-compose-action],
     button[data-help-trigger],
-    [data-depth-part="agent-run"] button[aria-expanded],
     [data-depth-part="tool-use"] button[aria-expanded],
     [data-depth-part="step-sequencer"] button[aria-pressed]:not([data-r]),
     :is(
