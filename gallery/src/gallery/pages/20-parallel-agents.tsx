@@ -1,22 +1,22 @@
 import { Button } from "@/components/button";
 import { ParallelAgents } from "@/components/parallel-agents";
+import type { CrewRow } from "@/components/agent-crew";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
-import { useMemo, useState } from "react";
-import { END, taskAt, useCrewTask } from "../crew-task";
+import { useState } from "react";
+import { BUILDER, DOCS, SCOUT, TESTER, useCrewTask } from "../crew-task";
 import { useSelfRun } from "../self-run";
 
 export const meta: PageMeta = {
   id: "parallel-agents",
   title: "Parallel agents",
-  lede: "One task fanned out to several agents, then brought back together.",
+  lede: "A crew of agents, with the one that needs you on top.",
   order: 0.504,
   group: "Agents",
   verbs: ["watch", "press"],
   summary:
-    "One task split across several agents: a row each with its name, what it is doing, its state in a word and a bar for how far along it is. The tasks done is the one figure. Once every agent is done, Merge brings the work back together as the last stage.",
-  tiers: ["responsive", "expressive"],
-  mechanism:
-    "Each bar grows on the responsive spring as progress arrives, and an agent's wave runs only while it works. When a task is done, the figure rolls the new count in on Flat's expressive spring. You pass progress, so it never moves on its own. Under reduced motion bars and the figure jump.",
+    "A crew sorted by urgency. The agent that needs you is one lifted row with its question and Deny and Allow inline. Every other agent is a quiet row: its status icon, its name, what it is doing in grey, and the time. The bar worlds also draw how far along each agent is.",
+  tiers: ["instant"],
+  mechanism: "Nothing moves at rest. The working mark moves only on an agent that is working. A press follows the world's press tokens on the instant tier.",
 };
 
 export const docs: PageDocs = {
@@ -26,49 +26,52 @@ export const docs: PageDocs = {
 
 <ParallelAgents
   agents={[
-    { name: "Scout", hue: "sky", state: "done", line: "Read the docs", progress: 1 },
-    { name: "Builder", hue: "violet", state: "working", line: "Editing pay.tsx", progress: 0.6 },
+    { name: "Tester", hue: "bubblegum", state: "waiting", question: "wants to run a migration" },
+    { name: "Builder", hue: "violet", state: "working", line: "Running tests", time: "1:12" },
   ]}
-  done={3}
-  total={6}
-  onMerge={merge}
+  onAnswer={(agent, answer) => {}}
 />`,
-  use: ["Two to four agents splitting one task, where who is doing what matters.", "Next to other crew parts, so each agent's hue carries across."],
-  skip: ["Many independent runs to pick from. Use RunList.", "One agent and its answer. Use Run.", "Who needs you across a crew, with nothing to merge. Use AgentStatus."],
+  use: ["Two to four agents on one task, where who needs a decision matters most.", "Next to other crew parts, so each agent's glyph carries across."],
+  skip: ["Many independent runs to pick from. Use RunList.", "One agent and its answer. Use Run."],
   keyboard: [
-    [["Tab"], "Moves to Merge once every agent is done. Where the agents are a list, to the list."],
-    [["ArrowUp", "ArrowDown"], "Where the agents are a list, steps through them."],
+    [["Tab"], "Moves to Deny and Allow on the row that needs you."],
+    [["Enter"], "Answers with the focused button. Focus then rests on that agent's row."],
   ],
   a11y: [
-    "The agents are a list. Each bar is a progressbar named by its agent.",
-    "Each state is a word; the hue and wave never say it alone.",
-    "The tasks done is said once each time it changes, in a polite status.",
+    "The agents are a list. Each state is an icon and also text for a screen reader.",
+    "The answer is announced in a polite status, and focus moves to the answered row instead of dropping to the page.",
   ],
 };
 
-function MergeDemo() {
-  const [merged, setMerged] = useState(false);
-  const agents = useMemo(() => taskAt(END, false).members, []);
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+const START: CrewRow[] = [
+  { ...SCOUT, state: "done", line: "Wrote the release notes", time: "4m" },
+  { ...BUILDER, state: "working", line: "Running tests", time: "1:12" },
+  { ...TESTER, state: "waiting", question: "wants to run a migration" },
+  { ...DOCS, state: "queued", line: "Queued" },
+];
+
+function AnswerDemo() {
+  const [crew, setCrew] = useState(START);
   return (
-    <div className="grid w-full justify-items-center gap-4">
-      <ParallelAgents title="Fix checkout retry" agents={agents} done={6} total={6} merged={merged} onMerge={() => setMerged(true)} />
-      {merged && (
-        <Button size="sm" variant="secondary" onClick={() => setMerged(false)}>
-          Undo the merge
-        </Button>
-      )}
-    </div>
+    <ParallelAgents
+      agents={crew}
+      onAnswer={(a, answer) =>
+        setCrew((c) => c.map((x) => (x.name === a.name ? { ...x, state: answer === "allow" ? "working" : "stopped", line: answer === "allow" ? "Running the migration" : "Denied", time: "0:00" } : x)))
+      }
+    />
   );
 }
 
-function SwarmDemo() {
+function CrewDemo() {
   const task = useCrewTask(6.5);
   const self = useSelfRun(() => {
     if (!task.live) task.start();
   }, { every: 3000, first: 1000 });
   return (
     <div ref={self.ref} className="grid w-full justify-items-center gap-4">
-      <ParallelAgents agents={task.members} done={task.done} total={6} />
+      <ParallelAgents agents={task.members.map((m) => ({ ...m, time: m.state === "queued" ? undefined : clock(task.elapsed) }))} />
       <Button variant="secondary" onClick={task.live ? task.stop : task.start}>
         {task.live ? "Stop the task" : "Run the task"}
       </Button>
@@ -78,13 +81,13 @@ function SwarmDemo() {
 
 export default function ParallelAgentsPage() {
   return (
-    <Page meta={meta} docs={docs} tile={<SwarmDemo />}>
-      <Stage title="Three agents, one task" tier="expressive" code="SwarmDemo" caption="Crocus reads the docs. Oriel writes the fix. Equinox runs the tests.">
-        <SwarmDemo />
+    <Page meta={meta} docs={docs} tile={<CrewDemo />}>
+      <Stage title="Needs you, then the rest" tier="instant" code="AnswerDemo" caption="Tester asks first, in the one lifted row. Allow it and the row folds into the list, and focus stays on it.">
+        <AnswerDemo />
       </Stage>
 
-      <Stage title="Brought back together" tier="instant" code="MergeDemo" caption="Merge waits until every agent is done, so the work lands once. After it the button gives way to the word.">
-        <MergeDemo />
+      <Stage title="Three agents, one task" tier="instant" code="CrewDemo" caption="Crocus reads the docs. Oriel writes the fix. Equinox runs the tests. Rows keep their order by urgency.">
+        <CrewDemo />
       </Stage>
     </Page>
   );

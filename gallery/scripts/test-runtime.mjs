@@ -56,30 +56,19 @@ try {
   assert.equal(await slider.getAttribute("aria-valuemax"), "5");
 
   await page.evaluate(() => {
-    window.merges = 0;
-    window.merge = (states, merged = false) =>
-      show(parts.ParallelAgents, {
-        title: "Fix checkout retry",
-        agents: states.map((state, i) => ({ name: "Agent" + i, hue: "sky", state, progress: state === "done" ? 1 : 0.5 })),
-        done: states.filter((s) => s === "done").length,
-        total: states.length,
-        merged,
-        onMerge: () => merges++,
-      });
-    merge(["done", "working"]);
+    window.answers = [];
+    show(parts.ParallelAgents, {
+      agents: [
+        { name: "Agent0", hue: "sky", state: "done", line: "Done it", progress: 1 },
+        { name: "Agent1", hue: "violet", state: "waiting", question: "wants to run a migration" },
+      ],
+      onAnswer: (agent, answer) => answers.push(agent.name + " " + answer),
+    });
   });
-  const mergeKey = page.getByRole("button", { name: "Merge" });
-  assert.equal(await mergeKey.isDisabled(), true, "Merge waits while an agent still works");
-  await page.evaluate(() => merge(["done", "done"]));
-  assert.equal(await mergeKey.isDisabled(), false, "Merge is offered once every agent is done");
-  await page.evaluate(() => merge(["done", "done", "working"]));
-  assert.equal(await mergeKey.isDisabled(), true, "a new agent still working takes Merge away again");
-  assert.equal(await page.evaluate(() => merges), 0, "nothing merged without a press");
-  await page.evaluate(() => merge(["done", "done"]));
-  await mergeKey.click();
-  assert.equal(await page.evaluate(() => merges), 1, "a press merges once");
-  await page.evaluate(() => merge(["done", "done"], true));
-  assert.equal(await page.getByRole("button", { name: "Merge" }).count(), 0, "once merged the button gives way to the word");
+  assert.equal(await page.getByRole("button", { name: "Allow" }).count(), 1, "the agent that needs you has Allow inline");
+  assert.equal(await page.getByRole("listitem").first().getAttribute("data-state"), "waiting", "the agent that needs you comes first");
+  await page.getByRole("button", { name: "Allow" }).click();
+  assert.deepEqual(await page.evaluate(() => answers), ["Agent1 allow"], "a press answers once");
 
   await page.clock.resume();
   const calls = await page.evaluate(async () => {

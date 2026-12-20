@@ -148,9 +148,14 @@ export function CrewFigure({ value, unit, className = "" }: CrewFigureProps) {
 }
 
 /** Depth: a crew's roster by urgency on one white paper; the agent that needs you is one lifted row with its question and Deny and Allow. */
-export function AgentStatusFlatBody({ className, rows, labelId, said, rowRef, answer }: AgentStatusBodyProps) {
+export function AgentStatusFlatBody(props: AgentStatusBodyProps) {
+  return <CrewRosterFlat data-depth-part="agent-status" {...props} />;
+}
+
+/** The roster Depth draws for every part that lists a crew (AgentStatus, ParallelAgents); the caller's `data-depth-part` names the part on the root. */
+export function CrewRosterFlat({ className, rows, labelId, said, rowRef, answer, ...root }: AgentStatusBodyProps & { "data-depth-part": string; "data-body"?: string }) {
   return (
-    <div data-body="flat" data-depth-part="agent-status" data-part="paper" className={"matter-paper w-full max-w-md min-w-0 rounded-surface bg-surface-1 p-2 text-fg forced-colors:border " + className}>
+    <div {...root} data-body="flat" data-part="paper" className={"matter-paper w-full max-w-md min-w-0 rounded-surface bg-surface-1 p-2 text-fg forced-colors:border " + className}>
       <span id={labelId} className="sr-only">
         Crew
       </span>
@@ -180,7 +185,7 @@ export function AgentStatusFlatBody({ className, rows, labelId, said, rowRef, an
                   <>
                     <span className="min-w-0 truncate text-body">{crewLabel(a)}</span>
                     <span className="min-w-0 truncate text-body text-fg-muted">{a.line}</span>
-                    <span className="text-small tabular-nums whitespace-nowrap text-fg-muted">{a.time}</span>
+                    <span className="font-mono text-small tabular-nums whitespace-nowrap text-fg-muted">{a.time}</span>
                     <span className="grid place-items-center text-fg-muted forced-colors:text-[CanvasText]">
                       <CrewStateIcon state={a.state} />
                     </span>

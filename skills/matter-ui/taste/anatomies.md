@@ -7,6 +7,7 @@ Approved by Nick. Each part names its one loud thing first, then what stays quie
 - Sort by urgency.
 - The one that needs you is a lifted row (a soft fill, not a frame) with its question and Deny / Allow inline.
 - Every other agent is a quiet row: status icon, name in ink, activity in grey, time in grey mono.
+- **Props:** `agents`, `onAnswer`.
 
 ## Approval
 **Loud:** the question, as the title (`text-h4` at the label weight), with the command inline in mono.
@@ -18,12 +19,14 @@ Approved by Nick. Each part names its one loud thing first, then what stays quie
 ## Run
 **Loud:** the answer.
 - The steps fold into one grey line ("4 steps · 1m 12s") that opens on demand.
+- **Props:** `steps`, `answer`, `state`, `elapsed`, `onStop`.
 
 ## File changes
 **Loud:** each file name, in ink. The folder is grey.
 - Undo per file appears on hover or focus.
 - Diff counts (+/−) keep green and red.
 - Footer: "3 files", Undo all as ghost, Keep as primary.
+- **Props:** `changes`, `onDecide`, `summary`, `onOpenChange`.
 
 ## Composer
 **Loud:** what you write.
