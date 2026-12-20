@@ -1,106 +1,101 @@
 /**
- * Composer, Flat's body (proposals/worlds.md, Bodies): ink on paper. One grey pill that grows with the text.
+ * Composer, Depth's body (skills/matter-ui/taste/anatomies.md, Composer): where a person asks an agent or a crew for
+ * something. The loud thing is what you write.
  *
- * - The box is --field (grey under Flat) with no shade, no line and no plate: a pill whose corners stop at half a
- *   one-line control, so it is a capsule while it holds a line or two and a soft block when it holds a page. Nothing
- *   is cut into it and nothing stands on it.
- * - Send is the round ink key (the Button's primary under Flat) at the end of the text's last line, so it rides down
- *   as the pill grows. It lies grey while the field is empty. Stop is the grey circle with a square.
- * - The tools are grey words (ghost buttons, no fill until the hand arrives) on a line under the text, and that
- *   line is there only when there is an Attach or a tool to put on it. A removable chip is a white bubble on the
- *   pill, a sent one a grey bubble. The count is a grey word at the end of that line.
- * - Focus is the ink ring, a drag over it the same ring, and a disabled one lies on --surface-2.
+ * - Paper on the grey ground. The ask is body text in ink in a borderless field that grows with it: no frame inside the
+ *   composer. A focus ring shows around it from the keyboard.
+ * - Under it one quiet row: the context chips in grey (a name, removable, the X showing on hover or focus), then the
+ *   caller's tools (the model picker is a ghost button), then Send, the one primary, with ⌘↵ shown. While the agent
+ *   answers, Send is Stop.
+ * - ⌘↵ or Ctrl+Enter sends; Enter breaks the line. Send is off until there is something to send.
+ * - The agent's colour is not here: a chip is a name.
  * - The contract (text area, keys, files, count, live regions) is composer.tsx's.
  */
 import { AnimatePresence } from "motion/react";
 import { Button } from "@/components/button";
+import { Kbd } from "@/components/kbd";
 import type { ComposerBodyProps, FileChipBodyProps } from "@/components/composer";
-import { ArrowUpIcon, FileIcon, PaperclipIcon, StopIcon, XIcon } from "@/components/icons";
+import { FileIcon, PaperclipIcon, StopIcon, XIcon } from "@/components/icons";
 
-const BOX =
-  "group/box relative flex flex-col overflow-hidden rounded-surface bg-field font-field font-normal text-field-ink " +
-  "shadow-none transition-[box-shadow] duration-(--dur-instant) ease-matter " +
-  "has-[textarea:focus-visible]:shadow-(--focus-ring) data-[dragging]:shadow-(--focus-ring) " +
-  "data-[disabled]:bg-surface-2 data-[disabled]:shadow-none " +
-  "forced-colors:border forced-colors:has-[textarea:focus-visible]:outline-2 forced-colors:has-[textarea:focus-visible]:outline-solid forced-colors:has-[textarea:focus-visible]:outline-offset-2";
+const PAPER =
+  "matter-paper group/box relative grid w-full min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg transition-[box-shadow] duration-(--dur-instant) ease-matter sm:p-5 " +
+  "data-[dragging]:shadow-(--focus-ring) data-[disabled]:bg-surface-2 forced-colors:border";
 
-/* The text starts a little past the pill's curve, so the words clear the round end. */
+/* No frame inside the composer: the ask sits on the paper, and the focus ring goes around the words from the keyboard. */
 const AREA =
-  "block w-full min-w-0 resize-none overflow-y-hidden bg-transparent pl-[calc(var(--control-pad-md)+4px)] pr-1 py-1 font-normal text-body text-field-ink " +
-  "outline-none placeholder:text-field-ink-subtle pointer-coarse:py-2.5 pointer-coarse:text-(length:--control-text-lg) " +
+  "field-sizing-content block max-h-40 min-h-13 -mx-1.5 w-[calc(100%+12px)] min-w-0 resize-none overflow-y-hidden rounded-control border-0 bg-transparent px-1.5 py-0 text-body text-fg " +
+  "outline-none placeholder:text-fg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus pointer-coarse:text-(length:--control-text-lg) " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled";
 
 const DROP =
-  "pointer-events-none absolute inset-0 bg-field font-field pl-[calc(var(--control-pad-md)+4px)] pr-1 py-1 text-body text-field-ink-subtle " +
-  "pointer-coarse:py-2.5 pointer-coarse:text-(length:--control-text-lg) opacity-0 transition-opacity duration-(--dur-instant) ease-matter " +
-  "group-data-[dragging]/box:opacity-100";
+  "pointer-events-none absolute inset-0 bg-surface-1 text-body text-fg-muted opacity-0 transition-opacity duration-(--dur-instant) ease-matter group-data-[dragging]/box:opacity-100";
 
-/** Flat, the composer: a grey pill, the text and the ink Send in one line, grey words for the tools under it. */
+/** Depth, the composer: the ask on its own paper, quiet chips, the tools and a primary Send with ⌘↵. */
 export function ComposerFlatBody({ className, disabled, dragging, big, suggestions, drop, chips, label, areaId, area, attach, tools, count, send, hint, status, coarse }: ComposerBodyProps) {
-  const tall = "pointer-coarse:h-control-md max-sm:h-control-md";
-  const grow = tall + " pointer-coarse:w-control-md max-sm:w-control-md";
   const size = big ? "md" : "sm";
   return (
     <div data-body="flat" className={["flex min-w-0 flex-col gap-2 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
       {suggestions}
 
-      <div data-dragging={dragging ? "" : undefined} data-disabled={disabled ? "" : undefined} className={BOX} {...drop}>
-        <ul role="list" aria-label="Attached files" className={"hidden flex-wrap has-[li]:flex has-[li]:px-2 has-[li]:pt-2 " + (coarse ? "gap-3" : "gap-2")}>
-          <AnimatePresence initial={false}>{chips}</AnimatePresence>
-        </ul>
-
-        <div className="flex items-end gap-2 p-2">
-          <div className="relative min-w-0 flex-1">
-            <label htmlFor={areaId} className="sr-only">
-              {label}
-            </label>
-            <textarea id={areaId} rows={1} className={AREA} {...area} />
-            <span aria-hidden="true" className={DROP}>
-              Drop to attach
-            </span>
-          </div>
-          <Button
-            ref={send.ref}
-            variant={send.streaming ? "secondary" : "primary"}
-            size={size}
-            iconOnly
-            aria-label={send.streaming ? "Stop" : "Send"}
-            disabled={send.disabled}
-            className={grow}
-            onFocus={send.onFocus}
-            onBlur={send.onBlur}
-            onClick={send.onClick}
-          >
-            {send.streaming ? <StopIcon /> : <ArrowUpIcon />}
-          </Button>
+      <div role="group" aria-label={label} data-depth-part="composer" data-part="paper" data-dragging={dragging ? "" : undefined} data-disabled={disabled ? "" : undefined} className={PAPER} {...drop}>
+        <div className="relative">
+          <label htmlFor={areaId} className="sr-only">
+            {label}
+          </label>
+          <textarea id={areaId} data-bare="" rows={2} className={AREA} {...area} />
+          <span aria-hidden="true" className={DROP}>
+            Drop to attach
+          </span>
         </div>
 
-        {(attach || tools || count) && (
-          <div className="flex items-center gap-1 px-2 pb-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2">
+          <ul role="list" aria-label="Context" className={"m-0 hidden min-w-0 basis-full list-none flex-wrap p-0 has-[li]:flex " + (coarse ? "gap-3" : "gap-1.5")}>
+            <AnimatePresence initial={false}>{chips}</AnimatePresence>
+          </ul>
+          <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
             {attach && (
               <>
                 {attach.picker}
-                <Button variant="ghost" size={size} icon={<PaperclipIcon />} aria-label="Attach files" disabled={disabled} className={tall} onClick={attach.onClick}>
+                <Button variant="ghost" size={size} icon={<PaperclipIcon />} aria-label="Attach files" disabled={disabled} onClick={attach.onClick}>
                   Attach
                 </Button>
               </>
             )}
-            {tools && <div className="flex min-w-0 items-center gap-1">{tools}</div>}
-            <div className="min-w-0 flex-1" />
+            {tools}
             {count && (
               <span
                 id={count.id}
-                className={
-                  "shrink-0 px-2 text-caption font-normal tabular-nums transition-colors duration-(--dur-instant) ease-matter " +
-                  (count.full ? "text-danger" : "text-field-ink-subtle") /* status-ok: field error */
-                }
+                className={"shrink-0 px-1 text-caption font-normal tabular-nums transition-colors duration-(--dur-instant) ease-matter " + (count.full ? "text-danger" : "text-fg-muted") /* status-ok: field error */}
               >
                 <span className="sr-only">Characters used: </span>
                 {count.used} / {count.max}
               </span>
             )}
+            <Button
+              ref={send.ref}
+              variant={send.streaming ? "secondary" : "primary"}
+              size={size}
+              type="button"
+              aria-label={send.streaming ? "Stop" : "Send"}
+              aria-keyshortcuts="Meta+Enter Control+Enter"
+              disabled={send.disabled}
+              onFocus={send.onFocus}
+              onBlur={send.onBlur}
+              onClick={send.onClick}
+            >
+              {send.streaming ? (
+                <>
+                  <StopIcon /> Stop
+                </>
+              ) : (
+                <>
+                  Send
+                  <Kbd>⌘↵</Kbd>
+                </>
+              )}
+            </Button>
           </div>
-        )}
+        </div>
       </div>
 
       {hint && (
@@ -114,48 +109,32 @@ export function ComposerFlatBody({ className, disabled, dragging, big, suggestio
   );
 }
 
-const REMOVE =
-  "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle " +
-  "transition-[color] duration-(--dur-instant) ease-matter hover:text-fg " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
-  "matter-target";
-
-/** Flat, the chip: a white bubble while it can be removed, a grey one when it cannot. */
-export function FileChipFlatBody({ name, sizeText, uploading, percent, onRemove, className }: FileChipBodyProps) {
+/** Depth, the chip: a quiet grey name; the X shows on hover or focus. A name with a dot or a slash is a file and is set in the mono face. */
+export function FileChipFlatBody({ name, sizeText: _sizeText, uploading, percent, onRemove, className }: FileChipBodyProps) {
+  const file = /[./]/.test(name);
   return (
     <span
       data-body="flat"
-      className={[
-        "inline-flex h-8 max-w-full min-w-0 items-center gap-2 rounded-control pl-2 font-normal text-fg",
-        onRemove ? "bg-surface-1 pr-1 shadow-(--block-lift) forced-colors:border" : "bg-surface-3 pr-2 shadow-none",
-        className,
-      ].join(" ")}
+      className={["group/chip inline-flex h-7 max-w-full min-w-0 items-center gap-0.5 rounded-pill bg-block text-small text-fg-muted", onRemove ? "ps-2.5 pe-1" : "px-2.5", className].join(" ")}
     >
-      <FileIcon className="shrink-0 text-fg-muted" />
-      <span className="min-w-0 truncate text-caption font-normal text-fg">{name}</span>
-      {uploading ? (
+      <FileIcon aria-hidden="true" size={12} className="shrink-0 text-fg-subtle" />
+      <span className={"ms-1 min-w-0 truncate " + (file ? "font-mono" : "")}>{name}</span>
+      {uploading && (
         <>
           <span className="sr-only">, uploading {percent} percent</span>
-          <span aria-hidden="true" className="min-w-[4ch] shrink-0 text-right text-caption font-normal tabular-nums text-fg-subtle">
+          <span aria-hidden="true" className="ms-1 shrink-0 text-caption tabular-nums text-fg-muted">
             {percent}%
           </span>
         </>
-      ) : (
-        sizeText !== null && (
-          <>
-            <span className="sr-only">, </span>
-            <span className="shrink-0 text-caption tabular-nums font-normal text-fg-subtle">{sizeText}</span>
-          </>
-        )
       )}
       {onRemove && (
         <button
           type="button"
           aria-label={`Remove ${name}`}
-          className={REMOVE}
           onClick={onRemove}
+          className="matter-target relative grid size-5 cursor-pointer place-items-center rounded-pill text-fg-muted hover:bg-(--block-hover) hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus [@media(hover:hover)_and_(pointer:fine)]:not-group-hover/chip:not-group-focus-within/chip:w-0 [@media(hover:hover)_and_(pointer:fine)]:not-group-hover/chip:not-group-focus-within/chip:opacity-0"
         >
-          <XIcon />
+          <XIcon size={12} aria-hidden="true" />
         </button>
       )}
     </span>

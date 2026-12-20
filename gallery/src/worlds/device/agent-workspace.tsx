@@ -13,8 +13,25 @@
  */
 import type { AgentWorkspaceProps } from "@/blocks/agent-workspace";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { AgentDispatch } from "@/components/agent-dispatch";
-import { AGENT_PHASES, AgentIndicator, type AgentPhase } from "@/components/agent-indicator";
+import { ParallelAgents, type ParallelAgent } from "@/components/parallel-agents";
+/** The four channels of the standalone dispatch. */
+const DISPATCH_AGENTS: ParallelAgent[] = [
+  { name: "Planner", hue: "sky", state: "working", line: "Map route graph · 14 files", progress: 0.7 },
+  { name: "Coder", hue: "violet", state: "waiting", line: "Approve write: src/session.ts", progress: 0.45 },
+  { name: "Verifier", hue: "bubblegum", state: "queued", line: "Hold before suite run", progress: 0.1 },
+  { name: "Indexer", hue: "amber", state: "failed", line: "Timeout on AST cache", progress: 0 },
+];
+
+/** The phases a Device agent passes through, in the order the workstation lists them, with the word a screen reader hears. */
+type AgentPhase = "thinking" | "searching" | "reading" | "reasoning" | "running" | "writing";
+const AGENT_PHASES: readonly { phase: AgentPhase; words: string }[] = [
+  { phase: "thinking", words: "Thinking" },
+  { phase: "searching", words: "Searching" },
+  { phase: "reading", words: "Reading" },
+  { phase: "reasoning", words: "Reasoning" },
+  { phase: "running", words: "Running" },
+  { phase: "writing", words: "Writing" },
+];
 import { Button } from "@/components/button";
 import { CommandMenu, CommandPanel, useCommandShortcut, type CommandGroup, type CommandItem } from "@/components/command-menu";
 import { FileBrowser, WaveformGlyph, WaveformPreview, type FileItem, type FileStatus } from "@/components/file-browser";
@@ -127,7 +144,7 @@ const INITIAL_FILES: SessionFile[] = [
     seed: 412,
     diff: [
       { kind: "ctx", text: "const MECHANISMS = [Segments, Tuner, Meters, Matrix, Chase, Reels];" },
-      { kind: "add", text: "+ <AgentIndicator phase={selected} paused={!playing} />" },
+      { kind: "add", text: "+ <AgentStatus agents={[{ name: \"Builder\", hue: \"violet\", state: \"working\", line: phase }]} />" },
     ],
   },
   {
@@ -612,12 +629,6 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                           data-part="well"
                           className="flex min-w-0 items-stretch gap-2 rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1 text-small shadow-(--tray-shade) forced-colors:border"
                         >
-                          <AgentIndicator
-                            phase={phase}
-                            label={phaseInfo.line}
-                            paused={!streaming}
-                            className="shrink-0 text-small"
-                          />
                           <div
                             data-part="lcd"
                             className="flex min-w-0 flex-1 flex-col justify-between rounded-control in-[[data-material=device]]:rounded-key bg-field px-3 py-1.5 text-field-ink shadow-(--lcd-edge) forced-colors:border"
@@ -654,7 +665,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                                   data-part="well"
                                   className="grid w-full place-items-center rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1 text-caption shadow-(--tray-shade) forced-colors:border"
                                 >
-                                  <AgentIndicator phase={p} paused={!streaming || !on} className="text-caption" />
+                                  <span className={"py-2 text-caption " + (on && streaming ? "text-fg" : "text-fg-muted")}>{words}</span>
                                 </span>
                                 <span className="flex max-w-full items-center gap-1.5">
                                   <span
@@ -748,11 +759,11 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                   </div>
                 )}
 
-                {/* ---------- AGENTS VIEW (AgentDispatch + Smoked LCD Telemetry + Reels + Voice Audition + Limits) ---------- */}
+                {/* ---------- AGENTS VIEW (ParallelAgents + Smoked LCD Telemetry + Reels + Voice Audition + Limits) ---------- */}
                 {view === "agents" && (
                   <div className="grid grid-cols-1 min-w-0 items-start gap-7 lg:grid-cols-2">
                     <div className="grid grid-cols-1 min-w-0 gap-6">
-                      <AgentDispatch label="Standalone dispatch · 4 ch" className="max-w-none" />
+                      <ParallelAgents title="Standalone dispatch · 4 ch" agents={DISPATCH_AGENTS} done={0} total={4} className="max-w-none" />
 
                       <section aria-labelledby={`${uid}-lcd-hd`} className="grid grid-cols-1 min-w-0 gap-3 border-t border-line pt-5">
                         <div className="flex min-w-0 items-center justify-between gap-2">

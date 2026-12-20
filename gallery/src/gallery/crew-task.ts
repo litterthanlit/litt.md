@@ -4,11 +4,10 @@
  * clock ticks only while the run is live.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { CrewAgent, CrewState } from "@/components/crew-status";
-import type { CrewMember } from "@/components/crew-swarm";
-import type { CrewSource } from "@/components/crew-context";
-import type { CrewFile } from "@/components/crew-changes";
-import type { CrewStep } from "@/components/crew-run";
+import { CrewAgent, CrewState } from "@/components/agent-crew";
+import type { ParallelAgent } from "@/components/parallel-agents";
+import type { ContextSource } from "@/components/context-meter";
+import type { RunStep } from "@/components/run";
 
 export const SCOUT: CrewAgent = { name: "Scout", hue: "sky", agent: "crocus" };
 export const BUILDER: CrewAgent = { name: "Builder", hue: "violet", agent: "oriel" };
@@ -19,7 +18,7 @@ export const TASK = "Fix checkout retry";
 export const PHASES = ["Plan", "Read", "Edit", "Test"];
 export const END = 11;
 
-const STEPS: (CrewStep & { at: number; phase: number })[] = [
+const STEPS: (RunStep & { at: number; phase: number })[] = [
   { id: "plan", at: 1, phase: 0, text: "Split into 3 jobs for the swarm", detail: "3 jobs" },
   { id: "read-pay", at: 2.5, phase: 1, text: "Read checkout/pay.tsx", detail: "212 lines" },
   { id: "read-docs", at: 4, phase: 1, text: "Read the Stripe retry docs", detail: "4 pages" },
@@ -27,6 +26,9 @@ const STEPS: (CrewStep & { at: number; phase: number })[] = [
   { id: "test-new", at: 7, phase: 2, text: "Wrote retry.test.ts", detail: "+41" },
   { id: "test-run", at: 9, phase: 3, text: "Ran 14 tests", detail: "14 passed" },
 ];
+
+/** A file the crew saved: its path and its counts. */
+export type CrewFile = { path: string; added: number; removed: number };
 
 const FILES: (CrewFile & { at: number })[] = [
   { at: 5.5, path: "checkout/pay.tsx", added: 12, removed: 3 },
@@ -52,13 +54,13 @@ export function taskAt(t: number, live: boolean) {
   const at = Math.min(t, END);
   const state: CrewState = at >= END ? "done" : live ? "working" : t > 0 ? "stopped" : "queued";
   const steps = STEPS.filter((s) => at >= s.at);
-  const members: CrewMember[] = CREW.map(({ agent, doing, did, from, to }) => {
+  const members: ParallelAgent[] = CREW.map(({ agent, doing, did, from, to }) => {
     const progress = Math.max(0, Math.min(1, (at - from) / (to - from)));
     const own: CrewState = progress >= 1 ? "done" : progress > 0 ? (state === "stopped" ? "stopped" : "working") : state === "stopped" ? "stopped" : "queued";
     return { ...agent, state: own, progress, line: own === "done" ? did : own === "working" ? doing : "Waiting" };
   });
   const k = at / END;
-  const sources: CrewSource[] = CONTEXT.map((c) => ({ name: c.name, tokens: Math.round(c.from + (c.to - c.from) * k) }));
+  const sources: ContextSource[] = CONTEXT.map((c) => ({ name: c.name, tokens: Math.round(c.from + (c.to - c.from) * k) }));
   return {
     state,
     elapsed: Math.floor(at),

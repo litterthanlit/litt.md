@@ -1,8 +1,8 @@
 /* Booking and agent workflows. A filled blue face commits an action or
    marks a movable value. Pale blue identifies a reversible selection. */
 [data-material="flat"] {
-  :is([data-depth-part="booking-calendar"], [data-depth-part="context-budget"], [data-depth-part="prompt-box"],
-      [data-depth-part="checkpoints"], [data-depth-part="worktree-merge"], [data-depth-part="tool-permissions"]) {
+  :is([data-depth-part="booking-calendar"],
+      [data-depth-part="checkpoints"], [data-depth-part="tool-permissions"]) {
     --choice-fill: color-mix(in oklab, var(--flat-study-progress) 10%, var(--flat-study-paper));
     --choice-ink: color-mix(in oklab, var(--flat-study-progress) 76%, var(--flat-study-ink));
   }
@@ -16,18 +16,6 @@
     [data-book] { border-radius: min(var(--radius-pill), var(--radius-surface)); }
   }
 
-  [data-depth-part="prompt-box"] {
-    textarea { letter-spacing: -.012em; caret-color: var(--flat-study-progress); }
-    li { font-size: .8125rem; font-weight: var(--weight-label); }
-    li button { width: 24px; height: 24px; }
-    [data-compose-toolbar] { flex-wrap: wrap; row-gap: var(--space-3); }
-    [data-compose-toolbar] > :last-child { margin-inline-start: auto; max-width: 100%; }
-    [data-compose-action] svg { width: 18px; height: 18px; }
-    @container (width < 340px) {
-      fieldset label { padding-inline: var(--space-2); }
-    }
-    &:has(textarea:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-  }
 
   [data-depth-part="tool-permissions"] {
     [data-tool-logo] { border-radius: 10px; }
@@ -38,23 +26,12 @@
     }
   }
 
-  [data-depth-part="context-budget"] {
-    container-type: inline-size;
-    header > span { color: var(--fg); font-weight: var(--weight-title); font-size: var(--type-body-size); }
-    [role="group"] { gap: var(--space-2); }
-    [data-context-summary] { padding-block-start: var(--space-3); border-top: 1px solid var(--flat-edge); }
-    @container (width < 300px) {
-      [role="group"] button { width: 100%; justify-content: space-between; }
-      [data-context-summary] button { margin-inline: auto; }
-    }
-  }
 
-  :is([data-depth-part="checkpoints"], [data-depth-part="worktree-merge"]) {
+  :is([data-depth-part="checkpoints"]) {
     header + div { align-items: start; }
     header + div > :last-child { gap: var(--space-1); }
     header + div > :last-child > span:last-child { font-size: var(--type-body-size); }
     @container (width < 352px) {
-      [data-depth-part="worktree-merge"] h3, [data-file-detail], [data-branch], [data-commit] { font-size: var(--type-caption-size); }
       header { gap: var(--space-2); }
       li, li > span:has(> span) { column-gap: var(--space-1); }
     }
@@ -71,28 +48,12 @@
     }
   }
 
-  [data-depth-part="worktree-merge"] {
-    [data-readiness] { display: flex; gap: 3px; overflow: hidden; border-radius: 2px; }
-    [data-readiness] > span {
-      flex: 1;
-      height: 4px;
-      background: var(--flat-study-track);
-      transition: background-color var(--dur-instant) var(--ease-out);
-      &[data-state="ready"] { background: var(--success); }
-      &[data-state="overlap"] { background: var(--danger); }
-    }
-    @container (width < 352px) {
-      header { flex-wrap: wrap; }
-      li [data-elapsed] { width: auto; }
-    }
-  }
 }
 
 @media (forced-colors: none) {
   [data-material="flat"] {
     [data-depth-part="booking-calendar"] button:not([data-iso], [role="radio"], [data-depth-part="button"]),
-    [data-depth-part="checkpoints"] button:not([data-depth-part="button"]),
-    [data-depth-part="worktree-merge"] button[data-preview] {
+    [data-depth-part="checkpoints"] button:not([data-depth-part="button"]) {
       background-color: var(--flat-study-paper);
       background-image: var(--flat-glass);
       box-shadow: var(--flat-glass-lift);
@@ -113,25 +74,7 @@
       }
     }
 
-    [data-depth-part="prompt-box"] {
-      li { background: var(--flat-study-well); }
-      li > svg { color: var(--choice-ink); }
-      @media (hover: hover) { li button:hover { background-color: var(--flat-study-track); color: var(--fg); } }
-      [data-compose-action="stop"]:enabled { background-color: var(--flat-study-ink); color: var(--flat-study-paper); }
-    }
 
-    [data-depth-part="context-budget"] {
-      [role="meter"] {
-        background: var(--flat-study-track);
-        mask-image: repeating-linear-gradient(to right, black 0 calc(4% - 2px), transparent calc(4% - 2px) 4%);
-        > span { background: var(--flat-study-progress); }
-        &[data-over-budget="true"] > span { background: var(--danger); }
-      }
-      [aria-pressed="true"] { background-color: var(--choice-fill); color: var(--choice-ink); }
-      @media (hover: hover) { [aria-pressed="true"]:hover { background-color: color-mix(in oklab, var(--flat-study-progress) 15%, var(--flat-study-paper)); } }
-      [aria-pressed="false"] { box-shadow: inset 0 0 0 1px var(--flat-study-track); }
-      [data-context-summary] button { color: var(--choice-ink); }
-    }
 
     [data-depth-part="checkpoints"] {
       [data-answer] { background-color: var(--choice-fill); }
@@ -139,20 +82,6 @@
       [role="slider"] { box-shadow: none; }
     }
 
-    [data-depth-part="worktree-merge"] {
-      header h3 > svg:first-child { color: var(--choice-ink); }
-      button[data-part="pill"][aria-disabled="false"] {
-        color: var(--choice-ink);
-        background-color: var(--flat-study-paper);
-        background-image: var(--flat-glass);
-        box-shadow: var(--flat-glass-lift);
-        @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); } }
-        &:active { box-shadow: var(--flat-glass-press); }
-      }
-      [data-part="mark"] { background: var(--flat-action); color: var(--flat-action-fg); }
-    }
-
-    [data-depth-part="prompt-box"] button[data-compose-action="send"]:enabled,
     [data-depth-part="booking-calendar"] button[data-book]:enabled,
     [data-depth-part="checkpoints"] button[aria-disabled="false"] {
       background-color: var(--flat-glass-primary-base);

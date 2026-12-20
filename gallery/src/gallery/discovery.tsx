@@ -128,7 +128,7 @@ export function useSaved(): readonly string[] {
 /** How many releases that added something count as recent. */
 const RECENT_RELEASES = 5;
 
-/** The page ids the newest releases added: a changelog name is a page id, or a world's install of one ("flat-agent-swarm"). */
+/** The page ids the newest releases added: a changelog name is a page id, or a world's install of one ("flat-run"). */
 const RECENT: ReadonlySet<string> = (() => {
   const known = new Set(pages.map((p) => p.id));
   const out = new Set<string>();

@@ -146,7 +146,7 @@ function isButtonOrStatusSelector(selector) {
   const subject = subjectOf(s);
   return (
     /^button(?=$|[.#:[])/.test(subject) ||
-    /\[data-depth-part="(?:button|copy|confirm|tag|toast|callout|agent-status|assistant-status|crew-status|working-loader)"\]/.test(s) ||
+    /\[data-depth-part="(?:button|copy|confirm|tag|toast|callout|agent-status)"\]/.test(s) ||
     /\[role="(?:button|status|alert)"\]/.test(s) ||
     /\[data-status(?:=|\])/.test(s) ||
     /\[data-tone(?:=|\])/.test(s)
@@ -424,10 +424,8 @@ const BUTTON_AND_STATUS_TSX = [
   "gallery/src/worlds/flat/tag.tsx",
   "gallery/src/components/toast.tsx",
   "gallery/src/components/callout.tsx",
-  "gallery/src/components/crew-status.tsx",
   "gallery/src/components/agent-status.tsx",
-  "gallery/src/components/assistant-status.tsx",
-  "gallery/src/components/working-loader.tsx",
+  "gallery/src/worlds/flat/agent-status.tsx",
 ];
 
 async function runGlassGuard(tailwind) {
@@ -631,7 +629,7 @@ async function runSelfTest(tailwind) {
       button.primary { color: var(--agent-rill); }
       [role="status"] { color: var(--agent-oriel); }
       [data-depth-part="tag"][data-status="success"] { background-color: var(--agent-moss); }
-      [data-depth-part="crew-status"] { color: var(--agent-dawn); }
+      [data-depth-part="agent-status"] { color: var(--agent-dawn); }
     }`,
     "self-test-agent-button-status.css",
   );
@@ -717,14 +715,14 @@ export function inspectDepthControls(id) {
   const byPage = {
     "bar-list": ['li button.grid-cols-subgrid', "The full row is the bar and its label."],
     "menu": ['button.text-left.rounded-control', "The pointer menu's targets are the document rows and thumbnail cards."],
-    "file-changes": ['button.grid.flex-1', "File names expand a diff in place."],
+    "file-changes": ['button[aria-expanded], textarea[data-bare]', "File names expand a diff in place. The page's Composer asks on its own paper (see composer)."],
     "inspector": ['button.w-full.text-left', "Section headings expand the settings below."],
     "tune": ['button.w-full.text-left', "Section headings expand the settings below."],
     "list": ['[data-list-rows] li button.text-left, [data-list-filters] button', "Rows and filter labels share the list selection layer."],
     "run-list": ['[data-glide-row] button.grid', "The shared highlight follows the active run."],
     "scroll-area": ['button.text-left', "The contact list scrolls as one surface."],
     "table": ['th button', "Sort and filter labels stay in the table header."],
-    "crew-run": ['button[aria-expanded][aria-controls].text-small', "The steps line is one grey line that opens the steps in place (anatomy: Run)."],
+    "run": ['button[aria-expanded][aria-controls].text-small', "The steps line is one grey line that opens the steps in place (anatomy: Run)."],
     "thinking": ['[data-state] > button.group', "Disclosure text expands the transcript in place."],
     "tooltip": ['p button[data-state]', "The definition trigger is an inline word."],
     "audio-player": ['[role="slider"]', "The card itself is the scrub surface and its fill is playback progress."],
@@ -732,7 +730,7 @@ export function inspectDepthControls(id) {
     "time-scrubber": ['[role="slider"]', "The timeline and ticks carry the scrub position."],
     "fling-ruler": ['[role="slider"]', "The ruler needs its tick scale visible."],
     "step-sequencer": ['[role="slider"]', "Tempo is adjusted by dragging the printed number."],
-    "crew-composer": ['textarea[data-bare]', "The ask sits on the composer's own paper. A field frame would box what you write (anatomy: no frame inside the composer)."],
+    "composer": ['textarea[data-bare]', "The ask sits on the composer's own paper. A field frame would box what you write (anatomy: no frame inside the composer)."],
     "knob": ['[role="slider"]', "The dial and its pointer convey rotation."],
     "fader": ['[role="slider"]', "The fader draws its rail and handle separately from the drag area."],
     "checkpoints": ['[role="slider"]', "The rewind line and checkpoint handle are separate from the drag target."],

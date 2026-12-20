@@ -14,7 +14,7 @@
  *   Squash & merge approval → Merged receipt), plus LIN-422 triage, editable letter to Mara, and nightly audit.
  * - Activity: executed and live background tasks filterable by All / Waiting / Running / Done, featuring a mid-run
  *   approval gate that pauses and resumes a multi-step pipeline live with `WorkSteps` and monochrome `CommandTrace`.
- * - Chat: continuous pure-white thread where live runs show compact inline `WorkingLoader size="sm"`, expandable
+ * - Chat: continuous pure-white thread where live runs show compact inline `AgentStatus` rows, expandable
  *   `WorkSteps`, and command traces above the streamed prose, hairline file diff, and pinned composer.
  * - Connectors & Usage: one calm pure-white settings sheet with 8px Flat switches and a live Usage breakdown.
  *
@@ -23,11 +23,10 @@
 import type { AgentWorkspaceProps } from "@/blocks/agent-workspace";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import type { AgentDiffFile } from "@/components/agent-diff";
 import { AgentMark, type AgentId, type AgentMarkState } from "@/components/agent-mark";
 import { Plan } from "@/components/plan";
 import { CommandMenu, useCommandShortcut, type CommandGroup, type CommandItem } from "@/components/command-menu";
-import { ContextBudget, type ContextSource } from "@/components/context-budget";
+import { ContextMeter } from "@/components/context-meter";
 import {
   ActivityIcon,
   ArrowUpIcon,
@@ -64,7 +63,7 @@ import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/switch";
 import { Toaster, toast } from "@/components/toast";
 import { ToolLogo, type ToolBrand } from "@/components/tool-call";
-import { WorkingLoader, type LoaderStyle } from "@/components/working-loader";
+import { AgentStatus } from "@/components/agent-status";
 import { useExit, useMotionDial, useTransition } from "@/motion";
 
 /** What an agent is doing, in the order a run usually passes through it. */
@@ -146,6 +145,14 @@ const CONNECTORS: ConnectorItem[] = [
 
 const ON_AT_START = CONNECTORS.filter((c) => c.connected).map((c) => c.id);
 
+/** How a stage's working mark was once drawn; kept as the data names it. */
+type LoaderStyle = "shimmer" | "wave" | "spinner" | "typing";
+
+/** One working agent as a single AgentStatus row, for a chat turn or a PR check that is running. */
+function WorkingRow({ label, seconds }: { label: string; seconds?: number }) {
+  return <AgentStatus agents={[{ name: "Agent", hue: "sky", state: "working", line: label, time: seconds === undefined ? undefined : `0:${String(seconds % 60).padStart(2, "0")}` }]} className="max-w-none" />;
+}
+
 /** One step of a run as the workspace keeps it: a title, a line about it, how it stands and when. */
 type WorkStep = {
   id: string;
@@ -179,7 +186,7 @@ function WorkSteps({ title, meta, steps, className = "" }: { title: string; meta
   );
 }
 
-/* Sweep blueprint: drives AgentMark, WorkingLoader, and WorkSteps in lockstep. */
+/* Sweep blueprint: drives AgentMark, AgentStatus rows and WorkSteps in lockstep. */
 type SweepStage = {
   id: string;
   phase: WorkPhase;
@@ -237,6 +244,15 @@ const SWEEP_STAGES: SweepStage[] = [
     time: "1.1s",
   },
 ];
+
+/** A file of a patch: its counts and the hunk lines shown when it opens. */
+type AgentDiffFile = {
+  id: string;
+  path: string;
+  added: number;
+  removed: number;
+  lines?: { type: "add" | "del" | "ctx"; text: string }[];
+};
 
 const PATCH_FILES: AgentDiffFile[] = [
   {
@@ -865,6 +881,9 @@ const INITIAL_AUTOMATIONS: AutomationRule[] = [
 
 /* ---------- Context Window, Studio Memory & Artifacts ---------- */
 
+/** A source of the studio's context window, left in or out by the pill beside it. */
+type ContextSource = { id: string; label: string; tokens: number; included?: boolean };
+
 const STUDIO_CONTEXT_SOURCES: ContextSource[] = [
   { id: "ctx-skill", label: "skills/matter-ui/SKILL.md", tokens: 18000, included: true },
   { id: "ctx-tokens", label: "assets/tokens.css", tokens: 14000, included: true },
@@ -1168,7 +1187,7 @@ function WorkspaceInner({
 
   /* Context, Studio Memory & Artifacts Drawer + ⌘K Command Menu */
   const [contextOpen, setContextOpen] = useState(false);
-  const [contextIds, setContextIds] = useState<string[]>(() =>
+  const [contextIds] = useState<string[]>(() =>
     STUDIO_CONTEXT_SOURCES.filter((s) => s.included !== false).map((s) => s.id),
   );
   const [studioRules, setStudioRules] = useState<string[]>(INITIAL_STUDIO_RULES);
@@ -3857,13 +3876,11 @@ function WorkspaceInner({
               </div>
 
               <div className="grid flex-1 content-start gap-7 overflow-y-auto px-5 py-5">
-                {/* Real matter Flat ContextBudget */}
-                <ContextBudget
+                {/* Real matter ContextMeter */}
+                <ContextMeter
                   title="Active window"
-                  sources={STUDIO_CONTEXT_SOURCES}
-                  capacity={128000}
-                  includedIds={contextIds}
-                  onIncludedChange={setContextIds}
+                  sources={STUDIO_CONTEXT_SOURCES.filter((s) => contextIds.includes(s.id)).map((s) => ({ name: s.label, tokens: s.tokens }))}
+                  limit={128000}
                   className="max-w-none! p-0!"
                 />
 
@@ -4189,7 +4206,7 @@ function DiffCardBody({
                             {isTargeting && (
                               <div className="grid min-w-0 gap-2 border-y border-line bg-surface-1 px-3 py-2.5 font-sans">
                                 {patching ? (
-                                  <WorkingLoader size="sm" variant="spinner" label={`Patching ${name}`} paused={false} />
+                                  <WorkingRow label={`Patching ${name}`} />
                                 ) : (
                                   <>
                                     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -4450,13 +4467,7 @@ function ChatTurn({
               exit={reduced ? undefined : { opacity: 0, y: -4, transition: leave }}
               className="flex min-w-0 items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3.5 py-2.5"
             >
-              <WorkingLoader
-                size="sm"
-                variant={currentStage.loader}
-                label={currentStage.label}
-                seconds={elapsed}
-                paused={false}
-              />
+              <WorkingRow label={currentStage.label} seconds={elapsed} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -4697,7 +4708,7 @@ function PullRequestCardBody({
             exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
             className="flex min-w-0 items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-3.5 py-2.5"
           >
-            <WorkingLoader size="sm" variant="spinner" label="Opening pull request #188 on GitHub" paused={false} />
+            <WorkingRow label="Opening pull request #188 on GitHub" />
           </motion.div>
         )}
 
@@ -4737,7 +4748,7 @@ function PullRequestCardBody({
             exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
             className="flex min-w-0 items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-3.5 py-2.5"
           >
-            <WorkingLoader size="sm" variant="wave" label="Squashing & merging PR #188 into main" paused={false} />
+            <WorkingRow label="Squashing & merging PR #188 into main" />
           </motion.div>
         )}
       </AnimatePresence>

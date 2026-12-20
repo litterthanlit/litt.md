@@ -621,6 +621,7 @@ function itemOf(file) {
   const r = norm(path.relative(srcDir, file));
   if (r.startsWith("motion/")) return "motion";
   if (r === "components/agent-glyphs.ts") return "agent-mark";
+  if (r === "components/agent-crew.ts") return "agent-status";
   // A body (proposals/worlds.md, Bodies) ships inside the part it is named after: worlds/flat/switch.tsx is the switch's.
   const body = BODY_FILE.exec(r);
   if (body) return body[2];
@@ -819,11 +820,6 @@ function transformFile(file, targets, source) {
  */
 const COPY = {
   /* Device's own parts (proposals/worlds.md, Depth): each needs data-material="device" on <html>; its page says so. */
-  "agent-indicator": {
-    title: "Agent indicator",
-    description: "What an agent is doing, in hardware: a seven-segment chase for thinking, a tuner for searching, stereo meters for reading, a dot matrix for reasoning, step lights for running and tape reels for writing, each moving only while tokens arrive. A Device part.",
-    docs: "Needs data-material=\"device\" on <html>. Pass the phase and it crossfades between mechanisms; pass paused to hold it. Under reduced motion each holds one frame. It says the phase in words for a screen reader.",
-  },
   "seven-segment": {
     title: "Seven-segment readout",
     description: "A figure or a count on seven-segment digits behind LCD glass, each digit's segments lit from the ink and fading like phosphor when they change. A Device part.",
@@ -884,95 +880,25 @@ const COPY = {
     docs: "Uses Press's default warm-stone materials. Select an environment to update the host, region, latency and cut-in load slot.",
   },
   /* World-native agentic parts (2026-11-22): one signature agentic component built in each world's own materials. */
-  "autonomy-gate": {
-    title: "Autonomy gate",
-    description: "A tactile agent autonomy selector, cut-in session budget slot and queued action approval gate on warm stone. A Press part.",
-    docs: "Uses Press's default warm-stone materials. Pick Observe, Confirm or Autonomous in the recessed tray and allow or hold queued actions.",
-  },
-  "press-loader": {
-    title: "Press loader",
-    description: "Four tactile warm-stone agentic loaders built from Press trays, carved slots and top-lit blocks (keys, carriage, steps and draft). A Press part.",
-    docs: "Uses Press's default warm-stone materials. Pick variant (keys, carriage, steps, draft) or pass phase, with size=\"sm\" for inline rows and paused tied to your live stream.",
-  },
-  "context-budget": {
-    title: "Context budget",
-    description: "A framed Flat paper (or ink) context window picker pairing a 28px standing percentage, one ink bar and plain source rows. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass title, sources and capacity; tapping any source tag attaches or excludes it.",
-  },
   "checkpoints": {
     title: "Checkpoints",
     description: "An agent's turns as checkpoints, a line each on one Flat paper, and a Now line you pull back up through them: a figure says how many turns a rewind undoes, each turn it passes turns muted and struck through and turns its mark back, the turn it lands on takes the one tint, the footer names what comes back, and Rewind and Redo apply it. Device draws the same turns on a tape with a red HEAD needle and a list with Rewind and Redo keys.",
     docs: "Pass checkpoints oldest first; in Depth drag Now or use the arrow keys on it, in Device pick a turn on the tape or the list, then restore on onRewind and reapply on onRedo.",
   },
-  "agent-swarm": {
-    title: "Agent swarm",
-    description: "One question fanned out to parallel agents, a line each on one Flat paper: reports lift off into the findings below, a claim two agents back rises to the top in full ink, pointing at a finding lights its agents, a looping agent says so and offers Stop, and Answer now previews who it stops before it answers. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass agents and findings from your run, stop an agent on onStop and answer on onAnswer by setting answer; reports fly from an agent's line to its finding as new ids appear in a finding's by.",
-  },
-  "worktree-merge": {
-    title: "Worktree merge",
-    description: "Parallel agent worktrees landing on one branch, a line each on one Flat paper: an overlap opens in place with a two-line diff and a previewed fix, and holding the merge pulls the rows together into one stacked commit. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass worktrees from your agents and re-run one on onResolve; hold the pill by pointer, touch, or Space/Enter to merge, and press the commit to fan its worktrees out.",
-  },
-  "agent-run": {
-    title: "Agent run",
-    description: "A framed Flat paper card showing an editorial assistant turn from plain steps to streamed prose with a collapsible step toggle and one-tap replay. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Tap Run again to step through the turn and stream the draft, or fold steps behind Hide steps.",
-  },
-  "crew-status": {
-    title: "Crew status",
-    description: "A crew's roster by urgency: the agent that needs you is one lifted row with its question and Deny and Allow, the rest are quiet rows with a glyph, name, activity, time and a status icon. A Depth part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass agents with their state, line, time and question, and handle onAnswer.",
-  },
-  "crew-run": {
-    title: "Crew run",
-    description: "One agent's run: the answer in ink, and its steps folded into one grey line (4 steps · 1m 12s) that opens on demand. Stop shows only while it works. A Depth part.",
-    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass state, elapsed, steps and answer, and handle onStop. Escape stops a working run.",
-  },
-  "crew-approval": {
-    title: "Crew approval",
-    description: "An agent asking before it runs a command: the command, who asked in its hue, the risk in warning's words, and Deny, Always allow and Allow once in the pop. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass answer and handle onAnswer (null is Undo). Escape denies.",
-  },
-  "crew-swarm": {
-    title: "Crew swarm",
-    description: "A crew of agents on one task: a row and a bar per agent in its own hue, its status with the working wave, and the tasks done as the figure. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass each member's state, line and progress, and done of total.",
-  },
-  "crew-context": {
-    title: "Crew context",
-    description: "A crew's context window: the percent as the one figure, one bar of the sources, the parts listed in grey under it, and Compact on hover or focus. A Depth part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass sources with tokens and the window's limit, and onCompact to show Compact.",
-  },
-  "crew-changes": {
-    title: "Crew changes",
-    description: "The files a crew changed: each name in ink with its folder in grey, +/− counts, Undo per file on hover or focus, and a footer with the count, Undo all and Keep. A Depth part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass files in the order saved, and handle onUndo, onUndoAll and onKeep.",
-  },
-  "crew-composer": {
-    title: "Crew composer",
-    description: "Asking a crew for something: the ask is the loud thing, with quiet context chips, a ghost model picker and Send with ⌘↵. A Depth part.",
-    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass value and onValueChange, and handle onSend. ⌘↵ sends.",
+  "approval": {
+    title: "Approval",
+    description: "An agent asking before it runs something: the question as the title with the command inline in mono, one muted line for the risk and who asked, and Always allow, Deny and Allow once. Answering swaps the buttons for the outcome and Undo in the same place.",
+    docs: "Import Approval from components/matter/approval. Pass request ({ command, where, risk, question }), the agent that asked and the answer, and handle onAnswer (null is Undo). Enter allows once and Escape denies while it waits.",
   },
   "agent-status": {
     title: "Agent status",
-    description: "An agent's run on one Flat paper: the task and its state in words, the time live as a 44px figure, what it is doing now, three phase pills and only the actions that apply (Run, Stop, Allow, Try again). A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass state, step and tokens, and handle onRun, onStop and onAllow. Escape stops a live run.",
-  },
-  "prompt-box": {
-    title: "Prompt box",
-    description: "An agent prompt composer on one white Flat paper: optional removable file context chips above a clean borderless field, a quiet model pill switch on the bottom left, and one circular ink send/stop button. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass models, optional context chips, running, onSubmit and onStop; Enter sends and Shift+Enter adds a newline.",
+    description: "Where each agent of a crew is, one row each, sorted by urgency: a glyph, the name in ink, what it is doing and the time in grey, and a status icon. The agent that needs you is one lifted row with its question and Deny and Allow. One agent that is working is a loader. Device marks a working row with step lights on an LCD cell.",
+    docs: "Import AgentStatus from components/matter/agent-status. Pass agents with their state, line, time and question, and handle onAnswer.",
   },
   "tool-permissions": {
     title: "Tool permissions",
     description: "Which tools an agent may use, one switch each: a name in ink, its scope in grey and a count in the header. Depth draws one white paper with a monochrome app mark in a grey bead and the over-centre Switch; Device draws hairline rows with a lamp that lights when a tool is on.",
     docs: "Needs data-material=\"flat\" or \"device\" on <html>. Pass tools ({ id, brand?, logo?, name, scope?, allowed?, disabled? }[]); control allowedIds and onAllowedChange if needed.",
-  },
-  "agent-diff": {
-    title: "Agent diff",
-    description: "Compact file changes and monochrome diff review on one white Flat paper: touched files with tabular + / - line counts, expandable monochrome diff wells, and optional Revert and Apply actions. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass files ({ id, path, added, removed, lines? }[]); wire onApply/onRevert/applied when reviewing a patch.",
   },
   compare: {
     title: "Compare",
@@ -1009,40 +935,15 @@ const COPY = {
     description: "Depth's eight agent glyphs (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn, Equinox), each in its own traditional Japanese colour with a three-stop gradient, top sheen from 24px up, 16% wash below 24px, and six states (idle, thinking, working, waiting, done, sorry), plus seven phases of work (searching, organizing, reasoning, planning, building, running, writing) as states of the same mark. Device draws the state as a halftone form on a small dot-matrix screen.",
     docs: "Pass agent, size (16 to 112), and state (a state or a phase); pass decorative when the agent's name already sits beside it. Depth colours the glyph; Device draws the halftone screen.",
   },
-  "assistant-status": {
-    title: "Assistant status",
-    description: "One white Flat pill saying what a writing assistant is doing: an ink circle with a moving glyph per phase (thinking, searching, reading, weighing, checking, writing) and the phase in words. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass phase and detail, and tie paused to your stream so the glyph moves only while tokens arrive.",
-  },
-  "working-loader": {
-    title: "Working loader",
-    description: "Four Flat ways to say an assistant is working (shimmering words, a wave of squares, a stepping arc, typing pills), with what it is doing and how long. No dots. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pick variant, pass label, and tie paused to your stream; pass seconds to show a time you keep.",
-  },
   "spotlight-card": {
     title: "Spotlight card",
     description: "A Flat paper with one large figure and a grey bubble that rides under the pointer, held in so the paper keeps its white rim; cards in a SpotlightGroup share one pointer. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Wrap cards in SpotlightGroup so the bubble crosses from one to the next.",
   },
-  "agent-dispatch": {
-    title: "Agent dispatch",
-    description: "A four-channel hardware agent console on an aluminium plate with smoked LCD glass, monochrome token-burst meters, recessed signal lamps and tactile channel keys with synthesized sound. A Device part.",
-    docs: "Needs data-material=\"device\" on <html>. Select channels with the hardware keys, approve waiting work when the orange lamp lights, or hold and retry channels.",
-  },
-  "agent-chain": {
-    title: "Agent chain",
-    description: "An Ableton-style modular five-stage agent signal chain with clip-colored stages, per-stage bypass switches, vertical-drag parameter boxes, tool toggles and instant-cut presets. A Rack part.",
-    docs: "Needs data-material=\"rack\" on <html>. Drag parameter boxes vertically, bypass stages on the frame or recall a pipeline preset.",
-  },
   "agent-throttle": {
     title: "Agent throttle",
     description: "A street-racing HUD steering and overdrive slab framed by corner brackets and hazard stripes with three 12-dash tuning rows and an instant Halt kill-switch. A Heat part.",
     docs: "Needs data-material=\"heat\" on <html>. Focus the slab to drive rows with Up and Down, tune dashes with Left and Right, press H to halt or R to reset to Cruise.",
-  },
-  "agent-transcript": {
-    title: "Agent transcript",
-    description: "A document-native agent step ledger with 1px rules, four corner brackets on the active filter, inline link-blue Approve, Skip, Inspect and Rollback controls, and zero motion. A Plain part.",
-    docs: "Needs data-material=\"plain\" on <html>. Filter steps by state, inspect raw payloads inline, approve or skip queued steps or roll back after any applied step.",
   },
   matter: {
     title: "Matter UI tokens",
@@ -1361,11 +1262,6 @@ const COPY = {
     description: "One quantity over time as a barcode of thin bars, with labelled segments and their shares in a tray above, and a range you brush by hand: drag across the bars, drag either edge, or drag the whole span. The edges follow the pointer one to one and settle on a bar or a segment start; the segment that matches the range is raised. The total of what is brushed rolls as you go, its last group of digits in the quiet ink. In fun mode the span can be thrown and the bars it sweeps rise and settle.",
     docs: "Import RangeChart from components/matter/range-chart. Give it a label, bars as { label, value }, and optionally segments as { label, start }, axis ticks and a unit. Hold the range in state with value and onValueChange ([first, last], both inclusive), or load on onValueCommit, which fires once the edges have settled. The figure is a sum, so the values must add up. A single moment in a run is a TimeScrubber; a value that stays is a Slider.",
   },
-  "run-card": {
-    title: "Run card",
-    description: "An agent's run as a card: what it is making, how far it has got in words (Step 2 of 3) and in a ring, and its steps. Hide folds it into a raised block you press to open again; the ring travels between the two while the words glide, and the height snaps. A polite status keeps saying the step while the card is folded.",
-    docs: "Import RunCard from components/matter/run-card. Give it a title and the run's steps as Plan takes them (label, status, an id), and optionally progress from 0 to 1, a preview, actions such as a Stop button, and open with onOpenChange. Update steps in place as the agent works. A plan with no run behind it is a Plan.",
-  },
   "rule-builder": {
     title: "Rule builder",
     description: "Conditions built from rows: a field, an operator and a value, joined by And or Or, grouped and nested, added, removed and reordered by a handle. A row picked up by its handle rises into a raised block and the others make room; the new order is committed once it has settled. Space lifts a row for the arrow keys.",
@@ -1380,6 +1276,16 @@ const COPY = {
     title: "File changes",
     description: "What an agent changed in a codebase, to review before keeping it: the files added, modified, deleted and renamed, each with its lines added and removed said in words and figures, each opening to its diff, each kept or undone on its row, and Keep all and Undo all for the rest. Send keeps the view's accent fill: Keep all is a raised block unless accent is set on a screen with no composer.",
     docs: "Import FileChanges from components/matter/file-changes. Pass changes ({ id, path, kind, diff?, added?, removed?, from? for a rename, state? }) and onDecide(ids, decision), and set each change's state from it: the component holds no decision of its own. Use one change in an edit call's details and every change at the end of the turn.",
+  },
+  "run": {
+    title: "Run",
+    description: "One agent's run: the answer in ink, and the steps it took folded into one line (\"4 steps · 1m 12s\") that opens on demand, with Stop while it works. Depth draws a paper, Press a raised card, Device an instrument with a screen and an LCD, and Plain a numbered ledger.",
+    docs: "Import Run from components/matter/run. Pass state, steps ({ id, text, detail? }), answer once there is one, elapsed in seconds and onStop, and give the run a title.",
+  },
+  "parallel-agents": {
+    title: "Parallel agents",
+    description: "One task fanned out to several agents, then brought back together: a row per agent with its state in a word and a bar for how far along it is, the tasks done as the one figure, and Merge as the last stage once every agent is done. Depth gives each agent its hue on a white paper, Press is a raised card, Device a channel strip with an LCD and Rack hue-coded modules.",
+    docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, progress }), done and total, and onMerge to offer Merge once every agent is done; set merged when it has landed.",
   },
   "run-list": {
     title: "Run list",
@@ -1517,25 +1423,10 @@ const COPY = {
     description: "A frameless Device chronological command and agent event log parted by 1px hairlines, with inline kind filters, cobalt keyboard selection, expandable Geist Mono receipts with gate approval, micro-keycaps, and a smoked-LCD status readout.",
     docs: "Needs data-material=\"device\" on <html>. Import EventTape from components/matter/event-tape.",
   },
-  "patch-gate": {
-    title: "Patch gate",
-    description: "A frameless Device multi-file agent diff review and approval gate parted by 1px hairlines, with cobalt keyboard file selection, monochrome Geist Mono hunks, an orange waiting lamp, tactile Approve/Hold keys, and a compact smoked-LCD readout.",
-    docs: "Needs data-material=\"device\" on <html>. Import PatchGate from components/matter/patch-gate.",
-  },
   "context-meter": {
     title: "Context meter",
-    description: "A frameless Device context-window instrument with a 24-segment monochrome smoked-LCD bar meter inside a concentric aluminium well, interactive bucket selection highlighted in cobalt, high-water red ceiling warning, and one-key trace compaction.",
-    docs: "Needs data-material=\"device\" on <html>. Import ContextMeter from components/matter/context-meter.",
-  },
-  "prompt-deck": {
-    title: "Prompt deck",
-    description: "A frameless Device agent prompt console with removable Geist Mono context file chips, a borderless All Geist multiline input, a recessed 3-key Fast/Balanced/Deep effort well, tactile Dispatch/Stop key, and a smoked-LCD run readout.",
-    docs: "Needs data-material=\"device\" on <html>. Import PromptDeck from components/matter/prompt-deck.",
-  },
-  "agent-orchestrator": {
-    title: "Agent orchestrator",
-    description: "A frameless Device parent-to-subagent orchestration deck with 1px hairline branches, recessed worker lamps, cobalt keyboard selection, inline Geist Mono handoff notes, tactile Approve/Pause/Resume/Spawn keys, and a smoked-LCD run readout.",
-    docs: "Needs data-material=\"device\" on <html>. Import AgentOrchestrator from components/matter/agent-orchestrator.",
+    description: "How full the context window is, and what filled it: the percent as the one figure, one bar of the sources, the parts listed in grey under it, and Compact on hover or focus. Device draws it as a smoked-LCD bar with the sources as a listbox.",
+    docs: "Import ContextMeter from components/matter/context-meter. Pass sources with name and tokens and the window's limit, and onCompact to show Compact.",
   },
   "schedule-deck": {
     title: "Schedule deck",

@@ -9,7 +9,7 @@
  *   they say "Keep the rest" and "Undo the rest", and both act on pending files only, so a press never re-decides a
  *   file the person chose. With nothing pending the buttons go, the header keeps its height, and the caption is a
  *   receipt: "All reviewed: 3 kept, 1 undone". Below 28rem (a container query) the buttons sit under the words.
- * - Flat: with a `summary` the review is a grey card at the surface radius with no frame, its rows concentric inside it.
+ * - Depth: the crew look, names in ink on a paper with Undo on hover (worlds/flat/file-changes.tsx). Device: hairline rows, a cobalt selection and keys (worlds/device/file-changes.tsx).
  * - Row: a list item at least 32px tall (44px on a finger) at the control radius. A disclosure button holds the
  *   chevron, a 16px FileIcon in --fg-subtle and the path in mono at the small size, the directory in --fg-subtle and
  *   cut first, from its start so the nearest folder stays ("…styles/fonts.css"), the file name in --fg and never
@@ -64,7 +64,9 @@ import { CodeBlock } from "@/components/code-block";
 import { CheckIcon, ChevronRightIcon, FileIcon, UndoIcon } from "@/components/icons";
 import { RollingNumber } from "@/components/stat";
 import { Tooltip } from "@/components/tooltip";
-import { useDevice, useExit, useFun, useTransition, useTravel } from "@/motion";
+import { byWorld, useDevice, useExit, useFun, useMaterial, useTransition, useTravel } from "@/motion";
+import { FileChangesFlatBody } from "@/worlds/flat/file-changes";
+import { FileChangesDeviceBody } from "@/worlds/device/file-changes";
 
 /* ----------------------------------------------------------------- data */
 
@@ -155,13 +157,15 @@ function countDiff(diff: string): { added: number; removed: number } {
   return { added, removed };
 }
 
-type Row = { change: FileChange; state: FileChangeState; added: number; removed: number };
-type Review = { rows: Row[]; added: number; removed: number; pending: number; kept: number; undone: number };
+/** One file in the review: the change, where it stands and its counts. */
+export type FileChangeRow = { change: FileChange; state: FileChangeState; added: number; removed: number };
+/** The whole review read once, for the world bodies. */
+export type FileReview = { rows: FileChangeRow[]; added: number; removed: number; pending: number; kept: number; undone: number };
 
 /** One reading of the changes for the header, the rows, the live region and the moment, so they never disagree. A later duplicate id is left out. */
-function readReview(changes: readonly FileChange[]): Review {
+function readReview(changes: readonly FileChange[]): FileReview {
   const seen = new Set<string>();
-  const rows: Row[] = [];
+  const rows: FileChangeRow[] = [];
   for (const change of changes) {
     if (seen.has(change.id)) continue;
     seen.add(change.id);
@@ -183,7 +187,7 @@ const lines = (n: number) => `${n} ${n === 1 ? "line" : "lines"}`;
 const files = (n: number) => `${n} ${n === 1 ? "file" : "files"}`;
 
 /** "All reviewed: 3 kept, 1 undone". The header's receipt and what the live region says, in the same words. */
-const receipt = (r: Review) => `All reviewed: ${[r.kept && `${r.kept} kept`, r.undone && `${r.undone} undone`].filter(Boolean).join(", ")}`;
+const receipt = (r: FileReview) => `All reviewed: ${[r.kept && `${r.kept} kept`, r.undone && `${r.undone} undone`].filter(Boolean).join(", ")}`;
 
 /** "24 lines added, 6 removed", "12 lines added", "6 lines removed": what the figures say, for screen readers. */
 function spokenCounts(added: number, removed: number): string {
@@ -193,10 +197,10 @@ function spokenCounts(added: number, removed: number): string {
 }
 
 /** "Kept src/app/layout.tsx" or "Kept 3 files". */
-const decided = (verb: string, rows: Row[]) => (rows.length === 1 ? `${verb} ${rows[0].change.path}` : `${verb} ${files(rows.length)}`);
+const decided = (verb: string, rows: FileChangeRow[]) => (rows.length === 1 ? `${verb} ${rows[0].change.path}` : `${verb} ${files(rows.length)}`);
 
 /** What a row says to a screen reader, in one run: "src/styles/type.css, renamed from src/styles/typography.css, 1 line added, 1 removed, kept". */
-function spokenRow({ change, state, added, removed }: Row): string {
+function spokenRow({ change, state, added, removed }: FileChangeRow): string {
   const kind = KIND[change.kind].word.toLowerCase() + (change.kind === "renamed" ? ` from ${change.from}` : "");
   return [change.path, kind, spokenCounts(added, removed), state === "pending" ? "" : SETTLED[state].word.toLowerCase()].filter(Boolean).join(", ");
 }
@@ -284,13 +288,23 @@ function Counts({ added, removed }: { added: number; removed: number }) {
 /** Who the focus goes to once a press has been decided: the verb that replaces the pressed one, or the header. */
 type Handoff = { ids: string[]; decision: FileDecision; bulk: boolean };
 
+/** What a world's body gets: the props, and the review read once from `changes`. */
+export type FileChangesBodyProps = FileChangesProps & { review: FileReview };
+
 /**
  * What an agent changed: a header with the counts, Keep all and Undo all, and a row per file with its lines added and
  * removed, its diff under it, and Keep and Undo. It holds no decision of its own: it reports them through onDecide and
- * shows the state you give back, so the same files can be an edit call's details and the end-of-turn review.
+ * shows the state you give back, so the same files can be an edit call's details and the end-of-turn review. It reads
+ * the changes once and draws them in the body the material picks (byWorld): Press here, Depth and Device in worlds/.
  */
-export function FileChanges({
-  changes,
+export function FileChanges(props: FileChangesProps) {
+  const review = readReview(props.changes);
+  const Body = byWorld(useMaterial(), { press: FileChangesPressBody, flat: FileChangesFlatBody, device: FileChangesDeviceBody });
+  return <Body {...props} review={review} />;
+}
+
+/** Press: the review bare in the turn, a header and a disclosure row per file. */
+function FileChangesPressBody({
   onDecide,
   label = "Files changed",
   summary = true,
@@ -298,11 +312,11 @@ export function FileChanges({
   accent = false,
   onOpenChange,
   className = "",
-}: FileChangesProps) {
+  review,
+}: FileChangesBodyProps) {
   const id = useId();
   const { coarse } = useDevice();
   const fun = useFun();
-  const review = readReview(changes);
   const { rows } = review;
   const decidedCount = review.kept + review.undone;
 
@@ -430,13 +444,7 @@ export function FileChanges({
   );
 
   return (
-    <div
-      className={
-        "@container min-w-0 " +
-        (summary ? "matter-paper in-[[data-material=flat],[data-material=matte]]:rounded-surface in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:p-4 in-[[data-material=flat],[data-material=matte]]:forced-colors:border " : "") +
-        className
-      }
-    >
+    <div data-body="press" className={"@container min-w-0 " + className}>
       {head}
       {rows.length === 0 ? (
         <p className={"text-small text-fg-subtle " + (summary ? "mt-2" : "")}>No files changed.</p>
@@ -502,7 +510,7 @@ export function FileChanges({
               <li key={key} className="min-w-0">
                 <div
                   className={
-                    "-mx-2 flex min-w-0 items-start gap-2 rounded-control px-2 in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] " + rowHeight + (opens ? " " + ROW_FILL : "")
+                    "-mx-2 flex min-w-0 items-start gap-2 rounded-control px-2 " + rowHeight + (opens ? " " + ROW_FILL : "")
                   }
                 >
                   {opens ? (

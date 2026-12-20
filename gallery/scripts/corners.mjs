@@ -98,11 +98,16 @@ const KNOWN = [
   { page: "file-changes", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
   { page: "message", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
   { page: "plan", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
-  { page: "run-card", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "run", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
   { page: "run-list", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
   { page: "sources", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
   { page: "thinking", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
   { page: "tool-call", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "approval", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "agent-status", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "composer", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "agent", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "instruments", radius: 28, what: /kbd/, why: "The shared Kbd keeps its Depth radius inside a pill Send key; Kbd follows the shape in the anatomy pass" },
   { page: "collection", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
 ];
 /* A known break is the part's, in whichever world it shows (an address is #<world>/<part>). */

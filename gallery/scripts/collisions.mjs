@@ -395,7 +395,6 @@ function elementReader(program) {
    by that order: the class joined on for the narrower case happens to sort last. Two are not, and say so: the class
    joined on is the one that loses, so it does nothing. */
 const KNOWN = [
-  { file: "src/components/agent-indicator.tsx", wins: "flex", loses: "block", sites: 1, why: "the empty layer writes block before the LCD's flex, and block does nothing" },
   { file: "src/worlds/device/card-picker.tsx", wins: "forced-colors:border-2", loses: "forced-colors:border", sites: 1, why: "a latched plate joins its 2px forced-colors border onto the 1px every plate has" },
   { file: "src/worlds/device/input.tsx", wins: "font-mono", loses: "font-field", sites: 2, why: "mono joins font-mono onto the glass's font-field" },
   { file: "src/worlds/device/legend.tsx", wins: "forced-colors:border-2", loses: "forced-colors:border", sites: 2, why: "a shown key joins its 2px forced-colors border onto the 1px every key has" },

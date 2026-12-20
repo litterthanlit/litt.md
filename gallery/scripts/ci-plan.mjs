@@ -111,8 +111,8 @@ if (process.argv[2] === "--self-test") {
     "gallery/src/components/deleted-file.tsx", "gallery/vite.config.ts"]) {
     assert.equal(await plan(pr, [local, shared]), full, shared);
   }
-  const selected = await plan(pr, [local, "gallery/src/components/shopify-cart.tsx", "gallery/src/gallery/pages/20-worktree-merge.tsx"]);
-  const expected = [...WORLD_IDS.map(id => id + "/button"), "flat/checkpoints", "flat/worktree-merge", "press/shopify"];
+  const selected = await plan(pr, [local, "gallery/src/components/shopify-cart.tsx", "gallery/src/gallery/pages/20-parallel-agents.tsx"]);
+  const expected = [...WORLD_IDS.map(id => id + "/button"), "flat/checkpoints", "flat/parallel-agents", "press/shopify"];
   for (const page of expected) assert.ok(selected.pages.split(",").includes(page), page);
   const helper = "gallery/src/components/private-helper";
   const graph = new Map([[helper, [local]]]);

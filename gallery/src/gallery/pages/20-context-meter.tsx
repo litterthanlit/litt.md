@@ -1,93 +1,94 @@
-import { ContextMeter, type ContextBucket } from "@/components/context-meter";
-import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
-import { GhostCycle } from "../self-run";
+import { useState } from "react";
+import { ContextMeter } from "@/components/context-meter";
+import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
+import { useCrewTask } from "../crew-task";
+import { useSelfRun } from "../self-run";
 
 export const meta: PageMeta = {
   id: "context-meter",
   title: "Context meter",
-  lede: "A frameless Device context-window instrument with a 24-segment smoked-LCD meter and one-key trace compaction.",
-  order: 0.97,
+  lede: "How full the context is, and what filled it.",
+  order: 0.505,
   group: "Agents",
-  worlds: ["device"],
-  verbs: ["select", "press", "watch"],
+  verbs: ["press", "watch"],
   summary:
-    "Monitor what fills an agent's context window with a 24-segment monochrome LCD bar meter recessed inside a concentric aluminium well. Selecting any bucket highlights its exact token share in cobalt on the glass; pressing Compact shrinks heavy tool traces and turn history immediately with Web Audio detents. Built for Device.",
-  tiers: ["instant"],
+    "How full the context window is, and what filled it. The percent is the one figure, one bar holds the sources, and the parts are listed in grey under it. Past 90% it says Nearly full beside an amber triangle. Compact shows on hover or focus when you pass onCompact.",
+  tiers: ["responsive", "expressive"],
   mechanism:
-    "The 24-segment meter uses role=\"meter\" with explicit token aria-valuetext. Buckets form a single-tab-stop listbox with zero dead space between rows; segments past 85% light in signal red alongside the ceiling lamp, and Compact updates the standing figure in place with zero load-time motion.",
+    "The segments resize as tokens arrive and the percent rolls in when it changes. You pass the sources, so it never moves on its own. Under reduced motion both change at once.",
 };
 
 export const docs: PageDocs = {
   components: ["context-meter"],
   exports: ["ContextMeter"],
-  usage: `import { ContextMeter } from "@/components/context-meter";
+  usage: `import { useState } from "react";
+import { ContextMeter } from "@/components/context-meter";
 
-// Needs data-material="device" on <html>.
-<ContextMeter title="Context window" limitK={128} />`,
-  use: [
-    "Showing live context-window utilization and giving operators a one-click hardware key to compact tool traces under Device.",
-    "Highlighting how much of the window each category occupies right on a smoked-LCD bar meter.",
-  ],
-  skip: [
-    "Monthly billing spend or subscription quota summaries—use Allowance in the Usage block.",
-    "Simple percentage progress on a finite task—use Progress.",
-  ],
+<ContextMeter
+  limit={128000}
+  sources={[
+    { name: "Files", tokens: 49000 },
+    { name: "Conversation", tokens: 25000 },
+  ]}
+  onCompact={compact}
+/>`,
+  use: ["An agent or a crew sharing one context window, where what filled it explains what to drop."],
+  skip: ["Monthly spend or a plan's quota. Use Allowance in the Usage block.", "Progress on a finite task. Use Progress."],
   keyboard: [
-    [["ArrowUp", "ArrowDown"], "Steps through context buckets and highlights the selected bucket's share on the LCD meter."],
-    [["Home", "End"], "Jumps to the first or last context bucket."],
-    [["Tab"], "Moves from the bucket list to the Compact or Restore hardware key."],
+    [["Tab"], "Reaches Compact, which appears when it has focus."],
+    [["↑", "↓"], "Where the sources are a list, steps through them and lights the chosen one's share on the bar."],
   ],
-  a11y: [
-    "Native role=\"meter\" exposes current tokens, limit, and percentage via aria-valuetext.",
-    "High-water ceiling warnings are spoken in words ('High') beside the red signal lamp, never colour alone.",
-    "Compacting or restoring announces the updated token total politely in a live status region.",
-  ],
+  a11y: ["The bar is a meter with the share used and the full sentence as its value text.", "The parts are a list with each name and share in words, so no step of colour says which is which."],
 };
 
-const NEAR_CEILING: ContextBucket[] = [
-  { id: "system", label: "System & rules", tokensK: 9.2, compactable: false },
-  { id: "files", label: "Workspace files", tokensK: 48.0, compactable: false },
-  { id: "tools", label: "Tool traces", tokensK: 42.4, compactable: true },
-  { id: "history", label: "Turn history", tokensK: 16.2, compactable: true },
-];
-
-function StandardContextDemo() {
-  return <ContextMeter title="Context window" limitK={128} />;
+function ContextDemo() {
+  const task = useCrewTask(7);
+  const self = useSelfRun(() => {
+    if (!task.live) task.start();
+  }, { every: 3000, first: 1000 });
+  return (
+    <div ref={self.ref} className="grid w-full justify-items-center">
+      <ContextMeter sources={task.sources} limit={128000} onCompact={() => {}} />
+    </div>
+  );
 }
 
-function HighLoadContextDemo() {
-  return <ContextMeter title="Long refactor session" limitK={128} buckets={NEAR_CEILING} />;
+function CompactDemo() {
+  const [sources, setSources] = useState([
+    { name: "Files", tokens: 52000 },
+    { name: "Conversation", tokens: 26000 },
+    { name: "Tools", tokens: 34000 },
+    { name: "Other", tokens: 6000 },
+  ]);
+  return <ContextMeter sources={sources} limit={128000} onCompact={() => setSources((all) => all.map((s) => (s.name === "Tools" || s.name === "Conversation" ? { ...s, tokens: Math.round(s.tokens * 0.35) } : s)))} />;
+}
+
+function FullDemo() {
+  return (
+    <ContextMeter
+      limit={128000}
+      sources={[
+        { name: "Files", tokens: 68000 },
+        { name: "Conversation", tokens: 31000 },
+        { name: "Tools", tokens: 12000 },
+        { name: "Other", tokens: 6000 },
+      ]}
+    />
+  );
 }
 
 export default function ContextMeterPage() {
   return (
-    <Page meta={meta} docs={docs} tile={<GhostCycle selector="[role=option]"><StandardContextDemo /></GhostCycle>}>
-      <Stage
-        title="Context budget and bucket compaction"
-        tier="instant"
-        size="lg"
-        code="StandardContextDemo"
-        caption="Select any bucket to highlight its segments in cobalt on the smoked LCD, then press Compact to reclaim headroom."
-      >
-        <StandardContextDemo />
+    <Page meta={meta} docs={docs} tile={<ContextDemo />}>
+      <Stage title="Filling up" tier="expressive" code="ContextDemo" caption="As the crew works, each part grows in the bar and the percent rolls up. Hover for Compact.">
+        <ContextDemo />
       </Stage>
-
-      <Stage
-        title="High-water warning at 90%"
-        tier="instant"
-        size="lg"
-        code="HighLoadContextDemo"
-        caption="Past 85%, segments at the ceiling and the top signal lamp switch to red alongside the High readout."
-      >
-        <HighLoadContextDemo />
+      <Stage title="Compact" code="CompactDemo" caption="Compact is the caller's to run: here it folds the tools and the conversation to a third.">
+        <CompactDemo />
       </Stage>
-
-      <TryIt
-        of="ContextMeter"
-        component={ContextMeter}
-        props={{ title: "Context window", limitK: 128 }}
-        controls={["title", { name: "limitK", type: "number", min: 64, max: 256, step: 32 }]}
-      />
+      <Stage title="Nearly full" code="FullDemo" caption="Past 90% it says Nearly full beside an amber triangle.">
+        <FullDemo />
+      </Stage>
     </Page>
   );
 }

@@ -3,7 +3,7 @@
  * Record any component in Showcase Mode as a square (or phone/free) video ready to share.
  *
  *   npm run build --prefix gallery
- *   npm run record --prefix gallery -- flat/agent-run
+ *   npm run record --prefix gallery -- flat/run
  *   npm run record --prefix gallery -- device/agent-mark --theme dark --finish silver --seconds 10 --frame square
  *
  * Writes a poster PNG and a WebM recording under `--out` (default `.agent-takes`), and automatically transcodes to
@@ -23,7 +23,7 @@ const get = (k, d) => {
   return i >= 0 && args[i + 1] && !args[i + 1].startsWith("--") ? args[i + 1] : d;
 };
 const positional = args.find((a, i) => !a.startsWith("--") && (i === 0 || !args[i - 1].startsWith("--")));
-const target = get("take", positional || "flat/agent-run").replace(/^\/+/, "");
+const target = get("take", positional || "flat/run").replace(/^\/+/, "");
 const [world, id] = target.split("/");
 if (!world || !id) {
   console.error("Usage: node scripts/record-take.mjs <world>/<component> [--frame square|free|phone|resize] [--theme light|dark] [--finish screen|silver] [--seconds 10] [--size 960]");

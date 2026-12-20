@@ -77,15 +77,11 @@
     button[data-agent-action],
     button[data-compose-action],
     button[data-help-trigger],
-    [data-depth-part="agent-run"] button[aria-expanded],
-    [data-depth-part="agent-diff"] button[aria-expanded],
     [data-depth-part="step-sequencer"] button[aria-pressed]:not([data-r]),
     :is(
       [data-depth-part="audio-player"],
-      [data-depth-part="context-budget"],
       [data-depth-part="legend"], [data-depth-part="pagination"], [data-depth-part="reaction-bar"],
-      [data-depth-part="copy"],
-      [data-depth-part="worktree-merge"]
+      [data-depth-part="copy"]
     ) button:not([data-depth-part="button"], [role="tab"], [role="radio"]) {
       background-color: var(--flat-study-paper);
       background-image: var(--flat-glass);
@@ -96,9 +92,6 @@
     }
 
     /* Full-width row buttons leave 8px beside the content. */
-    [data-depth-part="agent-diff"] button[aria-expanded] {
-      border-radius: min(8px, var(--radius-surface));
-    }
 
     button:is([data-agent-action="primary"], [data-compose-action="send"]):enabled:not([aria-disabled="true"]) {
       background: var(--flat-glass-primary);
