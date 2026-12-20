@@ -22,7 +22,7 @@ import { RangeSlider, Slider } from "@/components/slider";
 import { Sparkline, type SparklineHue } from "@/components/sparkline";
 import { Switch } from "@/components/switch";
 import { toast, Toaster } from "@/components/toast";
-import { type ToolBrand, ToolLogo } from "@/components/tool-use";
+import { type ToolBrand, ToolLogo } from "@/components/tool-call";
 import { useExit, useMaterial, useMotionDial, useStagger, useTransition } from "@/motion";
 import { type Cohort, CohortGrid } from "@/components/cohort-grid";
 import { Funnel } from "@/components/funnel";
@@ -38,7 +38,7 @@ import { TextField } from "@/components/input";
 import { Kbd } from "@/components/kbd";
 import { Pad, type PadValue } from "@/components/pad";
 import { Segmented } from "@/components/segmented";
-import { Timeline, TimelineBar, TimelinePhase, TimelineResult, TimelineStep } from "@/components/timeline";
+import { Plan } from "@/components/plan";
 import { TokenInput } from "@/components/token-input";
 
 /* ---------------------------------------------------------------- the studio, in Press and the quiet worlds */
@@ -2008,27 +2008,17 @@ function YourVoice() {
 
 function InsightsDeploy() {
   const total = DEPLOY.flatMap((p) => p.steps).reduce((sum, s) => sum + s.seconds, 0);
-  let at = 0;
-  const clock = (s: number) => `00:${String(s).padStart(2, "0")}`;
   return (
     <Panel title="Publish Halo case study" tag={<Tag status="success">Live</Tag>}>
       <div className="flex items-baseline justify-between gap-4">
         <p className="font-mono text-caption font-normal text-fg-subtle">Ines · main / 7be04d1</p>
         <p className="text-h3 tabular-nums text-fg">{total}s</p>
       </div>
-      <TimelineBar label="Publish Halo case study" phases={DEPLOY} />
-      <Timeline label="Steps of the deploy">
-        {DEPLOY.map((phase) => (
-          <TimelinePhase key={phase.label} label={phase.label} duration={phase.steps.reduce((sum, s) => sum + s.seconds, 0)}>
-            {phase.steps.map((step) => {
-              const start = at;
-              at += step.seconds;
-              return <TimelineStep key={step.label} at={clock(start)} label={step.label} status={step.status} seconds={step.seconds} />;
-            })}
-          </TimelinePhase>
-        ))}
-        <TimelineResult tone="success" label="Live on atelier-nord.com" total={total} />
-      </Timeline>
+      <Plan
+        bare
+        label="Steps of the deploy"
+        steps={DEPLOY.flatMap((phase) => phase.steps).map((step) => ({ id: step.label, label: step.label, status: step.status, time: `${step.seconds}s` }))}
+      />
     </Panel>
   );
 }

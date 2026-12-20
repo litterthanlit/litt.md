@@ -108,26 +108,6 @@
       background-color: var(--flat-study-muted);
     }
 
-    [data-depth-part="activity-timeline"] {
-      background: var(--flat-study-paper);
-      border-color: transparent;
-      box-shadow: var(--flat-panel-lift);
-      [role="tab"][aria-selected="true"] {
-        color: var(--flat-study-ink);
-      }
-      [role="tab"] > [aria-hidden] {
-        background-color: var(--flat-study-paper);
-        background-image: var(--flat-glass);
-        box-shadow: var(--flat-glass-lift);
-      }
-      ol > li > div:first-child > span:first-child {
-        background: var(--flat-study-paper);
-        border-color: var(--flat-edge);
-        box-shadow: none;
-      }
-      [aria-expanded="true"] [data-event-title] { color: var(--flat-study-progress); }
-    }
-
     /* Standalone paper cards keep one soft lift (tokens.css); nested paper cards
        drop the lift for a well fill with a 1px hairline. A slim inner edge defines
        artwork against both light and dark photos. */

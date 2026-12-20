@@ -104,7 +104,7 @@ if (process.argv[2] === "--self-test") {
   assert.equal((await plan(pr, readme)).mode, "docs");
   for (const event of ["push", "workflow_dispatch", "merge_group"]) assert.equal(await plan(event, readme), full);
   assert.equal(await plan(pr, []), full);
-  const local = "gallery/src/components/checkpoint-rewind.tsx";
+  const local = "gallery/src/components/checkpoints.tsx";
   assert.equal(await plan(pr, [local], true), full);
   for (const shared of ["gallery/src/app.css", "gallery/src/gallery/route.ts", "gallery/package-lock.json",
     "skills/matter-ui/assets/tokens.css", "gallery/scripts/a11y.mjs", ".github/workflows/gallery.yml",
@@ -112,11 +112,11 @@ if (process.argv[2] === "--self-test") {
     assert.equal(await plan(pr, [local, shared]), full, shared);
   }
   const selected = await plan(pr, [local, "gallery/src/components/shopify-cart.tsx", "gallery/src/gallery/pages/20-parallel-agents.tsx"]);
-  const expected = [...WORLD_IDS.map(id => id + "/button"), "flat/checkpoint-rewind", "flat/parallel-agents", "press/shopify"];
+  const expected = [...WORLD_IDS.map(id => id + "/button"), "flat/checkpoints", "flat/parallel-agents", "press/shopify"];
   for (const page of expected) assert.ok(selected.pages.split(",").includes(page), page);
   const helper = "gallery/src/components/private-helper";
   const graph = new Map([[helper, [local]]]);
-  assert.ok(select([helper + ".ts"], graph).pages.includes("flat/checkpoint-rewind"));
+  assert.ok(select([helper + ".ts"], graph).pages.includes("flat/checkpoints"));
   graph.clear(); // hide the only dependency: CI must fall back to every page
   assert.equal(select([local, helper + ".ts"], graph), full);
   assert.equal(select(pageMetas().map(p => "gallery/src/gallery/pages/" + p.file), graph), full);

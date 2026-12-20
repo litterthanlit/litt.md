@@ -1,6 +1,6 @@
 /* A running turn, its evidence, and the decision that follows it. Keep the
    action colour on buttons, the lighter progress ink on secondary signals. */
-[data-material="flat"] :is([data-depth-part^="agent-"], [data-depth-part="tool-use"]) {
+[data-material="flat"] [data-depth-part^="agent-"] {
   button[data-agent-action] {
     min-height: 2.625rem;
     font-weight: 600;
@@ -99,19 +99,6 @@
   }
 }
 
-/* AgentShapes carries Depth's AgentMark; keep the large sentence scale and step-pill tint. */
-[data-material="flat"] [data-depth-part="agent-shapes"] {
-  &[data-size="lg"] > span:nth-child(2) {
-    font-size: var(--flat-decision-size);
-    font-weight: 600;
-    letter-spacing: -.035em;
-    line-height: 1.25;
-    text-align: center;
-    white-space: normal;
-  }
-  > span:nth-child(3) > span:first-child > span > span { background-color: var(--flat-study-progress); }
-}
-
 [data-material="flat"] [data-depth-part="agent-status"] {
   > div:first-child, [data-elapsed]:first-child { letter-spacing: -.025em; }
   > div:first-child > span:first-child { font-weight: 600; white-space: normal; }
@@ -131,20 +118,6 @@
   }
 }
 
-[data-material="flat"] [data-depth-part="agent-timeline"] {
-  [data-step="active"] > div:first-child > span:first-child {
-    background-color: var(--flat-action);
-    color: var(--flat-action-fg);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--flat-study-progress) 15%, transparent);
-  }
-  [data-step="done"] > div:first-child > span {
-    background-color: var(--status-success-fill);
-    color: var(--status-success-mark);
-  }
-  [data-step] [data-step-summary], [data-step] [data-step-title] { white-space: normal; overflow-wrap: anywhere; }
-  [data-step-summary] { font-size: .8125rem; line-height: 1.4; white-space: normal; }
-  [data-step] button[aria-expanded] { border-radius: .875rem; }
-}
 
 /* Compact bars retain visible values for forced colours and shared quotas. */
 [data-material="flat"] [data-depth-part="allowance"] {
@@ -171,19 +144,3 @@
   @container (width < 18rem) { [data-share] { display: none; } }
 }
 
-[data-material="flat"] [data-depth-part="tool-use"] {
-  [data-tool-label] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: .125rem;
-    > span:first-child { font-weight: 600; overflow-wrap: anywhere; }
-    > span:last-child { font-size: .8125rem; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
-  }
-  [data-tool-state] + [data-tool-state] { border-top: 1px solid var(--flat-edge); }
-  [data-tool-state] > :is(button, div):first-child { padding-block: .625rem; }
-  [data-tool-state="running"] [data-tool-label] + span { color: var(--flat-study-progress); }
-  [data-tool-state="running"] > :first-child > :first-child {
-    color: var(--flat-action-fg);
-    background: var(--flat-action);
-  }
-}

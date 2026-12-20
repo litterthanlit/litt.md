@@ -536,10 +536,10 @@ const FILE_ROW_OFF = "text-fg-muted data-pointer:bg-[color-mix(in_oklab,var(--fg
     OverlayRoot, outside the zoom, at its own size. */
 const LIVE_SCALE: Record<string, PartScale> = {
   "schedule-deck": 1,
-  "checkpoint-rail": 1,
+  "checkpoints": 1,
   "memory-bank": 1,
   "context-meter": 1,
-  "tool-rack": 1,
+  "tool-permissions": 1,
   "click-wheel": 1,
   "event-tape": 1,
   "file-browser": 1,

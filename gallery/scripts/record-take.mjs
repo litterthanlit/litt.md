@@ -4,7 +4,7 @@
  *
  *   npm run build --prefix gallery
  *   npm run record --prefix gallery -- flat/run
- *   npm run record --prefix gallery -- device/agent-shapes --theme dark --finish silver --seconds 10 --frame square
+ *   npm run record --prefix gallery -- device/agent-mark --theme dark --finish silver --seconds 10 --frame square
  *
  * Writes a poster PNG and a WebM recording under `--out` (default `.agent-takes`), and automatically transcodes to
  * H.264 MP4 when `ffmpeg` is available on PATH.

@@ -14,7 +14,6 @@ import { Switch } from "@/components/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
 import { Tag, type TagHue } from "@/components/tag";
 import { Button } from "@/components/button";
-import { TimelineBar, type TimelineBarPhase } from "@/components/timeline";
 import { TimeScrubber, type TimeScrubberMark } from "@/components/time-scrubber";
 import type { SystemScenes } from "./scene";
 
@@ -116,15 +115,8 @@ function Tracks() {
   );
 }
 
-/* B. Arrangement: the song as coloured sections, and the playhead over it. */
+/* B. Arrangement: the song's sections, and the playhead over them. */
 
-const SONG: TimelineBarPhase[] = [
-  { label: "Intro", hue: "teal", steps: [{ label: "Percussion alone", seconds: 15, status: "done" }] },
-  { label: "Verse", hue: "blue", steps: [{ label: "Bass enters", seconds: 15, status: "done" }, { label: "Keys answer", seconds: 15, status: "done" }] },
-  { label: "Drop", hue: "amber", steps: [{ label: "Drums, full", seconds: 30, status: "done" }] },
-  { label: "Break", hue: "violet", steps: [{ label: "Synth pad", seconds: 15, status: "done" }] },
-  { label: "Outro", hue: "rose", steps: [{ label: "Keys fade", seconds: 15, status: "done" }] },
-];
 const SECTIONS: TimeScrubberMark[] = [
   { at: 0, label: "Intro" },
   { at: 15, label: "Verse" },
@@ -137,7 +129,6 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 function Arrangement() {
   return (
     <div className="grid min-w-0 gap-5">
-      <TimelineBar label="Ghost town" phases={SONG} />
       <TimeScrubber label="Playhead" min={0} max={105} step={1} majorEvery={15} defaultValue={45} marks={SECTIONS} formatValue={clock} />
     </div>
   );

@@ -52,7 +52,7 @@ const [open, setOpen] = useState<string[]>(["domain"]);
     "Content nearly everyone needs, or reads in order. Show it on the page, because each closed section costs a press.",
     "Switching between views of the same thing, such as Preview and Code. Use Tabs.",
     "Navigation. Links belong in the sidebar (App shell) or a Menu, not in sections that open.",
-    "The steps of a run, with their status and time. Use Timeline.",
+    "The steps of a run, with their status and time. Use Plan with a time on each step.",
   ],
   keyboard: [
     [["Tab"], "Moves through the triggers and into open content, in page order."],

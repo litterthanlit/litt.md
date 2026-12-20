@@ -874,26 +874,16 @@ const COPY = {
     docs: "Needs data-material=\"rack\" or \"flat\" on <html>. Starts stopped; click any step to toggle it, or press Play to step the playhead across the pattern.",
   },
   /* Press's own parts (plans/024, Press; taste/matter-principles.md, Press): tactile warm-stone product/deploy controls. */
-  "deploy-status": {
-    title: "Deploy status",
-    description: "A tactile deployment pipeline where reached stages rise as stone blocks out of a recessed tray and pending stages stay flush, with Rebuild and Promote keys. A Press part.",
-    docs: "Uses Press's default warm-stone materials (no data-material attribute needed). Click any stage or use Rebuild and Next stage to step the pipeline.",
-  },
   "env-switch": {
     title: "Environment switch",
     description: "A tactile environment selector lifting Production, Preview or Development out of a recessed stone tray beside its host readout and cut-in load slot. A Press part.",
     docs: "Uses Press's default warm-stone materials. Select an environment to update the host, region, latency and cut-in load slot.",
   },
-  "release-rail": {
-    title: "Release rail",
-    description: "Recent deploys resting quietly inside one recessed stone tray where only the selected release lifts up as a raised block, with a Promote to live key. A Press part.",
-    docs: "Uses Press's default warm-stone materials. Select any older release to inspect its build duration and promote it to live.",
-  },
   /* World-native agentic parts (2026-11-22): one signature agentic component built in each world's own materials. */
-  "checkpoint-rewind": {
-    title: "Checkpoint rewind",
-    description: "An agent's turns as checkpoints, a line each on one Flat paper, and a Now line you pull back up through them: a figure says how many turns a rewind undoes, each turn it passes turns muted and struck through and turns its mark back, the turn it lands on takes the one tint, the footer names what comes back, and Rewind and Redo apply it. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass checkpoints oldest first; drag Now or use the arrow keys on it, then restore on onRewind and reapply on onRedo.",
+  "checkpoints": {
+    title: "Checkpoints",
+    description: "An agent's turns as checkpoints, a line each on one Flat paper, and a Now line you pull back up through them: a figure says how many turns a rewind undoes, each turn it passes turns muted and struck through and turns its mark back, the turn it lands on takes the one tint, the footer names what comes back, and Rewind and Redo apply it. Device draws the same turns on a tape with a red HEAD needle and a list with Rewind and Redo keys.",
+    docs: "Pass checkpoints oldest first; in Depth drag Now or use the arrow keys on it, in Device pick a turn on the tape or the list, then restore on onRewind and reapply on onRedo.",
   },
   "approval": {
     title: "Approval",
@@ -905,25 +895,10 @@ const COPY = {
     description: "Where each agent of a crew is, one row each, sorted by urgency: a glyph, the name in ink, what it is doing and the time in grey, and a status icon. The agent that needs you is one lifted row with its question and Deny and Allow. One agent that is working is a loader. Device marks a working row with step lights on an LCD cell.",
     docs: "Import AgentStatus from components/matter/agent-status. Pass agents with their state, line, time and question, and handle onAnswer.",
   },
-  "tool-connectors": {
-    title: "Tool connectors",
-    description: "An agent's connected apps and MCP tools on one white Flat paper: monochrome vector app logos (GitHub, Linear, Figma, Slack, Postgres, Notion, Terminal, Browser) paired with Flat's over-centre Switch and a live connected count. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass items ({ id, brand?, logo?, name, scope?, connected?, disabled? }[]); control connectedIds/onConnectedChange if needed.",
-  },
-  "tool-use": {
-    title: "Tool use",
-    description: "A run of agent tool calls on one white Flat paper, each anchored by a monochrome vector app logo (GitHub, Linear, Figma, Slack, Postgres, Terminal, Browser, Notion) in a pill badge that flips to full ink while running, with expandable call payloads. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass items with brand (built-in monochrome logo) or custom logo, tool, action, status and optional detail.",
-  },
-  "agent-timeline": {
-    title: "Agent timeline",
-    description: "A vertical step-by-step timeline of an agent's run on one white Flat paper: 24px step circles (checked grey bubble once done, ink while active, quiet outline ahead) on an ink progress rail, with expandable step notes. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass title and steps ({ id, title, summary?, status, time?, detail? }[]).",
-  },
-  "activity-timeline": {
-    title: "Activity timeline",
-    description: "A chronological Flat timeline for release changelogs, deploys, PR merges, and studio audit streams on pure white paper: 1px hairline rail, pure-white bordered icon tiles with color inside only (zero dots, zero duotone), interactive kind filters, and expandable receipts with copyable SHAs. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass events ({ id, group, kind, title, actor, time, status?, brand?, detail?, command?, sha? }[]), optional filterable and density (\"comfortable\" | \"compact\").",
+  "tool-permissions": {
+    title: "Tool permissions",
+    description: "Which tools an agent may use, one switch each: a name in ink, its scope in grey and a count in the header. Depth draws one white paper with a monochrome app mark in a grey bead and the over-centre Switch; Device draws hairline rows with a lamp that lights when a tool is on.",
+    docs: "Needs data-material=\"flat\" or \"device\" on <html>. Pass tools ({ id, brand?, logo?, name, scope?, allowed?, disabled? }[]); control allowedIds and onAllowedChange if needed.",
   },
   compare: {
     title: "Compare",
@@ -957,13 +932,8 @@ const COPY = {
   },
   "agent-mark": {
     title: "Agent mark",
-    description: "Depth's eight agent glyphs (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn, Equinox), each in its own traditional Japanese colour with a three-stop gradient, top sheen from 24px up, 16% wash below 24px, and six states (idle, thinking, working, waiting, done, sorry). A Depth part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass agent, size (16 to 112), and state; pass decorative when the agent's name already sits beside it.",
-  },
-  "agent-shapes": {
-    title: "Agent shapes",
-    description: "Depth's AgentMark following an agent's run on white paper with the step in one sentence and short progress pills (or Device's dot-matrix screen under Device). A Depth and Device part.",
-    docs: "Needs data-material=\"flat\" on <html> (or data-material=\"device\" for the dot-matrix screen). Pass phase, a label sentence, and step and steps for the pills; tie paused to your run so the mark moves only while the work does.",
+    description: "Depth's eight agent glyphs (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn, Equinox), each in its own traditional Japanese colour with a three-stop gradient, top sheen from 24px up, 16% wash below 24px, and six states (idle, thinking, working, waiting, done, sorry), plus seven phases of work (searching, organizing, reasoning, planning, building, running, writing) as states of the same mark. Device draws the state as a halftone form on a small dot-matrix screen.",
+    docs: "Pass agent, size (16 to 112), and state (a state or a phase); pass decorative when the agent's name already sits beside it. Depth colours the glyph; Device draws the halftone screen.",
   },
   "spotlight-card": {
     title: "Spotlight card",
@@ -1157,11 +1127,6 @@ const COPY = {
     description: "An inline note in the page flow: a tip, a heads-up or a result to act on. A raised surface with a 16px icon, a title, a line of detail, and an optional action and close button. Only the icon takes the status color, and a hidden word before the title says the same thing, so there is never a rail, a tinted fill or a colored border. It measures its own width and drops the action below the text under 28rem.",
     docs: "Import Callout from components/matter/callout. Pass a title, a description and a tone, and an action (an sm Button or a Kbd) or onDismiss when there is something to do. Set live for a callout that appears after an action. It fills the width of its container, so give the container a width.",
   },
-  timeline: {
-    title: "Timeline",
-    description: "The steps of a run in order, such as a deploy: when each started, a status icon on a hairline rail, the label and how long it took, grouped into phases. In a proportional timeline long steps draw their time as a bar in the phase's data hue, with the last run beside it. A strip shows the whole run at a glance.",
-    docs: "Import Timeline, TimelinePhase, TimelineStep, TimelineResult and TimelineBar from components/matter/timeline. Put steps in phases, give each step an at, a label, a status and its seconds, and close with a TimelineResult. Feed TimelineBar the same data as the list, and keep it beside the list.",
-  },
   distribution: {
     title: "Distribution",
     description: "How values spread, in one of two drawings by what you give it. Values draw a dot plot: stacks of dots mirrored about a center line, so you see where most values fall. Items draw rails: one thin row each on a shared scale, the full range faint, the middle half in a data hue, the median a tick. A distribution drawn as stacks of dots, mirrored about a center line, so you see where most values fall. With a goal, dots inside it take a data hue and the rest stay gray; the median is a line, an outlier can be named, and the legend gives the shares in numbers.",
@@ -1262,8 +1227,8 @@ const COPY = {
   },
   plan: {
     title: "Plan",
-    description: "An agent's steps for a task, ticked off as it works: the label and a mono count (\"3 of 7\") over a 4px rail in the foreground, then an ordered list of steps, each with a 16px status mark. The running step is a half-filled circle that never spins, a done step steps its color back and is never struck through, a failed step has a danger x and says Failed, a skipped one is a dashed circle that says Skipped, and any step can carry a detail line. A polite live region says which step started and when the plan is done. Statuses swap at once, and a step added later fades in.",
-    docs: "Import Plan from components/matter/plan. Pass a label and steps of { id, label, status, detail? }, with status one of pending, running, done, failed or skipped. Hold the steps in state and change a status in place as the agent works, and give every step a stable id so only a step you add later fades in. The count is the done steps over all steps, and failed and skipped steps do not count. It fills its container and has no card, so put it in a turn or in a panel you draw.",
+    description: "An agent's steps for a task, ticked off as it works: the label and a mono count (\"3 of 7\") over a 4px rail in the foreground, then an ordered list of steps, each with a 16px status mark and, when it helps, a time at the end of the row (a clock time, a duration or \"Now\"), so a finished plan reads as a history: a deploy, an agent's run, an audit log. The running step is a half-filled circle that never spins, a done step steps its color back and is never struck through, a failed step has a danger x and says Failed, a skipped one is a dashed circle that says Skipped, and any step can carry a detail line. A polite live region says which step started and when the plan is done. Statuses swap at once, and a step added later fades in.",
+    docs: "Import Plan from components/matter/plan. Pass a label and steps of { id, label, status, detail?, time? }, with status one of pending, running, done, failed or skipped. Hold the steps in state and change a status in place as the agent works, and give every step a stable id so only a step you add later fades in. The count is the done steps over all steps, and failed and skipped steps do not count. It fills its container and has no card, so put it in a turn or in a panel you draw.",
   },
   "code-block": {
     title: "Code block",
@@ -1439,14 +1404,9 @@ const COPY = {
     docs: "Import AgentChat from components/matter-blocks/agent and give its box a height; the conversation scrolls inside it. The run is a script: to wire in your agent, keep MatterTurn and the layout and replace useRun with your stream.",
   },
   "agent-workspace": {
-    title: "Flat agent workspace",
-    description: "A full-bleed Flat agent studio on pure white paper with a whisper-soft sidebar, standing RollingNumber count, live AgentShapes and WorkingLoader sweep, vertical ink AgentTimeline, crisp hairline review cards, continuous Chat, and Connectors & Usage.",
-    docs: "Needs data-material=\"flat\" on <html>. Import FlatAgentWorkspace from components/matter-blocks/agent-workspace and render it full-bleed; pass headingAs=\"h1\" and topActions when it owns the page.",
-  },
-  "press-agent-workspace": {
-    title: "Press agent workspace",
-    description: "A full-bleed warm-stone Press agent workspace with raised top-lit plates, recessed trays, zero button outlines, tactile PressLoader mechanisms (keys, carriage, steps, draft), AutonomyGate, real company brand marks, and ⌘K / ? keyboard navigation.",
-    docs: "Uses Press's default warm-stone materials. Import PressAgentWorkspace from components/matter-blocks/press-agent-workspace and render it full-bleed; pass headingAs=\"h1\" and topActions when it owns the page.",
+    title: "Agent workspace",
+    description: "A full-bleed Flat agent studio on pure white paper with a whisper-soft sidebar, standing RollingNumber count, live AgentMark and WorkingLoader sweep, vertical ink step list, crisp hairline review cards, continuous Chat, and Connectors & Usage.",
+    docs: "Import AgentWorkspace from components/matter-blocks/agent-workspace and render it full-bleed; Press, Depth and Device each draw their own body; pass headingAs=\"h1\" and topActions when it owns the page.",
   },
   "file-browser": {
     title: "File browser",
@@ -1468,30 +1428,15 @@ const COPY = {
     description: "How full the context window is, and what filled it: the percent as the one figure, one bar of the sources, the parts listed in grey under it, and Compact on hover or focus. Device draws it as a smoked-LCD bar with the sources as a listbox.",
     docs: "Import ContextMeter from components/matter/context-meter. Pass sources with name and tokens and the window's limit, and onCompact to show Compact.",
   },
-  "tool-rack": {
-    title: "Tool rack",
-    description: "A frameless Device agent tool and MCP permission matrix with recessed signal lamps, Geist Mono capability scopes, concentric 3-way Off/Ask/Auto selector wells, Safe mode and Lock all keys, and a smoked-LCD armed readout.",
-    docs: "Needs data-material=\"device\" on <html>. Import ToolRack from components/matter/tool-rack.",
-  },
   "schedule-deck": {
     title: "Schedule deck",
     description: "A frameless Device 7-column calendar and recurring agent cron scheduler with cobalt active day, recessed job lamps, sculpted month-step and Run/Pause keys, and a smoked-LCD next-run countdown.",
     docs: "Needs data-material=\"device\" on <html>. Import ScheduleDeck from components/matter/schedule-deck.",
   },
-  "checkpoint-rail": {
-    title: "Checkpoint rail",
-    description: "A frameless Device time-travel snapshot tape and rollback rail with a transform-driven signal-red HEAD needle, cobalt snapshot list, Geist Mono commit delta, and tactile Restore and Fork keys.",
-    docs: "Needs data-material=\"device\" on <html>. Import CheckpointRail from components/matter/checkpoint-rail.",
-  },
   "memory-bank": {
     title: "Memory bank",
     description: "A frameless Device persistent agent memory and workspace rules cartridge list with scope filter tabs, cobalt keyboard selection, recessed review lamps, Confirm/Pin/Mute/Forget/Undo keys, and a smoked-LCD slot count.",
     docs: "Needs data-material=\"device\" on <html>. Import MemoryBank from components/matter/memory-bank.",
-  },
-  "device-agent-workspace": {
-    title: "Device agent console",
-    description: "A full-bleed Device hardware agent workstation modeled on litterthanlit/components: crisp light-glass FileBrowser with Quick Look, black-bezel CommandMenu (⌘K) with cobalt bar and LCD footer, recessed AgentIndicators well plate, hairline tape timeline, and matte-black click-wheel D-pad.",
-    docs: "Needs data-material=\"device\" on <html>. Import DeviceAgentWorkspace from components/matter-blocks/device-agent-workspace and render it full-bleed inside SoundProvider; pass headingAs=\"h1\" and topActions (MuteKey + SpaceTopNav) when it owns the page.",
   },
   projects: {
     title: "Projects block",
@@ -1727,7 +1672,7 @@ function build(demos = []) {
   for (const f of bodyFiles) {
     const m = BODY_FILE.exec(norm(path.relative(srcDir, f)));
     if (!m) fail(`${rel(f)}: a body is src/worlds/<world>/<part>.tsx`);
-    if (!stems.includes(m[2])) fail(`${rel(f)}: no component "${m[2]}" for this body to belong to`);
+    if (!stems.includes(m[2]) && !blockNames.includes(m[2])) fail(`${rel(f)}: no component or block "${m[2]}" for this body to belong to`);
   }
   const motionFiles = ["index.tsx", "spring.ts", "tokens.ts", "rules.ts", "device.ts", "drag.ts", "deal.ts", "hand.ts", "fun.tsx", "sound.ts"].map((f) => path.join(motionDir, f));
   for (const f of motionFiles) if (!fs.existsSync(f)) fail(`${rel(f)} is missing`);

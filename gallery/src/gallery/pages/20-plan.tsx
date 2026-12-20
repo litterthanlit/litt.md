@@ -34,6 +34,9 @@ const [steps, setSteps] = useState<PlanStep[]>([
 
 <Plan label="Move the Northwind site to the new grid" steps={steps} />
 
+// A step can end its row with a time: when it ran, how long it took, or "Now".
+{ id: "upload", label: "Upload build output", status: "done", time: "9s" }
+
 // A failed step says why on a detail line. A step the agent will not run is skipped.
 { id: "build", label: "Run the build", status: "failed", detail: "Build failed: font file missing" }
 { id: "video", label: "Compress the case study videos", status: "skipped" }`,
@@ -42,11 +45,12 @@ const [steps, setSteps] = useState<PlanStep[]>([
     "The plan changes while the agent works. Add a step with a new id and it fades in without moving the steps above it.",
     "A step can fail or be skipped. Each says so in words, and a detail line gives the reason in the label's column.",
     "The count is the steps that are done over all the steps, and the rail shows the same share. A failed or a skipped step does not count, so a plan with a skipped step ends one short, and the step says Skipped.",
+    "The plan is a record of what ran: a deploy, an agent's sweep, a security log. Give each done step a time, a clock time or a duration, and it ends the row in tabular figures.",
     "A screen reader user should hear the plan move. A polite live region says which step started, which one failed and when the plan is done, and it stays quiet when the plan first appears.",
   ],
   skip: [
     "The steps are a checklist the person ticks off. Use a Checkbox group, because nothing here takes input.",
-    "You need when each step started and how long it took, as in a deploy. Use Timeline, which has the columns for it.",
+    "You need bars sized by how long each step took, phases in colour or filters over a long log. A plan is a list with a time at the end of each row, and it stops there.",
     "It is one number filling toward a limit, such as storage. Use Meter.",
     "You want the running step to spin, pulse or shimmer. Matter does not animate a status. The running step is a half-filled circle and the words say the rest.",
     "You want to show what a step did, with its input and output. Use Tool call, and let the plan stay a list of intentions.",
@@ -211,6 +215,23 @@ function PhoneDemo() {
           </div>
         </DeviceProvider>
       </div>
+    </div>
+  );
+}
+
+/** A finished deploy read as a history: each step done, with how long it took, and the one that failed with its reason. */
+const DEPLOY_RUN: PlanStep[] = [
+  { id: "clone", label: "Clone the repository", status: "done", time: "2s" },
+  { id: "cache", label: "Restore the build cache", status: "done", time: "4s" },
+  { id: "build", label: "Run the build commands", status: "done", time: "21s" },
+  { id: "upload", label: "Upload the build output", status: "done", time: "9s" },
+  { id: "assign", label: "Assign atelier-nord.com", status: "failed", detail: "The domain points at another project", time: "2s" },
+];
+
+function HistoryDemo() {
+  return (
+    <div className="w-full max-w-md">
+      <Plan label="Publish the Halo case study" steps={DEPLOY_RUN} />
     </div>
   );
 }
@@ -509,6 +530,16 @@ export default function PlanPage() {
         <div key={failedKey} className="w-full">
           <FailedDemo />
         </div>
+      </Stage>
+
+      <Stage
+        title="A history of what ran"
+        tier="instant"
+        size="lg"
+        code="HistoryDemo"
+        caption="A finished run reads as the same list. Each step ends its row with how long it took, in tabular figures so the times line up, and the step that failed says why on its detail line. There are no bars and no phases: the order and the words are the record."
+      >
+        <HistoryDemo />
       </Stage>
 
       <Stage

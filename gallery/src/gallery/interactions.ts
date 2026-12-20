@@ -19,13 +19,9 @@ const C: Interaction = "Scroll";
 
 export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[]>> = {
   /* Flat's set. */
-  "checkpoint-rewind": [D, P],
+  "checkpoints": [D, P],
   "parallel-agents": [P],
-  "activity-timeline": [P, C],
-  "tool-connectors": [P],
-  "tool-use": [P],
-  "agent-timeline": [P, C],
-  "agent-shapes": [P],
+  "tool-permissions": [P],
   "audio-player": [D, P],
   heatmap: [P],
   "agent-status": [P],
@@ -42,9 +38,7 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   /* The other worlds' sets. */
   approval: [P],
   composer: [T, P],
-  "deploy-status": [P],
   "env-switch": [P],
-  "release-rail": [P, S],
   button: [P],
   segmented: [P],
   slider: [D],
@@ -55,7 +49,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "memory-bank": [P, C],
   "event-tape": [C],
   "context-meter": [],
-  "checkpoint-rail": [P, D],
   form: [T, P],
   checkbox: [P],
   table: [P, C],
@@ -104,7 +97,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   message: [P],
   plan: [P],
   "run-list": [P, C],
-  "tool-rack": [P],
   "click-wheel": [D, P],
   "reaction-bar": [P],
   "option-picker": [P],

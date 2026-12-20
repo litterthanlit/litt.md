@@ -77,7 +77,6 @@
     button[data-agent-action],
     button[data-compose-action],
     button[data-help-trigger],
-    [data-depth-part="tool-use"] button[aria-expanded],
     [data-depth-part="step-sequencer"] button[aria-pressed]:not([data-r]),
     :is(
       [data-depth-part="audio-player"],
@@ -93,9 +92,6 @@
     }
 
     /* Full-width row buttons leave 8px beside the content. */
-    [data-depth-part="tool-use"] button[aria-expanded] {
-      border-radius: min(8px, var(--radius-surface));
-    }
 
     button:is([data-agent-action="primary"], [data-compose-action="send"]):enabled:not([aria-disabled="true"]) {
       background: var(--flat-glass-primary);

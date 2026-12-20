@@ -24,7 +24,7 @@ import { SelfRunProvider } from "./self-run";
 import "./depth-tile.css";
 
 /** Pages whose tile is two rows tall beside two short ones: their component needs the height. */
-export const TALL = new Set(["plan", "app-shell", "list", "action-bar", "timeline", "message", "rule-builder"]);
+export const TALL = new Set(["plan", "app-shell", "list", "action-bar", "message", "rule-builder"]);
 
 /** True once the element has come within a screen of the viewport, and stays true. */
 export function useNear<T extends HTMLElement>(ref: React.RefObject<T | null>): boolean {

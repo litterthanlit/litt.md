@@ -16,7 +16,7 @@ const bundle = await build({
       export { createElement as h } from "react";
       export { createRoot } from "react-dom/client";
       export { flushSync } from "react-dom";
-      export { CHECKPOINTS, CheckpointRewind } from "@/components/checkpoint-rewind";
+      export { CHECKPOINTS, Checkpoints } from "@/components/checkpoints";
       export { ParallelAgents } from "@/components/parallel-agents";
       export { ShopifyCart, useShopifyCart } from "@/components/shopify-cart";
     `,
@@ -38,10 +38,10 @@ try {
   await page.addStyleTag({ path: path.resolve(root, "../skills/matter-ui/assets/tokens.css") });
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
   await page.evaluate(() => {
-    const { createRoot, flushSync, h, CheckpointRewind, CHECKPOINTS } = parts;
+    const { createRoot, flushSync, h, Checkpoints, CHECKPOINTS } = parts;
     const root = createRoot(document.body);
     window.show = (component, props) => flushSync(() => root.render(h(component, props)));
-    window.historyOf = (length) => show(CheckpointRewind, { checkpoints: CHECKPOINTS.slice(0, length) });
+    window.historyOf = (length) => show(Checkpoints, { checkpoints: CHECKPOINTS.slice(0, length) });
     historyOf(0);
     historyOf(4);
   });

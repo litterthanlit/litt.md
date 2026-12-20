@@ -27,7 +27,7 @@ import { Toaster, toast } from "@/components/toast";
 import { Heading } from "@/components/framed";
 
 import { byWorld, useExit, useMaterial, useMotionDial, useTransition } from "@/motion";
-import { ActivityTimeline, type ActivityEvent } from "@/components/activity-timeline";
+import { Plan } from "@/components/plan";
 import {
   BellIcon,
   BuildingIcon,
@@ -49,7 +49,7 @@ import {
 } from "@/components/icons";
 import { Kbd } from "@/components/kbd";
 import { RollingNumber } from "@/components/stat";
-import { ToolLogo, type ToolBrand } from "@/components/tool-use";
+import { ToolLogo, type ToolBrand } from "@/components/tool-call";
 
 
 /* ----------------------------------------------------------------- data */
@@ -357,6 +357,19 @@ const INITIAL_INTEGRATIONS: IntegrationItem[] = [
   { id: "int-notion", brand: "notion", name: "Notion", detail: "Design principles and release notes", connected: true, lastSync: "1h ago" },
   { id: "int-slack", brand: "slack", name: "Slack", detail: "#design-reviews and deploy receipts", connected: false, lastSync: "Not connected" },
 ];
+
+type ActivityEvent = {
+  id: string;
+  group: string;
+  kind: string;
+  title: string;
+  summary: string;
+  actor: string;
+  time: string;
+  refLabel?: string;
+  status?: string;
+  sha?: string;
+};
 
 const INITIAL_AUDIT: ActivityEvent[] = [
   {
@@ -1516,12 +1529,17 @@ function DepthSettings({
                     </div>
                   </div>
 
-                  <ActivityTimeline
-                    title="Recent security events"
-                    subtitle="Records live key creations, revocations, and policy updates"
-                    events={auditEvents}
-                    density={density}
-                  />
+                  <div className="grid gap-2">
+                    <div className="grid gap-0.5">
+                      <h3 className="text-small font-title text-fg">Recent security events</h3>
+                      <p className="text-caption text-fg-muted">Records live key creations, revocations, and policy updates</p>
+                    </div>
+                    <Plan
+                      bare
+                      label="Recent security events"
+                      steps={auditEvents.map((e) => ({ id: e.id, label: e.title, status: "done", detail: `${e.summary} · ${e.actor}`, time: e.time }))}
+                    />
+                  </div>
                 </div>
               </section>
             )}

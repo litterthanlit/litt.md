@@ -713,8 +713,6 @@ export function inspectDepthControls(id) {
       "Disclosure rows expand in place and use the enclosing list surface."],
   ];
   const byPage = {
-    "activity-timeline": ['button.matter-target:is(.group,.h-8)', "Timeline rows and their inline log link share the event list."],
-    "agent-timeline": ['button.matter-target.relative.min-h-8', "Each step opens its details on the timeline."],
     "bar-list": ['li button.grid-cols-subgrid', "The full row is the bar and its label."],
     "menu": ['button.text-left.rounded-control', "The pointer menu's targets are the document rows and thumbnail cards."],
     "file-changes": ['button[aria-expanded], textarea[data-bare]', "File names expand a diff in place. The page's Composer asks on its own paper (see composer)."],
@@ -735,7 +733,7 @@ export function inspectDepthControls(id) {
     "composer": ['textarea[data-bare]', "The ask sits on the composer's own paper. A field frame would box what you write (anatomy: no frame inside the composer)."],
     "knob": ['[role="slider"]', "The dial and its pointer convey rotation."],
     "fader": ['[role="slider"]', "The fader draws its rail and handle separately from the drag area."],
-    "checkpoint-rewind": ['[role="slider"]', "The rewind line and checkpoint handle are separate from the drag target."],
+    "checkpoints": ['[role="slider"]', "The rewind line and checkpoint handle are separate from the drag target."],
   };
   if (byPage[id]) exceptions.push(byPage[id]);
   const rows = [];
