@@ -317,7 +317,7 @@ const RECIPES = {
   },
   "confirm": {
     needs: ["Confirm"],
-    jsx: `<div className="w-full max-w-sm" data-testid="matter-confirm"><Confirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" /></div>`,
+    jsx: `<div className="w-full max-w-sm" data-testid="matter-confirm"><Confirm label="Slide to delete Atelier Nord" /></div>`,
   },
   "rule-builder": {
     needs: ["RuleBuilder"],
@@ -333,13 +333,13 @@ const RECIPES = {
     jsx: `<div className="w-full max-w-xl" data-testid="matter-stats"><StatGroup><Stat label="Active projects" value={12} /><Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" trend={<span data-testid="stat-trend">Last 14 days</span>} /></StatGroup></div>`,
   },
   chart: {
-    needs: ["BarChart", "LineChart", "Meter", "StackedBarChart"],
+    needs: ["BarChart", "Chart", "Meter", "StackedBarChart"],
     jsx: `<div className="grid w-full max-w-xl gap-6" data-testid="matter-charts">
-          <BarChart label="Deploys per day" labels={["1 Oct", "2 Oct", "3 Oct", "4 Oct"]} series={[{ name: "Deploys", values: [5, 7, 4, 9] }]} height={160} />
-          <LineChart label="Build time" labels={["1 Oct", "2 Oct", "3 Oct", "4 Oct"]} series={[{ name: "Build time", values: [44, 41, 46, 39] }]} formatValue={(v) => \`\${v} s\`} height={160} />
+          <BarChart label="Deploys per day" labels={["1 Oct", "2 Oct", "3 Oct", "4 Oct"]} series={[{ name: "Deploys", values: [5, 7, 4, 9] }]} />
+          <Chart label="Build time" labels={["1 Oct", "2 Oct", "3 Oct", "4 Oct"]} series={[{ name: "Build time", values: [44, 41, 46, 39] }]} format={(v) => \`\${v} s\`} />
           <Meter label="Storage" value={42} valueText="42 of 100 GB" />
           <Meter label="Video" value={58} valueText="58 GB" hue="violet" />
-          <StackedBarChart label="Storage added" labels={["1 Oct", "2 Oct", "3 Oct"]} series={[{ name: "Video", values: [4, 3, 6] }, { name: "Images", values: [2, 1, 2] }]} formatValue={(v) => \`\${v} GB\`} height={160} />
+          <StackedBarChart label="Storage added" labels={["1 Oct", "2 Oct", "3 Oct"]} series={[{ name: "Video", values: [4, 3, 6] }, { name: "Images", values: [2, 1, 2] }]} format={(v) => \`\${v} GB\`} />
         </div>`,
   },
   "app-shell": {
@@ -449,22 +449,7 @@ const RECIPES = {
   },
   distribution: {
     needs: ["Distribution"],
-    top: [`const DOT_VALUES = Array.from({ length: 60 }, (_, i) => 10 + ((i * 37) % 60)); // 10 to 69 s, once each`],
-    jsx: `<div className="grid w-full max-w-xl gap-8"><div data-testid="matter-dotplot"><Distribution label="Build times" values={DOT_VALUES} domain={[0, 80]} formatValue={(v) => Math.round(v) + " s"} unit={["build", "builds"]} goal={50} goalLabel="50 s goal" height={160} /></div>
-          <div data-testid="matter-spread">
-          <Distribution
-            label="Smoke build times"
-            hue="blue"
-            goal={50}
-            goalLabel="50 s goal"
-            formatValue={(v) => Math.round(v) + " s"}
-            items={[
-              { label: "Halo site", values: [71, 22, 41, 48, 32] },
-              { label: "Northwind", min: 15, p25: 24, median: 29, p75: 38, max: 56 },
-              { label: "Atlas portfolio", values: [40, 55, 62, 70, 90] },
-            ]}
-          />
-        </div></div>`,
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-distribution"><Distribution label="Smoke readers" parts={[{ name: "Chrome", value: 50 }, { name: "Safari", value: 30 }, { name: "Firefox", value: 10 }, { name: "Edge", value: 5 }, { name: "Arc", value: 3 }, { name: "Brave", value: 2 }]} /></div>`,
   },
   avatar: {
     needs: ["Avatar", "AvatarGroup"],
@@ -688,7 +673,7 @@ const RECIPES = {
   },
   progress: {
     needs: ["Progress"],
-    jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="matter-progress"><Progress label="Uploading brief.pdf" value={3.2} max={8} valueText="3.2 of 8 MB" /><Progress label="Importing pages" status="failed" value={412} max={1204} message="The export file ends early." /></div>`,
+    jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="matter-progress"><Progress label="Uploading brief.pdf" value={3.2} max={8} format={(v, max) => \`\${v} of \${max} MB\`} /><Progress label="Preparing export" /></div>`,
   },
   "code-input": {
     needs: ["CodeInput"],
@@ -2164,7 +2149,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("chart")) {
-        await attempt("charts draw in the foreground, never the accent, and the keys move the tooltip", async () => {
+        await attempt("charts draw in the data colour or grey, never the accent, and the keys move the tooltip", async () => {
           const box = item("chart").locator("[data-testid=matter-charts]");
           const svg = box.locator("svg[role=img]").first();
           await svg.waitFor({ state: "visible", timeout: 8000 });
@@ -2421,83 +2406,18 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("distribution")) {
-        await attempt("spread reads each row in words, lines the rails up on one scale, draws the middle half in the data hue and runs the goal through every rail", async () => {
-          const box = item("distribution").locator("[data-testid=matter-spread]");
-          const list = box.getByRole("list", { name: "Smoke build times" });
-          await list.waitFor({ state: "visible", timeout: 8000 });
-          const rows = list.getByRole("listitem");
-          if ((await rows.count()) !== 3) throw new Error(`the list has ${await rows.count()} rows, not 3`);
-          const spoken = await rows.evaluateAll((els) =>
-            els.map((e) => {
-              const copy = e.cloneNode(true);
-              copy.querySelectorAll("[aria-hidden=true]").forEach((n) => n.remove());
-              return copy.textContent.replace(/\s+/g, " ").trim();
-            }),
-          );
-          const want = [
-            "Halo site: median 41 s, middle half 32 s to 48 s, range 22 s to 71 s",
-            "Northwind: median 29 s, middle half 24 s to 38 s, range 15 s to 56 s",
-            "Atlas portfolio: median 62 s, middle half 55 s to 70 s, range 40 s to 90 s, past the 50 s goal",
-          ];
-          if (spoken.join("|") !== want.join("|")) throw new Error(`the rows read ${JSON.stringify(spoken)}`);
-          const colorOf = (v) =>
-            page.evaluate((name) => {
-              const probe = document.createElement("span");
-              probe.style.color = `var(${name})`;
-              document.body.append(probe);
-              const c = getComputedStyle(probe).color;
-              probe.remove();
-              return c;
-            }, v);
-          const [blue, blueText, strong, accentColor] = [await colorOf("--matter-data-blue"), await colorOf("--matter-data-blue-text"), await colorOf("--matter-line-strong"), await colorOf("--matter-accent")];
-          const geo = await list.evaluate((ul) => {
-            const foot = ul.parentElement.querySelector(":scope > div[aria-hidden=true] > div").getBoundingClientRect();
-            return {
-              foot: { x: foot.left, w: foot.width },
-              rows: [...ul.querySelectorAll("li")].map((li) => {
-                const rail = li.querySelector("[aria-hidden=true]");
-                const r = rail.getBoundingClientRect();
-                const parts = [...rail.querySelectorAll(":scope > span")];
-                const track = parts[0];
-                const mid = parts[2];
-                const tick = parts[parts.length - 1];
-                const t = tick.getBoundingClientRect();
-                const line = rail.querySelector("line");
-                return {
-                  x: r.left,
-                  w: r.width,
-                  trackH: track.getBoundingClientRect().height,
-                  midH: mid.getBoundingClientRect().height,
-                  mid: getComputedStyle(mid).backgroundColor,
-                  tick: getComputedStyle(tick).backgroundColor,
-                  tickW: t.width,
-                  tickH: t.height,
-                  tickX: t.left + t.width / 2 - r.left,
-                  dash: line?.getAttribute("stroke-dasharray") ?? null,
-                  stroke: line ? getComputedStyle(line).stroke : null,
-                  lineX: line ? line.getBoundingClientRect().left - r.left : null,
-                  /* The median is the span in the row's median column. */
-                  medRight: [...li.querySelectorAll("span")].find((el) => el.className.includes("col-start-[median]")).getBoundingClientRect().right,
-                };
-              }),
-            };
-          });
-          const g = geo.rows;
-          if (g.some((r) => Math.abs(r.x - g[0].x) > 0.5 || Math.abs(r.w - g[0].w) > 0.5 || Math.abs(r.medRight - g[0].medRight) > 0.5)) throw new Error(`the rails or the medians do not line up: ${JSON.stringify(g.map((r) => [r.x, r.w, r.medRight]))}`);
-          if (Math.abs(geo.foot.x - g[0].x) > 0.5 || Math.abs(geo.foot.w - g[0].w) > 0.5) throw new Error("the scale under the rows is not the rails' width");
-          if (g.some((r) => r.trackH !== 4 || r.midH !== 4 || r.tickW !== 2 || r.tickH !== 12)) throw new Error(`the rail is not 4px with a 2 by 12 tick: ${JSON.stringify(g[0])}`);
-          if (g.some((r) => r.mid !== blue || r.mid === accentColor)) throw new Error(`the middle half is ${g[0].mid}, not --matter-data-blue (${blue})`);
-          if (g.some((r) => r.tick !== blueText)) throw new Error(`the median tick is ${g[0].tick}, not --matter-data-blue-text (${blueText})`);
-          /* The domain is 0 to 100 (15 to 90 and a goal at 50, rounded out), so a value sits at its own percent of the rail. */
-          if (Math.abs(g[0].tickX - 0.41 * g[0].w) > 1.5 || Math.abs(g[1].tickX - 0.29 * g[1].w) > 1.5) throw new Error(`the medians are at ${g[0].tickX} and ${g[1].tickX} of ${g[0].w}, not 41% and 29%`);
-          if (g.some((r) => r.dash !== "4 4" || r.stroke !== strong || Math.abs(r.lineX - 0.5 * r.w) > 1.5)) throw new Error(`the goal line is not a dashed --matter-line-strong at 50%: ${JSON.stringify(g.map((r) => [r.dash, r.stroke, r.lineX]))}`);
-          await box.getByText("50 s goal", { exact: true }).waitFor({ state: "visible", timeout: 3000 });
-          await box.getByText("100 s", { exact: true }).waitFor({ state: "visible", timeout: 3000 });
-          const legend = (await box.locator("p").last().innerText()).replace(/\s+/g, " ");
-          if (legend !== "Faint: the full range. Blue: the middle half. Tick: the median.") throw new Error(`the legend reads "${legend}"`);
-          const stops = await box.locator("a, button, [tabindex]").count();
-          if (stops) throw new Error(`a static spread has ${stops} focus stops`);
-          return `3 rows read in words, rails at x ${g[0].x.toFixed(0)} wide ${g[0].w.toFixed(0)}, middle half is --matter-data-blue`;
+        await attempt("distribution names the biggest share large, writes every value in its legend and folds the extra parts into Other", async () => {
+          const box = item("distribution").locator("[data-testid=matter-distribution]");
+          const group = box.getByRole("group", { name: "Smoke readers" });
+          await group.waitFor({ state: "visible", timeout: 8000 });
+          const legend = (await group.getByRole("listitem").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
+          const want = ["Chrome 50%", "Safari 30%", "Firefox 10%", "Edge 5%", "Other 5%"];
+          if (legend.join("|") !== want.join("|")) throw new Error(`the legend reads ${JSON.stringify(legend)}`);
+          const loud = (await group.locator("p").first().innerText()).replace(/\s+/g, " ").trim();
+          if (loud !== "50% Chrome") throw new Error(`the biggest share reads "${loud}"`);
+          const hidden = await group.locator("div[aria-hidden=true]").count();
+          if (hidden !== 1) throw new Error(`the bar should be one hidden element, found ${hidden}`);
+          return "five parts, every value written";
         });
       }
       if (has("breakdown")) {
@@ -3084,62 +3004,6 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (ring !== "1px") throw new Error(`a hovered dot has a ${ring} ring, not 1px`);
           await page.mouse.move(5, 5);
           return `fullest dot ${top}, summary read, ${dots} dots`;
-        });
-      }
-      if (has("distribution")) {
-        await attempt("dot plot splits the dots at the goal, reads right and moves with the keys", async () => {
-          const box = item("distribution").locator("[data-testid=matter-dotplot]");
-          const svg = box.locator("svg[role=img]").first();
-          await svg.waitFor({ state: "visible", timeout: 8000 });
-          await page.waitForTimeout(700);
-          const label = await svg.getAttribute("aria-label");
-          if (label !== "Build times, 60 builds: median 40 s, 68% within the 50 s goal") throw new Error(`the summary reads "${label}"`);
-          const legend = (await box.locator("ul").first().innerText()).replace(/\s+/g, " ");
-          if (!/Within goal 68%/.test(legend) || !/Over 32%/.test(legend)) throw new Error(`the legend reads "${legend}"`);
-          const rows = await box.locator(".sr-only table tbody tr, table.sr-only tbody tr").count();
-          if (rows < 20) throw new Error(`the hidden table has ${rows} rows`);
-          const edges = await box.evaluate((root) => {
-            const dots = [...root.querySelectorAll("svg[role=img] circle")].filter((c) => c.getAttribute("r") === "3");
-            const xs = dots.map((c) => c.getBoundingClientRect().x);
-            const first = dots[xs.indexOf(Math.min(...xs))];
-            const last = dots[xs.indexOf(Math.max(...xs))];
-            const line = root.querySelector("svg[role=img] line[stroke-dasharray]");
-            return {
-              count: dots.length,
-              first: getComputedStyle(first).fill,
-              last: getComputedStyle(last).fill,
-              dashed: !!line,
-              root: ["--matter-data-blue", "--matter-fg-subtle"].map((v) => {
-                const probe = document.createElement("i");
-                probe.style.color = `var(${v})`;
-                document.body.append(probe);
-                const c = getComputedStyle(probe).color;
-                probe.remove();
-                return c;
-              }),
-            };
-          });
-          if (edges.count < 30) throw new Error(`only ${edges.count} dots drew`);
-          if (!edges.dashed) throw new Error("the goal line is missing");
-          const rgb = (c) => page.evaluate(`(${COLOR_TO_RGB})(${JSON.stringify(c)})`);
-          const [first, last, blue, subtle] = [await rgb(edges.first), await rgb(edges.last), await rgb(edges.root[0]), await rgb(edges.root[1])];
-          if (!near(first, blue, 2)) throw new Error(`a dot inside the goal is rgb(${first.slice(0, 3)}), the data blue is rgb(${blue.slice(0, 3)})`);
-          if (!near(last, subtle, 2)) throw new Error(`a dot past the goal is rgb(${last.slice(0, 3)}), the subtle foreground is rgb(${subtle.slice(0, 3)})`);
-          if (near(first, accent[theme]) || near(last, accent[theme])) throw new Error("a dot is the accent");
-          const stops = await box.locator("[role=group] button[tabindex='0']").count();
-          if (stops !== 1) throw new Error(`the plot should have one tab stop, found ${stops}`);
-          await box.locator("[role=group] button").first().focus();
-          const start = await page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
-          await page.keyboard.press("ArrowRight");
-          const name = await page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
-          if (!/: \d+ builds?$/.test(name ?? "") || name === start) throw new Error(`ArrowRight landed on "${name}" from "${start}"`);
-          const count = name.split(": ")[1];
-          await box.locator("div[aria-hidden=true]").filter({ hasText: count }).first().waitFor({ state: "visible", timeout: 3000 });
-          await page.keyboard.press("Escape");
-          await page.waitForTimeout(400);
-          if (await box.locator("div[aria-hidden=true]").filter({ hasText: count }).count()) throw new Error("Esc did not hide the tooltip");
-          await page.evaluate(() => document.activeElement?.blur());
-          return `${edges.count} dots, hue inside the goal and gray past it`;
         });
       }
       if (has("avatar")) {

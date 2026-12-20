@@ -252,7 +252,7 @@ function Numbers({ dir }: { dir: FlatDirection }) {
   return (
     <Section dir={dir} kind="numbers" title="Reads a day">
       <div data-dir-chart="" className="rounded-control">
-        <BarChart label="Reads a day, this week" labels={DAYS} series={[{ name: "Reads", values: READS, hue: dir === "soft" ? undefined : "blue" }]} unit="reads" xTitle="Day" height={180} highlight={dir === "pops" ? "none" : "last"} entrance={false} />
+        <BarChart label="Reads a day, this week" labels={DAYS} series={[{ name: "Reads", values: READS, hue: dir === "soft" ? undefined : "blue" }]} />
       </div>
     </Section>
   );

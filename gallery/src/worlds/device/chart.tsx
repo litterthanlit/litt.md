@@ -16,7 +16,7 @@
  *   single series' emphasised value or the active stack's total: the number the formatted value starts with, without
  *   its unit ("41 s" shows 41). A value that does not start with a number shows no readout. The tooltip and the hidden
  *   table say every value, with its unit.
- * - Category labels are engraved under the screen (matter-legend). Nothing grows or fades in: the dots are lit (R4,
+ * - The first and last category labels are engraved under the screen (matter-legend), at its two ends. Nothing grows or fades in: the dots are lit (R4,
  *   Device switches where it stands).
  */
 import { useId, type ReactNode } from "react";
@@ -25,7 +25,6 @@ import type { ChartBodyProps } from "@/components/chart";
 
 const PITCH = 6; // a dot and the gap after it
 const DOT = 2; // a dot's radius
-const FIGURE = 7.2; // advance of a 12px tabular figure, as the chart measures labels
 const LEVEL = [1, 0.55, 0.3];
 /** A line's marker: the dot at the point and its four neighbours. */
 const PLUS: [number, number][] = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -152,15 +151,14 @@ export function ChartDeviceBody({ kind, width, height, text, g, labels, bars, tr
           {traceDots}
           {stackDots}
           <g className="matter-legend fill-fg-subtle text-caption font-normal tabular-nums">
-            {labels.map((l, i) => {
-              if ((n - 1 - i) % g.step !== 0) return null;
-              const last = i === n - 1 && g.cx(i) + (l.length * FIGURE) / 2 > g.width;
-              return (
-                <text key={i} x={last ? g.width : g.cx(i)} y={g.base + 20} textAnchor={last ? "end" : "middle"}>
-                  {l}
-                </text>
-              );
-            })}
+            <text x={0} y={g.base + 20} textAnchor="start">
+              {labels[0]}
+            </text>
+            {n > 1 && (
+              <text x={g.width} y={g.base + 20} textAnchor="end">
+                {labels[n - 1]}
+              </text>
+            )}
           </g>
           {ring && <rect {...ring} fill="none" strokeWidth={2} className="stroke-focus" />}
         </g>

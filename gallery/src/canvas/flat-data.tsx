@@ -19,7 +19,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { BarList } from "@/components/bar-list";
 import { Breakdown } from "@/components/breakdown";
 import { Card } from "@/components/card";
-import { BarChart, LineChart, Meter, StackedBarChart } from "@/components/chart";
+import { BarChart, Chart, Meter, StackedBarChart } from "@/components/chart";
 import { CohortGrid } from "@/components/cohort-grid";
 import { Distribution } from "@/components/distribution";
 import { Funnel } from "@/components/funnel";
@@ -126,7 +126,6 @@ const COHORTS = [
   { label: "5 Oct", size: 231, values: [100, 63] },
   { label: "12 Oct", size: 196, values: [100] },
 ];
-const READ_MINUTES = [1.2, 1.8, 2.1, 2.4, 2.6, 2.9, 3.1, 3.3, 3.4, 3.6, 3.8, 4.0, 4.1, 4.3, 4.6, 4.8, 5.2, 5.5, 5.9, 6.4, 7.1, 7.8, 8.6, 9.9, 12.4];
 const VISITS = Array.from({ length: 60 }, (_, i) => ({ label: `Day ${i + 1}`, value: Math.round(380 + 140 * Math.sin(i / 5) + (i > 40 ? 260 : 0) + ((i * 37) % 60)) }));
 /** Readers by where they are: eight, so slots six to eight show. */
 const PLACES = [
@@ -327,7 +326,7 @@ function DataParts({ palette }: { palette?: DataPaletteId }) {
         </div>
       </Paper>
       <Paper title="Bar chart">
-        <BarChart label="Reads a day, this week" labels={DAYS} series={[{ name: "Reads", values: READS, hue: "blue" }]} unit="reads" xTitle="Day" height={200} entrance={false} />
+        <BarChart label="Reads a day, this week" labels={DAYS} series={[{ name: "Reads", values: READS, hue: "blue" }]} />
       </Paper>
       <Paper title="Stacked bar chart">
         <StackedBarChart
@@ -338,15 +337,11 @@ function DataParts({ palette }: { palette?: DataPaletteId }) {
             { name: "Search", values: FROM.search, hue: "amber" },
             { name: "Friends", values: FROM.friends, hue: "teal" },
           ]}
-          unit="reads"
-          xTitle="Week"
-          height={200}
-          entrance={false}
         />
       </Paper>
       <Paper title="Line chart and Legend" className="col-span-2">
         <Legend label="Sources" items={[{ name: "The letter", hue: "blue" }, { name: "Search", hue: "amber" }, { name: "Friends", hue: "teal" }]} lines />
-        <LineChart
+        <Chart
           label="Reads a week by where they came from"
           labels={WEEKS}
           series={[
@@ -354,11 +349,6 @@ function DataParts({ palette }: { palette?: DataPaletteId }) {
             { name: "Search", values: FROM.search, hue: "amber" },
             { name: "Friends", values: FROM.friends, hue: "teal" },
           ]}
-          unit="reads"
-          xTitle="Week"
-          height={200}
-          legend={false}
-          entrance={false}
         />
       </Paper>
       <Paper title="Breakdown">
@@ -417,22 +407,19 @@ function DataParts({ palette }: { palette?: DataPaletteId }) {
       </Paper>
       <Paper title="Distribution">
         <Distribution
-          label="Minutes read, by post"
-          hue="violet"
-          formatValue={(v) => `${v.toFixed(1)} m`}
-          items={[
-            { label: "Open water", min: 0.8, p25: 2.4, median: 3.6, p75: 5.1, max: 9.2 },
-            { label: "Notes on grey", min: 0.6, p25: 1.8, median: 2.7, p75: 3.9, max: 7.4 },
-            { label: "Issue 14", min: 1.1, p25: 3.1, median: 4.4, p75: 6.2, max: 11.8 },
+          label="Reads by post"
+          parts={[
+            { name: "Open water", value: 412 },
+            { name: "Notes on grey", value: 268 },
+            { name: "Issue 14", value: 190 },
+            { name: "Spring series", value: 84 },
+            { name: "Older posts", value: 46 },
           ]}
         />
       </Paper>
-      <Paper title="Dot plot">
-        <Distribution label="Minutes read, last 25 reads" values={READ_MINUTES} hue="rose" formatValue={(v) => `${v.toFixed(1)} m`} unit={["read", "reads"]} entrance={false} />
-      </Paper>
       <Paper title="Range chart and Progress" note="Ink by contract: the Range chart's bars and Progress take no hue.">
         <RangeChart label="Visitors" unit="visitors" bars={VISITS} defaultValue={[40, 59]} height={120} />
-        <Progress label="Importing 1,204 readers" value={812} max={1204} valueText="812 of 1,204" />
+        <Progress label="Importing 1,204 readers" value={812} max={1204} format={(v, m) => `${v.toLocaleString("en-GB")} of ${m.toLocaleString("en-GB")}`} />
       </Paper>
       {palette && (
         <Paper title="Diverging" note="No Flat part draws up and down yet." className="col-span-2">
@@ -513,7 +500,7 @@ function Screen({ palette, dark }: { palette: DataPaletteId; dark: boolean }) {
         </Card>
         <section className="grid content-start gap-4 rounded-surface bg-surface-1 p-6">
           <h3 className="text-small font-title text-fg">Reads a day, this week</h3>
-          <BarChart label="Reads a day, this week" labels={DAYS} series={[{ name: "Reads", values: READS, hue: "blue" }]} unit="reads" xTitle="Day" height={220} entrance={false} />
+          <BarChart label="Reads a day, this week" labels={DAYS} series={[{ name: "Reads", values: READS, hue: "blue" }]} />
         </section>
       </div>
 
@@ -531,7 +518,7 @@ function Screen({ palette, dark }: { palette: DataPaletteId; dark: boolean }) {
         <section className="grid content-start gap-4 rounded-surface bg-surface-1 p-6">
           <h3 className="text-small font-title text-fg">Where reads came from</h3>
           <Legend label="Sources" items={[{ name: "The letter", hue: "blue" }, { name: "Search", hue: "amber" }, { name: "Friends", hue: "teal" }]} lines />
-          <LineChart
+          <Chart
             label="Reads a week by where they came from"
             labels={WEEKS}
             series={[
@@ -539,11 +526,6 @@ function Screen({ palette, dark }: { palette: DataPaletteId; dark: boolean }) {
               { name: "Search", values: FROM.search, hue: "amber" },
               { name: "Friends", values: FROM.friends, hue: "teal" },
             ]}
-            unit="reads"
-            xTitle="Week"
-            height={200}
-            legend={false}
-            entrance={false}
           />
         </section>
         <section className="grid content-start gap-4 rounded-surface bg-surface-1 p-6">

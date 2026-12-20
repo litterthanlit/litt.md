@@ -1097,9 +1097,10 @@ const COPY = {
   },
   chart: {
     title: "Chart",
-    description: "Bar, line and stacked charts in plain SVG, and a meter. The marks are never the accent: the quiet foreground by default, one series at 55% with the current mark full or up to three stepping down, or up to five data hues when color tells the series apart. The stacked chart draws each category's parts as one thin rail, a hue per series, with the total in the tooltip. Hairline gridlines, mono labels, a tooltip on hover and focus, and one entrance on the responsive tier.",
-    docs: "Import BarChart, LineChart, StackedBarChart and Meter from components/matter/chart. Pass a label, the category labels and series of { name, values }, with an optional hue per series or hues on the chart. The chart measures its container, so give it a width. Every chart ships a hidden table and a summary for screen readers.",
+    description: "A line chart that writes its latest value large above it, ending in a dot there, plus bar and stacked charts and a meter, in plain SVG. No gridlines and no frame: only the baseline, with the first and last label at its two ends. One series is the data colour and a second is grey; the marks are never the accent. A tooltip on hover and focus, and one entrance on the responsive tier.",
+    docs: "Import Chart, BarChart, StackedBarChart and Meter from components/matter/chart. Pass a label, the category labels and series of { name, values }, and format((value) => string) to say a value in your unit. Chart takes baseline for a line that lives far from zero. The chart measures its container, so give it a width. Every chart ships a hidden table and a summary for screen readers.",
   },
+
   "app-shell": {
     title: "App shell",
     description: "The frame around an app's pages: a 240px sidebar that runs the full height of the page with its links kept in view, and a main area. On a phone the sidebar goes, a glass top bar holds a menu button, and the nav opens in the bottom sheet.",
@@ -1129,9 +1130,10 @@ const COPY = {
   },
   distribution: {
     title: "Distribution",
-    description: "How values spread, in one of two drawings by what you give it. Values draw a dot plot: stacks of dots mirrored about a center line, so you see where most values fall. Items draw rails: one thin row each on a shared scale, the full range faint, the middle half in a data hue, the median a tick. A distribution drawn as stacks of dots, mirrored about a center line, so you see where most values fall. With a goal, dots inside it take a data hue and the rest stay gray; the median is a line, an outlier can be named, and the legend gives the shares in numbers.",
-    docs: "Import Distribution from components/matter/distribution. Pass items ({ label, values } or { label, min, p25, median, p75, max }) for rails, one per row on a shared scale, or values for a dot plot. Both take a scale, domain, ticks, formatValue, unit, hue and goal. For the dots: pass a label, the values, a scale (log for durations) and a formatValue. Add a goal to split the dots, markers to name outliers. It measures its container, so give it a width. Each non-empty column is reachable with the arrow keys.",
+    description: "How a whole divides into its parts: the biggest share named large above one bar of shades of the data colour, biggest first, at most four parts and Other, and a legend under it that writes every value. No donut and no hover-only numbers.",
+    docs: "Import Distribution from components/matter/distribution. Pass a label and parts as { name, value }, in any order: the four biggest keep their own and the rest fold into Other. format((value, total) => string) says each value in your unit; the default is the share as a percent.",
   },
+
   heatmap: {
     title: "Heatmap",
     description: "A dot matrix whose depth says how much: usage per day in a month, deploys per day over a year, mail per hour of the week. One data hue in four steps over an empty dot, row labels and totals in mono, a tooltip on hover, touch and focus, and a legend from less to more. A wide grid scrolls sideways inside its own box.",
@@ -1254,8 +1256,8 @@ const COPY = {
   },
   confirm: {
     title: "Confirm",
-    description: "A deliberate yes to something that cannot be undone, by one of two gestures. Slide drags a thumb to the end of a track: it follows the finger one to one, springs back if let go early and confirms at the end with a check; the thumb is also a button, so Enter, Space or a screen reader confirms. Hold fills a button while it is pressed and runs back if let go early.",
-    docs: "Import Confirm from components/matter/confirm. Give it a label that says what happens (\"Slide to delete Atelier Nord\"), a confirmedLabel and onConfirm, which runs once, and method=\"hold\" for a button held until it fills instead of a track to slide. Add confirmText so anyone who cannot drag can type the name instead. Remount it with a new key to ask again. Use it for what cannot be undone; anything that can be undone should just happen, with Undo in a toast.",
+    description: "A deliberate yes to something that cannot be undone, by one of two gestures. Slide drags a thumb to the end of a track: it follows the finger one to one, springs back if let go early and confirms at the end, filling in red and saying Done; the thumb is also a button, so the right arrow, End, Enter, Space or a screen reader confirms. Hold fills a button while it is pressed and runs back if let go early.",
+    docs: "Import Confirm from components/matter/confirm. Give it a label that says what happens (\"Slide to delete Atelier Nord\"), and onConfirm, which runs once, and method=\"hold\" for a button held until it fills instead of a track to slide. Remount it with a new key to ask again. Use it for what cannot be undone; anything that can be undone should just happen, with Undo in a toast.",
   },
   "range-chart": {
     title: "Range chart",
@@ -1314,8 +1316,8 @@ const COPY = {
   },
   progress: {
     title: "Progress",
-    description: "A thin rail for work that is happening now, such as an upload or an import. It fills on the instant tier, ends done or failed in words, and with no value yet stays empty: nothing sweeps, pulses or shimmers.",
-    docs: "Import Progress from components/matter/progress. Pass a label, a value and a max, and status=\"done\" or \"failed\" when it ends. A quantity that does not move while you watch is a Meter.",
+    description: "How far along work is that is happening now, such as an upload or an import: the reading on the label's line in tabular figures and one thin bar under it. With no value yet the bar moves and the label says what is happening. At max it says Done in words and the row goes.",
+    docs: "Import Progress from components/matter/progress. Pass a label, a value and a max, and format((value, max) => string) to say it as \"3.2 of 8 MB\". Leave value out while it is not known. A quantity that does not move while you watch is a Meter.",
   },
   "code-input": {
     title: "Code input",

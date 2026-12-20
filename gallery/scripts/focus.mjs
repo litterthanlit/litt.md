@@ -11,7 +11,6 @@
  * - tile: Enter on the overview's Button tile goes to #button, and focus lands on that page's h1, not the body.
  * - sign-in: Enter on #sign-in's submit with the fields filled; 150ms later, while it is busy, the submit still has
  *   focus (a disabled button drops it; the busy button is aria-disabled).
- * - type-to-confirm: on #press/settings (Depth draws the settings studio instead), "Or type to confirm", the studio's name typed, Enter; focus is not on the body.
  * - confirm: Enter on #confirm's thumb; focus is not on the body (the confirmed thumb is aria-disabled).
  * - grid-clip-launcher, grid-step-sequencer: Rack's two grids are one tab stop each (principle 5; plans/audits/rack.md,
  *   finding 5). From the control just before the lead's grid, one Tab lands in the grid, → moves focus to another cell
@@ -185,26 +184,6 @@ const SCENARIOS = {
       const button = e.target.querySelector("button[type=submit]");
       setTimeout(() => { button.disabled = true; }, 30);
     }, true),
-  },
-  "type-to-confirm": {
-    context: DESKTOP,
-    async run(pg) {
-      await open(pg, "press/settings");
-      await pg.getByRole("button", { name: "Or type to confirm" }).first().focus();
-      await pg.keyboard.press("Enter");
-      const field = pg.getByLabel(/^Type ".+" to confirm$/).first();
-      await field.waitFor({ timeout: 5000 });
-      const name = /^Type "(.+)" to confirm$/.exec(await field.evaluate((el) => el.labels?.[0]?.textContent?.trim() || el.getAttribute("aria-label") || ""))?.[1];
-      if (!name) return "could not read the words to type from the field's label";
-      await field.focus();
-      await pg.keyboard.type(name);
-      await pg.keyboard.press("Enter");
-      await pg.waitForTimeout(600);
-      if (!(await confirmed(pg))) return "typing the studio's name and Enter did not confirm";
-      const where = await active(pg);
-      return where === "the body" ? "after typing the studio's name and Enter, focus fell to the body" : "";
-    },
-    broken: blurAfterEnter,
   },
   "confirm": {
     context: DESKTOP,

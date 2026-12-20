@@ -206,8 +206,6 @@ function SettingsForm() {
         <FormSection title="Delete studio" description={`Removes ${STUDIO}, its projects and every deploy.`}>
           <Confirm
             label={`Slide to delete ${STUDIO}`}
-            confirmedLabel="Studio deleted"
-            confirmText={STUDIO}
             onConfirm={() => toast({ message: `${STUDIO} deleted` })}
           />
         </FormSection>

@@ -111,7 +111,6 @@ function ProgressToday() {
     <div className="grid gap-4">
       <Progress label="Uploading 12 images" value={32} />
       <Progress label="Building atelier.studio" value={64} />
-      <Progress label="Exported" value={100} status="done" />
     </div>
   );
 }
@@ -310,7 +309,7 @@ export const ITEMS: CanvasItem[] = [
   { id: "progress-today", name: "Progress · today", x: C2, y: ROW.c, width: PAIR, height: 280, render: () => <ProgressToday /> },
   { id: "progress-slab", name: "Progress · slab", x: C2 + 480, y: ROW.c, width: PAIR, height: 280, render: () => <ProgressSlabs /> },
 
-  { id: "slide-today", name: "Slide to confirm · today", x: C1, y: ROW.d, width: PAIR, height: 170, render: () => <Confirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" /> },
+  { id: "slide-today", name: "Slide to confirm · today", x: C1, y: ROW.d, width: PAIR, height: 170, render: () => <Confirm label="Slide to delete Atelier Nord" /> },
   { id: "slide-slab", name: "Slide to confirm · slab", x: C1 + 480, y: ROW.d, width: PAIR, height: 170, render: () => <SlideSlab /> },
 
   { id: "settings-today", name: "Settings · today", x: 0, y: PANELS, width: 560, height: 640, render: () => <SettingsToday /> },

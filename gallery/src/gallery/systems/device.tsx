@@ -108,7 +108,6 @@ function Approve() {
       <CodeBlock lang="diff" filename="src/app/layout.tsx" code={DIFF} />
       <Confirm
         label="Slide to deploy to halo.studio"
-        confirmedLabel="Deploying"
         onConfirm={() => setDone(true)}
         disabled={done}
       />

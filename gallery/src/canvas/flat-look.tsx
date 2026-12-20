@@ -1,6 +1,6 @@
 /**
  * Flat's candidate looks on the canvas (proposals/flat-colour.md): six frames that show the same three things, so they
- * compare like for like. Controls; data (a StatGroup over a LineChart and a short Table, as the Dashboard block arranges
+ * compare like for like. Controls; data (a StatGroup over a Chart and a short Table, as the Dashboard block arranges
  * them); and a picture and words (the top of the Case study block, with a long exposure in place of the grey hero
  * plate). Each frame's root is a data-material="flat" element that sets its look as custom properties
  * (flat-look-data.ts), so every matter part inside reads it. An overlay a part opens (the select's list) is drawn
@@ -14,7 +14,7 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { Button } from "@/components/button";
-import { LineChart } from "@/components/chart";
+import { Chart } from "@/components/chart";
 import { Checkbox, CheckboxGroup } from "@/components/checkbox";
 import { TextField } from "@/components/input";
 import { Segmented } from "@/components/segmented";
@@ -162,7 +162,7 @@ function Data({ look }: { look: Look }) {
         <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" trend={<Sparkline label="Median build time, last 14 days" values={BUILD} hue={hue} formatValue={(v) => `${v} s`} />} />
         <Stat label="Uptime" value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} change="Same as last month" />
       </StatGroup>
-      <LineChart label="Median build time, last 14 days" labels={DAYS} series={[{ name: "Build time", values: BUILD, hue }]} formatValue={(v) => `${v} s`} height={180} entrance={false} />
+      <Chart label="Median build time, last 14 days" labels={DAYS} series={[{ name: "Build time", values: BUILD, hue }]} format={(v) => `${v} s`} />
       <Table aria-label={`Recent deploys, ${look.name}`}
     columns={[
       { id: "project", label: "Project", cell: (d) => d.project },

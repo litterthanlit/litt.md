@@ -5,11 +5,12 @@
  *
  * - Anatomy: a wrapping row of toggle buttons in a `role="group"` named by `label`. Each is a swatch (a 12 by 4px
  *   rail at the control radius, the Breakdown legend's swatch) in the hue's mark tone, the name (small, `--fg`), and
- *   an optional reading after it (caption, `--fg-subtle`, tabular), such as a total. With `lines`, for a LineChart,
+ *   an optional reading after it (caption, `--fg-subtle`, tabular), such as a total. With `lines`, for a Chart,
  *   the rail is cut as the chart dashes the line (teal dashed, violet dotted, rose dash-dotted), so a series is never
  *   told by color alone (WCAG 1.4.1); blue and amber, solid lines, keep the plain rail.
- * - Hues: assigned exactly as the Chart's `paints(series, true)` does with `hues` on, so a Legend and a BarChart or
- *   LineChart given the same list always agree: an item with `hue` keeps it, and every item without one takes the
+ * - Hues: `legendHues(items)` gives each item the hue it keeps, so pass the chart the shown series with those hues pinned
+ *   (`hue` on the series) and a Legend and a BarChart or Chart always agree, and the chart draws no legend of its own: an
+ *   item with `hue` keeps it, and every item without one takes the
  *   next hue in the fixed order (blue, amber, teal, violet, rose; under Flat sky, bubblegum and sun after them),
  *   counting only items without one. The order comes
  *   from the full list, never the shown one, so hiding a series never repaints the others. A chart counts only the
@@ -77,7 +78,7 @@ const LINE: Record<LegendHue, string> = {
   sun: "stroke-data-sun",
 };
 const LINE_TRACK = "stroke-[color-mix(in_oklab,var(--fg)_12%,transparent)]";
-/** The LineChart's dashes (its HUE_DASH: dashed, dotted, dash-dotted) cut into this swatch's 12 by 4px rail. */
+/** The Chart's dashes (its HUE_DASH: dashed, dotted, dash-dotted) cut into this swatch's 12 by 4px rail. */
 const DASH: Partial<Record<LegendHue, string>> = { teal: "5 2", violet: "2 2", rose: "6 2 2 2", sky: "8 2", bubblegum: "4 1 1 1 1 1", sun: "1 1" };
 
 export type LegendItem = {
@@ -100,7 +101,7 @@ export type LegendProps = {
   defaultHidden?: string[];
   /** Called with the new list of hidden names each time an item is pressed. Pass the shown series to the chart from it. */
   onHiddenChange?: (hidden: string[]) => void;
-  /** Cuts each swatch the way the LineChart dashes that hue's line. Set it when the Legend keys a LineChart. */
+  /** Cuts each swatch the way the LineChart dashes that hue's line. Set it when the Legend keys a Chart. */
   lines?: boolean;
   /** Extra classes for the row, such as a bottom margin. */
   className?: string;
