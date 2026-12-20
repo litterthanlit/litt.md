@@ -157,7 +157,7 @@ function StartProjectDemo() {
   const [errors, setErrors] = useState<ProjectErrors>({});
   const [failedSubmits, setFailedSubmits] = useState(0);
   const { saving, save } = useSave(() =>
-    toast({ title: "Brief sent", description: "We reply within a working day.", tone: "success" }),
+    toast({ message: "Brief sent" }),
   );
 
   /* A field that is already wrong is checked again as it changes, so fixing it clears it. */
@@ -289,7 +289,7 @@ function SettingsDemo() {
   const [values, setValues] = useState(STUDIO);
   const { saving, save } = useSave(() => {
     setSaved(values);
-    toast({ title: "Settings saved", description: "Your studio profile is up to date.", tone: "success" });
+    toast({ message: "Settings saved" });
   });
 
   /* A change to one setting that keeps the rest. */
@@ -529,7 +529,7 @@ function RepairDemo() {
   const [errors, setErrors] = useState<RepairErrors>({});
   const [failedSubmits, setFailedSubmits] = useState(0);
   const { saving, save } = useSave(() =>
-    toast({ title: "Report sent", description: "We reply within a working day.", tone: "success" }),
+    toast({ message: "Report sent" }),
   );
 
   /* A field that is already wrong is checked again as it changes, so fixing it clears it. */
@@ -658,7 +658,7 @@ function LibrarySettingsDemo() {
   const [values, setValues] = useState(RECORDIST);
   const { saving, save } = useSave(() => {
     setSaved(values);
-    toast({ title: "Settings saved", description: "The next sound report uses them.", tone: "success" });
+    toast({ message: "Settings saved" });
   });
 
   /* A change to one setting that keeps the rest. */
@@ -888,7 +888,7 @@ function SendInDemo() {
   const [errors, setErrors] = useState<SendInErrors>({});
   const [failedSubmits, setFailedSubmits] = useState(0);
   const { saving, save } = useSave(() =>
-    toast({ title: "Thank you", description: "It may be in a coming issue. I read every one.", tone: "success" }),
+    toast({ message: "Thank you" }),
   );
 
   /* A field that is already wrong is checked again as it changes, so fixing it clears it. */

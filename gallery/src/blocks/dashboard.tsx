@@ -619,14 +619,14 @@ function DepthAnalytics({ headingAs = "h2", topActions, className = "" }: DepthA
       void navigator.clipboard.writeText(id).catch(() => {});
     }
     setCopiedId(id);
-    toast({ title: `Copied ${id}` });
+    toast({ message: `Copied ${id}` });
     window.setTimeout(() => {
       setCopiedId((cur) => (cur === id ? null : cur));
     }, 1400);
   };
 
   const handleExportCsv = () => {
-    toast({ title: `Exported ${windowKey} usage CSV`, description: `$${totals.spend.toLocaleString()} · ${totals.tokensM}M tokens` });
+    toast({ message: `Exported ${windowKey} usage CSV` });
   };
 
   const sectionTitle = NAV_ITEMS.find((n) => n.id === section)?.label ?? "Overview";
@@ -1419,7 +1419,7 @@ function DepthAnalytics({ headingAs = "h2", topActions, className = "" }: DepthA
                       </span>
                       <button
                         type="button"
-                        onClick={() => toast({ title: `Saved $${monthlyCap.toLocaleString()}/mo budget cap` })}
+                        onClick={() => toast({ message: `Saved $${monthlyCap.toLocaleString()}/mo budget cap` })}
                         className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3 font-title text-surface-1 transition-opacity duration-(--dur-instant) ease-matter hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                       >
                         Save cap

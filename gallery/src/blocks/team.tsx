@@ -133,9 +133,8 @@ export function Team() {
     const at = members.indexOf(member);
     setMembers((all) => all.filter((m) => m.id !== member.id));
     toast({
-      title: member.invited ? `Invite to ${member.email} cancelled` : `${member.name} removed`,
-      description: member.invited ? undefined : "They lose access to every project.",
-      action: { label: "Undo", onClick: () => setMembers((all) => [...all.slice(0, at), member, ...all.slice(at)]) },
+      message: member.invited ? `Invite to ${member.email} cancelled` : `${member.name} removed`,
+      action: { label: "Undo", keys: "⌘Z", onClick: () => setMembers((all) => [...all.slice(0, at), member, ...all.slice(at)]) },
     });
   };
 
@@ -143,7 +142,7 @@ export function Team() {
     const known = new Set(members.map((m) => m.email));
     const fresh = emails.filter((e) => !known.has(e));
     setMembers((all) => [...all, ...fresh.map((email) => ({ id: email, name: email, email, role, invited: true, active: "Invited just now" }))]);
-    toast({ title: fresh.length === 1 ? `Invite sent to ${fresh[0]}` : `${count(fresh.length, "invite")} sent`, tone: "success" });
+    toast({ message: fresh.length === 1 ? `Invite sent to ${fresh[0]}` : `${count(fresh.length, "invite")} sent` });
   };
 
   return (
@@ -192,7 +191,7 @@ export function Team() {
                   >
                     {m.invited && (
                       <>
-                        <MenuItem onSelect={() => toast({ title: `Invite sent again to ${m.email}` })}>Resend invite</MenuItem>
+                        <MenuItem onSelect={() => toast({ message: `Invite sent again to ${m.email}` })}>Resend invite</MenuItem>
                         <MenuSeparator />
                       </>
                     )}

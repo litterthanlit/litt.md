@@ -1311,7 +1311,7 @@ function WorkspaceInner({
           },
         ],
       });
-      toast({ title: `Patched ${targetFile.path}`, description: trimmed });
+      toast({ message: `Patched ${targetFile.path}` });
     },
     [logActivity, prFiles],
   );
@@ -1324,7 +1324,7 @@ function WorkspaceInner({
     clearWorkerTimers();
     if (reduced) {
       setWorkers(INITIAL_WORKERS.map((w) => ({ ...w, status: "done", progress: 100, note: "Completed" })));
-      toast({ title: "3 parallel workers completed" });
+      toast({ message: "3 parallel workers completed" });
       return;
     }
     setWorkers(INITIAL_WORKERS.map((w) => ({ ...w, status: "running", progress: 22, note: undefined })));
@@ -1384,14 +1384,14 @@ function WorkspaceInner({
             },
           ],
         });
-        toast({ title: "3 parallel workers finished on flat-agent-os" });
+        toast({ message: "3 parallel workers finished on flat-agent-os" });
       }, 3450),
     );
   }, [clearWorkerTimers, logActivity, reduced]);
 
   const stopWorker = (id: string) => {
     setWorkers((all) => all.map((w) => (w.id === id ? { ...w, status: "stopped", note: "Stopped" } : w)));
-    toast({ title: "Worker stopped" });
+    toast({ message: "Worker stopped" });
   };
 
   const steerWorker = (id: string, instruction: string) => {
@@ -1402,7 +1402,7 @@ function WorkspaceInner({
         w.id === id ? { ...w, task: trimmed, status: "running", progress: Math.max(35, w.progress), note: "Steered" } : w,
       ),
     );
-    toast({ title: "Updated worker instruction", description: trimmed });
+    toast({ message: "Updated worker instruction" });
   };
 
   /* ---------- Automations & Autonomy Controls ---------- */
@@ -1410,14 +1410,14 @@ function WorkspaceInner({
   const toggleAutomation = (id: string, enabled: boolean) => {
     const item = automations.find((a) => a.id === id);
     setAutomations((all) => all.map((a) => (a.id === id ? { ...a, enabled } : a)));
-    if (item) toast({ title: `${item.name} ${enabled ? "enabled" : "paused"}` });
+    if (item) toast({ message: `${item.name} ${enabled ? "enabled" : "paused"}` });
   };
 
   const setAutomationAutonomy = (id: string, autonomy: AutonomyLevel) => {
     const item = automations.find((a) => a.id === id);
     setAutomations((all) => all.map((a) => (a.id === id ? { ...a, autonomy } : a)));
     const label = autonomy === "ask" ? "Ask first" : autonomy === "draft" ? "Draft only" : "Auto-run";
-    if (item) toast({ title: `${item.name} · ${label}` });
+    if (item) toast({ message: `${item.name} · ${label}` });
   };
 
   const runAutomationNow = (item: AutomationRule) => {
@@ -1457,7 +1457,7 @@ function WorkspaceInner({
     });
     setOpenActivityId(id);
     setView({ kind: "activity" });
-    toast({ title: `Ran ${item.name}` });
+    toast({ message: `Ran ${item.name}` });
   };
 
   /* ---------- Context Window & Studio Memory ---------- */
@@ -1473,7 +1473,7 @@ function WorkspaceInner({
     if (!trimmed) return;
     setStudioRules((all) => [trimmed, ...all]);
     setNewRuleText("");
-    toast({ title: "Pinned rule to studio memory" });
+    toast({ message: "Pinned rule to studio memory" });
   };
 
   const removeStudioRule = (idx: number) => {
@@ -1500,7 +1500,7 @@ function WorkspaceInner({
       setPrReceiptDismissed(false);
       setFilterMode("pending");
       setActiveReviewId(INITIAL_REVIEWS[0]!.id);
-      toast({ title: `Sweep complete · ${INITIAL_REVIEWS.length} ready` });
+      toast({ message: `Sweep complete · ${INITIAL_REVIEWS.length} ready` });
       return;
     }
     setSweepOpen(true);
@@ -1555,7 +1555,7 @@ function WorkspaceInner({
             },
           ],
         });
-        toast({ title: `Sweep complete · ${INITIAL_REVIEWS.length} ready for you` });
+        toast({ message: `Sweep complete · ${INITIAL_REVIEWS.length} ready for you` });
       }, t),
     );
   };
@@ -1567,7 +1567,7 @@ function WorkspaceInner({
     if (reduced) {
       setPrChecks(INITIAL_PR_CHECKS.map((c) => ({ ...c, status: "passed" })));
       setPrStage("ready");
-      toast({ title: "Opened PR #188 · All 3 checks passed" });
+      toast({ message: "Opened PR #188 · All 3 checks passed" });
       return;
     }
     setPrStage("opening");
@@ -1641,7 +1641,7 @@ function WorkspaceInner({
             })),
           ],
         });
-        toast({ title: "PR #188 opened · All 3 checks passed" });
+        toast({ message: "PR #188 opened · All 3 checks passed" });
       }, 3300),
     );
   };
@@ -1704,8 +1704,7 @@ function WorkspaceInner({
         ],
       });
       toast({
-        title: "Merged PR #188 into main",
-        description: "Commit 2d679ae · Branch flat-agent-mark deleted",
+        message: "Merged PR #188 into main",
       });
     };
     if (reduced) {
@@ -1752,7 +1751,7 @@ function WorkspaceInner({
               },
         ),
       );
-      toast({ title: "Approved & completed · Merged PR #189" });
+      toast({ message: "Approved & completed · Merged PR #189" });
       return;
     }
 
@@ -1871,7 +1870,7 @@ function WorkspaceInner({
         );
         setTurnsSent((n) => n + 1);
         setCelebrateTick((n) => n + 1);
-        toast({ title: "Release 0.6 published · PR #189 merged" });
+        toast({ message: "Release 0.6 published · PR #189 merged" });
       }, 3400),
     );
   };
@@ -1897,7 +1896,7 @@ function WorkspaceInner({
             },
       ),
     );
-    toast({ title: "Approval declined · Task stopped safely" });
+    toast({ message: "Approval declined · Task stopped safely" });
   };
 
   const rerunActivityTask = (taskId: string) => {
@@ -1906,12 +1905,12 @@ function WorkspaceInner({
     if (taskId === "release-merge") {
       setActivities((all) => all.map((t) => (t.id === taskId ? INITIAL_ACTIVITY[0]! : t)));
       setOpenActivityId(taskId);
-      toast({ title: "Reset release pipeline to approval gate" });
+      toast({ message: "Reset release pipeline to approval gate" });
       return;
     }
     setOpenActivityId(taskId);
     if (reduced) {
-      toast({ title: `Re-ran "${original.title}"` });
+      toast({ message: `Re-ran "${original.title}"` });
       return;
     }
     setActivities((all) =>
@@ -1951,7 +1950,7 @@ function WorkspaceInner({
                 },
           ),
         );
-        toast({ title: `Completed · ${original.title}` });
+        toast({ message: `Completed · ${original.title}` });
       }, 1700),
     );
   };
@@ -2005,7 +2004,7 @@ function WorkspaceInner({
     setActivityFilter("all");
     setOpenActivityId(id);
     if (reduced) {
-      toast({ title: "Verification run passed" });
+      toast({ message: "Verification run passed" });
       return;
     }
     activityTimers.current.push(
@@ -2058,7 +2057,7 @@ function WorkspaceInner({
                 },
           ),
         );
-        toast({ title: "Verification run passed · Ready to open PR" });
+        toast({ message: "Verification run passed · Ready to open PR" });
       }, 2600),
     );
   };
@@ -2154,8 +2153,8 @@ function WorkspaceInner({
         ],
       });
       toast({
-        title: item.doneMessage,
-        action: { label: "Undo", onClick: () => restoreReview(item.id) },
+        message: item.doneMessage,
+        action: { label: "Undo", keys: "⌘Z", onClick: () => restoreReview(item.id) },
       });
     };
     if (reduced) {
@@ -2169,8 +2168,8 @@ function WorkspaceInner({
   const snoozeReview = (item: ReviewItem, when: string) => {
     updateReview(item.id, (r) => ({ ...r, status: "snoozed", snoozeUntil: when }));
     toast({
-      title: `I'll remind you ${when}.`,
-      action: { label: "Undo", onClick: () => restoreReview(item.id) },
+      message: `I'll remind you ${when}.`,
+      action: { label: "Undo", keys: "⌘Z", onClick: () => restoreReview(item.id) },
     });
   };
 
@@ -2181,9 +2180,8 @@ function WorkspaceInner({
     }
     updateReview(item.id, (r) => ({ ...r, status: "dismissed", snoozeUntil: undefined }));
     toast({
-      title: "Dismissed from queue",
-      description: item.title,
-      action: { label: "Undo", onClick: () => restoreReview(item.id) },
+      message: "Dismissed from queue",
+      action: { label: "Undo", keys: "⌘Z", onClick: () => restoreReview(item.id) },
     });
   };
 
@@ -3625,7 +3623,7 @@ function WorkspaceInner({
                           type="button"
                           onClick={() => {
                             updateThread(activeThread.id, (t) => ({ ...t, applied: false }));
-                            toast({ title: "Reverted file changes" });
+                            toast({ message: "Reverted file changes" });
                           }}
                           className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         >
@@ -3636,7 +3634,7 @@ function WorkspaceInner({
                           type="button"
                           onClick={() => {
                             updateThread(activeThread.id, (t) => ({ ...t, applied: true }));
-                            toast({ title: `Applied changes to ${activeThread.files.length} files` });
+                            toast({ message: `Applied changes to ${activeThread.files.length} files` });
                           }}
                           className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         >
@@ -3743,7 +3741,7 @@ function WorkspaceInner({
                           ? [...connectedIds.filter((id) => id !== item.id), item.id]
                           : connectedIds.filter((id) => id !== item.id);
                         setConnectedIds(next);
-                        toast({ title: `${item.name} ${checked ? "connected" : "disconnected"}` });
+                        toast({ message: `${item.name} ${checked ? "connected" : "disconnected"}` });
                       }}
                       className="min-w-0"
                       label={
@@ -3872,7 +3870,6 @@ function WorkspaceInner({
               <div className="grid flex-1 content-start gap-7 overflow-y-auto px-5 py-5">
                 {/* Real matter ContextMeter */}
                 <ContextMeter
-                  title="Active window"
                   sources={STUDIO_CONTEXT_SOURCES.filter((s) => contextIds.includes(s.id)).map((s) => ({ name: s.label, tokens: s.tokens }))}
                   limit={128000}
                   className="max-w-none! p-0!"

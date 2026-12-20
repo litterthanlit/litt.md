@@ -212,7 +212,7 @@ function TurnDemo() {
         </p>
         <FileChanges changes={changes} onDecide={decide} />
       </div>
-      <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
+      <Composer placeholder="Message Matter" aria-label="Message Matter" className="w-full" />
     </div>
   );
 }
@@ -298,7 +298,7 @@ function PhoneDemo() {
               <p className="text-body text-fg-muted">Fixed. Here is what I changed.</p>
               <FileChanges changes={changes} onDecide={decide} />
             </div>
-            <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
+            <Composer placeholder="Message Matter" aria-label="Message Matter" className="w-full" />
           </div>
         </DeviceProvider>
       </div>
@@ -446,7 +446,7 @@ function LavsTurnDemo() {
         </p>
         <FileChanges changes={changes} onDecide={decide} />
       </div>
-      <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
+      <Composer placeholder="Message Matter" aria-label="Message Matter" className="w-full" />
     </div>
   );
 }
@@ -507,7 +507,7 @@ function LavsPhoneDemo() {
               <p className="text-body text-fg-muted">Fixed. Here is what I changed.</p>
               <FileChanges changes={changes} onDecide={decide} />
             </div>
-            <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
+            <Composer placeholder="Message Matter" aria-label="Message Matter" className="w-full" />
           </div>
         </DeviceProvider>
       </div>
@@ -570,7 +570,7 @@ function PicturesTurnDemo() {
         </p>
         <FileChanges changes={changes} onDecide={decide} />
       </div>
-      <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
+      <Composer placeholder="Message Matter" aria-label="Message Matter" className="w-full" />
     </div>
   );
 }

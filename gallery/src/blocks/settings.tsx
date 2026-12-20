@@ -126,7 +126,7 @@ function SettingsForm() {
   const [failedSaves, setFailedSaves] = useState(0);
   const { saving, save } = useSave(() => {
     setSaved(values);
-    toast({ title: "Settings saved", description: "Your profile is up to date.", tone: "success" });
+    toast({ message: "Settings saved" });
   });
 
   /* A change to one setting that keeps the rest. A field that was wrong is checked again as you type. */
@@ -234,7 +234,7 @@ function SettingsForm() {
             label={`Slide to delete ${STUDIO}`}
             confirmedLabel="Studio deleted"
             confirmText={STUDIO}
-            onConfirm={() => toast({ title: `${STUDIO} deleted`, description: "Its projects and deploys are gone.", tone: "neutral" })}
+            onConfirm={() => toast({ message: `${STUDIO} deleted` })}
           />
         </FormSection>
       </div>
@@ -614,7 +614,7 @@ function DepthSettings({
   const handleSaveProfile = () => {
     if (!profileDirty || saving) return;
     if (!profile.name.trim() || !profile.email.includes("@")) {
-      toast({ title: "Check profile fields", description: "Enter a valid name and work email before saving.", tone: "error" });
+      toast({ message: "Check profile fields" });
       return;
     }
     setSaving(true);
@@ -622,7 +622,7 @@ function DepthSettings({
       setSaving(false);
       setSavedProfile(profile);
       appendAudit("Updated workspace profile", `${profile.workspaceName} (${profile.email})`, "review", "General");
-      toast({ title: "Settings saved", description: "Your studio profile is up to date.", tone: "success" });
+      toast({ message: "Settings saved" });
     }, 360);
   };
 
@@ -650,17 +650,17 @@ function DepthSettings({
     setNewKeyName("");
     setCreatingKey(false);
     appendAudit(`Created API key ${created.prefix}`, `${created.name} · ${created.scope}`, "security", created.scope);
-    toast({ title: "API key created", description: `${created.name} (${created.prefix}) is ready to copy.`, tone: "success" });
+    toast({ message: "API key created" });
   };
 
   const handleRevokeKey = (item: ApiKeyItem) => {
     setApiKeys((prev) => prev.filter((k) => k.id !== item.id));
     appendAudit(`Revoked API key ${item.prefix}`, `${item.name} permanently disabled`, "security", "Revoked");
     toast({
-      title: `Revoked ${item.name}`,
-      description: `${item.prefix} no longer authenticates requests.`,
+      message: `Revoked ${item.name}`,
       action: {
         label: "Undo",
+        keys: "⌘Z",
         onClick: () => {
           setApiKeys((prev) => [item, ...prev]);
         },
@@ -673,7 +673,7 @@ function DepthSettings({
       void navigator.clipboard.writeText(item.secret).catch(() => {});
     }
     setCopiedKeyId(item.id);
-    toast({ title: "Copied API key", description: `${item.name} copied to clipboard.`, tone: "success" });
+    toast({ message: "Copied API key" });
     window.setTimeout(() => {
       setCopiedKeyId((cur) => (cur === item.id ? null : cur));
     }, 1500);
@@ -694,9 +694,7 @@ function DepthSettings({
       next ? "Connected" : "Off",
     );
     toast({
-      title: next ? `${item.name} connected` : `${item.name} disconnected`,
-      description: next ? "Studio sweeps can now read from this app." : "Removed from active workspace sweeps.",
-      tone: next ? "success" : "neutral",
+      message: next ? `${item.name} connected` : `${item.name} disconnected`,
     });
   };
 
@@ -1617,7 +1615,7 @@ function DepthSettings({
                         type="button"
                         onClick={() => {
                           setWorkspaceDeleted(false);
-                          toast({ title: "Workspace restored", description: `${profile.workspaceName} is active again.`, tone: "success" });
+                          toast({ message: "Workspace restored" });
                         }}
                         className={SECONDARY_BTN}
                       >
@@ -1732,7 +1730,7 @@ function DepthSettings({
                       setWorkspaceDeleted(true);
                       setDeleteModalOpen(false);
                       appendAudit(`Scheduled ${profile.workspaceName} deletion`, "7-day grace window active", "security", "Danger");
-                      toast({ title: "Deletion scheduled", description: "You can still restore the workspace anytime this week.", tone: "error" });
+                      toast({ message: "Deletion scheduled" });
                     }}
                     className={
                       "matter-target relative inline-flex h-8 items-center rounded-[calc(var(--radius-surface)-8px)] px-3 text-caption font-title transition-opacity duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +

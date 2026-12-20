@@ -49,8 +49,8 @@ export function ApprovalFlatBody({
             <Button size="sm" type="button" className={control} variant="secondary" aria-describedby={description} aria-keyshortcuts="Escape" onClick={() => decide("deny")}>
               Deny
             </Button>
-            <Button ref={allowRef} size="sm" type="button" className={control} variant={answer ? "secondary" : "primary"} aria-describedby={description} aria-keyshortcuts="Enter" onClick={() => decide("once")}>
-              Allow once <span aria-hidden="true">↵</span>
+            <Button ref={allowRef} size="sm" type="button" className={control} variant={answer ? "secondary" : "primary"} keys="↵" aria-describedby={description} aria-keyshortcuts="Enter" onClick={() => decide("once")}>
+              Allow once
             </Button>
           </div>
         </div>

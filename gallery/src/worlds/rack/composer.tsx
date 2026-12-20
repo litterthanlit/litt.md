@@ -5,23 +5,21 @@
  * - The box is a flat panel (--surface-2) at the surface radius in a 1px --line hairline, 8px of padding. Nothing casts
  *   and nothing is cut: the text sits in a light box (--cut through --field) in the 1px control line (--line-control),
  *   square at the control radius, no shade. The file chips sit at the top of that box, the text under them.
- * - Focus turns the box's line to --focus and adds the focus ring while the text area is focus-visible. Files dragged
- *   over it turn the line --focus and show "Drop to attach" in place of the text. Both change on the instant tier and
+ * - Focus turns the box's line to --focus and adds the focus ring while the text area is focus-visible. It changes on the instant tier and
  *   nothing moves. Disabled lies flat: the panel on --surface-2 with a --line hairline and --fg-disabled text.
- * - Under the box, on the panel, a row of sm keys (the Button's own look): Attach, the caller's tools, the count in
- *   tabular figures, and Send, the one primary action, the accent fill (R6). While streaming the same key is Stop.
+ * - Under the box, on the panel, a row of sm keys (the Button's own look): the caller's tools and Send, the one primary action, the accent fill (R6). While streaming the same key is Stop.
  * - A chip is a small flat key: --block in the 1px outline of --block-lift, 24px high, square at the control radius,
  *   an icon, the name, the size or the percent in tabular figures, and a square remove key. A sent file's chip, with
  *   no remove key, lies flat: --surface-2 with a --line hairline.
  * - Motion: a chip cuts in and out in place on the instant tier, as the part's tiers give Rack; nothing grows or
  *   slides. Send and Stop swap at once.
  * - Forced colors drops shadows, so the panel, the box and the chips get real borders and focus an outline.
- * - The contract (text area, keys, files, count, live regions) is composer.tsx's.
+ * - The contract (text area, keys, files, live regions) is composer.tsx's.
  */
 import { AnimatePresence } from "motion/react";
 import { Button } from "@/components/button";
 import type { ComposerBodyProps, FileChipBodyProps } from "@/components/composer";
-import { ArrowUpIcon, FileIcon, PaperclipIcon, StopIcon, XIcon } from "@/components/icons";
+import { ArrowUpIcon, FileIcon, StopIcon, XIcon } from "@/components/icons";
 
 const PANEL =
   "group/box relative flex flex-col gap-2 rounded-surface bg-surface-2 p-2 font-field font-normal text-field-ink " +
@@ -31,7 +29,6 @@ const WELL =
   "relative flex flex-col overflow-hidden rounded-control bg-field " +
   "shadow-[inset_0_0_0_1px_var(--field-line)] transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[textarea:focus-visible]:shadow-[inset_0_0_0_1px_var(--focus),var(--focus-ring)] " +
-  "group-data-[dragging]/box:shadow-[inset_0_0_0_1px_var(--focus)] " +
   "group-data-[disabled]/box:bg-transparent group-data-[disabled]/box:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border forced-colors:has-[textarea:focus-visible]:outline-2 forced-colors:has-[textarea:focus-visible]:outline-solid forced-colors:has-[textarea:focus-visible]:outline-offset-2";
 
@@ -41,19 +38,14 @@ const AREA =
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled";
 
 /* Shown over the text while files are dragged over the box: the same place and size as the placeholder. */
-const DROP =
-  "pointer-events-none absolute inset-0 bg-field font-field px-control-pad-md py-3 text-body text-field-ink-subtle " +
-  "pointer-coarse:text-(length:--control-text-lg) opacity-0 transition-opacity duration-(--dur-instant) ease-matter " +
-  "group-data-[dragging]/box:opacity-100";
 
 /** Rack, the composer: a light box in a panel, a row of keys under it, Send the one lit key. */
-export function ComposerRackBody({ className, disabled, dragging, big, suggestions, drop, chips, label, areaId, area, attach, tools, count, send, hint, status, coarse }: ComposerBodyProps) {
+export function ComposerRackBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse }: ComposerBodyProps) {
   const grow = "pointer-coarse:h-control-md max-sm:h-control-md";
   return (
     <div data-body="rack" className={["flex min-w-0 flex-col gap-2 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
-      {suggestions}
 
-      <div data-dragging={dragging ? "" : undefined} data-disabled={disabled ? "" : undefined} className={PANEL} {...drop}>
+      <div data-disabled={disabled ? "" : undefined} className={PANEL}>
         <div className={WELL}>
           <ul role="list" aria-label="Attached files" className={"hidden flex-wrap has-[li]:flex has-[li]:px-2 has-[li]:pt-2 " + (coarse ? "gap-3" : "gap-2")}>
             <AnimatePresence initial={false}>{chips}</AnimatePresence>
@@ -64,34 +56,13 @@ export function ComposerRackBody({ className, disabled, dragging, big, suggestio
               {label}
             </label>
             <textarea id={areaId} rows={1} className={AREA} {...area} />
-            <span aria-hidden="true" className={DROP}>
-              Drop to attach
-            </span>
           </div>
         </div>
 
         {/* Too narrow for the whole row, Send wraps to its own row at the right rather than running into the tools. */}
         <div className="flex flex-wrap items-center gap-2">
-          {attach && (
-            <>
-              {attach.picker}
-              <Button variant="secondary" size={big ? "md" : "sm"} icon={<PaperclipIcon />} aria-label="Attach files" disabled={disabled} className={grow} onClick={attach.onClick} />
-            </>
-          )}
           {tools && <div className="flex min-w-0 items-center gap-2">{tools}</div>}
           <div className="min-w-0 flex-1" />
-          {count && (
-            <span
-              id={count.id}
-              className={
-                "shrink-0 px-1 text-caption font-normal tabular-nums transition-colors duration-(--dur-instant) ease-matter " +
-                (count.full ? "text-danger" : "text-fg-muted") /* status-ok: field error */
-              }
-            >
-              <span className="sr-only">Characters used: </span>
-              {count.used} / {count.max}
-            </span>
-          )}
           <Button
             ref={send.ref}
             variant={send.streaming ? "secondary" : "primary"}
@@ -107,11 +78,6 @@ export function ComposerRackBody({ className, disabled, dragging, big, suggestio
         </div>
       </div>
 
-      {hint && (
-        <p id={hint.id} className="text-caption font-normal text-fg-subtle">
-          {hint.content}
-        </p>
-      )}
 
       {status}
     </div>

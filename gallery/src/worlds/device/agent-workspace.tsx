@@ -312,7 +312,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
     );
     setFileStatus({ text: "Approved", detail: "button.tsx" });
     setCmdStatus({ text: "Approved", detail: "button.tsx" });
-    toast({ title: "Approved write on button.tsx" });
+    toast({ message: "Approved write on button.tsx" });
     pulseMechanism(1100, () => {
       setGateStatus("done");
       setProgress(100);

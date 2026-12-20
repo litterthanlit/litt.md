@@ -276,7 +276,7 @@ export function Cart({ open, onOpenChange, cart, freeShippingAt, onCheckout, emp
   const remove = (item: CartItem, index: number) => {
     void cart.remove(item.id);
     setFocusAt(index);
-    toast({ title: `Removed ${item.title}`, action: { label: "Undo", onClick: () => void cart.restore(item, index) } });
+    toast({ message: `Removed ${item.title}`, action: { label: "Undo", keys: "⌘Z", onClick: () => void cart.restore(item, index) } });
   };
 
   return (

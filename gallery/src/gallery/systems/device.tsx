@@ -165,7 +165,7 @@ const SOURCES: Source[] = [
 ];
 
 function Ask() {
-  const [files, setFiles] = useState<ComposerFile[]>([{ id: "log", name: "build-4812.log", size: 18432 }]);
+  const [files, setFiles] = useState<ComposerFile[]>([{ id: "log", name: "build-4812.log", size: 18432, onRemove: () => setFiles([]) }]);
   const [sent, setSent] = useState<string | null>(null);
   return (
     <div className="grid min-w-0 gap-3">
@@ -182,14 +182,11 @@ function Ask() {
       </Sources>
       {sent ? <p className="font-mono text-small text-fg-muted">Sent: {sent}</p> : null}
       <Composer
-        label="Reply to the agent"
+        aria-label="Reply to the agent"
         placeholder="Reply to Matter"
         defaultValue="Why not keep @fontsource and pin the version?"
         files={files}
-        onRemoveFile={(f) => setFiles((fs) => fs.filter((x) => x.id !== f.id))}
-        onFiles={() => {}}
         onSend={(text) => setSent(text)}
-        sendDisabled
       />
     </div>
   );

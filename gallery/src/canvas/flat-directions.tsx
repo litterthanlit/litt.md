@@ -198,7 +198,7 @@ function Header({ dir }: { dir: FlatDirection }) {
               variant="primary"
               size={big ? "lg" : "md"}
               icon={<FlatIcon name="Send" />}
-              onClick={() => toast({ title: "Test sent to you", description: "Issue 14 is in your inbox. It goes to 412 readers on Friday." })}
+              onClick={() => toast({ message: "Test sent to you" })}
             >
               Send a test
             </Button>
@@ -768,7 +768,7 @@ function ConfettiSend() {
             icon={<FlatIcon name="Send" />}
             onClick={() => {
               setShot((s) => s + 1);
-              toast({ title: "Issue 14 is on its way", description: "412 readers will have it by 9:05.", tone: "success" });
+              toast({ message: "Issue 14 is on its way" });
             }}
           >
             Send issue 14

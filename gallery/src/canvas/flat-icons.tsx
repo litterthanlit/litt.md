@@ -372,7 +372,7 @@ function UseFrame({ dark }: { dark: boolean }) {
       <span className="text-caption text-fg-subtle">Empty draws no icon by its own rule (no illustration); its action carries one.</span>
       <Toaster>
         <div className="flex flex-wrap items-center gap-3">
-          <Button icon={<I n="Clock" />} onClick={() => toast({ title: "Issue 14 goes out Friday at 9:00", description: "1,204 readers will get it." })}>
+          <Button icon={<I n="Clock" />} onClick={() => toast({ message: "Issue 14 goes out Friday at 9:00" })}>
             Schedule issue
           </Button>
           <span className="text-small text-fg-subtle">The toast takes no icon; its close button draws today's X from inside the part.</span>
