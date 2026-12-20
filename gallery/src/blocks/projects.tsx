@@ -4,7 +4,7 @@
  * the toolbar, the views and the empty states stay.
  *
  * A title with the count, then one toolbar: the status filters, a search field, a list or grid switch and New project,
- * the one accent fill. The rows arrive in one staggered cascade, the view's expressive moment. Every empty case says
+ * the one accent fill. The rows are a List: a title, one grey line and one grey value, with no lines between them. Every empty case says
  * why and offers the way back: a search with no match clears the search, and an empty status shows everything.
  * Cards ticked in the grid bring up the action bar at the bottom of the view, with Archive for all of them at once.
  * Render it inside your app's shell (the dashboard block's AppShell, for one).
@@ -14,7 +14,7 @@ import { ActionBar } from "@/components/action-bar";
 import { Button } from "@/components/button";
 import { ArchiveIcon, PlusIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { ProjectFilters, ProjectGrid, ProjectList, ProjectsEmpty, matchesFilter, type Project, type ProjectFilter } from "@/components/list";
+import { List, ProjectFilters, ProjectGrid, ProjectsEmpty, matchesFilter, projectItem, type Project, type ProjectFilter } from "@/components/list";
 import { Segmented } from "@/components/segmented";
 import { Empty } from "@/components/states";
 import { Heading } from "@/components/framed";
@@ -118,7 +118,7 @@ export function Projects() {
           onClearFilter={() => setFilter("all")}
         />
       ) : shown.length ? (
-        <ProjectList projects={shown} label="Projects" />
+        <List items={shown.map(projectItem)} label="Projects" />
       ) : (
         <ProjectsEmpty filter={filter} onClearFilter={() => setFilter("all")} />
       )}

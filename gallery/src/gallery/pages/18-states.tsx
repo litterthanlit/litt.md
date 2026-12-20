@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, Spinner } from "@/components/button";
 import { ArrowUpRightIcon, PlusIcon } from "@/components/icons";
 import { CopyIcon } from "@/components/icons";
-import { ProjectGrid, ProjectList, type Project } from "@/components/list";
+import { List, ProjectGrid, projectItem, type Project } from "@/components/list";
 import { Empty, ErrorState, Loading, Skeleton } from "@/components/states";
 import { Tag } from "@/components/tag";
 import { PROJECTS } from "../fixtures";
@@ -98,7 +98,7 @@ function FirstProject() {
   return (
     <section aria-label="Projects" className="grid content-start">
       {started ? (
-        <ProjectList projects={[FIRST]} entrance={false} />
+        <List label="Projects" items={[projectItem(FIRST)]} />
       ) : (
         <Empty
           title="No projects yet."
@@ -141,24 +141,19 @@ function EmptyDemo() {
 
 /* -------------------------------------------------------------- loading */
 
-const LIST_BOX = "matter-paper w-full max-w-3xl rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=matte]]:bg-surface-1 in-[[data-material=matte]]:shadow-none";
+const LIST_BOX = "w-full max-w-3xl";
 const SAMPLE = PROJECTS.slice(0, 5);
 
-/** One row at ProjectList's size: 64px tall, 16px sides, the name and client, a status tag and a date. */
+/** One row at List's size: 56px tall, 16px sides, the title and a grey line under it, a grey value at the end. */
 function RowSkeleton() {
   return (
-    <div data-depth-divider="" className="h-16 border-b border-line in-[[data-material=matte]]:border-transparent last:border-b-0">
-      <div className="flex size-full items-center gap-4 px-4">
-        <div className="grid min-w-0 flex-1 gap-1">
-          <Skeleton text="body" className="w-3/5 max-w-60" />
-          <Skeleton text="caption" className="w-2/5 max-w-40" />
-        </div>
-        <div className="flex shrink-0 sm:w-24">
-          <Skeleton className="h-6 w-16" />
-        </div>
-        <div className="hidden w-14 shrink-0 sm:block">
-          <Skeleton text="caption" />
-        </div>
+    <div className="flex h-14 items-center gap-4 px-4">
+      <div className="grid min-w-0 flex-1 gap-1">
+        <Skeleton text="body" className="w-3/5 max-w-60" />
+        <Skeleton text="caption" className="w-2/5 max-w-40" />
+      </div>
+      <div className="hidden w-14 shrink-0 sm:block">
+        <Skeleton text="caption" />
       </div>
     </div>
   );
@@ -174,9 +169,9 @@ function LoadingListDemo() {
         </Button>
       </div>
       {loaded ? (
-        <ProjectList projects={SAMPLE} />
+        <List label="Projects" items={SAMPLE.map(projectItem)} />
       ) : (
-        <Loading label="Loading projects" data-depth-surface="paper" className={LIST_BOX}>
+        <Loading label="Loading projects" className={LIST_BOX}>
           {SAMPLE.map((p) => (
             <RowSkeleton key={p.id} />
           ))}
@@ -344,7 +339,7 @@ function FirstMix() {
   return (
     <section aria-label="Mixes" className="grid content-start">
       {started ? (
-        <ProjectList projects={[FIRST_MIX]} entrance={false} />
+        <List label="Mixes" items={[projectItem(FIRST_MIX)]} />
       ) : (
         <Empty
           title="No mixes yet."
@@ -395,7 +390,7 @@ function MixesListDemo() {
         </Button>
       </div>
       {loaded ? (
-        <ProjectList projects={MIXES.slice(0, 5)} />
+        <List label="Mixes" items={MIXES.slice(0, 5).map(projectItem)} />
       ) : (
         <Loading label="Loading mixes" className={LIST_BOX}>
           {MIXES.slice(0, 5).map((m) => (
@@ -527,7 +522,7 @@ function FirstPost() {
   return (
     <section aria-label="Posts" className="grid content-start">
       {started ? (
-        <ProjectList projects={[FIRST_POST]} entrance={false} />
+        <List label="Posts" items={[projectItem(FIRST_POST)]} />
       ) : (
         <Empty
           title="No posts yet."

@@ -2,10 +2,11 @@ import { useState } from "react";
 import { Button } from "@/components/button";
 import { PlusIcon } from "@/components/icons";
 import {
+  List,
   ProjectFilters,
   ProjectGrid,
-  ProjectList,
   matchesFilter,
+  projectItem,
   type Project,
   type ProjectFilter,
 } from "@/components/list";
@@ -14,23 +15,41 @@ import { Page, Stage, useReplay, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
   id: "list",
-  title: "List and cards",
-  lede: "Airy rows and cards you can scan at a glance.",
+  title: "List",
+  lede: "One row per item, and the row is its own edge.",
   order: 9.02, group: "Data",
   verbs: ["press", "watch"],
   summary:
-    "Airy project rows and cards. The rows arrive in one staggered cascade, this page's single expressive moment; filtering and inserting stay responsive, and hover never moves anything.",
-  tiers: ["instant", "responsive", "expressive"],
+    "A title in ink, one grey line under it and one grey value at the end. No cards and no lines between rows: the hover fill shows the row. A row's own action shows on hover or focus. Project cards, with filtering and inserting, are on this page too.",
+  tiers: ["instant", "responsive"],
 };
 
 export const docs: PageDocs = {
   components: ["list", "list-cover"],
-  exports: ["ProjectList", "ProjectGrid", "ProjectCard", "ProjectFilters", "ProjectsEmpty", "StatusTag", "ProjectCover", "matchesFilter"],
-  usage: `import { useState } from "react";
-import { ProjectFilters, ProjectGrid, ProjectList, type Project, type ProjectFilter } from "@/components/list";
+  exports: ["List", "projectItem", "ProjectGrid", "ProjectCard", "ProjectFilters", "ProjectsEmpty", "StatusTag", "ProjectCover", "matchesFilter"],
+  usage: `import { List } from "@/components/list";
 
-// These components read a Project. Map your data to it here; leave list.tsx as it is.
-// Required: id, name, client, status and updated. The rest are optional, and what is missing is left out.
+// Each row has a title, and optionally a grey line, a grey value, a link and an action of its own.
+<List
+  label="Recent projects"
+  items={[
+    { id: "matter-v3", title: "matterui.dev v3", line: "Matter Studio · Live", value: "10 Oct" },
+    {
+      id: "pitch",
+      title: "Pitch deck site",
+      line: "Kassa · Draft",
+      value: "09 Oct",
+      action: { label: "Archive", onClick: () => archive("pitch") },
+    },
+  ]}
+  onOpen={(item) => openProject(item.id)}
+  empty="No projects yet."
+/>
+
+// A row with an href is a link, and onOpen is not called for it.
+// The cards below take the Project shape from the same file:
+import { ProjectFilters, ProjectGrid, projectItem, type Project, type ProjectFilter } from "@/components/list";
+
 const projects: Project[] = [
   {
     id: "matter-design-v3", // unique: the React key, and what selection tracks
@@ -42,14 +61,11 @@ const projects: Project[] = [
     description: "The studio site on Matter UI.", // optional: one line on the card
     tags: ["Framer", "Site"], // optional
     cover: "system", // optional: a CoverName (see list-cover.tsx); without one the card has no cover
-    href: "/work/matter-design-v3", // optional: the row becomes a link
   },
 ];
 
-// Rows, with the staggered entrance.
-<ProjectList projects={projects} onOpen={(p) => openProject(p.id)} />
-
-// Or cards, with a filter. The grid applies the filter itself, so it can animate the change.
+// projectItem(p) turns a Project into a row. The grid applies its filter itself, so it can animate the change.
+<List label="Projects" items={projects.map(projectItem)} onOpen={(item) => openProject(item.id)} />
 const [filter, setFilter] = useState<ProjectFilter>("all");
 <ProjectFilters value={filter} onChange={setFilter} />
 <ProjectGrid
@@ -59,33 +75,34 @@ const [filter, setFilter] = useState<ProjectFilter>("all");
   onOpen={(p) => openProject(p.id)}
 />`,
   use: [
-    "Your content is projects, or close to it: a name, a line under it, a status and a date, plus optional tags, a cover and a deploy note. Map your data to a Project where you render it; the installed list.tsx stays as it is.",
-    "People scan and open a work list: use ProjectList, because a row is compact and shows the status and date in line.",
-    "A visual overview people filter and select from: use ProjectGrid and ProjectFilters.",
-    "A list that is the view's one expressive moment. The rows arrive in a single staggered cascade that stops counting at six.",
-    "A filter that can come up empty: ProjectGrid shows ProjectsEmpty for you, with a way out.",
+    "A work list people scan and open: a name, one line under it and one value, such as a date or a count.",
+    "Rows that each have one quiet action, such as Archive or Retry. It shows on hover or focus, and always on a touch screen.",
+    "A list that can come up empty. Pass empty and it says so in one grey line.",
+    "A visual overview people filter and select from: use ProjectGrid and ProjectFilters, which take the Project shape.",
   ],
   skip: [
-    "Your data is not project-shaped, or you need columns, sorting or a dense table. Build a table from the \"Table and list rows\" rules in components.md, because these rows have a fixed layout.",
+    "You need columns, sorting or a dense table. Use Table, because these rows have a fixed layout.",
     "A short list of actions or commands. Use Menu or the Command menu, because they move a highlight with the arrow keys.",
     "Switching between views rather than filtering a collection. Use Tabs.",
-    "A page that already plays another expressive entrance. The list entrance is the page's one moment, so pass entrance={false}.",
+    "A row that needs a status tag, a picture or a second line of detail. Put the status in the grey line, and show the rest on the item's own page.",
     "Thousands of rows. Nothing here is virtualised, so reach for a virtualised table.",
   ],
   keyboard: [
-    [["Tab"], "Moves through the rows, or on cards through each checkbox and then the card's open button, and through the filter chips."],
-    [["Enter"], "Opens the focused row or card, follows a row that is a link, and picks a filter chip."],
+    [["Tab"], "Moves through the rows, then to each row's own action, or on cards through each checkbox and then the card's open button, and through the filter chips."],
+    [["Enter"], "Opens the focused row or card, follows a row that is a link, runs a row's action, and picks a filter chip."],
     [["Space"], "On a button, does what Enter does. On a card's checkbox, it selects or clears the card. A row that is a link answers to Enter only."],
   ],
   a11y: [
-    "ProjectList is a list named by its label (default Projects), and every row is one button or one link, so the whole row is the target and is 64px tall. Change the label when a page has more than one list.",
-    "Status is a word in a Tag, never color alone. Idea and Draft share a color, and their words tell them apart. The date is a <time> element when it is a real date or year.",
+    "List is a list named by its label, and every row is one button or one link, so the whole row is the target and is 56px tall. Give each list on a page its own label.",
+    "A row's action is its own button after the row's, so a screen reader reads the row and then the action, and the row never nests one button in another. It is invisible until you hover or focus the row, but it stays in the tab order, so the keyboard can always reach it. Focus brings it into view.",
+    "On a touch screen there is no hover, so a row's action is always shown, and a row held down gets a fill, on the instant tier. The OS tap flash is off.",
+    "An empty list is a role=\"status\", so it is announced.",
+    "The date at the end of a project row is plain text in tabular figures, so dates line up.",
     "A card is an article with one stretched button, named Open plus the project's name. Its checkbox is named Select plus the name, and its target grows from 32px to 44px on touch.",
     "Selection is the checkbox's checked state. The ring that turns to the focus color only echoes it, so it never carries the meaning alone.",
     "The filter chips are a group named Filter projects, and each is a button with aria-pressed.",
     "ProjectsEmpty is a role=\"status\", so an empty result is announced. Nothing announces how many projects match a filter. If that matters, add a polite live region, like the selected count in the demo.",
-    "Hover only changes a fill or a hairline, and never reveals anything, so nothing is lost on touch. On a touch screen a row or an unselected filter chip held down gets a fill, on the instant tier, and the OS tap flash is off.",
-    "Under reduced motion rows and cards appear and move at once, with no travel or stagger.",
+    "Hover only changes a fill or a hairline. Under reduced motion cards appear and move at once.",
   ],
 };
 
@@ -97,8 +114,19 @@ const FRESH: Pick<Project, "name" | "client" | "description" | "tags">[] = [
   { name: "Case study template", client: "Matter Templates", description: "One long page, six blocks.", tags: ["Template"] },
 ];
 
-function EntranceDemo() {
-  return <ProjectList projects={PROJECTS} className="max-w-3xl" />;
+function RowsDemo() {
+  const [last, setLast] = useState("Nothing opened yet");
+  const [archived, setArchived] = useState<string[]>([]);
+  const items = PROJECTS.filter((p) => !archived.includes(p.id)).map((p) => ({
+    ...projectItem(p),
+    action: { label: "Archive", onClick: () => { setArchived((a) => [...a, p.id]); setLast(`Archived ${p.name}`); } },
+  }));
+  return (
+    <div className="grid w-full max-w-3xl gap-4">
+      <List label="Projects" items={items} onOpen={(item) => setLast(`Opened ${item.title}`)} empty="Everything is archived." />
+      <p role="status" className="px-4 text-caption font-normal text-fg-subtle">{last}</p>
+    </div>
+  );
 }
 
 function CardsDemo() {
@@ -193,8 +221,14 @@ const FRESH_RECORDINGS: Pick<Project, "name" | "client" | "description" | "tags"
   { name: "Foley, Scene 13", client: "Short film · day 5", description: "Keys, a coat and a door.", tags: ["Foley"] },
 ];
 
-function RecordingsEntranceDemo() {
-  return <ProjectList projects={RECORDINGS} className="max-w-3xl" />;
+function RecordingsRowsDemo() {
+  const [last, setLast] = useState("Nothing opened yet");
+  return (
+    <div className="grid w-full max-w-3xl gap-4">
+      <List label="Recordings" items={RECORDINGS.map(projectItem)} onOpen={(item) => setLast(`Opened ${item.title}`)} />
+      <p role="status" className="px-4 text-caption font-normal text-fg-subtle">{last}</p>
+    </div>
+  );
 }
 
 function RecordingsCardsDemo() {
@@ -279,8 +313,14 @@ const POSTS: Project[] = [
   { id: "winter", name: "A winter series", client: "No series yet", deploy: "Not started", status: "idea", updated: "Winter", description: "The same pier, in the cold.", tags: ["Coast"] },
 ];
 
-function PostsEntranceDemo() {
-  return <ProjectList projects={POSTS} className="max-w-3xl" />;
+function PostsRowsDemo() {
+  const [last, setLast] = useState("Nothing opened yet");
+  return (
+    <div className="grid w-full max-w-3xl gap-4">
+      <List label="Posts" items={POSTS.map(projectItem)} onOpen={(item) => setLast(`Opened ${item.title}`)} />
+      <p role="status" className="px-4 text-caption font-normal text-fg-subtle">{last}</p>
+    </div>
+  );
 }
 
 export default function ListPage() {
@@ -290,15 +330,16 @@ export default function ListPage() {
   return (
     <Page meta={meta} docs={docs}>
       <Stage
-        title="Staggered entrance"
-        tier="expressive"
+        title="Rows"
+        tier="instant"
         align="start"
-        code="EntranceDemo"
-        byWorld={{ flat: { demo: <PostsEntranceDemo key={listKey} />, title: "Posts", code: "PostsEntranceDemo" }, device: { demo: <RecordingsEntranceDemo key={listKey} />, title: "Recordings", code: "RecordingsEntranceDemo" } }}
+        code="RowsDemo"
+        byWorld={{ flat: { demo: <PostsRowsDemo key={listKey} />, title: "Posts", code: "PostsRowsDemo" }, device: { demo: <RecordingsRowsDemo key={listKey} />, title: "Recordings", code: "RecordingsRowsDemo" } }}
         onReplay={replayList}
-        caption="Each row fades in and rises from the travel token's distance to rest, on the expressive tier. Row n waits n times the stagger token. The cascade stops counting at six: rows seven and eight arrive with row six, so a long list never drags. Hover only changes the fill and a row never moves; on a touch screen the row you hold fills instead. Press Replay to watch it again."
+        replayLabel="Reset"
+        caption="A title in ink, one grey line under it and one grey value at the end. There are no cards and no lines between the rows: hover one and its fill shows where it starts and stops. Press a row to open it. Archive is the row's own action; it appears on hover or focus and is always there on a touch screen. Hover only changes the fill and a row never moves."
       >
-        <EntranceDemo key={listKey} />
+        <RowsDemo key={listKey} />
       </Stage>
 
       <Stage
@@ -311,13 +352,13 @@ export default function ListPage() {
           flat: {
             demo: <CardsDemo key={cardsKey} />,
             caption:
-              "Pick a filter and the grid re-flows. Cards that stay slide to their new place on the responsive tier, as position only so text never stretches. Cards that leave fade and shrink to 0.98 with no travel. New project adds a card at the start on the same tier, because the list above holds this page's one expressive moment. Hover steps the paper fill one tone. The checkbox turns the card's ring blue.",
+              "Pick a filter and the grid re-flows. Cards that stay slide to their new place on the responsive tier, as position only so text never stretches. Cards that leave fade and shrink to 0.98 with no travel. New project adds a card at the start on the same tier, on the same tier as the filter. Hover steps the paper fill one tone. The checkbox turns the card's ring blue.",
           },
           device: { demo: <RecordingsCardsDemo key={cardsKey} />, code: "RecordingsCardsDemo" },
         }}
         onReplay={resetCards}
         replayLabel="Reset"
-        caption="Pick a filter and the grid re-flows. Cards that stay slide to their new place on the responsive tier, as position only so text never stretches. Cards that leave fade and shrink to 0.98 with no travel. New project adds a card at the start on the same tier, because the list above holds this page's one expressive moment. Hover steps the hairline and the cover fill. The checkbox only turns the ring to the focus color."
+        caption="Pick a filter and the grid re-flows. Cards that stay slide to their new place on the responsive tier, as position only so text never stretches. Cards that leave fade and shrink to 0.98 with no travel. New project adds a card at the start on the same tier, on the same tier as the filter. Hover steps the hairline and the cover fill. The checkbox only turns the ring to the focus color."
       >
         <CardsDemo key={cardsKey} />
       </Stage>
