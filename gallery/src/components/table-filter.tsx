@@ -1,6 +1,6 @@
 /**
  * TableFilter: a filter for one column of a Table, in its header (components.md, "Table and list rows", Filters).
- * Pass it as a TableHead's `filter`. It is a small button that opens the Menu with the column's values as rows.
+ * Pass it as a column's `filter` in a Table's `columns`. It is a small button that opens the Menu with the column's values as rows.
  *
  * - Values: `multiple` (the default) is checkbox rows, any number on; none on means no filter, so every row shows.
  *   A checkbox row can say how many rows it would show, in the Menu's tabular hint at the end ("1,204"); count them

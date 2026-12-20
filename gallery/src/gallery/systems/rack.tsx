@@ -11,7 +11,7 @@ import { Segmented } from "@/components/segmented";
 import { Slider } from "@/components/slider";
 import { Sparkline } from "@/components/sparkline";
 import { Switch } from "@/components/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
+import { Table } from "@/components/table";
 import { Tag, type TagHue } from "@/components/tag";
 import { Button } from "@/components/button";
 import { TimeScrubber, type TimeScrubberMark } from "@/components/time-scrubber";
@@ -86,32 +86,19 @@ function Takes() {
 
 function Tracks() {
   return (
-    <Table label="Tracks, Ghost town">
-      <TableHeader>
-        <TableRow>
-          <TableHead>Track</TableHead>
-          <TableHead>Clip</TableHead>
-          <TableHead numeric>Volume</TableHead>
-          <TableHead>State</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {TRACKS.map((t) => (
-          <TableRow key={t.id}>
-            <TableCell primary>
-              <Tag hue={t.hue}>{t.name}</Tag>
-            </TableCell>
-            <TableCell>
-              <div className="w-28">
+    <Table aria-label="Tracks, Ghost town"
+    columns={[
+      { id: "track", label: "Track", cell: (t) => <Tag hue={t.hue}>{t.name}</Tag> },
+      { id: "clip", label: "Clip", cell: (t) => (
+<div className="w-28">
                 <Sparkline label={`${t.name} clip`} values={CLIPS[t.id]!} min={0} max={1} hue={t.hue} height={24} />
               </div>
-            </TableCell>
-            <TableCell numeric>{dB(t.volume)}</TableCell>
-            <TableCell>{t.state ? <Tag status={STATE_TAG[t.state]}>{t.state}</Tag> : <span className="text-fg-subtle">None</span>}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+      ) },
+      { id: "volume", label: "Volume", numeric: true, cell: (t) => dB(t.volume) },
+      { id: "state", label: "State", cell: (t) => t.state ? <Tag status={STATE_TAG[t.state]}>{t.state}</Tag> : <span className="text-fg-subtle">None</span> },
+    ]}
+    rows={TRACKS.map((t) => ({ ...t, id: t.id }))}
+  />
   );
 }
 

@@ -91,27 +91,12 @@ const RECIPES = {
         </div>`,
   },
   table: {
-    needs: ["Table", "TableHeader", "TableBody", "TableRow", "TableHead", "TableCell", "TableVirtualBody", "TableSelectHead", "TableSelectCell", "useRowSelection"],
-    top: [`const SMOKE_ROWS = Array.from({ length: 2000 }, (_, i) => ({ id: "r" + i, name: "Deploy " + (i + 1), seconds: 20 + (i % 60) }));`],
-    state: [`const [tableIds] = useState(() => SMOKE_ROWS.map((r) => r.id));`, `const tableSel = useRowSelection(tableIds);`],
+    needs: ["Table"],
+    top: [`const SMOKE_COLUMNS = [{ id: "name", label: "Deploy", sortable: true }, { id: "seconds", label: "Build time", numeric: true, cell: (r) => r.seconds + " s" }];`, `const SMOKE_ROWS = Array.from({ length: 60 }, (_, i) => ({ id: "r" + i, name: "Deploy " + (i + 1), seconds: 20 + (i % 60) }));`],
+    state: [`const [tableSort, setTableSort] = useState(null);`, `const [tableOpened, setTableOpened] = useState("");`],
     jsx: `<div className="grid w-full max-w-md gap-4" data-testid="matter-table-wrap">
-          <Table label="Many deploys" className="max-h-64" stickyColumns={2}>
-            <TableHeader><TableRow><TableSelectHead state={tableSel.head} onToggle={tableSel.toggleAll} /><TableHead resizable>Deploy</TableHead><TableHead numeric>Build time</TableHead></TableRow></TableHeader>
-            <TableVirtualBody count={SMOKE_ROWS.length} columns={3}>
-              {(i) => <TableRow key={SMOKE_ROWS[i].id} selected={tableSel.isSelected(SMOKE_ROWS[i].id)}><TableSelectCell label={"Select " + SMOKE_ROWS[i].name} checked={tableSel.isSelected(SMOKE_ROWS[i].id)} onToggle={(range) => tableSel.toggle(SMOKE_ROWS[i].id, range)} /><TableCell primary>{SMOKE_ROWS[i].name}</TableCell><TableCell numeric>{SMOKE_ROWS[i].seconds} s</TableCell></TableRow>}
-            </TableVirtualBody>
-          </Table>
-          <Table label="Paged deploys" className="max-h-40">
-            <TableHeader><TableRow><TableHead>Deploy</TableHead><TableHead numeric>Build time</TableHead></TableRow></TableHeader>
-            <TableVirtualBody count={0} columns={2} hasMore loading onLoadMore={() => {}} skeleton={["primary", "number"]}>{() => null}</TableVirtualBody>
-          </Table>
-          <Table label="Deploy history" entrance>
-            <TableHeader><TableRow><TableHead>Site</TableHead><TableHead numeric>Build time</TableHead></TableRow></TableHeader>
-            <TableBody>
-              <TableRow key="a"><TableCell primary>matterui.dev v3</TableCell><TableCell numeric>38 s</TableCell></TableRow>
-              <TableRow key="b"><TableCell primary>Founder landing</TableCell><TableCell numeric>52 s</TableCell></TableRow>
-            </TableBody>
-          </Table>
+          <Table aria-label="Many deploys" className="max-h-64" columns={SMOKE_COLUMNS} rows={SMOKE_ROWS} sort={tableSort} onSortChange={setTableSort} onRowAction={(r) => setTableOpened(r.name)} />
+          <p role="status">{tableOpened}</p>
         </div>`,
   },
   icons: { needs: ["SearchIcon", "SettingsIcon"], jsx: `<div className="flex gap-3"><SearchIcon /><SettingsIcon /></div>` },

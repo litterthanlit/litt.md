@@ -11,7 +11,7 @@ import { AppShell, SidebarLink, SidebarNav } from "@/components/app-shell";
 import { BarChart, type ChartSeries, Meter, StackedBarChart } from "@/components/chart";
 import { Pagination } from "@/components/pagination";
 import { deltaMark, RollingNumber, Stat, StatGroup } from "@/components/stat";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
+import { Table } from "@/components/table";
 import { Tag, type TagStatus } from "@/components/tag";
 import { Heading } from "@/components/framed";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
@@ -141,28 +141,15 @@ function PressDashboard({ label = "Studio", viewportHeight }: PressDashboardProp
 
         <PressSection title="Recent deploys" note="Every build on every branch, newest first.">
           <div>
-            <Table label={`${label} recent deploys`}>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Project</TableHead>
-                  <TableHead>Branch</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead numeric>Time</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((d) => (
-                  <TableRow key={`${page}-${d.project}-${d.time}`}>
-                    <TableCell primary>{d.project}</TableCell>
-                    <TableCell>{d.branch}</TableCell>
-                    <TableCell>
-                      <Tag status={TONE[d.status]}>{d.status}</Tag>
-                    </TableCell>
-                    <TableCell numeric>{d.time}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <Table aria-label={`${label} recent deploys`}
+    columns={[
+      { id: "project", label: "Project", cell: (d) => d.project },
+      { id: "branch", label: "Branch", cell: (d) => d.branch },
+      { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}>{d.status}</Tag> },
+      { id: "time", label: "Time", numeric: true, cell: (d) => d.time },
+    ]}
+    rows={rows.map((d) => ({ ...d, id: `${page}-${d.project}-${d.time}` }))}
+  />
             <Pagination className="mt-4" label={`${label} deploys pages`} page={page} pageSize={PAGE_SIZE} total={DEPLOYS.length} onPageChange={setPage} />
           </div>
         </PressSection>

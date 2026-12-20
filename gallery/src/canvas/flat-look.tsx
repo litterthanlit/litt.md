@@ -23,7 +23,7 @@ import { Slider } from "@/components/slider";
 import { Sparkline } from "@/components/sparkline";
 import { Stat, StatGroup } from "@/components/stat";
 import { Switch } from "@/components/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
+import { Table } from "@/components/table";
 import { Tag, type TagStatus } from "@/components/tag";
 import { MaterialProvider } from "@/motion";
 import { HUE_NAMES, HUES, LENT, lookProps, type AccentSet, type HueId, type Look } from "./flat-look-data";
@@ -163,30 +163,19 @@ function Data({ look }: { look: Look }) {
         <Stat label="Uptime" value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} change="Same as last month" />
       </StatGroup>
       <LineChart label="Median build time, last 14 days" labels={DAYS} series={[{ name: "Build time", values: BUILD, hue }]} formatValue={(v) => `${v} s`} height={180} entrance={false} />
-      <Table label={`Recent deploys, ${look.name}`}>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Project</TableHead>
-            <TableHead>Branch</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead numeric>Time</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {DEPLOYS.map((d) => (
-            <TableRow key={d.project}>
-              <TableCell primary>{d.project}</TableCell>
-              <TableCell>{d.branch}</TableCell>
-              <TableCell>
-                <Status status={d.status} colour={look.dataColour}>
+      <Table aria-label={`Recent deploys, ${look.name}`}
+    columns={[
+      { id: "project", label: "Project", cell: (d) => d.project },
+      { id: "branch", label: "Branch", cell: (d) => d.branch },
+      { id: "status", label: "Status", cell: (d) => (
+<Status status={d.status} colour={look.dataColour}>
                   {d.word}
                 </Status>
-              </TableCell>
-              <TableCell numeric>{d.time}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      ) },
+      { id: "time", label: "Time", numeric: true, cell: (d) => d.time },
+    ]}
+    rows={DEPLOYS.map((d) => ({ ...d, id: String(d.project) }))}
+  />
     </Sheet>
   );
 }

@@ -18,7 +18,7 @@ import { MoreIcon, PlusIcon } from "@/components/icons";
 import { Menu, MenuItem, MenuSeparator } from "@/components/menu";
 import { Segmented } from "@/components/segmented";
 import { Select } from "@/components/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
+import { Table } from "@/components/table";
 import { Tag } from "@/components/tag";
 import { toast } from "@/components/toast";
 import { TokenInput } from "@/components/token-input";
@@ -158,22 +158,10 @@ export function Team() {
 
       <Meter label="Seats" value={members.length} max={SEATS} valueText={`${members.length} of ${SEATS}`} steps={SEATS} className="max-w-sm" />
 
-      <Table label="Team members">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Person</TableHead>
-            <TableHead>Role</TableHead>
-            <TableHead numeric>Last active</TableHead>
-            <TableHead>
-              <span className="sr-only">Actions</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {members.map((m) => (
-            <TableRow key={m.id}>
-              <TableCell primary>
-                <span className="flex max-w-40 items-center gap-3">
+      <Table aria-label="Team members"
+    columns={[
+      { id: "person", label: "Person", cell: (m) => (
+<span className="flex max-w-40 items-center gap-3">
                   <Avatar name={m.name} size="sm" decorative />
                   <span className="grid min-w-0">
                     <span className="flex items-center gap-2">
@@ -183,19 +171,16 @@ export function Team() {
                     {!m.invited && <span title={m.email} className="truncate text-small text-fg-subtle">{m.email}</span>}
                   </span>
                 </span>
-              </TableCell>
-              <TableCell>
-                {m.role === "owner" ? (
+      ) },
+      { id: "role", label: "Role", cell: (m) => m.role === "owner" ? (
                   <span className="text-small text-fg-muted">Owner</span>
                 ) : (
                   <div className="w-28">
                     <Select size="sm" aria-label={`Role for ${m.name}`} value={m.role} onValueChange={(v) => setRole(m.id, v as Role)} options={ROLES} />
                   </div>
-                )}
-              </TableCell>
-              <TableCell numeric>{m.active}</TableCell>
-              <TableCell numeric>
-                {m.role !== "owner" && (
+                ) },
+      { id: "last-active", label: "Last active", numeric: true, cell: (m) => m.active },
+      { id: "actions", label: "Actions", numeric: true, cell: (m) => m.role !== "owner" && (
                   <Menu
                     aria-label={`Actions for ${m.name}`}
                     trigger={
@@ -214,12 +199,10 @@ export function Team() {
                       {m.invited ? "Cancel invite" : "Remove from team"}
                     </MenuItem>
                   </Menu>
-                )}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+                ) },
+    ]}
+    rows={members.map((m) => ({ ...m, id: m.id }))}
+  />
     </div>
   );
 }

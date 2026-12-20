@@ -1,6 +1,6 @@
 import { Sparkline } from "@/components/sparkline";
 import { Stat, StatGroup } from "@/components/stat";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
+import { Table } from "@/components/table";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -133,28 +133,18 @@ function BesideAFigureDemo() {
 function InATableDemo() {
   return (
     <div className="w-full min-w-0 max-w-3xl">
-      <Table label="Visits per site, last 14 days">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Site</TableHead>
-            <TableHead>Visits per day</TableHead>
-            <TableHead numeric>Last 14 days</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {SITES.map((site) => (
-            <TableRow key={site.name}>
-              <TableCell primary>{site.name}</TableCell>
-              <TableCell>
-                <div className="w-40">
+      <Table aria-label="Visits per site, last 14 days"
+    columns={[
+      { id: "site", label: "Site", cell: (site) => site.name },
+      { id: "visits-per-day", label: "Visits per day", cell: (site) => (
+<div className="w-40">
                   <Sparkline label={`${site.name} visits per day, last 14 days`} values={site.visits} hue="blue" min={0} max={2400} />
                 </div>
-              </TableCell>
-              <TableCell numeric>{site.visits.reduce((sum, v) => sum + v, 0).toLocaleString("en-GB")}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      ) },
+      { id: "last-14-days", label: "Last 14 days", numeric: true, cell: (site) => site.visits.reduce((sum, v) => sum + v, 0).toLocaleString("en-GB") },
+    ]}
+    rows={SITES.map((site) => ({ ...site, id: String(site.name) }))}
+  />
     </div>
   );
 }
@@ -237,28 +227,22 @@ function CardWeekDemo() {
 function ChannelsDemo() {
   return (
     <div className="w-full min-w-0 max-w-3xl">
-      <Table label="Minutes recorded per channel, last 14 days">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Channel</TableHead>
-            <TableHead>Minutes per day</TableHead>
-            <TableHead numeric>Last 14 days</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {CHANNELS.map((channel) => (
-            <TableRow key={channel.name}>
-              <TableCell primary>{channel.name}</TableCell>
-              <TableCell>
-                <div className="w-40">
+      <Table aria-label="Minutes recorded per channel, last 14 days"
+    columns={[
+      { id: "channel", label: "Channel", cell: (channel) => channel.name },
+      { id: "minutes-per-day", label: "Minutes per day", cell: (channel) => (
+<div className="w-40">
                   <Sparkline label={`${channel.name} minutes per day, last 14 days`} values={channel.minutes} min={0} max={240} />
                 </div>
-              </TableCell>
-              <TableCell numeric>{channel.minutes.reduce((sum, v) => sum + v, 0).toLocaleString("en-GB")} min</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      ) },
+      { id: "last-14-days", label: "Last 14 days", numeric: true, cell: (channel) => (
+<>
+{channel.minutes.reduce((sum, v) => sum + v, 0).toLocaleString("en-GB")}min
+</>
+      ) },
+    ]}
+    rows={CHANNELS.map((channel) => ({ ...channel, id: String(channel.name) }))}
+  />
     </div>
   );
 }

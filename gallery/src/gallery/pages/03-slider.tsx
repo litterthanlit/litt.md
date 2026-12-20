@@ -3,7 +3,7 @@ import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
 import { SettingsIcon } from "@/components/icons";
 import { RangeSlider, Slider } from "@/components/slider";
-import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from "@/components/table";
+import { Table } from "@/components/table";
 import { DeviceProvider, useMotionDial } from "@/motion";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta, type PageStudy } from "../kit";
 
@@ -412,31 +412,15 @@ function BuildsDemo() {
           {said}
         </p>
         <div className="min-h-80 min-w-0">
-          <Table label="Builds in the span">
-            <TableHeader>
-              <TableRow>
-                <TableHead>Site</TableHead>
-                <TableHead numeric>Deployed</TableHead>
-                <TableHead numeric>Build time</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {matches.slice(0, LISTED).map((b) => (
-                <TableRow key={b.id}>
-                  <TableCell primary>{b.site}</TableCell>
-                  <TableCell numeric>
-                    <time dateTime={b.at}>{shortDate(b.at)}</time>
-                  </TableCell>
-                  <TableCell numeric>{formatSeconds(b.seconds)}</TableCell>
-                </TableRow>
-              ))}
-              {matches.length === 0 && (
-                <TableEmpty columns={3}>
-                  No builds between {formatSeconds(from)} and {formatSeconds(to)}.
-                </TableEmpty>
-              )}
-            </TableBody>
-          </Table>
+          <Table aria-label="Builds in the span"
+    columns={[
+      { id: "site", label: "Site", cell: (b) => b.site },
+      { id: "deployed", label: "Deployed", numeric: true, cell: (b) => <time dateTime={b.at}>{shortDate(b.at)}</time> },
+      { id: "build-time", label: "Build time", numeric: true, cell: (b) => formatSeconds(b.seconds) },
+    ]}
+    rows={matches.slice(0, LISTED).map((b) => ({ ...b, id: b.id }))}
+  />
+          {matches.length === 0 && <p className="px-4 py-6 text-center text-small text-fg-muted">No builds between {formatSeconds(from)} and {formatSeconds(to)}.</p>}
         </div>
       </div>
     </div>
@@ -699,31 +683,15 @@ function TakeLengthDemo() {
           {said}
         </p>
         <div className="min-h-80 min-w-0">
-          <Table label="Takes in the span">
-            <TableHeader>
-              <TableRow>
-                <TableHead>Take</TableHead>
-                <TableHead numeric>Recorded</TableHead>
-                <TableHead numeric>Length</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {matches.slice(0, LISTED).map((t) => (
-                <TableRow key={t.id}>
-                  <TableCell primary>{t.name}</TableCell>
-                  <TableCell numeric>
-                    <time dateTime={t.at}>{shortDate(t.at)}</time>
-                  </TableCell>
-                  <TableCell numeric>{formatS(t.seconds)}</TableCell>
-                </TableRow>
-              ))}
-              {matches.length === 0 && (
-                <TableEmpty columns={3}>
-                  No takes between {formatS(from)} and {formatS(to)}.
-                </TableEmpty>
-              )}
-            </TableBody>
-          </Table>
+          <Table aria-label="Takes in the span"
+    columns={[
+      { id: "take", label: "Take", cell: (t) => t.name },
+      { id: "recorded", label: "Recorded", numeric: true, cell: (t) => <time dateTime={t.at}>{shortDate(t.at)}</time> },
+      { id: "length", label: "Length", numeric: true, cell: (t) => formatS(t.seconds) },
+    ]}
+    rows={matches.slice(0, LISTED).map((t) => ({ ...t, id: t.id }))}
+  />
+          {matches.length === 0 && <p className="px-4 py-6 text-center text-small text-fg-muted">No takes between {formatS(from)} and {formatS(to)}.</p>}
         </div>
       </div>
     </div>
