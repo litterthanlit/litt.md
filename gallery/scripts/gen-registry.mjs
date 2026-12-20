@@ -888,11 +888,6 @@ const COPY = {
     description: "A tactile environment selector lifting Production, Preview or Development out of a recessed stone tray beside its host readout and cut-in load slot. A Press part.",
     docs: "Uses Press's default warm-stone materials. Select an environment to update the host, region, latency and cut-in load slot.",
   },
-  "release-rail": {
-    title: "Release rail",
-    description: "Recent deploys resting quietly inside one recessed stone tray where only the selected release lifts up as a raised block, with a Promote to live key. A Press part.",
-    docs: "Uses Press's default warm-stone materials. Select any older release to inspect its build duration and promote it to live.",
-  },
   /* World-native agentic parts (2026-11-22): one signature agentic component built in each world's own materials. */
   "autonomy-gate": {
     title: "Autonomy gate",

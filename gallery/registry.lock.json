@@ -2806,10 +2806,6 @@
       "version": "2027.01.25",
       "hash": "be6f57538061a2f4"
     },
-    "press-release-rail": {
-      "version": "2026.12.18.2",
-      "hash": "8488b47f05ef4339"
-    },
     "press-resizable": {
       "version": "2027.01.21",
       "hash": "483531b95f7b7259"
@@ -3353,10 +3349,6 @@
     "reaction-bar": {
       "version": "2027.01.25",
       "hash": "6c39312ce6bfc1c7"
-    },
-    "release-rail": {
-      "version": "2026.12.18.2",
-      "hash": "8488b47f05ef4339"
     },
     "resizable": {
       "version": "2027.01.21",

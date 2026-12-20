@@ -41,6 +41,7 @@ const [runId, setRunId] = useState("world");
     "An app runs agents in the background and the person needs to see them all: in a sidebar beside the chat, or as an inbox of their own.",
     "Some runs wait on the person, for an approval or a question. The list lifts them above the rest under Needs you, in your order, and says so in words.",
     "One run is open beside the list. Pass its id as selectedId and its row takes the block behind it, which moves to the next row the person presses.",
+    "A deploy history is the same list: each release is a run, and the build waiting to go live is the one that needs you.",
     "Runs can be stopped or put away. Pass onStop and onArchive, and Stop shows on running rows and Archive on finished ones.",
   ],
   skip: [
@@ -162,6 +163,22 @@ function InboxDemo() {
   return (
     <div className="w-full max-w-64">
       <RunList label="Inbox" runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onStop={stop} onArchive={archive} />
+    </div>
+  );
+}
+
+const RELEASES: AgentRun[] = [
+  { id: "4f9c2e1", title: "Add pricing page", status: "needs-you", detail: "4f9c2e1 · built in 1m 25s · Promote to live", updated: "12m ago" },
+  { id: "9a2b810", title: "Tighten cache headers", status: "done", detail: "9a2b810 · live", updated: "3h ago" },
+  { id: "c71d044", title: "Fix OAuth callback", status: "done", detail: "c71d044 · built in 1m 31s", updated: "Yesterday" },
+  { id: "3e8f129", title: "Upgrade edge runtime", status: "failed", detail: "3e8f129 · build failed", updated: "2d ago" },
+];
+
+function ReleasesDemo() {
+  const [id, setId] = useState("9a2b810");
+  return (
+    <div className="w-full max-w-72">
+      <RunList label="Releases" runs={RELEASES} selectedId={id} onSelect={(run) => setId(run.id)} />
     </div>
   );
 }
@@ -444,6 +461,16 @@ export default function RunListPage() {
         caption="On a touch screen there is no hover, so Stop and Archive always show, and they grow to 44px with the filter. A pressed row takes its hover fill, and a tap never leaves the highlight behind. The rows stay 56px, the block still glides to the run you tap, and Archive is a button, not a swipe."
       >
         <PhoneDemo />
+      </Stage>
+
+      <Stage
+        title="Releases"
+        tier="instant"
+        align="start"
+        code="ReleasesDemo"
+        caption="A release is a run: its commit and build time are the status line, and the one waiting to be promoted to live is the one that needs you, so it comes first."
+      >
+        <ReleasesDemo />
       </Stage>
 
       <TryIt of="RunList" component={TryRunList} props={{ label: "Runs" }} controls={["label", "defaultFilter"]} />

@@ -22,6 +22,8 @@ To update an item, read the entries since your version, then reinstall it with `
   Migrate: Replace `<AgentShapes phase="searching" />` with `<AgentMark agent="crocus" state="searching" />` and put the sentence and "3 of 8" beside it in your own row; the step bars are a `Plan`. `SHAPE_WORDS`, `SHAPE_LINES` and `AGENT_SHAPE_PHASES` are gone: use `AGENT_STATE_WORDS` and `AGENT_PHASES`.
 - **breaking** `agent-mark`, `flat-agent-mark`: `label` is gone: the mark names itself (the agent, then its state), or pass `decorative` when text beside it does. `state` also takes seven phases: `searching`, `organizing`, `reasoning`, `planning`, `building`, `running` and `writing`. Props are now `agent`, `size`, `state`, `decorative` and `className`.
 - **added** `device-agent-mark`: Device body of `agent-mark`, the state drawn as a halftone form on a small dot-matrix screen.
+- **removed** `release-rail`, `press-release-rail`: Use `run-list`. A release is a run: its commit and build time are the status line, and the build waiting to go live is the one that needs you, so it comes first.
+  Migrate: Replace `<ReleaseRail releases>` with `<RunList runs>`, one run per release (`title` the summary, `detail` the sha and build time, `updated` the age). Promote to live is gone from the part: put it in the run that opens, or in a `ToolApproval`.
 
 ## 2027-01-25 · Subtraction 5: the general parts merge
 

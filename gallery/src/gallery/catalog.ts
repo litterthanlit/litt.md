@@ -125,7 +125,6 @@ const SURFACES_MOTION_IDS = new Set([
   "reaction-bar",
   "deploy-status",
   "env-switch",
-  "release-rail",
 ]);
 
 /**

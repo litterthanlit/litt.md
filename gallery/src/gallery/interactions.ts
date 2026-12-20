@@ -47,7 +47,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "autonomy-gate": [P, D],
   "deploy-status": [P],
   "env-switch": [P],
-  "release-rail": [P, S],
   button: [P],
   segmented: [P],
   slider: [D],
