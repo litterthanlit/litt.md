@@ -732,7 +732,7 @@
     },
     "device-tool-permissions": {
       "version": "2027.01.26",
-      "hash": "fa4725285dea236f"
+      "hash": "1429d7fe037797b4"
     },
     "device-tooltip": {
       "version": "2026.12.29",
@@ -3496,7 +3496,7 @@
     },
     "tool-permissions": {
       "version": "2027.01.26",
-      "hash": "3fa316cd7faf8af1"
+      "hash": "531b414bd01d561c"
     },
     "tooltip": {
       "version": "2027.01.04",

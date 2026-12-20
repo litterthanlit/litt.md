@@ -2,9 +2,8 @@
  * ToolPermissions, the Device body (proposals/worlds.md, Bodies): which tools an agent may use, as rows on a panel with
  * no paper behind them.
  *
- * - Rows part by 1px hairlines (--line). Each holds a recessed lamp (`data-part="light"`) that lights in the ink when the
- *   tool is on and stays dark when it is off, the name in ink and the scope in mono under it, and Device's toggle key
- *   at the row's end. The lamp is never orange here: nothing in this part waits on a hand.
+ * - Rows part by 1px hairlines (--line). Each holds the name in ink and the scope in mono under it, and Device's toggle
+ *   key at the row's end; the key's own lamp and word say on or off, so the row adds no second one.
  * - The header is the title and one quiet tabular count ("3 of 4 on"). Nothing else says it.
  * - Static: nothing moves at rest. The key answers a hand with Device's own switch voice.
  */
@@ -37,11 +36,6 @@ export function ToolPermissionsDeviceBody({ title, tools, isOn, count, onFlip, l
                 className="min-w-0"
                 label={
                   <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                    <span
-                      aria-hidden="true"
-                      data-part="light"
-                      className={"inline-block size-2 shrink-0 rounded-pill shadow-(--lamp-recess) forced-colors:border " + (on ? "bg-lamp-on" : "bg-lamp-off")}
-                    />
                     <span className="grid min-w-0 flex-1 gap-0.5">
                       <span className="truncate text-small font-title text-fg">{tool.name}</span>
                       {tool.scope && <span className="truncate font-mono text-caption text-fg-subtle">{tool.scope}</span>}

@@ -14,7 +14,7 @@ export const meta: PageMeta = {
   summary:
     "Which tools an agent may use. One white paper, each tool a name in ink with its scope in grey, a monochrome app mark in a grey bead and one switch; the header counts how many are allowed. It belongs to Depth.",
   summaryByWorld: {
-    device: "Which tools an agent may use, as rows on a panel parted by hairlines: each tool a name in ink with its scope in mono, a lamp that lights when it is on, and a toggle key. The header counts how many are allowed.",
+    device: "Which tools an agent may use, as rows on a panel parted by hairlines: each tool a name in ink with its scope in mono, and a toggle key whose lamp says on or off. The header counts how many are allowed.",
   },
   tiers: ["instant", "responsive"],
   mechanism:
