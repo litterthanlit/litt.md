@@ -4,6 +4,16 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-02-01 · Anatomy: Usage, Settings, Deploy blocks in Depth
+
+- **breaking** `usage`: `Usage` is now what a plan has spent as one small object: the month's spend as the one loud figure, how it changed in grey words, one line chart of the month and three quiet facts under a hairline. The storage and bandwidth breakdowns, the plan's limits, the build-time spread and the stat row are gone, and so are the plan and month tags. `Allowance` is unchanged. `Usage` takes no props.
+  Migrate: Replace the sample data at the top of the file (`SPEND`, `SINCE_LAST_MONTH`, `DAILY`, `FACTS`) with your billing's; draw a breakdown, a budget or a spread with `Breakdown`, `Meter` or `Distribution` where you need one.
+- **breaking** `settings`: Under Depth, `Settings` takes no props: `headingAs`, `topActions`, `theme`, `onThemeChange` and `className` are gone with the full-bleed studio (the section rail, search, API keys, connected apps, audit timeline, billing and slug-confirmed danger zone). It is now rows: grey section labels, each setting's name in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a `Dialog`.
+  Migrate: Delete the props from your `<Settings>` call. Build an API keys or billing view from `Table`, `Switch` and `Dialog` where you need one.
+- **breaking** `deployment`: `Deployment` is now where one deploy is, as one small object: the project and its commit, the status said once, four thin bars for the steps, Logs as a ghost button that opens the build log and Cancel as a secondary one; when live, Redeploy and Visit site take Cancel's place. The breadcrumb, the author hover card, the facts row, the changed-files tree, the diffs and the resizable split are gone.
+  Migrate: Replace the sample deploy, `STEPS` and the build script at the top of the file with yours, and `useBuild` with your build's stream.
+- **changed** `usage`: Draws its object as a paper surface in every world, with the line as a `Sparkline` in the blue data hue.
+
 ## 2027-01-29 · Anatomy: Switch, Menu, Dialog, Table, Stat in Depth
 
 - **fixed** `command-menu`, `press-command-menu`, `flat-command-menu`, `device-command-menu`, `plain-command-menu`, `rack-command-menu`, `heat-command-menu`, `matte-command-menu`: The esc key names itself "Esc, clear search" or "Esc, close command menu", so the word you see is in what a screen reader says.

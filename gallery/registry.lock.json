@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.01.29",
+  "latest": "2027.02.01",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -171,8 +171,8 @@
       "hash": "7fdc55a3c4cc566d"
     },
     "deployment": {
-      "version": "2027.01.28",
-      "hash": "fc8306740efa1572"
+      "version": "2027.02.01",
+      "hash": "4b7fe4018d799c8c"
     },
     "depth-composer": {
       "version": "2027.01.20",
@@ -3259,8 +3259,8 @@
       "hash": "0717c97ce7276288"
     },
     "settings": {
-      "version": "2027.01.29",
-      "hash": "afa4d930ce45b17a"
+      "version": "2027.02.01",
+      "hash": "0d0496898419d2d3"
     },
     "seven-segment": {
       "version": "2027.01.24",
@@ -3379,8 +3379,8 @@
       "hash": "969b4976ff5bec5e"
     },
     "usage": {
-      "version": "2027.01.29",
-      "hash": "36c871481f0587d8"
+      "version": "2027.02.01",
+      "hash": "68ab83d577e1ad8f"
     },
     "vu-meter": {
       "version": "2027.01.24",
