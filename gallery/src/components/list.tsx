@@ -175,7 +175,7 @@ function RowText({ item }: { item: ListItem }) {
 export function List({ items, onOpen, label, empty = "Nothing here yet.", className = "" }: ListProps) {
   if (items.length === 0) {
     return (
-      <p role="status" aria-label={label} className={"px-4 py-3 text-small text-fg-subtle " + className}>
+      <p role="status" className={"px-4 py-3 text-small text-fg-subtle " + className}>
         {empty}
       </p>
     );
@@ -197,6 +197,7 @@ export function List({ items, onOpen, label, empty = "Nothing here yet.", classN
             <button
               type="button"
               onClick={item.action.onClick}
+              aria-label={`${item.action.label} ${item.title}`}
               className={
                 "matter-target relative mr-2 shrink-0 cursor-pointer rounded-control px-3 text-small text-fg-muted opacity-0 transition-[opacity,color] duration-(--dur-instant) ease-matter " +
                 "hover:text-fg group-hover/row:opacity-100 group-has-[:focus-visible]/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 " +

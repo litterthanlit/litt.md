@@ -51,6 +51,7 @@ import {
   useState,
   type ReactElement,
   type ReactNode,
+  type RefObject,
 } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import * as RadixPopover from "@radix-ui/react-popover";
@@ -62,7 +63,7 @@ import { DialogSheet } from "@/components/dialog";
 type Side = "top" | "right" | "bottom" | "left";
 
 /* The open state, and the way to change it (a drag, Esc and a tap on the scrim on a phone ask through this). */
-const PopoverState = createContext<{ open: boolean; change: (open: boolean) => void }>({ open: false, change: () => {} });
+const PopoverState = createContext<{ open: boolean; change: (open: boolean) => void; trigger: RefObject<HTMLElement | null> }>({ open: false, change: () => {}, trigger: { current: null } });
 
 export type PopoverProps = {
   /** The element that opens it: one focusable element, usually a Button. It gets aria-expanded, and its own words name the popover when there is no `title`. */
@@ -107,16 +108,19 @@ export function Popover({ trigger, children, title, open: openProp, onOpenChange
     [onOpenChange],
   );
   const { compact } = useDevice();
+  const triggerRef = useRef<HTMLElement | null>(null);
   /* On a phone the panel is a Radix Dialog, so its trigger is the Dialog's: that is what gives the sheet its
      aria-controls and brings focus back to this button when the sheet closes. */
   const Trigger = (compact ? RadixDialog.Trigger : RadixPopover.Trigger) as typeof RadixPopover.Trigger;
   /* Both Radix roots are only context, so they cost nothing. The Popover one serves the anchored panel; the Dialog one
      serves the sheet a phone gets. Both follow the same open state. */
   return (
-    <PopoverState value={{ open, change }}>
+    <PopoverState value={{ open, change, trigger: triggerRef }}>
       <RadixPopover.Root open={open} onOpenChange={change} modal={false}>
         <RadixDialog.Root open={open} onOpenChange={change}>
-          <Trigger asChild>{trigger}</Trigger>
+          <Trigger asChild ref={triggerRef as RefObject<HTMLButtonElement>}>
+            {trigger}
+          </Trigger>
           <Content title={title}>{children}</Content>
         </RadixDialog.Root>
       </RadixPopover.Root>
@@ -216,6 +220,7 @@ function SheetParts({ title, onFloating, children }: { title?: string; onFloatin
 
 /** The animated surface. */
 function Surface({ title, children }: { title?: string; children: ReactNode }) {
+  const { trigger: triggerRef } = useContext(PopoverState);
   const side = SIDE;
   const titleId = useId();
   /* The material's motion language (@/motion/deal): it grows from om.grow, and under Device it switches on and off
@@ -294,6 +299,11 @@ function Surface({ title, children }: { title?: string; children: ReactNode }) {
         if (!target) return;
         e.preventDefault();
         target.focus({ preventScroll: true });
+      }}
+      onCloseAutoFocus={() => {
+        /* After a click outside Radix leaves focus where it fell, which is the body when nothing focusable was hit. Bring it back to the trigger then, and leave it be when the click landed on something focusable. */
+        const at = document.activeElement;
+        if (!at || at === document.body) triggerRef.current?.focus({ preventScroll: true });
       }}
       {...placedProp}
     >

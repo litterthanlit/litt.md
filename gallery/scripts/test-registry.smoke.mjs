@@ -214,7 +214,7 @@ const RECIPES = {
   toast: {
     needs: ["Toaster", "toast"],
     wrap: "Toaster",
-    jsx: `<@Btn type="button" data-testid="toast-trigger" onClick={() => toast({ message: "Saved from the smoke page" })}>Show toast</@Btn>`,
+    jsx: `<@Btn type="button" data-testid="toast-trigger" onClick={() => toast({ message: "Saved from the smoke page" })}>Show toast</@Btn><@Btn type="button" data-testid="toast-error-trigger" onClick={() => toast.error({ message: "Could not save the brief" })}>Show error</@Btn>`,
   },
   select: {
     needs: ["Select"],
@@ -673,7 +673,7 @@ const RECIPES = {
   },
   progress: {
     needs: ["Progress"],
-    jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="matter-progress"><Progress label="Uploading brief.pdf" value={3.2} max={8} format={(v, max) => \`\${v} of \${max} MB\`} /><Progress label="Preparing export" /></div>`,
+    jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="matter-progress"><Progress label="Uploading brief.pdf" value={3.2} max={8} format={(v, max) => \`\${v} of \${max} MB\`} /><Progress label="Preparing export" /><Progress label="Importing pages" value={100} /></div>`,
   },
   "code-input": {
     needs: ["CodeInput"],
@@ -3809,7 +3809,35 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
             .catch(() => {});
         });
       }
+      if (has("progress")) {
+        await attempt("progress: no number moves without a reading, at max says Done and the row leaves", async () => {
+          const box = item("progress");
+          const unknown = box.getByRole("progressbar", { name: "Preparing export" });
+          await unknown.waitFor({ state: "visible", timeout: 4000 });
+          if ((await unknown.getAttribute("aria-valuenow")) !== null) throw new Error("the indeterminate progressbar has an aria-valuenow");
+          const known = box.getByRole("progressbar", { name: "Uploading brief.pdf" });
+          if ((await known.getAttribute("aria-valuenow")) === null) throw new Error("a known progressbar has no aria-valuenow");
+          // The one at max is shown as Done for a beat, and is said once in the status.
+          const said = await box.locator("[role=status]").allTextContents();
+          if (!said.some((t) => t.includes("Importing pages: done."))) throw new Error(`the end was not said: ${JSON.stringify(said)}`);
+          await box.getByRole("progressbar", { name: "Importing pages" }).waitFor({ state: "hidden", timeout: 5000 });
+          if (!(await unknown.isVisible())) throw new Error("the row that is still going left with the finished one");
+          return "indeterminate has no value, Done is said and the finished row leaves";
+        });
+      }
       if (has("toast")) {
+        await attempt("toast.error stays, has Dismiss, and Esc closes it", async () => {
+          await item("toast").locator("[data-testid=toast-error-trigger]").click();
+          const card = page.locator("[data-toast-id]").filter({ hasText: "Could not save the brief" });
+          await card.waitFor({ state: "visible", timeout: 5000 });
+          await card.getByRole("button", { name: "Dismiss" }).waitFor({ state: "visible", timeout: 2000 });
+          // Past the longest clock a toast has (8s with an action): an error has none.
+          await page.waitForTimeout(8500);
+          if (!(await card.isVisible())) throw new Error("the error toast left on its own");
+          await page.keyboard.press("Escape");
+          await card.waitFor({ state: "hidden", timeout: 4000 });
+          return "stays past 8s, Dismiss shown, Esc closes";
+        });
         await attempt("toast shows", async () => {
           await item("toast").locator("[data-testid=toast-trigger]").click();
           await page.locator("[data-toast-id]").getByText("Saved from the smoke page").waitFor({ state: "visible", timeout: 5000 });
