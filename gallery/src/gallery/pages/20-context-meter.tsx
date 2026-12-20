@@ -29,8 +29,8 @@ export const docs: PageDocs = {
     "Highlighting how much of the window each category occupies right on a smoked-LCD bar meter.",
   ],
   skip: [
-    "Monthly billing spend or subscription quota summaries—use AgentUsage.",
-    "Simple percentage progress on a finite task—use TapeProgress or Progress.",
+    "Monthly billing spend or subscription quota summaries—use Allowance in the Usage block.",
+    "Simple percentage progress on a finite task—use Progress.",
   ],
   keyboard: [
     [["ArrowUp", "ArrowDown"], "Steps through context buckets and highlights the selected bucket's share on the LCD meter."],

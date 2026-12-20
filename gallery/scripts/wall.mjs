@@ -70,7 +70,10 @@ const PAGES = fs.readdirSync(PAGES_DIR).filter((f) => f.endsWith(".tsx")).map((f
   const worlds = /\bworlds:\s*\[([^\]]*)\]/.exec(meta)?.[1];
   return { id: str("id"), group: str("group"), world: str("world"), worlds: worlds ? [...worlds.matchAll(/"([^"]+)"/g)].map((m) => m[1]) : undefined };
 });
-const WALL_PAGES = PAGES.filter((p) => p.group && p.group !== "Blocks" && p.group !== "Worlds" && !p.world);
+/* The showpieces catalog.ts moves to Instruments leave the Components wall (isCoreComponent), so they need no tile. */
+const CATALOG = fs.readFileSync(path.join(here, "..", "src", "gallery", "catalog.ts"), "utf8");
+const INSTRUMENTS = new Set([.../MOVED_TO_INSTRUMENTS[^=]*=\s*new Set\(\[([^\]]*)\]/.exec(CATALOG)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]));
+const WALL_PAGES = PAGES.filter((p) => p.group && p.group !== "Blocks" && p.group !== "Worlds" && !p.world && !INSTRUMENTS.has(p.id));
 const onWall = (p, material) => !p.worlds || p.worlds.includes(material);
 
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".woff2": "font/woff2" };

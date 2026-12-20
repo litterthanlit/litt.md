@@ -135,7 +135,7 @@ function isAllowedFloatSelector(selector) {
   const s = selector.replace(/\s+/g, " ").trim();
   const subject = subjectOf(s);
   return (
-    /\[data-depth-part="(?:menu|context-menu|popover|tooltip|toast|dialog)"\]/.test(subject) ||
+    /\[data-depth-part="(?:menu|popover|tooltip|toast|dialog)"\]/.test(subject) ||
     /\[data-depth-float="(?:select|combobox|command-menu|hover-card|date-picker|color-picker|action-bar|lightbox)"\]/.test(subject) ||
     /\[data-depth-scrim="(?:dialog|command-menu|lightbox)"\]/.test(subject)
   );
@@ -146,7 +146,7 @@ function isButtonOrStatusSelector(selector) {
   const subject = subjectOf(s);
   return (
     /^button(?=$|[.#:[])/.test(subject) ||
-    /\[data-depth-part="(?:button|copy-button|hold-confirm|slide-confirm|tag|toast|callout|agent-status|assistant-status|crew-status|working-loader)"\]/.test(s) ||
+    /\[data-depth-part="(?:button|copy|confirm|tag|toast|callout|agent-status|assistant-status|crew-status|working-loader)"\]/.test(s) ||
     /\[role="(?:button|status|alert)"\]/.test(s) ||
     /\[data-status(?:=|\])/.test(s) ||
     /\[data-tone(?:=|\])/.test(s)
@@ -257,7 +257,7 @@ export function checkDepthCss(css, fileLabel, tailwind) {
     if (!tokens.size) return;
     for (const token of tokens) {
       const targetDesc = token.startsWith("--flat-float-")
-        ? "floating overlay surfaces (menu/context-menu/popover/tooltip/toast/dialog or data-depth-float/scrim allowlist)"
+        ? "floating overlay surfaces (menu/popover/tooltip/toast/dialog or data-depth-float/scrim allowlist)"
         : token.startsWith("--flat-tube") || token.startsWith("--flat-bead")
           ? "slider, field or icon bead parts"
           : token.startsWith("--flat-sheet-") || token.startsWith("--flat-frost")
@@ -419,9 +419,7 @@ const CONTROL_BODY_TSX = [
 const BUTTON_AND_STATUS_TSX = [
   "gallery/src/components/button.tsx",
   "gallery/src/worlds/flat/button.tsx",
-  "gallery/src/components/copy-button.tsx",
-  "gallery/src/components/hold-confirm.tsx",
-  "gallery/src/components/slide-confirm.tsx",
+  "gallery/src/components/confirm.tsx",
   "gallery/src/components/tag.tsx",
   "gallery/src/worlds/flat/tag.tsx",
   "gallery/src/components/toast.tsx",
@@ -671,7 +669,7 @@ async function runSelfTest(tailwind) {
       }
       [data-depth-part="segmented"] label[data-chosen] > span:first-child { background-image: var(--flat-glass); }
       [data-depth-part="tabs"][data-variant="segmented"] [data-depth-indicator] { background-image: var(--flat-glass); }
-      :is([data-depth-part="menu"], [data-depth-part="context-menu"], [data-depth-part="popover"], [data-depth-part="tooltip"], [data-depth-part="toast"], [data-depth-part="dialog"]).matter-glass::before {
+      :is([data-depth-part="menu"], [data-depth-part="popover"], [data-depth-part="tooltip"], [data-depth-part="toast"], [data-depth-part="dialog"]).matter-glass::before {
         background-color: var(--flat-float-tint);
         background-image: var(--flat-float-sheen);
         backdrop-filter: blur(var(--flat-float-blur)) saturate(var(--flat-float-saturate));
@@ -720,7 +718,7 @@ export function inspectDepthControls(id) {
     "activity-timeline": ['button.matter-target:is(.group,.h-8)', "Timeline rows and their inline log link share the event list."],
     "agent-timeline": ['button.matter-target.relative.min-h-8', "Each step opens its details on the timeline."],
     "bar-list": ['li button.grid-cols-subgrid', "The full row is the bar and its label."],
-    "context-menu": ['button.text-left.rounded-control', "Right-click targets are the document rows and thumbnail cards."],
+    "menu": ['button.text-left.rounded-control', "The pointer menu's targets are the document rows and thumbnail cards."],
     "file-changes": ['button.grid.flex-1', "File names expand a diff in place."],
     "inspector": ['button.w-full.text-left', "Section headings expand the settings below."],
     "tune": ['button.w-full.text-left', "Section headings expand the settings below."],
@@ -733,7 +731,6 @@ export function inspectDepthControls(id) {
     "tooltip": ['p button[data-state]', "The definition trigger is an inline word."],
     "audio-player": ['[role="slider"]', "The card itself is the scrub surface and its fill is playback progress."],
     "range-chart": ['[role="slider"], button.h-full.matter-target', "The transparent hit area must leave the plotted data visible."],
-    "scrub-wave": ['[role="slider"]', "The waveform is the scrub surface."],
     "time-scrubber": ['[role="slider"]', "The timeline and ticks carry the scrub position."],
     "fling-ruler": ['[role="slider"]', "The ruler needs its tick scale visible."],
     "step-sequencer": ['[role="slider"]', "Tempo is adjusted by dragging the printed number."],

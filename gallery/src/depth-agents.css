@@ -244,7 +244,7 @@
 }
 
 /* Compact bars retain visible values for forced colours and shared quotas. */
-[data-material="flat"] [data-depth-part="agent-usage"] {
+[data-material="flat"] [data-depth-part="allowance"] {
   [role="progressbar"] { height: .75rem; background-color: var(--flat-study-track); }
   [data-limit="normal"] > span { background: var(--flat-study-progress); }
   [data-share] {

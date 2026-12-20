@@ -134,29 +134,26 @@ const RECIPES = {
         </Tabs>`,
   },
   menu: {
-    needs: ["Menu", "MenuItem", "MenuSeparator"],
-    jsx: `<Menu trigger={<@Btn type="button" data-testid="menu-trigger">Actions</@Btn>} label="Project actions">
+    needs: ["Menu", "MenuItem", "MenuSub", "MenuCheckboxItem", "MenuSeparator"],
+    state: [`const [ctxHidden, setCtxHidden] = useState(false);`, `const [ctxOpened, setCtxOpened] = useState(0);`],
+    jsx: `<div className="grid gap-6"><Menu trigger={<@Btn type="button" data-testid="menu-trigger">Actions</@Btn>} label="Project actions">
           <MenuItem>Duplicate</MenuItem>
           <MenuItem>Rename</MenuItem>
           <MenuSeparator />
           <MenuItem destructive>Delete</MenuItem>
-        </Menu>`,
-  },
-  breadcrumb: {
-    needs: ["Breadcrumb"],
-    jsx: `<div className="w-full max-w-xl" data-testid="matter-breadcrumb"><Breadcrumb label="Smoke docs" items={[{ label: "Docs", href: "#docs" }, { label: "Guides", href: "#guides" }, { label: "Publishing", href: "#publishing" }, { label: "Domains", href: "#domains" }, { label: "Custom domains", href: "#custom" }, { label: "DNS records", href: "#dns" }, { label: "Verify ownership", href: "#verify" }]} /></div>`,
-  },
-  "context-menu": {
-    needs: ["ContextMenu", "MenuItem", "MenuSub", "MenuCheckboxItem", "MenuSeparator"],
-    state: [`const [ctxHidden, setCtxHidden] = useState(false);`, `const [ctxOpened, setCtxOpened] = useState(0);`],
-    jsx: `<ContextMenu label="Founder landing actions" trigger={<div data-testid="ctx-target" data-opened={ctxOpened} className="grid h-24 w-72 place-items-center"><button type="button" data-testid="ctx-focus" onClick={() => setCtxOpened((n) => n + 1)}>Founder landing</button></div>}>
+        </Menu>
+        <Menu at="pointer" label="Founder landing actions" trigger={<div data-testid="ctx-target" data-opened={ctxOpened} className="grid h-24 w-72 place-items-center"><button type="button" data-testid="ctx-focus" onClick={() => setCtxOpened((n) => n + 1)}>Founder landing</button></div>}>
           <MenuItem>Open</MenuItem>
           <MenuItem>Rename</MenuItem>
           <MenuSub label="Move to"><MenuItem>Templates</MenuItem><MenuItem>Archive 2025</MenuItem></MenuSub>
           <MenuCheckboxItem checked={ctxHidden} onCheckedChange={setCtxHidden}>Show hidden files</MenuCheckboxItem>
           <MenuSeparator />
           <MenuItem destructive>Delete</MenuItem>
-        </ContextMenu>`,
+        </Menu></div>`,
+  },
+  breadcrumb: {
+    needs: ["Breadcrumb"],
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-breadcrumb"><Breadcrumb label="Smoke docs" items={[{ label: "Docs", href: "#docs" }, { label: "Guides", href: "#guides" }, { label: "Publishing", href: "#publishing" }, { label: "Domains", href: "#domains" }, { label: "Custom domains", href: "#custom" }, { label: "DNS records", href: "#dns" }, { label: "Verify ownership", href: "#verify" }]} /></div>`,
   },
   "command-menu": {
     needs: ["CommandMenu"],
@@ -345,9 +342,9 @@ const RECIPES = {
     needs: ["RangeChart"],
     jsx: `<div className="w-full max-w-xl" data-testid="matter-range-chart"><RangeChart label="Smoke visitors" unit="visitors" bars={Array.from({ length: 60 }, (_, i) => ({ label: \`Day \${i + 1}\`, value: 100 + (i % 7) * 10 }))} segments={[{ label: "Before", start: 0 }, { label: "Launch", start: 20 }, { label: "Since", start: 40 }]} defaultValue={[20, 39]} /></div>`,
   },
-  "slide-confirm": {
-    needs: ["SlideConfirm"],
-    jsx: `<div className="w-full max-w-sm" data-testid="matter-slide-confirm"><SlideConfirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" /></div>`,
+  "confirm": {
+    needs: ["Confirm"],
+    jsx: `<div className="w-full max-w-sm" data-testid="matter-confirm"><Confirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" /></div>`,
   },
   "rule-builder": {
     needs: ["RuleBuilder"],
@@ -357,10 +354,6 @@ const RECIPES = {
       `const SMOKE_RULE: RuleBuilderGroup = { kind: "group", id: "policy", join: "and", children: [{ kind: "condition", id: "trigger", field: "status", operator: "is", value: "submitted", locked: true }, { kind: "condition", id: "seniority", field: "seniority", operator: "is", value: "manager" }, { kind: "group", id: "spend", join: "or", children: [{ kind: "condition", id: "type", field: "type", operator: "any-of", value: ["food", "travel"] }, { kind: "condition", id: "merchant", field: "merchant", operator: "is", value: "Uber" }] }] };`,
     ],
     jsx: `<form className="w-full max-w-2xl" data-testid="matter-rule-builder" onSubmit={(e) => e.preventDefault()}><RuleBuilder label="Expense approval" name="rule" fields={SMOKE_FIELDS} defaultValue={SMOKE_RULE} /></form>`,
-  },
-  "rolling-number": {
-    needs: ["RollingNumber"],
-    jsx: `<p className="text-xl" data-testid="matter-rolling-number"><RollingNumber value={12480} /> <RollingNumber value={0.64} format={{ style: "percent" }} /></p>`,
   },
   stat: {
     needs: ["Stat", "StatGroup"],
@@ -506,10 +499,24 @@ const RECIPES = {
           <Heatmap label="Deploys per day" hue="teal" unit={["deploy", "deploys"]} columns={["1 Oct", "2 Oct", "3 Oct", "4 Oct", "5 Oct"]} rows={[{ label: "Week 1", values: [0, 2, 5, 9, null], total: "16" }, { label: "Week 2", values: [4, 1, 7, 3, 6], total: "21" }]} />
         </div>`,
   },
-  "dot-plot": {
-    needs: ["DotPlot"],
+  distribution: {
+    needs: ["Distribution"],
     top: [`const DOT_VALUES = Array.from({ length: 60 }, (_, i) => 10 + ((i * 37) % 60)); // 10 to 69 s, once each`],
-    jsx: `<div className="w-full max-w-xl" data-testid="matter-dotplot"><DotPlot label="Build times" values={DOT_VALUES} domain={[0, 80]} formatValue={(v) => Math.round(v) + " s"} unit={["build", "builds"]} goal={50} goalLabel="50 s goal" height={160} /></div>`,
+    jsx: `<div className="grid w-full max-w-xl gap-8"><div data-testid="matter-dotplot"><Distribution label="Build times" values={DOT_VALUES} domain={[0, 80]} formatValue={(v) => Math.round(v) + " s"} unit={["build", "builds"]} goal={50} goalLabel="50 s goal" height={160} /></div>
+          <div data-testid="matter-spread">
+          <Distribution
+            label="Smoke build times"
+            hue="blue"
+            goal={50}
+            goalLabel="50 s goal"
+            formatValue={(v) => Math.round(v) + " s"}
+            items={[
+              { label: "Halo site", values: [71, 22, 41, 48, 32] },
+              { label: "Northwind", min: 15, p25: 24, median: 29, p75: 38, max: 56 },
+              { label: "Atlas portfolio", values: [40, 55, 62, 70, 90] },
+            ]}
+          />
+        </div></div>`,
   },
   avatar: {
     needs: ["Avatar", "AvatarGroup"],
@@ -544,23 +551,6 @@ const RECIPES = {
           <div data-testid="spark-quiet"><Sparkline label="Median build time" values={[44, 46, 41, 37, 45, 43, 41]} formatValue={(v) => v + " s"} baseline={45} /></div>
           <div data-testid="spark-blue"><Sparkline label="Deploys per day" values={[5, 7, 4, 9]} hue="blue" height={48} /></div>
           <div data-testid="spark-empty"><Sparkline label="Visits per day" values={[]} /></div>
-        </div>`,
-  },
-  spread: {
-    needs: ["Spread"],
-    jsx: `<div className="w-full max-w-xl" data-testid="matter-spread">
-          <Spread
-            label="Smoke build times"
-            hue="blue"
-            goal={50}
-            goalLabel="50 s goal"
-            formatValue={(v) => Math.round(v) + " s"}
-            items={[
-              { label: "Halo site", values: [71, 22, 41, 48, 32] },
-              { label: "Northwind", min: 15, p25: 24, median: 29, p75: 38, max: 56 },
-              { label: "Atlas portfolio", values: [40, 55, 62, 70, 90] },
-            ]}
-          />
         </div>`,
   },
   breakdown: {
@@ -828,10 +818,8 @@ const RECIPES = {
     jsx: `<div className="flex items-center gap-3" data-testid="matter-table-filter"><span>Status{tfQuery}</span><TableFilter column="Status" value={tfOn} onValueChange={setTfOn} options={[{ value: "ready", label: "Ready", count: 9214 }, { value: "failed", label: "Failed", count: 786 }]} /></div>`,
   },
   /* Blocks: whole screens, rendered as they ship, sample data and all. The agent chat is the finished one, so no script runs. */
-  dashboard: { needs: ["Dashboard"], jsx: `<div className="w-full" data-testid="matter-block-dashboard"><Dashboard label="Smoke dashboard" viewportHeight="32rem" /></div>` },
+  dashboard: { needs: ["Dashboard", "Growth", "Insights"], jsx: `<div className="w-full" data-testid="matter-block-dashboard"><Dashboard label="Smoke dashboard" viewportHeight="32rem" /><div className="w-full" data-testid="matter-block-growth"><Growth /></div><div className="w-full" data-testid="matter-block-insights"><Insights /></div></div>` },
   usage: { needs: ["Usage"], jsx: `<div className="w-full" data-testid="matter-block-usage"><Usage /></div>` },
-  growth: { needs: ["Growth"], jsx: `<div className="w-full" data-testid="matter-block-growth"><Growth /></div>` },
-  insights: { needs: ["Insights"], jsx: `<div className="w-full" data-testid="matter-block-insights"><Insights /></div>` },
   agent: { needs: ["AgentChat"], jsx: `<div className="h-[36rem] w-full max-w-3xl" data-testid="matter-block-agent"><AgentChat finished label="Smoke agent chat" /></div>` },
   projects: { needs: ["Projects"], jsx: `<div className="w-full" data-testid="matter-block-projects"><Projects /></div>` },
   settings: { needs: ["Settings"], jsx: `<div className="w-full" data-testid="matter-block-settings"><Settings /></div>` },
@@ -1512,9 +1500,9 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           return `${got.levels.length} items, folded ${rows.length}${phoneDetail}`;
         });
       }
-      if (has("context-menu")) {
+      if (has("menu")) {
         await attempt("context menu opens at the pointer, from Shift+F10 and on a 500ms hold, with the Menu's glass and rows", async () => {
-          const target = item("context-menu").locator("[data-testid=ctx-target]");
+          const target = item("menu").locator("[data-testid=ctx-target]");
           await target.scrollIntoViewIfNeeded();
           const box = await target.boundingBox();
           const at = { x: Math.round(box.x + 24), y: Math.round(box.y + 12) };
@@ -1542,7 +1530,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
               };
             });
           const p = await panel();
-          await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-context-menu.png`) });
+          await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-menu-at-pointer.png`) });
           await page.keyboard.press("Escape");
           await menu.waitFor({ state: "hidden", timeout: 4000 });
           if (!p.glass || !p.blur || p.blur === "none") throw new Error(`the panel is not matter glass: ${JSON.stringify({ glass: p.glass, blur: p.blur })}`);
@@ -1555,7 +1543,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (p.focused) throw new Error(`a right-click lit ${p.focused}; a pointer open lights nothing`);
 
           // Shift+F10 on something focused inside the target: at its bottom-left corner, first row focused, focus back on Esc.
-          const focusable = item("context-menu").locator("[data-testid=ctx-focus]");
+          const focusable = item("menu").locator("[data-testid=ctx-focus]");
           await focusable.focus();
           const fb = await focusable.boundingBox();
           await page.keyboard.press("Shift+F10");
@@ -1591,14 +1579,14 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
             try {
               const p2 = await phone.newPage();
               await p2.goto(url, { waitUntil: "load", timeout: 30000 });
-              const button = p2.locator("[data-item=context-menu] [data-testid=ctx-focus]");
+              const button = p2.locator("[data-item=menu] [data-testid=ctx-focus]");
               await button.waitFor({ state: "visible", timeout: 10000 });
               await button.scrollIntoViewIfNeeded();
               await p2.waitForTimeout(400);
               await button.tap();
               await p2.waitForTimeout(800);
               if (await p2.getByRole("menu").count()) throw new Error("a tap opened the menu");
-              if ((await p2.locator("[data-item=context-menu] [data-testid=ctx-target]").getAttribute("data-opened")) !== "1") throw new Error("a tap did not run the target's own action");
+              if ((await p2.locator("[data-item=menu] [data-testid=ctx-target]").getAttribute("data-opened")) !== "1") throw new Error("a tap did not run the target's own action");
               const b2 = await button.boundingBox();
               /* Two times from the touch: `open`, when the hold asks for the menu (the contextmenu event it sends at the
                  target, or the browser's own long press), and `menu`, when Radix has drawn it. The bound is on `open`,
@@ -1610,7 +1598,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
                 window.__ctxAt = { touch: 0, open: 0, menu: 0 };
                 document.addEventListener("pointerdown", () => (window.__ctxAt.touch = performance.now()), { capture: true, once: true });
                 document
-                  .querySelector("[data-item=context-menu] [data-testid=ctx-target]")
+                  .querySelector("[data-item=menu] [data-testid=ctx-target]")
                   .addEventListener("contextmenu", () => (window.__ctxAt.open ||= performance.now()), { capture: true });
                 new MutationObserver((_, obs) => {
                   if (!document.querySelector("[role=menu]")) return;
@@ -1629,7 +1617,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
               const after = Math.round(t.open - t.touch);
               if (after > 650) throw new Error(`the hold asked for the menu ${after}ms into the hold, not at 500ms`);
               if (!t.menu || t.menu > t.touch + 900) throw new Error(`a press and hold did not draw the menu before the finger lifted at 900ms${t.menu ? ` (drawn at ${Math.round(t.menu - t.touch)}ms)` : ""}`);
-              if ((await p2.locator("[data-item=context-menu] [data-testid=ctx-target]").getAttribute("data-opened")) !== "1") throw new Error("the hold also ran the target's own action");
+              if ((await p2.locator("[data-item=menu] [data-testid=ctx-target]").getAttribute("data-opened")) !== "1") throw new Error("the hold also ran the target's own action");
               const still = await p2.getByRole("menu", { name: "Founder landing actions" }).isVisible();
               if (!still) throw new Error("the menu closed when the finger lifted");
               held = `; a hold opened it after ${after}ms, drawn after ${Math.round(t.menu - t.touch)}ms`;
@@ -2497,9 +2485,9 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           return detail;
         });
       }
-      if (has("spread")) {
+      if (has("distribution")) {
         await attempt("spread reads each row in words, lines the rails up on one scale, draws the middle half in the data hue and runs the goal through every rail", async () => {
-          const box = item("spread").locator("[data-testid=matter-spread]");
+          const box = item("distribution").locator("[data-testid=matter-spread]");
           const list = box.getByRole("list", { name: "Smoke build times" });
           await list.waitFor({ state: "visible", timeout: 8000 });
           const rows = list.getByRole("listitem");
@@ -3246,9 +3234,9 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           return `fullest dot ${top}, summary read, ${dots} dots`;
         });
       }
-      if (has("dot-plot")) {
+      if (has("distribution")) {
         await attempt("dot plot splits the dots at the goal, reads right and moves with the keys", async () => {
-          const box = item("dot-plot").locator("[data-testid=matter-dotplot]");
+          const box = item("distribution").locator("[data-testid=matter-dotplot]");
           const svg = box.locator("svg[role=img]").first();
           await svg.waitFor({ state: "visible", timeout: 8000 });
           await page.waitForTimeout(700);

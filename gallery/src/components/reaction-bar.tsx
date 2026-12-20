@@ -10,10 +10,13 @@
  * - With prominent, the combined total stands above the pills as the one standing figure (text-figure).
  * - Choosing an active reaction again removes it, so every choice stays reversible. Reduced motion changes the counts
  *   at once.
+ * - A reaction with `max` above 1 is a cheer that can be given that many times (kudos): each press gives one more,
+ *   its count rolls up by one and "2 of 5" says how many you gave, and one more at the cap clears yours. The active
+ *   list then holds its id once per time given.
  */
 import { useState } from "react";
 import { motion } from "motion/react";
-import { RollingNumber } from "@/components/rolling-number";
+import { RollingNumber } from "@/components/stat";
 import { useMotionDial, useTransition } from "@/motion";
 
 export type ReactionIcon = "heart" | "sparkles" | "flame" | "bookmark";
@@ -27,6 +30,8 @@ export type ReactionItem = {
   icon: ReactionIcon;
   /** Baseline count from other readers. */
   count: number;
+  /** The most one reader can give of this reaction. Defaults to 1: one press chooses it, the next removes it. Above 1, each press gives one more and one past the cap clears them. */
+  max?: number;
 };
 
 export type ReactionBarProps = {
@@ -34,7 +39,7 @@ export type ReactionBarProps = {
   subject?: string;
   /** Reaction pills to display. */
   items?: ReactionItem[];
-  /** Controlled list of active reaction ids. */
+  /** Controlled list of active reaction ids, with an id once for each time a reader gave it (more than once only for a reaction with `max`). */
   value?: string[];
   /** Initial active reaction ids when uncontrolled. */
   defaultValue?: string[];
@@ -86,14 +91,23 @@ export function ReactionBar({
   const settle = useTransition("responsive");
   const { reduced } = useMotionDial();
 
-  const total = items.reduce((sum, item) => sum + item.count + (active.includes(item.id) ? 1 : 0), 0);
+  const given = (id: string) => active.filter((a) => a === id).length;
+  const total = items.reduce((sum, item) => sum + item.count + given(item.id), 0);
 
   function toggle(item: ReactionItem) {
-    const isOn = active.includes(item.id);
-    const next = isOn ? active.filter((id) => id !== item.id) : [...active, item.id];
+    const cap = Math.max(1, item.max ?? 1);
+    const mine = given(item.id);
+    const clear = mine >= cap;
+    const next = clear ? active.filter((id) => id !== item.id) : [...active, item.id];
     if (value === undefined) setInner(next);
     onChange?.(next);
-    setLive(isOn ? `Removed ${item.label} from ${subject}. ${item.count} total.` : `Added ${item.label} to ${subject}. ${item.count + 1} total.`);
+    setLive(
+      clear
+        ? `Removed ${item.label} from ${subject}. ${item.count} total.`
+        : cap > 1
+          ? `${item.count + mine + 1} ${item.label} for ${subject}. You gave ${mine + 1} of ${cap}.`
+          : `Added ${item.label} to ${subject}. ${item.count + 1} total.`,
+    );
   }
 
   return (
@@ -115,17 +129,19 @@ export function ReactionBar({
 
       <div role="group" aria-label={`Reactions for ${subject}`} className="flex flex-wrap items-center gap-2">
         {items.map((item) => {
-          const isOn = active.includes(item.id);
-          const count = item.count + (isOn ? 1 : 0);
+          const mine = given(item.id);
+          const cap = Math.max(1, item.max ?? 1);
+          const isOn = mine > 0;
+          const count = item.count + mine;
           return (
+            <span key={item.id} className="inline-flex items-center gap-2">
             <motion.button
-              key={item.id}
               type="button"
               title={item.label}
               data-part="pill"
               data-reaction={item.icon}
               aria-pressed={isOn}
-              aria-label={`${item.label}, ${count} ${count === 1 ? "reaction" : "reactions"}`}
+              aria-label={`${item.label}, ${count} ${count === 1 ? "reaction" : "reactions"}` + (cap > 1 && isOn ? `, you gave ${mine} of ${cap}` : "")}
               onClick={() => toggle(item)}
               whileTap={reduced ? undefined : { scale: 0.97 }}
               transition={settle}
@@ -140,6 +156,12 @@ export function ReactionBar({
               <Glyph icon={item.icon} filled={isOn} />
               <RollingNumber value={count} />
             </motion.button>
+            {cap > 1 && isOn && (
+              <span aria-hidden="true" className="text-small text-fg-muted tabular-nums">
+                {mine} of {cap}
+              </span>
+            )}
+            </span>
           );
         })}
       </div>

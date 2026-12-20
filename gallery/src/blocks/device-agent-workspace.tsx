@@ -22,7 +22,7 @@ import { CodeIcon, FileIcon, PlayIcon, RetryIcon, SearchIcon, SlidersIcon, Termi
 import { SevenSegment } from "@/components/seven-segment";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
-import { TapeProgress } from "@/components/tape-progress";
+import { Progress } from "@/components/progress";
 import { Toaster, toast } from "@/components/toast";
 import { useMotionDial } from "@/motion";
 import { useSound, type VoiceName } from "@/motion/sound";
@@ -803,7 +803,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                             {progress}%
                           </span>
                         </div>
-                        <TapeProgress
+                        <Progress
                           label="Session progress"
                           hideLabel
                           value={progress}

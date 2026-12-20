@@ -1,13 +1,13 @@
 /* Booking and agent workflows. A filled blue face commits an action or
    marks a movable value. Pale blue identifies a reversible selection. */
 [data-material="flat"] {
-  :is([data-depth-part="calendar"], [data-depth-part="context-budget"], [data-depth-part="prompt-box"],
+  :is([data-depth-part="booking-calendar"], [data-depth-part="context-budget"], [data-depth-part="prompt-box"],
       [data-depth-part="checkpoint-rewind"], [data-depth-part="worktree-merge"], [data-depth-part="tool-connectors"]) {
     --choice-fill: color-mix(in oklab, var(--flat-study-progress) 10%, var(--flat-study-paper));
     --choice-ink: color-mix(in oklab, var(--flat-study-progress) 76%, var(--flat-study-ink));
   }
 
-  [data-depth-part="calendar"] {
+  [data-depth-part="booking-calendar"] {
     [data-month] { font-weight: var(--weight-title); letter-spacing: -.025em; }
     [role="columnheader"] { font-weight: var(--weight-label); }
     [role="grid"] { row-gap: var(--space-1); }
@@ -90,7 +90,7 @@
 
 @media (forced-colors: none) {
   [data-material="flat"] {
-    [data-depth-part="calendar"] button:not([data-iso], [role="radio"], [data-depth-part="button"]),
+    [data-depth-part="booking-calendar"] button:not([data-iso], [role="radio"], [data-depth-part="button"]),
     [data-depth-part="checkpoint-rewind"] button:not([data-depth-part="button"]),
     [data-depth-part="worktree-merge"] button[data-preview] {
       background-color: var(--flat-study-paper);
@@ -100,7 +100,7 @@
       &:active { box-shadow: var(--flat-glass-press); }
     }
 
-    [data-depth-part="calendar"] {
+    [data-depth-part="booking-calendar"] {
       @media (hover: hover) { [data-iso]:enabled:not([aria-pressed="true"]):hover { background-color: var(--choice-fill); } }
       [data-iso][aria-pressed="true"] {
         background: var(--flat-study-ink);
@@ -153,7 +153,7 @@
     }
 
     [data-depth-part="prompt-box"] button[data-compose-action="send"]:enabled,
-    [data-depth-part="calendar"] button[data-book]:enabled,
+    [data-depth-part="booking-calendar"] button[data-book]:enabled,
     [data-depth-part="checkpoint-rewind"] button[aria-disabled="false"] {
       background-color: var(--flat-glass-primary-base);
       background-image: var(--flat-glass-primary);

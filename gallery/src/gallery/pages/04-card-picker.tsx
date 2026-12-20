@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/button";
-import { CardPicker } from "@/components/card-picker";
+import { CardPicker, CoverPicker, type GradientCover } from "@/components/card-picker";
+import { useMaterial } from "@/motion";
 import { CodeIcon, GridIcon, ListIcon, UserIcon, UsersIcon, BuildingIcon } from "@/components/icons";
 import { CloudIcon } from "@/components/icons";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
@@ -20,7 +21,7 @@ export const meta: PageMeta = {
 
 export const docs: PageDocs = {
   components: ["card-picker"],
-  exports: ["CardPicker"],
+  exports: ["CardPicker", "CoverPicker"],
   usage: `import { CardPicker } from "@/components/card-picker";
 
 const [plan, setPlan] = useState("pro");
@@ -39,10 +40,14 @@ const [plan, setPlan] = useState("pro");
 />
 
 // Tiles: a picture over a word, in one tray, for a setting.
-<CardPicker size="sm" legend="Layout" defaultValue="list" options={layouts} />`,
+<CardPicker size="sm" legend="Layout" defaultValue="list" options={layouts} />
+
+// Depth only, when the picture is the choice: covers are your artwork, five colour stops each, dark to light.
+<CoverPicker covers={covers} value={cover} onValueChange={setCover} />`,
   use: [
     "One choice from two to six where seeing each answer helps: a plan with its price, an onboarding question, a theme or a layout.",
     "A plan or a question in a form. The cards are native radios, so name, required and the form value work as usual.",
+    "Choosing the header art for a site, a letter or a profile from a few covers you made: CoverPicker.",
     "A setting with two to five pictures, such as a layout or a theme. Use size sm, the tiles in the gallery's Customize panel.",
   ],
   skip: [
@@ -356,6 +361,23 @@ function FrontPageDemo() {
   );
 }
 
+/* The Flat studies' three covers. Artwork, not tokens: content a host passes in, as it would images. */
+const COVERS: GradientCover[] = [
+  { id: "wakatake", name: "Wakatake", line: "Young bamboo, through the leaves", seed: 2, stops: ["#264d35", "#3b6e4e", "#6da47a", "#a9cba3", "#e1ecdc"] }, // matter-allow: artwork, a cover's stops (the Depth studies, Gradient keys)
+  { id: "ai", name: "Ai", line: "Indigo, fading to asagi blue", seed: 2, stops: ["#16213d", "#1f2f54", "#3f5f8f", "#7fa6c2", "#c9dde6"] }, // matter-allow: artwork, a cover's stops (the Depth studies, Gradient keys)
+  { id: "sakura", name: "Sakura", line: "Cherry blossom, fading to shell white", seed: 2, stops: ["#b06e7c", "#d796a6", "#e9b5c1", "#f5d8de", "#fbf2ee"] }, // matter-allow: artwork, a cover's stops (the Depth studies, Gradient keys)
+];
+
+
+function CoverDemo() {
+  const [cover, setCover] = useState("wakatake");
+  const material = useMaterial();
+  if (material !== "flat") {
+    return <p className="text-small text-fg-subtle">Covers are drawn in Depth. Switch the world to Depth to pick one.</p>;
+  }
+  return <CoverPicker covers={COVERS} value={cover} onValueChange={setCover} />;
+}
+
 export default function CardPickerPage() {
   return (
     <Page meta={meta} docs={docs} tile={<LayoutTile />} tileByWorld={{ device: <TakesViewTile /> }}>
@@ -419,6 +441,15 @@ export default function CardPickerPage() {
         }}
       >
         <SettingsDemo />
+      </Stage>
+
+      <Stage
+        title="A cover"
+        tier="responsive"
+        code="CoverDemo"
+        caption="Depth only: when the picture is the choice, the cards become swatches under one live cover. Pick a swatch and the new cover runs out along the streaks from that side, while its name rises into place. Move over the picture and it streams under your hand; press it and it rings out from where you pressed."
+      >
+        <CoverDemo />
       </Stage>
 
     </Page>

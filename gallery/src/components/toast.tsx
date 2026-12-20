@@ -9,6 +9,9 @@
  *   worlds/matte/toast.tsx: a white paper card, one line and an optional action, a 1px hairline along its bottom that
  *   drains to show the time left (paused with the clock), a close button that appears on hover or focus, and a status
  *   (success, error) as a 6px dot with its word.
+ * - Device: worlds/device/toast.tsx, an LCD strip: the words in the field's ink on smoked glass with one key for the action and one
+ *   to dismiss. Under a Toaster with `line`, the strip is the whole stack, a feed of news in one line: one line at a time, the
+ *   newest, with the older ones waiting out of sight until it goes.
  * - Flat: an ink pill with canvas words and buttons; an error keeps canvas too, since red
  *   would not read on ink.
  * - Plain: the page inside one line, as it is everywhere else: matter-glass is --canvas inside the 1px --line-control edge
@@ -75,6 +78,7 @@ import { AnimatePresence, motion, type Transition } from "motion/react";
 import { byWorld, useDevice, useFun, useMaterial, useOverlayRoot, useSheetOpen, useTransition, useTravel } from "@/motion";
 import { useMatteMotion } from "@/motion/deal";
 import { ToastMatteBody } from "@/worlds/matte/toast";
+import { ToastDeviceBody } from "@/worlds/device/toast";
 import { useDismissDrag, type DismissInfo } from "@/motion/drag";
 import { Button } from "@/components/button";
 import { StatusDot, XIcon } from "@/components/icons";
@@ -206,9 +210,9 @@ type Slot = { y: number; scale: number; opacity: number };
 
 /* Where a toast sits in the stack. Docked at the bottom, older toasts go up; docked at the top, they go down.
    `before` is how far the expanded list puts it from the edge: the newer visible toasts' heights and gaps. */
-function slotFor(depth: number, expanded: boolean, top: boolean, before: number): Slot {
-  const d = Math.min(depth, MAX_VISIBLE - 1);
-  const away = depth >= MAX_VISIBLE;
+function slotFor(depth: number, expanded: boolean, top: boolean, before: number, visible: number): Slot {
+  const d = Math.min(depth, visible - 1);
+  const away = depth >= visible;
   const way = top ? 1 : -1;
   return expanded
     ? { y: way * before, scale: 1, opacity: away ? 0 : 1 }
@@ -256,15 +260,18 @@ const subscribeNever = () => () => {};
  */
 export function Toaster({
   children,
+  line = false,
 }: {
   /** The part of the app that fires toasts. It renders as it is; the toasts themselves are drawn in a portal on the page body. */
   children?: ReactNode;
+  /** One line at a time instead of a stack: only the newest toast shows, and the older ones wait out of sight until it goes. */
+  line?: boolean;
 }) {
   const outer = useContext(ToastContext);
-  return outer ? <>{children}</> : <ToasterRoot>{children}</ToasterRoot>;
+  return outer ? <>{children}</> : <ToasterRoot line={line}>{children}</ToasterRoot>;
 }
 
-function ToasterRoot({ children }: { children?: ReactNode }) {
+function ToasterRoot({ children, line }: { children?: ReactNode; line: boolean }) {
   const mounted = useSyncExternalStore(subscribeNever, () => true, () => false);
   const overlayRoot = useOverlayRoot();
   const [items, setItems] = useState<ToastItem[]>([]);
@@ -295,7 +302,7 @@ function ToasterRoot({ children }: { children?: ReactNode }) {
   return (
     <ToastContext value={api}>
       {children}
-      {mounted && createPortal(<ToastRegion items={items} dismiss={dismiss} place={place} />, overlayRoot ?? document.body)}
+      {mounted && createPortal(<ToastRegion items={items} dismiss={dismiss} place={place} line={line} />, overlayRoot ?? document.body)}
     </ToastContext>
   );
 }
@@ -334,7 +341,7 @@ function spoken(words: HTMLElement): string {
     .join(" ");
 }
 
-function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (id: string) => void; place: number }) {
+function ToastRegion({ items, dismiss, place, line }: { items: ToastItem[]; dismiss: (id: string) => void; place: number; line: boolean }) {
   const { compact, coarse } = useDevice();
   const live = useAnnouncer();
   /* The edge is chosen while the stack is empty and kept until it empties again, so a toast never jumps. */
@@ -362,9 +369,10 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
     });
   }, []);
 
-  const expanded = hover || kbd || pinned;
+  const visible = line ? 1 : MAX_VISIBLE;
+  const expanded = !line && (hover || kbd || pinned);
   const paused = hover || focusIn || pinned || tabHidden;
-  const count = Math.min(items.length, MAX_VISIBLE);
+  const count = Math.min(items.length, visible);
   /* Newest first: before[d] is the room the newer visible toasts take in the expanded list. */
   const sizes = items.map((t) => heights[t.id] ?? MIN_HEIGHT).reverse();
   const before = [0];
@@ -448,7 +456,7 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
         }
       }}
       onClick={(e) => {
-        if (coarse && items.length > 1 && !(e.target as HTMLElement).closest("button")) setPinned((p) => !p);
+        if (coarse && !line && items.length > 1 && !(e.target as HTMLElement).closest("button")) setPinned((p) => !p);
       }}
       onKeyDown={(e) => {
         if (e.key !== "Escape") return;
@@ -473,9 +481,10 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
               key={item.id}
               item={item}
               depth={depth}
-              slot={slotFor(depth, expanded, top, before[Math.min(depth, count - 1)])}
+              slot={slotFor(depth, expanded, top, before[Math.min(depth, count - 1)], visible)}
               fit={!expanded && depth > 0 ? front : undefined}
               expanded={expanded}
+              visible={visible}
               paused={paused}
               top={top}
               onDismiss={dismiss}
@@ -495,6 +504,7 @@ function ToastView({
   slot,
   fit,
   expanded,
+  visible,
   paused,
   top,
   onDismiss,
@@ -507,6 +517,8 @@ function ToastView({
   /** The front toast's height, while this one peeks from behind it in the folded stack. */
   fit: number | undefined;
   expanded: boolean;
+  /** How many toasts show at once: the stack's depth, or one under a Toaster with `line`. */
+  visible: number;
   paused: boolean;
   top: boolean;
   onDismiss: (id: string) => void;
@@ -516,7 +528,7 @@ function ToastView({
   const { compact, coarse } = useDevice();
   const material = useMaterial();
   const calm = useMatteMotion();
-  const Body = byWorld(material, { press: ToastDefaultBody, matte: ToastMatteBody });
+  const Body = byWorld(material, { press: ToastDefaultBody, matte: ToastMatteBody, device: ToastDeviceBody });
   const matte = material === "matte";
   const enter = useTransition("expressive");
   const move = useTransition("responsive");
@@ -534,7 +546,7 @@ function ToastView({
   const [held, setHeld] = useState(false);
 
   const tone = item.tone ?? "neutral";
-  const away = depth >= MAX_VISIBLE;
+  const away = depth >= visible;
   /* Arrivals and timeouts come from, and go back to, the edge the stack is docked at. */
   const edge = top ? -travel : travel;
   const showContent = depth === 0 || expanded;

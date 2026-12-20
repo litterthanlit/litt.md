@@ -68,7 +68,7 @@ const RUN_STEPS: AgentTimelineStep[] = [
     summary: "RollingNumber + Monthly/Yearly switch",
     status: "done",
     time: "1.9s",
-    detail: "Created plan-card.tsx and 18-plan-card.tsx with zero class collisions.",
+    detail: "Created price.tsx and 21-price.tsx with zero class collisions.",
   },
   {
     id: "verify",
@@ -106,7 +106,7 @@ function TimelineDemo() {
 function tileStepsFor(stage: number): AgentTimelineStep[] {
   const base = [
     { id: "1", title: "Read Depth tokens", summary: "4 files inspected", time: "0.6s", detail: "tokens.css + matter-principles.md" },
-    { id: "2", title: "Build component", summary: "Zero lint or collision issues", time: "1.8s", detail: "plan-card.tsx + gallery page" },
+    { id: "2", title: "Build component", summary: "Zero lint or collision issues", time: "1.8s", detail: "price.tsx + gallery page" },
     { id: "3", title: "Verify screenshots", summary: "Light, dark and 390px", time: "1.1s", detail: "0px overflow across all viewports" },
   ];
   return base.map((s, idx) => ({

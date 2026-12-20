@@ -144,7 +144,7 @@ check(
   "worldOfPath and worldOfHash read the world from clean paths, /systems/* paths, and legacy hashes, defaulting to Matte",
 );
 
-for (const [id, path] of [["flat", "depth"], ["flat/button", "depth/button"], ["flat/flat-settings", "depth/studio-settings"], ["flat/flat-analytics", "depth/usage-analytics"], ["flat/settings", "depth/settings"], ["press/button", "press/button"]]) {
+for (const [id, path] of [["flat", "depth"], ["flat/button", "depth/button"], ["flat/dashboard", "depth/dashboard"], ["flat/settings", "depth/settings"], ["press/button", "press/button"]]) {
   check(L.publicRoute(id) === path && L.internalRoute(path) === id, `route round trip for ${path}`);
 }
 check(L.worldPageOf("/systems/depth/button")?.name === "Depth", "Depth resolves under the systems mount");

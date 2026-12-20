@@ -23,7 +23,7 @@
     > li { min-width: 0; }
   }
   @media (width >= 64rem) {
-    .catalog-grid[data-browse] :is([data-tile="calendar"], [data-tile="checkpoint-rewind"], [data-tile="agent-swarm"]) .depth-tile-preview {
+    .catalog-grid[data-browse] :is([data-tile="date-picker"], [data-tile="checkpoint-rewind"], [data-tile="agent-swarm"]) .depth-tile-preview {
       height: 368px;
     }
   }

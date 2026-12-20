@@ -1,16 +1,24 @@
+import { useContext } from "react";
 import { Settings } from "@/blocks/settings";
 import { Toaster } from "@/components/toast";
-import { AppFrame, Page, Stage, type PageMeta } from "../kit";
+import { useMaterial } from "@/motion";
+import { useCustomize } from "../customize-state";
+import { AppFrame, Page, PreviewContext, Stage, type PageMeta } from "../kit";
+import { SpaceTopNav } from "../world-switcher";
 
 export const meta: PageMeta = {
   id: "settings",
   title: "Settings",
   lede: "An account's settings, as one page.",
+  ledeByWorld: { flat: "A full-bleed studio surface: live search, API keys, connected apps, audit timeline, and billing." },
   order: 30.7,
   group: "Blocks",
   verbs: ["type", "select", "drag", "press"],
   summary:
     "An account's settings as one screen: the profile, what we email you about and how the app looks, then Save and Cancel, and deleting the studio apart behind a slide to confirm. A failed save puts a summary on top that takes focus, and a good one ends in a toast, the view's one expressive moment. Save is the one accent fill.",
+  summaryByWorld: {
+    flat: "A full-bleed Depth studio settings screen on pure white paper with a whisper-soft left section rail, live '/' search filter, unsaved-changes bar (⌘S), interactive Profile and Appearance controls, full API key lifecycle (create, reveal/mask, copy, revoke with undo), connected apps, an embedded security audit timeline, a billing card and a slug-confirmed Danger zone.",
+  },
   tiers: ["instant", "expressive"],
   block: "settings",
 };
@@ -32,6 +40,14 @@ function PhoneDemo() {
 }
 
 export default function SettingsPage() {
+  const material = useMaterial();
+  const preview = useContext(PreviewContext);
+  const { theme, setTheme } = useCustomize();
+  /* Under Depth it is the studio's full-bleed settings, with the section rail and search, not the form in a frame. */
+  if (material === "flat") {
+    if (preview) return <Settings />;
+    return <Settings headingAs="h1" theme={theme} onThemeChange={setTheme} topActions={<SpaceTopNav material="flat" activeSpace="settings" />} />;
+  }
   return (
     <Page meta={meta}>
       <Toaster>

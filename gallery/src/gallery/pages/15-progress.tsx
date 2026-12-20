@@ -7,13 +7,17 @@ export const meta: PageMeta = {
   id: "progress",
   title: "Progress",
   lede: "How far along the work is, while it happens.",
-  ledeByWorld: { heat: "How far along the work is, as dashes that light as it goes." },
+  ledeByWorld: {
+    heat: "How far along the work is, as dashes that light as it goes.",
+    device: "How far along the work is, as tape moving between two reels.",
+  },
   order: 8.02,
   group: "Feedback",
   verbs: ["watch"],
   summary:
     "A slot cut into the page for work that is happening now, such as an upload or an import: the label and a reading above it, the done part in the foreground, filling the channel under its walls on the instant tier. It ends done or failed, said in words and announced once. With no value yet the slot stays empty: nothing sweeps, pulses or shimmers.",
   summaryByWorld: {
+    device: "Progress said as hardware: two reels in a smoked window, the supply emptying and the take-up filling by area, each turning at the pace the tape's constant speed gives its radius, and the value in words above. The value is eased by a critically damped spring, so uneven chunks read as one steady pace. It ends done or failed, said in words.",
     flat: "A rounded track for work that is happening now, such as an upload or an import: the label and a muted reading above it, and the done part filling it in blue, one fill, on the instant tier. It ends done or failed, said in words and announced once. With no value yet the track stays empty: nothing sweeps, pulses or shimmers.",
     matte: "A rounded channel on the grey for work that is happening now, such as an upload or an import: the label and a reading above it, and the done part filling it in the ink, one fill, on the instant tier. It ends done or failed, said in words and announced once. With no value yet the channel stays empty: nothing sweeps, pulses or shimmers.",
     heat: "A row of dashes in a flat channel for work that is happening now, such as an upload or an import: the label and a reading above it, and each dash lighting once its share is done, on the instant tier. It ends done or failed, said in words and announced once. With no value yet no dash is lit: nothing sweeps, pulses or shimmers.",
@@ -238,6 +242,12 @@ export default function ProgressPage() {
             caption:
               "Press Add a picture. The track fills in blue on the instant tier (jumping under reduced motion); series up to eight items split into segments, and longer ones stay one solid track. The reading says the count in words, and at twelve it says Done.",
           },
+          device: {
+            demo: <UploadDemo />,
+            code: "UploadDemo",
+            caption:
+              "Press Upload. For a moment nothing is known and the reels sit at the start, then they turn as the bytes go: the left reel empties and speeds up while the right fills and slows, because the tape moves at one pace. Each change eases in on a critically damped spring, so uneven chunks read as one steady pace.",
+          },
           heat: {
             demo: <PursuitCooldownDemo />,
             title: "Pursuit cooldown",
@@ -263,6 +273,12 @@ export default function ProgressPage() {
             code: "FlatStatesDemo",
             caption:
               "Press Upload: the fill is blue, one band that grows as the bytes go, never a gradient or a step of grey. Waiting is an empty track and a word. Failed turns the fill neutral grey where it stopped and says Failed in the danger color, since danger is a word, never a fill.",
+          },
+          device: {
+            demo: <StatesDemo />,
+            code: "StatesDemo",
+            caption:
+              "Waiting, running, done and failed. Waiting is both reels at the start with the reading in words. Failed stops the reels where they are, puts the record light out and says Failed after a danger dot, with the message saying what to do.",
           },
           heat: {
             demo: <HeatStatesDemo />,

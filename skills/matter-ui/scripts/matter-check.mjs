@@ -50,7 +50,6 @@ const PARTS = [
   [/dialog|modal|sheet|drawer/, "dialog"],
   [/tooltip/, "tooltip"],
   [/toast|snackbar|notification/, "toast"],
-  [/context-?menu/, "context-menu"],
   [/command|palette|spotlight/, "command-menu"],
   [/dropdown|menu/, "menu"],
   [/popover/, "popover"],

@@ -4,6 +4,62 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-25 · Subtraction 5: the general parts merge
+
+- **removed** `toast-stack`, `flat-toast-stack`: Use `toast`. A Toaster already stacks the newest in front and fans the stack out on hover, focus or tap.
+- **removed** `ticker`, `flat-ticker`, `device-ticker`: Use `toast` under `<Toaster line>`: one line at a time, the newest, with the older toasts waiting behind it. Device draws it as an LCD strip.
+- **changed** `toast`, `press-toast`, `flat-toast`, `device-toast`, `plain-toast`, `rack-toast`, `heat-toast`, `matte-toast`: `Toaster` takes `line` (one toast at a time instead of a stack), and Device has a body of its own, an LCD strip with one key for the action and one to dismiss.
+- **changed** `matter`, `flat-matter`: Depth's styles drop the rules of the parts merged into others (the ticker and the toast stack).
+- **removed** `scrub-wave`, `flat-scrub-wave`: Use `audio-player`. Drag the card to scrub.
+- **removed** `waveform-player`, `device-waveform-player`: Use `audio-player`. Device draws it as a deck where the waveform is the scrubber, with a Play key and an LCD timecode.
+- **breaking** `audio-player`, `flat-audio-player`: Props are now `title`, `subtitle`, `src`, `length`, `defaultTime` and `className`. `playing`, `defaultPlaying`, `onPlayingChange`, `currentTime`, `onTimeChange` and `synth` are gone: the player keeps its own clock, and with no `src` it plays its soft motif only after a hand presses Play.
+  Migrate: Drop the controlled props; pass `defaultTime` for a starting position.
+- **added** `device-audio-player`: Device body of `audio-player`.
+- **changed** `checkpoint-rail`, `device-checkpoint-rail`: The sample commit names AudioPlayer, where it named the WaveformPlayer that merged into it.
+- **removed** `rolling-number`, `press-rolling-number`, `flat-rolling-number`, `device-rolling-number`, `plain-rolling-number`, `rack-rolling-number`, `heat-rolling-number`, `matte-rolling-number`: Use `stat`. A Stat figure rolls to its new value in Press and Depth, and `RollingNumber` is exported from `stat` for a count that updates in place inside another part.
+  Migrate: Import `RollingNumber` from `components/stat`, not `components/rolling-number`.
+- **changed** `stat`, `press-stat`, `flat-stat`, `device-stat`, `plain-stat`, `rack-stat`, `heat-stat`, `matte-stat`: Exports `RollingNumber`, and a numeric `value` rolls to its new figure in Press.
+- **changed** `activity-timeline`, `agent-workspace`, `cart`, `file-changes`, `press-agent-workspace`, `range-chart`, `reaction-bar`, `run-card`, `press-cart`, `press-file-changes`, `press-range-chart`, `press-run-card`, `flat-activity-timeline`, `flat-cart`, `flat-file-changes`, `flat-range-chart`, `flat-reaction-bar`, `flat-run-card`, `device-cart`, `device-file-changes`, `device-range-chart`, `device-run-card`, `plain-cart`, `plain-file-changes`, `plain-range-chart`, `plain-run-card`, `rack-cart`, `rack-file-changes`, `rack-range-chart`, `rack-run-card`, `heat-cart`, `heat-file-changes`, `heat-range-chart`, `heat-run-card`, `matte-activity-timeline`, `matte-cart`, `matte-file-changes`, `matte-range-chart`, `matte-run-card`: Import `RollingNumber` from `components/stat`, which now holds it.
+- **removed** `tape-progress`, `flat-tape-progress`, `device-tape-progress`: Use `progress`. Device draws it as tape moving between two reels; Depth keeps one fill.
+  Migrate: Replace `TapeProgress` with `Progress`; its `action` prop is gone, so put the control beside it.
+- **changed** `progress`, `press-progress`, `flat-progress`, `device-progress`, `plain-progress`, `rack-progress`, `heat-progress`, `matte-progress`: Device has a body of its own, the tape reels that `tape-progress` drew. Same props as before.
+- **changed** `device-agent-workspace`: The reel transport shows Progress where it showed TapeProgress.
+- **removed** `hold-confirm`, `flat-hold-confirm`: Use `confirm` with `method="hold"`: a button that fills while it is held, and runs back if let go early. The draft card around it is gone; put the pill under your own content.
+  Migrate: Replace `HoldConfirm` with `<Confirm method="hold" label="Hold to delete the draft" confirmedLabel="Draft deleted" onConfirm={…} />`; `eyebrow`, `title`, `readyNote`, `doneNote`, `doneLabel`, `holdingLabel`, `duration`, `onUndo` and `rehearse` are gone, and Undo is yours to offer in a toast.
+- **removed** `slide-confirm`, `press-slide-confirm`, `flat-slide-confirm`, `device-slide-confirm`, `plain-slide-confirm`, `rack-slide-confirm`, `heat-slide-confirm`, `matte-slide-confirm`: Renamed `confirm`, now with a `method` prop.
+  Migrate: Replace `SlideConfirm` with `Confirm`, imported from `components/confirm`; drop `size`, the track is one size (44, 56 on a coarse pointer).
+- **added** `confirm`, `press-confirm`, `flat-confirm`, `device-confirm`, `plain-confirm`, `rack-confirm`, `heat-confirm`, `matte-confirm`: `Confirm` slides a thumb (the default) or, with `method="hold"`, fills a button while it is held.
+- **changed** `settings`: Imports Confirm where they imported SlideConfirm.
+- **removed** `context-menu`, `press-context-menu`, `flat-context-menu`, `device-context-menu`, `plain-context-menu`, `rack-context-menu`, `heat-context-menu`, `matte-context-menu`: Use `menu` with `at="pointer"`: the same rows, opened where you right-clicked, on Shift+F10 or on a press and hold.
+  Migrate: Replace `<ContextMenu label trigger>` with `<Menu at="pointer" label trigger>`; the rows are unchanged. Import from `components/menu`, not `components/context-menu`.
+- **changed** `menu`, `press-menu`, `flat-menu`, `device-menu`, `plain-menu`, `rack-menu`, `heat-menu`, `matte-menu`: `Menu` takes `at` (`button`, the default, or `pointer`), and the Radix context-menu parts it needs now ship with it.
+- **removed** `calendar`, `flat-calendar`: Use `date-picker`. The booking card is now `BookingCalendar`, exported from `components/date-picker`.
+  Migrate: Replace `Calendar` from `components/calendar` with `BookingCalendar` from `components/date-picker`; its props are unchanged, and the types are `BookingDay` and `Booked`. (`Calendar` in `date-picker` is still the plain month grid.)
+- **changed** `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `heat-date-picker`, `matte-date-picker`: Exports `BookingCalendar`, a day and timeslot booking card, with `BookingDay` and `Booked`.
+- **removed** `agent-usage`, `flat-agent-usage`: Use `usage`: the block exports `Allowance`, the same card for an agent's tokens.
+  Migrate: Replace `AgentUsage` with `Allowance` from `blocks/usage`; `compact` and `className` are gone.
+- **changed** `usage`: Exports `Allowance` and `UsageWindow`.
+- **removed** `flat-settings`: Use `settings`. Under Depth the `Settings` block is the studio's full-bleed settings, with the section rail, live search, API keys, connected apps and billing.
+  Migrate: Replace `FlatSettings` from `blocks/flat-settings` with `Settings` from `blocks/settings`; `headingAs`, `topActions`, `theme`, `onThemeChange` and `className` carry over.
+- **changed** `settings`: `Settings` draws the studio's full-bleed settings under Depth, and takes the props `FlatSettings` took (`headingAs`, `topActions`, `theme`, `onThemeChange`, `className`); the form it drew before is the other worlds' body, and takes none.
+- **removed** `spread`, `press-spread`, `flat-spread`, `device-spread`, `plain-spread`, `rack-spread`, `heat-spread`, `matte-spread`: Use `distribution` with `items`: one thin rail per row on a shared scale.
+  Migrate: Replace `<Spread items …>` with `<Distribution items …>`, imported from `components/distribution`; `SpreadItem` is `DistributionItem`.
+- **removed** `dot-plot`, `press-dot-plot`, `flat-dot-plot`, `device-dot-plot`, `plain-dot-plot`, `rack-dot-plot`, `heat-dot-plot`, `matte-dot-plot`: Renamed `distribution`.
+  Migrate: Replace `<DotPlot values …>` with `<Distribution values …>`, imported from `components/distribution`; the props are unchanged.
+- **added** `distribution`, `press-distribution`, `flat-distribution`, `device-distribution`, `plain-distribution`, `rack-distribution`, `heat-distribution`, `matte-distribution`: One component for how values spread: a dot plot from `values`, or rails from `items`.
+- **removed** `kudos`, `flat-kudos`: Use `reaction-bar` with one reaction whose `max` is 5.
+  Migrate: Replace `<Kudos count subject />` with `<ReactionBar subject items={[{ id: "kudos", label: "Kudos", icon: "heart", count, max: 5 }]} />`; `value` and `defaultValue` list the id once per kudos given.
+- **changed** `reaction-bar`, `flat-reaction-bar`: A reaction takes `max`: above 1 each press gives one more, and one past it clears.
+- **removed** `copy-button`, `flat-copy-button`, `device-copy-button`: Use `button`: `CopyButton` is exported from `components/button`, a key beside the line it copies.
+  Migrate: Import `CopyButton` from `components/button`, not `components/copy-button`; its props are unchanged.
+- **changed** `button`, `press-button`, `flat-button`, `device-button`, `plain-button`, `rack-button`, `heat-button`, `matte-button`: Exports `CopyButton` (the glitch-wave copy key), and Flat and Device draw it.
+- **removed** `gradient-keys`, `flat-gradient-keys`: Use `card-picker`. Its `CoverPicker` is the same live cover with its swatches, under the card picker's page.
+- **changed** `card-picker`, `press-card-picker`, `flat-card-picker`, `device-card-picker`, `plain-card-picker`, `rack-card-picker`, `heat-card-picker`, `matte-card-picker`: card-picker now also exports `CoverPicker`, the gradient-keys cover picker.
+- **removed** `plan-card`, `flat-plan-card`: Use `price`. Its `PlanCard` is the same card, now one of the price page's stages.
+- **changed** `price`, `tune`, `press-price`, `press-tune`, `flat-price`, `flat-tune`, `device-price`, `device-tune`, `plain-price`, `plain-tune`, `rack-price`, `rack-tune`, `heat-price`, `heat-tune`, `matte-price`, `matte-tune`: price now also exports `PlanCard` (formerly plan-card).
+- **removed** `flat-analytics`, `growth`, `insights`: Use `dashboard`. It exports `Growth` and `Insights` beside `Dashboard`, and under Depth `Dashboard` draws the usage and analytics studio.
+- **changed** `dashboard`: `Dashboard` draws the usage and analytics studio under Depth and takes `headingAs`, `topActions` and `className` there; the file also exports `Growth` and `Insights`. Other worlds draw the deploy dashboard as before.
+
 ## 2027-01-24 · Fewer parts: six deleted, twenty-five move to Instruments
 
 - **removed** `magnetic-button`, `flat-magnetic-button`: A button that moves away from the hand. Use `button`.

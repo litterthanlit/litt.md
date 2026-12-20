@@ -23,12 +23,15 @@
  *   lights with a color fade on the instant tier. Under reduced motion both jump.
  * - Forced colors drops the walls and the floor, so the slot (or each segment) gets a real border and the fill takes
  *   CanvasText.
+ * - Device (worlds/device/progress.tsx): the same work as tape between two reels in a window of LCD glass. The supply
+ *   empties and the take-up fills, and the record light is lit while the work runs. It takes the same props.
  * - Accessibility: role="progressbar", named by the label, with aria-valuenow while the value is known and the reading
  *   as aria-valuetext. Ending done or failed is said once in a polite status, so a long wait need not be watched.
  */
 import { useId, type ReactNode } from "react";
 import { StatusDot } from "@/components/icons";
-import { useMaterial } from "@/motion";
+import { byWorld, useMaterial } from "@/motion";
+import { ProgressDeviceBody } from "@/worlds/device/progress";
 
 export type ProgressStatus = "active" | "done" | "failed";
 
@@ -52,8 +55,13 @@ export type ProgressProps = {
   className?: string;
 };
 
-/** A slot for work that is happening now: it fills as the value grows, then ends done or failed, said in words. */
-export function Progress({ label, value, max = 100, valueText, status = "active", message, segments, hideLabel = false, className = "" }: ProgressProps) {
+/** How far along the work is: a slot that fills as the value grows, or under Device two tape reels, then done or failed said in words. */
+export function Progress(props: ProgressProps) {
+  const Body = byWorld(useMaterial(), { press: ProgressSlotBody, device: ProgressDeviceBody });
+  return <Body {...props} />;
+}
+
+function ProgressSlotBody({ label, value, max = 100, valueText, status = "active", message, segments, hideLabel = false, className = "" }: ProgressProps) {
   const labelId = useId();
   const messageId = useId();
   const known = value !== undefined || status === "done";

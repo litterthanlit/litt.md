@@ -12,13 +12,13 @@
  *   with the check on it. Never the accent: this is one yes among many marks, R6 keeps the accent for the primary.
  * - A disabled track lies flat on --surface-2 with a --line hairline, and the key is --surface-2 with --fg-disabled words.
  * - Forced colors: real borders, and Highlight for the passed part.
- * - The drag, the keys, the thresholds and the typing path are slide-confirm.tsx's.
+ * - The drag, the keys, the thresholds and the typing path are confirm.tsx's.
  */
 import { motion } from "motion/react";
-import type { SlideConfirmBodyProps } from "@/components/slide-confirm";
+import type { ConfirmBodyProps } from "@/components/confirm";
 
 /** Rack, the track box: a slot, a flat key and the part it has passed. */
-export function SlideConfirmRackBody({ label, confirmedLabel, done, disabled, track, box, band, words, glyph, thumb, tail }: SlideConfirmBodyProps) {
+export function ConfirmRackBody({ label, confirmedLabel, done, disabled, track, box, band, words, glyph, thumb, tail }: ConfirmBodyProps) {
   const ink = done ? "text-canvas" : disabled ? "text-fg-subtle" : "text-fg"; // disabled words stay fg-subtle: they still say what it would do
   const grip = "w-px " + (disabled ? "bg-line" : "bg-fg-subtle");
   return (

@@ -50,7 +50,7 @@ import { Kbd } from "@/components/kbd";
 import { Menu, MenuItem } from "@/components/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { PressLoader, type PressLoaderVariant } from "@/components/press-loader";
-import { RollingNumber } from "@/components/rolling-number";
+import { RollingNumber } from "@/components/stat";
 import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/switch";
 import { Toaster, toast } from "@/components/toast";

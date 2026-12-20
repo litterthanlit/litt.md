@@ -1,6 +1,9 @@
-import { Price } from "@/components/price";
+import { useState } from "react";
+import { PlanCard, Price, type PlanBilling } from "@/components/price";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 import { eur } from "../shop";
+import { useSelfRun } from "../self-run";
+import { useMaterial } from "@/motion";
 
 export const meta: PageMeta = {
   id: "price",
@@ -15,7 +18,7 @@ export const meta: PageMeta = {
 
 export const docs: PageDocs = {
   components: ["price"],
-  exports: ["Price", "formatMoney", "multiplyMoney", "sumMoney", "savingOf"],
+  exports: ["Price", "PlanCard", "formatMoney", "multiplyMoney", "sumMoney", "savingOf"],
   usage: `import { Price } from "@/components/price";
 
 // Money is an amount and a currency code: Shopify's MoneyV2 as it comes, { amount: "90.0", currencyCode: "EUR" }.
@@ -27,17 +30,21 @@ export const docs: PageDocs = {
 // A sale: the old price struck through, and on a product page the saving as a tag.
 <Price price={{ amount: 108, currencyCode: "EUR" }} compareAt={{ amount: 145, currencyCode: "EUR" }} saving />
 
+// A plan: Depth's pricing card, with a Monthly/Yearly switch and a rolling figure.
+<PlanCard name="Studio" monthlyPrice={24} yearlyPrice={19} yearlyNote="Billed yearly · save 20%" features={["Unlimited sites", "Custom domains"]} />
+
 // Anywhere you need the words: "€12.50", "€90".
 formatMoney({ amount: 12.5, currencyCode: "EUR" });`,
   use: [
     "Any amount someone pays: a product, a variant, a cart line, a plan.",
     "A sale, where the old price matters to the choice. Pass compareAt; it shows only when it is higher.",
     "A product sold by volume or weight, where the unit price helps compare. Pass unitPrice.",
+    "A subscription with a Monthly/Yearly choice: PlanCard, one white paper with a rolling figure and one action.",
   ],
   skip: [
     "A total that changes while someone watches, such as a cart's subtotal after a quantity changes. Use Rolling number with a currency format.",
     "A number in a table of figures people compare. Set it at the text weight in tabular figures, as Table does.",
-    "A plan's price on a pricing page, which is a heading-sized moment. It is still the title weight and never above 18px; write it with formatMoney inside your own layout.",
+    "A heading-sized price outside a plan. It is still the title weight and never above 18px; write it with formatMoney inside your own layout.",
   ],
   a11y: [
     "A sale price reads \"Sale price €108, Regular price €145\": the strike is never the only signal.",
@@ -109,9 +116,78 @@ function LocalesDemo() {
   );
 }
 
+const STUDIO_FEATURES = ["Unlimited personal sites", "Custom domains and SSL", "Direct email support"];
+const SOLO_FEATURES = ["One personal site", "Custom domain included", "Weekly backups"];
+
+/** PlanCard belongs to Depth's white paper; other worlds get a pointer instead of a card drawn in the wrong tokens. */
+function DepthOnly({ children }: { children: React.ReactNode }) {
+  return useMaterial() === "flat" ? <>{children}</> : <p className="text-small text-fg-subtle">The plan card is drawn in Depth. Switch the world to Depth to see it.</p>;
+}
+
+function StudioPlanDemo() {
+  return (
+    <PlanCard
+      name="Studio"
+      monthlyPrice={24}
+      yearlyPrice={19}
+      yearlyNote="Billed yearly · save 20%"
+      features={STUDIO_FEATURES}
+      actionLabel="Start Studio"
+    />
+  );
+}
+
+/** Self-running tile: toggles Monthly / Yearly calmly so the price figure rolls until a hand arrives. */
+function PlanTile() {
+  const [billing, setBilling] = useState<PlanBilling>("yearly");
+  const run = useSelfRun((n) => setBilling(n % 2 === 0 ? "monthly" : "yearly"), { every: 2200, first: 1100 });
+  return (
+    <div ref={run.ref} className="grid w-full justify-items-center">
+      <PlanCard
+        name="Studio"
+        monthlyPrice={24}
+        yearlyPrice={19}
+        yearlyNote="Billed yearly · save 20%"
+        features={STUDIO_FEATURES}
+        actionLabel="Start Studio"
+        billing={billing}
+        onBillingChange={setBilling}
+      />
+    </div>
+  );
+}
+
+function PairPlanDemo() {
+  const [billing, setBilling] = useState<PlanBilling>("yearly");
+  return (
+    <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+      <PlanCard
+        name="Personal"
+        monthlyPrice={12}
+        yearlyPrice={9}
+        yearlyNote="Billed yearly · save 25%"
+        features={SOLO_FEATURES}
+        actionLabel="Start Personal"
+        billing={billing}
+        onBillingChange={setBilling}
+      />
+      <PlanCard
+        name="Studio"
+        monthlyPrice={24}
+        yearlyPrice={19}
+        yearlyNote="Billed yearly · save 20%"
+        features={STUDIO_FEATURES}
+        actionLabel="Start Studio"
+        billing={billing}
+        onBillingChange={setBilling}
+      />
+    </div>
+  );
+}
+
 export default function PricePage() {
   return (
-    <Page meta={meta} docs={docs}>
+    <Page meta={meta} docs={docs} tile={<DepthOnly><PlanTile /></DepthOnly>}>
       <Stage
         title="Prices in a list"
         align="start"
@@ -137,6 +213,24 @@ export default function PricePage() {
         caption="The same code in four locales and three currencies. Intl.NumberFormat places the symbol and the separators; whole amounts drop the cents, and a currency with no minor unit, such as the yen, never shows any."
       >
         <LocalesDemo />
+      </Stage>
+
+      <Stage
+        title="A plan"
+        tier="responsive"
+        code="StudioPlanDemo"
+        caption="Depth's pricing card: switch between Monthly and Yearly to watch the price digits roll in place while the quiet billing note swaps underneath. Press Start Studio to toggle selection."
+      >
+        <DepthOnly><StudioPlanDemo /></DepthOnly>
+      </Stage>
+
+      <Stage
+        title="Two plans, shared billing"
+        tier="responsive"
+        code="PairPlanDemo"
+        caption="Control billing from the parent so switching Monthly or Yearly on either card rolls both prices together."
+      >
+        <DepthOnly><PairPlanDemo /></DepthOnly>
       </Stage>
 
       <TryIt of="Price" component={Price} props={{ price: eur(145), compareAt: eur(180) }} />

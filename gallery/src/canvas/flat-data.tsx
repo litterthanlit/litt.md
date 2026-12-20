@@ -21,7 +21,7 @@ import { Breakdown } from "@/components/breakdown";
 import { Card } from "@/components/card";
 import { BarChart, LineChart, Meter, StackedBarChart } from "@/components/chart";
 import { CohortGrid } from "@/components/cohort-grid";
-import { DotPlot } from "@/components/dot-plot";
+import { Distribution } from "@/components/distribution";
 import { Funnel } from "@/components/funnel";
 import { Gauge } from "@/components/gauge";
 import { Heatmap } from "@/components/heatmap";
@@ -29,7 +29,6 @@ import { Legend } from "@/components/legend";
 import { Progress } from "@/components/progress";
 import { RangeChart } from "@/components/range-chart";
 import { Sparkline } from "@/components/sparkline";
-import { Spread } from "@/components/spread";
 import { Stat, StatGroup } from "@/components/stat";
 import { Tag } from "@/components/tag";
 import { MaterialProvider, OverlayRoot } from "@/motion";
@@ -416,8 +415,8 @@ function DataParts({ palette }: { palette?: DataPaletteId }) {
           <CohortGrid label="Readers still opening, by signup week" hue={palette ? undefined : "blue"} cohorts={COHORTS} />
         </div>
       </Paper>
-      <Paper title="Spread">
-        <Spread
+      <Paper title="Distribution">
+        <Distribution
           label="Minutes read, by post"
           hue="violet"
           formatValue={(v) => `${v.toFixed(1)} m`}
@@ -429,7 +428,7 @@ function DataParts({ palette }: { palette?: DataPaletteId }) {
         />
       </Paper>
       <Paper title="Dot plot">
-        <DotPlot label="Minutes read, last 25 reads" values={READ_MINUTES} hue="rose" formatValue={(v) => `${v.toFixed(1)} m`} unit={["read", "reads"]} entrance={false} />
+        <Distribution label="Minutes read, last 25 reads" values={READ_MINUTES} hue="rose" formatValue={(v) => `${v.toFixed(1)} m`} unit={["read", "reads"]} entrance={false} />
       </Paper>
       <Paper title="Range chart and Progress" note="Ink by contract: the Range chart's bars and Progress take no hue.">
         <RangeChart label="Visitors" unit="visitors" bars={VISITS} defaultValue={[40, 59]} height={120} />
