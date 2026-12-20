@@ -3,7 +3,7 @@
    An agent's hue lights its paper only while it works (data-lit, in the stylesheet), never an action. */
 [data-material="flat"] {
   :is([data-depth-part="crew-run"], [data-depth-part="approval"], [data-depth-part="crew-swarm"],
-      [data-depth-part="composer"], [data-depth-part="context-meter"], [data-depth-part="crew-changes"],
+      [data-depth-part="composer"], [data-depth-part="context-meter"], [data-depth-part="file-changes"],
       [data-depth-part="agent-status"]) {
     letter-spacing: -.012em;
   }

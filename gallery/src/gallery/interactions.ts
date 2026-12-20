@@ -24,7 +24,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "worktree-merge": [D, P],
   "activity-timeline": [P, C],
   "tool-connectors": [P],
-  "agent-diff": [P, C],
   "tool-use": [P],
   "agent-timeline": [P, C],
   "agent-shapes": [P],

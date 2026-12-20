@@ -49,45 +49,6 @@
   }
 }
 
-/* Show the balance between additions and removals, down to each line. */
-[data-material="flat"] [data-depth-part="agent-diff"] {
-  [data-delta] {
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: .5rem;
-    > div {
-      display: flex;
-      align-items: baseline;
-      gap: .375rem;
-      > span:first-child { font-size: .875rem; }
-      > span:last-child { font-size: 1.125rem; font-weight: 600; line-height: 1.2; }
-    }
-  }
-  [data-delta-track] {
-    display: flex;
-    height: .375rem;
-    overflow: hidden;
-    border-radius: var(--radius-pill);
-    > span:first-child { background-color: var(--success); }
-    > span:last-child { background-color: var(--danger); }
-  }
-  [data-delta] > div:first-child > span:last-child, [data-counts] > span:first-child { color: var(--success); }
-  [data-delta] > div:last-child > span:last-child, [data-counts] > span:last-child { color: var(--danger); }
-  [data-change="add"] { background-color: color-mix(in oklab, var(--success) 10%, var(--flat-study-paper)); }
-  [data-change="del"] { background-color: color-mix(in oklab, var(--danger) 9%, var(--flat-study-paper)); }
-  [data-change] { color: var(--flat-study-ink); line-height: 1.55; }
-  @container (width < 19rem) {
-    span:has(+ [data-counts]) > span:first-child {
-      font-size: .8125rem;
-      white-space: normal;
-      overflow-wrap: anywhere;
-      line-height: 1.35;
-    }
-  }
-  [data-review-actions] { flex-wrap: wrap; }
-  [data-review-actions] > div { margin-inline-start: auto; }
-}
-
 /* The request stays visually distinct from the assistant's answer. */
 [data-material="flat"] [data-depth-part="agent-run"] {
   [data-part="bubble"] {

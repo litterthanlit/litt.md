@@ -22,7 +22,6 @@
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import type { AgentDiffFile } from "@/components/agent-diff";
 import { AgentShapes, type AgentShapePhase } from "@/components/agent-shapes";
 import { AgentTimeline, type AgentTimelineStep } from "@/components/agent-timeline";
 import { CommandMenu, useCommandShortcut, type CommandGroup, type CommandItem } from "@/components/command-menu";
@@ -164,6 +163,15 @@ const SWEEP_STAGES: SweepStage[] = [
     time: "1.1s",
   },
 ];
+
+/** A file of a patch: its counts and the hunk lines shown when it opens. */
+type AgentDiffFile = {
+  id: string;
+  path: string;
+  added: number;
+  removed: number;
+  lines?: { type: "add" | "del" | "ctx"; text: string }[];
+};
 
 const PATCH_FILES: AgentDiffFile[] = [
   {

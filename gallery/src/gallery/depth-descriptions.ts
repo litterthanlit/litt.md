@@ -3,7 +3,6 @@ export const depthDescriptions: Record<string, string> = {
   accordion: "Expand and collapse related sections in place.",
   "action-bar": "Act on a multi-row selection from a floating toolbar.",
   "activity-timeline": "Browse recent events and expand an entry for details.",
-  "agent-diff": "Review the lines an agent added or removed in each file.",
   "agent-run": "Review the steps an agent took before answering.",
   "agent-shapes": "Follow each phase of a task through animated symbols.",
   "agent-status": "See where each agent is and answer the one that needs you.",

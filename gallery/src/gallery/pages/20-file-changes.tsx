@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/button";
 import { Composer } from "@/components/composer";
 import { FileChanges, type FileChange, type FileChangesProps, type FileDecision } from "@/components/file-changes";
 import { ToolCall } from "@/components/tool-call";
@@ -256,6 +257,31 @@ function ReviewScreenDemo() {
         <p className="text-small text-fg-muted">Matter's branch matter/new-grid. Nothing reaches the site until you keep it.</p>
       </div>
       <FileChanges changes={changes.map((c) => ({ ...c, diff: diffs[c.id] }))} onDecide={decide} onOpenChange={load} accent />
+    </div>
+  );
+}
+
+/** The crew's files as they are saved: the host drops a file when it is undone, and clears the list when it is kept. */
+const CREW_START: FileChange[] = [
+  { id: "plans", path: "src/billing/plans.ts", kind: "modified", added: 12, removed: 3 },
+  { id: "tax", path: "src/billing/tax.ts", kind: "modified", added: 4, removed: 1 },
+  { id: "plans-test", path: "test/plans.test.ts", kind: "added", added: 28, removed: 0 },
+];
+
+function CrewSavedDemo() {
+  const [changes, setChanges] = useState(CREW_START);
+  return (
+    <div className="grid w-full min-w-0 max-w-md gap-3">
+      <FileChanges
+        changes={changes}
+        summary
+        onDecide={(ids, decision) => setChanges((all) => (decision === "undone" ? all.filter((c) => !ids.includes(c.id)) : all.map((c) => (ids.includes(c.id) ? { ...c, state: decision } : c))))}
+      />
+      {changes.length === 0 && (
+        <Button size="sm" variant="secondary" onClick={() => setChanges(CREW_START)} className="justify-self-start">
+          Bring them back
+        </Button>
+      )}
     </div>
   );
 }
@@ -615,6 +641,17 @@ export default function FileChangesPage() {
         caption="A screen with no composer has no Send, so accent makes Keep all the view's one accent fill. The counts come with the list and each diff is fetched when its row first opens: the row says Loading the diff in words until it arrives, then the diff takes its place at once."
       >
         <ReviewScreenDemo key={reviewKey} />
+      </Stage>
+
+      <Stage
+        title="Saved by the crew"
+        tier="responsive"
+        size="lg"
+        align="start"
+        code="CrewSavedDemo"
+        caption="Files a crew saved, before anyone keeps them. This host drops a file when it is undone and marks the rest kept. In Depth the names stay in ink with Undo on hover; in Device the same files are rows to step through."
+      >
+        <CrewSavedDemo />
       </Stage>
 
       <Stage

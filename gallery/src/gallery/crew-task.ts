@@ -7,7 +7,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CrewAgent, CrewState } from "@/components/agent-crew";
 import type { CrewMember } from "@/components/crew-swarm";
 import type { ContextSource } from "@/components/context-meter";
-import type { CrewFile } from "@/components/crew-changes";
 import type { CrewStep } from "@/components/crew-run";
 
 export const SCOUT: CrewAgent = { name: "Scout", hue: "sky", agent: "crocus" };
@@ -27,6 +26,9 @@ const STEPS: (CrewStep & { at: number; phase: number })[] = [
   { id: "test-new", at: 7, phase: 2, text: "Wrote retry.test.ts", detail: "+41" },
   { id: "test-run", at: 9, phase: 3, text: "Ran 14 tests", detail: "14 passed" },
 ];
+
+/** A file the crew saved: its path and its counts. */
+export type CrewFile = { path: string; added: number; removed: number };
 
 const FILES: (CrewFile & { at: number })[] = [
   { at: 5.5, path: "checkout/pay.tsx", added: 12, removed: 3 },

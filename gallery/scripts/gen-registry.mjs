@@ -925,11 +925,6 @@ const COPY = {
     description: "A crew of agents on one task: a row and a bar per agent in its own hue, its status with the working wave, and the tasks done as the figure. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Controlled: pass each member's state, line and progress, and done of total.",
   },
-  "crew-changes": {
-    title: "Crew changes",
-    description: "The files a crew changed: each name in ink with its folder in grey, +/− counts, Undo per file on hover or focus, and a footer with the count, Undo all and Keep. A Depth part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass files in the order saved, and handle onUndo, onUndoAll and onKeep.",
-  },
   "agent-status": {
     title: "Agent status",
     description: "Where each agent of a crew is, one row each, sorted by urgency: a glyph, the name in ink, what it is doing and the time in grey, and a status icon. The agent that needs you is one lifted row with its question and Deny and Allow. One agent that is working is a loader. Device marks a working row with step lights on an LCD cell.",
@@ -939,11 +934,6 @@ const COPY = {
     title: "Tool connectors",
     description: "An agent's connected apps and MCP tools on one white Flat paper: monochrome vector app logos (GitHub, Linear, Figma, Slack, Postgres, Notion, Terminal, Browser) paired with Flat's over-centre Switch and a live connected count. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass items ({ id, brand?, logo?, name, scope?, connected?, disabled? }[]); control connectedIds/onConnectedChange if needed.",
-  },
-  "agent-diff": {
-    title: "Agent diff",
-    description: "Compact file changes and monochrome diff review on one white Flat paper: touched files with tabular + / - line counts, expandable monochrome diff wells, and optional Revert and Apply actions. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass files ({ id, path, added, removed, lines? }[]); wire onApply/onRevert/applied when reviewing a patch.",
   },
   "tool-use": {
     title: "Tool use",
@@ -1507,11 +1497,6 @@ const COPY = {
     title: "Event tape",
     description: "A frameless Device chronological command and agent event log parted by 1px hairlines, with inline kind filters, cobalt keyboard selection, expandable Geist Mono receipts with gate approval, micro-keycaps, and a smoked-LCD status readout.",
     docs: "Needs data-material=\"device\" on <html>. Import EventTape from components/matter/event-tape.",
-  },
-  "patch-gate": {
-    title: "Patch gate",
-    description: "A frameless Device multi-file agent diff review and approval gate parted by 1px hairlines, with cobalt keyboard file selection, monochrome Geist Mono hunks, an orange waiting lamp, tactile Approve/Hold keys, and a compact smoked-LCD readout.",
-    docs: "Needs data-material=\"device\" on <html>. Import PatchGate from components/matter/patch-gate.",
   },
   "context-meter": {
     title: "Context meter",
