@@ -26,34 +26,19 @@ const vite = await createServer({
 
 async function loadComponents() {
   try {
-    const { ToolUse } = await vite.ssrLoadModule("/src/components/tool-use.tsx");
     const { AgentTimeline } = await vite.ssrLoadModule("/src/components/agent-timeline.tsx");
-    return { ToolUse, AgentTimeline };
+    return { AgentTimeline };
   } finally {
     await vite.close();
   }
 }
 
-const { ToolUse, AgentTimeline } = await loadComponents();
+const { AgentTimeline } = await loadComponents();
 
 function header(component, props) {
   const html = renderToStaticMarkup(createElement(component, { title: "Run", ...props }));
   // Read only the header, so a matching status in an individual row cannot pass the test.
   return html.split("Run</p>")[1].split("</div>")[0].replace(/<[^>]+>/g, "").trim();
-}
-
-for (const [statuses, expected] of [
-  [[], "No calls"],
-  [["queued"], "Queued"],
-  [["done", "queued"], "Queued"],
-  [["running", "queued"], "Running"],
-  [["failed", "queued"], "1 failed"],
-  [["done", "done"], "Done"],
-]) {
-  test(`ToolUse: ${statuses.join(", ") || "empty"}`, () => {
-    const items = statuses.map((status, i) => ({ id: String(i), tool: "GitHub", action: "Read", status }));
-    assert.equal(header(ToolUse, { items }), expected);
-  });
 }
 
 for (const [statuses, expected] of [

@@ -984,11 +984,6 @@ const COPY = {
     description: "Compact file changes and monochrome diff review on one white Flat paper: touched files with tabular + / - line counts, expandable monochrome diff wells, and optional Revert and Apply actions. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass files ({ id, path, added, removed, lines? }[]); wire onApply/onRevert/applied when reviewing a patch.",
   },
-  "tool-use": {
-    title: "Tool use",
-    description: "A run of agent tool calls on one white Flat paper, each anchored by a monochrome vector app logo (GitHub, Linear, Figma, Slack, Postgres, Terminal, Browser, Notion) in a pill badge that flips to full ink while running, with expandable call payloads. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass items with brand (built-in monochrome logo) or custom logo, tool, action, status and optional detail.",
-  },
   "agent-timeline": {
     title: "Agent timeline",
     description: "A vertical step-by-step timeline of an agent's run on one white Flat paper: 24px step circles (checked grey bubble once done, ink while active, quiet outline ahead) on an ink progress rail, with expandable step notes. A Flat part.",

@@ -11,7 +11,7 @@
  */
 import { useId, useState, type ReactNode } from "react";
 import { Switch } from "@/components/switch";
-import { ToolLogo, type ToolBrand } from "@/components/tool-use";
+import { ToolLogo, type ToolBrand } from "@/components/tool-call";
 
 export type ToolConnectorItem = {
   /** Stable identifier for this connector. */

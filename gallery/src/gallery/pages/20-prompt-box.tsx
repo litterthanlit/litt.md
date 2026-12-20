@@ -58,7 +58,7 @@ const MODELS: PromptModelOption[] = [
 
 const INITIAL_CHIPS: PromptContextChip[] = [
   { id: "tokens", label: "tokens.css" },
-  { id: "tool-use", label: "tool-use.tsx" },
+  { id: "tool-call", label: "tool-call.tsx" },
 ];
 
 function PromptBoxDemo() {

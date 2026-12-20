@@ -4,6 +4,15 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-26 · Subtraction 6: the agent parts merge
+
+- **removed** `tool-use`, `flat-tool-use`, `matte-tool-use`: Use `tool-call`. One row per call, with the status mark, the action in words and the target in mono; a call with output opens it under the row.
+  Migrate: Replace `ToolUse` with `ToolCall` (or `ToolCallGroup` for a run of calls). `ToolLogo` and `ToolBrand` are now exported from `components/tool-call`, not `components/tool-use`.
+- **changed** `tool-call`, `press-tool-call`, `flat-tool-call`, `device-tool-call`, `plain-tool-call`, `rack-tool-call`, `heat-tool-call`, `matte-tool-call`: Export `ToolLogo` and `ToolBrand`, the monochrome app marks that `tool-use` held.
+- **changed** `matter`, `flat-matter`: Depth's styles drop the rules of `tool-use`.
+- **changed** `activity-timeline`, `flat-activity-timeline`, `matte-activity-timeline`, `flat-tool-connectors`: Import `ToolLogo` from `components/tool-call`.
+- **changed** `agent-workspace`, `dashboard`, `press-agent-workspace`, `settings`, `tool-connectors`: Import `ToolLogo` from `components/tool-call`.
+
 ## 2027-01-25 · Subtraction 5: the general parts merge
 
 - **removed** `toast-stack`, `flat-toast-stack`: Use `toast`. A Toaster already stacks the newest in front and fans the stack out on hover, focus or tap.

@@ -22,7 +22,7 @@ import { RangeSlider, Slider } from "@/components/slider";
 import { Sparkline, type SparklineHue } from "@/components/sparkline";
 import { Switch } from "@/components/switch";
 import { toast, Toaster } from "@/components/toast";
-import { type ToolBrand, ToolLogo } from "@/components/tool-use";
+import { type ToolBrand, ToolLogo } from "@/components/tool-call";
 import { useExit, useMaterial, useMotionDial, useStagger, useTransition } from "@/motion";
 import { type Cohort, CohortGrid } from "@/components/cohort-grid";
 import { Funnel } from "@/components/funnel";

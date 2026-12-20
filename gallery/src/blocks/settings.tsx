@@ -49,7 +49,7 @@ import {
 } from "@/components/icons";
 import { Kbd } from "@/components/kbd";
 import { RollingNumber } from "@/components/stat";
-import { ToolLogo, type ToolBrand } from "@/components/tool-use";
+import { ToolLogo, type ToolBrand } from "@/components/tool-call";
 
 
 /* ----------------------------------------------------------------- data */

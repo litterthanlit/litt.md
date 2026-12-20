@@ -101,7 +101,6 @@ export const depthDescriptions: Record<string, string> = {
   "token-input": "Type and manage multiple values as removable tokens.",
   "tool-call": "Inspect each tool an agent invoked alongside its arguments and result.",
   "tool-connectors": "Choose which apps and tools an agent can access.",
-  "tool-use": "Inspect the tools an agent calls and the results they return.",
   tooltip: "Explain a control on hover or keyboard focus.",
   tree: "Browse nested folders and hierarchies one level at a time.",
   tune: "Adjust component styling parameters live against design rules.",

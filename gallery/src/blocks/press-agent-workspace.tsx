@@ -54,7 +54,7 @@ import { RollingNumber } from "@/components/stat";
 import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/switch";
 import { Toaster, toast } from "@/components/toast";
-import { ToolLogo, type ToolBrand } from "@/components/tool-use";
+import { ToolLogo, type ToolBrand } from "@/components/tool-call";
 import { useExit, useMotionDial, useTransition } from "@/motion";
 
 /* ---------- Press Tactile Button & Surface Primitives ---------- */

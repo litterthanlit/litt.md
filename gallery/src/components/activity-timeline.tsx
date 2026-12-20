@@ -28,7 +28,7 @@ import {
   type StatusTone,
 } from "@/components/icons";
 import { RollingNumber } from "@/components/stat";
-import { ToolLogo, type ToolBrand } from "@/components/tool-use";
+import { ToolLogo, type ToolBrand } from "@/components/tool-call";
 import { useExit, useMotionDial, useStagger, useTransition } from "@/motion";
 
 export type ActivityEventKind = "deploy" | "pr" | "review" | "security" | "release";

@@ -26,7 +26,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "prompt-box": [T, P],
   "tool-connectors": [P],
   "agent-diff": [P, C],
-  "tool-use": [P],
   "agent-timeline": [P, C],
   "agent-shapes": [P],
   "working-loader": [],
