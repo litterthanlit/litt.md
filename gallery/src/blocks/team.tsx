@@ -13,7 +13,7 @@ import { useId, useState, type FormEvent } from "react";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { Meter } from "@/components/chart";
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/dialog";
+import { Dialog } from "@/components/dialog";
 import { MoreIcon, PlusIcon } from "@/components/icons";
 import { Menu, MenuItem, MenuSeparator } from "@/components/menu";
 import { Segmented } from "@/components/segmented";
@@ -69,37 +69,31 @@ function InviteDialog({ seatsLeft, onInvite }: { seatsLeft: number; onInvite: (e
     setOpen(false);
   };
 
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={(o) => {
+  const changeOpen = (o: boolean) => {
         if (o) {
           setEmails([]);
           setRole("editor");
           setError(null);
         }
         setOpen(o);
-      }}
-    >
-      <DialogTrigger asChild>
-        <Button variant="primary" size="sm" icon={<PlusIcon />}>
-          Invite
-        </Button>
-      </DialogTrigger>
-      <DialogContent
+      };
+  return (
+    <>
+      <Button onClick={() => changeOpen(true)} variant="primary" size="sm" icon={<PlusIcon />}>
+        Invite
+      </Button>
+      <Dialog
+        open={open}
+        onOpenChange={changeOpen}
         title="Invite people"
-        description="Each one gets an email with a link that joins the studio."
-        footer={
-          <>
-            <DialogClose asChild>
-              <Button>Cancel</Button>
-            </DialogClose>
+        actions={<>
+            <Button onClick={() => changeOpen(false)}>Cancel</Button>
             <Button variant="primary" type="submit" form={formId}>
               Send invites
             </Button>
-          </>
-        }
+          </>}
       >
+        <p className="text-small text-fg-subtle">Each one gets an email with a link that joins the studio.</p>
         <form id={formId} noValidate onSubmit={submit} className="grid gap-6">
           <TokenInput
             label="Email addresses"
@@ -118,8 +112,8 @@ function InviteDialog({ seatsLeft, onInvite }: { seatsLeft: number; onInvite: (e
             <p className="text-small text-fg-subtle">{ROLES.find((r) => r.value === role)!.can}</p>
           </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </Dialog>
+    </>
   );
 }
 

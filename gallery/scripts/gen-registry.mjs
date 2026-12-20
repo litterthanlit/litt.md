@@ -1003,7 +1003,7 @@ const COPY = {
   dialog: {
     title: "Dialog",
     description: "The one expressive moment. The panel is placed, not thrown: it rises a short distance and settles, and exits are quicker and never bounce.",
-    docs: "Import Dialog, DialogTrigger, DialogContent and DialogClose from components/matter/dialog. Pair a form's submit with a Cancel, both at size md.",
+    docs: "Import Dialog from components/matter/dialog. Keep open in state and set it from your button; put a Cancel and the confirm in actions, both at size md.",
   },
   toast: {
     title: "Toast",

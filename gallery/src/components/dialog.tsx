@@ -11,10 +11,9 @@
  *   transform-origin sits on the opener (openerBox, @/motion/deal) and it
  *   scales up from 0.98 without travelling, so it comes out of the
  *   button's side and is placed, not thrown; it shrinks back into it on close. The side sheet
- *   travels the same small distance on x, never its own width. When the view has
- *   already spent its expressive moment, tier="responsive" moves it on that tier.
- * - Exit: useExit(tier), quicker and never bouncing.
- * - Bodies: the slots (title, description, body, footer, close) and the centered or right panel around them are drawn by the
+ *   travels the same small distance on x, never its own width.
+ * - Exit: quicker and never bouncing (the responsive tier under Depth).
+ * - Bodies: the slots (title, description, body, actions) and the centered or right panel around them are drawn by the
  *   body the material picks (byWorld). Matte's is worlds/matte/dialog.tsx: white paper at the 22px card corner, a
  *   0.5px ring and a soft ambient shadow, a dim scrim, the ink key last in the footer, and it opens from its opener on
  *   300ms of cubic-bezier(.23, 1, .32, 1). Every other world keeps the panel and slots below. The phone sheet (DialogSheet)
@@ -26,12 +25,19 @@
  * - Corners: the panel is rounded-surface; the sheet hugs the right edge, so
  *   only its left corners are rounded. .matter-glass carries the surface radius,
  *   so the right corners are reset to square.
- * - Slots: title, description, body (children), footer. Footer buttons are
- *   right-aligned, 12px apart, primary last. The footer is marked
- *   data-dialog-footer in all three forms (the panel, the side sheet and the
- *   phone sheet share one footer): focus looks for it, and Button's danger
- *   variant reads it, so a destructive dialog's confirm is the one red fill
- *   (R7). Keep the attribute on any footer you write by hand.
+ * - The anatomy (taste/anatomies.md, Dialog): the title is the loud thing, a question ("Delete checkout-service?"), and
+ *   the body says what happens, in grey, in one or two lines. Pass that body as a string and it is the dialog's
+ *   description; pass elements (a form, a list) and they are the body as they are. There is no close X when there is
+ *   a Cancel: Esc and a click outside both cancel, a phone sheet drags away, and a Cancel in `actions` closes it by
+ *   calling onOpenChange(false). A destructive confirm is the only red fill.
+ * - Slots: title, body (children), actions. The actions are right-aligned, 12px apart, primary last. They are marked
+ *   data-dialog-footer in all three forms (the panel, the side sheet and the phone sheet share one): focus looks for
+ *   it, and Button's danger variant reads it, so a destructive dialog's confirm is the one red fill (R7). Keep the
+ *   attribute on any actions row you write by hand.
+ * - Opening is yours: keep `open` in state and set it from your button. There is no trigger part; when it closes,
+ *   focus returns to what had it when it opened.
+ * - DialogDrawer is the same dialog from the right edge (a cart, a settings sheet), with the same five props. On a
+ *   phone both are the bottom sheet.
  *
  * On compact screens (useDevice().compact, narrower than 640) the dialog is a
  * bottom sheet, and side="right" is the same sheet (foundations.md section 6):
@@ -63,73 +69,38 @@
  * Inside it, var(--sheet-foot) is the bottom padding a last row needs: --space-6
  * or the safe-area inset, whichever is larger.
  */
-import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
+import { useLayoutEffect, useRef, type ComponentProps, type ReactNode, type Ref, useCallback } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion, useTransform } from "motion/react";
 import { byWorld, useDevice, useExit, useMaterial, useMotionDial, useOverlayRoot, usePanelEnter, useSheetPresence, useTransition, useTravel, useVisibleScreen } from "@/motion";
 import { useDismissDrag } from "@/motion/drag";
 import { MATTE_GROW, useMatteMotion, useGrowFrom, useOverlayMotion } from "@/motion/deal";
 import { MATTE_SCRIM, DialogMattePanel, DialogMatteSlots } from "@/worlds/matte/dialog";
-import { Button } from "@/components/button";
-import { XIcon } from "@/components/icons";
-
-/* The open state, and the way to change it (a drag that leaves asks through this). */
-const DialogState = createContext<{ open: boolean; change: (open: boolean) => void }>({ open: false, change: () => {} });
 
 export type DialogProps = {
-  /** Whether the dialog is open. Pair it with onOpenChange. Leave it out and the dialog keeps its own state. */
-  open?: boolean;
-  /** Start open when you do not control it. */
-  defaultOpen?: boolean;
-  /** Called with the next state when Esc, a click outside, Close, DialogClose or DialogTrigger asks to change it. Ignore a false to keep the dialog open, for example while a save runs. */
-  onOpenChange?: (open: boolean) => void;
-  /** The trigger and the content: a DialogTrigger and a DialogContent. */
-  children: ReactNode;
+  /** Whether the dialog is open. You own it: set it from your button, and from onOpenChange. */
+  open: boolean;
+  /** Called with the next state when Esc, a click outside or a phone sheet's drag asks to change it. Ignore a false to keep the dialog open, for example while a save runs. A Cancel in `actions` calls it with false too. */
+  onOpenChange: (open: boolean) => void;
+  /** The question the dialog asks, in ink: the loud thing. It also names the dialog for screen readers, so it is required. */
+  title: ReactNode;
+  /** What happens, in grey, in one or two lines. A string is also read as the dialog's description. Elements, such as a form or a list, are the body as they are, and the dialog has no description. */
+  children?: ReactNode;
+  /** The buttons, right-aligned and 12px apart, the primary last. A destructive confirm here is the one red fill. A Cancel here closes the dialog by calling onOpenChange(false): there is no close X. */
+  actions?: ReactNode;
+  /** Native: extra classes for the panel. */
+  className?: string;
 };
 
-/** The root. It holds the open state and shares it with DialogTrigger and DialogContent, which go inside it. */
-export function Dialog({ open: openProp, defaultOpen = false, onOpenChange, children }: DialogProps) {
-  const [inner, setInner] = useState(defaultOpen);
-  const open = openProp ?? inner;
-  const change = useCallback(
-    (next: boolean) => {
-      setInner(next);
-      onOpenChange?.(next);
-    },
-    [onOpenChange],
-  );
-  return (
-    <DialogState value={{ open, change }}>
-      <RadixDialog.Root open={open} onOpenChange={change}>
-        {children}
-      </RadixDialog.Root>
-    </DialogState>
-  );
+/** A dialog: a title that asks, the body that says what happens, and the actions. On a phone it is a bottom sheet. */
+export function Dialog(props: DialogProps) {
+  return <DialogLayer {...props} side="center" />;
 }
 
-/** Opens the dialog. Wrap your own Button with asChild, so it keeps its look and gets the open behavior. */
-export const DialogTrigger = RadixDialog.Trigger;
-/** Closes the dialog. Wrap a Cancel button with asChild. */
-export const DialogClose = RadixDialog.Close;
-
-export type DialogContentProps = {
-  /** The heading. It also names the dialog for screen readers, so it is required. */
-  title: ReactNode;
-  /** One line under the title, also read as the dialog's description. Leave it out when the title says enough. */
-  description?: ReactNode;
-  /** Buttons, right-aligned and 12px apart. Primary goes last. */
-  footer?: ReactNode;
-  /** "center" is a modal; "right" is a settings sheet. On a phone (compact screens) both are the bottom sheet. */
-  side?: "center" | "right";
-  /** The view's one expressive moment by default. Pass "responsive" when the view has already spent it (a list entrance, say). A phone sheet always rises on the expressive spring. */
-  tier?: "expressive" | "responsive";
-  /** Hide the round close button in the corner. */
-  hideClose?: boolean;
-  /** Extra classes for the panel. */
-  className?: string;
-  /** The body. It scrolls when it is taller than the panel, and the title and footer stay put. Leave it out for a title and buttons only. */
-  children?: ReactNode;
-};
+/** The same dialog from the right edge, for a cart or a settings sheet: the actions stay pinned while the body scrolls. Same five props as Dialog. */
+export function DialogDrawer(props: DialogProps) {
+  return <DialogLayer {...props} side="right" />;
+}
 
 const FOCUSABLE = ":is(input,textarea,select,button,[href]):not(:disabled)";
 
@@ -163,6 +134,8 @@ export type DialogSheetProps = {
   onDismiss: () => void;
   /** Where focus goes on a fine pointer when the sheet opens (Radix onOpenAutoFocus). On a coarse pointer focus lands on the panel unless a field carries data-autofocus. */
   onOpenAutoFocus?: (event: Event) => void;
+  /** Where focus goes when the sheet closes (Radix onCloseAutoFocus). Left out, Radix returns it to the Dialog's trigger. */
+  onCloseAutoFocus?: (event: Event) => void;
   /** Set false when nothing inside names a description, so Radix does not look for one. Default true. */
   described?: boolean;
   /** The panel element. */
@@ -188,7 +161,7 @@ export function DialogSheet({ open, ...rest }: DialogSheetProps) {
   );
 }
 
-function SheetLayer({ onDismiss, onOpenAutoFocus, described = true, contentRef, className = "", children }: Omit<DialogSheetProps, "open">) {
+function SheetLayer({ onDismiss, onOpenAutoFocus, onCloseAutoFocus, described = true, contentRef, className = "", children }: Omit<DialogSheetProps, "open">) {
   const { coarse } = useDevice();
   const material = useMaterial();
   const calm = material === "matte";
@@ -246,6 +219,7 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, described = true, contentRef, 
         asChild
         ref={setPanel}
         onOpenAutoFocus={(e) => focusOnOpen(e, panel.current, coarse, onOpenAutoFocus)}
+        onCloseAutoFocus={onCloseAutoFocus}
         {...(described ? {} : { "aria-describedby": undefined })}
       >
         <motion.div
@@ -286,7 +260,6 @@ export type DialogSlotsProps = {
   sheet: boolean;
   /** A phone: the bottom sheet. */
   compact: boolean;
-  hideClose: boolean;
   /** Whether there is a body (children) between the head and the footer. */
   hasBody: boolean;
   /** The body. */
@@ -313,7 +286,7 @@ export type DialogPanelBodyProps = Omit<ComponentProps<typeof motion.div>, "clas
 };
 
 /** Title, description, body, footer and close, each in its grid area of the panel. */
-function DialogDefaultSlots({ title, description, footer, sheet, compact, hideClose, hasBody, children }: DialogSlotsProps) {
+function DialogDefaultSlots({ title, description, footer, sheet, compact, hasBody, children }: DialogSlotsProps) {
   return (
     <>
       <div className="grid content-start gap-1 pt-6 pr-4 pl-6 sm:pt-8 sm:pl-8" style={{ gridArea: "head" }}>
@@ -326,7 +299,7 @@ function DialogDefaultSlots({ title, description, footer, sheet, compact, hideCl
       {hasBody && (
         <div
           data-dialog-body
-          className={"min-h-0 overflow-y-auto px-6 py-6 sm:px-8 " + (compact ? "overscroll-contain" : "")}
+          className={"grid min-h-0 content-start gap-4 overflow-y-auto px-6 py-6 sm:px-8 " + (compact ? "overscroll-contain" : "")}
           style={{ gridArea: "body" }}
         >
           {children}
@@ -350,21 +323,6 @@ function DialogDefaultSlots({ title, description, footer, sheet, compact, hideCl
         </div>
       )}
 
-      {!hideClose && (
-        <div className="self-start pt-6 pr-4 sm:pt-8 sm:pr-6" style={{ gridArea: "close" }}>
-          <RadixDialog.Close asChild>
-            <Button
-              iconOnly
-              size="sm"
-              variant="ghost"
-              aria-label="Close"
-              className="-mt-1 pointer-coarse:-mt-2.5 pointer-coarse:h-control-md pointer-coarse:w-control-md"
-            >
-              <XIcon />
-            </Button>
-          </RadixDialog.Close>
-        </div>
-      )}
     </>
   );
 }
@@ -395,22 +353,16 @@ function DialogDefaultPanel({ sheet, grows: _grows, switches: _switches, classNa
 }
 
 /**
- * The panel: title, description, body and footer, with a dim overlay behind it. Render it inside a Dialog.
+ * The panel: title, body and actions, with a dim overlay behind it, inside a Radix Dialog root.
  * Focus lands on the control marked data-autofocus, else the first control in the body, else the first one in
- * the footer, and only then on the close button. On a touch screen it lands on the panel, or on a control marked
- * data-autofocus, so the keyboard does not open during the entrance.
+ * the actions, and never on a close button, because there is none. On a touch screen it lands on the panel, or on a
+ * control marked data-autofocus, so the keyboard does not open during the entrance. When it closes, focus returns to
+ * what had it when the dialog opened.
  */
-export function DialogContent({
-  title,
-  description,
-  footer,
-  side = "center",
-  tier = "expressive",
-  hideClose = false,
-  className = "",
-  children,
-}: DialogContentProps) {
-  const { open, change } = useContext(DialogState);
+function DialogLayer({ open, onOpenChange: change, title, actions: footer, side, className = "", children: body }: DialogProps & { side: "center" | "right" }) {
+  const tier = "expressive" as const;
+  const description = typeof body === "string" ? body : undefined;
+  const children = description ? undefined : body;
   const { compact, coarse } = useDevice();
   const material = useMaterial();
   const flat = material === "flat";
@@ -439,6 +391,18 @@ export function DialogContent({
   };
   const hasBody = children != null && children !== false;
 
+  /* Radix returns focus to its trigger, and there is none: the dialog is opened from your state. So remember what had
+     focus as it opened (before anything inside takes it) and give it back on close. */
+  const opener = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (open) opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }, [open]);
+  const giveFocusBack = useCallback((e: Event) => {
+    e.preventDefault();
+    const el = opener.current;
+    if (el?.isConnected) el.focus({ preventScroll: true });
+  }, []);
+
   /* Focus the field the person came to fill, or the marked button, else the
      first control in the footer. Never the close button. */
   const pickFocus = (e: Event) => {
@@ -456,77 +420,83 @@ export function DialogContent({
 
   /* The slots are the same on every screen; compact screens only change their padding and the footer's inset. */
   const slots = (
-    <Slots title={title} description={description} footer={footer} sheet={sheet} compact={compact} hideClose={hideClose} hasBody={hasBody}>
+    <Slots title={title} description={description} footer={footer} sheet={sheet} compact={compact} hasBody={hasBody}>
       {children}
     </Slots>
   );
 
   if (compact) {
     return (
-      <DialogSheet
-        open={open}
-        onDismiss={() => change(false)}
-        onOpenAutoFocus={pickFocus}
-        described={!!description}
-        contentRef={ref}
-        className={className}
-      >
-        {slots}
-      </DialogSheet>
+      <RadixDialog.Root open={open} onOpenChange={change}>
+        <DialogSheet
+          open={open}
+          onDismiss={() => change(false)}
+          onOpenAutoFocus={pickFocus}
+          onCloseAutoFocus={giveFocusBack}
+          described={!!description}
+          contentRef={ref}
+          className={className}
+        >
+          {slots}
+        </DialogSheet>
+      </RadixDialog.Root>
     );
   }
 
   return (
-    <RadixDialog.Portal container={overlayRoot} forceMount>
-      <AnimatePresence>
-        {open && (
-          <div
-            key="layer"
-            className={
-              "fixed inset-0 z-50 grid " +
-              (sheet ? "justify-items-end" : "place-items-center p-gutter")
-            }
-          >
-            <RadixDialog.Overlay forceMount asChild>
-              <motion.div
-                data-depth-scrim="dialog"
-                className={scrimClass}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1, transition: calm ? matteMotion.scrim : fadeIn }}
-                exit={{ opacity: 0, transition: calm ? matteMotion.scrim : fadeOut }}
-              />
-            </RadixDialog.Overlay>
-
-            <RadixDialog.Content
-              forceMount
-              asChild
-              ref={panelRef}
-              onOpenAutoFocus={(e) => focusOnOpen(e, ref.current, coarse, pickFocus)}
-              {...(description ? {} : { "aria-describedby": undefined })}
+    <RadixDialog.Root open={open} onOpenChange={change}>
+      <RadixDialog.Portal container={overlayRoot} forceMount>
+        <AnimatePresence>
+          {open && (
+            <div
+              key="layer"
+              className={
+                "fixed inset-0 z-50 grid " +
+                (sheet ? "justify-items-end" : "place-items-center p-gutter")
+              }
             >
-              <Panel
-                sheet={sheet}
-                grows={grows}
-                switches={switches}
-                className={className}
-                play={{
-                  initial: sheet ? { opacity: 0, x: travel } : switches ? { opacity: 0 } : grows ? { opacity: 0, scale: 0.98 } : { opacity: 0, y: travel, scale: 0.98 },
-                  animate: { opacity: 1, x: 0, y: 0, scale: 1, transition: switches ? om.switchIn : enter },
-                  exit: sheet
-                    ? { opacity: 0, x: travel / 2, transition: exit }
-                    : switches
-                      ? { opacity: 0, transition: om.switchOut }
-                      : grows
-                        ? { opacity: 0, scale: 0.99, transition: exit }
-                        : { opacity: 0, y: travel / 2, scale: 0.98, transition: exit },
-                }}
+              <RadixDialog.Overlay forceMount asChild>
+                <motion.div
+                  data-depth-scrim="dialog"
+                  className={scrimClass}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1, transition: calm ? matteMotion.scrim : fadeIn }}
+                  exit={{ opacity: 0, transition: calm ? matteMotion.scrim : fadeOut }}
+                />
+              </RadixDialog.Overlay>
+
+              <RadixDialog.Content
+                forceMount
+                asChild
+                ref={panelRef}
+                onOpenAutoFocus={(e) => focusOnOpen(e, ref.current, coarse, pickFocus)}
+                onCloseAutoFocus={giveFocusBack}
+                {...(description ? {} : { "aria-describedby": undefined })}
               >
-                {slots}
-              </Panel>
-            </RadixDialog.Content>
-          </div>
-        )}
-      </AnimatePresence>
-    </RadixDialog.Portal>
+                <Panel
+                  sheet={sheet}
+                  grows={grows}
+                  switches={switches}
+                  className={className}
+                  play={{
+                    initial: sheet ? { opacity: 0, x: travel } : switches ? { opacity: 0 } : grows ? { opacity: 0, scale: 0.98 } : { opacity: 0, y: travel, scale: 0.98 },
+                    animate: { opacity: 1, x: 0, y: 0, scale: 1, transition: switches ? om.switchIn : enter },
+                    exit: sheet
+                      ? { opacity: 0, x: travel / 2, transition: exit }
+                      : switches
+                        ? { opacity: 0, transition: om.switchOut }
+                        : grows
+                          ? { opacity: 0, scale: 0.99, transition: exit }
+                          : { opacity: 0, y: travel / 2, scale: 0.98, transition: exit },
+                  }}
+                >
+                  {slots}
+                </Panel>
+              </RadixDialog.Content>
+            </div>
+          )}
+        </AnimatePresence>
+      </RadixDialog.Portal>
+    </RadixDialog.Root>
   );
 }

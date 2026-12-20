@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/button";
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/dialog";
+import { Dialog } from "@/components/dialog";
 import { SettingsIcon } from "@/components/icons";
 import { RangeSlider, Slider } from "@/components/slider";
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from "@/components/table";
@@ -517,55 +517,49 @@ function MotionSheetDemo() {
 
   return (
     <div className="grid justify-items-center gap-4">
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>
-          <Button icon={<SettingsIcon />}>Motion settings</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Motion settings"
-          description="Applies to every page in Halden Studio."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <Button
-                variant="primary"
-                onClick={() => {
-                  setOpen(false);
-                  setStatus(`Saved ${formatSpeed(speed)} and ${formatQuality(quality)} for Halden Studio.`);
-                }}
-              >
-                Save changes
-              </Button>
-            </>
-          }
-        >
-          <div className="grid gap-6">
-            <Slider
-              label="Animation speed"
-              min={0.5}
-              max={2}
-              step={0.1}
-              value={speed}
-              onValueChange={setSpeed}
-              minLabel="Slower"
-              maxLabel="Faster"
-              formatValue={formatSpeed}
-            />
-            <Slider
-              label="Image quality"
-              min={60}
-              max={100}
-              step={5}
-              value={quality}
-              onValueChange={setQuality}
-              minLabel="Smaller files"
-              maxLabel="Sharper images"
-              formatValue={formatQuality}
-            />
-          </div>
-        </DialogContent>
+      <Button onClick={() => setOpen(true)} icon={<SettingsIcon />}>Motion settings</Button>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Motion settings"
+        actions={<>
+            <Button onClick={() => setOpen(false)}>Cancel</Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setOpen(false);
+                setStatus(`Saved ${formatSpeed(speed)} and ${formatQuality(quality)} for Halden Studio.`);
+              }}
+            >
+              Save changes
+            </Button>
+          </>}
+      >
+        <p className="text-small text-fg-subtle">Applies to every page in Halden Studio.</p>
+        <div className="grid gap-6">
+          <Slider
+            label="Animation speed"
+            min={0.5}
+            max={2}
+            step={0.1}
+            value={speed}
+            onValueChange={setSpeed}
+            minLabel="Slower"
+            maxLabel="Faster"
+            formatValue={formatSpeed}
+          />
+          <Slider
+            label="Image quality"
+            min={60}
+            max={100}
+            step={5}
+            value={quality}
+            onValueChange={setQuality}
+            minLabel="Smaller files"
+            maxLabel="Sharper images"
+            formatValue={formatQuality}
+          />
+        </div>
       </Dialog>
       <p role="status" className="min-h-5 text-small text-fg-subtle">
         {status}
@@ -801,55 +795,49 @@ function MonitorSheetDemo() {
 
   return (
     <div className="grid justify-items-center gap-4">
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>
-          <Button icon={<SettingsIcon />}>Monitor settings</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Monitor settings"
-          description="Applies to both headphone outputs."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <Button
-                variant="primary"
-                onClick={() => {
-                  setOpen(false);
-                  setStatus(`Saved ${formatDb(level)} and ${formatQuality(blend)} input for the headphones.`);
-                }}
-              >
-                Save settings
-              </Button>
-            </>
-          }
-        >
-          <div className="grid gap-6">
-            <Slider
-              label="Monitor level"
-              min={-24}
-              max={12}
-              step={1}
-              value={level}
-              onValueChange={setLevel}
-              minLabel="Quieter"
-              maxLabel="Louder"
-              formatValue={formatDb}
-            />
-            <Slider
-              label="Input and playback"
-              min={0}
-              max={100}
-              step={5}
-              value={blend}
-              onValueChange={setBlend}
-              minLabel="All playback"
-              maxLabel="All input"
-              formatValue={formatQuality}
-            />
-          </div>
-        </DialogContent>
+      <Button onClick={() => setOpen(true)} icon={<SettingsIcon />}>Monitor settings</Button>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Monitor settings"
+        actions={<>
+            <Button onClick={() => setOpen(false)}>Cancel</Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setOpen(false);
+                setStatus(`Saved ${formatDb(level)} and ${formatQuality(blend)} input for the headphones.`);
+              }}
+            >
+              Save settings
+            </Button>
+          </>}
+      >
+        <p className="text-small text-fg-subtle">Applies to both headphone outputs.</p>
+        <div className="grid gap-6">
+          <Slider
+            label="Monitor level"
+            min={-24}
+            max={12}
+            step={1}
+            value={level}
+            onValueChange={setLevel}
+            minLabel="Quieter"
+            maxLabel="Louder"
+            formatValue={formatDb}
+          />
+          <Slider
+            label="Input and playback"
+            min={0}
+            max={100}
+            step={5}
+            value={blend}
+            onValueChange={setBlend}
+            minLabel="All playback"
+            maxLabel="All input"
+            formatValue={formatQuality}
+          />
+        </div>
       </Dialog>
       <p role="status" className="min-h-5 text-small text-fg-subtle">
         {status}

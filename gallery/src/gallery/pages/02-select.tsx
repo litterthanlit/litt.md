@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/dialog";
+import { Dialog } from "@/components/dialog";
 import { TextField } from "@/components/input";
 import { Select, SelectField, type SelectOption } from "@/components/select";
 import { DeviceProvider,} from "@/motion";
@@ -242,52 +242,44 @@ function InviteDemo() {
     setStatus(`Invite sent to ${email.trim()} as ${ROLES.find((r) => r.value === role)?.label}.`);
   };
 
-  return (
-    <div className="flex items-center gap-4">
-      <Dialog
-        open={open}
-        onOpenChange={(next) => {
+  const changeOpen = (next: boolean) => {
           if (next) {
             setEmail("");
             setRole("designer");
             setError(null);
           }
           setOpen(next);
-        }}
+        };
+  return (
+    <div className="flex items-center gap-4">
+      <Button onClick={() => changeOpen(true)}>Invite a teammate</Button>
+      <Dialog
+        open={open}
+        onOpenChange={changeOpen}
+        title="Invite a teammate"
+        actions={<>
+            <Button onClick={() => changeOpen(false)}>Cancel</Button>
+            <Button variant="primary" type="submit" form="invite-form">
+              Send invite
+            </Button>
+          </>}
       >
-        <DialogTrigger asChild>
-          <Button>Invite a teammate</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Invite a teammate"
-          description="They get an email with a link to the matterui.dev workspace."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <Button variant="primary" type="submit" form="invite-form">
-                Send invite
-              </Button>
-            </>
-          }
-        >
-          <form id="invite-form" onSubmit={submit} noValidate className="grid gap-6">
-            <TextField
-              label="Work email"
-              type="email"
-              autoComplete="off"
-              placeholder="nina@halden.studio"
-              value={email}
-              error={error}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (error) setError(null);
-              }}
-            />
-            <SelectField label="Role" options={ROLES} value={role} onValueChange={setRole} />
-          </form>
-        </DialogContent>
+        <p className="text-small text-fg-subtle">They get an email with a link to the matterui.dev workspace.</p>
+        <form id="invite-form" onSubmit={submit} noValidate className="grid gap-6">
+          <TextField
+            label="Work email"
+            type="email"
+            autoComplete="off"
+            placeholder="nina@halden.studio"
+            value={email}
+            error={error}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (error) setError(null);
+            }}
+          />
+          <SelectField label="Role" options={ROLES} value={role} onValueChange={setRole} />
+        </form>
       </Dialog>
       <Status>{status}</Status>
     </div>
@@ -466,52 +458,44 @@ function ShareCardDemo() {
     setStatus(`Card A shared with ${email.trim()} (${ACCESS.find((a) => a.value === access)?.label}).`);
   };
 
-  return (
-    <div className="flex items-center gap-4">
-      <Dialog
-        open={open}
-        onOpenChange={(next) => {
+  const change2Open = (next: boolean) => {
           if (next) {
             setEmail("");
             setAccess("listen");
             setError(null);
           }
           setOpen(next);
-        }}
+        };
+  return (
+    <div className="flex items-center gap-4">
+      <Button onClick={() => change2Open(true)}>Share the card</Button>
+      <Dialog
+        open={open}
+        onOpenChange={change2Open}
+        title="Share the card"
+        actions={<>
+            <Button onClick={() => change2Open(false)}>Cancel</Button>
+            <Button variant="primary" type="submit" form="share-card-form">
+              Send invite
+            </Button>
+          </>}
       >
-        <DialogTrigger asChild>
-          <Button>Share the card</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Share the card"
-          description="They get an email with a link to every take on card A."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <Button variant="primary" type="submit" form="share-card-form">
-                Send invite
-              </Button>
-            </>
-          }
-        >
-          <form id="share-card-form" onSubmit={submit} noValidate className="grid gap-6">
-            <TextField
-              label="Email"
-              type="email"
-              autoComplete="off"
-              placeholder="nina@studio.com"
-              value={email}
-              error={error}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (error) setError(null);
-              }}
-            />
-            <SelectField label="Access" options={ACCESS} value={access} onValueChange={setAccess} />
-          </form>
-        </DialogContent>
+        <p className="text-small text-fg-subtle">They get an email with a link to every take on card A.</p>
+        <form id="share-card-form" onSubmit={submit} noValidate className="grid gap-6">
+          <TextField
+            label="Email"
+            type="email"
+            autoComplete="off"
+            placeholder="nina@studio.com"
+            value={email}
+            error={error}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (error) setError(null);
+            }}
+          />
+          <SelectField label="Access" options={ACCESS} value={access} onValueChange={setAccess} />
+        </form>
       </Dialog>
       <Status>{status}</Status>
     </div>

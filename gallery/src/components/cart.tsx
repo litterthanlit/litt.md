@@ -4,7 +4,7 @@
  * - The cart is plain data (CartItem) behind one small interface (CartState: items, count, subtotal, add, update,
  *   remove, restore), so the parts do not care where it lives. useCartState keeps one in memory, for a demo or a store
  *   without a backend; the `shopify` item's useShopifyCart keeps one in Shopify, with the same shape.
- * - Cart: the Dialog at side="right", so it is a bottom sheet on compact screens that sits above the keyboard and
+ * - Cart: the DialogDrawer (the Dialog from the right edge), so it is a bottom sheet on compact screens that sits above the keyboard and
  *   drags down to close. The lines scroll in the body; the summary is the footer, so it never scrolls away.
  * - CartLine: a 64px picture at 1/1 and the control radius, the title at the body size and the title weight in --fg,
  *   the picked options under it at the small size in --fg-subtle, and the line's price at the end ("€90 each" under it
@@ -32,7 +32,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, type ButtonSize } from "@/components/button";
 import { Meter } from "@/components/chart";
-import { Dialog, DialogContent } from "@/components/dialog";
+import { DialogDrawer } from "@/components/dialog";
 import { BagIcon, CheckIcon } from "@/components/icons";
 import { Media } from "@/components/media";
 import { NumberField } from "@/components/number-field";
@@ -281,45 +281,46 @@ export function Cart({ open, onOpenChange, cart, freeShippingAt, onCheckout, emp
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        side="right"
-        title={title}
-        description={empty ? undefined : `${cart.count} ${cart.count === 1 ? "item" : "items"}`}
-        footer={
-          empty ? undefined : (
-            <CartSummary
-              subtotal={cart.subtotal}
-              freeShippingAt={freeShippingAt}
-              checkoutUrl={cart.checkoutUrl}
-              onCheckout={onCheckout}
-              disabled={cart.pending}
-              locale={locale}
-            />
-          )
-        }
-      >
-        <div ref={body}>
-          {empty ? (
-            <Empty bare title="Your cart is empty" action={emptyAction ?? <Button onClick={() => onOpenChange(false)}>Keep browsing</Button>}>
-              Anything you add shows here.
-            </Empty>
-          ) : (
-            <ul aria-label="Items in your cart">
-              {cart.items.map((item, i) => (
-                <CartLine
-                  key={item.id}
-                  item={item}
-                  locale={locale}
-                  onQuantityChange={(q) => void cart.update(item.id, q)}
-                  onRemove={() => remove(item, i)}
-                />
-              ))}
-            </ul>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
+    <DialogDrawer
+      open={open}
+      onOpenChange={onOpenChange}
+      title={
+        <>
+          {title}
+          {!empty && <span className="ml-2 font-normal text-fg-muted">{cart.count} {cart.count === 1 ? "item" : "items"}</span>}
+        </>
+      }
+      actions={empty ? undefined : (
+          <CartSummary
+            subtotal={cart.subtotal}
+            freeShippingAt={freeShippingAt}
+            checkoutUrl={cart.checkoutUrl}
+            onCheckout={onCheckout}
+            disabled={cart.pending}
+            locale={locale}
+          />
+        )}
+    >
+      <div ref={body}>
+        {empty ? (
+          <Empty bare title="Your cart is empty" action={emptyAction ?? <Button onClick={() => onOpenChange(false)}>Keep browsing</Button>}>
+            Anything you add shows here.
+          </Empty>
+        ) : (
+          <ul aria-label="Items in your cart">
+            {cart.items.map((item, i) => (
+              <CartLine
+                key={item.id}
+                item={item}
+                locale={locale}
+                onQuantityChange={(q) => void cart.update(item.id, q)}
+                onRemove={() => remove(item, i)}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
+    </DialogDrawer>
   );
 }
 

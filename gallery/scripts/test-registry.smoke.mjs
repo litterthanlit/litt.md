@@ -167,13 +167,14 @@ const RECIPES = {
         </>`,
   },
   dialog: {
-    needs: ["Dialog", "DialogTrigger", "DialogContent"],
-    jsx: `<Dialog>
-          <DialogTrigger asChild><@Btn type="button" data-testid="dialog-trigger">Open dialog</@Btn></DialogTrigger>
-          <DialogContent title="Matter dialog" description="Dialog description">
+    needs: ["Dialog"],
+    state: [`const [open, setOpen] = useState(false);`],
+    jsx: `<>
+          <@Btn type="button" data-testid="dialog-trigger" onClick={() => setOpen(true)}>Open dialog</@Btn>
+          <Dialog open={open} onOpenChange={setOpen} title="Matter dialog">
             <p>Dialog body</p>
-          </DialogContent>
-        </Dialog>`,
+          </Dialog>
+        </>`,
   },
   input: {
     needs: ["TextField", "Input", "Textarea"],
