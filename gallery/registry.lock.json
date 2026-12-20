@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.02.01",
+  "latest": "2027.02.04",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -11,8 +11,8 @@
       "hash": "279780aad4b9add6"
     },
     "activity": {
-      "version": "2027.01.28",
-      "hash": "909b1a540c44a6f8"
+      "version": "2027.02.04",
+      "hash": "ab6a0f332b2e8b16"
     },
     "agent": {
       "version": "2027.01.30",
@@ -47,8 +47,8 @@
       "hash": "c8445c8ea7f05194"
     },
     "avatar": {
-      "version": "2027.01.07",
-      "hash": "0f24018924d6a1d4"
+      "version": "2027.02.04",
+      "hash": "15ac21c3a00ae66f"
     },
     "bar-list": {
       "version": "2027.01.20",
@@ -163,8 +163,8 @@
       "hash": "00ef2c7fdf4b71b0"
     },
     "dashboard": {
-      "version": "2027.01.30",
-      "hash": "8afdf56b12cc984f"
+      "version": "2027.02.04",
+      "hash": "fab5dd25a9c34741"
     },
     "date-picker": {
       "version": "2027.01.28",
@@ -247,8 +247,8 @@
       "hash": "de6fdce400a967c5"
     },
     "device-avatar": {
-      "version": "2027.01.07",
-      "hash": "0f24018924d6a1d4"
+      "version": "2027.02.04",
+      "hash": "15ac21c3a00ae66f"
     },
     "device-bar-list": {
       "version": "2027.01.20",
@@ -459,8 +459,8 @@
       "hash": "d70dd085a7e50ccd"
     },
     "device-message": {
-      "version": "2027.01.28",
-      "hash": "128c132bb1c8e7b7"
+      "version": "2027.02.04",
+      "hash": "209a229a4583e420"
     },
     "device-motion": {
       "version": "2026.12.29",
@@ -615,8 +615,8 @@
       "hash": "f46f92f7e27a33a7"
     },
     "device-toast": {
-      "version": "2027.02.01",
-      "hash": "43fdb1482ee01967"
+      "version": "2027.02.04",
+      "hash": "b55c6634a7da2d35"
     },
     "device-token-input": {
       "version": "2027.01.21",
@@ -707,8 +707,8 @@
       "hash": "05d3a7f8db9803b8"
     },
     "flat-avatar": {
-      "version": "2027.01.07",
-      "hash": "0f24018924d6a1d4"
+      "version": "2027.02.04",
+      "hash": "15ac21c3a00ae66f"
     },
     "flat-bar-list": {
       "version": "2027.01.20",
@@ -923,8 +923,8 @@
       "hash": "d70dd085a7e50ccd"
     },
     "flat-message": {
-      "version": "2027.01.28",
-      "hash": "128c132bb1c8e7b7"
+      "version": "2027.02.04",
+      "hash": "209a229a4583e420"
     },
     "flat-motion": {
       "version": "2026.12.29",
@@ -1079,8 +1079,8 @@
       "hash": "f46f92f7e27a33a7"
     },
     "flat-toast": {
-      "version": "2027.02.01",
-      "hash": "2fa46605a9776791"
+      "version": "2027.02.04",
+      "hash": "b793dba00ebcd6d9"
     },
     "flat-token-input": {
       "version": "2027.01.21",
@@ -1167,8 +1167,8 @@
       "hash": "273284565a97a747"
     },
     "heat-avatar": {
-      "version": "2027.01.07",
-      "hash": "0f24018924d6a1d4"
+      "version": "2027.02.04",
+      "hash": "15ac21c3a00ae66f"
     },
     "heat-bar-list": {
       "version": "2027.01.20",
@@ -1363,8 +1363,8 @@
       "hash": "d70dd085a7e50ccd"
     },
     "heat-message": {
-      "version": "2027.01.28",
-      "hash": "128c132bb1c8e7b7"
+      "version": "2027.02.04",
+      "hash": "209a229a4583e420"
     },
     "heat-motion": {
       "version": "2026.12.29",
@@ -1511,8 +1511,8 @@
       "hash": "f46f92f7e27a33a7"
     },
     "heat-toast": {
-      "version": "2027.02.01",
-      "hash": "2fd7c4261562b096"
+      "version": "2027.02.04",
+      "hash": "b877f8364403e0de"
     },
     "heat-token-input": {
       "version": "2027.01.21",
@@ -1615,8 +1615,8 @@
       "hash": "afa0eb45a51b59c8"
     },
     "matte-avatar": {
-      "version": "2027.01.07",
-      "hash": "0f24018924d6a1d4"
+      "version": "2027.02.04",
+      "hash": "15ac21c3a00ae66f"
     },
     "matte-bar-list": {
       "version": "2027.01.20",
@@ -1807,8 +1807,8 @@
       "hash": "09559dfd187a3a2b"
     },
     "matte-message": {
-      "version": "2027.01.28",
-      "hash": "128c132bb1c8e7b7"
+      "version": "2027.02.04",
+      "hash": "209a229a4583e420"
     },
     "matte-motion": {
       "version": "2026.12.29",
@@ -1951,8 +1951,8 @@
       "hash": "f46f92f7e27a33a7"
     },
     "matte-toast": {
-      "version": "2027.02.01",
-      "hash": "17336a680d48e17e"
+      "version": "2027.02.04",
+      "hash": "dbe9ea33303e2766"
     },
     "matte-token-input": {
       "version": "2027.01.21",
@@ -1991,8 +1991,8 @@
       "hash": "7abb46c990920bdb"
     },
     "message": {
-      "version": "2027.01.28",
-      "hash": "128c132bb1c8e7b7"
+      "version": "2027.02.04",
+      "hash": "209a229a4583e420"
     },
     "motion": {
       "version": "2026.12.29",
@@ -2043,8 +2043,8 @@
       "hash": "273284565a97a747"
     },
     "plain-avatar": {
-      "version": "2027.01.07",
-      "hash": "0f24018924d6a1d4"
+      "version": "2027.02.04",
+      "hash": "15ac21c3a00ae66f"
     },
     "plain-bar-list": {
       "version": "2027.01.20",
@@ -2235,8 +2235,8 @@
       "hash": "d70dd085a7e50ccd"
     },
     "plain-message": {
-      "version": "2027.01.28",
-      "hash": "128c132bb1c8e7b7"
+      "version": "2027.02.04",
+      "hash": "209a229a4583e420"
     },
     "plain-motion": {
       "version": "2026.12.29",
@@ -2379,8 +2379,8 @@
       "hash": "f46f92f7e27a33a7"
     },
     "plain-toast": {
-      "version": "2027.02.01",
-      "hash": "2fd7c4261562b096"
+      "version": "2027.02.04",
+      "hash": "b877f8364403e0de"
     },
     "plain-token-input": {
       "version": "2027.01.21",
@@ -2435,8 +2435,8 @@
       "hash": "273284565a97a747"
     },
     "press-avatar": {
-      "version": "2027.01.07",
-      "hash": "0f24018924d6a1d4"
+      "version": "2027.02.04",
+      "hash": "15ac21c3a00ae66f"
     },
     "press-bar-list": {
       "version": "2027.01.20",
@@ -2631,8 +2631,8 @@
       "hash": "d70dd085a7e50ccd"
     },
     "press-message": {
-      "version": "2027.01.28",
-      "hash": "128c132bb1c8e7b7"
+      "version": "2027.02.04",
+      "hash": "209a229a4583e420"
     },
     "press-motion": {
       "version": "2026.12.29",
@@ -2775,8 +2775,8 @@
       "hash": "f46f92f7e27a33a7"
     },
     "press-toast": {
-      "version": "2027.02.01",
-      "hash": "2fd7c4261562b096"
+      "version": "2027.02.04",
+      "hash": "b877f8364403e0de"
     },
     "press-token-input": {
       "version": "2027.01.21",
@@ -2847,8 +2847,8 @@
       "hash": "273284565a97a747"
     },
     "rack-avatar": {
-      "version": "2027.01.07",
-      "hash": "0f24018924d6a1d4"
+      "version": "2027.02.04",
+      "hash": "15ac21c3a00ae66f"
     },
     "rack-bar-list": {
       "version": "2027.01.20",
@@ -3047,8 +3047,8 @@
       "hash": "d70dd085a7e50ccd"
     },
     "rack-message": {
-      "version": "2027.01.28",
-      "hash": "128c132bb1c8e7b7"
+      "version": "2027.02.04",
+      "hash": "209a229a4583e420"
     },
     "rack-motion": {
       "version": "2026.12.29",
@@ -3195,8 +3195,8 @@
       "hash": "f46f92f7e27a33a7"
     },
     "rack-toast": {
-      "version": "2027.02.01",
-      "hash": "2fd7c4261562b096"
+      "version": "2027.02.04",
+      "hash": "b877f8364403e0de"
     },
     "rack-token-input": {
       "version": "2027.01.21",
@@ -3271,7 +3271,7 @@
       "hash": "5fb3de6c9c64c8f2"
     },
     "shopify-cart": {
-      "version": "2026.12.18.2",
+      "version": "2027.02.04",
       "hash": "eff6f201ac8371a5"
     },
     "sign-in": {
@@ -3335,8 +3335,8 @@
       "hash": "637879b1f08b2e95"
     },
     "team": {
-      "version": "2027.01.30",
-      "hash": "14fd97adde37026c"
+      "version": "2027.02.04",
+      "hash": "69ba7277b1a31598"
     },
     "thinking": {
       "version": "2027.01.27",
@@ -3347,8 +3347,8 @@
       "hash": "f46f92f7e27a33a7"
     },
     "toast": {
-      "version": "2027.02.01",
-      "hash": "42d8a68d848ca0fa"
+      "version": "2027.02.04",
+      "hash": "d32eae93a0701766"
     },
     "token-input": {
       "version": "2027.01.21",

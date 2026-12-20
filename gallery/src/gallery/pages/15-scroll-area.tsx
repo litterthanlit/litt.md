@@ -228,7 +228,7 @@ function ClientPanelDemo() {
                       (current ? "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] text-fg" : "text-fg-muted hover:text-fg")
                     }
                   >
-                    <Avatar name={c.name} size="sm" decorative />
+                    <Avatar name={c.name} size="sm" aria-hidden />
                     <span className="min-w-0 flex-1 truncate">{c.name}</span>
                   </button>
                 </li>
@@ -418,7 +418,7 @@ function CrewPanelDemo() {
                       (current ? "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] text-fg" : "text-fg-muted hover:text-fg")
                     }
                   >
-                    <Avatar name={c.name} size="sm" decorative />
+                    <Avatar name={c.name} size="sm" aria-hidden />
                     <span className="min-w-0 flex-1 truncate">{c.name}</span>
                   </button>
                 </li>

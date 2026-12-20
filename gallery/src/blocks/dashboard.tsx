@@ -1932,7 +1932,7 @@ function NewRule() {
         <ul aria-label="Mail the rule would catch">
           {CAUGHT.map((m) => (
             <li key={m.from} className="flex items-center gap-3 border-t border-line py-3 first:border-t-0">
-              <Avatar name={m.from} size="sm" hue="neutral" decorative />
+              <Avatar name={m.from} size="sm" aria-hidden />
               <span className="w-16 shrink-0 text-small text-fg">{m.from}</span>
               <span className="w-0 min-w-0 flex-1 truncate text-small text-fg-subtle">{m.subject}</span>
             </li>

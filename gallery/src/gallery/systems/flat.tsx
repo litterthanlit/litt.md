@@ -5,7 +5,7 @@
  * moves on its own; what moves answers a hand (a pill's bubble, a heatmap's lens).
  */
 import { useState } from "react";
-import { Avatar, AvatarGroup, type AvatarHue } from "@/components/avatar";
+import { Avatar, AvatarGroup } from "@/components/avatar";
 import { BarList, type BarListHue } from "@/components/bar-list";
 import { Button } from "@/components/button";
 import { Gauge } from "@/components/gauge";
@@ -47,14 +47,8 @@ const WEEKS = {
 };
 type WeekId = keyof typeof WEEKS;
 
-/* Readers who wrote back, each in their own hue (who they are, R7). */
-const WROTE_BACK: { name: string; hue: AvatarHue }[] = [
-  { name: "Maya Lindqvist", hue: "sky" },
-  { name: "Theo Okafor", hue: "violet" },
-  { name: "Ines Duarte", hue: "amber" },
-  { name: "Ravi Menon", hue: "teal" },
-  { name: "June Park", hue: "bubblegum" },
-];
+/* Readers who wrote back. */
+const WROTE_BACK = ["Maya Lindqvist", "Theo Okafor", "Ines Duarte", "Ravi Menon", "June Park"];
 
 function ThisWeek() {
   const [id, setId] = useState<WeekId>("this");
@@ -79,9 +73,9 @@ function ThisWeek() {
         unit={["read", "reads"]}
       />
       <div className="flex items-center gap-3">
-        <AvatarGroup label="Readers who wrote back, 23 people" size="sm" max={5} total={23}>
+        <AvatarGroup size="sm" total={23}>
           {WROTE_BACK.map((r) => (
-            <Avatar key={r.name} name={r.name} hue={r.hue} look="fluid" size="sm" />
+            <Avatar key={r} name={r} size="sm" />
           ))}
         </AvatarGroup>
         <span className="text-small text-fg-muted">23 readers wrote back</span>
@@ -209,7 +203,7 @@ function Reading() {
   return (
     <div className="grid gap-4">
       <div className="flex items-center gap-3">
-        <Avatar name="June Park" hue="bubblegum" size="md" decorative />
+        <Avatar name="June Park" size="md" aria-hidden />
         <div className="grid min-w-0">
           <span className="text-small font-label text-fg">June Park</span>
           <span className="text-caption text-fg-muted">

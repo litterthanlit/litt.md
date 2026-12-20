@@ -4,6 +4,18 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-02-04 · Anatomy: Avatar and the Toast stack in Depth
+
+- **breaking** `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: `Avatar` takes `name`, `src`, `size` and `status`. Gone: `hue`, `look` (fluid, film and thermal, with their canvas art, grain and palette), `decorative`, and the `neutral`, `sky`, `bubblegum` and `sun` colours; a name picks one of the five data hues, as before. `status` ("online", "away", "busy" or "offline") adds a dot at the lower right, and its word joins the name: "Ines Duarte, online". The avatar is one image named by the name; the face is clipped inside and the dot sits on its edge.
+  Migrate: Delete `hue` and `look`. Replace `decorative` with `aria-hidden` (the HTML attribute passes through). Add `status` only where presence matters.
+- **breaking** `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: `AvatarGroup` takes `children`, `size` and `total`, and shows three faces and a "+N" circle. Gone: `label` (the group is one image labelled with every name it was given, then "and N more"), `max` (always three), `ring` (a face is now cut out of the next by a mask, so it needs no surface colour) and the exported `AvatarHue` and `AvatarLook` types.
+  Migrate: Delete `label`, `max` and `ring`; pass the Avatars you have and `total` for the rest.
+- **changed** `message`, `press-message`, `flat-message`, `device-message`, `plain-message`, `rack-message`, `heat-message`, `matte-message`: The `avatar` slot's comment says to pass `aria-hidden` where the name is written beside it.
+- **changed** `team`, `activity`, `dashboard`: Their avatars say `aria-hidden` where the name is written beside them, and drop `hue`.
+- **breaking** `toast`, `press-toast`, `flat-toast`, `device-toast`, `plain-toast`, `rack-toast`, `heat-toast`, `matte-toast`: `toast.error({ message, action })`, on the bare `toast` and on the `toast` that `useToast` returns, is the toast that stays: no clock, so it leaves when you press its action, press Esc or swipe it away. With no `action` it shows a Dismiss button. The card is a group named "Error", and the one polite live region says "Error." before the message; a second assertive region stays removed, because it talks over what the person is doing, and a toast that stays does not need to interrupt. The stack is unchanged: the newest in front, older ones tucked behind it smaller, at most three, fanned out and every timer stopped by hover or focus, with reduced motion applying the fan at once.
+  Migrate: Move failures that must be answered from `toast` to `toast.error`, and give them the action that puts it right, such as Try again.
+- **changed** `shopify-cart`: The add-to-cart example on the Shopify page shows a failure with `toast.error` and Try again, so it stays until answered.
+
 ## 2027-02-01 · Anatomy: Usage, Settings, Deploy blocks in Depth
 
 - **breaking** `usage`: `Usage` is now what a plan has spent as one small object: the month's spend as the one loud figure, how it changed in grey words, one line chart of the month and three quiet facts under a hairline. The storage and bandwidth breakdowns, the plan's limits, the build-time spread and the stat row are gone, and so are the plan and month tags. `Allowance` is unchanged. `Usage` takes no props.
