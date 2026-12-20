@@ -12,6 +12,9 @@
  * - sign-in: Enter on #sign-in's submit with the fields filled; 150ms later, while it is busy, the submit still has
  *   focus (a disabled button drops it; the busy button is aria-disabled).
  * - confirm: Enter on #confirm's thumb; focus is not on the body (the confirmed thumb is aria-disabled).
+ * - confirm-keys: → on #confirm's thumb confirms, and so does End on a fresh one (WCAG 2.1.1).
+ * - confirm-hold: pressing the thumb and holding it without moving for the hold's 1.2s confirms, and letting go
+ *   early does not (WCAG 2.5.7: a single pointer, no drag). This run is under reduced motion, which waits then confirms.
  * - grid-clip-launcher, grid-step-sequencer: Rack's two grids are one tab stop each (principle 5; plans/audits/rack.md,
  *   finding 5). From the control just before the lead's grid, one Tab lands in the grid, → moves focus to another cell
  *   in it, and one more Tab leaves it.
@@ -197,6 +200,47 @@ const SCENARIOS = {
       return where === "the body" ? "after Enter on the thumb, focus fell to the body" : "";
     },
     broken: blurAfterEnter,
+  },
+  "confirm-keys": {
+    context: DESKTOP,
+    async run(pg) {
+      for (const key of ["ArrowRight", "End"]) {
+        await open(pg, "confirm");
+        await pg.locator('main button[aria-label^="Slide to"]').first().focus();
+        await pg.keyboard.press(key);
+        await pg.waitForTimeout(300);
+        if (!(await confirmed(pg))) return `${key} on the thumb did not confirm`;
+      }
+      return "";
+    },
+    broken: () => document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "End") e.stopImmediatePropagation();
+    }, true),
+  },
+  "confirm-hold": {
+    context: DESKTOP,
+    async run(pg) {
+      await open(pg, "confirm");
+      const thumb = pg.locator('main button[aria-label^="Slide to"]').first();
+      const box = await thumb.boundingBox();
+      if (!box) return "no thumb to press";
+      const at = [box.x + box.width / 2, box.y + box.height / 2];
+      await pg.mouse.move(...at);
+      await pg.mouse.down();
+      await pg.waitForTimeout(600);
+      await pg.mouse.up();
+      await pg.waitForTimeout(1000);
+      if (await confirmed(pg)) return "letting go after 0.6s of holding still confirmed";
+      await pg.mouse.move(...at);
+      await pg.mouse.down();
+      await pg.waitForTimeout(1500);
+      const done = await confirmed(pg);
+      await pg.mouse.up();
+      return done ? "" : "holding the thumb still for 1.5s did not confirm";
+    },
+    broken: () => document.addEventListener("pointerdown", (e) => {
+      if (e.target.closest?.('button[aria-label^="Slide to"]')) e.stopImmediatePropagation();
+    }, true),
   },
   "grid-clip-launcher": grid("rack/clip-launcher"),
   "grid-step-sequencer": grid("rack/step-sequencer"),

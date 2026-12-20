@@ -11,6 +11,9 @@
  *   confirms, and Enter, Space or a screen reader's activate does too, because a key press is already deliberate; a
  *   mouse click on the thumb does not, or the slide would be pointless. Esc while dragging sends it back. Focus is the
  *   2px ring on the thumb.
+ * - No drag (WCAG 2.5.7): press the thumb and hold it without moving for HOLD_MS, the time the hold method takes, and it
+ *   travels to the end at one speed and confirms; let go early and it slides home; moving more than SLOP px turns the
+ *   press into a drag. Under reduced motion the thumb waits and then confirms at once, with no travel.
  * - Hold (`method="hold"`): a button the width of the track whose words are the label. It fills while it is pressed
  *   (1.2 s, one speed) and runs back if let go early, then confirms once when full. A held Enter or Space does the same,
  *   so a mouse, a pen or a keyboard has a way that needs no drag. Under reduced motion one press confirms.
@@ -173,6 +176,8 @@ function PressBody({ label, confirmedLabel, done, disabled, track, box, band, wo
 
 /** How close to the end counts as the end, in px, so a finger need not land on the last pixel. */
 const SLACK = 4;
+/** How far a press may wander, in px, and still count as a hold rather than the start of a drag. */
+const SLOP = 6;
 
 /** A track with a thumb to slide to the end. The thumb is also a button: Enter, Space or a screen reader confirms. */
 function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Omit<ConfirmProps, "method">) {
@@ -191,7 +196,15 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
   const [max, setMax] = useState(0); // how far the thumb can travel
   const [inner, setInner] = useState(0); // the track's width inside its padding
   const [done, setDone] = useState(false);
-  const drag = useRef<{ from: number; id: number } | null>(null);
+  const drag = useRef<{ from: number; id: number; at: number } | null>(null);
+  /* The press-and-hold path: the thumb's travel (or, under reduced motion, a timer) and where the press began. */
+  const { reduced } = useMotionDial();
+  const hold = useRef<{ run?: AnimationPlaybackControls; timer?: ReturnType<typeof setTimeout> } | null>(null);
+  const stopHold = () => {
+    hold.current?.run?.stop();
+    clearTimeout(hold.current?.timer);
+    hold.current = null;
+  };
   /* Fun mode: the throw. The last moves, to read the speed the thumb is let go at, and the flight it is on. */
   const fun = useFun();
   const trail = useRef<{ t: number; x: number }[]>([]);
@@ -199,6 +212,7 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
   /* A thumb still in the air when the track goes away never lands, so it never confirms. */
   useEffect(
     () => () => {
+      stopHold();
       flight.current?.stop();
       flight.current = null;
     },
@@ -245,12 +259,14 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
 
   const confirm = () => {
     if (done || disabled) return;
+    stopHold();
     drag.current = null;
     x.set(max);
     setDone(true);
     onConfirm?.();
   };
   const goBack = () => {
+    stopHold();
     drag.current = null;
     if (fun) return fly(0, 0);
     void animate(x, 0, back);
@@ -286,14 +302,29 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
       x.set(Math.min(max, Math.max(0, x.get())));
       trail.current = [];
     }
-    drag.current = { from: e.clientX - x.get(), id: e.pointerId };
+    drag.current = { from: e.clientX - x.get(), id: e.pointerId, at: e.clientX };
+    /* Held without moving, it carries itself to the end: the same HOLD_MS as the hold method, at one speed. */
+    stopHold();
+    if (max <= 0) return;
+    if (reduced) {
+      hold.current = { timer: setTimeout(confirm, HOLD_MS) };
+    } else {
+      const left = (max - x.get()) / max;
+      hold.current = { run: animate(x, max, { duration: (left * HOLD_MS) / 1000, ease: straight, onComplete: confirm }) };
+    }
   };
   const onPointerMove = (e: PointerEvent<HTMLButtonElement>) => {
     if (!drag.current || drag.current.id !== e.pointerId) return;
+    if (hold.current) {
+      if (Math.abs(e.clientX - drag.current.at) < SLOP) return; // a steady press is still a hold
+      stopHold();
+      drag.current.from = e.clientX - x.get(); // the hand takes over from where the thumb is
+    }
     x.set(Math.min(max, Math.max(0, e.clientX - drag.current.from)));
     if (fun) trail.current.push({ t: performance.now(), x: x.get() });
   };
   const onPointerUp = () => {
+    stopHold();
     if (!drag.current) return;
     if (fun) {
       drag.current = null;
@@ -357,7 +388,7 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
       tail={
         <>
           <span id={hintId} className="sr-only">
-            Drag the thumb to the end, or press the right arrow, End or Enter.
+            Drag the thumb to the end, press and hold it, or press the right arrow, End or Enter.
           </span>
           <span role="status" className="sr-only">
             {done ? confirmedLabel : ""}
