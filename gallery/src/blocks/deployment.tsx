@@ -123,7 +123,7 @@ export function Deployment() {
           })}
         </ol>
 
-        <div className="mt-4 flex items-center justify-between gap-3">
+        <div className="-mx-2 -mb-2 mt-4 flex items-center justify-between gap-3">
           <Button variant="ghost" size="sm" aria-expanded={showLogs} aria-controls={logsId} onClick={() => setShowLogs((v) => !v)}>
             Logs
           </Button>
