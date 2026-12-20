@@ -17,7 +17,7 @@ import { Segmented } from "@/components/segmented";
 import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
-import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from "@/components/tabs";
+import { Tabs } from "@/components/tabs";
 import { ArrowRightIcon } from "@/components/icons";
 import type { PageMeta } from "../kit";
 import { useCustomize, useDark } from "../customize-state";
@@ -349,18 +349,16 @@ function useDemos(run: boolean) {
     {
       name: "Tabs",
       node: (
-        <Tabs value={tab} onValueChange={setTab}>
-          <TabsList aria-label="Spend">
-            <TabsTrigger value="overview">Today</TabsTrigger>
-            <TabsTrigger value="runs">Runs</TabsTrigger>
-            <TabsTrigger value="budget">Budget</TabsTrigger>
-          </TabsList>
-          <TabsPanels className="pt-4">
-            <TabsPanel value="overview" tabIndex={-1}><Figure label="Spent today" value="$4.38" /></TabsPanel>
-            <TabsPanel value="runs" tabIndex={-1}><Figure label="Runs today" value="12" /></TabsPanel>
-            <TabsPanel value="budget" tabIndex={-1}><Figure label="Daily budget" value="$20" /></TabsPanel>
-          </TabsPanels>
-        </Tabs>
+        <Tabs
+          label="Spend"
+          value={tab}
+          onValueChange={setTab}
+          tabs={[
+            { value: "overview", label: "Today", panel: <Figure label="Spent today" value="$4.38" /> },
+            { value: "runs", label: "Runs", panel: <Figure label="Runs today" value="12" /> },
+            { value: "budget", label: "Budget", panel: <Figure label="Daily budget" value="$20" /> },
+          ]}
+        />
       ),
     },
     {

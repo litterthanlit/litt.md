@@ -25,13 +25,13 @@ import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { BarChart } from "@/components/chart";
 import { TextField } from "@/components/input";
-import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { Popover } from "@/components/popover";
 import { Segmented } from "@/components/segmented";
 import { Sparkline } from "@/components/sparkline";
 import { Stat } from "@/components/stat";
 import { Empty } from "@/components/states";
 import { Switch } from "@/components/switch";
-import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from "@/components/tabs";
+import { Tabs } from "@/components/tabs";
 import { Tag } from "@/components/tag";
 import { Toaster, useToast } from "@/components/toast";
 import { MaterialProvider, OverlayRoot, useExit, useMotionDial, useTransition } from "@/motion";
@@ -174,6 +174,7 @@ function Section({ dir, kind, title, aside, sticker, children }: { dir: FlatDire
 
 function Header({ dir }: { dir: FlatDirection }) {
   const [range, setRange] = useState<"week" | "month">("week");
+  const [shareOpen, setShareOpen] = useState(false);
   const { toast } = useToast();
   const big = dir === "playful";
   return (
@@ -203,28 +204,27 @@ function Header({ dir }: { dir: FlatDirection }) {
               Send a test
             </Button>
           </Press>
-          <Popover>
-            <PopoverTrigger asChild>
+          <Popover
+            open={shareOpen}
+            onOpenChange={setShareOpen}
+            trigger={
               <Button size={big ? "lg" : "md"} icon={<FlatIcon name="Share" />}>
                 Share
               </Button>
-            </PopoverTrigger>
-            <PopoverContent label="Share a preview" size="sm">
-              <div className="grid gap-3">
-                <p className="text-small text-fg-muted">Anyone with the link can read the draft of issue 14.</p>
-                <p className="truncate rounded-control bg-block px-4 py-2 text-small text-fg">example.com/issue-14</p>
-                <div className="flex gap-2">
-                  <Button variant="primary" size="sm" data-autofocus icon={<FlatIcon name="Link" />}>
-                    Copy link
-                  </Button>
-                  <PopoverClose asChild>
-                    <Button size="sm" variant="ghost">
-                      Done
-                    </Button>
-                  </PopoverClose>
-                </div>
+            }
+          >
+            <div className="grid gap-3">
+              <p className="text-small text-fg-muted">Anyone with the link can read the draft of issue 14.</p>
+              <p className="truncate rounded-control bg-block px-4 py-2 text-small text-fg">example.com/issue-14</p>
+              <div className="flex gap-2">
+                <Button variant="primary" size="sm" data-autofocus icon={<FlatIcon name="Link" />}>
+                  Copy link
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setShareOpen(false)}>
+                  Done
+                </Button>
               </div>
-            </PopoverContent>
+            </div>
           </Popover>
         </div>
         <Segmented label="Range" value={range} onValueChange={setRange} options={[{ value: "week", label: "This week" }, { value: "month", label: "This month" }]} />
@@ -293,24 +293,23 @@ function Posts({ dir }: { dir: FlatDirection }) {
         </Sticker>
       }
     >
-      <Tabs defaultValue="posts" variant="segmented">
-        <TabsList aria-label="Your posts">
-          <TabsTrigger value="posts">Posts</TabsTrigger>
-          <TabsTrigger value="series">Series</TabsTrigger>
-        </TabsList>
-        <TabsPanels>
-          <TabsPanel value="posts">
-            <ul className="grid gap-1 pt-3">
-              {POSTS.map((p) => (
-                <PostRow key={p.name} dir={dir} post={p} />
-              ))}
-            </ul>
-          </TabsPanel>
-          <TabsPanel value="series">
-            <p className="pt-3 text-small text-fg-muted">Spring series · twelve pictures from the coast, six posted.</p>
-          </TabsPanel>
-        </TabsPanels>
-      </Tabs>
+      <Tabs
+        label="Your posts"
+        tabs={[
+          {
+            value: "posts",
+            label: "Posts",
+            panel: (
+              <ul className="grid gap-1">
+                {POSTS.map((p) => (
+                  <PostRow key={p.name} dir={dir} post={p} />
+                ))}
+              </ul>
+            ),
+          },
+          { value: "series", label: "Series", panel: <p className="text-small text-fg-muted">Spring series · twelve pictures from the coast, six posted.</p> },
+        ]}
+      />
     </Section>
   );
 }

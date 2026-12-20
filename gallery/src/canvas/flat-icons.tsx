@@ -20,7 +20,7 @@ import { Callout } from "@/components/callout";
 import { Empty } from "@/components/states";
 import { Menu, MenuItem } from "@/components/menu";
 import { SidebarLink, SidebarNav } from "@/components/app-shell";
-import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from "@/components/tabs";
+import { Tabs } from "@/components/tabs";
 import { Toaster, toast } from "@/components/toast";
 import { FlatFrame } from "./flat-calls";
 
@@ -350,18 +350,14 @@ function UseFrame({ dark }: { dark: boolean }) {
           </SidebarNav>
         </div>
         <div className="grid content-start gap-4">
-          <Tabs defaultValue="posts" variant="segmented" size="sm">
-            <TabsList aria-label={`Show, ${which}`}>
-              <TabsTrigger value="posts"><span className="inline-flex items-center gap-2"><I n="Post" />Posts</span></TabsTrigger>
-              <TabsTrigger value="issues"><span className="inline-flex items-center gap-2"><I n="Issue" />Issues</span></TabsTrigger>
-              <TabsTrigger value="readers"><span className="inline-flex items-center gap-2"><I n="Reader" />Readers</span></TabsTrigger>
-            </TabsList>
-            <TabsPanels className="pt-3">
-              <TabsPanel value="posts"><p className="text-small text-fg-muted">Spring series · twelve pictures from the coast</p></TabsPanel>
-              <TabsPanel value="issues"><p className="text-small text-fg-muted">Issue 14 goes out Friday at 9:00</p></TabsPanel>
-              <TabsPanel value="readers"><p className="text-small text-fg-muted">1,204 readers this week</p></TabsPanel>
-            </TabsPanels>
-          </Tabs>
+          <Tabs
+            label={`Show, ${which}`}
+            tabs={[
+              { value: "posts", label: <span className="inline-flex items-center gap-2"><I n="Post" />Posts</span>, panel: <p className="text-small text-fg-muted">Spring series · twelve pictures from the coast</p> },
+              { value: "issues", label: <span className="inline-flex items-center gap-2"><I n="Issue" />Issues</span>, panel: <p className="text-small text-fg-muted">Issue 14 goes out Friday at 9:00</p> },
+              { value: "readers", label: <span className="inline-flex items-center gap-2"><I n="Reader" />Readers</span>, panel: <p className="text-small text-fg-muted">1,204 readers this week</p> },
+            ]}
+          />
           <span className="text-caption text-fg-subtle">Tabs take words only; the icon rides in the label's children.</span>
           <Callout icon={<I n="Coffee" />} title="Issue 14 goes out Friday at 9:00" description="4 min read, 1,204 readers this week." />
         </div>
