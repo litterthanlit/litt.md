@@ -83,7 +83,7 @@ export function FileChangesFlatBody({ review, onDecide, label = "Files changed",
                         setOpened((all) => ({ ...all, [change.id]: !open }));
                         onOpenChange?.(change, !open);
                       }}
-                      className="flex min-w-0 flex-1 cursor-pointer rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      className="flex min-h-10 min-w-0 flex-1 cursor-pointer items-center rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     >
                       {path}
                     </button>

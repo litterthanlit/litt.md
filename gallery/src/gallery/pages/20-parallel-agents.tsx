@@ -13,7 +13,7 @@ export const meta: PageMeta = {
   group: "Agents",
   verbs: ["watch", "press"],
   summary:
-    "One task split across several agents: a row each with its name, what it is doing, its state in a word and a bar for how far along it is. The tasks done is the one figure. Once every agent is done, Merge brings the work back together as the last stage. Depth gives each agent its own hue on a white paper, Press is a raised card, Device a channel strip with an LCD and Rack hue-coded modules.",
+    "One task split across several agents: a row each with its name, what it is doing, its state in a word and a bar for how far along it is. The tasks done is the one figure. Once every agent is done, Merge brings the work back together as the last stage.",
   tiers: ["responsive", "expressive"],
   mechanism:
     "Each bar grows on the responsive spring as progress arrives, and an agent's wave runs only while it works. When a task is done, the figure rolls the new count in on Flat's expressive spring. You pass progress, so it never moves on its own. Under reduced motion bars and the figure jump.",
@@ -36,8 +36,8 @@ export const docs: PageDocs = {
   use: ["Two to four agents splitting one task, where who is doing what matters.", "Next to other crew parts, so each agent's hue carries across."],
   skip: ["Many independent runs to pick from. Use RunList.", "One agent and its answer. Use Run.", "Who needs you across a crew, with nothing to merge. Use AgentStatus."],
   keyboard: [
-    [["Tab"], "Moves to Merge once every agent is done. In Device, to the list of agents."],
-    [["ArrowUp", "ArrowDown"], "Device only: steps through the agents."],
+    [["Tab"], "Moves to Merge once every agent is done. Where the agents are a list, to the list."],
+    [["ArrowUp", "ArrowDown"], "Where the agents are a list, steps through them."],
   ],
   a11y: [
     "The agents are a list. Each bar is a progressbar named by its agent.",
@@ -69,7 +69,7 @@ function SwarmDemo() {
   return (
     <div ref={self.ref} className="grid w-full justify-items-center gap-4">
       <ParallelAgents agents={task.members} done={task.done} total={6} />
-      <Button variant={task.live ? "secondary" : "primary"} onClick={task.live ? task.stop : task.start}>
+      <Button variant="secondary" onClick={task.live ? task.stop : task.start}>
         {task.live ? "Stop the task" : "Run the task"}
       </Button>
     </div>

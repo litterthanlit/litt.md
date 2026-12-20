@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   group: "Agents",
   verbs: ["press", "watch"],
   summary:
-    "How full the context window is, and what filled it. The percent is the one figure, one bar holds the sources, and the parts are listed in grey under it. Past 90% it says Nearly full beside an amber triangle. Compact shows on hover or focus when you pass onCompact. Device draws the bar as a smoked LCD with the sources as a listbox.",
+    "How full the context window is, and what filled it. The percent is the one figure, one bar holds the sources, and the parts are listed in grey under it. Past 90% it says Nearly full beside an amber triangle. Compact shows on hover or focus when you pass onCompact.",
   tiers: ["responsive", "expressive"],
   mechanism:
     "The segments resize as tokens arrive and the percent rolls in when it changes. You pass the sources, so it never moves on its own. Under reduced motion both change at once.",
@@ -36,7 +36,7 @@ import { ContextMeter } from "@/components/context-meter";
   skip: ["Monthly spend or a plan's quota. Use Allowance in the Usage block.", "Progress on a finite task. Use Progress."],
   keyboard: [
     [["Tab"], "Reaches Compact, which appears when it has focus."],
-    [["↑", "↓"], "In Device, steps through the sources and lights the chosen one's share on the bar."],
+    [["↑", "↓"], "Where the sources are a list, steps through them and lights the chosen one's share on the bar."],
   ],
   a11y: ["The bar is a meter with the share used and the full sentence as its value text.", "The parts are a list with each name and share in words, so no step of colour says which is which."],
 };

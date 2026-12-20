@@ -139,12 +139,12 @@ function ApprovalPressBody({
   const control = "min-w-0 max-w-full shrink! h-auto! min-h-control-sm whitespace-normal! py-1";
   return (
     <div
-      data-body="press" data-part="tray"
+      data-body="press"
       role="group" aria-label={label}
       onKeyDown={onKeyDown}
       className={"@container grid w-full min-w-0 max-w-md gap-2 rounded-surface bg-tray p-2 text-fg wrap-anywhere shadow-(--tray-shade) forced-colors:border " + className}
     >
-      <div data-part="cut" className="min-w-0 rounded-control bg-cut px-3 py-2.5 shadow-(--cut-shade) forced-colors:border">
+      <div className="min-w-0 rounded-control bg-cut px-3 py-2.5 shadow-(--cut-shade) forced-colors:border">
         <h3 className={"m-0 min-w-0 text-h4 font-label! transition-colors duration-(--dur-instant) ease-matter " + (answer ? "text-fg-muted" : "")}>
           {before}<code className="font-mono">{command}</code>{after}
         </h3>
@@ -167,7 +167,7 @@ function ApprovalPressBody({
             <Button size="sm" type="button" className={control} variant="secondary" aria-describedby={description} aria-keyshortcuts="Escape" onClick={() => decide("deny")}>
               Deny
             </Button>
-            <Button ref={allowRef} size="sm" type="button" className={control} variant="primary" aria-describedby={description} aria-keyshortcuts="Enter" onClick={() => decide("once")}>
+            <Button ref={allowRef} size="sm" type="button" className={control} variant={answer ? "secondary" : "primary"} aria-describedby={description} aria-keyshortcuts="Enter" onClick={() => decide("once")}>
               Allow once <span aria-hidden="true">↵</span>
             </Button>
           </div>

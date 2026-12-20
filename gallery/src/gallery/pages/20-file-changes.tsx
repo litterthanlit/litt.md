@@ -579,7 +579,8 @@ function PicturesReviewTile() {
   const [changes, decide] = useReview(SPRING);
   return (
     <div className="w-full max-w-md">
-      <FileChanges changes={changes} onDecide={decide} />
+      {/* The wall's tile holds no accent fill (R6): the footer's Keep is left for the stages. */}
+      <FileChanges changes={changes} onDecide={decide} summary={false} />
     </div>
   );
 }
@@ -588,7 +589,7 @@ export default function FileChangesPage() {
   const [turnKey, resetTurn] = useReplay();
   const [reviewKey, resetReview] = useReplay();
   return (
-    <Page meta={meta} docs={docs} tile={<ReviewTile />} tileByWorld={{ device: <LavsReviewTile />, flat: <PicturesReviewTile /> }}>
+    <Page meta={meta} docs={docs} tile={<ReviewTile />} tileByWorld={{ device: <LavsReviewTile />, flat: <PicturesReviewTile />, matte: <PicturesReviewTile /> }}>
       <Stage
         title="The end of a turn"
         tier="responsive"

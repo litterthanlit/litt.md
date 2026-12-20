@@ -82,7 +82,7 @@ function LiveDemo() {
   }, { every: 3000, first: 400 });
   return (
     <div ref={self.ref} className="grid w-full max-w-md gap-4">
-      <Button size="sm" variant={task.live ? "secondary" : "primary"} onClick={task.live ? task.stop : task.start} className="justify-self-start">
+      <Button size="sm" variant="secondary" onClick={task.live ? task.stop : task.start} className="justify-self-start">
         {task.live ? "Stop" : "Run the task"}
       </Button>
       <AgentStatus agents={task.members.map((m) => ({ ...m, time: m.state === "queued" ? undefined : clock(task.elapsed) }))} />

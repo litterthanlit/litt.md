@@ -8,9 +8,8 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/button";
 import { CheckCircleIcon, StatusIcon, StopIcon, WarningIcon, XCircleIcon } from "@/components/icons";
-import { AgentMark } from "@/components/agent-mark";
 import { useMotionDial } from "@/motion";
-import { STATE_WORD, crewAgentId, crewLabel, type CrewRow, type CrewState } from "@/components/agent-crew";
+import { STATE_WORD, crewLabel, type CrewRow, type CrewState } from "@/components/agent-crew";
 import type { AgentStatusBodyProps } from "@/components/agent-status";
 
 const LIGHTS = 8;
@@ -64,7 +63,9 @@ export function AgentStatusDeviceBody({ className, rows, labelId, said, rowRef, 
               className={"min-w-0 border-b border-line outline-none last:border-b-0 " + (asking ? "grid gap-2 rounded-control bg-warning-fill px-3 py-2.5" : "")}
             >
               <div className={"grid min-w-0 items-center gap-x-2.5 " + (asking ? "grid-cols-[1.375rem_minmax(0,1fr)_auto]" : "min-h-10 grid-cols-[1.375rem_auto_minmax(0,1fr)_auto_auto] px-1")}>
-                <AgentMark agent={crewAgentId(a)} size={22} decorative />
+                <span aria-hidden="true" className="grid size-[1.375rem] place-items-center font-mono text-caption text-fg-subtle">
+                  {crewLabel(a).charAt(0)}
+                </span>
                 {asking ? (
                   <>
                     <span className="min-w-0 text-body">

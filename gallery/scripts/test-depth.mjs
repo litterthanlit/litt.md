@@ -717,7 +717,7 @@ export function inspectDepthControls(id) {
     "agent-timeline": ['button.matter-target.relative.min-h-8', "Each step opens its details on the timeline."],
     "bar-list": ['li button.grid-cols-subgrid', "The full row is the bar and its label."],
     "menu": ['button.text-left.rounded-control', "The pointer menu's targets are the document rows and thumbnail cards."],
-    "file-changes": ['button.grid.flex-1', "File names expand a diff in place."],
+    "file-changes": ['button[aria-expanded], textarea[data-bare]', "File names expand a diff in place. The page's Composer asks on its own paper (see composer)."],
     "inspector": ['button.w-full.text-left', "Section headings expand the settings below."],
     "tune": ['button.w-full.text-left', "Section headings expand the settings below."],
     "list": ['[data-list-rows] li button.text-left, [data-list-filters] button', "Rows and filter labels share the list selection layer."],

@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   group: "Agents",
   verbs: ["press", "watch"],
   summary:
-    "One agent's run. The answer is the one line in ink. The steps fold into one grey line (4 steps · 1m 12s) that opens on demand, and Stop shows only while it works. Depth draws it on a white paper, Press as a raised card with its title and state, Device as an instrument with a screen and an LCD, and Plain as a numbered ledger.",
+    "One agent's run. The answer is the one line in ink. The steps fold into one grey line (4 steps · 1m 12s) that opens on demand, and Stop shows only while it works.",
   tiers: ["instant", "responsive"],
   mechanism:
     "Nothing moves at rest. The fold opens by growing its rows from 0fr to 1fr on the responsive tier and its chevron turns a quarter, with no bounce. A press squeezes a button to Depth's press scale. Under reduced motion it opens at once.",
