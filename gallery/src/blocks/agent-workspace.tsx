@@ -1874,18 +1874,17 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
 
                                 {filterMode === "pending" && (!isPrCard || prStage === "draft" || prStage === "ready") && (
                                   <Menu
-                                    label={`Snooze ${item.title}`}
-                                    align="start"
+                                    aria-label={`Snooze ${item.title}`}
                                     trigger={
                                       <button type="button" aria-label={`Snooze ${item.title}`} className={PRESS_KEY_ICON}>
                                         <ClockIcon size={15} />
                                       </button>
                                     }
                                   >
-                                    <MenuItem shortcut="6:00 PM" onSelect={() => snoozeReview(item, "today at 6:00 PM")}>
+                                    <MenuItem keys="6:00 PM" onSelect={() => snoozeReview(item, "today at 6:00 PM")}>
                                       Later today
                                     </MenuItem>
-                                    <MenuItem shortcut="9:00 AM" onSelect={() => snoozeReview(item, "tomorrow at 9:00 AM")}>
+                                    <MenuItem keys="9:00 AM" onSelect={() => snoozeReview(item, "tomorrow at 9:00 AM")}>
                                       Tomorrow
                                     </MenuItem>
                                   </Menu>

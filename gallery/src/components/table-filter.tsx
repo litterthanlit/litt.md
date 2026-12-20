@@ -56,8 +56,6 @@ export type TableFilterProps = {
   multiple?: boolean;
   /** The All row's words in single mode. */
   allLabel?: string;
-  /** Which edge of the button the menu lines up with: end for a column at the table's right. */
-  align?: "start" | "end";
 };
 
 const ALL = "__all__";
@@ -75,7 +73,7 @@ const idle =
 const on = "bg-block text-fg shadow-(--block-lift) forced-colors:border";
 
 /** A column's filter: a funnel button in its header that opens the column's values as checkbox (or radio) rows. */
-export function TableFilter({ column, options, value, onValueChange, multiple = true, allLabel = "All", align = "start" }: TableFilterProps) {
+export function TableFilter({ column, options, value, onValueChange, multiple = true, allLabel = "All" }: TableFilterProps) {
   const active = value.length > 0;
   const name = column.toLowerCase();
   const picked = options.find((o) => o.value === value[0]);
@@ -99,7 +97,7 @@ export function TableFilter({ column, options, value, onValueChange, multiple = 
       <MenuCheckboxItem
         key={o.value}
         checked={value.includes(o.value)}
-        shortcut={hint(o)}
+        keys={hint(o)}
         onCheckedChange={(checked) => onValueChange(checked ? [...value, o.value] : value.filter((v) => v !== o.value))}
       >
         {o.label}
@@ -119,7 +117,7 @@ export function TableFilter({ column, options, value, onValueChange, multiple = 
   }
 
   return (
-    <Menu trigger={trigger} label={`Filter ${name}`} align={align}>
+    <Menu trigger={trigger} aria-label={`Filter ${name}`}>
       <MenuLabel>{column}</MenuLabel>
       {rows}
       {multiple && (

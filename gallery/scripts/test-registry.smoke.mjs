@@ -134,22 +134,22 @@ const RECIPES = {
         </Tabs>`,
   },
   menu: {
-    needs: ["Menu", "MenuItem", "MenuSub", "MenuCheckboxItem", "MenuSeparator"],
+    needs: ["Menu", "ContextMenu", "MenuItem", "MenuSub", "MenuCheckboxItem", "MenuSeparator"],
     state: [`const [ctxHidden, setCtxHidden] = useState(false);`, `const [ctxOpened, setCtxOpened] = useState(0);`],
-    jsx: `<div className="grid gap-6"><Menu trigger={<@Btn type="button" data-testid="menu-trigger">Actions</@Btn>} label="Project actions">
+    jsx: `<div className="grid gap-6"><Menu trigger={<@Btn type="button" data-testid="menu-trigger">Actions</@Btn>} aria-label="Project actions">
           <MenuItem>Duplicate</MenuItem>
           <MenuItem>Rename</MenuItem>
           <MenuSeparator />
-          <MenuItem destructive>Delete</MenuItem>
+          <MenuItem danger>Delete</MenuItem>
         </Menu>
-        <Menu at="pointer" label="Founder landing actions" trigger={<div data-testid="ctx-target" data-opened={ctxOpened} className="grid h-24 w-72 place-items-center"><button type="button" data-testid="ctx-focus" onClick={() => setCtxOpened((n) => n + 1)}>Founder landing</button></div>}>
+        <ContextMenu aria-label="Founder landing actions" trigger={<div data-testid="ctx-target" data-opened={ctxOpened} className="grid h-24 w-72 place-items-center"><button type="button" data-testid="ctx-focus" onClick={() => setCtxOpened((n) => n + 1)}>Founder landing</button></div>}>
           <MenuItem>Open</MenuItem>
           <MenuItem>Rename</MenuItem>
           <MenuSub label="Move to"><MenuItem>Templates</MenuItem><MenuItem>Archive 2025</MenuItem></MenuSub>
           <MenuCheckboxItem checked={ctxHidden} onCheckedChange={setCtxHidden}>Show hidden files</MenuCheckboxItem>
           <MenuSeparator />
-          <MenuItem destructive>Delete</MenuItem>
-        </Menu></div>`,
+          <MenuItem danger>Delete</MenuItem>
+        </ContextMenu></div>`,
   },
   breadcrumb: {
     needs: ["Breadcrumb"],

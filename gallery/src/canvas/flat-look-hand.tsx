@@ -108,10 +108,10 @@ function HandFrame({ which }: { which: "today" | "snappy" }) {
           </div>
           <SelectField label={`Region, ${which}`} options={REGIONS} defaultValue="fra" />
           <div>
-            <Menu label={`Project actions, ${which}`} align="start" trigger={<Button>Project actions</Button>}>
+            <Menu aria-label={`Project actions, ${which}`} trigger={<Button>Project actions</Button>}>
               <MenuItem onSelect={() => {}}>Rename</MenuItem>
               <MenuItem onSelect={() => {}}>Duplicate</MenuItem>
-              <MenuItem destructive onSelect={() => {}}>
+              <MenuItem danger onSelect={() => {}}>
                 Delete
               </MenuItem>
             </Menu>

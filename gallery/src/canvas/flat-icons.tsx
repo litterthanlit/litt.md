@@ -334,12 +334,12 @@ function UseFrame({ dark }: { dark: boolean }) {
         <Button iconOnly aria-label={`Share, ${which}`}>
           <I n="Share" />
         </Button>
-        <Menu label={`Post actions, ${which}`} align="start" trigger={<Button iconOnly aria-label={`Post actions, ${which}`}><I n="More" /></Button>}>
+        <Menu aria-label={`Post actions, ${which}`} trigger={<Button iconOnly aria-label={`Post actions, ${which}`}><I n="More" /></Button>}>
           <MenuItem icon={<I n="Edit" />} onSelect={() => {}}>Edit post</MenuItem>
           <MenuItem icon={<I n="Copy" />} onSelect={() => {}}>Duplicate</MenuItem>
           <MenuItem icon={<I n="Link" />} onSelect={() => {}}>Copy link</MenuItem>
           <MenuItem icon={<I n="Archive" />} onSelect={() => {}}>Archive</MenuItem>
-          <MenuItem icon={<I n="Trash" />} destructive onSelect={() => {}}>Delete</MenuItem>
+          <MenuItem icon={<I n="Trash" />} danger onSelect={() => {}}>Delete</MenuItem>
         </Menu>
         <span className="text-small text-fg-subtle">The last one opens a menu with an icon on every row.</span>
       </div>

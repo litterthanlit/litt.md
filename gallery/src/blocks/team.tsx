@@ -197,8 +197,7 @@ export function Team() {
               <TableCell numeric>
                 {m.role !== "owner" && (
                   <Menu
-                    align="end"
-                    label={`Actions for ${m.name}`}
+                    aria-label={`Actions for ${m.name}`}
                     trigger={
                       <Button iconOnly variant="ghost" size="sm" aria-label={`Actions for ${m.name}`}>
                         <MoreIcon />
@@ -211,7 +210,7 @@ export function Team() {
                         <MenuSeparator />
                       </>
                     )}
-                    <MenuItem destructive onSelect={() => remove(m)}>
+                    <MenuItem danger onSelect={() => remove(m)}>
                       {m.invited ? "Cancel invite" : "Remove from team"}
                     </MenuItem>
                   </Menu>

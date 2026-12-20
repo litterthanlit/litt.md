@@ -470,7 +470,7 @@
   }
 
   [data-material="flat"] [data-depth-part="menu"] [data-glide-row][data-destructive] {
-    color: var(--flat-study-ink);
+    color: var(--flat-danger);
   }
 
   [data-material="flat"] :is([data-depth-part="menu"], [data-depth-float="select"], [data-depth-float="combobox"], [data-depth-part="command-menu"]) [data-ring] {

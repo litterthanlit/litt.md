@@ -413,7 +413,7 @@ function ManyDeploysDemo() {
               numeric
               sort={slowFirst ? "descending" : "none"}
               onSort={() => setSort(slowFirst ? "" : "slow")}
-              filter={<TableFilter column="Build time" multiple={false} align="end" value={speedOn} onValueChange={setSpeedOn} options={SPEEDS} allLabel="Any time" />}
+              filter={<TableFilter column="Build time" multiple={false} value={speedOn} onValueChange={setSpeedOn} options={SPEEDS} allLabel="Any time" />}
             >
               Build time
             </TableHead>
@@ -1005,7 +1005,7 @@ function ManyTakesDemo() {
               numeric
               sort={longFirst ? "descending" : "none"}
               onSort={() => setSort(longFirst ? "" : "long")}
-              filter={<TableFilter column="Length" multiple={false} align="end" value={lengthOn} onValueChange={setLengthOn} options={LENGTHS} allLabel="Any length" />}
+              filter={<TableFilter column="Length" multiple={false} value={lengthOn} onValueChange={setLengthOn} options={LENGTHS} allLabel="Any length" />}
             >
               Length
             </TableHead>
