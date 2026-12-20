@@ -2,7 +2,7 @@
  * Tooltip, Matte's body: an ink chip, the way a key is, at the 10px chip corner with no border. The words are white
  * (the ink's own opposite, so they flip in dark mode) at 380 and 12px on a 16px line, 5px by 10px of padding, 240px at
  * most; a key is a keycap of its own on the ink, a step quieter. It waits as tooltip.tsx says (the reference's
- * labels wait 350ms; Matter's hover intent is 200ms, kept so every world waits alike).
+ * labels wait 350ms; Matter's hover intent is 500ms, kept so every world waits alike).
  *
  * - It grows from the trigger's side over 180ms of cubic-bezier(.23, 1, .32, 1): from 0.97 and a 3px nudge toward the
  *   trigger, fading in, with its transform-origin on the trigger (Radix's). A tooltip opened by keyboard focus, or

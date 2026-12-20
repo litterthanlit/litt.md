@@ -101,14 +101,14 @@ export type LegendProps = {
   defaultHidden?: string[];
   /** Called with the new list of hidden names each time an item is pressed. Pass the shown series to the chart from it. */
   onHiddenChange?: (hidden: string[]) => void;
-  /** Cuts each swatch the way the LineChart dashes that hue's line. Set it when the Legend keys a Chart. */
+  /** Cuts each swatch the way the Chart dashes that hue's line. Set it when the Legend keys a Chart. */
   lines?: boolean;
   /** Extra classes for the row, such as a bottom margin. */
   className?: string;
 };
 
 /**
- * Each item's hue by name, assigned the way the Chart assigns them with `hues`: a set hue is kept, and every item
+ * Each item's hue by name, assigned the way the Chart assigns them to series without a `hue`: a set hue is kept, and every item
  * without one takes the next hue in the fixed order. Pin these on the series you pass to a chart, so a series keeps
  * its color when others are hidden. `slots` is how many hues the world hands out before the order starts again: 5,
  * or 8 under Flat, as the Chart and the Legend count (pass `8` when the chart is in Flat).

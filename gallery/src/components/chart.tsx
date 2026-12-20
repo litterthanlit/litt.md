@@ -3,9 +3,10 @@
  * (taste/anatomies.md, "Chart"). A chart is quiet on purpose (R6: the accent belongs to the one primary action).
  *
  * - Anatomy: the loud thing is the latest value, written large above the line ("7"), with the category it belongs to in
- *   grey beside it, and the chart's name in grey above. The line ends in a dot at that value. There are no gridlines, no
- *   frame and no value axis, in every world: only the baseline, and the axis names its two ends (the first and the last
- *   label, at the baseline's two ends). Hover or focus moves the large value to the category under the pointer; it is
+ *   grey beside it, and the chart's name in grey above. The line ends in a dot at that value. There are no gridlines,
+ *   no frame of the chart's own and no value axis, in every world: only the baseline, and the axis names its two ends
+ *   (the first and the last label, at the baseline's two ends). Rack, Press and Device still seat the chart in a well
+ *   or glass of their material; whether a well stays is a world call that waits on Nick, so none is removed here. Hover or focus moves the large value to the category under the pointer; it is
  *   never the only place a value is written, because the hidden table lists every one.
  * - Color (R7): a data mark is never the accent. One series is the data colour; a second is grey. Under Rack a single
  *   series is the ink, because its data colour would read as the accent there. A series may pin a data hue with `hue`,
@@ -31,15 +32,15 @@
  *   chart, following the pointer from mark to mark with no re-entry. Esc hides it without moving focus. A touch
  *   pins it where the finger is, and it stays until the next touch elsewhere. It repeats the mark's label, so it is
  *   hidden from screen readers.
- * - Motion: one entrance on the responsive tier. Bars grow from the baseline by scaleY (transform-origin at the
- *   bottom) and a line fades in. Height, width and path data never animate: new data redraws at once. Reduced
- *   motion is the hooks' job. Hover and focus add no motion beyond a color change.
+ * - Motion: none on mount or when the data refreshes (SKILL.md: never animate mount or refresh). Marks are drawn where
+ *   they stand, and height, width and path data never animate: new data redraws at once. Hover and focus add no
+ *   motion beyond a color change.
  * - Accessibility: the SVG is role="img" with a summary label, and a visually hidden table lists every value.
  *   The category buttons are in a labelled group outside the image (children of an image are presentational).
  * - Stacked (StackedBarChart): the parts of each category as one stacked rail, a hue per series. A column is at most
  *   8px wide, each segment has the control radius, and segments sit 2px apart: a hue is a thread, never a block. The
  *   tallest stack sets the scale. The large value is the active (or the last) column's total; the tooltip lists each
- *   part and the total; the hidden table adds a Total column. The entrance grows each column from the baseline.
+ *   part and the total; the hidden table adds a Total column.
  * - Meter: a horizontal progress bar, a 4px rail at the control radius in fg 12% filled with fg, or a data hue. A target is
  *   a 2px tick in fg-subtle taller than the rail; steps split the rail into equal segments 2px apart. Static, unless fun
  *   mode (motion/fun.tsx, a trial) is on: then the fill grows in and springs to each new value, the reading counts with
@@ -357,15 +358,14 @@ function ChartCore({
 
   const enter = useTransition("responsive");
   const empty = n === 0 || series.length === 0;
-  const entrance = true;
   const bars = kind === "bar" ? barMarks(g, series, paint, n, emphasis) : null;
   const Body = byWorld(body, { press: PressBody, flat: ChartFlatBody, device: ChartDeviceBody, rack: ChartRackBody, heat: ChartHeatBody });
   const marks = bars ? (
-    <BarRects bars={bars.bars} ring={ring !== null ? bars.ringOf(ring) : null} entrance={entrance} enter={enter} />
+    <BarRects bars={bars.bars} ring={ring !== null ? bars.ringOf(ring) : null} enter={enter} />
   ) : kind === "stack" ? (
-    <Rails g={g} series={series} paint={paint} n={n} emphasis={emphasis} ring={ring} entrance={entrance} enter={enter} />
+    <Rails g={g} series={series} paint={paint} n={n} emphasis={emphasis} ring={ring} enter={enter} />
   ) : (
-    <Lines g={g} series={series} paint={paint} n={n} emphasis={emphasis} ring={ring} entrance={entrance} enter={enter} />
+    <Lines g={g} series={series} paint={paint} n={n} emphasis={emphasis} ring={ring} enter={enter} />
   );
 
   /* The large value: the latest, or the one under the pointer or focus, with its category in grey beside it. */
@@ -412,7 +412,7 @@ function ChartCore({
               }
               emphasis={emphasis}
               active={active}
-              entrance={entrance}
+             
               enter={enter}
             />
 
@@ -551,7 +551,6 @@ type MarksProps = {
   n: number;
   emphasis: number | null;
   ring: number | null;
-  entrance: boolean;
   enter: ReturnType<typeof useTransition>;
 };
 
@@ -624,7 +623,6 @@ export type ChartBodyProps = {
   /** The emphasised category (the current, hovered or focused one), and the active one (hovered, focused or pinned). */
   emphasis: number | null;
   active: number | null;
-  entrance: boolean;
   enter: ReturnType<typeof useTransition>;
 };
 
@@ -707,7 +705,7 @@ function focusBox(kind: "line" | "stack", g: Geometry, series: ChartSeries[], i:
 }
 
 /** The bars as Press and Flat draw them: the series' paint, growing from the baseline on the responsive tier, and the focus ring. */
-function BarRects({ bars, ring, entrance, enter }: Pick<ChartBodyProps, "bars" | "ring" | "entrance" | "enter">) {
+function BarRects({ bars, ring, enter }: Pick<ChartBodyProps, "bars" | "ring" | "enter">) {
   return (
     <g aria-hidden="true">
       {bars.map((b) => (
@@ -717,7 +715,7 @@ function BarRects({ bars, ring, entrance, enter }: Pick<ChartBodyProps, "bars" |
           y={b.y}
           width={b.width}
           height={b.height}
-          initial={entrance ? { scaleY: 0 } : false}
+          initial={false}
           animate={{ scaleY: 1, transition: enter }}
           style={{ originX: 0.5, originY: 1 }}
           strokeWidth={1}
@@ -750,7 +748,7 @@ function PressBody({ width, height, text, g, labels, marks, band }: ChartBodyPro
  * so the Customize radius and the registry's renamed token both reach it) and 2px of air from the next. A segment too
  * short to draw keeps 2px, taken from the air, so a tiny part still shows; a part of zero draws nothing.
  */
-function Rails({ g, series, paint, n, emphasis, ring, entrance, enter }: MarksProps) {
+function Rails({ g, series, paint, n, emphasis, ring, enter }: MarksProps) {
   const bw = Math.max(2, Math.min(MAX_RAIL, Math.floor(g.slotW * 0.5)));
   const baseline = g.y(0);
   const scale = g.plotH / Math.max(1e-9, g.hi - g.lo);
@@ -772,7 +770,7 @@ function Rails({ g, series, paint, n, emphasis, ring, entrance, enter }: MarksPr
         return (
           <motion.g
             key={i}
-            initial={entrance ? { scaleY: 0 } : false}
+            initial={false}
             animate={{ scaleY: 1, transition: enter }}
             style={{ originX: 0.5, originY: 1 }}
           >
@@ -810,10 +808,10 @@ function Rails({ g, series, paint, n, emphasis, ring, entrance, enter }: MarksPr
 
 /* ----------------------------------------------------------------- lines */
 
-function Lines({ g, series, paint, n, emphasis, ring, entrance, enter }: MarksProps) {
+function Lines({ g, series, paint, n, emphasis, ring, enter }: MarksProps) {
   return (
     <g aria-hidden="true">
-      <motion.g initial={entrance ? { opacity: 0 } : false} animate={{ opacity: 1, transition: enter }}>
+      <motion.g initial={false} animate={{ opacity: 1, transition: enter }}>
         {series.map((s, j) => (
           <path
             key={s.name}

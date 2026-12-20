@@ -12,8 +12,8 @@
  *   gauge whose ticks walk the ramp, a diverging bar, and slots six to eight.
  * - `FlatDataScreen`: one airy screen, a person's own site and letter (no site name), in the palette recommended.
  *
- * Nothing in src/components, src/worlds or tokens.css changes. Every part is static at rest: the charts and the dot
- * plot are drawn with `entrance={false}` and fun mode is off, so nothing moves on load. Made-up data, no requests.
+ * Nothing in src/components, src/worlds or tokens.css changes. Every part is static at rest: the charts draw
+ * no entrance in any world and fun mode is off, so nothing moves on load. Made-up data, no requests.
  */
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { BarList } from "@/components/bar-list";

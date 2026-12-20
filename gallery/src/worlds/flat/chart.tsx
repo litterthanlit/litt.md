@@ -25,7 +25,7 @@ const BAND = "fill-[color-mix(in_oklab,var(--fg)_5%,transparent)]";
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /** Flat: pill bars and a pearl at the end of the line, with the baseline the only rule, and a bouncy expressive arrival. */
-export function ChartFlatBody({ kind, width, height, text, g, labels, bars, traces, columns, ring, band, emphasis, entrance }: ChartBodyProps) {
+export function ChartFlatBody({ kind, width, height, text, g, labels, bars, traces, columns, ring, band, emphasis }: ChartBodyProps) {
   const spring = useTransition("expressive");
 
   let marks;
@@ -43,7 +43,7 @@ export function ChartFlatBody({ kind, width, height, text, g, labels, bars, trac
               height={round(b.height)}
               rx={r}
               ry={r}
-              initial={entrance ? { scaleY: 0 } : false}
+              initial={false}
               animate={{ scaleY: 1, transition: spring }}
               style={{ originX: 0.5, originY: 1 }}
               strokeWidth={1}
@@ -65,7 +65,7 @@ export function ChartFlatBody({ kind, width, height, text, g, labels, bars, trac
           return (
             <motion.g
               key={c.index}
-              initial={entrance ? { scaleY: 0 } : false}
+              initial={false}
               animate={{ scaleY: 1, transition: spring }}
               style={{ originX: 0.5, originY: 1, transformOrigin: `${round(c.x)}px ${round(baseline)}px` }}
             >
@@ -96,7 +96,7 @@ export function ChartFlatBody({ kind, width, height, text, g, labels, bars, trac
   } else {
     marks = (
       <g aria-hidden="true">
-        <motion.g initial={entrance ? { opacity: 0 } : false} animate={{ opacity: 1, transition: spring }}>
+        <motion.g initial={false} animate={{ opacity: 1, transition: spring }}>
           {traces.map((t) => (
             <path
               key={t.key}
