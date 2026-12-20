@@ -6,7 +6,7 @@
  * - The steps fold into one grey line ("4 steps · 1m 12s") above it that opens on demand, `0fr` to `1fr` on the responsive
  *   tier, and the steps inside are inert and hidden until it opens. Each step is a grey line with its detail on the right.
  * - Stop appears only while the run works, a ghost button on that line, and Escape stops it too.
- * - Semantics: a group named by the title. The fold is a button with `aria-expanded` controlling the steps list. The state is said in a
+ * - Semantics: a group named "Run". The fold is a button with `aria-expanded` controlling the steps list. The state is said in a
  *   polite status when it changes.
  */
 import { Button } from "@/components/button";
@@ -15,11 +15,11 @@ import { CrewStateIcon } from "@/worlds/flat/agent-status";
 import type { RunBodyProps } from "@/components/run";
 
 /** Depth: the answer in ink, and the steps folded into one grey line. */
-export function RunFlatBody({ title, steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, className = "" }: RunBodyProps) {
+export function RunFlatBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, className = "" }: RunBodyProps) {
   return (
     <div
       role="group"
-      aria-label={title}
+      aria-label="Run"
       data-body="flat"
       data-depth-part="run"
       data-part="paper"

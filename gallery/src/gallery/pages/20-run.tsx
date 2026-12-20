@@ -24,7 +24,6 @@ export const docs: PageDocs = {
   usage: `import { Run } from "@/components/run";
 
 <Run
-  title="Fix checkout retry"
   state="done"
   elapsed={72}
   steps={steps}
@@ -53,7 +52,7 @@ function RunDemo() {
   const task = useCrewTask(END);
   return (
     <div className="grid w-full max-w-md gap-3">
-      <Run title="Fix checkout retry" state={task.state} elapsed={task.elapsed} steps={task.steps} answer={task.state === "done" ? ANSWER : undefined} onStop={task.stop} />
+      <Run state={task.state} elapsed={task.elapsed} steps={task.steps} answer={task.state === "done" ? ANSWER : undefined} onStop={task.stop} />
       <Button size="sm" variant="secondary" onClick={() => !task.live && task.start()} aria-disabled={task.live} className="justify-self-start">
         {task.state === "queued" ? "Run it" : "Run again"}
       </Button>
@@ -70,8 +69,8 @@ const DONE_STEPS = [
 function EndsDemo() {
   return (
     <div className="grid w-full max-w-md gap-4">
-      <Run title="Fix checkout retry" state="done" elapsed={72} steps={DONE_STEPS} answer={ANSWER} />
-      <Run title="Move the Northwind site" state="failed" elapsed={41} steps={DONE_STEPS.slice(0, 2)} />
+      <Run state="done" elapsed={72} steps={DONE_STEPS} answer={ANSWER} />
+      <Run state="failed" elapsed={41} steps={DONE_STEPS.slice(0, 2)} />
     </div>
   );
 }
@@ -83,7 +82,7 @@ function RunTile() {
   }, { every: 3000, first: 1200 });
   return (
     <div ref={self.ref} className="grid w-full justify-items-center">
-      <Run title="Fix checkout retry" state={task.state} elapsed={task.elapsed} steps={task.steps} answer={task.state === "done" ? ANSWER : undefined} onStop={task.stop} />
+      <Run state={task.state} elapsed={task.elapsed} steps={task.steps} answer={task.state === "done" ? ANSWER : undefined} onStop={task.stop} />
     </div>
   );
 }

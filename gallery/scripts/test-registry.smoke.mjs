@@ -570,7 +570,7 @@ const RECIPES = {
     needs: ["Run"],
     state: [`const [runState, setRunState] = useState<"working" | "done" | "stopped">("working");`],
     jsx: `<div className="grid w-full max-w-md gap-4" data-testid="matter-run">
-          <Run title="Fix checkout retry" state={runState} elapsed={72} steps={[{ id: "read", text: "Read checkout/pay.tsx", detail: "212 lines" }, { id: "edit", text: "Edited checkout/pay.tsx", detail: "+12 -3" }]} answer={runState === "done" ? "Checkout retries on network errors." : undefined} onStop={() => setRunState("stopped")} />
+          <Run state={runState} elapsed={72} steps={[{ id: "read", text: "Read checkout/pay.tsx", detail: "212 lines" }, { id: "edit", text: "Edited checkout/pay.tsx", detail: "+12 -3" }]} answer={runState === "done" ? "Checkout retries on network errors." : undefined} onStop={() => setRunState("stopped")} />
           <div><@Btn type="button" data-testid="run-finish" onClick={() => setRunState("done")}>Finish</@Btn></div>
         </div>`,
   },
