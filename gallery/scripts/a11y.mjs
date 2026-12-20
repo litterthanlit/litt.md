@@ -80,7 +80,7 @@ const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
    or the try-it panel shows a component the page also shows elsewhere, so their landmarks stay out of the uniqueness rule;
    a demo window's main and h1 do not, since a Framed screen must not add either to the page. */
 const OUTLINE = ["heading-order", "page-has-heading-one", "landmark-one-main", "landmark-no-duplicate-main", "landmark-main-is-top-level", "region"];
-const DEMO_WINDOW = '[role="region"][tabindex="0"][aria-label], main [role="tabpanel"], #try-it, [id*="-slot-"], figure, [data-depth-part]';
+const DEMO_WINDOW = '[role="region"][tabindex="0"][aria-label], main [data-stage-panel], #try-it, [id*="-slot-"], figure, [data-depth-part]';
 /*
  * Then wait for data to land: nothing marked aria-busy, and no rows added and no role or tabindex changed for `still`
  * ms, or `most` ms at the outside (a page that shows a loading state on purpose stays busy). A page still loading can

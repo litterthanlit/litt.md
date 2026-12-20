@@ -209,7 +209,7 @@ function buttonsScenario(route) {
     context: DESKTOP,
     async run(pg) {
       await open(pg, route);
-      const stage = pg.locator('main [data-stage], main section [role="tabpanel"], main section');
+      const stage = pg.locator('main [data-stage], main [data-stage-panel], main section');
       const root = (await stage.count()) ? stage.first() : pg.locator("main");
       const buttons = root.locator('button:not([role="tab"])');
       const count = Math.min(8, await buttons.count());

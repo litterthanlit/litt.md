@@ -733,7 +733,7 @@ export function Stage(props: StageProps) {
 
   const views = code !== undefined && (
     /* Start fetching the code view as soon as someone reaches for it. */
-    <div onPointerEnter={() => void loadStageCode()} onFocus={() => void loadStageCode()}>
+    <div data-stage-switch onPointerEnter={() => void loadStageCode()} onFocus={() => void loadStageCode()}>
       <Segmented
         label={`${title} view`}
         value={view}
@@ -749,11 +749,11 @@ export function Stage(props: StageProps) {
   const panel =
     view === "preview" ? (
       /* The preview remounts when you come back to it, so a replay always starts clean. */
-      <div key="preview" role="group" aria-label={`${title}, preview`} className={"grid min-w-0 grid-cols-[minmax(0,1fr)] p-4 min-[24rem]:p-8 sm:p-12 " + place}>
+      <div key="preview" data-stage-panel role="group" aria-label={`${title}, preview`} className={"grid min-w-0 grid-cols-[minmax(0,1fr)] p-4 min-[24rem]:p-8 sm:p-12 " + place}>
         {children}
       </div>
     ) : (
-      <div key="code" role="group" aria-label={`${title}, code`} className="min-w-0">
+      <div key="code" data-stage-panel role="group" aria-label={`${title}, code`} className="min-w-0">
         <Suspense fallback={<div aria-hidden="true" className="min-h-40" />}>
           {pageId && code ? (
             <StageCode pageId={pageId} name={code} title={title} />

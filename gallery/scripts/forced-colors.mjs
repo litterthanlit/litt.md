@@ -108,7 +108,7 @@ const CASES = {
   menu: MENU('main [aria-haspopup="menu"]', "Enter"),
   select: MENU('main button[role="combobox"]', "Enter"),
   combobox: MENU('main input[role="combobox"]', "ArrowDown"),
-  "command-menu": MENU('main [role="tabpanel"] button', "Enter"),
+  "command-menu": MENU('main [data-stage-panel] button', "Enter"),
   /* The whole tab: each world draws the current one its own way (Press a folder tab standing forward, Flat a bubble,
      Device a lamp), and in forced colors each must still tell it from its neighbour. */
   tabs: {
@@ -126,7 +126,7 @@ const CASES = {
   "code-input": {
     clip: (b) => ({ x: b.x - 6, y: b.y - 6, width: b.width + 12, height: b.height + 12 }),
     async arrange(pg) {
-      await pg.locator("main section[aria-label] input").first().focus();
+      await pg.locator("main section[aria-label] input:not([type=radio])").first().focus();
       await pg.waitForTimeout(200);
       return pg.evaluate(() => {
         const cells = [...document.activeElement.parentElement.querySelectorAll(':scope > [aria-hidden="true"] > span')];
