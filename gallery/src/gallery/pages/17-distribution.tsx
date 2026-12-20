@@ -188,8 +188,7 @@ function ReplySpeedDemo() {
           </span>
         </p>
         <Segmented
-          legend="Replies from"
-          size="sm"
+          label="Replies from"
           value={who}
           onValueChange={setWho}
           options={[
@@ -288,8 +287,7 @@ function BackupWaitDemo() {
           </span>
         </p>
         <Segmented
-          legend="Takes from"
-          size="sm"
+          label="Takes from"
           value={slot}
           onValueChange={setSlot}
           options={[
@@ -371,8 +369,7 @@ function OpenSpeedDemo() {
           </span>
         </p>
         <Segmented
-          legend="Readers"
-          size="sm"
+          label="Readers"
           value={who}
           onValueChange={setWho}
           options={[

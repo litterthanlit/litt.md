@@ -85,8 +85,7 @@ function TeamDemo() {
     <div className="grid w-full max-w-2xl justify-items-center gap-6">
       <div className="max-w-full overflow-x-auto">
         <Segmented
-          legend="State"
-          size="sm"
+          label="State"
           value={state}
           onValueChange={setState}
           options={AGENT_STATES.map((s) => ({ value: s, label: AGENT_STATE_WORDS[s] }))}
@@ -160,7 +159,7 @@ function PhasesDemo() {
         </li>
       ))}
       <li className="col-span-full flex max-w-full justify-center overflow-x-auto">
-        <Segmented legend="Agent" size="sm" value={agent} onValueChange={setAgent} options={AGENTS.map((a) => ({ value: a.id, label: a.name }))} />
+        <Segmented label="Agent" value={agent} onValueChange={setAgent} options={AGENTS.map((a) => ({ value: a.id, label: a.name }))} />
       </li>
     </ul>
   );
@@ -179,7 +178,7 @@ function SizesDemo() {
         ))}
       </div>
       <div className="max-w-full overflow-x-auto">
-        <Segmented legend="Agent" size="sm" value={agent} onValueChange={setAgent} options={AGENTS.map((a) => ({ value: a.id, label: a.name }))} />
+        <Segmented label="Agent" value={agent} onValueChange={setAgent} options={AGENTS.map((a) => ({ value: a.id, label: a.name }))} />
       </div>
     </div>
   );

@@ -377,7 +377,7 @@ function SetDemo() {
               className="pl-9"
             />
           </label>
-          <Segmented legend="Size" size="sm" value={size} onValueChange={setSize} options={SIZES} />
+          <Segmented label="Size" value={size} onValueChange={setSize} options={SIZES} />
         </div>
         <span role="status" aria-live="polite" className="sr-only">
           {q ? `${shown.length} ${shown.length === 1 ? "icon" : "icons"}` : ""}

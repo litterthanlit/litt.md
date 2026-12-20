@@ -114,7 +114,10 @@ function InviteDialog({ seatsLeft, onInvite }: { seatsLeft: number; onInvite: (e
             error={error}
           />
           <div className="grid gap-2">
-            <Segmented legend="Role" showLegend block name={`${formId}-role`} value={role} onValueChange={setRole} options={ROLES} />
+            <div className="grid gap-2">
+              <span aria-hidden="true" className="text-small text-fg-muted">Role</span>
+              <Segmented className="w-full" label="Role" name={`${formId}-role`} value={role} onValueChange={setRole} options={ROLES} />
+            </div>
             <p className="text-small text-fg-subtle">{ROLES.find((r) => r.value === role)!.can}</p>
           </div>
         </form>

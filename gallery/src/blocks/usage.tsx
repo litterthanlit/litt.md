@@ -229,8 +229,7 @@ export function Allowance({
           </p>
           {windows.length > 1 && (
             <Segmented
-              legend="Usage period"
-              size="sm"
+              label="Usage period"
               value={shown.id}
               onValueChange={pickWindow}
               options={windows.map((w) => ({ value: w.id, label: w.label }))}

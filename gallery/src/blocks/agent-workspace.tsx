@@ -2179,8 +2179,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                         ))}
                       </div>
                       <Segmented
-                        legend={`Autonomy for ${auto.name}`}
-                        size="sm"
+                        label={`Autonomy for ${auto.name}`}
                         value={auto.autonomy}
                         onValueChange={(v) =>
                           setAutomations((prev) =>
@@ -2265,8 +2264,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                   </p>
                 </div>
                 <Segmented
-                  legend="Usage window"
-                  size="sm"
+                  label="Usage window"
                   value={usageWindow}
                   onValueChange={(v) => setUsageWindow(v as "5h" | "week")}
                   options={[

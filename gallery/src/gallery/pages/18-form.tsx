@@ -363,17 +363,19 @@ function SettingsDemo() {
       </FormSection>
 
       <FormSection title="Appearance" description="How the dashboard looks to you. It does not change what clients see.">
-        <Segmented
-          legend="Theme"
-          showLegend
-          value={values.theme}
-          onValueChange={set("theme")}
-          options={[
-            { value: "system", label: "System" },
-            { value: "light", label: "Light" },
-            { value: "dark", label: "Dark" },
-          ]}
-        />
+        <div className="grid gap-2">
+          <span aria-hidden="true" className="text-small text-fg-muted">Theme</span>
+          <Segmented
+            label="Theme"
+            value={values.theme}
+            onValueChange={set("theme")}
+            options={[
+              { value: "system", label: "System" },
+              { value: "light", label: "Light" },
+              { value: "dark", label: "Dark" },
+            ]}
+          />
+        </div>
         <Slider
           label="Animation speed"
           name="speed"
@@ -732,17 +734,19 @@ function LibrarySettingsDemo() {
       </FormSection>
 
       <FormSection title="Appearance" description="How the library looks to you. It does not change the recorder.">
-        <Segmented
-          legend="Theme"
-          showLegend
-          value={values.theme}
-          onValueChange={set("theme")}
-          options={[
-            { value: "system", label: "System" },
-            { value: "light", label: "Light" },
-            { value: "dark", label: "Dark" },
-          ]}
-        />
+        <div className="grid gap-2">
+          <span aria-hidden="true" className="text-small text-fg-muted">Theme</span>
+          <Segmented
+            label="Theme"
+            value={values.theme}
+            onValueChange={set("theme")}
+            options={[
+              { value: "system", label: "System" },
+              { value: "light", label: "Light" },
+              { value: "dark", label: "Dark" },
+            ]}
+          />
+        </div>
         <Slider
           label="Peak hold"
           name="hold"

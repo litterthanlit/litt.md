@@ -17,6 +17,10 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `flat-slider`: Depth's body is a thin recessed glass track filled with blue glass up to a glass bead. The value is the loud thing: it sits in ink at the end of the label's line, with the label in grey and the end words (when `range` names them) in grey under the track. It no longer draws marks or a value at the track's end.
 - **changed** `press-slider`, `device-slider`, `rack-slider`, `heat-slider`: Their bodies no longer draw notches from `marks` and `home`; Device keeps its engraved tenths.
 - **changed** `agent-workspace`, `dashboard`: Their sliders take `range` and `format`.
+- **breaking** `segmented`, `press-segmented`, `flat-segmented`, `device-segmented`, `plain-segmented`, `rack-segmented`, `heat-segmented`, `matte-segmented`: `Segmented` takes `label`, `options`, `value` and `onValueChange`, plus what a native radio group takes (`defaultValue`, `name`, `disabled`, `className`). `legend` is now `label`, and it is never drawn. `showLegend`, `size` and `block` are gone: there is one 44px height, and the control hugs its options until a `className` such as `w-full` widens it. Migrate: rename `legend` to `label`; for `showLegend`, put your own text above the control; for `block`, pass `className="w-full"`; delete `size`.
+- **changed** `flat-segmented`: Depth's body is a sunken track with a raised face under the chosen word, which is in ink, and the others in grey. The segments share the extra width when the track is widened, with small sides so four words fit at 320px.
+- **changed** `press-segmented`, `device-segmented`, `plain-segmented`, `rack-segmented`, `heat-segmented`, `matte-segmented`: Their bodies lose the size and block branches and keep their look at the one height.
+- **changed** `price`, `press-price`, `flat-price`, `device-price`, `plain-price`, `rack-price`, `heat-price`, `matte-price`, `activity`, `deployment`, `projects`, `usage`: Their segmented controls take `label`, and draw their own text above where a legend was shown.
 
 ## 2027-01-27 · Subtraction 7: the crew and agent parts merge
 

@@ -615,19 +615,20 @@ function AutoFilterInspectorDemo() {
           className="justify-self-center"
         >
           <InspectorGroup title="Filter" summary={`${FILTER_NAMES[f.type]}, ${hz(f.freq)}`}>
-            <Segmented
-              legend="Filter type"
-              showLegend
-              size="sm"
-              block
-              value={f.type}
-              onValueChange={(type) => set({ type })}
-              options={[
-                { value: "low", label: "Low pass" },
-                { value: "high", label: "High pass" },
-                { value: "band", label: "Band pass" },
-              ]}
-            />
+            <div className="grid gap-2">
+              <span aria-hidden="true" className="text-small text-fg-muted">Filter type</span>
+              <Segmented
+                className="w-full"
+                label="Filter type"
+                value={f.type}
+                onValueChange={(type) => set({ type })}
+                options={[
+                  { value: "low", label: "Low pass" },
+                  { value: "high", label: "High pass" },
+                  { value: "band", label: "Band pass" },
+                ]}
+              />
+            </div>
             <Slider label="Frequency" value={f.freq} onValueChange={(freq) => set({ freq })} range={{ min: 100, max: 12000, step: 100 }} format={hz} />
             <Slider label="Resonance" value={f.res} onValueChange={(res) => set({ res })} range={{ min: 0, max: 100, step: 1 }} format={pct} />
           </InspectorGroup>

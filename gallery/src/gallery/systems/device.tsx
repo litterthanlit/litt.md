@@ -137,18 +137,20 @@ function Controls() {
   const [web, setWeb] = useState(true);
   return (
     <div className="grid min-w-0 gap-4">
-      <Segmented
-        legend="Model"
-        showLegend
-        value={model}
-        onValueChange={setModel}
-        block
-        options={[
-          { value: "haiku", label: "Haiku" },
-          { value: "sonnet", label: "Sonnet" },
-          { value: "opus", label: "Opus" },
-        ]}
-      />
+      <div className="grid gap-2">
+        <span aria-hidden="true" className="text-small text-fg-muted">Model</span>
+        <Segmented
+          className="w-full"
+          label="Model"
+          value={model}
+          onValueChange={setModel}
+          options={[
+            { value: "haiku", label: "Haiku" },
+            { value: "sonnet", label: "Sonnet" },
+            { value: "opus", label: "Opus" },
+          ]}
+        />
+      </div>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3">
         <NumberField label="Temperature" defaultValue={0.2} min={0} max={1} step={0.1} format={{ minimumFractionDigits: 1 }} />
         <NumberField label="Max tokens" defaultValue={4096} min={256} max={32768} step={256} />

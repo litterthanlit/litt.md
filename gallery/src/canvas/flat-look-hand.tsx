@@ -101,7 +101,7 @@ function HandFrame({ which }: { which: "today" | "snappy" }) {
       <MaterialProvider material="flat">
         <div data-material="flat" data-flat-hand={which} style={style} className="grid content-start gap-6 rounded-surface bg-canvas p-6 shadow-[inset_0_0_0_1px_var(--line)]">
           <div data-part="segmented">
-            <Segmented legend={`View, ${which}`} value={view} onValueChange={setView} options={[{ value: "list", label: "List" }, { value: "board", label: "Board" }, { value: "calendar", label: "Calendar" }]} />
+            <Segmented label={`View, ${which}`} value={view} onValueChange={setView} options={[{ value: "list", label: "List" }, { value: "board", label: "Board" }, { value: "calendar", label: "Calendar" }]} />
           </div>
           <div data-part="switch">
             <Switch align="end" label={`Publish on every push, ${which}`} />

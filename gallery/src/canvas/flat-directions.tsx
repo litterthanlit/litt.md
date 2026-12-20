@@ -227,7 +227,7 @@ function Header({ dir }: { dir: FlatDirection }) {
             </PopoverContent>
           </Popover>
         </div>
-        <Segmented legend="Range" value={range} onValueChange={setRange} options={[{ value: "week", label: "This week" }, { value: "month", label: "This month" }]} />
+        <Segmented label="Range" value={range} onValueChange={setRange} options={[{ value: "week", label: "This week" }, { value: "month", label: "This month" }]} />
       </div>
     </header>
   );

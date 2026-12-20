@@ -1871,8 +1871,7 @@ function ReplySpeed() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <Figure value={duration(mid)} word="median" delta="Down 18 min on the fortnight before" />
         <Segmented
-          legend="Whose replies"
-          size="sm"
+          label="Whose replies"
           value={who}
           onValueChange={setWho}
           options={[

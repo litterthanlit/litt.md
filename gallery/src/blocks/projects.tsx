@@ -95,8 +95,7 @@ export function Projects() {
             className="w-full @min-[40rem]:w-56"
           />
           <Segmented
-            legend="View"
-            size="sm"
+            label="View"
             value={view}
             onValueChange={setView}
             options={[

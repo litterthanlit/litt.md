@@ -237,18 +237,20 @@ function InviteDemo() {
               error={error}
             />
             <div className="grid gap-2">
-              <Segmented
-                legend="Role"
-                showLegend
-                block
-                name="invite-role"
-                value={role}
-                onValueChange={setRole}
-                options={[
-                  { value: "viewer", label: "Viewer" },
-                  { value: "editor", label: "Editor" },
-                ]}
-              />
+              <div className="grid gap-2">
+                <span aria-hidden="true" className="text-small text-fg-muted">Role</span>
+                <Segmented
+                  className="w-full"
+                  label="Role"
+                  name="invite-role"
+                  value={role}
+                  onValueChange={setRole}
+                  options={[
+                    { value: "viewer", label: "Viewer" },
+                    { value: "editor", label: "Editor" },
+                  ]}
+                />
+              </div>
               <p className="text-small text-fg-subtle">
                 {role === "viewer" ? "Viewers can open the project and leave comments." : "Editors can change pages and publish."}
               </p>
@@ -361,31 +363,35 @@ function SheetDemo() {
           >
             <TextField label="Project name" spellCheck={false} value={name} onChange={(e) => setName(e.target.value)} />
             <TextField label="Custom domain" spellCheck={false} defaultValue="matterui.dev" help="Point a CNAME record at framer.app." />
-            <Segmented
-              legend="Visibility"
-              showLegend
-              block
-              name="settings-visibility"
-              value={visibility}
-              onValueChange={setVisibility}
-              options={[
-                { value: "private", label: "Private" },
-                { value: "public", label: "Public" },
-              ]}
-            />
-            <Segmented
-              legend="Default theme"
-              showLegend
-              block
-              name="settings-theme"
-              value={theme}
-              onValueChange={setTheme}
-              options={[
-                { value: "system", label: "System" },
-                { value: "light", label: "Light" },
-                { value: "dark", label: "Dark" },
-              ]}
-            />
+            <div className="grid gap-2">
+              <span aria-hidden="true" className="text-small text-fg-muted">Visibility</span>
+              <Segmented
+                className="w-full"
+                label="Visibility"
+                name="settings-visibility"
+                value={visibility}
+                onValueChange={setVisibility}
+                options={[
+                  { value: "private", label: "Private" },
+                  { value: "public", label: "Public" },
+                ]}
+              />
+            </div>
+            <div className="grid gap-2">
+              <span aria-hidden="true" className="text-small text-fg-muted">Default theme</span>
+              <Segmented
+                className="w-full"
+                label="Default theme"
+                name="settings-theme"
+                value={theme}
+                onValueChange={setTheme}
+                options={[
+                  { value: "system", label: "System" },
+                  { value: "light", label: "Light" },
+                  { value: "dark", label: "Dark" },
+                ]}
+              />
+            </div>
           </form>
         </DialogContent>
       </Dialog>
@@ -595,18 +601,20 @@ function ShareTakeDemo() {
               error={error}
             />
             <div className="grid gap-2">
-              <Segmented
-                legend="Role"
-                showLegend
-                block
-                name="share-role"
-                value={role}
-                onValueChange={setRole}
-                options={[
-                  { value: "listener", label: "Listener" },
-                  { value: "editor", label: "Editor" },
-                ]}
-              />
+              <div className="grid gap-2">
+                <span aria-hidden="true" className="text-small text-fg-muted">Role</span>
+                <Segmented
+                  className="w-full"
+                  label="Role"
+                  name="share-role"
+                  value={role}
+                  onValueChange={setRole}
+                  options={[
+                    { value: "listener", label: "Listener" },
+                    { value: "editor", label: "Editor" },
+                  ]}
+                />
+              </div>
               <p className="text-small text-fg-subtle">
                 {role === "listener" ? "Listeners can play the take and leave notes on it." : "Editors can trim the take and export it."}
               </p>
@@ -719,31 +727,35 @@ function RecorderSettingsDemo() {
           >
             <TextField label="Recorder name" spellCheck={false} value={name} onChange={(e) => setName(e.target.value)} />
             <TextField label="Take name" spellCheck={false} defaultValue="take_" help="Takes are named take_01, take_02 and so on." />
-            <Segmented
-              legend="Sample rate"
-              showLegend
-              block
-              name="settings-rate"
-              value={rate}
-              onValueChange={setRate}
-              options={[
-                { value: "48", label: "48 kHz" },
-                { value: "96", label: "96 kHz" },
-              ]}
-            />
-            <Segmented
-              legend="Screen"
-              showLegend
-              block
-              name="settings-screen"
-              value={screen}
-              onValueChange={setScreen}
-              options={[
-                { value: "system", label: "System" },
-                { value: "light", label: "Light" },
-                { value: "dark", label: "Dark" },
-              ]}
-            />
+            <div className="grid gap-2">
+              <span aria-hidden="true" className="text-small text-fg-muted">Sample rate</span>
+              <Segmented
+                className="w-full"
+                label="Sample rate"
+                name="settings-rate"
+                value={rate}
+                onValueChange={setRate}
+                options={[
+                  { value: "48", label: "48 kHz" },
+                  { value: "96", label: "96 kHz" },
+                ]}
+              />
+            </div>
+            <div className="grid gap-2">
+              <span aria-hidden="true" className="text-small text-fg-muted">Screen</span>
+              <Segmented
+                className="w-full"
+                label="Screen"
+                name="settings-screen"
+                value={screen}
+                onValueChange={setScreen}
+                options={[
+                  { value: "system", label: "System" },
+                  { value: "light", label: "Light" },
+                  { value: "dark", label: "Dark" },
+                ]}
+              />
+            </div>
           </form>
         </DialogContent>
       </Dialog>

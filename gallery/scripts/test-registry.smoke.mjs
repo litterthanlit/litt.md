@@ -205,7 +205,7 @@ const RECIPES = {
   segmented: {
     needs: ["Segmented"],
     state: [`const [seg, setSeg] = useState("a");`],
-    jsx: `<Segmented legend="Visibility" showLegend value={seg} onValueChange={setSeg} options={[{ value: "a", label: "Public" }, { value: "b", label: "Private" }]} />`,
+    jsx: `<Segmented label="Visibility" value={seg} onValueChange={setSeg} options={[{ value: "a", label: "Public" }, { value: "b", label: "Private" }]} />`,
   },
   "card-picker": {
     needs: ["CardPicker"],

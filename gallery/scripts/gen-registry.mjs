@@ -1058,7 +1058,7 @@ const COPY = {
   segmented: {
     title: "Segmented control",
     description: "A short choice of two to five options in one track. The selected surface glides to your pick, and the control is built from native radios, so the arrow keys work.",
-    docs: "Import Segmented from components/matter/segmented. Give it a legend, a value, onValueChange and options. In a form, pass showLegend and block.",
+    docs: "Import Segmented from components/matter/segmented. Give it a label, a value, onValueChange and options. In a form, put your own text above it and pass className=\"w-full\".",
   },
   "card-picker": {
     title: "Card picker",

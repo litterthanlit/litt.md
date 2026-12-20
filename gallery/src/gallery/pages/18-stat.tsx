@@ -214,9 +214,8 @@ function ReadersTile() {
         tone="good"
         trend={
           <Segmented
-            legend="Period"
-            size="sm"
-            block
+            className="w-full"
+            label="Period"
             value={period}
             onValueChange={setPeriod}
             options={(Object.keys(READER_PERIODS) as Period[]).map((value) => ({ value, label: READER_PERIODS[value].label }))}
@@ -337,8 +336,7 @@ function SubscriberCountDemo() {
         <Stat label="Subscribers" value={shown.value} delta={shown.delta} tone="good" />
       </div>
       <Segmented
-        legend="Period"
-        size="sm"
+        label="Period"
         value={period}
         onValueChange={setPeriod}
         options={(Object.keys(READER_PERIODS) as Period[]).map((value) => ({ value, label: READER_PERIODS[value].label }))}

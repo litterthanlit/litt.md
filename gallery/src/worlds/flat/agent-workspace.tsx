@@ -3432,8 +3432,7 @@ function WorkspaceInner({
 
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <Segmented
-                legend="Filter tasks"
-                size="sm"
+                label="Filter tasks"
                 value={activityFilter}
                 onValueChange={setActivityFilter}
                 options={[
@@ -3523,8 +3522,7 @@ function WorkspaceInner({
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <span className="text-caption text-fg-subtle">Autonomy</span>
                       <Segmented
-                        legend={`Autonomy for ${rule.name}`}
-                        size="sm"
+                        label={`Autonomy for ${rule.name}`}
                         value={rule.autonomy}
                         onValueChange={(next) => setAutomationAutonomy(rule.id, next as AutonomyLevel)}
                         options={[
@@ -3692,7 +3690,7 @@ function WorkspaceInner({
               />
 
               <div className="mt-2 flex items-center justify-between gap-3">
-                <Segmented legend="Model" size="sm" value={model} onValueChange={setModel} options={MODELS} />
+                <Segmented label="Model" value={model} onValueChange={setModel} options={MODELS} />
 
                 <button
                   type="button"
@@ -3785,8 +3783,7 @@ function WorkspaceInner({
                   </p>
                 </div>
                 <Segmented
-                  legend="Usage period"
-                  size="sm"
+                  label="Usage period"
                   value={usageWindow}
                   onValueChange={setUsageWindow}
                   options={[

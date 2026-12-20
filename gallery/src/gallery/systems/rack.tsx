@@ -156,19 +156,21 @@ function Effect() {
   const [pingPong, setPingPong] = useState(true);
   return (
     <div className="grid min-w-0 gap-4">
-      <Segmented
-        legend="Sync"
-        showLegend
-        value={sync}
-        onValueChange={setSync}
-        block
-        options={[
-          { value: "free", label: "Free" },
-          { value: "eighth", label: "1/8" },
-          { value: "quarter", label: "1/4" },
-          { value: "half", label: "1/2" },
-        ]}
-      />
+      <div className="grid gap-2">
+        <span aria-hidden="true" className="text-small text-fg-muted">Sync</span>
+        <Segmented
+          className="w-full"
+          label="Sync"
+          value={sync}
+          onValueChange={setSync}
+          options={[
+            { value: "free", label: "Free" },
+            { value: "eighth", label: "1/8" },
+            { value: "quarter", label: "1/4" },
+            { value: "half", label: "1/2" },
+          ]}
+        />
+      </div>
       <div className="grid gap-1">
         <Slider label="Feedback" defaultValue={42} range={{ min: 0, max: 100 }} format={pct} />
         <Slider label="Dry/wet" defaultValue={30} range={{ min: 0, max: 100 }} format={pct} />

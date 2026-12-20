@@ -305,7 +305,10 @@ function makeKinds(locked: Locked, material: Material): TuneKinds {
             copy: ({ key }) => ({ prop: `${key} ${JSON.stringify(picked)}` }),
             control: (label, onChange) =>
               options.length <= 3 ? (
-                <Segmented legend={label} showLegend block size="sm" options={items} value={picked} onValueChange={onChange} />
+                <div className="grid gap-2">
+                  <span aria-hidden="true" className="text-small text-fg-muted">{label}</span>
+                  <Segmented className="w-full" label={label} options={items} value={picked} onValueChange={onChange} />
+                </div>
               ) : (
                 <Select label={label} options={items} value={picked} onValueChange={onChange} />
               ),

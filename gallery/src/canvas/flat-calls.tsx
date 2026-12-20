@@ -224,7 +224,7 @@ function Controls() {
   const [view, setView] = useState<"grid" | "list">("grid");
   return (
     <div className="grid gap-4">
-      <Segmented legend="View" value={view} onValueChange={setView} options={[{ value: "grid", label: "Grid" }, { value: "list", label: "List" }]} />
+      <Segmented label="View" value={view} onValueChange={setView} options={[{ value: "grid", label: "Grid" }, { value: "list", label: "List" }]} />
       <Switch label="Email me new posts" defaultChecked />
       <Switch label="Weekly digest" />
     </div>

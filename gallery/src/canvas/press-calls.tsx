@@ -260,7 +260,7 @@ function SixMaterials() {
         <div className="h-10 rounded-surface bg-surface-1 shadow-[inset_0_0_0_1px_var(--line),var(--highlight)]" />
       </Material>
       <Material name="Tray" tokens="--tray, --tray-shade">
-        <Segmented legend="Environment" value={view} onValueChange={setView} options={[{ value: "production", label: "Production" }, { value: "preview", label: "Preview" }]} />
+        <Segmented label="Environment" value={view} onValueChange={setView} options={[{ value: "production", label: "Production" }, { value: "preview", label: "Preview" }]} />
       </Material>
       <Material name="Cut" tokens="--cut, --cut-shade, --line-control (a field is the cut)">
         <TextField label="Branch" defaultValue="main" />

@@ -105,9 +105,8 @@ function Specimen({ world, state, patch }: { world: Material; state: Shared; pat
           <Slider label="Intensity" value={state.value} onValueChange={(value) => patch({ value })} range={{ min: 0, max: 100, step: 1 }} />
           <Switch label="Live preview" checked={state.live} onCheckedChange={(live) => patch({ live })} />
           <Segmented
-            legend="Detail"
-            size="sm"
-            block
+            className="w-full"
+            label="Detail"
             value={state.detail}
             onValueChange={(detail) => patch({ detail })}
             options={DETAILS.map((d) => ({ value: d, label: DETAIL_LABEL[d] }))}
@@ -234,8 +233,7 @@ export default function CompareWorldsPage() {
         <div className="grid min-w-0 gap-2">
           <div className="max-w-full overflow-x-auto">
             <Segmented
-              legend="World"
-              size="md"
+              label="World"
               value={state.world}
               onValueChange={(world) => patch({ world })}
               options={MATERIALS.map((m, i) => ({ value: m.id, label: <span aria-label={`${m.name}, key ${i + 1}`}>{m.name}</span> }))}
@@ -247,9 +245,7 @@ export default function CompareWorldsPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Segmented
-            legend="Layout"
-            showLegend={false}
-            size="md"
+            label="Layout"
             value={state.view}
             onValueChange={(view) => patch({ view })}
             options={[

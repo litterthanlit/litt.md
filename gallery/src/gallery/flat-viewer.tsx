@@ -130,7 +130,7 @@ function Bench({ page, world }: { page: PageEntry; world: string }) {
   return (
     <div className="grid min-w-0 grid-rows-[auto_minmax(min-content,1fr)] justify-items-center gap-4 px-4 pt-4 pb-6 sm:px-8">
       {views.length > 1 ? (
-        <Segmented legend="View" size="sm" value={view} onValueChange={pick} options={views.map((v) => ({ value: v, label: VIEW_LABEL[v] }))} />
+        <Segmented label="View" value={view} onValueChange={pick} options={views.map((v) => ({ value: v, label: VIEW_LABEL[v] }))} />
       ) : (
         /* Holds the control's place until the page has said which views it has. */
         <div aria-hidden="true" className="h-control-sm" />

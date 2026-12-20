@@ -49,7 +49,7 @@ const LINEUP: readonly Specimen[] = [
     world: "rack",
     part: "Segmented",
     Render: () => (
-      <Segmented legend="Sample view" showLegend={false} defaultValue="clip" options={[{ value: "clip", label: "Clip" }, { value: "scene", label: "Scene" }]} />
+      <Segmented label="Sample view" defaultValue="clip" options={[{ value: "clip", label: "Clip" }, { value: "scene", label: "Scene" }]} />
     ),
   },
   { world: "heat", part: "Button", Render: () => <Button size="lg" variant="primary">Order</Button> },
@@ -339,8 +339,7 @@ function useDemos(run: boolean) {
       name: "Segmented",
       node: (
         <Segmented
-          legend="Range"
-          showLegend={false}
+          label="Range"
           value={range}
           onValueChange={setRange}
           options={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }, { value: "month", label: "Month" }]}

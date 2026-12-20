@@ -8,12 +8,9 @@
  * - Forced colors gives the strip and each cell real borders, and Highlight with HighlightText on the chosen cell.
  * - The contract (props, the radios, the arrow keys) is segmented.tsx's.
  */
-import type { SegmentedBodyProps, SegmentedSize } from "@/components/segmented";
+import type { SegmentedBodyProps } from "@/components/segmented";
 
-const sizes: Record<SegmentedSize, { track: string; cell: string }> = {
-  sm: { track: "h-control-sm pointer-coarse:h-control-md", cell: "px-control-pad-sm text-caption pointer-coarse:text-small" },
-  md: { track: "h-control-md", cell: "px-control-pad-md text-small" },
-};
+const look = { track: "h-control-md", cell: "px-control-pad-md text-small" };
 
 /* Four 8px corner marks on the chosen cell, in amber (--accent-text). */
 const brackets =
@@ -23,15 +20,14 @@ const brackets =
   "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";
 
 /** Heat's body: flat square cells divided by 1px rules, the chosen cell framed in amber corner brackets. */
-export function SegmentedHeatBody({ legend, showLegend, name, value, options, size, block, disabled, className, select }: SegmentedBodyProps) {
-  const look = sizes[size];
+export function SegmentedHeatBody({ label, name, value, options, disabled, className, select }: SegmentedBodyProps) {
   return (
-    <fieldset data-body="heat" disabled={disabled} className={"m-0 min-w-0 border-0 p-0 " + className}>
-      <legend className={showLegend ? "mb-2 p-0 text-small font-title text-fg" : "sr-only"}>{legend}</legend>
+    <fieldset data-body="heat" disabled={disabled} className={"m-0 w-fit min-w-0 max-w-full border-0 p-0 " + className}>
+      <legend className="sr-only">{label}</legend>
       <div
         className={
           "relative grid-flow-col auto-cols-fr items-stretch rounded-none border border-line bg-canvas forced-colors:border " +
-          (block ? "grid w-full " : "inline-grid ") +
+          "grid w-full " +
           look.track
         }
       >

@@ -97,7 +97,7 @@ function Notifications() {
         <Switch label="Failed builds" description="An email the moment a build fails, with the log." defaultChecked />
         <Switch label="Weekly digest" description="Monday's summary of deploys, errors and bandwidth." />
       </div>
-      <Segmented legend="How often" options={WHEN} value={when} onValueChange={setWhen} block />
+      <Segmented className="w-full" label="How often" options={WHEN} value={when} onValueChange={setWhen} />
     </Plate>
   );
 }

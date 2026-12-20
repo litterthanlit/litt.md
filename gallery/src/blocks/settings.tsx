@@ -188,17 +188,19 @@ function SettingsForm() {
         </FormSection>
 
         <FormSection title="Appearance" description="How the app looks to you. It does not change what clients see.">
-          <Segmented
-            legend="Theme"
-            showLegend
-            value={values.theme}
-            onValueChange={set("theme")}
-            options={[
-              { value: "system", label: "System" },
-              { value: "light", label: "Light" },
-              { value: "dark", label: "Dark" },
-            ]}
-          />
+          <div className="grid gap-2">
+            <span aria-hidden="true" className="text-small text-fg-muted">Theme</span>
+            <Segmented
+              label="Theme"
+              value={values.theme}
+              onValueChange={set("theme")}
+              options={[
+                { value: "system", label: "System" },
+                { value: "light", label: "Light" },
+                { value: "dark", label: "Dark" },
+              ]}
+            />
+          </div>
           <Slider
             label="Animation speed"
             name="speed"
@@ -1075,8 +1077,7 @@ function DepthSettings({
                       <span className="text-caption text-fg-muted">Follow your OS preference or lock light or dark paper.</span>
                     </div>
                     <Segmented
-                      legend="Color theme"
-                      size="sm"
+                      label="Color theme"
                       value={activeTheme}
                       onValueChange={(v) => handleThemeChange(v as "system" | "light" | "dark")}
                       options={[
@@ -1093,8 +1094,7 @@ function DepthSettings({
                       <span className="text-caption text-fg-muted">Tighten timeline rows and review streams when scanning logs.</span>
                     </div>
                     <Segmented
-                      legend="Interface density"
-                      size="sm"
+                      label="Interface density"
                       value={density}
                       onValueChange={(v) => setDensity(v as "comfortable" | "compact")}
                       options={[
@@ -1110,8 +1110,7 @@ function DepthSettings({
                       <span className="text-caption text-fg-muted">Where your studio opens each morning.</span>
                     </div>
                     <Segmented
-                      legend="Default workspace view"
-                      size="sm"
+                      label="Default workspace view"
                       value={landingView}
                       onValueChange={(v) => setLandingView(v as "home" | "activity" | "chat")}
                       options={[
@@ -1229,8 +1228,7 @@ function DepthSettings({
                       <span className="text-caption text-fg-muted">Where non-urgent updates land.</span>
                     </div>
                     <Segmented
-                      legend="Notification delivery"
-                      size="sm"
+                      label="Notification delivery"
                       value={deliveryChannel}
                       onValueChange={(v) => setDeliveryChannel(v as "in-app" | "email" | "both")}
                       options={[
@@ -1294,8 +1292,7 @@ function DepthSettings({
                           <div className="grid gap-1">
                             <span className="text-caption font-title text-fg">Scope</span>
                             <Segmented
-                              legend="API key scope"
-                              size="sm"
+                              label="API key scope"
                               value={newKeyScope}
                               onValueChange={(v) => setNewKeyScope(v as ApiKeyItem["scope"])}
                               options={[
@@ -1567,8 +1564,7 @@ function DepthSettings({
                       <p className="text-caption text-fg-muted">Next invoice on Jan 1 · Visa ending in 4242</p>
                     </div>
                     <Segmented
-                      legend="Billing cycle"
-                      size="sm"
+                      label="Billing cycle"
                       value={billingCycle}
                       onValueChange={(v) => setBillingCycle(v as "monthly" | "yearly")}
                       options={[

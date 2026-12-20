@@ -944,8 +944,7 @@ function GroupBody({ group, depth }: { group: RuleBuilderGroup; depth: number })
       {n > 0 ? (
         <>
           <Segmented
-            size="sm"
-            legend="Join conditions with"
+            label="Join conditions with"
             options={JOINS}
             value={group.join}
             onValueChange={(join) => b.apply((rule) => edit(rule, group.id, (g) => (isGroup(g) ? { ...g, join } : g)))}

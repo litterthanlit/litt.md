@@ -225,9 +225,8 @@ export function Deployment() {
       {compact ? (
         <section aria-label="Build" className="grid gap-4">
           <Segmented
-            legend="Show"
-            size="sm"
-            block
+            className="w-full"
+            label="Show"
             value={pane === "diff" ? "files" : pane}
             onValueChange={(v) => setPane(v)}
             options={[
@@ -251,8 +250,7 @@ export function Deployment() {
             <ResizableHandle label="Resize the changed files" />
             <ResizablePanel minSize={40} className="grid grid-rows-[auto_minmax(0,1fr)] gap-3 p-3">
               <Segmented
-                legend="Show"
-                size="sm"
+                label="Show"
                 value={pane === "files" ? "log" : pane}
                 onValueChange={(v) => setPane(v)}
                 options={[
