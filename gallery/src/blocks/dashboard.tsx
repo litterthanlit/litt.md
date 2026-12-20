@@ -132,9 +132,6 @@ function PressDashboard({ label = "Studio", viewportHeight }: PressDashboardProp
               label="Deploys per day, last 14 days"
               labels={DAYS}
               series={[{ name: "Deploys", values: PER_DAY }]}
-              unit={["deploy", "deploys"]}
-              xTitle="Day"
-              height={220}
             />
           </div>
         </PressSection>
@@ -1705,7 +1702,7 @@ export function Growth() {
               format={(i) => WEEKS[i] ?? ""}
             />
           </div>
-          <StackedBarChart label="Sign-ups per week by source" labels={labels} series={shown} unit={["sign-up", "sign-ups"]} xTitle="Week of" height={256} legend={false} />
+          <StackedBarChart label="Sign-ups per week by source" labels={labels} series={shown} />
         </GrowthSection>
 
         <div className="grid grid-cols-1 gap-16 @min-[52rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">

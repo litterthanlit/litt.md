@@ -2162,7 +2162,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("chart")) {
-        await attempt("charts draw in the foreground, never the accent, and the keys move the tooltip", async () => {
+        await attempt("charts draw in the data colour or grey, never the accent, and the keys move the tooltip", async () => {
           const box = item("chart").locator("[data-testid=matter-charts]");
           const svg = box.locator("svg[role=img]").first();
           await svg.waitFor({ state: "visible", timeout: 8000 });

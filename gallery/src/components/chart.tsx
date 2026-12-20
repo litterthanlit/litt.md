@@ -1,40 +1,28 @@
 /**
- * Chart: BarChart and LineChart in plain SVG, and Meter. No chart library. A chart is quiet on purpose (R6: the
- * accent belongs to the one primary action, and a chart is made of many marks).
+ * Chart: the line chart, plus BarChart, StackedBarChart and Meter, in plain SVG. No chart library
+ * (taste/anatomies.md, "Chart"). A chart is quiet on purpose (R6: the accent belongs to the one primary action).
  *
- * - Color (components.md, Chart): a mark is never the accent. By default (the quiet foreground) one series is fg
- *   at 55% for bars and fg for a line. The current mark (the last one by default) and the hovered or focused one
- *   are full fg, and the hovered or focused one replaces the current one, so only one is full. Up to three series
- *   step down the foreground, 100%, 55% and 30%, with a legend. At 30% a mark is under 3:1 against a card, so the
- *   third series' bars carry a 1px edge at 55% and its line is dashed. Colors come from CSS variables, so both
- *   themes work.
+ * - Anatomy: the loud thing is the latest value, written large above the line ("7"), with the category it belongs to in
+ *   grey beside it, and the chart's name in grey above. The line ends in a dot at that value. There are no gridlines, no
+ *   frame and no value axis, in every world: only the baseline, and the axis names its two ends (the first and the last
+ *   label, at the baseline's two ends). Hover or focus moves the large value to the category under the pointer; it is
+ *   never the only place a value is written, because the hidden table lists every one.
+ * - Color (R7): a data mark is never the accent. One series is the data colour; a second is grey. Under Rack a single
+ *   series is the ink, because its data colour would read as the accent there. A series may pin a data hue with `hue`,
+ *   for a Legend that toggles series and must keep each one's colour; a chart whose series are pinned is named by that
+ *   Legend, so it draws none of its own. StackedBarChart gives each part a data hue in the fixed order, since the parts
+ *   are the point, up to five (eight under Flat).
+ * - Baseline: `baseline` is the value the baseline sits at, zero by default. Give a line its own when it lives far from
+ *   zero (an uptime of 99.2 to 100): values below it sit on it. Bars always stand on zero.
  * - Bodies (proposals/worlds.md): for BarChart this file resolves every bar once (barMarks) and renders the body the
- *   material picks (byWorld). Press, here, is a sunken well (--tray, --tray-shade) with the bars standing on its floor
- *   and the category labels on a raised rail (--block, --block-lift). Flat, also here, is the chart as it has always
- *   been: the hairline grid, the value axis and the bars, with no ground (Nick, 2026-11-10: the current data parts
- *   are Flat's). Device (worlds/device/chart.tsx) is a dot-matrix screen: bars as columns of lit dots, the emphasised
- *   value in seven segments above it. LineChart and StackedBarChart take the same bodies: Press's well and rail around
- *   today's lines and rails, Flat as it has always been, and on Device a line is a trace of lit dots and a stack a
- *   column of them. Rack (worlds/rack/chart.tsx) is an arrangement: a dark well with hairline gridlines and the data as
- *   clips, bars and stacked parts as blocks in the hue's tint with its mark edge, a line over a tint band. Meter has no
- *   bodies yet.
- * - Data hues (R7, v0.11): a series may carry one of the five data hues (`hue` on the series), and `hues` gives
- *   every series without one the next hue in the fixed order. Color follows the series, never its place, so a
- *   filter that drops a series never repaints the others. A hue series rests in the hue's mark tone (3:1 on every
- *   surface) and its emphasised mark takes the hue's text tone, a step stronger, so no mark falls under 3:1 and
- *   none needs an edge. Up to five hue series, eight under Flat (v1.18: sky, bubblegum and sun follow rose, Flat's
- *   own; in every other world they are its teal, rose and amber, so `hues` there stops at five and starts again).
- *   Color alone must not tell five lines apart (WCAG 1.4.1), so the third, fourth and fifth hues' lines are dashed,
- *   dotted and dash-dotted, and the sixth, seventh and eighth long-dashed, dash-dot-dotted and short-dashed, in the
- *   legend swatch too; blue and amber stay solid. The dash follows the hue, as the color does.
- * - Anatomy: horizontal gridlines only (line), the zero baseline in line-strong, three to five lines in all. Axis
- *   labels are caption-size in fg-subtle with tabular numbers. When categories are too close for their
- *   labels, every nth label shows, counted back from the last mark so the current one keeps its label. Bars are at
- *   most 32px thick and 60% of their slot, with square tops: 2px is off the radius scale and 4px would turn a
- *   phone-sized bar into a bullet. Lines are 2px with round joins and a 4px marker. Values are zero or more.
+ *   material picks (byWorld). Press, here, draws a sunken well (--tray, --tray-shade) behind the marks; Flat is the chart
+ *   with no ground at all, and capsule bars; Device (worlds/device/chart.tsx) is a dot-matrix screen with the emphasised
+ *   value in seven segments above it; Rack (worlds/rack/chart.tsx) is a dark well with the data as clips; Heat
+ *   (worlds/heat/chart.tsx) is square telemetry marks with an amber crosshair on the reading. Meter has no bodies yet.
  * - Drawn at the container's width, measured with a ResizeObserver, so text and hairlines stay crisp (nothing is
- *   scaled). Before the first measure (and on the server) only the hidden table renders, in a box of the final height.
- * - Marks: the pointer is one layer over the plot, so the target is the whole plot and the mark under the pointer
+ *   scaled). Its height is fixed (200px). Before the first measure (and on the server) only the hidden table renders, in
+ *   a box of the final height.
+ * - Marks: the pointer is one layer over the plot, so the target is the whole plot and the mark nearest the pointer
  *   is the active one (on a phone a column is narrower than a finger, so a touch scrubs). For the keyboard and
  *   screen readers there is one visually hidden button per category: one tab stop (roving tabindex), and the
  *   arrow keys move along them. Hover is a color change on the instant tier. A keyboard-focused mark gets a 2px
@@ -48,12 +36,10 @@
  *   motion is the hooks' job. Hover and focus add no motion beyond a color change.
  * - Accessibility: the SVG is role="img" with a summary label, and a visually hidden table lists every value.
  *   The category buttons are in a labelled group outside the image (children of an image are presentational).
- * - Stacked (StackedBarChart, growth step): the parts of each category as one stacked rail, a hue per series. A column
- *   is at most 8px wide, each segment has the control radius, and segments sit 2px apart, like the Breakdown's split
- *   rail: a hue is a thread, never a block. The tallest stack sets the scale. Series take the data hues (`hue`, else
- *   the next in the fixed order), so a Legend can drop one without repainting the others. The active column takes its
- *   series' text tones over a faint column band; the tooltip lists each part and the total; the hidden table adds a
- *   Total column. Up to five series. The entrance grows each column from the baseline, like the bars.
+ * - Stacked (StackedBarChart): the parts of each category as one stacked rail, a hue per series. A column is at most
+ *   8px wide, each segment has the control radius, and segments sit 2px apart: a hue is a thread, never a block. The
+ *   tallest stack sets the scale. The large value is the active (or the last) column's total; the tooltip lists each
+ *   part and the total; the hidden table adds a Total column. The entrance grows each column from the baseline.
  * - Meter: a horizontal progress bar, a 4px rail at the control radius in fg 12% filled with fg, or a data hue. A target is
  *   a 2px tick in fg-subtle taller than the rail; steps split the rail into equal segments 2px apart. Static, unless fun
  *   mode (motion/fun.tsx, a trial) is on: then the fill grows in and springs to each new value, the reading counts with
@@ -83,54 +69,41 @@ export type ChartSeries = {
 };
 
 type ChartBaseProps = {
-  /** The chart's name and what it shows, in a few words: "Deploys per day, last 14 days". It labels the image, the value group and the table. */
+  /** The chart's name and what it shows, in a few words: "Deploys per day, last 14 days". It sits in grey above the large value and labels the image, the value group and the table. */
   label: string;
-  /** One label per category, oldest first, kept short: "3 Oct". On narrow screens only every nth shows. */
+  /** One label per category, oldest first, kept short: "3 Oct". The first and the last name the two ends of the baseline. */
   labels: string[];
-  /** One to three series. Up to three step down the foreground and get a legend; a single series needs none. */
+  /** One or two series: the first is the data colour, the second grey, and a legend names them. A series with a `hue` is named by the Legend that pinned it instead. */
   series: ChartSeries[];
-  /** Height of the whole chart in px, axis labels included. The width is the container's. */
-  height?: number;
-  /** Turns a value into text for the axis, the tooltip and the labels: `(v) => \`${v} s\``. The default groups thousands. */
-  formatValue?: (value: number) => string;
-  /** What the values count, said after the number in the tooltip and the marks' names: "deploys". Pass ["deploy", "deploys"] to say the first for exactly 1. Leave it out when the label says it. */
-  unit?: string | [one: string, other: string];
-  /** The first column's name in the hidden table, such as "Day". */
-  xTitle?: string;
-  /** Replaces the generated summary that names the image, such as "Deploys per day, last 14 days: from 5 to 1, peak 9". */
-  summary?: string;
-  /** The category with the emphasis: an index, "last" (the default) or "none". Only a single series takes it; a hovered or focused mark replaces it. */
-  highlight?: number | "last" | "none";
-  /** Gives every series without its own hue the next data hue in the fixed order: blue, amber, teal, violet, rose, and under Flat sky, bubblegum and sun after them. Leave it off for the quiet foreground. */
-  hues?: boolean;
-  /** Plays the entrance on the responsive tier when the chart mounts. Remount with a new key to replay. */
-  entrance?: boolean;
-  /** Draws the chart's own legend above the plot when there are several series. Turn it off when a Legend drives the chart, so there is only one. */
-  legend?: boolean;
+  /** Turns a value into text for the large value, the tooltip and the table: `(v) => \`${v} s\``. The default groups thousands. */
+  format?: (value: number) => string;
   /** Extra classes for the chart's box, such as a top margin. */
   className?: string;
 };
 
+export type ChartProps = ChartBaseProps & {
+  /** The value the baseline sits at, zero by default. Give it for a line that lives far from zero, such as an uptime between 99 and 100; values below it sit on it. */
+  baseline?: number;
+};
 export type BarChartProps = ChartBaseProps;
-export type LineChartProps = ChartBaseProps;
-export type StackedBarChartProps = Omit<ChartBaseProps, "highlight" | "hues">;
+export type StackedBarChartProps = ChartBaseProps;
 
 /* ----------------------------------------------------------------- helpers */
 
 const TOP = 8; // room above the plot
-const AXIS = 28; // room under the plot for the category labels
-const LABEL_GAP = 6; // between a value label and the plot
-const FIGURE = 7.2; // advance of a 12px tabular figure in Geist (letters run narrower)
+const AXIS = 28; // room under the plot for the two end labels
 const MAX_BAR = 32;
+const HEIGHT = 200; // the chart's height in px, end labels included
+const INSET = 4; // a line starts and ends this far in, so its end dot is not clipped
 type World = "press" | "flat" | "device" | "rack" | "heat";
-/** The room a body keeps around the plot: a value axis on the left or none, and the space above the plot. */
-type Frame = { axis: boolean; top: number };
+/** The room a body keeps above the plot. */
+type Frame = { top: number };
 const FRAME: Record<World, Frame> = {
-  press: { axis: true, top: TOP },
-  flat: { axis: true, top: TOP }, // today's chart
-  device: { axis: false, top: 44 }, // the readout sits on the bezel above the screen
-  rack: { axis: true, top: TOP },
-  heat: { axis: true, top: TOP },
+  press: { top: TOP },
+  flat: { top: TOP },
+  device: { top: 44 }, // the readout sits on the bezel above the screen
+  rack: { top: TOP },
+  heat: { top: TOP },
 };
 const MAX_RAIL = 8; // a stacked column: a rail, not a block
 const RAIL_GAP = 2; // air between the segments of a stacked column, the Breakdown's
@@ -169,36 +142,41 @@ const HUE_PAINT: Record<ChartHue, [rest: string, strong: string, stroke: string,
 /** How one series is painted: its bar fills at rest and emphasised, its line and marker colors, and the cues past color. */
 type Paint = { rest: string; strong: string; stroke: string; marker: string; edge: boolean; dash?: Dash };
 
-function paints(series: ChartSeries[], hues: boolean, slots: number): Paint[] {
+/** The ink: a single series in Rack, where the data colour would be taken for the accent. At 55% at rest and full when emphasised. */
+const INK: Paint = { rest: FILL[1]!, strong: FILL[0]!, stroke: STROKE[0]!, marker: STROKE[0]!, edge: false };
+/** The grey of a second series: the foreground at 40%, a mark that reaches 3:1 on every surface. */
+const GREY: Paint = { rest: "fill-[color-mix(in_oklab,var(--fg)_40%,transparent)]", strong: "fill-[color-mix(in_oklab,var(--fg)_55%,transparent)]", stroke: mix(40), marker: mix(55), edge: false };
+
+/**
+ * One paint per series. A pinned `hue` keeps its hue (and its dash, so color is never the only signal). Otherwise the
+ * first series is the data colour (the ink in Rack) and every other one is grey. `ordered` (a stack) hands unpinned
+ * series the next hue in the fixed order instead.
+ */
+function paints(series: ChartSeries[], rack: boolean, ordered: boolean, slots: number): Paint[] {
   let next = 0;
   return series.map((s, j) => {
-    const hue = s.hue ?? (hues ? HUE_ORDER[next++ % slots] : undefined);
+    const hue = s.hue ?? (ordered ? HUE_ORDER[next++ % slots] : j === 0 && !rack ? "blue" : undefined);
     if (hue) {
       const [rest, strong, stroke, marker] = HUE_PAINT[hue];
-      return { rest, strong, stroke, marker, edge: false, dash: HUE_DASH[hue] };
+      return { rest, strong, stroke, marker, edge: false, dash: s.hue ? HUE_DASH[hue] : undefined };
     }
-    /* The foreground: one series rests at 55% with the emphasised mark full; several step down by their place. */
-    const level = Math.min(j, 2);
-    return series.length === 1
-      ? { rest: FILL[1]!, strong: FILL[0]!, stroke: STROKE[0]!, marker: STROKE[0]!, edge: false }
-      : { rest: FILL[level]!, strong: FILL[level]!, stroke: STROKE[level]!, marker: STROKE[level]!, edge: level === 2, dash: level === 2 ? DASHED : undefined };
+    return j === 0 ? INK : GREY;
   });
 }
 
 const groupDigits = (n: number) => n.toLocaleString("en-GB", { maximumFractionDigits: 2 });
 
-/** Zero, then up to four equal steps that reach the maximum: 3 to 5 gridlines in all. */
-function niceTicks(max: number): number[] {
-  if (!(max > 0)) return [0, 1];
+/** The top of a bar chart's scale: the value rounded up to 1, 2 or 5 times a power of ten, so the tallest bar leaves air above it. */
+function niceMax(max: number): number {
+  if (!(max > 0)) return 1;
   const exp = Math.floor(Math.log10(max));
-  for (let pow = exp - 2; pow <= exp + 1; pow++) {
+  for (let pow = exp - 1; pow <= exp + 1; pow++) {
     for (const m of [1, 2, 5]) {
-      const step = Number((m * 10 ** pow).toPrecision(12));
-      const n = Math.ceil(max / step - 1e-9);
-      if (n >= 2 && n <= 4) return Array.from({ length: n + 1 }, (_, i) => Number((i * step).toPrecision(12)));
+      const top = Number((m * 10 ** pow).toPrecision(12));
+      if (top >= max - 1e-9) return top;
     }
   }
-  return [0, max];
+  return max;
 }
 
 type Geometry = {
@@ -207,49 +185,55 @@ type Geometry = {
   left: number;
   plotW: number;
   plotH: number;
+  /** The distance between two categories' centres. */
   slotW: number;
-  ticks: number[];
+  /** The value at the baseline, and the value at the top of the plot. */
+  lo: number;
+  hi: number;
   top: number; // y of the top of the plot
-  base: number; // y of the zero baseline
+  base: number; // y of the baseline
   y: (value: number) => number;
-  cx: (index: number) => number; // x of a slot's centre
-  step: number; // show every nth category label
+  cx: (index: number) => number; // x of a category's centre
+  /** The category nearest an x inside the chart, or null outside the plot. */
+  indexAt: (x: number) => number | null;
 };
 export type ChartGeometry = Geometry;
 
 /** A category's stacked total: the sum of its non-negative values. */
 const stackTotal = (series: ChartSeries[], i: number) => series.reduce((sum, s) => sum + Math.max(0, s.values[i] ?? 0), 0);
 
-function layout(width: number, height: number, labels: string[], series: ChartSeries[], fmt: (v: number) => string, stacked = false, frame: Frame = FRAME.press): Geometry {
+function layout(width: number, height: number, labels: string[], series: ChartSeries[], stacked: boolean, line: boolean, baseline: number, frame: Frame): Geometry {
   const n = labels.length;
-  const max = stacked
-    ? Math.max(0, ...labels.map((_, i) => stackTotal(series, i)))
-    : Math.max(0, ...series.flatMap((s) => s.values.slice(0, n)));
-  const ticks = niceTicks(max);
-  const top = ticks[ticks.length - 1]!;
-  const valueChars = Math.max(...ticks.map((t) => fmt(t).length));
-  const left = frame.axis ? Math.ceil(valueChars * FIGURE) + LABEL_GAP : 0;
-  const plotW = Math.max(0, width - left);
+  const peak = stacked ? Math.max(0, ...labels.map((_, i) => stackTotal(series, i))) : Math.max(0, ...series.flatMap((s) => s.values.slice(0, n)));
+  const lo = line ? baseline : 0;
+  /* A line's top is its peak, so it fills the plot; bars keep air above the tallest one. */
+  const hi = line ? Math.max(peak, lo + 1e-9) : niceMax(peak);
+  const span = hi - lo;
+  const plotW = width;
   const plotH = Math.max(0, height - frame.top - AXIS);
-  const slotW = n > 0 ? plotW / n : 0;
-  const labelChars = Math.max(1, ...labels.map((l) => l.length));
-  /* The last label may be pushed in from the right edge, which shortens its gap to the one before it. Allow for that. */
-  const hang = Math.max(0, (labelChars * FIGURE) / 2 - slotW / 2);
-  const step = slotW > 0 ? Math.max(1, Math.ceil((labelChars * FIGURE + 12 + hang) / slotW)) : 1;
   const base = frame.top + plotH;
+  /* A line runs from one inset to the other, so its two ends sit above the two end labels; bars stand in n equal slots. */
+  const slotW = n > 0 ? (line ? (n > 1 ? (plotW - 2 * INSET) / (n - 1) : 0) : plotW / n) : 0;
+  const cx = (i: number) => (line ? (n > 1 ? INSET + i * slotW : plotW / 2) : (i + 0.5) * slotW);
+  const indexAt = (x: number) => {
+    if (n === 0 || x < 0 || x > plotW) return null;
+    const i = line ? (n > 1 ? Math.round((x - INSET) / slotW) : 0) : Math.floor(x / slotW);
+    return Math.max(0, Math.min(n - 1, i));
+  };
   return {
     width,
     height,
-    left,
+    left: 0,
     plotW,
     plotH,
     slotW,
-    ticks,
+    lo,
+    hi,
     top: frame.top,
     base,
-    y: (v) => base - (Math.max(0, v) / top) * plotH,
-    cx: (i) => left + (i + 0.5) * slotW,
-    step,
+    y: (v) => base - ((Math.min(hi, Math.max(lo, v)) - lo) / span) * plotH,
+    cx,
+    indexAt,
   };
 }
 
@@ -274,40 +258,31 @@ function useWidth() {
 
 type Kind = "bar" | "line" | "stack";
 
-function Chart({
+function ChartCore({
   kind,
   label,
   labels,
   series,
-  height,
-  formatValue,
-  unit,
-  xTitle,
-  summary,
-  highlight,
-  hues = false,
-  entrance,
-  legend = true,
+  format,
+  baseline = 0,
   className = "",
-}: Required<Pick<ChartBaseProps, "height" | "xTitle" | "highlight" | "entrance">> & ChartBaseProps & { kind: Kind }) {
-  const fmt = formatValue ?? groupDigits;
+}: ChartBaseProps & { kind: Kind; baseline?: number }) {
+  const fmt = format ?? groupDigits;
   const n = labels.length;
   const stacked = kind === "stack";
   const many = series.length > 1;
+  const height = HEIGHT;
   const material = useMaterial();
-  /* How many hues `hues` hands out: five, and Flat's eight (v1.18). */
+  /* How many hues a stack hands out: five, and Flat's eight (v1.18). */
   const slots = byWorld(material, { press: 5, flat: 8 });
-  const paint = useMemo(() => paints(series, hues || stacked, slots), [series, hues, stacked, slots]);
+  const paint = useMemo(() => paints(series, material === "rack", stacked, slots), [series, material, stacked, slots]);
+  /* Series pinned to a hue are named by the Legend that pinned them, so the chart draws no legend of its own. */
+  const named = series.some((s) => s.hue);
   /* A world without a chart body of its own (Plain) draws Press's (byWorld). */
   const body: World = byWorld<World>(material, { press: "press", flat: "flat", device: "device", rack: "rack", heat: "heat" });
   const [boxRef, width] = useWidth();
-  const g = useMemo(
-    () => layout(width, height, labels, series, fmt, stacked, FRAME[body]),
-    [width, height, labels, series, fmt, stacked, body],
-  );
+  const g = useMemo(() => layout(width, height, labels, series, stacked, kind === "line", baseline, FRAME[body]), [width, height, labels, series, stacked, kind, baseline, body]);
   const value = (s: ChartSeries, i: number) => s.values[i] ?? 0;
-  const unitFor = (v: number) => (Array.isArray(unit) ? (v === 1 ? unit[0] : unit[1]) : unit);
-  const withUnit = (v: number) => fmt(v) + (unit ? ` ${unitFor(v)}` : "");
 
   /* Which category is active: a hovered one, else a focused one, else a pinned one (a tap). */
   const [hover, setHover] = useState<number | null>(null);
@@ -318,7 +293,8 @@ function Chart({
   const active = dismissed ? null : (hover ?? focus ?? pinned);
   useEffect(() => setDismissed(false), [hover, focus, pinned]);
 
-  const current = highlight === "none" || many ? null : highlight === "last" ? n - 1 : highlight;
+  /* The latest category is the current one: the dot a line ends in, and the full bar of a single series. */
+  const current = kind === "line" ? n - 1 : many || stacked ? null : n - 1;
   const emphasis = active ?? current;
 
   const [tabStop, setTabStop] = useState<number | null>(null);
@@ -339,9 +315,7 @@ function Chart({
   /* The category under a pointer, or null outside the plot. */
   const indexAt = (clientX: number) => {
     const box = boxRef.current?.getBoundingClientRect();
-    if (!box || g.slotW <= 0) return null;
-    const i = Math.floor((clientX - box.left - g.left) / g.slotW);
-    return i < 0 || i >= n ? null : i;
+    return box ? g.indexAt(clientX - box.left) : null;
   };
 
   const move = (i: number) => {
@@ -362,11 +336,10 @@ function Chart({
 
   const itemLabel = (i: number) =>
     `${labels[i]}: ` +
-    (many ? series.map((s) => `${s.name} ${withUnit(value(s, i))}`).join(", ") : withUnit(value(series[0]!, i))) +
-    (stacked && many ? `, total ${withUnit(stackTotal(series, i))}` : "");
+    (many ? series.map((s) => `${s.name} ${fmt(value(s, i))}`).join(", ") : fmt(value(series[0]!, i))) +
+    (stacked && many ? `, total ${fmt(stackTotal(series, i))}` : "");
 
   const text = useMemo(() => {
-    if (summary) return summary;
     const part = (s: ChartSeries) => {
       const v = s.values.slice(0, n);
       return `from ${fmt(v[0] ?? 0)} to ${fmt(v[n - 1] ?? 0)}, peak ${fmt(Math.max(0, ...v))}`;
@@ -376,7 +349,7 @@ function Chart({
       return `${label}: total from ${fmt(totals[0] ?? 0)} to ${fmt(totals[n - 1] ?? 0)}, peak ${fmt(Math.max(0, ...totals))}; ${series.map((s) => s.name).join(", ")}`;
     }
     return `${label}: ` + (many ? series.map((s) => `${s.name} ${part(s)}`).join("; ") : part(series[0]!));
-  }, [summary, label, labels, series, n, many, fmt, stacked]);
+  }, [label, labels, series, n, many, fmt, stacked]);
 
   /* The tooltip sits above the tallest mark of the active column. */
   const tipTop = active === null ? 0 : stacked ? g.y(stackTotal(series, active)) : Math.min(...series.map((s) => g.y(value(s, active))));
@@ -384,7 +357,8 @@ function Chart({
 
   const enter = useTransition("responsive");
   const empty = n === 0 || series.length === 0;
-  const bars = kind === "bar" ? barMarks(g, series, paint, n, emphasis, fmt) : null;
+  const entrance = true;
+  const bars = kind === "bar" ? barMarks(g, series, paint, n, emphasis) : null;
   const Body = byWorld(body, { press: PressBody, flat: ChartFlatBody, device: ChartDeviceBody, rack: ChartRackBody, heat: ChartHeatBody });
   const marks = bars ? (
     <BarRects bars={bars.bars} ring={ring !== null ? bars.ringOf(ring) : null} entrance={entrance} enter={enter} />
@@ -394,9 +368,22 @@ function Chart({
     <Lines g={g} series={series} paint={paint} n={n} emphasis={emphasis} ring={ring} entrance={entrance} enter={enter} />
   );
 
+  /* The large value: the latest, or the one under the pointer or focus, with its category in grey beside it. */
+  const shown = n > 0 ? (active ?? n - 1) : null;
+  const large = shown === null || series.length === 0 ? null : stacked ? stackTotal(series, shown) : value(series[0]!, shown);
+
   return (
     <div data-chart={kind} data-body={body} className={"w-full " + className}>
-      {many && legend && <Legend series={series} kind={kind} paint={paint} />}
+      <div className="mb-4 grid gap-1">
+        <span className="text-small text-fg-subtle">{label}</span>
+        {large !== null && body !== "device" && (
+          <p aria-hidden="true" className="flex items-baseline gap-2">
+            <span className="text-figure-lg tabular-nums text-fg">{fmt(large)}</span>
+            <span className="text-small text-fg-subtle">{labels[shown!]}</span>
+          </p>
+        )}
+      </div>
+      {many && !named && <Legend series={series} kind={kind} paint={paint} />}
       <div ref={boxRef} className="relative isolate w-full" style={{ height }}>
         {width > 0 && !empty && (
           <>
@@ -413,7 +400,7 @@ function Chart({
               traces={kind === "line" ? lineTraces(g, series, paint, n) : []}
               columns={kind === "stack" ? stackColumns(g, series, paint, n) : []}
               ring={ring === null ? null : bars ? bars.ringOf(ring) : focusBox(kind === "stack" ? "stack" : "line", g, series, ring)}
-              band={many && active !== null ? { x: g.left + active * g.slotW, y: g.top, width: g.slotW, height: g.plotH } : null}
+              band={kind !== "line" && many && active !== null ? { x: g.left + active * g.slotW, y: g.top, width: g.slotW, height: g.plotH } : null}
               reading={
                 kind === "stack"
                   ? active !== null
@@ -483,8 +470,8 @@ function Chart({
                     label={labels[active]!}
                     series={series}
                     many={many}
-                    value={(s) => withUnit(value(s, active))}
-                    total={stacked && many ? withUnit(stackTotal(series, active)) : undefined}
+                    value={(s) => fmt(value(s, active))}
+                    total={stacked && many ? fmt(stackTotal(series, active)) : undefined}
                   />
                 </Tip>
               )}
@@ -499,11 +486,10 @@ function Chart({
           <caption>{label}</caption>
           <thead>
             <tr>
-              <th scope="col">{xTitle}</th>
+              <th scope="col">Label</th>
               {series.map((s) => (
                 <th key={s.name} scope="col">
                   {s.name}
-                  {unit ? ` (${unitFor(2)})` : ""}
                 </th>
               ))}
               {stacked && many && <th scope="col">Total</th>}
@@ -526,41 +512,31 @@ function Chart({
   );
 }
 
-/* ----------------------------------------------------------------- grid and axis labels */
+/* ----------------------------------------------------------------- the baseline and its two ends */
 
-function Grid({ g, labels, fmt }: { g: Geometry; labels: string[]; fmt: (v: number) => string }) {
+/**
+ * The only line a chart draws, and the axis: the baseline across the plot and the first and last label under its two
+ * ends. There are no gridlines and no value axis. A body passes its own tones for the line and the words.
+ */
+export function ChartAxis({ g, labels, lineClass = "stroke-line-strong", textClass = "fill-fg-subtle", font = "" }: { g: Geometry; labels: string[]; lineClass?: string; textClass?: string; font?: string }) {
   const n = labels.length;
-  const crisp = (y: number) => Math.round(y) + 0.5;
+  const y = Math.round(g.base) + 0.5;
+  const first = labels[0];
+  const last = n > 1 ? labels[n - 1] : undefined;
   return (
-    <g aria-hidden="true" shapeRendering="crispEdges">
-      {g.ticks.map((t, i) => (
-        <line
-          key={t}
-          x1={g.left}
-          x2={g.width}
-          y1={crisp(g.y(t))}
-          y2={crisp(g.y(t))}
-          strokeWidth={1}
-          className={i === 0 ? "stroke-line-strong" : "stroke-line"}
-        />
-      ))}
-      <g shapeRendering="auto" className="fill-fg-subtle text-caption font-normal tabular-nums">
-        {g.ticks.map((t) => (
-          <text key={t} x={g.left - LABEL_GAP} y={g.y(t)} textAnchor="end" dominantBaseline="central">
-            {fmt(t)}
+    <g aria-hidden="true">
+      <line x1={0} x2={g.width} y1={y} y2={y} strokeWidth={1} shapeRendering="crispEdges" className={lineClass} />
+      <g className={textClass + " text-caption font-normal tabular-nums " + font}>
+        {first !== undefined && (
+          <text x={0} y={g.base + 20} textAnchor="start">
+            {first}
           </text>
-        ))}
-        {labels.map((l, i) => {
-          if ((n - 1 - i) % g.step !== 0) return null;
-          /* The last label would hang past the right edge: right-align it to the edge instead. */
-          const half = (l.length * FIGURE) / 2;
-          const last = i === n - 1 && g.cx(i) + half > g.width;
-          return (
-            <text key={i} x={last ? g.width : g.cx(i)} y={g.base + 20} textAnchor={last ? "end" : "middle"}>
-              {l}
-            </text>
-          );
-        })}
+        )}
+        {last !== undefined && (
+          <text x={g.width} y={g.base + 20} textAnchor="end">
+            {last}
+          </text>
+        )}
       </g>
     </g>
   );
@@ -597,9 +573,6 @@ export type ChartBar = {
   strong: boolean;
   /** The series carries a data hue. */
   hue: boolean;
-  /** The value as text, and whether its category shows its label (every nth does on a narrow chart). */
-  text: string;
-  labelled: boolean;
 };
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -656,7 +629,7 @@ export type ChartBodyProps = {
 };
 
 /** Every bar's box and paint, and the focus ring's box for a category. */
-function barMarks(g: Geometry, series: ChartSeries[], paint: Paint[], n: number, emphasis: number | null, fmt: (v: number) => string) {
+function barMarks(g: Geometry, series: ChartSeries[], paint: Paint[], n: number, emphasis: number | null) {
   const k = series.length;
   const gap = 2;
   const group = k === 1 ? Math.min(MAX_BAR, Math.floor(g.slotW * 0.6)) : Math.min(k * MAX_BAR + gap * (k - 1), Math.floor(g.slotW * 0.7));
@@ -685,8 +658,6 @@ function barMarks(g: Geometry, series: ChartSeries[], paint: Paint[], n: number,
         edge: p.edge,
         strong,
         hue: p.rest.startsWith("fill-data-"),
-        text: fmt(v),
-        labelled: (n - 1 - i) % g.step === 0,
       });
     });
   }
@@ -714,7 +685,7 @@ function lineTraces(g: Geometry, series: ChartSeries[], paint: Paint[], n: numbe
 
 /** Each category's parts from the baseline up, at the scale the rails use. */
 function stackColumns(g: Geometry, series: ChartSeries[], paint: Paint[], n: number): ChartColumn[] {
-  const scale = g.plotH / Math.max(1, g.ticks[g.ticks.length - 1]!);
+  const scale = g.plotH / Math.max(1e-9, g.hi - g.lo);
   return Array.from({ length: n }, (_, i) => ({
     index: i,
     x: g.cx(i),
@@ -758,14 +729,13 @@ function BarRects({ bars, ring, entrance, enter }: Pick<ChartBodyProps, "bars" |
   );
 }
 
-/** Press: the plot is a sunken well, the marks stand on its floor, and the category labels sit on a raised rail under it. */
-function PressBody({ width, height, text, g, labels, fmt, marks, band }: ChartBodyProps) {
+/** Press: the plot is a sunken well and the marks stand on its floor. */
+function PressBody({ width, height, text, g, labels, marks, band }: ChartBodyProps) {
   return (
     <>
       <div aria-hidden="true" data-well="" className="absolute -z-10 rounded-control bg-tray shadow-(--tray-shade)" style={{ left: g.left, top: g.top, width: g.plotW, height: g.plotH }} />
-      <div aria-hidden="true" className="absolute -z-10 rounded-well bg-block shadow-(--block-lift)" style={{ left: g.left, top: g.base + 6, width: g.plotW, height: AXIS - 8 }} />
       <svg width={width} height={height} role="img" aria-label={text} className="block overflow-visible">
-        <Grid g={g} labels={labels} fmt={fmt} />
+        <ChartAxis g={g} labels={labels} />
         {band && <rect {...band} className="fill-[color-mix(in_oklab,var(--fg)_4%,transparent)]" />}
         {marks}
       </svg>
@@ -783,7 +753,7 @@ function PressBody({ width, height, text, g, labels, fmt, marks, band }: ChartBo
 function Rails({ g, series, paint, n, emphasis, ring, entrance, enter }: MarksProps) {
   const bw = Math.max(2, Math.min(MAX_RAIL, Math.floor(g.slotW * 0.5)));
   const baseline = g.y(0);
-  const scale = g.plotH / Math.max(1, g.ticks[g.ticks.length - 1]!);
+  const scale = g.plotH / Math.max(1e-9, g.hi - g.lo);
   return (
     <g aria-hidden="true">
       {Array.from({ length: n }, (_, i) => {
@@ -972,19 +942,19 @@ function TipContent({
 
 /* ----------------------------------------------------------------- public charts */
 
-/** Bars along a baseline, one column per category. One series is fg at 55% with the current bar full; up to three step down, or up to five in data hues. */
-export function BarChart({ height = 240, xTitle = "Label", highlight = "last", entrance = true, ...rest }: BarChartProps) {
-  return <Chart kind="bar" height={height} xTitle={xTitle} highlight={highlight} entrance={entrance} {...rest} />;
+/** The line chart: the latest value written large above the line, which ends in a dot at it. One series is the data colour, a second grey, and the baseline names its two ends. */
+export function Chart(props: ChartProps) {
+  return <ChartCore kind="line" {...props} />;
 }
 
-/** A 2px line over the same grid. One series is fg with a marker on the current point; up to three step down, the third dashed, or up to five in data hues, the third to fifth dashed, dotted and dash-dotted. */
-export function LineChart({ height = 240, xTitle = "Label", highlight = "last", entrance = true, ...rest }: LineChartProps) {
-  return <Chart kind="line" height={height} xTitle={xTitle} highlight={highlight} entrance={entrance} {...rest} />;
+/** Bars along a baseline, one column per category, the latest the full-strength bar. One series is the data colour, a second grey. */
+export function BarChart(props: BarChartProps) {
+  return <ChartCore kind="bar" {...props} />;
 }
 
-/** The parts of each category as one thin stacked rail, a data hue per series, with the total in the tooltip. Up to five series. */
-export function StackedBarChart({ height = 240, xTitle = "Label", entrance = true, ...rest }: StackedBarChartProps) {
-  return <Chart kind="stack" height={height} xTitle={xTitle} highlight="none" hues entrance={entrance} {...rest} />;
+/** The parts of each category as one thin stacked rail, a data hue per series, with the total written large above and in the tooltip. */
+export function StackedBarChart(props: StackedBarChartProps) {
+  return <ChartCore kind="stack" {...props} />;
 }
 
 /* ----------------------------------------------------------------- Meter */

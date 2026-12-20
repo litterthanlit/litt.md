@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BarChart, LineChart, type ChartSeries } from "@/components/chart";
+import { BarChart, Chart, type ChartSeries } from "@/components/chart";
 import { Legend, legendHues, type LegendItem } from "@/components/legend";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
@@ -34,7 +34,7 @@ const [hidden, setHidden] = useState<string[]>([]);
 const shown = series.filter((s) => !hidden.includes(s.name)).map((s) => ({ ...s, hue: hues[s.name] }));
 
 <Legend label="Series" items={items} hidden={hidden} onHiddenChange={setHidden} />
-<BarChart label="Activity per week" labels={["W1", "W2", "W3", "W4"]} series={shown} hues legend={false} />
+<BarChart label="Activity per week" labels={["W1", "W2", "W3", "W4"]} series={shown} />
 
 // A reading after each name, such as its total. Pin a hue so a kind keeps its color across the page.
 <Legend label="Kinds" items={[{ name: "Video", hue: "violet", value: "58 GB" }, { name: "Images", hue: "teal", value: "24 GB" }]} />`,
@@ -86,7 +86,7 @@ function ChartDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-4">
       <Legend label="Series" items={items} hidden={hidden} onHiddenChange={setHidden} />
-      <BarChart label="Activity per week, last 8 weeks" labels={WEEKS} series={shown} unit="runs" xTitle="Week" hues legend={false} />
+      <BarChart label="Activity per week, last 8 weeks" labels={WEEKS} series={shown} />
     </div>
   );
 }
@@ -106,7 +106,7 @@ function TotalsDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-4">
       <Legend label="Sites" items={items} hidden={hidden} onHiddenChange={setHidden} lines />
-      <LineChart label="Visits per week by site" labels={WEEKS} series={shown} unit="visits" xTitle="Week" hues legend={false} />
+      <Chart label="Visits per week by site" labels={WEEKS} series={shown} />
     </div>
   );
 }
@@ -163,7 +163,7 @@ function TakeKindsDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-4">
       <Legend label="Kinds of take" items={items} hidden={hidden} onHiddenChange={setHidden} />
-      <BarChart label="Takes per week, last 8 weeks" labels={WEEKS} series={shown} unit="takes" xTitle="Week" hues legend={false} />
+      <BarChart label="Takes per week, last 8 weeks" labels={WEEKS} series={shown} />
     </div>
   );
 }
@@ -181,7 +181,7 @@ function RecorderMinutesDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-4">
       <Legend label="Recorders" items={items} hidden={hidden} onHiddenChange={setHidden} lines />
-      <LineChart label="Minutes recorded per week by recorder" labels={WEEKS} series={shown} unit="minutes" xTitle="Week" hues legend={false} />
+      <Chart label="Minutes recorded per week by recorder" labels={WEEKS} series={shown} />
     </div>
   );
 }
@@ -233,7 +233,7 @@ function SiteWeeksDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-4">
       <Legend label="Series" items={items} hidden={hidden} onHiddenChange={setHidden} />
-      <BarChart label="Your site per week, last 8 weeks" labels={WEEKS} series={shown} unit="times" xTitle="Week" hues legend={false} />
+      <BarChart label="Your site per week, last 8 weeks" labels={WEEKS} series={shown} />
     </div>
   );
 }

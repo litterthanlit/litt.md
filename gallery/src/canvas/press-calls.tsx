@@ -9,7 +9,7 @@
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Card, CardBody, CardCover, CardDescription, CardTitle } from "@/components/card";
-import { LineChart } from "@/components/chart";
+import { Chart } from "@/components/chart";
 import { TextField } from "@/components/input";
 import { ProjectCover } from "@/components/list-cover";
 import { Progress } from "@/components/progress";
@@ -126,17 +126,13 @@ function DeployButtons() {
 
 export function DeployChart() {
   return (
-    <LineChart
+    <Chart
       label="Deploys per day, last 7 days"
       labels={["11 Nov", "12 Nov", "13 Nov", "14 Nov", "15 Nov", "16 Nov", "17 Nov"]}
       series={[
         { name: "Production", values: [6, 8, 7, 9, 8, 10, 12] },
         { name: "Preview", values: [18, 21, 19, 22, 22, 24, 26] },
       ]}
-      hues
-      height={180}
-      unit={["deploy", "deploys"]}
-      entrance={false}
     />
   );
 }

@@ -19,7 +19,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { BarList } from "@/components/bar-list";
 import { Breakdown } from "@/components/breakdown";
 import { Card } from "@/components/card";
-import { BarChart, LineChart, Meter, StackedBarChart } from "@/components/chart";
+import { BarChart, Chart, Meter, StackedBarChart } from "@/components/chart";
 import { CohortGrid } from "@/components/cohort-grid";
 import { Distribution } from "@/components/distribution";
 import { Funnel } from "@/components/funnel";
@@ -326,7 +326,7 @@ function DataParts({ palette }: { palette?: DataPaletteId }) {
         </div>
       </Paper>
       <Paper title="Bar chart">
-        <BarChart label="Reads a day, this week" labels={DAYS} series={[{ name: "Reads", values: READS, hue: "blue" }]} unit="reads" xTitle="Day" height={200} entrance={false} />
+        <BarChart label="Reads a day, this week" labels={DAYS} series={[{ name: "Reads", values: READS, hue: "blue" }]} />
       </Paper>
       <Paper title="Stacked bar chart">
         <StackedBarChart
@@ -337,15 +337,11 @@ function DataParts({ palette }: { palette?: DataPaletteId }) {
             { name: "Search", values: FROM.search, hue: "amber" },
             { name: "Friends", values: FROM.friends, hue: "teal" },
           ]}
-          unit="reads"
-          xTitle="Week"
-          height={200}
-          entrance={false}
         />
       </Paper>
       <Paper title="Line chart and Legend" className="col-span-2">
         <Legend label="Sources" items={[{ name: "The letter", hue: "blue" }, { name: "Search", hue: "amber" }, { name: "Friends", hue: "teal" }]} lines />
-        <LineChart
+        <Chart
           label="Reads a week by where they came from"
           labels={WEEKS}
           series={[
@@ -353,11 +349,6 @@ function DataParts({ palette }: { palette?: DataPaletteId }) {
             { name: "Search", values: FROM.search, hue: "amber" },
             { name: "Friends", values: FROM.friends, hue: "teal" },
           ]}
-          unit="reads"
-          xTitle="Week"
-          height={200}
-          legend={false}
-          entrance={false}
         />
       </Paper>
       <Paper title="Breakdown">
@@ -509,7 +500,7 @@ function Screen({ palette, dark }: { palette: DataPaletteId; dark: boolean }) {
         </Card>
         <section className="grid content-start gap-4 rounded-surface bg-surface-1 p-6">
           <h3 className="text-small font-title text-fg">Reads a day, this week</h3>
-          <BarChart label="Reads a day, this week" labels={DAYS} series={[{ name: "Reads", values: READS, hue: "blue" }]} unit="reads" xTitle="Day" height={220} entrance={false} />
+          <BarChart label="Reads a day, this week" labels={DAYS} series={[{ name: "Reads", values: READS, hue: "blue" }]} />
         </section>
       </div>
 
@@ -527,7 +518,7 @@ function Screen({ palette, dark }: { palette: DataPaletteId; dark: boolean }) {
         <section className="grid content-start gap-4 rounded-surface bg-surface-1 p-6">
           <h3 className="text-small font-title text-fg">Where reads came from</h3>
           <Legend label="Sources" items={[{ name: "The letter", hue: "blue" }, { name: "Search", hue: "amber" }, { name: "Friends", hue: "teal" }]} lines />
-          <LineChart
+          <Chart
             label="Reads a week by where they came from"
             labels={WEEKS}
             series={[
@@ -535,11 +526,6 @@ function Screen({ palette, dark }: { palette: DataPaletteId; dark: boolean }) {
               { name: "Search", values: FROM.search, hue: "amber" },
               { name: "Friends", values: FROM.friends, hue: "teal" },
             ]}
-            unit="reads"
-            xTitle="Week"
-            height={200}
-            legend={false}
-            entrance={false}
           />
         </section>
         <section className="grid content-start gap-4 rounded-surface bg-surface-1 p-6">

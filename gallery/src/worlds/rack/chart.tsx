@@ -1,10 +1,12 @@
 /**
- * Chart, the Rack body (proposals/rack.md, round two): an arrangement. The plot is a dark panel with hairline gridlines,
- * and the data are clips on it, blocks in the colour of what they say.
+ * Chart, the Rack body (proposals/rack.md, round two): an arrangement. The plot is a dark panel, and the data are clips
+ * on it, blocks in the colour of what they say.
  *
- * - The ground is a well (--tray, --tray-shade, a 1px outline) at the plot, square at the control radius, with the value
- *   axis and the category labels outside it in the caption size, tabular. The gridlines are 1px lines of the ink at a low
- *   share (the well is darker than the page, so the line token would vanish on it), the baseline a step stronger.
+ * - The ground is a well (--tray, --tray-shade) at the plot, square at the control radius, with the first and last label
+ *   outside it in the caption size, tabular. There are no gridlines and no value axis: the baseline is the only line, the
+ *   ink at a share the dark well can show (the line token would vanish on it).
+ * - A single series is the ink, never the accent: a clip of the ink at 14% with the ink as its line. A second series is
+ *   a grey one.
  * - A bar is a clip: a block in its series' hue's tint with a 1px edge and a 2px top line in the hue's mark tone (which
  *   reaches 3:1 on its tint). The emphasised bar (the last, or the one under the pointer or focus) takes the -text tone
  *   for both, a step stronger, and a 3px top line. A quiet series (no hue) is a flat block of the ink at 55%, the emphasised
@@ -19,10 +21,8 @@
  * - The contract (the pointer layer, the buttons, the tooltip, the table) is chart.tsx's. Forced colors keeps a border
  *   on the well.
  */
-import type { ChartBodyProps, ChartHue } from "@/components/chart";
+import { ChartAxis, type ChartBodyProps, type ChartHue } from "@/components/chart";
 
-const FIGURE = 7.2; // advance of a 12px tabular figure, as the chart measures labels
-const LABEL_GAP = 6; // between a value label and the plot
 const MAX_CLIP = 24; // a stacked column
 const PART_GAP = 1; // air between the parts of a stacked column
 
@@ -43,45 +43,16 @@ const HUE = /^fill-data-(blue|amber|teal|violet|rose|sky|bubblegum|sun)/;
 const hueOf = (fill: string): ChartHue | null => (HUE.exec(fill)?.[1] as ChartHue | undefined) ?? null;
 
 const EDGE = "stroke-[color-mix(in_oklab,var(--fg)_55%,transparent)]";
-const GRID = "stroke-[color-mix(in_oklab,var(--fg)_16%,transparent)]";
 const BASELINE = "stroke-[color-mix(in_oklab,var(--fg)_45%,transparent)]";
 const BAND = "fill-[color-mix(in_oklab,var(--fg)_8%,transparent)]";
 const INK_CLIP = "fill-[color-mix(in_oklab,var(--fg)_14%,transparent)]";
 const COLOUR = "transition-colors duration-(--dur-instant) ease-matter";
-const crisp = (y: number) => Math.round(y) + 0.5;
 
 /** Rack: clips on a dark well. */
-export function ChartRackBody({ kind, width, height, text, g, labels, fmt, bars, traces, columns, ring, band, emphasis }: ChartBodyProps) {
-  const n = labels.length;
+export function ChartRackBody({ kind, width, height, text, g, labels, bars, traces, columns, ring, band, emphasis }: ChartBodyProps) {
   const single = traces.length === 1;
 
-  const grid = (
-    <g aria-hidden="true">
-      <g shapeRendering="crispEdges">
-        {g.ticks.map((t, i) => (
-          <line key={t} x1={g.left} x2={g.width} y1={crisp(g.y(t))} y2={crisp(g.y(t))} strokeWidth={1} className={i === 0 ? BASELINE : GRID} />
-        ))}
-      </g>
-      <g className="fill-fg-subtle text-caption font-normal tabular-nums">
-        {g.ticks.map((t) => (
-          <text key={t} x={g.left - LABEL_GAP} y={g.y(t)} textAnchor="end" dominantBaseline="central">
-            {fmt(t)}
-          </text>
-        ))}
-        {labels.map((l, i) => {
-          if ((n - 1 - i) % g.step !== 0) return null;
-          /* The last label would hang past the right edge: right-align it to the edge instead. */
-          const half = (l.length * FIGURE) / 2;
-          const last = i === n - 1 && g.cx(i) + half > g.width;
-          return (
-            <text key={i} x={last ? g.width : g.cx(i)} y={g.base + 20} textAnchor={last ? "end" : "middle"}>
-              {l}
-            </text>
-          );
-        })}
-      </g>
-    </g>
-  );
+  const grid = <ChartAxis g={g} labels={labels} lineClass={BASELINE} />;
 
   /* A bar is a clip: the tint, a 1px edge inside it and a top line, in the mark tone (the text tone when emphasised). */
   const clip = (key: string, x: number, y: number, w: number, h: number, hue: ChartHue, strong: boolean) => {
