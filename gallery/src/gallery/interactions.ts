@@ -22,11 +22,9 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "checkpoints": [D, P],
   "agent-swarm": [P],
   "worktree-merge": [D, P],
-  "activity-timeline": [P, C],
   "prompt-box": [T, P],
   "tool-permissions": [P],
   "agent-diff": [P, C],
-  "agent-timeline": [P, C],
   "working-loader": [],
   "assistant-status": [],
   "audio-player": [D, P],
@@ -45,7 +43,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
 
   /* The other worlds' sets. */
   "autonomy-gate": [P, D],
-  "deploy-status": [P],
   "env-switch": [P],
   button: [P],
   segmented: [P],

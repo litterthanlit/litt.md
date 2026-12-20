@@ -121,7 +121,6 @@ const SURFACES_MOTION_IDS = new Set([
   "fling-ruler",
   "confirm",
   "reaction-bar",
-  "deploy-status",
   "env-switch",
 ]);
 

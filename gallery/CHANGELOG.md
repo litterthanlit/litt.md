@@ -10,10 +10,18 @@ To update an item, read the entries since your version, then reinstall it with `
   Migrate: Replace `ToolUse` with `ToolCall` (or `ToolCallGroup` for a run of calls). `ToolLogo` and `ToolBrand` are now exported from `components/tool-call`, not `components/tool-use`.
 - **changed** `tool-call`, `press-tool-call`, `flat-tool-call`, `device-tool-call`, `plain-tool-call`, `rack-tool-call`, `heat-tool-call`, `matte-tool-call`: Export `ToolLogo` and `ToolBrand`, the monochrome app marks that `tool-use` held.
 - **changed** `matter`, `flat-matter`: Depth's styles drop the rules of `tool-use` and style `tool-permissions` where they styled `tool-connectors`.
-- **changed** `activity-timeline`, `flat-activity-timeline`, `matte-activity-timeline`: Import `ToolLogo` from `components/tool-call`.
 - **changed** `agent-workspace`, `dashboard`, `settings`: Import `ToolLogo` from `components/tool-call`.
 - **removed** `tool-connectors`, `flat-tool-connectors`: Use `tool-permissions`. Same Depth paper, app marks and switches; `connected` is now `allowed`.
   Migrate: Replace `ToolConnectors` with `ToolPermissions` from `components/tool-permissions`; pass `tools` for `items`, `allowed` for `connected`, `allowedIds` for `connectedIds` and `onAllowedChange` for `onConnectedChange`.
+- **removed** `timeline`, `device-timeline`, `flat-timeline`, `heat-timeline`, `matte-timeline`, `plain-timeline`, `press-timeline`, `rack-timeline`: Use `plan`. A run's steps are a list with a time at the end of each row. The proportional bars, phases in colour, the result row and the last-run ghost are gone.
+  Migrate: Replace `Timeline`, `TimelinePhase` and `TimelineStep` with `Plan` and `steps` of `{ id, label, status, time }`; the step's seconds become `time: "21s"`. Drop `TimelineBar`, `TimelineResult` and `proportional`.
+- **removed** `agent-timeline`, `flat-agent-timeline`: Use `plan`. Pass `status: "running"` for `active` and the step's `summary` as `detail`; the expandable step notes are gone.
+  Migrate: Replace `AgentTimeline` with `Plan` (`bare` when a parent draws the title and the count).
+- **removed** `activity-timeline`, `flat-activity-timeline`, `matte-activity-timeline`: Use `plan`. Give each done step a `time`. The kind filters, density, receipts and copyable SHAs are gone.
+  Migrate: Replace `ActivityTimeline` with `Plan` with `bare` and one done step per event (`label` the title, `detail` the summary, `time` the clock time).
+- **removed** `deploy-status`, `press-deploy-status`: Use `plan`. A deploy is its steps with a time on each; Rebuild and Promote were never part of the job.
+  Migrate: Replace `DeployStatus` with `Plan` and a `steps` list with `time`.
+- **added** `plan`, `press-plan`, `flat-plan`, `device-plan`, `matte-plan`, `plain-plan`, `rack-plan`, `heat-plan`: `PlanStep` takes `time`, one tabular caption at the end of the row (a clock time, a duration or "Now"), so a finished plan reads as a history.
 - **removed** `tool-rack`, `device-tool-rack`: Use `tool-permissions`. Device draws it as hairline rows, a lamp per tool and a toggle key.
   Migrate: Replace `ToolRack` with `ToolPermissions`. The Off / Ask / Auto selector is now one switch (allowed or blocked), and Safe mode and Lock all are gone; a call that should ask first is a `ToolApproval`. `DEFAULT_TOOL_PERMISSIONS` and `ToolMode` are gone.
 - **added** `tool-permissions`, `flat-tool-permissions`, `device-tool-permissions`: Which tools an agent may use, one switch each. Props are `title`, `tools`, `allowedIds`, `onAllowedChange` and `className`.
@@ -29,6 +37,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **removed** `press-agent-workspace`, `device-agent-workspace`: Use `agent-workspace`, which draws the Press and Device screens as its own bodies.
   Migrate: Replace `PressAgentWorkspace` and `DeviceAgentWorkspace` with `AgentWorkspace` from `components/matter-blocks/agent-workspace`; the props (`headingAs`, `topActions`, `className`) are unchanged, and the world you set on `<html>` picks the body.
 - **breaking** `agent-workspace`: `FlatAgentWorkspace` is now `AgentWorkspace` (and `FlatAgentWorkspaceProps` is `AgentWorkspaceProps`). It draws Press by default, Depth under `data-material="flat"` and Device under `data-material="device"`. The Depth body moved to `bodies/agent-workspace.flat.tsx` and the Device body to `bodies/agent-workspace.device.tsx`, which ship inside the block.
+- **changed** `icons`, `press-icons`, `flat-icons`, `device-icons`, `plain-icons`, `rack-icons`, `heat-icons`, `matte-icons`: The status marks are now the Plan's, since the Timeline merged into it. The comment says so; the marks are unchanged.
 
 ## 2027-01-25 · Subtraction 5: the general parts merge
 

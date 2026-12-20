@@ -715,8 +715,6 @@ export function inspectDepthControls(id) {
       "Disclosure rows expand in place and use the enclosing list surface."],
   ];
   const byPage = {
-    "activity-timeline": ['button.matter-target:is(.group,.h-8)', "Timeline rows and their inline log link share the event list."],
-    "agent-timeline": ['button.matter-target.relative.min-h-8', "Each step opens its details on the timeline."],
     "bar-list": ['li button.grid-cols-subgrid', "The full row is the bar and its label."],
     "menu": ['button.text-left.rounded-control', "The pointer menu's targets are the document rows and thumbnail cards."],
     "file-changes": ['button.grid.flex-1', "File names expand a diff in place."],

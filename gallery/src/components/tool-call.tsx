@@ -7,7 +7,7 @@
  *   an ellipsis, then a word for the status when it has one and the time (mono caption, fg-subtle, tabular) at the row's
  *   end. A 16px slot at the very end holds the chevron, and stays empty on a call with no details, so the times of a
  *   run of calls line up.
- * - Status: the Timeline's marks through StatusIcon. Running is the half-filled circle in fg and never spins or pulses.
+ * - Status: the Plan's marks through StatusIcon. Running is the half-filled circle in fg and never spins or pulses.
  *   Done is the check in fg-muted. Failed is the x in danger, with "Failed" in words. Waiting is the empty circle in
  *   fg-subtle with "Waiting for approval". Denied is the dashed circle with "Denied". Color is on the icon only, and every
  *   status is also said in hidden text: a done or running call has a hidden word, the others say it in the visible one.

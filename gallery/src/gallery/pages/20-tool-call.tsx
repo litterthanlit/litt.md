@@ -58,7 +58,7 @@ export const docs: PageDocs = {
     "The agent is thinking, not acting. Use Thinking.",
     "The steps are a checklist the agent ticks off. Use Plan.",
     "You are showing code the agent wrote. Use Code block, which can also sit inside a call's output.",
-    "The run is a deploy with phases and timings to compare. Use Timeline.",
+    "The run is a deploy with phases and timings to compare. Use Plan with a time on each step.",
     "The person must confirm something before the page can go on. Use Dialog. An approval sits in the flow and can be read around.",
     "You want a call to spin or pulse while it runs. Matter does not animate a status: a running call is a still half circle and the words say the rest.",
   ],

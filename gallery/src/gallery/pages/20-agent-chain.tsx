@@ -29,7 +29,7 @@ export const docs: PageDocs = {
   ],
   skip: [
     "Another world's page. AgentChain relies on Rack's five clip tints, 1px outlined value boxes and instant-cut chrome, and needs data-material=\"rack\" on <html>.",
-    "A read-only step timeline for one finished run. Use Timeline or Plan.",
+    "A read-only step timeline for one finished run. Use Plan.",
     "A single numeric setting. Use NumberField or Slider.",
   ],
   keyboard: [

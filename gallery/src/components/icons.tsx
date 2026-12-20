@@ -165,7 +165,7 @@ export const TrendDownIcon = (p: IconProps) => <Icon {...p} draw={{ line: "m1.75
 export const CreditCardIcon = (p: IconProps) => <Icon {...p} draw={{ fill: rect(1.75, 3.25, 12.5, 9.5), cut: "M1 6.5h14M4.5 9.75h2" }} />;
 export const BagIcon = (p: IconProps) => <Icon {...p} draw={{ fill: rect(3.25, 5.25, 9.5, 9), line: "M5.75 5.25V4a2.25 2.25 0 0 1 4.5 0v1.25" }} />;
 
-/** Where a step, a tool call or a task stands. The Timeline draws the same five marks. */
+/** Where a step, a tool call or a task stands. The Plan draws the same five marks. */
 export type StepStatus = "pending" | "running" | "done" | "failed" | "skipped";
 
 /**

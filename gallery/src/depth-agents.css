@@ -215,21 +215,6 @@
   }
 }
 
-[data-material="flat"] [data-depth-part="agent-timeline"] {
-  [data-step="active"] > div:first-child > span:first-child {
-    background-color: var(--flat-action);
-    color: var(--flat-action-fg);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--flat-study-progress) 15%, transparent);
-  }
-  [data-step="done"] > div:first-child > span {
-    background-color: var(--status-success-fill);
-    color: var(--status-success-mark);
-  }
-  [data-step] [data-step-summary], [data-step] [data-step-title] { white-space: normal; overflow-wrap: anywhere; }
-  [data-step-summary] { font-size: .8125rem; line-height: 1.4; white-space: normal; }
-  [data-step] button[aria-expanded] { border-radius: .875rem; }
-}
-
 /* Compact bars retain visible values for forced colours and shared quotas. */
 [data-material="flat"] [data-depth-part="allowance"] {
   [role="progressbar"] { height: .75rem; background-color: var(--flat-study-track); }

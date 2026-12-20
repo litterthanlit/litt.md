@@ -1,21 +1,21 @@
 /**
  * AgentWorkspace, the Flat body: a full-bleed pure-white agent studio interface with generous spacing, a whisper-soft
  * left sidebar, and Matter UI's own signature agent craft — standing RollingNumber counts, compact UI-sized AgentMark and
- * WorkingLoader, vertical ink AgentTimeline, end-to-end PR shipping (Open PR, live CI checks, inline merge approval,
+ * WorkingLoader, vertical ink step list, end-to-end PR shipping (Open PR, live CI checks, inline merge approval,
  * merged receipt), an Activity & Process view with mid-run approval gates and monochrome command traces, continuous Chat,
  * and unified Connectors & Usage.
  *
  * - Edge-to-edge sidebar (`bg-surface-2`, `border-r border-line`): New chat, Home (live pending count), Activity
  *   (waiting/running task count), Connectors, Pinned, Spaces, Recents, and workspace usage link at the foot.
- * - Top-right Sweep & Timeline popover: `Last sweep · 3.8s` trigger (`Sweeping 2/4` while active) holding `Run sweep` /
- *   `Stop`, a compact `AgentMark` row, and vertical `AgentTimeline`.
+ * - Top-right Sweep & Steps popover: `Last sweep · 3.8s` trigger (`Sweeping 2/4` while active) holding `Run sweep` /
+ *   `Stop`, a compact `AgentMark` row, and vertical `WorkSteps`.
  * - Home (default): pure white canvas (`matter-paper bg-surface-1`) with a sticky standing `RollingNumber` briefing synced
  *   to four hairline action cards — starting with an interactive PR #188 lifecycle (Open PR → live CI checks → inline
  *   Squash & merge approval → Merged receipt), plus LIN-422 triage, editable letter to Mara, and nightly audit.
  * - Activity: executed and live background tasks filterable by All / Waiting / Running / Done, featuring a mid-run
- *   approval gate that pauses and resumes a multi-step pipeline live with `AgentTimeline` and monochrome `CommandTrace`.
+ *   approval gate that pauses and resumes a multi-step pipeline live with `WorkSteps` and monochrome `CommandTrace`.
  * - Chat: continuous pure-white thread where live runs show compact inline `WorkingLoader size="sm"`, expandable
- *   `AgentTimeline`, and command traces above the streamed prose, hairline file diff, and pinned composer.
+ *   `WorkSteps`, and command traces above the streamed prose, hairline file diff, and pinned composer.
  * - Connectors & Usage: one calm pure-white settings sheet with 8px Flat switches and a live Usage breakdown.
  *
  * Needs data-material="flat" on <html>.
@@ -25,7 +25,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type Keyboard
 import { AnimatePresence, motion } from "motion/react";
 import type { AgentDiffFile } from "@/components/agent-diff";
 import { AgentMark, type AgentId, type AgentMarkState } from "@/components/agent-mark";
-import { AgentTimeline, type AgentTimelineStep } from "@/components/agent-timeline";
+import { Plan } from "@/components/plan";
 import { CommandMenu, useCommandShortcut, type CommandGroup, type CommandItem } from "@/components/command-menu";
 import { ContextBudget, type ContextSource } from "@/components/context-budget";
 import {
@@ -146,7 +146,40 @@ const CONNECTORS: ConnectorItem[] = [
 
 const ON_AT_START = CONNECTORS.filter((c) => c.connected).map((c) => c.id);
 
-/* Sweep blueprint: drives AgentMark, WorkingLoader, and AgentTimeline in lockstep. */
+/** One step of a run as the workspace keeps it: a title, a line about it, how it stands and when. */
+type WorkStep = {
+  id: string;
+  title: string;
+  summary?: string;
+  status: "done" | "active" | "pending" | "failed";
+  time?: string;
+  detail?: string;
+};
+
+/** A run's steps as a titled Plan with the count said once at the end of the title row. */
+function WorkSteps({ title, meta, steps, className = "" }: { title: string; meta?: string; steps: WorkStep[]; className?: string }) {
+  return (
+    <div className={"grid gap-2 " + className}>
+      <div className="flex items-baseline justify-between gap-4">
+        <span className="text-small font-title text-fg">{title}</span>
+        {meta ? <span className="text-caption font-normal tabular-nums text-fg-subtle">{meta}</span> : null}
+      </div>
+      <Plan
+        bare
+        label={title}
+        steps={steps.map((s) => ({
+          id: s.id,
+          label: s.title,
+          status: s.status === "active" ? "running" : s.status,
+          detail: s.summary,
+          time: s.time || undefined,
+        }))}
+      />
+    </div>
+  );
+}
+
+/* Sweep blueprint: drives AgentMark, WorkingLoader, and WorkSteps in lockstep. */
 type SweepStage = {
   id: string;
   phase: WorkPhase;
@@ -554,7 +587,7 @@ type ActivityTask = {
   when: string;
   duration: string;
   tools: ToolBrand[];
-  steps: AgentTimelineStep[];
+  steps: WorkStep[];
   commands: CommandRun[];
   approval?: ActivityApproval;
 };
@@ -1072,7 +1105,7 @@ type View =
 
 /**
  * Full-bleed Flat agent studio: whisper-soft sidebar, pure-white canvas with generous air, standing RollingNumber count,
- * live AgentMark + WorkingLoader + vertical AgentTimeline sweep, hairline review cards, continuous Chat, and Connectors.
+ * live AgentMark + WorkingLoader + vertical WorkSteps sweep, hairline review cards, continuous Chat, and Connectors.
  */
 export function AgentWorkspaceFlatBody({ headingAs = "h2", topActions, className = "" }: AgentWorkspaceProps) {
   return (
@@ -1106,7 +1139,7 @@ function WorkspaceInner({
   const [filterMode, setFilterMode] = useState<"pending" | "snoozed">("pending");
   const [busyReviewId, setBusyReviewId] = useState<string | null>(null);
 
-  /* Live sweep state: drives the top-right sweep popover (AgentMark + AgentTimeline) */
+  /* Live sweep state: drives the top-right sweep popover (AgentMark + WorkSteps) */
   const [sweepOpen, setSweepOpen] = useState(false);
   const [sweeping, setSweeping] = useState(false);
   const [sweepIndex, setSweepIndex] = useState(SWEEP_STAGES.length);
@@ -2011,8 +2044,8 @@ function WorkspaceInner({
     );
   };
 
-  /* Build AgentTimeline steps directly from the sweep state */
-  const timelineSteps: AgentTimelineStep[] = activeSweepStages.map((stage, idx) => ({
+  /* Build WorkSteps steps directly from the sweep state */
+  const timelineSteps: WorkStep[] = activeSweepStages.map((stage, idx) => ({
     id: stage.id,
     title: stage.title,
     summary: stage.summary,
@@ -2859,11 +2892,11 @@ function WorkspaceInner({
                     )}
                   </AnimatePresence>
 
-                  <AgentTimeline
+                  <WorkSteps
                     title={sweeping ? "Live sweep" : "Last sweep"}
                     meta={sweeping ? `${Math.min(activeSweepStages.length, sweepIndex + 1)} of ${activeSweepStages.length}` : "3.8s"}
                     steps={timelineSteps}
-                    className="max-w-none! [&>[data-part=paper]]:p-0!"
+                    
                   />
                 </div>
               </PopoverContent>
@@ -4316,7 +4349,7 @@ function AutomationCardBody({ item }: { item: ReviewItem }) {
   );
 }
 
-/* ---------- Seamless Chat turn with live AgentMark + WorkingLoader + AgentTimeline ---------- */
+/* ---------- Seamless Chat turn with live AgentMark + WorkingLoader + WorkSteps ---------- */
 
 function ChatTurn({
   turn,
@@ -4389,7 +4422,7 @@ function ChatTurn({
   }, [turn.live, reduced]);
 
   const currentStage = turn.stages[Math.min(stepIdx, Math.max(0, turn.stages.length - 1))] ?? SWEEP_STAGES[0]!;
-  const steps: AgentTimelineStep[] = turn.stages.map((s, idx) => ({
+  const steps: WorkStep[] = turn.stages.map((s, idx) => ({
     id: s.id,
     title: s.title,
     summary: s.summary,
@@ -4455,7 +4488,7 @@ function ChatTurn({
           )}
         </div>
 
-        {/* Expanded vertical ink AgentTimeline + monochrome CommandTrace right in the white thread */}
+        {/* Expanded vertical ink step list + monochrome CommandTrace right in the white thread */}
         <AnimatePresence initial={false}>
           {open && steps.length > 0 && (
             <motion.div
@@ -4465,11 +4498,11 @@ function ChatTurn({
               exit={reduced ? undefined : { opacity: 0, y: -4, transition: leave }}
               className="grid min-w-0 gap-3 rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 p-4 sm:p-5"
             >
-              <AgentTimeline
+              <WorkSteps
                 title={working ? "Running steps" : "Steps taken"}
                 meta={working ? `${elapsed}s` : `${totalSec}s`}
                 steps={steps}
-                className="max-w-none! [&>[data-part=paper]]:p-0!"
+                
               />
               {!working && (
                 <div className="border-t border-line pt-3.5">
@@ -4767,7 +4800,7 @@ function PullRequestCardBody({
   );
 }
 
-/* ---------- Activity Task Card (Approval Gate + Live AgentMark + AgentTimeline + CommandTrace) ---------- */
+/* ---------- Activity Task Card (Approval Gate + Live AgentMark + WorkSteps + CommandTrace) ---------- */
 
 function ActivityTaskCard({
   task,
@@ -4917,7 +4950,7 @@ function ActivityTaskCard({
         )}
       </AnimatePresence>
 
-      {/* Expandable full process trace: vertical ink AgentTimeline + monochrome CommandTrace */}
+      {/* Expandable full process trace: vertical ink step list + monochrome CommandTrace */}
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
@@ -4927,11 +4960,11 @@ function ActivityTaskCard({
             exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
             className="grid min-w-0 gap-4 border-t border-line bg-surface-1 px-5 py-4"
           >
-            <AgentTimeline
+            <WorkSteps
               title="Process steps"
               meta={`${doneCount} of ${task.steps.length}`}
               steps={task.steps}
-              className="max-w-none! [&>[data-part=paper]]:p-0!"
+              
             />
 
             {task.commands.length > 0 && (

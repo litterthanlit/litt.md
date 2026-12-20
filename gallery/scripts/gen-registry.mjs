@@ -878,11 +878,6 @@ const COPY = {
     docs: "Needs data-material=\"rack\" or \"flat\" on <html>. Starts stopped; click any step to toggle it, or press Play to step the playhead across the pattern.",
   },
   /* Press's own parts (plans/024, Press; taste/matter-principles.md, Press): tactile warm-stone product/deploy controls. */
-  "deploy-status": {
-    title: "Deploy status",
-    description: "A tactile deployment pipeline where reached stages rise as stone blocks out of a recessed tray and pending stages stay flush, with Rebuild and Promote keys. A Press part.",
-    docs: "Uses Press's default warm-stone materials (no data-material attribute needed). Click any stage or use Rebuild and Next stage to step the pipeline.",
-  },
   "env-switch": {
     title: "Environment switch",
     description: "A tactile environment selector lifting Production, Preview or Development out of a recessed stone tray beside its host readout and cut-in load slot. A Press part.",
@@ -978,16 +973,6 @@ const COPY = {
     title: "Agent diff",
     description: "Compact file changes and monochrome diff review on one white Flat paper: touched files with tabular + / - line counts, expandable monochrome diff wells, and optional Revert and Apply actions. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass files ({ id, path, added, removed, lines? }[]); wire onApply/onRevert/applied when reviewing a patch.",
-  },
-  "agent-timeline": {
-    title: "Agent timeline",
-    description: "A vertical step-by-step timeline of an agent's run on one white Flat paper: 24px step circles (checked grey bubble once done, ink while active, quiet outline ahead) on an ink progress rail, with expandable step notes. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass title and steps ({ id, title, summary?, status, time?, detail? }[]).",
-  },
-  "activity-timeline": {
-    title: "Activity timeline",
-    description: "A chronological Flat timeline for release changelogs, deploys, PR merges, and studio audit streams on pure white paper: 1px hairline rail, pure-white bordered icon tiles with color inside only (zero dots, zero duotone), interactive kind filters, and expandable receipts with copyable SHAs. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass events ({ id, group, kind, title, actor, time, status?, brand?, detail?, command?, sha? }[]), optional filterable and density (\"comfortable\" | \"compact\").",
   },
   compare: {
     title: "Compare",
@@ -1241,11 +1226,6 @@ const COPY = {
     description: "An inline note in the page flow: a tip, a heads-up or a result to act on. A raised surface with a 16px icon, a title, a line of detail, and an optional action and close button. Only the icon takes the status color, and a hidden word before the title says the same thing, so there is never a rail, a tinted fill or a colored border. It measures its own width and drops the action below the text under 28rem.",
     docs: "Import Callout from components/matter/callout. Pass a title, a description and a tone, and an action (an sm Button or a Kbd) or onDismiss when there is something to do. Set live for a callout that appears after an action. It fills the width of its container, so give the container a width.",
   },
-  timeline: {
-    title: "Timeline",
-    description: "The steps of a run in order, such as a deploy: when each started, a status icon on a hairline rail, the label and how long it took, grouped into phases. In a proportional timeline long steps draw their time as a bar in the phase's data hue, with the last run beside it. A strip shows the whole run at a glance.",
-    docs: "Import Timeline, TimelinePhase, TimelineStep, TimelineResult and TimelineBar from components/matter/timeline. Put steps in phases, give each step an at, a label, a status and its seconds, and close with a TimelineResult. Feed TimelineBar the same data as the list, and keep it beside the list.",
-  },
   distribution: {
     title: "Distribution",
     description: "How values spread, in one of two drawings by what you give it. Values draw a dot plot: stacks of dots mirrored about a center line, so you see where most values fall. Items draw rails: one thin row each on a shared scale, the full range faint, the middle half in a data hue, the median a tick. A distribution drawn as stacks of dots, mirrored about a center line, so you see where most values fall. With a goal, dots inside it take a data hue and the rest stay gray; the median is a line, an outlier can be named, and the legend gives the shares in numbers.",
@@ -1346,8 +1326,8 @@ const COPY = {
   },
   plan: {
     title: "Plan",
-    description: "An agent's steps for a task, ticked off as it works: the label and a mono count (\"3 of 7\") over a 4px rail in the foreground, then an ordered list of steps, each with a 16px status mark. The running step is a half-filled circle that never spins, a done step steps its color back and is never struck through, a failed step has a danger x and says Failed, a skipped one is a dashed circle that says Skipped, and any step can carry a detail line. A polite live region says which step started and when the plan is done. Statuses swap at once, and a step added later fades in.",
-    docs: "Import Plan from components/matter/plan. Pass a label and steps of { id, label, status, detail? }, with status one of pending, running, done, failed or skipped. Hold the steps in state and change a status in place as the agent works, and give every step a stable id so only a step you add later fades in. The count is the done steps over all steps, and failed and skipped steps do not count. It fills its container and has no card, so put it in a turn or in a panel you draw.",
+    description: "An agent's steps for a task, ticked off as it works: the label and a mono count (\"3 of 7\") over a 4px rail in the foreground, then an ordered list of steps, each with a 16px status mark and, when it helps, a time at the end of the row (a clock time, a duration or \"Now\"), so a finished plan reads as a history: a deploy, an agent's run, an audit log. The running step is a half-filled circle that never spins, a done step steps its color back and is never struck through, a failed step has a danger x and says Failed, a skipped one is a dashed circle that says Skipped, and any step can carry a detail line. A polite live region says which step started and when the plan is done. Statuses swap at once, and a step added later fades in.",
+    docs: "Import Plan from components/matter/plan. Pass a label and steps of { id, label, status, detail?, time? }, with status one of pending, running, done, failed or skipped. Hold the steps in state and change a status in place as the agent works, and give every step a stable id so only a step you add later fades in. The count is the done steps over all steps, and failed and skipped steps do not count. It fills its container and has no card, so put it in a turn or in a panel you draw.",
   },
   "code-block": {
     title: "Code block",
@@ -1519,7 +1499,7 @@ const COPY = {
   },
   "agent-workspace": {
     title: "Agent workspace",
-    description: "A full-bleed Flat agent studio on pure white paper with a whisper-soft sidebar, standing RollingNumber count, live AgentMark and WorkingLoader sweep, vertical ink AgentTimeline, crisp hairline review cards, continuous Chat, and Connectors & Usage.",
+    description: "A full-bleed Flat agent studio on pure white paper with a whisper-soft sidebar, standing RollingNumber count, live AgentMark and WorkingLoader sweep, vertical ink step list, crisp hairline review cards, continuous Chat, and Connectors & Usage.",
     docs: "Import AgentWorkspace from components/matter-blocks/agent-workspace and render it full-bleed; Press, Depth and Device each draw their own body; pass headingAs=\"h1\" and topActions when it owns the page.",
   },
   "file-browser": {

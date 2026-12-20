@@ -11,13 +11,15 @@
  * - What counts as done: the count is the steps whose status is done, over all the steps, and the rail is the same
  *   share. A failed step has not been done and a skipped step never will be, so neither counts. A plan with one
  *   skipped step ends at "6 of 7", and the step says "Skipped" in words, so the number is never read as a miss.
- * - Steps: an ordered list named by the label, rows at least 32px tall (the Timeline's row), each the 16px
+ * - Steps: an ordered list named by the label, rows at least 32px tall (32px, as a Tool call's), each the 16px
  *   StatusIcon and the label at the small size. Pending is fg-subtle. Running, the current step, is fg with the
  *   half-filled circle, never spinning or pulsing, and carries aria-current="step". Done is fg-muted with the check,
  *   never struck through: the color steps it back. Failed takes the x in danger, its label stays fg, and "Failed"
  *   follows in words. Skipped is the dashed circle in fg-subtle with "Skipped". Status color stays on the icon.
  * - Flat: a grey card at the surface radius with no frame. A done step is a round ink mark with a --canvas tick, the
  *   running step an ink half-filled ring, and the rail's fill the ink.
+ * - Time: a step can end its row with one tabular caption in fg-subtle, a clock time, a duration or "Now". It is how a
+ *   plan reads as a history of what ran (a deploy, an agent's sweep, a security log): the steps are done and each says when.
  * - Detail: a step can carry one line under it at the caption size in fg-subtle, in the label's column.
  * - Words: every status is also said in hidden text after the label ("Run the build, running"), and the visible
  *   "Failed" and "Skipped" are hidden from assistive tech so the status is said once.
@@ -47,6 +49,8 @@ export type PlanStep = {
   status: StepStatus;
   /** One line under the label at the caption size, such as why a step failed: "Build failed: font file missing". */
   detail?: ReactNode;
+  /** A short caption at the end of the row in tabular figures: when the step ran ("14:12"), how long it took ("21s") or "Now". */
+  time?: string;
 };
 
 export type PlanProps = {
@@ -189,7 +193,7 @@ export function Plan({ label, steps, bare = false, className = "" }: PlanProps) 
               aria-current={step.status === "running" ? "step" : undefined}
               initial={shown.has(key) ? false : { opacity: 0, y: -travel / 4 }}
               animate={{ opacity: 1, y: 0, transition: enter }}
-              className="grid min-h-8 grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-3 py-1.5"
+              className="grid min-h-8 grid-cols-[1rem_minmax(0,1fr)_auto] items-start gap-x-3 py-1.5"
             >
               <span className={`flex h-[1lh] items-center text-small ${FADE} ${ICON_TONE[step.status]}`}>
                 {step.status === "done" ? (
@@ -215,6 +219,7 @@ export function Plan({ label, steps, bare = false, className = "" }: PlanProps) 
                 </p>
                 {step.detail != null && step.detail !== false && <p className="mt-0.5 text-caption font-normal text-fg-subtle">{step.detail}</p>}
               </div>
+              {step.time ? <span className="pt-px text-caption font-normal whitespace-nowrap tabular-nums text-fg-subtle">{step.time}</span> : null}
             </motion.li>
           );
         })}
