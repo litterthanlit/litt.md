@@ -854,10 +854,9 @@ function Item({ node, group, index, depth, reorder }: { node: RuleBuilderNode; g
       <GripIcon />
     </span>
   ) : (
-    <Button
+    <Button icon={<GripIcon />}
       variant="ghost"
       size="sm"
-      iconOnly
       id={b.idFor("handle", node.id)}
       aria-label={`Move ${what}`}
       aria-pressed={held}
@@ -865,9 +864,7 @@ function Item({ node, group, index, depth, reorder }: { node: RuleBuilderNode; g
       data-no-drag=""
       {...reorder.handle(node.id)}
       className="cursor-grab touch-none active:cursor-grabbing pointer-coarse:h-control-md pointer-coarse:w-control-md"
-    >
-      <GripIcon />
-    </Button>
+     />
   );
 
   const onRemove = () => {
@@ -881,16 +878,13 @@ function Item({ node, group, index, depth, reorder }: { node: RuleBuilderNode; g
   };
   const remove =
     b.disabled || locked ? null : (
-      <Button
+      <Button icon={<XIcon />}
         variant="ghost"
         size="sm"
-        iconOnly
         aria-label={`Remove ${what}`}
         onClick={onRemove}
         className="pointer-coarse:h-control-md pointer-coarse:w-control-md"
-      >
-        <XIcon />
-      </Button>
+       />
     );
 
   return (

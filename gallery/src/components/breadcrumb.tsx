@@ -118,17 +118,14 @@ export function Breadcrumb({
           align="start"
           sideOffset={menuOffset}
           trigger={
-            <Button
-              iconOnly
+            <Button icon={<MoreIcon />}
               variant="ghost"
               size="sm"
               aria-label={more}
               /* The round button has its own air around the dots, so it takes 4px of each slash's. And 44px to a
                  finger, like the links, without growing the row. */
               className="-mx-1 pointer-coarse:before:absolute pointer-coarse:before:-inset-1.5"
-            >
-              <MoreIcon />
-            </Button>
+             />
           }
         >
           {folded.map((item) => (

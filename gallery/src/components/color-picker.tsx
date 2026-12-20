@@ -502,17 +502,14 @@ export function ColorPanel({
           }}
         />
         {dropper && (
-          <Button
+          <Button icon={<DropperIcon />}
             variant="ghost"
             size="sm"
-            iconOnly
             aria-label="Pick a color from the screen"
             title="Pick from the screen"
             className="pointer-coarse:h-control-md pointer-coarse:w-control-md"
             onClick={pickWithDropper}
-          >
-            <DropperIcon />
-          </Button>
+           />
         )}
       </div>
 

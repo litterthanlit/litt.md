@@ -50,22 +50,17 @@ const framed: Record<ButtonVariant, string> = {
     "opacity-0 group-enabled/btn:group-hover/btn:opacity-100 group-enabled/btn:pointer-coarse:group-active/btn:opacity-100 in-[[data-dialog-footer]]:opacity-100",
 };
 
-export function ButtonPlainBody({ variant, size, shapeClass, blockClass, className, fun, children, spinner, loading, rootProps }: ButtonBodyProps) {
+export function ButtonPlainBody({ variant, size, shapeClass, className, fun, children, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
   return (
     <button
       {...root}
       data-body="plain"
-      className={[base, sizes[size], variants[variant], "disabled:text-fg-disabled", shapeClass, blockClass, className].join(" ")}
+      className={[base, sizes[size], variants[variant], "disabled:text-fg-disabled", shapeClass, className].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >
       <span aria-hidden="true" className={brackets + " " + framed[variant]} />
       {children}
-      {loading && (
-        <span className="absolute inset-0 grid place-items-center" aria-hidden="true">
-          {spinner}
-        </span>
-      )}
     </button>
   );
 }

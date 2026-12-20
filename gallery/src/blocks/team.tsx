@@ -209,9 +209,7 @@ export function Team() {
                     align="end"
                     label={`Actions for ${m.name}`}
                     trigger={
-                      <Button iconOnly variant="ghost" size="sm" aria-label={`Actions for ${m.name}`}>
-                        <MoreIcon />
-                      </Button>
+                      <Button icon={<MoreIcon />} variant="ghost" size="sm" aria-label={`Actions for ${m.name}`} />
                     }
                   >
                     {m.invited && (

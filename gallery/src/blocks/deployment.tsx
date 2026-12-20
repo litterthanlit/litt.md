@@ -191,9 +191,11 @@ export function Deployment() {
             <Button size="sm" icon={<RetryIcon />} disabled={!done} onClick={() => setRun((r) => r + 1)}>
               Redeploy
             </Button>
-            <Button size="sm" variant="primary" iconRight={<ArrowUpRightIcon />} disabled={!done}>
+            <Button size="sm" variant="primary" disabled={!done}>
               Visit site
-            </Button>
+            
+<ArrowUpRightIcon />
+</Button>
           </div>
         </div>
       </header>

@@ -59,10 +59,10 @@ function LimitOrder() {
         <Row icon={<ClockIcon aria-hidden="true" />} label="Good for">Until cancelled</Row>
       </dl>
       <div className="grid grid-cols-2 gap-3 border-t border-line p-6">
-        <Button variant="secondary" block>
+        <Button className="w-full" variant="secondary">
           Edit
         </Button>
-        <Button variant="primary" block>
+        <Button className="w-full" variant="primary">
           Cancel order
         </Button>
       </div>
@@ -90,10 +90,10 @@ function BuyingPower() {
         <Switch label="Instant deposits" description="Trade the moment money arrives." checked={instant} onCheckedChange={setInstant} align="end" />
       </div>
       <div className="grid grid-cols-2 gap-3 border-t border-line p-6">
-        <Button variant="primary" icon={<PlusIcon aria-hidden="true" />} block>
+        <Button className="w-full" variant="primary" icon={<PlusIcon aria-hidden="true" />}>
           Add money
         </Button>
-        <Button variant="secondary" icon={<SortIcon aria-hidden="true" />} block>
+        <Button className="w-full" variant="secondary" icon={<SortIcon aria-hidden="true" />}>
           Transfer
         </Button>
       </div>

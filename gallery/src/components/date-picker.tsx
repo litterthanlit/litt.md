@@ -485,30 +485,24 @@ export function Calendar<M extends CalendarMode = "single">({
           </AnimatePresence>
         </div>
         <div className="flex items-center gap-1">
-          <Button
+          <Button icon={<ChevronLeftIcon />}
             ref={prevButton}
-            iconOnly
             size="sm"
             variant="ghost"
             aria-label="Previous month"
             disabled={!canPrev}
             onClick={() => page(-1)}
             className={nav}
-          >
-            <ChevronLeftIcon />
-          </Button>
-          <Button
+           />
+          <Button icon={<ChevronRightIcon />}
             ref={nextButton}
-            iconOnly
             size="sm"
             variant="ghost"
             aria-label="Next month"
             disabled={!canNext}
             onClick={() => page(1)}
             className={nav}
-          >
-            <ChevronRightIcon />
-          </Button>
+           />
         </div>
       </div>
 

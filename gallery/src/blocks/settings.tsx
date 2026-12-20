@@ -212,7 +212,7 @@ function SettingsForm() {
         </FormSection>
 
         <FormActions align="fields" className="mt-12">
-          <Button type="submit" variant="primary" loading={saving}>
+          <Button type="submit" variant="primary" pending={saving}>
             Save changes
           </Button>
           <Button

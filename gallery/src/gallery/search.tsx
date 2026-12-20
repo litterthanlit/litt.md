@@ -125,9 +125,7 @@ export function SearchButton({ place }: { place: "header" | "hero" }) {
   const by = (detail: number): OpenedBy => (detail === 0 ? "keyboard" : "pointer");
   if (place === "header" && compact) {
     return (
-      <Button size="sm" variant="ghost" iconOnly aria-label="Search" onClick={(e) => open(by(e.detail))}>
-        <SearchIcon />
-      </Button>
+      <Button icon={<SearchIcon />} size="sm" variant="ghost" aria-label="Search" onClick={(e) => open(by(e.detail))} />
     );
   }
   return (
@@ -135,11 +133,12 @@ export function SearchButton({ place }: { place: "header" | "hero" }) {
       size={place === "hero" ? "lg" : "sm"}
       variant={place === "hero" ? "secondary" : "ghost"}
       icon={<SearchIcon />}
-      iconRight={coarse ? undefined : <Kbd>⌘K</Kbd>}
       aria-keyshortcuts="Meta+K Control+K"
       onClick={(e) => open(by(e.detail))}
     >
       {place === "hero" ? "Search components" : "Search"}
-    </Button>
+    
+{coarse ? undefined : <Kbd>⌘K</Kbd>}
+</Button>
   );
 }

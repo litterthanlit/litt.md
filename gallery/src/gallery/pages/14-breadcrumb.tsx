@@ -254,15 +254,12 @@ function GlassBarDemo() {
             menuOffset={24}
             className="flex-1"
           />
-          <Button
-            iconOnly
+          <Button icon={<ShareIcon />}
             size="sm"
             variant="ghost"
             aria-label="Share settings"
             className="pointer-coarse:h-control-md pointer-coarse:w-control-md"
-          >
-            <ShareIcon />
-          </Button>
+           />
         </div>
         <SettingsPage />
       </Frame>
@@ -390,15 +387,12 @@ function TakeBarDemo() {
       <Frame ref={frame} label="take_04.wav page" className="h-112 max-sm:[--gutter:var(--space-4)]">
         <div className="matter-glass sticky top-0 z-10 flex h-(--header-h) items-center gap-3 rounded-none px-gutter">
           <Breadcrumb items={TAKE_TRAIL} renderLink={router.renderLink} onNavigate={router.onNavigate} menuOffset={24} className="flex-1" />
-          <Button
-            iconOnly
+          <Button icon={<ShareIcon />}
             size="sm"
             variant="ghost"
             aria-label="Share take"
             className="pointer-coarse:h-control-md pointer-coarse:w-control-md"
-          >
-            <ShareIcon />
-          </Button>
+           />
         </div>
         <TakePage />
       </Frame>

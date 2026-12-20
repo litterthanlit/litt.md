@@ -156,17 +156,14 @@ export function LogView({
         <span className="min-w-0 truncate text-caption font-normal text-fg-subtle">{label}</span>
         <div className="flex shrink-0 items-center gap-1">
           {actions}
-          <Button
-            iconOnly
+          <Button icon={copied === "copied" ? <CheckIcon /> : <CopyIcon />}
             variant="ghost"
             size="sm"
             aria-label="Copy log"
             disabled={!lines.length}
             onClick={copy}
             className="focus-visible:outline-offset-[-2px] pointer-coarse:h-control-md pointer-coarse:w-control-md in-[[data-material=flat],[data-material=matte]]:rounded-pill in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-1"
-          >
-            {copied === "copied" ? <CheckIcon /> : <CopyIcon />}
-          </Button>
+           />
         </div>
       </div>
 

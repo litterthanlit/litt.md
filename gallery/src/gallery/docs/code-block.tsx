@@ -57,9 +57,7 @@ export function CodeBlock({ code, label, lang = "tsx", tone = "card", className 
         <>
           {/* The pill masks any code that scrolls under the button. */}
           <div className={"absolute top-2 right-2 rounded-pill in-[[data-material=device]]:rounded-key in-[[data-material=device]]:text-small " + (flush ? "bg-surface-1" : "bg-surface-2")}>
-            <Button iconOnly variant="ghost" size="sm" aria-label="Copy code" onClick={() => copy(code)}>
-              {state === "copied" ? <CheckIcon /> : <CopyIcon />}
-            </Button>
+            <Button icon={state === "copied" ? <CheckIcon /> : <CopyIcon />} variant="ghost" size="sm" aria-label="Copy code" onClick={() => copy(code)} />
           </div>
           <CopyStatus state={state} />
         </>

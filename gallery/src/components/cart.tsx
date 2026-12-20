@@ -223,11 +223,10 @@ export function CartSummary({
         </dl>
         {note && <p className="text-small text-fg-subtle">{note}</p>}
       </div>
-      <Button
+      <Button className="w-full"
         variant="primary"
-        block
         disabled={disabled}
-        loading={loading}
+        pending={loading}
         onClick={() => {
           if (onCheckout) onCheckout();
           else if (checkoutUrl) window.location.assign(checkoutUrl);
@@ -387,13 +386,13 @@ export function AddToCart({ onAdd, soldOut = false, disabled = false, label = "A
   };
   if (soldOut) {
     return (
-      <Button variant="primary" size={size} block={block} disabled className={className}>
+      <Button variant="primary" size={size} disabled className={(block ? "w-full " : "") + className}>
         Sold out
       </Button>
     );
   }
   return (
-    <Button variant="primary" size={size} block={block} disabled={disabled} loading={state === "adding"} onClick={press} className={className}>
+    <Button variant="primary" size={size} disabled={disabled} pending={state === "adding"} onClick={press} className={(block ? "w-full " : "") + className}>
       {/* Both labels share one cell, so the box keeps its size when the words change. */}
       <span className="grid">
         <span className={"col-start-1 row-start-1 text-center " + (added ? "invisible" : "")}>{label}</span>

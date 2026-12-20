@@ -243,7 +243,7 @@ function StartProjectDemo() {
         description={errors.consent}
         onChange={(e) => change("consent", e.target.checked)}
       />
-      <Button type="submit" variant="primary" block loading={saving}>
+      <Button className="w-full" type="submit" variant="primary" pending={saving}>
         Send brief
       </Button>
     </form>
@@ -387,7 +387,7 @@ function SettingsDemo() {
       </FormSection>
 
       <FormActions align="fields" className="mt-12">
-        <Button type="submit" variant="primary" loading={saving}>
+        <Button type="submit" variant="primary" pending={saving}>
           Save changes
         </Button>
         <Button variant="ghost" disabled={saving} onClick={() => setValues(saved)}>
@@ -462,7 +462,7 @@ function SignInDemo() {
         error={errors.password}
         onChange={(e) => change("password", e.target.value)}
       />
-      <Button type="submit" variant="primary" block loading={saving}>
+      <Button className="w-full" type="submit" variant="primary" pending={saving}>
         Sign in
       </Button>
       <p role="status" className="min-h-5 text-small text-fg-subtle">
@@ -617,7 +617,7 @@ function RepairDemo() {
         description={errors.consent}
         onChange={(e) => change("consent", e.target.checked)}
       />
-      <Button type="submit" variant="primary" block loading={saving}>
+      <Button className="w-full" type="submit" variant="primary" pending={saving}>
         Send report
       </Button>
     </form>
@@ -758,7 +758,7 @@ function LibrarySettingsDemo() {
       </FormSection>
 
       <FormActions align="fields" className="mt-12">
-        <Button type="submit" variant="primary" loading={saving}>
+        <Button type="submit" variant="primary" pending={saving}>
           Save changes
         </Button>
         <Button variant="ghost" disabled={saving} onClick={() => setValues(saved)}>
@@ -829,7 +829,7 @@ function LibrarySignInDemo() {
         error={errors.password}
         onChange={(e) => change("password", e.target.value)}
       />
-      <Button type="submit" variant="primary" block loading={saving}>
+      <Button className="w-full" type="submit" variant="primary" pending={saving}>
         Sign in
       </Button>
       <p role="status" className="min-h-5 text-small text-fg-subtle">
@@ -971,7 +971,7 @@ function SendInDemo() {
         description={errors.consent}
         onChange={(e) => change("consent", e.target.checked)}
       />
-      <Button type="submit" variant="primary" block loading={saving}>
+      <Button className="w-full" type="submit" variant="primary" pending={saving}>
         Send it in
       </Button>
     </form>

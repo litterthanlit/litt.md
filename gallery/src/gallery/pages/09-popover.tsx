@@ -27,7 +27,7 @@ import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/compone
 
 <Popover>
   <PopoverTrigger asChild>
-    <Button icon={<ShareIcon />} iconRight={<ChevronDownIcon />}>Share</Button>
+    <Button icon={<ShareIcon />}>Share<ChevronDownIcon /></Button>
   </PopoverTrigger>
   <PopoverContent label="Share a preview link" size="lg" align="start">
     <p>Anyone with the link can see the latest draft.</p>
@@ -156,9 +156,11 @@ function ShareDemo() {
   return (
     <Popover onOpenChange={(open) => open && setState("idle")}>
       <PopoverTrigger asChild>
-        <Button icon={<ShareIcon />} iconRight={<ChevronDownIcon />}>
+        <Button icon={<ShareIcon />}>
           Share
-        </Button>
+        
+<ChevronDownIcon />
+</Button>
       </PopoverTrigger>
       <PopoverContent label="Share a preview link" size="lg">
         <div className="grid gap-4">
@@ -236,7 +238,7 @@ function ClientCardDemo() {
               </div>
             </dl>
             <PopoverClose asChild>
-              <Button block onClick={() => setLast("Opened Nina Morgan")}>
+              <Button className="w-full" onClick={() => setLast("Opened Nina Morgan")}>
                 Open client
               </Button>
             </PopoverClose>
@@ -285,9 +287,11 @@ function FiltersDemo() {
     <div className="flex items-center gap-4">
       <Popover>
         <PopoverTrigger asChild>
-          <Button icon={<SlidersIcon />} iconRight={<ChevronDownIcon />}>
+          <Button icon={<SlidersIcon />}>
             Filters
-          </Button>
+          
+<ChevronDownIcon />
+</Button>
         </PopoverTrigger>
         <PopoverContent label="Filter projects" size="lg" padded={false}>
           <div className="grid grid-cols-2">
@@ -295,9 +299,8 @@ function FiltersDemo() {
             <FilterGroup legend="Client" options={CLIENTS} picked={client} onToggle={toggle(client, setClient)} />
           </div>
           <div className="-mx-1 my-1 h-px bg-line" />
-          <Button
+          <Button className="w-full"
             variant="ghost"
-            block
             onClick={() => {
               setStatus([]);
               setClient([]);
@@ -432,9 +435,11 @@ function AccessDemo() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button icon={<UserIcon />} iconRight={<ChevronDownIcon />}>
+        <Button icon={<UserIcon />}>
           Access
-        </Button>
+        
+<ChevronDownIcon />
+</Button>
       </PopoverTrigger>
       <PopoverContent label="Preview access">
         <div className="grid gap-6">
@@ -445,9 +450,11 @@ function AccessDemo() {
               {/* Opened from inside a glass popover, so this panel is solid. */}
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button block iconRight={<ChevronDownIcon />}>
+                  <Button className="w-full">
                     {current.title}
-                  </Button>
+                  
+<ChevronDownIcon />
+</Button>
                 </PopoverTrigger>
                 <PopoverContent label="Who can view" padded={false}>
                   <fieldset>
@@ -482,7 +489,7 @@ function AccessDemo() {
             </div>
           </div>
           <PopoverClose asChild>
-            <Button variant="primary" block>
+            <Button className="w-full" variant="primary">
               Done
             </Button>
           </PopoverClose>
@@ -589,9 +596,11 @@ function ShareTakeDemo() {
   return (
     <Popover onOpenChange={(open) => open && setState("idle")}>
       <PopoverTrigger asChild>
-        <Button icon={<ShareIcon />} iconRight={<ChevronDownIcon />}>
+        <Button icon={<ShareIcon />}>
           Share
-        </Button>
+        
+<ChevronDownIcon />
+</Button>
       </PopoverTrigger>
       <PopoverContent label="Share a take" size="lg">
         <div className="grid gap-4">
@@ -667,7 +676,7 @@ function CrewCardDemo() {
               </div>
             </dl>
             <PopoverClose asChild>
-              <Button block onClick={() => setLast("Showing Nina Morgan’s takes")}>
+              <Button className="w-full" onClick={() => setLast("Showing Nina Morgan’s takes")}>
                 Show her takes
               </Button>
             </PopoverClose>
@@ -701,9 +710,11 @@ function TakeFiltersDemo() {
     <div className="flex items-center gap-4">
       <Popover>
         <PopoverTrigger asChild>
-          <Button icon={<SlidersIcon />} iconRight={<ChevronDownIcon />}>
+          <Button icon={<SlidersIcon />}>
             Filters
-          </Button>
+          
+<ChevronDownIcon />
+</Button>
         </PopoverTrigger>
         <PopoverContent label="Filter takes" size="lg" padded={false}>
           <div className="grid grid-cols-2">
@@ -711,9 +722,8 @@ function TakeFiltersDemo() {
             <FilterGroup legend="Scene" options={SCENES} picked={scene} onToggle={toggle(scene, setScene)} />
           </div>
           <div className="-mx-1 my-1 h-px bg-line" />
-          <Button
+          <Button className="w-full"
             variant="ghost"
-            block
             onClick={() => {
               setMark([]);
               setScene([]);
@@ -836,9 +846,11 @@ function CardAccessDemo() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button icon={<UserIcon />} iconRight={<ChevronDownIcon />}>
+        <Button icon={<UserIcon />}>
           Access
-        </Button>
+        
+<ChevronDownIcon />
+</Button>
       </PopoverTrigger>
       <PopoverContent label="Card access">
         <div className="grid gap-6">
@@ -849,9 +861,11 @@ function CardAccessDemo() {
               {/* Opened from inside a glass popover, so this panel is solid. */}
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button block iconRight={<ChevronDownIcon />}>
+                  <Button className="w-full">
                     {current.title}
-                  </Button>
+                  
+<ChevronDownIcon />
+</Button>
                 </PopoverTrigger>
                 <PopoverContent label="Who can listen" padded={false}>
                   <fieldset>
@@ -886,7 +900,7 @@ function CardAccessDemo() {
             </div>
           </div>
           <PopoverClose asChild>
-            <Button variant="primary" block>
+            <Button className="w-full" variant="primary">
               Done
             </Button>
           </PopoverClose>
@@ -992,9 +1006,11 @@ function ShareDraftDemo() {
   return (
     <Popover onOpenChange={(open) => open && setState("idle")}>
       <PopoverTrigger asChild>
-        <Button icon={<ShareIcon />} iconRight={<ChevronDownIcon />}>
+        <Button icon={<ShareIcon />}>
           Share
-        </Button>
+        
+<ChevronDownIcon />
+</Button>
       </PopoverTrigger>
       <PopoverContent label="Share the draft" size="lg">
         <div className="grid gap-4">

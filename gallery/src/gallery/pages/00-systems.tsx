@@ -376,7 +376,7 @@ function useDemos(run: boolean) {
     {
       name: "Button",
       node: (
-        <Button variant="primary" loading={run && deploy === "busy"} onClick={() => setDeploy("done")}>
+        <Button variant="primary" pending={run && deploy === "busy"} onClick={() => setDeploy("done")}>
           {deploy === "done" ? "Deployed" : "Deploy"}
         </Button>
       ),

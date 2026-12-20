@@ -151,7 +151,7 @@ function PublishDemo() {
               <DialogClose asChild>
                 <Button disabled={busy}>Cancel</Button>
               </DialogClose>
-              <Button variant="primary" loading={busy} onClick={() => setBusy(true)} data-autofocus>
+              <Button variant="primary" pending={busy} onClick={() => setBusy(true)} data-autofocus>
                 Publish
               </Button>
             </>
@@ -516,7 +516,7 @@ function ExportSceneDemo() {
               <DialogClose asChild>
                 <Button disabled={busy}>Cancel</Button>
               </DialogClose>
-              <Button variant="primary" loading={busy} onClick={() => setBusy(true)} data-autofocus>
+              <Button variant="primary" pending={busy} onClick={() => setBusy(true)} data-autofocus>
                 Export
               </Button>
             </>
@@ -800,7 +800,7 @@ function SendIssueDemo() {
               <DialogClose asChild>
                 <Button disabled={busy}>Not yet</Button>
               </DialogClose>
-              <Button variant="primary" loading={busy} onClick={() => setBusy(true)} data-autofocus>
+              <Button variant="primary" pending={busy} onClick={() => setBusy(true)} data-autofocus>
                 Send
               </Button>
             </>

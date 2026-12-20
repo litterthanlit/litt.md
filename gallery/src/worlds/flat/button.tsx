@@ -35,7 +35,7 @@ const variants: Record<ButtonVariant, string> = {
 
 const disabledLook = "disabled:bg-surface-3 disabled:text-fg-disabled disabled:shadow-none disabled:inset-shadow-none";
 
-export function ButtonFlatBody({ variant, iconOnly, sizeClass, shapeClass, blockClass, className, fun, children, spinner, loading, rootProps }: ButtonBodyProps) {
+export function ButtonFlatBody({ variant, iconOnly, sizeClass, shapeClass, className, fun, children, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
   /* The glass is drawn in depth-actions.css from the glass tokens, so a press is only the 0.96 scale and a lighter lift. */
   const flatShape = iconOnly ? shapeClass.replace("rounded-control", "rounded-pill") : "rounded-pill";
@@ -46,15 +46,10 @@ export function ButtonFlatBody({ variant, iconOnly, sizeClass, shapeClass, block
       data-depth-part="button"
       data-variant={variant}
       data-icon-only={iconOnly || undefined}
-      className={[base, sizeClass, variants[variant], disabledLook, flatShape, blockClass, className].join(" ")}
+      className={[base, sizeClass, variants[variant], disabledLook, flatShape, className].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >
       {children}
-      {loading && (
-        <span className="absolute inset-0 grid place-items-center" aria-hidden="true">
-          {spinner}
-        </span>
-      )}
     </button>
   );
 }

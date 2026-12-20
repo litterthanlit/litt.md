@@ -62,9 +62,7 @@ import {
 <Menu
   align="end"
   trigger={
-    <Button iconOnly variant="ghost" aria-label="Project actions">
-      <MoreIcon />
-    </Button>
+    <Button variant="ghost" aria-label="Project actions" icon={<MoreIcon />} />
   }
 >
   <MenuItem icon={<CopyIcon />} shortcut="⌘D" onSelect={duplicate}>Duplicate</MenuItem>
@@ -151,9 +149,7 @@ function ProjectMenu() {
           label="Project actions"
           align="end"
           trigger={
-            <Button iconOnly variant="ghost" aria-label="More actions">
-              <MoreIcon />
-            </Button>
+            <Button icon={<MoreIcon />} variant="ghost" aria-label="More actions" />
           }
         >
           <MenuItem icon={<FileIcon />} shortcut="↵" onSelect={pick("Opened Northwind site")}>Open</MenuItem>
@@ -185,9 +181,11 @@ function ViewMenu() {
       <Menu
         label="View options"
         trigger={
-          <Button icon={<SlidersIcon />} iconRight={<ChevronDownIcon />}>
+          <Button icon={<SlidersIcon />}>
             View
-          </Button>
+          
+<ChevronDownIcon />
+</Button>
         }
       >
         <MenuLabel>Density</MenuLabel>
@@ -219,9 +217,11 @@ function FlipMenu() {
         align="end"
         collisionBoundary={boundary}
         trigger={
-          <Button icon={<ShareIcon />} iconRight={<ChevronDownIcon />}>
+          <Button icon={<ShareIcon />}>
             Share
-          </Button>
+          
+<ChevronDownIcon />
+</Button>
         }
       >
         <MenuItem icon={<CopyIcon />} shortcut="⌘L">Copy link</MenuItem>
@@ -252,9 +252,7 @@ function TakeMenu() {
           label="Take actions"
           align="end"
           trigger={
-            <Button iconOnly variant="ghost" aria-label="More actions">
-              <MoreIcon />
-            </Button>
+            <Button icon={<MoreIcon />} variant="ghost" aria-label="More actions" />
           }
         >
           <MenuItem icon={<FileIcon />} shortcut="↵" onSelect={pick("Playing take_04.wav")}>Play</MenuItem>
@@ -286,9 +284,11 @@ function TakeListViewMenu() {
       <Menu
         label="View options"
         trigger={
-          <Button icon={<SlidersIcon />} iconRight={<ChevronDownIcon />}>
+          <Button icon={<SlidersIcon />}>
             View
-          </Button>
+          
+<ChevronDownIcon />
+</Button>
         }
       >
         <MenuLabel>Density</MenuLabel>
@@ -320,9 +320,11 @@ function ShareTakeMenu() {
         align="end"
         collisionBoundary={boundary}
         trigger={
-          <Button icon={<ShareIcon />} iconRight={<ChevronDownIcon />}>
+          <Button icon={<ShareIcon />}>
             Share
-          </Button>
+          
+<ChevronDownIcon />
+</Button>
         }
       >
         <MenuItem icon={<CopyIcon />} shortcut="⌘L">Copy link to take</MenuItem>
@@ -353,9 +355,7 @@ function PostMenu() {
           label="Post actions"
           align="end"
           trigger={
-            <Button iconOnly variant="ghost" aria-label="More actions">
-              <MoreIcon />
-            </Button>
+            <Button icon={<MoreIcon />} variant="ghost" aria-label="More actions" />
           }
         >
           <MenuItem icon={<FileIcon />} shortcut="↵" onSelect={pick("Opened Open water")}>Open</MenuItem>
@@ -394,9 +394,7 @@ function GarageCarMenu() {
           label="Vehicle actions"
           align="end"
           trigger={
-            <Button iconOnly variant="ghost" aria-label="Vehicle actions">
-              <MoreIcon />
-            </Button>
+            <Button icon={<MoreIcon />} variant="ghost" aria-label="Vehicle actions" />
           }
         >
           <MenuItem icon={<FileIcon />} shortcut="↵" onSelect={pick("Selected Skyline GT-R for free roam")}>Drive</MenuItem>
@@ -428,9 +426,11 @@ function HudOptionsMenu() {
       <Menu
         label="HUD options"
         trigger={
-          <Button icon={<SlidersIcon />} iconRight={<ChevronDownIcon />}>
+          <Button icon={<SlidersIcon />}>
             HUD
-          </Button>
+          
+<ChevronDownIcon />
+</Button>
         }
       >
         <MenuLabel>Layout</MenuLabel>
@@ -459,9 +459,11 @@ function DeployRowMenu() {
     <div className="flex flex-wrap items-center gap-4">
       <Menu
         trigger={
-          <Button variant="secondary" iconRight={<MoreIcon />}>
+          <Button variant="secondary">
             Release actions
-          </Button>
+          
+<MoreIcon />
+</Button>
         }
       >
         <MenuLabel>harbor-web · 4f9c2e1</MenuLabel>
@@ -556,9 +558,7 @@ function ProjectRowsDemo() {
                     label={`${p.name} actions`}
                     align="end"
                     trigger={
-                      <Button iconOnly variant="ghost" aria-label={`More actions for ${p.name}`}>
-                        <MoreIcon />
-                      </Button>
+                      <Button icon={<MoreIcon />} variant="ghost" aria-label={`More actions for ${p.name}`} />
                     }
                   >
                     <ProjectActions name={p.name} pick={setLast} />
@@ -670,9 +670,11 @@ function FileGridDemo() {
                 label="View options"
                 align="end"
                 trigger={
-                  <Button size="sm" icon={<SlidersIcon />} iconRight={<ChevronDownIcon />}>
+                  <Button size="sm" icon={<SlidersIcon />}>
                     View
-                  </Button>
+                  
+<ChevronDownIcon />
+</Button>
                 }
               >
                 {options}
@@ -779,9 +781,7 @@ function TakeRowsDemo() {
                     label={`${t.name} actions`}
                     align="end"
                     trigger={
-                      <Button iconOnly variant="ghost" aria-label={`More actions for ${t.name}`}>
-                        <MoreIcon />
-                      </Button>
+                      <Button icon={<MoreIcon />} variant="ghost" aria-label={`More actions for ${t.name}`} />
                     }
                   >
                     <TakeActions name={t.name} pick={setLast} />
@@ -848,9 +848,11 @@ function CardFolderDemo() {
                 label="View options"
                 align="end"
                 trigger={
-                  <Button size="sm" icon={<SlidersIcon />} iconRight={<ChevronDownIcon />}>
+                  <Button size="sm" icon={<SlidersIcon />}>
                     View
-                  </Button>
+                  
+<ChevronDownIcon />
+</Button>
                 }
               >
                 {options}
@@ -955,9 +957,7 @@ function PostRowsDemo() {
                     label={`${p.name} actions`}
                     align="end"
                     trigger={
-                      <Button iconOnly variant="ghost" aria-label={`More actions for ${p.name}`}>
-                        <MoreIcon />
-                      </Button>
+                      <Button icon={<MoreIcon />} variant="ghost" aria-label={`More actions for ${p.name}`} />
                     }
                   >
                     <PostActions name={p.name} pick={setLast} />

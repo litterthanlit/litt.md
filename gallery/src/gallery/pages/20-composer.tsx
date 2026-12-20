@@ -532,7 +532,9 @@ function CrewAskDemo() {
         defaultValue="Make checkout retry on network errors, and add a test for it"
         files={chips}
         onRemoveFile={(f) => setChips((all) => all.filter((x) => x.id !== f.id))}
-        tools={<Button size="sm" variant="ghost" type="button" iconRight={<ChevronDownIcon />}>Opus</Button>}
+        tools={<Button size="sm" variant="ghost" type="button">Opus
+<ChevronDownIcon />
+</Button>}
       />
     </div>
   );

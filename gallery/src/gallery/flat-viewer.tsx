@@ -207,20 +207,14 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
         >
           <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 px-4 pt-[max(var(--space-4),env(safe-area-inset-top,0px))]">
             <RadixDialog.Close asChild>
-              <Button iconOnly size="sm" variant="secondary" aria-label="Close" className="justify-self-start">
-                <XIcon />
-              </Button>
+              <Button icon={<XIcon />} size="sm" variant="secondary" aria-label="Close" className="justify-self-start" />
             </RadixDialog.Close>
             <RadixDialog.Title aria-live="polite" ref={title} tabIndex={-1} className="min-w-0 truncate text-center text-body font-title outline-none">
               {page.title}
             </RadixDialog.Title>
             <div className="flex justify-self-end gap-2">
-              <Button iconOnly size="sm" variant="secondary" aria-label="Previous component" onClick={() => step(-1)}>
-                <ChevronLeftIcon />
-              </Button>
-              <Button iconOnly size="sm" variant="secondary" aria-label="Next component" onClick={() => step(1)}>
-                <ChevronRightIcon />
-              </Button>
+              <Button icon={<ChevronLeftIcon />} size="sm" variant="secondary" aria-label="Previous component" onClick={() => step(-1)} />
+              <Button icon={<ChevronRightIcon />} size="sm" variant="secondary" aria-label="Next component" onClick={() => step(1)} />
             </div>
           </div>
           {!study ? (

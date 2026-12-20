@@ -136,14 +136,10 @@ export function FileRowDeviceBody({ name, size, progress, error, uploading, onRe
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {error && onRetry && (
-            <Button size="sm" variant="secondary" iconOnly aria-label={`Retry ${name}`} onClick={onRetry}>
-              <RetryIcon />
-            </Button>
+            <Button icon={<RetryIcon />} size="sm" variant="secondary" aria-label={`Retry ${name}`} onClick={onRetry} />
           )}
           {onRemove && (
-            <Button size="sm" variant="secondary" iconOnly aria-label={uploading ? `Cancel ${name}` : `Remove ${name}`} onClick={onRemove}>
-              <XIcon />
-            </Button>
+            <Button icon={<XIcon />} size="sm" variant="secondary" aria-label={uploading ? `Cancel ${name}` : `Remove ${name}`} onClick={onRemove} />
           )}
         </div>
       </div>

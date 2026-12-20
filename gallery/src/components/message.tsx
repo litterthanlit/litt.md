@@ -521,16 +521,12 @@ export function MessageActions({ copyText, onRetry, label = "Message actions", c
     >
       {copyText !== undefined && (
         <Tooltip content={copied ? "Copied" : "Copy"}>
-          <Button size="sm" variant="ghost" iconOnly aria-label="Copy" onClick={copy}>
-            {copied ? <CheckIcon /> : <CopyIcon />}
-          </Button>
+          <Button icon={copied ? <CheckIcon /> : <CopyIcon />} size="sm" variant="ghost" aria-label="Copy" onClick={copy} />
         </Tooltip>
       )}
       {onRetry && (
         <Tooltip content="Retry">
-          <Button size="sm" variant="ghost" iconOnly aria-label="Retry" onClick={onRetry}>
-            <RetryIcon />
-          </Button>
+          <Button icon={<RetryIcon />} size="sm" variant="ghost" aria-label="Retry" onClick={onRetry} />
         </Tooltip>
       )}
       {children}

@@ -146,7 +146,7 @@ export function SignIn() {
                   Forgot your password?
                 </a>
               </div>
-              <Button type="submit" variant="primary" block loading={busy}>
+              <Button className="w-full" type="submit" variant="primary" pending={busy}>
                 Sign in
               </Button>
               <div className="flex items-center gap-4" aria-hidden="true">
@@ -154,7 +154,7 @@ export function SignIn() {
                 <span className="text-caption text-fg-subtle">or</span>
                 <span className="h-px flex-1 bg-line" />
               </div>
-              <Button variant="secondary" block disabled={busy}>
+              <Button className="w-full" variant="secondary" disabled={busy}>
                 Continue with GitHub
               </Button>
               <p className="text-small text-fg-subtle">

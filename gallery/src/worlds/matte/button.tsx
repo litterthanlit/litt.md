@@ -44,7 +44,7 @@ const variants: Record<ButtonVariant, string> = {
 
 const disabledLook = "disabled:bg-surface-3 disabled:bg-none disabled:text-fg-disabled disabled:shadow-none disabled:inset-shadow-none";
 
-export function ButtonMatteBody({ variant, size, iconOnly, blockClass, className, fun, children, spinner, loading, rootProps }: ButtonBodyProps) {
+export function ButtonMatteBody({ variant, size, iconOnly, className, fun, children, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
   /* Rounded rectangles at every size: an icon-only button is a rounded square, never a circle. */
   const shape = iconOnly ? `${iconSizes[size]} p-0 rounded-control` : `${sizes[size]} rounded-control`;
@@ -52,15 +52,10 @@ export function ButtonMatteBody({ variant, size, iconOnly, blockClass, className
     <button
       {...root}
       data-body="matte"
-      className={[base, shape, variants[variant], disabledLook, blockClass, className].join(" ")}
+      className={[base, shape, variants[variant], disabledLook, className].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >
       {children}
-      {loading && (
-        <span className="absolute inset-0 grid place-items-center" aria-hidden="true">
-          {spinner}
-        </span>
-      )}
     </button>
   );
 }

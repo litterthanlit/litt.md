@@ -109,16 +109,13 @@ export function Callout({
         )}
         {onDismiss && (
           <div className={`row-start-1 flex h-[1lh] items-center text-body ${closeAt}`}>
-            <Button
+            <Button icon={<XIcon />}
               size="sm"
               variant="ghost"
-              iconOnly
               aria-label="Dismiss"
               className="-mr-1 pointer-coarse:-mr-2.5 pointer-coarse:h-control-md pointer-coarse:w-control-md"
               onClick={onDismiss}
-            >
-              <XIcon />
-            </Button>
+             />
           </div>
         )}
       </div>

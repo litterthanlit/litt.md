@@ -9,7 +9,7 @@
  *   Icon-only is a round key, the same fill and outline.
  * - A press answers on the frame: the outline darkens to --block-press and the fill takes a step, and the label stays
  *   where it is. A press shows on a touch screen too, since the finger's press takes the hover fill. Loading keeps the
- *   label mounted at opacity 0 behind the spinner, so the width holds, and does not answer a press.
+ *   label mounted at opacity 0 behind the so the width holds, and does not answer a press.
  * - A disabled button lies flat: --surface-2 with a --line hairline and --fg-disabled words.
  * - Forced colors: a real border, since box-shadow is dropped.
  * - The contract (props, aria-busy, aria-disabled, sizes, label, spinner) is button.tsx's. This file only says what the
@@ -48,7 +48,7 @@ const variants: Record<ButtonVariant, string> = {
 
 const disabledLook = "disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-[inset_0_0_0_1px_var(--line)]";
 
-export function ButtonRackBody({ variant, iconOnly, sizeClass, shapeClass, blockClass, className, children, spinner, loading, rootProps }: ButtonBodyProps) {
+export function ButtonRackBody({ variant, iconOnly, sizeClass, shapeClass, className, children, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
   const face = iconOnly && variant === "ghost"
     ? "bg-transparent text-fg-muted enabled:hover:bg-block enabled:hover:text-fg enabled:hover:shadow-(--block-lift) " + press
@@ -57,15 +57,10 @@ export function ButtonRackBody({ variant, iconOnly, sizeClass, shapeClass, block
     <button
       {...root}
       data-body="rack"
-      className={[base, sizeClass, face, disabledLook, shapeClass, blockClass, className].join(" ")}
+      className={[base, sizeClass, face, disabledLook, shapeClass, className].join(" ")}
       style={style}
     >
       {children}
-      {loading && (
-        <span className="absolute inset-0 grid place-items-center" aria-hidden="true">
-          {spinner}
-        </span>
-      )}
     </button>
   );
 }

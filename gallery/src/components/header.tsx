@@ -145,9 +145,7 @@ export function Header({
                      floats over the page and never over its own glass. */
                   sideOffset={18}
                   trigger={
-                    <Button iconOnly variant="ghost" aria-label={menuLabel}>
-                      <MenuIcon />
-                    </Button>
+                    <Button icon={<MenuIcon />} variant="ghost" aria-label={menuLabel} />
                   }
                 >
                   {links.map((l) => (

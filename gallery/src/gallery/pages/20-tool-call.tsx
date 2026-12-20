@@ -237,9 +237,7 @@ function ApprovalDemo() {
       <div className="grid gap-2">
         <div className="flex items-center gap-3 rounded-surface bg-surface-1 py-2 pr-2 pl-4 shadow-[inset_0_0_0_1px_var(--line-control)]">
           <p className="min-w-0 flex-1 truncate text-body text-fg-subtle">Message Matter</p>
-          <Button iconOnly size="sm" disabled aria-label="Send">
-            <ArrowUpIcon />
-          </Button>
+          <Button icon={<ArrowUpIcon />} size="sm" disabled aria-label="Send" />
         </div>
         <p className="text-caption font-normal text-fg-subtle">{waiting ? "Send is off while Matter waits for your answer." : "Send turns on when there is something to send."}</p>
       </div>
@@ -269,9 +267,7 @@ function PhoneDemo() {
         />
         <div className="flex items-center gap-3 rounded-surface bg-surface-1 py-2 pr-2 pl-4 shadow-[inset_0_0_0_1px_var(--line-control)]">
           <p className="min-w-0 flex-1 truncate text-body text-fg-subtle">Message Matter</p>
-          <Button iconOnly size="sm" disabled aria-label="Send">
-            <ArrowUpIcon />
-          </Button>
+          <Button icon={<ArrowUpIcon />} size="sm" disabled aria-label="Send" />
         </div>
       </div>
     </div>
@@ -420,9 +416,7 @@ function ExportApprovalDemo() {
       <div className="grid gap-2">
         <div className="flex items-center gap-3 rounded-surface bg-surface-1 py-2 pr-2 pl-4 shadow-[inset_0_0_0_1px_var(--line-control)]">
           <p className="min-w-0 flex-1 truncate text-body text-fg-subtle">Message Matter</p>
-          <Button iconOnly size="sm" disabled aria-label="Send">
-            <ArrowUpIcon />
-          </Button>
+          <Button icon={<ArrowUpIcon />} size="sm" disabled aria-label="Send" />
         </div>
         <p className="text-caption font-normal text-fg-subtle">{waiting ? "Send is off while Matter waits for your answer." : "Send turns on when there is something to send."}</p>
       </div>
@@ -445,9 +439,7 @@ function TakesPhoneDemo() {
         <CardExportApproval decision={decision} setDecision={setDecision} />
         <div className="flex items-center gap-3 rounded-surface bg-surface-1 py-2 pr-2 pl-4 shadow-[inset_0_0_0_1px_var(--line-control)]">
           <p className="min-w-0 flex-1 truncate text-body text-fg-subtle">Message Matter</p>
-          <Button iconOnly size="sm" disabled aria-label="Send">
-            <ArrowUpIcon />
-          </Button>
+          <Button icon={<ArrowUpIcon />} size="sm" disabled aria-label="Send" />
         </div>
       </div>
     </div>

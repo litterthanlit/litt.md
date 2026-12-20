@@ -536,20 +536,17 @@ function FileChangesPressBody({
                         <span key={decision} className={"grid place-items-center " + slot}>
                           {decision !== state && (
                             <Tooltip content={VERB[decision].label}>
-                              <Button
+                              <Button icon={VERB[decision].icon}
                                 ref={(el: HTMLButtonElement | null) => {
                                   const k = `${key} ${decision}`;
                                   if (el) verbs.current.set(k, el);
                                   else verbs.current.delete(k);
                                 }}
-                                iconOnly
                                 size={control}
                                 variant="ghost"
                                 aria-label={`${VERB[decision].label} ${change.path}`}
                                 onClick={(e) => press([key], decision, false, e)}
-                              >
-                                {VERB[decision].icon}
-                              </Button>
+                               />
                             </Tooltip>
                           )}
                         </span>

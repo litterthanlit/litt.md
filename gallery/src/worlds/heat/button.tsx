@@ -54,7 +54,7 @@ const brackets =
   "[background-size:8px_2px,2px_8px,8px_2px,2px_8px,8px_2px,2px_8px,8px_2px,2px_8px] " +
   "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";
 
-export function ButtonHeatBody({ variant, size, iconOnly, sizeClass, shapeClass, blockClass, className, fun, children, spinner, loading, rootProps }: ButtonBodyProps) {
+export function ButtonHeatBody({ variant, size, iconOnly, sizeClass, shapeClass, className, fun, children, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
   /* status-ok: destructive action. Its red word names what it does, not a state. */
   const bracketTone = variant === "primary" ? " text-accent-fg" : variant === "danger" ? " text-danger" : " text-accent-text";
@@ -63,16 +63,11 @@ export function ButtonHeatBody({ variant, size, iconOnly, sizeClass, shapeClass,
     <button
       {...root}
       data-body="heat"
-      className={[base, sizeClass, iconOnly ? "px-0" : pads[size], variants[variant], disabledLook, squareShape, blockClass, className].join(" ")}
+      className={[base, sizeClass, iconOnly ? "px-0" : pads[size], variants[variant], disabledLook, squareShape, className].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >
       <span aria-hidden="true" className={brackets + bracketTone} />
       <span className="inline-flex items-center justify-center">{children}</span>
-      {loading && (
-        <span className="absolute inset-0 grid place-items-center" aria-hidden="true">
-          {spinner}
-        </span>
-      )}
     </button>
   );
 }

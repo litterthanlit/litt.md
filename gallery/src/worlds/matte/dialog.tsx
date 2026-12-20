@@ -89,15 +89,12 @@ export function DialogMatteSlots({ title, description, footer, sheet, compact, h
       {!hideClose && (
         <div className="self-start pt-5 pr-4" style={{ gridArea: "close" }}>
           <RadixDialog.Close asChild>
-            <Button
-              iconOnly
+            <Button icon={<XIcon />}
               size="sm"
               variant="ghost"
               aria-label="Close"
               className="pointer-coarse:-mt-1 pointer-coarse:h-control-md pointer-coarse:w-control-md"
-            >
-              <XIcon />
-            </Button>
+             />
           </RadixDialog.Close>
         </div>
       )}

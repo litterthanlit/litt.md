@@ -120,7 +120,9 @@ function DeploysCard() {
     <section aria-label="Deploys" className="matter-raised grid content-start self-start rounded-surface">
       <h3 className="border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-6 py-4 text-small text-fg">Deploys</h3>
       <div className="p-6">
-        <Empty bare title="No deploys yet." action={<Button iconRight={<ArrowUpRightIcon />}>Open in Framer</Button>}>
+        <Empty bare title="No deploys yet." action={<Button>Open in Framer
+<ArrowUpRightIcon />
+</Button>}>
           Publish from Framer and each deploy is listed here.
         </Empty>
       </div>
@@ -292,7 +294,7 @@ function SyncFailed() {
           bare
           title={tries ? "Framer still did not answer." : "Framer did not answer."}
           action={
-            <Button size="sm" loading={trying} onClick={() => setTrying(true)}>
+            <Button size="sm" pending={trying} onClick={() => setTrying(true)}>
               Try again
             </Button>
           }
@@ -364,7 +366,9 @@ function ExportsCard() {
     <section aria-label="Exports" className="matter-raised grid content-start self-start rounded-surface">
       <h3 className="border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-6 py-4 text-small text-fg">Exports</h3>
       <div className="p-6">
-        <Empty bare title="No exports yet." action={<Button iconRight={<ArrowUpRightIcon />}>Open the library</Button>}>
+        <Empty bare title="No exports yet." action={<Button>Open the library
+<ArrowUpRightIcon />
+</Button>}>
           Export a take from the recorder and each file is listed here.
         </Empty>
       </div>
@@ -483,7 +487,7 @@ function StudioSyncFailed() {
           bare
           title={tries ? "The studio still did not answer." : "The studio did not answer."}
           action={
-            <Button size="sm" loading={trying} onClick={() => setTrying(true)}>
+            <Button size="sm" pending={trying} onClick={() => setTrying(true)}>
               Try again
             </Button>
           }

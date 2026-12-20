@@ -405,19 +405,11 @@ export default function LanguageCanvas() {
           <span className="max-sm:sr-only">Gallery</span>
         </a>
         <span aria-hidden="true" className="mx-1 h-5 w-px bg-line max-sm:hidden" />
-        <Button variant="ghost" size="sm" iconOnly aria-label="Zoom out" onClick={() => zoomBy(0.8)}>
-          <MinusIcon />
-        </Button>
+        <Button icon={<MinusIcon />} variant="ghost" size="sm" aria-label="Zoom out" onClick={() => zoomBy(0.8)} />
         <ZoomReadout cam={cam} />
-        <Button variant="ghost" size="sm" iconOnly aria-label="Zoom in" onClick={() => zoomBy(1.25)}>
-          <PlusIcon />
-        </Button>
-        <Button variant="ghost" size="sm" iconOnly aria-label="Fit everything" onClick={fit}>
-          <ExpandIcon />
-        </Button>
-        <Button variant="ghost" size="sm" iconOnly aria-label="Reset the view" onClick={reset}>
-          <RetryIcon />
-        </Button>
+        <Button icon={<PlusIcon />} variant="ghost" size="sm" aria-label="Zoom in" onClick={() => zoomBy(1.25)} />
+        <Button icon={<ExpandIcon />} variant="ghost" size="sm" aria-label="Fit everything" onClick={fit} />
+        <Button icon={<RetryIcon />} variant="ghost" size="sm" aria-label="Reset the view" onClick={reset} />
         <span aria-hidden="true" className="mx-1 h-5 w-px bg-line max-sm:hidden" />
         <div className="shrink-0">
           <ThemeSwitch theme={theme} onChange={setTheme} />
