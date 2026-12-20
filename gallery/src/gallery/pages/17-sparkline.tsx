@@ -110,25 +110,21 @@ function BesideAFigureDemo() {
         <Stat
           label="Deploys this week"
           value={38}
-          delta="Up 12% on last week"
-          tone="good"
+          change="Up 12% on last week"
           trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue="blue" />}
         />
         <Stat
           label="Median build"
-          value={41}
-          unit="s"
-          delta="Down 6 s on last week"
-          tone="good"
+          value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }}
+          change="Down 6 s on last week"
           trend={<Sparkline label="Median build time, last 14 days" values={BUILD} formatValue={seconds} baseline={45} />}
         />
         <Stat
           label="Uptime"
-          value="99.98"
-          unit="%"
+          value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }}
           trend={<Sparkline label="Uptime, last 14 days" values={UPTIME} hue="teal" formatValue={percent} />}
         />
-        <Stat label="Active projects" value={12} delta="Up 2 on last month" tone="good" />
+        <Stat label="Active projects" value={12} change="Up 2 on last month" />
       </StatGroup>
     </div>
   );
@@ -224,17 +220,15 @@ function CardWeekDemo() {
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
-        <Stat label="Takes this week" value={38} delta="Up 12% on last week" tone="good" trend={<Sparkline label="Takes per day, last 14 days" values={TAKES} />} />
+        <Stat label="Takes this week" value={38} change="Up 12% on last week" trend={<Sparkline label="Takes per day, last 14 days" values={TAKES} />} />
         <Stat
           label="Median peak"
-          value="−7"
-          unit="dBFS"
-          delta="Down 1 dB on last week"
-          tone="good"
+          value="−7 dBFS"
+          change="Down 1 dB on last week"
           trend={<Sparkline label="Median peak per take, last 14 days" values={PEAK} formatValue={dbfs} baseline={-6} />}
         />
-        <Stat label="Card A used" value={62} unit="%" trend={<Sparkline label="Card A used, last 14 days" values={CARD} formatValue={(v) => v + "%"} min={0} max={100} />} />
-        <Stat label="Scenes" value={12} delta="Up 2 on last week" tone="good" />
+        <Stat label="Card A used" value={62} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} trend={<Sparkline label="Card A used, last 14 days" values={CARD} formatValue={(v) => v + "%"} min={0} max={100} />} />
+        <Stat label="Scenes" value={12} change="Up 2 on last week" />
       </StatGroup>
     </div>
   );
@@ -313,25 +307,21 @@ function SiteWeekDemo() {
         <Stat
           label="Readers this week"
           value="1,204"
-          delta="Up 86 on last week"
-          tone="good"
+          change="Up 86 on last week"
           trend={<Sparkline label="Readers a day, last 14 days" values={READERS} hue="blue" />}
         />
         <Stat
           label="Time on a post"
-          value={4}
-          unit="min"
-          delta="Up 30 s on last week"
-          tone="good"
+          value={4} format={{ style: "unit", unit: "minute", unitDisplay: "short" }}
+          change="Up 30 s on last week"
           trend={<Sparkline label="Median minutes on a post, last 14 days" values={READ_TIME} formatValue={minutes} baseline={3.5} />}
         />
         <Stat
           label="Letter opened"
-          value={68}
-          unit="%"
+          value={68} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }}
           trend={<Sparkline label="Share of the letter opened, last 14 issues" values={OPENED} hue="teal" formatValue={percent} />}
         />
-        <Stat label="Subscribers" value={412} delta="Up 12 on last month" tone="good" />
+        <Stat label="Subscribers" value={412} change="Up 12 on last month" />
       </StatGroup>
     </div>
   );

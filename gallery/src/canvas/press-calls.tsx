@@ -107,8 +107,7 @@ export function DeployStat({ hue }: { hue: boolean }) {
     <Stat
       label="Deploys this week"
       value={38}
-      delta="Up 12% on last week"
-      tone={hue ? "good" : "neutral"}
+      change="Up 12% on last week"
       trend={<Sparkline label="Deploys per day, last 7 days" values={WEEK} hue={hue ? "blue" : undefined} />}
     />
   );

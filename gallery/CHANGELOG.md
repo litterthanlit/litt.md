@@ -20,6 +20,10 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `flat-matter`, `matter`: a danger row in a Depth menu is red again, as the study draws it.
 - **changed** `flat-menu`, `matte-menu`: Depth draws its one line only before a danger row, and rows are ink with a soft fill under the pointer; Matte's separator is a gap except before a danger row.
 - **changed** `breadcrumb`, `press-breadcrumb`, `flat-breadcrumb`, `device-breadcrumb`, `plain-breadcrumb`, `rack-breadcrumb`, `heat-breadcrumb`, `matte-breadcrumb`, `header`, `press-header`, `flat-header`, `device-header`, `plain-header`, `rack-header`, `heat-header`, `matte-header`, `table-filter`, `press-table-filter`, `flat-table-filter`, `device-table-filter`, `plain-table-filter`, `rack-table-filter`, `heat-table-filter`, `matte-table-filter`: follow the Menu API; `breadcrumb` loses `menuOffset` and `table-filter` loses `align`, which only fed Menu's position.
+- **breaking** `stat`, `press-stat`, `flat-stat`, `device-stat`, `plain-stat`, `rack-stat`, `heat-stat`, `matte-stat`: Stat props are now `label`, `value`, `change`, `format` and `trend`. `delta` is `change`; `unit` is gone (write it into the figure with `format`, for example `{ style: "unit", unit: "second", unitDisplay: "narrow" }`); `tone` is gone, and the arrow or dot before a change is always neutral and the words are grey. `value` is a number or a string. In a `StatGroup` only the first tile has the large figure; the others are row-sized values under it.
+  Migrate: Rename `delta` to `change`; delete `tone`; replace `unit="s"` with `format={{ style: "unit", unit: "second", unitDisplay: "narrow" }}` and pass `value` as a number; write a change with its direction in words ("Up 4 since 9:00"), never a bare +4.
+- **changed** `flat-stat`: Depth's body draws the first figure of a group at the figure step and the rest row-sized, with the first tile spanning the row; the change is grey after an arrow mark.
+- **changed** `dashboard`, `usage`: follow the Stat API.
 
 ## 2027-01-27 · Subtraction 7: the crew and agent parts merge
 

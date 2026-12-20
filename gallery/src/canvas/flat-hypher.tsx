@@ -154,8 +154,7 @@ function ReadersStat({ hue }: { hue?: "blue" }) {
     <Stat
       label={READERS.stat.label}
       value={READERS.stat.value}
-      delta={READERS.stat.delta}
-      tone={hue ? "neutral" : "good"}
+      change={READERS.stat.delta}
       trend={<Sparkline label={READERS.stat.label + ", last 7 days"} values={WEEK} hue={hue} />}
     />
   );

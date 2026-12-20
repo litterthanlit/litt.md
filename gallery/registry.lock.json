@@ -163,8 +163,8 @@
       "hash": "00ef2c7fdf4b71b0"
     },
     "dashboard": {
-      "version": "2027.01.26",
-      "hash": "1b31ef62f2affa42"
+      "version": "2027.01.29",
+      "hash": "3c68bf7b5fd6950b"
     },
     "date-picker": {
       "version": "2027.01.25",
@@ -575,8 +575,8 @@
       "hash": "e867dd8c34cc87f7"
     },
     "device-stat": {
-      "version": "2027.01.25",
-      "hash": "0a1ab2cb4c101d96"
+      "version": "2027.01.29",
+      "hash": "6ff4850fcb314d4b"
     },
     "device-states": {
       "version": "2027.01.20",
@@ -1035,8 +1035,8 @@
       "hash": "e867dd8c34cc87f7"
     },
     "flat-stat": {
-      "version": "2027.01.25",
-      "hash": "7e8c8b26f528d099"
+      "version": "2027.01.29",
+      "hash": "8bf4e80cdf1b50e3"
     },
     "flat-states": {
       "version": "2027.01.20",
@@ -1471,8 +1471,8 @@
       "hash": "e867dd8c34cc87f7"
     },
     "heat-stat": {
-      "version": "2027.01.25",
-      "hash": "5e9851e83337ffcf"
+      "version": "2027.01.29",
+      "hash": "255b685aa4caf269"
     },
     "heat-states": {
       "version": "2027.01.20",
@@ -1911,8 +1911,8 @@
       "hash": "e867dd8c34cc87f7"
     },
     "matte-stat": {
-      "version": "2027.01.25",
-      "hash": "7e8c8b26f528d099"
+      "version": "2027.01.29",
+      "hash": "8bf4e80cdf1b50e3"
     },
     "matte-states": {
       "version": "2027.01.20",
@@ -2339,8 +2339,8 @@
       "hash": "e867dd8c34cc87f7"
     },
     "plain-stat": {
-      "version": "2027.01.25",
-      "hash": "3c4e4405beea7bdc"
+      "version": "2027.01.29",
+      "hash": "35c9c4934ec31ba3"
     },
     "plain-states": {
       "version": "2027.01.20",
@@ -2735,8 +2735,8 @@
       "hash": "e867dd8c34cc87f7"
     },
     "press-stat": {
-      "version": "2027.01.25",
-      "hash": "3c4e4405beea7bdc"
+      "version": "2027.01.29",
+      "hash": "35c9c4934ec31ba3"
     },
     "press-states": {
       "version": "2027.01.20",
@@ -3151,8 +3151,8 @@
       "hash": "e867dd8c34cc87f7"
     },
     "rack-stat": {
-      "version": "2027.01.25",
-      "hash": "f9646d424b57c01e"
+      "version": "2027.01.29",
+      "hash": "258ab556177b50c9"
     },
     "rack-states": {
       "version": "2027.01.20",
@@ -3299,8 +3299,8 @@
       "hash": "e867dd8c34cc87f7"
     },
     "stat": {
-      "version": "2027.01.25",
-      "hash": "28c77da944f03f62"
+      "version": "2027.01.29",
+      "hash": "1c43d7d3e033fe9d"
     },
     "states": {
       "version": "2027.01.20",
@@ -3379,8 +3379,8 @@
       "hash": "969b4976ff5bec5e"
     },
     "usage": {
-      "version": "2027.01.25",
-      "hash": "f03870d6528f5214"
+      "version": "2027.01.29",
+      "hash": "748fad9f8a3c9a29"
     },
     "vu-meter": {
       "version": "2027.01.24",

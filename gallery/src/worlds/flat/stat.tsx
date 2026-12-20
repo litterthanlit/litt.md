@@ -4,12 +4,10 @@
  *
  * - The card is paper (.matter-paper: --surface-1 at the surface radius, no edge and nothing cast), so a field or a pill
  *   set into it reads as the grey bubble.
- * - The label is small and grey. The figure is the ink at the title weight with tabular figures, its unit after it in
- *   grey: --type-figure-size (28px) in a row of tiles, and the large figure (text-figure-lg, 44px) when it is the whole
- *   card, a Stat on its own (v1.22, Q-A). One figure per object.
- * - The delta is words at the small size with nothing before it (no dot, no arrow). Bad news is the danger colour, a
- *   word that must warn; good news uses the success color. A hidden word says
- *   whether it is news, so colour is never the only signal.
+ * - The label is small and grey. The figure is the ink at the title weight with tabular figures: --type-figure-size
+ *   (28px) for the first tile of a group, or a Stat on its own, and a row-sized value (h3) for every tile after the first.
+ *   One loud figure per object: the first tile also spans the group's row, so the others sit under it.
+ * - The change is grey words at the small size, after an arrow mark drawn from the words ("Up 4 since 9:00").
  * - The figure rolls, after the components repo's number ticker: when the value changes, each digit turns on its own
  *   spring to its new figure, the rightmost first, forward through nine to nought when the count goes up (as a counter
  *   carries) and back when it goes down. It is an arrival, so the expressive spring. It moves only when the value
@@ -22,26 +20,24 @@ import type { StatBodyProps } from "@/components/stat";
 import { useStagger, useTransition } from "@/motion";
 
 /** Flat: one figure on a paper card, that rolls to a new value. */
-export function StatFlatBody({ label, value, figure, unit, delta, toneClass, mark, toneWord, trend, alone, className }: StatBodyProps) {
-  const rolls = (typeof value === "number" || typeof value === "string") && figure === value;
+export function StatFlatBody({ label, text, figure, change, mark, trend, className }: StatBodyProps) {
+  const rolls = figure === text;
   return (
     <div
       data-depth-part="stat"
       data-body="flat"
       data-part="paper"
-      className={"matter-paper flex h-full min-w-0 flex-col gap-1 rounded-surface bg-surface-1 p-5 forced-colors:border " + className}
+      className={"group/stat matter-paper flex h-full min-w-0 flex-col gap-1 rounded-surface bg-surface-1 p-5 first:not-only:col-span-full forced-colors:border " + className}
     >
       <dt className="text-small text-fg-subtle">{label}</dt>
       <dd className="m-0 flex flex-1 flex-col gap-1">
-        <span data-figure="" className={(alone ? "text-figure-lg" : "text-figure") + " tabular-nums text-fg"}>
-          {rolls ? <Rolling value={String(value)} /> : figure}
-          {unit && <span className="text-fg-subtle">{unit}</span>}
+        <span data-figure="" className="text-h3 tabular-nums text-fg group-first/stat:text-figure">
+          {rolls ? <Rolling value={text} /> : figure}
         </span>
-        {delta && (
-          <span className={"inline-flex items-center gap-1.5 " + "text-small " + toneClass}>
+        {change && (
+          <span className="inline-flex items-center gap-1.5 text-small text-fg-subtle">
             {mark}
-            {delta}
-            <span className="sr-only">{toneWord}</span>
+            {change}
           </span>
         )}
         {trend ? <div className="mt-auto pt-3">{trend}</div> : null}

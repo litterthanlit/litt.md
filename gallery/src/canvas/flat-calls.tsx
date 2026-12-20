@@ -187,8 +187,7 @@ function StatToday({ voice }: { voice: Voice }) {
     <Stat
       label={voice.stat.label}
       value={voice.stat.value}
-      delta={voice.stat.delta}
-      tone="good"
+      change={voice.stat.delta}
       trend={<Sparkline label={voice.stat.label + ", last 7 days"} values={WEEK} />}
     />
   );
@@ -201,7 +200,7 @@ function StatInk({ voice }: { voice: Voice }) {
       <Stat
         label={voice.stat.label}
         value={voice.stat.value}
-        delta={voice.stat.delta}
+        change={voice.stat.delta}
         trend={<Sparkline label={voice.stat.label + ", last 7 days"} values={WEEK} hue="blue" />}
       />
     </InkCard>

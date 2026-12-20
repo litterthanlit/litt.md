@@ -358,7 +358,7 @@ const RECIPES = {
   },
   stat: {
     needs: ["Stat", "StatGroup"],
-    jsx: `<div className="w-full max-w-xl" data-testid="matter-stats"><StatGroup><Stat label="Active projects" value={12} /><Stat label="Median build" value={41} unit="s" delta="Down 6 s on last week" tone="good" trend={<span data-testid="stat-trend">Last 14 days</span>} /></StatGroup></div>`,
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-stats"><StatGroup><Stat label="Active projects" value={12} /><Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" trend={<span data-testid="stat-trend">Last 14 days</span>} /></StatGroup></div>`,
   },
   chart: {
     needs: ["BarChart", "LineChart", "Meter", "StackedBarChart"],
@@ -2171,23 +2171,24 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("stat")) {
-        await attempt("stat reads label, figure and a delta in the good color", async () => {
+        await attempt("stat reads label, figure and a change in grey after its arrow", async () => {
           const terms = await item("stat").locator("[data-testid=matter-stats] dt").allTextContents();
           if (terms.join("|") !== "Active projects|Median build") throw new Error(`the labels read ${terms.join("|")}`);
           const dd = item("stat").locator("[data-testid=matter-stats] dd").nth(1);
           const text = (await dd.innerText()).replace(/\s+/g, " ").trim();
           if (!text.startsWith("41s") || !text.includes("Down 6 s on last week")) throw new Error(`the tile reads "${text}"`);
-          const delta = await dd.locator(":scope > span").nth(1).evaluate((el) => getComputedStyle(el).color);
-          const success = await page.evaluate(() => {
+          const change = await dd.locator(":scope > span").nth(1).evaluate((el) => ({ color: getComputedStyle(el).color, mark: !!el.querySelector("svg") }));
+          const subtle = await page.evaluate(() => {
             const probe = document.createElement("span");
-            probe.style.color = "var(--matter-success)";
+            probe.style.color = "var(--matter-fg-subtle)";
             document.body.append(probe);
             const c = getComputedStyle(probe).color;
             probe.remove();
             return c;
           });
-          if (delta !== success) throw new Error(`a good delta is ${delta}, not --matter-success (${success})`);
-          return `delta is ${delta}`;
+          if (!change.mark) throw new Error("a change that says Down has no arrow before it");
+          if (change.color !== subtle) throw new Error(`a change is ${change.color}, not --matter-fg-subtle (${subtle})`);
+          return `change is ${change.color} with its arrow`;
         });
       }
       if (has("chart")) {

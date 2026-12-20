@@ -157,10 +157,10 @@ function Data({ look }: { look: Look }) {
   return (
     <Sheet label="Data">
       <StatGroup>
-        <Stat label="Active projects" value={12} delta="Up 2 on last month" tone="good" />
-        <Stat label="Deploys this week" value={38} delta="Up 12% on last week" tone="good" />
-        <Stat label="Median build" value={41} unit="s" delta="Down 6 s on last week" tone="good" trend={<Sparkline label="Median build time, last 14 days" values={BUILD} hue={hue} formatValue={(v) => `${v} s`} />} />
-        <Stat label="Uptime" value="99.98" unit="%" delta="Same as last month" />
+        <Stat label="Active projects" value={12} change="Up 2 on last month" />
+        <Stat label="Deploys this week" value={38} change="Up 12% on last week" />
+        <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" trend={<Sparkline label="Median build time, last 14 days" values={BUILD} hue={hue} formatValue={(v) => `${v} s`} />} />
+        <Stat label="Uptime" value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} change="Same as last month" />
       </StatGroup>
       <LineChart label="Median build time, last 14 days" labels={DAYS} series={[{ name: "Build time", values: BUILD, hue }]} formatValue={(v) => `${v} s`} height={180} entrance={false} />
       <Table label={`Recent deploys, ${look.name}`}>
