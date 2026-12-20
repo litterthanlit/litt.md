@@ -4,10 +4,10 @@ import { AppFrame, Page, Stage, type PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "usage",
   title: "Usage",
-  lede: "A plan's usage, drawn only in rails.",
+  lede: "What a plan has spent: one figure, one line.",
   order: 30.2, group: "Blocks",
   summary:
-    "A studio plan's usage, drawn only in rails (and, for an agent, its allowance as one small card): trends in thin lines at the foot of the figures, storage and bandwidth split by kind, the plan's limits with their budgets, and build times by site. Each hue names one kind of file across the whole page, everything else stays in the foreground, and nothing moves.",
+    "What a plan has spent, as one small object: the month's spend as the one loud figure, a grey line saying how it changed since last month, one line chart of the month, and under a hairline three quiet facts (runs, tokens, when it resets). It takes each world's material. For an agent, its allowance is one small card of its own.",
   tiers: [],
   block: "usage",
 };
@@ -78,11 +78,11 @@ export default function UsagePage() {
   return (
     <Page meta={meta}>
       <Stage
-        title="A plan, in rails"
+        title="A month's spend"
         size="lg"
         align="start"
         code="UsageDemo"
-        caption="Every mark here is thin: a 2px line under each figure, 4px rails for storage, bandwidth and the limits, and one rail per site for build times. The hues name kinds of file and keep them everywhere: video is violet in storage and in bandwidth. Rose is build time. The trends and the limits measure one thing each, so they stay in the foreground. There are no boxes between the sections, only air, and nothing moves."
+        caption="The spend is the one loud figure, with how it changed in grey words under it. The line is the month, one thin data mark with a dot on today, and it has no axes because the figure beside it says the value. Under the hairline, three quiet facts. Nothing moves."
       >
         <UsageDemo />
       </Stage>
@@ -91,7 +91,7 @@ export default function UsagePage() {
         title="On a phone"
         align="start"
         code="PhoneDemo"
-        caption="The same page in one column. The figures go two across, the two columns stack, the spread puts each site's name above its rail, and every reading stays whole."
+        caption="The same object in one narrow column. The figure keeps its size, the line takes the width, and the three facts stay in one row."
       >
         <PhoneDemo />
       </Stage>
@@ -101,7 +101,7 @@ export default function UsagePage() {
         tier="expressive"
         align="start"
         code="AllowanceDemo"
-        caption="The same page's quota as one small card, for an agent's tokens: the share used is the one standing figure, with one pill bar and a reset line. Switch between the 5-hour window and the weekly total to watch the percentage digits roll and the bar glide to its new share."
+        caption="The same plan's quota as one small card, for an agent's tokens: the share used is the one standing figure, with one pill bar and a reset line. Switch between the 5-hour window and the weekly total to watch the percentage digits roll and the bar glide to its new share."
       >
         <AllowanceDemo />
       </Stage>
