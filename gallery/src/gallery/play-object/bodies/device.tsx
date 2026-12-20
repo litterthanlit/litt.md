@@ -541,7 +541,7 @@ const LIVE_SCALE: Record<string, PartScale> = {
   "memory-bank": 1,
   "patch-gate": 1,
   "context-meter": 1,
-  "tool-rack": 1,
+  "tool-permissions": 1,
   "prompt-deck": 1,
   "click-wheel": 1,
   "event-tape": 1,

@@ -76,7 +76,7 @@
     },
     "agent-workspace": {
       "version": "2027.01.26",
-      "hash": "97bdbc2af2df2682"
+      "hash": "8df936c4fb56f8af"
     },
     "app-shell": {
       "version": "2027.01.21",
@@ -155,8 +155,8 @@
       "hash": "9358b2b565a367e8"
     },
     "checkpoint-rail": {
-      "version": "2027.01.25",
-      "hash": "e5d058009c67aef9"
+      "version": "2027.01.26",
+      "hash": "a0d155de94106673"
     },
     "checkpoint-rewind": {
       "version": "2027.01.20",
@@ -395,8 +395,8 @@
       "hash": "46d620ba284d7f71"
     },
     "device-checkpoint-rail": {
-      "version": "2027.01.25",
-      "hash": "e5d058009c67aef9"
+      "version": "2027.01.26",
+      "hash": "a0d155de94106673"
     },
     "device-click-wheel": {
       "version": "2026.12.18.2",
@@ -734,9 +734,9 @@
       "version": "2027.01.26",
       "hash": "d6c1ab0f0b47724a"
     },
-    "device-tool-rack": {
-      "version": "2026.12.18.2",
-      "hash": "97da29d2294bba37"
+    "device-tool-permissions": {
+      "version": "2027.01.26",
+      "hash": "fa4725285dea236f"
     },
     "device-tooltip": {
       "version": "2026.12.29",
@@ -1072,7 +1072,7 @@
     },
     "flat-matter": {
       "version": "2027.01.26",
-      "hash": "3c235f8379029186"
+      "hash": "b4e8feac960be53f"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1254,9 +1254,9 @@
       "version": "2027.01.26",
       "hash": "d6c1ab0f0b47724a"
     },
-    "flat-tool-connectors": {
+    "flat-tool-permissions": {
       "version": "2027.01.26",
-      "hash": "5cb187cb8d080554"
+      "hash": "e8342526d9c816b8"
     },
     "flat-tooltip": {
       "version": "2027.01.04",
@@ -2120,7 +2120,7 @@
     },
     "matter": {
       "version": "2027.01.26",
-      "hash": "17f594d9547a9dee"
+      "hash": "bf4156e6ce4106d8"
     },
     "media": {
       "version": "2026.12.29",
@@ -3502,13 +3502,9 @@
       "version": "2027.01.26",
       "hash": "d6c1ab0f0b47724a"
     },
-    "tool-connectors": {
+    "tool-permissions": {
       "version": "2027.01.26",
-      "hash": "5cb187cb8d080554"
-    },
-    "tool-rack": {
-      "version": "2026.12.18.2",
-      "hash": "97da29d2294bba37"
+      "hash": "3fa316cd7faf8af1"
     },
     "tooltip": {
       "version": "2027.01.04",

@@ -2,7 +2,7 @@
    marks a movable value. Pale blue identifies a reversible selection. */
 [data-material="flat"] {
   :is([data-depth-part="booking-calendar"], [data-depth-part="context-budget"], [data-depth-part="prompt-box"],
-      [data-depth-part="checkpoint-rewind"], [data-depth-part="worktree-merge"], [data-depth-part="tool-connectors"]) {
+      [data-depth-part="checkpoint-rewind"], [data-depth-part="worktree-merge"], [data-depth-part="tool-permissions"]) {
     --choice-fill: color-mix(in oklab, var(--flat-study-progress) 10%, var(--flat-study-paper));
     --choice-ink: color-mix(in oklab, var(--flat-study-progress) 76%, var(--flat-study-ink));
   }
@@ -29,7 +29,7 @@
     &:has(textarea:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
   }
 
-  [data-depth-part="tool-connectors"] {
+  [data-depth-part="tool-permissions"] {
     [data-tool-logo] { border-radius: 10px; }
     li + li { border-top: 1px solid var(--flat-edge); }
     li [data-tool-scope] { font-size: .8125rem; }

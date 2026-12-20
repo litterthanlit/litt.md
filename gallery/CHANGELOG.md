@@ -9,9 +9,15 @@ To update an item, read the entries since your version, then reinstall it with `
 - **removed** `tool-use`, `flat-tool-use`, `matte-tool-use`: Use `tool-call`. One row per call, with the status mark, the action in words and the target in mono; a call with output opens it under the row.
   Migrate: Replace `ToolUse` with `ToolCall` (or `ToolCallGroup` for a run of calls). `ToolLogo` and `ToolBrand` are now exported from `components/tool-call`, not `components/tool-use`.
 - **changed** `tool-call`, `press-tool-call`, `flat-tool-call`, `device-tool-call`, `plain-tool-call`, `rack-tool-call`, `heat-tool-call`, `matte-tool-call`: Export `ToolLogo` and `ToolBrand`, the monochrome app marks that `tool-use` held.
-- **changed** `matter`, `flat-matter`: Depth's styles drop the rules of `tool-use`.
-- **changed** `activity-timeline`, `flat-activity-timeline`, `matte-activity-timeline`, `flat-tool-connectors`: Import `ToolLogo` from `components/tool-call`.
-- **changed** `agent-workspace`, `dashboard`, `press-agent-workspace`, `settings`, `tool-connectors`: Import `ToolLogo` from `components/tool-call`.
+- **changed** `matter`, `flat-matter`: Depth's styles drop the rules of `tool-use` and style `tool-permissions` where they styled `tool-connectors`.
+- **changed** `activity-timeline`, `flat-activity-timeline`, `matte-activity-timeline`: Import `ToolLogo` from `components/tool-call`.
+- **changed** `agent-workspace`, `dashboard`, `press-agent-workspace`, `settings`: Import `ToolLogo` from `components/tool-call`.
+- **removed** `tool-connectors`, `flat-tool-connectors`: Use `tool-permissions`. Same Depth paper, app marks and switches; `connected` is now `allowed`.
+  Migrate: Replace `ToolConnectors` with `ToolPermissions` from `components/tool-permissions`; pass `tools` for `items`, `allowed` for `connected`, `allowedIds` for `connectedIds` and `onAllowedChange` for `onConnectedChange`.
+- **removed** `tool-rack`, `device-tool-rack`: Use `tool-permissions`. Device draws it as hairline rows, a lamp per tool and a toggle key.
+  Migrate: Replace `ToolRack` with `ToolPermissions`. The Off / Ask / Auto selector is now one switch (allowed or blocked), and Safe mode and Lock all are gone; a call that should ask first is a `ToolApproval`. `DEFAULT_TOOL_PERMISSIONS` and `ToolMode` are gone.
+- **added** `tool-permissions`, `flat-tool-permissions`, `device-tool-permissions`: Which tools an agent may use, one switch each. Props are `title`, `tools`, `allowedIds`, `onAllowedChange` and `className`.
+- **changed** `checkpoint-rail`, `device-checkpoint-rail`: The sample commit says "tool permissions" where it said "tool rack".
 
 ## 2027-01-25 · Subtraction 5: the general parts merge
 

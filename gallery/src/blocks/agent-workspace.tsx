@@ -186,7 +186,7 @@ const PATCH_FILES: AgentDiffFile[] = [
     removed: 3,
     lines: [
       { type: "ctx", text: "flat: [" },
-      { type: "add", text: '  "prompt-box", "tool-connectors", "agent-diff",' },
+      { type: "add", text: '  "prompt-box", "tool-permissions", "agent-diff",' },
     ],
   },
 ];

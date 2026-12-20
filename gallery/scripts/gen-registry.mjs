@@ -974,10 +974,10 @@ const COPY = {
     description: "An agent prompt composer on one white Flat paper: optional removable file context chips above a clean borderless field, a quiet model pill switch on the bottom left, and one circular ink send/stop button. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass models, optional context chips, running, onSubmit and onStop; Enter sends and Shift+Enter adds a newline.",
   },
-  "tool-connectors": {
-    title: "Tool connectors",
-    description: "An agent's connected apps and MCP tools on one white Flat paper: monochrome vector app logos (GitHub, Linear, Figma, Slack, Postgres, Notion, Terminal, Browser) paired with Flat's over-centre Switch and a live connected count. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass items ({ id, brand?, logo?, name, scope?, connected?, disabled? }[]); control connectedIds/onConnectedChange if needed.",
+  "tool-permissions": {
+    title: "Tool permissions",
+    description: "Which tools an agent may use, one switch each: a name in ink, its scope in grey and a count in the header. Depth draws one white paper with a monochrome app mark in a grey bead and the over-centre Switch; Device draws hairline rows with a lamp that lights when a tool is on.",
+    docs: "Needs data-material=\"flat\" or \"device\" on <html>. Pass tools ({ id, brand?, logo?, name, scope?, allowed?, disabled? }[]); control allowedIds and onAllowedChange if needed.",
   },
   "agent-diff": {
     title: "Agent diff",
@@ -1561,11 +1561,6 @@ const COPY = {
     title: "Context meter",
     description: "A frameless Device context-window instrument with a 24-segment monochrome smoked-LCD bar meter inside a concentric aluminium well, interactive bucket selection highlighted in cobalt, high-water red ceiling warning, and one-key trace compaction.",
     docs: "Needs data-material=\"device\" on <html>. Import ContextMeter from components/matter/context-meter.",
-  },
-  "tool-rack": {
-    title: "Tool rack",
-    description: "A frameless Device agent tool and MCP permission matrix with recessed signal lamps, Geist Mono capability scopes, concentric 3-way Off/Ask/Auto selector wells, Safe mode and Lock all keys, and a smoked-LCD armed readout.",
-    docs: "Needs data-material=\"device\" on <html>. Import ToolRack from components/matter/tool-rack.",
   },
   "prompt-deck": {
     title: "Prompt deck",
