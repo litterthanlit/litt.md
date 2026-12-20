@@ -44,7 +44,7 @@ export const docs: PageDocs = {
   },
   skip: [
     "Another world's page. StepSequencer uses Rack's clip color grammar and instant-cut grid; it needs data-material=\"rack\" on <html>.",
-    "A timeline of continuous durations. Use TimeScrubber or Timeline.",
+    "A timeline of continuous durations. Use TimeScrubber.",
   ],
   keyboard: [
     [["Tab"], "Moves across the controls, then into the step grid as one stop, on the step focused last, then out of it."],

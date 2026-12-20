@@ -109,16 +109,16 @@ for (const phone of [false, true]) {
   const category = main.getByRole("combobox", { name: "Category" });
   const count = await main.locator("[data-tile]").count();
   await category.selectOption("Agents");
-  await search.fill("checkpoint rewind");
-  const rewind = main.getByRole("link", { name: "Checkpoint rewind", exact: true });
+  await search.fill("checkpoints");
+  const rewind = main.getByRole("link", { name: "Checkpoints", exact: true });
   check(await rewind.isVisible() && await main.locator("[data-tile]").count() === 1,
     "the Agents filter and search find a featured checkpoint component");
   await main.getByRole("button", { name: "List view" }).click();
   await rewind.click();
-  await pg.locator("h1#page-checkpoint-rewind").waitFor();
+  await pg.locator("h1#page-checkpoints").waitFor();
   await pg.goBack();
   await search.waitFor();
-  check(await search.inputValue() === "checkpoint rewind" && await category.inputValue() === "Agents"
+  check(await search.inputValue() === "checkpoints" && await category.inputValue() === "Agents"
     && await main.getByRole("button", { name: "List view" }).getAttribute("aria-pressed") === "true",
     "Back restores the catalog search, category and list layout");
   await search.fill("no-component-matches-this-query");

@@ -36,7 +36,7 @@ const [lines, setLines] = useState<LogLine[]>([]);
   skip: [
     "Source code or a diff. That is a CodeBlock.",
     "Events people filter and act on, with who and when. That is the Activity block's list, or a Table.",
-    "A run's steps and their times at a glance. That is a Timeline, which can sit above the log.",
+    "A run's steps and their times at a glance. That is a Plan with a time on each step, which can sit above the log.",
   ],
   keyboard: [
     [["Tab"], "Moves to the lines, then to Jump to latest when it shows."],

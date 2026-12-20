@@ -114,7 +114,7 @@ const WORLD_SPACES: Partial<Record<Material, { label: string; route: string }[]>
     { label: "Usage & analytics", route: "flat/dashboard" },
     { label: "Studio settings", route: "flat/settings" },
   ],
-  press: [{ label: "Agent workspace", route: "press/press-agent-workspace" }],
+  press: [{ label: "Agent workspace", route: "press/agent-workspace" }],
 };
 
 /** A world's landing page: title, concise world line, quick links into its spaces & catalog, and its 3-column wall. */

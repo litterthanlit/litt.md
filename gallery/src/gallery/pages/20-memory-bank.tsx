@@ -30,7 +30,7 @@ export const docs: PageDocs = {
   ],
   skip: [
     "Managing live context-window token usage across files and traces—use ContextMeter.",
-    "Arming or gating executable tools and MCP servers—use ToolRack.",
+    "Allowing or blocking executable tools and MCP servers—use ToolPermissions.",
   ],
   keyboard: [
     [["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"], "Steps the selection from cartridge to cartridge in the current scope."],

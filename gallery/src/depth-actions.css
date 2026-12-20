@@ -79,7 +79,6 @@
     button[data-help-trigger],
     [data-depth-part="agent-run"] button[aria-expanded],
     [data-depth-part="agent-diff"] button[aria-expanded],
-    [data-depth-part="tool-use"] button[aria-expanded],
     [data-depth-part="step-sequencer"] button[aria-pressed]:not([data-r]),
     :is(
       [data-depth-part="audio-player"],
@@ -97,7 +96,7 @@
     }
 
     /* Full-width row buttons leave 8px beside the content. */
-    :is([data-depth-part="agent-diff"], [data-depth-part="tool-use"]) button[aria-expanded] {
+    [data-depth-part="agent-diff"] button[aria-expanded] {
       border-radius: min(8px, var(--radius-surface));
     }
 

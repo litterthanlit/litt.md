@@ -57,7 +57,7 @@ const [steps, setSteps] = useState<PlanStep[]>([
     "The steps sit in the agent's turn with no card around them. Use Plan.",
     "You want to show what each step did, with its input and output. Use Tool call.",
     "It is one file or one job filling up, such as an upload. Use Progress.",
-    "The run is a deploy with phases and timings to compare. Use Timeline.",
+    "The run is a deploy with phases and timings to compare. Use Plan with a time on each step.",
     "You want the ring to spin while the agent works. Matter does not animate a status: the ring moves only when the figure does, and the words say the rest.",
   ],
   keyboard: [

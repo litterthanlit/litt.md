@@ -272,9 +272,10 @@ export function checkDeviceAccentDiscipline(deviceFiles) {
   return fails;
 }
 
-export function checkWorldBodiesAndBoundaries({ componentFiles, worldFiles }) {
+export function checkWorldBodiesAndBoundaries({ componentFiles, worldFiles, blockFiles = [] }) {
   const fails = [];
-  const compMap = new Map(componentFiles.map((c) => [c.part, c.src]));
+  /* A body's contract is a component, or a block (a whole screen carried into each world). */
+  const compMap = new Map([...componentFiles, ...blockFiles].map((c) => [c.part, c.src]));
   for (const { file, src } of [...componentFiles, ...worldFiles]) {
     if (/\b(?:from|import)\s+["'](?:@\/gallery|\.\.\/gallery|\.\.\/\.\.\/gallery)/.test(src)) {
       fails.push(`${file} imports gallery internals (@/gallery); components and world bodies must stay portable`);
@@ -374,6 +375,11 @@ function readRealInputs() {
     .sort()
     .map((f) => ({ part: f.replace(/\.tsx$/, ""), file: `src/components/${f}`, src: read(path.join(galleryRoot, "src/components", f)) }));
 
+  const blocksDir = path.join(galleryRoot, "src/blocks");
+  const blockFiles = fs.existsSync(blocksDir)
+    ? fs.readdirSync(blocksDir).filter((f) => f.endsWith(".tsx")).sort().map((f) => ({ part: f.replace(/\.tsx$/, ""), file: `src/blocks/${f}`, src: read(path.join(blocksDir, f)) }))
+    : [];
+
   const worldFiles = [];
   const worldsDir = path.join(galleryRoot, "src/worlds");
   for (const w of fs.readdirSync(worldsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()) {
@@ -409,6 +415,7 @@ function readRealInputs() {
     pageFiles,
     takesTsSrc: read(path.join(galleryRoot, "src/gallery/play-object/takes.ts")),
     componentFiles,
+    blockFiles,
     worldFiles,
     lockJson: JSON.parse(read(path.join(galleryRoot, "package-lock.json"))),
     motionIndexSrc: read(path.join(galleryRoot, "src/motion/index.tsx")),
@@ -445,7 +452,7 @@ function runAll() {
     ["OWN_PAGES parity", checkOwnPagesParity(d.worldSiteSrc, d.routesMjsSrc)],
     ["page metadata & routing contract", pageResult.fails],
     ["SET integrity", checkSetsIntegrity(d.takesTsSrc, pageResult.parsedPages)],
-    ["world bodies & boundaries", checkWorldBodiesAndBoundaries({ componentFiles: d.componentFiles, worldFiles: d.worldFiles })],
+    ["world bodies & boundaries", checkWorldBodiesAndBoundaries({ componentFiles: d.componentFiles, blockFiles: d.blockFiles, worldFiles: d.worldFiles })],
     ["Plain no-box chrome", checkPlainNoBoxChrome(plainFiles)],
     ["className concat safety", checkClassNameConcatSafety([...d.componentFiles, ...d.worldFiles])],
     ["Device non-lamp accent discipline", checkDeviceAccentDiscipline(deviceFiles)],

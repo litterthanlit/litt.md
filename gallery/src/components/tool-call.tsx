@@ -7,7 +7,7 @@
  *   an ellipsis, then a word for the status when it has one and the time (mono caption, fg-subtle, tabular) at the row's
  *   end. A 16px slot at the very end holds the chevron, and stays empty on a call with no details, so the times of a
  *   run of calls line up.
- * - Status: the Timeline's marks through StatusIcon. Running is the half-filled circle in fg and never spins or pulses.
+ * - Status: the Plan's marks through StatusIcon. Running is the half-filled circle in fg and never spins or pulses.
  *   Done is the check in fg-muted. Failed is the x in danger, with "Failed" in words. Waiting is the empty circle in
  *   fg-subtle with "Waiting for approval". Denied is the dashed circle with "Denied". Color is on the icon only, and every
  *   status is also said in hidden text: a done or running call has a hidden word, the others say it in the visible one.
@@ -505,4 +505,71 @@ export function ToolApproval({
       )}
     </div>
   );
+}
+
+/* ----------------------------------------------------------------- tool marks */
+
+/** The apps a call can name, each drawn as a built-in monochrome mark. */
+export type ToolBrand = "github" | "linear" | "figma" | "slack" | "postgres" | "terminal" | "browser" | "notion";
+
+/** A crisp 16px monochrome mark for a tool (currentColor, no external assets). Decorative: the tool's name sits beside it. */
+export function ToolLogo({ brand }: { brand: ToolBrand }) {
+  switch (brand) {
+    case "github":
+      return (
+        <svg viewBox="0 0 16 16" width={15} height={15} fill="currentColor" aria-hidden="true">
+          <path d="M8 1.25a6.75 6.75 0 0 0-2.13 13.15c.34.06.46-.15.46-.32v-1.15c-1.88.41-2.28-.91-2.28-.91-.31-.78-.75-.99-.75-.99-.62-.42.05-.41.05-.41.68.05 1.04.7 1.04.7.61 1.04 1.59.74 1.98.57.06-.44.24-.74.43-.91-1.5-.17-3.08-.75-3.08-3.34 0-.74.26-1.34.7-1.82-.07-.17-.3-.86.07-1.79 0 0 .57-.18 1.86.69a6.47 6.47 0 0 1 3.38 0c1.29-.87 1.86-.69 1.86-.69.37.93.14 1.62.07 1.79.44.48.7 1.08.7 1.82 0 2.6-1.58 3.17-3.09 3.33.24.21.46.62.46 1.25v1.85c0 .18.12.39.47.32A6.75 6.75 0 0 0 8 1.25Z" />
+        </svg>
+      );
+    case "linear":
+      return (
+        <svg viewBox="0 0 16 16" width={15} height={15} fill="currentColor" aria-hidden="true">
+          <path d="M2.1 9.55a6.2 6.2 0 0 0 4.35 4.35L2.1 9.55Zm-.32-1.88 6.55 6.55c.5-.06.98-.17 1.44-.33L2.11 6.23c-.16.46-.27.94-.33 1.44Zm1.04-2.66 8.17 8.17c.39-.23.76-.5 1.1-.8L3.62 3.91c-.3.34-.57.71-.8 1.1Zm1.83-1.9 8.24 8.24A6.25 6.25 0 0 0 4.65 3.11Z" />
+        </svg>
+      );
+    case "figma":
+      return (
+        <svg viewBox="0 0 16 16" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" aria-hidden="true">
+          <path d="M6.25 2h1.75v3.5H6.25a1.75 1.75 0 1 1 0-3.5Z" />
+          <path d="M8 2h1.75a1.75 1.75 0 1 1 0 3.5H8V2Z" />
+          <path d="M6.25 5.5H8V9H6.25a1.75 1.75 0 1 1 0-3.5Z" />
+          <circle cx="9.75" cy="7.25" r="1.75" />
+          <path d="M6.25 9H8v1.75a1.75 1.75 0 1 1-1.75-1.75Z" />
+        </svg>
+      );
+    case "slack":
+      return (
+        <svg viewBox="0 0 16 16" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
+          <path d="M6 2.5v11M10 2.5v11M2.5 6h11M2.5 10h11" />
+        </svg>
+      );
+    case "postgres":
+      return (
+        <svg viewBox="0 0 16 16" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <ellipse cx="8" cy="4" rx="4.75" ry="2" />
+          <path d="M3.25 4v8c0 1.1 2.13 2 4.75 2s4.75-.9 4.75-2V4" />
+          <path d="M3.25 8c0 1.1 2.13 2 4.75 2s4.75-.9 4.75-2" />
+        </svg>
+      );
+    case "terminal":
+      return (
+        <svg viewBox="0 0 16 16" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m3 4.5 3.75 3.5L3 11.5M8.25 11.5H13" />
+        </svg>
+      );
+    case "browser":
+      return (
+        <svg viewBox="0 0 16 16" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+          <circle cx="8" cy="8" r="5.75" />
+          <path d="M2.5 8h11M8 2.25c1.6 1.6 2.4 3.5 2.4 5.75S9.6 12.15 8 13.75C6.4 12.15 5.6 10.25 5.6 8S6.4 3.85 8 2.25Z" />
+        </svg>
+      );
+    case "notion":
+      return (
+        <svg viewBox="0 0 16 16" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="2.5" y="2.25" width="11" height="11.5" rx="2" />
+          <path d="M5.75 11V5.25L10.25 11V5.25" />
+        </svg>
+      );
+  }
 }

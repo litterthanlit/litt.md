@@ -29,7 +29,7 @@ export const docs: PageDocs = {
     "Offering keyboard-first log inspection with inline monospace output and zero heavy card chrome.",
   ],
   skip: [
-    "Long chronological release feeds or studio audit trails—use ActivityTimeline.",
+    "Long chronological release feeds or studio audit trails—use Plan with a time on each step.",
     "Browsing static files with Quick Look previews—use FileBrowser.",
   ],
   keyboard: [

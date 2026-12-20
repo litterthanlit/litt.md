@@ -88,7 +88,7 @@ const PATCH_FILES: AgentDiffFile[] = [
     removed: 0,
     lines: [
       { type: "ctx", text: "flat: [" },
-      { type: "add", text: "  \"prompt-box\", \"tool-connectors\", \"agent-diff\"," },
+      { type: "add", text: "  \"prompt-box\", \"tool-permissions\", \"agent-diff\"," },
     ],
   },
 ];
@@ -119,7 +119,7 @@ const TILE_FILES: AgentDiffFile[] = [
     path: "takes.ts",
     added: 3,
     removed: 0,
-    lines: [{ type: "add", text: "\"prompt-box\", \"tool-connectors\", \"agent-diff\"" }],
+    lines: [{ type: "add", text: "\"prompt-box\", \"tool-permissions\", \"agent-diff\"" }],
   },
 ];
 

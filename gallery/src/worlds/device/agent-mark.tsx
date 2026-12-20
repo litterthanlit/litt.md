@@ -1,25 +1,26 @@
 /**
- * AgentShapes, the Device body (after the components repo's Visualizer, Nick, 2026-12-07: "post them on a screen like
- * the visualizer"): the agent's phase drawn as a halftone form on a dot-matrix screen, a tape of ticks under it with
- * the red head on the step the run is on, and the step's sentence and figure printed below.
+ * AgentMark, the Device body (after the components repo's Visualizer, Nick, 2026-12-07: "post them on a screen like the
+ * visualizer"): the agent's mark drawn as a halftone form on a small dot-matrix screen.
  *
- * - The screen (`data-part="screen"`): a pale glass with a faint grid of unlit dots over its whole face. The phase lights
- *   dots in the ink, each dot's size the form's density there, so a ring, a sweep or a stack reads as halftone. On the
- *   Silver finish the glass sits in a black bezel (--window-rim); on Screen it is the white face alone.
- * - Eight forms, one per phase: thinking a ring that breathes, searching a band that sweeps a faint field, organizing
- *   four tiles that step round, reasoning two masses in orbit, planning a form that keeps changing its outline,
- *   building three bars that stack, running a wave that travels, writing lines that fill from the left.
- * - The tape (`data-part="tape"`): a tick per step, longer every fifth, and the red head (--signal) on the current
- *   step, which moves to the next on the responsive tier. The figure ("03 / 08") is the object's one figure.
- * - Motion: one frame loop draws the screen while `paused` is false, the part is on screen and the tab is visible; a
- *   new phase fades its form in over the old one. Paused, it holds the frame it is on. It runs while the work does,
- *   never on its own (R4). Under reduced motion it draws one still frame of each phase and nothing fades.
- * - Semantics: role="status" named by the sentence and the step, read once a change; the screen, tape and lettering
- *   are aria-hidden.
+ * - The screen (`data-part="screen"`): a pale glass, square, with a faint grid of unlit dots over its whole face. The state
+ *   lights dots in the ink, each dot's size the form's density there, so a ring, a sweep or a stack reads as halftone. On
+ *   the Silver finish the glass sits in a black bezel (--window-rim). The agent is named by the accessible label, not
+ *   by colour: Device has no agent hues.
+ * - Eight forms: thinking a ring that breathes, searching a band that sweeps a faint field, organizing four tiles that
+ *   step round, reasoning two masses in orbit, planning a form that keeps changing its outline, building three bars that
+ *   stack, running a wave that travels, writing lines that fill from the left. `working` draws the running wave. Idle,
+ *   waiting, done and sorry hold one still frame (thinking, organizing, writing, reasoning).
+ * - Motion: one frame loop draws the screen while the state is a live one (thinking, working or a phase), the part is on
+ *   screen and the tab is visible; a new state fades its form in over the old one. It runs while the work does, never on
+ *   its own (R4). Under reduced motion it draws one still frame and nothing fades.
+ * - Semantics: `role="img"` named by the agent and the state; `decorative` hides it when the agent is named beside it.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMotionDial } from "@/motion";
-import { SHAPE_LINES, type AgentShapePhase, type AgentShapesProps } from "@/components/agent-shapes";
+import { AGENTS, AGENT_STATE_WORDS, type AgentMarkProps, type AgentMarkState } from "@/components/agent-mark";
+
+/** A form the screen can draw: the eight phases an agent passes through. */
+type AgentShapePhase = "thinking" | "searching" | "organizing" | "reasoning" | "planning" | "building" | "running" | "writing";
 
 type Field = (x: number, y: number, t: number) => number;
 
@@ -145,43 +146,60 @@ function makePaint(canvas: HTMLCanvasElement, phase: AgentShapePhase, cols: numb
   };
 }
 
-const COLS = { sm: 14, md: 48, lg: 64 } as const;
-const pad2 = (n: number) => String(n).padStart(2, "0");
+/** The form each state draws, and whether it moves. A state with no form of its own holds one still frame. */
+const FORM: Record<AgentMarkState, AgentShapePhase> = {
+  idle: "thinking",
+  thinking: "thinking",
+  working: "running",
+  waiting: "organizing",
+  done: "writing",
+  sorry: "reasoning",
+  searching: "searching",
+  organizing: "organizing",
+  reasoning: "reasoning",
+  planning: "planning",
+  building: "building",
+  running: "running",
+  writing: "writing",
+};
+const STILL = new Set<AgentMarkState>(["idle", "waiting", "done", "sorry"]);
 
-/** Device's agent status: the phase as a halftone form on a dot-matrix screen, over a tape with the red head. */
-export function AgentShapesDeviceBody({ phase, label, step, steps, paused = false, size = "md", className = "" }: AgentShapesProps) {
+/** Device's agent mark: the state as a halftone form on a small dot-matrix screen. */
+export function AgentMarkDeviceBody({ agent, size = 36, state = "idle", decorative = false, className = "" }: AgentMarkProps) {
   const { reduced } = useMotionDial();
-  const root = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const paint = useRef<Paint | null>(null);
   const clock = useRef(AHEAD);
   const fade = useRef<{ from: AgentShapePhase | null; at: number }>({ from: null, at: 0 });
   const prev = useRef<AgentShapePhase | null>(null);
   const [visible, setVisible] = useState(true);
-  const running = !paused && !reduced && visible;
-  const sentence = label ?? SHAPE_LINES[phase];
-  const counted = step !== undefined && steps !== undefined && steps > 0;
-  const said = counted ? `${sentence}, step ${step} of ${steps}` : sentence;
-  const cols = COLS[size];
+  const live = !STILL.has(state);
+  const running = live && !reduced && visible;
+  const form = FORM[state];
+  const px = Math.max(16, Math.min(112, Math.round(size)));
+  const cols = Math.max(8, Math.round(px / 3));
+  const info = AGENTS.find((a) => a.id === agent) ?? AGENTS[0];
+  const name = state === "idle" ? info.name : `${info.name}, ${AGENT_STATE_WORDS[state]}`;
 
   const frame = () => {
     const f = fade.current;
     const mix = f.from ? clamp((clock.current - f.at) / FADE) : 1;
-    paint.current?.(reduced ? AHEAD : clock.current, f.from, ease(mix));
+    paint.current?.(reduced || !live ? AHEAD : clock.current, f.from, ease(mix));
     if (f.from && mix >= 1) f.from = null;
   };
 
-  /* A new phase fades in over the old one; the first is there at once. */
+  /* A new form fades in over the old one; the first is there at once. */
   useLayoutEffect(() => {
     const c = canvas.current;
     if (!c) return;
-    paint.current = makePaint(c, phase, cols);
-    if (prev.current && prev.current !== phase && !reduced) fade.current = { from: prev.current, at: clock.current };
+    paint.current = makePaint(c, form, cols);
+    if (prev.current && prev.current !== form && !reduced) fade.current = { from: prev.current, at: clock.current };
     else fade.current = { from: null, at: 0 };
-    prev.current = phase;
+    prev.current = form;
     frame();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, cols, reduced]);
+  }, [form, cols, reduced, live]);
 
   /* Redraws at its new size, even while held. */
   useEffect(() => {
@@ -224,52 +242,20 @@ export function AgentShapesDeviceBody({ phase, label, step, steps, paused = fals
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running]);
 
-  if (size === "sm") {
-    return (
-      <div ref={root} role="status" aria-label={said} data-body="device" className={"inline-flex min-w-0 items-center gap-2 " + className}>
-        <span data-part="screen" aria-hidden="true" className="grid size-7 shrink-0 overflow-hidden rounded-key bg-surface-1 shadow-(--window-rim)">
-          <canvas ref={canvas} className="size-full text-fg" />
-        </span>
-        <span aria-hidden="true" className="truncate text-small font-title text-fg">
-          {sentence}
-        </span>
-      </div>
-    );
-  }
-
-  const ticks = counted ? Math.max(steps, 2) * 5 : 40;
-  const head = counted ? ((Math.min(step, steps) - 0.5) / steps) * 100 : -1;
-
   return (
-    <div ref={root} role="status" aria-label={said} data-body="device" className={"grid w-full min-w-0 gap-4 " + (size === "lg" ? "max-w-176 " : "max-w-130 ") + className}>
-      <div data-part="screen" aria-hidden="true" className="relative aspect-[16/7] min-w-0 overflow-hidden rounded-well [background:var(--slab-glass)] shadow-[var(--window-rim),inset_0_0_0_1px_var(--line)]">
-        <canvas ref={canvas} className="absolute inset-0 size-full text-fg" />
-      </div>
-      <div data-part="tape" aria-hidden="true" className="relative h-6 min-w-0 overflow-hidden">
-        <span className="absolute inset-x-0 top-1/2 h-px bg-line" />
-        <span className="absolute inset-x-3 inset-y-0 flex items-center justify-between">
-          {Array.from({ length: ticks + 1 }, (_, i) => (
-            <span key={i} className={"w-px bg-fg-subtle " + (i % 5 === 0 ? "h-2.5 opacity-70" : "h-1.5 opacity-35")} />
-          ))}
-        </span>
-        {head >= 0 && (
-          <span
-            className="absolute inset-y-0 left-3 right-3 transition-transform duration-(--dur-responsive) ease-responsive motion-reduce:transition-none"
-            style={{ transform: `translateX(${head}%)` }}
-          >
-            <span className="absolute inset-y-0 left-0 w-0.5 -translate-x-1/2 bg-signal" />
-          </span>
-        )}
-      </div>
-      <div aria-hidden="true" className="flex min-w-0 items-end justify-between gap-4 px-1">
-        <span className="min-w-0 truncate text-body font-title text-fg">{sentence}</span>
-        {counted && (
-          <span className="shrink-0 text-fg tabular-nums">
-            <span className="text-figure">{pad2(step)}</span>
-            <span className="text-body text-fg-muted"> / {pad2(steps)}</span>
-          </span>
-        )}
-      </div>
-    </div>
+    <span
+      ref={root}
+      role={decorative ? undefined : "img"}
+      aria-label={decorative ? undefined : name}
+      aria-hidden={decorative ? "true" : undefined}
+      data-body="device"
+      data-part="screen"
+      data-agent={info.id}
+      data-state={state}
+      style={{ width: px, height: px }}
+      className={"relative inline-grid shrink-0 overflow-hidden rounded-key [background:var(--slab-glass)] shadow-[var(--window-rim),inset_0_0_0_1px_var(--line)] select-none " + className}
+    >
+      <canvas ref={canvas} aria-hidden="true" className="size-full text-fg" />
+    </span>
   );
 }

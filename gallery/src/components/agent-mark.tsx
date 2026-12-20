@@ -1,8 +1,13 @@
 /**
- * AgentMark, a Depth part (skills/matter-ui/taste/matter-principles.md, Flat): one playful agent glyph in its own
- * traditional Japanese colour, with six states (idle, thinking, working, waiting, done, sorry) and sizes from 16 to
- * 112px.
+ * AgentMark, a Depth part with a Device body (worlds/device/agent-mark.tsx, a halftone screen) (skills/matter-ui/taste/
+ * matter-principles.md, Flat): one playful agent glyph in its own traditional Japanese colour, with six states (idle,
+ * thinking, working, waiting, done, sorry), seven phases of work (searching, organizing, reasoning, planning, building,
+ * running, writing) that are states of the same mark, and sizes from 16 to 112px.
  *
+ * - A phase is a state: reasoning and planning move as thinking does, the other five as working does. It says what the
+ *   agent is doing; the words for it (a sentence, "3 of 8") belong beside the mark, in your own row, and the steps are a Plan.
+ * - Device draws the same states as a halftone form on a small dot-matrix screen: the colours are Depth's, so Device has
+ *   none, and the agent is named by the label.
  * - Eight agents, eight glyphs, eight colours from a traditional Japanese palette (Vesper / Ruri, Oriel / Sumire,
  *   Rill / Shu, Admiral / Wakatake, Crocus / Asagi, Moss / Moegi, Dawn / Yamabuki, Equinox / Tsutsuji). Each agent's
  *   colour only ever marks that agent; Beni is reserved for sorry.
@@ -13,12 +18,13 @@
  * - Motion: thinking breathes to 1.06; working pulses each `.p` part in order, 150ms apart; waiting bobs inside a
  *   Depth blue ring; done pops once into a white check on a circle in the agent’s colour; sorry turns Beni and shakes once. Under reduced
  *   motion every state is static.
- * - Semantics: `role="img"` with `aria-label` by default (naming the agent and active state, or your `label`); pass
+ * - Semantics: `role="img"` with `aria-label` by default (naming the agent and the active state); pass
  *   `decorative` to hide it from assistive technology when the agent is already named beside it.
  */
 import { useId, type CSSProperties } from "react";
 import { motion } from "motion/react";
-import { useMotionDial, useTransition } from "@/motion";
+import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { AgentMarkDeviceBody } from "@/worlds/device/agent-mark";
 import { AGENTS, GLYPHS, type GlyphPart } from "./agent-glyphs";
 
 export { AGENTS, GLYPHS, type GlyphPart };
@@ -30,9 +36,15 @@ export type AgentId = (typeof AGENTS)[number]["id"];
 export type AgentInfo = (typeof AGENTS)[number];
 
 /** The six states an AgentMark renders. */
-export type AgentMarkState = "idle" | "thinking" | "working" | "waiting" | "done" | "sorry";
+export type AgentMarkState = "idle" | "thinking" | "working" | "waiting" | "done" | "sorry" | AgentMarkPhase;
 
-/** Every state in display order. */
+/** The seven things an agent can be doing besides thinking, each a state of the same mark. */
+export type AgentMarkPhase = "searching" | "organizing" | "reasoning" | "planning" | "building" | "running" | "writing";
+
+/** The phases in the order an agent usually passes through them, with `thinking` first. */
+export const AGENT_PHASES: readonly AgentMarkState[] = ["thinking", "searching", "organizing", "reasoning", "planning", "building", "running", "writing"];
+
+/** The six states, in display order. A phase (see `AGENT_PHASES`) is a state too. */
 export const AGENT_STATES: readonly AgentMarkState[] = ["idle", "thinking", "working", "waiting", "done", "sorry"];
 
 /** Human-readable words for each state. */
@@ -43,7 +55,18 @@ export const AGENT_STATE_WORDS: Record<AgentMarkState, string> = {
   waiting: "Waiting",
   done: "Done",
   sorry: "Sorry",
+  searching: "Searching",
+  organizing: "Organizing",
+  reasoning: "Reasoning",
+  planning: "Planning",
+  building: "Building",
+  running: "Running",
+  writing: "Writing",
 };
+
+/** How the Depth glyph moves in a state: reasoning and planning think, every other phase works. */
+const motionOf = (state: AgentMarkState): "idle" | "thinking" | "working" | "waiting" | "done" | "sorry" =>
+  state === "reasoning" || state === "planning" ? "thinking" : state === "searching" || state === "organizing" || state === "building" || state === "running" || state === "writing" ? "working" : state;
 
 /** CSS token for each agent's colour in tokens.css. */
 export const AGENT_TOKENS: Record<AgentId, string> = {
@@ -66,10 +89,8 @@ export type AgentMarkProps = {
   agent: AgentId;
   /** Rendered size in pixels (16 to 112). Below 24px draws a 16% wash with the glyph at 72%; 24px up adds the white top sheen. Default 36. */
   size?: number;
-  /** Current state: idle, thinking, working, waiting, done or sorry. Default "idle". */
+  /** Current state: idle, thinking, working, waiting, done or sorry, or what it is doing: searching, organizing, reasoning, planning, building, running or writing. Default "idle". */
   state?: AgentMarkState;
-  /** Accessible label for role="img". Defaults to the agent's name (plus state when not idle). */
-  label?: string;
   /** Hides the mark from assistive technology (aria-hidden="true") when text beside it already names the agent. */
   decorative?: boolean;
   className?: string;
@@ -146,7 +167,12 @@ function renderPart(part: GlyphPart, index: number, paint: string, keyPrefix: st
 }
 
 /** One playful Depth agent mark in its own traditional Japanese colour, with six states and sizes from 16 to 112px. A Depth part. */
-export function AgentMark({ agent, size = 36, state = "idle", label, decorative = false, className = "" }: AgentMarkProps) {
+export function AgentMark(props: AgentMarkProps) {
+  const Body = byWorld(useMaterial(), { press: AgentMarkFlatBody, device: AgentMarkDeviceBody });
+  return <Body {...props} />;
+}
+
+function AgentMarkFlatBody({ agent, size = 36, state = "idle", decorative = false, className = "" }: AgentMarkProps) {
   const { reduced } = useMotionDial();
   const arrive = useTransition("expressive");
   const uid = useId().replace(/:/g, "");
@@ -155,9 +181,10 @@ export function AgentMark({ agent, size = 36, state = "idle", label, decorative 
   const parts = GLYPHS[info.glyph];
   const px = clampSize(size);
   const small = px < 24;
-  const sorry = state === "sorry";
-  const waiting = state === "waiting";
-  const done = state === "done";
+  const move = motionOf(state);
+  const sorry = move === "sorry";
+  const waiting = move === "waiting";
+  const done = move === "done";
   const token = sorry ? "--agent-beni" : AGENT_TOKENS[info.id];
   const palette = sorry ? BENI : info;
   const { top, bot } = stopsFor(palette.L, palette.C, palette.h);
@@ -185,7 +212,7 @@ export function AgentMark({ agent, size = 36, state = "idle", label, decorative 
     </defs>
   );
 
-  const ariaLabel = label ?? (state === "idle" ? info.name : `${info.name}, ${AGENT_STATE_WORDS[state]}`);
+  const ariaLabel = (state === "idle" ? info.name : `${info.name}, ${AGENT_STATE_WORDS[state]}`);
   const shadowY = round4(Math.max(1, px * 0.055));
   const shadowBlur = round4(Math.max(2, px * 0.13));
   const svgStyle: CSSProperties = {
@@ -207,7 +234,7 @@ export function AgentMark({ agent, size = 36, state = "idle", label, decorative 
       aria-hidden={decorative ? "true" : undefined}
       data-depth-part="agent-mark"
       data-agent={info.id}
-      data-state={state}
+      data-state={move}
       data-small={small ? "" : undefined}
       data-reduced={reduced ? "" : undefined}
       style={rootStyle}
