@@ -13,7 +13,6 @@
  */
 import { AnimatePresence } from "motion/react";
 import { Button } from "@/components/button";
-import { Kbd } from "@/components/kbd";
 import type { ComposerBodyProps, FileChipBodyProps } from "@/components/composer";
 import { FileIcon, StopIcon, XIcon } from "@/components/icons";
 
@@ -53,6 +52,7 @@ export function ComposerFlatBody({ className, disabled, big, chips, label, areaI
               variant={send.streaming ? "secondary" : "primary"}
               size={size}
               type="button"
+              keys={send.streaming ? undefined : "⌘↵"}
               aria-label={send.streaming ? "Stop" : "Send"}
               aria-keyshortcuts="Meta+Enter Control+Enter"
               disabled={send.disabled}
@@ -65,10 +65,7 @@ export function ComposerFlatBody({ className, disabled, big, chips, label, areaI
                   <StopIcon /> Stop
                 </>
               ) : (
-                <>
-                  Send
-                  <Kbd>⌘↵</Kbd>
-                </>
+                "Send"
               )}
             </Button>
           </div>
