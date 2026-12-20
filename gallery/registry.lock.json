@@ -148,7 +148,7 @@
     },
     "composer": {
       "version": "2027.02.01",
-      "hash": "e5ac0e7d177c3492"
+      "hash": "b59cf1b63afae4c6"
     },
     "confirm": {
       "version": "2027.01.28",
@@ -788,7 +788,7 @@
     },
     "flat-composer": {
       "version": "2027.02.01",
-      "hash": "d62170ef1a9d86f6"
+      "hash": "59e49f257ac9d728"
     },
     "flat-confirm": {
       "version": "2027.01.28",
@@ -1688,7 +1688,7 @@
     },
     "matte-composer": {
       "version": "2027.02.01",
-      "hash": "d62170ef1a9d86f6"
+      "hash": "59e49f257ac9d728"
     },
     "matte-confirm": {
       "version": "2027.01.28",
