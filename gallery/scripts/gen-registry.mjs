@@ -1395,8 +1395,8 @@ const COPY = {
   },
   usage: {
     title: "Usage block",
-    description: "A plan's usage as one screen, drawn only in rails: trends under the figures, storage and bandwidth by kind of file, the plan's limits against their budgets and build times by site. Each kind of file keeps one data hue on the whole screen, and nothing moves.",
-    docs: "Import Usage from components/matter-blocks/usage. The sample data sits at the top of the file: keep one hue per kind of thing across the screen when you replace it.",
+    description: "What a plan has spent as one small object: the month's spend as the one loud figure, how it changed in grey words, one line chart of the month, and three quiet facts under a hairline. The file also exports Allowance, an agent's token quota as one small card.",
+    docs: "Import Usage from components/matter-blocks/usage. The sample spend, its daily values and the three facts sit at the top of the file: replace them with your billing's.",
   },
   agent: {
     title: "Agent block",
@@ -1445,7 +1445,7 @@ const COPY = {
   },
   settings: {
     title: "Settings block",
-    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart behind a slide to confirm. A failed save puts a summary on top that takes focus, and a good one ends in a toast.",
+    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart behind a slide to confirm. A failed save puts a summary on top that takes focus, and a good one ends in a toast. Under Depth it is rows instead: grey section labels, the name of each setting in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a dialog.",
     docs: "Import Settings from components/matter-blocks/settings and render it inside your app's shell, with the Toaster mounted once near your root. The saved values sit at the top of the file, and useSave stands in for your request.",
   },
   team: {
@@ -1460,8 +1460,8 @@ const COPY = {
   },
   deployment: {
     title: "Deployment block",
-    description: "One deploy as a screen: its commit and who started it, the status, the facts and a progress rail, then the changed files in a tree beside the build log with a line to drag, and each file's diff a press away. On a phone the two take turns.",
-    docs: "Import Deployment from components/matter-blocks/deployment and render it inside your app's shell. The deploy, its files and diffs and the build script sit at the top of the file; replace useBuild with your build's stream.",
+    description: "Where one deploy is, as one small object: the project and its commit, the status said once, four thin bars for the steps, Logs as a ghost button that opens the build log and Cancel as a secondary one. When it is live, Redeploy and Visit site take Cancel's place.",
+    docs: "Import Deployment from components/matter-blocks/deployment and render it inside your app's shell. The deploy, its steps and the build script sit at the top of the file; replace useBuild with your build's stream.",
   },
   "sign-in": {
     title: "Sign in block",

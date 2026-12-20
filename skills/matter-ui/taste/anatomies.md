@@ -49,16 +49,19 @@ Approved by Nick. Each part names its one loud thing first, then what stays quie
 ## Usage block
 **Loud:** the spend.
 - One line chart. Three quiet facts under a hairline.
+- **Props:** none. The sample data sits at the top of the file; `Allowance`, its sibling card, keeps `title`, `windows`, `windowId`, `defaultWindowId` and `onWindowChange`.
 
 ## Settings block
 **Loud:** each setting's name.
 - Grey section labels. Rows with switches. No boxes.
 - Secondary actions appear on demand.
+- **Props:** none. The saved values sit at the top of the file; Change and Delete wait for hover or focus and open a dialog.
 
 ## Deploy block
 **Loud:** where the deploy is.
 - Status is said once. Steps are thin bars.
 - Logs is a ghost button, Cancel is secondary.
+- **Props:** none. The deploy and its build script sit at the top of the file; `useBuild` stands in for your build's stream.
 
 ## Button
 **Loud:** the label.
