@@ -49,13 +49,21 @@ import {
 import { Kbd } from "@/components/kbd";
 import { Menu, MenuItem } from "@/components/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
-import { PressLoader, type PressLoaderVariant } from "@/components/press-loader";
+import { AgentStatus } from "@/components/agent-status";
 import { RollingNumber } from "@/components/stat";
 import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/switch";
 import { Toaster, toast } from "@/components/toast";
 import { ToolLogo, type ToolBrand } from "@/components/tool-use";
 import { useExit, useMotionDial, useTransition } from "@/motion";
+
+/** How a stage's working mark was once drawn; kept as the data names it. */
+type PressLoaderVariant = "keys" | "carriage" | "steps" | "draft";
+
+/** One working agent as a single AgentStatus row: what it is doing, and the detail in grey. */
+function WorkingRow({ label, detail }: { label: string; detail?: string }) {
+  return <AgentStatus agents={[{ name: "Agent", hue: "sky", state: "working", line: detail ? `${label} · ${detail}` : label }]} className="max-w-none" />;
+}
 
 /* ---------- Press Tactile Button & Surface Primitives ---------- */
 
@@ -283,8 +291,7 @@ const INITIAL_PR_FILES: DiffFile[] = [
     added: 38,
     removed: 9,
     lines: [
-      { type: "ctx", text: '<PressLoader variant="steps" label="Running CI checks on PR #194"' },
-      { type: "add", text: "  step={passedCount + 1} steps={checks.length} paused={false} />" },
+      { type: "ctx", text: '<WorkingRow label="Running CI checks on PR #194"' },
     ],
   },
   {
@@ -1446,15 +1453,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
                     </PressActionKey>
                   </div>
 
-                  <PressLoader
-                    size="sm"
-                    variant={sweeping ? activeSweepStage.loader : "steps"}
-                    label={sweeping ? activeSweepStage.label : "All 4 connected apps synced"}
-                    step={sweeping ? sweepIndex + 1 : SWEEP_STAGES.length}
-                    steps={SWEEP_STAGES.length}
-                    seconds={sweeping ? sweepSeconds : 3}
-                    paused={!sweeping}
-                  />
+                  <WorkingRow label={sweeping ? activeSweepStage.label : "All 4 connected apps synced"} />
 
                   <ul className="grid gap-1 rounded-control bg-tray p-1.5 shadow-(--tray-shade)">
                     {SWEEP_STAGES.map((st, idx) => {
@@ -2042,7 +2041,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
 
                     {task.status === "running" && (
                       <div className="border-t border-line px-6 py-3.5">
-                        <PressLoader variant="steps" label={task.subtitle} step={3} steps={5} seconds={3} paused={false} />
+                        <WorkingRow label={task.subtitle} />
                       </div>
                     )}
 
@@ -2544,7 +2543,6 @@ function PressPrBody({
   const [comment, setComment] = useState("");
   const [patching, setPatching] = useState(false);
 
-  const passedCount = checks.filter((c) => c.status === "passed").length;
   const totalAdded = files.reduce((s, f) => s + f.added, 0);
   const totalRemoved = files.reduce((s, f) => s + f.removed, 0);
 
@@ -2601,18 +2599,11 @@ function PressPrBody({
       </div>
 
       {stage === "opening" && (
-        <PressLoader variant="carriage" label="Opening pull request #194 on GitHub" detail="Pushing 3 files to origin/feat/press-loaders" paused={false} />
+        <WorkingRow label="Opening pull request #194 on GitHub" detail="Pushing 3 files to origin/feat/press-loaders" />
       )}
       {stage === "checking" && (
         <div className="grid gap-3">
-          <PressLoader
-            variant="steps"
-            label="Running CI checks on PR #194"
-            detail="Tokens, depth ladder, typecheck & bundle"
-            step={Math.min(checks.length, passedCount + 1)}
-            steps={checks.length}
-            paused={false}
-          />
+          <WorkingRow label="Running CI checks on PR #194" detail="Tokens, depth ladder, typecheck & bundle" />
           <PressCommandTrace
             commands={checks.map((c) => ({
               id: c.id,
@@ -2625,7 +2616,7 @@ function PressPrBody({
         </div>
       )}
       {stage === "merging" && (
-        <PressLoader variant="draft" label="Squashing & merging PR #194 into main" detail="Deleting remote branch feat/press-loaders" paused={false} />
+        <WorkingRow label="Squashing & merging PR #194 into main" detail="Deleting remote branch feat/press-loaders" />
       )}
       {stage === "confirm-merge" && (
         <div className="grid gap-3 rounded-control bg-tray p-4 shadow-(--tray-shade)">
@@ -2724,7 +2715,7 @@ function PressPrBody({
                         {isTargeting && (
                           <div className="grid gap-2 border-y border-line bg-tray px-3 py-2.5 font-sans">
                             {patching ? (
-                              <PressLoader size="sm" variant="draft" label={`Patching ${file.path}`} paused={false} />
+                              <WorkingRow label={`Patching ${file.path}`} />
                             ) : (
                               <div className="flex flex-wrap items-center gap-2">
                                 <input
@@ -2850,7 +2841,7 @@ function PressWorkerRow({
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           {worker.status === "running" ? (
-            <PressLoader size="sm" variant={worker.loader} label={worker.name} paused={false} className="bg-surface-1! shadow-[var(--highlight),var(--block-lift)]!" />
+            <WorkingRow label={worker.name} />
           ) : (
             <span className="flex items-center gap-2">
               <span
@@ -2976,13 +2967,7 @@ function PressChatTurn({ turn, onDone }: { turn: ChatTurn; onDone: () => void })
 
       <div className={PRESS_RAISED_PLATE + " grid gap-3 p-5"}>
         {working ? (
-          <PressLoader
-            variant={activeStage.loader}
-            label={activeStage.label}
-            step={stepIdx + 1}
-            steps={turn.stages.length}
-            paused={false}
-          />
+          <WorkingRow label={activeStage.label} />
         ) : (
           <>
             <button

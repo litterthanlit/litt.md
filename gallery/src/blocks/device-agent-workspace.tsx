@@ -13,7 +13,16 @@
  */
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { AgentDispatch } from "@/components/agent-dispatch";
-import { AGENT_PHASES, AgentIndicator, type AgentPhase } from "@/components/agent-indicator";
+/** The phases a Device agent passes through, in the order the workstation lists them, with the word a screen reader hears. */
+type AgentPhase = "thinking" | "searching" | "reading" | "reasoning" | "running" | "writing";
+const AGENT_PHASES: readonly { phase: AgentPhase; words: string }[] = [
+  { phase: "thinking", words: "Thinking" },
+  { phase: "searching", words: "Searching" },
+  { phase: "reading", words: "Reading" },
+  { phase: "reasoning", words: "Reasoning" },
+  { phase: "running", words: "Running" },
+  { phase: "writing", words: "Writing" },
+];
 import { Button } from "@/components/button";
 import { CommandMenu, CommandPanel, useCommandShortcut, type CommandGroup, type CommandItem } from "@/components/command-menu";
 import { FileBrowser, WaveformGlyph, WaveformPreview, type FileItem, type FileStatus } from "@/components/file-browser";
@@ -126,7 +135,7 @@ const INITIAL_FILES: SessionFile[] = [
     seed: 412,
     diff: [
       { kind: "ctx", text: "const MECHANISMS = [Segments, Tuner, Meters, Matrix, Chase, Reels];" },
-      { kind: "add", text: "+ <AgentIndicator phase={selected} paused={!playing} />" },
+      { kind: "add", text: "+ <AgentStatus agents={[{ name: \"Builder\", hue: \"violet\", state: \"working\", line: phase }]} />" },
     ],
   },
   {
@@ -619,12 +628,6 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                           data-part="well"
                           className="flex min-w-0 items-stretch gap-2 rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1 text-small shadow-(--tray-shade) forced-colors:border"
                         >
-                          <AgentIndicator
-                            phase={phase}
-                            label={phaseInfo.line}
-                            paused={!streaming}
-                            className="shrink-0 text-small"
-                          />
                           <div
                             data-part="lcd"
                             className="flex min-w-0 flex-1 flex-col justify-between rounded-control in-[[data-material=device]]:rounded-key bg-field px-3 py-1.5 text-field-ink shadow-(--lcd-edge) forced-colors:border"
@@ -661,7 +664,7 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                                   data-part="well"
                                   className="grid w-full place-items-center rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1 text-caption shadow-(--tray-shade) forced-colors:border"
                                 >
-                                  <AgentIndicator phase={p} paused={!streaming || !on} className="text-caption" />
+                                  <span className={"py-2 text-caption " + (on && streaming ? "text-fg" : "text-fg-muted")}>{words}</span>
                                 </span>
                                 <span className="flex max-w-full items-center gap-1.5">
                                   <span

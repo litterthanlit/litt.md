@@ -16,7 +16,7 @@ import { motion } from "motion/react";
 import { useTransition } from "@/motion";
 import { WarningIcon } from "@/components/icons";
 import { Button } from "@/components/button";
-import { CrewFigure } from "@/components/crew-status";
+import { CrewFigure } from "@/worlds/flat/agent-status";
 import type { ContextMeterBodyProps } from "@/components/context-meter";
 
 const k = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : String(Math.round(n)));

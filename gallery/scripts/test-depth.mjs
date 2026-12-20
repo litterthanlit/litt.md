@@ -146,7 +146,7 @@ function isButtonOrStatusSelector(selector) {
   const subject = subjectOf(s);
   return (
     /^button(?=$|[.#:[])/.test(subject) ||
-    /\[data-depth-part="(?:button|copy|confirm|tag|toast|callout|agent-status|assistant-status|crew-status|working-loader)"\]/.test(s) ||
+    /\[data-depth-part="(?:button|copy|confirm|tag|toast|callout|agent-status)"\]/.test(s) ||
     /\[role="(?:button|status|alert)"\]/.test(s) ||
     /\[data-status(?:=|\])/.test(s) ||
     /\[data-tone(?:=|\])/.test(s)
@@ -424,10 +424,8 @@ const BUTTON_AND_STATUS_TSX = [
   "gallery/src/worlds/flat/tag.tsx",
   "gallery/src/components/toast.tsx",
   "gallery/src/components/callout.tsx",
-  "gallery/src/components/crew-status.tsx",
   "gallery/src/components/agent-status.tsx",
-  "gallery/src/components/assistant-status.tsx",
-  "gallery/src/components/working-loader.tsx",
+  "gallery/src/worlds/flat/agent-status.tsx",
 ];
 
 async function runGlassGuard(tailwind) {
@@ -631,7 +629,7 @@ async function runSelfTest(tailwind) {
       button.primary { color: var(--agent-rill); }
       [role="status"] { color: var(--agent-oriel); }
       [data-depth-part="tag"][data-status="success"] { background-color: var(--agent-moss); }
-      [data-depth-part="crew-status"] { color: var(--agent-dawn); }
+      [data-depth-part="agent-status"] { color: var(--agent-dawn); }
     }`,
     "self-test-agent-button-status.css",
   );

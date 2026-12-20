@@ -7,7 +7,7 @@
  */
 import { Button } from "@/components/button";
 import { WarningIcon } from "@/components/icons";
-import { CrewAvatar } from "@/components/crew-status";
+import { CrewAvatar } from "@/worlds/flat/agent-status";
 import type { ApprovalBodyProps } from "@/components/approval";
 
 /** Depth: the asking paper, an agent's question in ink and its answer swapped in where the buttons were. */

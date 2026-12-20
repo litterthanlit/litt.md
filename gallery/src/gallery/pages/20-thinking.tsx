@@ -34,8 +34,8 @@ export const docs: PageDocs = {
   <p>Eleven of the images are over 6 MB.</p>
 </Thinking>
 
-// Under Device, what the agent is doing beside the clock while it thinks. Gone once the thought is finished.
-<Thinking active={thinking} indicator={<AgentIndicator phase="thinking" paused={!thinking} />}>
+// Something that shows what the agent is doing beside the clock while it thinks. Gone once the thought is finished.
+<Thinking active={thinking} indicator={<Spinner size={14} />}>
   <p>{reasoning}</p>
 </Thinking>
 
@@ -46,7 +46,7 @@ export const docs: PageDocs = {
   use: [
     "An agent reasons before it answers and you want to show it without letting it crowd the answer. The reasoning is there to read, and out of the way once it has been read.",
     "The reasoning streams in. Open while the agent works, it lets the reader watch, and when the answer starts it folds away by itself.",
-    "The row should say what the agent is doing as well as how long, in a world that has an Agent indicator. Pass an Agent indicator as the indicator, and it sits beside the clock while the thought runs.",
+    "The row should say what the agent is doing as well as how long, with a mark that shows it. Pass the mark as the indicator, and it sits beside the clock while the thought runs.",
     "A saved conversation. Pass the seconds the thought took as duration and it reads \"Thought for 12s\", closed, ready to open.",
     "The reader should always win. A thought they opened stays open, and one they closed stays closed, whatever the agent does next.",
   ],

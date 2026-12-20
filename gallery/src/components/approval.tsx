@@ -20,7 +20,7 @@
 import { useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { Button } from "@/components/button";
 import { WarningIcon } from "@/components/icons";
-import { crewLabel, type CrewAgent } from "@/components/crew-status";
+import { crewLabel, type CrewAgent } from "@/components/agent-crew";
 import { byWorld, useMaterial } from "@/motion";
 import { ApprovalFlatBody } from "@/worlds/flat/approval";
 

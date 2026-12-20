@@ -1,5 +1,5 @@
 /**
- * CrewStatus, a Depth part (skills/matter-ui/taste/anatomies.md, Crew): where each agent of a crew is, sorted by urgency.
+ * AgentStatus, the Depth body (skills/matter-ui/taste/anatomies.md, Crew): where each agent of a crew is, sorted by urgency.
  * The loud thing is the agent that needs you.
  *
  * - Paper on the grey ground. The agent that needs you is the one lifted row (R13): a soft warning fill with its corner nested in the paper (the surface radius less the 8px inset),
@@ -8,98 +8,19 @@
  *   weight, the activity in grey, the time in grey tabular, and a status icon: a spinner while it works, a tinted check
  *   when done, an empty ring when queued, a square when stopped, a red cross when it didn't finish. The state word leaves
  *   the screen because the icon says it (R5) but stays as text for a screen reader.
- * - Sorted: needs you, didn't finish, working, done, queued, stopped. Each row keeps its place in the DOM by name.
- * - A decision is announced in a polite status. Focus moves to the row that was answered, so it never drops to the body.
- * - Press follows the world's press tokens through Button. Nothing moves at rest; the spinner turns only while it works.
- * - Semantics: a list named "Crew"; the lifted row is a group named for its question.
  *
- * CrewStateWord, CrewFigure and CrewAvatar stay here as the atoms CrewSwarm, CrewRun and CrewApproval share.
+ * CrewStateWord and CrewFigure live here as the Depth atoms that the swarm and the run draw with.
  */
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useMotionDial, useTransition } from "@/motion";
 import { CheckCircleIcon, StatusIcon, StopIcon, WarningIcon, XCircleIcon } from "@/components/icons";
 import { Button, Spinner } from "@/components/button";
-import { AGENTS, AgentMark, type AgentId, type AgentMarkState } from "@/components/agent-mark";
+import { AgentMark, type AgentMarkState } from "@/components/agent-mark";
+import { HUE_FILL, STATE_WORD, crewAgentId, crewLabel, type CrewAgent, type CrewHue, type CrewState } from "@/components/agent-crew";
+import type { AgentStatusBodyProps } from "@/components/agent-status";
 
-/** A crew agent's hue, from Flat's data hues. Give a crew's agents sky, violet, bubblegum then amber, in that order. */
-export type CrewHue = "sky" | "violet" | "bubblegum" | "amber";
-
-/** Where a crew agent is. Only working is live. */
-export type CrewState = "queued" | "working" | "waiting" | "done" | "stopped" | "failed";
-
-/** One agent of a crew: its name, optional Depth agent id, and the hue it keeps across every part. */
-export type CrewAgent = {
-  /** Role shown beside the mark’s name, for example "Builder". A matching agent name appears just once. */
-  name: string;
-  hue: CrewHue;
-  /** Optional Depth AgentMark id; defaults from its name or hue. */
-  agent?: AgentId;
-};
-
-const HUE_AGENT: Record<CrewHue, AgentId> = {
-  sky: "crocus",
-  violet: "oriel",
-  bubblegum: "equinox",
-  amber: "dawn",
-};
-
-/** Maps a crew hue to a distinct Depth AgentMark id. */
-export const hueToAgent = (hue: CrewHue): AgentId => HUE_AGENT[hue];
-
-/** Resolves a CrewAgent to its Depth AgentMark id. */
-export function crewAgentId(agent: CrewAgent): AgentId {
-  if (agent.agent) return agent.agent;
-  const byName = AGENTS.find((a) => a.id === agent.name.toLowerCase());
-  return byName ? byName.id : HUE_AGENT[agent.hue];
-}
-
-/** Use the same identity as the mark, including for crews that only supply a hue. */
-export function crewLabel(agent: CrewAgent): string {
-  const id = crewAgentId(agent);
-  const { name } = AGENTS.find((a) => a.id === id)!;
-  const role = agent.name.trim();
-  return !role || role.toLowerCase() === id ? name : `${name} · ${role}`;
-}
-
-/** Maps a CrewState to the matching AgentMark state. */
-export function crewToMarkState(state: CrewState): AgentMarkState {
-  if (state === "working") return "working";
-  if (state === "waiting") return "waiting";
-  if (state === "done") return "done";
-  if (state === "failed") return "sorry";
-  return "idle";
-}
-
-/** The hue's fill, for an avatar, a bar, a square or a mark. */
-export const HUE_FILL: Record<CrewHue, string> = {
-  sky: "bg-data-sky",
-  violet: "bg-data-violet",
-  bubblegum: "bg-data-bubblegum",
-  amber: "bg-data-amber",
-};
-
-/** Flat's order for a crew: the first agent is sky, the second violet, then bubblegum and amber. */
-export const CREW_ORDER: CrewHue[] = ["sky", "violet", "bubblegum", "amber"];
-
-const WORD: Record<CrewState, string> = {
-  queued: "Queued",
-  working: "Working",
-  waiting: "Needs you",
-  done: "Done",
-  stopped: "Stopped",
-  failed: "Didn't finish",
-};
-
-const TONE: Record<CrewState, string> = {
-  queued: "text-fg-muted",
-  working: "text-fg",
-  waiting: "text-fg",
-  done: "text-fg",
-  stopped: "text-fg-muted",
-  failed: "text-fg",
-};
-
+/* The Depth atoms: the crew parts that draw in Depth (the swarm, the run, the approval) share these marks. */
 /** The state's mark: an empty ring, an amber triangle, a green check, a square, a red cross. Working has the wave instead. */
 export function CrewStateMark({ state, size = 14 }: { state: CrewState; size?: number }) {
   const cls = "shrink-0 forced-colors:text-[CanvasText] ";
@@ -110,6 +31,36 @@ export function CrewStateMark({ state, size = 14 }: { state: CrewState; size?: n
   if (state === "stopped") return <StopIcon size={size} aria-hidden="true" className={cls + "text-fg-subtle"} />;
   return null;
 }
+
+/** An agent's mark: its Depth AgentMark glyph in its traditional Japanese colour. */
+export function CrewAvatar({
+  agent,
+  size = 28,
+  state = "idle",
+  className = "",
+}: {
+  agent: CrewAgent;
+  size?: number;
+  state?: AgentMarkState;
+  className?: string;
+}) {
+  return <AgentMark agent={crewAgentId(agent)} size={size} state={state} decorative className={className} />;
+}
+
+/** The icon that says a state: a spinner while it works, else its mark. The word stays as text for a screen reader. */
+export function CrewStateIcon({ state }: { state: CrewState }): ReactNode {
+  if (state === "working") return <Spinner size={14} />;
+  return <CrewStateMark state={state} />;
+}
+
+const TONE: Record<CrewState, string> = {
+  queued: "text-fg-muted",
+  working: "text-fg",
+  waiting: "text-fg",
+  done: "text-fg",
+  stopped: "text-fg-muted",
+  failed: "text-fg",
+};
 
 /**
  * The wave of squares: three squares in the hue, swelling one after another while the work runs. One frame loop writes
@@ -161,7 +112,7 @@ export function CrewStateWord({ state, hue = "sky", children, className = "" }: 
   return (
     <span data-state={state} className={"inline-flex items-center gap-2 text-small font-label whitespace-nowrap " + TONE[state] + " " + className}>
       {state === "working" ? <Wave hue={hue} /> : <CrewStateMark state={state} />}
-      {children ?? WORD[state]}
+      {children ?? STATE_WORD[state]}
     </span>
   );
 }
@@ -196,86 +147,20 @@ export function CrewFigure({ value, unit, className = "" }: CrewFigureProps) {
   );
 }
 
-/** An agent's mark: its Depth AgentMark glyph in its traditional Japanese colour. */
-export function CrewAvatar({
-  agent,
-  size = 28,
-  state = "idle",
-  className = "",
-}: {
-  agent: CrewAgent;
-  size?: number;
-  state?: AgentMarkState;
-  className?: string;
-}) {
-  return <AgentMark agent={crewAgentId(agent)} size={size} state={state} decorative className={className} />;
-}
-
-/** One agent in the roster. */
-export type CrewRow = CrewAgent & {
-  /** Where it is. */
-  state: CrewState;
-  /** What it is doing or did, in grey: "Running tests". */
-  line?: string;
-  /** How long, in grey: "1:12", "4m". */
-  time?: string;
-  /** What it asks while waiting: "wants to run a migration". Shown only for the state "waiting". */
-  question?: string;
-};
-
-export type CrewAnswer = "deny" | "allow";
-
-export type CrewStatusProps = {
-  /** The crew. Sorted by urgency for you, so pass them in any order. */
-  agents: CrewRow[];
-  /** Called with the agent and the answer by Deny and Allow on the row that needs you. */
-  onAnswer?: (agent: CrewRow, answer: CrewAnswer) => void;
-  className?: string;
-};
-
-const URGENCY: CrewState[] = ["waiting", "failed", "working", "done", "queued", "stopped"];
-
-/** The icon that says a state: a spinner while it works, else its mark. The word stays as text for a screen reader. */
-export function CrewStateIcon({ state }: { state: CrewState }) {
-  if (state === "working") return <Spinner size={14} />;
-  return <CrewStateMark state={state} />;
-}
-
-/** A crew's roster by urgency: the agent that needs you is one lifted row with its question and Deny and Allow; the rest are quiet rows. A Depth part. */
-export function CrewStatus({ agents, onAnswer, className = "" }: CrewStatusProps) {
-  const [said, setSaid] = useState("");
-  const rows = useRef(new Map<string, HTMLLIElement>());
-  const focusAfter = useRef<string | null>(null);
-  const labelId = useId();
-  const sorted = [...agents].sort((a, b) => URGENCY.indexOf(a.state) - URGENCY.indexOf(b.state));
-
-  const answer = (a: CrewRow, ans: CrewAnswer) => {
-    setSaid(`${crewLabel(a)}: ${ans === "allow" ? "allowed" : "denied"}`);
-    focusAfter.current = a.name;
-    onAnswer?.(a, ans);
-  };
-  /* The answered row may re-sort or swap its buttons for a quiet row; focus follows it so it never drops to the body. */
-  useEffect(() => {
-    if (!focusAfter.current) return;
-    rows.current.get(focusAfter.current)?.focus();
-    focusAfter.current = null;
-  });
-
+/** Depth: a crew's roster by urgency on one white paper; the agent that needs you is one lifted row with its question and Deny and Allow. */
+export function AgentStatusFlatBody({ className, rows, labelId, said, rowRef, answer }: AgentStatusBodyProps) {
   return (
-    <div data-body="flat" data-depth-part="crew-status" data-part="paper" className={"matter-paper w-full max-w-md min-w-0 rounded-surface bg-surface-1 p-2 text-fg forced-colors:border " + className}>
+    <div data-body="flat" data-depth-part="agent-status" data-part="paper" className={"matter-paper w-full max-w-md min-w-0 rounded-surface bg-surface-1 p-2 text-fg forced-colors:border " + className}>
       <span id={labelId} className="sr-only">
         Crew
       </span>
       <ul aria-labelledby={labelId} className="m-0 grid list-none gap-0.5 p-0">
-        {sorted.map((a) => {
+        {rows.map((a) => {
           const asking = a.state === "waiting";
           return (
             <li
               key={a.name}
-              ref={(el) => {
-                if (el) rows.current.set(a.name, el);
-                else rows.current.delete(a.name);
-              }}
+              ref={rowRef(a.name)}
               tabIndex={-1}
               data-state={a.state}
               {...(asking ? { "data-answer": "" } : {})}
@@ -299,7 +184,7 @@ export function CrewStatus({ agents, onAnswer, className = "" }: CrewStatusProps
                     <span className="grid place-items-center text-fg-muted forced-colors:text-[CanvasText]">
                       <CrewStateIcon state={a.state} />
                     </span>
-                    <span className="sr-only">{WORD[a.state]}</span>
+                    <span className="sr-only">{STATE_WORD[a.state]}</span>
                   </>
                 )}
               </div>

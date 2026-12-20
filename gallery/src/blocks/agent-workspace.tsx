@@ -14,7 +14,7 @@
  *   Squash & merge approval → Merged receipt), plus LIN-422 triage, editable letter to Mara, and nightly audit.
  * - Activity: executed and live background tasks filterable by All / Waiting / Running / Done, featuring a mid-run
  *   approval gate that pauses and resumes a multi-step pipeline live with `AgentTimeline` and monochrome `CommandTrace`.
- * - Chat: continuous pure-white thread where live runs show compact inline `WorkingLoader size="sm"`, expandable
+ * - Chat: continuous pure-white thread where live runs show compact inline `AgentStatus` rows, expandable
  *   `AgentTimeline`, and command traces above the streamed prose, hairline file diff, and pinned composer.
  * - Connectors & Usage: one calm pure-white settings sheet with 8px Flat switches and a live Usage breakdown.
  *
@@ -63,7 +63,7 @@ import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/switch";
 import { Toaster, toast } from "@/components/toast";
 import { ToolLogo, type ToolBrand } from "@/components/tool-use";
-import { WorkingLoader, type LoaderStyle } from "@/components/working-loader";
+import { AgentStatus } from "@/components/agent-status";
 import { useExit, useMotionDial, useTransition } from "@/motion";
 
 /* ---------- Shared workspace data ---------- */
@@ -97,6 +97,14 @@ const CONNECTORS: ConnectorItem[] = [
 ];
 
 const ON_AT_START = CONNECTORS.filter((c) => c.connected).map((c) => c.id);
+
+/** How a stage's working mark was once drawn; kept as the data names it. */
+type LoaderStyle = "shimmer" | "wave" | "spinner" | "typing";
+
+/** One working agent as a single AgentStatus row, for a chat turn or a PR check that is running. */
+function WorkingRow({ label, seconds }: { label: string; seconds?: number }) {
+  return <AgentStatus agents={[{ name: "Agent", hue: "sky", state: "working", line: label, time: seconds === undefined ? undefined : `0:${String(seconds % 60).padStart(2, "0")}` }]} className="max-w-none" />;
+}
 
 /* Sweep blueprint: drives AgentShapes, WorkingLoader, and AgentTimeline in lockstep. */
 type SweepStage = {
@@ -4117,7 +4125,7 @@ function DiffCardBody({
                             {isTargeting && (
                               <div className="grid min-w-0 gap-2 border-y border-line bg-surface-1 px-3 py-2.5 font-sans">
                                 {patching ? (
-                                  <WorkingLoader size="sm" variant="spinner" label={`Patching ${name}`} paused={false} />
+                                  <WorkingRow label={`Patching ${name}`} />
                                 ) : (
                                   <>
                                     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -4378,13 +4386,7 @@ function ChatTurn({
               exit={reduced ? undefined : { opacity: 0, y: -4, transition: leave }}
               className="flex min-w-0 items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3.5 py-2.5"
             >
-              <WorkingLoader
-                size="sm"
-                variant={currentStage.loader}
-                label={currentStage.label}
-                seconds={elapsed}
-                paused={false}
-              />
+              <WorkingRow label={currentStage.label} seconds={elapsed} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -4625,7 +4627,7 @@ function PullRequestCardBody({
             exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
             className="flex min-w-0 items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-3.5 py-2.5"
           >
-            <WorkingLoader size="sm" variant="spinner" label="Opening pull request #188 on GitHub" paused={false} />
+            <WorkingRow label="Opening pull request #188 on GitHub" />
           </motion.div>
         )}
 
@@ -4666,7 +4668,7 @@ function PullRequestCardBody({
             exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
             className="flex min-w-0 items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-2 px-3.5 py-2.5"
           >
-            <WorkingLoader size="sm" variant="wave" label="Squashing & merging PR #188 into main" paused={false} />
+            <WorkingRow label="Squashing & merging PR #188 into main" />
           </motion.div>
         )}
       </AnimatePresence>

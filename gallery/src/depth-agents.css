@@ -268,21 +268,6 @@
   @container (width < 18rem) { [data-share] { display: none; } }
 }
 
-[data-material="flat"] [data-depth-part="assistant-status"] {
-  background: var(--flat-study-paper);
-  box-shadow: var(--flat-panel-lift);
-  b { font-weight: 600; letter-spacing: -.02em; }
-}
-
-[data-material="flat"] [data-depth-part="working-loader"] {
-  [data-words] { letter-spacing: -.04em; font-weight: 600; }
-  [data-words] [data-beat] { color: var(--flat-study-progress); }
-  @media (forced-colors: none) {
-    i[data-beat] { background-color: var(--flat-study-progress); }
-    circle[data-beat] { stroke: var(--flat-study-progress); }
-  }
-}
-
 [data-material="flat"] [data-depth-part="tool-use"] {
   [data-tool-label] {
     display: grid;

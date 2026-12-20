@@ -13,15 +13,29 @@ To update an item, read the entries since your version, then reinstall it with `
 - **breaking** `context-meter`, `device-context-meter`: Props are now `sources` (`{ name, tokens }`), `limit` (in tokens), `onCompact`, `title` and `className`. `limitK`, `buckets` and `onBucketsChange` are gone, and Restore with them: the caller owns the sources, and Compact says only that it was pressed.
   Migrate: Pass `sources` in tokens and `limit={128000}`; handle `onCompact` yourself.
 - **added** `flat-context-meter`, `press-context-meter`, `plain-context-meter`, `rack-context-meter`, `heat-context-meter`, `matte-context-meter`: The other bodies of `context-meter`. Depth has the one Nick approved; Press draws the percent over a cut slot, and Plain, Rack and Heat draw Press's.
+- **removed** `crew-status`, `flat-crew-status`: Use `agent-status`. The roster is the same in Depth.
+  Migrate: Replace `CrewStatus` with `AgentStatus`, imported from `components/agent-status`; the props are unchanged. `CrewRow`, `CrewAgent` and the other crew types are now exported from `components/agent-crew`.
+- **removed** `assistant-status`, `flat-assistant-status`: Use `agent-status` with one agent. A phase in words is the row's line.
+  Migrate: Replace `<AssistantStatus phase detail />` with `<AgentStatus agents={[{ name, hue, state: "working", line: "Searching 12 sources" }]} />`.
+- **removed** `working-loader`, `flat-working-loader`: Use `agent-status`. A loader is the working state of a row: its mark moves while the agent works and the words say what it is doing. The shimmer, wave, spinner and typing styles are gone.
+  Migrate: Replace `<WorkingLoader label />` with `<AgentStatus agents={[{ name, hue, state: "working", line: label }]} />`.
+- **removed** `agent-indicator`, `device-agent-indicator`: Use `agent-status`. Device draws a working row with step lights on an LCD cell. The six mechanisms (chase, tuner, meters, matrix, step lights, reels) are gone, and `Thinking`'s `indicator` takes any mark.
+- **removed** `press-loader`, `press-press-loader`: Use `agent-status`. Press draws a working row in a recessed tray. The keys, carriage, steps and draft loaders are gone.
+- **breaking** `agent-status`, `flat-agent-status`: The part is now the crew's roster, not one run's card. Props are `agents` (`{ name, hue, state, line, time, question }`), `onAnswer` and `className`. `task`, `state`, `step`, `tokens`, `elapsed`, `onRun`, `onStop` and `onAllow` are gone.
+  Migrate: Pass the agent as one row in `agents`; start and stop it from your own button.
+- **added** `press-agent-status`, `device-agent-status`, `plain-agent-status`, `rack-agent-status`, `heat-agent-status`, `matte-agent-status`: The other bodies of `agent-status`. Depth has the one Nick approved; Press draws the rows in a recessed tray, Device parts them with hairlines, and Plain, Rack and Heat draw Press's.
+- **changed** `agent`, `device-agent-workspace`: The Device Thinking row and the indicator wells no longer draw AgentIndicator mechanisms; the workstation lists the phases in words.
+- **changed** `thinking`, `press-thinking`, `flat-thinking`, `device-thinking`, `plain-thinking`, `rack-thinking`, `heat-thinking`, `matte-thinking`: The `indicator` slot's notes name a spinner where they named the AgentIndicator.
+- **changed** `crew-run`, `flat-crew-run`, `crew-swarm`, `flat-crew-swarm`: Import the crew's marks from `components/agent-crew` and `worlds/flat/agent-status`.
 - **removed** `crew-approval`, `flat-crew-approval`: Use `approval`. The card is the same in Depth: the question as the title with the command in mono, one muted line for the risk and who asked, and Always allow, Deny and Allow once.
   Migrate: Replace `CrewApproval` with `Approval`, imported from `components/approval`; the props are unchanged, and `CrewAnswer` is now `ApprovalAnswer`.
 - **removed** `autonomy-gate`, `press-autonomy-gate`: Use `approval`. Press draws it as a recessed tray holding the question in a cut-in field, with the keys under it. The stance selector and the budget slot are gone: an agent asks before it runs something, and how much it may do alone is a setting.
   Migrate: Replace `AutonomyGate` with `Approval` and give it the command the agent is asking about.
 - **added** `approval`, `press-approval`, `flat-approval`, `device-approval`, `plain-approval`, `rack-approval`, `heat-approval`, `matte-approval`: One part for an agent asking before it runs something. Press has its own body; Depth has the one Nick approved; the other worlds draw Press's.
-- **added** `press-crew-status`, `press-agent-mark`, `device-crew-status`, `device-agent-mark`, `plain-crew-status`, `plain-agent-mark`, `rack-crew-status`, `rack-agent-mark`, `heat-crew-status`, `heat-agent-mark`, `matte-crew-status`, `matte-agent-mark`: Each world's install carries the `crew-status` and `agent-mark` that `approval` names its agent with.
+- **added** `press-agent-mark`, `device-agent-mark`, `plain-agent-mark`, `rack-agent-mark`, `heat-agent-mark`, `matte-agent-mark`: Each world's install carries the `agent-mark` that `approval` names its agent with.
 - **changed** `matter`, `flat-matter`: Depth's styles name `approval` where they named `crew-approval`.
-- **changed** `press-agent-workspace`: The studio's authority panel shows an `Approval` where it showed the AutonomyGate, and its context panel a `ContextMeter` where it showed the ContextBudget.
-- **changed** `agent-workspace`: The context panel shows a `ContextMeter` where it showed the ContextBudget.
+- **changed** `press-agent-workspace`: The studio's authority panel shows an `Approval` where it showed the AutonomyGate, its context panel a `ContextMeter` where it showed the ContextBudget, and its running rows an `AgentStatus` where they showed the PressLoader.
+- **changed** `agent-workspace`: The context panel shows a `ContextMeter` where it showed the ContextBudget, and a running turn shows an `AgentStatus` row where it showed the WorkingLoader.
 
 ## 2027-01-25 · Subtraction 5: the general parts merge
 

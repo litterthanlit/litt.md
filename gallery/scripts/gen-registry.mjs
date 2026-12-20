@@ -621,6 +621,7 @@ function itemOf(file) {
   const r = norm(path.relative(srcDir, file));
   if (r.startsWith("motion/")) return "motion";
   if (r === "components/agent-glyphs.ts") return "agent-mark";
+  if (r === "components/agent-crew.ts") return "agent-status";
   // A body (proposals/worlds.md, Bodies) ships inside the part it is named after: worlds/flat/switch.tsx is the switch's.
   const body = BODY_FILE.exec(r);
   if (body) return body[2];
@@ -819,11 +820,6 @@ function transformFile(file, targets, source) {
  */
 const COPY = {
   /* Device's own parts (proposals/worlds.md, Depth): each needs data-material="device" on <html>; its page says so. */
-  "agent-indicator": {
-    title: "Agent indicator",
-    description: "What an agent is doing, in hardware: a seven-segment chase for thinking, a tuner for searching, stereo meters for reading, a dot matrix for reasoning, step lights for running and tape reels for writing, each moving only while tokens arrive. A Device part.",
-    docs: "Needs data-material=\"device\" on <html>. Pass the phase and it crossfades between mechanisms; pass paused to hold it. Under reduced motion each holds one frame. It says the phase in words for a screen reader.",
-  },
   "seven-segment": {
     title: "Seven-segment readout",
     description: "A figure or a count on seven-segment digits behind LCD glass, each digit's segments lit from the ink and fading like phosphor when they change. A Device part.",
@@ -894,11 +890,6 @@ const COPY = {
     docs: "Uses Press's default warm-stone materials. Select any older release to inspect its build duration and promote it to live.",
   },
   /* World-native agentic parts (2026-11-22): one signature agentic component built in each world's own materials. */
-  "press-loader": {
-    title: "Press loader",
-    description: "Four tactile warm-stone agentic loaders built from Press trays, carved slots and top-lit blocks (keys, carriage, steps and draft). A Press part.",
-    docs: "Uses Press's default warm-stone materials. Pick variant (keys, carriage, steps, draft) or pass phase, with size=\"sm\" for inline rows and paused tied to your live stream.",
-  },
   "checkpoint-rewind": {
     title: "Checkpoint rewind",
     description: "An agent's turns as checkpoints, a line each on one Flat paper, and a Now line you pull back up through them: a figure says how many turns a rewind undoes, each turn it passes turns muted and struck through and turns its mark back, the turn it lands on takes the one tint, the footer names what comes back, and Rewind and Redo apply it. A Flat part.",
@@ -918,11 +909,6 @@ const COPY = {
     title: "Agent run",
     description: "A framed Flat paper card showing an editorial assistant turn from plain steps to streamed prose with a collapsible step toggle and one-tap replay. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Tap Run again to step through the turn and stream the draft, or fold steps behind Hide steps.",
-  },
-  "crew-status": {
-    title: "Crew status",
-    description: "A crew's roster by urgency: the agent that needs you is one lifted row with its question and Deny and Allow, the rest are quiet rows with a glyph, name, activity, time and a status icon. A Depth part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass agents with their state, line, time and question, and handle onAnswer.",
   },
   "crew-run": {
     title: "Crew run",
@@ -951,8 +937,8 @@ const COPY = {
   },
   "agent-status": {
     title: "Agent status",
-    description: "An agent's run on one Flat paper: the task and its state in words, the time live as a 44px figure, what it is doing now, three phase pills and only the actions that apply (Run, Stop, Allow, Try again). A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass state, step and tokens, and handle onRun, onStop and onAllow. Escape stops a live run.",
+    description: "Where each agent of a crew is, one row each, sorted by urgency: a glyph, the name in ink, what it is doing and the time in grey, and a status icon. The agent that needs you is one lifted row with its question and Deny and Allow. One agent that is working is a loader. Device marks a working row with step lights on an LCD cell.",
+    docs: "Import AgentStatus from components/matter/agent-status. Pass agents with their state, line, time and question, and handle onAnswer.",
   },
   "prompt-box": {
     title: "Prompt box",
@@ -1023,16 +1009,6 @@ const COPY = {
     title: "Agent shapes",
     description: "Depth's AgentMark following an agent's run on white paper with the step in one sentence and short progress pills (or Device's dot-matrix screen under Device). A Depth and Device part.",
     docs: "Needs data-material=\"flat\" on <html> (or data-material=\"device\" for the dot-matrix screen). Pass phase, a label sentence, and step and steps for the pills; tie paused to your run so the mark moves only while the work does.",
-  },
-  "assistant-status": {
-    title: "Assistant status",
-    description: "One white Flat pill saying what a writing assistant is doing: an ink circle with a moving glyph per phase (thinking, searching, reading, weighing, checking, writing) and the phase in words. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass phase and detail, and tie paused to your stream so the glyph moves only while tokens arrive.",
-  },
-  "working-loader": {
-    title: "Working loader",
-    description: "Four Flat ways to say an assistant is working (shimmering words, a wave of squares, a stepping arc, typing pills), with what it is doing and how long. No dots. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pick variant, pass label, and tie paused to your stream; pass seconds to show a time you keep.",
   },
   "spotlight-card": {
     title: "Spotlight card",

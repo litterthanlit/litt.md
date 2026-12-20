@@ -27,7 +27,7 @@
  *   color fades on the instant tier. The body fades in and travels a quarter of the travel token down on the responsive
  *   tier, and leaves with a fade on the exit token. Its height snaps, never animates: the body unmounts when the fade
  *   ends. It has its own AnimatePresence, without `initial={false}`, so an ancestor's cannot swallow its entrance.
- * - Indicator: an optional slot beside the row while `active`, for an AgentIndicator under Device (decision 7 of
+ * - Indicator: an optional slot beside the row while `active`, for a spinner (decision 7 of
  *   worlds.md). It is a sibling of the button, not inside it, so the row's name is unchanged; it is 31px tall at
  *   the caption size, inside the row's 32px, so the row never changes height when the thought ends and it goes.
  *   Without the prop the DOM is exactly as it was.
@@ -91,7 +91,7 @@ export type ThinkingProps = {
   label?: string;
   /** The reasoning: paragraphs in the small size, spaced apart. It can be empty while the first words are still on their way. */
   children?: ReactNode;
-  /** Something that shows what the agent is doing while it thinks, such as an AgentIndicator under Device. It sits beside the row while `active` and is gone once the thought is finished. Leave it out and the row is exactly as it was. */
+  /** Something that shows what the agent is doing while it thinks, such as a spinner. It sits beside the row while `active` and is gone once the thought is finished. Leave it out and the row is exactly as it was. */
   indicator?: ReactNode;
   /** Extra classes for the whole component, such as a width. */
   className?: string;

@@ -15,7 +15,9 @@
  */
 import { motion } from "motion/react";
 import { useTransition } from "@/motion";
-import { CrewAvatar, CrewFigure, CrewStateWord, crewLabel, crewToMarkState, HUE_FILL, type CrewAgent, type CrewState } from "@/components/crew-status";
+import { crewLabel, crewToMarkState, HUE_FILL, type CrewAgent, type CrewState } from "@/components/agent-crew";
+import { CrewAvatar } from "@/worlds/flat/agent-status";
+import { CrewFigure, CrewStateWord } from "@/worlds/flat/agent-status";
 
 export type CrewMember = CrewAgent & {
   /** Where it is. */

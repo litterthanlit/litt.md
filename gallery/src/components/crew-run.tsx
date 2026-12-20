@@ -12,7 +12,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { ChevronRightIcon } from "@/components/icons";
-import { CrewStateIcon, type CrewState } from "@/components/crew-status";
+import { type CrewState } from "@/components/agent-crew";
+import { CrewStateIcon } from "@/worlds/flat/agent-status";
 
 export type CrewStep = {
   /** A stable key for the step. */
