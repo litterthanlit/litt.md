@@ -309,7 +309,7 @@ function ReviewTile() {
   const [changes, decide] = useReview(HALO);
   return (
     <div className="w-full max-w-md">
-      <FileChanges changes={changes} onDecide={decide} />
+      <FileChanges changes={changes} onDecide={decide} summary={false} />
     </div>
   );
 }
@@ -515,7 +515,7 @@ function LavsReviewTile() {
   const [changes, decide] = useReview(LAVS);
   return (
     <div className="w-full max-w-md">
-      <FileChanges changes={changes} onDecide={decide} />
+      <FileChanges changes={changes} onDecide={decide} summary={false} />
     </div>
   );
 }

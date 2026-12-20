@@ -194,7 +194,7 @@ export function CrewRosterFlat({ className, rows, labelId, said, rowRef, answer,
                 )}
               </div>
               {asking && (
-                <div role="group" aria-label={`${crewLabel(a)}: ${a.question ?? "needs you"}`} className="flex justify-end gap-2">
+                <div role="group" aria-label={`${crewLabel(a)}: ${a.question ?? "needs you"}`} className="-me-2 -mb-1.5 flex justify-end gap-2">
                   <Button size="sm" variant="secondary" type="button" onClick={() => answer(a, "deny")}>
                     Deny
                   </Button>
