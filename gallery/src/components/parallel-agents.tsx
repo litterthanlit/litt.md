@@ -1,93 +1,75 @@
 /**
- * ParallelAgents: one task fanned out to several agents, then brought back together
- * (skills/matter-ui/taste/anatomies.md, Swarm). The loud thing is how many tasks are done.
+ * ParallelAgents: a crew of agents, the one that needs you first (skills/matter-ui/taste/anatomies.md, Crew). The loud
+ * thing is the agent that needs you.
  *
- * - A row per agent: who it is, what it is doing, its state in a word and how far along it is. The figure is the tasks done,
- *   "of" the total. Merging the work back is the last stage, not another part: once every agent is done the footer offers
- *   Merge (when `onMerge` is passed), and after it says "Merged".
- * - The contract resolves the swarm once (who is working, whether all are done, the head's state, the polite status) into
- *   ParallelAgentsBodyProps and renders the body the material picks (byWorld): Depth's paper, Press's raised card (here),
- *   Device's channel strip and Rack's hue-coded modules. Heat and Plain draw Press's.
- * - Controlled: pass each agent's state, line and progress; it never moves on its own.
- * - Semantics: a group named by the title; the agents are a list; each bar is a progressbar named by its agent. The figure
- *   is said once each time it changes, in a polite status.
+ * - Sorted by urgency. The agent that needs you shows its question with Deny and Allow inline (`onAnswer`); every other
+ *   agent is a quiet row: status icon, name, what it is doing, the time.
+ * - The contract reads the crew once (the roster by urgency, who is working, the tasks done, the head's state) into
+ *   ParallelAgentsBodyProps and renders the body the material picks (byWorld): Depth's roster, Press's raised card (here),
+ *   Device's channel strip and Rack's hue-coded modules. Heat and Plain draw Press's. The bars and the tasks done belong
+ *   to those worlds: an agent's `progress` feeds them and Depth leaves it out.
+ * - Controlled: pass each agent's state, line and time; it never moves on its own.
+ * - Semantics: a group named "Crew"; the agents are a list; in the bar worlds each bar is a progressbar named by its
+ *   agent and the tasks done is said once each time it changes, in a polite status.
  */
-import type { ReactNode } from "react";
 import { byWorld, useMaterial } from "@/motion";
-import { Button } from "@/components/button";
-import { crewLabel, type CrewAgent, type CrewState } from "@/components/agent-crew";
+import { crewLabel, type AgentAnswer, type CrewRow, type CrewState } from "@/components/agent-crew";
+import { useCrewRoster } from "@/components/agent-status";
 import { ParallelAgentsFlatBody } from "@/worlds/flat/parallel-agents";
 import { ParallelAgentsDeviceBody } from "@/worlds/device/parallel-agents";
 import { ParallelAgentsRackBody } from "@/worlds/rack/parallel-agents";
 
-/** One agent in the swarm: who it is, where it is, what it is doing and how far along. */
-export type ParallelAgent = CrewAgent & {
-  /** Where it is. */
-  state: CrewState;
-  /** What it is doing, or did, in words: "Reading the Stripe docs". */
-  line?: string;
-  /** How far along, from 0 to 1. */
-  progress: number;
+/** One agent of the crew: who it is, where it is, what it is doing, for how long, and what it asks while it waits. */
+export type ParallelAgent = CrewRow & {
+  /** How far along, from 0 to 1, for the worlds that draw a bar. Left out, a done agent is full and the rest are empty. */
+  progress?: number;
 };
 
 export type ParallelAgentsProps = {
-  /** The swarm's name in the head. Default "Swarm". */
-  title?: string;
-  /** The agents, in the order they started. */
+  /** The agents. Sorted by urgency for you, so pass them in any order. */
   agents: ParallelAgent[];
+  /** Called with the agent and the answer by Deny and Allow on the row that needs you. Without it the row only says what it asks. */
+  onAnswer?: (agent: CrewRow, answer: AgentAnswer) => void;
+  className?: string;
+};
+
+/** What a world's body gets: the agents with their progress read, the crew's state, and the roster. */
+export type ParallelAgentsBodyProps = {
+  className?: string;
+  /** The agents in the order they were passed, each with its progress. */
+  agents: (ParallelAgent & { progress: number })[];
   /** Tasks done so far. */
   done: number;
   /** Tasks in all. */
   total: number;
-  /** Called by Merge, the last stage, once every agent is done. Leave it out and there is no Merge. */
-  onMerge?: () => void;
-  /** Whether the work has been merged back: Merge gives way to the word. */
-  merged?: boolean;
-  className?: string;
-};
-
-/** What a world's body gets: the props, and the swarm read once. */
-export type ParallelAgentsBodyProps = Omit<ParallelAgentsProps, "title"> & {
-  title: string;
   /** The agents at work. */
   working: ParallelAgent[];
-  /** Every agent is done. */
-  allDone: boolean;
   /** The head's state, from the agents'. */
   head: CrewState;
-  /** The head's words when they are more than the state's: "2 working", "All done". */
-  headWords?: string;
-  /** The polite status: tasks done. */
+  /** The polite status for the bar worlds: tasks done. */
   said: string;
-  /** The Merge button or the word "Merged", ready for the footer, in the world's own button. */
-  mergeSlot: ReactNode;
+  /** The roster by urgency with its answer and focus, for the worlds that draw the crew as rows. */
+  roster: ReturnType<typeof useCrewRoster>;
 };
 
-/** One task fanned out to several agents, then brought back together. */
-export function ParallelAgents(props: ParallelAgentsProps) {
-  const { title = "Swarm", agents, done, total, onMerge, merged } = props;
+/** A crew of agents, the one that needs you first, with its question and Deny and Allow inline. */
+export function ParallelAgents({ agents: given, onAnswer, className = "" }: ParallelAgentsProps) {
+  const roster = useCrewRoster(given, onAnswer);
+  const agents = given.map((m) => ({ ...m, progress: m.progress ?? (m.state === "done" ? 1 : 0) }));
   const working = agents.filter((m) => m.state === "working");
-  const allDone = agents.length > 0 && agents.every((m) => m.state === "done");
-  const head: CrewState = working.length ? "working" : allDone ? "done" : agents.some((m) => m.state === "waiting") ? "waiting" : "queued";
-  const headWords = working.length ? `${working.length} working` : allDone ? "All done" : undefined;
-  const mergeSlot = merged ? (
-    <span className="text-small text-fg-muted">Merged</span>
-  ) : onMerge ? (
-    <Button size="sm" variant="primary" type="button" disabled={!allDone} onClick={onMerge}>
-      Merge
-    </Button>
-  ) : null;
+  const done = agents.filter((m) => m.state === "done").length;
+  const head: CrewState = working.length ? "working" : done === agents.length && agents.length > 0 ? "done" : agents.some((m) => m.state === "waiting") ? "waiting" : "queued";
   const Body = byWorld(useMaterial(), { press: ParallelAgentsPressBody, flat: ParallelAgentsFlatBody, device: ParallelAgentsDeviceBody, rack: ParallelAgentsRackBody });
-  return <Body {...props} title={title} working={working} allDone={allDone} head={head} headWords={headWords} said={`${done} of ${total} tasks done`} mergeSlot={mergeSlot} />;
+  return <Body className={className} agents={agents} done={done} total={agents.length} working={working} head={head} said={`${done} of ${agents.length} tasks done`} roster={roster} />;
 }
 
 /** Press: a raised card, a row per agent with a bar, and the tasks done in the footer. */
-function ParallelAgentsPressBody({ title, agents, done, total, head, headWords, said, mergeSlot, className = "" }: ParallelAgentsBodyProps) {
+function ParallelAgentsPressBody({ agents, done, total, head, said, className = "" }: ParallelAgentsBodyProps) {
   return (
-    <div role="group" aria-label={title} data-body="press" className={"matter-raised grid w-full max-w-md min-w-0 gap-1 py-2 text-fg " + className}>
+    <div role="group" aria-label="Crew" data-body="press" className={"matter-raised grid w-full max-w-md min-w-0 gap-1 py-2 text-fg " + className}>
       <div className="flex min-w-0 items-baseline justify-between gap-3 px-4 pt-2 pb-1">
-        <span className="min-w-0 truncate text-body font-title">{title}</span>
-        <span className="shrink-0 text-small text-fg-muted">{headWords ?? (head === "waiting" ? "Needs you" : "Queued")}</span>
+        <span className="min-w-0 truncate text-body font-title">Crew</span>
+        <span className="shrink-0 text-small text-fg-muted">{STATE_WORD[head]}</span>
       </div>
       <ul className="m-0 list-none p-0">
         {agents.map((m) => (
@@ -110,11 +92,10 @@ function ParallelAgentsPressBody({ title, agents, done, total, head, headWords, 
           </li>
         ))}
       </ul>
-      <div className="flex items-center justify-between gap-3 border-t border-line px-4 pt-3 pb-2">
+      <div className="flex items-center gap-3 border-t border-line px-4 pt-3 pb-2">
         <span className="text-body text-fg-muted tabular-nums">
           {done} of {total} tasks done
         </span>
-        {mergeSlot}
       </div>
       <span role="status" className="sr-only">
         {said}

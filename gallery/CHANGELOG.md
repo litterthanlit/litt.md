@@ -4,6 +4,20 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-31 · Anatomy: Crew, Run, File changes in Depth
+
+- **breaking** `parallel-agents`, `press-parallel-agents`, `flat-parallel-agents`, `device-parallel-agents`, `plain-parallel-agents`, `rack-parallel-agents`, `heat-parallel-agents`, `matte-parallel-agents`: `ParallelAgents` is now the Crew and its props are `agents` and `onAnswer`. Gone: `title`, `done`, `total`, `onMerge` and `merged`. An agent takes `time` and `question` beside `state` and `line`, and `progress` is optional.
+  Migrate: Delete `title`, `done`, `total`, `onMerge` and `merged` from every `<ParallelAgents>`; the tasks done is counted from the agents' states, and Merge is no longer part of the crew, so keep it as your own Button beside it. Pass `onAnswer(agent, "deny" | "allow")` to answer the agent whose `state` is `"waiting"` and has a `question`.
+- **changed** `flat-parallel-agents`: Depth draws the crew as AgentStatus does: sorted by urgency, the agent that needs you a lifted row with its question and Deny and Allow inline, every other agent a quiet row of status icon, name, activity and time. No bars, head or figure.
+- **changed** `agent-status`, `press-agent-status`, `flat-agent-status`, `device-agent-status`, `plain-agent-status`, `rack-agent-status`, `heat-agent-status`, `matte-agent-status`: The roster's sort, answer and focus are one hook, `useCrewRoster`, shared with the crew; Depth's roster is exported as `CrewRosterFlat` so both draw the same rows.
+- **breaking** `run`, `press-run`, `flat-run`, `device-run`, `plain-run`, `rack-run`, `heat-run`, `matte-run`: `title` is gone from `Run`; its props are `steps`, `answer`, `state`, `elapsed` and `onStop`.
+  Migrate: Delete `title` from every `<Run>`; the group is named "Run".
+- **changed** `flat-run`: Depth keeps the answer as the one line in ink with the steps folded into one grey line; the group is named "Run".
+- **breaking** `file-changes`, `press-file-changes`, `flat-file-changes`, `device-file-changes`, `plain-file-changes`, `rack-file-changes`, `heat-file-changes`, `matte-file-changes`: `label`, `defaultOpen` and `accent` are gone from `FileChanges`; its props are `changes`, `onDecide`, `summary` and `onOpenChange`.
+  Migrate: Delete `label`, `defaultOpen` and `accent`. A lone file, or a list with `summary={false}`, starts open and many files start closed; Keep all is always the primary action.
+- **changed** `flat-file-changes`: Depth keeps the file name in ink with the folder grey, Undo on hover or focus, green and red counts, and the "3 files" footer with Undo all as ghost and Keep as primary; the group is named "Files changed".
+- **changed** `agent-workspace`: Its Device dispatch list calls `ParallelAgents` with the crew's new props, without `title`, `done` and `total`.
+
 ## 2027-01-30 · Anatomy: Approval, Composer, Toast, Context meter in Depth
 
 - **breaking** `context-meter`, `press-context-meter`, `flat-context-meter`, `device-context-meter`, `plain-context-meter`, `rack-context-meter`, `heat-context-meter`, `matte-context-meter`: The `title` prop is gone; the group is always named "Context" (Device's heading too). Migrate: delete `title`.

@@ -763,7 +763,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                 {view === "agents" && (
                   <div className="grid grid-cols-1 min-w-0 items-start gap-7 lg:grid-cols-2">
                     <div className="grid grid-cols-1 min-w-0 gap-6">
-                      <ParallelAgents title="Standalone dispatch · 4 ch" agents={DISPATCH_AGENTS} done={0} total={4} className="max-w-none" />
+                      <ParallelAgents agents={DISPATCH_AGENTS} className="max-w-none" />
 
                       <section aria-labelledby={`${uid}-lcd-hd`} className="grid grid-cols-1 min-w-0 gap-3 border-t border-line pt-5">
                         <div className="flex min-w-0 items-center justify-between gap-2">

@@ -36,7 +36,7 @@ function AgentRun() {
         <SevenSegment value="241" digits={4} label="Elapsed seconds" />
         <span className="font-mono text-caption text-fg-muted">s elapsed · 6 calls</span>
       </div>
-      <Run title="Fix the Halo build" steps={RUN_STEPS} state={stopped ? "stopped" : "working"} elapsed={241} onStop={() => setStopped(true)} />
+      <Run steps={RUN_STEPS} state={stopped ? "stopped" : "working"} elapsed={241} onStop={() => setStopped(true)} />
       <ToolCallGroup summary={stopped ? "Read 2 files, edited 1" : "Read 2 files, editing 1"} defaultOpen>
         <ToolCall status="done" action="Read" target="package.json" duration={0.1} />
         <ToolCall status="done" action="Ran" target="npm run build" duration={14} result="Exit 1" />

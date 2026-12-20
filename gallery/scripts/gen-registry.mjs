@@ -1274,18 +1274,18 @@ const COPY = {
   },
   "file-changes": {
     title: "File changes",
-    description: "What an agent changed in a codebase, to review before keeping it: the files added, modified, deleted and renamed, each with its lines added and removed said in words and figures, each opening to its diff, each kept or undone on its row, and Keep all and Undo all for the rest. Send keeps the view's accent fill: Keep all is a raised block unless accent is set on a screen with no composer.",
+    description: "What an agent changed in a codebase, to review before keeping it: the files added, modified, deleted and renamed, each with its lines added and removed said in words and figures, each opening to its diff, each kept or undone on its row, and Keep all and Undo all for the rest.",
     docs: "Import FileChanges from components/matter/file-changes. Pass changes ({ id, path, kind, diff?, added?, removed?, from? for a rename, state? }) and onDecide(ids, decision), and set each change's state from it: the component holds no decision of its own. Use one change in an edit call's details and every change at the end of the turn.",
   },
   "run": {
     title: "Run",
     description: "One agent's run: the answer in ink, and the steps it took folded into one line (\"4 steps · 1m 12s\") that opens on demand, with Stop while it works. Depth draws a paper, Press a raised card, Device an instrument with a screen and an LCD, and Plain a numbered ledger.",
-    docs: "Import Run from components/matter/run. Pass state, steps ({ id, text, detail? }), answer once there is one, elapsed in seconds and onStop, and give the run a title.",
+    docs: "Import Run from components/matter/run. Pass state, steps ({ id, text, detail? }), answer once there is one, elapsed in seconds and onStop.",
   },
   "parallel-agents": {
     title: "Parallel agents",
-    description: "One task fanned out to several agents, then brought back together: a row per agent with its state in a word and a bar for how far along it is, the tasks done as the one figure, and Merge as the last stage once every agent is done. Depth gives each agent its hue on a white paper, Press is a raised card, Device a channel strip with an LCD and Rack hue-coded modules.",
-    docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, progress }), done and total, and onMerge to offer Merge once every agent is done; set merged when it has landed.",
+    description: "A crew of agents, the one that needs you first: sorted by urgency, with its question and Deny and Allow inline and a quiet row for each other agent. Depth draws the roster on a white paper, Press a raised card with bars, Device a channel strip with an LCD and Rack hue-coded modules.",
+    docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, time?, question?, progress? }) and onAnswer, called with the agent and \"deny\" or \"allow\" by the buttons on the row that needs you.",
   },
   "run-list": {
     title: "Run list",

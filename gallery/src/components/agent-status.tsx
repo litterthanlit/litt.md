@@ -50,9 +50,8 @@ export type AgentStatusBodyProps = {
   answer: (row: CrewRow, answer: AgentAnswer) => void;
 };
 
-/** A crew's roster by urgency: the agent that needs you is one lifted row with its question and Deny and Allow; the rest are quiet rows. */
-export function AgentStatus({ agents, onAnswer, className = "" }: AgentStatusProps) {
-  const Body = byWorld(useMaterial(), { press: AgentStatusPressBody, flat: AgentStatusFlatBody, device: AgentStatusDeviceBody });
+/** The roster read once: the agents by urgency, the answer and the focus that follows it. Shared by every part that lists a crew. */
+export function useCrewRoster(agents: CrewRow[], onAnswer?: (agent: CrewRow, answer: AgentAnswer) => void) {
   const [said, setSaid] = useState("");
   const rows = useRef(new Map<string, HTMLLIElement>());
   const focusAfter = useRef<string | null>(null);
@@ -74,8 +73,13 @@ export function AgentStatus({ agents, onAnswer, className = "" }: AgentStatusPro
     if (el) rows.current.set(name, el);
     else rows.current.delete(name);
   };
+  return { rows: sorted, labelId, said, rowRef, answer };
+}
 
-  return <Body className={className} rows={sorted} labelId={labelId} said={said} rowRef={rowRef} answer={answer} />;
+/** A crew's roster by urgency: the agent that needs you is one lifted row with its question and Deny and Allow; the rest are quiet rows. */
+export function AgentStatus({ agents, onAnswer, className = "" }: AgentStatusProps) {
+  const Body = byWorld(useMaterial(), { press: AgentStatusPressBody, flat: AgentStatusFlatBody, device: AgentStatusDeviceBody });
+  return <Body className={className} {...useCrewRoster(agents, onAnswer)} />;
 }
 
 /** The state's mark in Press: a spinner while it works, else a ring, a triangle, a check, a square or a cross. */

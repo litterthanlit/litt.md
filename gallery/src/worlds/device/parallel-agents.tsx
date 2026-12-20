@@ -1,6 +1,6 @@
 /**
  * ParallelAgents, the Device body: a frameless multi-agent console. Hairlines, a listbox of the agents wearing Device's
- * cobalt selection bar, and a smoked-LCD readout with the tasks done and the Merge key.
+ * cobalt selection bar, and a smoked-LCD readout with the tasks done.
  *
  * - Frameless hairlines: the swarm's name and its state along the top; a single-tab-stop listbox (`gap-0`) with a lamp, the
  *   agent's name, what it is doing and how far along; the LCD and keys at the foot.
@@ -17,8 +17,8 @@ const WORD: Record<CrewState, string> = { queued: "Queued", working: "Working", 
 const CHIP: Record<CrewState, string> = { queued: "WAIT", working: "RUN", waiting: "ASK", done: "DONE", stopped: "HOLD", failed: "FAULT" };
 const LAMP: Record<CrewState, string> = { queued: "bg-lamp-off", working: "bg-signal", waiting: "bg-accent", done: "bg-lamp-on", stopped: "bg-lamp-off", failed: "bg-signal" };
 
-/** Device: a listbox of agents under hairlines, and an LCD with the tasks done beside the Merge key. */
-export function ParallelAgentsDeviceBody({ title, agents, done, total, head, said, mergeSlot, className = "" }: ParallelAgentsBodyProps) {
+/** Device: a listbox of agents under hairlines, and an LCD with the tasks done. */
+export function ParallelAgentsDeviceBody({ agents, done, total, head, said, className = "" }: ParallelAgentsBodyProps) {
   const uid = useId();
   const { play } = useSound();
   const [selectedId, setSelectedId] = useState(agents[0]?.name ?? "");
@@ -41,10 +41,10 @@ export function ParallelAgentsDeviceBody({ title, agents, done, total, head, sai
   };
 
   return (
-    <div role="group" aria-label={title} data-body="device" className={"grid w-full max-w-xl min-w-0 gap-3 text-fg " + className}>
+    <div role="group" aria-label="Crew" data-body="device" className={"grid w-full max-w-xl min-w-0 gap-3 text-fg " + className}>
       <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-line pb-2.5">
         <span id={`${uid}-title`} className="truncate text-small font-title">
-          {title}
+          Crew
         </span>
         <span className="shrink-0 text-caption tabular-nums text-fg-subtle">{WORD[head]}</span>
       </div>
@@ -82,8 +82,7 @@ export function ParallelAgentsDeviceBody({ title, agents, done, total, head, sai
         })}
       </div>
 
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-        <div className="flex items-center gap-1.5">{mergeSlot}</div>
+      <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 border-t border-line pt-3">
         <span
           data-part="lcd"
           className="inline-flex shrink-0 items-center gap-2 rounded-control bg-field px-2.5 py-1 text-caption tabular-nums text-field-ink shadow-(--lcd-edge) forced-colors:border"

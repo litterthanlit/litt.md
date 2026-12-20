@@ -1,80 +1,18 @@
 /**
- * ParallelAgents, the Depth body (skills/matter-ui/taste/anatomies.md, Swarm): a crew of agents working one task together,
- * each in its own hue, with how many tasks are done as the one figure.
+ * ParallelAgents, the Depth body (skills/matter-ui/taste/anatomies.md, Crew): a crew by urgency. The loud thing is the agent
+ * that needs you.
  *
- * - Colour is light (v1.25): one agent at work lights the paper in its hue, one waiting on you lights it amber, and a
- *   crew of several at work stays plain, since the bars already say who.
- * - Paper on the grey ground. The head names the swarm and says how many are working, with the wave in the first
- *   working agent's hue; "All done" in success's words once every agent is done.
- * - A row per agent, hairlines between (Depth's grouped list): its avatar in its hue, its name, what it is doing in the
- *   muted ink, its CrewStateWord, and a bar in its hue. The bar grows on the responsive spring as you pass progress.
- * - The figure is the tasks done (CrewFigure, rolling on the expressive spring), "of" the total in the muted ink. With
- *   `onMerge`, Merge is the one primary beside it, once every agent is done.
- * - Controlled: pass each agent's state, line and progress; it never moves on its own.
- * - Semantics: a group named by the title; the agents are a list; each bar is a progressbar named by its agent. The
- *   figure is said once each time it changes, in a polite status.
+ * - It draws the same roster as AgentStatus (CrewRosterFlat): the agent that needs you is the one lifted row (a soft fill,
+ *   not a frame) with its question and Deny and Allow inline; every other agent is a quiet row: status icon, name in ink,
+ *   activity in grey, time in grey.
+ * - No bars, no figure, no head: how far along an agent is stays with the other worlds.
+ * - Semantics: a list named "Crew"; the lifted row is a group named for its question. A decision is said in a polite status
+ *   and focus stays on the answered row.
  */
-import { motion } from "motion/react";
-import { useTransition } from "@/motion";
-import { crewLabel, crewToMarkState, HUE_FILL } from "@/components/agent-crew";
-import { CrewAvatar, CrewFigure, CrewStateWord } from "@/worlds/flat/agent-status";
+import { CrewRosterFlat } from "@/worlds/flat/agent-status";
 import type { ParallelAgentsBodyProps } from "@/components/parallel-agents";
 
-/** Depth: a crew on one task, each agent in its hue, with the tasks done as the figure. */
-export function ParallelAgentsFlatBody({ title, agents, done, total, working, head, headWords, said, mergeSlot, className = "" }: ParallelAgentsBodyProps) {
-  const grow = useTransition("responsive");
-  /* Colour is light (v1.25): one agent at work lights the paper in its hue, and one waiting on you lights it amber. */
-  const lit = agents.some((m) => m.state === "waiting") ? "ask" : working.length === 1 ? working[0].hue : undefined;
-
-  return (
-    <div role="group" aria-label={title} data-body="flat" data-part="paper" data-depth-part="parallel-agents" data-lit={lit} className={"matter-paper grid w-full max-w-md min-w-0 rounded-surface bg-surface-1 py-2 text-fg forced-colors:border " + className}>
-      <div className="flex min-w-0 items-center justify-between gap-3 px-4 pt-2 pb-1 sm:px-5">
-        <span className="min-w-0 truncate text-body font-label">{title}</span>
-        <CrewStateWord state={head} hue={working[0]?.hue}>
-          {headWords}
-        </CrewStateWord>
-      </div>
-
-      <ul className="m-0 list-none p-0">
-        {agents.map((m) => (
-          <li key={m.name} className="grid grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-2 border-line px-4 py-2.5 not-first:border-t sm:px-5">
-            <CrewAvatar agent={m} state={crewToMarkState(m.state)} className="row-span-2" />
-            <span className="grid min-w-0 text-body">
-              <span className="font-label">{crewLabel(m)}</span>
-              {m.line && <span className="text-small text-fg-muted">{m.line}</span>}
-            </span>
-            <CrewStateWord state={m.state} hue={m.hue} />
-            <span
-              role="progressbar"
-              aria-label={crewLabel(m)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(m.progress * 100)}
-              className="col-span-2 h-1.5 overflow-hidden rounded-pill bg-block forced-colors:border"
-            >
-              <motion.span
-                className={"block h-full origin-left rounded-pill forced-colors:bg-[CanvasText] " + HUE_FILL[m.hue]}
-                initial={false}
-                animate={{ scaleX: Math.max(0, Math.min(1, m.progress)) }}
-                transition={grow}
-              />
-            </span>
-          </li>
-        ))}
-      </ul>
-
-      <div className="flex items-baseline justify-between gap-3 border-t border-line px-4 pt-3 pb-2 sm:px-5">
-        <span className="text-body text-fg-muted">Tasks done</span>
-        <span className="flex items-center gap-3">
-          <span aria-hidden="true">
-            <CrewFigure value={String(done)} unit={`of ${total}`} />
-          </span>
-          {mergeSlot}
-        </span>
-      </div>
-      <span role="status" className="sr-only">
-        {said}
-      </span>
-    </div>
-  );
+/** Depth: the crew's roster on one white paper. */
+export function ParallelAgentsFlatBody({ roster, className = "" }: ParallelAgentsBodyProps) {
+  return <CrewRosterFlat data-body="flat" data-depth-part="parallel-agents" className={className} {...roster} />;
 }
