@@ -330,7 +330,7 @@ const RECIPES = {
   },
   "confirm": {
     needs: ["Confirm"],
-    jsx: `<div className="w-full max-w-sm" data-testid="matter-confirm"><Confirm label="Slide to delete Atelier Nord" confirmedLabel="Deleting Atelier Nord" /></div>`,
+    jsx: `<div className="w-full max-w-sm" data-testid="matter-confirm"><Confirm label="Slide to delete Atelier Nord" /></div>`,
   },
   "rule-builder": {
     needs: ["RuleBuilder"],

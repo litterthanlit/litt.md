@@ -1254,8 +1254,8 @@ const COPY = {
   },
   confirm: {
     title: "Confirm",
-    description: "A deliberate yes to something that cannot be undone, by one of two gestures. Slide drags a thumb to the end of a track: it follows the finger one to one, springs back if let go early and confirms at the end with a check; the thumb is also a button, so Enter, Space or a screen reader confirms. Hold fills a button while it is pressed and runs back if let go early.",
-    docs: "Import Confirm from components/matter/confirm. Give it a label that says what happens (\"Slide to delete Atelier Nord\"), a confirmedLabel and onConfirm, which runs once, and method=\"hold\" for a button held until it fills instead of a track to slide. Add confirmText so anyone who cannot drag can type the name instead. Remount it with a new key to ask again. Use it for what cannot be undone; anything that can be undone should just happen, with Undo in a toast.",
+    description: "A deliberate yes to something that cannot be undone, by one of two gestures. Slide drags a thumb to the end of a track: it follows the finger one to one, springs back if let go early and confirms at the end, filling in red and saying Done; the thumb is also a button, so the right arrow, End, Enter, Space or a screen reader confirms. Hold fills a button while it is pressed and runs back if let go early.",
+    docs: "Import Confirm from components/matter/confirm. Give it a label that says what happens (\"Slide to delete Atelier Nord\"), and onConfirm, which runs once, and method=\"hold\" for a button held until it fills instead of a track to slide. Remount it with a new key to ask again. Use it for what cannot be undone; anything that can be undone should just happen, with Undo in a toast.",
   },
   "range-chart": {
     title: "Range chart",
