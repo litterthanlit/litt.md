@@ -68,7 +68,7 @@
     },
     "button": {
       "version": "2027.01.28",
-      "hash": "0886a0064360fa92"
+      "hash": "38cd01cde326b803"
     },
     "callout": {
       "version": "2027.01.28",
@@ -264,7 +264,7 @@
     },
     "device-button": {
       "version": "2027.01.28",
-      "hash": "622d455dc9e62863"
+      "hash": "84412bd1013288aa"
     },
     "device-callout": {
       "version": "2027.01.28",
@@ -544,7 +544,7 @@
     },
     "device-select": {
       "version": "2027.01.28",
-      "hash": "5c488f6bfdeeed9f"
+      "hash": "16031a4a83fc68ec"
     },
     "device-seven-segment": {
       "version": "2026.12.18.2",
@@ -724,7 +724,7 @@
     },
     "flat-button": {
       "version": "2027.01.28",
-      "hash": "37dbcc23717abe2f"
+      "hash": "039245def2539b76"
     },
     "flat-callout": {
       "version": "2027.01.28",
@@ -1004,7 +1004,7 @@
     },
     "flat-select": {
       "version": "2027.01.28",
-      "hash": "0ff04ac4eb2851a4"
+      "hash": "22044016c1bfee90"
     },
     "flat-shopify": {
       "version": "2026.12.28",
@@ -1184,7 +1184,7 @@
     },
     "heat-button": {
       "version": "2027.01.28",
-      "hash": "5a3a29fa716edc06"
+      "hash": "150b60d3213419b3"
     },
     "heat-callout": {
       "version": "2027.01.28",
@@ -1444,7 +1444,7 @@
     },
     "heat-select": {
       "version": "2027.01.28",
-      "hash": "f1e1c751275f5abd"
+      "hash": "2790cb31d46f6fa0"
     },
     "heat-shopify": {
       "version": "2026.12.18.2",
@@ -1632,7 +1632,7 @@
     },
     "matte-button": {
       "version": "2027.01.28",
-      "hash": "62696cdb9a9ba546"
+      "hash": "900d573578720092"
     },
     "matte-callout": {
       "version": "2027.01.28",
@@ -1884,7 +1884,7 @@
     },
     "matte-select": {
       "version": "2027.01.28",
-      "hash": "458ebbee3fb4e13f"
+      "hash": "b9b57fce7581bb1b"
     },
     "matte-shopify": {
       "version": "2026.12.28",
@@ -2060,7 +2060,7 @@
     },
     "plain-button": {
       "version": "2027.01.28",
-      "hash": "7d2f199d7bd30783"
+      "hash": "8dae311fabf67282"
     },
     "plain-callout": {
       "version": "2027.01.28",
@@ -2312,7 +2312,7 @@
     },
     "plain-select": {
       "version": "2027.01.28",
-      "hash": "827af0aeb1a074f9"
+      "hash": "f856a0aba02be1c6"
     },
     "plain-shopify": {
       "version": "2026.12.18.2",
@@ -2452,7 +2452,7 @@
     },
     "press-button": {
       "version": "2027.01.28",
-      "hash": "574bbca93691efed"
+      "hash": "b15d6e53a23781ea"
     },
     "press-callout": {
       "version": "2027.01.28",
@@ -2708,7 +2708,7 @@
     },
     "press-select": {
       "version": "2027.01.28",
-      "hash": "a927369d8bcfa53a"
+      "hash": "86c490d5e7aeb7cc"
     },
     "press-shopify": {
       "version": "2026.12.18.2",
@@ -2864,7 +2864,7 @@
     },
     "rack-button": {
       "version": "2027.01.28",
-      "hash": "3f421134b3f02770"
+      "hash": "f2966edf61525abb"
     },
     "rack-callout": {
       "version": "2027.01.28",
@@ -3124,7 +3124,7 @@
     },
     "rack-select": {
       "version": "2027.01.28",
-      "hash": "6e527fc6a248606d"
+      "hash": "9adf3bce821cec71"
     },
     "rack-shopify": {
       "version": "2026.12.18.2",
@@ -3256,7 +3256,7 @@
     },
     "select": {
       "version": "2027.01.28",
-      "hash": "7cb69c20ad4a4ebd"
+      "hash": "83683fc79f0d5c45"
     },
     "settings": {
       "version": "2027.01.28",

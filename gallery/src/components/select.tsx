@@ -105,7 +105,7 @@ export type SelectProps = {
   name?: string;
   /** The id of the trigger, when you need your own. The label derives its id from it. */
   id?: string;
-  /** Extra classes for the trigger (or the whole field, when it has a label). It fills its container, so set a width on a wrapper. */
+  /** Extra classes for the trigger, such as a width. It fills its container by default. */
   className?: string;
   /** The select's accessible name, when no visible label names it. Needed when you leave out `label`. */
   "aria-label"?: string;
@@ -582,7 +582,7 @@ function SelectList({
             input.current = "key";
           },
         }}
-        className={label ? "" : className}
+        className={className}
         invalid={invalid}
         disabled={!!disabled}
         open={open}
@@ -620,7 +620,6 @@ function SelectList({
   /* The label points at the trigger, but a click only moves focus: a label click would otherwise open the list. */
   return (
     <div
-      className={className}
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("label")) {
           e.preventDefault();

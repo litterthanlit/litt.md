@@ -67,7 +67,7 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   pending?: boolean;
   /** 16px icon before the label. With an icon and no children the button is icon-only, with the world's control corners; give it an aria-label. */
   icon?: ReactNode;
-  /** The shortcut that does the same thing, written as people read it ("⌘↵", "N"). Drawn inside the button, in grey, after the label. It is decoration: set aria-keyshortcuts when the key really works. */
+  /** The shortcut that does the same thing, written as people read it ("⌘↵", "N"). Drawn inside the button, in grey, after the label, and part of its name. Set aria-keyshortcuts when the key really works. */
   keys?: string;
   ref?: React.Ref<HTMLButtonElement>;
 };
@@ -254,7 +254,7 @@ export function Button({
         {icon != null && (loading && !keys ? swap(icon) : icon)}
         {!iconOnly && label(children)}
         {keys && (
-          <span aria-hidden="true" className="text-caption font-normal tabular-nums opacity-70">
+          <span className="text-caption font-normal tabular-nums opacity-80 in-data-[variant=ghost]:opacity-100">
             {loading ? swap(keys) : keys}
           </span>
         )}
