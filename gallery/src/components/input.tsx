@@ -106,6 +106,8 @@ export type TextareaBodyProps = {
 /** What a body draws around a labelled field: the label, the control (children), and the hint or the error under it. */
 export type FieldBodyProps = {
   id: string;
+  /** The id the label carries, so a list or a group can be named by it. */
+  labelId: string;
   noteId: string;
   label: ReactNode;
   note: ReactNode;
@@ -145,10 +147,10 @@ function useFieldParts(idProp: string | undefined, help: ReactNode, error: React
 }
 
 /* Press: the surface the field sits on is the plate already, so the label sits on it above the cut, the hint or the error under. */
-function PressField({ id, noteId, label, note, error, disabled, children }: FieldBodyProps) {
+function PressField({ id, labelId, noteId, label, note, error, disabled, children }: FieldBodyProps) {
   return (
     <div data-body="press" className="grid content-start gap-2">
-      <label htmlFor={id} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
+      <label id={labelId} htmlFor={id} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
         {label}
       </label>
       {children}
@@ -161,7 +163,8 @@ function PressField({ id, noteId, label, note, error, disabled, children }: Fiel
   );
 }
 
-function Field(props: FieldBodyProps) {
+/** The label above a control and the note under it, in the world's layout. TextField, Textarea and Select all use it. */
+export function FieldFrame(props: FieldBodyProps) {
   const Body = byWorld(useMaterial(), { press: PressField, flat: FieldFlatBody, device: FieldDeviceBody, plain: FieldPlainBody, rack: FieldRackBody, matte: FieldMatteBody });
   return <Body {...props} />;
 }
@@ -189,9 +192,9 @@ export function TextField({
 }: TextFieldProps) {
   const { id, note, noteId, describedBy } = useFieldParts(idProp, help, error, describedByProp);
   return (
-    <Field id={id} noteId={noteId} label={label} note={note} error={error} disabled={rest.disabled}>
+    <FieldFrame id={id} labelId={`${id}-label`} noteId={noteId} label={label} note={note} error={error} disabled={rest.disabled}>
       <Input id={id} size={size} mono={mono} invalid={!!error} aria-describedby={describedBy} className={className} {...rest} />
-    </Field>
+    </FieldFrame>
   );
 }
 
@@ -230,7 +233,7 @@ export function Textarea({
 }: TextareaProps) {
   const { id, note, noteId, describedBy } = useFieldParts(idProp, help, error, describedByProp);
   return (
-    <Field id={id} noteId={noteId} label={label} note={note} error={error} disabled={rest.disabled}>
+    <FieldFrame id={id} labelId={`${id}-label`} noteId={noteId} label={label} note={note} error={error} disabled={rest.disabled}>
       <TextareaControl
         size={size}
         invalid={!!error}
@@ -238,7 +241,7 @@ export function Textarea({
         className={className}
         control={{ id, rows, "aria-describedby": describedBy, ...rest }}
       />
-    </Field>
+    </FieldFrame>
   );
 }
 

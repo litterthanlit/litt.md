@@ -514,12 +514,11 @@ const MODELS = [
   { value: "deep", label: "Matter Deep" },
 ];
 
-/** The model picker in the composer's toolbar. A finger gets a 44px trigger. */
+/** The model picker in the composer's toolbar. */
 function ModelSelect() {
-  const { coarse } = useDevice();
   return (
     <div className="w-36">
-      <Select aria-label="Model" size={coarse ? "md" : "sm"} options={MODELS} defaultValue="matter" />
+      <Select aria-label="Model" options={MODELS} defaultValue="matter" />
     </div>
   );
 }

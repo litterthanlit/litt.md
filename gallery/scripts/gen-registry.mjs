@@ -1033,7 +1033,7 @@ const COPY = {
   select: {
     title: "Select",
     description: "One value from a short list. The trigger looks like the input, and the list is the menu's glass panel with 44px rows, a gliding highlight and a check on the current option. It stays anchored on phones.",
-    docs: "Import Select or SelectField from components/matter/select. Pass options as { value, label } and a label, because a placeholder is not a label.",
+    docs: "Import Select from components/matter/select. Pass options as { value, label } and a label, because a placeholder is not a label.",
   },
   switch: {
     title: "Switch",

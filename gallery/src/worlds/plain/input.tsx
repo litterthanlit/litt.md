@@ -58,10 +58,10 @@ export function TextareaPlainBody({ size, invalid, mono, className, control }: T
 }
 
 /** Plain, the label above in the text weight, the hint or the error under it, all flush with the typed text. */
-export function FieldPlainBody({ id, noteId, label, note, error, disabled, children }: FieldBodyProps) {
+export function FieldPlainBody({ id, labelId, noteId, label, note, error, disabled, children }: FieldBodyProps) {
   return (
     <div data-body="plain" className="grid content-start gap-1">
-      <label htmlFor={id} className={"text-small " + (disabled ? "text-fg-disabled" : "text-fg")}>
+      <label id={labelId} htmlFor={id} className={"text-small " + (disabled ? "text-fg-disabled" : "text-fg")}>
         {label}
       </label>
       {children}

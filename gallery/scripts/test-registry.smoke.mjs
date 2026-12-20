@@ -244,11 +244,11 @@ const RECIPES = {
     jsx: `<@Btn type="button" data-testid="toast-trigger" onClick={() => toast({ title: "Matter toast", description: "Saved from the smoke page" })}>Show toast</@Btn>`,
   },
   select: {
-    needs: ["Select", "SelectField"],
+    needs: ["Select"],
     top: [`const ROLES = [{ value: "designer", label: "Designer" }, { value: "developer", label: "Developer" }, { value: "producer", label: "Producer" }];`],
     jsx: `<form className="grid w-full max-w-sm gap-4" data-testid="matter-select" aria-label="Select smoke">
-          <SelectField label="Role" name="role" defaultValue="designer" options={ROLES} help="Sets what you see in the studio." />
-          <Select size="sm" aria-label="Sort by" defaultValue="producer" options={ROLES} />
+          <Select label="Role" name="role" defaultValue="designer" options={ROLES} />
+          <Select aria-label="Sort by" defaultValue="producer" options={ROLES} />
         </form>`,
   },
   combobox: {

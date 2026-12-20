@@ -34,7 +34,7 @@ import { Button } from "@/components/button";
 import { CurveEditor, toCubicBezier, type CubicBezier } from "@/components/curve-editor";
 import { Inspector, InspectorGroup } from "@/components/inspector";
 import { Segmented } from "@/components/segmented";
-import { SelectField } from "@/components/select";
+import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { SpringEditor } from "@/components/spring-editor";
 import { Switch } from "@/components/switch";
@@ -315,7 +315,7 @@ function makeKinds(locked: Locked, material: Material): TuneKinds {
               options.length <= 3 ? (
                 <Segmented legend={label} showLegend block size="sm" options={items} value={picked} onValueChange={onChange} />
               ) : (
-                <SelectField label={label} size="sm" options={items} value={picked} onValueChange={onChange} />
+                <Select label={label} options={items} value={picked} onValueChange={onChange} />
               ),
           };
         }),

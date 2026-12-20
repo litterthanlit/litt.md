@@ -161,7 +161,7 @@ export function ControlRow({ control, value, onChange }: { control: Control; val
           {options.length <= 5 && options.reduce((n, v) => n + label(v).length, 0) <= 22 ? (
             <Segmented legend={name} size="sm" block value={current} onValueChange={set} options={options.map((v) => ({ value: v, label: label(v) }))} />
           ) : (
-            <Select aria-label={name} size="sm" value={current} onValueChange={set} options={options.map((v) => ({ value: v, label: label(v) }))} />
+            <Select aria-label={name} value={current} onValueChange={set} options={options.map((v) => ({ value: v, label: label(v) }))} />
           )}
         </div>
       );

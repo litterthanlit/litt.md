@@ -14,7 +14,7 @@ import { Button } from "@/components/button";
 import { Checkbox, Radio, RadioGroup } from "@/components/checkbox";
 import { Input, TextField } from "@/components/input";
 import { Segmented } from "@/components/segmented";
-import { SelectField } from "@/components/select";
+import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
 import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from "@/components/tabs";
@@ -397,7 +397,7 @@ function useDemos(run: boolean) {
     {
       name: "Select",
       node: (
-        <SelectField
+        <Select
           label="Region"
           value={region}
           onValueChange={setRegion}

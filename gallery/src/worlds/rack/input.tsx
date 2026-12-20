@@ -63,10 +63,10 @@ export function TextareaRackBody({ size, invalid, mono, className, control }: Te
 }
 
 /** Rack, the label above the box in the title weight, the hint or the error under it. */
-export function FieldRackBody({ id, noteId, label, note, error, disabled, children }: FieldBodyProps) {
+export function FieldRackBody({ id, labelId, noteId, label, note, error, disabled, children }: FieldBodyProps) {
   return (
     <div data-body="rack" className="grid content-start gap-1.5">
-      <label htmlFor={id} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
+      <label id={labelId} htmlFor={id} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
         {label}
       </label>
       {children}

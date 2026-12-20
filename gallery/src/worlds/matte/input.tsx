@@ -56,10 +56,10 @@ export function TextareaMatteBody({ size, invalid, mono, className, control }: T
 }
 
 /** The label above (450), the control, and the help or the error under it. Shared by text fields and selects. */
-export function FieldMatteBody({ id, noteId, label, note, error, disabled, children }: FieldBodyProps) {
+export function FieldMatteBody({ id, labelId, noteId, label, note, error, disabled, children }: FieldBodyProps) {
   return (
     <div data-body="matte" className="grid content-start gap-1.5">
-      <label htmlFor={id} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
+      <label id={labelId} htmlFor={id} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
         {label}
       </label>
       {children}

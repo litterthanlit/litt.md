@@ -16,7 +16,7 @@ import { useState, type CSSProperties } from "react";
 import { Button } from "@/components/button";
 import { Menu, MenuItem } from "@/components/menu";
 import { Segmented } from "@/components/segmented";
-import { SelectField } from "@/components/select";
+import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
 import { MaterialProvider, useMotionDial } from "@/motion";
@@ -106,7 +106,7 @@ function HandFrame({ which }: { which: "today" | "snappy" }) {
           <div data-part="switch">
             <Switch align="end" label={`Publish on every push, ${which}`} />
           </div>
-          <SelectField label={`Region, ${which}`} options={REGIONS} defaultValue="fra" />
+          <Select label={`Region, ${which}`} options={REGIONS} defaultValue="fra" />
           <div>
             <Menu label={`Project actions, ${which}`} align="start" trigger={<Button>Project actions</Button>}>
               <MenuItem onSelect={() => {}}>Rename</MenuItem>

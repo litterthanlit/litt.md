@@ -12,7 +12,7 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { motion } from "motion/react";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
-import type { SelectListBodyProps, SelectRowBodyProps, SelectSize, SelectTriggerBodyProps } from "@/components/select";
+import type { SelectListBodyProps, SelectRowBodyProps, SelectTriggerBodyProps } from "@/components/select";
 
 const stripes = "[background-image:repeating-linear-gradient(135deg,var(--surface-3)_0_6px,transparent_6px_12px)]";
 
@@ -44,16 +44,12 @@ const field =
   "disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled " +
   "forced-colors:border";
 
-const sizes: Record<SelectSize, string> = {
-  sm: "h-control-sm pl-control-pad-sm pr-1 text-small pointer-coarse:h-control-md",
-  md: "h-control-md pl-control-pad-md pr-1 text-body",
-  lg: "h-control-lg pl-control-pad-lg pr-1 text-(length:--control-text-lg)",
-};
+const sizeMd = "h-control-md pl-control-pad-md pr-1 text-body";
 
 /** Heat, the trigger: a flat square cell with amber corner brackets on hover or open. */
-export function SelectHeatTrigger({ root, size, className, selected, placeholder }: SelectTriggerBodyProps) {
+export function SelectHeatTrigger({ root, className, selected, placeholder }: SelectTriggerBodyProps) {
   return (
-    <SelectPrimitive.Trigger {...root} data-body="heat" className={[field, sizes[size], className].join(" ")}>
+    <SelectPrimitive.Trigger {...root} data-body="heat" className={[field, sizeMd, className].join(" ")}>
       <span aria-hidden="true" className={triggerBrackets} />
       <span className="min-w-0 flex-1 truncate">
         <SelectPrimitive.Value placeholder={placeholder}>{selected}</SelectPrimitive.Value>

@@ -4,7 +4,7 @@ import { Checkbox, Radio, RadioGroup } from "@/components/checkbox";
 import { ErrorSummary, Fieldset, FormActions, FormSection, Optional, focusFirstInvalid } from "@/components/form";
 import { TextField, Textarea } from "@/components/input";
 import { Segmented } from "@/components/segmented";
-import { SelectField } from "@/components/select";
+import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
 import { Toaster, toast } from "@/components/toast";
@@ -317,7 +317,7 @@ function SettingsDemo() {
       <FormSection title="Profile" description="Shown to the clients you invite to a project.">
         <TextField label="Name" autoComplete="name" {...text("name")} />
         <TextField label="Email" type="email" inputMode="email" autoComplete="email" {...text("email")} />
-        <SelectField
+        <Select
           label="Role"
           name="role"
           value={values.role}
@@ -690,7 +690,7 @@ function LibrarySettingsDemo() {
       <FormSection title="Slate" description="Written on every take's slate and on the sound report.">
         <TextField label="Recordist" autoComplete="name" {...text("name")} />
         <TextField label="Email" type="email" inputMode="email" autoComplete="email" {...text("email")} />
-        <SelectField
+        <Select
           label="Role"
           name="role"
           value={values.role}

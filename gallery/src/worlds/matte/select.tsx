@@ -8,7 +8,7 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { motion } from "motion/react";
 import { CheckIcon } from "@/components/icons";
-import type { SelectListBodyProps, SelectRowBodyProps, SelectSize, SelectTriggerBodyProps } from "@/components/select";
+import type { SelectListBodyProps, SelectRowBodyProps, SelectTriggerBodyProps } from "@/components/select";
 
 const field =
   "group/trigger flex w-full min-w-0 cursor-pointer items-center gap-control rounded-control bg-surface-2 text-left font-normal text-fg " +
@@ -26,11 +26,7 @@ const field =
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled disabled:shadow-none " +
   "forced-colors:border";
 
-const sizes: Record<SelectSize, string> = {
-  sm: "h-control-sm px-3 text-small pointer-coarse:h-control-md",
-  md: "h-control-md px-3.5 text-body",
-  lg: "h-control-lg px-4 text-(length:--control-text-lg)",
-};
+const sizeMd = "h-control-md px-3.5 text-body";
 
 /** A filled chevron, 16px, in the grey icon color. */
 function ChevronFilled({ className }: { className?: string }) {
@@ -42,9 +38,9 @@ function ChevronFilled({ className }: { className?: string }) {
 }
 
 /** The trigger holds the value and a filled grey chevron. */
-export function SelectMatteTrigger({ root, size, className, selected, placeholder }: SelectTriggerBodyProps) {
+export function SelectMatteTrigger({ root, className, selected, placeholder }: SelectTriggerBodyProps) {
   return (
-    <SelectPrimitive.Trigger {...root} data-body="matte" className={[field, sizes[size], className].join(" ")}>
+    <SelectPrimitive.Trigger {...root} data-body="matte" className={[field, sizeMd, className].join(" ")}>
       <span className="min-w-0 flex-1 truncate">
         <SelectPrimitive.Value placeholder={placeholder}>{selected}</SelectPrimitive.Value>
       </span>

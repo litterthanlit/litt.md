@@ -18,7 +18,7 @@ import { LineChart } from "@/components/chart";
 import { Checkbox, CheckboxGroup } from "@/components/checkbox";
 import { TextField } from "@/components/input";
 import { Segmented } from "@/components/segmented";
-import { SelectField } from "@/components/select";
+import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { Sparkline } from "@/components/sparkline";
 import { Stat, StatGroup } from "@/components/stat";
@@ -131,7 +131,7 @@ function Controls({ look }: { look: Look }) {
           <div data-part="field">
             <TextField label="Project name" defaultValue="Atelier Nord" />
           </div>
-          <SelectField label="Region" options={REGIONS} defaultValue="fra" />
+          <Select label="Region" options={REGIONS} defaultValue="fra" />
           <CheckboxGroup legend="Include in the export">
             <Checkbox label="Source files" defaultChecked />
             <Checkbox label="Fonts" />

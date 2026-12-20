@@ -3,7 +3,7 @@ import { Button } from "@/components/button";
 import { ChevronDownIcon } from "@/components/icons";
 import { Composer, type ComposerFile } from "@/components/composer";
 import { Select } from "@/components/select";
-import { DeviceProvider, useDevice } from "@/motion";
+import { DeviceProvider } from "@/motion";
 import { Page, Stage, useReplay, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -109,12 +109,11 @@ const MODELS = [
   { value: "deep", label: "Matter Deep" },
 ];
 
-/** The model picker in the toolbar. A finger gets a 44px trigger. */
+/** The model picker in the toolbar. */
 function ModelSelect() {
-  const { coarse } = useDevice();
   return (
     <div className="w-36">
-      <Select aria-label="Model" size={coarse ? "md" : "sm"} options={MODELS} defaultValue="matter" />
+      <Select aria-label="Model" options={MODELS} defaultValue="matter" />
     </div>
   );
 }

@@ -4,6 +4,14 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-28 · Anatomy: the core controls in Depth
+
+- **breaking** `select`, `press-select`, `flat-select`, `device-select`, `plain-select`, `rack-select`, `heat-select`, `matte-select`: Props are now `label`, `options`, `value`, `onValueChange` and `placeholder`, plus what a native select takes (`defaultValue`, `name`, `required`, `disabled`, `id`, `className`, `aria-*`). `SelectField` is gone: `Select` takes the `label`. `size`, `invalid`, `help`, `error`, `open`, `defaultOpen` and `onOpenChange` are gone. A select is one height, the same as a Button; an error is `aria-invalid` plus text you draw and link with `aria-describedby`. A select with more than seven options is a Combobox. An option may carry a `description`, which Depth draws in grey under its label.
+  Migrate: Replace `<SelectField label help error size />` with `<Select label />`; drop `size`; turn `invalid` into `aria-invalid`; draw your own error text under the field.
+- **changed** `flat-select`: Depth's list marks the chosen option with a check at the start, in ink, and nothing else (no bubble, no bold). The chevron stays grey while the list is open.
+- **changed** `input`, `press-input`, `flat-input`, `device-input`, `plain-input`, `rack-input`, `heat-input`, `matte-input`: The Field frame (the label above the control and the note under it) is exported as `FieldFrame` and gives the label an id, so `Select` shares it.
+- **changed** `matter`, `flat-matter`, `agent`, `collection`, `settings`, `team`, `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `heat-date-picker`, `matte-date-picker`, `inspector`, `press-inspector`, `flat-inspector`, `device-inspector`, `plain-inspector`, `rack-inspector`, `heat-inspector`, `matte-inspector`, `rule-builder`, `press-rule-builder`, `flat-rule-builder`, `device-rule-builder`, `plain-rule-builder`, `rack-rule-builder`, `heat-rule-builder`, `matte-rule-builder`, `run-list`, `press-run-list`, `flat-run-list`, `device-run-list`, `plain-run-list`, `rack-run-list`, `heat-run-list`, `matte-run-list`, `tune`, `press-tune`, `flat-tune`, `device-tune`, `plain-tune`, `rack-tune`, `heat-tune`, `matte-tune`: Their selects drop `size`; `Select` is one height. `date-picker`'s note about its label now points at `Select`.
+
 ## 2027-01-27 · Subtraction 7: the crew and agent parts merge
 
 - **removed** `context-budget`, `flat-context-budget`: Use `context-meter`. The sources are no longer pills to toggle in or out; the meter shows what filled the window, and the caller decides what to leave out.

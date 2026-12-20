@@ -19,7 +19,7 @@ import { Button } from "@/components/button";
 import { ErrorSummary, Fieldset, FormActions, FormSection, type FormError } from "@/components/form";
 import { TextField } from "@/components/input";
 import { Segmented } from "@/components/segmented";
-import { Select, SelectField } from "@/components/select";
+import { Select } from "@/components/select";
 import { Confirm } from "@/components/confirm";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
@@ -169,7 +169,7 @@ function SettingsForm() {
         <FormSection title="Profile" description="Shown to the clients you invite to a project.">
           <TextField label="Name" autoComplete="name" {...text("name")} />
           <TextField label="Email" type="email" inputMode="email" autoComplete="email" {...text("email")} />
-          <SelectField label="Role" name="role" value={values.role} onValueChange={set("role")} options={ROLES} />
+          <Select label="Role" name="role" value={values.role} onValueChange={set("role")} options={ROLES} />
         </FormSection>
 
         <FormSection title="Notifications" description="What we email you about. Each switch takes effect when you save.">
@@ -1036,7 +1036,7 @@ function DepthSettings({
                       </div>
                     </label>
 
-                    <SelectField
+                    <Select
                       label="Role"
                       name="studio-role"
                       value={profile.role}
@@ -1044,7 +1044,7 @@ function DepthSettings({
                       options={ROLE_OPTIONS}
                     />
 
-                    <SelectField
+                    <Select
                       label="Time zone"
                       name="studio-tz"
                       value={profile.timezone}

@@ -79,10 +79,10 @@ export function TextareaDeviceBody({ size, invalid, mono, className, control }: 
 }
 
 /** Device, clean sentence-case Geist label above the field, and crisp caption hint/error below. */
-export function FieldDeviceBody({ id, noteId, label, note, error, disabled, children }: FieldBodyProps) {
+export function FieldDeviceBody({ id, labelId, noteId, label, note, error, disabled, children }: FieldBodyProps) {
   return (
     <div data-body="device" className="grid gap-1.5">
-      <label htmlFor={id} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
+      <label id={labelId} htmlFor={id} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
         {label}
       </label>
       {children}

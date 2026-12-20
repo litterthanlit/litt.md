@@ -47,10 +47,10 @@ export function TextareaFlatBody({ size, invalid, mono, className, control }: Te
 }
 
 /** Keep the label, hint and error aligned across text fields and selects. */
-export function FieldFlatBody({ id, noteId, label, note, error, disabled, children }: FieldBodyProps) {
+export function FieldFlatBody({ id, labelId, noteId, label, note, error, disabled, children }: FieldBodyProps) {
   return (
     <div data-body="flat" data-depth-part="input" className="grid content-start gap-1.5">
-      <label htmlFor={id} className={"px-control-pad-md text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
+      <label id={labelId} htmlFor={id} className={"px-control-pad-md text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
         {label}
       </label>
       {children}

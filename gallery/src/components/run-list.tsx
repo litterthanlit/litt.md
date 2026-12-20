@@ -570,7 +570,7 @@ export function RunList({
           <span className="text-caption font-normal tabular-nums text-fg-subtle">{reading.counts.all}</span>
         </p>
         <div className="w-36 shrink-0">
-          <Select size={coarse ? "md" : "sm"} aria-label="Filter runs by status" value={filter} onValueChange={(v) => pick(toFilter(v))} options={options} />
+          <Select aria-label="Filter runs by status" value={filter} onValueChange={(v) => pick(toFilter(v))} options={options} />
         </div>
       </div>
       {body}

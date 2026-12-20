@@ -195,7 +195,7 @@ export function Team() {
                   <span className="text-small text-fg-muted">Owner</span>
                 ) : (
                   <div className="w-28">
-                    <Select size="sm" aria-label={`Role for ${m.name}`} value={m.role} onValueChange={(v) => setRole(m.id, v as Role)} options={ROLES} />
+                    <Select aria-label={`Role for ${m.name}`} value={m.role} onValueChange={(v) => setRole(m.id, v as Role)} options={ROLES} />
                   </div>
                 )}
               </TableCell>

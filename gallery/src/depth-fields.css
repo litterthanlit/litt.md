@@ -188,7 +188,6 @@
 
   [data-material="flat"] [data-depth-part="select"][data-state="open"] > svg {
     rotate: 180deg;
-    color: var(--flat-study-progress);
   }
 
   [data-material="flat"] textarea:not([data-depth-part], [data-bare]) {
@@ -452,12 +451,11 @@
     color: var(--flat-study-ink);
   }
 
-  /* Selected option in a frosted listbox gets a check, not a fill. */
-  [data-material="flat"] [data-depth-float="select"] [role="option"][data-state="checked"]::before {
-    background: transparent;
+  /* The chosen option is told by its check, in ink, and nothing else. */
+  [data-material="flat"] [data-depth-part="select"] [role="option"][data-state="checked"] svg {
+    color: var(--flat-study-ink);
   }
 
-  [data-material="flat"] [data-depth-part="select"] [role="option"][data-state="checked"] svg,
   [data-material="flat"] [data-depth-float="combobox"] [role="option"][aria-selected="true"] svg,
   [data-material="flat"] [data-depth-part="menu"] [data-state="checked"] svg {
     color: var(--flat-study-progress);

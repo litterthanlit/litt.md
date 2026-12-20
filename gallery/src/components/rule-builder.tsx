@@ -716,14 +716,13 @@ function ValueControl({ condition, label, invalid, describedBy }: { condition: R
     }
     return (
       <Select
-        size="sm"
         aria-label={label}
         aria-describedby={describedBy}
         placeholder="Value"
         options={options}
         value={typeof v === "string" ? v : ""}
         onValueChange={set}
-        invalid={invalid}
+        aria-invalid={invalid}
         disabled={disabled}
       />
     );
@@ -778,7 +777,6 @@ function ConditionRow({ condition, index, count, held, handle, remove }: { condi
           <>
             <div className={FIELD_CELL}>
               <Select
-                size="sm"
                 id={idFor("field", condition.id)}
                 aria-label={`Field, ${which}`}
                 options={fieldOptions}
@@ -789,7 +787,6 @@ function ConditionRow({ condition, index, count, held, handle, remove }: { condi
             </div>
             <div className={OPERATOR_CELL}>
               <Select
-                size="sm"
                 aria-label={`Operator, ${which}`}
                 options={operators.map((o) => ({ value: o.id, label: o.label }))}
                 value={condition.operator}

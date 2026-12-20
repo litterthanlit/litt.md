@@ -278,7 +278,6 @@ export function Inspector<T>({
           <div className="flex items-center gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-3 py-3">
             <div className="min-w-0 flex-1">
               <Select
-                size="sm"
                 aria-label="Version"
                 options={options.map(({ value: v, label }) => ({ value: v, label }))}
                 value={current?.value ?? ""}
