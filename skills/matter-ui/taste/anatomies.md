@@ -53,6 +53,72 @@ Approved by Nick. Each part names its one loud thing first, then what stays quie
 - Status is said once. Steps are thin bars.
 - Logs is a ghost button, Cancel is secondary.
 
+## Button
+**Loud:** the label.
+- One primary per view; its key hint sits inside it, in grey.
+- Pending keeps the width and the words; a spinner takes the key hint's place, so nothing moves.
+- Danger is red words until a dialog makes it the confirm, the only red fill in the system.
+- Props: `variant`, `icon`, `keys`, `pending`, `size`.
+
+## Field
+**Loud:** what you typed.
+- The label sits above in grey; no box around the pair. The recessed field is the only frame.
+- The hint appears on focus, in a line already reserved for it.
+- An error replaces the hint with a mark and words (the one place danger text is allowed).
+- Props: `label`, `hint`, `error`, `value`, `onValueChange`.
+
+## Select
+**Loud:** the chosen value.
+- The trigger is Field's recessed field: the value in ink, the chevron in grey.
+- The list marks the chosen option with a check and nothing else; a description sits in grey on the option's own line only when needed.
+- Past 7 options it is a Combobox (type to filter).
+- Props: `label`, `options`, `value`, `onValueChange`, `placeholder`.
+
+## Segmented
+**Loud:** the chosen segment, raised and in ink.
+- The others are grey words in a sunken track.
+- Two to five options; more is a Select. Words or icons, never both. Arrow keys move the choice.
+- Props: `options`, `value`, `onValueChange`, `label`.
+
+## Slider
+**Loud:** the value, in ink at weight on the label's line, tabular.
+- A thin recessed track; the filled part is a data mark, never the accent.
+- End labels are words, and only when the ends mean something.
+- Props: `label`, `value`, `onValueChange`, `range`, `format`.
+
+## Switch
+**Loud:** the setting's name.
+- The switch sits on the right; the whole row is the target.
+- A description only when it changes what the switch means: grey, one line.
+- Disabled says why in words, never a faded row with no reason.
+- Props: `label`, `description`, `checked`, `onCheckedChange`, `disabled`.
+
+## Menu
+**Loud:** the item under the pointer or focus, a soft fill. Nothing else is filled.
+- Shortcuts grey on the right. Icons only when every item has one.
+- Groups get a grey label, not a line. The one line comes before the destructive item, in danger words.
+- Item props: `onSelect`, `keys`, `icon`, `danger`, `disabled`.
+
+## Dialog
+**Loud:** the title, as a question.
+- The body says what happens, grey, one or two lines.
+- No close X when there is a Cancel. Esc and a click outside both cancel.
+- A destructive confirm is the only red fill.
+- Props: `open`, `onOpenChange`, `title`, `children`, `actions`.
+
+## Table
+**Loud:** each row's name, the first column at weight 500. Every other cell is regular.
+- Headers are 12px grey labels; the sorted one is in ink with its arrow.
+- Numbers right-aligned and tabular. Status is a mark plus a word.
+- Hairlines between rows; no zebra stripes, no vertical lines, in any world.
+- Props: `columns`, `rows`, `sort`, `onSortChange`, `onRowAction`.
+
+## Stat
+**Loud:** the figure (28 to 32px), one per object. The label above it in grey.
+- The change reads before to now ("4 since 9:00") with an arrow mark, never a bare +4.
+- In a group only one figure is large; the others are row-sized values under it.
+- Props: `label`, `value`, `change`, `format`, `trend`.
+
 ## Material per world
 - **Depth:** glass primary, cobalt, round.
 - **Rack:** grey, 2px corners. Yellow fills only the primary and a switch that is on. A single data series is drawn in ink; track clips keep their track tints. Never yellow data.
