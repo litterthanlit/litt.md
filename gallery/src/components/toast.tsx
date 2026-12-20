@@ -21,12 +21,12 @@
  * - Motion: entering is expressive (from below by useTravel(), scale 0.98 to 1).
  *   Restacking is responsive. Exiting is useExit("expressive"): x by travel
  *   toward the right edge, fading, never bouncing.
- * - Behavior: auto-dismiss after 5s (the spec); errors and toasts with an action stay. Paused while hovered,
- *   focused, held by a finger or when the tab is hidden. Escape dismisses the
- *   focused toast. F8 moves focus to the newest toast. The Toaster keeps two empty,
- *   hidden live regions, polite and (for errors) assertive, and writes a toast's
- *   title and description into one after it appears, which screen readers hear
- *   more reliably than a region that arrives with its words already in it.
+ * - Behavior: auto-dismiss after 5s, or 8s with an action. Paused while hovered,
+ *   focused, held by a finger or when the tab is hidden. Esc dismisses the
+ *   focused toast. F8 moves focus to the newest toast. The Toaster keeps one empty,
+ *   hidden polite live region and writes a toast's message and action into it
+ *   after it appears, which screen readers hear more reliably than a region that
+ *   arrives with its words already in it.
  * - Touch: there is no hover, so tapping the stack pins it open; tap outside to
  *   close it again.
  *
@@ -44,12 +44,12 @@
  * - coarse (a finger): the front toast follows a sideways drag one to one, through
  *   useDismissDrag. Past --dismiss-distance of its width, or faster than
  *   --dismiss-velocity, it carries on the way it was going on the exit token;
- *   otherwise it springs back. The dismiss button stays and is 44px, so a swipe is
+ *   otherwise it springs back. Esc dismisses too, so a swipe is
  *   never the only way. Fine pointers get no drag.
  *
  * Fun mode (motion/fun.tsx, a trial, off unless a <FunMode> is on): a mouse can throw the front toast away too, and
  * a thrown toast leaves with the speed it was let go at, on fun mode's throw spring, as it fades. One let go short
- * springs back with a little life. The close button is still there. Reduced motion turns it off.
+ * springs back with a little life. Esc still dismisses. Reduced motion turns it off.
  */
 import {
   createContext,
@@ -179,7 +179,7 @@ const watchSinks = (notify: () => void) => {
  * Fire a toast from anywhere, without a hook. It goes to the Toaster mounted last, and does nothing
  * (it returns an empty string) when no Toaster is mounted.
  *
- * @param options What to show. Only the title is required.
+ * @param options What to show. Only the message is required.
  * @returns An id you can pass to dismiss().
  */
 export function toast(options: ToastOptions): string {
@@ -269,13 +269,14 @@ function useAnnouncer() {
   return { status, announce };
 }
 
-/* The message, read as a sentence. */
-function spoken(words: HTMLElement): string {
-  return [...words.children]
+/* The message, read as a sentence, then the action and its key when there is one. */
+function spoken(words: HTMLElement, action?: { label: string; keys?: string }): string {
+  const said = [...words.children]
     .map((el) => el.textContent?.trim() ?? "")
     .filter(Boolean)
     .map((line) => (/[.!?…]$/.test(line) ? line : line + "."))
     .join(" ");
+  return action ? said + " " + action.label + (action.keys ? ", " + action.keys : "") + "." : said;
 }
 
 function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (id: string) => void; place: number }) {
@@ -490,7 +491,7 @@ function ToastView({
   const node = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLDivElement>(null);
-  /* The way a swipe sent this toast. A timeout, the close button and Esc leave it null: they drop on compact
+  /* The way a swipe sent this toast. A timeout and Esc leave it null: they drop on compact
      screens and go right elsewhere. */
   const swiped = useRef<"left" | "right" | null>(null);
   /* Fun mode: how fast the swipe was going when it let go, in px/ms, so the toast leaves at that speed. */
@@ -503,7 +504,7 @@ function ToastView({
   const edge = top ? -travel : travel;
   const showContent = depth === 0 || expanded;
 
-  /* A finger swipes a toast sideways, one to one. It is off for a mouse, which has the close button, except in fun
+  /* A finger swipes a toast sideways, one to one. It is off for a mouse, which has Esc, except in fun
      mode, where a mouse can throw it too. */
   const drag = useDismissDrag({
     direction: "sideways",
@@ -532,8 +533,8 @@ function ToastView({
   }, [item.id, onMeasure]);
 
   useEffect(() => {
-    if (words.current) onAnnounce(item.id, spoken(words.current));
-  }, [item.id, onAnnounce]);
+    if (words.current) onAnnounce(item.id, spoken(words.current, item.action));
+  }, [item.id, item.action, onAnnounce]);
 
   /* A finger resting on a toast holds its clock, so it never leaves under the thumb. */
   useEffect(() => {

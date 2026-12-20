@@ -22,7 +22,7 @@ const PAPER =
 
 /* No frame inside the composer: the ask sits on the paper, and the focus ring goes around the words from the keyboard. */
 const AREA =
-  "field-sizing-content block max-h-40 min-h-13 -mx-1.5 w-[calc(100%+12px)] min-w-0 resize-none overflow-y-hidden rounded-control border-0 bg-transparent px-1.5 py-0 text-body text-fg " +
+  "field-sizing-content block min-h-13 -mx-1.5 w-[calc(100%+12px)] min-w-0 resize-none overflow-y-hidden rounded-control border-0 bg-transparent px-1.5 py-0 text-body text-fg " +
   "outline-none placeholder:text-fg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus pointer-coarse:text-(length:--control-text-lg) " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled";
 
@@ -42,7 +42,7 @@ export function ComposerFlatBody({ className, disabled, big, chips, label, areaI
         </div>
 
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2">
-          <ul role="list" aria-label="Context" className={"m-0 hidden min-w-0 basis-full list-none flex-wrap p-0 has-[li]:flex " + (coarse ? "gap-3" : "gap-1.5")}>
+          <ul role="list" aria-label="Context" className={"m-0 hidden min-w-0 flex-1 list-none flex-wrap p-0 has-[li]:flex " + (coarse ? "gap-3" : "gap-1.5")}>
             <AnimatePresence initial={false}>{chips}</AnimatePresence>
           </ul>
           <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2">

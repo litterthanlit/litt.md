@@ -850,7 +850,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
       updateReview(item.id, (r) => ({ ...r, status: "done" }));
       setBusyReviewId(null);
       toast({
-        message: `${item.actionLabel} completed`,
+        message: `${item.actionLabel} completed: "${item.title}"`,
         action: { label: "Undo", keys: "⌘Z", onClick: () => updateReview(item.id, (r) => ({ ...r, status: "pending" })) },
       });
     }, 500);
@@ -864,7 +864,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
   const dismissReview = (item: ReviewItem) => {
     updateReview(item.id, (r) => ({ ...r, status: "dismissed" }));
     toast({
-      message: "Dismissed from queue",
+      message: `Dismissed "${item.title}"`,
       action: { label: "Undo", keys: "⌘Z", onClick: () => updateReview(item.id, (r) => ({ ...r, status: "pending" })) },
     });
   };

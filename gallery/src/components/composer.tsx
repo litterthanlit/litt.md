@@ -180,7 +180,7 @@ export function FileChip({ name, size, progress, onRemove, className = "" }: Fil
 export type ComposerProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "className" | "children" | "rows"> & {
   /** Called with the trimmed text when the person presses Send or the send key. The field then clears itself; a controlled `value` is cleared by the caller in this call. Not called while streaming or when Send is disabled. */
   onSend?: (text: string) => void;
-  /** The context chips above the quiet row, such as the files the ask is about. The caller owns the list; a file with `onRemove` shows a remove button. */
+  /** The context chips, on the tools row, such as the files the ask is about. The caller owns the list; a file with `onRemove` shows a remove button. */
   files?: ComposerFile[];
   /** Controls in the quiet row before Send, such as a model Select at sm. Keep them sm: Button and Select grow to 44px on a finger themselves. */
   tools?: ReactNode;

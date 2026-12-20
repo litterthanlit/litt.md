@@ -12,10 +12,16 @@ To update an item, read the entries since your version, then reinstall it with `
   Migrate: Delete the props from your `<Settings>` call. Build an API keys or billing view from `Table`, `Switch` and `Dialog` where you need one.
 - **breaking** `deployment`: `Deployment` is now where one deploy is, as one small object: the project and its commit, the status said once, four thin bars for the steps, Logs as a ghost button that opens the build log and Cancel as a secondary one; when live, Redeploy and Visit site take Cancel's place. The breadcrumb, the author hover card, the facts row, the changed-files tree, the diffs and the resizable split are gone.
   Migrate: Replace the sample deploy, `STEPS` and the build script at the top of the file with yours, and `useBuild` with your build's stream.
-- **changed** `usage`: Draws its object as a paper surface in every world, with the line as a `Sparkline` in the blue data hue.
+- **changed** `usage`: Draws its object as a paper surface in every world, with the line as a `Sparkline` in the blue data hue in Depth only; other worlds keep their own line ink.
+- **changed** `deployment`: The state is said once to screen readers, by a visually hidden status that holds only the state word, so the seconds no longer announce; step labels wrap instead of truncating.
+- **changed** `settings`: The delete dialog no longer says it cannot be undone, as the row offers Undo.
+- **changed** `toast`, `press-toast`, `flat-toast`, `device-toast`, `plain-toast`, `rack-toast`, `heat-toast`, `matte-toast`: The announced text now includes the action and its key ("Settings saved. Undo, ⌘Z."); the comments describe the 5s or 8s clock, one polite region, Esc and F8.
+- **changed** `agent-workspace`: Undo toasts for a dismissed or completed review name the item.
+- **changed** `composer`, `press-composer`, `flat-composer`, `device-composer`, `plain-composer`, `rack-composer`, `heat-composer`, `matte-composer`: Context chips sit on the tools row and wrap within it; the field is no longer capped at 160px, only at eight rows.
 
 ## 2027-01-31 · Anatomy: Crew, Run, File changes in Depth
 
+- **changed** `press-parallel-agents`, `device-parallel-agents`, `rack-parallel-agents`: In Press, Device and Rack the Crew does not yet draw the question or Deny and Allow; `onAnswer` acts in Depth and Matte only. Those worlds get the lifted row in the world pass.
 - **breaking** `parallel-agents`, `press-parallel-agents`, `flat-parallel-agents`, `device-parallel-agents`, `plain-parallel-agents`, `rack-parallel-agents`, `heat-parallel-agents`, `matte-parallel-agents`: `ParallelAgents` is now the Crew and its props are `agents` and `onAnswer`. Gone: `title`, `done`, `total`, `onMerge` and `merged`. An agent takes `time` and `question` beside `state` and `line`, and `progress` is optional.
   Migrate: Delete `title`, `done`, `total`, `onMerge` and `merged` from every `<ParallelAgents>`; the tasks done is counted from the agents' states, and Merge is no longer part of the crew, so keep it as your own Button beside it. Pass `onAnswer(agent, "deny" | "allow")` to answer the agent whose `state` is `"waiting"` and has a `question`.
 - **changed** `flat-parallel-agents`: Depth draws the crew as AgentStatus does: sorted by urgency, the agent that needs you a lifted row with its question and Deny and Allow inline, every other agent a quiet row of status icon, name, activity and time. No bars, head or figure.

@@ -36,7 +36,7 @@ const [open, setOpen] = useState(false);
     soldOut={!variant.available}
     onAdd={async () => {
       await cart.add({ variantId: variant.id, title: product.title, variantTitle: "A2 · Natural oak", price: variant.price, image });
-      toast({ title: \`Added \${product.title}\`, action: { label: "View cart", onClick: () => setOpen(true) } });
+      toast({ message: \`Added \${product.title}\`, action: { label: "View cart", onClick: () => setOpen(true) } });
     }}
   />
 

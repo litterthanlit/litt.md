@@ -97,10 +97,13 @@ export function Deployment() {
           <h2 className="min-w-0 truncate text-h3 text-fg">{DEPLOY.project}</h2>
           <span className="shrink-0 font-mono text-small font-normal text-fg-subtle">{DEPLOY.id}</span>
         </div>
-        <p role="status" className="mb-3 flex items-center gap-2 text-small text-fg-subtle">
+        <p className="mb-3 flex items-center gap-2 text-small text-fg-subtle">
           {state === "Building" ? <Spinner size={14} /> : <StatusDot tone={done ? "success" : "neutral"} />}
           {state} · {seconds}s
         </p>
+        <span role="status" className="sr-only">
+          {state}
+        </span>
 
         <ol aria-label="Steps" className="grid grid-cols-4 gap-1.5">
           {STEPS.map((step) => {
@@ -117,7 +120,7 @@ export function Deployment() {
                 >
                   <div data-progress-fill="" className="h-full rounded-pill bg-fg" style={{ width: `${part * 100}%` }} />
                 </div>
-                <span className={"truncate text-small " + (part > 0 ? "text-fg" : "text-fg-subtle")}>{step.label}</span>
+                <span className={"text-small " + (part > 0 ? "text-fg" : "text-fg-subtle")}>{step.label}</span>
               </li>
             );
           })}

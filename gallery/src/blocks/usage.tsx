@@ -55,6 +55,7 @@ const FACTS = [
 
 export function Usage() {
   const id = useId();
+  const material = useMaterial();
   return (
     <section aria-labelledby={id} className="@container w-full max-w-md min-w-0">
       <div className="matter-paper grid gap-1 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border">
@@ -69,7 +70,7 @@ export function Usage() {
           {SINCE_LAST_MONTH}
         </p>
 
-        <Sparkline className="mt-4 mb-3" label="Spend per day this month, running total" values={DAILY} hue="blue" height={72} formatValue={(v) => `$${v.toLocaleString("en-US")}`} />
+        <Sparkline className="mt-4 mb-3" label="Spend per day this month, running total" values={DAILY} hue={material === "flat" ? "blue" : undefined} height={72} formatValue={(v) => `$${v.toLocaleString("en-US")}`} />
 
         <dl className="grid grid-cols-3 gap-x-4 border-t border-line pt-4">
           {FACTS.map((f) => (

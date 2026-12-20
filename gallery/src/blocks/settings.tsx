@@ -203,7 +203,7 @@ function SettingsForm() {
 
       {/* Apart from the form: it is not saved with it, and a slide is harder to do by accident than a press. */}
       <div className="border-t border-line pt-12">
-        <FormSection title="Delete studio" description={`Removes ${STUDIO}, its projects and every deploy. This cannot be undone.`}>
+        <FormSection title="Delete studio" description={`Removes ${STUDIO}, its projects and every deploy.`}>
           <Confirm
             label={`Slide to delete ${STUDIO}`}
             confirmedLabel="Studio deleted"
@@ -373,7 +373,7 @@ function DepthSettings() {
           </>
         }
       >
-        Removes {STUDIO}, its projects and every deploy. This cannot be undone.
+        Removes {STUDIO}, its projects and every deploy.
       </Dialog>
     </div>
   );

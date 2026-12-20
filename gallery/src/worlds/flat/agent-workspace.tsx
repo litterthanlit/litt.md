@@ -2180,7 +2180,7 @@ function WorkspaceInner({
     }
     updateReview(item.id, (r) => ({ ...r, status: "dismissed", snoozeUntil: undefined }));
     toast({
-      message: "Dismissed from queue",
+      message: `Dismissed "${item.title}"`,
       action: { label: "Undo", keys: "⌘Z", onClick: () => restoreReview(item.id) },
     });
   };
