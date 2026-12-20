@@ -1,5 +1,5 @@
 /**
- * DeviceAgentWorkspace: a full-bleed Device hardware agent workstation modeled on litterthanlit/components.
+ * AgentWorkspace, the Device body: a full-bleed Device hardware agent workstation modeled on litterthanlit/components.
  *
  * - Bright light-glass screen (`bg-cut`) inside a machined aluminium frame (`data-part="frame"`), parted by 1px
  *   hairlines: FileBrowser with cobalt screen-blue selection & Quick Look split pane, components-style CommandMenu
@@ -11,7 +11,8 @@
  *   (`bg-select text-select-ink`) on active rows. Zero data hues, zero green, zero orange fills/borders/text.
  * - R4: silent and still at rest. Web Audio voices and indicator mechanisms run only in response to a hand.
  */
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import type { AgentWorkspaceProps } from "@/blocks/agent-workspace";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AgentDispatch } from "@/components/agent-dispatch";
 import { AGENT_PHASES, AgentIndicator, type AgentPhase } from "@/components/agent-indicator";
 import { Button } from "@/components/button";
@@ -187,16 +188,8 @@ function SignalLamp({ status }: { status: GateStatus }) {
   );
 }
 
-export type DeviceAgentWorkspaceProps = {
-  /** Heading level for the instrument title so gallery pages render one h1. */
-  headingAs?: "h1" | "h2";
-  /** Optional MuteKey and SpaceTopNav rendered in the top anodized bezel. */
-  topActions?: ReactNode;
-  className?: string;
-};
-
 /** Full-bleed Device hardware agent workstation built directly from components-repo patterns: light-glass FileBrowser, CommandMenu (⌘K), recessed AgentIndicators, and bottom tape + click-wheel deck. */
-export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className = "" }: DeviceAgentWorkspaceProps) {
+function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: AgentWorkspaceProps) {
   const uid = useId();
   const { reduced } = useMotionDial();
   const { play } = useSound();
@@ -1056,5 +1049,14 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
         />
       </div>
     </Toaster>
+  );
+}
+
+/** Device's agent workstation, drawn as the one Agent workspace. */
+export function AgentWorkspaceDeviceBody(props: AgentWorkspaceProps) {
+  return (
+    <div data-body="device" className="contents">
+      <DeviceWorkspaceInner {...props} />
+    </div>
   );
 }

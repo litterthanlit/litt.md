@@ -1518,14 +1518,9 @@ const COPY = {
     docs: "Import AgentChat from components/matter-blocks/agent and give its box a height; the conversation scrolls inside it. The run is a script: to wire in your agent, keep MatterTurn and the layout and replace useRun with your stream.",
   },
   "agent-workspace": {
-    title: "Flat agent workspace",
+    title: "Agent workspace",
     description: "A full-bleed Flat agent studio on pure white paper with a whisper-soft sidebar, standing RollingNumber count, live AgentMark and WorkingLoader sweep, vertical ink AgentTimeline, crisp hairline review cards, continuous Chat, and Connectors & Usage.",
-    docs: "Needs data-material=\"flat\" on <html>. Import FlatAgentWorkspace from components/matter-blocks/agent-workspace and render it full-bleed; pass headingAs=\"h1\" and topActions when it owns the page.",
-  },
-  "press-agent-workspace": {
-    title: "Press agent workspace",
-    description: "A full-bleed warm-stone Press agent workspace with raised top-lit plates, recessed trays, zero button outlines, tactile PressLoader mechanisms (keys, carriage, steps, draft), AutonomyGate, real company brand marks, and ⌘K / ? keyboard navigation.",
-    docs: "Uses Press's default warm-stone materials. Import PressAgentWorkspace from components/matter-blocks/press-agent-workspace and render it full-bleed; pass headingAs=\"h1\" and topActions when it owns the page.",
+    docs: "Import AgentWorkspace from components/matter-blocks/agent-workspace and render it full-bleed; Press, Depth and Device each draw their own body; pass headingAs=\"h1\" and topActions when it owns the page.",
   },
   "file-browser": {
     title: "File browser",
@@ -1571,11 +1566,6 @@ const COPY = {
     title: "Memory bank",
     description: "A frameless Device persistent agent memory and workspace rules cartridge list with scope filter tabs, cobalt keyboard selection, recessed review lamps, Confirm/Pin/Mute/Forget/Undo keys, and a smoked-LCD slot count.",
     docs: "Needs data-material=\"device\" on <html>. Import MemoryBank from components/matter/memory-bank.",
-  },
-  "device-agent-workspace": {
-    title: "Device agent console",
-    description: "A full-bleed Device hardware agent workstation modeled on litterthanlit/components: crisp light-glass FileBrowser with Quick Look, black-bezel CommandMenu (⌘K) with cobalt bar and LCD footer, recessed AgentIndicators well plate, hairline tape timeline, and matte-black click-wheel D-pad.",
-    docs: "Needs data-material=\"device\" on <html>. Import DeviceAgentWorkspace from components/matter-blocks/device-agent-workspace and render it full-bleed inside SoundProvider; pass headingAs=\"h1\" and topActions (MuteKey + SpaceTopNav) when it owns the page.",
   },
   projects: {
     title: "Projects block",
@@ -1811,7 +1801,7 @@ function build(demos = []) {
   for (const f of bodyFiles) {
     const m = BODY_FILE.exec(norm(path.relative(srcDir, f)));
     if (!m) fail(`${rel(f)}: a body is src/worlds/<world>/<part>.tsx`);
-    if (!stems.includes(m[2])) fail(`${rel(f)}: no component "${m[2]}" for this body to belong to`);
+    if (!stems.includes(m[2]) && !blockNames.includes(m[2])) fail(`${rel(f)}: no component or block "${m[2]}" for this body to belong to`);
   }
   const motionFiles = ["index.tsx", "spring.ts", "tokens.ts", "rules.ts", "device.ts", "drag.ts", "deal.ts", "hand.ts", "fun.tsx", "sound.ts"].map((f) => path.join(motionDir, f));
   for (const f of motionFiles) if (!fs.existsSync(f)) fail(`${rel(f)} is missing`);

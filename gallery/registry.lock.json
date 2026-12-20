@@ -72,7 +72,7 @@
     },
     "agent-workspace": {
       "version": "2027.01.26",
-      "hash": "865b1eec6406c736"
+      "hash": "fed60ed29d736a9e"
     },
     "app-shell": {
       "version": "2027.01.21",
@@ -325,10 +325,6 @@
     "device-agent-run": {
       "version": "2026.12.18.2",
       "hash": "e442b618676e85d2"
-    },
-    "device-agent-workspace": {
-      "version": "2027.01.25",
-      "hash": "59990cdda3a434fe"
     },
     "device-app-shell": {
       "version": "2027.01.21",
@@ -2537,10 +2533,6 @@
     "press-action-bar": {
       "version": "2027.01.21",
       "hash": "279780aad4b9add6"
-    },
-    "press-agent-workspace": {
-      "version": "2027.01.26",
-      "hash": "70e5048de7590a61"
     },
     "press-app-shell": {
       "version": "2027.01.21",

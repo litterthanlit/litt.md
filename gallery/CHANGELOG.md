@@ -11,7 +11,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `tool-call`, `press-tool-call`, `flat-tool-call`, `device-tool-call`, `plain-tool-call`, `rack-tool-call`, `heat-tool-call`, `matte-tool-call`: Export `ToolLogo` and `ToolBrand`, the monochrome app marks that `tool-use` held.
 - **changed** `matter`, `flat-matter`: Depth's styles drop the rules of `tool-use` and style `tool-permissions` where they styled `tool-connectors`.
 - **changed** `activity-timeline`, `flat-activity-timeline`, `matte-activity-timeline`: Import `ToolLogo` from `components/tool-call`.
-- **changed** `agent-workspace`, `dashboard`, `press-agent-workspace`, `settings`: Import `ToolLogo` from `components/tool-call`.
+- **changed** `agent-workspace`, `dashboard`, `settings`: Import `ToolLogo` from `components/tool-call`.
 - **removed** `tool-connectors`, `flat-tool-connectors`: Use `tool-permissions`. Same Depth paper, app marks and switches; `connected` is now `allowed`.
   Migrate: Replace `ToolConnectors` with `ToolPermissions` from `components/tool-permissions`; pass `tools` for `items`, `allowed` for `connected`, `allowedIds` for `connectedIds` and `onAllowedChange` for `onConnectedChange`.
 - **removed** `tool-rack`, `device-tool-rack`: Use `tool-permissions`. Device draws it as hairline rows, a lamp per tool and a toggle key.
@@ -26,6 +26,9 @@ To update an item, read the entries since your version, then reinstall it with `
 - **removed** `checkpoint-rewind`, `flat-checkpoint-rewind`, `checkpoint-rail`, `device-checkpoint-rail`: Use `checkpoints`. Depth keeps the line you pull back through the turns; Device draws the same turns on a tape with a HEAD needle, a list and a Rewind key.
   Migrate: Replace `CheckpointRewind` with `Checkpoints`, imported from `components/checkpoints`; its props are unchanged. Replace `CheckpointRail` with `Checkpoints` and pass `Checkpoint` turns (`kind`, `target`, `added`, `removed`, `at`) where it took `SessionCheckpoint`s (`step`, `hash`, `label`, `delta`, `time`, `detail`); `onRestore` is `onRewind(turns)`, and branch, `Fork` and `defaultHeadId` are gone. `DEFAULT_CHECKPOINTS` and `SessionCheckpoint` are gone.
 - **added** `checkpoints`, `flat-checkpoints`, `device-checkpoints`: Turns as checkpoints you pull back through to undo. Props are `title`, `checkpoints`, `onRewind`, `onRedo` and `className`.
+- **removed** `press-agent-workspace`, `device-agent-workspace`: Use `agent-workspace`, which draws the Press and Device screens as its own bodies.
+  Migrate: Replace `PressAgentWorkspace` and `DeviceAgentWorkspace` with `AgentWorkspace` from `components/matter-blocks/agent-workspace`; the props (`headingAs`, `topActions`, `className`) are unchanged, and the world you set on `<html>` picks the body.
+- **breaking** `agent-workspace`: `FlatAgentWorkspace` is now `AgentWorkspace` (and `FlatAgentWorkspaceProps` is `AgentWorkspaceProps`). It draws Press by default, Depth under `data-material="flat"` and Device under `data-material="device"`. The Depth body moved to `bodies/agent-workspace.flat.tsx` and the Device body to `bodies/agent-workspace.device.tsx`, which ship inside the block.
 
 ## 2027-01-25 · Subtraction 5: the general parts merge
 

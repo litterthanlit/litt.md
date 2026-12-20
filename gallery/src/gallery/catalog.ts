@@ -77,8 +77,6 @@ const CATEGORY_ORDER: Record<CatalogSection, readonly string[]> = {
 
 const SCREEN_CATEGORIES: Record<string, string> = {
   "agent-workspace": "Workspaces",
-  "press-agent-workspace": "Workspaces",
-  "device-agent-workspace": "Workspaces",
   dashboard: "Dashboards",
   settings: "Settings",
   projects: "Projects",
