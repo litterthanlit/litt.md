@@ -894,11 +894,6 @@ const COPY = {
     docs: "Uses Press's default warm-stone materials. Select any older release to inspect its build duration and promote it to live.",
   },
   /* World-native agentic parts (2026-11-22): one signature agentic component built in each world's own materials. */
-  "autonomy-gate": {
-    title: "Autonomy gate",
-    description: "A tactile agent autonomy selector, cut-in session budget slot and queued action approval gate on warm stone. A Press part.",
-    docs: "Uses Press's default warm-stone materials. Pick Observe, Confirm or Autonomous in the recessed tray and allow or hold queued actions.",
-  },
   "press-loader": {
     title: "Press loader",
     description: "Four tactile warm-stone agentic loaders built from Press trays, carved slots and top-lit blocks (keys, carriage, steps and draft). A Press part.",
@@ -939,10 +934,10 @@ const COPY = {
     description: "One agent's run: the answer in ink, and its steps folded into one grey line (4 steps · 1m 12s) that opens on demand. Stop shows only while it works. A Depth part.",
     docs: "Needs data-material=\"flat\" on <html>. Controlled: pass state, elapsed, steps and answer, and handle onStop. Escape stops a working run.",
   },
-  "crew-approval": {
-    title: "Crew approval",
-    description: "An agent asking before it runs a command: the command, who asked in its hue, the risk in warning's words, and Deny, Always allow and Allow once in the pop. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass answer and handle onAnswer (null is Undo). Escape denies.",
+  "approval": {
+    title: "Approval",
+    description: "An agent asking before it runs something: the question as the title with the command inline in mono, one muted line for the risk and who asked, and Always allow, Deny and Allow once. Answering swaps the buttons for the outcome and Undo in the same place.",
+    docs: "Import Approval from components/matter/approval. Pass request ({ command, where, risk, question }), the agent that asked and the answer, and handle onAnswer (null is Undo). Enter allows once and Escape denies while it waits.",
   },
   "crew-swarm": {
     title: "Crew swarm",

@@ -10,12 +10,12 @@
  * - Four tactile Press-native agentic loaders (`PressLoader`: `keys`, `carriage`, `steps`, `draft`) driving live sweeps,
  *   end-to-end PR #194 shipping, inline diff patching, concurrent parallel workers, and chat runs.
  * - Pinned top studio briefing with a recessed quick-links tray where only the active item rises as a top-lit block,
- *   above wide scrollable review plates with scroll-spy, real company brand marks, `AutonomyGate`, `⌘K` quick dispatch,
+ *   above wide scrollable review plates with scroll-spy, real company brand marks, `Approval`, `⌘K` quick dispatch,
  *   `?` keyboard shortcuts sheet, and a slide-in Context & Studio Memory panel.
  */
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { AutonomyGate } from "@/components/autonomy-gate";
+import { Approval, type ApprovalAnswer } from "@/components/approval";
 import { CommandMenu, type CommandGroup, type CommandItem } from "@/components/command-menu";
 import { ContextBudget, type ContextSource } from "@/components/context-budget";
 import {
@@ -2127,7 +2127,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: P
 
             <div className="grid gap-8">
               <div className={PRESS_RAISED_PLATE + " p-6"}>
-                <AutonomyGate label="Studio autonomy stance" defaultMode="confirm" actionBudget={12} initialUsed={4} />
+                <StudioApproval />
               </div>
 
               <div className="grid gap-4">
@@ -3071,5 +3071,18 @@ function PressShortcutsSheet({ open, onClose }: { open: boolean; onClose: () => 
         </div>
       )}
     </AnimatePresence>
+  );
+}
+
+/** The studio agent's next queued call, waiting on a person's answer. */
+function StudioApproval() {
+  const [answer, setAnswer] = useState<ApprovalAnswer | null>(null);
+  return (
+    <Approval
+      request={{ command: "git push origin fix/token-refresh", where: "the studio repo", risk: "Writes to the network" }}
+      agent={{ name: "Studio", hue: "violet" }}
+      answer={answer}
+      onAnswer={setAnswer}
+    />
   );
 }

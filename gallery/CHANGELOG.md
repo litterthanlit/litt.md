@@ -4,6 +4,17 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-27 · Subtraction 7: the crew and agent parts merge
+
+- **removed** `crew-approval`, `flat-crew-approval`: Use `approval`. The card is the same in Depth: the question as the title with the command in mono, one muted line for the risk and who asked, and Always allow, Deny and Allow once.
+  Migrate: Replace `CrewApproval` with `Approval`, imported from `components/approval`; the props are unchanged, and `CrewAnswer` is now `ApprovalAnswer`.
+- **removed** `autonomy-gate`, `press-autonomy-gate`: Use `approval`. Press draws it as a recessed tray holding the question in a cut-in field, with the keys under it. The stance selector and the budget slot are gone: an agent asks before it runs something, and how much it may do alone is a setting.
+  Migrate: Replace `AutonomyGate` with `Approval` and give it the command the agent is asking about.
+- **added** `approval`, `press-approval`, `flat-approval`, `device-approval`, `plain-approval`, `rack-approval`, `heat-approval`, `matte-approval`: One part for an agent asking before it runs something. Press has its own body; Depth has the one Nick approved; the other worlds draw Press's.
+- **added** `press-crew-status`, `press-agent-mark`, `device-crew-status`, `device-agent-mark`, `plain-crew-status`, `plain-agent-mark`, `rack-crew-status`, `rack-agent-mark`, `heat-crew-status`, `heat-agent-mark`, `matte-crew-status`, `matte-agent-mark`: Each world's install carries the `crew-status` and `agent-mark` that `approval` names its agent with.
+- **changed** `matter`, `flat-matter`: Depth's styles name `approval` where they named `crew-approval`.
+- **changed** `press-agent-workspace`: The studio's authority panel shows an `Approval` where it showed the AutonomyGate.
+
 ## 2027-01-25 · Subtraction 5: the general parts merge
 
 - **removed** `toast-stack`, `flat-toast-stack`: Use `toast`. A Toaster already stacks the newest in front and fans the stack out on hover, focus or tap.

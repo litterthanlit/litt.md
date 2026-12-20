@@ -46,7 +46,7 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   stat: [],
 
   /* The other worlds' sets. */
-  "autonomy-gate": [P, D],
+  approval: [P],
   "deploy-status": [P],
   "env-switch": [P],
   "release-rail": [P, S],
