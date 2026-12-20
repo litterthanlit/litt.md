@@ -1384,7 +1384,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <button
               type="button"
-              aria-label="Open quick dispatch command menu"
+              aria-label="Command ⌘K, open quick dispatch"
               onClick={() => {
                 setCmdOpenedBy("pointer");
                 setCmdOpen(true);

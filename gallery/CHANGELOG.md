@@ -38,6 +38,7 @@ To update an item, read the entries since your version, then reinstall it with `
   Migrate: Replace `PressAgentWorkspace` and `DeviceAgentWorkspace` with `AgentWorkspace` from `components/matter-blocks/agent-workspace`; the props (`headingAs`, `topActions`, `className`) are unchanged, and the world you set on `<html>` picks the body.
 - **breaking** `agent-workspace`: `FlatAgentWorkspace` is now `AgentWorkspace` (and `FlatAgentWorkspaceProps` is `AgentWorkspaceProps`). It draws Press by default, Depth under `data-material="flat"` and Device under `data-material="device"`. The Depth body moved to `bodies/agent-workspace.flat.tsx` and the Device body to `bodies/agent-workspace.device.tsx`, which ship inside the block.
 - **changed** `icons`, `press-icons`, `flat-icons`, `device-icons`, `plain-icons`, `rack-icons`, `heat-icons`, `matte-icons`: The status marks are now the Plan's, since the Timeline merged into it. The comment says so; the marks are unchanged.
+- **changed** `file-browser`, `device-file-browser`: The space key's name starts with its visible word: "Space, open Quick Look preview".
 
 ## 2027-01-25 · Subtraction 5: the general parts merge
 

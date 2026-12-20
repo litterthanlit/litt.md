@@ -476,7 +476,7 @@ export function FileBrowser<T extends FileItem>({
           />
           <MicroKey
             cap="space"
-            label={previewing ? "Close Quick Look preview" : "Open Quick Look preview"}
+            label={previewing ? "Space, close Quick Look preview" : "Space, open Quick Look preview"}
             pressed={heldCap === "space"}
             onPress={() => {
               flashCap("space");

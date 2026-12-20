@@ -159,21 +159,8 @@ function PhasesDemo() {
           <span className="text-small font-label text-fg">{AGENT_STATE_WORDS[p]}</span>
         </li>
       ))}
-      <li className="col-span-full flex flex-wrap justify-center gap-1.5">
-        {AGENTS.map((a) => (
-          <button
-            key={a.id}
-            type="button"
-            aria-pressed={agent === a.id}
-            onClick={() => setAgent(a.id)}
-            className={
-              "matter-target relative inline-flex h-8 cursor-pointer items-center rounded-control px-3 text-small transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-              (agent === a.id ? "font-label text-fg" : "text-fg-muted hover:text-fg")
-            }
-          >
-            {a.name}
-          </button>
-        ))}
+      <li className="col-span-full flex max-w-full justify-center overflow-x-auto">
+        <Segmented legend="Agent" size="sm" value={agent} onValueChange={setAgent} options={AGENTS.map((a) => ({ value: a.id, label: a.name }))} />
       </li>
     </ul>
   );
@@ -191,23 +178,8 @@ function SizesDemo() {
           </div>
         ))}
       </div>
-      <div className="flex flex-wrap justify-center gap-1.5">
-        {AGENTS.map((a) => (
-          <button
-            key={a.id}
-            data-agent-action="select"
-            type="button"
-            aria-pressed={agent === a.id}
-            onClick={() => setAgent(a.id)}
-            className={
-              "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-pill px-3 text-small transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-              (agent === a.id ? "bg-surface-1 font-label text-fg" : "text-fg-muted hover:text-fg")
-            }
-          >
-            <AgentMark agent={a.id} size={16} decorative />
-            <span>{a.name}</span>
-          </button>
-        ))}
+      <div className="max-w-full overflow-x-auto">
+        <Segmented legend="Agent" size="sm" value={agent} onValueChange={setAgent} options={AGENTS.map((a) => ({ value: a.id, label: a.name }))} />
       </div>
     </div>
   );
