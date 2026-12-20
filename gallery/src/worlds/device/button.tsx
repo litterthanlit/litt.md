@@ -62,7 +62,7 @@ const variants: Record<ButtonVariant, string> = {
 const down = "group-[:enabled:not([data-loading]):active]:translate-y-(--press-depth)";
 const downHalf = "group-[:enabled:not([data-loading]):active]:translate-y-[calc(var(--press-depth)/2)]";
 
-export function ButtonDeviceBody({ variant, sizeClass, shapeClass, blockClass, className, children, spinner, loading, disabled, rootProps }: ButtonBodyProps) {
+export function ButtonDeviceBody({ variant, sizeClass, shapeClass, className, children, loading, disabled, rootProps }: ButtonBodyProps) {
   const { style, onPointerDown, onPointerUp, onKeyDown, onKeyUp, ...root } = rootProps;
   const { play } = useSound();
   const quiet = !!disabled || loading || "data-silent" in root;
@@ -88,7 +88,7 @@ export function ButtonDeviceBody({ variant, sizeClass, shapeClass, blockClass, c
         if (!quiet && !e.defaultPrevented && (e.key === "Enter" || e.key === " ")) play("key-up");
       }}
       data-body="device"
-      className={[base, sizeClass, variants[variant], shapeClass, blockClass, className].join(" ")}
+      className={[base, sizeClass, variants[variant], shapeClass, className].join(" ")}
       style={style}
     >
       {!ghost && (
@@ -118,13 +118,6 @@ export function ButtonDeviceBody({ variant, sizeClass, shapeClass, blockClass, c
         }
       >
         {children}
-        {loading && (
-          <span className="absolute inset-0 grid place-items-center" aria-hidden="true">
-            <span className="grid size-6 place-items-center rounded-pill bg-field text-field-ink shadow-(--field-shade) forced-colors:border">
-              {spinner}
-            </span>
-          </span>
-        )}
       </span>
     </button>
   );

@@ -49,8 +49,6 @@ export type BreadcrumbProps = {
   renderLink?: (item: BreadcrumbItem, props: BreadcrumbLinkProps) => ReactNode;
   /** Pass your router's navigate to keep client-side routing in the menu of folded levels. Without it, its rows are plain links. */
   onNavigate?: (item: BreadcrumbItem) => void;
-  /** Gap between the "…" button and its menu, in px. In a glass bar, make it reach past the bar's bottom edge, so the menu floats over the page and never over the bar's own glass. */
-  menuOffset?: number;
   /** Extra classes for the nav, such as a max width. */
   className?: string;
 };
@@ -91,7 +89,6 @@ export function Breadcrumb({
   maxVisible = 4,
   renderLink,
   onNavigate,
-  menuOffset = 8,
   className = "",
 }: BreadcrumbProps) {
   const { compact } = useDevice();
@@ -115,20 +112,15 @@ export function Breadcrumb({
       key: "folded",
       node: (
         <Menu
-          align="start"
-          sideOffset={menuOffset}
           trigger={
-            <Button
-              iconOnly
+            <Button icon={<MoreIcon />}
               variant="ghost"
               size="sm"
               aria-label={more}
               /* The round button has its own air around the dots, so it takes 4px of each slash's. And 44px to a
                  finger, like the links, without growing the row. */
               className="-mx-1 pointer-coarse:before:absolute pointer-coarse:before:-inset-1.5"
-            >
-              <MoreIcon />
-            </Button>
+             />
           }
         >
           {folded.map((item) => (

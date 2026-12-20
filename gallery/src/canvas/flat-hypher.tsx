@@ -16,7 +16,7 @@ import { Card, CardBody, CardCover, CardDescription, CardTitle } from "@/compone
 import { TextField } from "@/components/input";
 import { Sparkline } from "@/components/sparkline";
 import { Stat } from "@/components/stat";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
+import { Table } from "@/components/table";
 import { Tag } from "@/components/tag";
 import { MaterialProvider } from "@/motion";
 import { lookAttributes } from "@/gallery/look";
@@ -154,8 +154,7 @@ function ReadersStat({ hue }: { hue?: "blue" }) {
     <Stat
       label={READERS.stat.label}
       value={READERS.stat.value}
-      delta={READERS.stat.delta}
-      tone={hue ? "neutral" : "good"}
+      change={READERS.stat.delta}
       trend={<Sparkline label={READERS.stat.label + ", last 7 days"} values={WEEK} hue={hue} />}
     />
   );
@@ -201,26 +200,14 @@ function Issue() {
 
 function Posts() {
   return (
-    <Table label="Posts">
-      <TableHeader>
-        <TableRow>
-          <TableHead>{READERS.columns[0]}</TableHead>
-          <TableHead>{READERS.columns[1]}</TableHead>
-          <TableHead numeric>{READERS.columns[2]}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {READERS.rows.map((r) => (
-          <TableRow key={r.name}>
-            <TableCell primary>{r.name}</TableCell>
-            <TableCell>
-              <Tag status={r.tone}>{r.status}</Tag>
-            </TableCell>
-            <TableCell numeric>{r.figure}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <Table aria-label="Posts"
+    columns={[
+      { id: "col1", label: READERS.columns[0], cell: (r) => r.name },
+      { id: "col2", label: READERS.columns[1], cell: (r) => <Tag status={r.tone}>{r.status}</Tag> },
+      { id: "col3", label: READERS.columns[2], numeric: true, cell: (r) => r.figure },
+    ]}
+    rows={READERS.rows.map((r) => ({ ...r, id: String(r.name) }))}
+  />
   );
 }
 

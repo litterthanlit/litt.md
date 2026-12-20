@@ -9,8 +9,7 @@
  * - Segment: --fg-subtle, and --fg on hover. The selected one is the raised block (--block, --block-lift), in --fg:
  *   selected is raised, the same block as a switch's. Labels at the title weight (R8), and no segment changes size
  *   when selected.
- * - Sizes are on the control scale: sm is a 32px track with caption text (the spec), md is a
- *   44px track with small text, for forms beside 44px inputs. On touch screens sm grows to 44px.
+ * - One size: a 44px track with small text, on the control scale.
  * - Segments share one width (the widest label), so the selected surface keeps its shape as
  *   it moves.
  * - Motion: the selected surface glides to the picked segment on the responsive tier (it
@@ -31,7 +30,8 @@
  *   nothing glides. Rack (worlds/rack/segmented.tsx) is one outlined box divided by 1px rules, the chosen option a lit ink key,
  *   and nothing glides. Heat (worlds/heat/segmented.tsx) keeps the empty bays and the block's lit edge that Press had
  *   until 2026-11-16. The props, the radios and the arrow keys are the same in every world.
- * - The legend is visually hidden by default, as the spec says. Pass showLegend in a form.
+ * - The label is the fieldset's legend, visually hidden. Width: the control hugs its options, and a className such as w-full
+ *   widens it, the segments sharing the extra evenly. One height (md).
  */
 import { useId, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import type { Transition } from "motion/react";
@@ -43,7 +43,6 @@ import { SegmentedPlainBody } from "@/worlds/plain/segmented";
 import { SegmentedRackBody } from "@/worlds/rack/segmented";
 import { SegmentedHeatBody } from "@/worlds/heat/segmented";
 
-export type SegmentedSize = "sm" | "md";
 export type SegmentedOption<T extends string> = {
   /** What onValueChange gets and what a form sends. */
   value: T;
@@ -54,10 +53,8 @@ export type SegmentedOption<T extends string> = {
 };
 
 export type SegmentedProps<T extends string> = {
-  /** The group's name, read out with each option. Required. Hidden from sight unless you pass showLegend. */
-  legend: ReactNode;
-  /** Shows the legend as a label above the track, for a form. Off by default, because a switch in a toolbar is named by its options. */
-  showLegend?: boolean;
+  /** The group's name, read out with each option. Required. It is never drawn, so when a form wants a visible one, put your own text above the control. */
+  label: ReactNode;
   /** The radios' shared name, which is what makes the arrow keys move between them and what a form sends. Made up for you when left out. */
   name?: string;
   /** The value of the selected option, when you control it. Pair it with onValueChange. */
@@ -68,10 +65,6 @@ export type SegmentedProps<T extends string> = {
   onValueChange?: (value: T) => void;
   /** The choices, in order. Give it two to five. */
   options: SegmentedOption<T>[];
-  /** Track height on the control scale: sm is 32 with 12px text, md is 44 with 13px text. Use md in forms. */
-  size?: SegmentedSize;
-  /** Fills the width of its container, with equal segments. */
-  block?: boolean;
   /** Disables every option, through the fieldset. */
   disabled?: boolean;
   /** Extra classes for the fieldset, such as a width. */
@@ -81,21 +74,15 @@ export type SegmentedProps<T extends string> = {
 /** What a finger holding an unselected segment shows: the fg 6% fill that rows and tabs share, and the hover text color. */
 const PRESS = "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:text-fg";
 
-const sizes: Record<SegmentedSize, { track: string; segment: string }> = {
-  sm: { track: "h-control-sm pointer-coarse:h-control-md", segment: "px-control-pad-sm text-caption pointer-coarse:text-small" },
-  md: { track: "h-control-md", segment: "px-control-pad-md text-small" },
-};
+const look = { track: "h-control-md", segment: "px-control-pad-md text-small" };
 
 /** What a body gets: the state resolved once, and the radios' wiring. Every body renders the same fieldset of native radios. */
 export type SegmentedBodyProps<T extends string = string> = {
-  legend: ReactNode;
-  showLegend: boolean;
+  label: ReactNode;
   name: string;
   /** The selected option's value. */
   value: T | undefined;
   options: SegmentedOption<T>[];
-  size: SegmentedSize;
-  block: boolean;
   /** The whole control is disabled (the fieldset). */
   disabled: boolean;
   className: string;
@@ -124,8 +111,7 @@ const following: CSSProperties = {
 };
 
 /** Press, a block in a tray: one raised block rides the tray, and a hand can drag it to the nearer option. */
-function PressBody({ legend, showLegend, name, value, options, size, block, disabled, className, select }: SegmentedBodyProps) {
-  const look = sizes[size];
+function PressBody({ label, name, value, options, disabled, className, select }: SegmentedBodyProps) {
   const fun = useFun();
   const n = options.length;
   const at = options.findIndex((o) => o.value === value);
@@ -192,8 +178,8 @@ function PressBody({ legend, showLegend, name, value, options, size, block, disa
   const sunk = (held || dragging) && !disabled;
 
   return (
-    <fieldset data-body="press" disabled={disabled} className={"m-0 min-w-0 border-0 p-0 " + className}>
-      <legend className={showLegend ? "mb-2 p-0 text-small font-title text-fg" : "sr-only"}>{legend}</legend>
+    <fieldset data-body="press" disabled={disabled} className={"m-0 w-fit min-w-0 max-w-full border-0 p-0 " + className}>
+      <legend className="sr-only">{label}</legend>
       <div
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -202,7 +188,7 @@ function PressBody({ legend, showLegend, name, value, options, size, block, disa
         onClickCapture={onClickCapture}
         className={
           "relative touch-pan-y grid-flow-col auto-cols-fr rounded-control bg-tray p-0.5 shadow-(--tray-shade) forced-colors:border " +
-          (block ? "grid w-full " : "inline-grid ") +
+          "grid w-full " +
           look.track
         }
       >
@@ -278,15 +264,12 @@ function nearest(options: SegmentedOption<string>[], x: number, step: number, fa
 
 /** A group of native radios in one track, for a short choice such as Viewer or Editor, or System, Light and Dark. */
 export function Segmented<T extends string>({
-  legend,
-  showLegend = false,
+  label,
   name: nameProp,
   value: valueProp,
   defaultValue,
   onValueChange,
   options,
-  size = "md",
-  block = false,
   disabled = false,
   className = "",
 }: SegmentedProps<T>) {
@@ -302,13 +285,10 @@ export function Segmented<T extends string>({
 
   return (
     <Body
-      legend={legend}
-      showLegend={showLegend}
+      label={label}
       name={name}
       value={value}
       options={options as SegmentedOption<string>[]}
-      size={size}
-      block={block}
       disabled={disabled}
       className={className}
       groupId={auto}

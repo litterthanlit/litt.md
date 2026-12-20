@@ -16,7 +16,7 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { motion } from "motion/react";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
-import type { SelectListBodyProps, SelectRowBodyProps, SelectSize, SelectTriggerBodyProps } from "@/components/select";
+import type { SelectListBodyProps, SelectRowBodyProps, SelectTriggerBodyProps } from "@/components/select";
 
 const field =
   "group/trigger flex w-full min-w-0 cursor-pointer items-center gap-control rounded-control bg-block text-left font-normal text-fg " +
@@ -32,16 +32,12 @@ const field =
   "disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border";
 
-const sizes: Record<SelectSize, string> = {
-  sm: "h-control-sm pl-control-pad-sm pr-1 text-small pointer-coarse:h-control-md",
-  md: "h-control-md pl-control-pad-md pr-1 text-body",
-  lg: "h-control-lg pl-control-pad-lg pr-1 text-(length:--control-text-lg)",
-};
+const sizeMd = "h-control-md pl-control-pad-md pr-1 text-body";
 
 /** Rack, the trigger: a value box with a square chevron key at its end. */
-export function SelectRackTrigger({ root, size, className, selected, placeholder }: SelectTriggerBodyProps) {
+export function SelectRackTrigger({ root, className, selected, placeholder }: SelectTriggerBodyProps) {
   return (
-    <SelectPrimitive.Trigger {...root} data-body="rack" className={[field, sizes[size], className].join(" ")}>
+    <SelectPrimitive.Trigger {...root} data-body="rack" className={[field, sizeMd, className].join(" ")}>
       <span className="min-w-0 flex-1 truncate">
         <SelectPrimitive.Value placeholder={placeholder}>{selected}</SelectPrimitive.Value>
       </span>

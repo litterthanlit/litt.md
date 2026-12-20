@@ -132,7 +132,7 @@ export function Activity() {
         <p className="text-body text-fg-muted">Deploys, comments and people across the studio, newest first.</p>
       </header>
 
-      <Segmented legend="Show" size="sm" value={kind} onValueChange={setKind} options={KINDS} />
+      <Segmented label="Show" value={kind} onValueChange={setKind} options={KINDS} />
 
       {shown.length ? (
         <div className="grid gap-8">

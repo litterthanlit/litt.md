@@ -34,8 +34,8 @@ import { Kbd } from "@/components/kbd";
   <Kbd>P</Kbd>
 </span>
 
-// A hint on a control, after its label.
-<Button iconRight={<Kbd>N</Kbd>}>New project</Button>`,
+// A hint on a control, after its label: pass keys, and the button draws it in grey.
+<Button keys="N">New project</Button>`,
   use: [
     "A shortcut exists and works: next to the action it runs, in a menu row, in a tooltip, in a list of shortcuts.",
     "A sentence tells someone to press a key, such as \"press esc to close\".",
@@ -120,16 +120,14 @@ function HintsDemo() {
   return (
     <TooltipProvider>
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button icon={<PlusIcon />} iconRight={<Kbd>N</Kbd>}>
+        <Button icon={<PlusIcon />} keys="N">
           New project
         </Button>
-        <Button variant="ghost" icon={<SearchIcon />} iconRight={<Kbd>⌘K</Kbd>}>
+        <Button variant="ghost" icon={<SearchIcon />} keys="⌘K">
           Search
         </Button>
         <Tooltip content="Copy link" shortcut="⇧⌘C">
-          <Button iconOnly aria-label="Copy link">
-            <CopyIcon />
-          </Button>
+          <Button icon={<CopyIcon />} aria-label="Copy link" />
         </Tooltip>
       </div>
     </TooltipProvider>

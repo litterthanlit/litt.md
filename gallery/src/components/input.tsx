@@ -6,9 +6,10 @@
  * - Textarea is the same field for longer text (a spec extension: same edge, focus,
  *   error and label as Input, but taller).
  *
- * - Sizes sit on the shared control scale (R9): sm 32, md 44, lg 56, with the control
- *   radius. Text is 13, 15 and 16px, and 16px on coarse pointers so iOS never zooms.
- *   On a touch screen the sm input grows to 44px, like the small targets in Header and List.
+ * - One size, md: 44px on the shared control scale (R9), with the control radius. Text is 15px, and 16px on
+ *   coarse pointers so iOS never zooms.
+ * - The props are the anatomy's: label, hint, error, value, onValueChange, and what a native input takes. An error
+ *   sets aria-invalid; the bare Input takes aria-invalid itself.
  * - Material (R3): the cut, the shallowest sunken step, because a field is what you type into. Its floor
  *   (--cut: white in light, a step below the surfaces in dark), the control line inside it (--line-control, at
  *   3:1, so a field reads as a field) and the top wall's shade on the floor (--cut-shade). Never a grey floor,
@@ -45,8 +46,6 @@ import { FieldPlainBody, InputPlainBody, TextareaPlainBody } from "@/worlds/plai
 import { FieldRackBody, InputRackBody, TextareaRackBody } from "@/worlds/rack/input";
 import { InputHeatBody, TextareaHeatBody } from "@/worlds/heat/input";
 
-export type InputSize = "sm" | "md" | "lg";
-
 /* The cut every field shares: floor, line, shade, focus, error, disabled. */
 const field =
   "w-full min-w-0 rounded-control bg-field font-normal text-field-ink placeholder:text-field-ink-subtle " +
@@ -61,44 +60,26 @@ const field =
   /* Forced colors (Windows high contrast) drops box-shadow, so the edge becomes a real border and focus gets an outline. */
   "forced-colors:border forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-offset-2";
 
-const inputSizes: Record<InputSize, string> = {
-  sm: "h-control-sm px-control-pad-sm text-small pointer-coarse:h-control-md",
-  md: "h-control-md px-control-pad-md text-body",
-  lg: "h-control-lg px-control-pad-lg text-(length:--control-text-lg)",
-};
+const inputLook = "h-control-md px-control-pad-md text-body";
 
-/* A textarea has no fixed height, so its size sets the air above and below the text instead. */
-const textareaSizes: Record<InputSize, string> = {
-  sm: "px-control-pad-sm py-2 text-small",
-  md: "px-control-pad-md py-3 text-body",
-  lg: "px-control-pad-lg py-4 text-(length:--control-text-lg)",
-};
+/* A textarea has no fixed height, so this sets the air above and below the text instead. */
+const textareaLook = "px-control-pad-md py-3 text-body";
 
 export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
-  /** Height on the shared control scale: sm is 32, md is 44, lg is 56. Use lg next to an lg button, and sm in tables and toolbars. */
-  size?: InputSize;
-  /** Draws the error edge and sets aria-invalid. The bare Input shows no message, so link yours with aria-describedby. */
-  invalid?: boolean;
-  /** Geist Mono, for code a person types: a slug, a path, a command. A domain or a number stays in the sans. */
-  mono?: boolean;
+  /** Called with the text each time it changes. onChange still works beside it. */
+  onValueChange?: (value: string) => void;
   /** The underlying <input>, for focus or a form library. */
   ref?: Ref<HTMLInputElement>;
 };
 
-/** What a body draws for the bare input: its size, its state, and every input attribute (the ref included) to put on the element. */
+/** What a body draws for the bare input: every input attribute (the ref included) to put on the element. */
 export type InputBodyProps = {
-  size: InputSize;
-  invalid: boolean;
-  mono: boolean;
   className: string;
   control: Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & { ref?: Ref<HTMLInputElement> };
 };
 
 /** What a body draws for the textarea: the same, with the textarea's attributes. */
 export type TextareaBodyProps = {
-  size: InputSize;
-  invalid: boolean;
-  mono: boolean;
   className: string;
   control: TextareaHTMLAttributes<HTMLTextAreaElement> & { ref?: Ref<HTMLTextAreaElement> };
 };
@@ -106,6 +87,8 @@ export type TextareaBodyProps = {
 /** What a body draws around a labelled field: the label, the control (children), and the hint or the error under it. */
 export type FieldBodyProps = {
   id: string;
+  /** The id the label carries, so a list or a group can be named by it. */
+  labelId: string;
   noteId: string;
   label: ReactNode;
   note: ReactNode;
@@ -115,12 +98,11 @@ export type FieldBodyProps = {
 };
 
 /* Press, the cut: today's input. */
-function PressInput({ size, invalid, mono, className, control }: InputBodyProps) {
+function PressInput({ className, control }: InputBodyProps) {
   return (
     <input
       data-body="press"
-      aria-invalid={invalid || undefined}
-      className={[field, inputSizes[size], mono ? "font-mono" : "font-field", className].join(" ")}
+      className={[field, inputLook, "font-field", className].join(" ")}
       {...control}
     />
   );
@@ -130,25 +112,25 @@ function PressInput({ size, invalid, mono, className, control }: InputBodyProps)
  * The bare input, with no label. Use it in an inline form, such as an email field beside its submit button, and give it
  * an aria-label, because a placeholder is not a label. Every other input attribute goes through.
  */
-export function Input({ size = "md", invalid = false, mono = false, className = "", ...rest }: InputProps) {
+export function Input({ onValueChange, onChange, className = "", ...rest }: InputProps) {
   const Body = byWorld(useMaterial(), { press: PressInput, flat: InputFlatBody, device: InputDeviceBody, plain: InputPlainBody, rack: InputRackBody, heat: InputHeatBody, matte: InputMatteBody });
-  return <Body size={size} invalid={invalid} mono={mono} className={className} control={rest} />;
+  return <Body className={className} control={{ ...rest, onChange: onValueChange || onChange ? (e) => { onChange?.(e); onValueChange?.(e.currentTarget.value); } : undefined }} />;
 }
 
 /** The ids and text a labelled field needs: the control's id, the note under it, and what that note says. */
-function useFieldParts(idProp: string | undefined, help: ReactNode, error: ReactNode, describedBy: string | undefined) {
+function useFieldParts(idProp: string | undefined, hint: ReactNode, error: ReactNode, describedBy: string | undefined) {
   const auto = useId();
   const id = idProp ?? auto;
-  const note = error ?? help;
+  const note = error ?? hint;
   const noteId = `${id}-note`;
   return { id, note, noteId, describedBy: [describedBy, note ? noteId : undefined].filter(Boolean).join(" ") || undefined };
 }
 
 /* Press: the surface the field sits on is the plate already, so the label sits on it above the cut, the hint or the error under. */
-function PressField({ id, noteId, label, note, error, disabled, children }: FieldBodyProps) {
+function PressField({ id, labelId, noteId, label, note, error, disabled, children }: FieldBodyProps) {
   return (
     <div data-body="press" className="grid content-start gap-2">
-      <label htmlFor={id} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
+      <label id={labelId} htmlFor={id} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
         {label}
       </label>
       {children}
@@ -161,51 +143,48 @@ function PressField({ id, noteId, label, note, error, disabled, children }: Fiel
   );
 }
 
-function Field(props: FieldBodyProps) {
+/** The label above a control and the note under it, in the world's layout. TextField, Textarea and Select all use it. */
+export function FieldFrame(props: FieldBodyProps) {
   const Body = byWorld(useMaterial(), { press: PressField, flat: FieldFlatBody, device: FieldDeviceBody, plain: FieldPlainBody, rack: FieldRackBody, matte: FieldMatteBody });
   return <Body {...props} />;
 }
 
-export type TextFieldProps = Omit<InputProps, "invalid"> & {
+export type TextFieldProps = InputProps & {
   /** The label above the field. Required, because a placeholder is not a label. Clicking it focuses the input. */
   label: ReactNode;
-  /** A hint under the field. An error replaces it. */
-  help?: ReactNode;
-  /** Shown in danger color and linked to the input with aria-describedby. Also sets aria-invalid. Say how to fix it. */
+  /** A hint for the field. Depth shows it while the field has focus; every world links it with aria-describedby. An error replaces it. */
+  hint?: ReactNode;
+  /** Shown as a mark and words in the danger color, and linked to the input with aria-describedby. Also sets aria-invalid. Say how to fix it. */
   error?: ReactNode;
 };
 
 /** A labelled text input. The label, the hint and the error are wired to the input for you; every other input attribute goes through. */
 export function TextField({
   label,
-  help,
+  hint,
   error,
-  size = "md",
-  mono = false,
   id: idProp,
   "aria-describedby": describedByProp,
   className = "",
   ...rest
 }: TextFieldProps) {
-  const { id, note, noteId, describedBy } = useFieldParts(idProp, help, error, describedByProp);
+  const { id, note, noteId, describedBy } = useFieldParts(idProp, hint, error, describedByProp);
   return (
-    <Field id={id} noteId={noteId} label={label} note={note} error={error} disabled={rest.disabled}>
-      <Input id={id} size={size} mono={mono} invalid={!!error} aria-describedby={describedBy} className={className} {...rest} />
-    </Field>
+    <FieldFrame id={id} labelId={`${id}-label`} noteId={noteId} label={label} note={note} error={error} disabled={rest.disabled}>
+      <Input id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy} className={className} {...rest} />
+    </FieldFrame>
   );
 }
 
 export type TextareaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id"> & {
+  /** Called with the text each time it changes. onChange still works beside it. */
+  onValueChange?: (value: string) => void;
   /** The label above the field. Required, because a placeholder is not a label. Clicking it focuses the textarea. */
   label: ReactNode;
-  /** A hint under the field. An error replaces it. */
-  help?: ReactNode;
-  /** Shown in danger color and linked to the textarea with aria-describedby. Also sets aria-invalid. Say how to fix it. */
+  /** A hint for the field. Depth shows it while the field has focus; every world links it with aria-describedby. An error replaces it. */
+  hint?: ReactNode;
+  /** Shown as a mark and words in the danger color, and linked to the textarea with aria-describedby. Also sets aria-invalid. Say how to fix it. */
   error?: ReactNode;
-  /** Sets the air around the text and its size, like Input: sm is 13px, md is 14px, lg is 16px. The height comes from rows. */
-  size?: InputSize;
-  /** Geist Mono, for code. */
-  mono?: boolean;
   /** The id of the textarea, when you need your own. */
   id?: string;
   /** The underlying <textarea>, for focus or a form library. */
@@ -218,37 +197,40 @@ export type TextareaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "i
  */
 export function Textarea({
   label,
-  help,
+  hint,
   error,
-  size = "md",
-  mono = false,
+  onValueChange,
+  onChange,
   rows = 4,
   id: idProp,
   "aria-describedby": describedByProp,
   className = "",
   ...rest
 }: TextareaProps) {
-  const { id, note, noteId, describedBy } = useFieldParts(idProp, help, error, describedByProp);
+  const { id, note, noteId, describedBy } = useFieldParts(idProp, hint, error, describedByProp);
   return (
-    <Field id={id} noteId={noteId} label={label} note={note} error={error} disabled={rest.disabled}>
+    <FieldFrame id={id} labelId={`${id}-label`} noteId={noteId} label={label} note={note} error={error} disabled={rest.disabled}>
       <TextareaControl
-        size={size}
-        invalid={!!error}
-        mono={mono}
         className={className}
-        control={{ id, rows, "aria-describedby": describedBy, ...rest }}
+        control={{
+          id,
+          rows,
+          "aria-invalid": error ? true : undefined,
+          "aria-describedby": describedBy,
+          ...rest,
+          onChange: onValueChange || onChange ? (e) => { onChange?.(e); onValueChange?.(e.currentTarget.value); } : undefined,
+        }}
       />
-    </Field>
+    </FieldFrame>
   );
 }
 
 /* Press, the cut: today's textarea. */
-function PressTextarea({ size, invalid, mono, className, control }: TextareaBodyProps) {
+function PressTextarea({ className, control }: TextareaBodyProps) {
   return (
     <textarea
       data-body="press"
-      aria-invalid={invalid || undefined}
-      className={[field, "block resize-y", textareaSizes[size], mono ? "font-mono" : "font-field", className].join(" ")}
+      className={[field, "block resize-y", textareaLook, "font-field", className].join(" ")}
       {...control}
     />
   );

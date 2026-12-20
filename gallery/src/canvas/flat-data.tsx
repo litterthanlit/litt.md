@@ -295,10 +295,10 @@ function DataParts({ palette }: { palette?: DataPaletteId }) {
       )}
       <Paper title="Stat and Sparkline" className="col-span-2">
         <StatGroup>
-          <Stat label="Readers" value="1,204" delta="Up 86 on last week" tone="good" trend={<Sparkline label="Readers, last 7 days" values={WEEK} hue="blue" />} />
-          <Stat label="Opened the letter" value="63" unit="%" delta="Up 2 points" tone="good" trend={<Sparkline label="Open rate, last 7 letters" values={OPENS} hue="amber" />} />
-          <Stat label="Replies" value="12" delta="Up 4 on last week" trend={<Sparkline label="Replies, last 7 days" values={REPLIES} hue="teal" />} />
-          <Stat label="Unsubscribed" value="3" delta="Down 2" tone="good" trend={<Sparkline label="Unsubscribes, last 7 days" values={[5, 4, 6, 3, 4, 2, 3]} hue="violet" />} />
+          <Stat label="Readers" value="1,204" change="Up 86 on last week" trend={<Sparkline label="Readers, last 7 days" values={WEEK} hue="blue" />} />
+          <Stat label="Opened the letter" value={63} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} change="Up 2 points" trend={<Sparkline label="Open rate, last 7 letters" values={OPENS} hue="amber" />} />
+          <Stat label="Replies" value="12" change="Up 4 on last week" trend={<Sparkline label="Replies, last 7 days" values={REPLIES} hue="teal" />} />
+          <Stat label="Unsubscribed" value="3" change="Down 2" trend={<Sparkline label="Unsubscribes, last 7 days" values={[5, 4, 6, 3, 4, 2, 3]} hue="violet" />} />
         </StatGroup>
       </Paper>
       <Paper title="Gauge">
@@ -496,10 +496,10 @@ function Screen({ palette, dark }: { palette: DataPaletteId; dark: boolean }) {
 
       <div className="rounded-surface bg-surface-1 p-6">
         <StatGroup>
-          <Stat label="Readers" value="1,204" delta="Up 86 on last week" tone="good" trend={<Sparkline label="Readers, last 7 days" values={WEEK} hue="blue" />} />
-          <Stat label="Opened the letter" value="63" unit="%" delta="Up 2 points" tone="good" trend={<Sparkline label="Open rate, last 7 letters" values={OPENS} hue="amber" />} />
-          <Stat label="Replies" value="12" delta="Up 4 on last week" trend={<Sparkline label="Replies, last 7 days" values={REPLIES} hue="teal" />} />
-          <Stat label="Minutes read" value="3.6" unit="m" delta="About the same" trend={<Sparkline label="Median minutes read, last 7 days" values={[3.2, 3.4, 3.3, 3.7, 3.5, 3.6, 3.6]} hue="violet" />} />
+          <Stat label="Readers" value="1,204" change="Up 86 on last week" trend={<Sparkline label="Readers, last 7 days" values={WEEK} hue="blue" />} />
+          <Stat label="Opened the letter" value={63} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} change="Up 2 points" trend={<Sparkline label="Open rate, last 7 letters" values={OPENS} hue="amber" />} />
+          <Stat label="Replies" value="12" change="Up 4 on last week" trend={<Sparkline label="Replies, last 7 days" values={REPLIES} hue="teal" />} />
+          <Stat label="Minutes read" value={3.6} format={{ style: "unit", unit: "minute", unitDisplay: "short" }} change="About the same" trend={<Sparkline label="Median minutes read, last 7 days" values={[3.2, 3.4, 3.3, 3.7, 3.5, 3.6, 3.6]} hue="violet" />} />
         </StatGroup>
       </div>
 

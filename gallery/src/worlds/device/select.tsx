@@ -25,7 +25,7 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { motion } from "motion/react";
 import type { CSSProperties } from "react";
-import type { SelectListBodyProps, SelectRowBodyProps, SelectSize, SelectTriggerBodyProps } from "@/components/select";
+import type { SelectListBodyProps, SelectRowBodyProps, SelectTriggerBodyProps } from "@/components/select";
 
 
 /* The well holds the readout's glass and the keys, 4px in, so their corners are the well's less 4px. */
@@ -40,16 +40,8 @@ const glass =
   "data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger)] " +
   "data-[disabled]:bg-surface-2 data-[disabled]:text-fg-disabled data-[disabled]:shadow-[inset_0_0_0_1px_var(--line)]";
 
-const sizes: Record<SelectSize, string> = {
-  sm: "h-control-sm text-small pointer-coarse:h-control-md",
-  md: "h-control-md text-body",
-  lg: "h-control-lg text-(length:--control-text-lg)",
-};
-const pads: Record<SelectSize, string> = {
-  sm: "pl-control-pad-sm",
-  md: "pl-control-pad-md",
-  lg: "pl-control-pad-lg",
-};
+const sizeMd = "h-control-md text-body";
+const padMd = "pl-control-pad-md";
 
 const readout =
   "flex h-full min-w-0 flex-1 cursor-pointer items-center rounded-[calc(var(--radius-control)-2px)] bg-cut text-left font-normal text-fg outline-none " +
@@ -98,15 +90,15 @@ function Key({ up, onPress, disabled }: { up?: boolean; onPress: () => void; dis
 }
 
 /** Device, the trigger: crisp Geist field with tactile step keys at its end. */
-export function SelectDeviceTrigger({ root, size, className, invalid, disabled, selected, placeholder, step }: SelectTriggerBodyProps) {
+export function SelectDeviceTrigger({ root, className, invalid, disabled, selected, placeholder, step }: SelectTriggerBodyProps) {
   return (
     <div
       data-body="device"
       data-invalid={invalid ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
-      className={[glass, sizes[size], className].join(" ")}
+      className={[glass, sizeMd, className].join(" ")}
     >
-      <SelectPrimitive.Trigger {...root} className={[readout, pads[size]].join(" ")} style={stepped}>
+      <SelectPrimitive.Trigger {...root} className={[readout, padMd].join(" ")} style={stepped}>
         <span className="min-w-0 flex-1 truncate">
           <SelectPrimitive.Value placeholder={placeholder}>{selected}</SelectPrimitive.Value>
         </span>

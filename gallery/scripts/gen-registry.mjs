@@ -1003,7 +1003,7 @@ const COPY = {
   dialog: {
     title: "Dialog",
     description: "The one expressive moment. The panel is placed, not thrown: it rises a short distance and settles, and exits are quicker and never bounce.",
-    docs: "Import Dialog, DialogTrigger, DialogContent and DialogClose from components/matter/dialog. Pair a form's submit with a Cancel, both at size md.",
+    docs: "Import Dialog from components/matter/dialog. Keep open in state and set it from your button; put a Cancel and the confirm in actions, both at size md.",
   },
   toast: {
     title: "Toast",
@@ -1033,7 +1033,7 @@ const COPY = {
   select: {
     title: "Select",
     description: "One value from a short list. The trigger looks like the input, and the list is the menu's glass panel with 44px rows, a gliding highlight and a check on the current option. It stays anchored on phones.",
-    docs: "Import Select or SelectField from components/matter/select. Pass options as { value, label } and a label, because a placeholder is not a label.",
+    docs: "Import Select from components/matter/select. Pass options as { value, label } and a label, because a placeholder is not a label.",
   },
   switch: {
     title: "Switch",
@@ -1058,7 +1058,7 @@ const COPY = {
   segmented: {
     title: "Segmented control",
     description: "A short choice of two to five options in one track. The selected surface glides to your pick, and the control is built from native radios, so the arrow keys work.",
-    docs: "Import Segmented from components/matter/segmented. Give it a legend, a value, onValueChange and options. In a form, pass showLegend and block.",
+    docs: "Import Segmented from components/matter/segmented. Give it a label, a value, onValueChange and options. In a form, put your own text above it and pass className=\"w-full\".",
   },
   "card-picker": {
     title: "Card picker",
@@ -1087,13 +1087,13 @@ const COPY = {
   },
   table: {
     title: "Table",
-    description: "A table with real semantics, hairline rows, mono figures and a sticky header. It scrolls inside its own region on a phone, and its rows can arrive in one staggered cascade, sort, filter and insert. A virtual body draws ten thousand rows and loads more from a server as you scroll.",
-    docs: "Import Table, TableHeader, TableBody, TableRow, TableHead and TableCell from components/matter/table. Give the Table a label, and a max height such as max-h-96 if you want the header to stick. The entrance is off until you pass entrance.",
+    description: "A table with real semantics, written as data: columns and rows. The row's name is the loud cell, headers are small grey labels, numbers are tabular and hairlines part the rows. It scrolls inside its own region on a phone and sorts when you ask.",
+    docs: "Import Table from components/matter/table. Pass an aria-label, the columns ({ id, label, numeric, sortable, filter, cell }) and the rows (each with an id); the first column is the row's name. Sort the rows yourself from sort and onSortChange, and give the Table a max height such as max-h-96 if you want the header to stick.",
   },
   stat: {
     title: "Stat",
     description: "A number tile for one figure: a small label, the value large in the sans with tabular numbers, and an optional change in words. Green and red are for good and bad news only. A group of tiles measures its own width.",
-    docs: "Import Stat and StatGroup from components/matter/stat. Say the direction in the delta's words, and set tone to good, bad or neutral for whether it is news. Put the tiles in a StatGroup: two across, four across from 40rem.",
+    docs: "Import Stat and StatGroup from components/matter/stat. Write a unit into the figure with format (Intl.NumberFormat options), and say the direction in the change's words (\"Up 4 since 9:00\"). Put the tiles in a StatGroup: two across, four across from 40rem.",
   },
   chart: {
     title: "Chart",
@@ -1385,7 +1385,7 @@ const COPY = {
   "table-filter": {
     title: "Table filter",
     description: "A filter for one column of a Table, in its header: a funnel button that opens the column's values as Menu rows, checkboxes with how many rows each would show, or radio buckets for a number. A filtering column's button wears the selected segment.",
-    docs: "Import TableFilter from components/matter/table-filter and pass it as a TableHead's filter. Hold the values on in state ([] is no filter) and filter your rows with them; count each value against the other filters. To keep them in the page address, so the view can be shared or reloaded, hold them with useUrlFilter (and a search or sort with useUrlParam) instead of useState.",
+    docs: "Import TableFilter from components/matter/table-filter and pass it as a column's filter in a Table. Hold the values on in state ([] is no filter) and filter your rows with them; count each value against the other filters. To keep them in the page address, so the view can be shared or reloaded, hold them with useUrlFilter (and a search or sort with useUrlParam) instead of useState.",
   },
   /* Blocks: whole screens. The docs line says where the sample data is, because that is the first thing to change. */
   dashboard: {

@@ -4,7 +4,7 @@ import { Checkbox, Radio, RadioGroup } from "@/components/checkbox";
 import { ErrorSummary, Fieldset, FormActions, FormSection, Optional, focusFirstInvalid } from "@/components/form";
 import { TextField, Textarea } from "@/components/input";
 import { Segmented } from "@/components/segmented";
-import { SelectField } from "@/components/select";
+import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
 import { Toaster, toast } from "@/components/toast";
@@ -44,8 +44,8 @@ import { Switch } from "@/components/switch";
   <FormSection title="Notifications" description="What we email you about.">
     {/* rows: switches carry their own padding, so they sit flush with hairlines between them. */}
     <Fieldset legend="Email" rows>
-      <Switch align="end" label="Weekly digest" checked={digest} onCheckedChange={setDigest} />
-      <Switch align="end" label="Build finished" checked={builds} onCheckedChange={setBuilds} />
+      <Switch label="Weekly digest" checked={digest} onCheckedChange={setDigest} />
+      <Switch label="Build finished" checked={builds} onCheckedChange={setBuilds} />
     </Fieldset>
   </FormSection>
   {/* fields: Save lines up with the fields column from 1024 up, not under the section titles. */}
@@ -230,7 +230,7 @@ function StartProjectDemo() {
         id={PROJECT_IDS.brief}
         label="Project brief"
         rows={5}
-        help="What you are building, who it is for and when it ships."
+        hint="What you are building, who it is for and when it ships."
         value={values.brief}
         error={errors.brief}
         onChange={(e) => change("brief", e.target.value)}
@@ -243,7 +243,7 @@ function StartProjectDemo() {
         description={errors.consent}
         onChange={(e) => change("consent", e.target.checked)}
       />
-      <Button type="submit" variant="primary" block loading={saving}>
+      <Button className="w-full" type="submit" variant="primary" pending={saving}>
         Send brief
       </Button>
     </form>
@@ -317,7 +317,7 @@ function SettingsDemo() {
       <FormSection title="Profile" description="Shown to the clients you invite to a project.">
         <TextField label="Name" autoComplete="name" {...text("name")} />
         <TextField label="Email" type="email" inputMode="email" autoComplete="email" {...text("email")} />
-        <SelectField
+        <Select
           label="Role"
           name="role"
           value={values.role}
@@ -333,7 +333,7 @@ function SettingsDemo() {
 
       <FormSection title="Studio" description="What clients see on your public page and on every invoice.">
         <TextField label="Website" type="url" inputMode="url" spellCheck={false} autoComplete="url" {...text("website")} />
-        <Textarea label="Bio" rows={4} help="Shown under your studio name. Keep it to a sentence or two." {...text("bio")} />
+        <Textarea label="Bio" rows={4} hint="Shown under your studio name. Keep it to a sentence or two." {...text("bio")} />
         <Fieldset legend="Invoice address" description="Printed on every invoice.">
           <TextField label="Street" autoComplete="address-line1" {...text("street")} />
           <TextField label="City" autoComplete="address-level2" {...text("city")} />
@@ -345,14 +345,12 @@ function SettingsDemo() {
         {/* rows: the switches carry their own padding, so they sit flush as one list with hairlines between them. */}
         <Fieldset legend="Email" rows>
           <Switch
-            align="end"
             name="builds"
             label="Email me when a build finishes"
             checked={values.builds}
             onCheckedChange={set("builds")}
           />
           <Switch
-            align="end"
             name="digest"
             label="Weekly digest"
             description="A Monday email with visits and deploys."
@@ -363,33 +361,31 @@ function SettingsDemo() {
       </FormSection>
 
       <FormSection title="Appearance" description="How the dashboard looks to you. It does not change what clients see.">
-        <Segmented
-          legend="Theme"
-          showLegend
-          value={values.theme}
-          onValueChange={set("theme")}
-          options={[
-            { value: "system", label: "System" },
-            { value: "light", label: "Light" },
-            { value: "dark", label: "Dark" },
-          ]}
-        />
+        <div className="grid gap-2">
+          <span aria-hidden="true" className="text-small text-fg-muted">Theme</span>
+          <Segmented
+            label="Theme"
+            value={values.theme}
+            onValueChange={set("theme")}
+            options={[
+              { value: "system", label: "System" },
+              { value: "light", label: "Light" },
+              { value: "dark", label: "Dark" },
+            ]}
+          />
+        </div>
         <Slider
           label="Animation speed"
           name="speed"
-          min={0.5}
-          max={2}
-          step={0.1}
+          range={{ min: 0.5, max: 2, step: 0.1, minLabel: "Slower", maxLabel: "Faster" }}
           value={values.speed}
           onValueChange={set("speed")}
-          minLabel="Slower"
-          maxLabel="Faster"
-          formatValue={(v) => `${v.toFixed(1)}x`}
+          format={(v) => `${v.toFixed(1)}x`}
         />
       </FormSection>
 
       <FormActions align="fields" className="mt-12">
-        <Button type="submit" variant="primary" loading={saving}>
+        <Button type="submit" variant="primary" pending={saving}>
           Save changes
         </Button>
         <Button variant="ghost" disabled={saving} onClick={() => setValues(saved)}>
@@ -464,7 +460,7 @@ function SignInDemo() {
         error={errors.password}
         onChange={(e) => change("password", e.target.value)}
       />
-      <Button type="submit" variant="primary" block loading={saving}>
+      <Button className="w-full" type="submit" variant="primary" pending={saving}>
         Sign in
       </Button>
       <p role="status" className="min-h-5 text-small text-fg-subtle">
@@ -606,7 +602,7 @@ function RepairDemo() {
         id={REPAIR_IDS.detail}
         label="The fault"
         rows={5}
-        help="What happens, on which input and since when."
+        hint="What happens, on which input and since when."
         value={values.detail}
         error={errors.detail}
         onChange={(e) => change("detail", e.target.value)}
@@ -619,7 +615,7 @@ function RepairDemo() {
         description={errors.consent}
         onChange={(e) => change("consent", e.target.checked)}
       />
-      <Button type="submit" variant="primary" block loading={saving}>
+      <Button className="w-full" type="submit" variant="primary" pending={saving}>
         Send report
       </Button>
     </form>
@@ -690,7 +686,7 @@ function LibrarySettingsDemo() {
       <FormSection title="Slate" description="Written on every take's slate and on the sound report.">
         <TextField label="Recordist" autoComplete="name" {...text("name")} />
         <TextField label="Email" type="email" inputMode="email" autoComplete="email" {...text("email")} />
-        <SelectField
+        <Select
           label="Role"
           name="role"
           value={values.role}
@@ -706,7 +702,7 @@ function LibrarySettingsDemo() {
 
       <FormSection title="Sound report" description="What post reads with every card you hand over.">
         <TextField label="Production" spellCheck={false} {...text("production")} />
-        <Textarea label="Notes" rows={4} help="Printed at the top of the report. Keep it to the routing and the format." {...text("notes")} />
+        <Textarea label="Notes" rows={4} hint="Printed at the top of the report. Keep it to the routing and the format." {...text("notes")} />
         <Fieldset legend="Return address" description="Where post sends the cards back.">
           <TextField label="Street" autoComplete="address-line1" {...text("street")} />
           <TextField label="City" autoComplete="address-level2" {...text("city")} />
@@ -718,14 +714,12 @@ function LibrarySettingsDemo() {
         {/* rows: the switches carry their own padding, so they sit flush as one list with hairlines between them. */}
         <Fieldset legend="Email" rows>
           <Switch
-            align="end"
             name="offloads"
             label="Email me when an offload finishes"
             checked={values.offloads}
             onCheckedChange={set("offloads")}
           />
           <Switch
-            align="end"
             name="digest"
             label="Weekly digest"
             description="A Monday email with the week's takes and cards."
@@ -736,33 +730,31 @@ function LibrarySettingsDemo() {
       </FormSection>
 
       <FormSection title="Appearance" description="How the library looks to you. It does not change the recorder.">
-        <Segmented
-          legend="Theme"
-          showLegend
-          value={values.theme}
-          onValueChange={set("theme")}
-          options={[
-            { value: "system", label: "System" },
-            { value: "light", label: "Light" },
-            { value: "dark", label: "Dark" },
-          ]}
-        />
+        <div className="grid gap-2">
+          <span aria-hidden="true" className="text-small text-fg-muted">Theme</span>
+          <Segmented
+            label="Theme"
+            value={values.theme}
+            onValueChange={set("theme")}
+            options={[
+              { value: "system", label: "System" },
+              { value: "light", label: "Light" },
+              { value: "dark", label: "Dark" },
+            ]}
+          />
+        </div>
         <Slider
           label="Peak hold"
           name="hold"
-          min={0.5}
-          max={2}
-          step={0.1}
+          range={{ min: 0.5, max: 2, step: 0.1, minLabel: "Shorter", maxLabel: "Longer" }}
           value={values.hold}
           onValueChange={set("hold")}
-          minLabel="Shorter"
-          maxLabel="Longer"
-          formatValue={(v) => `${v.toFixed(1)} s`}
+          format={(v) => `${v.toFixed(1)} s`}
         />
       </FormSection>
 
       <FormActions align="fields" className="mt-12">
-        <Button type="submit" variant="primary" loading={saving}>
+        <Button type="submit" variant="primary" pending={saving}>
           Save changes
         </Button>
         <Button variant="ghost" disabled={saving} onClick={() => setValues(saved)}>
@@ -833,7 +825,7 @@ function LibrarySignInDemo() {
         error={errors.password}
         onChange={(e) => change("password", e.target.value)}
       />
-      <Button type="submit" variant="primary" block loading={saving}>
+      <Button className="w-full" type="submit" variant="primary" pending={saving}>
         Sign in
       </Button>
       <p role="status" className="min-h-5 text-small text-fg-subtle">
@@ -962,7 +954,7 @@ function SendInDemo() {
         id={SEND_IN_IDS.note}
         label="A few lines"
         rows={5}
-        help="What it is, and where and when."
+        hint="What it is, and where and when."
         value={values.note}
         error={errors.note}
         onChange={(e) => change("note", e.target.value)}
@@ -975,7 +967,7 @@ function SendInDemo() {
         description={errors.consent}
         onChange={(e) => change("consent", e.target.checked)}
       />
-      <Button type="submit" variant="primary" block loading={saving}>
+      <Button className="w-full" type="submit" variant="primary" pending={saving}>
         Send it in
       </Button>
     </form>

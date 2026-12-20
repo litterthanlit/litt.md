@@ -13,13 +13,10 @@
  *   the lit lamp is a system highlight and the dim one an outline.
  */
 import type { CSSProperties } from "react";
-import type { SegmentedBodyProps, SegmentedSize } from "@/components/segmented";
+import type { SegmentedBodyProps } from "@/components/segmented";
 import { useSound } from "@/motion/sound";
 
-const sizes: Record<SegmentedSize, { track: string; key: string }> = {
-  sm: { track: "h-control-sm pointer-coarse:h-control-md", key: "px-2.5 text-caption pointer-coarse:text-small" },
-  md: { track: "h-control-md", key: "px-3 text-small" },
-};
+const look = { track: "h-control-md", key: "px-3 text-small" };
 
 /* The detent: the sink, the colors and the cast change in three steps on the instant tier. */
 const STEPS = "steps(3, end)";
@@ -30,16 +27,15 @@ const flip: CSSProperties = {
 };
 
 /** Device, the keys: a row of keys in one well, the chosen one latched down with its lamp lit. */
-export function SegmentedDeviceBody({ legend, showLegend, name, value, options, size, block, disabled, className, select }: SegmentedBodyProps) {
+export function SegmentedDeviceBody({ label, name, value, options, disabled, className, select }: SegmentedBodyProps) {
   const { play } = useSound();
-  const look = sizes[size];
   return (
-    <fieldset data-body="device" disabled={disabled} className={"m-0 min-w-0 border-0 p-0 " + className}>
-      <legend className={showLegend ? "mb-2 p-0 text-small font-title text-fg" : "sr-only"}>{legend}</legend>
+    <fieldset data-body="device" disabled={disabled} className={"m-0 w-fit min-w-0 max-w-full border-0 p-0 " + className}>
+      <legend className="sr-only">{label}</legend>
       <div
         className={
           "relative grid-flow-col auto-cols-fr items-stretch overflow-hidden rounded-control bg-tray p-0.5 shadow-(--tray-shade) forced-colors:border forced-colors:p-px " +
-          (block ? "grid w-full " : "inline-grid ") +
+          "grid w-full " +
           look.track
         }
       >

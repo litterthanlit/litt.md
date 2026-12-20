@@ -209,18 +209,15 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           </Heading>
           {onOpen && (
             <div data-tile-foot className="flex pr-2 pb-2">
-              <Button
+              <Button icon={<ExpandIcon />}
                 ref={button}
-                iconOnly
                 variant="ghost"
                 size="sm"
                 aria-haspopup="dialog"
                 aria-label={`Open ${page.title} large`}
                 onClick={() => ref.current && onOpen(ref.current, button.current)}
                 className="text-fg-muted hover:text-fg"
-              >
-                <ExpandIcon />
-              </Button>
+               />
             </div>
           )}
         </div>
@@ -266,18 +263,15 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
           <div data-tile-foot className="col-start-2 row-start-2 flex items-center">
             {saveable && <FavoriteButton page={page} />}
             {onOpen && (
-              <Button
+              <Button icon={<ExpandIcon />}
                 ref={button}
-                iconOnly
                 variant="ghost"
                 size="sm"
                 aria-haspopup="dialog"
                 aria-label={`Open ${page.title} large`}
                 onClick={() => ref.current && onOpen(ref.current, button.current)}
                 className="text-fg-muted hover:text-fg"
-              >
-                <ExpandIcon />
-              </Button>
+               />
             )}
           </div>
         )}
@@ -324,9 +318,8 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         </Heading>
       {onOpen && (
         <div data-tile-foot className="flex items-start pr-2 pb-2">
-          <Button
+          <Button icon={<ExpandIcon />}
             ref={button}
-            iconOnly
             variant="ghost"
             size="sm"
             aria-haspopup="dialog"
@@ -334,9 +327,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
             onClick={() => ref.current && onOpen(ref.current, button.current)}
             /* Seen only by the keyboard: a pointer opens the mosaic from the tile's ground. */
             className="text-fg-subtle opacity-0 focus-visible:opacity-100"
-          >
-            <ExpandIcon />
-          </Button>
+           />
         </div>
       )}
     </div>

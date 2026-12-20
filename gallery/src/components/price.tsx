@@ -224,8 +224,7 @@ export function PlanCard({
           </p>
           {hasToggle && (
             <Segmented
-              legend="Billing period"
-              size="sm"
+              label="Billing period"
               value={billing}
               onValueChange={setBilling}
               options={[

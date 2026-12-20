@@ -45,7 +45,7 @@ const inset = (less = 0) => `calc(var(--sl-pad) - ${less}px)`;
 const insetX = (less = 0): CSSProperties => ({ left: inset(less), right: inset(less) });
 
 /** Heat's body: a row of dashed amber bars in a flat square channel, lit up to the value. */
-export function SliderHeat({ range, caps, notches, held, shown, disabled, plateRef, root, thumbs }: SliderBodyProps) {
+export function SliderHeat({ range, caps, held, shown, disabled, plateRef, root, thumbs }: SliderBodyProps) {
   const lo = range ? (caps[0]?.p ?? 0) : 0;
   const hi = range ? (caps[1]?.p ?? 1) : (caps[0]?.p ?? 0);
 
@@ -76,17 +76,6 @@ export function SliderHeat({ range, caps, notches, held, shown, disabled, plateR
           );
         })}
       </span>
-      {notches.map((n) => (
-        <span
-          key={n.p}
-          aria-hidden="true"
-          className={
-            "pointer-events-none absolute top-9 w-px -translate-x-1/2 group-data-disabled:hidden forced-colors:bg-[CanvasText] " +
-            (n.home ? "h-2 bg-accent-text" : "h-1 bg-line-strong")
-          }
-          style={{ left: `calc(${inset()} + (100% - 2 * ${inset()}) * ${n.p.toFixed(4)})` }}
-        />
-      ))}
       {caps.map((cap, i) => (
         <span
           key={i}

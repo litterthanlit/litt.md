@@ -250,19 +250,14 @@ function GlassBarDemo() {
             items={SETTINGS}
             renderLink={router.renderLink}
             onNavigate={router.onNavigate}
-            /* The 32px row sits 16px above the bar's bottom edge. 8 more clears the bar, so a folded menu floats over the page. */
-            menuOffset={24}
             className="flex-1"
           />
-          <Button
-            iconOnly
+          <Button icon={<ShareIcon />}
             size="sm"
             variant="ghost"
             aria-label="Share settings"
             className="pointer-coarse:h-control-md pointer-coarse:w-control-md"
-          >
-            <ShareIcon />
-          </Button>
+           />
         </div>
         <SettingsPage />
       </Frame>
@@ -389,16 +384,13 @@ function TakeBarDemo() {
     <div className="grid w-full gap-4">
       <Frame ref={frame} label="take_04.wav page" className="h-112 max-sm:[--gutter:var(--space-4)]">
         <div className="matter-glass sticky top-0 z-10 flex h-(--header-h) items-center gap-3 rounded-none px-gutter">
-          <Breadcrumb items={TAKE_TRAIL} renderLink={router.renderLink} onNavigate={router.onNavigate} menuOffset={24} className="flex-1" />
-          <Button
-            iconOnly
+          <Breadcrumb items={TAKE_TRAIL} renderLink={router.renderLink} onNavigate={router.onNavigate} className="flex-1" />
+          <Button icon={<ShareIcon />}
             size="sm"
             variant="ghost"
             aria-label="Share take"
             className="pointer-coarse:h-control-md pointer-coarse:w-control-md"
-          >
-            <ShareIcon />
-          </Button>
+           />
         </div>
         <TakePage />
       </Frame>

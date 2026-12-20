@@ -114,7 +114,7 @@ function SlotsInPlate() {
 /* ---------------------------------------------------------------- the stat, with a chart */
 
 function StatWith({ trend }: { trend: ReactNode }) {
-  return <Stat label="Deploys this week" value={38} delta="Up 12% on last week" tone="good" trend={trend} />;
+  return <Stat label="Deploys this week" value={38} change="Up 12% on last week" trend={trend} />;
 }
 
 /** Under a candidate that does not carry to the two-series chart, the reason in one line. */

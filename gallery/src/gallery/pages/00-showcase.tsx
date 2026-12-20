@@ -92,8 +92,7 @@ export default function ShowcasePage() {
 
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Segmented
-            legend="Showcase world"
-            size="sm"
+            label="Showcase world"
             value={selectedWorld}
             onValueChange={setSelectedWorld}
             options={SHOWCASE_WORLDS.map((w) => ({ value: w.id, label: w.label }))}

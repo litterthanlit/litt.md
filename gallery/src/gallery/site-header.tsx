@@ -222,9 +222,7 @@ export function SiteHeader({
           <div className="flex items-center min-[760px]:hidden">
             <RadixDialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
               <RadixDialog.Trigger asChild>
-                <Button iconOnly size="sm" variant="ghost" aria-label="Open navigation menu">
-                  <MenuIcon />
-                </Button>
+                <Button icon={<MenuIcon />} size="sm" variant="ghost" aria-label="Open navigation menu" />
               </RadixDialog.Trigger>
               <DialogSheet open={menuOpen} onDismiss={closeMenu} described={false} className={FLAT_SHEET}>
                 <div style={{ gridArea: "head" }} className="grid gap-0.5 px-4 pt-5 pb-2">
@@ -235,9 +233,7 @@ export function SiteHeader({
                 </div>
                 <div style={{ gridArea: "close" }} className="px-3 pt-4 pb-2">
                   <RadixDialog.Close asChild>
-                    <Button iconOnly size="sm" variant="ghost" aria-label="Close">
-                      <XIcon />
-                    </Button>
+                    <Button icon={<XIcon />} size="sm" variant="ghost" aria-label="Close" />
                   </RadixDialog.Close>
                 </div>
                 <div

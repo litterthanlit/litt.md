@@ -19,7 +19,7 @@ import { Button } from "@/components/button";
 import { ErrorSummary, Fieldset, FormActions, FormSection, type FormError } from "@/components/form";
 import { TextField } from "@/components/input";
 import { Segmented } from "@/components/segmented";
-import { Select, SelectField } from "@/components/select";
+import { Select } from "@/components/select";
 import { Confirm } from "@/components/confirm";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
@@ -169,15 +169,14 @@ function SettingsForm() {
         <FormSection title="Profile" description="Shown to the clients you invite to a project.">
           <TextField label="Name" autoComplete="name" {...text("name")} />
           <TextField label="Email" type="email" inputMode="email" autoComplete="email" {...text("email")} />
-          <SelectField label="Role" name="role" value={values.role} onValueChange={set("role")} options={ROLES} />
+          <Select label="Role" name="role" value={values.role} onValueChange={set("role")} options={ROLES} />
         </FormSection>
 
         <FormSection title="Notifications" description="What we email you about. Each switch takes effect when you save.">
           {/* rows: the switches sit flush as one list, with hairlines between them. */}
           <Fieldset legend="Email" rows>
-            <Switch align="end" name="builds" label="Email me when a build finishes" checked={values.builds} onCheckedChange={set("builds")} />
+            <Switch name="builds" label="Email me when a build finishes" checked={values.builds} onCheckedChange={set("builds")} />
             <Switch
-              align="end"
               name="digest"
               label="Weekly digest"
               description="A Monday email with visits and deploys."
@@ -188,34 +187,31 @@ function SettingsForm() {
         </FormSection>
 
         <FormSection title="Appearance" description="How the app looks to you. It does not change what clients see.">
-          <Segmented
-            legend="Theme"
-            showLegend
-            value={values.theme}
-            onValueChange={set("theme")}
-            options={[
-              { value: "system", label: "System" },
-              { value: "light", label: "Light" },
-              { value: "dark", label: "Dark" },
-            ]}
-          />
+          <div className="grid gap-2">
+            <span aria-hidden="true" className="text-small text-fg-muted">Theme</span>
+            <Segmented
+              label="Theme"
+              value={values.theme}
+              onValueChange={set("theme")}
+              options={[
+                { value: "system", label: "System" },
+                { value: "light", label: "Light" },
+                { value: "dark", label: "Dark" },
+              ]}
+            />
+          </div>
           <Slider
             label="Animation speed"
             name="speed"
-            min={0.5}
-            max={2}
-            step={0.1}
+            range={{ min: 0.5, max: 2, step: 0.1, minLabel: "Slower", maxLabel: "Faster" }}
             value={values.speed}
             onValueChange={set("speed")}
-            minLabel="Slower"
-            maxLabel="Faster"
-            showValue
-            formatValue={(v) => `${v.toFixed(1)}x`}
+            format={(v) => `${v.toFixed(1)}x`}
           />
         </FormSection>
 
         <FormActions align="fields" className="mt-12">
-          <Button type="submit" variant="primary" loading={saving}>
+          <Button type="submit" variant="primary" pending={saving}>
             Save changes
           </Button>
           <Button
@@ -1036,7 +1032,7 @@ function DepthSettings({
                       </div>
                     </label>
 
-                    <SelectField
+                    <Select
                       label="Role"
                       name="studio-role"
                       value={profile.role}
@@ -1044,7 +1040,7 @@ function DepthSettings({
                       options={ROLE_OPTIONS}
                     />
 
-                    <SelectField
+                    <Select
                       label="Time zone"
                       name="studio-tz"
                       value={profile.timezone}
@@ -1080,8 +1076,7 @@ function DepthSettings({
                       <span className="text-caption text-fg-muted">Follow your OS preference or lock light or dark paper.</span>
                     </div>
                     <Segmented
-                      legend="Color theme"
-                      size="sm"
+                      label="Color theme"
                       value={activeTheme}
                       onValueChange={(v) => handleThemeChange(v as "system" | "light" | "dark")}
                       options={[
@@ -1098,8 +1093,7 @@ function DepthSettings({
                       <span className="text-caption text-fg-muted">Tighten timeline rows and review streams when scanning logs.</span>
                     </div>
                     <Segmented
-                      legend="Interface density"
-                      size="sm"
+                      label="Interface density"
                       value={density}
                       onValueChange={(v) => setDensity(v as "comfortable" | "compact")}
                       options={[
@@ -1115,8 +1109,7 @@ function DepthSettings({
                       <span className="text-caption text-fg-muted">Where your studio opens each morning.</span>
                     </div>
                     <Segmented
-                      legend="Default workspace view"
-                      size="sm"
+                      label="Default workspace view"
                       value={landingView}
                       onValueChange={(v) => setLandingView(v as "home" | "activity" | "chat")}
                       options={[
@@ -1129,7 +1122,6 @@ function DepthSettings({
 
                   <div className="px-5 py-4">
                     <Switch
-                      align="end"
                       checked={shimmerHover}
                       onCheckedChange={setShimmerHover}
                       label={
@@ -1166,7 +1158,6 @@ function DepthSettings({
                 <div className="grid min-w-0 divide-y divide-line overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1">
                   <div className="px-5 py-4">
                     <Switch
-                      align="end"
                       checked={notifyApprovals}
                       onCheckedChange={setNotifyApprovals}
                       label={
@@ -1182,7 +1173,6 @@ function DepthSettings({
 
                   <div className="px-5 py-4">
                     <Switch
-                      align="end"
                       checked={notifyDeploys}
                       onCheckedChange={setNotifyDeploys}
                       label={
@@ -1198,7 +1188,6 @@ function DepthSettings({
 
                   <div className="px-5 py-4">
                     <Switch
-                      align="end"
                       checked={notifyMentions}
                       onCheckedChange={setNotifyMentions}
                       label={
@@ -1214,7 +1203,6 @@ function DepthSettings({
 
                   <div className="px-5 py-4">
                     <Switch
-                      align="end"
                       checked={notifyDigest}
                       onCheckedChange={setNotifyDigest}
                       label={
@@ -1234,8 +1222,7 @@ function DepthSettings({
                       <span className="text-caption text-fg-muted">Where non-urgent updates land.</span>
                     </div>
                     <Segmented
-                      legend="Notification delivery"
-                      size="sm"
+                      label="Notification delivery"
                       value={deliveryChannel}
                       onValueChange={(v) => setDeliveryChannel(v as "in-app" | "email" | "both")}
                       options={[
@@ -1299,8 +1286,7 @@ function DepthSettings({
                           <div className="grid gap-1">
                             <span className="text-caption font-title text-fg">Scope</span>
                             <Segmented
-                              legend="API key scope"
-                              size="sm"
+                              label="API key scope"
                               value={newKeyScope}
                               onValueChange={(v) => setNewKeyScope(v as ApiKeyItem["scope"])}
                               options={[
@@ -1428,7 +1414,6 @@ function DepthSettings({
                   {integrations.map((item) => (
                     <div key={item.id} className="px-5 py-4">
                       <Switch
-                        align="end"
                         checked={item.connected}
                         onCheckedChange={(checked) => toggleIntegration(item, checked)}
                         label={
@@ -1487,7 +1472,6 @@ function DepthSettings({
                   <div className="grid min-w-0 divide-y divide-line overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1">
                     <div className="px-5 py-4">
                       <Switch
-                        align="end"
                         checked={twoFactor}
                         onCheckedChange={(checked) => {
                           setTwoFactor(checked);
@@ -1572,8 +1556,7 @@ function DepthSettings({
                       <p className="text-caption text-fg-muted">Next invoice on Jan 1 · Visa ending in 4242</p>
                     </div>
                     <Segmented
-                      legend="Billing cycle"
-                      size="sm"
+                      label="Billing cycle"
                       value={billingCycle}
                       onValueChange={(v) => setBillingCycle(v as "monthly" | "yearly")}
                       options={[

@@ -130,7 +130,7 @@ function Bench({ page, world }: { page: PageEntry; world: string }) {
   return (
     <div className="grid min-w-0 grid-rows-[auto_minmax(min-content,1fr)] justify-items-center gap-4 px-4 pt-4 pb-6 sm:px-8">
       {views.length > 1 ? (
-        <Segmented legend="View" size="sm" value={view} onValueChange={pick} options={views.map((v) => ({ value: v, label: VIEW_LABEL[v] }))} />
+        <Segmented label="View" value={view} onValueChange={pick} options={views.map((v) => ({ value: v, label: VIEW_LABEL[v] }))} />
       ) : (
         /* Holds the control's place until the page has said which views it has. */
         <div aria-hidden="true" className="h-control-sm" />
@@ -207,20 +207,14 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
         >
           <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 px-4 pt-[max(var(--space-4),env(safe-area-inset-top,0px))]">
             <RadixDialog.Close asChild>
-              <Button iconOnly size="sm" variant="secondary" aria-label="Close" className="justify-self-start">
-                <XIcon />
-              </Button>
+              <Button icon={<XIcon />} size="sm" variant="secondary" aria-label="Close" className="justify-self-start" />
             </RadixDialog.Close>
             <RadixDialog.Title aria-live="polite" ref={title} tabIndex={-1} className="min-w-0 truncate text-center text-body font-title outline-none">
               {page.title}
             </RadixDialog.Title>
             <div className="flex justify-self-end gap-2">
-              <Button iconOnly size="sm" variant="secondary" aria-label="Previous component" onClick={() => step(-1)}>
-                <ChevronLeftIcon />
-              </Button>
-              <Button iconOnly size="sm" variant="secondary" aria-label="Next component" onClick={() => step(1)}>
-                <ChevronRightIcon />
-              </Button>
+              <Button icon={<ChevronLeftIcon />} size="sm" variant="secondary" aria-label="Previous component" onClick={() => step(-1)} />
+              <Button icon={<ChevronRightIcon />} size="sm" variant="secondary" aria-label="Next component" onClick={() => step(1)} />
             </div>
           </div>
           {!study ? (

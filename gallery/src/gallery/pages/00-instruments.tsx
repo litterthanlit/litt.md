@@ -150,12 +150,11 @@ export default function InstrumentsPage() {
             <Input
               ref={searchRef}
               type="search"
-              size="sm"
               aria-label="Search instruments"
               placeholder="Search agent, audio, motion..."
               autoComplete="off"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onValueChange={setQuery}
               className="pl-9! pr-9!"
             />
             {query && (

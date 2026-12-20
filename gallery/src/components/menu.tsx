@@ -2,12 +2,17 @@
  * Menu: a dropdown on @radix-ui/react-dropdown-menu (roles, focus, typeahead,
  * submenus) with everything visual written here.
  *
+ * - The anatomy (taste/anatomies.md, Menu): the loud thing is the row under the pointer or the keys, on one soft fill;
+ *   nothing else is filled. A shortcut (`keys`) is grey at the row's end. Icons show only when every row of the list
+ *   has one, so a half-iconed list never drifts: the panel hides the icon cells itself. A group gets a grey MenuLabel,
+ *   not a line; the one line (Depth and Matte draw it) comes before the destructive row, whose words are red
+ *   (`danger`). A row's props are `icon`, `keys`, `danger`, `disabled` and `onSelect`.
+ * - Menu opens under its trigger and keeps to the viewport; ContextMenu is the same panel at the pointer (below).
  * - Bodies: the panel (its surface, corner, shadow and motion) and the look of its rows (height, tone, label, separator,
  *   icon cell, hint) are drawn by the body the material picks (byWorld): MENU's default look below, or Matte's
  *   (worlds/matte/menu.tsx): white paper at the 18px popover corner on a 0.5px ring and a soft fall, rows 42 tall with
  *   grey icons, a grey well under the row in hand, hairline separators, red words for a destructive row, opening from its
- *   trigger on 180ms of cubic-bezier(.23, 1, .32, 1) from 0.97. `dense` makes the rows --control-sm tall (32 in Quiet
- *   Flat) in every world. Roles, focus, typeahead, submenus and the drill-down are this file's, in every world.
+ *   trigger on 180ms of cubic-bezier(.23, 1, .32, 1) from 0.97. Roles, focus, typeahead, submenus and the drill-down are this file's, in every world.
  * - Flat: a solid surface-1 card (no glass, no hairline), the float shadow; rows are grey bubbles at the panel
  *   radius less its 4px padding, and a separator is a gap, not a line.
  * - Plain: the page inside one line (matter-glass is --canvas inside a 1px --line-control edge, no shadow); rows are grey
@@ -47,10 +52,10 @@
  *   shortcut hints are hidden. On coarse the glide does not light a row on touch, so the press
  *   fill is the one feedback.
  *
- * At the pointer (`at="pointer"`)
+ * At the pointer (ContextMenu)
  * - Radix scopes each menu family to its own root, so a DropdownMenu.Item cannot live inside a
  *   the pointer menu. The rows and the panel take their Radix parts from a context instead (MenuParts):
- *   DropdownMenu's by default and in Menu, ContextMenu's under `at="pointer"`. So the same rows work in
+ *   DropdownMenu's by default and in Menu, ContextMenu's in ContextMenu. So the same rows work in
  *   both, with the same panel, glide, focus by modality, solid submenus and phone drill-down.
  * - Open. A right-click opens it at the pointer. Shift+F10 or the menu key opens it on the focused element inside
  *   the target, at that element's bottom-left corner, with the first row lit and ringed. On touch a press and hold of
@@ -160,7 +165,6 @@ type PanelContext = {
   /** The primary pointer is a finger. */
   coarse: boolean;
   /** Rows are --control-sm tall instead of --control-md. */
-  dense: boolean;
 };
 const PanelCtx = createContext<PanelContext | null>(null);
 function usePanel() {
@@ -222,7 +226,7 @@ const row =
   "transition-colors duration-(--dur-instant) ease-matter data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled " +
   "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_7%,transparent)] in-[[data-material=plain]]:pointer-coarse:active:bg-transparent forced-colors:data-[highlighted]:[forced-color-adjust:none] forced-colors:data-[highlighted]:text-[HighlightText] forced-colors:data-[highlighted]:**:text-[HighlightText]";
 const tone =
-  "text-fg-muted data-[highlighted]:text-fg pointer-coarse:active:text-fg in-[[data-material=plain]]:data-[state=checked]:text-fg in-[[data-material=heat]]:data-[highlighted]:text-accent-text";
+  "text-fg-muted in-[[data-material=flat]]:text-fg data-[highlighted]:text-fg pointer-coarse:active:text-fg in-[[data-material=plain]]:data-[state=checked]:text-fg in-[[data-material=heat]]:data-[highlighted]:text-accent-text";
 /* status-ok: destructive action. Its red word names what it does, not a state. */
 const toneDanger = "text-danger";
 /** The group label row, and the caption that names a submenu's list. */
@@ -254,9 +258,13 @@ function Label({ children }: { children: ReactNode }) {
 }
 
 /** The fixed 16px cell at the start of every row. */
-function Cell({ children, danger = false }: { children?: ReactNode; danger?: boolean }) {
+function Cell({ children, danger = false, icon = true }: { children?: ReactNode; danger?: boolean; icon?: boolean }) {
   const look = useLook();
-  return <span className={danger && look.cellDanger ? look.cell + " " + look.cellDanger : look.cell}>{children}</span>;
+  return (
+    <span data-icon={icon ? "" : undefined} className={danger && look.cellDanger ? look.cell + " " + look.cellDanger : look.cell}>
+      {children}
+    </span>
+  );
 }
 
 /** A hint, so it is for a keyboard: a finger has no use for it, and it hides on coarse screens. */
@@ -264,48 +272,40 @@ function Shortcut({ children }: { children: ReactNode }) {
   return <span className={useLook().shortcut}>{children}</span>;
 }
 
-type ItemProps = {
-  /** 16px icon in a fixed cell before the label. A row without one has no cell, so give every row an icon or none, to keep the labels in line. */
+export type MenuItemProps = {
+  /** 16px icon in a fixed cell before the label. Show one on every row or on none: when a row of the list has no icon, the panel hides them all. */
   icon?: ReactNode;
-  /** Mono hint on the right, for example ⌘D. It is a hint only: it does not bind the key. */
-  shortcut?: string;
-  /** Danger color, for actions that delete something. */
-  destructive?: boolean;
+  /** The row's key hint, in grey at the end, for example ⌘D. It is a hint only: it does not bind the key. */
+  keys?: string;
+  /** Danger words, for an action that deletes something. Put a MenuSeparator before it: that is the menu's one line. */
+  danger?: boolean;
   /** Dims the row and skips it for the pointer and the arrow keys. */
   disabled?: boolean;
   /** Runs on click, Enter or Space. The menu closes afterward; call event.preventDefault() to keep it open. */
   onSelect?: (event: Event) => void;
-  /** Makes the row a real link, so a modifier key or a middle click opens it in a new tab. */
-  href?: string;
   /** The row label. It truncates with an ellipsis instead of wrapping. */
   children: ReactNode;
 };
 
-/** A row that does something when it is chosen, or goes somewhere when it has an href. */
-export function MenuItem({ icon, shortcut, destructive, disabled, onSelect, href, children }: ItemProps) {
+/** A row that does something when it is chosen. */
+export function MenuItem({ icon, keys, danger, disabled, onSelect, children }: MenuItemProps) {
   const P = useParts();
-  const { glide, dense } = usePanel();
+  const { glide } = usePanel();
   const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
-  const content = (
-    <>
-      {icon !== undefined && <Cell danger={destructive}>{icon}</Cell>}
-      <Label>{children}</Label>
-      {shortcut && <Shortcut>{shortcut}</Shortcut>}
-    </>
-  );
   return (
     <P.Item
       {...glideRow}
       onMouseDown={onMouseDown}
-      asChild={href !== undefined}
       disabled={disabled || off}
       onSelect={onSelect}
       onFocus={(e) => glide.focusRow(e.currentTarget)}
-      data-destructive={destructive || undefined}
-      className={rowOf(look, dense, destructive ? look.toneDanger : look.tone)}
+      data-destructive={danger || undefined}
+      className={rowOf(look, danger ? look.toneDanger : look.tone)}
     >
-      {href !== undefined ? <a href={href}>{content}</a> : content}
+      {icon !== undefined && <Cell danger={danger}>{icon}</Cell>}
+      <Label>{children}</Label>
+      {keys && <Shortcut>{keys}</Shortcut>}
     </P.Item>
   );
 }
@@ -343,7 +343,8 @@ const DEFAULT_LOOK: MenuLook = {
   tone,
   toneDanger,
   labelRow,
-  separator: "-mx-1 my-1 h-px bg-line in-[[data-material=flat],[data-material=matte]]:h-0 in-[[data-material=flat],[data-material=matte]]:bg-transparent",
+  /* Depth draws the one line, before the destructive row; every other gap is space. */
+  separator: "-mx-1 my-1 h-px bg-line in-[[data-material=flat]]:bg-transparent in-[[data-material=flat]]:has-[+[data-destructive]]:bg-line-strong",
   cell: "grid size-4 shrink-0 place-items-center",
   cellDanger: "",
   shortcut: "ml-auto shrink-0 pl-4 text-caption font-normal text-fg-subtle pointer-coarse:hidden",
@@ -353,26 +354,24 @@ const DEFAULT_LOOK: MenuLook = {
 };
 
 const useLook = (): MenuLook => byWorld(useMaterial(), { press: DEFAULT_LOOK, matte: MENU_CALM_LOOK });
-/** A row's classes: its look, and the dense height when the menu asks for it. */
-const rowOf = (look: MenuLook, dense: boolean, ...more: string[]) => [look.row + (dense ? " h-control-sm!" : ""), ...more].join(" ");
+/** A row's classes: its look, then its tone. */
+const rowOf = (look: MenuLook, ...more: string[]) => [look.row, ...more].join(" ");
 
 type CheckboxProps = {
   /** Whether the option is on. You own the state: pass it in and update it in onCheckedChange. */
   checked: boolean;
   /** Called with the new value when the row is toggled. */
   onCheckedChange: (checked: boolean) => void;
-  /** Mono hint on the right, for example ⌘T. It is a hint only: it does not bind the key. */
-  shortcut?: string;
-  /** Close the menu after toggling. Off by default, so several options can change in one visit. */
-  closeOnSelect?: boolean;
+  /** The row's key hint, in grey at the end, for example ⌘T. It is a hint only: it does not bind the key. */
+  keys?: string;
   /** The option label. It truncates with an ellipsis instead of wrapping. */
   children: ReactNode;
 };
 
 /** A row that turns one option on or off. The check sits in a fixed 16px cell, so toggling never shifts the label. */
-export function MenuCheckboxItem({ checked, onCheckedChange, shortcut, closeOnSelect = false, children }: CheckboxProps) {
+export function MenuCheckboxItem({ checked, onCheckedChange, keys, children }: CheckboxProps) {
   const P = useParts();
-  const { glide, dense } = usePanel();
+  const { glide } = usePanel();
   const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
   return (
@@ -382,15 +381,16 @@ export function MenuCheckboxItem({ checked, onCheckedChange, shortcut, closeOnSe
       disabled={off}
       checked={checked}
       onCheckedChange={onCheckedChange}
-      onSelect={(e) => !closeOnSelect && e.preventDefault()}
+      /* Several options can change in one visit, so a toggle keeps the menu open. */
+      onSelect={(e) => e.preventDefault()}
       onFocus={(e) => glide.focusRow(e.currentTarget)}
-      className={rowOf(look, dense, look.tone)}
+      className={rowOf(look, look.tone)}
     >
       <P.ItemIndicator forceMount className={look.indicator}>
         <CheckIcon />
       </P.ItemIndicator>
       <Label>{children}</Label>
-      {shortcut && <Shortcut>{shortcut}</Shortcut>}
+      {keys && <Shortcut>{keys}</Shortcut>}
     </P.CheckboxItem>
   );
 }
@@ -419,18 +419,15 @@ export function MenuRadioGroup({
 /** One choice inside a MenuRadioGroup. It shows the check when its value matches the group's value. */
 export function MenuRadioItem({
   value,
-  closeOnSelect = false,
   children,
 }: {
   /** What this row stands for. It is passed to onValueChange when the row is picked. */
   value: string;
-  /** Close the menu after picking. Off by default, so several options can change in one visit. */
-  closeOnSelect?: boolean;
   /** The choice label. It truncates with an ellipsis instead of wrapping. */
   children: ReactNode;
 }) {
   const P = useParts();
-  const { glide, dense } = usePanel();
+  const { glide } = usePanel();
   const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
   return (
@@ -439,9 +436,10 @@ export function MenuRadioItem({
       onMouseDown={onMouseDown}
       disabled={off}
       value={value}
-      onSelect={(e) => !closeOnSelect && e.preventDefault()}
+      /* Several choices can change in one visit, so a pick keeps the menu open. */
+      onSelect={(e) => e.preventDefault()}
       onFocus={(e) => glide.focusRow(e.currentTarget)}
-      className={rowOf(look, dense, look.tone)}
+      className={rowOf(look, look.tone)}
     >
       <P.ItemIndicator forceMount className={look.indicator}>
         <CheckIcon />
@@ -532,7 +530,7 @@ function FlySub({ icon, label, children }: SubProps) {
         onMouseDown={onMouseDown}
         disabled={off}
         onFocus={(e) => parent.glide.focusRow(e.currentTarget)}
-        className={rowOf(look, parent.dense, look.tone, "data-[state=open]:text-fg")}
+        className={rowOf(look, look.tone, "data-[state=open]:text-fg")}
       >
         {icon !== undefined && <Cell>{icon}</Cell>}
         <Label>{label}</Label>
@@ -558,7 +556,7 @@ function FlySub({ icon, label, children }: SubProps) {
  */
 function DrillSub({ drill, icon, label, children }: SubProps & { drill: Drill }) {
   const P = useParts();
-  const { glide, dense } = usePanel();
+  const { glide } = usePanel();
   const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
   const id = useId();
@@ -585,7 +583,7 @@ function DrillSub({ drill, icon, label, children }: SubProps & { drill: Drill })
           drill.push(id, trigger.current);
         }}
         onFocus={(e) => glide.focusRow(e.currentTarget)}
-        className={rowOf(look, dense, look.tone)}
+        className={rowOf(look, look.tone)}
       >
         {icon !== undefined && <Cell>{icon}</Cell>}
         <Label>{label}</Label>
@@ -617,7 +615,7 @@ function DrillSub({ drill, icon, label, children }: SubProps & { drill: Drill })
 /** The first row of a submenu's list: a real menu item, so the arrow keys reach it like any other. */
 function BackItem() {
   const P = useParts();
-  const { glide, drill, dense } = usePanel();
+  const { glide, drill } = usePanel();
   const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
   if (!drill) return null;
@@ -631,9 +629,9 @@ function BackItem() {
         drill.pop();
       }}
       onFocus={(e) => glide.focusRow(e.currentTarget)}
-      className={rowOf(look, dense, look.tone)}
+      className={rowOf(look, look.tone)}
     >
-      <Cell>
+      <Cell icon={false}>
         <span className="grid rotate-180">
           <ChevronRightIcon />
         </span>
@@ -738,25 +736,13 @@ function DrillView({
 
 /* ----------------------------------------------------------------- panel */
 
-export type MenuPanelProps = {
+type MenuPanelProps = {
   /** The Radix parts to build from: a root panel passes its family's, a submenu's panel inherits them. */
   parts?: MenuParts;
   /** A submenu's panel: solid, never glass on glass, and never a drill of its own. */
   sub?: boolean;
   /** The menu's accessible name. */
   label?: string;
-  /** The text of the Back row that leaves a submenu on a phone. */
-  backLabel?: string;
-  /** The side of the trigger it opens on first. A context menu ignores it. */
-  side?: "top" | "bottom";
-  /** Which edge of the trigger it lines up with. A context menu ignores it. */
-  align?: "start" | "center" | "end";
-  /** Gap between the trigger and the panel, in px. A context menu ignores it. */
-  sideOffset?: number;
-  /** Flip against this element instead of the viewport. */
-  collisionBoundary?: Element | null;
-  /** Rows are --control-sm tall instead of --control-md, for a long or crowded list. */
-  dense?: boolean;
   /** The rows. */
   children: ReactNode;
 };
@@ -800,18 +786,12 @@ function MenuDefaultPanel({ sub, drilling: _drilling, frame, children, ...rest }
  * The animated surface for a menu, a context menu and a submenu. Render it inside its family's Portal with
  * forceMount, under AnimatePresence, as Menu and ContextMenu do.
  */
-export function MenuPanel({
-  parts: own,
-  sub = false,
-  label,
-  backLabel = "Back",
-  side,
-  align,
-  sideOffset,
-  collisionBoundary,
-  dense = false,
-  children,
-}: MenuPanelProps) {
+function MenuPanel({ parts: own, sub = false, label, children }: MenuPanelProps) {
+  /* A context menu opens at the pointer, so it names no side; a menu opens under its trigger. */
+  const side = own === CONTEXT_PARTS ? undefined : "bottom";
+  const align = own === CONTEXT_PARTS ? undefined : "start";
+  const sideOffset = own === CONTEXT_PARTS ? undefined : 8;
+  const backLabel = "Back";
   const inherited = useParts();
   const material = useMaterial();
   const Surface = byWorld(material, { press: MenuDefaultPanel, matte: MenuMattePanel });
@@ -933,7 +913,6 @@ export function MenuPanel({
     releaseSub: glide.release,
     drill,
     coarse,
-    dense,
   };
 
   /* Radix forwards onPlaced to its popper, but the menu types omit it. */
@@ -968,6 +947,8 @@ export function MenuPanel({
     "relative z-50 min-w-60 outline-none " +
     P.origin +
     " data-[state=closed]:pointer-events-none " +
+    /* Icons show only when every row has one. */
+    "has-[[role=menuitem]:not(:has([data-icon]))]:[&_[data-icon]]:hidden " +
     (drilling ? "" : "p-1 ");
 
   /* A glass surface cannot clip: its shadow lives on ::before. So on a phone an inner box clips the list that is
@@ -1028,7 +1009,6 @@ export function MenuPanel({
             {...(align ? { align } : {})}
             {...(sideOffset !== undefined ? { sideOffset } : {})}
             collisionPadding={8}
-            collisionBoundary={collisionBoundary ?? undefined}
             loop
             {...placedProp}
           >
@@ -1045,44 +1025,16 @@ export function MenuPanel({
 /* ------------------------------------------------------------------ root */
 
 export type MenuProps = {
-  /**
-   * Where it opens. `button` (the default) opens under its trigger, on the side it really opens on. `pointer` makes
-   * the trigger a target instead: a right-click, Shift+F10 or the menu key on something focused inside it, or on
-   * touch a press and hold, opens the menu where you clicked. Put every action in a pointer menu somewhere else too.
-   */
-  at?: "button" | "pointer";
-  /** The element that opens the menu. It receives the Radix trigger props. With `at="pointer"`, the target: one element, such as a row, a card or a file grid, with something focusable inside it so the keys can reach it. */
+  /** The element that opens the menu, usually a Button. It receives the Radix trigger props. */
   trigger: ReactElement;
-  /** The menu's accessible name. Without it, the menu is named by its trigger, so name the trigger either way. A pointer menu has no name to borrow, so it is required there. */
-  label?: string;
-  /** The side of the trigger the menu opens on first. It flips to the other side when there is no room. */
-  side?: "top" | "bottom";
-  /** Which edge of the trigger the menu lines up with. */
-  align?: "start" | "center" | "end";
-  /** Gap between the trigger and the menu, in px. */
-  sideOffset?: number;
-  /** Flip against this element instead of the viewport (a stage, a card). */
-  collisionBoundary?: Element | null;
-  /** The text of the Back row that leaves a submenu on a phone, where a submenu replaces the list instead of flying out. Translate it with the rest of your labels. */
-  backLabel?: string;
-  /** Rows are --control-sm tall (32 in Matte) instead of --control-md (42), for a long or crowded list. */
-  dense?: boolean;
   /** The rows: MenuItem, MenuSub, MenuCheckboxItem, MenuRadioGroup, MenuLabel, MenuGroup and MenuSeparator. */
   children: ReactNode;
+  /** Native: the menu's accessible name. Without it, the menu is named by its trigger, so name the trigger either way. */
+  "aria-label"?: string;
 };
 
 /** A dropdown from a button. It wraps your trigger and the rows, and owns its open state, so there is no open prop. */
-function ButtonMenu({
-  trigger,
-  label,
-  side = "bottom",
-  align = "start",
-  sideOffset = 8,
-  collisionBoundary,
-  backLabel = "Back",
-  dense,
-  children,
-}: Omit<MenuProps, "at">) {
+function ButtonMenu({ trigger, "aria-label": label, children }: MenuProps) {
   const [open, setOpen] = useState(false);
   const overlayRoot = useOverlayRoot();
   return (
@@ -1094,16 +1046,7 @@ function ButtonMenu({
       <AnimatePresence>
         {open && (
           <DropdownMenu.Portal container={overlayRoot} forceMount key="menu">
-            <MenuPanel
-              parts={DROPDOWN_PARTS}
-              label={label}
-              backLabel={backLabel}
-              side={side}
-              align={align}
-              sideOffset={sideOffset}
-              collisionBoundary={collisionBoundary}
-              dense={dense}
-            >
+            <MenuPanel parts={DROPDOWN_PARTS} label={label}>
               {children}
             </MenuPanel>
           </DropdownMenu.Portal>
@@ -1256,19 +1199,17 @@ function Target({ element, coarse, onContextMenu: open, style, "data-state": sta
   });
 }
 
-type PointerMenuProps = {
+export type ContextMenuProps = {
   /** The target: one element, such as a list row, a card or a file grid, or a component that passes its props on to one. A right-click on it, a press and hold, or Shift+F10 on something focused inside it opens the menu. Put something focusable inside it, so the keys can reach it. */
   trigger: ReactElement;
-  /** The menu's accessible name, for example "Founder landing actions". A target has no name to lend it, so it is required. */
-  label: string;
-  /** The text of the Back row that leaves a submenu on a phone, where a submenu replaces the list instead of flying out. Translate it with the rest of your labels. */
-  backLabel?: string;
-  /** The rows, the Menu's own: MenuItem, MenuSub, MenuCheckboxItem, MenuRadioGroup, MenuLabel, MenuGroup and MenuSeparator. Put every one of these actions somewhere else too. */
+  /** The rows, the Menu's own. Put every one of these actions somewhere else too. */
   children: ReactNode;
+  /** Native: the menu's accessible name, for example "Founder landing actions". A target has no name to lend it, so it is required. */
+  "aria-label": string;
 };
 
-/** The Menu at the pointer. It wraps your target and the rows, and owns its open state, so there is no open prop. */
-function PointerMenu({ trigger, label, backLabel = "Back", children }: PointerMenuProps) {
+/** A menu at the pointer, with the Menu's rows and panel. It wraps your target and owns its open state, so there is no open prop. */
+export function ContextMenu({ trigger, "aria-label": label, children }: ContextMenuProps) {
   const [open, setOpen] = useState(false);
   const { coarse } = useDevice();
   const overlayRoot = useOverlayRoot();
@@ -1291,7 +1232,7 @@ function PointerMenu({ trigger, label, backLabel = "Back", children }: PointerMe
       <AnimatePresence>
         {open && (
           <ContextMenuPrimitive.Portal container={overlayRoot} forceMount key="menu">
-            <MenuPanel parts={CONTEXT_PARTS} label={label} backLabel={backLabel}>
+            <MenuPanel parts={CONTEXT_PARTS} label={label}>
               {children}
             </MenuPanel>
           </ContextMenuPrimitive.Portal>
@@ -1301,7 +1242,7 @@ function PointerMenu({ trigger, label, backLabel = "Back", children }: PointerMe
   );
 }
 
-/** A dropdown of actions with one gliding highlight: under its button, or with `at="pointer"` where you clicked. */
-export function Menu({ at = "button", ...rest }: MenuProps) {
-  return at === "pointer" ? <PointerMenu trigger={rest.trigger} label={rest.label ?? ""} backLabel={rest.backLabel}>{rest.children}</PointerMenu> : <ButtonMenu {...rest} />;
+/** A dropdown of actions with one gliding highlight, under its button. */
+export function Menu(props: MenuProps) {
+  return <ButtonMenu {...props} />;
 }

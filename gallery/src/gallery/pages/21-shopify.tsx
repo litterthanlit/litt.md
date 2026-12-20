@@ -178,7 +178,7 @@ function LiveStoreDemo() {
         ) : state !== "ready" ? (
           <div className="grid justify-items-start gap-3">
             <p className="max-w-[65ch] text-body text-fg-muted">Four products from mock.shop, Shopify's public mock store, fetched only when you ask.</p>
-            <Button loading={state === "loading"} onClick={load}>
+            <Button pending={state === "loading"} onClick={load}>
               Load mock.shop
             </Button>
           </div>

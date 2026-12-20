@@ -878,26 +878,18 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
 
                         <Slider
                           label="Context ceiling"
-                          min={32}
-                          max={200}
-                          step={16}
+                          range={{ min: 32, max: 200, step: 16, minLabel: "32k", maxLabel: "200k" }}
                           value={ctxLimit}
                           onValueChange={setCtxLimit}
-                          minLabel="32k"
-                          maxLabel="200k"
-                          formatValue={(v) => `${v}k tok`}
+                          format={(v) => `${v}k tok`}
                         />
 
                         <Slider
                           label="Concurrent channels"
-                          min={1}
-                          max={4}
-                          step={1}
+                          range={{ min: 1, max: 4, step: 1, minLabel: "1 ch", maxLabel: "4 ch" }}
                           value={maxParallel}
                           onValueChange={setMaxParallel}
-                          minLabel="1 ch"
-                          maxLabel="4 ch"
-                          formatValue={(v) => `${v} active`}
+                          format={(v) => `${v} active`}
                         />
                       </section>
                     </div>

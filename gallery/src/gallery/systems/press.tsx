@@ -9,7 +9,7 @@ import { Segmented } from "@/components/segmented";
 import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
+import { Table } from "@/components/table";
 import { Tag, type TagProps } from "@/components/tag";
 import { TokenInput } from "@/components/token-input";
 import type { Scene, SystemScenes } from "./scene";
@@ -97,7 +97,7 @@ function Notifications() {
         <Switch label="Failed builds" description="An email the moment a build fails, with the log." defaultChecked />
         <Switch label="Weekly digest" description="Monday's summary of deploys, errors and bandwidth." />
       </div>
-      <Segmented legend="How often" options={WHEN} value={when} onValueChange={setWhen} block />
+      <Segmented className="w-full" label="How often" options={WHEN} value={when} onValueChange={setWhen} />
     </Plate>
   );
 }
@@ -126,12 +126,10 @@ function Plan() {
       />
       <Slider
         label="Seats"
-        min={1}
-        max={25}
+        range={{ min: 1, max: 25 }}
         value={seats}
         onValueChange={setSeats}
         disabled={plan === "hobby"}
-        help={plan === "hobby" ? "Hobby is for one person." : `$${p.seat} a seat, per month.`}
       />
       <div className="flex items-baseline justify-between gap-3 rounded-control bg-tray px-4 py-3 shadow-(--tray-shade)">
         <span className="text-small text-fg-subtle">Monthly total</span>
@@ -223,26 +221,15 @@ function Recent() {
     <Plate>
       <h3 className="text-body font-title text-fg">Recent deploys</h3>
       <div className="grid gap-4">
-        <Table label="Recent deploys">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Project</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead numeric>Time</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((r, i) => (
-              <TableRow key={`${page}-${i}`}>
-                <TableCell primary>{r.project}</TableCell>
-                <TableCell>
-                  <Tag {...TAG[r.status]}>{r.status}</Tag>
-                </TableCell>
-                <TableCell numeric>{r.time}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <Table
+          aria-label="Recent deploys"
+          columns={[
+            { id: "project", label: "Project" },
+            { id: "status", label: "Status", cell: (r) => <Tag {...TAG[r.status]}>{r.status}</Tag> },
+            { id: "time", label: "Time", numeric: true },
+          ]}
+          rows={rows.map((r, i) => ({ ...r, id: `${page}-${i}` }))}
+        />
         <Pagination label="Recent deploys pages" page={page} pageSize={5} total={DEPLOYS.length} onPageChange={setPage} />
       </div>
     </Plate>

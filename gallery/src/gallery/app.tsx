@@ -68,9 +68,8 @@ export function useTheme(): [ThemeChoice, (t: ThemeChoice) => void] {
 export function ThemeSwitch({ theme, onChange, full = false }: { theme: ThemeChoice; onChange: (t: ThemeChoice) => void; full?: boolean }) {
   return (
     <Segmented
-      legend="Theme"
-      size={full ? "md" : "sm"}
-      block={full}
+      label="Theme"
+      className={full ? "w-full" : undefined}
       value={theme}
       onValueChange={onChange}
       options={THEMES.map(({ id, label, Icon }) => ({

@@ -98,8 +98,7 @@ function PresetPanel({ cycle = 0 }: { cycle?: number }) {
     <div className="matter-paper grid w-full max-w-sm gap-5 rounded-surface bg-surface-1 p-5 text-fg">
       <div className="flex items-center justify-between gap-3">
         <Segmented
-          legend="Preset"
-          size="sm"
+          label="Preset"
           value={preset}
           onValueChange={(v) => recall(v)}
           options={[

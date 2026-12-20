@@ -43,7 +43,7 @@
  *   it, so it is a block, not a cut (R3), and it stays pressed while the calendar is open. It shows the date in
  *   words from Intl ("17 Oct 2026"; a range is "3 Oct to 17 Oct 2026") or a placeholder in --fg-subtle, with
  *   a 16px calendar icon at the end. It is a button with aria-haspopup="dialog", named by its label and its
- *   value. Label above, hint or error below, as SelectField's.
+ *   value. Label above, hint or error below, as Select's.
  * - It opens the Calendar in a PopoverContent, which is a bottom sheet on compact screens. Focus lands on the
  *   tab-stop day. Picking a day closes it and focus returns to the field at once; in a range it closes after
  *   the second day. Presets sit in a column of 36px rows beside the calendar, and above it as a row of sm
@@ -485,30 +485,24 @@ export function Calendar<M extends CalendarMode = "single">({
           </AnimatePresence>
         </div>
         <div className="flex items-center gap-1">
-          <Button
+          <Button icon={<ChevronLeftIcon />}
             ref={prevButton}
-            iconOnly
             size="sm"
             variant="ghost"
             aria-label="Previous month"
             disabled={!canPrev}
             onClick={() => page(-1)}
             className={nav}
-          >
-            <ChevronLeftIcon />
-          </Button>
-          <Button
+           />
+          <Button icon={<ChevronRightIcon />}
             ref={nextButton}
-            iconOnly
             size="sm"
             variant="ghost"
             aria-label="Next month"
             disabled={!canNext}
             onClick={() => page(1)}
             className={nav}
-          >
-            <ChevronRightIcon />
-          </Button>
+           />
         </div>
       </div>
 

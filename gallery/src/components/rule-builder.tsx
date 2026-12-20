@@ -716,14 +716,13 @@ function ValueControl({ condition, label, invalid, describedBy }: { condition: R
     }
     return (
       <Select
-        size="sm"
         aria-label={label}
         aria-describedby={describedBy}
         placeholder="Value"
         options={options}
         value={typeof v === "string" ? v : ""}
         onValueChange={set}
-        invalid={invalid}
+        aria-invalid={invalid}
         disabled={disabled}
       />
     );
@@ -733,13 +732,12 @@ function ValueControl({ condition, label, invalid, describedBy }: { condition: R
   }
   return (
     <Input
-      size="sm"
       aria-label={label}
       aria-describedby={describedBy}
       placeholder="Value"
       value={typeof v === "string" ? v : ""}
       onChange={(e) => set(e.target.value === "" ? null : e.target.value)}
-      invalid={invalid}
+      aria-invalid={invalid}
       disabled={disabled}
     />
   );
@@ -778,7 +776,6 @@ function ConditionRow({ condition, index, count, held, handle, remove }: { condi
           <>
             <div className={FIELD_CELL}>
               <Select
-                size="sm"
                 id={idFor("field", condition.id)}
                 aria-label={`Field, ${which}`}
                 options={fieldOptions}
@@ -789,7 +786,6 @@ function ConditionRow({ condition, index, count, held, handle, remove }: { condi
             </div>
             <div className={OPERATOR_CELL}>
               <Select
-                size="sm"
                 aria-label={`Operator, ${which}`}
                 options={operators.map((o) => ({ value: o.id, label: o.label }))}
                 value={condition.operator}
@@ -858,10 +854,9 @@ function Item({ node, group, index, depth, reorder }: { node: RuleBuilderNode; g
       <GripIcon />
     </span>
   ) : (
-    <Button
+    <Button icon={<GripIcon />}
       variant="ghost"
       size="sm"
-      iconOnly
       id={b.idFor("handle", node.id)}
       aria-label={`Move ${what}`}
       aria-pressed={held}
@@ -869,9 +864,7 @@ function Item({ node, group, index, depth, reorder }: { node: RuleBuilderNode; g
       data-no-drag=""
       {...reorder.handle(node.id)}
       className="cursor-grab touch-none active:cursor-grabbing pointer-coarse:h-control-md pointer-coarse:w-control-md"
-    >
-      <GripIcon />
-    </Button>
+     />
   );
 
   const onRemove = () => {
@@ -885,16 +878,13 @@ function Item({ node, group, index, depth, reorder }: { node: RuleBuilderNode; g
   };
   const remove =
     b.disabled || locked ? null : (
-      <Button
+      <Button icon={<XIcon />}
         variant="ghost"
         size="sm"
-        iconOnly
         aria-label={`Remove ${what}`}
         onClick={onRemove}
         className="pointer-coarse:h-control-md pointer-coarse:w-control-md"
-      >
-        <XIcon />
-      </Button>
+       />
     );
 
   return (
@@ -947,8 +937,7 @@ function GroupBody({ group, depth }: { group: RuleBuilderGroup; depth: number })
       {n > 0 ? (
         <>
           <Segmented
-            size="sm"
-            legend="Join conditions with"
+            label="Join conditions with"
             options={JOINS}
             value={group.join}
             onValueChange={(join) => b.apply((rule) => edit(rule, group.id, (g) => (isGroup(g) ? { ...g, join } : g)))}

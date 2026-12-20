@@ -187,16 +187,13 @@ export function CodeBlock({
     <div className={`relative min-w-0 max-w-full rounded-surface bg-surface-2 ${SYNTAX} ${className}`}>
       <div className="flex h-control-sm items-center justify-between gap-2 pl-4 pr-1 pointer-coarse:h-control-md">
         <span className="min-w-0 truncate font-mono text-caption font-normal text-fg-subtle">{filename ?? lang}</span>
-        <Button
-          iconOnly
+        <Button icon={state === "copied" ? <CheckIcon /> : <CopyIcon />}
           variant="ghost"
           size="sm"
           aria-label="Copy code"
           className="focus-visible:outline-offset-[-2px] pointer-coarse:h-control-md pointer-coarse:w-control-md in-[[data-material=flat],[data-material=matte]]:rounded-pill in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-1"
           onClick={() => copy(code)}
-        >
-          {state === "copied" ? <CheckIcon /> : <CopyIcon />}
-        </Button>
+         />
       </div>
       {/* The scroller. A diff's bands and the gutter live in the rows, so they scroll with the code. */}
       <pre

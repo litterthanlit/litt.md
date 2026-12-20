@@ -1874,18 +1874,17 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
 
                                 {filterMode === "pending" && (!isPrCard || prStage === "draft" || prStage === "ready") && (
                                   <Menu
-                                    label={`Snooze ${item.title}`}
-                                    align="start"
+                                    aria-label={`Snooze ${item.title}`}
                                     trigger={
                                       <button type="button" aria-label={`Snooze ${item.title}`} className={PRESS_KEY_ICON}>
                                         <ClockIcon size={15} />
                                       </button>
                                     }
                                   >
-                                    <MenuItem shortcut="6:00 PM" onSelect={() => snoozeReview(item, "today at 6:00 PM")}>
+                                    <MenuItem keys="6:00 PM" onSelect={() => snoozeReview(item, "today at 6:00 PM")}>
                                       Later today
                                     </MenuItem>
-                                    <MenuItem shortcut="9:00 AM" onSelect={() => snoozeReview(item, "tomorrow at 9:00 AM")}>
+                                    <MenuItem keys="9:00 AM" onSelect={() => snoozeReview(item, "tomorrow at 9:00 AM")}>
                                       Tomorrow
                                     </MenuItem>
                                   </Menu>
@@ -2153,7 +2152,6 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                 {automations.map((auto) => (
                   <article key={auto.id} className={PRESS_RAISED_PLATE + " grid gap-4 p-5"}>
                     <Switch
-                      align="end"
                       checked={auto.enabled}
                       onCheckedChange={(checked) => {
                         setAutomations((prev) => prev.map((a) => (a.id === auto.id ? { ...a, enabled: checked } : a)));
@@ -2179,8 +2177,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                         ))}
                       </div>
                       <Segmented
-                        legend={`Autonomy for ${auto.name}`}
-                        size="sm"
+                        label={`Autonomy for ${auto.name}`}
                         value={auto.autonomy}
                         onValueChange={(v) =>
                           setAutomations((prev) =>
@@ -2224,7 +2221,6 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                 return (
                   <div key={item.id} className="px-6 py-4">
                     <Switch
-                      align="end"
                       checked={on}
                       onCheckedChange={(checked) => {
                         setConnectedIds((prev) => (checked ? [...prev, item.id] : prev.filter((id) => id !== item.id)));
@@ -2265,8 +2261,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                   </p>
                 </div>
                 <Segmented
-                  legend="Usage window"
-                  size="sm"
+                  label="Usage window"
                   value={usageWindow}
                   onValueChange={(v) => setUsageWindow(v as "5h" | "week")}
                   options={[

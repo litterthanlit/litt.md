@@ -173,16 +173,13 @@ function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showCon
               {action.label}
             </Button>
           )}
-          <Button
+          <Button icon={<XIcon />}
             size="sm"
             variant="ghost"
-            iconOnly
             aria-label="Dismiss notification"
             className={"pointer-coarse:-mr-1.5 pointer-coarse:h-control-md pointer-coarse:w-control-md " + FLAT_BUTTON}
             onClick={onDismiss}
-          >
-            <XIcon />
-          </Button>
+           />
         </motion.div>
       </div>
     </motion.div>

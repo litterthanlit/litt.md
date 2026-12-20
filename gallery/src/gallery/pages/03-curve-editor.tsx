@@ -77,9 +77,8 @@ function ExitDemo() {
   return (
     <div className="grid w-full max-w-sm gap-4">
       <Segmented
-        legend="Start from"
-        size="sm"
-        block
+        className="w-full"
+        label="Start from"
         options={PRESETS.map(({ value, label }) => ({ value, label }))}
         value={preset?.value ?? ""}
         onValueChange={(v) => setCurve(PRESETS.find((p) => p.value === v)!.curve)}
@@ -135,9 +134,8 @@ function FadeOutDemo() {
   return (
     <div className="grid w-full max-w-sm gap-4">
       <Segmented
-        legend="Start from"
-        size="sm"
-        block
+        className="w-full"
+        label="Start from"
         options={PRESETS.map(({ value, label }) => ({ value, label }))}
         value={preset?.value ?? ""}
         onValueChange={(v) => setCurve(PRESETS.find((p) => p.value === v)!.curve)}
@@ -191,9 +189,8 @@ function PictureFadeDemo() {
   return (
     <div className="grid w-full max-w-sm gap-4">
       <Segmented
-        legend="Start from"
-        size="sm"
-        block
+        className="w-full"
+        label="Start from"
         options={PRESETS.map(({ value, label }) => ({ value, label }))}
         value={preset?.value ?? ""}
         onValueChange={(v) => setCurve(PRESETS.find((p) => p.value === v)!.curve)}
@@ -227,9 +224,8 @@ function FilterSweepDemo() {
   return (
     <div className="grid w-full max-w-sm gap-4">
       <Segmented
-        legend="Automation shape"
-        size="sm"
-        block
+        className="w-full"
+        label="Automation shape"
         options={PRESETS.map(({ value, label }) => ({ value, label }))}
         value={preset?.value ?? ""}
         onValueChange={(v) => setCurve(PRESETS.find((p) => p.value === v)!.curve)}

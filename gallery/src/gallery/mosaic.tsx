@@ -267,9 +267,7 @@ function Layer({ page, tile, returnTo, onClosed }: MosaicProps) {
                 Open page
                 <ArrowRightIcon />
               </a>
-              <Button iconOnly variant="ghost" size="sm" aria-label={`Close ${page.title}`} onClick={close}>
-                <XIcon />
-              </Button>
+              <Button icon={<XIcon />} variant="ghost" size="sm" aria-label={`Close ${page.title}`} onClick={close} />
             </div>
           </div>
         </div>

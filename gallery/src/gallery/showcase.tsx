@@ -456,17 +456,13 @@ export function ShowcaseView({
           </div>
           <div className="flex min-w-0 items-center gap-1 justify-self-center">
             {worldPages.length > 1 && (
-              <Button iconOnly size="sm" variant="ghost" aria-label="Previous component" title="Previous ([)" onClick={() => stepComponent(-1)}>
-                <ChevronLeftIcon />
-              </Button>
+              <Button icon={<ChevronLeftIcon />} size="sm" variant="ghost" aria-label="Previous component" title="Previous ([)" onClick={() => stepComponent(-1)} />
             )}
             <h1 ref={titleRef} tabIndex={-1} className="min-w-0 truncate px-1 text-body font-title text-fg outline-none">
               {page.title}
             </h1>
             {worldPages.length > 1 && (
-              <Button iconOnly size="sm" variant="ghost" aria-label="Next component" title="Next (])" onClick={() => stepComponent(1)}>
-                <ChevronRightIcon />
-              </Button>
+              <Button icon={<ChevronRightIcon />} size="sm" variant="ghost" aria-label="Next component" title="Next (])" onClick={() => stepComponent(1)} />
             )}
           </div>
           <div className="flex items-center gap-1 justify-self-end">

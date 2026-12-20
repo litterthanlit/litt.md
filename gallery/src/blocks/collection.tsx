@@ -125,9 +125,9 @@ export function Collection() {
       </header>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Segmented legend="Show" options={SHOW} value={show} onValueChange={setShow} size="sm" />
+        <Segmented label="Show" options={SHOW} value={show} onValueChange={setShow} />
         <div className="w-48">
-          <Select aria-label="Order" options={ORDER} value={order} onValueChange={setOrder} size="sm" />
+          <Select aria-label="Order" options={ORDER} value={order} onValueChange={setOrder} />
         </div>
       </div>
 

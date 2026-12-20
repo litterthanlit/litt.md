@@ -34,7 +34,7 @@ import { Button } from "@/components/button";
 import { CurveEditor, toCubicBezier, type CubicBezier } from "@/components/curve-editor";
 import { Inspector, InspectorGroup } from "@/components/inspector";
 import { Segmented } from "@/components/segmented";
-import { SelectField } from "@/components/select";
+import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { SpringEditor } from "@/components/spring-editor";
 import { Switch } from "@/components/switch";
@@ -171,12 +171,8 @@ function makeKinds(locked: Locked, material: Material): TuneKinds {
                 label={label}
                 value={stop(r)}
                 onValueChange={(v) => onChange(v === PILL_STOP ? RADIUS_PILL : v)}
-                min={0}
-                max={PILL_STOP}
-                step={2}
-                marks={[0, control, surface, PILL_STOP]}
-                home={stop(start)}
-                formatValue={(v) => (v === PILL_STOP ? "Pill" : px(v))}
+                range={{ min: 0, max: PILL_STOP, step: 2 }}
+                format={(v) => (v === PILL_STOP ? "Pill" : px(v))}
               />
             ),
           };
@@ -205,12 +201,8 @@ function makeKinds(locked: Locked, material: Material): TuneKinds {
                 label={label}
                 value={s}
                 onValueChange={onChange}
-                min={0}
-                max={max}
-                step={4}
-                marks={[0, ...SPACE_SCALE.map(([v]) => v).filter((v) => v <= max)]}
-                home={start}
-                formatValue={px}
+                range={{ min: 0, max, step: 4 }}
+                format={px}
               />
             ),
           };
@@ -294,7 +286,7 @@ function makeKinds(locked: Locked, material: Material): TuneKinds {
             read: () => on,
             rules: () => [],
             copy: ({ key }) => ({ prop: `${key} ${on}` }),
-            control: (label, onChange) => <Switch label={label} description={named?.description} align="end" checked={on} onCheckedChange={onChange} />,
+            control: (label, onChange) => <Switch label={label} description={named?.description} checked={on} onCheckedChange={onChange} />,
           };
         }),
       );
@@ -313,9 +305,12 @@ function makeKinds(locked: Locked, material: Material): TuneKinds {
             copy: ({ key }) => ({ prop: `${key} ${JSON.stringify(picked)}` }),
             control: (label, onChange) =>
               options.length <= 3 ? (
-                <Segmented legend={label} showLegend block size="sm" options={items} value={picked} onValueChange={onChange} />
+                <div className="grid gap-2">
+                  <span aria-hidden="true" className="text-small text-fg-muted">{label}</span>
+                  <Segmented className="w-full" label={label} options={items} value={picked} onValueChange={onChange} />
+                </div>
               ) : (
-                <SelectField label={label} size="sm" options={items} value={picked} onValueChange={onChange} />
+                <Select label={label} options={items} value={picked} onValueChange={onChange} />
               ),
           };
         }),
@@ -338,7 +333,7 @@ function makeKinds(locked: Locked, material: Material): TuneKinds {
             rules: () => [],
             copy: ({ key, token }) => (unit ? { css: [`${token}: ${num(n)}${unit};`] } : { prop: `${key} ${num(n)}` }),
             control: (label, onChange) => (
-              <Slider label={label} value={n} onValueChange={onChange} min={min} max={max} step={step} home={start} formatValue={(v) => `${num(v)}${unit}`} />
+              <Slider label={label} value={n} onValueChange={onChange} range={{ min, max, step }} format={(v) => `${num(v)}${unit}`} />
             ),
           };
         }),

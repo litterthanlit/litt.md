@@ -12,26 +12,22 @@
  * - Disabled options are --fg-disabled; a disabled control lies flat on --surface-2 with a --line hairline.
  * - Forced colors: a real border on the box, and Highlight with HighlightText for the chosen option.
  */
-import type { SegmentedBodyProps, SegmentedSize } from "@/components/segmented";
+import type { SegmentedBodyProps } from "@/components/segmented";
 
-const sizes: Record<SegmentedSize, { track: string; key: string }> = {
-  sm: { track: "h-control-sm pointer-coarse:h-control-md", key: "px-control-pad-sm text-caption pointer-coarse:text-small" },
-  md: { track: "h-control-md", key: "px-control-pad-md text-small" },
-};
+const look = { track: "h-control-md", key: "px-control-pad-md text-small" };
 
 const PRESS = "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:text-fg";
 
 /** Rack, the chooser: one outlined box, rules between options, the chosen one a lit key. */
-export function SegmentedRackBody({ legend, showLegend, name, value, options, size, block, disabled, className, select }: SegmentedBodyProps) {
-  const look = sizes[size];
+export function SegmentedRackBody({ label, name, value, options, disabled, className, select }: SegmentedBodyProps) {
   return (
-    <fieldset data-body="rack" disabled={disabled} className={"m-0 min-w-0 border-0 p-0 " + className}>
-      <legend className={showLegend ? "mb-2 p-0 text-small font-title text-fg" : "sr-only"}>{legend}</legend>
+    <fieldset data-body="rack" disabled={disabled} className={"m-0 w-fit min-w-0 max-w-full border-0 p-0 " + className}>
+      <legend className="sr-only">{label}</legend>
       <div
         className={
           "relative grid-flow-col auto-cols-fr items-stretch overflow-hidden rounded-control forced-colors:border " +
           (disabled ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] " : "bg-tray shadow-(--tray-shade) ") +
-          (block ? "grid w-full " : "inline-grid ") +
+          "grid w-full " +
           look.track
         }
       >

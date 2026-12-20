@@ -86,17 +86,15 @@ export function Projects() {
         <ProjectFilters value={filter} onChange={setFilter} />
         <div className="flex flex-1 flex-wrap items-center justify-end gap-3">
           <Input
-            size="sm"
             type="search"
             aria-label="Search projects"
             placeholder="Search projects"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onValueChange={setQuery}
             className="w-full @min-[40rem]:w-56"
           />
           <Segmented
-            legend="View"
-            size="sm"
+            label="View"
             value={view}
             onValueChange={setView}
             options={[

@@ -377,9 +377,7 @@ export function WorldSwitcher({
           </div>
           <div style={{ gridArea: "close" }} className="px-3 pt-3 pb-2">
             <RadixDialog.Close asChild>
-              <Button iconOnly size="sm" variant="ghost" aria-label="Close">
-                <XIcon />
-              </Button>
+              <Button icon={<XIcon />} size="sm" variant="ghost" aria-label="Close" />
             </RadixDialog.Close>
           </div>
           <div style={{ gridArea: "body" }} className="overflow-y-auto overscroll-contain [--world-inset:0.75rem] px-(--world-inset) pt-1 pb-(--sheet-foot)">
@@ -424,16 +422,13 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
   const label = dark ? "Switch to light theme" : "Switch to dark theme";
   if (compact) {
     return (
-      <Button
-        iconOnly
+      <Button icon={dark ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
         size="sm"
         variant="ghost"
         aria-label={label}
         title={label}
         onClick={() => setTheme(dark ? "light" : "dark")}
-      >
-        {dark ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
-      </Button>
+       />
     );
   }
   return (

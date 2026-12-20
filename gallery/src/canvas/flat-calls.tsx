@@ -16,7 +16,7 @@ import { Segmented } from "@/components/segmented";
 import { Sparkline } from "@/components/sparkline";
 import { Stat } from "@/components/stat";
 import { Switch } from "@/components/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
+import { Table } from "@/components/table";
 import { Tag } from "@/components/tag";
 import { MaterialProvider } from "@/motion";
 import { lookAttributes } from "@/gallery/look";
@@ -145,26 +145,14 @@ function PlainCard({ voice }: { voice: Voice }) {
 
 function Rows({ voice }: { voice: Voice }) {
   return (
-    <Table label={voice.columns[0] + "s"}>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{voice.columns[0]}</TableHead>
-          <TableHead>{voice.columns[1]}</TableHead>
-          <TableHead numeric>{voice.columns[2]}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {voice.rows.map((r) => (
-          <TableRow key={r.name}>
-            <TableCell primary>{r.name}</TableCell>
-            <TableCell>
-              <Tag status={r.tone}>{r.status}</Tag>
-            </TableCell>
-            <TableCell numeric>{r.figure}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <Table aria-label={voice.columns[0] + "s"}
+    columns={[
+      { id: "col1", label: voice.columns[0], cell: (r) => r.name },
+      { id: "col2", label: voice.columns[1], cell: (r) => <Tag status={r.tone}>{r.status}</Tag> },
+      { id: "col3", label: voice.columns[2], numeric: true, cell: (r) => r.figure },
+    ]}
+    rows={voice.rows.map((r) => ({ ...r, id: String(r.name) }))}
+  />
   );
 }
 
@@ -187,8 +175,7 @@ function StatToday({ voice }: { voice: Voice }) {
     <Stat
       label={voice.stat.label}
       value={voice.stat.value}
-      delta={voice.stat.delta}
-      tone="good"
+      change={voice.stat.delta}
       trend={<Sparkline label={voice.stat.label + ", last 7 days"} values={WEEK} />}
     />
   );
@@ -201,7 +188,7 @@ function StatInk({ voice }: { voice: Voice }) {
       <Stat
         label={voice.stat.label}
         value={voice.stat.value}
-        delta={voice.stat.delta}
+        change={voice.stat.delta}
         trend={<Sparkline label={voice.stat.label + ", last 7 days"} values={WEEK} hue="blue" />}
       />
     </InkCard>
@@ -224,7 +211,7 @@ function Controls() {
   const [view, setView] = useState<"grid" | "list">("grid");
   return (
     <div className="grid gap-4">
-      <Segmented legend="View" value={view} onValueChange={setView} options={[{ value: "grid", label: "Grid" }, { value: "list", label: "List" }]} />
+      <Segmented label="View" value={view} onValueChange={setView} options={[{ value: "grid", label: "Grid" }, { value: "list", label: "List" }]} />
       <Switch label="Email me new posts" defaultChecked />
       <Switch label="Weekly digest" />
     </div>

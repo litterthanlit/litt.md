@@ -532,11 +532,10 @@ export function RunList({
                         {verb && (
                           <span className={VERB_SLOT}>
                             <Tooltip content={VERB[verb].word}>
-                              <Button
+                              <Button icon={VERB[verb].icon}
                                 ref={keep(verbs.current, run.id)}
                                 variant="ghost"
                                 size={coarse ? "md" : "sm"}
-                                iconOnly
                                 tabIndex={-1}
                                 aria-label={`${VERB[verb].word} ${run.title}`}
                                 onKeyDown={(e) => onVerbKey(e, run)}
@@ -544,9 +543,7 @@ export function RunList({
                                   if (hadFocus(e)) refocus.current = { id: run.id, at: order.indexOf(run) };
                                   handlerFor(verb)?.(run);
                                 }}
-                              >
-                                {VERB[verb].icon}
-                              </Button>
+                               />
                             </Tooltip>
                           </span>
                         )}
@@ -570,7 +567,7 @@ export function RunList({
           <span className="text-caption font-normal tabular-nums text-fg-subtle">{reading.counts.all}</span>
         </p>
         <div className="w-36 shrink-0">
-          <Select size={coarse ? "md" : "sm"} aria-label="Filter runs by status" value={filter} onValueChange={(v) => pick(toFilter(v))} options={options} />
+          <Select aria-label="Filter runs by status" value={filter} onValueChange={(v) => pick(toFilter(v))} options={options} />
         </div>
       </div>
       {body}

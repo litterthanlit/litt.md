@@ -264,7 +264,6 @@ export function Inspector<T>({
         <Button
           size="sm"
           variant="ghost"
-          iconOnly
           aria-label={open ? `Fold ${typeof title === "string" ? title : "the panel"}` : `Open ${typeof title === "string" ? title : "the panel"}`}
           aria-expanded={open}
           aria-controls={bodyId}
@@ -278,7 +277,6 @@ export function Inspector<T>({
           <div className="flex items-center gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-3 py-3">
             <div className="min-w-0 flex-1">
               <Select
-                size="sm"
                 aria-label="Version"
                 options={options.map(({ value: v, label }) => ({ value: v, label }))}
                 value={current?.value ?? ""}
@@ -291,7 +289,7 @@ export function Inspector<T>({
               />
             </div>
             {pickedSaved >= 0 && (
-              <Button size="sm" variant="ghost" iconOnly aria-label={`Delete ${saved[pickedSaved]?.label}`} icon={<TrashIcon />} onClick={() => remove(pickedSaved)} />
+              <Button size="sm" variant="ghost" aria-label={`Delete ${saved[pickedSaved]?.label}`} icon={<TrashIcon />} onClick={() => remove(pickedSaved)} />
             )}
             <Button size="sm" onClick={save} disabled={current !== undefined}>
               Save
@@ -328,7 +326,7 @@ export function Inspector<T>({
 
           {tokens && (
             <div className="border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent p-3">
-              <Button size="sm" block icon={copied ? <CheckIcon /> : <CopyIcon />} onClick={copy}>
+              <Button className="w-full" size="sm" icon={copied ? <CheckIcon /> : <CopyIcon />} onClick={copy}>
                 {copied ? "Copied" : "Copy tokens"}
               </Button>
             </div>

@@ -103,7 +103,7 @@ function PlanCard() {
       <p className="text-small text-fg-muted">
         <span className="text-h4 text-fg">$24</span> a month
       </p>
-      <Button size={card.size} block>
+      <Button className="w-full" size={card.size}>
         Choose Studio
       </Button>
     </motion.div>
@@ -180,7 +180,7 @@ function BackupPlanCard() {
       <p className="text-small text-fg-muted">
         <span className="text-h4 text-fg">€4</span> a month
       </p>
-      <Button size={card.size} block>
+      <Button className="w-full" size={card.size}>
         Choose Backup
       </Button>
     </motion.div>
@@ -255,7 +255,7 @@ function SupporterCard() {
       <p className="text-small text-fg-muted">
         <span className="text-h4 text-fg">$5</span> a month
       </p>
-      <Button size={card.size} block>
+      <Button className="w-full" size={card.size}>
         Become a supporter
       </Button>
     </motion.div>

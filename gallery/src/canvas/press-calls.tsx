@@ -17,7 +17,7 @@ import { Segmented } from "@/components/segmented";
 import { Slider } from "@/components/slider";
 import { Sparkline } from "@/components/sparkline";
 import { Stat } from "@/components/stat";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type SortDirection } from "@/components/table";
+import { Table, type TableSort } from "@/components/table";
 import { Tag } from "@/components/tag";
 import { MaterialProvider } from "@/motion";
 import { lookAttributes } from "@/gallery/look";
@@ -71,32 +71,20 @@ const DEPLOYS: Deploy[] = [
 ];
 
 export function DeployTable() {
-  const [sort, setSort] = useState<SortDirection>("none");
-  const rows = sort === "none" ? DEPLOYS : [...DEPLOYS].sort((a, b) => (sort === "ascending" ? a.seconds - b.seconds : b.seconds - a.seconds));
-  const next = () => setSort((s) => (s === "ascending" ? "descending" : "ascending"));
+  const [sort, setSort] = useState<TableSort | null>(null);
+  const rows = !sort ? DEPLOYS : [...DEPLOYS].sort((a, b) => (sort.direction === "ascending" ? a.seconds - b.seconds : b.seconds - a.seconds));
   return (
-    <Table label="Latest deploys">
-      <TableHeader>
-        <TableRow>
-          <TableHead>Site</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead numeric sort={sort} onSort={next}>
-            Time
-          </TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((d) => (
-          <TableRow key={d.site}>
-            <TableCell primary>{d.site}</TableCell>
-            <TableCell>
-              <Tag status={d.status === "Ready" ? "success" : "danger"}>{d.status}</Tag>
-            </TableCell>
-            <TableCell numeric>{d.seconds} s</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <Table
+      aria-label="Latest deploys"
+      columns={[
+        { id: "site", label: "Site" },
+        { id: "status", label: "Status", cell: (d) => <Tag status={d.status === "Ready" ? "success" : "danger"}>{d.status}</Tag> },
+        { id: "seconds", label: "Time", numeric: true, sortable: true, cell: (d) => `${d.seconds} s` },
+      ]}
+      rows={rows.map((d) => ({ ...d, id: d.site }))}
+      sort={sort}
+      onSortChange={setSort}
+    />
   );
 }
 
@@ -107,8 +95,7 @@ export function DeployStat({ hue }: { hue: boolean }) {
     <Stat
       label="Deploys this week"
       value={38}
-      delta="Up 12% on last week"
-      tone={hue ? "good" : "neutral"}
+      change="Up 12% on last week"
       trend={<Sparkline label="Deploys per day, last 7 days" values={WEEK} hue={hue ? "blue" : undefined} />}
     />
   );
@@ -174,9 +161,9 @@ function ProjectPanel({ voice }: { voice: "studio" | "deploy" }) {
       </div>
       <Progress label={w.progress} value={68} message={w.meta} />
       {voice === "studio" ? (
-        <Slider label="Animation speed" min={0.5} max={2} step={0.1} defaultValue={1} formatValue={speed} />
+        <Slider label="Animation speed" range={{ min: 0.5, max: 2, step: 0.1 }} defaultValue={1} format={speed} />
       ) : (
-        <Slider label="Concurrent builds" min={1} max={8} step={1} defaultValue={3} formatValue={builds} />
+        <Slider label="Concurrent builds" range={{ min: 1, max: 8, step: 1 }} defaultValue={3} format={builds} />
       )}
       <div className="flex justify-end gap-3">
         <Button variant="ghost">{w.back}</Button>
@@ -260,7 +247,7 @@ function SixMaterials() {
         <div className="h-10 rounded-surface bg-surface-1 shadow-[inset_0_0_0_1px_var(--line),var(--highlight)]" />
       </Material>
       <Material name="Tray" tokens="--tray, --tray-shade">
-        <Segmented legend="Environment" value={view} onValueChange={setView} options={[{ value: "production", label: "Production" }, { value: "preview", label: "Preview" }]} />
+        <Segmented label="Environment" value={view} onValueChange={setView} options={[{ value: "production", label: "Production" }, { value: "preview", label: "Preview" }]} />
       </Material>
       <Material name="Cut" tokens="--cut, --cut-shade, --line-control (a field is the cut)">
         <TextField label="Branch" defaultValue="main" />
@@ -272,7 +259,7 @@ function SixMaterials() {
         </div>
       </Material>
       <Material name="Plate" tokens="--plate-lift, --slot*, --cap* (slot and cap in it)">
-        <Slider label="Concurrent builds" min={1} max={8} step={1} defaultValue={3} formatValue={builds} />
+        <Slider label="Concurrent builds" range={{ min: 1, max: 8, step: 1 }} defaultValue={3} format={builds} />
       </Material>
       <Material name="Glass" tokens=".matter-glass, --glass-*, --shadow-float">
         <div className="matter-glass w-fit rounded-surface px-3 py-2 text-small text-fg">Copied 4f9c2e1</div>
@@ -326,8 +313,8 @@ const CALLS: Record<PressCallId, Call> = {
   4: {
     why: "The audit found the cut faint at 1440, but you turned down the deeper well on 26 October and plan 022 put the shallow cut back. Keep it.",
     recommend: "Recommend: yes (keep today)",
-    left: { label: "Alternative: the deeper well", call: "deep-cut", render: () => <TextField label="Project" defaultValue="harbor-web" help="Lowercase, no spaces." /> },
-    right: today(() => <TextField label="Project" defaultValue="harbor-web" help="Lowercase, no spaces." />, "Proposal: today, kept"),
+    left: { label: "Alternative: the deeper well", call: "deep-cut", render: () => <TextField label="Project" defaultValue="harbor-web" hint="Lowercase, no spaces." /> },
+    right: today(() => <TextField label="Project" defaultValue="harbor-web" hint="Lowercase, no spaces." />, "Proposal: today, kept"),
     pick: "right",
   },
   5: {

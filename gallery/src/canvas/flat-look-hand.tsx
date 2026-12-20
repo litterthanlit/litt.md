@@ -16,7 +16,7 @@ import { useState, type CSSProperties } from "react";
 import { Button } from "@/components/button";
 import { Menu, MenuItem } from "@/components/menu";
 import { Segmented } from "@/components/segmented";
-import { SelectField } from "@/components/select";
+import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
 import { MaterialProvider, useMotionDial } from "@/motion";
@@ -101,22 +101,22 @@ function HandFrame({ which }: { which: "today" | "snappy" }) {
       <MaterialProvider material="flat">
         <div data-material="flat" data-flat-hand={which} style={style} className="grid content-start gap-6 rounded-surface bg-canvas p-6 shadow-[inset_0_0_0_1px_var(--line)]">
           <div data-part="segmented">
-            <Segmented legend={`View, ${which}`} value={view} onValueChange={setView} options={[{ value: "list", label: "List" }, { value: "board", label: "Board" }, { value: "calendar", label: "Calendar" }]} />
+            <Segmented label={`View, ${which}`} value={view} onValueChange={setView} options={[{ value: "list", label: "List" }, { value: "board", label: "Board" }, { value: "calendar", label: "Calendar" }]} />
           </div>
           <div data-part="switch">
-            <Switch align="end" label={`Publish on every push, ${which}`} />
+            <Switch label={`Publish on every push, ${which}`} />
           </div>
-          <SelectField label={`Region, ${which}`} options={REGIONS} defaultValue="fra" />
+          <Select label={`Region, ${which}`} options={REGIONS} defaultValue="fra" />
           <div>
-            <Menu label={`Project actions, ${which}`} align="start" trigger={<Button>Project actions</Button>}>
+            <Menu aria-label={`Project actions, ${which}`} trigger={<Button>Project actions</Button>}>
               <MenuItem onSelect={() => {}}>Rename</MenuItem>
               <MenuItem onSelect={() => {}}>Duplicate</MenuItem>
-              <MenuItem destructive onSelect={() => {}}>
+              <MenuItem danger onSelect={() => {}}>
                 Delete
               </MenuItem>
             </Menu>
           </div>
-          <Slider label={`Rollout, ${which}`} min={0} max={100} step={10} defaultValue={40} formatValue={(v) => `${v}%`} />
+          <Slider label={`Rollout, ${which}`} range={{ min: 0, max: 100, step: 10 }} defaultValue={40} format={(v) => `${v}%`} />
         </div>
       </MaterialProvider>
     </div>

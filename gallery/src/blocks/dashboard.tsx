@@ -11,7 +11,7 @@ import { AppShell, SidebarLink, SidebarNav } from "@/components/app-shell";
 import { BarChart, type ChartSeries, Meter, StackedBarChart } from "@/components/chart";
 import { Pagination } from "@/components/pagination";
 import { deltaMark, RollingNumber, Stat, StatGroup } from "@/components/stat";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
+import { Table } from "@/components/table";
 import { Tag, type TagStatus } from "@/components/tag";
 import { Heading } from "@/components/framed";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
@@ -120,10 +120,10 @@ function PressDashboard({ label = "Studio", viewportHeight }: PressDashboardProp
         <Heading level={1} className="text-h3 text-fg">Overview</Heading>
 
         <StatGroup>
-          <Stat label="Active projects" value={12} delta="Up 2 on last month" tone="good" />
-          <Stat label="Deploys this week" value={38} delta="Up 12% on last week" tone="good" />
-          <Stat label="Median build" value={41} unit="s" delta="Down 6 s on last week" tone="good" />
-          <Stat label="Uptime" value="99.98" unit="%" delta="Same as last month" />
+          <Stat label="Active projects" value={12} change="Up 2 on last month" />
+          <Stat label="Deploys this week" value={38} change="Up 12% on last week" />
+          <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" />
+          <Stat label="Uptime" value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} change="Same as last month" />
         </StatGroup>
 
         <PressSection title="Deploys per day" note="The last 14 days, oldest first. Today is the full-strength bar.">
@@ -141,28 +141,15 @@ function PressDashboard({ label = "Studio", viewportHeight }: PressDashboardProp
 
         <PressSection title="Recent deploys" note="Every build on every branch, newest first.">
           <div>
-            <Table label={`${label} recent deploys`}>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Project</TableHead>
-                  <TableHead>Branch</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead numeric>Time</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((d) => (
-                  <TableRow key={`${page}-${d.project}-${d.time}`}>
-                    <TableCell primary>{d.project}</TableCell>
-                    <TableCell>{d.branch}</TableCell>
-                    <TableCell>
-                      <Tag status={TONE[d.status]}>{d.status}</Tag>
-                    </TableCell>
-                    <TableCell numeric>{d.time}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <Table aria-label={`${label} recent deploys`}
+    columns={[
+      { id: "project", label: "Project", cell: (d) => d.project },
+      { id: "branch", label: "Branch", cell: (d) => d.branch },
+      { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}>{d.status}</Tag> },
+      { id: "time", label: "Time", numeric: true, cell: (d) => d.time },
+    ]}
+    rows={rows.map((d) => ({ ...d, id: `${page}-${d.project}-${d.time}` }))}
+  />
             <Pagination className="mt-4" label={`${label} deploys pages`} page={page} pageSize={PAGE_SIZE} total={DEPLOYS.length} onPageChange={setPage} />
           </div>
         </PressSection>
@@ -1417,15 +1404,10 @@ function DepthAnalytics({ headingAs = "h2", topActions, className = "" }: DepthA
 
                     <Slider
                       label="Ceiling"
-                      min={500}
-                      max={3000}
-                      step={100}
+                      range={{ min: 500, max: 3000, step: 100, minLabel: "$500", maxLabel: "$3,000" }}
                       value={monthlyCap}
                       onValueChange={setMonthlyCap}
-                      minLabel="$500"
-                      maxLabel="$3,000"
-                      formatValue={(v) => `$${v.toLocaleString()}`}
-                      showValue={false}
+                      format={(v) => `$${v.toLocaleString()}`}
                     />
 
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-caption">
@@ -1701,10 +1683,10 @@ export function Growth() {
         </header>
 
         <StatGroup>
-          <Stat label="Visitors" value="64,210" delta="Up 18% on the 12 weeks before" tone="good" trend={<Sparkline label="Visitors per week" values={weekly(31, 4200, 0.05)} />} />
-          <Stat label="Sign-ups" value={groupDigits(total(SOURCES.flatMap((s) => s.values)))} delta="Up 24%" tone="good" trend={<Sparkline label="Sign-ups per week" values={WEEKS.map((_, i) => total(SOURCES.map((s) => s.values[i] ?? 0)))} />} />
-          <Stat label="Paid" value={748} delta="Up 9%" tone="good" trend={<Sparkline label="New paid accounts per week" values={weekly(33, 52, 0.03)} />} />
-          <Stat label="Week 4 retention" value={34} unit="%" delta="Down 2 points" tone="bad" />
+          <Stat label="Visitors" value="64,210" change="Up 18% on the 12 weeks before" trend={<Sparkline label="Visitors per week" values={weekly(31, 4200, 0.05)} />} />
+          <Stat label="Sign-ups" value={groupDigits(total(SOURCES.flatMap((s) => s.values)))} change="Up 24%" trend={<Sparkline label="Sign-ups per week" values={WEEKS.map((_, i) => total(SOURCES.map((s) => s.values[i] ?? 0)))} />} />
+          <Stat label="Paid" value={748} change="Up 9%" trend={<Sparkline label="New paid accounts per week" values={weekly(33, 52, 0.03)} />} />
+          <Stat label="Week 4 retention" value={34} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} change="Down 2 points" />
         </StatGroup>
 
         <GrowthSection title="Sign-ups by source" note="Each week is one rail, a hue per source. Hide a source or narrow the weeks, and the colors stay with their sources.">
@@ -1717,14 +1699,10 @@ export function Growth() {
             />
             <RangeSlider
               label="Weeks"
-              min={0}
-              max={WEEKS.length - 1}
+              range={{ min: 0, max: WEEKS.length - 1 }}
               value={range}
               onValueChange={setRange}
-              minStepsBetweenThumbs={1}
-              showValue
-              formatValue={(i) => WEEKS[i] ?? ""}
-              thumbLabels={["First week", "Last week"]}
+              format={(i) => WEEKS[i] ?? ""}
             />
           </div>
           <StackedBarChart label="Sign-ups per week by source" labels={labels} series={shown} unit={["sign-up", "sign-ups"]} xTitle="Week of" height={256} legend={false} />
@@ -1880,8 +1858,7 @@ function ReplySpeed() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <Figure value={duration(mid)} word="median" delta="Down 18 min on the fortnight before" />
         <Segmented
-          legend="Whose replies"
-          size="sm"
+          label="Whose replies"
           value={who}
           onValueChange={setWho}
           options={[

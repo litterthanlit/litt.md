@@ -22,13 +22,13 @@ export const meta: PageMeta = {
   fun: "Press and let go: the button goes deeper and springs back with a little life.",
   tiers: ["instant"],
   mechanism:
-    "Hover swaps the fill on the instant tier, 100ms. A press sinks the block half a pixel and tightens its cast at once, with no fade, so the hand feels it land. The box never changes size: loading keeps the label mounted at opacity 0 and the spinner turns inside the same width. Reduced motion sets the sink to 0 and the fill still answers. Each world has its own body, so the hand feels each differently. In Press the hand meets a block standing on the surface: its cast tightens and the label drops half a pixel. In Depth there is no block to push: the pill goes a step darker under the hand and does not move, like pressing paper, and a ghost is words alone. In Device the hand meets a key: the face sinks the whole 2px onto its skirt, which is the travel of a real key, and a ghost button sinks into a well.",
+    "Hover swaps the fill on the instant tier, 100ms. A press sinks the block half a pixel and tightens its cast at once, with no fade, so the hand feels it land. The box never changes size: while pending the words stay, and a spinner takes the key hint's place. Reduced motion sets the sink to 0 and the fill still answers. Each world has its own body, so the hand feels each differently. In Press the hand meets a block standing on the surface: its cast tightens and the label drops half a pixel. In Depth there is no block to push: the pill goes a step darker under the hand and does not move, like pressing paper, and a ghost is words alone. In Device the hand meets a key: the face sinks the whole 2px onto its skirt, which is the travel of a real key, and a ghost button sinks into a well.",
   movesByWorld: {
-    press: "Hover swaps the fill on the instant tier, 100ms. The hand meets a block standing on the surface: a press sinks it half a pixel and tightens its cast at once, with no fade, so the hand feels it land. The box never changes size: loading keeps the label mounted at opacity 0 and the spinner turns inside the same width. Reduced motion sets the sink to 0 and the fill still answers.",
-    device: "Hover lightens the key on the instant tier. A press sinks the face and its label the whole 2px onto the skirt, the travel of a real key, and the lit edge gives way to the shade of a key that is down; with sound on it clicks going down and coming up. A ghost button is a label with no key, and pressed it sinks into a well. Loading keeps the label in place at opacity 0 and turns the spinner behind a small window of LCD glass, so the width holds. Reduced motion sets the travel to 0, and the face still darkens.",
-    rack: "Hover steps the fill on the instant tier, 100ms. A press answers on the frame: the outline darkens and the fill takes a step, and the label stays where it is. The key never travels or sinks. The box keeps its size: loading keeps the label in place at opacity 0 behind the spinner, so the width holds. Reduced motion changes nothing, since nothing moves.",
+    press: "Hover swaps the fill on the instant tier, 100ms. The hand meets a block standing on the surface: a press sinks it half a pixel and tightens its cast at once, with no fade, so the hand feels it land. The box never changes size: while pending the words stay, and a spinner takes the key hint's place. Reduced motion sets the sink to 0 and the fill still answers.",
+    device: "Hover lightens the key on the instant tier. A press sinks the face and its label the whole 2px onto the skirt, the travel of a real key, and the lit edge gives way to the shade of a key that is down; with sound on it clicks going down and coming up. A ghost button is a label with no key, and pressed it sinks into a well. While pending the words stay, and a spinner takes the key hint's place, so the width holds. Reduced motion sets the travel to 0, and the face still darkens.",
+    rack: "Hover steps the fill on the instant tier, 100ms. A press answers on the frame: the outline darkens and the fill takes a step, and the label stays where it is. The key never travels or sinks. The box keeps its size: while pending the words stay and a spinner takes the key hint's place. Reduced motion changes nothing, since nothing moves.",
     flat: "Primary and secondary compress to 96% over 100ms. The button returns on release. Reduced motion keeps the shading and skips the movement.",
-    heat: "Hover steps the fill and snaps four corner brackets onto the key on the instant tier, 100ms, and keyboard focus brings the brackets too. A press answers on the frame: the key draws in to 98% of its size, with no depth to push into. The box keeps its size: loading keeps the label in place at opacity 0 and the spinner turns inside the same width. Reduced motion holds the key at full size, and the fill and the brackets still answer.",
+    heat: "Hover steps the fill and snaps four corner brackets onto the key on the instant tier, 100ms, and keyboard focus brings the brackets too. A press answers on the frame: the key draws in to 98% of its size, with no depth to push into. The box keeps its size: while pending the words stay and a spinner takes the key hint's place. Reduced motion holds the key at full size, and the fill and the brackets still answer.",
   },
 };
 
@@ -41,8 +41,9 @@ import { PlusIcon, SettingsIcon } from "@/components/icons";
 <Button variant="primary" onClick={save}>Save changes</Button>
 <Button icon={<PlusIcon />}>New project</Button>
 <Button><PlusIcon /> New project</Button> {/* the same: an icon child sits beside the label */}
-<Button iconOnly variant="ghost" aria-label="Settings"><SettingsIcon /></Button>
-<Button loading={saving}>Export</Button>
+<Button variant="ghost" aria-label="Settings" icon={<SettingsIcon />} /> {/* an icon and no words: an icon-only button */}
+<Button pending={saving}>Export</Button>
+<Button variant="primary" keys="⌘↵" onClick={save}>Save changes</Button>
 
 // A destructive action is a block with red words. In a dialog's footer the same variant is the confirm,
 // the one red fill, and it stays flat while it is disabled (see Dialog).
@@ -58,7 +59,7 @@ import { PlusIcon, SettingsIcon } from "@/components/icons";
     "An action that destroys something, such as Delete project or Revoke key. Use danger: the button says it in red words. The confirm in the dialog that asks is the same variant, and only there does it fill red.",
     "A page form's submit and its paired Cancel. Keep both md, like the fields, in a page form and in a dialog. lg is for a hero CTA.",
     "A command or snippet someone will paste into a terminal, an install line or a curl call: CopyButton, a key beside the line it copies.",
-    "A compact, familiar action such as copy, settings or more. Use iconOnly and give it an aria-label.",
+    "A compact, familiar action such as copy, settings or more. Pass icon and no children, and give it an aria-label.",
   ],
   skip: [
     "A value in a row of details, such as a domain or an id. Use the copy icon button the Details row carries. A long block of code has its own copy action.",
@@ -70,13 +71,13 @@ import { PlusIcon, SettingsIcon } from "@/components/icons";
     "A setting that is on or off. Use Switch, or Checkbox when the choice can be wrong, such as accepting terms.",
   ],
   keyboard: [
-    [["Tab"], "Moves focus to the button. A disabled button is skipped; a loading one keeps its place."],
+    [["Tab"], "Moves focus to the button. A disabled button is skipped; a pending one keeps its place."],
     [["Enter", "Space"], "Activates the button."],
   ],
   a11y: [
     "It is a real <button>, so the role, Enter and Space need no extra code. The type defaults to button, so inside a form it does not submit unless you pass type=\"submit\".",
     "An icon-only button has no visible text, so always pass an aria-label. The icons themselves are hidden from screen readers.",
-    "Loading sets aria-busy and aria-disabled and ignores presses, so it cannot be pressed twice, and a submit does not send the form again. It is not disabled, so it keeps focus and its place in the tab order while it waits.",
+    "Pending sets aria-busy and aria-disabled and ignores presses, so it cannot be pressed twice, and a submit does not send the form again. It is not disabled, so it keeps focus and its place in the tab order while it waits.",
     "A disabled button leaves the tab order, so say why somewhere else, such as a status line next to it.",
     "Keyboard focus draws a 2px outline at a 2px offset. Mouse and touch presses do not show it.",
     "A press shows by mouse or finger, and the OS tap flash is off so a touch press does not show two things. Touch has no hover, so a pressed button also takes its hover fill. Under reduced motion nothing moves, and the fill still shows the press.",
@@ -94,7 +95,7 @@ function ReplayLoading({ label = "View work" }: { label?: string }) {
     const t = setTimeout(() => setLoading(false), 1200);
     return () => clearTimeout(t);
   }, [reduced]);
-  return <Button loading={loading}>{label}</Button>;
+  return <Button pending={loading}>{label}</Button>;
 }
 
 export const study: PageStudy = {
@@ -107,7 +108,7 @@ export const study: PageStudy = {
   states: {
     default: <Button>View work</Button>,
     disabled: <Button disabled>View work</Button>,
-    loading: <Button loading>View work</Button>,
+    loading: <Button pending>View work</Button>,
   },
   replay: {
     label: "Replay loading",
@@ -121,7 +122,7 @@ export const study: PageStudy = {
       states: {
         default: <Button>Add marker</Button>,
         disabled: <Button disabled>Add marker</Button>,
-        loading: <Button loading>Add marker</Button>,
+        loading: <Button pending>Add marker</Button>,
       },
       replay: {
         label: "Replay loading",
@@ -172,8 +173,8 @@ function LoadingDemo() {
   }, [loading]);
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button variant="primary" loading={loading} onClick={() => setLoading(true)}>Save changes</Button>
-      <Button loading={loading} onClick={() => setLoading(true)}>Export</Button>
+      <Button variant="primary" keys="⌘↵" pending={loading} onClick={() => setLoading(true)}>Save changes</Button>
+      <Button pending={loading} onClick={() => setLoading(true)}>Export</Button>
     </div>
   );
 }
@@ -183,11 +184,13 @@ function IconsDemo() {
     <div className="flex flex-wrap items-center gap-3">
       <Button icon={<PlusIcon />}>New project</Button>
       <Button><CopyIcon /> Copy link</Button>
-      <Button variant="ghost" iconRight={<ArrowUpRightIcon />}>Open in Framer</Button>
-      <Button iconOnly aria-label="Copy link"><CopyIcon /></Button>
-      <Button iconOnly variant="ghost" aria-label="Settings"><SettingsIcon /></Button>
-      <Button iconOnly variant="ghost" aria-label="More actions"><MoreIcon /></Button>
-      <Button iconOnly variant="ghost" size="sm" aria-label="Delete"><TrashIcon /></Button>
+      <Button variant="ghost">Open in Framer
+<ArrowUpRightIcon />
+</Button>
+      <Button icon={<CopyIcon />} aria-label="Copy link" />
+      <Button icon={<SettingsIcon />} variant="ghost" aria-label="Settings" />
+      <Button icon={<MoreIcon />} variant="ghost" aria-label="More actions" />
+      <Button icon={<TrashIcon />} variant="ghost" size="sm" aria-label="Delete" />
     </div>
   );
 }
@@ -224,8 +227,8 @@ function SaveSceneDemo() {
   }, [loading]);
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button variant="primary" loading={loading} onClick={() => setLoading(true)}>Save scene</Button>
-      <Button loading={loading} onClick={() => setLoading(true)}>Export</Button>
+      <Button variant="primary" pending={loading} onClick={() => setLoading(true)}>Save scene</Button>
+      <Button pending={loading} onClick={() => setLoading(true)}>Export</Button>
     </div>
   );
 }
@@ -235,11 +238,13 @@ function TakeIconsDemo() {
     <div className="flex flex-wrap items-center gap-3">
       <Button icon={<PlusIcon />}>New take</Button>
       <Button><CopyIcon /> Copy file name</Button>
-      <Button variant="ghost" iconRight={<ArrowUpRightIcon />}>Open the manual</Button>
-      <Button iconOnly aria-label="Copy file name"><CopyIcon /></Button>
-      <Button iconOnly variant="ghost" aria-label="Settings"><SettingsIcon /></Button>
-      <Button iconOnly variant="ghost" aria-label="More actions"><MoreIcon /></Button>
-      <Button iconOnly variant="ghost" size="sm" aria-label="Delete take"><TrashIcon /></Button>
+      <Button variant="ghost">Open the manual
+<ArrowUpRightIcon />
+</Button>
+      <Button icon={<CopyIcon />} aria-label="Copy file name" />
+      <Button icon={<SettingsIcon />} variant="ghost" aria-label="Settings" />
+      <Button icon={<MoreIcon />} variant="ghost" aria-label="More actions" />
+      <Button icon={<TrashIcon />} variant="ghost" size="sm" aria-label="Delete take" />
     </div>
   );
 }
@@ -308,8 +313,8 @@ function SaveDraftDemo() {
   }, [loading]);
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button variant="primary" loading={loading} onClick={() => setLoading(true)}>Save draft</Button>
-      <Button loading={loading} onClick={() => setLoading(true)}>Send a test</Button>
+      <Button variant="primary" pending={loading} onClick={() => setLoading(true)}>Save draft</Button>
+      <Button pending={loading} onClick={() => setLoading(true)}>Send a test</Button>
     </div>
   );
 }
@@ -319,11 +324,13 @@ function PostIconsDemo() {
     <div className="flex flex-wrap items-center gap-3">
       <Button icon={<PlusIcon />}>New post</Button>
       <Button><CopyIcon /> Copy link</Button>
-      <Button variant="ghost" iconRight={<ArrowUpRightIcon />}>View the site</Button>
-      <Button iconOnly aria-label="Copy link"><CopyIcon /></Button>
-      <Button iconOnly variant="ghost" aria-label="Settings"><SettingsIcon /></Button>
-      <Button iconOnly variant="ghost" aria-label="More actions"><MoreIcon /></Button>
-      <Button iconOnly variant="ghost" size="sm" aria-label="Delete post"><TrashIcon /></Button>
+      <Button variant="ghost">View the site
+<ArrowUpRightIcon />
+</Button>
+      <Button icon={<CopyIcon />} aria-label="Copy link" />
+      <Button icon={<SettingsIcon />} variant="ghost" aria-label="Settings" />
+      <Button icon={<MoreIcon />} variant="ghost" aria-label="More actions" />
+      <Button icon={<TrashIcon />} variant="ghost" size="sm" aria-label="Delete post" />
     </div>
   );
 }
@@ -360,8 +367,8 @@ function SaveTuneDemo() {
   }, [loading]);
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button variant="primary" loading={loading} onClick={() => setLoading(true)}>Save tune</Button>
-      <Button loading={loading} onClick={() => setLoading(true)}>Export replay</Button>
+      <Button variant="primary" pending={loading} onClick={() => setLoading(true)}>Save tune</Button>
+      <Button pending={loading} onClick={() => setLoading(true)}>Export replay</Button>
     </div>
   );
 }
@@ -371,11 +378,13 @@ function GarageIconsDemo() {
     <div className="flex flex-wrap items-center gap-3">
       <Button icon={<PlusIcon />}>New preset</Button>
       <Button><CopyIcon /> Copy tune code</Button>
-      <Button variant="ghost" iconRight={<ArrowUpRightIcon />}>Open standings</Button>
-      <Button iconOnly aria-label="Copy tune code"><CopyIcon /></Button>
-      <Button iconOnly variant="ghost" aria-label="Tuning settings"><SettingsIcon /></Button>
-      <Button iconOnly variant="ghost" aria-label="More actions"><MoreIcon /></Button>
-      <Button iconOnly variant="ghost" size="sm" aria-label="Sell vehicle"><TrashIcon /></Button>
+      <Button variant="ghost">Open standings
+<ArrowUpRightIcon />
+</Button>
+      <Button icon={<CopyIcon />} aria-label="Copy tune code" />
+      <Button icon={<SettingsIcon />} variant="ghost" aria-label="Tuning settings" />
+      <Button icon={<MoreIcon />} variant="ghost" aria-label="More actions" />
+      <Button icon={<TrashIcon />} variant="ghost" size="sm" aria-label="Sell vehicle" />
     </div>
   );
 }
@@ -412,8 +421,8 @@ function RenderMixDemo() {
   }, [loading]);
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button variant="primary" loading={loading} onClick={() => setLoading(true)}>Bounce master</Button>
-      <Button loading={loading} onClick={() => setLoading(true)}>Freeze stems</Button>
+      <Button variant="primary" pending={loading} onClick={() => setLoading(true)}>Bounce master</Button>
+      <Button pending={loading} onClick={() => setLoading(true)}>Freeze stems</Button>
     </div>
   );
 }
@@ -423,11 +432,13 @@ function TrackIconsDemo() {
     <div className="flex flex-wrap items-center gap-3">
       <Button icon={<PlusIcon />}>Add track</Button>
       <Button><CopyIcon /> Duplicate clip</Button>
-      <Button variant="ghost" iconRight={<ArrowUpRightIcon />}>Open in browser</Button>
-      <Button iconOnly aria-label="Duplicate clip"><CopyIcon /></Button>
-      <Button iconOnly variant="ghost" aria-label="Device settings"><SettingsIcon /></Button>
-      <Button iconOnly variant="ghost" aria-label="Track options"><MoreIcon /></Button>
-      <Button iconOnly variant="ghost" size="sm" aria-label="Delete track"><TrashIcon /></Button>
+      <Button variant="ghost">Open in browser
+<ArrowUpRightIcon />
+</Button>
+      <Button icon={<CopyIcon />} aria-label="Duplicate clip" />
+      <Button icon={<SettingsIcon />} variant="ghost" aria-label="Device settings" />
+      <Button icon={<MoreIcon />} variant="ghost" aria-label="Track options" />
+      <Button icon={<TrashIcon />} variant="ghost" size="sm" aria-label="Delete track" />
     </div>
   );
 }
@@ -641,7 +652,7 @@ export default function ButtonPage() {
         <ShortLineDemo />
       </Stage>
 
-      <TryIt of="Button" component={Button} props={{ children: "Deploy site" }} controls={["variant", "size", "loading", "block", { name: "disabled", type: "boolean" }]} />
+      <TryIt of="Button" component={Button} props={{ children: "Deploy site" }} controls={["variant", "size", "pending", "keys", { name: "disabled", type: "boolean" }]} />
     </Page>
   );
 }

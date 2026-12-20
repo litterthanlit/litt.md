@@ -8,7 +8,7 @@
 import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Kbd } from "@/components/kbd";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
+import { Table } from "@/components/table";
 import { Tag, type TagHue } from "@/components/tag";
 import type { SystemScenes } from "./scene";
 
@@ -316,32 +316,26 @@ const STATE_TAG = { Pit: "warning", Out: "danger" } as const;
 
 function Standings() {
   return (
-    <Table label="Standings, lap 14 of 20">
-      <TableHeader>
-        <TableRow>
-          <TableHead numeric>Pos</TableHead>
-          <TableHead>Driver</TableHead>
-          <TableHead numeric>Gap</TableHead>
-          <TableHead numeric>Best lap</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {GRID.map((d, i) => (
-          <TableRow key={d.id}>
-            <TableCell numeric>{d.state === "Out" ? "–" : i + 1}</TableCell>
-            <TableCell primary>
-              <span className="flex min-w-0 items-center gap-2">
-                <Tag hue={d.hue}>{d.team}</Tag>
-                <span className="truncate">{d.name}</span>
-                {d.state ? <Tag status={STATE_TAG[d.state]}>{d.state}</Tag> : null}
-              </span>
-            </TableCell>
-            <TableCell numeric>{d.state === "Out" ? "–" : d.gap === null ? "Leader" : `+${d.gap.toFixed(3)}`}</TableCell>
-            <TableCell numeric>{lap(d.best)}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <Table
+      aria-label="Standings, lap 14 of 20"
+      columns={[
+        {
+          id: "driver",
+          label: "Driver",
+          cell: (d) => (
+            <span className="flex min-w-0 items-center gap-2">
+              <Tag hue={d.hue}>{d.team}</Tag>
+              <span className="truncate">{d.name}</span>
+              {d.state ? <Tag status={STATE_TAG[d.state]}>{d.state}</Tag> : null}
+            </span>
+          ),
+        },
+        { id: "pos", label: "Pos", numeric: true, cell: (d) => (d.state === "Out" ? "–" : d.pos) },
+        { id: "gap", label: "Gap", numeric: true, cell: (d) => (d.state === "Out" ? "–" : d.gap === null ? "Leader" : `+${d.gap.toFixed(3)}`) },
+        { id: "best", label: "Best lap", numeric: true, cell: (d) => lap(d.best) },
+      ]}
+      rows={GRID.map((d, i) => ({ ...d, pos: i + 1 }))}
+    />
   );
 }
 

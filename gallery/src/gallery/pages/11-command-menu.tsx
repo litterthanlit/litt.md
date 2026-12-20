@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/button";
-import { Kbd } from "@/components/kbd";
 import {
   CommandMenu,
   CommandPanel,
@@ -81,7 +80,7 @@ function Search() {
     <>
       <Button
         icon={<SearchIcon />}
-        iconRight={<Kbd>⌘K</Kbd>}
+        keys="⌘K"
         onClick={(e) => {
           setOpenedBy(e.detail === 0 ? "keyboard" : "pointer");
           setOpen(true);
@@ -184,7 +183,7 @@ function OpenDemo() {
     <div className="grid justify-items-center gap-6">
       <Button
         icon={<SearchIcon />}
-        iconRight={<Kbd>⌘K</Kbd>}
+        keys="⌘K"
         onClick={(e) => {
           setOpenedBy(e.detail === 0 ? "keyboard" : "pointer");
           setOpen(true);
@@ -232,7 +231,7 @@ function ReplayDemo() {
   }, [reduced]);
   return (
     <div className="grid justify-items-center">
-      <Button icon={<SearchIcon />} iconRight={<Kbd>⌘K</Kbd>} onClick={() => setOpen(true)}>
+      <Button icon={<SearchIcon />} keys="⌘K" onClick={() => setOpen(true)}>
         Search
       </Button>
       <CommandMenu open={open} onOpenChange={setOpen} groups={GROUPS} openedBy="pointer" onSelect={() => {}} />
@@ -350,7 +349,7 @@ function RecorderOpenDemo() {
     <div className="grid justify-items-center gap-6">
       <Button
         icon={<SearchIcon />}
-        iconRight={<Kbd>⌘K</Kbd>}
+        keys="⌘K"
         onClick={(e) => {
           setOpenedBy(e.detail === 0 ? "keyboard" : "pointer");
           setOpen(true);
@@ -481,7 +480,7 @@ function SiteOpenDemo() {
     <div className="grid justify-items-center gap-6">
       <Button
         icon={<SearchIcon />}
-        iconRight={<Kbd>⌘K</Kbd>}
+        keys="⌘K"
         onClick={(e) => {
           setOpenedBy(e.detail === 0 ? "keyboard" : "pointer");
           setOpen(true);

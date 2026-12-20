@@ -34,8 +34,7 @@ import { Segmented } from "@/components/segmented";
 const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
 
 <Segmented
-  legend="Theme"
-  size="sm"
+  label="Theme"
   value={theme}
   onValueChange={setTheme}
   options={[
@@ -45,12 +44,13 @@ const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
   ]}
 />
 
-// In a form, show the legend and fill the width.
-<Segmented legend="Visibility" showLegend block value={v} onValueChange={setV} options={options} />`,
+// In a form, put your own text above it and let it fill the width.
+<span aria-hidden="true" className="text-small text-fg-muted">Visibility</span>
+<Segmented label="Visibility" className="w-full" value={v} onValueChange={setV} options={options} />`,
   use: [
     "One choice from two to five short options, such as Viewer or Editor, or System, Light and Dark.",
-    "A setting in a header or toolbar. Use size sm, where the legend stays hidden and the options name the control.",
-    "A choice in a form. Use size md, showLegend and block, so it lines up with 44px fields.",
+    "A setting in a header or toolbar. The label is never drawn, and the options name the control.",
+    "A choice in a form. Put your own label above it and pass className=\"w-full\", so it lines up with 44px fields.",
     "A choice that submits with a form. The options are native radios, so name and value work as usual.",
   ],
   skip: [
@@ -65,10 +65,10 @@ const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
   ],
   a11y: [
     "It is a fieldset with a legend and native radio inputs, so a screen reader says the group's name and reads each option as, for example, radio button 2 of 3, checked.",
-    "The legend is visually hidden unless you pass showLegend, but it is always read. Give it a real name.",
+    "The label is the fieldset's legend. It is never drawn, but it is always read. Give it a real name.",
     "The selected option has its own face and a stronger text color, not color alone.",
     "Keyboard focus draws a 2px outline inside the segment, so the track never clips it. Mouse and touch presses do not show it.",
-    "The small track is 32px tall and the medium track is 44px. On touch screens the small one grows to 44px.",
+    "The track is 44px tall, on the control scale.",
     "Touch has no hover, so on a touch screen a segment held down fills and takes the stronger text color, on the instant tier. The OS tap flash is off, and the segment never moves.",
     "A disabled option is muted and skipped by the arrow keys. Say why in text nearby when it is not obvious.",
     "Under reduced motion the selected face appears on the new option at once.",
@@ -82,8 +82,7 @@ function ThemeDemo() {
   return (
     <div className="grid justify-items-center gap-4">
       <Segmented
-        legend="Theme"
-        size="sm"
+        label="Theme"
         value={theme}
         onValueChange={setTheme}
         options={[
@@ -114,49 +113,52 @@ function FormDemo() {
   return (
     <form className="grid w-full max-w-sm gap-6" onSubmit={(e) => e.preventDefault()}>
       <div className="grid gap-2">
-        <Segmented
-          legend="Visibility"
-          showLegend
-          block
-          name="visibility"
-          value={visibility}
-          onValueChange={setVisibility}
-          options={[
-            { value: "private", label: "Private" },
-            { value: "public", label: "Public" },
-          ]}
-        />
+        <div className="grid gap-2">
+          <span aria-hidden="true" className="text-small text-fg-muted">Visibility</span>
+          <Segmented
+            className="w-full"
+            label="Visibility"
+            name="visibility"
+            value={visibility}
+            onValueChange={setVisibility}
+            options={[
+              { value: "private", label: "Private" },
+              { value: "public", label: "Public" },
+            ]}
+          />
+        </div>
         <p className="text-small text-fg-subtle">
           {visibility === "private" ? "Only people you invite can open Halo site." : "Anyone with the link can open Halo site."}
         </p>
       </div>
       <div className="grid gap-2">
-        <Segmented
-          legend="Role for Nina"
-          showLegend
-          block
-          name="role"
-          value={role}
-          onValueChange={setRole}
-          options={[
-            { value: "viewer", label: "Viewer" },
-            { value: "commenter", label: "Commenter" },
-            { value: "editor", label: "Editor" },
-          ]}
-        />
+        <div className="grid gap-2">
+          <span aria-hidden="true" className="text-small text-fg-muted">Role for Nina</span>
+          <Segmented
+            className="w-full"
+            label="Role for Nina"
+            name="role"
+            value={role}
+            onValueChange={setRole}
+            options={[
+              { value: "viewer", label: "Viewer" },
+              { value: "commenter", label: "Commenter" },
+              { value: "editor", label: "Editor" },
+            ]}
+          />
+        </div>
         <p className="text-small text-fg-subtle">{ROLE_NOTES[role]}</p>
       </div>
     </form>
   );
 }
 
-function SizesDemo() {
+function StatesDemo() {
   const [range, setRange] = useState("30d");
   return (
     <div className="grid justify-items-start gap-6">
       <Segmented
-        legend="Visits range, small"
-        size="sm"
+        label="Visits range"
         value={range}
         onValueChange={setRange}
         options={[
@@ -166,19 +168,7 @@ function SizesDemo() {
         ]}
       />
       <Segmented
-        legend="Visits range, medium"
-        size="md"
-        value={range}
-        onValueChange={setRange}
-        options={[
-          { value: "7d", label: "7 days" },
-          { value: "30d", label: "30 days" },
-          { value: "90d", label: "90 days" },
-        ]}
-      />
-      <Segmented
-        legend="Billing"
-        size="md"
+        label="Billing"
         defaultValue="monthly"
         options={[
           { value: "monthly", label: "Monthly" },
@@ -186,8 +176,7 @@ function SizesDemo() {
         ]}
       />
       <Segmented
-        legend="Export format, unavailable"
-        size="sm"
+        label="Export format, unavailable"
         disabled
         defaultValue="png"
         options={[
@@ -214,8 +203,7 @@ function InputTypeDemo() {
   return (
     <div className="grid justify-items-center gap-4">
       <Segmented
-        legend="Input 1"
-        size="sm"
+        label="Input 1"
         value={input}
         onValueChange={setInput}
         options={[
@@ -245,36 +233,40 @@ function ShareTakeDemo() {
   return (
     <form className="grid w-full max-w-sm gap-6" onSubmit={(e) => e.preventDefault()}>
       <div className="grid gap-2">
-        <Segmented
-          legend="Visibility"
-          showLegend
-          block
-          name="visibility"
-          value={visibility}
-          onValueChange={setVisibility}
-          options={[
-            { value: "private", label: "Private" },
-            { value: "public", label: "Public" },
-          ]}
-        />
+        <div className="grid gap-2">
+          <span aria-hidden="true" className="text-small text-fg-muted">Visibility</span>
+          <Segmented
+            className="w-full"
+            label="Visibility"
+            name="visibility"
+            value={visibility}
+            onValueChange={setVisibility}
+            options={[
+              { value: "private", label: "Private" },
+              { value: "public", label: "Public" },
+            ]}
+          />
+        </div>
         <p className="text-small text-fg-subtle">
           {visibility === "private" ? "Only people you invite can play take_04.wav." : "Anyone with the link can play take_04.wav."}
         </p>
       </div>
       <div className="grid gap-2">
-        <Segmented
-          legend="Role for Nina"
-          showLegend
-          block
-          name="role"
-          value={role}
-          onValueChange={setRole}
-          options={[
-            { value: "listener", label: "Listener" },
-            { value: "commenter", label: "Commenter" },
-            { value: "editor", label: "Editor" },
-          ]}
-        />
+        <div className="grid gap-2">
+          <span aria-hidden="true" className="text-small text-fg-muted">Role for Nina</span>
+          <Segmented
+            className="w-full"
+            label="Role for Nina"
+            name="role"
+            value={role}
+            onValueChange={setRole}
+            options={[
+              { value: "listener", label: "Listener" },
+              { value: "commenter", label: "Commenter" },
+              { value: "editor", label: "Editor" },
+            ]}
+          />
+        </div>
         <p className="text-small text-fg-subtle">{LISTENER_NOTES[role]}</p>
       </div>
     </form>
@@ -286,8 +278,7 @@ function MeterHoldDemo() {
   return (
     <div className="grid justify-items-start gap-6">
       <Segmented
-        legend="Peak hold, small"
-        size="sm"
+        label="Peak hold"
         value={hold}
         onValueChange={setHold}
         options={[
@@ -297,19 +288,7 @@ function MeterHoldDemo() {
         ]}
       />
       <Segmented
-        legend="Peak hold, medium"
-        size="md"
-        value={hold}
-        onValueChange={setHold}
-        options={[
-          { value: "off", label: "Off" },
-          { value: "1s", label: "1 s" },
-          { value: "3s", label: "3 s" },
-        ]}
-      />
-      <Segmented
-        legend="Sample rate"
-        size="md"
+        label="Sample rate"
         defaultValue="48"
         options={[
           { value: "48", label: "48 kHz" },
@@ -317,8 +296,7 @@ function MeterHoldDemo() {
         ]}
       />
       <Segmented
-        legend="Export format, unavailable"
-        size="sm"
+        label="Export format, unavailable"
         disabled
         defaultValue="wav"
         options={[
@@ -345,8 +323,7 @@ function TransmissionDemo() {
   return (
     <div className="grid justify-items-center gap-4">
       <Segmented
-        legend="Transmission"
-        size="sm"
+        label="Transmission"
         value={gear}
         onValueChange={setGear}
         options={[
@@ -377,36 +354,40 @@ function EventRulesDemo() {
   return (
     <form className="grid w-full max-w-sm gap-6" onSubmit={(e) => e.preventDefault()}>
       <div className="grid gap-2">
-        <Segmented
-          legend="Session"
-          showLegend
-          block
-          name="session"
-          value={session}
-          onValueChange={setSession}
-          options={[
-            { value: "free", label: "Free roam" },
-            { value: "ranked", label: "Ranked" },
-          ]}
-        />
+        <div className="grid gap-2">
+          <span aria-hidden="true" className="text-small text-fg-muted">Session</span>
+          <Segmented
+            className="w-full"
+            label="Session"
+            name="session"
+            value={session}
+            onValueChange={setSession}
+            options={[
+              { value: "free", label: "Free roam" },
+              { value: "ranked", label: "Ranked" },
+            ]}
+          />
+        </div>
         <p className="text-small text-fg-subtle">
           {session === "free" ? "Practice lines with pursuit heat off." : "Lap times count toward the Blacklist standings."}
         </p>
       </div>
       <div className="grid gap-2">
-        <Segmented
-          legend="Camera"
-          showLegend
-          block
-          name="camera"
-          value={camera}
-          onValueChange={setCamera}
-          options={[
-            { value: "bumper", label: "Bumper" },
-            { value: "hood", label: "Hood" },
-            { value: "chase", label: "Chase" },
-          ]}
-        />
+        <div className="grid gap-2">
+          <span aria-hidden="true" className="text-small text-fg-muted">Camera</span>
+          <Segmented
+            className="w-full"
+            label="Camera"
+            name="camera"
+            value={camera}
+            onValueChange={setCamera}
+            options={[
+              { value: "bumper", label: "Bumper" },
+              { value: "hood", label: "Hood" },
+              { value: "chase", label: "Chase" },
+            ]}
+          />
+        </div>
         <p className="text-small text-fg-subtle">{CAMERA_NOTES[camera]}</p>
       </div>
     </form>
@@ -418,8 +399,7 @@ function TireCompoundDemo() {
   return (
     <div className="grid justify-items-start gap-6">
       <Segmented
-        legend="Tire compound, small"
-        size="sm"
+        label="Tire compound"
         value={compound}
         onValueChange={setCompound}
         options={[
@@ -429,19 +409,7 @@ function TireCompoundDemo() {
         ]}
       />
       <Segmented
-        legend="Tire compound, medium"
-        size="md"
-        value={compound}
-        onValueChange={setCompound}
-        options={[
-          { value: "soft", label: "Soft" },
-          { value: "medium", label: "Medium" },
-          { value: "hard", label: "Hard" },
-        ]}
-      />
-      <Segmented
-        legend="Nitrous mix"
-        size="md"
+        label="Nitrous mix"
         defaultValue="balanced"
         options={[
           { value: "balanced", label: "Balanced" },
@@ -449,8 +417,7 @@ function TireCompoundDemo() {
         ]}
       />
       <Segmented
-        legend="Ghost replay, unavailable"
-        size="sm"
+        label="Ghost replay, unavailable"
         disabled
         defaultValue="off"
         options={[
@@ -477,8 +444,7 @@ function QuantizeGridDemo() {
   return (
     <div className="grid justify-items-center gap-4">
       <Segmented
-        legend="Global quantization"
-        size="sm"
+        label="Global quantization"
         value={grid}
         onValueChange={setGrid}
         options={[
@@ -509,37 +475,41 @@ function TrackMonitorDemo() {
   return (
     <form className="grid w-full max-w-sm gap-6" onSubmit={(e) => e.preventDefault()}>
       <div className="grid gap-2">
-        <Segmented
-          legend="Monitor"
-          showLegend
-          block
-          name="monitor"
-          value={monitor}
-          onValueChange={setMonitor}
-          options={[
-            { value: "in", label: "In" },
-            { value: "auto", label: "Auto" },
-            { value: "off", label: "Off" },
-          ]}
-        />
+        <div className="grid gap-2">
+          <span aria-hidden="true" className="text-small text-fg-muted">Monitor</span>
+          <Segmented
+            className="w-full"
+            label="Monitor"
+            name="monitor"
+            value={monitor}
+            onValueChange={setMonitor}
+            options={[
+              { value: "in", label: "In" },
+              { value: "auto", label: "Auto" },
+              { value: "off", label: "Off" },
+            ]}
+          />
+        </div>
         <p className="text-small text-fg-subtle">
           {monitor === "in" ? "Always monitors live input." : monitor === "auto" ? "Monitors input when track is armed." : "Plays clips only."}
         </p>
       </div>
       <div className="grid gap-2">
-        <Segmented
-          legend="Warp mode"
-          showLegend
-          block
-          name="warp"
-          value={warp}
-          onValueChange={setWarp}
-          options={[
-            { value: "beats", label: "Beats" },
-            { value: "tones", label: "Tones" },
-            { value: "complex", label: "Complex" },
-          ]}
-        />
+        <div className="grid gap-2">
+          <span aria-hidden="true" className="text-small text-fg-muted">Warp mode</span>
+          <Segmented
+            className="w-full"
+            label="Warp mode"
+            name="warp"
+            value={warp}
+            onValueChange={setWarp}
+            options={[
+              { value: "beats", label: "Beats" },
+              { value: "tones", label: "Tones" },
+              { value: "complex", label: "Complex" },
+            ]}
+          />
+        </div>
         <p className="text-small text-fg-subtle">{WARP_NOTES[warp]}</p>
       </div>
     </form>
@@ -561,8 +531,7 @@ function DeployWindowDemo() {
   return (
     <div className="grid justify-items-center gap-4">
       <Segmented
-        legend="Deploy window"
-        size="sm"
+        label="Deploy window"
         value={windowVal}
         onValueChange={setWindowVal}
         options={[
@@ -599,7 +568,7 @@ function SupporterPlanDemo() {
   return (
     <div ref={run.ref} className="grid w-full max-w-sm justify-items-center gap-4">
       <Segmented
-        legend="Billing period"
+        label="Billing period"
         value={billing}
         onValueChange={setBilling}
         options={(Object.keys(PLANS) as Billing[]).map((value) => ({ value, label: PLANS[value].label }))}
@@ -627,7 +596,7 @@ export default function SegmentedPage() {
       <Stage
         title="Theme switch"
         tier="responsive"
-        caption="The small size, as in a header. The legend is hidden, because the options name the control. The selected surface glides to your pick through transform on the responsive tier, and the text color fades on the instant tier. On a touch screen the segment you hold fills."
+        caption="As in a header. The label is hidden, because the options name the control. The selected surface glides to your pick through transform on the responsive tier, and the text color fades on the instant tier. On a touch screen the segment you hold fills."
         code="ThemeDemo"
         byWorld={{
           flat: {
@@ -649,7 +618,7 @@ export default function SegmentedPage() {
             title: "An input's type",
             code: "InputTypeDemo",
             caption:
-              "The small size, as on a recorder's input strip. The legend is hidden from sight and read to a screen reader as Input 1, because the options name the control. The selected surface moves to your pick through transform on the responsive tier, and the line under it says what the input expects.",
+              "As on a recorder's input strip. The label is hidden from sight and read to a screen reader as Input 1, because the options name the control. The selected surface moves to your pick through transform on the responsive tier, and the line under it says what the input expects.",
           },
           rack: {
             demo: <QuantizeGridDemo />,
@@ -673,7 +642,7 @@ export default function SegmentedPage() {
       <Stage
         title="In a form"
         tier="responsive"
-        caption="The medium size with the legend shown and the track full width, so it lines up with 44px fields. Segments share one width, so the surface keeps its shape as it moves. Arrow keys move and select, because the options share one name."
+        caption="With your own label above and the track full width, so it lines up with 44px fields. Segments share one width, so the surface keeps its shape as it moves. Arrow keys move and select, because the options share one name."
         code="FormDemo"
         byWorld={{
           device: { demo: <ShareTakeDemo />, code: "ShareTakeDemo" },
@@ -685,26 +654,26 @@ export default function SegmentedPage() {
       </Stage>
 
       <Stage
-        title="Sizes and states"
+        title="States"
         tier="responsive"
-        caption="Small is 32 and medium is 44, on the same scale as Button. Both controls share one value, so picking in one moves the other. A disabled option is muted and skipped by the arrow keys, and a disabled control stays readable."
-        code="SizesDemo"
+        caption="A disabled option is muted and skipped by the arrow keys, and a disabled control stays readable."
+        code="StatesDemo"
         byWorld={{
           device: {
             demo: <MeterHoldDemo />,
             code: "MeterHoldDemo",
             caption:
-              "Small is 32 and medium is 44, on the same scale as Button. Both peak holds share one value, so picking in one moves the other. 96 kHz is disabled, muted and skipped by the arrow keys, and a disabled control stays readable.",
+              "96 kHz is disabled, muted and skipped by the arrow keys, and a disabled control stays readable.",
           },
           heat: {
             demo: <TireCompoundDemo />,
             code: "TireCompoundDemo",
             caption:
-              "Small is 32 and medium is 44. Both tire compound selectors stay in sync; Overboost is locked until stage 3 tuning, and Ghost replay lies flat while disabled.",
+              "Overboost is locked until stage 3 tuning, and Ghost replay lies flat while disabled.",
           },
         }}
       >
-        <SizesDemo />
+        <StatesDemo />
       </Stage>
 
     </Page>

@@ -5,19 +5,15 @@
  * focus is the 2px outline. Native radios, keys and the disabled fieldset are the contract's (segmented.tsx).
  */
 import { motion } from "motion/react";
-import type { SegmentedBodyProps, SegmentedSize } from "@/components/segmented";
+import type { SegmentedBodyProps } from "@/components/segmented";
 
-const sizes: Record<SegmentedSize, { track: string; text: string; pad: string }> = {
-  sm: { track: "h-control-sm pointer-coarse:h-control-md", text: "text-small pointer-coarse:text-body", pad: "px-3" },
-  md: { track: "h-control-md", text: "text-body", pad: "px-4" },
-};
+const look = { track: "h-control-md", text: "text-body", pad: "px-4" };
 
-export function SegmentedMatteBody({ legend, showLegend, name, value, options, size, block, disabled, className, select, enter, groupId }: SegmentedBodyProps) {
-  const look = sizes[size];
+export function SegmentedMatteBody({ label, name, value, options, disabled, className, select, enter, groupId }: SegmentedBodyProps) {
   return (
-    <fieldset data-body="matte" disabled={disabled} className={"m-0 min-w-0 border-0 p-0 " + className}>
-      <legend className={showLegend ? "mb-2 p-0 text-small font-title text-fg" : "sr-only"}>{legend}</legend>
-      <div className={block ? "w-full" : "w-fit"}>
+    <fieldset data-body="matte" disabled={disabled} className={"m-0 w-fit min-w-0 max-w-full border-0 p-0 " + className}>
+      <legend className="sr-only">{label}</legend>
+      <div className="w-full">
         <div className={"relative isolate flex gap-0.5 rounded-control bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] p-0.5 forced-colors:border " + look.track}>
           {options.map((o) => {
             const selected = value === o.value;
@@ -29,7 +25,7 @@ export function SegmentedMatteBody({ legend, showLegend, name, value, options, s
                 className={
                   "matter-target relative grid h-full select-none place-items-center rounded-[calc(var(--radius-control)-2px)] font-title " +
                   "transition-[color,scale] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
-                  (block ? "min-w-0 flex-1 basis-0 px-2 " : look.pad + " ") +
+                  "min-w-0 flex-auto " + look.pad + " " +
                   look.text +
                   (selected ? " forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]" : "") +
                   (off

@@ -2,7 +2,7 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { motion } from "motion/react";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
-import type { SelectListBodyProps, SelectRowBodyProps, SelectSize, SelectTriggerBodyProps } from "@/components/select";
+import type { SelectListBodyProps, SelectRowBodyProps, SelectTriggerBodyProps } from "@/components/select";
 
 const field =
   "group/trigger flex w-full min-w-0 cursor-pointer items-center gap-control rounded-control bg-block text-left font-normal text-fg " +
@@ -18,16 +18,12 @@ const field =
   "disabled:shadow-none " +
   "forced-colors:border";
 
-const sizes: Record<SelectSize, string> = {
-  sm: "h-control-sm px-control-pad-sm text-small pointer-coarse:h-control-md",
-  md: "h-control-md px-control-pad-md text-body",
-  lg: "h-control-lg px-control-pad-lg text-(length:--control-text-lg)",
-};
+const sizeMd = "h-control-md px-control-pad-md text-body";
 
 /** The trigger holds the value and an open-state chevron. */
-export function SelectFlatTrigger({ root, size, className, selected, placeholder }: SelectTriggerBodyProps) {
+export function SelectFlatTrigger({ root, className, selected, placeholder }: SelectTriggerBodyProps) {
   return (
-    <SelectPrimitive.Trigger {...root} data-body="flat" data-depth-part="select" className={[field, sizes[size], className].join(" ")}>
+    <SelectPrimitive.Trigger {...root} data-body="flat" data-depth-part="select" className={[field, sizeMd, className].join(" ")}>
       <span className="min-w-0 flex-1 truncate">
         <SelectPrimitive.Value placeholder={placeholder}>{selected}</SelectPrimitive.Value>
       </span>
@@ -63,28 +59,29 @@ export function SelectFlatList({ root, glide, children }: SelectListBodyProps) {
   );
 }
 
+/* A row is one line of ink. The chosen one is told by its check at the start, and nothing else; a description sits in grey under it. */
 const row =
-  "relative flex h-control-md w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-[calc(var(--radius-control)-4px)] px-4 text-small outline-none " +
+  "relative flex min-h-control-md w-full scroll-my-1 cursor-pointer select-none items-center gap-2.5 rounded-[calc(var(--radius-control)-4px)] px-3 py-1.5 text-small text-fg outline-none " +
   "[-webkit-tap-highlight-color:transparent] " +
-  "before:absolute before:inset-0 before:-z-10 before:rounded-[calc(var(--radius-control)-4px)] " +
-  "data-[state=checked]:before:bg-surface-3 forced-colors:data-[state=checked]:before:border " +
   "transition-colors duration-(--dur-instant) ease-matter " +
-  "text-fg-muted data-[state=checked]:font-title data-[state=checked]:text-fg group-data-[quiet=false]/list:data-[highlighted]:text-fg " +
   "forced-colors:group-data-[quiet=false]/list:data-[highlighted]:[forced-color-adjust:none] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:text-[HighlightText] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:**:text-[HighlightText] " +
   "data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled " +
-  "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_7%,transparent)] pointer-coarse:active:text-fg";
+  "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_7%,transparent)]";
 
-/** Selected options keep a check even when the pointer highlight moves. */
+/** The chosen option carries a check in a fixed cell at the start, so the labels line up whether or not one is chosen. */
 export function SelectFlatRow({ item, option }: SelectRowBodyProps) {
   return (
     <SelectPrimitive.Item {...item} className={row}>
-      <span className="min-w-0 flex-1 truncate">
-        <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
-      </span>
       <span className="grid size-4 shrink-0 place-items-center">
         <SelectPrimitive.ItemIndicator className="grid place-items-center text-fg">
           <CheckIcon />
         </SelectPrimitive.ItemIndicator>
+      </span>
+      <span className="grid min-w-0 flex-1">
+        <span className="truncate">
+          <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+        </span>
+        {option.description && <span className="truncate text-caption text-fg-muted">{option.description}</span>}
       </span>
     </SelectPrimitive.Item>
   );

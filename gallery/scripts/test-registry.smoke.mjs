@@ -91,27 +91,12 @@ const RECIPES = {
         </div>`,
   },
   table: {
-    needs: ["Table", "TableHeader", "TableBody", "TableRow", "TableHead", "TableCell", "TableVirtualBody", "TableSelectHead", "TableSelectCell", "useRowSelection"],
-    top: [`const SMOKE_ROWS = Array.from({ length: 2000 }, (_, i) => ({ id: "r" + i, name: "Deploy " + (i + 1), seconds: 20 + (i % 60) }));`],
-    state: [`const [tableIds] = useState(() => SMOKE_ROWS.map((r) => r.id));`, `const tableSel = useRowSelection(tableIds);`],
+    needs: ["Table"],
+    top: [`const SMOKE_COLUMNS = [{ id: "name", label: "Deploy", sortable: true }, { id: "seconds", label: "Build time", numeric: true, cell: (r) => r.seconds + " s" }];`, `const SMOKE_ROWS = Array.from({ length: 60 }, (_, i) => ({ id: "r" + i, name: "Deploy " + (i + 1), seconds: 20 + (i % 60) }));`],
+    state: [`const [tableSort, setTableSort] = useState(null);`, `const [tableOpened, setTableOpened] = useState("");`],
     jsx: `<div className="grid w-full max-w-md gap-4" data-testid="matter-table-wrap">
-          <Table label="Many deploys" className="max-h-64" stickyColumns={2}>
-            <TableHeader><TableRow><TableSelectHead state={tableSel.head} onToggle={tableSel.toggleAll} /><TableHead resizable>Deploy</TableHead><TableHead numeric>Build time</TableHead></TableRow></TableHeader>
-            <TableVirtualBody count={SMOKE_ROWS.length} columns={3}>
-              {(i) => <TableRow key={SMOKE_ROWS[i].id} selected={tableSel.isSelected(SMOKE_ROWS[i].id)}><TableSelectCell label={"Select " + SMOKE_ROWS[i].name} checked={tableSel.isSelected(SMOKE_ROWS[i].id)} onToggle={(range) => tableSel.toggle(SMOKE_ROWS[i].id, range)} /><TableCell primary>{SMOKE_ROWS[i].name}</TableCell><TableCell numeric>{SMOKE_ROWS[i].seconds} s</TableCell></TableRow>}
-            </TableVirtualBody>
-          </Table>
-          <Table label="Paged deploys" className="max-h-40">
-            <TableHeader><TableRow><TableHead>Deploy</TableHead><TableHead numeric>Build time</TableHead></TableRow></TableHeader>
-            <TableVirtualBody count={0} columns={2} hasMore loading onLoadMore={() => {}} skeleton={["primary", "number"]}>{() => null}</TableVirtualBody>
-          </Table>
-          <Table label="Deploy history" entrance>
-            <TableHeader><TableRow><TableHead>Site</TableHead><TableHead numeric>Build time</TableHead></TableRow></TableHeader>
-            <TableBody>
-              <TableRow key="a"><TableCell primary>matterui.dev v3</TableCell><TableCell numeric>38 s</TableCell></TableRow>
-              <TableRow key="b"><TableCell primary>Founder landing</TableCell><TableCell numeric>52 s</TableCell></TableRow>
-            </TableBody>
-          </Table>
+          <Table aria-label="Many deploys" className="max-h-64" columns={SMOKE_COLUMNS} rows={SMOKE_ROWS} sort={tableSort} onSortChange={setTableSort} onRowAction={(r) => setTableOpened(r.name)} />
+          <p role="status">{tableOpened}</p>
         </div>`,
   },
   icons: { needs: ["SearchIcon", "SettingsIcon"], jsx: `<div className="flex gap-3"><SearchIcon /><SettingsIcon /></div>` },
@@ -134,22 +119,22 @@ const RECIPES = {
         </Tabs>`,
   },
   menu: {
-    needs: ["Menu", "MenuItem", "MenuSub", "MenuCheckboxItem", "MenuSeparator"],
+    needs: ["Menu", "ContextMenu", "MenuItem", "MenuSub", "MenuCheckboxItem", "MenuSeparator"],
     state: [`const [ctxHidden, setCtxHidden] = useState(false);`, `const [ctxOpened, setCtxOpened] = useState(0);`],
-    jsx: `<div className="grid gap-6"><Menu trigger={<@Btn type="button" data-testid="menu-trigger">Actions</@Btn>} label="Project actions">
+    jsx: `<div className="grid gap-6"><Menu trigger={<@Btn type="button" data-testid="menu-trigger">Actions</@Btn>} aria-label="Project actions">
           <MenuItem>Duplicate</MenuItem>
           <MenuItem>Rename</MenuItem>
           <MenuSeparator />
-          <MenuItem destructive>Delete</MenuItem>
+          <MenuItem danger>Delete</MenuItem>
         </Menu>
-        <Menu at="pointer" label="Founder landing actions" trigger={<div data-testid="ctx-target" data-opened={ctxOpened} className="grid h-24 w-72 place-items-center"><button type="button" data-testid="ctx-focus" onClick={() => setCtxOpened((n) => n + 1)}>Founder landing</button></div>}>
+        <ContextMenu aria-label="Founder landing actions" trigger={<div data-testid="ctx-target" data-opened={ctxOpened} className="grid h-24 w-72 place-items-center"><button type="button" data-testid="ctx-focus" onClick={() => setCtxOpened((n) => n + 1)}>Founder landing</button></div>}>
           <MenuItem>Open</MenuItem>
           <MenuItem>Rename</MenuItem>
           <MenuSub label="Move to"><MenuItem>Templates</MenuItem><MenuItem>Archive 2025</MenuItem></MenuSub>
           <MenuCheckboxItem checked={ctxHidden} onCheckedChange={setCtxHidden}>Show hidden files</MenuCheckboxItem>
           <MenuSeparator />
-          <MenuItem destructive>Delete</MenuItem>
-        </Menu></div>`,
+          <MenuItem danger>Delete</MenuItem>
+        </ContextMenu></div>`,
   },
   breadcrumb: {
     needs: ["Breadcrumb"],
@@ -167,24 +152,25 @@ const RECIPES = {
         </>`,
   },
   dialog: {
-    needs: ["Dialog", "DialogTrigger", "DialogContent"],
-    jsx: `<Dialog>
-          <DialogTrigger asChild><@Btn type="button" data-testid="dialog-trigger">Open dialog</@Btn></DialogTrigger>
-          <DialogContent title="Matter dialog" description="Dialog description">
+    needs: ["Dialog"],
+    state: [`const [open, setOpen] = useState(false);`],
+    jsx: `<>
+          <@Btn type="button" data-testid="dialog-trigger" onClick={() => setOpen(true)}>Open dialog</@Btn>
+          <Dialog open={open} onOpenChange={setOpen} title="Matter dialog">
             <p>Dialog body</p>
-          </DialogContent>
-        </Dialog>`,
+          </Dialog>
+        </>`,
   },
   input: {
     needs: ["TextField", "Input", "Textarea"],
     jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="matter-inputs">
-          <TextField label="Project name" defaultValue="matterui.dev" help="Shown in the dashboard." data-testid="matter-textfield" />
+          <TextField label="Project name" defaultValue="matterui.dev" hint="Shown in the dashboard." data-testid="matter-textfield" />
           <TextField label="Work email" type="email" defaultValue="nina@" error="Enter a full address, like nina@halo.studio." />
           <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
             <Input size="lg" aria-label="Email" placeholder="you@studio.com" data-testid="matter-input-lg" />
             <@Btn type="submit">Send</@Btn>
           </div>
-          <Textarea label="Project brief" rows={3} help="What you are building." />
+          <Textarea label="Project brief" rows={3} hint="What you are building." />
         </div>`,
   },
   checkbox: {
@@ -205,7 +191,7 @@ const RECIPES = {
   segmented: {
     needs: ["Segmented"],
     state: [`const [seg, setSeg] = useState("a");`],
-    jsx: `<Segmented legend="Visibility" showLegend value={seg} onValueChange={setSeg} options={[{ value: "a", label: "Public" }, { value: "b", label: "Private" }]} />`,
+    jsx: `<Segmented label="Visibility" value={seg} onValueChange={setSeg} options={[{ value: "a", label: "Public" }, { value: "b", label: "Private" }]} />`,
   },
   "card-picker": {
     needs: ["CardPicker"],
@@ -244,11 +230,11 @@ const RECIPES = {
     jsx: `<@Btn type="button" data-testid="toast-trigger" onClick={() => toast({ title: "Matter toast", description: "Saved from the smoke page" })}>Show toast</@Btn>`,
   },
   select: {
-    needs: ["Select", "SelectField"],
+    needs: ["Select"],
     top: [`const ROLES = [{ value: "designer", label: "Designer" }, { value: "developer", label: "Developer" }, { value: "producer", label: "Producer" }];`],
     jsx: `<form className="grid w-full max-w-sm gap-4" data-testid="matter-select" aria-label="Select smoke">
-          <SelectField label="Role" name="role" defaultValue="designer" options={ROLES} help="Sets what you see in the studio." />
-          <Select size="sm" aria-label="Sort by" defaultValue="producer" options={ROLES} />
+          <Select label="Role" name="role" defaultValue="designer" options={ROLES} />
+          <Select aria-label="Sort by" defaultValue="producer" options={ROLES} />
         </form>`,
   },
   combobox: {
@@ -279,7 +265,7 @@ const RECIPES = {
     state: [`const [on, setOn] = useState(true);`],
     jsx: `<div className="grid w-full max-w-sm gap-2" data-testid="matter-switches">
           <Switch label="Email me when a build finishes" checked={on} onCheckedChange={setOn} />
-          <Switch align="end" label="Weekly digest" description="A Monday email." name="digest" />
+          <Switch label="Weekly digest" description="A Monday email." name="digest" />
           <Switch disabled label="Password protection" />
         </div>`,
   },
@@ -357,7 +343,7 @@ const RECIPES = {
   },
   stat: {
     needs: ["Stat", "StatGroup"],
-    jsx: `<div className="w-full max-w-xl" data-testid="matter-stats"><StatGroup><Stat label="Active projects" value={12} /><Stat label="Median build" value={41} unit="s" delta="Down 6 s on last week" tone="good" trend={<span data-testid="stat-trend">Last 14 days</span>} /></StatGroup></div>`,
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-stats"><StatGroup><Stat label="Active projects" value={12} /><Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" trend={<span data-testid="stat-trend">Last 14 days</span>} /></StatGroup></div>`,
   },
   chart: {
     needs: ["BarChart", "LineChart", "Meter", "StackedBarChart"],
@@ -2170,23 +2156,24 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("stat")) {
-        await attempt("stat reads label, figure and a delta in the good color", async () => {
+        await attempt("stat reads label, figure and a change in grey after its arrow", async () => {
           const terms = await item("stat").locator("[data-testid=matter-stats] dt").allTextContents();
           if (terms.join("|") !== "Active projects|Median build") throw new Error(`the labels read ${terms.join("|")}`);
           const dd = item("stat").locator("[data-testid=matter-stats] dd").nth(1);
           const text = (await dd.innerText()).replace(/\s+/g, " ").trim();
           if (!text.startsWith("41s") || !text.includes("Down 6 s on last week")) throw new Error(`the tile reads "${text}"`);
-          const delta = await dd.locator(":scope > span").nth(1).evaluate((el) => getComputedStyle(el).color);
-          const success = await page.evaluate(() => {
+          const change = await dd.locator(":scope > span").nth(1).evaluate((el) => ({ color: getComputedStyle(el).color, mark: !!el.querySelector("svg") }));
+          const subtle = await page.evaluate(() => {
             const probe = document.createElement("span");
-            probe.style.color = "var(--matter-success)";
+            probe.style.color = "var(--matter-fg-subtle)";
             document.body.append(probe);
             const c = getComputedStyle(probe).color;
             probe.remove();
             return c;
           });
-          if (delta !== success) throw new Error(`a good delta is ${delta}, not --matter-success (${success})`);
-          return `delta is ${delta}`;
+          if (!change.mark) throw new Error("a change that says Down has no arrow before it");
+          if (change.color !== subtle) throw new Error(`a change is ${change.color}, not --matter-fg-subtle (${subtle})`);
+          return `change is ${change.color} with its arrow`;
         });
       }
       if (has("chart")) {

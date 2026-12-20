@@ -81,8 +81,8 @@ function SegmentedToday() {
   const [range, setRange] = useState<"7" | "30" | "90">("30");
   return (
     <div className="grid justify-items-start gap-4">
-      <Segmented legend="View" value={view} onValueChange={setView} options={[{ value: "list", label: "List" }, { value: "board", label: "Board" }, { value: "calendar", label: "Calendar" }]} />
-      <Segmented legend="Range" value={range} onValueChange={setRange} options={[{ value: "7", label: "7 days" }, { value: "30", label: "30 days" }, { value: "90", label: "90 days" }]} />
+      <Segmented label="View" value={view} onValueChange={setView} options={[{ value: "list", label: "List" }, { value: "board", label: "Board" }, { value: "calendar", label: "Calendar" }]} />
+      <Segmented label="Range" value={range} onValueChange={setRange} options={[{ value: "7", label: "7 days" }, { value: "30", label: "30 days" }, { value: "90", label: "90 days" }]} />
     </div>
   );
 }
@@ -137,9 +137,12 @@ function SettingsToday() {
   return (
     <Panel title="Settings, today">
       <TextField label="Workspace name" defaultValue="Atelier Nord" />
-      <Segmented legend="Theme" showLegend value={theme} onValueChange={setTheme} options={[{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} />
-      <Switch align="end" label="Email me when a build finishes" defaultChecked />
-      <Slider label="Animation speed" min={0.5} max={2} step={0.1} defaultValue={1} formatValue={speed} minLabel="Slower" maxLabel="Faster" />
+      <div className="grid gap-2">
+        <span aria-hidden="true" className="text-small text-fg-muted">Theme</span>
+        <Segmented label="Theme" value={theme} onValueChange={setTheme} options={[{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} />
+      </div>
+      <Switch label="Email me when a build finishes" defaultChecked />
+      <Slider label="Animation speed" range={{ min: 0.5, max: 2, step: 0.1, minLabel: "Slower", maxLabel: "Faster" }} defaultValue={1} format={speed} />
       <div className="flex justify-end gap-3">
         <Button variant="ghost">Cancel</Button>
         <Button variant="primary">Save</Button>
@@ -159,8 +162,8 @@ function SettingsPhysical({ title = "Settings, physical" }: { title?: string }) 
         </span>
         <SegmentedTray legend="Theme" value={theme} onValueChange={setTheme} options={[{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} />
       </div>
-      <Switch align="end" label="Email me when a build finishes" defaultChecked />
-      <Slider label="Animation speed" min={0.5} max={2} step={0.1} defaultValue={1} formatValue={speed} minLabel="Slower" maxLabel="Faster" />
+      <Switch label="Email me when a build finishes" defaultChecked />
+      <Slider label="Animation speed" range={{ min: 0.5, max: 2, step: 0.1, minLabel: "Slower", maxLabel: "Faster" }} defaultValue={1} format={speed} />
       <div className="flex justify-end gap-3">
         <BlockButton variant="ghost">Cancel</BlockButton>
         <BlockButton variant="primary">Save</BlockButton>

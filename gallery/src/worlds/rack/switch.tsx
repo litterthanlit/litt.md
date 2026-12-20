@@ -3,7 +3,7 @@
  *
  * - The key is the button: 48 by 24, square at the control radius, its word on its face ("Off", "On") at the caption
  *   size and the title weight. Off, it is a key (--block, the 1px outline of --block-lift) with the word in --fg-muted.
- *   On, it lights yellow: the accent with --accent-fg words, in every tone. Yellow fills the one primary action and a
+ *   On, it lights yellow: the accent with --accent-fg words. Yellow fills the one primary action and a
  *   switch that is on, never text.
  * - Both words share one grid cell, the unused one invisible, so the key never changes width. Word and fill both
  *   change, so color is never the signal; aria-checked says the state, and the word is aria-hidden.

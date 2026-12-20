@@ -47,18 +47,13 @@ const thumbHidden = "block h-full w-3.5 opacity-0 focus-visible:outline-none";
 const inset = (less = 0) => `calc(var(--sl-pad) - ${less}px)`;
 const insetX = (less = 0): CSSProperties => ({ left: inset(less), right: inset(less) });
 
-/** The ticks: the marks and home when the Slider has them, else every tenth of the track (home's one longer). */
-function ticksOf(notches: SliderBodyProps["notches"]) {
-  if (notches.some((n) => !n.home)) return notches;
-  const home = notches.find((n) => n.home);
-  const tenths = Array.from({ length: 11 }, (_, i) => ({ p: i / 10, home: false })).filter((n) => !home || Math.abs(n.p - home.p) > 0.001);
-  return home ? [...tenths, home] : tenths;
-}
+/** The ticks: every tenth of the track. */
+const TICKS = Array.from({ length: 11 }, (_, i) => ({ p: i / 10, home: false }));
 
 /** The Device body: a fader in a well on a notched rail, for one cap or two. */
-export function SliderDevice({ range, caps, fill, notches, glide, held, plateRef, root, thumbs }: SliderBodyProps) {
+export function SliderDevice({ range, caps, fill, glide, held, plateRef, root, thumbs }: SliderBodyProps) {
   const { play } = useSound();
-  const ticks = ticksOf(notches);
+  const ticks = TICKS;
   const buckets = caps.map((c) => ticks.filter((t) => t.p <= c.p + 1e-6).length);
   const bucketKey = buckets.join(",");
   const prev = useRef(buckets);

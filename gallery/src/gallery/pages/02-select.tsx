@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/dialog";
+import { Dialog } from "@/components/dialog";
 import { TextField } from "@/components/input";
-import { Select, SelectField, type SelectOption } from "@/components/select";
+import { Select, type SelectOption } from "@/components/select";
 import { DeviceProvider,} from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
@@ -25,8 +25,8 @@ export const meta: PageMeta = {
 
 export const docs: PageDocs = {
   components: ["select"],
-  exports: ["SelectField", "Select"],
-  usage: `import { Select, SelectField } from "@/components/select";
+  exports: ["Select"],
+  usage: `import { Select } from "@/components/select";
 
 const ROLES = [
   { value: "designer", label: "Designer" },
@@ -35,20 +35,19 @@ const ROLES = [
   { value: "studio-lead", label: "Studio lead" },
 ];
 
-// A form field: the label, the help and the error are wired up for you. Pass name and a form sends the value.
-<SelectField label="Role" name="role" options={ROLES} defaultValue="designer" help="Sets what you see in the studio." />
-<SelectField label="Hosting region" options={REGIONS} placeholder="Choose a region" error="Choose a region for the deploy." />
+// A form field: the label is wired up for you. Pass name and a form sends the value.
+<Select label="Role" name="role" options={ROLES} defaultValue="designer" />
+<Select label="Hosting region" options={REGIONS} placeholder="Choose a region" aria-invalid aria-describedby="region-note" />
 
-// The bare Select is for a toolbar. It has no label, so it needs an aria-label. Set the width on a wrapper.
+// In a toolbar, leave the label out and give it an aria-label. Set the width on a wrapper.
 <div className="w-44">
-  <Select size="sm" aria-label="Sort by" options={SORTS} value={sort} onValueChange={setSort} />
+  <Select aria-label="Sort by" options={SORTS} value={sort} onValueChange={setSort} />
 </div>
 
-// Control the list with open and onOpenChange. Inside a dialog, a sheet or the header, the list turns solid by itself.`,
+// Past seven options it is a Combobox. Inside a dialog, a sheet or the header, the list turns solid by itself.`,
   use: [
-    "One value from a short list: a role, a region, a plan, a Framer site. Use SelectField, which carries the label, the help and the error.",
-    "A sort or a filter in a toolbar. Use Select at size sm with an aria-label, beside an sm Button.",
-    "A field beside an lg button. Use size lg, on the same 56px as the button, as Input does.",
+    "One value from a short list: a role, a region, a plan, a Framer site. Give it a label, which sits above it in grey.",
+    "A sort or a filter in a toolbar. Leave the label out, give it an aria-label, and set a width on a wrapper. It is the height of a Button beside it.",
     "Inside a dialog or on a phone, with no change from you. The list stays solid over another overlay, and on a phone it stays anchored beside the trigger.",
     "A form that submits natively. Pass name and the value travels in a hidden native field.",
   ],
@@ -71,12 +70,12 @@ const ROLES = [
   ],
   a11y: [
     "Radix supplies the semantics. The trigger is role=\"combobox\" with aria-expanded and aria-controls, the list is role=\"listbox\" and each row is role=\"option\".",
-    "SelectField gives the trigger its label and links the help or error with aria-describedby. An error also sets aria-invalid. Clicking the label moves focus to the trigger and does not open the list. The bare Select has no label, so give it an aria-label or aria-labelledby, which also names its list.",
+    "The label names the trigger and its list. Clicking the label moves focus to the trigger and does not open the list. Without a label, give the select an aria-label or aria-labelledby, which also names its list. An error is aria-invalid plus text you draw and link with aria-describedby.",
     "While the list is open the rest of the page is hidden from screen readers, cannot be clicked and cannot scroll. A click outside or Esc closes it. Focus returns to the trigger as soon as it closes.",
-    "A form reads the value from a hidden native select, which carries name and required. It sits out of sight, so do not rely on the browser's own message: validate on submit yourself and pass the message to error.",
+    "A form reads the value from a hidden native select, which carries name and required. It sits out of sight, so do not rely on the browser's own message: validate on submit yourself and draw the message under the field.",
     "The check marks the current option, and the word in the trigger says the same, so the check is never the only signal. The error edge is never alone either: the message under the field says how to fix it.",
     "Opened with the pointer, no row is lit until the pointer moves or a key is pressed. Opened with a key, the highlight carries a 1px focus ring, because a faint fill alone is not enough.",
-    "On touch the trigger text is 16px so iOS does not zoom, the sm trigger grows from 32px to 44px, and rows are 44px. A pressed row fills, and a tap opens the list without picking the row under the finger.",
+    "On touch the trigger text is 16px so iOS does not zoom, the trigger and the rows are 44px. A pressed row fills, and a tap opens the list without picking the row under the finger.",
     "Where the list is see-through it turns solid when the trigger sits inside another overlay, such as a dialog, a sheet, the header or a popover, so its rows keep their contrast.",
     "Under reduced motion the list appears and leaves at once, with no travel.",
   ],
@@ -143,7 +142,7 @@ function AccountFormDemo() {
   };
   return (
     <form onSubmit={send} className="grid w-full max-w-sm gap-6">
-      <SelectField label="Role" name="role" options={ROLES} defaultValue="designer" help="Sets what you see in the studio." />
+      <Select label="Role" name="role" options={ROLES} defaultValue="designer" />
       <TextField label="Full name" name="name" autoComplete="name" defaultValue="Mara Lindqvist" />
       <TextField label="Work email" name="email" type="email" autoComplete="email" defaultValue="mara@matterui.dev" />
       <div className="grid gap-3">
@@ -156,28 +155,26 @@ function AccountFormDemo() {
   );
 }
 
-/* ------------------------------------------------------------------ sizes */
+/* ---------------------------------------------------------------- toolbar */
 
-function SizesDemo() {
+function ToolbarDemo() {
   const [sort, setSort] = useState("newest");
   const [site, setSite] = useState("atelier-nord");
   return (
     <div className="grid w-full max-w-xl gap-8">
       <div className="flex flex-wrap items-center gap-3">
         <div className="w-44">
-          <Select size="sm" aria-label="Sort by" options={SORTS} value={sort} onValueChange={setSort} />
+          <Select aria-label="Sort by" options={SORTS} value={sort} onValueChange={setSort} />
         </div>
-        <Button size="sm">Export CSV</Button>
+        <Button>Export CSV</Button>
       </div>
       <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-        <Select size="md" aria-label="Framer site" options={SITES} value={site} onValueChange={setSite} />
-        <Button size="md">Open site</Button>
+        <Select aria-label="Framer site" options={SITES} value={site} onValueChange={setSite} />
+        <Button>Open site</Button>
       </div>
       <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-        <Select size="lg" aria-label="Deploy to" options={TARGETS} defaultValue="preview" />
-        <Button size="lg" variant="primary">
-          Deploy
-        </Button>
+        <Select aria-label="Deploy to" options={TARGETS} defaultValue="preview" />
+        <Button variant="primary">Deploy</Button>
       </div>
     </div>
   );
@@ -190,32 +187,38 @@ function StatesDemo() {
   const [error, setError] = useState<string | null>("Choose a region for the deploy.");
   return (
     <div className="grid w-full max-w-2xl gap-x-6 gap-y-8 sm:grid-cols-2">
-      <SelectField
+      <Select
         label="Framer site"
         options={SITES}
         defaultValue="atelier-nord"
-        help="Builds and deploys run for this site."
       />
-      <SelectField
-        label="Hosting region"
-        options={REGIONS}
-        placeholder="Choose a region"
-        value={region}
-        error={error}
-        help="Closest to the client's visitors."
-        onValueChange={(next) => {
-          setRegion(next);
-          setError(null);
-        }}
-      />
-      <SelectField
+      <div className="grid content-start gap-2">
+        <Select
+          label="Hosting region"
+          options={REGIONS}
+          placeholder="Choose a region"
+          value={region}
+          aria-invalid={error != null}
+          aria-describedby={error ? "region-note" : undefined}
+          onValueChange={(next) => {
+            setRegion(next);
+            setError(null);
+          }}
+        />
+        {error && (
+          <p id="region-note" className="flex items-center gap-2 text-small text-fg">
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-danger-mark" />
+            {error}
+          </p>
+        )}
+      </div>
+      <Select
         label="Framer project"
         options={SITES}
         defaultValue="kiln"
         disabled
-        help="Linked at kickoff, so it cannot change."
       />
-      <SelectField label="Page to redirect to" options={PAGES} defaultValue="press" help="A long value ends in an ellipsis." />
+      <Select label="Page to redirect to" options={PAGES} defaultValue="press" />
     </div>
   );
 }
@@ -242,52 +245,44 @@ function InviteDemo() {
     setStatus(`Invite sent to ${email.trim()} as ${ROLES.find((r) => r.value === role)?.label}.`);
   };
 
-  return (
-    <div className="flex items-center gap-4">
-      <Dialog
-        open={open}
-        onOpenChange={(next) => {
+  const changeOpen = (next: boolean) => {
           if (next) {
             setEmail("");
             setRole("designer");
             setError(null);
           }
           setOpen(next);
-        }}
+        };
+  return (
+    <div className="flex items-center gap-4">
+      <Button onClick={() => changeOpen(true)}>Invite a teammate</Button>
+      <Dialog
+        open={open}
+        onOpenChange={changeOpen}
+        title="Invite a teammate"
+        actions={<>
+            <Button onClick={() => changeOpen(false)}>Cancel</Button>
+            <Button variant="primary" type="submit" form="invite-form">
+              Send invite
+            </Button>
+          </>}
       >
-        <DialogTrigger asChild>
-          <Button>Invite a teammate</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Invite a teammate"
-          description="They get an email with a link to the matterui.dev workspace."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <Button variant="primary" type="submit" form="invite-form">
-                Send invite
-              </Button>
-            </>
-          }
-        >
-          <form id="invite-form" onSubmit={submit} noValidate className="grid gap-6">
-            <TextField
-              label="Work email"
-              type="email"
-              autoComplete="off"
-              placeholder="nina@halden.studio"
-              value={email}
-              error={error}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (error) setError(null);
-              }}
-            />
-            <SelectField label="Role" options={ROLES} value={role} onValueChange={setRole} />
-          </form>
-        </DialogContent>
+        They get an email with a link to the matterui.dev workspace.
+        <form id="invite-form" onSubmit={submit} noValidate className="grid gap-6">
+          <TextField
+            label="Work email"
+            type="email"
+            autoComplete="off"
+            placeholder="nina@halden.studio"
+            value={email}
+            error={error}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (error) setError(null);
+            }}
+          />
+          <Select label="Role" options={ROLES} value={role} onValueChange={setRole} />
+        </form>
       </Dialog>
       <Status>{status}</Status>
     </div>
@@ -302,13 +297,12 @@ function PhoneDemo() {
   return (
     <DeviceProvider mode="phone">
       <div className="w-full max-w-sm">
-        <SelectField
+        <Select
           label="Framer site"
           name="site"
           options={SITES}
           value={site}
           onValueChange={setSite}
-          help="The list stays beside the field. It is not a sheet."
         />
       </div>
     </DeviceProvider>
@@ -320,7 +314,7 @@ function PhoneDemo() {
 function RoleTile() {
   return (
     <div className="w-full max-w-xs">
-      <SelectField label="Role" name="role" options={ROLES} defaultValue="designer" help="Sets what you see in the studio." />
+      <Select label="Role" name="role" options={ROLES} defaultValue="designer" />
     </div>
   );
 }
@@ -386,9 +380,9 @@ function RecorderSettingsDemo() {
   };
   return (
     <form onSubmit={send} className="grid w-full max-w-sm gap-6">
-      <SelectField label="Sample rate" name="rate" options={RATES} defaultValue="48" help="Every new take records at this rate." />
+      <Select label="Sample rate" name="rate" options={RATES} defaultValue="48" />
       <TextField label="Recorder name" name="name" defaultValue="Mara’s FR-2" />
-      <TextField label="File prefix" name="prefix" mono spellCheck={false} defaultValue="take_" />
+      <TextField label="File prefix" name="prefix" spellCheck={false} defaultValue="take_" />
       <div className="grid gap-3">
         <Button variant="primary" type="submit">
           Save settings
@@ -399,26 +393,24 @@ function RecorderSettingsDemo() {
   );
 }
 
-function TakeListSizesDemo() {
+function TakeListToolbarDemo() {
   const [sort, setSort] = useState("newest");
   const [input, setInput] = useState("pair-1-2");
   return (
     <div className="grid w-full max-w-xl gap-8">
       <div className="flex flex-wrap items-center gap-3">
         <div className="w-44">
-          <Select size="sm" aria-label="Sort takes by" options={TAKE_SORTS} value={sort} onValueChange={setSort} />
+          <Select aria-label="Sort takes by" options={TAKE_SORTS} value={sort} onValueChange={setSort} />
         </div>
-        <Button size="sm">Export list</Button>
+        <Button>Export list</Button>
       </div>
       <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-        <Select size="md" aria-label="Input" options={INPUTS} value={input} onValueChange={setInput} />
-        <Button size="md">Arm track</Button>
+        <Select aria-label="Input" options={INPUTS} value={input} onValueChange={setInput} />
+        <Button>Arm track</Button>
       </div>
       <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-        <Select size="lg" aria-label="Export to" options={EXPORT_TO} defaultValue="card" />
-        <Button size="lg" variant="primary">
-          Export
-        </Button>
+        <Select aria-label="Export to" options={EXPORT_TO} defaultValue="card" />
+        <Button variant="primary">Export</Button>
       </div>
     </div>
   );
@@ -429,21 +421,29 @@ function RecorderStatesDemo() {
   const [error, setError] = useState<string | null>("Choose a format for the export.");
   return (
     <div className="grid w-full max-w-2xl gap-x-6 gap-y-8 sm:grid-cols-2">
-      <SelectField label="Input" options={INPUTS} defaultValue="pair-1-2" help="New takes record from this input." />
-      <SelectField
-        label="File format"
-        options={FORMATS}
-        placeholder="Choose a format"
-        value={format}
-        error={error}
-        help="WAV keeps every bit of the take."
-        onValueChange={(next) => {
-          setFormat(next);
-          setError(null);
-        }}
-      />
-      <SelectField label="Clock" options={CLOCKS} defaultValue="timecode" disabled help="Set by the timecode box, so it cannot change." />
-      <SelectField label="Folder" options={FOLDERS} defaultValue="scene-12" help="A long value ends in an ellipsis." />
+      <Select label="Input" options={INPUTS} defaultValue="pair-1-2" />
+      <div className="grid content-start gap-2">
+        <Select
+          label="File format"
+          options={FORMATS}
+          placeholder="Choose a format"
+          value={format}
+          aria-invalid={error != null}
+          aria-describedby={error ? "format-note" : undefined}
+          onValueChange={(next) => {
+            setFormat(next);
+            setError(null);
+          }}
+        />
+        {error && (
+          <p id="format-note" className="flex items-center gap-2 text-small text-fg">
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-danger-mark" />
+            {error}
+          </p>
+        )}
+      </div>
+      <Select label="Clock" options={CLOCKS} defaultValue="timecode" disabled />
+      <Select label="Folder" options={FOLDERS} defaultValue="scene-12" />
     </div>
   );
 }
@@ -466,52 +466,44 @@ function ShareCardDemo() {
     setStatus(`Card A shared with ${email.trim()} (${ACCESS.find((a) => a.value === access)?.label}).`);
   };
 
-  return (
-    <div className="flex items-center gap-4">
-      <Dialog
-        open={open}
-        onOpenChange={(next) => {
+  const change2Open = (next: boolean) => {
           if (next) {
             setEmail("");
             setAccess("listen");
             setError(null);
           }
           setOpen(next);
-        }}
+        };
+  return (
+    <div className="flex items-center gap-4">
+      <Button onClick={() => change2Open(true)}>Share the card</Button>
+      <Dialog
+        open={open}
+        onOpenChange={change2Open}
+        title="Share the card"
+        actions={<>
+            <Button onClick={() => change2Open(false)}>Cancel</Button>
+            <Button variant="primary" type="submit" form="share-card-form">
+              Send invite
+            </Button>
+          </>}
       >
-        <DialogTrigger asChild>
-          <Button>Share the card</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Share the card"
-          description="They get an email with a link to every take on card A."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <Button variant="primary" type="submit" form="share-card-form">
-                Send invite
-              </Button>
-            </>
-          }
-        >
-          <form id="share-card-form" onSubmit={submit} noValidate className="grid gap-6">
-            <TextField
-              label="Email"
-              type="email"
-              autoComplete="off"
-              placeholder="nina@studio.com"
-              value={email}
-              error={error}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (error) setError(null);
-              }}
-            />
-            <SelectField label="Access" options={ACCESS} value={access} onValueChange={setAccess} />
-          </form>
-        </DialogContent>
+        They get an email with a link to every take on card A.
+        <form id="share-card-form" onSubmit={submit} noValidate className="grid gap-6">
+          <TextField
+            label="Email"
+            type="email"
+            autoComplete="off"
+            placeholder="nina@studio.com"
+            value={email}
+            error={error}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (error) setError(null);
+            }}
+          />
+          <Select label="Access" options={ACCESS} value={access} onValueChange={setAccess} />
+        </form>
       </Dialog>
       <Status>{status}</Status>
     </div>
@@ -523,13 +515,12 @@ function InputPhoneDemo() {
   return (
     <DeviceProvider mode="phone">
       <div className="w-full max-w-sm">
-        <SelectField
+        <Select
           label="Input"
           name="input"
           options={INPUTS}
           value={input}
           onValueChange={setInput}
-          help="The list stays beside the field. It is not a sheet."
         />
       </div>
     </DeviceProvider>
@@ -539,7 +530,7 @@ function InputPhoneDemo() {
 function SampleRateTile() {
   return (
     <div className="w-full max-w-xs">
-      <SelectField label="Sample rate" name="rate" options={RATES} defaultValue="48" help="Every new take records at this rate." />
+      <Select label="Sample rate" name="rate" options={RATES} defaultValue="48" />
     </div>
   );
 }
@@ -550,7 +541,7 @@ const EVERY: SelectOption[] = [
   { value: "week", label: "Every week" },
   { value: "two-weeks", label: "Every two weeks" },
   { value: "month", label: "Every month" },
-  { value: "post", label: "When I post" },
+  { value: "post", label: "When I post", description: "The day a letter goes live" },
 ];
 
 function LetterFormDemo() {
@@ -562,7 +553,7 @@ function LetterFormDemo() {
   };
   return (
     <form onSubmit={send} className="grid w-full max-w-sm gap-6">
-      <SelectField label="Send the letter" name="every" options={EVERY} defaultValue="week" help="Readers see this on the sign-up page." />
+      <Select label="Send the letter" name="every" options={EVERY} defaultValue="week" />
       <TextField label="From" name="from" defaultValue="Your name" />
       <TextField label="Replies go to" name="reply" type="email" autoComplete="email" defaultValue="hello@example.com" />
       <div className="grid gap-3">
@@ -578,7 +569,7 @@ function LetterFormDemo() {
 function EveryTile() {
   return (
     <div className="w-full max-w-xs">
-      <SelectField label="Send the letter" name="every" options={EVERY} defaultValue="week" help="Readers see this on the sign-up page." />
+      <Select label="Send the letter" name="every" options={EVERY} defaultValue="week" />
     </div>
   );
 }
@@ -601,7 +592,7 @@ function RaceEventFormDemo() {
   };
   return (
     <form onSubmit={send} className="grid w-full max-w-sm gap-6">
-      <SelectField label="Event track" name="track" options={HEAT_TRACKS} defaultValue="camden" help="Sets weather, lap count and pursuit sector." />
+      <Select label="Event track" name="track" options={HEAT_TRACKS} defaultValue="camden" />
       <TextField label="Driver handle" name="driver" defaultValue="Rin Vale" />
       <TextField label="Vehicle" name="vehicle" defaultValue="Skyline GT-R · Blacklist #4" />
       <div className="grid gap-3">
@@ -617,7 +608,7 @@ function RaceEventFormDemo() {
 function TrackSelectTile() {
   return (
     <div className="w-full max-w-xs">
-      <SelectField label="Event track" options={HEAT_TRACKS} defaultValue="camden" help="Camden Beach · 5 laps" />
+      <Select label="Event track" options={HEAT_TRACKS} defaultValue="camden" />
     </div>
   );
 }
@@ -634,7 +625,7 @@ const PRESS_REGIONS = [
 function RegionSelectTile() {
   return (
     <div className="w-full max-w-xs">
-      <SelectField label="Primary region" options={PRESS_REGIONS} defaultValue="fra1" help="Serves harbor.app edge compute." />
+      <Select label="Primary region" options={PRESS_REGIONS} defaultValue="fra1" />
     </div>
   );
 }
@@ -652,13 +643,12 @@ function DeployRegionFormDemo() {
         setSaved(`Saved primary region: ${found?.label ?? region}.`);
       }}
     >
-      <SelectField
+      <Select
         label="Primary region"
         name="region"
         options={PRESS_REGIONS}
         value={region}
         onValueChange={setRegion}
-        help="Edge requests route here before falling back across regions."
       />
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant="primary">
@@ -694,14 +684,14 @@ export default function SelectPage() {
             title: "How often the letter goes out",
             code: "LetterFormDemo",
             caption:
-              "The select sits in the form like any other field: label above, help below, at the inputs' height. It is a white pill on the grey ground, like the fields beside it. Click it, or press Space, and the list grows out of the trigger and slides a quarter of the travel token from the side it opens on, on the responsive tier. The check marks Every week. Save letter sends the value through the field's name.",
+              "The select sits in the form like any other field: label above, at the inputs' height. It is a white pill on the grey ground, like the fields beside it. Click it, or press Space, and the list grows out of the trigger and slides a quarter of the travel token from the side it opens on, on the responsive tier. The check marks Every week. Save letter sends the value through the field's name.",
           },
           device: {
             demo: <RecorderSettingsDemo />,
             title: "A sample rate in the recorder's settings",
             code: "RecorderSettingsDemo",
             caption:
-              "The sample rate sits in the settings like any other field: its label engraved above, the help below, at the inputs' height. The select is a readout in a well, the value on LCD glass, with two small keys at its end that step the rate without opening the list. Press the readout, or press Space, and the list switches on where it stands, a screen of rows in the mono. The chosen row has a lamp lit at its start, and the row under the keyboard sits on the one blue. Save sends the value through the field's name.",
+              "The sample rate sits in the settings like any other field: its label engraved above, at the inputs' height. The select is a readout in a well, the value on LCD glass, with two small keys at its end that step the rate without opening the list. Press the readout, or press Space, and the list switches on where it stands, a screen of rows in the mono. The chosen row has a lamp lit at its start, and the row under the keyboard sits on the one blue. Save sends the value through the field's name.",
           },
           heat: {
             demo: <RaceEventFormDemo />,
@@ -711,39 +701,39 @@ export default function SelectPage() {
               "Under Heat, the trigger is a flat square key that opens a hazard-striped black dropdown slab where the highlighted circuit snaps into four 8px amber corner brackets.",
           },
         }}
-        caption="The role field sits in the form like any other: label above, help below, at the inputs' height. You type into an input, so it is cut into the page; you press the select, so it is raised, like a button. Click it, or press Space, and the list grows out of the trigger and slides a quarter of the travel token from the side it opens on, on the responsive tier. The check marks Designer. Save sends the value through the field's name."
+        caption="The role field sits in the form like any other: label above, at the inputs' height. You type into an input, so it is cut into the page; you press the select, so it is raised, like a button. Click it, or press Space, and the list grows out of the trigger and slides a quarter of the travel token from the side it opens on, on the responsive tier. The check marks Designer. Save sends the value through the field's name."
       >
         <AccountFormDemo />
       </Stage>
 
       <Stage
-        title="Sizes"
+        title="Beside a button"
         tier="responsive"
-        caption="Small is 32, medium is 44 and large is 56, the same scale as Button, so a select and a button of one size sit flush. Small goes in a toolbar and large beside a large button. The trigger and the list are the same width at least, and the list is a tray of slats with one gliding highlight."
-        code="SizesDemo"
+        caption="A select is one height, the same as a button, so the two sit flush in a toolbar or a row. Leave the label out and give it an aria-label. The list is at least as wide as the trigger, and one highlight glides between the rows."
+        code="ToolbarDemo"
         byWorld={{
           device: {
-            demo: <TakeListSizesDemo />,
-            code: "TakeListSizesDemo",
+            demo: <TakeListToolbarDemo />,
+            code: "TakeListToolbarDemo",
             caption:
-              "Small is 32, medium is 44 and large is 56, the same scale as Button, so a select and a key of one size sit flush. Small goes in a toolbar, over the list of takes, and large beside a large key. The list is at least as wide as the readout.",
+              "A select is one height, the same as a key, so the two sit flush over the list of takes. The list is at least as wide as the readout.",
           },
         }}
       >
-        <SizesDemo />
+        <ToolbarDemo />
       </Stage>
 
       <Stage
-        title="Help, error, disabled and long values"
+        title="Error, disabled and long values"
         tier="instant"
-        caption="Focus draws the 2px focus ring around the block, as on a button. An error draws a danger edge inside it and the block keeps its cast. The error replaces the help text and says how to fix it. Pick a region and it clears. The disabled select lies flat, muted and skipped by Tab, and a long value ends in an ellipsis. The up and down mark never turns."
+        caption="Focus draws the 2px focus ring around the block, as on a button. An error draws a danger edge inside it and the block keeps its cast. The error is text you draw under the field and say how to fix it. Pick a region and it clears. The disabled select lies flat, muted and skipped by Tab, and a long value ends in an ellipsis. The up and down mark never turns."
         code="StatesDemo"
         byWorld={{
           device: {
             demo: <RecorderStatesDemo />,
             code: "RecorderStatesDemo",
             caption:
-              "Focus draws the 2px focus ring around the well. An error rings it in red, and the words under it replace the help and say how to fix it; pick a format and it clears. MP3 needs a firmware update, so its row is disabled and the arrows skip it. The clock is set by the timecode box, so its select lies flat, muted and skipped by Tab, and a long folder name ends in an ellipsis.",
+              "Focus draws the 2px focus ring around the well. An error rings it in red, and the words under it say how to fix it; pick a format and it clears. MP3 needs a firmware update, so its row is disabled and the arrows skip it. The clock is set by the timecode box, so its select lies flat, muted and skipped by Tab, and a long folder name ends in an ellipsis.",
           },
         }}
       >

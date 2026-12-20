@@ -375,8 +375,7 @@ function ReadsWeekDemo() {
     <div data-part="paper" className="matter-paper grid w-full max-w-md min-w-0 gap-4 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented
-          legend="Week"
-          size="sm"
+          label="Week"
           value={week}
           onValueChange={setWeek}
           options={(Object.keys(FLAT_WEEKS) as FlatWeekId[]).map((value) => ({ value, label: FLAT_WEEKS[value].label }))}

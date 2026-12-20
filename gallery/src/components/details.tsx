@@ -233,16 +233,13 @@ export function DetailsItem({ label, children, mono = false, copy, wide = false,
           {value}
         </div>
         {copy !== undefined && !loading && (
-          <Button
-            iconOnly
+          <Button icon={state === "copied" ? <CheckIcon /> : <CopyIcon />}
             variant="ghost"
             size="sm"
             aria-label={`Copy ${label}`}
             className="-my-1.5 self-center pointer-coarse:-my-3 pointer-coarse:h-control-md pointer-coarse:w-control-md"
             onClick={() => copyText(copy)}
-          >
-            {state === "copied" ? <CheckIcon /> : <CopyIcon />}
-          </Button>
+           />
         )}
         {copy !== undefined && (
           <span role="status" aria-live="polite" className="sr-only">

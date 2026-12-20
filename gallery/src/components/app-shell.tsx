@@ -105,9 +105,7 @@ export function AppShell({
             <div className="flex h-(--header-h) items-center justify-between gap-4 px-gutter">
               <div className={wordmarkRow}>{wordmark}</div>
               <RadixDialog.Trigger asChild>
-                <Button iconOnly variant="ghost" aria-label={menuLabel}>
-                  <MenuIcon />
-                </Button>
+                <Button icon={<MenuIcon />} variant="ghost" aria-label={menuLabel} />
               </RadixDialog.Trigger>
             </div>
           </header>
@@ -123,15 +121,12 @@ export function AppShell({
           </div>
           <div className="self-start pt-6 pr-4" style={{ gridArea: "close" }}>
             <RadixDialog.Close asChild>
-              <Button
-                iconOnly
+              <Button icon={<XIcon />}
                 size="sm"
                 variant="ghost"
                 aria-label="Close"
                 className="-mt-1 pointer-coarse:-mt-2.5 pointer-coarse:h-control-md pointer-coarse:w-control-md"
-              >
-                <XIcon />
-              </Button>
+               />
             </RadixDialog.Close>
           </div>
           <div className="min-h-0 overflow-y-auto overscroll-contain px-3 pt-6 pb-(--sheet-foot)" style={{ gridArea: "body" }}>

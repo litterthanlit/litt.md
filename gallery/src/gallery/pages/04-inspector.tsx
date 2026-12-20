@@ -189,11 +189,11 @@ function ToastInspectorDemo() {
           className="justify-self-center"
         >
           <InspectorGroup title="Shape" summary={`${look.radius}px, ${look.padding}px in`}>
-            <Slider label="Corner radius" value={look.radius} onValueChange={(radius) => set({ radius })} min={0} max={24} step={2} home={surface} formatValue={px} />
-            <Slider label="Padding" value={look.padding} onValueChange={(padding) => set({ padding })} min={8} max={32} step={2} home={16} formatValue={px} />
+            <Slider label="Corner radius" value={look.radius} onValueChange={(radius) => set({ radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
+            <Slider label="Padding" value={look.padding} onValueChange={(padding) => set({ padding })} range={{ min: 8, max: 32, step: 2 }} format={px} />
           </InspectorGroup>
           <InspectorGroup title="Depth" summary={look.float ? "Floats" : "Flat"}>
-            <Switch label="Float shadow" description="Lifts the toast off the page." align="end" checked={look.float} onCheckedChange={(float) => set({ float })} />
+            <Switch label="Float shadow" description="Lifts the toast off the page." checked={look.float} onCheckedChange={(float) => set({ float })} />
           </InspectorGroup>
           <InspectorGroup title="Entrance" summary={`${Math.round(look.enter.time * 1000)}ms, ${num(look.enter.bounce)}`}>
             <SpringEditor label="Spring" value={look.enter} onValueChange={(enter) => set({ enter })} onValueCommit={replay} tier="expressive" checks={false} defaultMark={matter.enter} height={128} preview={false} />
@@ -249,11 +249,11 @@ function CardVersionsDemo() {
           className="justify-self-center"
         >
           <InspectorGroup title="Shape" summary={`${card.radius}px, ${card.padding}px in`} defaultOpen={false}>
-            <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => set({ radius })} min={0} max={24} step={2} home={8} formatValue={px} />
-            <Slider label="Padding" value={card.padding} onValueChange={(padding) => set({ padding })} min={8} max={40} step={2} home={24} formatValue={px} />
+            <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => set({ radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
+            <Slider label="Padding" value={card.padding} onValueChange={(padding) => set({ padding })} range={{ min: 8, max: 40, step: 2 }} format={px} />
           </InspectorGroup>
           <InspectorGroup title="Depth" summary={card.float ? "Floats" : "On the page"} defaultOpen={false}>
-            <Switch label="Float shadow" description="Lifts the card off the page, as an overlay." align="end" checked={card.float} onCheckedChange={(float) => set({ float })} />
+            <Switch label="Float shadow" description="Lifts the card off the page, as an overlay." checked={card.float} onCheckedChange={(float) => set({ float })} />
           </InspectorGroup>
         </Inspector>
       </div>
@@ -269,10 +269,10 @@ function InspectorTile() {
     <div className="w-full max-w-xs">
       <Inspector title="Project card" value={card} onValueChange={setCard} defaultValue={CARD_DEFAULT}>
         <InspectorGroup title="Shape" summary={`${card.radius}px`}>
-          <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} min={0} max={24} step={2} home={8} formatValue={px} />
+          <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
         </InspectorGroup>
         <InspectorGroup title="Depth" summary={card.float ? "Floats" : "On the page"} defaultOpen={false}>
-          <Switch label="Float shadow" align="end" checked={card.float} onCheckedChange={(float) => setCard({ ...card, float })} />
+          <Switch label="Float shadow" checked={card.float} onCheckedChange={(float) => setCard({ ...card, float })} />
         </InspectorGroup>
       </Inspector>
     </div>
@@ -352,11 +352,11 @@ function NoticeInspectorDemo() {
           className="justify-self-center"
         >
           <InspectorGroup title="Shape" summary={`${look.radius}px, ${look.padding}px in`}>
-            <Slider label="Corner radius" value={look.radius} onValueChange={(radius) => set({ radius })} min={0} max={24} step={2} home={surface} formatValue={px} />
-            <Slider label="Padding" value={look.padding} onValueChange={(padding) => set({ padding })} min={8} max={32} step={2} home={16} formatValue={px} />
+            <Slider label="Corner radius" value={look.radius} onValueChange={(radius) => set({ radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
+            <Slider label="Padding" value={look.padding} onValueChange={(padding) => set({ padding })} range={{ min: 8, max: 32, step: 2 }} format={px} />
           </InspectorGroup>
           <InspectorGroup title="Depth" summary={look.float ? "Floats" : "Flat"}>
-            <Switch label="Float shadow" description="Lifts the notice off the screen." align="end" checked={look.float} onCheckedChange={(float) => set({ float })} />
+            <Switch label="Float shadow" description="Lifts the notice off the screen." checked={look.float} onCheckedChange={(float) => set({ float })} />
           </InspectorGroup>
           <InspectorGroup title="Entrance" summary={`${Math.round(look.enter.time * 1000)}ms, ${num(look.enter.bounce)}`}>
             <SpringEditor label="Spring" value={look.enter} onValueChange={(enter) => set({ enter })} onValueCommit={replay} tier="expressive" checks={false} defaultMark={matter.enter} height={128} preview={false} />
@@ -406,11 +406,11 @@ function TakeCardVersionsDemo() {
           className="justify-self-center"
         >
           <InspectorGroup title="Shape" summary={`${card.radius}px, ${card.padding}px in`} defaultOpen={false}>
-            <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => set({ radius })} min={0} max={24} step={2} home={8} formatValue={px} />
-            <Slider label="Padding" value={card.padding} onValueChange={(padding) => set({ padding })} min={8} max={40} step={2} home={24} formatValue={px} />
+            <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => set({ radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
+            <Slider label="Padding" value={card.padding} onValueChange={(padding) => set({ padding })} range={{ min: 8, max: 40, step: 2 }} format={px} />
           </InspectorGroup>
           <InspectorGroup title="Depth" summary={card.float ? "Floats" : "On the page"} defaultOpen={false}>
-            <Switch label="Float shadow" description="Lifts the card off the page, as an overlay." align="end" checked={card.float} onCheckedChange={(float) => set({ float })} />
+            <Switch label="Float shadow" description="Lifts the card off the page, as an overlay." checked={card.float} onCheckedChange={(float) => set({ float })} />
           </InspectorGroup>
         </Inspector>
       </div>
@@ -424,10 +424,10 @@ function TakeCardInspectorTile() {
     <div className="w-full max-w-xs">
       <Inspector title="Take card" value={card} onValueChange={setCard} defaultValue={CARD_DEFAULT}>
         <InspectorGroup title="Shape" summary={`${card.radius}px`}>
-          <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} min={0} max={24} step={2} home={8} formatValue={px} />
+          <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
         </InspectorGroup>
         <InspectorGroup title="Depth" summary={card.float ? "Floats" : "On the page"} defaultOpen={false}>
-          <Switch label="Float shadow" align="end" checked={card.float} onCheckedChange={(float) => setCard({ ...card, float })} />
+          <Switch label="Float shadow" checked={card.float} onCheckedChange={(float) => setCard({ ...card, float })} />
         </InspectorGroup>
       </Inspector>
     </div>
@@ -507,11 +507,11 @@ function SentNoteInspectorDemo() {
           className="justify-self-center"
         >
           <InspectorGroup title="Shape" summary={`${look.radius}px, ${look.padding}px in`}>
-            <Slider label="Corner radius" value={look.radius} onValueChange={(radius) => set({ radius })} min={0} max={24} step={2} home={surface} formatValue={px} />
-            <Slider label="Padding" value={look.padding} onValueChange={(padding) => set({ padding })} min={8} max={32} step={2} home={16} formatValue={px} />
+            <Slider label="Corner radius" value={look.radius} onValueChange={(radius) => set({ radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
+            <Slider label="Padding" value={look.padding} onValueChange={(padding) => set({ padding })} range={{ min: 8, max: 32, step: 2 }} format={px} />
           </InspectorGroup>
           <InspectorGroup title="Depth" summary={look.float ? "Floats" : "Flat"}>
-            <Switch label="Float shadow" description="Lifts the note off the page." align="end" checked={look.float} onCheckedChange={(float) => set({ float })} />
+            <Switch label="Float shadow" description="Lifts the note off the page." checked={look.float} onCheckedChange={(float) => set({ float })} />
           </InspectorGroup>
           <InspectorGroup title="Entrance" summary={`${Math.round(look.enter.time * 1000)}ms, ${num(look.enter.bounce)}`}>
             <SpringEditor label="Spring" value={look.enter} onValueChange={(enter) => set({ enter })} onValueCommit={replay} tier="expressive" checks={false} defaultMark={matter.enter} height={128} preview={false} />
@@ -531,10 +531,10 @@ function PostCardInspectorTile() {
     <div className="w-full max-w-xs">
       <Inspector title="Post card" value={card} onValueChange={setCard} defaultValue={CARD_DEFAULT}>
         <InspectorGroup title="Shape" summary={`${card.radius}px`}>
-          <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} min={0} max={24} step={2} home={8} formatValue={px} />
+          <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
         </InspectorGroup>
         <InspectorGroup title="Depth" summary={card.float ? "Floats" : "On the page"} defaultOpen={false}>
-          <Switch label="Float shadow" align="end" checked={card.float} onCheckedChange={(float) => setCard({ ...card, float })} />
+          <Switch label="Float shadow" checked={card.float} onCheckedChange={(float) => setCard({ ...card, float })} />
         </InspectorGroup>
       </Inspector>
     </div>
@@ -552,10 +552,10 @@ function TrackInspectorTile() {
     <div className="w-full max-w-xs">
       <Inspector title="Drums · Channel" value={strip} onValueChange={setStrip} defaultValue={STRIP_DEFAULT}>
         <InspectorGroup title="Output" summary={`${strip.gain < 0 ? "−" : ""}${Math.abs(strip.gain)} dB`}>
-          <Slider label="Gain" value={strip.gain} onValueChange={(gain) => setStrip({ ...strip, gain })} min={-24} max={6} step={1} home={0} formatValue={(v) => `${v < 0 ? "−" : ""}${Math.abs(v)} dB`} />
+          <Slider label="Gain" value={strip.gain} onValueChange={(gain) => setStrip({ ...strip, gain })} range={{ min: -24, max: 6, step: 1 }} format={(v) => `${v < 0 ? "−" : ""}${Math.abs(v)} dB`} />
         </InspectorGroup>
         <InspectorGroup title="Stereo" summary={strip.mono ? "Mono" : "Stereo"} defaultOpen={false}>
-          <Switch label="Mono fold" align="end" checked={strip.mono} onCheckedChange={(mono) => setStrip({ ...strip, mono })} />
+          <Switch label="Mono fold" checked={strip.mono} onCheckedChange={(mono) => setStrip({ ...strip, mono })} />
         </InspectorGroup>
       </Inspector>
     </div>
@@ -615,28 +615,29 @@ function AutoFilterInspectorDemo() {
           className="justify-self-center"
         >
           <InspectorGroup title="Filter" summary={`${FILTER_NAMES[f.type]}, ${hz(f.freq)}`}>
-            <Segmented
-              legend="Filter type"
-              showLegend
-              size="sm"
-              block
-              value={f.type}
-              onValueChange={(type) => set({ type })}
-              options={[
-                { value: "low", label: "Low pass" },
-                { value: "high", label: "High pass" },
-                { value: "band", label: "Band pass" },
-              ]}
-            />
-            <Slider label="Frequency" value={f.freq} onValueChange={(freq) => set({ freq })} min={100} max={12000} step={100} home={12000} formatValue={hz} />
-            <Slider label="Resonance" value={f.res} onValueChange={(res) => set({ res })} min={0} max={100} step={1} home={0} formatValue={pct} />
+            <div className="grid gap-2">
+              <span aria-hidden="true" className="text-small text-fg-muted">Filter type</span>
+              <Segmented
+                className="w-full"
+                label="Filter type"
+                value={f.type}
+                onValueChange={(type) => set({ type })}
+                options={[
+                  { value: "low", label: "Low pass" },
+                  { value: "high", label: "High pass" },
+                  { value: "band", label: "Band pass" },
+                ]}
+              />
+            </div>
+            <Slider label="Frequency" value={f.freq} onValueChange={(freq) => set({ freq })} range={{ min: 100, max: 12000, step: 100 }} format={hz} />
+            <Slider label="Resonance" value={f.res} onValueChange={(res) => set({ res })} range={{ min: 0, max: 100, step: 1 }} format={pct} />
           </InspectorGroup>
           <InspectorGroup title="Modulation" summary={`LFO ${pct(f.lfo)}`}>
-            <Slider label="LFO amount" value={f.lfo} onValueChange={(lfo) => set({ lfo })} min={0} max={100} step={1} home={0} formatValue={pct} />
+            <Slider label="LFO amount" value={f.lfo} onValueChange={(lfo) => set({ lfo })} range={{ min: 0, max: 100, step: 1 }} format={pct} />
           </InspectorGroup>
           <InspectorGroup title="Output" summary={`${pct(f.mix)} wet${f.on ? "" : ", off"}`} defaultOpen={false}>
-            <Slider label="Dry/Wet" value={f.mix} onValueChange={(mix) => set({ mix })} min={0} max={100} step={1} home={100} formatValue={pct} />
-            <Switch label="Device on" align="end" checked={f.on} onCheckedChange={(on) => set({ on })} />
+            <Slider label="Dry/Wet" value={f.mix} onValueChange={(mix) => set({ mix })} range={{ min: 0, max: 100, step: 1 }} format={pct} />
+            <Switch label="Device on" checked={f.on} onCheckedChange={(on) => set({ on })} />
           </InspectorGroup>
         </Inspector>
       </div>

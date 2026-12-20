@@ -96,14 +96,10 @@ export function FileRowHeatBody({ name, size, progress, error, uploading, onRetr
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {error && onRetry && (
-          <Button size="sm" variant="ghost" iconOnly aria-label={`Retry ${name}`} onClick={onRetry}>
-            <RetryIcon />
-          </Button>
+          <Button icon={<RetryIcon />} size="sm" variant="ghost" aria-label={`Retry ${name}`} onClick={onRetry} />
         )}
         {onRemove && (
-          <Button size="sm" variant="ghost" iconOnly aria-label={uploading ? `Cancel ${name}` : `Remove ${name}`} onClick={onRemove}>
-            <XIcon />
-          </Button>
+          <Button icon={<XIcon />} size="sm" variant="ghost" aria-label={uploading ? `Cancel ${name}` : `Remove ${name}`} onClick={onRemove} />
         )}
       </div>
     </li>

@@ -167,14 +167,10 @@ function Layer({ label, items, index, go, close, tier, returnFocus }: LayerProps
   };
 
   const previousButton = (
-    <Button data-depth-float="lightbox" iconOnly size="sm" aria-label="Previous image" disabled={!canPrevious} onClick={() => move(index - 1)} className={ROUND}>
-      <ChevronLeftIcon />
-    </Button>
+    <Button icon={<ChevronLeftIcon />} data-depth-float="lightbox" size="sm" aria-label="Previous image" disabled={!canPrevious} onClick={() => move(index - 1)} className={ROUND} />
   );
   const nextButton = (
-    <Button data-depth-float="lightbox" iconOnly size="sm" aria-label="Next image" disabled={!canNext} onClick={() => move(index + 1)} className={ROUND}>
-      <ChevronRightIcon />
-    </Button>
+    <Button icon={<ChevronRightIcon />} data-depth-float="lightbox" size="sm" aria-label="Next image" disabled={!canNext} onClick={() => move(index + 1)} className={ROUND} />
   );
 
   return (
@@ -222,9 +218,7 @@ function Layer({ label, items, index, go, close, tier, returnFocus }: LayerProps
               </p>
             </div>
             <RadixDialog.Close asChild>
-              <Button data-depth-float="lightbox" iconOnly size="sm" aria-label="Close" className={ROUND}>
-                <XIcon />
-              </Button>
+              <Button icon={<XIcon />} data-depth-float="lightbox" size="sm" aria-label="Close" className={ROUND} />
             </RadixDialog.Close>
           </div>
 

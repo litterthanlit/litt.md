@@ -158,7 +158,7 @@ function RoutingRuleDemo() {
         placeholder="Add an input"
         hint="Press Enter or a comma to add one. Click the field to see them all."
       />
-      <TextField label="Named like" mono spellCheck={false} defaultValue="take_" />
+      <TextField label="Named like" spellCheck={false} defaultValue="take_" />
       <p className="flex items-center gap-2 text-small text-fg-muted">
         Go to <Tag>Scene 12</Tag>
       </p>

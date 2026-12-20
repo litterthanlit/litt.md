@@ -274,15 +274,12 @@ function SheetParts({
 
       <div className="self-start pt-6 pr-4" style={{ gridArea: "close" }}>
         <RadixDialog.Close asChild>
-          <Button
-            iconOnly
+          <Button icon={<XIcon />}
             size="sm"
             variant="ghost"
             aria-label="Close"
             className="-mt-1 pointer-coarse:-mt-2.5 pointer-coarse:h-control-md pointer-coarse:w-control-md"
-          >
-            <XIcon />
-          </Button>
+           />
         </RadixDialog.Close>
       </div>
     </>

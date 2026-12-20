@@ -42,7 +42,7 @@ import { AlertIcon, SettingsIcon, ShareIcon } from "@/components/icons";
 <Button icon={<ShareIcon />}>Share</Button>
 
 // Alone, the button needs a name.
-<Button iconOnly aria-label="Settings" icon={<SettingsIcon />} />
+<Button aria-label="Settings" icon={<SettingsIcon />} />
 
 // It takes the text color, so a status color goes on the icon, next to its words.
 <p className="flex items-center gap-2 text-small text-fg">
@@ -367,17 +367,16 @@ function SetDemo() {
             <span className="sr-only">Search icons</span>
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-fg-subtle" />
             <Input
-              size="sm"
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onValueChange={setQuery}
               placeholder={`Search ${COUNT} icons`}
               autoComplete="off"
               aria-controls={id}
               className="pl-9"
             />
           </label>
-          <Segmented legend="Size" size="sm" value={size} onValueChange={setSize} options={SIZES} />
+          <Segmented label="Size" value={size} onValueChange={setSize} options={SIZES} />
         </div>
         <span role="status" aria-live="polite" className="sr-only">
           {q ? `${shown.length} ${shown.length === 1 ? "icon" : "icons"}` : ""}
@@ -469,8 +468,8 @@ function ContextDemo() {
     <div className="grid w-full max-w-md gap-8">
       <div className="flex flex-wrap items-center gap-3">
         <Button icon={<ShareIcon />}>Share</Button>
-        <Button variant="ghost" iconOnly aria-label="Settings" icon={<SettingsIcon />} />
-        <Button variant="ghost" iconOnly aria-label="More actions" icon={<MoreIcon />} />
+        <Button variant="ghost" aria-label="Settings" icon={<SettingsIcon />} />
+        <Button variant="ghost" aria-label="More actions" icon={<MoreIcon />} />
       </div>
       <ul className="grid gap-3 text-small text-fg">
         <li className="flex items-center gap-2">

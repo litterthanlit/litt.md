@@ -19,9 +19,7 @@ export function Paste({ text, label }: { text: string; label: string }) {
       <pre tabIndex={0} role="group" aria-label={label} className="min-w-0 flex-1 overflow-x-auto py-1 font-mono text-small text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
         <code>{text}</code>
       </pre>
-      <Button iconOnly variant="ghost" size="sm" aria-label={`Copy: ${label}`} onClick={() => copy(text)}>
-        {state === "copied" ? <CheckIcon /> : <CopyIcon />}
-      </Button>
+      <Button icon={state === "copied" ? <CheckIcon /> : <CopyIcon />} variant="ghost" size="sm" aria-label={`Copy: ${label}`} onClick={() => copy(text)} />
       <CopyStatus state={state} />
     </div>
   );

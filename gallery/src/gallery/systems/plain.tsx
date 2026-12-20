@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { CodeBlock } from "@/components/code-block";
-import { SelectField } from "@/components/select";
+import { Select } from "@/components/select";
 import { Switch } from "@/components/switch";
 import { TextField, Textarea } from "@/components/input";
 import type { Scene, SystemScenes } from "./scene";
@@ -39,7 +39,7 @@ export function Request() {
     >
       <h3 className="text-h3 font-title text-fg">Ask for help</h3>
       <TextField label="Email" type="email" name="email" autoComplete="email" placeholder="you@example.com" />
-      <SelectField label="Topic" name="topic" options={TOPICS} placeholder="Choose one" />
+      <Select label="Topic" name="topic" options={TOPICS} placeholder="Choose one" />
       <Textarea label="What happened?" name="message" rows={3} placeholder="What you did, what you expected, what you saw." />
       <Checkbox label="Send me a copy" description="To the email above." />
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -95,7 +95,7 @@ export function Search() {
   return (
     <div className="grid gap-4">
       <form role="search" onSubmit={(e) => e.preventDefault()} className="flex items-end gap-2">
-        <TextField label="Search the help" type="search" name="q" value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1" />
+        <TextField label="Search the help" type="search" name="q" value={q} onValueChange={setQ} className="min-w-0 flex-1" />
         <Button type="submit" variant="secondary">
           Search
         </Button>

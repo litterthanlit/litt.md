@@ -12,14 +12,13 @@
  * - The tray's floor says the state: "On" set in the floor's start, "Off" at its end, at the caption size and the
  *   title weight, in --fg. The block carries no word; it covers the word on its side and its travel uncovers the
  *   other. Position and word both change, so color is never the signal.
- * - Two tones. neutral (the default) keeps the block white when on. accent fills it with the accent. The accent is one fill per view (R6), so accent is for a lone switch that is the view's
- *   main choice; a list of settings stays neutral.
  * - No invalid state. A choice that can be wrong, such as accepting terms, is a Checkbox.
- * - The label is a real <label for> stretched over the whole row, so a click anywhere in it toggles the switch. Its
- *   accessible name is only its text (the floor's words are hidden from screen readers, aria-checked says the state),
- *   and the description is linked with aria-describedby. By default the switch comes first, like the checkbox.
- *   With align="end" the label and description come first and the switch sits at the row's end, so the switches
- *   of a settings list line up in one column.
+ * - The setting's name is the loud thing (anatomies.md, Switch). The label is a real <label for> stretched over the whole
+ *   row, so a click anywhere in it toggles the switch. The row is full width: the name first, the switch at its end, so
+ *   the switches of a settings list line up in one column. Its accessible name is only its text (the words on the control
+ *   are hidden from screen readers, aria-checked says the state), and the description is linked with aria-describedby.
+ * - A description only when it changes what the switch means: grey, one line. A disabled switch says why in words, in
+ *   its description, never a faded row with no reason.
  * - Hand: press anywhere on the row and the block presses down (its cast tightens). A click, a tap or Space toggles
  *   it. Or take the block and drag it: it follows the finger one to one, says the side it is over, and lands on the
  *   nearer side when let go. A drag that ends where it started changes nothing.
@@ -36,15 +35,14 @@
  *   element, and its own --sw-travel, which a drag measures. A frame that sets its own look (a study's strip, a
  *   preview inside a MaterialProvider) draws its own body, not <html>'s.
  * - Flat (R1 to R3, proposals/flat-pill.md), worlds/flat/switch.tsx: a small ink pill with a canvas knob when on and an
- *   outline pill (the 1.5px --line-control edge, a --line-control knob) when off, the accent only for tone="accent".
+ *   outline pill (the 1.5px --line-control edge, a --line-control knob) when off.
  *   The word sits in type beside it in the text weight, both words in one cell so the row never reflows. The pill is
  *   44 by 26 and the knob 20, so the crossing is 18px.
  * - Device, worlds/device/switch.tsx: a toggle key in a well that flips with a detent (three steps on the instant
  *   tier, never a spring), and its word on a small LCD beside it in the mono, with a lamp that lights when on.
  * - Heat, worlds/heat/switch.tsx: the thick block with its lit edge thrown along a deep slot tray, as Press drew it until
  *   2026-11-16.
- * - Rack, worlds/rack/switch.tsx: a toggle key with its word on its face that lights when on (the ink, or the accent
- *   for tone="accent"); nothing slides, and it changes on the frame.
+ * - Rack, worlds/rack/switch.tsx: a toggle key with its word on its face that lights when on; nothing slides, and it changes on the frame.
  * - Forced colors drops box-shadow and background colors, so the tray and the block get real borders and system
  *   colors mark the on state.
  */
@@ -68,39 +66,30 @@ import { SwitchFlatBody } from "@/worlds/flat/switch";
 import { SwitchPlainBody } from "@/worlds/plain/switch";
 import { SwitchHeatBody } from "@/worlds/heat/switch";
 
-export type SwitchAlign = "start" | "end";
-export type SwitchTone = "neutral" | "accent";
-
 export type SwitchProps = {
-  /** The label, beside the switch. Required, because a switch alone has no name. The whole row is clickable. */
+  /** The setting's name, in ink: the loud thing. Required, because a switch alone has no name. The whole row is the target. */
   label: ReactNode;
-  /** A line of detail under the label. It is linked to the switch with aria-describedby. */
+  /** One grey line under the name, only when it changes what the switch means. A disabled switch says why here. It is linked to the switch with aria-describedby. */
   description?: ReactNode;
   /** Whether the switch is on, when you control it. Pair it with onCheckedChange. */
   checked?: boolean;
-  /** Whether the switch starts on, when you do not control it. */
-  defaultChecked?: boolean;
   /** Called with the new state each time the switch is toggled, by click, tap, drag, label or Space. */
   onCheckedChange?: (checked: boolean) => void;
-  /** "neutral" keeps the block white when on. "accent" fills it with the accent: one per view (R6), for a lone switch that is the view's main choice. */
-  tone?: SwitchTone;
-  /** The block's two words, [off, on]. Keep them to three letters or so, such as ["Aus", "An"]. The state itself is read from aria-checked. */
-  words?: [string, string];
-  /** Mutes the row, skips it in the tab order and keeps a form from sending it. */
+  /** Mutes the row, skips it in the tab order and keeps a form from sending it. Say why in `description`. */
   disabled?: boolean;
-  /** Marks the switch as required, for a form that must have it on. It sets aria-required. */
-  required?: boolean;
-  /** The name a form sends the value under. A form sends it only while the switch is on. */
+  /** Native, passed to the hidden input: whether the switch starts on, when you do not control it. */
+  defaultChecked?: boolean;
+  /** Native, passed to the hidden input: the name a form sends the value under. A form sends it only while the switch is on. */
   name?: string;
-  /** What a form sends while the switch is on. */
+  /** Native, passed to the hidden input: what a form sends while the switch is on. */
   value?: string;
-  /** The id of the switch, which the label points at. Made up for you when left out. */
+  /** Native, passed to the hidden input: marks the switch as required, for a form that must have it on. */
+  required?: boolean;
+  /** Native: the id of the switch, which the label points at. Made up for you when left out. */
   id?: string;
-  /** "start" puts the switch first, then the label, like the checkbox. "end" puts the label first and the switch at the end of a full-width row, for settings lists. */
-  align?: SwitchAlign;
-  /** Extra classes for the row, such as a width. */
+  /** Native: extra classes for the row, such as a width. */
   className?: string;
-  /** The switch button, for focus or a form library. */
+  /** Native: the switch button, for focus or a form library. */
   ref?: Ref<HTMLButtonElement>;
 };
 
@@ -118,8 +107,7 @@ export type SwitchBodyProps = {
   dragging: boolean;
   /** The knob's translate: the drag's px while dragging, else the start or --sw-travel. */
   x: string;
-  tone: SwitchTone;
-  /** [off, on]. */
+  /** [off, on]: the words a body that spells the state sets on the control. */
   words: [string, string];
   /** The knob's transitions: the crossing on the responsive tier or fun mode's glide, and while dragging only the colors. */
   motion: CSSProperties;
@@ -128,6 +116,9 @@ export type SwitchBodyProps = {
   /** Where the control sits in the row's grid. */
   className: string;
 };
+
+/** The words a body that spells the state sets on the control, [off, on]. */
+const WORDS: [string, string] = ["Off", "On"];
 
 /** How far the block crosses in Press, in px: the tray's 92, less 2px on each side, less the block's own 44. Flat and Device set their own through --sw-travel. */
 const TRAVEL = 44;
@@ -163,16 +154,13 @@ const blockBase =
 
 const blockLift = "shadow-(--block-lift) group-active/switch:shadow-(--block-press)";
 const blockOff = "bg-block " + blockLift;
-const blockOn: Record<SwitchTone, string> = {
-  neutral: "bg-block " + blockLift + " forced-colors:bg-[Highlight]",
-  accent: "bg-accent " + blockLift + " forced-colors:bg-[Highlight]",
-};
+const blockOn = "bg-block " + blockLift + " forced-colors:bg-[Highlight]";
 /* Disabled, the block lies flat: no cast, a hairline. */
 const blockDisabled = "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]";
 
 /** Press, the default body: a raised block that slides in a sunken tray to a stop, uncovering the word set in the floor. */
-function PressBody({ shown, disabled, x, tone, words, motion, root, className }: SwitchBodyProps) {
-  const block = blockBase + " " + (disabled ? blockDisabled : shown ? blockOn[tone] : blockOff);
+function PressBody({ shown, disabled, x, words, motion, root, className }: SwitchBodyProps) {
+  const block = blockBase + " " + (disabled ? blockDisabled : shown ? blockOn : blockOff);
   const word = floorWord + (disabled ? " text-fg-disabled" : "");
   /* The word under the block is out of sight, so it is out of the page too: a contrast check never reads it through the block. */
   const covered = " opacity-0";
@@ -205,21 +193,17 @@ export function Switch({
   checked,
   defaultChecked,
   onCheckedChange,
-  tone = "neutral",
-  words = ["Off", "On"],
   disabled,
   required,
   name,
   value,
   id: idProp,
-  align = "start",
   className = "",
   ref,
 }: SwitchProps) {
   const auto = useId();
   const id = idProp ?? auto;
   const descriptionId = description ? `${id}-description` : undefined;
-  const end = align === "end";
   const Body = byWorld(useMaterial(), { press: PressBody, flat: SwitchFlatBody, device: SwitchDeviceBody, plain: SwitchPlainBody, rack: SwitchRackBody, heat: SwitchHeatBody, matte: SwitchMatteBody });
 
   /* The switch keeps its own state when you do not control it, because a drag sets it to a side, not a flip. */
@@ -289,8 +273,7 @@ export function Switch({
   return (
     <div
       className={
-        "group/switch relative grid select-none py-1.5 " +
-        (end ? "w-full grid-cols-[1fr_auto] gap-x-4 " : "w-fit grid-cols-[auto_1fr] gap-x-3 ") +
+        "group/switch relative grid w-full select-none grid-cols-[1fr_auto] gap-x-4 py-1.5 " +
         className
       }
     >
@@ -299,10 +282,9 @@ export function Switch({
         disabled={!!disabled}
         dragging={dragging}
         x={x}
-        tone={tone}
-        words={words}
+        words={WORDS}
         motion={motion}
-        className={end ? " col-start-2 row-start-1" : " col-start-1 row-start-1"}
+        className=" col-start-2 row-start-1"
         root={{
           ref,
           id,
@@ -325,8 +307,7 @@ export function Switch({
       <label
         htmlFor={id}
         className={
-          "row-start-1 flex min-h-8 cursor-pointer items-center text-small font-title text-fg after:absolute after:inset-0 peer-disabled:cursor-not-allowed peer-disabled:text-fg-disabled " +
-          (end ? "col-start-1" : "col-start-2")
+          "col-start-1 row-start-1 flex min-h-8 cursor-pointer items-center text-small font-title text-fg after:absolute after:inset-0 peer-disabled:cursor-not-allowed peer-disabled:text-fg-disabled"
         }
       >
         {label}
@@ -335,7 +316,7 @@ export function Switch({
         <p
           id={descriptionId}
           /* A disabled switch keeps its description at --fg-subtle: it is often what says why the switch is off-limits. */
-          className={"row-start-2 text-small text-fg-subtle " + (end ? "col-start-1" : "col-start-2")}
+          className="col-start-1 row-start-2 text-small text-fg-subtle"
         >
           {description}
         </p>

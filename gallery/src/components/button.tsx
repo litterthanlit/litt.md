@@ -5,7 +5,7 @@
  *   .matter-trim, so side padding equals the visible air at sm and md. lg runs wider
  *   (--button-pad-lg), so a short label never makes a square block.
  * - The label is at the title weight (R8, font-title). State changes color and fill only; the
- *   box never moves or resizes (loading keeps the label mounted at opacity 0).
+ *   box never moves or resizes (pending keeps the words and swaps the key hint for a spinner).
  * - Loading is busy, not disabled: the button keeps its variant's look and its focus (a disabled button drops focus
  *   to the page), and a click does nothing, a submit's included, until it ends. It does not sink while it waits.
  * - Material (R3), Press's body: a block standing on the surface, raised once, by its cast, with no outline around it
@@ -63,16 +63,12 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
   /** Height on the shared control scale: sm is 32, md is 44, lg is 56. Use lg for hero actions only, md in a page form and a dialog. */
   size?: ButtonSize;
-  /** Swaps the label for a spinner and keeps the width. The button stays focusable and keeps its look, sets aria-busy and aria-disabled, and ignores clicks (a submit's too) until loading ends. */
-  loading?: boolean;
-  /** 16px icon before the label. */
+  /** Waiting on something. The words stay and the width holds: a spinner takes the key hint's place (or the icon's, or, with neither, sits at the end in the button's own padding), so nothing moves. The button stays focusable and keeps its look, sets aria-busy and aria-disabled, and ignores clicks (a submit's too) until pending ends. */
+  pending?: boolean;
+  /** 16px icon before the label. With an icon and no children the button is icon-only, with the world's control corners; give it an aria-label. */
   icon?: ReactNode;
-  /** 16px icon after the label. */
-  iconRight?: ReactNode;
-  /** Icon-only button with the same corners as the world’s text button. Requires aria-label. */
-  iconOnly?: boolean;
-  /** Fills the width of its container. */
-  block?: boolean;
+  /** The shortcut that does the same thing, written as people read it ("⌘↵", "N"). Drawn inside the button, in grey, after the label, and part of its name. Set aria-keyshortcuts when the key really works. */
+  keys?: string;
   ref?: React.Ref<HTMLButtonElement>;
 };
 
@@ -164,28 +160,24 @@ export type ButtonBodyProps = {
   sizeClass: string;
   /** Control corners, plus the matching width for an icon-only button. */
   shapeClass: string;
-  /** w-full when the button fills its container, else empty. */
-  blockClass: string;
   /** The caller's className. */
   className: string;
   /** Fun mode's press (the deeper sink and its spring) as a style; undefined when fun mode is off. */
   fun: CSSProperties | undefined;
-  /** The row: icon, label and trailing icon, mounted at opacity 0 while loading so the width holds. */
+  /** The row: icon, label and key hint, with the spinner in the place of the key hint (or the icon) while pending. */
   children: ReactNode;
-  /** The 16px spinner, for the body to place while loading. */
-  spinner: ReactNode;
   /** type, disabled, aria-busy, aria-disabled, data-loading, the caller's style and other attributes, and the click handler that ignores presses while loading. */
   rootProps: ComponentPropsWithRef<"button"> & { "data-loading"?: true; "data-variant"?: ButtonVariant };
 };
 
 /** Press's body: a block standing on the surface, raised once by its cast, sinking half a pixel when pressed. The default, and what a world without a body of its own gets. */
-function PressBody({ variant, size, iconOnly, shapeClass, blockClass, className, fun, children, spinner, loading, rootProps }: ButtonBodyProps) {
+function PressBody({ variant, size, iconOnly, shapeClass, className, fun, children, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
   return (
     <button
       {...root}
       data-body="press"
-      className={[base, iconOnly ? pressIconSizes[size] : pressSizes[size], variants[variant], disabledLook, shapeClass, blockClass, className].join(" ")}
+      className={[base, iconOnly ? pressIconSizes[size] : pressSizes[size], variants[variant], disabledLook, shapeClass, className].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >
       <span
@@ -197,11 +189,6 @@ function PressBody({ variant, size, iconOnly, shapeClass, blockClass, className,
       >
         {children}
       </span>
-      {loading && (
-        <span className="absolute inset-0 grid place-items-center" aria-hidden="true">
-          {spinner}
-        </span>
-      )}
     </button>
   );
 }
@@ -209,11 +196,9 @@ function PressBody({ variant, size, iconOnly, shapeClass, blockClass, className,
 export function Button({
   variant = "secondary",
   size = "md",
-  loading = false,
+  pending = false,
   icon,
-  iconRight,
-  iconOnly = false,
-  block = false,
+  keys,
   className = "",
   children,
   disabled,
@@ -224,6 +209,15 @@ export function Button({
 }: ButtonProps) {
   const fun = useFun();
   const material = useMaterial();
+  const loading = pending;
+  const iconOnly = icon != null && Children.toArray(children).length === 0;
+  /* Pending: the spinner takes the key hint's place, else the icon's; with neither it sits at the end, in the padding. */
+  const swap = (node: ReactNode) => (
+    <span className="relative inline-grid place-items-center [&>span>svg]:size-4 [&>span>svg]:shrink-0">
+      <span className="invisible inline-flex items-center">{node}</span>
+      <span className="absolute inset-0 grid place-items-center" aria-hidden="true"><Spinner /></span>
+    </span>
+  );
   /* Fun mode: the sink (the third transitioned property) takes the press spring and goes deeper; the fills keep the instant tier. */
   const press: CSSProperties | undefined = fun
     ? ({
@@ -242,10 +236,8 @@ export function Button({
       disabled={disabled}
       sizeClass={sizes[size]}
       shapeClass={iconOnly ? `${iconSizes[size]} px-0 rounded-control` : "rounded-control"}
-      blockClass={block ? "w-full" : ""}
       className={className}
       fun={press}
-      spinner={<Spinner />}
       rootProps={{
         type,
         disabled,
@@ -258,17 +250,19 @@ export function Button({
         onClick: loading ? (e) => e.preventDefault() : onClick,
       }}
     >
-      <span
-        className={
-          "inline-flex items-center gap-control transition-opacity duration-(--dur-instant) ease-matter " +
-          "[&>svg]:size-4 [&>svg]:shrink-0 " +
-          (loading ? "opacity-0" : "opacity-100")
-        }
-      >
-        {icon}
+      <span className="inline-flex items-center gap-control [&>svg]:size-4 [&>svg]:shrink-0">
+        {icon != null && (loading && !keys ? swap(icon) : icon)}
         {!iconOnly && label(children)}
-        {iconOnly && children}
-        {iconRight}
+        {keys && (
+          <span className="text-caption font-normal tabular-nums text-fg-subtle in-data-[variant=primary]:text-current in-data-[variant=primary]:opacity-80 in-data-[variant=danger]:text-current in-data-[variant=danger]:opacity-80">
+            {loading ? swap(keys) : keys}
+          </span>
+        )}
+        {loading && !keys && icon == null && (
+          <span aria-hidden="true" className="relative -ms-control w-0 shrink-0">
+            <span className="absolute start-0.5 top-1/2 -translate-y-1/2"><Spinner size={12} /></span>
+          </span>
+        )}
       </span>
     </Body>
   );

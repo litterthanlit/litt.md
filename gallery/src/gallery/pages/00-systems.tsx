@@ -14,7 +14,7 @@ import { Button } from "@/components/button";
 import { Checkbox, Radio, RadioGroup } from "@/components/checkbox";
 import { Input, TextField } from "@/components/input";
 import { Segmented } from "@/components/segmented";
-import { SelectField } from "@/components/select";
+import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
 import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from "@/components/tabs";
@@ -43,13 +43,13 @@ const LINEUP: readonly Specimen[] = [
   { world: "matte", part: "Button", Render: () => <Button size="lg" variant="primary">Merge</Button> },
   { world: "flat", part: "Switch", Render: () => <Switch label={<span className="sr-only">Sample switch</span>} defaultChecked /> },
   { world: "press", part: "Button", Render: () => <Button size="lg" variant="primary">Deploy</Button> },
-  { world: "plain", part: "Input", Render: () => <Input size="lg" aria-label="Sample field" defaultValue="page" className="w-[4.5ch]! text-display!" /> },
+  { world: "plain", part: "Input", Render: () => <Input aria-label="Sample field" defaultValue="page" className="w-[4.5ch]! text-display!" /> },
   { world: "device", part: "Button", Render: () => <Button size="lg">Record</Button> },
   {
     world: "rack",
     part: "Segmented",
     Render: () => (
-      <Segmented legend="Sample view" showLegend={false} defaultValue="clip" options={[{ value: "clip", label: "Clip" }, { value: "scene", label: "Scene" }]} />
+      <Segmented label="Sample view" defaultValue="clip" options={[{ value: "clip", label: "Clip" }, { value: "scene", label: "Scene" }]} />
     ),
   },
   { world: "heat", part: "Button", Render: () => <Button size="lg" variant="primary">Order</Button> },
@@ -339,8 +339,7 @@ function useDemos(run: boolean) {
       name: "Segmented",
       node: (
         <Segmented
-          legend="Range"
-          showLegend={false}
+          label="Range"
           value={range}
           onValueChange={setRange}
           options={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }, { value: "month", label: "Month" }]}
@@ -377,13 +376,13 @@ function useDemos(run: boolean) {
     {
       name: "Button",
       node: (
-        <Button variant="primary" loading={run && deploy === "busy"} onClick={() => setDeploy("done")}>
+        <Button variant="primary" pending={run && deploy === "busy"} onClick={() => setDeploy("done")}>
           {deploy === "done" ? "Deployed" : "Deploy"}
         </Button>
       ),
     },
-    { name: "Input", node: <TextField label="Agent" value={typed} onChange={(e) => setTyped(e.currentTarget.value)} className="w-56 max-w-full" /> },
-    { name: "Slider", node: <Slider label="Effort" value={level} onValueChange={setLevel} showValue className="w-56 max-w-full" /> },
+    { name: "Input", node: <TextField label="Agent" value={typed} onValueChange={setTyped} className="w-56 max-w-full" /> },
+    { name: "Slider", node: <Slider label="Effort" value={level} onValueChange={setLevel} className="w-56 max-w-full" /> },
     {
       name: "Radio",
       node: (
@@ -397,7 +396,7 @@ function useDemos(run: boolean) {
     {
       name: "Select",
       node: (
-        <SelectField
+        <Select
           label="Region"
           value={region}
           onValueChange={setRegion}

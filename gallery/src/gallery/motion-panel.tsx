@@ -217,7 +217,7 @@ export function MotionPanel() {
       </section>
 
       <section className="grid gap-3 border-t border-line pt-6">
-        <Button block onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="lock-snippet">
+        <Button className="w-full" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="lock-snippet">
           {open ? "Hide tokens" : "Lock it"}
         </Button>
         {open && (

@@ -325,21 +325,17 @@ function UseFrame({ dark }: { dark: boolean }) {
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="primary" icon={<I n="Send" />}>Send issue 14</Button>
         <Button icon={<I n="Edit" />}>Edit draft</Button>
-        <Button variant="ghost" iconRight={<I n="ArrowUpRight" />}>Read the letter</Button>
+        <Button variant="ghost">Read the letter <I n="ArrowUpRight" /></Button>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button iconOnly aria-label={saved ? `Saved, ${which}` : `Save, ${which}`} aria-pressed={saved} onClick={() => setSaved((s) => !s)}>
-          <I n={saved ? "Bookmark" : "Heart"} />
-        </Button>
-        <Button iconOnly aria-label={`Share, ${which}`}>
-          <I n="Share" />
-        </Button>
-        <Menu label={`Post actions, ${which}`} align="start" trigger={<Button iconOnly aria-label={`Post actions, ${which}`}><I n="More" /></Button>}>
+        <Button icon={<I n={saved ? "Bookmark" : "Heart"} />} aria-label={saved ? `Saved, ${which}` : `Save, ${which}`} aria-pressed={saved} onClick={() => setSaved((s) => !s)} />
+        <Button icon={<I n="Share" />} aria-label={`Share, ${which}`} />
+        <Menu aria-label={`Post actions, ${which}`} trigger={<Button icon={<I n="More" />} aria-label={`Post actions, ${which}`} />}>
           <MenuItem icon={<I n="Edit" />} onSelect={() => {}}>Edit post</MenuItem>
           <MenuItem icon={<I n="Copy" />} onSelect={() => {}}>Duplicate</MenuItem>
           <MenuItem icon={<I n="Link" />} onSelect={() => {}}>Copy link</MenuItem>
           <MenuItem icon={<I n="Archive" />} onSelect={() => {}}>Archive</MenuItem>
-          <MenuItem icon={<I n="Trash" />} destructive onSelect={() => {}}>Delete</MenuItem>
+          <MenuItem icon={<I n="Trash" />} danger onSelect={() => {}}>Delete</MenuItem>
         </Menu>
         <span className="text-small text-fg-subtle">The last one opens a menu with an icon on every row.</span>
       </div>

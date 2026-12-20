@@ -3,13 +3,13 @@
  * with position="popper". Radix supplies the roles, typeahead, keyboard, focus return and the
  * hidden native <select> a form reads. Everything visual is written here.
  *
- * - Two parts, like Input. Select is the bare trigger and list, for a toolbar or inline use, and it
- *   needs an aria-label or aria-labelledby. SelectField adds the label above and the help or error
- *   below, all wired up, in the same layout as TextField.
+ * - One part. Give it a `label` and the label sits above the trigger in grey, wired to it, in the same
+ *   layout as a TextField (the world's Field body). Leave the label out for a toolbar or inline use and
+ *   give it an aria-label or aria-labelledby. Past seven options it is a Combobox: you type to filter.
  * - Trigger (Press): you press it, so it is raised, not cut (R3, material.md 6): the secondary Button's block
  *   (--block, --block-lift), its hover fill and its press, which tightens the cast (--block-press) at once
- *   and sinks it --press-depth. While its list is open it stays pressed. The Input's sizes (sm 32, md 44,
- *   lg 56, 16px text on coarse pointers), the value in --fg at the text weight, the placeholder in
+ *   and sinks it --press-depth. While its list is open it stays pressed. The Input's one height (44,
+ *   16px text on coarse pointers), the value in --fg at the text weight, the placeholder in
  *   --fg-subtle, and at its end a window cut into the block (--cut, --cut-shade, 4px in) holding a 16px up and down mark that never turns. Focus is the 2px --focus outline at a 2px offset,
  *   as on every button. An error draws a 1px --danger edge inside the block and keeps its cast; disabled,
  *   it lies flat on --surface-2 with the hairline. A long value truncates with an ellipsis.
@@ -67,9 +67,9 @@ import { SelectDeviceList, SelectDeviceRow, SelectDeviceTrigger } from "@/worlds
 import { SelectHeatList, SelectHeatRow, SelectHeatTrigger } from "@/worlds/heat/select";
 import { SelectRackList, SelectRackRow, SelectRackTrigger } from "@/worlds/rack/select";
 import { SelectFlatList, SelectFlatRow, SelectFlatTrigger } from "@/worlds/flat/select";
+import { Combobox } from "@/components/combobox";
+import { FieldFrame } from "@/components/input";
 import { SelectPlainList, SelectPlainRow, SelectPlainTrigger } from "@/worlds/plain/select";
-
-export type SelectSize = "sm" | "md" | "lg";
 
 export type SelectOption = {
   /** What the form sends and onValueChange receives. Keep it unique, and not an empty string. */
@@ -78,47 +78,43 @@ export type SelectOption = {
   label: ReactNode;
   /** Dims the option and skips it for the pointer, the arrow keys and typeahead. */
   disabled?: boolean;
+  /** One grey line under the label in the list, only where the choice needs it. Depth draws it; the other worlds keep the label alone. */
+  description?: ReactNode;
   /** Plain text for typeahead, and for the hidden native field, when label is not a string. */
   textValue?: string;
 };
 
 export type SelectProps = {
-  /** The choices, in the order they show. */
+  /** The label above the trigger, in grey, wired to it. Leave it out only for a toolbar or inline use, and then give the select an aria-label. */
+  label?: ReactNode;
+  /** The choices, in the order they show. More than seven turn the select into a Combobox: the field takes typing and filters the list. */
   options: SelectOption[];
-  /** The picked value. Pair it with onValueChange. Leave it out and the select keeps its own. */
+  /** The picked value. Pair it with onValueChange. */
   value?: string;
-  /** The value to start with when you do not control it. Leave it out to start on the placeholder. */
+  /** The value to start with when you do not control it, as on a native select. Leave it out to start on the placeholder. */
   defaultValue?: string;
   /** Called with the value of the option that was picked. */
   onValueChange?: (value: string) => void;
   /** Shown while nothing is picked, in the subtle color. It is not a label. */
   placeholder?: ReactNode;
-  /** Height on the shared control scale: sm is 32, md is 44, lg is 56. Use lg next to an lg button, and sm in a toolbar. */
-  size?: SelectSize;
-  /** Draws the error edge and sets aria-invalid. The bare Select shows no message, so link yours with aria-describedby. */
-  invalid?: boolean;
   /** Dims the trigger and keeps the list closed. */
   disabled?: boolean;
   /** Marks the field as required for assistive tech and for the hidden native field. */
   required?: boolean;
   /** The field name a form sends the value under. The value travels in a hidden native select inside the form. */
   name?: string;
-  /** The id of the trigger. SelectField sets one for you. */
+  /** The id of the trigger, when you need your own. The label derives its id from it. */
   id?: string;
-  /** Extra classes for the trigger. It fills its container, so set a width on a wrapper. */
+  /** Extra classes for the trigger, such as a width. It fills its container by default. */
   className?: string;
-  /** The select's accessible name, when no visible label names it. The bare Select needs this or aria-labelledby. */
+  /** The select's accessible name, when no visible label names it. Needed when you leave out `label`. */
   "aria-label"?: string;
-  /** The id of the element that names the select, such as a visible label. */
+  /** The id of the element that names the select, when you leave out `label`. */
   "aria-labelledby"?: string;
-  /** The id of the help or error text under the select. */
+  /** The id of text that describes the select, such as a message you draw yourself. */
   "aria-describedby"?: string;
-  /** Whether the list is open. Pair it with onOpenChange. Leave it out and the select keeps its own state. */
-  open?: boolean;
-  /** Start open when you do not control it. */
-  defaultOpen?: boolean;
-  /** Called with the next state when the trigger, a pick, Esc or a click outside asks to change it. */
-  onOpenChange?: (open: boolean) => void;
+  /** Draws the error edge. Say what is wrong in text you link with aria-describedby. */
+  "aria-invalid"?: boolean | "true" | "false";
 };
 
 type Side = "top" | "right" | "bottom" | "left";
@@ -132,7 +128,6 @@ const FLOATING = ".matter-glass, [data-popover-surface]";
 export type SelectTriggerBodyProps = {
   /** Everything Radix's trigger needs (ref, id, aria-*, the pointer and key handlers). Spread it onto the one trigger button. */
   root: ComponentProps<typeof SelectPrimitive.Trigger>;
-  size: SelectSize;
   /** The caller's extra classes; the body puts them on its outermost box. */
   className: string;
   invalid: boolean;
@@ -166,16 +161,12 @@ const field =
   "forced-colors:border";
 
 /* The window sits 4px in from the block's end, top and bottom, so its corners are the block's less 4px. */
-const sizes: Record<SelectSize, string> = {
-  sm: "h-control-sm pl-control-pad-sm pr-1 text-small pointer-coarse:h-control-md",
-  md: "h-control-md pl-control-pad-md pr-1 text-body",
-  lg: "h-control-lg pl-control-pad-lg pr-1 text-(length:--control-text-lg)",
-};
+const sizeMd = "h-control-md pl-control-pad-md pr-1 text-body";
 
 /** The Press trigger: a raised block with a cut window at its end holding the up and down mark. */
-function PressTrigger({ root, size, className, selected, placeholder }: SelectTriggerBodyProps) {
+function PressTrigger({ root, className, selected, placeholder }: SelectTriggerBodyProps) {
   return (
-    <SelectPrimitive.Trigger {...root} data-body="press" className={[field, sizes[size], className].join(" ")}>
+    <SelectPrimitive.Trigger {...root} data-body="press" className={[field, sizeMd, className].join(" ")}>
       {/* Radix drops a className on Value, so this span carries the truncation and pushes the window to the end. */}
       <span className="min-w-0 flex-1 truncate">
         <SelectPrimitive.Value placeholder={placeholder}>{selected}</SelectPrimitive.Value>
@@ -465,30 +456,79 @@ function Surface({ ref, options, open, leaving, flat, input, onExited, style, ..
 
 /* ----------------------------------------------------------------- select */
 
+/** Past this many options a select is a Combobox: you type to filter. */
+const COMBOBOX_FROM = 7;
+
 /**
- * The bare select: a trigger and its list, with no label. Use it in a toolbar or inline, and give it an aria-label
- * or aria-labelledby, because a placeholder is not a label. For a form field use SelectField.
+ * One value from a short list. With a `label` it is a labelled field in the world's Field layout; without one (a
+ * toolbar, an inline filter) give it an aria-label, because a placeholder is not a label. Past seven options it
+ * is a Combobox.
  */
-export function Select({
+export function Select(props: SelectProps) {
+  return props.options.length > COMBOBOX_FROM ? <SelectCombobox {...props} /> : <SelectList {...props} />;
+}
+
+/** The long list: the same label, value and options, in a Combobox. */
+function SelectCombobox({
+  label,
+  options,
+  value,
+  defaultValue,
+  onValueChange,
+  placeholder,
+  disabled,
+  required,
+  name,
+  id,
+  className,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
+}: SelectProps) {
+  return (
+    <Combobox
+      label={label ?? ariaLabel ?? ""}
+      hideLabel={!label}
+      options={options.map((o) => ({ value: o.value, label: typeof o.label === "string" ? o.label : (o.textValue ?? o.value), disabled: o.disabled }))}
+      value={value}
+      defaultValue={defaultValue}
+      onValueChange={onValueChange}
+      placeholder={typeof placeholder === "string" ? placeholder : undefined}
+      disabled={disabled}
+      name={name}
+      id={id}
+      className={className}
+      required={required}
+      aria-labelledby={ariaLabelledBy}
+      aria-describedby={ariaDescribedBy}
+      aria-invalid={ariaInvalid === true || ariaInvalid === "true"}
+    />
+  );
+}
+
+function SelectList({
+  label,
   options,
   value: valueProp,
   defaultValue,
   onValueChange,
   placeholder,
-  size = "md",
-  invalid = false,
   disabled,
   required,
   name,
-  id,
+  id: idProp,
   className = "",
   "aria-label": ariaLabel,
-  "aria-labelledby": ariaLabelledBy,
+  "aria-labelledby": ariaLabelledByProp,
   "aria-describedby": ariaDescribedBy,
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
+  "aria-invalid": ariaInvalid,
 }: SelectProps) {
+  const auto = useId();
+  const id = idProp ?? auto;
+  const labelId = `${id}-label`;
+  const ariaLabelledBy = ariaLabelledByProp;
+  const invalid = ariaInvalid === true || ariaInvalid === "true";
   const [innerValue, setInnerValue] = useState(defaultValue ?? "");
   const overlayRoot = useOverlayRoot();
   const value = valueProp ?? innerValue;
@@ -497,12 +537,7 @@ export function Select({
     onValueChange?.(next);
   };
 
-  const [innerOpen, setInnerOpen] = useState(defaultOpen);
-  const open = openProp ?? innerOpen;
-  const change = (next: boolean) => {
-    setInnerOpen(next);
-    onOpenChange?.(next);
-  };
+  const [open, change] = useState(false);
 
   /* Closing marks the list as leaving in the same render, so Radix never sees it unmounted before the exit has played. */
   const [prevOpen, setPrevOpen] = useState(open);
@@ -542,7 +577,7 @@ export function Select({
     next: () => pickable.length > 0 && pick(pickable[Math.min(at + 1, pickable.length - 1)].value),
   };
 
-  return (
+  const control = (
     <SelectPrimitive.Root
       value={value}
       onValueChange={pick}
@@ -556,8 +591,8 @@ export function Select({
         root={{
           ref: trigger,
           id,
-          "aria-label": ariaLabel,
-          "aria-labelledby": ariaLabelledBy,
+          "aria-label": label ? undefined : ariaLabel,
+          "aria-labelledby": label ? undefined : ariaLabelledBy,
           "aria-describedby": ariaDescribedBy,
           "aria-invalid": invalid || undefined,
           onPointerDown: () => {
@@ -567,7 +602,6 @@ export function Select({
             input.current = "key";
           },
         }}
-        size={size}
         className={className}
         invalid={invalid}
         disabled={!!disabled}
@@ -595,70 +629,28 @@ export function Select({
             input={input}
             onExited={done}
             aria-label={ariaLabel}
-            aria-labelledby={ariaLabelledBy}
+            aria-labelledby={label ? labelId : ariaLabelledBy}
           />
         </SelectPrimitive.Content>
       </SelectPrimitive.Portal>
     </SelectPrimitive.Root>
   );
-}
 
-/* ------------------------------------------------------------ select field */
-
-export type SelectFieldProps = Omit<SelectProps, "invalid"> & {
-  /** The label above the trigger. Required, because a placeholder is not a label. Clicking it focuses the trigger. */
-  label: ReactNode;
-  /** A hint under the field. An error replaces it. */
-  help?: ReactNode;
-  /** Shown in danger color and linked to the trigger with aria-describedby. Also sets aria-invalid. Say how to fix it. */
-  error?: ReactNode;
-};
-
-/**
- * A labelled select. The label, the hint and the error are wired to the trigger for you, in the same layout as
- * TextField: label above, hint or error below. Pass name and it works in a form.
- */
-export function SelectField({
-  label,
-  help,
-  error,
-  id: idProp,
-  "aria-describedby": describedByProp,
-  "aria-labelledby": labelledByProp,
-  ...rest
-}: SelectFieldProps) {
-  const auto = useId();
-  const id = idProp ?? auto;
-  const labelId = `${id}-label`;
-  const noteId = `${id}-note`;
-  const note = error ?? help;
-  const describedBy = [describedByProp, note ? noteId : undefined].filter(Boolean).join(" ") || undefined;
+  if (!label) return control;
+  /* The label points at the trigger, but a click only moves focus: a label click would otherwise open the list. */
   return (
-    <div className="grid gap-2">
-      {/* The label points at the trigger, but a click only moves focus: a label click would otherwise open the list. */}
-      <label
-        id={labelId}
-        htmlFor={id}
-        onClick={(e) => {
+    <div
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest("label")) {
           e.preventDefault();
-          document.getElementById(id)?.focus();
-        }}
-        className={"text-small font-title " + (rest.disabled ? "text-fg-disabled" : "text-fg")}
-      >
-        {label}
-      </label>
-      <Select
-        {...rest}
-        id={id}
-        invalid={!!error}
-        aria-labelledby={[labelId, labelledByProp].filter(Boolean).join(" ")}
-        aria-describedby={describedBy}
-      />
-      {note && (
-        <p id={noteId} className={"text-small " + (error ? "text-danger" : "text-fg-subtle")}>
-          {note}
-        </p>
-      )}
+          trigger.current?.focus();
+        }
+      }}
+    >
+      <FieldFrame id={id} labelId={labelId} noteId="" label={label} note={undefined} error={undefined} disabled={disabled}>
+        {control}
+      </FieldFrame>
     </div>
   );
 }
+

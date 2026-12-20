@@ -396,7 +396,6 @@ function elementReader(program) {
    joined on is the one that loses, so it does nothing. */
 const KNOWN = [
   { file: "src/worlds/device/card-picker.tsx", wins: "forced-colors:border-2", loses: "forced-colors:border", sites: 1, why: "a latched plate joins its 2px forced-colors border onto the 1px every plate has" },
-  { file: "src/worlds/device/input.tsx", wins: "font-mono", loses: "font-field", sites: 2, why: "mono joins font-mono onto the glass's font-field" },
   { file: "src/worlds/device/legend.tsx", wins: "forced-colors:border-2", loses: "forced-colors:border", sites: 2, why: "a shown key joins its 2px forced-colors border onto the 1px every key has" },
   { file: "src/worlds/device/option-picker.tsx", wins: "forced-colors:border-2", loses: "forced-colors:border", sites: 1, why: "the chosen key joins its 2px forced-colors border onto the 1px every key has" },
   { file: "src/worlds/device/switch.tsx", wins: "bg-surface-2", loses: "bg-block", sites: 1, why: "disabled joins the flat key's fill onto the standing key's" },

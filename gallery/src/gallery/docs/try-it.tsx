@@ -140,7 +140,6 @@ export function ControlRow({ control, value, onChange }: { control: Control; val
     case "boolean":
       return (
         <Switch
-          align="end"
           className="w-full"
           label={<span className={rowLabel + " font-normal"}>{name}</span>}
           checked={value === true}
@@ -159,9 +158,9 @@ export function ControlRow({ control, value, onChange }: { control: Control; val
           </span>
           {/* A segmented track fits the 18rem panel up to about 22 characters of labels; past that a Select reads better. */}
           {options.length <= 5 && options.reduce((n, v) => n + label(v).length, 0) <= 22 ? (
-            <Segmented legend={name} size="sm" block value={current} onValueChange={set} options={options.map((v) => ({ value: v, label: label(v) }))} />
+            <Segmented className="w-full" label={name} value={current} onValueChange={set} options={options.map((v) => ({ value: v, label: label(v) }))} />
           ) : (
-            <Select aria-label={name} size="sm" value={current} onValueChange={set} options={options.map((v) => ({ value: v, label: label(v) }))} />
+            <Select aria-label={name} value={current} onValueChange={set} options={options.map((v) => ({ value: v, label: label(v) }))} />
           )}
         </div>
       );
@@ -170,7 +169,7 @@ export function ControlRow({ control, value, onChange }: { control: Control; val
       return (
         <label className="grid gap-2">
           <span className={rowLabel}>{name}</span>
-          <Input size="sm" value={typeof value === "string" ? value : ""} onChange={(e) => onChange(e.target.value)} />
+          <Input value={typeof value === "string" ? value : ""} onValueChange={onChange} />
         </label>
       );
     case "number":
@@ -178,7 +177,6 @@ export function ControlRow({ control, value, onChange }: { control: Control; val
         <label className="grid gap-2">
           <span className={rowLabel}>{name}</span>
           <Input
-            size="sm"
             type="number"
             className="tabular-nums"
             min={control.min}

@@ -9,7 +9,7 @@
  *   nearer side, like the other bodies.
  * - The hand: press and the key sinks the whole --press-depth (2px) onto its well and its skirt goes with it.
  * - Its word ("Off", "On") sits on a small LCD beside the key, in the mono at the caption size (--field, --field-ink,
- *   --field-shade). A lamp on the glass lights orange when on, whatever the tone (Device's color rule, plans/024: a
+ *   --field-shade). A lamp on the glass lights orange when on (Device's color rule, plans/024: a
  *   switch that is on is a hand on it, and its lamp is the one place the orange shows); it is a light, never a fill.
  *   The well is `data-part="well"`, the key `"key"`, the glass `"lcd"` and the lamp `"light"`.
  * - Forced colors drops shadows and fills, so the well, the key and the glass get real borders, the lamp is a system

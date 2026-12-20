@@ -59,9 +59,9 @@ function Frame({ column, dark }: { column: PressColumn; dark: boolean }) {
             <Button variant="danger">Delete</Button>
           </div>
         </section>
-        <Segmented legend="View" value={view} onValueChange={setView} options={[{ value: "list", label: "List" }, { value: "board", label: "Board" }, { value: "calendar", label: "Calendar" }]} />
+        <Segmented label="View" value={view} onValueChange={setView} options={[{ value: "list", label: "List" }, { value: "board", label: "Board" }, { value: "calendar", label: "Calendar" }]} />
         <TextField label="Project name" defaultValue="Atelier Nord" />
-        <Slider label="Image quality" min={0} max={100} step={5} defaultValue={70} formatValue={percent} />
+        <Slider label="Image quality" range={{ min: 0, max: 100, step: 5 }} defaultValue={70} format={percent} />
         <Confirm label="Slide to publish Atelier Nord" confirmedLabel="Publishing Atelier Nord" />
       </div>
     </MaterialProvider>

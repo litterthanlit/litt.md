@@ -349,7 +349,7 @@ export function StreakHero() {
         <Picker label="Palette" options={PALETTES} value={picked} onChange={setPicked} />
         <Picker label="Into" options={[{ id: NONE, name: "None" }, ...PALETTES]} value={second} onChange={setSecond} />
         <div className="flex flex-wrap items-end gap-6">
-          <Slider className="w-80" label="Strength" min={0} max={1} step={0.05} value={strength} onValueChange={setStrength} formatValue={strengthText} minLabel="As in Gradient Keys" maxLabel="Stronger" />
+          <Slider className="w-80" label="Strength" range={{ min: 0, max: 1, step: 0.05, minLabel: "As in Gradient Keys", maxLabel: "Stronger" }} value={strength} onValueChange={setStrength} format={strengthText} />
           <div className="flex flex-wrap items-center gap-2">
             <PauseButton paused={paused} onToggle={() => setPaused((p) => !p)} what="exposure" />
             <Button size="sm" variant="ghost" aria-pressed={hand} onClick={() => setHand((h) => !h)}>

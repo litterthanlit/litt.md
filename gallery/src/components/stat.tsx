@@ -1,6 +1,13 @@
 /**
  * Stat: a number tile for one figure that tells you how things stand, such as active projects or the
- * median build time. Compose a row of them in a StatGroup.
+ * median build time. Compose a row of them in a StatGroup. Props: `label`, `value`, `change`, `format`, `trend`.
+ *
+ * - Loud: the figure, one per object, with the label above it in grey. In a StatGroup only the first figure is large
+ *   (the figure step); the others are row-sized values under it, so the group still has one loud thing.
+ * - `format` is Intl.NumberFormat options for a numeric `value` ({ style: "unit", unit: "second" } for 41s,
+ *   { style: "percent" } for 0.62). A unit is part of the format, not a separate prop. A string value is shown as given.
+ * - `change` reads from before to now with the direction in words ("Up 4 since 9:00"); the arrow mark before it is drawn
+ *   from the words, never a bare +4. Its colour is not a verdict: whether a change is good news is for the words.
  *
  * - Bodies (proposals/worlds.md): this file resolves the state once into StatBodyProps and renders the body the
  *   material picks (byWorld). Press, here, is a calm surface (.matter-raised: hairline and top highlight, zero cast)
@@ -10,17 +17,14 @@
  *   shows the figure in seven segments. Rack (worlds/rack/stat.tsx) is a panel with a value box (a light cut in the
  *   control line) for the figure and the delta as a small flat key. Never glass (R3), never an accent rail. A tile links nowhere, so it has no
  *   hover and no motion.
- * - Type: the label is the small size in fg-subtle, the value is the figure step (18px in Press, 28px in Flat, 44px
- *   for a Flat Stat on its own) in fg
- *   in the sans with tabular numbers (a figure that updates does not wobble), and a unit follows the value at the same
- *   size in regular fg-subtle. The value carries the title weight, and the label and delta stay at the text weight (R8).
- * - Delta: a word and the number ("Up 12% on last week") at the caption size. The word says the direction. The
- *   words stay in ink (fg-subtle for neither); the color is a small mark before them, an arrow when the words say Up
- *   or Down and a dot otherwise: success for good, danger for bad. Hidden text repeats the judgment ("good news"),
- *   so color is never the only signal.
- * - Trend: an optional slot at the foot of the tile, under the delta and the full width of the tile, for a Sparkline.
+ * - Type: the label is the small size in fg-subtle, the value is the figure step (18px in Press, 28px in Flat) in fg
+ *   in the sans with tabular numbers (a figure that updates does not wobble). The value carries the title weight, and
+ *   the label and change stay at the text weight (R8).
+ * - Change: a word and the number ("Up 12% on last week") at the caption size, in fg-subtle. The word says the
+ *   direction; the mark before it is an arrow when the words say Up or Down and a dot otherwise.
+ * - Trend: an optional slot at the foot of the tile, under the change and the full width of the tile, for a Sparkline.
  *   It sits at the bottom whatever else the tile holds, so the trends in a row of tiles line up even when only some
- *   tiles have a delta. It is part of the description, so a screen reader reads the value, the delta, then the trend.
+ *   tiles have a delta. It is part of the description, so a screen reader reads the value, the change, then the trend.
  * - Group: a description list laid out as a grid that measures itself (a container query), not the window: the
  *   shell takes 240px of a laptop screen, so the window is the wrong measure. Two across, four across from 40rem,
  *   one below 20rem. Tiles in a row share the row's height.
@@ -45,15 +49,9 @@ import { StatDeviceBody } from "@/worlds/device/stat";
 import { StatRackBody } from "@/worlds/rack/stat";
 import { StatHeatBody } from "@/worlds/heat/stat";
 
-/** Whether a change is good news, bad news or neither. It sets the delta's color, and a hidden word for screen readers. */
+/** Whether a change is good news, bad news or neither, for a delta drawn outside Stat (a list row, a dashboard card). Stat itself draws every change neutral. */
 export type StatTone = "good" | "bad" | "neutral";
 
-/** The delta's words are ink; the colour is the arrow or dot before them (SKILL.md, Status). */
-const TONE: Record<StatTone, string> = {
-  good: "text-fg",
-  bad: "text-fg",
-  neutral: "text-fg-subtle",
-};
 const MARK: Record<StatTone, StatusTone> = { good: "success", bad: "danger", neutral: "neutral" };
 
 /** The mark before a delta: an arrow when the words say Up or Down (or lead with + or −), otherwise a dot, in the tone's mark colour. */
@@ -65,22 +63,18 @@ export function deltaMark(delta: string, tone: StatTone): ReactNode {
   if (down) return <ArrowDownIcon size={12} aria-hidden="true" className={cls} />;
   return <StatusDot tone={MARK[tone]} />;
 }
-const TONE_WORD: Record<StatTone, string> = { good: ", good news", bad: ", bad news", neutral: "" };
-
 const InGroup = createContext(false);
 
 export type StatProps = {
   /** What the figure measures, in sentence case with no colon: "Deploys this week". */
   label: string;
-  /** The figure. A number or a short string such as "99.98". It is set in the sans with tabular numbers. */
-  value: ReactNode;
-  /** A unit that follows the value in fg-subtle, such as "s" or "%". Leave it out for a plain count. */
-  unit?: string;
-  /** A word and the number: "Up 12% on last week". Say the direction in words. Never write an arrow on its own. */
-  delta?: string;
-  /** Whether the change is good news, bad news or neither. A fall in build time is good, so this is not the direction. */
-  tone?: StatTone;
-  /** A Sparkline for the foot of the tile, under the delta and the full width of the tile. It sits at the bottom, so trends in a row line up whether or not a tile has a delta. */
+  /** The figure. A number (formatted with `format`) or a short string such as "99.98". It is set in the sans with tabular numbers. */
+  value: number | string;
+  /** The change from before to now, with the direction in words: "Up 4 since 9:00". The arrow mark is drawn from the words. Never write a bare +4. */
+  change?: string;
+  /** How a numeric value is written, as Intl.NumberFormat options: `{ style: "unit", unit: "second" }` for 41s, `{ style: "percent" }` for 62%. Without it a number shows with grouped thousands and every decimal. */
+  format?: Intl.NumberFormatOptions;
+  /** A Sparkline for the foot of the tile, under the change and the full width of the tile. It sits at the bottom, so trends in a row line up whether or not a tile has a change. */
   trend?: ReactNode;
   /** Extra classes for the tile, such as a column span. */
   className?: string;
@@ -89,26 +83,23 @@ export type StatProps = {
 /** What a body draws: the contract's resolved state (proposals/worlds.md, Bodies). */
 export type StatBodyProps = {
   label: string;
-  /** The value as given, for a body that draws the figure itself (Device's segments). */
-  value: ReactNode;
-  /** The value as it shows now: the given one, or fun mode's count while it moves. */
+  /** The value as given, for a body that rolls a number itself. */
+  value: number | string;
+  /** The value written out: a number through `format`, a string as given. */
+  text: string;
+  /** What shows now: `text`, or fun mode's count while it moves. */
   figure: ReactNode;
-  unit?: string;
-  delta?: string;
-  /** The delta's text class: ink, or the subtle ink for neutral. Never a status color. */
-  toneClass: string;
-  /** The mark drawn before the delta's words, in the tone's mark color. */
+  /** The Intl options the number is written with. */
+  format: Intl.NumberFormatOptions;
+  change?: string;
+  /** The mark drawn before the change's words. */
   mark: ReactNode;
-  /** Hidden words after the delta: ", good news", ", bad news" or nothing. */
-  toneWord: string;
   trend?: ReactNode;
-  /** The Stat stands on its own, outside a StatGroup: its figure is the whole object (Flat sets it large). */
-  alone: boolean;
   className: string;
 };
 
 /** Press: a calm warm-stone surface (.matter-raised), the label quiet along the top, and the figure standing directly on it with no raised button box. */
-function PressBody({ label, value, figure, unit, delta, toneClass, mark, toneWord, trend, className }: StatBodyProps) {
+function PressBody({ label, value, figure, text, format, change, mark, trend, className }: StatBodyProps) {
   return (
     <div
       data-body="press"
@@ -118,14 +109,12 @@ function PressBody({ label, value, figure, unit, delta, toneClass, mark, toneWor
       <dt data-part="lettering" className="text-small text-fg-subtle">{label}</dt>
       <dd className="m-0 flex flex-1 flex-col gap-1.5">
         <span data-part="lettering" className="text-figure tabular-nums text-fg">
-          {typeof value === "number" && figure === value ? <RollingNumber value={value} format={RAW} /> : figure}
-          {unit && <span className="font-normal text-fg-subtle">{unit}</span>}
+          {typeof value === "number" && figure === text ? <RollingNumber value={value} format={format} /> : figure}
         </span>
-        {delta && (
-          <span data-part="lettering" className={"inline-flex items-center gap-1.5 text-caption font-normal " + toneClass}>
+        {change && (
+          <span data-part="lettering" className="inline-flex items-center gap-1.5 text-caption font-normal text-fg-subtle">
             {mark}
-            {delta}
-            <span className="sr-only">{toneWord}</span>
+            {change}
           </span>
         )}
         {trend ? <div className="mt-auto pt-3">{trend}</div> : null}
@@ -135,24 +124,26 @@ function PressBody({ label, value, figure, unit, delta, toneClass, mark, toneWor
 }
 
 /** One number tile. Put it in a StatGroup, or on its own. */
-export function Stat({ label, value, unit, delta, tone = "neutral", trend, className = "" }: StatProps) {
+export function Stat({ label, value, change, format = RAW, trend, className = "" }: StatProps) {
   const grouped = useContext(InGroup);
   /* Fun mode: a number counts with the pen. Its digits are hidden from screen readers while they move. */
   const fun = useFun();
   const numeric = typeof value === "number";
   const counted = useFunValue(numeric ? value : 0, { kind: "draw" });
   const Body = byWorld(useMaterial(), { press: PressBody, flat: StatFlatBody, device: StatDeviceBody, rack: StatRackBody, heat: StatHeatBody });
+  const write = (n: number) => new Intl.NumberFormat("en-GB", format).format(n);
+  const text = numeric ? write(value) : value;
   const figure =
     fun && numeric && counted.moving ? (
       <>
-        <span aria-hidden="true">{Math.round(counted.shown)}</span>
-        <span className="sr-only">{value}</span>
+        <span aria-hidden="true">{write(Math.round(counted.shown))}</span>
+        <span className="sr-only">{text}</span>
       </>
     ) : (
-      value
+      text
     );
   const tile = (
-    <Body label={label} value={value} figure={figure} unit={unit} delta={delta} toneClass={TONE[tone]} mark={delta ? deltaMark(delta, tone) : null} toneWord={TONE_WORD[tone]} trend={trend} alone={!grouped} className={className} />
+    <Body label={label} value={value} text={text} figure={figure} format={format} change={change} mark={change ? deltaMark(change, "neutral") : null} trend={trend} className={className} />
   );
   return grouped ? tile : <dl className="@container">{tile}</dl>;
 }
@@ -164,7 +155,7 @@ export type StatGroupProps = {
   className?: string;
 };
 
-/** A grid of Stats that measures its own width: two across, four across from 40rem, one below 20rem. */
+/** A grid of Stats that measures its own width: two across, four across from 40rem, one below 20rem. In Depth its first Stat is the large figure and the others are row-sized. */
 export function StatGroup({ children, className = "" }: StatGroupProps) {
   return (
     <InGroup.Provider value>
@@ -177,8 +168,8 @@ export function StatGroup({ children, className = "" }: StatGroupProps) {
   );
 }
 
-/** The number as the tile wrote it: no grouping, every decimal. */
-const RAW: Intl.NumberFormatOptions = { useGrouping: false, maximumFractionDigits: 20 };
+/** The number as the tile wrote it: grouped thousands, every decimal. */
+const RAW: Intl.NumberFormatOptions = { maximumFractionDigits: 20 };
 
 export type RollingNumberProps = {
   /** The figure. When it changes, the characters that differ roll to their new value. */

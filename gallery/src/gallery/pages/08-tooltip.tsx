@@ -30,7 +30,7 @@ import { Tooltip, TooltipProvider } from "@/components/tooltip";
 
 // Anywhere inside it:
 <Tooltip content="Copy link" shortcut="⇧⌘C">
-  <Button iconOnly variant="ghost" aria-label="Copy link"><CopyIcon /></Button>
+  <Button variant="ghost" aria-label="Copy link" icon={<CopyIcon />} />
 </Tooltip>
 
 <Tooltip content="Published 4 minutes ago" side="bottom" align="start">
@@ -77,21 +77,21 @@ function Toolbar() {
   return (
     <div role="group" aria-label="Project actions" className="flex flex-wrap items-center justify-center gap-1">
       <Tooltip content="Copy link" shortcut="⇧⌘C">
-        <Button iconOnly variant="ghost" aria-label="Copy link"><CopyIcon /></Button>
+        <Button icon={<CopyIcon />} variant="ghost" aria-label="Copy link" />
       </Tooltip>
       <Tooltip content="Share" shortcut="⇧⌘S">
-        <Button iconOnly variant="ghost" aria-label="Share"><ShareIcon /></Button>
+        <Button icon={<ShareIcon />} variant="ghost" aria-label="Share" />
       </Tooltip>
       <Divider />
       <Tooltip content="Archive project" shortcut="E">
-        <Button iconOnly variant="ghost" aria-label="Archive project"><ArchiveIcon /></Button>
+        <Button icon={<ArchiveIcon />} variant="ghost" aria-label="Archive project" />
       </Tooltip>
       <Tooltip content="Project settings" shortcut="⌘,">
-        <Button iconOnly variant="ghost" aria-label="Project settings"><SettingsIcon /></Button>
+        <Button icon={<SettingsIcon />} variant="ghost" aria-label="Project settings" />
       </Tooltip>
       <Divider />
       <Tooltip content="Delete project" shortcut="⌫">
-        <Button iconOnly variant="ghost" aria-label="Delete project"><TrashIcon /></Button>
+        <Button icon={<TrashIcon />} variant="ghost" aria-label="Delete project" />
       </Tooltip>
     </div>
   );
@@ -111,9 +111,7 @@ function PhoneDemo() {
         <div role="group" aria-label="Project actions" className="flex items-center gap-1">
           {actions.map((a) => (
             <Tooltip key={a.name} content={a.name} shortcut={a.shortcut}>
-              <Button iconOnly variant="ghost" aria-label={a.name} onClick={() => setLast(`${a.name} ran`)}>
-                {a.icon}
-              </Button>
+              <Button icon={a.icon} variant="ghost" aria-label={a.name} onClick={() => setLast(`${a.name} ran`)} />
             </Tooltip>
           ))}
         </div>
@@ -195,21 +193,21 @@ function TakeToolbar() {
   return (
     <div role="group" aria-label="Take actions" className="flex flex-wrap items-center justify-center gap-1">
       <Tooltip content="Copy file name" shortcut="⇧⌘C">
-        <Button iconOnly variant="ghost" aria-label="Copy file name"><CopyIcon /></Button>
+        <Button icon={<CopyIcon />} variant="ghost" aria-label="Copy file name" />
       </Tooltip>
       <Tooltip content="Share take" shortcut="⇧⌘S">
-        <Button iconOnly variant="ghost" aria-label="Share take"><ShareIcon /></Button>
+        <Button icon={<ShareIcon />} variant="ghost" aria-label="Share take" />
       </Tooltip>
       <Divider />
       <Tooltip content="Archive take" shortcut="E">
-        <Button iconOnly variant="ghost" aria-label="Archive take"><ArchiveIcon /></Button>
+        <Button icon={<ArchiveIcon />} variant="ghost" aria-label="Archive take" />
       </Tooltip>
       <Tooltip content="Take settings" shortcut="⌘,">
-        <Button iconOnly variant="ghost" aria-label="Take settings"><SettingsIcon /></Button>
+        <Button icon={<SettingsIcon />} variant="ghost" aria-label="Take settings" />
       </Tooltip>
       <Divider />
       <Tooltip content="Delete take" shortcut="⌫">
-        <Button iconOnly variant="ghost" aria-label="Delete take"><TrashIcon /></Button>
+        <Button icon={<TrashIcon />} variant="ghost" aria-label="Delete take" />
       </Tooltip>
     </div>
   );
@@ -228,9 +226,7 @@ function TakePhoneDemo() {
         <div role="group" aria-label="Take actions" className="flex items-center gap-1">
           {actions.map((a) => (
             <Tooltip key={a.name} content={a.name} shortcut={a.shortcut}>
-              <Button iconOnly variant="ghost" aria-label={a.name} onClick={() => setLast(`${a.name} ran`)}>
-                {a.icon}
-              </Button>
+              <Button icon={a.icon} variant="ghost" aria-label={a.name} onClick={() => setLast(`${a.name} ran`)} />
             </Tooltip>
           ))}
         </div>
@@ -310,21 +306,21 @@ function PostToolbar() {
   return (
     <div role="group" aria-label="Post actions" className="flex flex-wrap items-center justify-center gap-1">
       <Tooltip content="Copy link" shortcut="⇧⌘C">
-        <Button iconOnly variant="ghost" aria-label="Copy link"><CopyIcon /></Button>
+        <Button icon={<CopyIcon />} variant="ghost" aria-label="Copy link" />
       </Tooltip>
       <Tooltip content="Share" shortcut="⇧⌘S">
-        <Button iconOnly variant="ghost" aria-label="Share"><ShareIcon /></Button>
+        <Button icon={<ShareIcon />} variant="ghost" aria-label="Share" />
       </Tooltip>
       <Divider />
       <Tooltip content="Hide from the site" shortcut="E">
-        <Button iconOnly variant="ghost" aria-label="Hide from the site"><ArchiveIcon /></Button>
+        <Button icon={<ArchiveIcon />} variant="ghost" aria-label="Hide from the site" />
       </Tooltip>
       <Tooltip content="Post settings" shortcut="⌘,">
-        <Button iconOnly variant="ghost" aria-label="Post settings"><SettingsIcon /></Button>
+        <Button icon={<SettingsIcon />} variant="ghost" aria-label="Post settings" />
       </Tooltip>
       <Divider />
       <Tooltip content="Delete post" shortcut="⌫">
-        <Button iconOnly variant="ghost" aria-label="Delete post"><TrashIcon /></Button>
+        <Button icon={<TrashIcon />} variant="ghost" aria-label="Delete post" />
       </Tooltip>
     </div>
   );

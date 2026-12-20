@@ -62,13 +62,13 @@ function ThisWeek() {
   return (
     <div className="grid gap-5">
       <Segmented
-        legend="Week"
+        className="w-full"
+        label="Week"
         value={id}
         onValueChange={setId}
-        block
         options={(Object.keys(WEEKS) as WeekId[]).map((k) => ({ value: k, label: WEEKS[k].label }))}
       />
-      <Stat label="Readers" value={w.readers.toLocaleString("en-US")} delta={w.delta} tone={w.tone} />
+      <Stat label="Readers" value={w.readers.toLocaleString("en-US")} change={w.delta} />
       <Heatmap
         label={`Reads by the hour, ${w.label.toLowerCase()}`}
         rows={DAYS.map((d, i) => ({ label: d, values: w.reads[i]! }))}
@@ -138,10 +138,10 @@ function YourPosts() {
   return (
     <div className="grid gap-4">
       <Segmented
-        legend="Kind"
+        className="w-full"
+        label="Kind"
         value={filter}
         onValueChange={setFilter}
-        block
         options={(["All", "Photos", "Letters", "Notes"] as const).map((v) => ({ value: v, label: v }))}
       />
       <BarList label="Reads this month" unit={["read", "reads"]} items={rows.map((p) => ({ label: p.title, value: p.reads, hue: KIND_HUE[p.kind] }))} />

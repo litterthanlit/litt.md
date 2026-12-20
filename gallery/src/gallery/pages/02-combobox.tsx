@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
 import { Combobox, type ComboboxGroup, type ComboboxOption } from "@/components/combobox";
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/dialog";
+import { Dialog } from "@/components/dialog";
 import { TextField } from "@/components/input";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
@@ -296,50 +296,42 @@ function ReviewDemo() {
     setStatus(`Review requested from ${labelIn(TEAM, reviewer)}.`);
   };
 
-  return (
-    <div className="flex flex-wrap items-center gap-4">
-      <Dialog
-        open={open}
-        onOpenChange={(next) => {
+  const changeOpen = (next: boolean) => {
           if (next) {
             setReviewer("");
             setError(null);
           }
           setOpen(next);
-        }}
+        };
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <Button onClick={() => changeOpen(true)}>Request a review</Button>
+      <Dialog
+        open={open}
+        onOpenChange={changeOpen}
+        title="Request a review"
+        actions={<>
+            <Button onClick={() => changeOpen(false)}>Cancel</Button>
+            <Button variant="primary" type="submit" form="review-form">
+              Send request
+            </Button>
+          </>}
       >
-        <DialogTrigger asChild>
-          <Button>Request a review</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Request a review"
-          description="They get a link to the preview of marlow-labs.framer.website."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <Button variant="primary" type="submit" form="review-form">
-                Send request
-              </Button>
-            </>
-          }
-        >
-          <form id="review-form" onSubmit={submit} noValidate className="grid gap-6">
-            <Combobox
-              label="Reviewer"
-              options={TEAM}
-              value={reviewer}
-              error={error}
-              placeholder="Search the team"
-              onValueChange={(next) => {
-                setReviewer(next);
-                if (next) setError(null);
-              }}
-            />
-            <TextField label="Note" placeholder="The new pricing page is ready." />
-          </form>
-        </DialogContent>
+        They get a link to the preview of marlow-labs.framer.website.
+        <form id="review-form" onSubmit={submit} noValidate className="grid gap-6">
+          <Combobox
+            label="Reviewer"
+            options={TEAM}
+            value={reviewer}
+            error={error}
+            placeholder="Search the team"
+            onValueChange={(next) => {
+              setReviewer(next);
+              if (next) setError(null);
+            }}
+          />
+          <TextField label="Note" placeholder="The new pricing page is ready." />
+        </form>
       </Dialog>
       <Status>{status}</Status>
     </div>
@@ -478,7 +470,7 @@ function SlateDemo() {
         placeholder="Search 30 locations"
         hint="Accents are optional: zurich finds Zürich."
       />
-      <TextField label="Take name" name="take" mono defaultValue="take_04" spellCheck={false} />
+      <TextField label="Take name" name="take" defaultValue="take_04" spellCheck={false} />
       <div className="grid gap-3">
         <Button variant="primary" type="submit">
           Slate take
@@ -553,50 +545,42 @@ function ListenDemo() {
     setStatus(`take_04.wav sent to ${labelIn(CREW, listener)}.`);
   };
 
-  return (
-    <div className="flex flex-wrap items-center gap-4">
-      <Dialog
-        open={open}
-        onOpenChange={(next) => {
+  const change2Open = (next: boolean) => {
           if (next) {
             setListener("");
             setError(null);
           }
           setOpen(next);
-        }}
+        };
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <Button onClick={() => change2Open(true)}>Ask for a listen</Button>
+      <Dialog
+        open={open}
+        onOpenChange={change2Open}
+        title="Ask for a listen"
+        actions={<>
+            <Button onClick={() => change2Open(false)}>Cancel</Button>
+            <Button variant="primary" type="submit" form="listen-form">
+              Send take
+            </Button>
+          </>}
       >
-        <DialogTrigger asChild>
-          <Button>Ask for a listen</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Ask for a listen"
-          description="They get a link to take_04.wav · 48 kHz · 24 bit."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <Button variant="primary" type="submit" form="listen-form">
-                Send take
-              </Button>
-            </>
-          }
-        >
-          <form id="listen-form" onSubmit={submit} noValidate className="grid gap-6">
-            <Combobox
-              label="Listener"
-              options={CREW}
-              value={listener}
-              error={error}
-              placeholder="Search the crew"
-              onValueChange={(next) => {
-                setListener(next);
-                if (next) setError(null);
-              }}
-            />
-            <TextField label="Note" placeholder="A car passes at 00M 41S. Keep it?" />
-          </form>
-        </DialogContent>
+        They get a link to take_04.wav · 48 kHz · 24 bit.
+        <form id="listen-form" onSubmit={submit} noValidate className="grid gap-6">
+          <Combobox
+            label="Listener"
+            options={CREW}
+            value={listener}
+            error={error}
+            placeholder="Search the crew"
+            onValueChange={(next) => {
+              setListener(next);
+              if (next) setError(null);
+            }}
+          />
+          <TextField label="Note" placeholder="A car passes at 00M 41S. Keep it?" />
+        </form>
       </Dialog>
       <Status>{status}</Status>
     </div>

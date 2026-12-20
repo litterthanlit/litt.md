@@ -567,9 +567,8 @@ export function CarouselControls({ className = "" }: CarouselControlsProps) {
         {view.total > 0 ? rangeText(view) : ""}
       </p>
       <div className="flex items-center gap-2">
-        <Button
+        <Button icon={<ChevronLeftIcon className="rtl:-scale-x-100" />}
           ref={prevRef}
-          iconOnly
           size="sm"
           aria-label={several ? "Previous slides" : "Previous slide"}
           aria-controls={trackId}
@@ -582,12 +581,9 @@ export function CarouselControls({ className = "" }: CarouselControlsProps) {
             pressed.current = null;
           }}
           className={ROUND}
-        >
-          <ChevronLeftIcon className="rtl:-scale-x-100" />
-        </Button>
-        <Button
+         />
+        <Button icon={<ChevronRightIcon className="rtl:-scale-x-100" />}
           ref={nextRef}
-          iconOnly
           size="sm"
           aria-label={several ? "Next slides" : "Next slide"}
           aria-controls={trackId}
@@ -600,9 +596,7 @@ export function CarouselControls({ className = "" }: CarouselControlsProps) {
             pressed.current = null;
           }}
           className={ROUND}
-        >
-          <ChevronRightIcon className="rtl:-scale-x-100" />
-        </Button>
+         />
       </div>
     </div>
   );
