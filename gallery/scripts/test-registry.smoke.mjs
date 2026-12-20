@@ -701,7 +701,7 @@ const RECIPES = {
   },
   progress: {
     needs: ["Progress"],
-    jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="matter-progress"><Progress label="Uploading brief.pdf" value={3.2} max={8} format={(v, max) => `${v} of ${max} MB`} /><Progress label="Preparing export" /></div>`,
+    jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="matter-progress"><Progress label="Uploading brief.pdf" value={3.2} max={8} format={(v, max) => \`\${v} of \${max} MB\`} /><Progress label="Preparing export" /></div>`,
   },
   "code-input": {
     needs: ["CodeInput"],
