@@ -101,17 +101,15 @@ export function Usage() {
         </header>
 
         <StatGroup>
-          <Stat label="Deploys" value={214} delta="Up 12% on September" tone="good" trend={<Sparkline label="Deploys per day, last 14 days" values={days(1, 19, 8)} />} />
+          <Stat label="Deploys" value={214} change="Up 12% on September" trend={<Sparkline label="Deploys per day, last 14 days" values={days(1, 19, 8)} />} />
           <Stat
             label="Median build"
-            value={39}
-            unit="s"
-            delta="Down 4 s on September"
-            tone="good"
+            value={39} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }}
+            change="Down 4 s on September"
             trend={<Sparkline label="Median build time, last 14 days" values={days(2, 41, 8)} baseline={45} formatValue={(v) => `${v} s`} />}
           />
-          <Stat label="Bandwidth" value={412} unit=" GB" trend={<Sparkline label="Bandwidth per day, last 14 days" values={days(3, 32, 10)} formatValue={(v) => `${v} GB`} />} />
-          <Stat label="Sites live" value={14} delta="Up 2 on September" tone="good" />
+          <Stat label="Bandwidth" value={412} format={{ style: "unit", unit: "gigabyte", unitDisplay: "short" }} trend={<Sparkline label="Bandwidth per day, last 14 days" values={days(3, 32, 10)} formatValue={(v) => `${v} GB`} />} />
+          <Stat label="Sites live" value={14} change="Up 2 on September" />
         </StatGroup>
 
         <div className="grid grid-cols-1 gap-16 @min-[52rem]:grid-cols-2">

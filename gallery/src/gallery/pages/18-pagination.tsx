@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pagination } from "@/components/pagination";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
+import { Table } from "@/components/table";
 import { Tag, type TagStatus } from "@/components/tag";
 import { Page, Stage, useReplay, type PageDocs, type PageMeta } from "../kit";
 
@@ -87,28 +87,15 @@ function DeploysDemo() {
   const rows = DEPLOYS.slice((page - 1) * size, page * size);
   return (
     <div className="w-full min-w-0 max-w-3xl">
-      <Table label="Recent deploys">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Project</TableHead>
-            <TableHead>Branch</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead numeric>Time</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((d) => (
-            <TableRow key={d.id}>
-              <TableCell primary>{d.site}</TableCell>
-              <TableCell>{d.branch}</TableCell>
-              <TableCell>
-                <Tag status={TONE[d.status]}>{d.status}</Tag>
-              </TableCell>
-              <TableCell numeric>{d.at}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <Table aria-label="Recent deploys"
+    columns={[
+      { id: "project", label: "Project", cell: (d) => d.site },
+      { id: "branch", label: "Branch", cell: (d) => d.branch },
+      { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}>{d.status}</Tag> },
+      { id: "time", label: "Time", numeric: true, cell: (d) => d.at },
+    ]}
+    rows={rows.map((d) => ({ ...d, id: String(d.id) }))}
+  />
       <Pagination className="mt-4" label="Deploys pages" page={page} pageSize={size} total={DEPLOYS.length} onPageChange={setPage} />
     </div>
   );
@@ -164,28 +151,15 @@ function TakesDemo() {
   const rows = TAKES.slice((page - 1) * size, page * size);
   return (
     <div className="w-full min-w-0 max-w-3xl">
-      <Table label="Takes on Card A">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Take</TableHead>
-            <TableHead>Scene</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead numeric>Recorded</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((t) => (
-            <TableRow key={t.id}>
-              <TableCell primary>{t.name}</TableCell>
-              <TableCell>{t.scene}</TableCell>
-              <TableCell>
-                <Tag status={TAKE_TONE[t.status]}>{t.status}</Tag>
-              </TableCell>
-              <TableCell numeric>{t.at}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <Table aria-label="Takes on Card A"
+    columns={[
+      { id: "take", label: "Take", cell: (t) => t.name },
+      { id: "scene", label: "Scene", cell: (t) => t.scene },
+      { id: "status", label: "Status", cell: (t) => <Tag status={TAKE_TONE[t.status]}>{t.status}</Tag> },
+      { id: "recorded", label: "Recorded", numeric: true, cell: (t) => t.at },
+    ]}
+    rows={rows.map((t) => ({ ...t, id: String(t.id) }))}
+  />
       <Pagination className="mt-4" label="Takes pages" page={page} pageSize={size} total={TAKES.length} onPageChange={setPage} />
     </div>
   );
@@ -240,28 +214,15 @@ function PostsDemo() {
   const rows = POSTS.slice((page - 1) * size, page * size);
   return (
     <div className="w-full min-w-0 max-w-3xl">
-      <Table label="Every post">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Post</TableHead>
-            <TableHead>Series</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead numeric>Readers</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((p) => (
-            <TableRow key={p.id}>
-              <TableCell primary>{p.name}</TableCell>
-              <TableCell>{p.series}</TableCell>
-              <TableCell>
-                <Tag status={POST_TONE[p.status]}>{POST_WORD[p.status]}</Tag>
-              </TableCell>
-              <TableCell numeric>{p.status === "draft" ? "Not yet" : `${p.read} readers`}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <Table aria-label="Every post"
+    columns={[
+      { id: "post", label: "Post", cell: (p) => p.name },
+      { id: "series", label: "Series", cell: (p) => p.series },
+      { id: "status", label: "Status", cell: (p) => <Tag status={POST_TONE[p.status]}>{POST_WORD[p.status]}</Tag> },
+      { id: "readers", label: "Readers", numeric: true, cell: (p) => p.status === "draft" ? "Not yet" : `${p.read} readers` },
+    ]}
+    rows={rows.map((p) => ({ ...p, id: String(p.id) }))}
+  />
       <Pagination className="mt-4" label="Posts pages" page={page} pageSize={size} total={POSTS.length} onPageChange={setPage} />
     </div>
   );

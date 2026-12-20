@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/button";
 import {
   ArchiveIcon,
@@ -17,6 +17,7 @@ import { StatusTag, type ProjectStatus } from "@/components/list";
 import { Tag, type TagStatus } from "@/components/tag";
 import { DeviceProvider } from "@/motion";
 import {
+  ContextMenu,
   Menu,
   MenuCheckboxItem,
   MenuItem,
@@ -36,7 +37,7 @@ export const meta: PageMeta = {
   order: 5.04, group: "Overlays",
   verbs: ["open", "select"],
   summary:
-    "A dropdown of actions with one highlight that follows the keys and the pointer. It opens from its trigger, on the side it really opens on. On a phone a submenu replaces the list in the same panel. With at=\"pointer\" the same menu opens where you clicked: a right-click, Shift+F10 or a press and hold on touch. Every action in it is also somewhere else.",
+    "A dropdown of actions with one highlight that follows the keys and the pointer. It opens from its trigger, on the side it really opens on. On a phone a submenu replaces the list in the same panel. A ContextMenu is the same menu opened where you clicked: a right-click, Shift+F10 or a press and hold on touch. Every action in it is also somewhere else.",
   summaryByWorld: {
     heat: "A square slab of actions in a 1px line. The row under the keys or the pointer takes a darker cell, corner brackets and lit words, and nothing glides between rows. It slides out from the side it really opens on and never grows. On a phone a submenu replaces the list in the same slab.",
   },
@@ -46,10 +47,11 @@ export const meta: PageMeta = {
 
 export const docs: PageDocs = {
   components: ["menu", "icons", "button"],
-  exports: ["Menu", "MenuItem", "MenuSub", "MenuCheckboxItem", "MenuRadioGroup", "MenuRadioItem", "MenuLabel", "MenuGroup", "MenuSeparator"],
+  exports: ["Menu", "ContextMenu", "MenuItem", "MenuSub", "MenuCheckboxItem", "MenuRadioGroup", "MenuRadioItem", "MenuLabel", "MenuGroup", "MenuSeparator"],
   usage: `import { Button } from "@/components/button";
 import { CopyIcon, FolderIcon, MoreIcon, TrashIcon } from "@/components/icons";
 import {
+  ContextMenu,
   Menu,
   MenuCheckboxItem,
   MenuItem,
@@ -60,18 +62,18 @@ import {
 } from "@/components/menu";
 
 <Menu
-  align="end"
+  aria-label="Project actions"
   trigger={
     <Button variant="ghost" aria-label="Project actions" icon={<MoreIcon />} />
   }
 >
-  <MenuItem icon={<CopyIcon />} shortcut="⌘D" onSelect={duplicate}>Duplicate</MenuItem>
+  <MenuItem icon={<CopyIcon />} keys="⌘D" onSelect={duplicate}>Duplicate</MenuItem>
   <MenuSub icon={<FolderIcon />} label="Move to">
     <MenuItem icon={<FolderIcon />} onSelect={() => move("Templates")}>Templates</MenuItem>
     <MenuItem icon={<FolderIcon />} onSelect={() => move("Archive 2025")}>Archive 2025</MenuItem>
   </MenuSub>
   <MenuSeparator />
-  <MenuItem icon={<TrashIcon />} destructive onSelect={remove}>Delete</MenuItem>
+  <MenuItem icon={<TrashIcon />} danger onSelect={remove}>Delete</MenuItem>
 </Menu>
 
 {/* Options go inside a Menu too. It stays open while they change. */}
@@ -82,22 +84,22 @@ import {
 <MenuCheckboxItem checked={thumbs} onCheckedChange={setThumbs}>Thumbnails</MenuCheckboxItem>
 
 // Where you clicked: the same rows, opened at the pointer from a target. Put the actions somewhere else too.
-<Menu at="pointer" label="Founder landing actions" trigger={<li><button type="button" onClick={open}>Founder landing</button></li>}>
+<ContextMenu aria-label="Founder landing actions" trigger={<li><button type="button" onClick={open}>Founder landing</button></li>}>
   <MenuItem icon={<FileIcon />} onSelect={open}>Open</MenuItem>
   <MenuSeparator />
-  <MenuItem icon={<TrashIcon />} destructive onSelect={remove}>Delete</MenuItem>
-</Menu>`,
+  <MenuItem icon={<TrashIcon />} danger onSelect={remove}>Delete</MenuItem>
+</ContextMenu>`,
   use: [
     "Several related actions behind one control, such as Open, Duplicate, Move and Delete on a project.",
     "A more-actions button on a row or a card. It keeps the row quiet until someone needs the rest.",
     "View options that change in one visit. Checkbox and radio rows keep the menu open, so several can change at once.",
-    "A destructive action. Put it last, after a separator, and mark it destructive so it takes the danger color.",
-    "Actions on the thing under the pointer, a project row, a file or a card: at=\"pointer\" opens the same menu where you right-clicked. It is a shortcut for people who right-click out of habit, never the only way.",
+    "A destructive action. Put it last, after a separator, and mark it danger so it takes the danger color. In Depth that is the only place a line is drawn.",
+    "Actions on the thing under the pointer, a project row, a file or a card: a ContextMenu opens the same rows where you right-clicked. It is a shortcut for people who right-click out of habit, never the only way.",
     "Submenus that must also work on a phone. Below 640px a submenu replaces the list inside the same panel, with a Back row first, so it can never land off the screen.",
   ],
   skip: [
     "The only way to an action is a right-click. A pointer menu is a shortcut that touch and keyboard users may never find, so put the actions on a ⋯ Menu, a toolbar or a shortcut first.",
-    "The click goes to another page. Use a link (<a>), because a menu row has no href and cannot open in a new tab.",
+    "The click goes to another page. Use a link (<a>), because a menu row cannot open in a new tab.",
     "There is only one action. Use a Button.",
     "Switching between views of the same content. Use Tabs.",
     "Searching across many pages, projects and actions. Use the Command menu.",
@@ -114,21 +116,21 @@ import {
     [["ArrowLeft"], "In a submenu: closes it and returns to the row that opened it. On a phone it does what the Back row does."],
     [["Enter", "Space"], "On the Back row of a phone submenu: returns to the list and puts focus on the row that opened the submenu."],
     [["Escape"], "Closes the menu and returns focus to the trigger. From a submenu it closes the whole menu."],
-    [["Shift+F10", "Menu key"], "With at=\"pointer\", on something focused inside the target: opens the menu at that element's bottom-left corner and lights the first row."],
+    [["Shift+F10", "Menu key"], "With a ContextMenu, on something focused inside the target: opens the menu at that element's bottom-left corner and lights the first row."],
     [["Tab"], "Does nothing while the menu is open. Focus stays inside it until it closes."],
   ],
   a11y: [
     "Radix supplies the roles: menu, menuitem, menuitemcheckbox, menuitemradio and separator. Checkbox and radio rows set aria-checked, and the check mark shows it too, so the state is never color alone.",
-    "The menu takes its name from label, or from its trigger when there is no label. An icon-only trigger needs its own aria-label either way.",
+    "The menu takes its name from aria-label, or from its trigger when there is none. An icon-only trigger needs its own aria-label either way.",
     "The menu is modal. Focus stays inside it, the rest of the page is inert and hidden from screen readers, and Esc or a choice returns focus to the trigger.",
     "Rows keep real DOM focus, and the highlight is aria-hidden, so a screen reader hears the row and never the highlight. A pointer open lights nothing until the pointer moves. A keyboard open lights the first row with an inset 1px focus ring, because a faint fill alone is too weak to see.",
     "Rows are 44px tall. The icon or check sits in a fixed 16px cell, so toggling an option never shifts a label.",
-    "The shortcut prop is text only. It does not bind the key, so wire the real shortcut yourself. A screen reader reads the hint after the label. On touch screens the hint is hidden, so a shortcut must never be the only way to reach an action.",
+    "The keys prop is text only. It does not bind the key, so wire the real shortcut yourself. A screen reader reads the hint after the label. On touch screens the hint is hidden, so a shortcut must never be the only way to reach an action.",
     "A disabled row is skipped by the arrow keys. If the reason is not obvious, say it in text elsewhere.",
     "Name a destructive row with a verb, such as Delete or Stop sharing. The danger color only backs the word up.",
-    "On a phone a submenu is a list inside the same menu, not a second menu. Its first row is Back, a real menu item that takes the same keys as any other. The list that is not showing is hidden and its rows are disabled, so the arrow keys, Home, End and typeahead only reach what is on screen. After a keyboard move focus rests on a row (Back going in, the opening row going back). After a tap focus rests on the menu itself, so no row is lit. Name the Back row for your language with backLabel.",
+    "On a phone a submenu is a list inside the same menu, not a second menu. Its first row is Back, a real menu item that takes the same keys as any other. The list that is not showing is hidden and its rows are disabled, so the arrow keys, Home, End and typeahead only reach what is on screen. After a keyboard move focus rests on a row (Back going in, the opening row going back). After a tap focus rests on the menu itself, so no row is lit.",
     "Rows are 44px on every screen. On touch screens a row fills while it is pressed, which is the only feedback a finger gets, because there is no hover.",
-    "A pointer menu has no trigger name to lend it, so label is required. Nothing tells a screen reader a target has one, which is why every action must also be reachable another way. On touch it opens after a 500ms press and hold; lifting early, moving or scrolling cancels it and the tap the hold leaves behind is swallowed. A target inside another opens its own menu, never both.",
+    "A ContextMenu has no trigger name to lend it, so aria-label is required. Nothing tells a screen reader a target has one, which is why every action must also be reachable another way. On touch it opens after a 500ms press and hold; lifting early, moving or scrolling cancels it and the tap the hold leaves behind is swallowed. A target inside another opens its own menu, never both.",
     "Under reduced motion the menu appears and leaves at once, with no travel, and the highlight jumps to the row. On a phone the two lists swap in place with no slide.",
   ],
 };
@@ -146,23 +148,22 @@ function ProjectMenu() {
           <span className="truncate text-small text-fg-subtle">Framer · published 2 days ago</span>
         </div>
         <Menu
-          label="Project actions"
-          align="end"
+          aria-label="Project actions"
           trigger={
             <Button icon={<MoreIcon />} variant="ghost" aria-label="More actions" />
           }
         >
-          <MenuItem icon={<FileIcon />} shortcut="↵" onSelect={pick("Opened Northwind site")}>Open</MenuItem>
-          <MenuItem icon={<CopyIcon />} shortcut="⌘D" onSelect={pick("Duplicated Northwind site")}>Duplicate</MenuItem>
-          <MenuItem icon={<ShareIcon />} shortcut="⌘L" onSelect={pick("Copied the share link")}>Share link</MenuItem>
+          <MenuItem icon={<FileIcon />} keys="↵" onSelect={pick("Opened Northwind site")}>Open</MenuItem>
+          <MenuItem icon={<CopyIcon />} keys="⌘D" onSelect={pick("Duplicated Northwind site")}>Duplicate</MenuItem>
+          <MenuItem icon={<ShareIcon />} keys="⌘L" onSelect={pick("Copied the share link")}>Share link</MenuItem>
           <MenuSub icon={<FolderIcon />} label="Move to">
             {FOLDERS.map((f) => (
               <MenuItem key={f} icon={<FolderIcon />} onSelect={pick(`Moved to ${f}`)}>{f}</MenuItem>
             ))}
           </MenuSub>
-          <MenuSeparator />
           <MenuItem icon={<ArchiveIcon />} onSelect={pick("Archived Northwind site")}>Archive</MenuItem>
-          <MenuItem icon={<TrashIcon />} destructive onSelect={pick("Deleted Northwind site")}>Delete</MenuItem>
+          <MenuSeparator />
+          <MenuItem icon={<TrashIcon />} danger onSelect={pick("Deleted Northwind site")}>Delete</MenuItem>
         </Menu>
       </div>
       <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
@@ -179,7 +180,7 @@ function ViewMenu() {
   return (
     <div className="grid justify-items-start gap-4">
       <Menu
-        label="View options"
+        aria-label="View options"
         trigger={
           <Button icon={<SlidersIcon />}>
             View
@@ -207,15 +208,10 @@ function ViewMenu() {
 }
 
 function FlipMenu() {
-  const [boundary, setBoundary] = useState<Element | null>(null);
-  /* The stage is the collision boundary, so the menu flips up every time, wherever the page is scrolled. */
-  const ref = useCallback((el: HTMLDivElement | null) => setBoundary(el?.parentElement ?? null), []);
   return (
-    <div ref={ref}>
+    <div>
       <Menu
-        label="Share"
-        align="end"
-        collisionBoundary={boundary}
+        aria-label="Share"
         trigger={
           <Button icon={<ShareIcon />}>
             Share
@@ -224,11 +220,11 @@ function FlipMenu() {
 </Button>
         }
       >
-        <MenuItem icon={<CopyIcon />} shortcut="⌘L">Copy link</MenuItem>
+        <MenuItem icon={<CopyIcon />} keys="⌘L">Copy link</MenuItem>
         <MenuItem icon={<FileIcon />}>Open preview</MenuItem>
         <MenuItem icon={<FolderIcon />}>Add to a folder</MenuItem>
         <MenuSeparator />
-        <MenuItem icon={<TrashIcon />} destructive>Stop sharing</MenuItem>
+        <MenuItem icon={<TrashIcon />} danger>Stop sharing</MenuItem>
       </Menu>
     </div>
   );
@@ -249,23 +245,22 @@ function TakeMenu() {
           <span className="truncate text-small tabular-nums text-fg-subtle">48 kHz · 24 bit · 00M 14S 06F</span>
         </div>
         <Menu
-          label="Take actions"
-          align="end"
+          aria-label="Take actions"
           trigger={
             <Button icon={<MoreIcon />} variant="ghost" aria-label="More actions" />
           }
         >
-          <MenuItem icon={<FileIcon />} shortcut="↵" onSelect={pick("Playing take_04.wav")}>Play</MenuItem>
-          <MenuItem icon={<CopyIcon />} shortcut="⌘D" onSelect={pick("Duplicated take_04.wav")}>Duplicate</MenuItem>
-          <MenuItem icon={<ShareIcon />} shortcut="⌘E" onSelect={pick("Exported take_04.wav")}>Export</MenuItem>
+          <MenuItem icon={<FileIcon />} keys="↵" onSelect={pick("Playing take_04.wav")}>Play</MenuItem>
+          <MenuItem icon={<CopyIcon />} keys="⌘D" onSelect={pick("Duplicated take_04.wav")}>Duplicate</MenuItem>
+          <MenuItem icon={<ShareIcon />} keys="⌘E" onSelect={pick("Exported take_04.wav")}>Export</MenuItem>
           <MenuSub icon={<FolderIcon />} label="Move to">
             {TAKE_FOLDERS.map((f) => (
               <MenuItem key={f} icon={<FolderIcon />} onSelect={pick(`Moved to ${f}`)}>{f}</MenuItem>
             ))}
           </MenuSub>
-          <MenuSeparator />
           <MenuItem icon={<ArchiveIcon />} onSelect={pick("Archived take_04.wav")}>Archive</MenuItem>
-          <MenuItem icon={<TrashIcon />} destructive onSelect={pick("Deleted take_04.wav")}>Delete take</MenuItem>
+          <MenuSeparator />
+          <MenuItem icon={<TrashIcon />} danger onSelect={pick("Deleted take_04.wav")}>Delete take</MenuItem>
         </Menu>
       </div>
       <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
@@ -282,7 +277,7 @@ function TakeListViewMenu() {
   return (
     <div className="grid justify-items-start gap-4">
       <Menu
-        label="View options"
+        aria-label="View options"
         trigger={
           <Button icon={<SlidersIcon />}>
             View
@@ -310,15 +305,10 @@ function TakeListViewMenu() {
 }
 
 function ShareTakeMenu() {
-  const [boundary, setBoundary] = useState<Element | null>(null);
-  /* The stage is the collision boundary, so the menu flips up every time, wherever the page is scrolled. */
-  const ref = useCallback((el: HTMLDivElement | null) => setBoundary(el?.parentElement ?? null), []);
   return (
-    <div ref={ref}>
+    <div>
       <Menu
-        label="Share"
-        align="end"
-        collisionBoundary={boundary}
+        aria-label="Share"
         trigger={
           <Button icon={<ShareIcon />}>
             Share
@@ -327,11 +317,11 @@ function ShareTakeMenu() {
 </Button>
         }
       >
-        <MenuItem icon={<CopyIcon />} shortcut="⌘L">Copy link to take</MenuItem>
+        <MenuItem icon={<CopyIcon />} keys="⌘L">Copy link to take</MenuItem>
         <MenuItem icon={<FileIcon />}>Play a preview</MenuItem>
         <MenuItem icon={<FolderIcon />}>Add to a folder</MenuItem>
         <MenuSeparator />
-        <MenuItem icon={<TrashIcon />} destructive>Stop sharing</MenuItem>
+        <MenuItem icon={<TrashIcon />} danger>Stop sharing</MenuItem>
       </Menu>
     </div>
   );
@@ -352,23 +342,22 @@ function PostMenu() {
           <span className="truncate text-small text-fg-subtle">Spring series · published 2 days ago</span>
         </div>
         <Menu
-          label="Post actions"
-          align="end"
+          aria-label="Post actions"
           trigger={
             <Button icon={<MoreIcon />} variant="ghost" aria-label="More actions" />
           }
         >
-          <MenuItem icon={<FileIcon />} shortcut="↵" onSelect={pick("Opened Open water")}>Open</MenuItem>
-          <MenuItem icon={<CopyIcon />} shortcut="⌘D" onSelect={pick("Duplicated Open water")}>Duplicate</MenuItem>
-          <MenuItem icon={<ShareIcon />} shortcut="⌘L" onSelect={pick("Copied the link to the post")}>Copy link</MenuItem>
+          <MenuItem icon={<FileIcon />} keys="↵" onSelect={pick("Opened Open water")}>Open</MenuItem>
+          <MenuItem icon={<CopyIcon />} keys="⌘D" onSelect={pick("Duplicated Open water")}>Duplicate</MenuItem>
+          <MenuItem icon={<ShareIcon />} keys="⌘L" onSelect={pick("Copied the link to the post")}>Copy link</MenuItem>
           <MenuSub icon={<FolderIcon />} label="Move to">
             {SERIES_NAMES.map((s) => (
               <MenuItem key={s} icon={<FolderIcon />} onSelect={pick(`Moved to ${s}`)}>{s}</MenuItem>
             ))}
           </MenuSub>
-          <MenuSeparator />
           <MenuItem icon={<ArchiveIcon />} onSelect={pick("Hid Open water from the site")}>Hide from the site</MenuItem>
-          <MenuItem icon={<TrashIcon />} destructive onSelect={pick("Deleted Open water")}>Delete post</MenuItem>
+          <MenuSeparator />
+          <MenuItem icon={<TrashIcon />} danger onSelect={pick("Deleted Open water")}>Delete post</MenuItem>
         </Menu>
       </div>
       <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
@@ -391,23 +380,22 @@ function GarageCarMenu() {
           <span className="truncate text-small text-fg-subtle">Rosewood Garage · tuned 14 min ago</span>
         </div>
         <Menu
-          label="Vehicle actions"
-          align="end"
+          aria-label="Vehicle actions"
           trigger={
             <Button icon={<MoreIcon />} variant="ghost" aria-label="Vehicle actions" />
           }
         >
-          <MenuItem icon={<FileIcon />} shortcut="↵" onSelect={pick("Selected Skyline GT-R for free roam")}>Drive</MenuItem>
-          <MenuItem icon={<CopyIcon />} shortcut="D" onSelect={pick("Duplicated street tune preset")}>Duplicate tune</MenuItem>
-          <MenuItem icon={<ShareIcon />} shortcut="L" onSelect={pick("Copied tune share code")}>Copy tune code</MenuItem>
+          <MenuItem icon={<FileIcon />} keys="↵" onSelect={pick("Selected Skyline GT-R for free roam")}>Drive</MenuItem>
+          <MenuItem icon={<CopyIcon />} keys="D" onSelect={pick("Duplicated street tune preset")}>Duplicate tune</MenuItem>
+          <MenuItem icon={<ShareIcon />} keys="L" onSelect={pick("Copied tune share code")}>Copy tune code</MenuItem>
           <MenuSub icon={<FolderIcon />} label="Move to bay">
             {GARAGE_BAYS.map((b) => (
               <MenuItem key={b} icon={<FolderIcon />} onSelect={pick(`Moved to ${b} bay`)}>{b}</MenuItem>
             ))}
           </MenuSub>
-          <MenuSeparator />
           <MenuItem icon={<ArchiveIcon />} onSelect={pick("Moved Skyline GT-R to storage")}>Send to storage</MenuItem>
-          <MenuItem icon={<TrashIcon />} destructive onSelect={pick("Sold Skyline GT-R")}>Sell vehicle</MenuItem>
+          <MenuSeparator />
+          <MenuItem icon={<TrashIcon />} danger onSelect={pick("Sold Skyline GT-R")}>Sell vehicle</MenuItem>
         </Menu>
       </div>
       <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
@@ -424,7 +412,7 @@ function HudOptionsMenu() {
   return (
     <div className="grid justify-items-start gap-4">
       <Menu
-        label="HUD options"
+        aria-label="HUD options"
         trigger={
           <Button icon={<SlidersIcon />}>
             HUD
@@ -471,7 +459,7 @@ function DeployRowMenu() {
         <MenuItem onSelect={() => setSaid("Promoted 4f9c2e1 to production.")}>Promote to live</MenuItem>
         <MenuItem onSelect={() => setSaid("Copied preview URL for 4f9c2e1.")}>Copy preview URL</MenuItem>
         <MenuSeparator />
-        <MenuItem destructive onSelect={() => setSaid("Queued rollback to 9a2b810.")}>
+        <MenuItem danger onSelect={() => setSaid("Queued rollback to 9a2b810.")}>
           Rollback release
         </MenuItem>
       </Menu>
@@ -495,13 +483,13 @@ const PROJECTS: { id: string; name: string; client: string; status: ProjectStatu
 function ProjectActions({ name, pick }: { name: string; pick: (what: string) => void }) {
   return (
     <>
-      <MenuItem icon={<FileIcon />} shortcut="↵" onSelect={() => pick(`Opened ${name}`)}>
+      <MenuItem icon={<FileIcon />} keys="↵" onSelect={() => pick(`Opened ${name}`)}>
         Open
       </MenuItem>
       <MenuItem icon={<EditIcon />} onSelect={() => pick(`Renaming ${name}`)}>
         Rename
       </MenuItem>
-      <MenuItem icon={<CopyIcon />} shortcut="⌘D" onSelect={() => pick(`Duplicated ${name}`)}>
+      <MenuItem icon={<CopyIcon />} keys="⌘D" onSelect={() => pick(`Duplicated ${name}`)}>
         Duplicate
       </MenuItem>
       <MenuSub icon={<FolderIcon />} label="Move to">
@@ -511,11 +499,11 @@ function ProjectActions({ name, pick }: { name: string; pick: (what: string) => 
           </MenuItem>
         ))}
       </MenuSub>
-      <MenuSeparator />
       <MenuItem icon={<ArchiveIcon />} onSelect={() => pick(`Archived ${name}`)}>
         Archive
       </MenuItem>
-      <MenuItem icon={<TrashIcon />} destructive onSelect={() => pick(`Deleted ${name}`)}>
+      <MenuSeparator />
+      <MenuItem icon={<TrashIcon />} danger onSelect={() => pick(`Deleted ${name}`)}>
         Delete
       </MenuItem>
     </>
@@ -540,10 +528,9 @@ function ProjectRowsDemo() {
     <div className="grid w-full max-w-xl gap-4">
       <ul aria-label="Projects" className="matter-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
         {PROJECTS.map((p) => (
-          <Menu
-          at="pointer"
+          <ContextMenu
             key={p.id}
-            label={`${p.name} actions`}
+            aria-label={`${p.name} actions`}
             trigger={
               <li className="group h-16 border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent last:border-b-0">
                 <div className={rowFill}>
@@ -555,8 +542,7 @@ function ProjectRowsDemo() {
                     <StatusTag status={p.status} className="shrink-0" />
                   </button>
                   <Menu
-                    label={`${p.name} actions`}
-                    align="end"
+                    aria-label={`${p.name} actions`}
                     trigger={
                       <Button icon={<MoreIcon />} variant="ghost" aria-label={`More actions for ${p.name}`} />
                     }
@@ -568,7 +554,7 @@ function ProjectRowsDemo() {
             }
           >
             <ProjectActions name={p.name} pick={setLast} />
-          </Menu>
+          </ContextMenu>
         ))}
       </ul>
       <p role="status" className="text-caption font-normal text-fg-subtle">
@@ -656,9 +642,8 @@ function FileGridDemo() {
   const fileName = (f: AssetFile) => (extensions && f.ext ? `${f.name}.${f.ext}` : f.name);
   return (
     <div className="grid w-full max-w-2xl gap-4">
-      <Menu
-          at="pointer"
-        label="Assets folder options"
+      <ContextMenu
+        aria-label="Assets folder options"
         trigger={
           <section aria-label="Assets folder" className="matter-paper grid gap-4 rounded-surface p-4 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
             <div className="flex items-center justify-between gap-4">
@@ -667,8 +652,7 @@ function FileGridDemo() {
                 <p className="truncate text-caption text-fg-subtle">Marlow Labs · {files.length} files</p>
               </div>
               <Menu
-                label="View options"
-                align="end"
+                aria-label="View options"
                 trigger={
                   <Button size="sm" icon={<SlidersIcon />}>
                     View
@@ -708,7 +692,7 @@ function FileGridDemo() {
         }
       >
         {options}
-      </Menu>
+      </ContextMenu>
       <p role="status" className="text-caption font-normal text-fg-subtle">
         {last} · {hidden ? "hidden files shown" : "hidden files hidden"} · by {sort === "edited" ? "last edited" : sort}
       </p>
@@ -730,13 +714,13 @@ const SCENES = ["Scene A", "Scene B", "Scene C", "Archive 2026"];
 function TakeActions({ name, pick }: { name: string; pick: (what: string) => void }) {
   return (
     <>
-      <MenuItem icon={<PlayIcon />} shortcut="↵" onSelect={() => pick(`Playing ${name}`)}>
+      <MenuItem icon={<PlayIcon />} keys="↵" onSelect={() => pick(`Playing ${name}`)}>
         Play
       </MenuItem>
       <MenuItem icon={<EditIcon />} onSelect={() => pick(`Renaming ${name}`)}>
         Rename
       </MenuItem>
-      <MenuItem icon={<CopyIcon />} shortcut="⌘D" onSelect={() => pick(`Duplicated ${name}`)}>
+      <MenuItem icon={<CopyIcon />} keys="⌘D" onSelect={() => pick(`Duplicated ${name}`)}>
         Duplicate
       </MenuItem>
       <MenuSub icon={<FolderIcon />} label="Move to">
@@ -746,11 +730,11 @@ function TakeActions({ name, pick }: { name: string; pick: (what: string) => voi
           </MenuItem>
         ))}
       </MenuSub>
-      <MenuSeparator />
       <MenuItem icon={<ArchiveIcon />} onSelect={() => pick(`Archived ${name}`)}>
         Archive
       </MenuItem>
-      <MenuItem icon={<TrashIcon />} destructive onSelect={() => pick(`Deleted ${name}`)}>
+      <MenuSeparator />
+      <MenuItem icon={<TrashIcon />} danger onSelect={() => pick(`Deleted ${name}`)}>
         Delete take
       </MenuItem>
     </>
@@ -763,10 +747,9 @@ function TakeRowsDemo() {
     <div className="grid w-full max-w-xl gap-4">
       <ul aria-label="Takes on card A" className="matter-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
         {TAKES.map((t) => (
-          <Menu
-          at="pointer"
+          <ContextMenu
             key={t.id}
-            label={`${t.name} actions`}
+            aria-label={`${t.name} actions`}
             trigger={
               <li className="group h-16 border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent last:border-b-0">
                 <div className={rowFill}>
@@ -778,8 +761,7 @@ function TakeRowsDemo() {
                     <Tag status={t.status} className="shrink-0">{t.word}</Tag>
                   </button>
                   <Menu
-                    label={`${t.name} actions`}
-                    align="end"
+                    aria-label={`${t.name} actions`}
                     trigger={
                       <Button icon={<MoreIcon />} variant="ghost" aria-label={`More actions for ${t.name}`} />
                     }
@@ -791,7 +773,7 @@ function TakeRowsDemo() {
             }
           >
             <TakeActions name={t.name} pick={setLast} />
-          </Menu>
+          </ContextMenu>
         ))}
       </ul>
       <p role="status" className="text-caption font-normal text-fg-subtle">
@@ -834,9 +816,8 @@ function CardFolderDemo() {
   const fileName = (f: AssetFile) => (extensions && f.ext ? `${f.name}.${f.ext}` : f.name);
   return (
     <div className="grid w-full max-w-2xl gap-4">
-      <Menu
-          at="pointer"
-        label="Card A folder options"
+      <ContextMenu
+        aria-label="Card A folder options"
         trigger={
           <section aria-label="Card A folder" className="matter-paper grid gap-4 rounded-surface p-4 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
             <div className="flex items-center justify-between gap-4">
@@ -845,8 +826,7 @@ function CardFolderDemo() {
                 <p className="truncate text-caption text-fg-subtle">Scene A · {files.length} files</p>
               </div>
               <Menu
-                label="View options"
-                align="end"
+                aria-label="View options"
                 trigger={
                   <Button size="sm" icon={<SlidersIcon />}>
                     View
@@ -886,7 +866,7 @@ function CardFolderDemo() {
         }
       >
         {options}
-      </Menu>
+      </ContextMenu>
       <p role="status" className="text-caption font-normal text-fg-subtle">
         {last} · {hidden ? "hidden files shown" : "hidden files hidden"} · by {sort === "edited" ? "last edited" : sort}
       </p>
@@ -906,13 +886,13 @@ const SITE_POSTS: { id: string; name: string; note: string; status: TagStatus; w
 function PostActions({ name, pick }: { name: string; pick: (what: string) => void }) {
   return (
     <>
-      <MenuItem icon={<FileIcon />} shortcut="↵" onSelect={() => pick(`Opened ${name}`)}>
+      <MenuItem icon={<FileIcon />} keys="↵" onSelect={() => pick(`Opened ${name}`)}>
         Open
       </MenuItem>
       <MenuItem icon={<EditIcon />} onSelect={() => pick(`Renaming ${name}`)}>
         Rename
       </MenuItem>
-      <MenuItem icon={<CopyIcon />} shortcut="⌘D" onSelect={() => pick(`Duplicated ${name}`)}>
+      <MenuItem icon={<CopyIcon />} keys="⌘D" onSelect={() => pick(`Duplicated ${name}`)}>
         Duplicate
       </MenuItem>
       <MenuSub icon={<FolderIcon />} label="Move to">
@@ -922,11 +902,11 @@ function PostActions({ name, pick }: { name: string; pick: (what: string) => voi
           </MenuItem>
         ))}
       </MenuSub>
-      <MenuSeparator />
       <MenuItem icon={<ArchiveIcon />} onSelect={() => pick(`Hid ${name} from the site`)}>
         Hide from the site
       </MenuItem>
-      <MenuItem icon={<TrashIcon />} destructive onSelect={() => pick(`Deleted ${name}`)}>
+      <MenuSeparator />
+      <MenuItem icon={<TrashIcon />} danger onSelect={() => pick(`Deleted ${name}`)}>
         Delete post
       </MenuItem>
     </>
@@ -939,10 +919,9 @@ function PostRowsDemo() {
     <div className="grid w-full max-w-xl gap-4">
       <ul aria-label="Posts" className="matter-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
         {SITE_POSTS.map((p) => (
-          <Menu
-          at="pointer"
+          <ContextMenu
             key={p.id}
-            label={`${p.name} actions`}
+            aria-label={`${p.name} actions`}
             trigger={
               <li className="group h-16 border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent last:border-b-0">
                 <div className={rowFill}>
@@ -954,8 +933,7 @@ function PostRowsDemo() {
                     <Tag status={p.status} className="shrink-0">{p.word}</Tag>
                   </button>
                   <Menu
-                    label={`${p.name} actions`}
-                    align="end"
+                    aria-label={`${p.name} actions`}
                     trigger={
                       <Button icon={<MoreIcon />} variant="ghost" aria-label={`More actions for ${p.name}`} />
                     }
@@ -967,7 +945,7 @@ function PostRowsDemo() {
             }
           >
             <PostActions name={p.name} pick={setLast} />
-          </Menu>
+          </ContextMenu>
         ))}
       </ul>
       <p role="status" className="text-caption font-normal text-fg-subtle">

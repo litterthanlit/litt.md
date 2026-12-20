@@ -68,7 +68,7 @@ function ThisWeek() {
         onValueChange={setId}
         options={(Object.keys(WEEKS) as WeekId[]).map((k) => ({ value: k, label: WEEKS[k].label }))}
       />
-      <Stat label="Readers" value={w.readers.toLocaleString("en-US")} delta={w.delta} tone={w.tone} />
+      <Stat label="Readers" value={w.readers.toLocaleString("en-US")} change={w.delta} />
       <Heatmap
         label={`Reads by the hour, ${w.label.toLowerCase()}`}
         rows={DAYS.map((d, i) => ({ label: d, values: w.reads[i]! }))}

@@ -104,14 +104,14 @@ function HandFrame({ which }: { which: "today" | "snappy" }) {
             <Segmented label={`View, ${which}`} value={view} onValueChange={setView} options={[{ value: "list", label: "List" }, { value: "board", label: "Board" }, { value: "calendar", label: "Calendar" }]} />
           </div>
           <div data-part="switch">
-            <Switch align="end" label={`Publish on every push, ${which}`} />
+            <Switch label={`Publish on every push, ${which}`} />
           </div>
           <Select label={`Region, ${which}`} options={REGIONS} defaultValue="fra" />
           <div>
-            <Menu label={`Project actions, ${which}`} align="start" trigger={<Button>Project actions</Button>}>
+            <Menu aria-label={`Project actions, ${which}`} trigger={<Button>Project actions</Button>}>
               <MenuItem onSelect={() => {}}>Rename</MenuItem>
               <MenuItem onSelect={() => {}}>Duplicate</MenuItem>
-              <MenuItem destructive onSelect={() => {}}>
+              <MenuItem danger onSelect={() => {}}>
                 Delete
               </MenuItem>
             </Menu>

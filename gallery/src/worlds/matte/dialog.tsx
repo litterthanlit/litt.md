@@ -15,8 +15,6 @@ import * as RadixDialog from "@radix-ui/react-dialog";
 import { motion } from "motion/react";
 import { useTravel } from "@/motion";
 import { useMatteMotion } from "@/motion/deal";
-import { Button } from "@/components/button";
-import { XIcon } from "@/components/icons";
 import type { DialogPanelBodyProps, DialogSlotsProps } from "@/components/dialog";
 
 /** A 28% dim with a 3px softening of the page under it, in both themes (--matte-backdrop). */
@@ -50,8 +48,8 @@ export function DialogMattePanel({ sheet, grows: _grows, switches: _switches, cl
   );
 }
 
-/** Title, description, body, footer and close, each in its grid area of the panel (or of the phone sheet, which is shared). */
-export function DialogMatteSlots({ title, description, footer, sheet, compact, hideClose, hasBody, children }: DialogSlotsProps) {
+/** Title, description, body and footer, each in its grid area of the panel (or of the phone sheet, which is shared). */
+export function DialogMatteSlots({ title, description, footer, sheet, compact, hasBody, children }: DialogSlotsProps) {
   return (
     <>
       <div className="grid content-start gap-1 pt-6 pr-4 pl-6" style={{ gridArea: "head" }}>
@@ -66,7 +64,7 @@ export function DialogMatteSlots({ title, description, footer, sheet, compact, h
       {hasBody && (
         <div
           data-dialog-body
-          className={"min-h-0 overflow-y-auto px-6 pt-4 pb-6 text-body font-normal text-(--matte-text) " + (compact ? "overscroll-contain" : "")}
+          className={"grid min-h-0 content-start gap-4 overflow-y-auto px-6 pt-4 pb-6 text-body font-normal text-(--matte-text) " + (compact ? "overscroll-contain" : "")}
           style={{ gridArea: "body" }}
         >
           {children}
@@ -86,18 +84,6 @@ export function DialogMatteSlots({ title, description, footer, sheet, compact, h
         </div>
       )}
 
-      {!hideClose && (
-        <div className="self-start pt-5 pr-4" style={{ gridArea: "close" }}>
-          <RadixDialog.Close asChild>
-            <Button icon={<XIcon />}
-              size="sm"
-              variant="ghost"
-              aria-label="Close"
-              className="pointer-coarse:-mt-1 pointer-coarse:h-control-md pointer-coarse:w-control-md"
-             />
-          </RadixDialog.Close>
-        </div>
-      )}
     </>
   );
 }

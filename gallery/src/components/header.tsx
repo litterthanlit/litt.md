@@ -139,11 +139,7 @@ export function Header({
             {links.length > 0 && (
               <nav aria-label={navLabel} className={from.menu}>
                 <Menu
-                  label={navLabel}
-                  align="end"
-                  /* The 44px button sits 10px above the bar's bottom edge. 8 more clears the bar, so the menu
-                     floats over the page and never over its own glass. */
-                  sideOffset={18}
+                  aria-label={navLabel}
                   trigger={
                     <Button icon={<MenuIcon />} variant="ghost" aria-label={menuLabel} />
                   }

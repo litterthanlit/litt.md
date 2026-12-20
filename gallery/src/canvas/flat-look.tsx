@@ -23,7 +23,7 @@ import { Slider } from "@/components/slider";
 import { Sparkline } from "@/components/sparkline";
 import { Stat, StatGroup } from "@/components/stat";
 import { Switch } from "@/components/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
+import { Table } from "@/components/table";
 import { Tag, type TagStatus } from "@/components/tag";
 import { MaterialProvider } from "@/motion";
 import { HUE_NAMES, HUES, LENT, lookProps, type AccentSet, type HueId, type Look } from "./flat-look-data";
@@ -100,7 +100,7 @@ function Controls({ look }: { look: Look }) {
             <Segmented label="View" value={view} onValueChange={setView} options={[{ value: "list", label: "List" }, { value: "board", label: "Board" }, { value: "calendar", label: "Calendar" }]} />
           </div>
           <div data-part="switch" className="w-full">
-            <Switch align="end" label="Publish on every push" defaultChecked tone={accent ? "accent" : undefined} />
+            <Switch label="Publish on every push" defaultChecked />
           </div>
           <div className="flex flex-wrap gap-3">
             <Button variant="primary" data-part="primary">
@@ -157,36 +157,25 @@ function Data({ look }: { look: Look }) {
   return (
     <Sheet label="Data">
       <StatGroup>
-        <Stat label="Active projects" value={12} delta="Up 2 on last month" tone="good" />
-        <Stat label="Deploys this week" value={38} delta="Up 12% on last week" tone="good" />
-        <Stat label="Median build" value={41} unit="s" delta="Down 6 s on last week" tone="good" trend={<Sparkline label="Median build time, last 14 days" values={BUILD} hue={hue} formatValue={(v) => `${v} s`} />} />
-        <Stat label="Uptime" value="99.98" unit="%" delta="Same as last month" />
+        <Stat label="Active projects" value={12} change="Up 2 on last month" />
+        <Stat label="Deploys this week" value={38} change="Up 12% on last week" />
+        <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" trend={<Sparkline label="Median build time, last 14 days" values={BUILD} hue={hue} formatValue={(v) => `${v} s`} />} />
+        <Stat label="Uptime" value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} change="Same as last month" />
       </StatGroup>
       <LineChart label="Median build time, last 14 days" labels={DAYS} series={[{ name: "Build time", values: BUILD, hue }]} formatValue={(v) => `${v} s`} height={180} entrance={false} />
-      <Table label={`Recent deploys, ${look.name}`}>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Project</TableHead>
-            <TableHead>Branch</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead numeric>Time</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {DEPLOYS.map((d) => (
-            <TableRow key={d.project}>
-              <TableCell primary>{d.project}</TableCell>
-              <TableCell>{d.branch}</TableCell>
-              <TableCell>
-                <Status status={d.status} colour={look.dataColour}>
+      <Table aria-label={`Recent deploys, ${look.name}`}
+    columns={[
+      { id: "project", label: "Project", cell: (d) => d.project },
+      { id: "branch", label: "Branch", cell: (d) => d.branch },
+      { id: "status", label: "Status", cell: (d) => (
+<Status status={d.status} colour={look.dataColour}>
                   {d.word}
                 </Status>
-              </TableCell>
-              <TableCell numeric>{d.time}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      ) },
+      { id: "time", label: "Time", numeric: true, cell: (d) => d.time },
+    ]}
+    rows={DEPLOYS.map((d) => ({ ...d, id: String(d.project) }))}
+  />
     </Sheet>
   );
 }

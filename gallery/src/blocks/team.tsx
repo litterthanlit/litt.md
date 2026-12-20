@@ -13,12 +13,12 @@ import { useId, useState, type FormEvent } from "react";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { Meter } from "@/components/chart";
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/dialog";
+import { Dialog } from "@/components/dialog";
 import { MoreIcon, PlusIcon } from "@/components/icons";
 import { Menu, MenuItem, MenuSeparator } from "@/components/menu";
 import { Segmented } from "@/components/segmented";
 import { Select } from "@/components/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
+import { Table } from "@/components/table";
 import { Tag } from "@/components/tag";
 import { toast } from "@/components/toast";
 import { TokenInput } from "@/components/token-input";
@@ -69,37 +69,31 @@ function InviteDialog({ seatsLeft, onInvite }: { seatsLeft: number; onInvite: (e
     setOpen(false);
   };
 
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={(o) => {
+  const changeOpen = (o: boolean) => {
         if (o) {
           setEmails([]);
           setRole("editor");
           setError(null);
         }
         setOpen(o);
-      }}
-    >
-      <DialogTrigger asChild>
-        <Button variant="primary" size="sm" icon={<PlusIcon />}>
-          Invite
-        </Button>
-      </DialogTrigger>
-      <DialogContent
+      };
+  return (
+    <>
+      <Button onClick={() => changeOpen(true)} variant="primary" size="sm" icon={<PlusIcon />}>
+        Invite
+      </Button>
+      <Dialog
+        open={open}
+        onOpenChange={changeOpen}
         title="Invite people"
-        description="Each one gets an email with a link that joins the studio."
-        footer={
-          <>
-            <DialogClose asChild>
-              <Button>Cancel</Button>
-            </DialogClose>
+        actions={<>
+            <Button onClick={() => changeOpen(false)}>Cancel</Button>
             <Button variant="primary" type="submit" form={formId}>
               Send invites
             </Button>
-          </>
-        }
+          </>}
       >
+        <p className="text-small text-fg-subtle">Each one gets an email with a link that joins the studio.</p>
         <form id={formId} noValidate onSubmit={submit} className="grid gap-6">
           <TokenInput
             label="Email addresses"
@@ -121,8 +115,8 @@ function InviteDialog({ seatsLeft, onInvite }: { seatsLeft: number; onInvite: (e
             <p className="text-small text-fg-subtle">{ROLES.find((r) => r.value === role)!.can}</p>
           </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </Dialog>
+    </>
   );
 }
 
@@ -167,22 +161,10 @@ export function Team() {
 
       <Meter label="Seats" value={members.length} max={SEATS} valueText={`${members.length} of ${SEATS}`} steps={SEATS} className="max-w-sm" />
 
-      <Table label="Team members">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Person</TableHead>
-            <TableHead>Role</TableHead>
-            <TableHead numeric>Last active</TableHead>
-            <TableHead>
-              <span className="sr-only">Actions</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {members.map((m) => (
-            <TableRow key={m.id}>
-              <TableCell primary>
-                <span className="flex max-w-40 items-center gap-3">
+      <Table aria-label="Team members"
+    columns={[
+      { id: "person", label: "Person", cell: (m) => (
+<span className="flex max-w-40 items-center gap-3">
                   <Avatar name={m.name} size="sm" decorative />
                   <span className="grid min-w-0">
                     <span className="flex items-center gap-2">
@@ -192,22 +174,18 @@ export function Team() {
                     {!m.invited && <span title={m.email} className="truncate text-small text-fg-subtle">{m.email}</span>}
                   </span>
                 </span>
-              </TableCell>
-              <TableCell>
-                {m.role === "owner" ? (
+      ) },
+      { id: "role", label: "Role", cell: (m) => m.role === "owner" ? (
                   <span className="text-small text-fg-muted">Owner</span>
                 ) : (
                   <div className="w-28">
                     <Select aria-label={`Role for ${m.name}`} value={m.role} onValueChange={(v) => setRole(m.id, v as Role)} options={ROLES} />
                   </div>
-                )}
-              </TableCell>
-              <TableCell numeric>{m.active}</TableCell>
-              <TableCell numeric>
-                {m.role !== "owner" && (
+                ) },
+      { id: "last-active", label: "Last active", numeric: true, cell: (m) => m.active },
+      { id: "actions", label: "Actions", numeric: true, cell: (m) => m.role !== "owner" && (
                   <Menu
-                    align="end"
-                    label={`Actions for ${m.name}`}
+                    aria-label={`Actions for ${m.name}`}
                     trigger={
                       <Button icon={<MoreIcon />} variant="ghost" size="sm" aria-label={`Actions for ${m.name}`} />
                     }
@@ -218,16 +196,14 @@ export function Team() {
                         <MenuSeparator />
                       </>
                     )}
-                    <MenuItem destructive onSelect={() => remove(m)}>
+                    <MenuItem danger onSelect={() => remove(m)}>
                       {m.invited ? "Cancel invite" : "Remove from team"}
                     </MenuItem>
                   </Menu>
-                )}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+                ) },
+    ]}
+    rows={members.map((m) => ({ ...m, id: m.id }))}
+  />
     </div>
   );
 }

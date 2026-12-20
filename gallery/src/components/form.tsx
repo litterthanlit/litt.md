@@ -136,7 +136,7 @@ export type FieldsetProps = {
   error?: ReactNode;
   /** Disables every control in the group, through the fieldset. */
   disabled?: boolean;
-  /** Set it when the children are rows that carry their own padding, such as Switches with align="end". They sit flush as one list, with a hairline between them and at both ends, instead of 24px apart. */
+  /** Set it when the children are rows that carry their own padding, such as Switches. They sit flush as one list, with a hairline between them and at both ends, instead of 24px apart. */
   rows?: boolean;
   /** The controls. They sit 24px apart in one column, or flush as a list of rows when rows is set. */
   children: ReactNode;

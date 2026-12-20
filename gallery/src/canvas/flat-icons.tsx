@@ -332,12 +332,12 @@ function UseFrame({ dark }: { dark: boolean }) {
       <div className="flex flex-wrap items-center gap-3">
         <Button icon={<I n={saved ? "Bookmark" : "Heart"} />} aria-label={saved ? `Saved, ${which}` : `Save, ${which}`} aria-pressed={saved} onClick={() => setSaved((s) => !s)} />
         <Button icon={<I n="Share" />} aria-label={`Share, ${which}`} />
-        <Menu label={`Post actions, ${which}`} align="start" trigger={<Button icon={<I n="More" />} aria-label={`Post actions, ${which}`} />}>
+        <Menu aria-label={`Post actions, ${which}`} trigger={<Button icon={<I n="More" />} aria-label={`Post actions, ${which}`} />}>
           <MenuItem icon={<I n="Edit" />} onSelect={() => {}}>Edit post</MenuItem>
           <MenuItem icon={<I n="Copy" />} onSelect={() => {}}>Duplicate</MenuItem>
           <MenuItem icon={<I n="Link" />} onSelect={() => {}}>Copy link</MenuItem>
           <MenuItem icon={<I n="Archive" />} onSelect={() => {}}>Archive</MenuItem>
-          <MenuItem icon={<I n="Trash" />} destructive onSelect={() => {}}>Delete</MenuItem>
+          <MenuItem icon={<I n="Trash" />} danger onSelect={() => {}}>Delete</MenuItem>
         </Menu>
         <span className="text-small text-fg-subtle">The last one opens a menu with an icon on every row.</span>
       </div>

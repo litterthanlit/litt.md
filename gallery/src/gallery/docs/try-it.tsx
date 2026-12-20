@@ -140,7 +140,6 @@ export function ControlRow({ control, value, onChange }: { control: Control; val
     case "boolean":
       return (
         <Switch
-          align="end"
           className="w-full"
           label={<span className={rowLabel + " font-normal"}>{name}</span>}
           checked={value === true}

@@ -21,13 +21,13 @@ export const meta: PageMeta = {
   group: "Selection",
   verbs: ["press"],
   summary:
-    "An on or off setting you can feel. Click, tap or drag it, and it says On or Off in a word as well as by where it stands. Neutral keeps it quiet; accent marks it when on, for the one switch that is a view's main choice. The label sits beside it, or the switch sits at the end of a settings row.",
+    "An on or off setting you can feel. Click, tap or drag it, and it says On or Off in a word as well as by where it stands. The setting's name is the loud thing, and the switch sits at the end of its row.",
   summaryByWorld: {
-    flat: "An on or off setting in a list, its label saying what it does and its description what that means. The switch is a pill, an outline when off and the ink when on, with a circle you can tap, drag or flick over its centre: under a finger it lags toward the middle, snaps through and lands while you still hold it. Where the circle stands and whether the pill is filled say the state, never colour alone. The label sits beside it, or the switch sits at the end of a settings row.",
-    heat: "An on or off setting as two flat square cells in a black slab, Off and On, the live one filled and framed by four corner brackets: ink brackets for Off, amber for On, or solid amber for the one switch that is a view's main choice. Click, tap or drag it, and it cuts to the other side at once. The label sits beside it, or the switch sits at the end of a settings row.",
-    device: "An on or off setting you can feel: a toggle key in a well that flips with a detent, and its word on a small LCD beside it, with a lamp that lights when on. Press it and the key sinks its 2px; click, tap or drag it across. The label sits beside it, or the switch sits at the end of a settings row.",
-    rack: "An on or off setting as a toggle key, its word on its face. Off is a key in the panel's grey; on, it lights in the ink, or in the accent for the one switch that is a view's main choice. Click or tap it, or drag across it and it flips by the side you end on. The key never moves or changes width. The label sits beside it, or the switch sits at the end of a settings row.",
-    press: "An on or off setting you can feel. A raised block rides a sunken tray with On and Off set in its floor, and the block's travel uncovers the one that is true. Press it and it presses down; click, tap or drag it across. Neutral keeps the block white; accent fills it when on, for the one switch that is a view's main choice. The block crosses on the responsive tier, and the tray never moves. The label sits beside it, or the switch sits at the end of a settings row.",
+    flat: "An on or off setting in a list, its label saying what it does and its description what that means. The switch is a pill, an outline when off and the ink when on, with a circle you can tap, drag or flick over its centre: under a finger it lags toward the middle, snaps through and lands while you still hold it. Where the circle stands and whether the pill is filled say the state, never colour alone. The name is the loud thing, in ink, and the switch sits at the end of its row.",
+    heat: "An on or off setting as two flat square cells in a black slab, Off and On, the live one filled and framed by four corner brackets: ink brackets for Off, amber for On. Click, tap or drag it, and it cuts to the other side at once. The name is the loud thing, and the switch sits at the end of its row.",
+    device: "An on or off setting you can feel: a toggle key in a well that flips with a detent, and its word on a small LCD beside it, with a lamp that lights when on. Press it and the key sinks its 2px; click, tap or drag it across. The name is the loud thing, and the switch sits at the end of its row.",
+    rack: "An on or off setting as a toggle key, its word on its face. Off is a key in the panel's grey; on, it lights yellow. Click or tap it, or drag across it and it flips by the side you end on. The key never moves or changes width. The name is the loud thing, and the switch sits at the end of its row.",
+    press: "An on or off setting you can feel. A raised block rides a sunken tray with On and Off set in its floor, and the block's travel uncovers the one that is true. Press it and it presses down; click, tap or drag it across. The block crosses on the responsive tier, and the tray never moves. The name is the loud thing, and the switch sits at the end of its row.",
   },
   fun: "Flip a switch: the block springs across and meets the far wall with a little life.",
   tiers: ["responsive", "instant"],
@@ -49,17 +49,16 @@ export const docs: PageDocs = {
 
 <Switch label="Email me when a build finishes" defaultChecked />
 
-// The accent fills the block when on. One per view (R6): the switch that is the view's main choice.
-<Switch tone="accent" label="Site is live" checked={live} onCheckedChange={setLive} />
-
-// A settings list: align="end" puts the switch at the row's end, so they line up.
+// One grey line, only when it changes what the switch means.
 <Switch
-  align="end"
   label="Preview deploys for every branch"
   description="Each pushed branch gets its own link."
   checked={previews}
   onCheckedChange={setPreviews}
 />
+
+// A disabled switch says why, in its description.
+<Switch disabled label="Password protection" description="Part of the Studio plan." />
 
 // In a form, name sends "on" while the switch is on and nothing while it is off.
 <form onSubmit={save}>
@@ -67,10 +66,10 @@ export const docs: PageDocs = {
 </form>`,
   use: [
     "A setting that is on or off and takes effect as a setting: an email when a build finishes, preview deploys, a weekly digest.",
-    "A settings list. Set align=\"end\" so the label and description come first and the switches line up in one column.",
-    "A short form, beside checkboxes. The default alignment puts the switch first, like a checkbox.",
+    "A settings list. The name comes first and the switch sits at the end of the row, so the switches line up in one column.",
+    "A description only when it changes what the switch means, such as what a setting does while it is on.",
+    "A switch that cannot be changed. Set disabled and say why in the description, so the row is never faded with no reason.",
     "A form field that is either sent or not. A form gets the value (\"on\" unless you set value) while the switch is on, and nothing while it is off.",
-    "tone=\"accent\" for the one switch that is the view's main choice, such as whether a site is live. It is an accent fill, so keep it to one per view (R6), and leave every switch in a list neutral.",
   ],
   skip: [
     "A choice that can be wrong, such as accepting terms or confirming a launch. Use Checkbox. A switch has no error state.",
@@ -87,14 +86,14 @@ export const docs: PageDocs = {
   a11y: [
     "The switch is a <button> with role=\"switch\" and aria-checked, from Radix. A screen reader says the label, then switch, then on or off.",
     "The label is a real <label for> stretched over the whole row, so a click or tap anywhere in it toggles the switch. The accessible name is only the label text, and the description is linked with aria-describedby.",
-    "On and off differ in the block's position and the word it uncovers, so color is never the only signal. The word is hidden from screen readers, which hear on or off from aria-checked instead, and it reaches 4.5:1 in both themes and both tones.",
+    "On and off differ in the block's position and the word it uncovers, so color is never the only signal. The word is hidden from screen readers, which hear on or off from aria-checked instead, and it reaches 4.5:1 in both themes.",
     "In a form, Radix adds a hidden checkbox that carries the name and value. It is hidden from screen readers, so the setting is not read twice.",
     "A switch changes at once, and nothing tells a screen reader that it saved. If the change is saved, confirm it somewhere, such as a status line or a toast.",
     "Every row is 44px tall at least. A sideways drag that starts on the switch flips it; a vertical one still scrolls the page.",
     "Dragging is never the only way: a click, a tap, Space or Enter does the same, and a screen reader's activate flips it.",
     "Keyboard focus draws a 2px outline at a 2px offset around the switch. Mouse and touch presses do not show it.",
     "In forced colors mode the switch keeps real borders and the on state uses the system highlight.",
-    "A disabled switch is muted, skipped by Tab, left out of a form, and exempt from contrast rules. If the reason is not obvious, say it in the description.",
+    "A disabled switch is muted, skipped by Tab, left out of a form, and exempt from contrast rules. Its description says why it is disabled.",
   ],
 };
 
@@ -146,7 +145,7 @@ export const study: PageStudy = {
   },
   states: {
     default: <Switch label="Email me about new deploys" defaultChecked />,
-    disabled: <Switch label="Email me about new deploys" defaultChecked disabled />,
+    disabled: <Switch label="Email me about new deploys" defaultChecked disabled description="Your workspace admin turned this off." />,
   },
   replay: {
     label: "Replay the flip",
@@ -158,7 +157,7 @@ export const study: PageStudy = {
       object: <Switch label={SAFETY} defaultChecked />,
       states: {
         default: <Switch label={SAFETY} defaultChecked />,
-        disabled: <Switch label={SAFETY} defaultChecked disabled />,
+        disabled: <Switch label={SAFETY} defaultChecked disabled description="Set by the scene." />,
       },
       replay: {
         label: "Replay the flip",
@@ -179,14 +178,13 @@ function SettingsListDemo() {
       <p className="text-small font-title text-fg">Notifications for matterui.dev</p>
       <ul className="divide-y divide-line border-y border-line">
         <li>
-          <Switch align="end" label="Email me when a build finishes" defaultChecked onCheckedChange={note("Build email")} />
+          <Switch label="Email me when a build finishes" defaultChecked onCheckedChange={note("Build email")} />
         </li>
         <li>
-          <Switch align="end" label="Weekly digest" onCheckedChange={note("The weekly digest")} />
+          <Switch label="Weekly digest" onCheckedChange={note("The weekly digest")} />
         </li>
         <li>
           <Switch
-            align="end"
             label="Preview deploys for every branch"
             description="Each pushed branch gets its own link, so a client can review it before it merges."
             defaultChecked
@@ -235,8 +233,6 @@ function LiveDemo() {
   return (
     <div className="grid w-full max-w-sm gap-3">
       <Switch
-        tone="accent"
-        align="end"
         label="Kiln is live"
         description={live ? "Anyone with the link can see kiln.studio." : "Only the team can see kiln.studio."}
         checked={live}
@@ -272,14 +268,13 @@ function RecordingSettingsDemo() {
       <p className="text-small font-title text-fg">Recording</p>
       <ul className="divide-y divide-line border-y border-line">
         <li>
-          <Switch align="end" label="Record a safety track at −12 dB" defaultChecked onCheckedChange={note("The safety track")} />
+          <Switch label="Record a safety track at −12 dB" defaultChecked onCheckedChange={note("The safety track")} />
         </li>
         <li>
-          <Switch align="end" label="Split takes at 4 GB" onCheckedChange={note("Splitting")} />
+          <Switch label="Split takes at 4 GB" onCheckedChange={note("Splitting")} />
         </li>
         <li>
           <Switch
-            align="end"
             label="Pre-roll"
             description="Keeps the 2 s before you press REC, so a first word is never lost."
             defaultChecked
@@ -328,8 +323,6 @@ function ArmDemo() {
   return (
     <div className="grid w-full max-w-sm gap-3">
       <Switch
-        tone="accent"
-        align="end"
         label="Input 1 armed"
         description={armed ? "The next take records input 1." : "Input 1 is monitored, not recorded."}
         checked={armed}
@@ -393,7 +386,6 @@ function LetterSettingsDemo() {
         {LETTER_SETTINGS.map((s) => (
           <li key={s.key}>
             <Switch
-              align="end"
               label={s.label}
               description={on[s.key] ? s.on : s.off}
               checked={on[s.key]}
@@ -440,8 +432,6 @@ function SiteLiveDemo() {
   return (
     <div className="grid w-full max-w-sm gap-3">
       <Switch
-        tone="accent"
-        align="end"
         label="Your site is public"
         description={live ? "Anyone can read it." : "Only you can see it."}
         checked={live}
@@ -477,14 +467,13 @@ function SessionSwitchesDemo() {
       <p className="text-small font-title text-fg">Session transport</p>
       <ul className="divide-y divide-line border-y border-line">
         <li>
-          <Switch align="end" label="Metronome click" defaultChecked onCheckedChange={note("Metronome")} />
+          <Switch label="Metronome click" defaultChecked onCheckedChange={note("Metronome")} />
         </li>
         <li>
-          <Switch align="end" label="Loop brace (Bars 25–33)" defaultChecked onCheckedChange={note("Loop brace")} />
+          <Switch label="Loop brace (Bars 25–33)" defaultChecked onCheckedChange={note("Loop brace")} />
         </li>
         <li>
           <Switch
-            align="end"
             label="Overdub MIDI"
             description="Layers new notes onto the active clip without erasing previous takes."
             onCheckedChange={note("MIDI overdub")}
@@ -504,8 +493,6 @@ function TrackArmDemo() {
   return (
     <div className="grid w-full max-w-sm gap-3">
       <Switch
-        tone="accent"
-        align="end"
         label="Device active · Dub Echo"
         description={armed ? "Processing Return A in real time." : "Bypassed; signal passes dry."}
         checked={armed}
@@ -525,21 +512,18 @@ function DeploySettingsDemo() {
   return (
     <div className="grid w-full max-w-md gap-4">
       <Switch
-        align="end"
         label="Auto-deploy main"
         description="Build and promote every commit pushed to harbor-web main."
         checked={autoDeploy}
         onCheckedChange={setAutoDeploy}
       />
       <Switch
-        align="end"
         label="Preview URLs"
         description="Spin up an isolated fra1 preview for each open pull request."
         checked={previews}
         onCheckedChange={setPreviews}
       />
       <Switch
-        align="end"
         label="Purge edge cache on release"
         description="Invalidate static assets across every edge region after promote."
         checked={purge}
@@ -555,7 +539,7 @@ export default function SwitchPage() {
       <Stage
         title="Settings list"
         tier="responsive"
-        caption="Click anywhere on a row, press Space on the switch, or take a block and drag it across. Pressing presses the block down, and it crosses on the responsive tier. The switches sit at the row's end, so they line up in one column, and every one is neutral: a list never takes the accent."
+        caption="Click anywhere on a row, press Space on the switch, or take a block and drag it across. Pressing presses the block down, and it crosses on the responsive tier. The switches sit at the row's end, so they line up in one column."
         code="SettingsListDemo"
         byWorld={{
           press: {
@@ -563,14 +547,14 @@ export default function SwitchPage() {
             title: "Deploy settings",
             code: "DeploySettingsDemo",
             caption:
-              "Project settings for harbor-web. Each switch is a raised stone block crossing a recessed tray — neutral in a list, never taking the accent.",
+              "Project settings for harbor-web. Each switch is a raised stone block crossing a recessed tray — one in each row.",
           },
           flat: {
             demo: <LetterSettingsDemo />,
             title: "Letter settings",
             code: "LetterSettingsDemo",
             caption:
-              "A newsletter's settings on one paper. Tap anywhere on a row or press Space, and the circle is thrown over its centre; or take it and drag it, and it snaps through under your finger, or flick it and let go. Off is an outline, on is the ink, and each row's line says what the setting means now. The switches sit at the row's end, so they line up in one column, and every one is neutral: a list never takes the accent.",
+              "A newsletter's settings on one paper. Tap anywhere on a row or press Space, and the circle is thrown over its centre; or take it and drag it, and it snaps through under your finger, or flick it and let go. Off is an outline, on is the ink, and each row's line says what the setting means now. The switches sit at the row's end, so they line up in one column.",
           },
           device: {
             demo: <RecordingSettingsDemo />,
@@ -594,20 +578,20 @@ export default function SwitchPage() {
       <Stage
         title="In a short form"
         tier="responsive"
-        caption="The default alignment puts the switch first, like the checkbox, so the two stack in one column. Press Save: a form sends the switch as digest=on while it is on and sends nothing while it is off. The checkbox is for the consent, because that choice can be wrong."
+        caption="Press Save: a form sends the switch as digest=on while it is on and sends nothing while it is off. The checkbox is for the consent, because that choice can be wrong."
         code="DigestFormDemo"
         byWorld={{
           flat: {
             demo: <SubscribeFormDemo />,
             code: "SubscribeFormDemo",
             caption:
-              "The default alignment puts the switch first, like the checkbox, so the two stack in one column. Press Save: a form sends the switch as letter=on while it is on and sends nothing while it is off. The checkbox is for the consent, because that choice can be wrong.",
+              "Press Save: a form sends the switch as letter=on while it is on and sends nothing while it is off. The checkbox is for the consent, because that choice can be wrong.",
           },
           device: {
             demo: <PhantomFormDemo />,
             code: "PhantomFormDemo",
             caption:
-              "The default alignment puts the switch first, like the checkbox, so the two stack in one column. Press Save: a form sends the switch as phantom=on while it is on and sends nothing while it is off. The checkbox is for the check, because that choice can be wrong: 48 V can harm a mic that does not take it.",
+              "Press Save: a form sends the switch as phantom=on while it is on and sends nothing while it is off. The checkbox is for the check, because that choice can be wrong: 48 V can harm a mic that does not take it.",
           },
         }}
       >
@@ -615,9 +599,9 @@ export default function SwitchPage() {
       </Stage>
 
       <Stage
-        title="Accent when on"
+        title="A line that follows the switch"
         tier="responsive"
-        caption="The accent tone fills the block with the accent when it is on. It is the view's one accent fill, so it belongs to the one switch that is the view's main choice, such as whether a site is live."
+        caption="The description earns its place when it changes what the switch means. Turn it off and the line says what that does now."
         code="LiveDemo"
         byWorld={{
           flat: { demo: <SiteLiveDemo />, code: "SiteLiveDemo" },
@@ -625,13 +609,13 @@ export default function SwitchPage() {
             demo: <ArmDemo />,
             title: "Armed",
             code: "ArmDemo",
-            caption: "The one switch that is the view's main choice, whether an input is armed. On Device its lamp lights orange when it is on: a hand set it.",
+            caption: "A line that says what armed means now. On Device its lamp lights orange when it is on: a hand set it.",
           },
           rack: {
             demo: <TrackArmDemo />,
             title: "Device active",
             code: "TrackArmDemo",
-            caption: "Under Rack, the one main toggle lights in Live's warm yellow (--accent) inside its crisp 1px key outline.",
+            caption: "Under Rack, a switch that is on lights in Live's warm yellow (--accent) inside its crisp 1px key outline.",
           },
         }}
       >
@@ -641,13 +625,13 @@ export default function SwitchPage() {
       <Stage
         title="Disabled"
         tier="instant"
-        caption="A disabled switch is muted, skipped by Tab and left out of a form. The tray goes flat to surface-2 with a hairline, and the block lies flat in it with no cast. The block stays on its side and uncovers its word, so the state still reads."
+        caption="A disabled switch is muted, skipped by Tab and left out of a form, and its description says why. The tray goes flat to surface-2 with a hairline, and the block lies flat in it with no cast. The block stays on its side and uncovers its word, so the state still reads."
         code="DisabledDemo"
         byWorld={{
           flat: {
             demo: <SiteLockedDemo />,
             code: "SiteLockedDemo",
-            caption: "A disabled switch is muted, skipped by Tab and left out of a form. The pill and its circle fade back, and the circle stays on its side, so the state still reads.",
+            caption: "A disabled switch is muted, skipped by Tab and left out of a form, and its description says why. The pill and its circle fade back, and the circle stays on its side, so the state still reads.",
           },
           device: { demo: <RecorderLockedDemo />, code: "RecorderLockedDemo" },
         }}

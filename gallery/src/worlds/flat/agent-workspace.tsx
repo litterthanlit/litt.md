@@ -3294,8 +3294,7 @@ function WorkspaceInner({
 
                                 {filterMode === "pending" && (!isPrCard || prStage === "draft" || prStage === "ready") && (
                                   <Menu
-                                    label={`Snooze ${item.title}`}
-                                    align="start"
+                                    aria-label={`Snooze ${item.title}`}
                                     trigger={
                                       <button
                                         type="button"
@@ -3306,16 +3305,16 @@ function WorkspaceInner({
                                       </button>
                                     }
                                   >
-                                    <MenuItem shortcut="6:00 PM" onSelect={() => snoozeReview(item, "today at 6:00 PM")}>
+                                    <MenuItem keys="6:00 PM" onSelect={() => snoozeReview(item, "today at 6:00 PM")}>
                                       Later today
                                     </MenuItem>
-                                    <MenuItem shortcut="8:00 PM" onSelect={() => snoozeReview(item, "today at 8:00 PM")}>
+                                    <MenuItem keys="8:00 PM" onSelect={() => snoozeReview(item, "today at 8:00 PM")}>
                                       This evening
                                     </MenuItem>
-                                    <MenuItem shortcut="9:00 AM" onSelect={() => snoozeReview(item, "tomorrow at 9:00 AM")}>
+                                    <MenuItem keys="9:00 AM" onSelect={() => snoozeReview(item, "tomorrow at 9:00 AM")}>
                                       Tomorrow
                                     </MenuItem>
-                                    <MenuItem shortcut="Mon 9:00 AM" onSelect={() => snoozeReview(item, "Monday at 9:00 AM")}>
+                                    <MenuItem keys="Mon 9:00 AM" onSelect={() => snoozeReview(item, "Monday at 9:00 AM")}>
                                       Next week
                                     </MenuItem>
                                   </Menu>
@@ -3503,7 +3502,6 @@ function WorkspaceInner({
                   className="grid min-w-0 gap-4 rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 p-5"
                 >
                   <Switch
-                    align="end"
                     checked={rule.enabled}
                     onCheckedChange={(checked) => toggleAutomation(rule.id, checked)}
                     className="min-w-0"
@@ -3739,7 +3737,6 @@ function WorkspaceInner({
                 return (
                   <li key={item.id} className="py-4">
                     <Switch
-                      align="end"
                       checked={on}
                       onCheckedChange={(checked) => {
                         const next = checked

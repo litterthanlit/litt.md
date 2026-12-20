@@ -75,7 +75,7 @@
   > section[aria-labelledby^="about-"] { padding-top: 0; }
   > section[aria-labelledby^="about-"], > section[aria-labelledby^="study-"], [aria-labelledby="try-it"] {
     h2 { margin: 0; color: var(--flat-study-ink); font-size: var(--flat-decision-size); font-weight: 600; letter-spacing: -.03em; line-height: 1.25; }
-    p { color: var(--flat-study-muted); font-size: 16px; line-height: 1.5; }
+    p:not(.matter-raised *) { color: var(--flat-study-muted); font-size: 16px; line-height: 1.5; }
   }
   [aria-labelledby="try-it"] .matter-raised { background: var(--flat-study-paper); box-shadow: var(--flat-panel-lift); }
 

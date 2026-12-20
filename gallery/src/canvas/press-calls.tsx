@@ -17,7 +17,7 @@ import { Segmented } from "@/components/segmented";
 import { Slider } from "@/components/slider";
 import { Sparkline } from "@/components/sparkline";
 import { Stat } from "@/components/stat";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type SortDirection } from "@/components/table";
+import { Table, type TableSort } from "@/components/table";
 import { Tag } from "@/components/tag";
 import { MaterialProvider } from "@/motion";
 import { lookAttributes } from "@/gallery/look";
@@ -71,32 +71,20 @@ const DEPLOYS: Deploy[] = [
 ];
 
 export function DeployTable() {
-  const [sort, setSort] = useState<SortDirection>("none");
-  const rows = sort === "none" ? DEPLOYS : [...DEPLOYS].sort((a, b) => (sort === "ascending" ? a.seconds - b.seconds : b.seconds - a.seconds));
-  const next = () => setSort((s) => (s === "ascending" ? "descending" : "ascending"));
+  const [sort, setSort] = useState<TableSort | null>(null);
+  const rows = !sort ? DEPLOYS : [...DEPLOYS].sort((a, b) => (sort.direction === "ascending" ? a.seconds - b.seconds : b.seconds - a.seconds));
   return (
-    <Table label="Latest deploys">
-      <TableHeader>
-        <TableRow>
-          <TableHead>Site</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead numeric sort={sort} onSort={next}>
-            Time
-          </TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((d) => (
-          <TableRow key={d.site}>
-            <TableCell primary>{d.site}</TableCell>
-            <TableCell>
-              <Tag status={d.status === "Ready" ? "success" : "danger"}>{d.status}</Tag>
-            </TableCell>
-            <TableCell numeric>{d.seconds} s</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <Table
+      aria-label="Latest deploys"
+      columns={[
+        { id: "site", label: "Site" },
+        { id: "status", label: "Status", cell: (d) => <Tag status={d.status === "Ready" ? "success" : "danger"}>{d.status}</Tag> },
+        { id: "seconds", label: "Time", numeric: true, sortable: true, cell: (d) => `${d.seconds} s` },
+      ]}
+      rows={rows.map((d) => ({ ...d, id: d.site }))}
+      sort={sort}
+      onSortChange={setSort}
+    />
   );
 }
 
@@ -107,8 +95,7 @@ export function DeployStat({ hue }: { hue: boolean }) {
     <Stat
       label="Deploys this week"
       value={38}
-      delta="Up 12% on last week"
-      tone={hue ? "good" : "neutral"}
+      change="Up 12% on last week"
       trend={<Sparkline label="Deploys per day, last 7 days" values={WEEK} hue={hue ? "blue" : undefined} />}
     />
   );

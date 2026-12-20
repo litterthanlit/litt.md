@@ -115,7 +115,7 @@ function TileDemo() {
   return (
     <div className="flex w-full min-w-0 max-w-3xl flex-wrap items-stretch justify-center gap-4">
       <div className="grid w-48">
-        <Stat label="Sites live" value={14} delta="Up 2 on last month" tone="good" />
+        <Stat label="Sites live" value={14} change="Up 2 on last month" />
       </div>
       <div className="matter-raised w-80 min-w-0 max-w-full rounded-surface p-4">
         <Breakdown

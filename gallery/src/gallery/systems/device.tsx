@@ -14,7 +14,7 @@ import { Segmented } from "@/components/segmented";
 import { SevenSegment } from "@/components/seven-segment";
 import { Citation, SourceList, Sources, type Source } from "@/components/sources";
 import { Switch } from "@/components/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
+import { Table } from "@/components/table";
 import { Tag } from "@/components/tag";
 import { ToolCall, ToolCallGroup } from "@/components/tool-call";
 import { Confirm } from "@/components/confirm";
@@ -75,28 +75,14 @@ function Runs() {
         hidden={hidden}
         onHiddenChange={setHidden}
       />
-      <Table label="Agent runs, today">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Run</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead numeric>Time</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {shown.map((r) => (
-            <TableRow key={r.id}>
-              <TableCell primary>{r.name}</TableCell>
-              <TableCell>
-                <Tag status={STATUS_TAG[r.status]}>{r.status}</Tag>
-              </TableCell>
-              <TableCell numeric>
-                <span className="font-mono">{r.time}</span>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <Table aria-label="Agent runs, today"
+    columns={[
+      { id: "run", label: "Run", cell: (r) => r.name },
+      { id: "status", label: "Status", cell: (r) => <Tag status={STATUS_TAG[r.status]}>{r.status}</Tag> },
+      { id: "time", label: "Time", numeric: true, cell: (r) => <span className="font-mono">{r.time}</span> },
+    ]}
+    rows={shown.map((r) => ({ ...r, id: r.id }))}
+  />
     </div>
   );
 }

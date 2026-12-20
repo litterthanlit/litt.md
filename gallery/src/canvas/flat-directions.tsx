@@ -242,7 +242,7 @@ function ReadersCard({ dir }: { dir: FlatDirection }) {
         </Sticker>
       )}
       <Card tone="ink" className="p-6">
-        <Stat label="Readers this week" value="1,204" delta="Up 86 on last week" trend={<Sparkline label="Readers this week, last 7 days" values={WEEK} hue="blue" />} />
+        <Stat label="Readers this week" value="1,204" change="Up 86 on last week" trend={<Sparkline label="Readers this week, last 7 days" values={WEEK} hue="blue" />} />
       </Card>
     </div>
   );
@@ -380,8 +380,8 @@ function Letter({ dir }: { dir: FlatDirection }) {
   return (
     <Section dir={dir} kind="letter" title="The letter">
       <TextField label="Replies go to" type="email" defaultValue="you@example.com" />
-      <Switch align="end" label="Send on Fridays at 9:00" defaultChecked />
-      <Switch align="end" label="Show likes under each post" />
+      <Switch label="Send on Fridays at 9:00" defaultChecked />
+      <Switch label="Show likes under each post" />
     </Section>
   );
 }

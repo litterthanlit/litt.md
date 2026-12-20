@@ -7,7 +7,6 @@
  *   flips it. aria-checked says the state to a screen reader; the words are aria-hidden.
  * - Disabled is both words in --fg-disabled, the brackets kept so the state still reads.
  * - There is no knob, no tray and no fill, so nothing travels: a state changes the moment you ask (Plain is still).
- * - tone="accent" changes nothing here: nothing is filled, so there is no accent to spend.
  */
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import type { SwitchBodyProps } from "@/components/switch";

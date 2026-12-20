@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/dialog";
+import { Dialog, DialogDrawer } from "@/components/dialog";
 import { SettingsIcon } from "@/components/icons";
 import { TextField } from "@/components/input";
 import { Segmented } from "@/components/segmented";
@@ -22,55 +22,44 @@ export const meta: PageMeta = {
 
 export const docs: PageDocs = {
   components: ["dialog", "input", "segmented"],
-  exports: ["Dialog", "DialogTrigger", "DialogContent", "DialogClose", "DialogSheet", "TextField", "Segmented"],
+  exports: ["Dialog", "DialogDrawer", "DialogSheet", "TextField", "Segmented"],
   usage: `import { useState } from "react";
 import { Button } from "@/components/button";
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/dialog";
-import { TextField } from "@/components/input";
+import { Dialog } from "@/components/dialog";
 
 const [open, setOpen] = useState(false);
-const [name, setName] = useState("matterui.dev");
 
-<Dialog open={open} onOpenChange={setOpen}>
-  <DialogTrigger asChild>
-    <Button>Rename project</Button>
-  </DialogTrigger>
-  <DialogContent
-    title="Rename project"
-    description="The new name shows in the dashboard."
-    footer={
-      <>
-        <DialogClose asChild>
-          <Button>Cancel</Button>
-        </DialogClose>
-        <Button variant="primary" type="submit" form="rename-form">
-          Save name
-        </Button>
-      </>
-    }
-  >
-    <form
-      id="rename-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        save(name);
-        setOpen(false);
-      }}
-    >
-      <TextField label="Project name" value={name} onChange={(e) => setName(e.target.value)} />
-    </form>
-  </DialogContent>
+<Button onClick={() => setOpen(true)}>Delete checkout-service</Button>
+
+<Dialog
+  open={open}
+  onOpenChange={setOpen}
+  title="Delete checkout-service?"
+  actions={
+    <>
+      <Button onClick={() => setOpen(false)}>Cancel</Button>
+      <Button variant="danger" onClick={() => { remove(); setOpen(false); }}>Delete</Button>
+    </>
+  }
+>
+  This removes 3 deploys and their logs. You can't undo it.
 </Dialog>
 
-// For a settings sheet, add side="right" to DialogContent.
-// When the view has already spent its expressive moment (a list entrance, say), add tier="responsive".
-// On a phone (a screen narrower than 640px) every dialog is a bottom sheet, and side="right" is the same sheet.`,
+// A form is the body as it is. Link the submit to it with form="…", because the actions sit outside the form.
+<Dialog open={open} onOpenChange={setOpen} title="Rename project" actions={<Button variant="primary" type="submit" form="rename-form">Save name</Button>}>
+  <form id="rename-form" onSubmit={save}>
+    <TextField label="Project name" value={name} onChange={(e) => setName(e.target.value)} />
+  </form>
+</Dialog>
+
+// From the right edge, for a settings sheet: DialogDrawer takes the same five props.
+// On a phone (a screen narrower than 640px) both are the bottom sheet.`,
   use: [
     "A decision or a short task needs the person's full attention before anything else: confirm a publish, invite someone, rename a project.",
-    "A step that cannot be undone. Open it from a danger Button, a block with red words, and make the confirm a danger Button too: in the footer it is the one red fill. Keep it disabled until the person types the project name, so it lies flat until then.",
-    "A short form that is the whole task. Put the buttons in the footer and link the submit to the form with form=\"…\", because the footer sits outside the form.",
-    "Settings for the thing on the page. Use side=\"right\" for a sheet: the footer stays pinned while the body scrolls.",
-    "A phone, with no change from you. Below 640px the dialog becomes a bottom sheet that can be dragged away, and side=\"right\" becomes the same sheet.",
+    "A step that cannot be undone. Open it from a danger Button, a block with red words, and make the confirm a danger Button too: among the actions it is the one red fill. Keep it disabled until the person types the project name, so it lies flat until then.",
+    "A short form that is the whole task. Put the buttons in actions and link the submit to the form with form=\"…\", because the actions sit outside the form.",
+    "Settings for the thing on the page. Use DialogDrawer for a sheet from the right edge: the actions stay pinned while the body scrolls.",
+    "A phone, with no change from you. Below 640px the dialog becomes a bottom sheet that can be dragged away, and DialogDrawer becomes the same sheet.",
   ],
   skip: [
     "The message needs no answer, like \"Saved\". Use Toast, because a dialog blocks the whole page.",
@@ -89,12 +78,12 @@ const [name, setName] = useState("matterui.dev");
   ],
   a11y: [
     "Radix Dialog does the hard parts: role=\"dialog\", the focus trap and Esc. While the dialog is open the rest of the page is hidden from screen readers, cannot be clicked and cannot scroll. That includes a Toast, so fire it when the dialog closes, not while it is open. If one fires anyway on a phone, it docks at the top edge, so it never covers the sheet's buttons.",
-    "The title is required, because it names the dialog. The description, when there is one, is linked as the dialog's description. Make the buttons say what happens: Publish, not OK.",
-    "With a mouse or keyboard, focus lands on the control marked data-autofocus, else the first control in the body, else the first one in the footer. The close button is the last resort, so it does not grab focus when there is something to do. On a touch screen it lands on the panel instead, so the keyboard does not open while the sheet is still moving. Mark a field with data-autofocus when typing is the point.",
-    "Closing returns focus to the DialogTrigger. If you open the dialog another way, such as from a menu item, there is no trigger, so move focus back yourself.",
-    "The corner close button is labelled Close, and it is 44px on touch screens. Hide it with hideClose only when the footer has a Cancel, so touch users keep a visible way out.",
-    "On a phone the sheet sits above the on-screen keyboard: it follows the visible screen, so the keyboard never covers the footer or the field being typed in.",
-    "On a phone the sheet can be dragged down to close it. Every drag has a button that does the same thing: Close, Cancel, Esc and a tap on the dimmed page all close it too. The grabber at the top is decoration and is hidden from screen readers.",
+    "The title is required, because it names the dialog, and it asks a question. A string body is linked as the dialog's description. Make the buttons say what happens: Publish, not OK.",
+    "With a mouse or keyboard, focus lands on the control marked data-autofocus, else the first control in the body, else the first one in the actions. On a touch screen it lands on the panel instead, so the keyboard does not open while the sheet is still moving. Mark a field with data-autofocus when typing is the point.",
+    "Closing returns focus to what had it when the dialog opened, usually the button that opened it. If that element is gone, such as a menu item, move focus yourself.",
+    "There is no close X. Esc and a click outside both cancel, and a Cancel among the actions closes it by calling onOpenChange(false), so touch users keep a visible way out.",
+    "On a phone the sheet sits above the on-screen keyboard: it follows the visible screen, so the keyboard never covers the actions or the field being typed in.",
+    "On a phone the sheet can be dragged down to close it. Every drag has a way that does the same thing: Cancel, Esc and a tap on the dimmed page all close it too. The grabber at the top is decoration and is hidden from screen readers.",
     "A drag never starts in a text field, a slider, a region marked data-no-drag, or a body that is scrolled away from its top. Mark your own scrubber or canvas with data-no-drag.",
     "TextField uses a real label, links the hint and the error with aria-describedby, and sets aria-invalid on an error. The error is not announced by itself, so after a failed submit, move focus to the field. Inputs are 16px on touch, so iOS does not zoom.",
     "Under reduced motion the dialog appears and leaves at once, with no travel. A dragged sheet still follows the finger, and letting go is instant.",
@@ -137,36 +126,31 @@ function PublishDemo() {
     return () => clearTimeout(t);
   }, [busy]);
 
+  const changeOpen = (o: boolean) => !busy && setOpen(o);
   return (
     <Launcher status={status}>
-      <Dialog open={open} onOpenChange={(o) => !busy && setOpen(o)}>
-        <DialogTrigger asChild>
-          <Button>Publish matterui.dev v3</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Publish matterui.dev v3?"
-          description="Home, Work and Journal go live on matterui.dev. You can roll back from the history."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button disabled={busy}>Cancel</Button>
-              </DialogClose>
-              <Button variant="primary" pending={busy} onClick={() => setBusy(true)} data-autofocus>
-                Publish
-              </Button>
-            </>
-          }
-        >
-          <dl className="grid gap-3">
-            <Row label="Pages changed">3</Row>
-            <Row label="Build size">
-              <span className="tabular-nums text-caption font-normal">418 kB</span>
-            </Row>
-            <Row label="Domain">
-              <span className="text-caption font-normal">matterui.dev</span>
-            </Row>
-          </dl>
-        </DialogContent>
+      <Button onClick={() => changeOpen(true)}>Publish matterui.dev v3</Button>
+      <Dialog
+        open={open}
+        onOpenChange={changeOpen}
+        title="Publish matterui.dev v3?"
+        actions={<>
+            <Button onClick={() => changeOpen(false)} disabled={busy}>Cancel</Button>
+            <Button variant="primary" pending={busy} onClick={() => setBusy(true)} data-autofocus>
+              Publish
+            </Button>
+          </>}
+      >
+        <p className="text-small text-fg-subtle">Home, Work and Journal go live on matterui.dev. You can roll back from the history.</p>
+        <dl className="grid gap-3">
+          <Row label="Pages changed">3</Row>
+          <Row label="Build size">
+            <span className="tabular-nums text-caption font-normal">418 kB</span>
+          </Row>
+          <Row label="Domain">
+            <span className="text-caption font-normal">matterui.dev</span>
+          </Row>
+        </dl>
       </Dialog>
     </Launcher>
   );
@@ -192,71 +176,63 @@ function InviteDemo() {
     setStatus(`Invite sent to ${email.trim()} as ${role}.`);
   };
 
-  return (
-    <Launcher status={status}>
-      <Dialog
-        open={open}
-        onOpenChange={(o) => {
+  const change2Open = (o: boolean) => {
           if (o) {
             setEmail("");
             setRole("viewer");
             setError(null);
           }
           setOpen(o);
-        }}
+        };
+  return (
+    <Launcher status={status}>
+      <Button onClick={() => change2Open(true)}>Invite a collaborator</Button>
+      <Dialog
+        open={open}
+        onOpenChange={change2Open}
+        title="Invite a collaborator"
+        actions={<>
+            <Button onClick={() => change2Open(false)}>Cancel</Button>
+            <Button variant="primary" type="submit" form="invite-form">
+              Send invite
+            </Button>
+          </>}
       >
-        <DialogTrigger asChild>
-          <Button>Invite a collaborator</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Invite a collaborator"
-          description="They get an email with a link to matterui.dev."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <Button variant="primary" type="submit" form="invite-form">
-                Send invite
-              </Button>
-            </>
-          }
-        >
-          <form id="invite-form" onSubmit={submit} noValidate className="grid gap-6">
-            <TextField
-              label="Email address"
-              type="email"
-              inputMode="email"
-              autoComplete="off"
-              placeholder="name@studio.com"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (error) setError(null);
-              }}
-              error={error}
-            />
+        <p className="text-small text-fg-subtle">They get an email with a link to matterui.dev.</p>
+        <form id="invite-form" onSubmit={submit} noValidate className="grid gap-6">
+          <TextField
+            label="Email address"
+            type="email"
+            inputMode="email"
+            autoComplete="off"
+            placeholder="name@studio.com"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (error) setError(null);
+            }}
+            error={error}
+          />
+          <div className="grid gap-2">
             <div className="grid gap-2">
-              <div className="grid gap-2">
-                <span aria-hidden="true" className="text-small text-fg-muted">Role</span>
-                <Segmented
-                  className="w-full"
-                  label="Role"
-                  name="invite-role"
-                  value={role}
-                  onValueChange={setRole}
-                  options={[
-                    { value: "viewer", label: "Viewer" },
-                    { value: "editor", label: "Editor" },
-                  ]}
-                />
-              </div>
-              <p className="text-small text-fg-subtle">
-                {role === "viewer" ? "Viewers can open the project and leave comments." : "Editors can change pages and publish."}
-              </p>
+              <span aria-hidden="true" className="text-small text-fg-muted">Role</span>
+              <Segmented
+                className="w-full"
+                label="Role"
+                name="invite-role"
+                value={role}
+                onValueChange={setRole}
+                options={[
+                  { value: "viewer", label: "Viewer" },
+                  { value: "editor", label: "Editor" },
+                ]}
+              />
             </div>
-          </form>
-        </DialogContent>
+            <p className="text-small text-fg-subtle">
+              {role === "viewer" ? "Viewers can open the project and leave comments." : "Editors can change pages and publish."}
+            </p>
+          </div>
+        </form>
       </Dialog>
     </Launcher>
   );
@@ -270,53 +246,45 @@ function DeleteDemo() {
   const [status, setStatus] = useState<string | null>(null);
   const ready = typed.trim() === SLUG;
 
-  return (
-    <Launcher status={status}>
-      <Dialog
-        open={open}
-        onOpenChange={(o) => {
+  const change3Open = (o: boolean) => {
           if (o) setTyped("");
           setOpen(o);
-        }}
+        };
+  return (
+    <Launcher status={status}>
+      <Button onClick={() => change3Open(true)} variant="danger">Delete project</Button>
+      <Dialog
+        open={open}
+        onOpenChange={change3Open}
+        title="Delete Halo site?"
+        actions={<>
+            <Button onClick={() => change3Open(false)}>Cancel</Button>
+            <Button
+              variant="danger"
+              disabled={!ready}
+              onClick={() => {
+                setOpen(false);
+                setStatus("Halo site was deleted.");
+              }}
+            >
+              Delete project
+            </Button>
+          </>}
       >
-        <DialogTrigger asChild>
-          <Button variant="danger">Delete project</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Delete Halo site?"
-          description="This permanently deletes the project, its 14 pages and 6 published versions. It cannot be undone."
-          footer={
+        <p className="text-small text-fg-subtle">This permanently deletes the project, its 14 pages and 6 published versions. It cannot be undone.</p>
+        <TextField
+          label={
             <>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <Button
-                variant="danger"
-                disabled={!ready}
-                onClick={() => {
-                  setOpen(false);
-                  setStatus("Halo site was deleted.");
-                }}
-              >
-                Delete project
-              </Button>
+              Type <span className="font-mono text-caption font-normal text-fg">{SLUG}</span> to confirm
             </>
           }
-        >
-          <TextField
-            label={
-              <>
-                Type <span className="font-mono text-caption font-normal text-fg">{SLUG}</span> to confirm
-              </>
-            }
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            placeholder={SLUG}
-            value={typed}
-            onValueChange={setTyped}
-          />
-        </DialogContent>
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder={SLUG}
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+        />
       </Dialog>
     </Launcher>
   );
@@ -331,69 +299,62 @@ function SheetDemo() {
 
   return (
     <Launcher status={status}>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>
-          <Button icon={<SettingsIcon />}>Project settings</Button>
-        </DialogTrigger>
-        <DialogContent
-          side="right"
-          title="Project settings"
-          description="Changes apply to every page in matterui.dev."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <Button variant="primary" type="submit" form="settings-form">
-                Save changes
-              </Button>
-            </>
-          }
+      <Button onClick={() => setOpen(true)} icon={<SettingsIcon />}>Project settings</Button>
+      <DialogDrawer
+        open={open}
+        onOpenChange={setOpen}
+        title="Project settings"
+        actions={<>
+            <Button onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="primary" type="submit" form="settings-form">
+              Save changes
+            </Button>
+          </>}
+      >
+        <p className="text-small text-fg-subtle">Changes apply to every page in matterui.dev.</p>
+        <form
+          id="settings-form"
+          noValidate
+          className="grid gap-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setOpen(false);
+            setStatus(`Saved settings for ${name || "this project"}.`);
+          }}
         >
-          <form
-            id="settings-form"
-            noValidate
-            className="grid gap-6"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setOpen(false);
-              setStatus(`Saved settings for ${name || "this project"}.`);
-            }}
-          >
-            <TextField label="Project name" spellCheck={false} value={name} onValueChange={setName} />
-            <TextField label="Custom domain" spellCheck={false} defaultValue="matterui.dev" hint="Point a CNAME record at framer.app." />
-            <div className="grid gap-2">
-              <span aria-hidden="true" className="text-small text-fg-muted">Visibility</span>
-              <Segmented
-                className="w-full"
-                label="Visibility"
-                name="settings-visibility"
-                value={visibility}
-                onValueChange={setVisibility}
-                options={[
-                  { value: "private", label: "Private" },
-                  { value: "public", label: "Public" },
-                ]}
-              />
-            </div>
-            <div className="grid gap-2">
-              <span aria-hidden="true" className="text-small text-fg-muted">Default theme</span>
-              <Segmented
-                className="w-full"
-                label="Default theme"
-                name="settings-theme"
-                value={theme}
-                onValueChange={setTheme}
-                options={[
-                  { value: "system", label: "System" },
-                  { value: "light", label: "Light" },
-                  { value: "dark", label: "Dark" },
-                ]}
-              />
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
+          <TextField label="Project name" spellCheck={false} value={name} onChange={(e) => setName(e.target.value)} />
+          <TextField label="Custom domain" spellCheck={false} defaultValue="matterui.dev" hint="Point a CNAME record at framer.app." />
+          <div className="grid gap-2">
+            <span aria-hidden="true" className="text-small text-fg-muted">Visibility</span>
+            <Segmented
+              className="w-full"
+              label="Visibility"
+              name="settings-visibility"
+              value={visibility}
+              onValueChange={setVisibility}
+              options={[
+                { value: "private", label: "Private" },
+                { value: "public", label: "Public" },
+              ]}
+            />
+          </div>
+          <div className="grid gap-2">
+            <span aria-hidden="true" className="text-small text-fg-muted">Default theme</span>
+            <Segmented
+              className="w-full"
+              label="Default theme"
+              name="settings-theme"
+              value={theme}
+              onValueChange={setTheme}
+              options={[
+                { value: "system", label: "System" },
+                { value: "light", label: "Light" },
+                { value: "dark", label: "Dark" },
+              ]}
+            />
+          </div>
+        </form>
+      </DialogDrawer>
     </Launcher>
   );
 }
@@ -401,24 +362,24 @@ function SheetDemo() {
 /** The same settings dialog, forced to the phone path so a desktop can preview it. A real phone needs no wrapper. */
 /* The study's object is the closed trigger: the panel is a portal and modal, so it cannot sit at rest inline. */
 function ClosedDialog({ disabled = false }: { disabled?: boolean }) {
+  const [open, setOpen] = useState(false);
   return (
     <Launcher status="Nothing published yet">
-      <Dialog>
-        <DialogTrigger asChild>
-          <Button disabled={disabled}>Publish matterui.dev v3</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Publish matterui.dev v3?"
-          description="Home, Work and Journal go live on matterui.dev. You can roll back from the history."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <Button>Save draft</Button>
-            </>
-          }
-        />
+      <Button disabled={disabled} onClick={() => setOpen(true)}>
+        Publish matterui.dev v3
+      </Button>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Publish matterui.dev v3?"
+        actions={
+          <>
+            <Button onClick={() => setOpen(false)}>Cancel</Button>
+            <Button onClick={() => setOpen(false)}>Save draft</Button>
+          </>
+        }
+      >
+        Home, Work and Journal go live on matterui.dev. You can roll back from the history.
       </Dialog>
     </Launcher>
   );
@@ -439,22 +400,19 @@ function ReplayDemo() {
   }, [reduced]);
   return (
     <Launcher status={null}>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>
-          <Button>Publish matterui.dev v3</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Publish matterui.dev v3?"
-          description="Home, Work and Journal go live on matterui.dev. You can roll back from the history."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <Button variant="primary">Publish</Button>
-            </>
-          }
-        />
+      <Button onClick={() => setOpen(true)}>Publish matterui.dev v3</Button>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Publish matterui.dev v3?"
+        actions={
+          <>
+            <Button onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="primary">Publish</Button>
+          </>
+        }
+      >
+        Home, Work and Journal go live on matterui.dev. You can roll back from the history.
       </Dialog>
     </Launcher>
   );
@@ -502,36 +460,31 @@ function ExportSceneDemo() {
     return () => clearTimeout(t);
   }, [busy]);
 
+  const change4Open = (o: boolean) => !busy && setOpen(o);
   return (
     <Launcher status={status}>
-      <Dialog open={open} onOpenChange={(o) => !busy && setOpen(o)}>
-        <DialogTrigger asChild>
-          <Button>Export scene A</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Export scene A?"
-          description="Four takes go to card B as WAV. The originals stay on card A."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button disabled={busy}>Cancel</Button>
-              </DialogClose>
-              <Button variant="primary" pending={busy} onClick={() => setBusy(true)} data-autofocus>
-                Export
-              </Button>
-            </>
-          }
-        >
-          <dl className="grid gap-3">
-            <Row label="Takes">4</Row>
-            <Row label="Format">
-              <span className="tabular-nums text-caption font-normal">48 kHz · 24 bit</span>
-            </Row>
-            <Row label="Size">
-              <span className="tabular-nums text-caption font-normal">41.2 MB</span>
-            </Row>
-          </dl>
-        </DialogContent>
+      <Button onClick={() => change4Open(true)}>Export scene A</Button>
+      <Dialog
+        open={open}
+        onOpenChange={change4Open}
+        title="Export scene A?"
+        actions={<>
+            <Button onClick={() => change4Open(false)} disabled={busy}>Cancel</Button>
+            <Button variant="primary" pending={busy} onClick={() => setBusy(true)} data-autofocus>
+              Export
+            </Button>
+          </>}
+      >
+        <p className="text-small text-fg-subtle">Four takes go to card B as WAV. The originals stay on card A.</p>
+        <dl className="grid gap-3">
+          <Row label="Takes">4</Row>
+          <Row label="Format">
+            <span className="tabular-nums text-caption font-normal">48 kHz · 24 bit</span>
+          </Row>
+          <Row label="Size">
+            <span className="tabular-nums text-caption font-normal">41.2 MB</span>
+          </Row>
+        </dl>
       </Dialog>
     </Launcher>
   );
@@ -555,71 +508,63 @@ function ShareTakeDemo() {
     setStatus(`take_04.wav shared with ${email.trim()} as ${role}.`);
   };
 
-  return (
-    <Launcher status={status}>
-      <Dialog
-        open={open}
-        onOpenChange={(o) => {
+  const change5Open = (o: boolean) => {
           if (o) {
             setEmail("");
             setRole("listener");
             setError(null);
           }
           setOpen(o);
-        }}
+        };
+  return (
+    <Launcher status={status}>
+      <Button onClick={() => change5Open(true)}>Share take_04</Button>
+      <Dialog
+        open={open}
+        onOpenChange={change5Open}
+        title="Share take_04.wav"
+        actions={<>
+            <Button onClick={() => change5Open(false)}>Cancel</Button>
+            <Button variant="primary" type="submit" form="share-take-form">
+              Share
+            </Button>
+          </>}
       >
-        <DialogTrigger asChild>
-          <Button>Share take_04</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Share take_04.wav"
-          description="They get an email with a link to the take."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <Button variant="primary" type="submit" form="share-take-form">
-                Share
-              </Button>
-            </>
-          }
-        >
-          <form id="share-take-form" onSubmit={submit} noValidate className="grid gap-6">
-            <TextField
-              label="Email address"
-              type="email"
-              inputMode="email"
-              autoComplete="off"
-              placeholder="name@example.com"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (error) setError(null);
-              }}
-              error={error}
-            />
+        <p className="text-small text-fg-subtle">They get an email with a link to the take.</p>
+        <form id="share-take-form" onSubmit={submit} noValidate className="grid gap-6">
+          <TextField
+            label="Email address"
+            type="email"
+            inputMode="email"
+            autoComplete="off"
+            placeholder="name@example.com"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (error) setError(null);
+            }}
+            error={error}
+          />
+          <div className="grid gap-2">
             <div className="grid gap-2">
-              <div className="grid gap-2">
-                <span aria-hidden="true" className="text-small text-fg-muted">Role</span>
-                <Segmented
-                  className="w-full"
-                  label="Role"
-                  name="share-role"
-                  value={role}
-                  onValueChange={setRole}
-                  options={[
-                    { value: "listener", label: "Listener" },
-                    { value: "editor", label: "Editor" },
-                  ]}
-                />
-              </div>
-              <p className="text-small text-fg-subtle">
-                {role === "listener" ? "Listeners can play the take and leave notes on it." : "Editors can trim the take and export it."}
-              </p>
+              <span aria-hidden="true" className="text-small text-fg-muted">Role</span>
+              <Segmented
+                className="w-full"
+                label="Role"
+                name="share-role"
+                value={role}
+                onValueChange={setRole}
+                options={[
+                  { value: "listener", label: "Listener" },
+                  { value: "editor", label: "Editor" },
+                ]}
+              />
             </div>
-          </form>
-        </DialogContent>
+            <p className="text-small text-fg-subtle">
+              {role === "listener" ? "Listeners can play the take and leave notes on it." : "Editors can trim the take and export it."}
+            </p>
+          </div>
+        </form>
       </Dialog>
     </Launcher>
   );
@@ -633,53 +578,45 @@ function DeleteTakeDemo() {
   const [status, setStatus] = useState<string | null>(null);
   const ready = typed.trim() === TAKE_NAME;
 
-  return (
-    <Launcher status={status}>
-      <Dialog
-        open={open}
-        onOpenChange={(o) => {
+  const change6Open = (o: boolean) => {
           if (o) setTyped("");
           setOpen(o);
-        }}
+        };
+  return (
+    <Launcher status={status}>
+      <Button onClick={() => change6Open(true)} variant="danger">Delete take</Button>
+      <Dialog
+        open={open}
+        onOpenChange={change6Open}
+        title="Delete take_04.wav?"
+        actions={<>
+            <Button onClick={() => change6Open(false)}>Cancel</Button>
+            <Button
+              variant="danger"
+              disabled={!ready}
+              onClick={() => {
+                setOpen(false);
+                setStatus("take_04.wav was deleted.");
+              }}
+            >
+              Delete take
+            </Button>
+          </>}
       >
-        <DialogTrigger asChild>
-          <Button variant="danger">Delete take</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Delete take_04.wav?"
-          description="This permanently deletes the take, its safety track and its 3 markers. It cannot be undone."
-          footer={
+        <p className="text-small text-fg-subtle">This permanently deletes the take, its safety track and its 3 markers. It cannot be undone.</p>
+        <TextField
+          label={
             <>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <Button
-                variant="danger"
-                disabled={!ready}
-                onClick={() => {
-                  setOpen(false);
-                  setStatus("take_04.wav was deleted.");
-                }}
-              >
-                Delete take
-              </Button>
+              Type <span className="font-mono text-caption font-normal text-fg">{TAKE_NAME}</span> to confirm
             </>
           }
-        >
-          <TextField
-            label={
-              <>
-                Type <span className="font-mono text-caption font-normal text-fg">{TAKE_NAME}</span> to confirm
-              </>
-            }
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            placeholder={TAKE_NAME}
-            value={typed}
-            onValueChange={setTyped}
-          />
-        </DialogContent>
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder={TAKE_NAME}
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+        />
       </Dialog>
     </Launcher>
   );
@@ -694,69 +631,62 @@ function RecorderSettingsDemo() {
 
   return (
     <Launcher status={status}>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>
-          <Button icon={<SettingsIcon />}>Recorder settings</Button>
-        </DialogTrigger>
-        <DialogContent
-          side="right"
-          title="Recorder settings"
-          description="Changes apply from the next take."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button>Cancel</Button>
-              </DialogClose>
-              <Button variant="primary" type="submit" form="recorder-settings-form">
-                Save changes
-              </Button>
-            </>
-          }
+      <Button onClick={() => setOpen(true)} icon={<SettingsIcon />}>Recorder settings</Button>
+      <DialogDrawer
+        open={open}
+        onOpenChange={setOpen}
+        title="Recorder settings"
+        actions={<>
+            <Button onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="primary" type="submit" form="recorder-settings-form">
+              Save changes
+            </Button>
+          </>}
+      >
+        <p className="text-small text-fg-subtle">Changes apply from the next take.</p>
+        <form
+          id="recorder-settings-form"
+          noValidate
+          className="grid gap-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setOpen(false);
+            setStatus(`Saved settings for ${name || "this recorder"}.`);
+          }}
         >
-          <form
-            id="recorder-settings-form"
-            noValidate
-            className="grid gap-6"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setOpen(false);
-              setStatus(`Saved settings for ${name || "this recorder"}.`);
-            }}
-          >
-            <TextField label="Recorder name" spellCheck={false} value={name} onValueChange={setName} />
-            <TextField label="Take name" spellCheck={false} defaultValue="take_" hint="Takes are named take_01, take_02 and so on." />
-            <div className="grid gap-2">
-              <span aria-hidden="true" className="text-small text-fg-muted">Sample rate</span>
-              <Segmented
-                className="w-full"
-                label="Sample rate"
-                name="settings-rate"
-                value={rate}
-                onValueChange={setRate}
-                options={[
-                  { value: "48", label: "48 kHz" },
-                  { value: "96", label: "96 kHz" },
-                ]}
-              />
-            </div>
-            <div className="grid gap-2">
-              <span aria-hidden="true" className="text-small text-fg-muted">Screen</span>
-              <Segmented
-                className="w-full"
-                label="Screen"
-                name="settings-screen"
-                value={screen}
-                onValueChange={setScreen}
-                options={[
-                  { value: "system", label: "System" },
-                  { value: "light", label: "Light" },
-                  { value: "dark", label: "Dark" },
-                ]}
-              />
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
+          <TextField label="Recorder name" spellCheck={false} value={name} onChange={(e) => setName(e.target.value)} />
+          <TextField label="Take name" spellCheck={false} defaultValue="take_" hint="Takes are named take_01, take_02 and so on." />
+          <div className="grid gap-2">
+            <span aria-hidden="true" className="text-small text-fg-muted">Sample rate</span>
+            <Segmented
+              className="w-full"
+              label="Sample rate"
+              name="settings-rate"
+              value={rate}
+              onValueChange={setRate}
+              options={[
+                { value: "48", label: "48 kHz" },
+                { value: "96", label: "96 kHz" },
+              ]}
+            />
+          </div>
+          <div className="grid gap-2">
+            <span aria-hidden="true" className="text-small text-fg-muted">Screen</span>
+            <Segmented
+              className="w-full"
+              label="Screen"
+              name="settings-screen"
+              value={screen}
+              onValueChange={setScreen}
+              options={[
+                { value: "system", label: "System" },
+                { value: "light", label: "Light" },
+                { value: "dark", label: "Dark" },
+              ]}
+            />
+          </div>
+        </form>
+      </DialogDrawer>
     </Launcher>
   );
 }
@@ -786,36 +716,31 @@ function SendIssueDemo() {
     return () => clearTimeout(t);
   }, [busy]);
 
+  const change7Open = (o: boolean) => !busy && setOpen(o);
   return (
     <Launcher status={status}>
-      <Dialog open={open} onOpenChange={(o) => !busy && setOpen(o)}>
-        <DialogTrigger asChild>
-          <Button>Send issue 14</Button>
-        </DialogTrigger>
-        <DialogContent
-          title="Send issue 14 now?"
-          description="It goes to every subscriber and onto the site under Letter. A sent letter cannot be called back."
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button disabled={busy}>Not yet</Button>
-              </DialogClose>
-              <Button variant="primary" pending={busy} onClick={() => setBusy(true)} data-autofocus>
-                Send
-              </Button>
-            </>
-          }
-        >
-          <dl className="grid gap-3">
-            <Row label="Subscribers">412</Row>
-            <Row label="Pictures">
-              <span className="tabular-nums text-caption font-normal">6</span>
-            </Row>
-            <Row label="Reading time">
-              <span className="text-caption font-normal">4 min</span>
-            </Row>
-          </dl>
-        </DialogContent>
+      <Button onClick={() => change7Open(true)}>Send issue 14</Button>
+      <Dialog
+        open={open}
+        onOpenChange={change7Open}
+        title="Send issue 14 now?"
+        actions={<>
+            <Button onClick={() => change7Open(false)} disabled={busy}>Not yet</Button>
+            <Button variant="primary" pending={busy} onClick={() => setBusy(true)} data-autofocus>
+              Send
+            </Button>
+          </>}
+      >
+        <p className="text-small text-fg-subtle">It goes to every subscriber and onto the site under Letter. A sent letter cannot be called back.</p>
+        <dl className="grid gap-3">
+          <Row label="Subscribers">412</Row>
+          <Row label="Pictures">
+            <span className="tabular-nums text-caption font-normal">6</span>
+          </Row>
+          <Row label="Reading time">
+            <span className="text-caption font-normal">4 min</span>
+          </Row>
+        </dl>
       </Dialog>
     </Launcher>
   );
@@ -868,13 +793,13 @@ export default function DialogPage() {
         title="Destructive"
         tier="expressive"
         code="DeleteDemo"
-        caption="On the page, Delete project is a block with red words. In the dialog that asks, the same danger Button is the confirm, and the footer makes it the one red fill. It stays disabled and lies flat until you type the project slug, then it lights. It has no glow: that is the primary's."
+        caption="On the page, Delete project is a block with red words. In the dialog that asks, the same danger Button is the confirm, and the actions make it the one red fill. It stays disabled and lies flat until you type the project slug, then it lights. It has no glow: that is the primary's."
         byWorld={{
           device: {
             demo: <DeleteTakeDemo />,
             code: "DeleteTakeDemo",
             caption:
-              "On the page, Delete take is a grey key with red words. In the dialog that asks, the same danger Button is the confirm, and the footer makes it the one red key. It stays disabled and lies flat until you type the take's name, then it lights.",
+              "On the page, Delete take is a grey key with red words. In the dialog that asks, the same danger Button is the confirm, and the actions make it the one red key. It stays disabled and lies flat until you type the take's name, then it lights.",
           },
         }}
       >
@@ -885,7 +810,7 @@ export default function DialogPage() {
         title="Side sheet"
         tier="expressive"
         code="SheetDemo"
-        caption="The sheet is 400px wide and full height, but it travels only the travel token's distance on x, never its own width. It fades in at the right edge and settles. The footer stays pinned while the body scrolls. On a phone it becomes the bottom sheet below."
+        caption="The sheet is 400px wide and full height, but it travels only the travel token's distance on x, never its own width. It fades in at the right edge and settles. The actions stay pinned while the body scrolls. On a phone it becomes the bottom sheet below."
         byWorld={{ device: { demo: <RecorderSettingsDemo />, code: "RecorderSettingsDemo" } }}
       >
         <SheetDemo />
@@ -895,7 +820,7 @@ export default function DialogPage() {
         title="On a phone"
         tier="expressive"
         code="PhoneDemo"
-        caption="On a phone the dialog is a bottom sheet, and a right sheet becomes the same one. It rises from the bottom edge by its own height on the expressive tier and leaves the same way. Drag it down from the title, the grabber or the body and it follows your finger. Let go far enough, or flick it, and it leaves. Otherwise it springs back without a bounce. Close, Cancel, Esc and a tap on the dimmed page do the same thing as the drag."
+        caption="On a phone the dialog is a bottom sheet, and a right sheet becomes the same one. It rises from the bottom edge by its own height on the expressive tier and leaves the same way. Drag it down from the title, the grabber or the body and it follows your finger. Let go far enough, or flick it, and it leaves. Otherwise it springs back without a bounce. Cancel, Esc and a tap on the dimmed page do the same thing as the drag."
         byWorld={{ device: { demo: <PhoneSettingsDemo />, code: "PhoneSettingsDemo" } }}
       >
         <PhoneDemo />

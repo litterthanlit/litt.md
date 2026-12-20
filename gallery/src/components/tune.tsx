@@ -286,7 +286,7 @@ function makeKinds(locked: Locked, material: Material): TuneKinds {
             read: () => on,
             rules: () => [],
             copy: ({ key }) => ({ prop: `${key} ${on}` }),
-            control: (label, onChange) => <Switch label={label} description={named?.description} align="end" checked={on} onCheckedChange={onChange} />,
+            control: (label, onChange) => <Switch label={label} description={named?.description} checked={on} onCheckedChange={onChange} />,
           };
         }),
       );

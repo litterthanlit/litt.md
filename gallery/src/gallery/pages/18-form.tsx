@@ -44,8 +44,8 @@ import { Switch } from "@/components/switch";
   <FormSection title="Notifications" description="What we email you about.">
     {/* rows: switches carry their own padding, so they sit flush with hairlines between them. */}
     <Fieldset legend="Email" rows>
-      <Switch align="end" label="Weekly digest" checked={digest} onCheckedChange={setDigest} />
-      <Switch align="end" label="Build finished" checked={builds} onCheckedChange={setBuilds} />
+      <Switch label="Weekly digest" checked={digest} onCheckedChange={setDigest} />
+      <Switch label="Build finished" checked={builds} onCheckedChange={setBuilds} />
     </Fieldset>
   </FormSection>
   {/* fields: Save lines up with the fields column from 1024 up, not under the section titles. */}
@@ -345,14 +345,12 @@ function SettingsDemo() {
         {/* rows: the switches carry their own padding, so they sit flush as one list with hairlines between them. */}
         <Fieldset legend="Email" rows>
           <Switch
-            align="end"
             name="builds"
             label="Email me when a build finishes"
             checked={values.builds}
             onCheckedChange={set("builds")}
           />
           <Switch
-            align="end"
             name="digest"
             label="Weekly digest"
             description="A Monday email with visits and deploys."
@@ -716,14 +714,12 @@ function LibrarySettingsDemo() {
         {/* rows: the switches carry their own padding, so they sit flush as one list with hairlines between them. */}
         <Fieldset legend="Email" rows>
           <Switch
-            align="end"
             name="offloads"
             label="Email me when an offload finishes"
             checked={values.offloads}
             onCheckedChange={set("offloads")}
           />
           <Switch
-            align="end"
             name="digest"
             label="Weekly digest"
             description="A Monday email with the week's takes and cards."

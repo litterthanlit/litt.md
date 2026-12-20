@@ -337,7 +337,7 @@ function FlatInkDemo() {
         <Stat
           label="Readers this week"
           value="1,204"
-          delta="Up 86 on last week"
+          change="Up 86 on last week"
           trend={<Sparkline label="Readers a day, last 14 days" values={READERS} hue="blue" />}
         />
       </Card>

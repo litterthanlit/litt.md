@@ -336,7 +336,7 @@ function ResponsiveColumn({ bounce, tick }: { bounce: number; tick: number }) {
       </div>
       <Stage label={words} className="grid cursor-pointer gap-6" onClick={(e) => !ownJob(e) && replay()}>
         <div style={thumbVars(today ? null : spring, reduced)}>
-          <Switch align="end" label="Publish on every push" checked={on} onCheckedChange={setOn} />
+          <Switch label="Publish on every push" checked={on} onCheckedChange={setOn} />
         </div>
         <SegmentedFlatBody
           label={`View, ${words}`}

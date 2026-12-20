@@ -193,7 +193,7 @@ function ToastInspectorDemo() {
             <Slider label="Padding" value={look.padding} onValueChange={(padding) => set({ padding })} range={{ min: 8, max: 32, step: 2 }} format={px} />
           </InspectorGroup>
           <InspectorGroup title="Depth" summary={look.float ? "Floats" : "Flat"}>
-            <Switch label="Float shadow" description="Lifts the toast off the page." align="end" checked={look.float} onCheckedChange={(float) => set({ float })} />
+            <Switch label="Float shadow" description="Lifts the toast off the page." checked={look.float} onCheckedChange={(float) => set({ float })} />
           </InspectorGroup>
           <InspectorGroup title="Entrance" summary={`${Math.round(look.enter.time * 1000)}ms, ${num(look.enter.bounce)}`}>
             <SpringEditor label="Spring" value={look.enter} onValueChange={(enter) => set({ enter })} onValueCommit={replay} tier="expressive" checks={false} defaultMark={matter.enter} height={128} preview={false} />
@@ -253,7 +253,7 @@ function CardVersionsDemo() {
             <Slider label="Padding" value={card.padding} onValueChange={(padding) => set({ padding })} range={{ min: 8, max: 40, step: 2 }} format={px} />
           </InspectorGroup>
           <InspectorGroup title="Depth" summary={card.float ? "Floats" : "On the page"} defaultOpen={false}>
-            <Switch label="Float shadow" description="Lifts the card off the page, as an overlay." align="end" checked={card.float} onCheckedChange={(float) => set({ float })} />
+            <Switch label="Float shadow" description="Lifts the card off the page, as an overlay." checked={card.float} onCheckedChange={(float) => set({ float })} />
           </InspectorGroup>
         </Inspector>
       </div>
@@ -272,7 +272,7 @@ function InspectorTile() {
           <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
         </InspectorGroup>
         <InspectorGroup title="Depth" summary={card.float ? "Floats" : "On the page"} defaultOpen={false}>
-          <Switch label="Float shadow" align="end" checked={card.float} onCheckedChange={(float) => setCard({ ...card, float })} />
+          <Switch label="Float shadow" checked={card.float} onCheckedChange={(float) => setCard({ ...card, float })} />
         </InspectorGroup>
       </Inspector>
     </div>
@@ -356,7 +356,7 @@ function NoticeInspectorDemo() {
             <Slider label="Padding" value={look.padding} onValueChange={(padding) => set({ padding })} range={{ min: 8, max: 32, step: 2 }} format={px} />
           </InspectorGroup>
           <InspectorGroup title="Depth" summary={look.float ? "Floats" : "Flat"}>
-            <Switch label="Float shadow" description="Lifts the notice off the screen." align="end" checked={look.float} onCheckedChange={(float) => set({ float })} />
+            <Switch label="Float shadow" description="Lifts the notice off the screen." checked={look.float} onCheckedChange={(float) => set({ float })} />
           </InspectorGroup>
           <InspectorGroup title="Entrance" summary={`${Math.round(look.enter.time * 1000)}ms, ${num(look.enter.bounce)}`}>
             <SpringEditor label="Spring" value={look.enter} onValueChange={(enter) => set({ enter })} onValueCommit={replay} tier="expressive" checks={false} defaultMark={matter.enter} height={128} preview={false} />
@@ -410,7 +410,7 @@ function TakeCardVersionsDemo() {
             <Slider label="Padding" value={card.padding} onValueChange={(padding) => set({ padding })} range={{ min: 8, max: 40, step: 2 }} format={px} />
           </InspectorGroup>
           <InspectorGroup title="Depth" summary={card.float ? "Floats" : "On the page"} defaultOpen={false}>
-            <Switch label="Float shadow" description="Lifts the card off the page, as an overlay." align="end" checked={card.float} onCheckedChange={(float) => set({ float })} />
+            <Switch label="Float shadow" description="Lifts the card off the page, as an overlay." checked={card.float} onCheckedChange={(float) => set({ float })} />
           </InspectorGroup>
         </Inspector>
       </div>
@@ -427,7 +427,7 @@ function TakeCardInspectorTile() {
           <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
         </InspectorGroup>
         <InspectorGroup title="Depth" summary={card.float ? "Floats" : "On the page"} defaultOpen={false}>
-          <Switch label="Float shadow" align="end" checked={card.float} onCheckedChange={(float) => setCard({ ...card, float })} />
+          <Switch label="Float shadow" checked={card.float} onCheckedChange={(float) => setCard({ ...card, float })} />
         </InspectorGroup>
       </Inspector>
     </div>
@@ -511,7 +511,7 @@ function SentNoteInspectorDemo() {
             <Slider label="Padding" value={look.padding} onValueChange={(padding) => set({ padding })} range={{ min: 8, max: 32, step: 2 }} format={px} />
           </InspectorGroup>
           <InspectorGroup title="Depth" summary={look.float ? "Floats" : "Flat"}>
-            <Switch label="Float shadow" description="Lifts the note off the page." align="end" checked={look.float} onCheckedChange={(float) => set({ float })} />
+            <Switch label="Float shadow" description="Lifts the note off the page." checked={look.float} onCheckedChange={(float) => set({ float })} />
           </InspectorGroup>
           <InspectorGroup title="Entrance" summary={`${Math.round(look.enter.time * 1000)}ms, ${num(look.enter.bounce)}`}>
             <SpringEditor label="Spring" value={look.enter} onValueChange={(enter) => set({ enter })} onValueCommit={replay} tier="expressive" checks={false} defaultMark={matter.enter} height={128} preview={false} />
@@ -534,7 +534,7 @@ function PostCardInspectorTile() {
           <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
         </InspectorGroup>
         <InspectorGroup title="Depth" summary={card.float ? "Floats" : "On the page"} defaultOpen={false}>
-          <Switch label="Float shadow" align="end" checked={card.float} onCheckedChange={(float) => setCard({ ...card, float })} />
+          <Switch label="Float shadow" checked={card.float} onCheckedChange={(float) => setCard({ ...card, float })} />
         </InspectorGroup>
       </Inspector>
     </div>
@@ -555,7 +555,7 @@ function TrackInspectorTile() {
           <Slider label="Gain" value={strip.gain} onValueChange={(gain) => setStrip({ ...strip, gain })} range={{ min: -24, max: 6, step: 1 }} format={(v) => `${v < 0 ? "−" : ""}${Math.abs(v)} dB`} />
         </InspectorGroup>
         <InspectorGroup title="Stereo" summary={strip.mono ? "Mono" : "Stereo"} defaultOpen={false}>
-          <Switch label="Mono fold" align="end" checked={strip.mono} onCheckedChange={(mono) => setStrip({ ...strip, mono })} />
+          <Switch label="Mono fold" checked={strip.mono} onCheckedChange={(mono) => setStrip({ ...strip, mono })} />
         </InspectorGroup>
       </Inspector>
     </div>
@@ -637,7 +637,7 @@ function AutoFilterInspectorDemo() {
           </InspectorGroup>
           <InspectorGroup title="Output" summary={`${pct(f.mix)} wet${f.on ? "" : ", off"}`} defaultOpen={false}>
             <Slider label="Dry/Wet" value={f.mix} onValueChange={(mix) => set({ mix })} range={{ min: 0, max: 100, step: 1 }} format={pct} />
-            <Switch label="Device on" align="end" checked={f.on} onCheckedChange={(on) => set({ on })} />
+            <Switch label="Device on" checked={f.on} onCheckedChange={(on) => set({ on })} />
           </InspectorGroup>
         </Inspector>
       </div>

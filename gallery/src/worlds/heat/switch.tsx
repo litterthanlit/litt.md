@@ -4,7 +4,7 @@
  *
  * - Square corners (`rounded-none`), zero cast, zero sink, instant cut.
  * - Off highlights the first cell in `--block` with ink corner brackets; On highlights the second cell in `--block` with
- *   amber corner brackets (`text-accent-text`), or solid amber (`bg-accent text-accent-fg`) when `tone="accent"`.
+ *   amber corner brackets (`text-accent-text`).
  * - Keeps Radix's `SwitchPrimitive.Root` and `SwitchPrimitive.Thumb` plus `--sw-travel:44px` so keyboard, pointer and
  *   drag behavior stay identical to every other world.
  * - The contract (props, the Radix root, the hand, the label) is switch.tsx's.
@@ -35,15 +35,13 @@ const cellBase =
   "transition-colors duration-(--dur-instant) ease-matter";
 
 /** Heat's body: two flat square cells (Off / On), the active side framed by corner brackets. */
-export function SwitchHeatBody({ shown, disabled, tone, words, root, className }: SwitchBodyProps) {
+export function SwitchHeatBody({ shown, disabled, words, root, className }: SwitchBodyProps) {
   const offActive = !disabled && !shown;
   const onActive = !disabled && shown;
   const onCell = disabled
     ? "text-fg-disabled"
     : onActive
-      ? tone === "accent"
-        ? "bg-accent text-accent-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
-        : "bg-block text-accent-text forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+      ? "bg-block text-accent-text forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
       : "text-fg-muted";
   const offCell = disabled
     ? "text-fg-disabled"
@@ -58,7 +56,7 @@ export function SwitchHeatBody({ shown, disabled, tone, words, root, className }
         {words[0]}
       </span>
       <span aria-hidden="true" className={cellBase + " " + onCell}>
-        {onActive && <span className={brackets + (tone === "accent" ? " text-accent-fg" : " text-accent-text")} />}
+        {onActive && <span className={brackets + " text-accent-text"} />}
         {words[1]}
       </span>
       <SwitchPrimitive.Thumb className="sr-only" />

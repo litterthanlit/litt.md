@@ -87,7 +87,7 @@ function BuyingPower() {
       </header>
       <div className="grid gap-5 border-t border-line px-6 py-5">
         <Progress label="Cash in use" value={62} valueText="62%" message="$3,540 of $5,680 is held for open orders." />
-        <Switch label="Instant deposits" description="Trade the moment money arrives." checked={instant} onCheckedChange={setInstant} align="end" />
+        <Switch label="Instant deposits" description="Trade the moment money arrives." checked={instant} onCheckedChange={setInstant} />
       </div>
       <div className="grid grid-cols-2 gap-3 border-t border-line p-6">
         <Button className="w-full" variant="primary" icon={<PlusIcon aria-hidden="true" />}>

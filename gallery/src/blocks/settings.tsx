@@ -175,9 +175,8 @@ function SettingsForm() {
         <FormSection title="Notifications" description="What we email you about. Each switch takes effect when you save.">
           {/* rows: the switches sit flush as one list, with hairlines between them. */}
           <Fieldset legend="Email" rows>
-            <Switch align="end" name="builds" label="Email me when a build finishes" checked={values.builds} onCheckedChange={set("builds")} />
+            <Switch name="builds" label="Email me when a build finishes" checked={values.builds} onCheckedChange={set("builds")} />
             <Switch
-              align="end"
               name="digest"
               label="Weekly digest"
               description="A Monday email with visits and deploys."
@@ -1123,7 +1122,6 @@ function DepthSettings({
 
                   <div className="px-5 py-4">
                     <Switch
-                      align="end"
                       checked={shimmerHover}
                       onCheckedChange={setShimmerHover}
                       label={
@@ -1160,7 +1158,6 @@ function DepthSettings({
                 <div className="grid min-w-0 divide-y divide-line overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1">
                   <div className="px-5 py-4">
                     <Switch
-                      align="end"
                       checked={notifyApprovals}
                       onCheckedChange={setNotifyApprovals}
                       label={
@@ -1176,7 +1173,6 @@ function DepthSettings({
 
                   <div className="px-5 py-4">
                     <Switch
-                      align="end"
                       checked={notifyDeploys}
                       onCheckedChange={setNotifyDeploys}
                       label={
@@ -1192,7 +1188,6 @@ function DepthSettings({
 
                   <div className="px-5 py-4">
                     <Switch
-                      align="end"
                       checked={notifyMentions}
                       onCheckedChange={setNotifyMentions}
                       label={
@@ -1208,7 +1203,6 @@ function DepthSettings({
 
                   <div className="px-5 py-4">
                     <Switch
-                      align="end"
                       checked={notifyDigest}
                       onCheckedChange={setNotifyDigest}
                       label={
@@ -1420,7 +1414,6 @@ function DepthSettings({
                   {integrations.map((item) => (
                     <div key={item.id} className="px-5 py-4">
                       <Switch
-                        align="end"
                         checked={item.connected}
                         onCheckedChange={(checked) => toggleIntegration(item, checked)}
                         label={
@@ -1479,7 +1472,6 @@ function DepthSettings({
                   <div className="grid min-w-0 divide-y divide-line overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1">
                     <div className="px-5 py-4">
                       <Switch
-                        align="end"
                         checked={twoFactor}
                         onCheckedChange={(checked) => {
                           setTwoFactor(checked);
