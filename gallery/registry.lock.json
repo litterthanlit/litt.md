@@ -40,7 +40,7 @@
     },
     "approval": {
       "version": "2027.01.27",
-      "hash": "76a11057455fd2c6"
+      "hash": "73e75c2f3770b7a3"
     },
     "audio-player": {
       "version": "2027.01.25",
@@ -700,7 +700,7 @@
     },
     "flat-approval": {
       "version": "2027.01.27",
-      "hash": "f9a41fd464131bce"
+      "hash": "a1ea2e3b01ec7a47"
     },
     "flat-audio-player": {
       "version": "2027.01.25",
@@ -1612,7 +1612,7 @@
     },
     "matte-approval": {
       "version": "2027.01.27",
-      "hash": "f9a41fd464131bce"
+      "hash": "a1ea2e3b01ec7a47"
     },
     "matte-avatar": {
       "version": "2027.01.07",

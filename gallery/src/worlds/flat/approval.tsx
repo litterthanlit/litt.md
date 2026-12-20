@@ -54,7 +54,7 @@ export function ApprovalFlatBody({
             </Button>
           </div>
         </div>
-        <div className={"col-start-1 row-start-1 flex min-w-0 flex-wrap items-center justify-between gap-2 " + (answer ? "" : "invisible")}>
+        <div className={"col-start-1 row-start-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 " + (answer ? "" : "invisible")}>
           <span className="min-w-0 text-body">{outcome}</span>
           <Button ref={undoRef} size="sm" type="button" className={control} variant="secondary" onClick={() => decide(null)}>
             Undo

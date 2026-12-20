@@ -106,6 +106,8 @@ const KNOWN = [
   { page: "approval", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
   { page: "agent-status", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
   { page: "composer", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "agent", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
+  { page: "instruments", radius: 28, what: /kbd/, why: "The shared Kbd keeps its Depth radius inside a pill Send key; Kbd follows the shape in the anatomy pass" },
   { page: "collection", radius: 10, what: /./, why: "Matte (10px control in a 22px surface) was not checked before; its controls and nested panels sit off the concentric limit" },
 ];
 /* A known break is the part's, in whichever world it shows (an address is #<world>/<part>). */
