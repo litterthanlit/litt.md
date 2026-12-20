@@ -46,7 +46,7 @@ import { Kbd } from "@/components/kbd";
     "It is code, a file name or a version. Write it as text, not a chip: code in the mono, the rest in the sans.",
     "It is something to press with a mouse. Use Button.",
     "The action has no shortcut. Leave the hint out.",
-    "Tooltip already has a shortcut prop. Pass it there and the tooltip renders the same chip for you.",
+    "Tooltip already has a keys prop. Pass it there and the tooltip renders the same chip for you.",
   ],
   keyboard: [[["Tab"], "Skips it. A key cap is text: it takes no focus and has no key of its own."]],
   a11y: [
@@ -126,7 +126,7 @@ function HintsDemo() {
         <Button variant="ghost" icon={<SearchIcon />} keys="⌘K">
           Search
         </Button>
-        <Tooltip content="Copy link" shortcut="⇧⌘C">
+        <Tooltip content="Copy link" keys="⇧⌘C">
           <Button icon={<CopyIcon />} aria-label="Copy link" />
         </Tooltip>
       </div>

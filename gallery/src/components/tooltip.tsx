@@ -1,36 +1,40 @@
 /**
- * Tooltip: a small label for an icon, a shortcut or a status.
+ * Tooltip: the words that name an icon-only button or finish cut-off text (taste/anatomies.md, Tooltip).
  *
+ * - Three props: `content` (one short line), `keys` (its key, in grey after the words) and `children` (the trigger). It
+ *   has no title, no picture and no link: anything with an action is a Popover. It opens above its trigger, flips to the
+ *   other side when there is no room, and is never controlled, so it has no side, align or open props.
+ * - Anything that already has words gets none: a button with a visible label does not need one.
  * - Radix Tooltip is the accessibility layer (aria-describedby, Escape, hover
  *   intent, the skip window). Everything visual is ours.
  * - Bodies: the label's surface is drawn by the body the material picks (byWorld); the placement, the hover and hold
  *   timing, the skip window and the aria stay here. Matte's is worlds/matte/tooltip.tsx: an ink chip at the 10px
  *   chip corner with white 380 words at 12px, which grows from the trigger in 180ms of cubic-bezier(.23, 1, .32, 1).
  * - Flat: an ink pill with canvas text, no highlight.
- * - Plain: the page inside a 1px --line-control ring, text in --fg, no highlight, no cast. The shortcut cap is the same
+ * - Plain: the page inside a 1px --line-control ring, text in --fg, no highlight, no cast. The key cap is the same
  *   ring with no fill.
  * - Look: a solid surface-3 chip with shadow-tooltip. It is too small for glass
- *   to read. rounded-control, text-small, 6px by 8px, 240px at most. A shortcut
+ *   to read. rounded-control, text-small, 6px by 8px, 240px at most. A key
  *   is the shared Kbd chip (kbd.tsx).
  * - Motion (responsive tier): it grows from the trigger. Opacity 0 to 1, scale
  *   the material's grow scale (useOverlayMotion, @/motion/deal; under Device it switches on in steps) to 1, and a nudge of travel/4 toward the trigger, from the side it
  *   really renders on (Radix data-side, read after collision flipping).
  *   transform-origin is Radix's trigger-side origin. The exit is useExit, a
  *   quiet fade, run by AnimatePresence on a force-mounted Radix portal.
- * - Only a cold open plays that entrance: hover after the 200ms delay, or the
+ * - Only a cold open plays that entrance: hover after the half-second delay, or the
  *   touch hold. A tooltip that opens inside the skip window, or on keyboard
  *   focus (the trigger is focused and :focus-visible as it opens), appears in
  *   place with no entrance, so sweeping across a toolbar or tabbing through it
  *   never waits on motion. That is decided once per opening and holds when a
  *   collision flip remounts the surface. Exits never change.
- * - Delays are interaction, not animation: 200ms of hover intent, then a 300ms
- *   window after one closes in which the next opens at once, without the delay
+ * - Delays are interaction, not animation: half a second of hover intent, then a 300ms
+ *   window after one closes in which a neighbour opens at once, without the delay
  *   and without the entrance. The window is shared by every tooltip under one
  *   TooltipProvider. Keyboard focus opens instantly (Radix does this on its own;
  *   a click never opens one).
  * - Touch (foundations.md section 6): Radix never opens on touch, and a tap is
  *   the button's own action, so a tap no longer shows a label. A press and hold
- *   of 500ms does (an interaction delay like the 200ms above, not a motion
+ *   of 500ms does (an interaction delay like the hover wait above, not a motion
  *   token). The hold is cancelled by lifting early, by drifting past a small
  *   slop, or by the browser taking the touch to scroll. The click a hold may
  *   leave behind is swallowed once, so reading a label never also runs the
@@ -53,7 +57,7 @@ import { TooltipMatteBody } from "@/worlds/matte/tooltip";
 
 export type TooltipSide = "top" | "right" | "bottom" | "left";
 
-const OPEN_DELAY = 200; // ms of hover intent before the first tooltip opens (interaction delay, not animation)
+const OPEN_DELAY = 500; // ms of hover intent before the first tooltip opens (interaction delay, not animation)
 const SKIP_WINDOW = 300; // ms after one closes during which the next opens at once (interaction delay)
 const HOLD_DELAY = 500; // ms of press and hold before a tooltip opens on touch (interaction delay, not animation)
 const HOLD_SLOP = 10; // px a finger may drift during the hold before it counts as a scroll or a drag
@@ -84,20 +88,10 @@ export function TooltipProvider({
 }
 
 export type TooltipProps = {
-  /** The label. Keep it short; long text wraps at 240px. On touch it only shows on a press and hold, so the label that matters must also be the trigger's aria-label or visible text. */
-  content: ReactNode;
-  /** A real keyboard shortcut, shown as a kbd chip. It is not shown on touch screens. */
-  shortcut?: string;
-  /** Which side of the trigger it opens on. With no room there it flips to the other side, and the entrance follows. */
-  side?: TooltipSide;
-  /** How it lines up along that side: with the start, the center or the end of the trigger. */
-  align?: "start" | "center" | "end";
-  /** Controlled open state. Leave undefined to let hover and focus decide. */
-  open?: boolean;
-  /** Whether it starts open when you do not control it. Hover and focus decide after that. */
-  defaultOpen?: boolean;
-  /** Called with true or false each time it opens or closes. Pair it with open to control it. */
-  onOpenChange?: (open: boolean) => void;
+  /** One short line, in ink: the name of an icon-only button or the rest of cut-off text. It has no title, picture or link; anything with an action is a Popover. On touch it only shows on a press and hold, so the label that matters must also be the trigger's aria-label or visible text. */
+  content: string;
+  /** The key that does the same thing, written as people read it ("⇧⌘C", "E"), in grey after the words. It is not shown on touch screens. */
+  keys?: string;
   /** The trigger: one focusable element. */
   children: ReactElement;
 };
@@ -105,23 +99,13 @@ export type TooltipProps = {
 const isSide = (v: string | null): v is TooltipSide => v === "top" || v === "right" || v === "bottom" || v === "left";
 
 /** A short label for the one element inside it. It opens after a hover delay, at once on focus, or on a press and hold on touch. */
-export function Tooltip({
-  content,
-  shortcut,
-  side = "top",
-  align = "center",
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
-  children,
-}: TooltipProps) {
+export function Tooltip({ content, keys, children }: TooltipProps) {
   const shared = useContext(SharedClock);
   const [own] = useState<Clock>(() => ({ closedAt: -Infinity }));
   const clock = shared ?? own;
   const overlayRoot = useOverlayRoot();
   const { coarse } = useDevice();
-  const [inner, setInner] = useState(defaultOpen);
-  const open = openProp ?? inner;
+  const [open, setInner] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   /* Decided as it opens and kept for the whole opening, so a later render (a flip, a new label) cannot replay the entrance. */
@@ -140,7 +124,6 @@ export function Tooltip({
 
   const change = (next: boolean) => {
     setInner(next);
-    onOpenChange?.(next);
   };
   const latest = useRef(change);
   latest.current = change;
@@ -220,7 +203,7 @@ export function Tooltip({
       <AnimatePresence>
         {open && (
           <TooltipPrimitive.Portal container={overlayRoot} key="tooltip" forceMount>
-            <TooltipSurface side={side} align={align} content={content} shortcut={coarse ? undefined : shortcut} instant={opening.instant} />
+            <TooltipSurface content={content} keys={coarse ? undefined : keys} instant={opening.instant} />
           </TooltipPrimitive.Portal>
         )}
       </AnimatePresence>
@@ -234,9 +217,9 @@ export function Tooltip({
 export type TooltipBodyProps = {
   /** The side it really renders on, after collision flipping. */
   side: TooltipSide;
-  content: ReactNode;
-  /** A real shortcut, as a keycap. Not given on touch. */
-  shortcut?: string;
+  content: string;
+  /** The key, in grey after the words. Not given on touch. */
+  keys?: string;
   /** Opened by keyboard focus or inside the skip window: it appears in place with no entrance. */
   instant: boolean;
   /** The entrance and exit in the material's own motion. Matte's body brings its own. */
@@ -244,7 +227,7 @@ export type TooltipBodyProps = {
 };
 
 /** The chip of every world but Matte. */
-function TooltipDefaultBody({ content, shortcut, play }: TooltipBodyProps) {
+function TooltipDefaultBody({ content, keys, play }: TooltipBodyProps) {
   return (
     <motion.div
       data-depth-part="tooltip"
@@ -252,18 +235,13 @@ function TooltipDefaultBody({ content, shortcut, play }: TooltipBodyProps) {
       {...play}
     >
       <span className="min-w-0 text-pretty">{content}</span>
-      {shortcut && <Kbd>{shortcut}</Kbd>}
+      {keys && <Kbd>{keys}</Kbd>}
     </motion.div>
   );
 }
 
-function TooltipSurface({
-  side: requested,
-  align,
-  content,
-  shortcut,
-  instant,
-}: Pick<TooltipProps, "content" | "shortcut" | "align"> & { side: TooltipSide; instant: boolean }) {
+function TooltipSurface({ content, keys, instant }: Pick<TooltipProps, "content" | "keys"> & { instant: boolean }) {
+  const requested: TooltipSide = "top";
   const hostRef = useRef<HTMLDivElement>(null);
   const Body = byWorld(useMaterial(), { press: TooltipDefaultBody, matte: TooltipMatteBody });
   const [side, setSide] = useState<TooltipSide>(requested);
@@ -301,7 +279,7 @@ function TooltipSurface({
     <TooltipPrimitive.Content
       ref={hostRef}
       side={requested}
-      align={align}
+      align="center"
       sideOffset={8}
       collisionPadding={8}
       className="z-50 data-[state=closed]:pointer-events-none"
@@ -310,7 +288,7 @@ function TooltipSurface({
         key={side}
         side={side}
         content={content}
-        shortcut={shortcut}
+        keys={keys}
         instant={instant}
         play={{
           initial: instant ? false : { opacity: 0, scale: om.grow, ...toward },
