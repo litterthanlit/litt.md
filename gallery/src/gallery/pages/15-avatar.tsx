@@ -105,13 +105,20 @@ function SizesAndStatusDemo() {
       <ul aria-label="Status" className="flex flex-wrap gap-8">
         {STATUSES.map((status) => (
           <li key={status} className="grid justify-items-center gap-2">
-            <Avatar name="Ines Duarte" size="lg" status={status} />
-            <span className="text-caption font-normal text-fg-subtle">{status}</span>
+            {/* The word under the face says the status, so the face is hidden from a screen reader: it hears "Ines Duarte, online" once. */}
+            <Avatar name="Ines Duarte" size="lg" status={status} aria-hidden="true" />
+            <span className="text-caption font-normal text-fg-subtle">
+              <span className="sr-only">Ines Duarte, </span>
+              {status}
+            </span>
           </li>
         ))}
         <li className="grid justify-items-center gap-2">
-          <Avatar name="Tomas Berg" size="lg" />
-          <span className="text-caption font-normal text-fg-subtle">no status</span>
+          <Avatar name="Tomas Berg" size="lg" aria-hidden="true" />
+          <span className="text-caption font-normal text-fg-subtle">
+            <span className="sr-only">Tomas Berg, </span>
+            no status
+          </span>
         </li>
       </ul>
     </div>
@@ -129,8 +136,11 @@ function PresenceDemo() {
     <ul aria-label="Team" className="w-full max-w-2xl">
       {people.map((m) => (
         <li key={m.name} className="flex items-center gap-4 border-b border-line py-3 last:border-b-0">
-          <Avatar name={m.name} status={m.status} />
-          <span className="min-w-0 flex-1 truncate text-small font-title text-fg">{m.name}</span>
+          <Avatar name={m.name} status={m.status} aria-hidden="true" />
+          <span className="min-w-0 flex-1 truncate text-small font-title text-fg">
+            {m.name}
+            <span className="sr-only">, {m.status}</span>
+          </span>
           <span className="shrink-0 text-small text-fg-subtle">{m.role}</span>
         </li>
       ))}

@@ -32,7 +32,7 @@
 import { useId, useRef, useState, type ComponentProps, type DragEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { ArrowUpIcon, FileIcon, RetryIcon, StatusDot, XIcon } from "@/components/icons";
-import { Progress } from "@/components/progress";
+import { Progress, named } from "@/components/progress";
 import { byWorld, useDevice, useMaterial } from "@/motion";
 import { FileDropDeviceBody, FileRowDeviceBody } from "@/worlds/device/file-drop";
 import { FileDropFlatBody, FileRowFlatBody } from "@/worlds/flat/file-drop";
@@ -309,7 +309,7 @@ function PressRowBody({ name, size, progress, error, uploading, onRetry, onRemov
           <span className="min-w-0 truncate text-caption font-normal text-fg">{name}</span>
           {size !== undefined && <span className="shrink-0 text-caption tabular-nums font-normal text-fg-subtle">{formatSize(size)}</span>}
         </p>
-        {uploading && !error && <Progress label={`Uploading ${name}`} value={progress ?? 0} />}
+        {uploading && !error && <Progress label={named("Uploading", name)} value={progress ?? 0} />}
         {error && (
           <p className="flex items-center gap-1.5 text-small text-fg">
             <StatusDot tone="danger" />
@@ -325,6 +325,9 @@ function PressRowBody({ name, size, progress, error, uploading, onRetry, onRemov
           <Button icon={<XIcon />} size="sm" variant="ghost" aria-label={uploading ? `Cancel ${name}` : `Remove ${name}`} onClick={onRemove} />
         )}
       </div>
+      <span role="status" className="sr-only">
+        {error ? `Uploading ${name}: failed.` : ""}
+      </span>
     </li>
   );
 }

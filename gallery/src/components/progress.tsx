@@ -23,7 +23,7 @@
  *   as aria-valuetext. The end is said once in a polite status ("Importing pages: done."), so a long wait need not be
  *   watched, and it stays mounted after the row has left.
  */
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { Children, isValidElement, useEffect, useId, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
 import { ProgressDeviceBody } from "@/worlds/device/progress";
@@ -54,6 +54,26 @@ export type ProgressBodyProps = {
   reading: string;
   done: boolean;
 };
+
+/**
+ * A label whose visible words are `what` and whose name also carries `name`, which is hidden from sight: a row that
+ * already shows the file's name above its bar says only "Uploading", and the bar is still named "Uploading brief.pdf".
+ */
+export function named(what: string, name: string): ReactNode {
+  return (
+    <>
+      {what}
+      <span className="sr-only"> {name}</span>
+    </>
+  );
+}
+
+/** The words a label holds, so the end can be said with its name whatever the label is made of. */
+function textOf(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children);
+  return Children.toArray(node).map(textOf).join("");
+}
 
 /** How long Done stays before the row goes, in ms: long enough to read, short enough not to rest. */
 const DONE_MS = 1400;
@@ -94,7 +114,7 @@ export function Progress({ label, value, max = 100, format, className = "" }: Pr
       </AnimatePresence>
       {/* The end is said once, so nobody has to watch the bar. Kept mounted, so the change is announced, and after the row has left. */}
       <span role="status" className="sr-only">
-        {done ? `${typeof label === "string" ? `${label}: ` : ""}done.` : ""}
+        {done ? `${textOf(label) ? `${textOf(label)}: ` : ""}done.` : ""}
       </span>
     </div>
   );
