@@ -23,7 +23,7 @@ export const depthDescriptions: Record<string, string> = {
   cart: "Review items, adjust quantities and proceed to checkout in a sheet.",
   chart: "Compare series with SVG bars, lines, stacked rails and meters.",
   checkbox: "Toggle individual options or select them all at once.",
-  "checkpoint-rewind": "Preview and undo changes since an earlier checkpoint.",
+  "checkpoints": "Preview and undo changes since an earlier checkpoint.",
   "code-block": "Display formatted code with a one-click copy action.",
   "code-input": "Type or paste a one-time verification code.",
   "cohort-grid": "Compare retention across groups over consecutive periods.",

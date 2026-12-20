@@ -19,7 +19,7 @@ const C: Interaction = "Scroll";
 
 export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[]>> = {
   /* Flat's set. */
-  "checkpoint-rewind": [D, P],
+  "checkpoints": [D, P],
   "agent-swarm": [P],
   "worktree-merge": [D, P],
   "activity-timeline": [P, C],
@@ -57,7 +57,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "memory-bank": [P, C],
   "event-tape": [C],
   "context-meter": [],
-  "checkpoint-rail": [P, D],
   "agent-dispatch": [P],
   "agent-transcript": [C, P],
   form: [T, P],

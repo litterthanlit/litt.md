@@ -737,7 +737,7 @@ export function inspectDepthControls(id) {
     "crew-composer": ['textarea[data-bare]', "The ask sits on the composer's own paper. A field frame would box what you write (anatomy: no frame inside the composer)."],
     "knob": ['[role="slider"]', "The dial and its pointer convey rotation."],
     "fader": ['[role="slider"]', "The fader draws its rail and handle separately from the drag area."],
-    "checkpoint-rewind": ['[role="slider"]', "The rewind line and checkpoint handle are separate from the drag target."],
+    "checkpoints": ['[role="slider"]', "The rewind line and checkpoint handle are separate from the drag target."],
   };
   if (byPage[id]) exceptions.push(byPage[id]);
   const rows = [];

@@ -1,6 +1,8 @@
 /**
- * CheckpointRewind, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): an agent's turns on one white paper,
- * and a line marked Now that you pull back up through them to undo what came after.
+ * Checkpoints, a Flat part with a Device body (worlds/device/checkpoints.tsx) (skills/matter-ui/taste/matter-principles.md,
+ * Flat): an agent's turns as checkpoints you pull back through to undo what came after. Flat draws one white paper with
+ * a line marked Now to drag up through the turns; Device draws a tape with a HEAD needle, a list of turns and a Rewind key.
+ * One contract: the props, the checkpoints and the callbacks are the same in both.
  *
  * - One figure leads (R11): how many turns a rewind would undo, and beside it the session's change in lines, before →
  *   after ("157 → 69").
@@ -16,7 +18,8 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { EditIcon, PlusIcon, StatusDot, TerminalIcon, TrashIcon } from "@/components/icons";
-import { useExit, useMotionDial, useTransition } from "@/motion";
+import { byWorld, useExit, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { CheckpointsDeviceBody } from "@/worlds/device/checkpoints";
 
 export type Checkpoint = {
   /** Stable id. */
@@ -35,7 +38,7 @@ export type Checkpoint = {
   at: string;
 };
 
-export type CheckpointRewindProps = {
+export type CheckpointsProps = {
   /** What the session is about. */
   title?: string;
   /** The checkpoints, oldest first. */
@@ -57,13 +60,13 @@ export const CHECKPOINTS: Checkpoint[] = [
   { id: "c7", kind: "delete", target: "lib/cache.ts", added: 0, removed: 64, at: "12:41" },
 ];
 
-const ROW = 36;
-const VERB = { edit: "Edited", run: "Ran", create: "Created", delete: "Deleted" } as const;
+export const ROW = 36;
+export const VERB = { edit: "Edited", run: "Ran", create: "Created", delete: "Deleted" } as const;
 const PRESSABLE =
   "matter-target relative [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
-const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
-const fileName = (path: string) => path.slice(path.lastIndexOf("/") + 1);
+export const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+export const fileName = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 
 /** What undoing `turns` would do: files brought back and files taken away. */
 function undoOf(turns: Checkpoint[]) {
@@ -74,10 +77,15 @@ function undoOf(turns: Checkpoint[]) {
 }
 
 /** The session's change in lines: every line added or removed by these turns. */
-const linesOf = (turns: Checkpoint[]) => turns.reduce((n, c) => n + c.added + c.removed, 0);
+export const linesOf = (turns: Checkpoint[]) => turns.reduce((n, c) => n + c.added + c.removed, 0);
 
-/** Flat's rewind through an agent's checkpoints: pull Now up through the turns, then rewind or redo. */
-export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = CHECKPOINTS, onRewind, onRedo, className = "" }: CheckpointRewindProps) {
+/** An agent's checkpoints: Flat pulls Now up through the turns, Device moves a HEAD needle along a tape; then rewind or redo. */
+export function Checkpoints(props: CheckpointsProps) {
+  const Body = byWorld(useMaterial(), { press: CheckpointsFlatBody, device: CheckpointsDeviceBody });
+  return <Body {...props} />;
+}
+
+function CheckpointsFlatBody({ title = "Fix checkout retry", checkpoints = CHECKPOINTS, onRewind, onRedo, className = "" }: CheckpointsProps) {
   const { reduced } = useMotionDial();
   const responsive = useTransition("responsive");
   const expressive = useTransition("expressive");
@@ -242,7 +250,7 @@ export function CheckpointRewind({ title = "Fix checkout retry", checkpoints = C
       <section
         aria-labelledby={titleId}
         data-body="flat"
-        data-depth-part="checkpoint-rewind"
+        data-depth-part="checkpoints"
         data-part="paper"
         className="matter-paper grid grid-cols-1 gap-3 rounded-surface bg-surface-1 p-5 text-fg select-none forced-colors:border"
       >

@@ -537,7 +537,7 @@ const FILE_ROW_OFF = "text-fg-muted data-pointer:bg-[color-mix(in_oklab,var(--fg
 const LIVE_SCALE: Record<string, PartScale> = {
   "agent-orchestrator": 1,
   "schedule-deck": 1,
-  "checkpoint-rail": 1,
+  "checkpoints": 1,
   "memory-bank": 1,
   "patch-gate": 1,
   "context-meter": 1,

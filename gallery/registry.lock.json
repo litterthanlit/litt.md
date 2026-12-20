@@ -150,13 +150,9 @@
       "version": "2027.01.21",
       "hash": "9358b2b565a367e8"
     },
-    "checkpoint-rail": {
+    "checkpoints": {
       "version": "2027.01.26",
-      "hash": "a0d155de94106673"
-    },
-    "checkpoint-rewind": {
-      "version": "2027.01.20",
-      "hash": "783c320b5e6cf3e1"
+      "hash": "1bc0d787aa954518"
     },
     "click-wheel": {
       "version": "2027.01.24",
@@ -390,9 +386,9 @@
       "version": "2027.01.21",
       "hash": "46d620ba284d7f71"
     },
-    "device-checkpoint-rail": {
+    "device-checkpoints": {
       "version": "2027.01.26",
-      "hash": "a0d155de94106673"
+      "hash": "32a226002ec2f288"
     },
     "device-click-wheel": {
       "version": "2026.12.18.2",
@@ -882,9 +878,9 @@
       "version": "2027.01.21",
       "hash": "50ed3ec77bfbbb99"
     },
-    "flat-checkpoint-rewind": {
-      "version": "2027.01.20",
-      "hash": "783c320b5e6cf3e1"
+    "flat-checkpoints": {
+      "version": "2027.01.26",
+      "hash": "42c151348f797210"
     },
     "flat-code-block": {
       "version": "2027.01.20",
@@ -1064,7 +1060,7 @@
     },
     "flat-matter": {
       "version": "2027.01.26",
-      "hash": "c8969311e3896fa1"
+      "hash": "68dbc59d8e852223"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -2112,7 +2108,7 @@
     },
     "matter": {
       "version": "2027.01.26",
-      "hash": "2ac2def0f3b91226"
+      "hash": "e0e2481f563bf435"
     },
     "media": {
       "version": "2026.12.29",

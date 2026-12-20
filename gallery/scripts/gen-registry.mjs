@@ -904,10 +904,10 @@ const COPY = {
     description: "A framed Flat paper (or ink) context window picker pairing a 28px standing percentage, one ink bar and plain source rows. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass title, sources and capacity; tapping any source tag attaches or excludes it.",
   },
-  "checkpoint-rewind": {
-    title: "Checkpoint rewind",
-    description: "An agent's turns as checkpoints, a line each on one Flat paper, and a Now line you pull back up through them: a figure says how many turns a rewind undoes, each turn it passes turns muted and struck through and turns its mark back, the turn it lands on takes the one tint, the footer names what comes back, and Rewind and Redo apply it. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass checkpoints oldest first; drag Now or use the arrow keys on it, then restore on onRewind and reapply on onRedo.",
+  "checkpoints": {
+    title: "Checkpoints",
+    description: "An agent's turns as checkpoints, a line each on one Flat paper, and a Now line you pull back up through them: a figure says how many turns a rewind undoes, each turn it passes turns muted and struck through and turns its mark back, the turn it lands on takes the one tint, the footer names what comes back, and Rewind and Redo apply it. Device draws the same turns on a tape with a red HEAD needle and a list with Rewind and Redo keys.",
+    docs: "Pass checkpoints oldest first; in Depth drag Now or use the arrow keys on it, in Device pick a turn on the tape or the list, then restore on onRewind and reapply on onRedo.",
   },
   "agent-swarm": {
     title: "Agent swarm",
@@ -1566,11 +1566,6 @@ const COPY = {
     title: "Schedule deck",
     description: "A frameless Device 7-column calendar and recurring agent cron scheduler with cobalt active day, recessed job lamps, sculpted month-step and Run/Pause keys, and a smoked-LCD next-run countdown.",
     docs: "Needs data-material=\"device\" on <html>. Import ScheduleDeck from components/matter/schedule-deck.",
-  },
-  "checkpoint-rail": {
-    title: "Checkpoint rail",
-    description: "A frameless Device time-travel snapshot tape and rollback rail with a transform-driven signal-red HEAD needle, cobalt snapshot list, Geist Mono commit delta, and tactile Restore and Fork keys.",
-    docs: "Needs data-material=\"device\" on <html>. Import CheckpointRail from components/matter/checkpoint-rail.",
   },
   "memory-bank": {
     title: "Memory bank",
