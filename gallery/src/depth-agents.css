@@ -162,19 +162,6 @@
   }
 }
 
-/* AgentShapes carries Depth's AgentMark; keep the large sentence scale and step-pill tint. */
-[data-material="flat"] [data-depth-part="agent-shapes"] {
-  &[data-size="lg"] > span:nth-child(2) {
-    font-size: var(--flat-decision-size);
-    font-weight: 600;
-    letter-spacing: -.035em;
-    line-height: 1.25;
-    text-align: center;
-    white-space: normal;
-  }
-  > span:nth-child(3) > span:first-child > span > span { background-color: var(--flat-study-progress); }
-}
-
 [data-material="flat"] [data-depth-part="agent-status"] {
   > div:first-child, [data-elapsed]:first-child { letter-spacing: -.025em; }
   > div:first-child > span:first-child { font-weight: 600; white-space: normal; }

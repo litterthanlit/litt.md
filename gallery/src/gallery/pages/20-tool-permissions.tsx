@@ -12,10 +12,16 @@ export const meta: PageMeta = {
   verbs: ["press", "drag"],
   worlds: ["flat", "device"],
   summary:
-    "Which tools an agent may use. Each tool is a name in ink with its scope in grey and one switch, and the header counts how many are allowed. Depth lays the tools on one white paper with a monochrome app mark in a grey bead. Device lays them on hairline rows with a lamp that lights when a tool is on.",
+    "Which tools an agent may use. One white paper, each tool a name in ink with its scope in grey, a monochrome app mark in a grey bead and one switch; the header counts how many are allowed. It belongs to Depth.",
+  summaryByWorld: {
+    device: "Which tools an agent may use, as rows on a panel parted by hairlines: each tool a name in ink with its scope in mono, a lamp that lights when it is on, and a toggle key. The header counts how many are allowed.",
+  },
   tiers: ["instant", "responsive"],
   mechanism:
-    "Nothing moves on load. Pressing a row or dragging its switch across centre allows or blocks that tool: the mark or lamp changes on the instant tier and the header count follows. Under reduced motion every switch settles at once.",
+    "Nothing moves on load. Pressing a row or dragging its switch across centre allows or blocks that tool: the app mark steps from the subtle ink to the ink on the instant tier and the header count follows. Under reduced motion every switch settles at once.",
+  movesByWorld: {
+    device: "Nothing moves on load. Pressing a row flips its toggle key with a detent, lights or darkens its lamp and updates the header count on the instant tier. Under reduced motion every key settles at once.",
+  },
 };
 
 export const docs: PageDocs = {
@@ -44,9 +50,16 @@ export const docs: PageDocs = {
   ],
   a11y: [
     "Each row is a real switch (role=\"switch\" with aria-checked) across the full row height.",
-    "App marks and lamps are decorative (aria-hidden); the tool's name and scope stay plain text, and the switch says on or off.",
+    "App marks are decorative (aria-hidden); the tool's name and scope stay plain text, and the switch says on or off.",
     "Each change is announced in a polite live region (\"Figma allowed\").",
   ],
+  a11yByWorld: {
+    device: [
+      "Each row is a real switch (role=\"switch\" with aria-checked) across the full row height.",
+      "The lamps are decorative (aria-hidden); the tool's name and scope stay plain text, and the switch says on or off.",
+      "Each change is announced in a polite live region (\"Figma allowed\").",
+    ],
+  },
 };
 
 const WORKSPACE_TOOLS: ToolPermissionItem[] = [

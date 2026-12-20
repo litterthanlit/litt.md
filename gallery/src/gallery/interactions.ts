@@ -27,7 +27,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "tool-permissions": [P],
   "agent-diff": [P, C],
   "agent-timeline": [P, C],
-  "agent-shapes": [P],
   "working-loader": [],
   "assistant-status": [],
   "audio-player": [D, P],

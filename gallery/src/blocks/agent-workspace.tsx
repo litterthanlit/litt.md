@@ -1,6 +1,6 @@
 /**
  * FlatAgentWorkspace, a Flat block: a full-bleed pure-white agent studio interface with generous spacing, a whisper-soft
- * left sidebar, and Matter UI's own signature agent craft — standing RollingNumber counts, compact UI-sized AgentShapes and
+ * left sidebar, and Matter UI's own signature agent craft — standing RollingNumber counts, compact UI-sized AgentMark and
  * WorkingLoader, vertical ink AgentTimeline, end-to-end PR shipping (Open PR, live CI checks, inline merge approval,
  * merged receipt), an Activity & Process view with mid-run approval gates and monochrome command traces, continuous Chat,
  * and unified Connectors & Usage.
@@ -8,7 +8,7 @@
  * - Edge-to-edge sidebar (`bg-surface-2`, `border-r border-line`): New chat, Home (live pending count), Activity
  *   (waiting/running task count), Connectors, Pinned, Spaces, Recents, and workspace usage link at the foot.
  * - Top-right Sweep & Timeline popover: `Last sweep · 3.8s` trigger (`Sweeping 2/4` while active) holding `Run sweep` /
- *   `Stop`, compact `AgentShapes size="sm"`, and vertical `AgentTimeline`.
+ *   `Stop`, a compact `AgentMark` row, and vertical `AgentTimeline`.
  * - Home (default): pure white canvas (`matter-paper bg-surface-1`) with a sticky standing `RollingNumber` briefing synced
  *   to four hairline action cards — starting with an interactive PR #188 lifecycle (Open PR → live CI checks → inline
  *   Squash & merge approval → Merged receipt), plus LIN-422 triage, editable letter to Mara, and nightly audit.
@@ -23,7 +23,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { AgentDiffFile } from "@/components/agent-diff";
-import { AgentShapes, type AgentShapePhase } from "@/components/agent-shapes";
+import { AgentMark, type AgentId, type AgentMarkState } from "@/components/agent-mark";
 import { AgentTimeline, type AgentTimelineStep } from "@/components/agent-timeline";
 import { CommandMenu, useCommandShortcut, type CommandGroup, type CommandItem } from "@/components/command-menu";
 import { ContextBudget, type ContextSource } from "@/components/context-budget";
@@ -66,6 +66,53 @@ import { ToolLogo, type ToolBrand } from "@/components/tool-call";
 import { WorkingLoader, type LoaderStyle } from "@/components/working-loader";
 import { useExit, useMotionDial, useTransition } from "@/motion";
 
+/** What an agent is doing, in the order a run usually passes through it. */
+type WorkPhase = "thinking" | "searching" | "organizing" | "reasoning" | "planning" | "building" | "running" | "writing";
+
+const PHASE_AGENT: Record<WorkPhase, AgentId> = {
+  thinking: "vesper",
+  searching: "crocus",
+  organizing: "oriel",
+  reasoning: "admiral",
+  planning: "dawn",
+  building: "rill",
+  running: "moss",
+  writing: "equinox",
+};
+
+/** One row for the step the agent is on: its mark, the step in words, and "3 of 8" when the run has steps. */
+function PhaseLine({
+  phase,
+  label,
+  step,
+  steps,
+  paused = false,
+  className = "",
+}: {
+  phase: WorkPhase;
+  label: string;
+  step?: number;
+  steps?: number;
+  paused?: boolean;
+  className?: string;
+}) {
+  const counted = step !== undefined && steps !== undefined && steps > 0;
+  const state: AgentMarkState = paused ? "idle" : phase;
+  return (
+    <div role="status" aria-label={counted ? `${label}, step ${step} of ${steps}` : label} className={"flex w-full min-w-0 items-center gap-3 text-fg " + className}>
+      <AgentMark agent={PHASE_AGENT[phase]} size={28} state={state} decorative />
+      <span aria-hidden="true" className="min-w-0 flex-1 truncate text-small font-title">
+        {label}
+      </span>
+      {counted && (
+        <span aria-hidden="true" className="shrink-0 text-small whitespace-nowrap text-fg-muted tabular-nums">
+          {step} of {steps}
+        </span>
+      )}
+    </div>
+  );
+}
+
 /* ---------- Shared workspace data ---------- */
 
 const MODELS = [
@@ -77,7 +124,7 @@ type ContextChip = { id: string; label: string };
 
 const INITIAL_CHIPS: ContextChip[] = [
   { id: "tokens", label: "tokens.css" },
-  { id: "shapes", label: "agent-shapes.tsx" },
+  { id: "shapes", label: "agent-mark.tsx" },
 ];
 
 type ConnectorItem = {
@@ -98,10 +145,10 @@ const CONNECTORS: ConnectorItem[] = [
 
 const ON_AT_START = CONNECTORS.filter((c) => c.connected).map((c) => c.id);
 
-/* Sweep blueprint: drives AgentShapes, WorkingLoader, and AgentTimeline in lockstep. */
+/* Sweep blueprint: drives AgentMark, WorkingLoader, and AgentTimeline in lockstep. */
 type SweepStage = {
   id: string;
-  phase: AgentShapePhase;
+  phase: WorkPhase;
   loader: LoaderStyle;
   title: string;
   summary: string;
@@ -130,7 +177,7 @@ const SWEEP_STAGES: SweepStage[] = [
     title: "Compare PR #188",
     summary: "GitHub · 3 files, +63 −21",
     label: "Reviewing PR #188 diff",
-    detail: "Verified pure 2D Flat marks in agent-shapes.tsx and bolder 6px ring in working-loader.tsx.",
+    detail: "Verified pure 2D Flat marks in agent-mark.tsx and bolder 6px ring in working-loader.tsx.",
     time: "1.1s",
     tool: "github",
   },
@@ -160,7 +207,7 @@ const SWEEP_STAGES: SweepStage[] = [
 const PATCH_FILES: AgentDiffFile[] = [
   {
     id: "shapes",
-    path: "components/agent-shapes.tsx",
+    path: "components/agent-mark.tsx",
     added: 48,
     removed: 14,
     lines: [
@@ -233,7 +280,7 @@ const INITIAL_REVIEWS: ReviewItem[] = [
     kind: "diff",
     source: "github",
     sourceTag: "PR #188",
-    title: "Rebuild AgentShapes in pure 2D",
+    title: "Rebuild AgentMark in pure 2D",
     actionLabel: "Merge & apply",
     doneMessage: "Merged PR #188 and applied 3 file changes",
     status: "pending",
@@ -323,7 +370,7 @@ const INITIAL_THREADS: Thread[] = [
         request: "Pull everything ready for Release 0.6 across Figma, GitHub, and Linear",
         stages: stagesFor(ON_AT_START).slice(0, 3),
         answer:
-          "Three items are ready for Release 0.6: the pure 2D AgentShapes rewrite in PR #188, the white-sheet workspace spacing update in LIN-422, and Mara's spring issue notes. All are queued on Home.",
+          "Three items are ready for Release 0.6: the pure 2D AgentMark rewrite in PR #188, the white-sheet workspace spacing update in LIN-422, and Mara's spring issue notes. All are queued on Home.",
         live: false,
       },
     ],
@@ -357,7 +404,7 @@ const INITIAL_THREADS: Thread[] = [
         request: "Summarize what changed in Flat this week",
         stages: [SWEEP_STAGES[0]!, SWEEP_STAGES[1]!],
         answer:
-          "Pure 2D marks landed in AgentShapes, WorkingLoader moved to a bolder 6px arc, and the workspace switched to a full-bleed white sheet with generous breathing room.",
+          "Pure 2D marks landed in AgentMark, WorkingLoader moved to a bolder 6px arc, and the workspace switched to a full-bleed white sheet with generous breathing room.",
         live: false,
       },
     ],
@@ -366,12 +413,12 @@ const INITIAL_THREADS: Thread[] = [
   },
   {
     id: "shapes-2d",
-    title: "Rebuild AgentShapes in pure 2D",
+    title: "Rebuild AgentMark in pure 2D",
     group: "recent",
     turns: [
       {
         id: "t1",
-        request: "Rebuild AgentShapes in pure 2D Flat marks and verify dark mode",
+        request: "Rebuild AgentMark in pure 2D Flat marks and verify dark mode",
         stages: stagesFor(ON_AT_START),
         answer:
           "I rebuilt all eight marks as flat 2D pills and tiles and verified them in light, dark, and at 320px. Three files changed — review the diff below and apply when ready.",
@@ -484,7 +531,7 @@ const CHAT_COMMANDS: CommandRun[] = [
     cmd: "npx --prefix gallery vite build gallery",
     status: "passed",
     duration: "2.1s",
-    output: ["dist/assets/agent-shapes.js  11.4 kB", "dist/assets/working-loader.js  6.2 kB", "built cleanly"],
+    output: ["dist/assets/agent-mark.js  11.4 kB", "dist/assets/working-loader.js  6.2 kB", "built cleanly"],
   },
 ];
 
@@ -501,7 +548,7 @@ type ActivityTask = {
   title: string;
   subtitle: string;
   status: ActivityStatus;
-  phase: AgentShapePhase;
+  phase: WorkPhase;
   loader: LoaderStyle;
   when: string;
   duration: string;
@@ -683,7 +730,7 @@ type ParallelWorker = {
   name: string;
   branch: string;
   task: string;
-  phase: AgentShapePhase;
+  phase: WorkPhase;
   status: WorkerStatus;
   progress: number;
   note?: string;
@@ -1032,7 +1079,7 @@ export type FlatAgentWorkspaceProps = {
 
 /**
  * Full-bleed Flat agent studio: whisper-soft sidebar, pure-white canvas with generous air, standing RollingNumber count,
- * live AgentShapes + WorkingLoader + vertical AgentTimeline sweep, hairline review cards, continuous Chat, and Connectors.
+ * live AgentMark + WorkingLoader + vertical AgentTimeline sweep, hairline review cards, continuous Chat, and Connectors.
  */
 export function FlatAgentWorkspace({ headingAs = "h2", topActions, className = "" }: FlatAgentWorkspaceProps) {
   return (
@@ -1064,7 +1111,7 @@ function WorkspaceInner({
   const [filterMode, setFilterMode] = useState<"pending" | "snoozed">("pending");
   const [busyReviewId, setBusyReviewId] = useState<string | null>(null);
 
-  /* Live sweep state: drives the top-right sweep popover (AgentShapes size="sm" + AgentTimeline) */
+  /* Live sweep state: drives the top-right sweep popover (AgentMark + AgentTimeline) */
   const [sweepOpen, setSweepOpen] = useState(false);
   const [sweeping, setSweeping] = useState(false);
   const [sweepIndex, setSweepIndex] = useState(SWEEP_STAGES.length);
@@ -1504,7 +1551,7 @@ function WorkspaceInner({
         setPrStage("ready");
         logActivity({
           id: "pr-188-lifecycle",
-          title: "Opened PR #188 · Rebuild AgentShapes in pure 2D",
+          title: "Opened PR #188 · Rebuild AgentMark in pure 2D",
           subtitle: "GitHub · 3 checks passed · Ready to merge",
           status: "done",
           phase: "building",
@@ -1516,7 +1563,7 @@ function WorkspaceInner({
             {
               id: "pr188-open",
               title: "Open pull request #188",
-              summary: "flat-agent-shapes → main",
+              summary: "flat-agent-mark → main",
               status: "done",
               time: "0.9s",
               detail: "Pushed 3 commits (+63 −21) and opened PR #188 with monochrome diff summary.",
@@ -1533,10 +1580,10 @@ function WorkspaceInner({
           commands: [
             {
               id: "pr188-cmd-open",
-              cmd: "gh pr create --base main --head flat-agent-shapes --title \"Rebuild AgentShapes in pure 2D\"",
+              cmd: "gh pr create --base main --head flat-agent-mark --title \"Rebuild AgentMark in pure 2D\"",
               status: "passed",
               duration: "0.9s",
-              output: ["https://github.com/litterthanlit/matter-ui/pull/188", "3 checks triggered on flat-agent-shapes"],
+              output: ["https://github.com/litterthanlit/matter-ui/pull/188", "3 checks triggered on flat-agent-mark"],
             },
             ...INITIAL_PR_CHECKS.map((c) => ({
               id: `pr188-cmd-${c.id}`,
@@ -1564,7 +1611,7 @@ function WorkspaceInner({
       logActivity({
         id: "pr-188-lifecycle",
         title: "Merged PR #188 into main",
-        subtitle: "GitHub · Commit 2d679ae · Branch flat-agent-shapes deleted",
+        subtitle: "GitHub · Commit 2d679ae · Branch flat-agent-mark deleted",
         status: "done",
         phase: "building",
         loader: "wave",
@@ -1575,7 +1622,7 @@ function WorkspaceInner({
           {
             id: "pr188-open",
             title: "Open pull request #188",
-            summary: "flat-agent-shapes → main",
+            summary: "flat-agent-mark → main",
             status: "done",
             time: "0.9s",
           },
@@ -1592,7 +1639,7 @@ function WorkspaceInner({
             summary: "2d679ae · Branch deleted",
             status: "done",
             time: "1.1s",
-            detail: "Squashed 3 commits into main (+63 −21) and cleaned up remote branch flat-agent-shapes.",
+            detail: "Squashed 3 commits into main (+63 −21) and cleaned up remote branch flat-agent-mark.",
           },
         ],
         commands: [
@@ -1602,16 +1649,16 @@ function WorkspaceInner({
             status: "passed",
             duration: "1.1s",
             output: [
-              "Squashed and merged pull request #188 (Rebuild AgentShapes in pure 2D)",
+              "Squashed and merged pull request #188 (Rebuild AgentMark in pure 2D)",
               "Commit 2d679ae landed on main",
-              "Deleted branch flat-agent-shapes",
+              "Deleted branch flat-agent-mark",
             ],
           },
         ],
       });
       toast({
         title: "Merged PR #188 into main",
-        description: "Commit 2d679ae · Branch flat-agent-shapes deleted",
+        description: "Commit 2d679ae · Branch flat-agent-mark deleted",
       });
     };
     if (reduced) {
@@ -2151,7 +2198,7 @@ function WorkspaceInner({
             stages: activeSweepStages.slice(0, 3),
             answer:
               item.kind === "diff"
-                ? "Removed the isometric 3D rotation from AgentShapes so every phase mark sits strictly in 2D Flat pills and tiles, and bumped WorkingLoader's arc to 6px. Ask if you want any file changed before merging."
+                ? "Removed the isometric 3D rotation from AgentMark so every phase mark sits strictly in 2D Flat pills and tiles, and bumped WorkingLoader's arc to 6px. Ask if you want any file changed before merging."
                 : item.kind === "email"
                   ? "Drafted a short response to mara@monograph.co covering the 48px standing figure and pure-white layout. Tell me if you want to adjust the tone or add anything else."
                   : "Pulled the latest context from your connected apps and prepared the update. Tell me what you'd like changed before I apply it.",
@@ -2805,13 +2852,12 @@ function WorkspaceInner({
                         exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
                         className="min-w-0"
                       >
-                        <AgentShapes
+                        <PhaseLine
                           phase={currentSweepStage.phase}
                           label={currentSweepStage.label}
                           step={Math.min(activeSweepStages.length, sweepIndex + 1)}
                           steps={activeSweepStages.length}
                           paused={false}
-                          size="sm"
                           className="border border-line"
                         />
                       </motion.div>
@@ -3488,11 +3534,10 @@ function WorkspaceInner({
               {activeThread.turns.length === 0 ? (
                 <div className="grid min-h-56 place-items-center py-10 text-center">
                   <div className="grid justify-items-center gap-3.5">
-                    <AgentShapes
+                    <PhaseLine
                       phase="thinking"
                       label="Ready when you are"
                       paused
-                      size="sm"
                       className="w-auto! border border-line bg-surface-1 px-3.5 py-2"
                     />
                     <p className="max-w-[36ch] text-small text-fg-muted">
@@ -4276,7 +4321,7 @@ function AutomationCardBody({ item }: { item: ReviewItem }) {
   );
 }
 
-/* ---------- Seamless Chat turn with live AgentShapes + WorkingLoader + AgentTimeline ---------- */
+/* ---------- Seamless Chat turn with live AgentMark + WorkingLoader + AgentTimeline ---------- */
 
 function ChatTurn({
   turn,
@@ -4563,7 +4608,7 @@ function PullRequestCardBody({
             <div className="grid min-w-0 gap-0.5">
               <p className="text-small font-title text-fg">Merged into main</p>
               <p className="truncate text-caption text-fg-muted">
-                PR #188 · {files.length} files (+{totalAdded} −{totalRemoved}) · Branch flat-agent-shapes deleted
+                PR #188 · {files.length} files (+{totalAdded} −{totalRemoved}) · Branch flat-agent-mark deleted
               </p>
             </div>
           </div>
@@ -4580,9 +4625,9 @@ function PullRequestCardBody({
               status: "passed",
               duration: "1.1s",
               output: [
-                "Squashed and merged pull request #188 (Rebuild AgentShapes in pure 2D)",
+                "Squashed and merged pull request #188 (Rebuild AgentMark in pure 2D)",
                 "Commit 2d679ae landed on main",
-                "Deleted branch flat-agent-shapes",
+                "Deleted branch flat-agent-mark",
               ],
             },
           ]}
@@ -4597,7 +4642,7 @@ function PullRequestCardBody({
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
         <span className="flex min-w-0 items-center gap-1.5 font-mono text-caption text-fg">
           <GitBranchIcon size={13} className="shrink-0 text-data-blue-text" />
-          <span className="truncate">flat-agent-shapes</span>
+          <span className="truncate">flat-agent-mark</span>
           <span aria-hidden="true" className="text-fg-subtle">
             →
           </span>
@@ -4636,8 +4681,7 @@ function PullRequestCardBody({
             exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
             className="grid min-w-0 gap-2.5"
           >
-            <AgentShapes
-              size="sm"
+            <PhaseLine
               phase="running"
               label="Running CI checks on PR #188"
               step={Math.min(checks.length, passedCount + 1)}
@@ -4688,7 +4732,7 @@ function PullRequestCardBody({
               gh pr merge 188 --squash --delete-branch
             </div>
             <p className="text-caption text-fg-muted">
-              Squashes 3 commits (+{totalAdded} −{totalRemoved}) into main and deletes remote branch flat-agent-shapes.
+              Squashes 3 commits (+{totalAdded} −{totalRemoved}) into main and deletes remote branch flat-agent-mark.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
               <MagicButton primary onClick={onConfirmMerge}>
@@ -4728,7 +4772,7 @@ function PullRequestCardBody({
   );
 }
 
-/* ---------- Activity Task Card (Approval Gate + Live AgentShapes + AgentTimeline + CommandTrace) ---------- */
+/* ---------- Activity Task Card (Approval Gate + Live AgentMark + AgentTimeline + CommandTrace) ---------- */
 
 function ActivityTaskCard({
   task,
@@ -4831,8 +4875,7 @@ function ActivityTaskCard({
             exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
             className="border-t border-line bg-surface-1 px-5 py-2.5"
           >
-            <AgentShapes
-              size="sm"
+            <PhaseLine
               phase={task.phase}
               label={activeStep?.title ?? task.subtitle}
               step={Math.min(task.steps.length, doneCount + 1)}
@@ -4984,7 +5027,7 @@ function ParallelWorkersPanel({
               <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                 <div className="flex min-w-0 flex-1 items-center gap-2.5">
                   {worker.status === "running" ? (
-                    <AgentShapes size="sm" phase={worker.phase} label={worker.name} paused={false} className="w-auto! p-0!" />
+                    <PhaseLine phase={worker.phase} label={worker.name} paused={false} className="w-auto! p-0!" />
                   ) : (
                     <span className="flex min-w-0 items-center gap-2">
                       <span

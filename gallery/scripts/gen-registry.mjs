@@ -1026,13 +1026,8 @@ const COPY = {
   },
   "agent-mark": {
     title: "Agent mark",
-    description: "Depth's eight agent glyphs (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn, Equinox), each in its own traditional Japanese colour with a three-stop gradient, top sheen from 24px up, 16% wash below 24px, and six states (idle, thinking, working, waiting, done, sorry). A Depth part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass agent, size (16 to 112), and state; pass decorative when the agent's name already sits beside it.",
-  },
-  "agent-shapes": {
-    title: "Agent shapes",
-    description: "Depth's AgentMark following an agent's run on white paper with the step in one sentence and short progress pills (or Device's dot-matrix screen under Device). A Depth and Device part.",
-    docs: "Needs data-material=\"flat\" on <html> (or data-material=\"device\" for the dot-matrix screen). Pass phase, a label sentence, and step and steps for the pills; tie paused to your run so the mark moves only while the work does.",
+    description: "Depth's eight agent glyphs (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn, Equinox), each in its own traditional Japanese colour with a three-stop gradient, top sheen from 24px up, 16% wash below 24px, and six states (idle, thinking, working, waiting, done, sorry), plus seven phases of work (searching, organizing, reasoning, planning, building, running, writing) as states of the same mark. Device draws the state as a halftone form on a small dot-matrix screen.",
+    docs: "Pass agent, size (16 to 112), and state (a state or a phase); pass decorative when the agent's name already sits beside it. Depth colours the glyph; Device draws the halftone screen.",
   },
   "assistant-status": {
     title: "Assistant status",
@@ -1529,7 +1524,7 @@ const COPY = {
   },
   "agent-workspace": {
     title: "Flat agent workspace",
-    description: "A full-bleed Flat agent studio on pure white paper with a whisper-soft sidebar, standing RollingNumber count, live AgentShapes and WorkingLoader sweep, vertical ink AgentTimeline, crisp hairline review cards, continuous Chat, and Connectors & Usage.",
+    description: "A full-bleed Flat agent studio on pure white paper with a whisper-soft sidebar, standing RollingNumber count, live AgentMark and WorkingLoader sweep, vertical ink AgentTimeline, crisp hairline review cards, continuous Chat, and Connectors & Usage.",
     docs: "Needs data-material=\"flat\" on <html>. Import FlatAgentWorkspace from components/matter-blocks/agent-workspace and render it full-bleed; pass headingAs=\"h1\" and topActions when it owns the page.",
   },
   "press-agent-workspace": {

@@ -5,7 +5,6 @@ export const depthDescriptions: Record<string, string> = {
   "activity-timeline": "Browse recent events and expand an entry for details.",
   "agent-diff": "Review the lines an agent added or removed in each file.",
   "agent-run": "Review the steps an agent took before answering.",
-  "agent-shapes": "Follow each phase of a task through animated symbols.",
   "agent-status": "Start, stop, approve or retry an agent’s task.",
   "agent-swarm": "Ask several agents one question and compare their findings.",
   "agent-timeline": "Track completed steps and see where a task stalled.",
