@@ -43,7 +43,7 @@ const MAX_PARTS = 4;
 
 /** The data colour at each step, biggest first: 100%, then lighter. Other takes the last. Mixed into transparent so it sits on any surface. */
 const SHADES = [100, 72, 52, 36, 22];
-const shade = (step: number) => `color-mix(in oklab, var(--data-blue) ${SHADES[Math.min(step, SHADES.length - 1)]}%, transparent)`;
+const shade = (base: string, step: number) => `color-mix(in oklab, ${base} ${SHADES[Math.min(step, SHADES.length - 1)]}%, transparent)`;
 
 const percent = (value: number, total: number) => `${Math.round((value / total) * 100)}%`;
 
@@ -61,6 +61,8 @@ function fold(parts: DistributionPart[]) {
 export function Distribution({ label, parts, format, className = "" }: DistributionProps) {
   const labelId = useId();
   const material = useMaterial();
+  /* One series is the data colour, and the ink in Rack, where blue would read as the accent (SKILL.md, Rack yellow). */
+  const base = material === "rack" ? "var(--fg)" : "var(--data-blue)";
   const shown = fold(parts);
   const total = shown.reduce((sum, p) => sum + p.value, 0);
   if (total <= 0) return null;
@@ -83,14 +85,14 @@ export function Distribution({ label, parts, format, className = "" }: Distribut
           <span
             key={p.name}
             className="h-full min-w-0.5 forced-colors:border forced-colors:border-[CanvasText]"
-            style={{ flexGrow: p.value, flexBasis: 0, backgroundColor: shade(p.name === OTHER ? SHADES.length - 1 : i) }}
+            style={{ flexGrow: p.value, flexBasis: 0, backgroundColor: shade(base, p.name === OTHER ? SHADES.length - 1 : i) }}
           />
         ))}
       </div>
       <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-small text-fg-subtle">
         {shown.map((p, i) => (
           <li key={p.name} className="flex min-w-0 items-center gap-2">
-            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill forced-colors:border" style={{ backgroundColor: shade(p.name === OTHER ? SHADES.length - 1 : i) }} />
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill forced-colors:border" style={{ backgroundColor: shade(base, p.name === OTHER ? SHADES.length - 1 : i) }} />
             <span className="min-w-0 truncate">{p.name}</span>
             <span className="tabular-nums text-fg">{fmt(p.value)}</span>
           </li>

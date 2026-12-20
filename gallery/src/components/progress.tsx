@@ -5,7 +5,7 @@
  *
  * - Anatomy: the loud thing is how far, in words or a percent at the end of the label's line, in ink and tabular
  *   figures ("3.2 of 8 MB", or "40%"). The label that names the work is grey at the small size. Under them is one thin
- *   data mark, 6px at the control radius, in the data colour: the floor is a slot and the done part is a full-width band
+ *   data mark, 6px at the control radius, in the data colour (the ink in Rack, where one series is never blue): the floor is a slot and the done part is a full-width band
  *   scaled from the left, so only a transform changes (the instant tier, which keeps up with a value that updates
  *   often). Its end is square: a radius would squash with the scale. Never the accent.
  * - Not known yet: leave `value` out and the bar moves, a short band travelling along the floor, while the label says
@@ -127,6 +127,8 @@ function ProgressBarBody({ label, max, share, known, reading }: ProgressBodyProp
   const material = useMaterial();
   const isDepth = material === "flat";
   const slot = isDepth ? "bg-(--flat-track)" : "bg-slot";
+  /* One series is the data colour, and the ink in Rack, where yellow leads and blue would read as the accent (SKILL.md, Rack yellow). */
+  const fill = material === "rack" ? "bg-fg" : "bg-data-blue";
 
   return (
     <div data-body={material} className="grid min-w-0 gap-2 pt-px pb-px">
@@ -149,14 +151,14 @@ function ProgressBarBody({ label, max, share, known, reading }: ProgressBodyProp
           /* A full-width band scaled from the left: only a transform changes as the value grows. */
           <div
             data-progress-fill=""
-            className="h-full w-full origin-left bg-data-blue transition-[transform] duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]!"
+            className={"h-full w-full origin-left transition-[transform] duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]! " + fill}
             style={{ transform: `scaleX(${share})` }}
           />
         ) : (
           /* Not known yet: a short band travels the floor. Standing at the start under reduced motion. */
           <motion.div
             data-progress-fill=""
-            className="h-full w-[35%] bg-data-blue forced-colors:bg-[CanvasText]!"
+            className={"h-full w-[35%] forced-colors:bg-[CanvasText]! " + fill}
             initial={false}
             animate={reduced ? { x: "0%" } : { x: ["0%", "185%"] }}
             transition={reduced ? sweep : { ...sweep, repeat: Infinity, repeatType: "reverse" }} /* matter-allow: anatomies.md, Progress: with no number the bar moves while the work runs, and it ends when value arrives */
