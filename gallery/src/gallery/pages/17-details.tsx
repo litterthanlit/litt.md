@@ -95,7 +95,7 @@ function DeploymentDemo() {
       <DetailsItem label="Build time">41 s</DetailsItem>
       <DetailsItem label="Shipped by">
         <span className="inline-flex items-center gap-2">
-          <Avatar name="Nick" size="sm" decorative />
+          <Avatar name="Nick" size="sm" aria-hidden />
           Nick, today at 14:32
         </span>
       </DetailsItem>
@@ -196,7 +196,7 @@ function TakeDetailsDemo() {
       <DetailsItem label="Length">00M 14S 06F</DetailsItem>
       <DetailsItem label="Recorded by">
         <span className="inline-flex items-center gap-2">
-          <Avatar name="Ines Duarte" size="sm" decorative />
+          <Avatar name="Ines Duarte" size="sm" aria-hidden />
           Ines Duarte, today at 10:42
         </span>
       </DetailsItem>
@@ -299,7 +299,7 @@ function PostDetailsDemo() {
       <DetailsItem label="Readers">612 this week</DetailsItem>
       <DetailsItem label="Replies">
         <span className="inline-flex items-center gap-2">
-          <Avatar name="Mara Lindqvist" size="sm" decorative />
+          <Avatar name="Mara Lindqvist" size="sm" aria-hidden />
           14, the latest from Mara
         </span>
       </DetailsItem>

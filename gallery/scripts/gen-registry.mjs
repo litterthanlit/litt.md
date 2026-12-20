@@ -1120,8 +1120,8 @@ const COPY = {
   /* The data-color step (v0.11). Each entry is owned by the agent that builds the item; keep the order. */
   avatar: {
     title: "Avatar",
-    description: "A round mark for a person, a client or a company, in three sizes: a photo, or initials on the tint of one of the five data hues, picked from the name so the same name always gets the same color. A group overlaps them with a ring in the surface they sit on, and counts the rest in a +N pill.",
-    docs: "Import Avatar and AvatarGroup from components/matter/avatar. Pass a name: the initials and the hue come from it unless you set a hue. Set decorative when the name is written beside the avatar. Give AvatarGroup a label, the first few avatars and a total, and match its ring to the surface it sits on.",
+    description: "A face for a person, a client or a company, in three sizes: a photo, or initials on the tint of one of the five data hues, picked from the name so the same name always gets the same color. A status dot shows only when you say whether they are there, and its word is in the avatar's name. A stack shows three faces and a +N circle, and its label has every name.",
+    docs: "Import Avatar and AvatarGroup from components/matter/avatar. Pass a name: the initials and the color come from it. Set status (online, away, busy or offline) only when presence matters. Set aria-hidden when the name is written beside the avatar. AvatarGroup shows the first three of the Avatars you pass and counts the rest from total.",
   },
   callout: {
     title: "Callout",

@@ -234,7 +234,7 @@ export type MessageProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   from?: "user" | "agent";
   /** A name shown above the turn, for a thread with more than one agent or person. It becomes the visible heading. Without it the heading is hidden: "You", or the Conversation's agentName. */
   name?: ReactNode;
-  /** An sm Avatar beside the name. Pass it decorative, because the name is written next to it. */
+  /** An sm Avatar beside the name. Pass it `aria-hidden`, because the name is written next to it. */
   avatar?: ReactNode;
   /** Files the person sent, shown above their bubble, such as the Composer's file chips. */
   attachments?: ReactNode;

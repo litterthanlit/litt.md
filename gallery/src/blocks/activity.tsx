@@ -82,7 +82,7 @@ const NONE: Record<string, string> = {
 function EventRow({ event }: { event: Event }) {
   return (
     <li className="flex gap-3 border-t border-line py-4 first:border-t-0">
-      <Avatar name={event.who} size="sm" decorative />
+      <Avatar name={event.who} size="sm" aria-hidden />
       <div className="grid min-w-0 flex-1 gap-1">
         <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <span className="text-body text-fg-muted">

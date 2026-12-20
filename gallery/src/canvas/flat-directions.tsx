@@ -20,7 +20,7 @@
  */
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Avatar, AvatarGroup, type AvatarHue } from "@/components/avatar";
+import { Avatar, AvatarGroup } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { BarChart } from "@/components/chart";
@@ -103,12 +103,12 @@ const POSTS = [
   { name: "Issue 15", note: "Three lines so far", status: "Draft", tone: "neutral", icon: "Issue", pop: "grape" },
 ] as const;
 
-const READERS: { name: string; hue: AvatarHue; pop: Pop }[] = [
-  { name: "Ines Duarte", hue: "violet", pop: "grape" },
-  { name: "Tom Okafor", hue: "teal", pop: "grass" },
-  { name: "Mia Laine", hue: "rose", pop: "bubblegum" },
-  { name: "Sam Reyes", hue: "amber", pop: "sun" },
-  { name: "Ada Brook", hue: "blue", pop: "sky" },
+const READERS: { name: string; pop: Pop }[] = [
+  { name: "Ines Duarte", pop: "grape" },
+  { name: "Tom Okafor", pop: "grass" },
+  { name: "Mia Laine", pop: "bubblegum" },
+  { name: "Sam Reyes", pop: "sun" },
+  { name: "Ada Brook", pop: "sky" },
 ];
 
 const REACTIONS = [
@@ -185,7 +185,7 @@ function Header({ dir }: { dir: FlatDirection }) {
         </Sticker>
       )}
       <div className="flex items-center gap-3">
-        <Avatar name="You" hue="neutral" size={big ? "lg" : "md"} decorative />
+        <Avatar name="You" size={big ? "lg" : "md"} aria-hidden />
         <p className="text-small text-fg-subtle">Good morning. Your site had a calm week.</p>
       </div>
       <h2 data-dir-headline="" className="max-w-[22ch] text-h1 text-balance text-fg">
@@ -343,9 +343,9 @@ function Readers({ dir }: { dir: FlatDirection }) {
   return (
     <Section dir={dir} kind="readers" title="Readers wrote back">
       <div className="flex items-center gap-3">
-        <AvatarGroup label="Readers who wrote back, 9 people" total={9} max={5} size={dir === "playful" ? "lg" : "md"} ring="surface-1">
+        <AvatarGroup total={9} size={dir === "playful" ? "lg" : "md"}>
           {READERS.map((r) => (
-            <Avatar key={r.name} name={r.name} hue={r.hue} data-pop="" style={popVar(r.pop)} />
+            <Avatar key={r.name} name={r.name} data-pop="" style={popVar(r.pop)} />
           ))}
         </AvatarGroup>
         <span className="text-small text-fg-muted">9 replies to issue 13</span>

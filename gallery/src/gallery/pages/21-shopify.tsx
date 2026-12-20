@@ -137,13 +137,14 @@ function LiveProduct({ product }: { product: Product }) {
       <AddToCart
         soldOut={variant ? !variant.available : false}
         disabled={!variant}
-        onAdd={async () => {
+        onAdd={async function add() {
           if (!variant) return;
           try {
             await cart.add({ variantId: variant.id, title: product.title, price: variant.price });
             toast({ message: `Added ${product.title}`, action: { label: "View cart", onClick: () => setOpen(true) } });
           } catch (e) {
-            toast({ message: e instanceof Error ? `Shopify said no: ${e.message}` : "Shopify said no" });
+            /* It stays until you answer it: Try again adds the same thing once more. */
+            toast.error({ message: e instanceof Error ? `Shopify said no: ${e.message}` : "Shopify said no", action: { label: "Try again", onClick: add } });
           }
         }}
       />

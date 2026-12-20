@@ -53,7 +53,7 @@ export const docs: PageDocs = {
 </Message>
 
 // A thread with more than one person or agent shows names, and an sm Avatar beside them.
-<Message from="user" name="Ines Duarte" avatar={<Avatar name="Ines Duarte" size="sm" decorative />}>
+<Message from="user" name="Ines Duarte" avatar={<Avatar name="Ines Duarte" size="sm" aria-hidden />}>
   Can you check Northwind too?
 </Message>`,
   use: [
@@ -222,8 +222,8 @@ const WORD_MS = 60;
 
 function ThreadDemo() {
   const [names, setNames] = useState(false);
-  const person = (who: string) => (names ? { name: who, avatar: <Avatar name={who} size="sm" decorative /> } : {});
-  const matter = names ? { name: "Matter", avatar: <Avatar name="Matter" size="sm" hue="neutral" decorative /> } : {};
+  const person = (who: string) => (names ? { name: who, avatar: <Avatar name={who} size="sm" aria-hidden /> } : {});
+  const matter = names ? { name: "Matter", avatar: <Avatar name="Matter" size="sm" aria-hidden /> } : {};
   return (
     <div className="grid w-full gap-6">
       <Switch label="Show names" checked={names} onCheckedChange={setNames} />
@@ -251,8 +251,8 @@ function ThreadDemo() {
 /** `replayed`: the page loads with the turn already there, so nothing is mid-fade when it is read; a Replay brings it in after a beat. */
 function TakeThreadDemo() {
   const [names, setNames] = useState(false);
-  const person = (who: string) => (names ? { name: who, avatar: <Avatar name={who} size="sm" decorative /> } : {});
-  const matter = names ? { name: "Matter", avatar: <Avatar name="Matter" size="sm" hue="neutral" decorative /> } : {};
+  const person = (who: string) => (names ? { name: who, avatar: <Avatar name={who} size="sm" aria-hidden /> } : {});
+  const matter = names ? { name: "Matter", avatar: <Avatar name="Matter" size="sm" aria-hidden /> } : {};
   return (
     <div className="grid w-full gap-6">
       <Switch label="Show names" checked={names} onCheckedChange={setNames} />
@@ -880,8 +880,8 @@ const BOUNCE_DONE: Block[] = [{ p: ["Done. Tomas gets issue 13 now, and issue 14
 
 function LetterThreadDemo() {
   const [names, setNames] = useState(false);
-  const person = (who: string) => (names ? { name: who, avatar: <Avatar name={who} size="sm" decorative /> } : {});
-  const matter = names ? { name: "Matter", avatar: <Avatar name="Matter" size="sm" hue="neutral" decorative /> } : {};
+  const person = (who: string) => (names ? { name: who, avatar: <Avatar name={who} size="sm" aria-hidden /> } : {});
+  const matter = names ? { name: "Matter", avatar: <Avatar name="Matter" size="sm" aria-hidden /> } : {};
   return (
     <div className="grid w-full gap-6">
       <Switch label="Show names" checked={names} onCheckedChange={setNames} />

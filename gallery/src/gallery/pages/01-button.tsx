@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, CopyButton } from "@/components/button";
 import { ArrowUpRightIcon, CopyIcon, MoreIcon, PlusIcon, SettingsIcon, TrashIcon } from "@/components/icons";
 import { motion } from "motion/react";
-import { Avatar, AvatarGroup, type AvatarHue } from "@/components/avatar";
+import { Avatar, AvatarGroup } from "@/components/avatar";
 import { useMotionDial, useTransition } from "@/motion";
 import { useSelfRun } from "../self-run";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta, type PageStudy } from "../kit";
@@ -251,13 +251,8 @@ function TakeIconsDemo() {
 
 /* ---------- Flat's own (plans/024, phase 3): a small site and its letter ---------- */
 
-/* The letter's readers, each in their own Candy hue (R7: who a reader is). */
-const READERS: { name: string; hue: AvatarHue }[] = [
-  { name: "Maya Lindqvist", hue: "sky" },
-  { name: "Theo Okafor", hue: "violet" },
-  { name: "Ines Duarte", hue: "amber" },
-  { name: "Ravi Menon", hue: "teal" },
-];
+/* The letter's readers. */
+const READERS = ["Maya Lindqvist", "Theo Okafor", "Ines Duarte", "Ravi Menon"];
 
 /** A letter's sign-up row, live: Subscribe welcomes you into the readers, your avatar arriving at the front on Flat's
     expressive spring (its 0.28 bounce, the view's one moment, on a hand only; at once under reduced motion). */
@@ -276,14 +271,14 @@ function SubscribeDemo() {
         <Button disabled>Send issue 14</Button>
       </div>
       <div className="flex items-center gap-3">
-        <AvatarGroup label={`Readers, ${count.toLocaleString("en-US")} people`} size="sm" max={5}>
+        <AvatarGroup size="sm" total={count}>
           {joined && (
             <motion.span key="you" className="inline-flex" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring}>
-              <Avatar name="You" hue="bubblegum" look="fluid" size="sm" />
+              <Avatar name="You" size="sm" />
             </motion.span>
           )}
           {READERS.map((r) => (
-            <Avatar key={r.name} name={r.name} hue={r.hue} look="fluid" size="sm" />
+            <Avatar key={r} name={r} size="sm" />
           ))}
         </AvatarGroup>
         <p className="text-small text-fg-muted" aria-live="polite">

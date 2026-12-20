@@ -174,7 +174,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
       <footer className="border-t border-line in-[[data-material=flat],[data-material=matte]]:border-t-0">
         <div className="mx-auto flex max-w-wide flex-wrap items-center justify-between gap-4 px-gutter py-8 text-caption text-fg-subtle">
           <a href={MAKER.href} target="_blank" rel="noreferrer" className="group flex items-center gap-2 transition-colors duration-(--dur-instant) ease-matter hover:text-fg">
-            <Avatar name={MAKER.name} src={MAKER.photo} size="sm" decorative />
+            <Avatar name={MAKER.name} src={MAKER.photo} size="sm" aria-hidden />
             <span>
               Made by <span className="text-fg">{MAKER.name}</span> <span className="font-normal">{MAKER.handle}</span>
             </span>
