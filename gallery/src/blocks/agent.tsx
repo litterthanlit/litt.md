@@ -716,7 +716,6 @@ function LiveChat({ label, onRestart }: { label: string; onRestart?: () => void 
   const { coarse } = useDevice();
   const [asked, setAsked] = useState<string[]>([]);
   const busy = !view.done && !stopped;
-  const waiting = view.approval === "pending";
 
   return (
     <Studio halo={haloRun(view, stopped)}>
@@ -745,11 +744,9 @@ function LiveChat({ label, onRestart }: { label: string; onRestart?: () => void 
       </Conversation>
       <Foot>
         <Composer
-          label="Message Matter"
+          aria-label="Message Matter"
           placeholder="Message Matter"
-          hint={waiting ? "Send is off while Matter waits for your answer." : "Matter can be wrong. Check what matters."}
-          streaming={busy && !waiting}
-          sendDisabled={waiting}
+          streaming={busy}
           onStop={stop}
           onSend={(text) => setAsked((all) => [...all, text])}
           tools={<ModelSelect />}
@@ -770,7 +767,7 @@ function FinishedChat({ label }: { label: string }) {
         <MatterTurn view={FINISHED} stopped={false} frozen later={false} review={KEPT} />
       </Conversation>
       <Foot>
-        <Composer label="Message Matter" placeholder="Message Matter" hint="A finished chat. Send is off in this picture." sendDisabled tools={<ModelSelect />} />
+        <Composer aria-label="Message Matter" placeholder="Message Matter" disabled tools={<ModelSelect />} />
       </Foot>
     </Studio>
   );

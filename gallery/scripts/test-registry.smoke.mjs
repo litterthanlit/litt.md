@@ -633,11 +633,11 @@ const RECIPES = {
     state: [
       `const [composerSent, setComposerSent] = useState("");`,
       `const [composerStreaming, setComposerStreaming] = useState(false);`,
-      `const [composerFiles, setComposerFiles] = useState<{ id: string; name: string; size?: number; progress?: number }[]>([{ id: "brief", name: "brief.pdf", size: 2516582 }, { id: "moodboard", name: "moodboard.png", progress: 64 }]);`,
+      `const [composerFiles, setComposerFiles] = useState<{ id: string; name: string; size?: number; progress?: number; onRemove?: () => void }[]>(() => [{ id: "brief", name: "brief.pdf", size: 2516582, onRemove: () => setComposerFiles((all) => all.filter((f) => f.id !== "brief")) }, { id: "moodboard", name: "moodboard.png", progress: 64, onRemove: () => setComposerFiles((all) => all.filter((f) => f.id !== "moodboard")) }]);`,
     ],
     jsx: `<div className="grid w-full max-w-lg gap-3" data-testid="matter-composer">
           <p data-testid="composer-sent" className="whitespace-pre-wrap">{composerSent}</p>
-          <Composer placeholder="Message Matter" hint="Matter can be wrong. Check what matters." streaming={composerStreaming} onSend={(text) => { setComposerSent(text); setComposerStreaming(true); }} onStop={() => setComposerStreaming(false)} files={composerFiles} onRemoveFile={(file) => setComposerFiles((all) => all.filter((f) => f.id !== file.id))} />
+          <Composer placeholder="Message Matter" streaming={composerStreaming} onSend={(text) => { setComposerSent(text); setComposerStreaming(true); }} onStop={() => setComposerStreaming(false)} files={composerFiles} />
         </div>`,
   },
   "code-block": {

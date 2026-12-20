@@ -15,8 +15,8 @@
       "hash": "909b1a540c44a6f8"
     },
     "agent": {
-      "version": "2027.01.28",
-      "hash": "fb6d07f2d106538d"
+      "version": "2027.01.30",
+      "hash": "1b8967b10b514a83"
     },
     "agent-mark": {
       "version": "2027.01.26",
@@ -147,8 +147,8 @@
       "hash": "8bc7a410caa18757"
     },
     "composer": {
-      "version": "2027.01.27",
-      "hash": "17c6c6fbc573aa12"
+      "version": "2027.01.30",
+      "hash": "2e4dbd95ae92d12a"
     },
     "confirm": {
       "version": "2027.01.28",
@@ -327,8 +327,8 @@
       "hash": "d7521ee568d7d227"
     },
     "device-composer": {
-      "version": "2027.01.27",
-      "hash": "1372326482e48c47"
+      "version": "2027.01.30",
+      "hash": "8ff2bb59f63d1cc0"
     },
     "device-confirm": {
       "version": "2027.01.28",
@@ -787,8 +787,8 @@
       "hash": "d7521ee568d7d227"
     },
     "flat-composer": {
-      "version": "2027.01.27",
-      "hash": "aabeffb9b041462f"
+      "version": "2027.01.30",
+      "hash": "348fdecc19aaca44"
     },
     "flat-confirm": {
       "version": "2027.01.28",
@@ -1239,8 +1239,8 @@
       "hash": "d7521ee568d7d227"
     },
     "heat-composer": {
-      "version": "2027.01.27",
-      "hash": "86fc8a08757b0938"
+      "version": "2027.01.30",
+      "hash": "d5dfaca851d23fae"
     },
     "heat-confirm": {
       "version": "2027.01.28",
@@ -1687,8 +1687,8 @@
       "hash": "4a7768f5d616b390"
     },
     "matte-composer": {
-      "version": "2027.01.27",
-      "hash": "aabeffb9b041462f"
+      "version": "2027.01.30",
+      "hash": "348fdecc19aaca44"
     },
     "matte-confirm": {
       "version": "2027.01.28",
@@ -2115,8 +2115,8 @@
       "hash": "d7521ee568d7d227"
     },
     "plain-composer": {
-      "version": "2027.01.27",
-      "hash": "d278fd907953683b"
+      "version": "2027.01.30",
+      "hash": "1b89742d5cbfec30"
     },
     "plain-confirm": {
       "version": "2027.01.28",
@@ -2507,8 +2507,8 @@
       "hash": "d7521ee568d7d227"
     },
     "press-composer": {
-      "version": "2027.01.27",
-      "hash": "d278fd907953683b"
+      "version": "2027.01.30",
+      "hash": "1b89742d5cbfec30"
     },
     "press-confirm": {
       "version": "2027.01.28",
@@ -2923,8 +2923,8 @@
       "hash": "d7521ee568d7d227"
     },
     "rack-composer": {
-      "version": "2027.01.27",
-      "hash": "64e60308070d7a1a"
+      "version": "2027.01.30",
+      "hash": "4b6d0bec0d7bd07f"
     },
     "rack-confirm": {
       "version": "2027.01.28",
