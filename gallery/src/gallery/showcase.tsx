@@ -28,7 +28,7 @@ import {
   LinkIcon,
   RetryIcon,
 } from "@/components/icons";
-import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { Popover } from "@/components/popover";
 import { Toaster } from "@/components/toast";
 import { FinishKey } from "./finish";
 import { useCopy } from "./docs/copy";
@@ -531,42 +531,43 @@ export function ShowcaseView({
             {availableWorlds.length > 1 && (
               <>
                 <span aria-hidden="true" className="mx-1 hidden h-4 w-px bg-line sm:block" />
-                <Popover open={worldOpen} onOpenChange={setWorldOpen}>
-                  <PopoverTrigger asChild>
+                <Popover
+                  open={worldOpen}
+                  onOpenChange={setWorldOpen}
+                  trigger={
                     <Button size="sm" variant="ghost" aria-label={`Switch world, current ${world.name}`}>
                       {world.name}
                       <ChevronDownIcon />
                     </Button>
-                  </PopoverTrigger>
-                  <PopoverContent label="World" side="top" align="center" size="sm" padded={false}>
-                    <div role="group" aria-label="Available worlds" className="grid p-1">
-                      {availableWorlds.map((w) => {
-                        const active = w.id === material;
-                        return (
-                          <PopoverClose key={w.id} asChild>
-                            <button
-                              type="button"
-                              aria-current={active ? "true" : undefined}
-                              onClick={() => {
-                                if (w.id !== material) {
-                                  navigate(`${w.id}/take/${page.id}`, { replace: true, preserveQuery: true });
-                                }
-                              }}
-                              className={
-                                "flex h-control-md w-full items-center justify-between gap-2 rounded-control px-3 text-left text-small select-none " +
-                                "transition-colors duration-(--dur-instant) ease-matter " +
-                                "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
-                                (active ? "bg-surface-2 font-title text-fg" : "text-fg-muted hover:bg-surface-2 hover:text-fg")
-                              }
-                            >
-                              <span>{w.name}</span>
-                              {active && <CheckIcon className="text-fg" />}
-                            </button>
-                          </PopoverClose>
-                        );
-                      })}
-                    </div>
-                  </PopoverContent>
+                  }
+                >
+                  <div role="group" aria-label="Available worlds" className="-mx-3 grid">
+                    {availableWorlds.map((w) => {
+                      const active = w.id === material;
+                      return (
+                        <button
+                          key={w.id}
+                          type="button"
+                          aria-current={active ? "true" : undefined}
+                          onClick={() => {
+                            setWorldOpen(false);
+                            if (w.id !== material) {
+                              navigate(`${w.id}/take/${page.id}`, { replace: true, preserveQuery: true });
+                            }
+                          }}
+                          className={
+                            "flex h-control-md w-full items-center justify-between gap-2 rounded-control px-3 text-left text-small select-none " +
+                            "transition-colors duration-(--dur-instant) ease-matter " +
+                            "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+                            (active ? "bg-surface-2 font-title text-fg" : "text-fg-muted hover:bg-surface-2 hover:text-fg")
+                          }
+                        >
+                          <span>{w.name}</span>
+                          {active && <CheckIcon className="text-fg" />}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </Popover>
               </>
             )}

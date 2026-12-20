@@ -57,7 +57,7 @@ import {
 } from "@/components/icons";
 import { Kbd } from "@/components/kbd";
 import { Menu, MenuItem } from "@/components/menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { Popover } from "@/components/popover";
 import { RollingNumber } from "@/components/stat";
 import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/switch";
@@ -2832,8 +2832,11 @@ function WorkspaceInner({
               </span>
             </button>
 
-            <Popover open={sweepOpen} onOpenChange={setSweepOpen}>
-              <PopoverTrigger asChild>
+            <Popover
+              open={sweepOpen}
+              onOpenChange={setSweepOpen}
+              title="Studio sweep"
+              trigger={
                 <button
                   type="button"
                   className={
@@ -2866,57 +2869,56 @@ function WorkspaceInner({
                     }
                   />
                 </button>
-              </PopoverTrigger>
-              <PopoverContent label="Studio sweep" align="end" size="lg" sideOffset={8}>
-                <div className="grid min-w-0 gap-3">
-                  <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
-                    <span className="text-caption tabular-nums text-fg-subtle">
-                      {sweeping ? `Running · ${sweepElapsed}s` : "Checked 4m ago"}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={sweeping ? stopSweep : startSweep}
-                      className={
-                        "matter-target relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-[background-color,opacity,transform] duration-(--dur-instant) ease-matter motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-                        (sweeping
-                          ? "border border-line bg-surface-1 text-fg hover:bg-surface-2"
-                          : "bg-fg text-surface-1 hover:opacity-90")
-                      }
-                    >
-                      {sweeping ? <StopIcon size={10} /> : <RetryIcon size={11} />}
-                      <span>{sweeping ? "Stop" : "Run sweep"}</span>
-                    </button>
-                  </div>
-
-                  <AnimatePresence initial={false}>
-                    {sweeping && (
-                      <motion.div
-                        key="popover-sweep"
-                        initial={reduced ? false : { opacity: 0, y: -4 }}
-                        animate={{ opacity: 1, y: 0, transition: enter }}
-                        exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
-                        className="min-w-0"
-                      >
-                        <PhaseLine
-                          phase={currentSweepStage.phase}
-                          label={currentSweepStage.label}
-                          step={Math.min(activeSweepStages.length, sweepIndex + 1)}
-                          steps={activeSweepStages.length}
-                          paused={false}
-                          className="border border-line"
-                        />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  <WorkSteps
-                    title={sweeping ? "Live sweep" : "Last sweep"}
-                    meta={sweeping ? `${Math.min(activeSweepStages.length, sweepIndex + 1)} of ${activeSweepStages.length}` : "3.8s"}
-                    steps={timelineSteps}
-                    
-                  />
+              }
+            >
+              <div className="grid min-w-0 gap-3">
+                <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
+                  <span className="text-caption tabular-nums text-fg-subtle">
+                    {sweeping ? `Running · ${sweepElapsed}s` : "Checked 4m ago"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={sweeping ? stopSweep : startSweep}
+                    className={
+                      "matter-target relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-[background-color,opacity,transform] duration-(--dur-instant) ease-matter motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                      (sweeping
+                        ? "border border-line bg-surface-1 text-fg hover:bg-surface-2"
+                        : "bg-fg text-surface-1 hover:opacity-90")
+                    }
+                  >
+                    {sweeping ? <StopIcon size={10} /> : <RetryIcon size={11} />}
+                    <span>{sweeping ? "Stop" : "Run sweep"}</span>
+                  </button>
                 </div>
-              </PopoverContent>
+
+                <AnimatePresence initial={false}>
+                  {sweeping && (
+                    <motion.div
+                      key="popover-sweep"
+                      initial={reduced ? false : { opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0, transition: enter }}
+                      exit={reduced ? undefined : { opacity: 0, y: -4, transition: exit }}
+                      className="min-w-0"
+                    >
+                      <PhaseLine
+                        phase={currentSweepStage.phase}
+                        label={currentSweepStage.label}
+                        step={Math.min(activeSweepStages.length, sweepIndex + 1)}
+                        steps={activeSweepStages.length}
+                        paused={false}
+                        className="border border-line"
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <WorkSteps
+                  title={sweeping ? "Live sweep" : "Last sweep"}
+                  meta={sweeping ? `${Math.min(activeSweepStages.length, sweepIndex + 1)} of ${activeSweepStages.length}` : "3.8s"}
+                  steps={timelineSteps}
+                    
+                />
+              </div>
             </Popover>
             {topActions}
           </div>

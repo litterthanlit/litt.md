@@ -1,60 +1,55 @@
 /**
- * Popover: a floating panel for content that needs more than a row. A small
- * form, a share link, a filter set, a detail card. Rows that run a command
- * belong to Menu.
+ * Popover: a floating panel that holds one small task, opened from the thing you pressed (taste/anatomies.md, Popover). A
+ * small form, a share link, a filter set, a detail card. Rows that run a command belong to Menu; a hint is a Tooltip.
  *
- * - Radix Popover is the accessibility layer (role="dialog", focus into the
- *   panel and back to the trigger, Esc, outside click, aria-expanded on the
- *   trigger). Everything visual is written here.
- * - Surface: floating glass (matter-glass, default float shadow), rounded-surface,
- *   p-1 (4px) like Menu. The content sits in a 12px pad inside that inset, so a
- *   form field starts 16px from the edge, like a Menu row's label. Turn the pad
- *   off (padded={false}) for rows that bring their own 44px height and 12px side
- *   padding: they then sit concentric in the 4px inset, exactly as Menu rows do.
- * - Glass never sits on glass. When the trigger sits inside a glass surface (a
- *   dialog, the header, a toast) or inside another popover, the panel is solid
- *   (bg-surface-2 + shadow-float), as Menu's submenus are. Found from the DOM
- *   when the panel opens, so nothing has to be wired by hand. `solid` forces it.
- * - Motion, responsive tier. The panel grows from the trigger: Radix gives
- *   --radix-popover-content-transform-origin, and it travels a quarter of the
- *   travel token from the side it actually opens on (after collision flipping).
- *   We wait for Radix to place it, then read data-side. Exit uses useExit.
- *   AnimatePresence + forceMount + controlled open lets the exit play.
- * - Focus: Radix moves it into the panel on open. It lands on the control marked
- *   data-autofocus, else the first focusable control, else the panel itself.
- *   Closing returns it to the trigger. Opened with the pointer, a button gets no
+ * - One part, five props: `trigger` (the element you press), `children` (the task), `title`, `open` and `onOpenChange`.
+ *   There is no close X: Esc and a click outside close it, and focus goes back to the trigger. A button inside that
+ *   finishes the task closes it by calling onOpenChange(false).
+ * - `title` is for a trigger that does not already say what the popover is for. When it is left out, the trigger's own
+ *   words name the popover, so a field labelled "Due date" opens a popover that is named "Due date".
+ * - Radix Popover is the accessibility layer (role="dialog", focus into the panel and back to the trigger, Esc, outside
+ *   click, aria-expanded on the trigger). Everything visual is written here.
+ * - Surface: floating glass (matter-glass, default float shadow), rounded-surface, p-1 (4px) like Menu. The content sits
+ *   in a 12px pad inside that inset, so a form field starts 16px from the edge, like a Menu row's label. It is 320px wide,
+ *   opens below the trigger lined up with its start, and flips when there is no room. It never grows past the room on
+ *   screen, and scrolls inside when it is taller than the room.
+ * - Glass never sits on glass. When the trigger sits inside a glass surface (a dialog, the header, a toast) or inside
+ *   another popover, the panel is solid (bg-surface-2 + shadow-float), as Menu's submenus are. Found from the DOM when
+ *   the panel opens, so nothing has to be wired by hand.
+ * - Motion, responsive tier. The panel grows from the trigger: Radix gives --radix-popover-content-transform-origin, and
+ *   it travels a quarter of the travel token from the side it actually opens on (after collision flipping). We wait for
+ *   Radix to place it, then read data-side. Exit uses useExit. AnimatePresence + forceMount + controlled open lets the
+ *   exit play.
+ * - Focus: Radix moves it into the panel on open. It lands on the control marked data-autofocus, else the first
+ *   focusable control, else the panel itself. Closing returns it to the trigger. Opened with the pointer, a button gets no
  *   ring (:focus-visible), a text field always does.
  * - Plain: the page inside a 1px --line-control ring, square, no glass and no cast. The solid panel (inside glass) is
  *   canvas inside that ring too, never a surface fill.
- * - Sizes sit on the 8px grid: 256, 320, 384. The panel never grows past the room
- *   on screen, and scrolls inside when it is taller than the room.
  *
  * On a phone (foundations.md section 6; useDevice().compact, so a desktop can preview it with
- * <DeviceProvider mode="phone">) the popover is a bottom sheet, because it holds fields and
+ * <DeviceProvider mode="phone">) the popover is a bottom sheet, the same as a dialog, because it holds fields and
  * pickers that need the width and a place above the keyboard:
- * - It is DialogSheet from dialog.tsx, the same sheet the Dialog uses, so a phone has one: it
- *   rises by its own height, follows a finger down to close, and leaves on the exit token. It is
- *   a modal there (focus trapped and returned to the trigger, Esc, a tap on the scrim, a 44px
- *   close button on touch), whatever `modal` says.
- * - The same children render in both. Only the shell changes, so a caller keeps one copy of the
- *   content. `label` is the sheet's heading (the Radix Dialog title), so it is what names the sheet.
- *   `side`, `align`, `sideOffset`, `size` and `collisionBoundary` describe an anchored panel and
- *   are ignored. `padded` and `solid` still apply.
- * - Radix Popover cannot be a sheet, so the root holds a Radix Dialog root beside the Popover one,
- *   both driven by the same open state, and PopoverTrigger is the Dialog's trigger on a phone: that
- *   is what returns focus to it and points its aria-controls at the sheet. PopoverClose works in both.
- * - Glass never sits on glass: a sheet opened from a trigger inside a dialog, another sheet or the
- *   header is solid, found from the trigger when it opens.
+ * - It is DialogSheet from dialog.tsx, the same sheet the Dialog uses, so a phone has one: it rises by its own height,
+ *   follows a finger down to close, and leaves on the exit token. It is a modal there (focus trapped and returned to the
+ *   trigger, Esc, a tap on the scrim), and it has no close button.
+ * - The same children render in both. Only the shell changes, so a caller keeps one copy of the content. `title` is the
+ *   sheet's heading (the Radix Dialog title); without one the heading is the trigger's name, kept for screen readers.
+ * - Radix Popover cannot be a sheet, so the root holds a Radix Dialog root beside the Popover one, both driven by the same
+ *   open state, and the trigger is the Dialog's on a phone: that is what returns focus to it and points its aria-controls
+ *   at the sheet.
+ * - Glass never sits on glass: a sheet opened from a trigger inside a dialog, another sheet or the header is solid, found
+ *   from the trigger when it opens.
  */
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
-  type ComponentProps,
+  type ReactElement,
   type ReactNode,
 } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
@@ -62,31 +57,47 @@ import * as RadixPopover from "@radix-ui/react-popover";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
 import { useDevice, useExit, useOverlayRoot, useTransition, useTravel } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
-import { Button } from "@/components/button";
 import { DialogSheet } from "@/components/dialog";
-import { XIcon } from "@/components/icons";
 
 type Side = "top" | "right" | "bottom" | "left";
 
-/* The open state, and the way to change it (a drag, the close button and Esc on a phone ask through this). */
+/* The open state, and the way to change it (a drag, Esc and a tap on the scrim on a phone ask through this). */
 const PopoverState = createContext<{ open: boolean; change: (open: boolean) => void }>({ open: false, change: () => {} });
 
 export type PopoverProps = {
+  /** The element that opens it: one focusable element, usually a Button. It gets aria-expanded, and its own words name the popover when there is no `title`. */
+  trigger: ReactElement;
+  /** The one small task: a form, a link and a button, a detail card, a set of options. The same content shows in the anchored panel and in the phone sheet. Close it from a button inside with onOpenChange(false). */
+  children: ReactNode;
+  /** A heading, only when the trigger does not already say what this is for. It names the popover, and on a phone it is the sheet's heading, so do not repeat it at the top of your content. */
+  title?: string;
   /** Whether the popover is open. Pair it with onOpenChange. Leave it out and the popover keeps its own state. */
   open?: boolean;
-  /** Start open when you do not control it. */
-  defaultOpen?: boolean;
-  /** Called with the next state when Esc, a click outside, PopoverClose or PopoverTrigger asks to change it. Ignore a false to keep the popover open, for example while a save runs. */
+  /** Called with the next state when Esc, a click outside or the trigger asks to change it. Ignore a false to keep the popover open, for example while a save runs. */
   onOpenChange?: (open: boolean) => void;
-  /** Make the rest of the page inert while it is open: focus is trapped, outside clicks only close it, and screen readers skip the page. */
-  modal?: boolean;
-  /** The trigger and the content: a PopoverTrigger and a PopoverContent. */
-  children: ReactNode;
 };
 
-/** The root. It holds the open state and shares it with PopoverTrigger and PopoverContent, which go inside it. */
-export function Popover({ open: openProp, defaultOpen = false, onOpenChange, modal = false, children }: PopoverProps) {
-  const [inner, setInner] = useState(defaultOpen);
+/** What a popover must not be glass over: any glass surface, and any popover. */
+const FLOATING = ".matter-glass, [data-popover-surface]";
+
+/** What the trigger's own words call it: its aria-labelledby text, its aria-label, or what it says. */
+function nameOf(el: Element | null): string {
+  if (!el) return "";
+  const by = el.getAttribute("aria-labelledby");
+  if (by) {
+    const text = by
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent?.trim() ?? "")
+      .filter(Boolean)
+      .join(" ");
+    if (text) return text;
+  }
+  return el.getAttribute("aria-label")?.trim() || el.textContent?.trim() || "";
+}
+
+/** A floating panel for one small task, opened from its trigger. On a phone it is a bottom sheet, the same as a dialog. */
+export function Popover({ trigger, children, title, open: openProp, onOpenChange }: PopoverProps) {
+  const [inner, setInner] = useState(false);
   const open = openProp ?? inner;
   const change = useCallback(
     (next: boolean) => {
@@ -95,83 +106,34 @@ export function Popover({ open: openProp, defaultOpen = false, onOpenChange, mod
     },
     [onOpenChange],
   );
-  /* Both Radix roots are only context, so they cost nothing. The Popover one serves the anchored panel and
-     PopoverClose; the Dialog one serves the sheet a phone gets. Both follow the same open state. */
+  const { compact } = useDevice();
+  /* On a phone the panel is a Radix Dialog, so its trigger is the Dialog's: that is what gives the sheet its
+     aria-controls and brings focus back to this button when the sheet closes. */
+  const Trigger = (compact ? RadixDialog.Trigger : RadixPopover.Trigger) as typeof RadixPopover.Trigger;
+  /* Both Radix roots are only context, so they cost nothing. The Popover one serves the anchored panel; the Dialog one
+     serves the sheet a phone gets. Both follow the same open state. */
   return (
     <PopoverState value={{ open, change }}>
-      <RadixPopover.Root open={open} onOpenChange={change} modal={modal}>
+      <RadixPopover.Root open={open} onOpenChange={change} modal={false}>
         <RadixDialog.Root open={open} onOpenChange={change}>
-          {children}
+          <Trigger asChild>{trigger}</Trigger>
+          <Content title={title}>{children}</Content>
         </RadixDialog.Root>
       </RadixPopover.Root>
     </PopoverState>
   );
 }
 
-/** Opens and closes the popover. Wrap your own Button with asChild, so it keeps its look and gets aria-expanded and the toggle. */
-export function PopoverTrigger(props: ComponentProps<typeof RadixPopover.Trigger>) {
-  /* On a phone the panel is a Radix Dialog, so its trigger is the Dialog's: that is what gives the sheet its
-     aria-controls and brings focus back to this button when the sheet closes. */
-  const { compact } = useDevice();
-  const Trigger = (compact ? RadixDialog.Trigger : RadixPopover.Trigger) as typeof RadixPopover.Trigger;
-  return <Trigger {...props} />;
-}
-/** Closes the popover. Wrap a Cancel or Done button with asChild. */
-export const PopoverClose = RadixPopover.Close;
+const SIDE: Side = "bottom";
 
-export type PopoverContentProps = {
-  /** The popover's accessible name. It is a dialog, and a dialog needs a name, so this is required. On a phone it is also the sheet's heading, so write it as a short title and do not repeat it at the top of your content. */
-  label: string;
-  /** The side of the trigger it opens on first. With no room there it flips to the opposite side, and the entrance follows. On a phone it is a sheet and this is ignored. */
-  side?: Side;
-  /** Which edge of the trigger it lines up with. On a phone this is ignored. */
-  align?: "start" | "center" | "end";
-  /** Gap between the trigger and the popover, in px. On a phone this is ignored. */
-  sideOffset?: number;
-  /** Width on the 8px grid: sm is 256px, md is 320px, lg is 384px. It never grows past the room on screen. On a phone the sheet spans the screen and this is ignored. */
-  size?: "sm" | "md" | "lg";
-  /** Pad the content 12px inside the 4px inset, so it sits 16px from the edge. Turn it off for rows that bring their own 44px height and 12px side padding. On a phone the same two choices line up with the sheet's heading. */
-  padded?: boolean;
-  /** Draw a solid surface instead of glass. Left out, it is solid only when the trigger sits inside a glass surface or another popover. */
-  solid?: boolean;
-  /** Flip against this element instead of the viewport (a stage, a card). On a phone this is ignored. */
-  collisionBoundary?: Element | null;
-  /** The content: a form, a link and a button, a detail card, a set of options. The same content shows in the anchored panel and in the phone sheet. */
-  children: ReactNode;
-};
-
-const WIDTH = { sm: "w-64", md: "w-80", lg: "w-96" } as const;
-/** What a popover must not be glass over: any glass surface, and any popover. */
-const FLOATING = ".matter-glass, [data-popover-surface]";
-
-/** Flat: the glass becomes a solid surface-1 card with the float shadow and no hairline. */
-const FLAT_PANEL =
-  "in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat],[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=matte]]:[--glass-blur:0px]";
-
-
-/**
- * The panel. Render it inside a Popover, next to the PopoverTrigger.
- * Focus lands on the control marked data-autofocus, else the first focusable control, else the panel itself.
- * On a phone (narrower than 640px) it is a bottom sheet with `label` as its heading, and the same children.
- */
-export function PopoverContent({
-  label,
-  side = "bottom",
-  align = "start",
-  sideOffset = 8,
-  size = "md",
-  padded = true,
-  solid,
-  collisionBoundary,
-  children,
-}: PopoverContentProps) {
+/** The panel. On a phone (narrower than 640px) it is a bottom sheet with `title` as its heading, and the same children. */
+function Content({ title, children }: { title?: string; children: ReactNode }) {
   const { open } = useContext(PopoverState);
   const { compact } = useDevice();
   const overlayRoot = useOverlayRoot();
   if (compact) {
     return (
-      <Sheet open={open} label={label} padded={padded} solid={solid}>
+      <Sheet open={open} title={title}>
         {children}
       </Sheet>
     );
@@ -180,17 +142,7 @@ export function PopoverContent({
     <RadixPopover.Portal container={overlayRoot} forceMount>
       <AnimatePresence>
         {open && (
-          <Surface
-            key="popover"
-            label={label}
-            side={side}
-            align={align}
-            sideOffset={sideOffset}
-            size={size}
-            padded={padded}
-            solid={solid}
-            collisionBoundary={collisionBoundary}
-          >
+          <Surface key="popover" title={title}>
             {children}
           </Surface>
         )}
@@ -199,23 +151,18 @@ export function PopoverContent({
   );
 }
 
+/* Flat: the glass becomes a solid surface-1 card with the float shadow and no hairline. */
+const FLAT_PANEL =
+  "in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=matte]]:[--glass-blur:0px]";
+
 /* ------------------------------------------------------------ the phone sheet */
 
-/**
- * The popover on a phone: DialogSheet with a heading, the body and a close button. Same grid areas as the Dialog,
- * so the heading and the close button sit exactly where a Dialog's do.
- */
-function Sheet({
-  open,
-  label,
-  padded,
-  solid,
-  children,
-}: Pick<PopoverContentProps, "label" | "padded" | "solid" | "children"> & { open: boolean }) {
+/** The popover on a phone: DialogSheet with a heading and the body. It drags away; there is no close button. */
+function Sheet({ open, title, children }: { open: boolean; title?: string; children: ReactNode }) {
   const { change } = useContext(PopoverState);
   const panel = useRef<HTMLDivElement | null>(null);
   const [overFloating, setOverFloating] = useState(false);
-  const flat = solid ?? overFloating;
   return (
     <DialogSheet
       open={open}
@@ -229,76 +176,48 @@ function Sheet({
       }}
       described={false}
       contentRef={panel}
-      className={(flat ? "[--glass-bg:var(--surface-2)] [--glass-shadow:var(--shadow-float)] in-[[data-material=plain]]:[--glass-bg:var(--canvas)] " : "") + FLAT_PANEL}
+      className={(overFloating ? "[--glass-bg:var(--surface-2)] [--glass-shadow:var(--shadow-float)] in-[[data-material=plain]]:[--glass-bg:var(--canvas)] " : "") + FLAT_PANEL}
     >
-      <SheetParts label={label} padded={padded ?? true} onFloating={setOverFloating}>
+      <SheetParts title={title} onFloating={setOverFloating}>
         {children}
       </SheetParts>
     </DialogSheet>
   );
 }
 
-function SheetParts({
-  label,
-  padded,
-  onFloating,
-  children,
-}: {
-  label: string;
-  padded: boolean;
-  onFloating: (floating: boolean) => void;
-  children: ReactNode;
-}) {
+function SheetParts({ title, onFloating, children }: { title?: string; onFloating: (floating: boolean) => void; children: ReactNode }) {
   const marker = useRef<HTMLSpanElement | null>(null);
-  /* Is the trigger inside another floating surface? The Dialog's trigger has aria-controls = this sheet's id, so find
-     it from the panel this renders in, before the first paint. */
+  const [named, setNamed] = useState("");
+  /* Is the trigger inside another floating surface, and what does it say? The Dialog's trigger has aria-controls = this
+     sheet's id, so find it from the panel this renders in, before the first paint. */
   useLayoutEffect(() => {
     const id = marker.current?.closest<HTMLElement>('[role="dialog"]')?.id;
     const trigger = id ? document.querySelector(`[aria-controls="${CSS.escape(id)}"]`) : null;
     onFloating(Boolean(trigger?.closest(FLOATING)));
+    setNamed(nameOf(trigger));
   }, [onFloating]);
 
   return (
     <>
       <span ref={marker} hidden />
-      <div className="grid content-start pt-6 pr-4 pl-6" style={{ gridArea: "head" }}>
-        <RadixDialog.Title className="text-h4 text-fg text-balance">{label}</RadixDialog.Title>
-      </div>
-
-      <div
-        className={"min-h-0 overflow-y-auto overscroll-contain pt-6 pb-(--sheet-foot) " + (padded ? "px-6" : "px-3")}
-        style={{ gridArea: "body" }}
-      >
+      {title ? (
+        <div className="grid content-start pt-6 pr-4 pl-6" style={{ gridArea: "head" }}>
+          <RadixDialog.Title className="text-h4 text-fg text-balance">{title}</RadixDialog.Title>
+        </div>
+      ) : (
+        <RadixDialog.Title className="sr-only">{named || "Popover"}</RadixDialog.Title>
+      )}
+      <div className="min-h-0 overflow-y-auto overscroll-contain px-6 pt-6 pb-(--sheet-foot)" style={{ gridArea: "body" }}>
         {children}
-      </div>
-
-      <div className="self-start pt-6 pr-4" style={{ gridArea: "close" }}>
-        <RadixDialog.Close asChild>
-          <Button icon={<XIcon />}
-            size="sm"
-            variant="ghost"
-            aria-label="Close"
-            className="-mt-1 pointer-coarse:-mt-2.5 pointer-coarse:h-control-md pointer-coarse:w-control-md"
-           />
-        </RadixDialog.Close>
       </div>
     </>
   );
 }
 
 /** The animated surface. */
-function Surface({
-  label,
-  side,
-  align,
-  sideOffset,
-  size,
-  padded,
-  solid,
-  collisionBoundary,
-  children,
-}: Required<Pick<PopoverContentProps, "label" | "side" | "align" | "sideOffset" | "size" | "padded">> &
-  Pick<PopoverContentProps, "solid" | "collisionBoundary" | "children">) {
+function Surface({ title, children }: { title?: string; children: ReactNode }) {
+  const side = SIDE;
+  const titleId = useId();
   /* The material's motion language (@/motion/deal): it grows from om.grow, and under Device it switches on and off
      in steps where it stands, with no slide. */
   const om = useOverlayMotion();
@@ -319,11 +238,14 @@ function Surface({
   /* Is the trigger inside another floating surface? Radix gives the trigger aria-controls = this
      panel's id while it is open, so find it from there, before the first paint. */
   const [overFloating, setOverFloating] = useState(false);
+  /* What names the dialog: the title, or else what the trigger says. */
+  const [named, setNamed] = useState("");
 
   useLayoutEffect(() => {
     const id = el.current?.id;
     const trigger = id ? document.querySelector(`[aria-controls="${CSS.escape(id)}"]`) : null;
     setOverFloating(Boolean(trigger?.closest(FLOATING)));
+    setNamed(nameOf(trigger));
   }, []);
 
   /* A quarter of the travel, starting nearer the trigger than the resting place. */
@@ -351,23 +273,22 @@ function Surface({
   /* Radix forwards onPlaced to its popper, but the popover types omit it. */
   const placedProp = { onPlaced } as Record<string, unknown>;
 
-  const flat = solid ?? overFloating;
+  const flat = overFloating;
   const surface =
     "relative z-50 max-w-(--radix-popover-content-available-width) rounded-surface p-1 outline-none " +
     "origin-(--radix-popover-content-transform-origin) data-[state=closed]:pointer-events-none " +
-    WIDTH[size] +
+    "w-80" +
     (flat ? " bg-surface-2 shadow-float in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)]" : " matter-glass " + FLAT_PANEL);
 
   return (
     <RadixPopover.Content
       forceMount
       asChild
-      aria-label={label}
+      {...(title ? { "aria-labelledby": titleId } : { "aria-label": named || "Popover" })}
       side={side}
-      align={align}
-      sideOffset={sideOffset}
+      align="start"
+      sideOffset={8}
       collisionPadding={8}
-      collisionBoundary={collisionBoundary ?? undefined}
       onOpenAutoFocus={(e) => {
         const target = el.current?.querySelector<HTMLElement>("[data-autofocus]");
         if (!target) return;
@@ -388,10 +309,14 @@ function Surface({
       >
         <div
           className={
-            "max-h-[calc(var(--radix-popover-content-available-height)-0.5rem)] overflow-y-auto overscroll-contain rounded-control in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)]" +
-            (padded ? " p-3" : "")
+            "max-h-[calc(var(--radix-popover-content-available-height)-0.5rem)] overflow-y-auto overscroll-contain rounded-control p-3 in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)]"
           }
         >
+          {title && (
+            <p id={titleId} className="mb-3 text-small font-title text-fg">
+              {title}
+            </p>
+          )}
           {children}
         </div>
       </motion.div>

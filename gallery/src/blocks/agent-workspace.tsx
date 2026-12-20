@@ -50,7 +50,7 @@ import {
 } from "@/components/icons";
 import { Kbd } from "@/components/kbd";
 import { Menu, MenuItem } from "@/components/menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { Popover } from "@/components/popover";
 import { AgentStatus } from "@/components/agent-status";
 import { RollingNumber } from "@/components/stat";
 import { Segmented } from "@/components/segmented";
@@ -1421,8 +1421,11 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
               </span>
             </button>
 
-            <Popover open={sweepOpen} onOpenChange={setSweepOpen}>
-              <PopoverTrigger asChild>
+            <Popover
+              open={sweepOpen}
+              onOpenChange={setSweepOpen}
+              title="Studio sweep"
+              trigger={
                 <button
                   type="button"
                   className={
@@ -1450,49 +1453,48 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                     className={"shrink-0 transition-transform duration-(--dur-instant) ease-matter " + (sweepOpen ? "rotate-180" : "")}
                   />
                 </button>
-              </PopoverTrigger>
-              <PopoverContent label="Studio sweep" align="end" size="lg" sideOffset={8}>
-                <div className="grid min-w-0 gap-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-caption tabular-nums text-fg-subtle">
-                      {sweeping ? `Running · ${sweepSeconds}s` : "Checked 3m ago"}
-                    </span>
-                    <PressActionKey
-                      primary={!sweeping}
-                      onClick={sweeping ? stopSweep : startSweep}
-                      className="h-7 px-2.5 text-caption"
-                    >
-                      {sweeping ? <StopIcon size={10} /> : <RetryIcon size={11} />}
-                      <span>{sweeping ? "Stop" : "Run sweep"}</span>
-                    </PressActionKey>
-                  </div>
-
-                  <WorkingRow label={sweeping ? activeSweepStage.label : "All 4 connected apps synced"} />
-
-                  <ul className="grid gap-1 rounded-control bg-tray p-1.5 shadow-(--tray-shade)">
-                    {SWEEP_STAGES.map((st, idx) => {
-                      const done = !sweeping || idx < sweepIndex;
-                      const current = sweeping && idx === sweepIndex;
-                      return (
-                        <li
-                          key={st.id}
-                          className={
-                            "flex items-center justify-between gap-2 rounded-control px-2.5 py-1.5 text-caption " +
-                            (current
-                              ? "bg-block font-title text-fg shadow-[var(--highlight),var(--block-lift)]"
-                              : "text-fg-muted")
-                          }
-                        >
-                          <span className="truncate">{st.label}</span>
-                          <span className={done ? "font-title text-fg" : current ? "font-title text-accent-text" : "text-fg-subtle"}>
-                            {done ? "Done" : current ? "Now" : "Queued"}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
+              }
+            >
+              <div className="grid min-w-0 gap-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-caption tabular-nums text-fg-subtle">
+                    {sweeping ? `Running · ${sweepSeconds}s` : "Checked 3m ago"}
+                  </span>
+                  <PressActionKey
+                    primary={!sweeping}
+                    onClick={sweeping ? stopSweep : startSweep}
+                    className="h-7 px-2.5 text-caption"
+                  >
+                    {sweeping ? <StopIcon size={10} /> : <RetryIcon size={11} />}
+                    <span>{sweeping ? "Stop" : "Run sweep"}</span>
+                  </PressActionKey>
                 </div>
-              </PopoverContent>
+
+                <WorkingRow label={sweeping ? activeSweepStage.label : "All 4 connected apps synced"} />
+
+                <ul className="grid gap-1 rounded-control bg-tray p-1.5 shadow-(--tray-shade)">
+                  {SWEEP_STAGES.map((st, idx) => {
+                    const done = !sweeping || idx < sweepIndex;
+                    const current = sweeping && idx === sweepIndex;
+                    return (
+                      <li
+                        key={st.id}
+                        className={
+                          "flex items-center justify-between gap-2 rounded-control px-2.5 py-1.5 text-caption " +
+                          (current
+                            ? "bg-block font-title text-fg shadow-[var(--highlight),var(--block-lift)]"
+                            : "text-fg-muted")
+                        }
+                      >
+                        <span className="truncate">{st.label}</span>
+                        <span className={done ? "font-title text-fg" : current ? "font-title text-accent-text" : "text-fg-subtle"}>
+                          {done ? "Done" : current ? "Now" : "Queued"}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             </Popover>
 
             {topActions}
