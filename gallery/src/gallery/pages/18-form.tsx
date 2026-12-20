@@ -377,14 +377,10 @@ function SettingsDemo() {
         <Slider
           label="Animation speed"
           name="speed"
-          min={0.5}
-          max={2}
-          step={0.1}
+          range={{ min: 0.5, max: 2, step: 0.1, minLabel: "Slower", maxLabel: "Faster" }}
           value={values.speed}
           onValueChange={set("speed")}
-          minLabel="Slower"
-          maxLabel="Faster"
-          formatValue={(v) => `${v.toFixed(1)}x`}
+          format={(v) => `${v.toFixed(1)}x`}
         />
       </FormSection>
 
@@ -750,14 +746,10 @@ function LibrarySettingsDemo() {
         <Slider
           label="Peak hold"
           name="hold"
-          min={0.5}
-          max={2}
-          step={0.1}
+          range={{ min: 0.5, max: 2, step: 0.1, minLabel: "Shorter", maxLabel: "Longer" }}
           value={values.hold}
           onValueChange={set("hold")}
-          minLabel="Shorter"
-          maxLabel="Longer"
-          formatValue={(v) => `${v.toFixed(1)} s`}
+          format={(v) => `${v.toFixed(1)} s`}
         />
       </FormSection>
 

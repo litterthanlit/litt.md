@@ -31,8 +31,8 @@
       "hash": "65d3fdeab4fde7e8"
     },
     "agent-workspace": {
-      "version": "2027.01.27",
-      "hash": "2ab5db80b3d1b4fa"
+      "version": "2027.01.28",
+      "hash": "2d235fece64818a1"
     },
     "app-shell": {
       "version": "2027.01.21",
@@ -163,8 +163,8 @@
       "hash": "00ef2c7fdf4b71b0"
     },
     "dashboard": {
-      "version": "2027.01.26",
-      "hash": "1b31ef62f2affa42"
+      "version": "2027.01.28",
+      "hash": "0ff30a780eee10d7"
     },
     "date-picker": {
       "version": "2027.01.28",
@@ -559,8 +559,8 @@
       "hash": "eff6f201ac8371a5"
     },
     "device-slider": {
-      "version": "2026.12.18.2",
-      "hash": "2aa9123ac7073f15"
+      "version": "2027.01.28",
+      "hash": "ac7fa33d2954dcc8"
     },
     "device-sources": {
       "version": "2027.01.21",
@@ -640,7 +640,7 @@
     },
     "device-tune": {
       "version": "2027.01.28",
-      "hash": "c111fae6f2a39385"
+      "hash": "b0bbff8bb4eaafea"
     },
     "dialog": {
       "version": "2027.01.04",
@@ -1015,8 +1015,8 @@
       "hash": "eff6f201ac8371a5"
     },
     "flat-slider": {
-      "version": "2027.01.08",
-      "hash": "c1669a039d0fc6ad"
+      "version": "2027.01.28",
+      "hash": "ffffb6ef600f2b71"
     },
     "flat-sources": {
       "version": "2027.01.21",
@@ -1104,7 +1104,7 @@
     },
     "flat-tune": {
       "version": "2027.01.28",
-      "hash": "c111fae6f2a39385"
+      "hash": "b0bbff8bb4eaafea"
     },
     "flat-vu-meter": {
       "version": "2027.01.20",
@@ -1455,8 +1455,8 @@
       "hash": "eff6f201ac8371a5"
     },
     "heat-slider": {
-      "version": "2026.12.18.2",
-      "hash": "e75b668447f77edd"
+      "version": "2027.01.28",
+      "hash": "4992f534efe20944"
     },
     "heat-sources": {
       "version": "2027.01.21",
@@ -1532,7 +1532,7 @@
     },
     "heat-tune": {
       "version": "2027.01.28",
-      "hash": "c111fae6f2a39385"
+      "hash": "b0bbff8bb4eaafea"
     },
     "heat-tune-menu": {
       "version": "2026.12.18.2",
@@ -1895,8 +1895,8 @@
       "hash": "eff6f201ac8371a5"
     },
     "matte-slider": {
-      "version": "2027.01.08",
-      "hash": "c1669a039d0fc6ad"
+      "version": "2027.01.28",
+      "hash": "ffffb6ef600f2b71"
     },
     "matte-sources": {
       "version": "2027.01.21",
@@ -1972,7 +1972,7 @@
     },
     "matte-tune": {
       "version": "2027.01.28",
-      "hash": "c111fae6f2a39385"
+      "hash": "b0bbff8bb4eaafea"
     },
     "matter": {
       "version": "2027.01.28",
@@ -2323,8 +2323,8 @@
       "hash": "eff6f201ac8371a5"
     },
     "plain-slider": {
-      "version": "2026.12.18.2",
-      "hash": "699c70dfa359572e"
+      "version": "2027.01.28",
+      "hash": "301774feb08276b7"
     },
     "plain-sources": {
       "version": "2027.01.21",
@@ -2400,7 +2400,7 @@
     },
     "plain-tune": {
       "version": "2027.01.28",
-      "hash": "c111fae6f2a39385"
+      "hash": "b0bbff8bb4eaafea"
     },
     "plan": {
       "version": "2027.01.26",
@@ -2719,8 +2719,8 @@
       "hash": "eff6f201ac8371a5"
     },
     "press-slider": {
-      "version": "2026.12.18.2",
-      "hash": "699c70dfa359572e"
+      "version": "2027.01.28",
+      "hash": "301774feb08276b7"
     },
     "press-sources": {
       "version": "2027.01.21",
@@ -2796,7 +2796,7 @@
     },
     "press-tune": {
       "version": "2027.01.28",
-      "hash": "c111fae6f2a39385"
+      "hash": "b0bbff8bb4eaafea"
     },
     "price": {
       "version": "2027.01.25",
@@ -3135,8 +3135,8 @@
       "hash": "eff6f201ac8371a5"
     },
     "rack-slider": {
-      "version": "2026.12.18.2",
-      "hash": "09cb41978a238be7"
+      "version": "2027.01.28",
+      "hash": "0be731b0ba5458b4"
     },
     "rack-sources": {
       "version": "2027.01.21",
@@ -3216,7 +3216,7 @@
     },
     "rack-tune": {
       "version": "2027.01.28",
-      "hash": "c111fae6f2a39385"
+      "hash": "b0bbff8bb4eaafea"
     },
     "range-chart": {
       "version": "2027.01.25",
@@ -3260,7 +3260,7 @@
     },
     "settings": {
       "version": "2027.01.28",
-      "hash": "0725352f8d146dcc"
+      "hash": "d791100c9ed0d2c2"
     },
     "seven-segment": {
       "version": "2027.01.24",
@@ -3279,8 +3279,8 @@
       "hash": "0263d466e8c6298d"
     },
     "slider": {
-      "version": "2027.01.08",
-      "hash": "9b75a9913c53eee3"
+      "version": "2027.01.28",
+      "hash": "39623be2d524f7be"
     },
     "sources": {
       "version": "2027.01.21",
@@ -3372,7 +3372,7 @@
     },
     "tune": {
       "version": "2027.01.28",
-      "hash": "c111fae6f2a39385"
+      "hash": "b0bbff8bb4eaafea"
     },
     "tune-menu": {
       "version": "2027.01.24",

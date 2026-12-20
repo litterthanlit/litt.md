@@ -10,14 +10,12 @@
  *   pulled out, a step darker (--slot-fill); and a cap riding in the slot, 8px wide, standing taller than the plate
  *   (--cap, --cap-lift), with a grip line down its face. Only raised things cast, straight down (R3). Never the
  *   accent (R6): a form can hold many sliders.
- * - Notches: marks under the slot at the values you pass (marks), and a longer, darker one at home, the value the cap
- *   comes back to (by default the defaultValue). Home holds the cap a little: within about a step of it, the hand
- *   lets go there.
- * - Says its value (R5): at the end of the label row, at the small size in tabular figures, --fg-muted, and --fg
- *   while the cap is held. showValue={false} leaves it out. Words for the two ends sit under the plate ("Slower",
- *   "Faster").
- * - The label names the thumb (aria-labelledby), the help text describes it, and formatValue feeds both the shown
- *   value and aria-valuetext. The thumb Radix keeps is invisible; the cap you see is this file's, so it can glide.
+ * - Five props: label, value, onValueChange, range ({ min, max, step, minLabel, maxLabel }) and format, plus what a
+ *   native range takes (defaultValue, name, disabled, id, className, ref). No notches, no home, no help line.
+ * - Says its value (R5): always, at the end of the label row, at the small size in tabular figures, --fg-muted, and
+ *   --fg while the cap is held (under Depth it is the loud thing of the row: ink at weight, with the label in grey).
+ *   Words for the two ends sit under the plate ("Slower", "Faster"), only when range names them.
+ * - The label names the thumb (aria-labelledby), and format feeds both the shown value and aria-valuetext. The thumb Radix keeps is invisible; the cap you see is this file's, so it can glide.
  * - Hand (R4): press on the cap and it is held where it was taken, so it moves with the finger 1:1, with no easing;
  *   press on the slot and the cap goes there on the responsive spring, then follows. While held it sinks
  *   --press-depth and its cast tightens (--cap-press), at once. Pushed fast it leans into the move, at most 4°, and
@@ -34,8 +32,8 @@
  *   the cap --surface-2 with a hairline. The label dims to --fg-disabled; the value and the end words stay at
  *   --fg-subtle, because they are still read.
  * - Bodies (proposals/worlds.md, Bodies): this file is the contract (the props, the Radix root and thumbs, the label and
- *   value words, the marks and home, the hand, the keys, the range form) and the Press body, which is the default: a deep slot with notches that light, and the value on a raised face that rides over the cap (a single slider with a value stands 68px tall for it). Flat
- *   (proposals/flat-pill.md: a pill track, an ink fill, a round knob, the value at the track's end) lives in worlds/flat/slider.tsx and Device (a
+ *   value words, the hand, the keys, the range form) and the Press body, which is the default: a deep slot, and the value on a raised face that rides over the cap (a single slider with a value stands 68px tall for it). Flat
+ *   (Depth: a thin recessed track, a blue glass fill, a glass bead, the value loud at the end of the label row) lives in worlds/flat/slider.tsx and Device (a
  *   fader: a well, engraved ticks, a key for a cap, the value on an LCD) in worlds/device/slider.tsx, and Rack (a value bar in a box, a 2px ink line at the value) in worlds/rack/slider.tsx. Each takes
  *   SliderBodyProps and carries data-body on its root. The travel's inset is --sl-pad: the body's root sets it, and
  *   padOf reads it back as the root's left padding.
@@ -44,15 +42,15 @@
  *
  * Range (components.md, "Slider", the Range bullet): RangeSlider is two caps in one slot with the fill between them,
  * such as builds that took between 20s and 80s in a table filter. The span shows at the end of the label row ("20s
- * to 80s") when showValue is on. It reuses the plate, the label row, the help text, the end words and the disabled
- * look above.
+ * to 80s"). It reuses the plate, the label row, the end words and the disabled look above. The two caps stay one step
+ * apart.
  * - Names: each thumb is named by the label and its end ("Build time, from", "Build time, to"), and gets its own
- *   aria-valuetext from formatValue. The shown value reads "20s to 80s": words, never a dash. The two thumbs sit in a
+ *   aria-valuetext from format. The shown value reads "20s to 80s": words, never a dash. The two thumbs sit in a
  *   group named by the label (and marked aria-disabled when it is), so a screen reader says they belong together,
  *   and the dimmed label of a disabled range is known to be inactive.
  * - Hand: a press takes the nearer cap, held where it was taken when the press is on it, or sent to the finger when
  *   it is not. The focused cap draws the focus ring around itself, so you can tell which one the keys move.
- * - The caps never cross and stay minStepsBetweenThumbs steps apart. Radix would swap them (or mis-round a decimal
+ * - The caps never cross and stay one step apart. Radix would swap them (or mis-round a decimal
  *   step), so Radix keeps their order (preserveThumbOrder) and this file holds the gap.
  * - Keys act on the focused thumb. The arrows are Radix's. Home, End, Page Up and Page Down are handled here,
  *   because Radix sends Home to the first thumb and End to the last, whichever has focus.
@@ -66,42 +64,38 @@ import { SliderRack } from "@/worlds/rack/slider";
 import { SliderFlat } from "@/worlds/flat/slider";
 import { SliderHeat } from "@/worlds/heat/slider";
 
-export type SliderProps = {
-  /** The label above the slider. Required, because it names the thumb for screen readers. */
-  label: ReactNode;
-  /** A hint under the slider, linked to the thumb with aria-describedby. */
-  help?: ReactNode;
-  /** The value, when you control it. Pair it with onValueChange. */
-  value?: number;
-  /** The value it starts at when you do not control it. Without one, it starts at min. */
-  defaultValue?: number;
-  /** Called with the new value on every move of the cap, by pointer or key. */
-  onValueChange?: (value: number) => void;
-  /** Called with the final value when a drag is released, or right after a key moves the cap. Use it to save. */
-  onValueCommit?: (value: number) => void;
+/** The numbers a slider runs over, and the words for its two ends. Every field is optional: it runs 0 to 100 in steps of 1. */
+export type SliderRange = {
   /** The lowest value, with the cap at the start of the slot. */
   min?: number;
   /** The highest value, with the cap at the end of the slot. */
   max?: number;
   /** The gap between values. The cap snaps to it, and an arrow key moves one step. */
   step?: number;
-  /** Values to mark with a notch under the slot, such as each whole step. Leave it out for a plain slot. */
-  marks?: number[];
-  /** The value the cap comes home to, marked with a longer notch: within about a step of it, the hand lets go there. Defaults to defaultValue; pass null for none. */
-  home?: number | null;
-  /** A word under the start of the plate, such as "Slower". Say which way is which. */
+  /** A word under the start of the track, such as "Precise". Say it only when the end means something. */
   minLabel?: ReactNode;
-  /** A word under the end of the plate, such as "Faster". */
+  /** A word under the end of the track, such as "Creative". */
   maxLabel?: ReactNode;
-  /** Says the value at the end of the label row (R5). On by default; false leaves it out. */
-  showValue?: boolean;
+};
+
+export type SliderProps = {
+  /** The label above the slider, in grey, with the value at the other end of its line. Required, because it names the thumb for screen readers. */
+  label: ReactNode;
+  /** The value, when you control it. Pair it with onValueChange. */
+  value?: number;
+  /** The value it starts at when you do not control it, as on a native range. Without one, it starts at the lowest value. */
+  defaultValue?: number;
+  /** Called with the new value on every move of the cap, by pointer or key. */
+  onValueChange?: (value: number) => void;
+  /** The numbers it runs over and the words for its ends. */
+  range?: SliderRange;
   /** Turns a value into text, such as 1 into "1.0x". It feeds the shown value and aria-valuetext. Without it, the number is shown as it is. */
-  formatValue?: (value: number) => string;
+  format?: (value: number) => string;
   /** Makes the slider unavailable: muted, skipped by Tab, and left out of a form, like a native field. */
   disabled?: boolean;
   /** The field name a form sends the value under. */
   name?: string;
-  /** The id of the thumb, when you need your own. The label and the help text derive their ids from it. */
+  /** The id of the thumb, when you need your own. The label derives its id from it. */
   id?: string;
   /** Extra classes for the wrapper, such as a width. */
   className?: string;
@@ -110,41 +104,23 @@ export type SliderProps = {
 };
 
 export type RangeSliderProps = {
-  /** The label above the slider. Required: each thumb is named by it and its end, such as "Build time, from". */
+  /** The label above the slider, with the span at the other end of its line ("20s to 80s"). Required: each thumb is named by it and its end, such as "Build time, from". */
   label: ReactNode;
-  /** A hint under the slider, linked to both thumbs with aria-describedby. */
-  help?: ReactNode;
   /** The two values, [from, to], when you control them. Pair it with onValueChange. */
   value?: [number, number];
   /** The values it starts at when you do not control them. Without them, it starts open, at [min, max]. */
   defaultValue?: [number, number];
   /** Called with [from, to] on every move of either end, by pointer or key. */
   onValueChange?: (value: [number, number]) => void;
-  /** Called with [from, to] when a drag is released, or right after a key moves an end. Use it to save or to run the filter. */
-  onValueCommit?: (value: [number, number]) => void;
-  /** The lowest value, at the start of the slot. */
-  min?: number;
-  /** The highest value, at the end of the slot. */
-  max?: number;
-  /** The gap between values. Both ends snap to it, and an arrow key moves the focused end one step. */
-  step?: number;
-  /** How many steps the ends stay apart. They never cross, and never meet unless you pass 0. */
-  minStepsBetweenThumbs?: number;
-  /** The words that finish each thumb's name, "<label>, from" and "<label>, to". Change them for another language or another meaning. */
-  thumbLabels?: [string, string];
-  /** A word under the start of the plate, such as "Faster". Say which way is which. */
-  minLabel?: ReactNode;
-  /** A word under the end of the plate, such as "Slower". */
-  maxLabel?: ReactNode;
-  /** Shows the span at the end of the label row, in tabular figures: "20s to 80s". Off by default. */
-  showValue?: boolean;
+  /** The numbers it runs over and the words for its ends. The two ends stay one step apart. */
+  range?: SliderRange;
   /** Turns one value into text, such as 20 into "20s". It feeds the shown span ("20s to 80s") and each thumb's aria-valuetext. Without it, the number is shown as it is. */
-  formatValue?: (value: number) => string;
+  format?: (value: number) => string;
   /** Makes the slider unavailable: muted, skipped by Tab, and left out of a form, like a native field. */
   disabled?: boolean;
   /** The field name a form sends both values under: FormData.getAll(name) is [from, to]. */
   name?: string;
-  /** The id of the from thumb, when you need your own. The label, the help text and the to thumb ("<id>-to") derive their ids from it. */
+  /** The id of the from thumb, when you need your own. The label and the to thumb ("<id>-to") derive their ids from it. */
   id?: string;
   /** Extra classes for the wrapper, such as a width. */
   className?: string;
@@ -259,27 +235,9 @@ const along = (x: number, m: Measure) => Math.min(1, Math.max(0, (x - m.pad) / (
 /** A rail as wide as the travel, moved so its right edge sits p of the way along. */
 const railAt = (p: number): CSSProperties => ({ transform: `translateX(${((p - 1) * 100).toFixed(3)}%)` });
 
-/** A notch in the slot, p of the way along, lit once the cap has pulled the fill past it. Home's is longer and always lit. */
-function Notch({ p, home, lit, tall }: { p: number; home: boolean; lit: boolean; tall: boolean }) {
-  const y = tall ? (home ? "top-10.5 h-3" : "top-11 h-2") : home ? "top-4 h-3" : "top-[18px] h-2";
-  return (
-    <span
-      aria-hidden="true"
-      className={
-        "pointer-events-none absolute w-px -translate-x-1/2 transition-colors duration-(--dur-instant) ease-matter group-data-disabled:hidden forced-colors:bg-[CanvasText] " +
-        y +
-        (home || lit ? " bg-notch-home" : " bg-notch")
-      }
-      style={{ left: `calc(${inset()} + (100% - 2 * ${inset()}) * ${p.toFixed(4)})` }}
-    />
-  );
-}
-
-/** The value under the hand: home holds it within about a step, then the step grid. */
-function valueAt(at: number, min: number, max: number, step: number, home: number | null) {
-  const raw = min + at * (max - min);
-  if (home !== null && Math.abs(raw - home) < step * 0.9) return home;
-  return snapToStep(raw, min, max, step);
+/** The value under the hand, on the step grid. */
+function valueAt(at: number, min: number, max: number, step: number) {
+  return snapToStep(min + at * (max - min), min, max, step);
 }
 
 /** The lean (R4): a cap pushed fast tips into the move, at most 4°, eased toward the hand's speed, and rights itself
@@ -338,8 +296,8 @@ export type SliderBodyCap = { p: number; held: boolean; lean: number; ring: bool
 
 /**
  * What the Slider and the RangeSlider resolve for a body (proposals/worlds.md, Bodies): the values as fractions, the
- * notches, the Radix root and thumb props and the ref the hand measures. A body draws the root, the track, the cap
- * or caps and the ticks, and carries data-body on its root; it never changes a prop, a key or the hand.
+ * Radix root and thumb props and the ref the hand measures. A body draws the root, the track and the cap
+ * or caps, and carries data-body on its root; it never changes a prop, a key or the hand.
  */
 export type SliderBodyProps = {
   /** Two caps with the fill between them, or one. */
@@ -348,14 +306,12 @@ export type SliderBodyProps = {
   caps: SliderBodyCap[];
   /** The pulled-out part's transform on its rail as wide as the travel: its right edge at the cap, or the band between the two caps. */
   fill: CSSProperties;
-  /** The marks (as fractions of the travel), then home last, which a body draws longer. */
-  notches: { p: number; home: boolean }[];
   /** A jump of the cap settles on the responsive spring; a drag follows 1:1. */
   glide: boolean;
   /** A hand holds a cap. */
   held: boolean;
   disabled: boolean;
-  /** The value as words, for a body that carries it itself (Press on a face that rides with the cap, Flat at the end of the track). Left out when showValue is off, for a range, and for Device, whose label row sets it on an LCD. */
+  /** The value as words, for a body that carries it itself (Press on a face that rides with the cap, Rack and Heat at the end of the track). Left out for a range, and for Depth and Device, whose label row says it. */
   shown?: string;
   /** The root's ref, which the hand measures. Its left padding is the travel's inset. */
   plateRef: Ref<HTMLSpanElement>;
@@ -372,8 +328,6 @@ type FieldProps = {
   shown?: string;
   /** Whether a hand holds a cap: the shown value steps up to --fg. */
   held?: boolean;
-  helpId?: string;
-  help?: ReactNode;
   minLabel?: ReactNode;
   maxLabel?: ReactNode;
   disabled: boolean;
@@ -382,12 +336,14 @@ type FieldProps = {
   group?: boolean;
   /** Sets the value on an LCD well in the mono (the Device body). */
   lcd?: boolean;
+  /** The value is the loud thing of the row: ink at weight, with the label in grey (the Depth body). */
+  loud?: boolean;
   /** The plate, and anything that must sit inside the field. */
   children: ReactNode;
 };
 
-/** What the Slider and the RangeSlider share around the plate: the label row, the end words and the help text. */
-function Field({ labelId, label, shown, held = false, helpId, help, minLabel, maxLabel, disabled, className, group = false, lcd = false, children }: FieldProps) {
+/** What the Slider and the RangeSlider share around the plate: the label row (the label and the value) and the end words. */
+function Field({ labelId, label, shown, held = false, minLabel, maxLabel, disabled, className, group = false, lcd = false, loud = false, children }: FieldProps) {
   return (
     <div
       role={group ? "group" : undefined}
@@ -396,7 +352,7 @@ function Field({ labelId, label, shown, held = false, helpId, help, minLabel, ma
       className={["grid gap-2", className].join(" ")}
     >
       <div className="flex items-baseline justify-between gap-4">
-        <span id={labelId} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
+        <span id={labelId} className={"text-small " + (loud ? "font-normal " : "font-title ") + (disabled ? "text-fg-disabled" : loud ? "text-fg-muted" : "text-fg")}>
           {label}
         </span>
         {shown !== undefined && (
@@ -407,6 +363,7 @@ function Field({ labelId, label, shown, held = false, helpId, help, minLabel, ma
               "text-small tabular-nums transition-colors duration-(--dur-instant) ease-matter " +
               (lcd
                 ? "rounded-control bg-field px-2.5 py-0.5 font-field shadow-(--field-shade) " + (disabled ? "text-field-ink-subtle" : held ? "text-field-ink" : "text-field-ink-subtle")
+                : loud ? "font-title " + (disabled ? "text-fg-subtle" : "text-fg")
                 : disabled ? "text-fg-subtle" : held ? "text-fg" : "text-fg-muted")
             }
           >
@@ -423,17 +380,12 @@ function Field({ labelId, label, shown, held = false, helpId, help, minLabel, ma
           </div>
         )}
       </div>
-      {help && (
-        <p id={helpId} className="text-small text-fg-subtle">
-          {help}
-        </p>
-      )}
     </div>
   );
 }
 
-/** The Press body: a raised plate, a deep slot cut into it with notches that light as the fill passes them, a cap riding in the slot that casts, and the value on a small raised face that rides over the cap. */
-function SliderPress({ range, caps, fill, notches, glide, held, shown, plateRef, root, thumbs }: SliderBodyProps) {
+/** The Press body: a raised plate, a deep slot cut into it, a cap riding in the slot that casts, and the value on a small raised face that rides over the cap. */
+function SliderPress({ range, caps, fill, glide, held, shown, plateRef, root, thumbs }: SliderBodyProps) {
   const tall = shown !== undefined;
   return (
     <RadixSlider.Root
@@ -449,9 +401,6 @@ function SliderPress({ range, caps, fill, notches, glide, held, shown, plateRef,
           <span className={(range ? "absolute inset-0 " : "absolute inset-y-0 right-0 w-[calc(100%+0.5rem)] ") + fillLook} />
         </span>
       </span>
-      {notches.map((n) => (
-        <Notch key={n.p} p={n.p} home={n.home} lit={!range && n.p <= (caps[0]?.p ?? 0) + 1e-6} tall={tall} />
-      ))}
       {caps.map((cap, i) => (
         <Cap key={i} p={cap.p} held={cap.held} lean={cap.lean} glide={glide} ring={cap.ring} shown={shown} />
       ))}
@@ -473,30 +422,21 @@ function useBody() {
 /** One slider: a label above that says the value, a cap riding in a slot on a raised plate, and optional words under its ends. Every value is a number, and a form sends it under name. */
 export function Slider({
   label,
-  help,
   value: valueProp,
   defaultValue,
   onValueChange,
-  onValueCommit,
-  min = 0,
-  max = 100,
-  step = 1,
-  marks,
-  home: homeProp,
-  minLabel,
-  maxLabel,
-  showValue = true,
-  formatValue,
+  range: rangeProp,
+  format: formatValue,
   disabled = false,
   name,
   id: idProp,
   className = "",
   ref,
 }: SliderProps) {
+  const { min = 0, max = 100, step = 1, minLabel, maxLabel } = rangeProp ?? {};
   const auto = useId();
   const id = idProp ?? auto;
   const labelId = `${id}-label`;
-  const helpId = help ? `${id}-help` : undefined;
 
   /* The slider keeps its own value when you do not control it, because Page Up and the hand need to read it. */
   const [inner, setInner] = useState(defaultValue ?? min);
@@ -505,7 +445,6 @@ export function Slider({
   const text = fmt(value);
   const span = max - min || 1;
   const p = (value - min) / span;
-  const home = homeProp === null ? null : (homeProp ?? defaultValue ?? null);
 
   const latest = useRef(value);
   latest.current = value;
@@ -524,7 +463,6 @@ export function Slider({
     const next = snapToStep(raw, min, max, step);
     if (next === value) return;
     change(next);
-    onValueCommit?.(next);
   };
 
   /* The hand. A press on the cap holds it where it was taken (offset); a press on the slot sends the cap there on the
@@ -535,7 +473,7 @@ export function Slider({
   const [held, setHeld] = useState(false);
   const [glide, setGlide] = useState(true);
   const lean = useLean();
-  const to = (x: number, m: Measure) => change(valueAt(along(x, m), min, max, step, home));
+  const to = (x: number, m: Measure) => change(valueAt(along(x, m), min, max, step));
   const onPointerDown = (e: PointerEvent<HTMLSpanElement>) => {
     if (disabled || (e.pointerType === "mouse" && e.button !== 0) || !plateRef.current) return;
     e.preventDefault();
@@ -567,27 +505,20 @@ export function Slider({
     setHeld(false);
     setGlide(true);
     lean.end();
-    if (e.type === "pointerup") onValueCommit?.(latest.current);
   };
 
-  const notched = (marks ?? []).filter((v) => v !== home && v >= min && v <= max);
-  const notches = [
-    ...notched.map((v) => ({ p: (v - min) / span, home: false })),
-    ...(home !== null && home >= min && home <= max ? [{ p: (home - min) / span, home: true }] : []),
-  ];
   const { Body, material } = useBody();
-  /* Press, Flat and Rack carry the value in the body (a face, or the end of the track or the box); Device's label row sets it on an LCD. */
-  const inBody = material !== "device";
+  /* Press, Rack and Heat carry the value in the body (a face, or the end of the track or the box). Depth says it in ink at the end of the label row; Device's label row sets it on an LCD. */
+  const inBody = material !== "device" && material !== "flat";
 
   return (
     <Field
       lcd={material === "device"}
+      loud={material === "flat"}
       labelId={labelId}
       label={label}
-      shown={showValue && !inBody ? text : undefined}
+      shown={inBody ? undefined : text}
       held={held}
-      helpId={helpId}
-      help={help}
       minLabel={minLabel}
       maxLabel={maxLabel}
       disabled={disabled}
@@ -598,11 +529,10 @@ export function Slider({
         range={false}
         caps={[{ p, held, lean: lean.lean, ring: false }]}
         fill={railAt(p)}
-        notches={notches}
         glide={glide}
         held={held}
         disabled={disabled}
-        shown={showValue && inBody ? text : undefined}
+        shown={inBody ? text : undefined}
         root={{
           /* The cap runs from the left and the hand is measured from the left, so Radix places the thumb from the left too, under any DirectionProvider. */
           dir: "ltr",
@@ -613,7 +543,6 @@ export function Slider({
           disabled,
           value: [value],
           onValueChange: (v) => change(v[0]),
-          onValueCommit: (v) => v[0] !== undefined && onValueCommit?.(v[0]),
           onKeyDown: pageKeys,
           onPointerDown,
           onPointerMove,
@@ -629,7 +558,6 @@ export function Slider({
             },
             id,
             "aria-labelledby": labelId,
-            "aria-describedby": helpId,
             "aria-valuetext": formatValue ? text : undefined,
           },
         ]}
@@ -641,30 +569,22 @@ export function Slider({
 /** Two values in one slot, [from, to]: two caps with the fill between them. The caps never cross, each is named by the label and its end, and a form sends both under name. */
 export function RangeSlider({
   label,
-  help,
   value: valueProp,
   defaultValue,
   onValueChange,
-  onValueCommit,
-  min = 0,
-  max = 100,
-  step = 1,
-  minStepsBetweenThumbs = 1,
-  thumbLabels = ["from", "to"],
-  minLabel,
-  maxLabel,
-  showValue = false,
-  formatValue,
+  range: rangeProp,
+  format: formatValue,
   disabled = false,
   name,
   id: idProp,
   className = "",
   ref,
 }: RangeSliderProps) {
+  const { min = 0, max = 100, step = 1, minLabel, maxLabel } = rangeProp ?? {};
+  const thumbLabels = ["from", "to"] as const;
   const auto = useId();
   const id = idProp ?? auto;
   const labelId = `${id}-label`;
-  const helpId = help ? `${id}-help` : undefined;
   const thumbId = (i: 0 | 1) => (i === 0 ? id : `${id}-to`);
   const nameId = (i: 0 | 1) => `${id}-${i === 0 ? "from" : "to"}-name`;
 
@@ -685,7 +605,7 @@ export function RangeSlider({
      (0.2 plus 0.1 is 0.30000000000000004). So Radix gets no gap, and the thumb that moved is held here, on the step grid.
      A thumb is never pushed back past where it already was. */
   const digits = Math.max(places(step), places(min));
-  const gap = Math.max(0, minStepsBetweenThumbs) * step;
+  const gap = step;
   const down = (n: number) => Number((Math.floor((n - min) / step + 1e-9) * step + min).toFixed(digits));
   const up = (n: number) => Number((Math.ceil((n - min) / step - 1e-9) * step + min).toFixed(digits));
   const hold = (next: number[]): [number, number] => {
@@ -706,14 +626,6 @@ export function RangeSlider({
     onValueChange?.(held);
   };
 
-  /* Radix commits a key press with the move it wanted. When the other thumb held it back, nothing moved, so nothing is saved.
-     A released drag commits the values as they are, which are always whole. */
-  const commit = (next: number[]) => {
-    const held = hold(next);
-    if (!same(next, values) && same(held, values)) return;
-    onValueCommit?.(held);
-  };
-
   /* The keys act on the focused thumb. Radix sends Home to the first thumb and End to the last, whichever has focus, and
      moves ten steps on Page Up and Page Down. The spec says Home and End go to the end of the slot (the other thumb stops
      them) and the pages are about a tenth of the range, in whole steps. */
@@ -731,7 +643,6 @@ export function RangeSlider({
     const held = hold(i === 0 ? [snapped, to] : [from, snapped]);
     if (same(held, values)) return;
     change(held);
-    onValueCommit?.(held);
   };
 
   /* The hand: a press takes the nearer cap, held where it was taken when the press is on it, or sent to the finger on
@@ -745,7 +656,7 @@ export function RangeSlider({
   const lean = useLean();
   const { Body, material } = useBody();
   const moveEnd = (end: 0 | 1, x: number, m: Measure) => {
-    const v = valueAt(along(x, m), min, max, step, null);
+    const v = valueAt(along(x, m), min, max, step);
     const [a, b] = latest.current;
     change(end === 0 ? [v, b] : [a, v]);
   };
@@ -781,18 +692,16 @@ export function RangeSlider({
     setHeld(null);
     setGlide(true);
     lean.end();
-    if (e.type === "pointerup") onValueCommit?.(latest.current);
   };
 
   return (
     <Field
       lcd={material === "device"}
+      loud={material === "flat"}
       labelId={labelId}
       label={label}
-      shown={showValue ? text : undefined}
+      shown={text}
       held={held !== null}
-      helpId={helpId}
-      help={help}
       minLabel={minLabel}
       maxLabel={maxLabel}
       disabled={disabled}
@@ -805,7 +714,6 @@ export function RangeSlider({
         caps={([0, 1] as const).map((i) => ({ p: i === 0 ? pf : pt, held: held === i, lean: held === i ? lean.lean : 0, ring: ringed === i }))}
         /* The fill between the caps: a rail-wide band moved to the first cap and scaled to the second, transform only. */
         fill={{ transform: `translateX(${(pf * 100).toFixed(3)}%) scaleX(${Math.max(0, pt - pf).toFixed(4)})` }}
-        notches={[]}
         glide={glide}
         held={held !== null}
         disabled={disabled}
@@ -818,7 +726,6 @@ export function RangeSlider({
           value: values,
           preserveThumbOrder: true,
           onValueChange: change,
-          onValueCommit: commit,
           onPointerDown,
           onPointerMove,
           onPointerUp: onPointerEnd,
@@ -834,7 +741,6 @@ export function RangeSlider({
           /* A form sends both values under the same name (Radix would add [] to it). */
           name: disabled ? undefined : name,
           "aria-labelledby": nameId(i),
-          "aria-describedby": helpId,
           "aria-valuetext": formatValue ? fmt(values[i]) : undefined,
           onKeyDown: thumbKeys(i),
           /* The focused cap rings itself, for keyboard focus only, so you can tell which one the keys move. */

@@ -76,8 +76,9 @@ function VoiceKey({ down, up, label, name, values, size = "lg" }: { down: VoiceN
 function Tuner({ voice, values, onChange }: { voice: (typeof TUNE)[number]; values: Values; onChange: (part: keyof VoiceValues, n: number) => void }) {
   const { play } = useSound();
   const v = values[voice.id];
-  /* The committed value, not the render's: the slider commits before the change has drawn. */
-  const hear = (part: keyof VoiceValues) => (n: number) => play(voice.id, { values: { ...v, [part]: n } });
+  /* A hand lets go of a slider, or a key stops moving it: hear the voice as it is set now. */
+  const hear = () => play(voice.id, { values: v });
+  const moved = (e: KeyboardEvent<HTMLDivElement>) => /^(Arrow|Home$|End$|Page)/.test(e.key) && hear();
   const [min, max, step] = voice.pitch;
   return (
     <section aria-labelledby={`tune-${voice.id}`} className="grid content-start gap-4 border-t border-line pt-6">
@@ -91,9 +92,15 @@ function Tuner({ voice, values, onChange }: { voice: (typeof TUNE)[number]; valu
         <VoiceKey down={voice.id} label="Hear" name={`Hear ${voice.name.toLowerCase()}`} values={values} size="sm" />
       </div>
       <div className="grid gap-6 md:grid-cols-3">
-        <Slider label="Pitch" min={min} max={max} step={step} value={v.pitch} home={null} formatValue={(n) => `${n} Hz`} onValueChange={(n) => onChange("pitch", n)} onValueCommit={hear("pitch")} />
-        <Slider label="Length" min={2} max={SOUND_LIMITS.length} step={1} value={v.length} home={null} formatValue={(n) => `${n} ms`} onValueChange={(n) => onChange("length", n)} onValueCommit={hear("length")} />
-        <Slider label="Level" min={-48} max={SOUND_LIMITS.level} step={1} value={v.level} home={null} formatValue={(n) => `${minus(n)} dBFS`} onValueChange={(n) => onChange("level", n)} onValueCommit={hear("level")} />
+        <div onPointerUp={hear} onKeyUp={moved}>
+          <Slider label="Pitch" range={{ min, max, step }} value={v.pitch} format={(n) => `${n} Hz`} onValueChange={(n) => onChange("pitch", n)} />
+        </div>
+        <div onPointerUp={hear} onKeyUp={moved}>
+          <Slider label="Length" range={{ min: 2, max: SOUND_LIMITS.length, step: 1 }} value={v.length} format={(n) => `${n} ms`} onValueChange={(n) => onChange("length", n)} />
+        </div>
+        <div onPointerUp={hear} onKeyUp={moved}>
+          <Slider label="Level" range={{ min: -48, max: SOUND_LIMITS.level, step: 1 }} value={v.level} format={(n) => `${minus(n)} dBFS`} onValueChange={(n) => onChange("level", n)} />
+        </div>
       </div>
     </section>
   );

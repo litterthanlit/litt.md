@@ -116,7 +116,7 @@ function HandFrame({ which }: { which: "today" | "snappy" }) {
               </MenuItem>
             </Menu>
           </div>
-          <Slider label={`Rollout, ${which}`} min={0} max={100} step={10} defaultValue={40} formatValue={(v) => `${v}%`} />
+          <Slider label={`Rollout, ${which}`} range={{ min: 0, max: 100, step: 10 }} defaultValue={40} format={(v) => `${v}%`} />
         </div>
       </MaterialProvider>
     </div>

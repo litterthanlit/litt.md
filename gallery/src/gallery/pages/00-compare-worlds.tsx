@@ -102,7 +102,7 @@ function Specimen({ world, state, patch }: { world: Material; state: Shared; pat
             </p>
           </div>
 
-          <Slider label="Intensity" value={state.value} onValueChange={(value) => patch({ value })} showValue={false} min={0} max={100} step={1} />
+          <Slider label="Intensity" value={state.value} onValueChange={(value) => patch({ value })} range={{ min: 0, max: 100, step: 1 }} />
           <Switch label="Live preview" checked={state.live} onCheckedChange={(live) => patch({ live })} />
           <Segmented
             legend="Detail"

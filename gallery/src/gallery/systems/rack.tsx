@@ -170,9 +170,9 @@ function Effect() {
         ]}
       />
       <div className="grid gap-1">
-        <Slider label="Feedback" defaultValue={42} min={0} max={100} home={50} formatValue={pct} />
-        <Slider label="Dry/wet" defaultValue={30} min={0} max={100} home={50} formatValue={pct} />
-        <Slider label="Width" defaultValue={100} min={0} max={100} formatValue={pct} />
+        <Slider label="Feedback" defaultValue={42} range={{ min: 0, max: 100 }} format={pct} />
+        <Slider label="Dry/wet" defaultValue={30} range={{ min: 0, max: 100 }} format={pct} />
+        <Slider label="Width" defaultValue={100} range={{ min: 0, max: 100 }} format={pct} />
       </div>
       <Switch label="Ping-pong" description="Each repeat answers from the other side." checked={pingPong} onCheckedChange={setPingPong} />
     </div>

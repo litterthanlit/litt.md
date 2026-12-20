@@ -171,12 +171,8 @@ function makeKinds(locked: Locked, material: Material): TuneKinds {
                 label={label}
                 value={stop(r)}
                 onValueChange={(v) => onChange(v === PILL_STOP ? RADIUS_PILL : v)}
-                min={0}
-                max={PILL_STOP}
-                step={2}
-                marks={[0, control, surface, PILL_STOP]}
-                home={stop(start)}
-                formatValue={(v) => (v === PILL_STOP ? "Pill" : px(v))}
+                range={{ min: 0, max: PILL_STOP, step: 2 }}
+                format={(v) => (v === PILL_STOP ? "Pill" : px(v))}
               />
             ),
           };
@@ -205,12 +201,8 @@ function makeKinds(locked: Locked, material: Material): TuneKinds {
                 label={label}
                 value={s}
                 onValueChange={onChange}
-                min={0}
-                max={max}
-                step={4}
-                marks={[0, ...SPACE_SCALE.map(([v]) => v).filter((v) => v <= max)]}
-                home={start}
-                formatValue={px}
+                range={{ min: 0, max, step: 4 }}
+                format={px}
               />
             ),
           };
@@ -338,7 +330,7 @@ function makeKinds(locked: Locked, material: Material): TuneKinds {
             rules: () => [],
             copy: ({ key, token }) => (unit ? { css: [`${token}: ${num(n)}${unit};`] } : { prop: `${key} ${num(n)}` }),
             control: (label, onChange) => (
-              <Slider label={label} value={n} onValueChange={onChange} min={min} max={max} step={step} home={start} formatValue={(v) => `${num(v)}${unit}`} />
+              <Slider label={label} value={n} onValueChange={onChange} range={{ min, max, step }} format={(v) => `${num(v)}${unit}`} />
             ),
           };
         }),

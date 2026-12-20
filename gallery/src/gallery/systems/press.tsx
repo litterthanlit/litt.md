@@ -126,12 +126,10 @@ function Plan() {
       />
       <Slider
         label="Seats"
-        min={1}
-        max={25}
+        range={{ min: 1, max: 25 }}
         value={seats}
         onValueChange={setSeats}
         disabled={plan === "hobby"}
-        help={plan === "hobby" ? "Hobby is for one person." : `$${p.seat} a seat, per month.`}
       />
       <div className="flex items-baseline justify-between gap-3 rounded-control bg-tray px-4 py-3 shadow-(--tray-shade)">
         <span className="text-small text-fg-subtle">Monthly total</span>

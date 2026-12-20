@@ -137,7 +137,7 @@ function Controls({ look }: { look: Look }) {
             <Checkbox label="Fonts" />
             <Checkbox label="Analytics history" />
           </CheckboxGroup>
-          <Slider label="Rollout" min={0} max={100} step={5} defaultValue={40} formatValue={(v) => `${v}%`} minLabel="None" maxLabel="Everyone" />
+          <Slider label="Rollout" range={{ min: 0, max: 100, step: 5, minLabel: "None", maxLabel: "Everyone" }} defaultValue={40} format={(v) => `${v}%`} />
         </div>
       </div>
     </Sheet>

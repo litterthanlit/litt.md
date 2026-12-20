@@ -383,7 +383,7 @@ function useDemos(run: boolean) {
       ),
     },
     { name: "Input", node: <TextField label="Agent" value={typed} onChange={(e) => setTyped(e.currentTarget.value)} className="w-56 max-w-full" /> },
-    { name: "Slider", node: <Slider label="Effort" value={level} onValueChange={setLevel} showValue className="w-56 max-w-full" /> },
+    { name: "Slider", node: <Slider label="Effort" value={level} onValueChange={setLevel} className="w-56 max-w-full" /> },
     {
       name: "Radio",
       node: (

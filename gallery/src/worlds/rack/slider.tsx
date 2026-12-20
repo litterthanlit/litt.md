@@ -35,7 +35,7 @@ const inset = (less = 0) => `calc(var(--sl-pad) - ${less}px)`;
 const insetX = (less = 0): CSSProperties => ({ left: inset(less), right: inset(less) });
 
 /** The Rack body: a value bar in a box, a 2px line at the value, for one cap or two, the value in words at the end. */
-export function SliderRack({ range, caps, fill, notches, glide, held, shown, disabled, plateRef, root, thumbs }: SliderBodyProps) {
+export function SliderRack({ range, caps, fill, glide, held, shown, disabled, plateRef, root, thumbs }: SliderBodyProps) {
   const slider = (
     <RadixSlider.Root
       ref={plateRef}
@@ -50,17 +50,6 @@ export function SliderRack({ range, caps, fill, notches, glide, held, shown, dis
           <span className={(range ? "absolute inset-0 " : "absolute inset-y-0 right-0 w-[calc(100%+1px)] ") + fillLook} />
         </span>
       </span>
-      {notches.map((n) => (
-        <span
-          key={n.p}
-          aria-hidden="true"
-          className={
-            "pointer-events-none absolute top-9 w-px -translate-x-1/2 group-data-disabled:hidden forced-colors:bg-[CanvasText] " +
-            (n.home ? "h-2 bg-fg" : "h-1 bg-fg-subtle")
-          }
-          style={{ left: `calc(${inset()} + (100% - 2 * ${inset()}) * ${n.p.toFixed(4)})` }}
-        />
-      ))}
       {caps.map((cap, i) => (
         <span key={i} aria-hidden="true" className={capTravel + (glide ? glides : "")} style={{ ...insetX(), transform: `translateX(${((cap.p - 1) * 100).toFixed(3)}%)` }}>
           <span className={capLine + (range && cap.ring ? ringOf : "")} />

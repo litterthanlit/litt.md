@@ -202,15 +202,10 @@ function SettingsForm() {
           <Slider
             label="Animation speed"
             name="speed"
-            min={0.5}
-            max={2}
-            step={0.1}
+            range={{ min: 0.5, max: 2, step: 0.1, minLabel: "Slower", maxLabel: "Faster" }}
             value={values.speed}
             onValueChange={set("speed")}
-            minLabel="Slower"
-            maxLabel="Faster"
-            showValue
-            formatValue={(v) => `${v.toFixed(1)}x`}
+            format={(v) => `${v.toFixed(1)}x`}
           />
         </FormSection>
 

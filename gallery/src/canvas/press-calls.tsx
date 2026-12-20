@@ -174,9 +174,9 @@ function ProjectPanel({ voice }: { voice: "studio" | "deploy" }) {
       </div>
       <Progress label={w.progress} value={68} message={w.meta} />
       {voice === "studio" ? (
-        <Slider label="Animation speed" min={0.5} max={2} step={0.1} defaultValue={1} formatValue={speed} />
+        <Slider label="Animation speed" range={{ min: 0.5, max: 2, step: 0.1 }} defaultValue={1} format={speed} />
       ) : (
-        <Slider label="Concurrent builds" min={1} max={8} step={1} defaultValue={3} formatValue={builds} />
+        <Slider label="Concurrent builds" range={{ min: 1, max: 8, step: 1 }} defaultValue={3} format={builds} />
       )}
       <div className="flex justify-end gap-3">
         <Button variant="ghost">{w.back}</Button>
@@ -272,7 +272,7 @@ function SixMaterials() {
         </div>
       </Material>
       <Material name="Plate" tokens="--plate-lift, --slot*, --cap* (slot and cap in it)">
-        <Slider label="Concurrent builds" min={1} max={8} step={1} defaultValue={3} formatValue={builds} />
+        <Slider label="Concurrent builds" range={{ min: 1, max: 8, step: 1 }} defaultValue={3} format={builds} />
       </Material>
       <Material name="Glass" tokens=".matter-glass, --glass-*, --shadow-float">
         <div className="matter-glass w-fit rounded-surface px-3 py-2 text-small text-fg">Copied 4f9c2e1</div>

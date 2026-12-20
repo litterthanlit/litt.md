@@ -1417,15 +1417,10 @@ function DepthAnalytics({ headingAs = "h2", topActions, className = "" }: DepthA
 
                     <Slider
                       label="Ceiling"
-                      min={500}
-                      max={3000}
-                      step={100}
+                      range={{ min: 500, max: 3000, step: 100, minLabel: "$500", maxLabel: "$3,000" }}
                       value={monthlyCap}
                       onValueChange={setMonthlyCap}
-                      minLabel="$500"
-                      maxLabel="$3,000"
-                      formatValue={(v) => `$${v.toLocaleString()}`}
-                      showValue={false}
+                      format={(v) => `$${v.toLocaleString()}`}
                     />
 
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-caption">
@@ -1717,14 +1712,10 @@ export function Growth() {
             />
             <RangeSlider
               label="Weeks"
-              min={0}
-              max={WEEKS.length - 1}
+              range={{ min: 0, max: WEEKS.length - 1 }}
               value={range}
               onValueChange={setRange}
-              minStepsBetweenThumbs={1}
-              showValue
-              formatValue={(i) => WEEKS[i] ?? ""}
-              thumbLabels={["First week", "Last week"]}
+              format={(i) => WEEKS[i] ?? ""}
             />
           </div>
           <StackedBarChart label="Sign-ups per week by source" labels={labels} series={shown} unit={["sign-up", "sign-ups"]} xTitle="Week of" height={256} legend={false} />
