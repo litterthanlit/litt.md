@@ -1870,21 +1870,13 @@ function ReplySpeed() {
       </div>
       <Distribution
         label="Reply times, last 14 days"
-        values={values}
-        scale="log"
-        domain={[3, 2880]}
-        ticks={[
-          { value: 5, label: "5m" },
-          { value: 60, label: "1h" },
-          { value: 240, label: "4h" },
-          { value: 1440, label: "1d" },
+        parts={[
+          { name: "Within 1 h", value: values.filter((v) => v <= 60).length },
+          { name: "1 to 4 h", value: values.filter((v) => v > 60 && v <= 240).length },
+          { name: "4 to 24 h", value: values.filter((v) => v > 240 && v <= 1440).length },
+          { name: "Over a day", value: values.filter((v) => v > 1440).length },
         ]}
-        formatValue={duration}
-        unit={["reply", "replies"]}
-        goal={240}
-        goalLabel="4 h goal"
-        markers={who === "vip" ? [] : [{ value: 1980, label: "Rui · 33 h" }]}
-        height={144}
+        format={(count) => `${count} ${count === 1 ? "reply" : "replies"}`}
       />
     </Panel>
   );
