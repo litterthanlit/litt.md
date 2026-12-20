@@ -111,7 +111,6 @@ function ProgressToday() {
     <div className="grid gap-4">
       <Progress label="Uploading 12 images" value={32} />
       <Progress label="Building atelier.studio" value={64} />
-      <Progress label="Exported" value={100} status="done" />
     </div>
   );
 }

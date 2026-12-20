@@ -432,7 +432,7 @@ function DataParts({ palette }: { palette?: DataPaletteId }) {
       </Paper>
       <Paper title="Range chart and Progress" note="Ink by contract: the Range chart's bars and Progress take no hue.">
         <RangeChart label="Visitors" unit="visitors" bars={VISITS} defaultValue={[40, 59]} height={120} />
-        <Progress label="Importing 1,204 readers" value={812} max={1204} valueText="812 of 1,204" />
+        <Progress label="Importing 1,204 readers" value={812} max={1204} format={(v, m) => `${v.toLocaleString("en-GB")} of ${m.toLocaleString("en-GB")}`} />
       </Paper>
       {palette && (
         <Paper title="Diverging" note="No Flat part draws up and down yet." className="col-span-2">

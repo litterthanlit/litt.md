@@ -38,13 +38,11 @@ function Deploy() {
         </div>
         {cancelled ? <Tag status="neutral">Cancelled</Tag> : <Tag hue="blue">Building</Tag>}
       </div>
-      <Progress
-        label="Build progress"
-        value={cancelled ? 41 : 68}
-        valueText={cancelled ? "41% when stopped" : "68%"}
-        status={cancelled ? "failed" : "active"}
-        message={cancelled ? "Stopped by Mara at 14:07." : "Optimising 212 of 312 files."}
-      />
+      {cancelled ? (
+        <p className="text-small text-fg-subtle">Stopped by Mara at 14:07, at 41%.</p>
+      ) : (
+        <Progress label="Optimising 212 of 312 files" value={68} />
+      )}
       <dl className="m-0 grid grid-cols-3 gap-2 rounded-control bg-tray p-3 shadow-(--tray-shade)">
         {[
           ["Duration", "1m 42s"],

@@ -159,7 +159,8 @@ function ProjectPanel({ voice }: { voice: "studio" | "deploy" }) {
         </div>
         {voice === "studio" ? <Tag status="success">Live</Tag> : <Tag hue="blue">Building</Tag>}
       </div>
-      <Progress label={w.progress} value={68} message={w.meta} />
+      <Progress label={w.progress} value={68} />
+      <p className="text-small text-fg-subtle">{w.meta}</p>
       {voice === "studio" ? (
         <Slider label="Animation speed" range={{ min: 0.5, max: 2, step: 0.1 }} defaultValue={1} format={speed} />
       ) : (

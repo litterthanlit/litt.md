@@ -1314,8 +1314,8 @@ const COPY = {
   },
   progress: {
     title: "Progress",
-    description: "A thin rail for work that is happening now, such as an upload or an import. It fills on the instant tier, ends done or failed in words, and with no value yet stays empty: nothing sweeps, pulses or shimmers.",
-    docs: "Import Progress from components/matter/progress. Pass a label, a value and a max, and status=\"done\" or \"failed\" when it ends. A quantity that does not move while you watch is a Meter.",
+    description: "How far along work is that is happening now, such as an upload or an import: the reading on the label's line in tabular figures and one thin bar under it. With no value yet the bar moves and the label says what is happening. At max it says Done in words and the row goes.",
+    docs: "Import Progress from components/matter/progress. Pass a label, a value and a max, and format((value, max) => string) to say it as \"3.2 of 8 MB\". Leave value out while it is not known. A quantity that does not move while you watch is a Meter.",
   },
   "code-input": {
     title: "Code input",

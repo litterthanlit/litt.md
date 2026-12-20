@@ -11,15 +11,14 @@
  * - Motion: the value is eased by a critically damped spring (stiffness 140, damping 24), so a change glides and a steady
  *   stream of small ones reads as one pace. The loop writes the reels' properties and the tape's path each frame, never
  *   React state, and stops when the spring has settled. The first render sits at the value. Reduced motion jumps.
- * - Ending: done fills the take-up and the reading says Done; failed stops the reels where they are, the record light goes
- *   out and the reading says Failed in ink after a danger dot. With no value yet the reels sit at the start and it says Waiting.
- * - Accessibility: the window is the progressbar, named by the label, as Progress has it. Segments are not drawn: the reels
- *   already count.
+ * - Ending: done fills the take-up, the record light goes out and the reading says Done; the contract then takes the row away
+ *   as it does in every world. With no value yet the reels sit at the start, the light is out, and the label says what is
+ *   happening.
+ * - Accessibility: the window is the progressbar, named by the label, as Progress has it.
  */
 import { useEffect, useId, useRef, type CSSProperties, type RefObject } from "react";
-import { StatusDot } from "@/components/icons";
 import { useMotionDial } from "@/motion";
-import type { ProgressProps } from "@/components/progress";
+import type { ProgressBodyProps } from "@/components/progress";
 
 /* The window's geometry, in its own units (the studies' numbers). */
 const FULL = 38; // the full pack
@@ -58,16 +57,10 @@ const tapePath = (p: number) => {
 const inkMix = (pct: number) => `color-mix(in oklab, var(--field-ink) ${pct}%, transparent)`;
 
 /** Device's progress: the reels in a window. */
-export function ProgressDeviceBody({ label, value, max = 100, valueText, status = "active", message, hideLabel = false, className = "" }: ProgressProps) {
+export function ProgressDeviceBody({ label, max, share, known, reading, done }: ProgressBodyProps) {
   const labelId = useId();
-  const messageId = useId();
   const { reduced } = useMotionDial();
-  const known = value !== undefined || status === "done";
-  const share = status === "done" ? 1 : max > 0 && value !== undefined ? Math.max(0, Math.min(1, value / max)) : 0;
-  const reading =
-    status === "done" ? "Done" : status === "failed" ? "Failed" : value === undefined ? (valueText ?? "Waiting") : (valueText ?? `${Math.round(share * 100)}%`);
-  const tone = status === "failed" ? "text-fg" : "text-fg-subtle";
-  const recording = status === "active" && known && share < 1;
+  const recording = known && !done && share < 1;
 
   const supply = useRef<HTMLDivElement>(null);
   const takeUp = useRef<HTMLDivElement>(null);
@@ -148,21 +141,20 @@ export function ProgressDeviceBody({ label, value, max = 100, valueText, status 
   );
 
   return (
-    <div data-body="device" className={"grid min-w-0 gap-2 " + className}>
-      <div className={hideLabel ? "sr-only" : "flex items-baseline justify-between gap-4"}>
-        <span id={labelId} className="min-w-0 truncate text-small text-fg">
+    <div data-body="device" className="grid min-w-0 gap-2 pt-px pb-px">
+      <div className="flex items-baseline justify-between gap-4">
+        <span id={labelId} className="min-w-0 truncate text-small text-fg-subtle">
           {label}
         </span>
-        <span className={"inline-flex shrink-0 items-center gap-1.5 text-caption font-normal tabular-nums " + tone}>{status === "failed" && <StatusDot tone="danger" />}{reading}</span>
+        {reading && <span className="shrink-0 text-small font-title tabular-nums text-fg">{reading}</span>}
       </div>
       <div
         role="progressbar"
         aria-labelledby={labelId}
-        aria-describedby={message ? messageId : undefined}
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={known ? Math.round(share * max) : undefined}
-        aria-valuetext={reading}
+        aria-valuetext={reading || undefined}
         data-part="window"
         className="relative aspect-[200/110] w-full max-w-[27.5rem] overflow-hidden rounded-control bg-field shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)] forced-colors:border"
       >
@@ -177,16 +169,6 @@ export function ProgressDeviceBody({ label, value, max = 100, valueText, status 
         {reelOf(SUPPLY, true, supply)}
         {reelOf(TAKE_UP, false, takeUp)}
       </div>
-      {message && (
-        <p id={messageId} className={"flex items-center gap-1.5 text-small " + (status === "failed" ? "text-fg" : "text-fg-subtle")}>
-          {status === "failed" && <StatusDot tone="danger" />}
-          {message}
-        </p>
-      )}
-      {/* The end is said once, so nobody has to watch the reels. Kept mounted, so the change is announced. */}
-      <span role="status" className="sr-only">
-        {status === "active" ? "" : `${typeof label === "string" ? `${label}: ` : ""}${status === "done" ? "done" : "failed"}.`}
-      </span>
     </div>
   );
 }

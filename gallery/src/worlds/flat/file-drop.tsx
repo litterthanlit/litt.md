@@ -17,7 +17,7 @@
  * - Disabled lies flat: a --surface-2 sheet, the circle and the words in --fg-subtle, no drop and no tab stop.
  */
 import { Button } from "@/components/button";
-import { ArrowUpIcon } from "@/components/icons";
+import { ArrowUpIcon, StatusDot } from "@/components/icons";
 import { Progress } from "@/components/progress";
 import { formatSize, type FileDropBodyProps, type FileRowBodyProps } from "@/components/file-drop";
 
@@ -80,15 +80,12 @@ export function FileRowFlatBody({ name, size, progress, error, uploading, onRetr
           </Button>
         )}
       </div>
-      {(uploading || error) && (
-        <Progress
-          className="col-span-2"
-          label={`Uploading ${name}`}
-          hideLabel
-          value={progress ?? 0}
-          status={error ? "failed" : "active"}
-          message={error}
-        />
+      {uploading && !error && <Progress className="col-span-2" label={`Uploading ${name}`} value={progress ?? 0} />}
+      {error && (
+        <p className="col-span-2 flex items-center gap-1.5 text-small text-fg">
+          <StatusDot tone="danger" />
+          {error}
+        </p>
       )}
     </li>
   );

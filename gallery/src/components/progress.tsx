@@ -1,153 +1,149 @@
 /**
  * Progress: how far along something is that is happening now, such as an upload, an import or a build
- * (components.md, "Progress"). A Meter shows a quantity against a limit and stands still; Progress moves while the
- * work goes on, then ends done or failed.
+ * (taste/anatomies.md, "Progress"). A Meter shows a quantity against a limit and stands still; Progress moves while the
+ * work goes on, then says Done and leaves.
  *
- * - Anatomy: the Meter's lockup. The label at the small size in --fg, the reading at the end in tabular figures at the caption
- *   size in --fg-subtle ("3.2 of 8 MB", or the percent), and under them a slot cut into the page (R3, material.md 6: a
- *   slot is what fills), 8px tall at the control radius: the floor --slot, the done part in it in --fg. The walls
- *   (--slot-shade: the top one's shade, the lit lower one) are drawn on a layer above the fill, so the fill sits down in
- *   the channel instead of covering its walls. Never the accent, and never a data hue: it is one quantity.
- * - Segments (`segments`): for work counted in whole things (twelve pictures, five steps), the slot is cut into one
- *   segment per thing, 4px apart, each its own slot; a segment lights in the fill once its share is done, never half.
- * - Flat (taste v1.22, monochrome): the fill is the ink, one fill, as in every other world. A continuous fill is one ink
- *   band and every done segment lights in the same ink, never a step per segment. Danger is never a fill in Flat, so a failed fill stays the ink where it stopped and
- *   the reading and the message say Failed in ink after a danger dot.
- * - Ending: done fills the slot and the reading says "Done"; failed keeps the fill where it stopped, in the danger color (a status
- *   mark, which R7 allows), and the reading says "Failed". A message under the slot says the rest (what failed and what
- *   to do, or the time left).
- * - Not known yet: with no value the slot stays empty and the reading says so in words ("Waiting"). Nothing moves on its
- *   own: no stripes, no shimmer, no sweep. A wait that has no end in sight is a spinner in a button, not a slot.
- * - Motion: the done part is a full-width band scaled from the left, so only a transform changes, on the instant tier,
- *   which keeps up with a value that updates often. Its end is square: a radius would squash with the scale. A segment
- *   lights with a color fade on the instant tier. Under reduced motion both jump.
- * - Forced colors drops the walls and the floor, so the slot (or each segment) gets a real border and the fill takes
- *   CanvasText.
- * - Device (worlds/device/progress.tsx): the same work as tape between two reels in a window of LCD glass. The supply
- *   empties and the take-up fills, and the record light is lit while the work runs. It takes the same props.
+ * - Anatomy: the loud thing is how far, in words or a percent at the end of the label's line, in ink and tabular
+ *   figures ("3.2 of 8 MB", or "40%"). The label that names the work is grey at the small size. Under them is one thin
+ *   data mark, 6px at the control radius, in the data colour: the floor is a slot and the done part is a full-width band
+ *   scaled from the left, so only a transform changes (the instant tier, which keeps up with a value that updates
+ *   often). Its end is square: a radius would squash with the scale. Never the accent.
+ * - Not known yet: leave `value` out and the bar moves, a short band travelling along the floor, while the label says
+ *   what is happening ("Preparing export"). There is no spinner as well, and no reading until there is a number.
+ *   Under reduced motion the band stands still at the start.
+ * - Done: when `value` reaches `max` the reading says "Done" in words, then the row goes, a moment later, by fading and
+ *   folding to nothing. It never rests at 100%. A value that falls below `max` again brings the row back.
+ * - There is no failed state here: say a failure where it happened (a Toast, or the row's own error text), because
+ *   Progress is what is still going.
+ * - Rest: nothing, until work starts.
+ * - Forced colors drops the walls and the floor, so the slot gets a real border and the fill takes CanvasText.
+ * - Device (worlds/device/progress.tsx): the same work as tape between two reels in a window of LCD glass. It takes the
+ *   same props and leaves the same way.
  * - Accessibility: role="progressbar", named by the label, with aria-valuenow while the value is known and the reading
- *   as aria-valuetext. Ending done or failed is said once in a polite status, so a long wait need not be watched.
+ *   as aria-valuetext. The end is said once in a polite status ("Importing pages: done."), so a long wait need not be
+ *   watched, and it stays mounted after the row has left.
  */
-import { useId, type ReactNode } from "react";
-import { StatusDot } from "@/components/icons";
-import { byWorld, useMaterial } from "@/motion";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
 import { ProgressDeviceBody } from "@/worlds/device/progress";
 
-export type ProgressStatus = "active" | "done" | "failed";
-
 export type ProgressProps = {
-  /** What is in progress: "Uploading brief.pdf", "Importing 1,204 pages". */
+  /** What is in progress, in words that say what is happening: "Uploading brief.pdf", "Preparing export". It is also the bar's name. */
   label: ReactNode;
-  /** How far along it is, from 0 to max. Leave it out while that is not known yet: the slot stays empty and nothing moves. */
+  /** How far along it is, from 0 to max. Leave it out while that is not known yet: the bar moves and the label says what is going on. At max it says Done and the row leaves. */
   value?: number;
   /** The value that means finished. */
   max?: number;
-  /** The reading at the end of the label row, and what a screen reader hears: "3.2 of 8 MB". Default: the percent. */
-  valueText?: string;
-  /** active while it runs; done fills the slot and says Done; failed keeps the fill where it stopped and says Failed. */
-  status?: ProgressStatus;
-  /** A line under the slot: the time left, or what failed and what to do about it. */
-  message?: ReactNode;
-  /** Cuts the slot into this many segments, one per thing counted (12 for twelve pictures). A segment lights once its share is done. Leave it out for one continuous slot. */
-  segments?: number;
-  /** Hides the label row but keeps it as the name, for a row that already shows the name, such as a file in a list. */
-  hideLabel?: boolean;
+  /** The reading at the end of the label's line, and what a screen reader hears: `(v, max) => \`${v} of ${max} MB\``. Default: the percent. */
+  format?: (value: number, max: number) => string;
+  /** Extra classes for the row, such as a width. */
   className?: string;
 };
 
-/** How far along the work is: a slot that fills as the value grows, or under Device two tape reels, then done or failed said in words. */
-export function Progress(props: ProgressProps) {
-  const Body = byWorld(useMaterial(), { press: ProgressSlotBody, device: ProgressDeviceBody });
-  return <Body {...props} />;
-}
+/** What a body draws: the contract resolves the value, the reading and the end once. */
+export type ProgressBodyProps = {
+  label: ReactNode;
+  /** The bar's own range. */
+  max: number;
+  /** How far along, 0 to 1. */
+  share: number;
+  /** A number is known: aria-valuenow is set and the bar fills. Otherwise the bar moves. */
+  known: boolean;
+  /** The reading in words or figures: the percent, the formatted value, or "Done". Empty while unknown. */
+  reading: string;
+  done: boolean;
+};
 
-function ProgressSlotBody({ label, value, max = 100, valueText, status = "active", message, segments, hideLabel = false, className = "" }: ProgressProps) {
-  const labelId = useId();
-  const messageId = useId();
-  const known = value !== undefined || status === "done";
-  const share = status === "done" ? 1 : max > 0 && value !== undefined ? Math.max(0, Math.min(1, value / max)) : 0;
-  const reading =
-    status === "done" ? "Done" : status === "failed" ? "Failed" : value === undefined ? (valueText ?? "Waiting") : (valueText ?? `${Math.round(share * 100)}%`);
-  const tone = status === "failed" ? "text-fg" : "text-fg-subtle";
-  const material = useMaterial();
-  const isHeat = material === "heat";
-  /* The ink in every world but Heat, which lights amber dashes in a square channel; failed turns it danger.
-     Depth overrides active and failed fills via [data-progress-fill] in depth-data.css. */
-  const isDepth = material === "flat";
-  const fill = status === "failed" ? "bg-danger" : isHeat ? "bg-accent-text" : "bg-fg";
-  /* Depth counts whole things only up to 8 ticks; past that the slot is one solid track. */
-  const wanted = segments !== undefined ? Math.max(1, Math.round(segments)) : isHeat ? 16 : 0;
-  const count = isDepth && wanted > 8 ? 0 : wanted;
-  const slot = isDepth ? "bg-(--flat-track)" : "bg-slot";
-  /* A segment lights only once its whole share is done. */
-  const lit = count ? Math.floor(share * count + 1e-6) : 0;
+/** How long Done stays before the row goes, in ms: long enough to read, short enough not to rest. */
+const DONE_MS = 1400;
+
+/** How far along the work is: a thin bar that fills as the value grows or moves while it is not known, then Done in words and the row goes. */
+export function Progress({ label, value, max = 100, format, className = "" }: ProgressProps) {
+  const Body = byWorld(useMaterial(), { press: ProgressBarBody, device: ProgressDeviceBody });
+  const exit = useTransition("responsive");
+  const known = value !== undefined;
+  const share = known && max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
+  const done = known && value >= max;
+  const reading = done ? "Done" : known ? (format ? format(value, max) : `${Math.round(share * 100)}%`) : "";
+
+  /* Done is shown for a beat, then the row leaves. A value that falls back below max brings it back. */
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    if (!done) {
+      setGone(false);
+      return;
+    }
+    const t = window.setTimeout(() => setGone(true), DONE_MS);
+    return () => window.clearTimeout(t);
+  }, [done]);
 
   return (
-    <div className={"grid min-w-0 gap-2 " + className}>
-      <div className={hideLabel ? "sr-only" : "flex items-baseline justify-between gap-4"}>
-        <span id={labelId} className="min-w-0 truncate text-small text-fg in-[[data-material=flat]]:font-title">
+    <div className={"min-w-0 " + className}>
+      <AnimatePresence initial={false}>
+        {!gone && (
+          <motion.div
+            key="row"
+            className="overflow-hidden"
+            initial={false}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0, transition: exit }}
+          >
+            <Body label={label} max={max} share={share} known={known} reading={reading} done={done} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {/* The end is said once, so nobody has to watch the bar. Kept mounted, so the change is announced, and after the row has left. */}
+      <span role="status" className="sr-only">
+        {done ? `${typeof label === "string" ? `${label}: ` : ""}done.` : ""}
+      </span>
+    </div>
+  );
+}
+
+function ProgressBarBody({ label, max, share, known, reading }: ProgressBodyProps) {
+  const labelId = useId();
+  const { reduced } = useMotionDial();
+  const material = useMaterial();
+  const isDepth = material === "flat";
+  const slot = isDepth ? "bg-(--flat-track)" : "bg-slot";
+
+  return (
+    <div data-body={material} className="grid min-w-0 gap-2 pt-px pb-px">
+      <div className="flex items-baseline justify-between gap-4">
+        <span id={labelId} className="min-w-0 truncate text-small text-fg-subtle">
           {label}
         </span>
-        <span className={"inline-flex shrink-0 items-center gap-1.5 text-caption font-normal tabular-nums " + tone}>{status === "failed" && <StatusDot tone="danger" />}{reading}</span>
+        {reading && <span className={"shrink-0 text-small font-title tabular-nums text-fg"}>{reading}</span>}
       </div>
       <div
         role="progressbar"
-        data-progress-status={status}
         aria-labelledby={labelId}
-        aria-describedby={message ? messageId : undefined}
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={known ? Math.round(share * max) : undefined}
-        aria-valuetext={reading}
-        className={
-          count
-            ? isHeat
-              ? "grid gap-1 border border-line bg-tray p-1 forced-colors:border"
-              : "grid gap-1"
-            : "relative h-2 overflow-hidden rounded-control " + slot + " forced-colors:border"
-        }
-        style={count ? { gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` } : undefined}
+        aria-valuetext={reading || undefined}
+        className={"relative h-1.5 overflow-hidden rounded-control forced-colors:border " + slot}
       >
-        {count ? (
-          /* One slot per thing counted: a done one lights in the fill. */
-          Array.from({ length: count }, (_, i) => (
-            <span
-              key={i}
-              className={
-                "relative h-2 overflow-hidden forced-colors:border " +
-                (isHeat ? "rounded-none bg-line-strong" : "rounded-control " + slot)
-              }
-            >
-              {/* Always there, so lighting is a color fade on the instant tier (a jump under reduced motion). */}
-              <span
-                data-progress-fill={i < lit ? "" : undefined}
-                className={"absolute inset-0 transition-colors duration-(--dur-instant) ease-matter " + (i < lit ? "forced-colors:bg-[CanvasText]! " + fill : "")}
-              />
-              {!isHeat && !isDepth && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control shadow-(--slot-shade) in-[[data-material=matte]]:shadow-none" />}
-            </span>
-          ))
+        {known ? (
+          /* A full-width band scaled from the left: only a transform changes as the value grows. */
+          <div
+            data-progress-fill=""
+            className="h-full w-full origin-left bg-data-blue transition-[transform] duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]!"
+            style={{ transform: `scaleX(${share})` }}
+          />
         ) : (
-          <>
-            {/* A full-width band scaled from the left: only a transform changes as the value grows. */}
-            <div
-              data-progress-fill=""
-              className={"h-full w-full origin-left transition-[transform,background-color] duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]! " + fill}
-              style={{ transform: `scaleX(${share})` }}
-            />
-            {!isDepth && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control shadow-(--slot-shade) in-[[data-material=matte]]:shadow-none" />}
-          </>
+          /* Not known yet: a short band travels the floor. Standing at the start under reduced motion. */
+          <motion.div
+            data-progress-fill=""
+            className="h-full w-[35%] bg-data-blue forced-colors:bg-[CanvasText]!"
+            initial={false}
+            animate={reduced ? { x: "0%" } : { x: ["-100%", "290%"] }}
+            transition={reduced ? { duration: 0 } : { duration: 1.4, ease: "easeInOut", repeat: Infinity }}
+          />
         )}
+        {!isDepth && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control shadow-(--slot-shade) in-[[data-material=matte]]:shadow-none" />}
       </div>
-      {message && (
-        <p id={messageId} className={"flex items-center gap-1.5 text-small " + (status === "failed" ? "text-fg" : "text-fg-subtle")}>
-          {status === "failed" && <StatusDot tone="danger" />}
-          {message}
-        </p>
-      )}
-      {/* The end is said once, so nobody has to watch the slot. Kept mounted, so the change is announced. */}
-      <span role="status" className="sr-only">
-        {status === "active" ? "" : `${typeof label === "string" ? `${label}: ` : ""}${status === "done" ? "done" : "failed"}.`}
-      </span>
     </div>
   );
 }

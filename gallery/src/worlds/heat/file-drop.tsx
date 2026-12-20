@@ -12,7 +12,7 @@
  * - The contract (drop count, validation, picker, alert) stays in file-drop.tsx.
  */
 import { Button } from "@/components/button";
-import { ArrowUpIcon, FileIcon, RetryIcon, XIcon } from "@/components/icons";
+import { ArrowUpIcon, FileIcon, RetryIcon, StatusDot, XIcon } from "@/components/icons";
 import { Progress } from "@/components/progress";
 import { formatSize, type FileDropBodyProps, type FileRowBodyProps } from "@/components/file-drop";
 
@@ -92,7 +92,13 @@ export function FileRowHeatBody({ name, size, progress, error, uploading, onRetr
           <span className="min-w-0 truncate text-caption font-title text-fg">{name}</span>
           {size !== undefined && <span className="shrink-0 font-mono text-caption tabular-nums font-normal text-fg-subtle">{formatSize(size)}</span>}
         </p>
-        {(uploading || error) && <Progress label={`Uploading ${name}`} hideLabel value={progress ?? 0} status={error ? "failed" : "active"} message={error} />}
+        {uploading && !error && <Progress label={`Uploading ${name}`} value={progress ?? 0} />}
+        {error && (
+          <p className="flex items-center gap-1.5 text-small text-fg">
+            <StatusDot tone="danger" />
+            {error}
+          </p>
+        )}
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {error && onRetry && (
