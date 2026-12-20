@@ -25,22 +25,22 @@ export const docs: PageDocs = {
   usage: `import { Input, TextField, Textarea } from "@/components/input";
 import { Button } from "@/components/button";
 
-<TextField label="Project name" help="Shown in the dashboard." value={name} onChange={(e) => setName(e.target.value)} />
+<TextField label="Project name" hint="Shown in the dashboard." value={name} onValueChange={setName} />
 <TextField label="Work email" type="email" error="Enter a full address, like nina@halo.studio." />
 
 // An inline form: no visible label, so the input gets an aria-label.
 <form className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={send}>
-  <Input size="lg" type="email" aria-label="Work email" placeholder="you@studio.com" />
+  <Input type="email" aria-label="Work email" placeholder="you@studio.com" />
   <Button size="lg" variant="primary" type="submit">Get the template</Button>
 </form>
 
-<Textarea label="Project brief" rows={5} help="What you are building, and when it ships." />`,
+<Textarea label="Project brief" rows={5} hint="What you are building, and when it ships." />`,
   use: [
     "One line of text: a name, an email, a slug, a domain. Use TextField, which carries the label, the hint and the error.",
-    "A field beside its submit button, such as an email signup. Use Input at size lg next to a size lg primary Button.",
-    "A filter or search in a table or toolbar. Use Input at size sm.",
+    "A field beside its submit button, such as an email signup. Use the bare Input, with an aria-label.",
+    "A filter or search in a table or toolbar. Use the bare Input.",
     "Longer text, such as a brief or a note. Use Textarea.",
-    "Code a person types, like a slug or a path. Add mono for Geist Mono. A domain, a link or a number stays in the sans.",
+    "A field that needs a wider box, such as a domain. Pass className with a width.",
   ],
   skip: [
     "A choice from a few fixed options. Use Segmented for two to five, or radios for more.",
@@ -59,7 +59,7 @@ import { Button } from "@/components/button";
     "An error is not announced when it appears. After a failed submit, move focus to the first invalid field, and it reads the label and the message together.",
     "The error edge is never alone: the message under the field says what is wrong and how to fix it, in words.",
     "Focus turns the edge to the focus color and draws a 2px ring. The ring is the only focus cue, so it is never removed without being replaced.",
-    "Text is 16px on touch screens so iOS does not zoom, and the small field grows from 32px to 44px tall there. Set type, inputMode and autoComplete so phones show the right keyboard and password managers can help.",
+    "Text is 16px on touch screens so iOS does not zoom, and the field stays 44px tall. Set type, inputMode and autoComplete so phones show the right keyboard and password managers can help.",
     "A disabled field is muted, skipped by Tab and exempt from contrast rules. If the reason is not obvious, say it in the hint.",
   ],
 };
@@ -69,29 +69,29 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function StatesDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-x-6 gap-y-8 sm:grid-cols-2">
-      <TextField label="Project name" defaultValue="Halo site" help="Shown in the dashboard and the browser tab." />
+      <TextField label="Project name" defaultValue="Halo site" hint="Shown in the dashboard and the browser tab." />
       <TextField
         label="Custom domain"
         defaultValue="halo studio"
         spellCheck={false}
         error="Use letters, numbers and dots only, like halo.studio."
       />
-      <TextField label="Client email" type="email" inputMode="email" placeholder="name@studio.com" help="The invoice goes here." />
-      <TextField label="Framer project" mono defaultValue="halo-site" disabled help="Linked at kickoff, so it cannot change." />
+      <TextField label="Client email" type="email" inputMode="email" placeholder="name@studio.com" hint="The invoice goes here." />
+      <TextField label="Framer project" defaultValue="halo-site" disabled hint="Linked at kickoff, so it cannot change." />
     </div>
   );
 }
 
-function SizesDemo() {
+function BesideDemo() {
   return (
     <div className="grid w-full max-w-xl gap-6">
-      <Input size="sm" aria-label="Filter deploys" placeholder="Filter deploys" />
+      <Input aria-label="Filter deploys" placeholder="Filter deploys" />
       <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-        <Input size="md" aria-label="Project name" defaultValue="Halo site" />
+        <Input aria-label="Project name" defaultValue="Halo site" />
         <Button size="md">Rename</Button>
       </div>
       <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-        <Input size="lg" aria-label="Work email" placeholder="you@studio.com" />
+        <Input aria-label="Work email" placeholder="you@studio.com" />
         <Button size="lg" variant="primary">
           Invite
         </Button>
@@ -124,7 +124,6 @@ function InlineFormDemo() {
       <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
         <Input
           ref={input}
-          size="lg"
           type="email"
           inputMode="email"
           autoComplete="email"
@@ -132,7 +131,7 @@ function InlineFormDemo() {
           aria-describedby={error ? noteId : undefined}
           placeholder="you@studio.com"
           value={email}
-          invalid={!!error}
+          aria-invalid={!!error}
           onChange={(e) => {
             setEmail(e.target.value);
             if (error) setError(null);
@@ -172,7 +171,7 @@ function BriefDemo() {
         label="Project brief"
         rows={5}
         placeholder="A portfolio site for a small architecture studio, launching in March."
-        help="What you are building, who it is for and when it ships."
+        hint="What you are building, who it is for and when it ships."
         value={brief}
         error={error}
         onChange={(e) => {
@@ -197,7 +196,7 @@ function BriefDemo() {
 function ProjectNameTile() {
   return (
     <div className="w-full max-w-xs">
-      <TextField label="Project name" defaultValue="Halo site" help="Shown in the dashboard and the browser tab." />
+      <TextField label="Project name" defaultValue="Halo site" hint="Shown in the dashboard and the browser tab." />
     </div>
   );
 }
@@ -207,30 +206,29 @@ function ProjectNameTile() {
 function TakeFieldsDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-x-6 gap-y-8 sm:grid-cols-2">
-      <TextField label="Take name" mono defaultValue="take_04" spellCheck={false} help="Saved to the card as take_04.wav." />
+      <TextField label="Take name" defaultValue="take_04" spellCheck={false} hint="Saved to the card as take_04.wav." />
       <TextField
         label="Scene"
-        mono
         defaultValue="scene a"
         spellCheck={false}
         error="Use letters, numbers and underscores only, like scene_a."
       />
-      <TextField label="Send takes to" type="email" inputMode="email" placeholder="name@studio.com" help="A link to each take goes here." />
-      <TextField label="Recorder" mono defaultValue="FR-2 · 0418" disabled help="Read from the recorder, so it cannot change." />
+      <TextField label="Send takes to" type="email" inputMode="email" placeholder="name@studio.com" hint="A link to each take goes here." />
+      <TextField label="Recorder" defaultValue="FR-2 · 0418" disabled hint="Read from the recorder, so it cannot change." />
     </div>
   );
 }
 
-function TakeSizesDemo() {
+function TakeBesideDemo() {
   return (
     <div className="grid w-full max-w-xl gap-6">
-      <Input size="sm" aria-label="Filter takes" placeholder="Filter takes" />
+      <Input aria-label="Filter takes" placeholder="Filter takes" />
       <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-        <Input size="md" mono aria-label="Take name" defaultValue="take_04" />
+        <Input aria-label="Take name" defaultValue="take_04" />
         <Button size="md">Rename</Button>
       </div>
       <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-        <Input size="lg" type="email" aria-label="Email" placeholder="you@studio.com" />
+        <Input type="email" aria-label="Email" placeholder="you@studio.com" />
         <Button size="lg" variant="primary">
           Send take
         </Button>
@@ -263,7 +261,6 @@ function ManualFormDemo() {
       <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
         <Input
           ref={input}
-          size="lg"
           type="email"
           inputMode="email"
           autoComplete="email"
@@ -271,7 +268,7 @@ function ManualFormDemo() {
           aria-describedby={error ? noteId : undefined}
           placeholder="you@studio.com"
           value={email}
-          invalid={!!error}
+          aria-invalid={!!error}
           onChange={(e) => {
             setEmail(e.target.value);
             if (error) setError(null);
@@ -311,7 +308,7 @@ function TakeNotesDemo() {
         label="Take notes"
         rows={5}
         placeholder="Room tone in the kitchen, mic 2 m from the window. Fridge off, a car at 00M 41S."
-        help="What you recorded, where, and what to fix in the mix."
+        hint="What you recorded, where, and what to fix in the mix."
         value={notes}
         error={error}
         onChange={(e) => {
@@ -334,7 +331,7 @@ function TakeNotesDemo() {
 function TakeNameTile() {
   return (
     <div className="w-full max-w-xs">
-      <TextField label="Take name" mono defaultValue="take_04" spellCheck={false} help="Saved to the card as take_04.wav." />
+      <TextField label="Take name" defaultValue="take_04" spellCheck={false} hint="Saved to the card as take_04.wav." />
     </div>
   );
 }
@@ -344,10 +341,10 @@ function TakeNameTile() {
 function SiteFieldsDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-x-6 gap-y-8 sm:grid-cols-2">
-      <TextField label="Site name" defaultValue="Notes from the coast" help="Shown at the top of every page and in the browser tab." />
+      <TextField label="Site name" defaultValue="Notes from the coast" hint="Shown at the top of every page and in the browser tab." />
       <TextField label="Address" defaultValue="notes from the coast" spellCheck={false} error="Use letters, numbers and dots only, like example.com." />
-      <TextField label="Your email" type="email" inputMode="email" placeholder="name@example.com" help="Replies from readers come here." />
-      <TextField label="Letter sender" mono defaultValue="letter@example.com" disabled help="Set when you made the site, so it cannot change." />
+      <TextField label="Your email" type="email" inputMode="email" placeholder="name@example.com" hint="Replies from readers come here." />
+      <TextField label="Letter sender" defaultValue="letter@example.com" disabled hint="Set when you made the site, so it cannot change." />
     </div>
   );
 }
@@ -355,7 +352,7 @@ function SiteFieldsDemo() {
 function SiteNameTile() {
   return (
     <div className="w-full max-w-xs">
-      <TextField label="Site name" defaultValue="Notes from the coast" help="Shown at the top of every page and in the browser tab." />
+      <TextField label="Site name" defaultValue="Notes from the coast" hint="Shown at the top of every page and in the browser tab." />
     </div>
   );
 }
@@ -384,7 +381,6 @@ function SubscribeFormDemo() {
       <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
         <Input
           ref={input}
-          size="lg"
           type="email"
           inputMode="email"
           autoComplete="email"
@@ -392,7 +388,7 @@ function SubscribeFormDemo() {
           aria-describedby={error ? noteId : undefined}
           placeholder="you@example.com"
           value={email}
-          invalid={!!error}
+          aria-invalid={!!error}
           onChange={(e) => {
             setEmail(e.target.value);
             if (error) setError(null);
@@ -414,7 +410,7 @@ function SubscribeFormDemo() {
 function DeployNameTile() {
   return (
     <div className="w-full max-w-xs">
-      <TextField label="Project slug" defaultValue="harbor-web" help="Serves harbor.app from fra1." />
+      <TextField label="Project slug" defaultValue="harbor-web" hint="Serves harbor.app from fra1." />
     </div>
   );
 }
@@ -422,9 +418,9 @@ function DeployNameTile() {
 function DeployFieldsDemo() {
   return (
     <div className="grid w-full max-w-md gap-5">
-      <TextField label="Project slug" defaultValue="harbor-web" help="Used in preview URLs and deploy logs." />
+      <TextField label="Project slug" defaultValue="harbor-web" hint="Used in preview URLs and deploy logs." />
       <TextField label="Production domain" defaultValue="harbor.app" error="Verify the TXT record before routing live traffic." />
-      <TextField label="Region" defaultValue="fra1 · Frankfurt" disabled help="Set at project creation." />
+      <TextField label="Region" defaultValue="fra1 · Frankfurt" disabled hint="Set at project creation." />
     </div>
   );
 }
@@ -465,13 +461,13 @@ export default function InputPage() {
       </Stage>
 
       <Stage
-        title="Sizes"
+        title="Beside a button"
         tier="instant"
-        caption="Small is 32, medium is 44 and large is 56, the same scale as Button, so a field and a button of one size sit flush. Use small in tables and toolbars, and large beside a large button. On a touch screen every field uses 16px text, so iOS does not zoom, and the small field grows to 44."
-        code="SizesDemo"
-        byWorld={{ device: { demo: <TakeSizesDemo />, code: "TakeSizesDemo" } }}
+        caption="A field is 44px tall, the control scale Button shares, so a field and a medium button sit flush. On a touch screen every field uses 16px text, so iOS does not zoom."
+        code="BesideDemo"
+        byWorld={{ device: { demo: <TakeBesideDemo />, code: "TakeBesideDemo" } }}
       >
-        <SizesDemo />
+        <BesideDemo />
       </Stage>
 
       <Stage
@@ -494,7 +490,7 @@ export default function InputPage() {
         <BriefDemo />
       </Stage>
 
-      <TryIt of="TextField" component={TextField} props={{ label: "Site name", help: "Shown in the browser tab.", error: "", placeholder: "Atelier Nord" }} controls={["label", "help", "error", "size", "mono", { name: "placeholder", type: "text" }, { name: "disabled", type: "boolean" }]} />
+      <TryIt of="TextField" component={TextField} props={{ label: "Site name", hint: "Shown in the browser tab.", error: "", placeholder: "Atelier Nord" }} controls={["label", "hint", "error", { name: "placeholder", type: "text" }, { name: "disabled", type: "boolean" }]} />
     </Page>
   );
 }

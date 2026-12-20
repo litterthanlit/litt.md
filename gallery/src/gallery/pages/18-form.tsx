@@ -230,7 +230,7 @@ function StartProjectDemo() {
         id={PROJECT_IDS.brief}
         label="Project brief"
         rows={5}
-        help="What you are building, who it is for and when it ships."
+        hint="What you are building, who it is for and when it ships."
         value={values.brief}
         error={errors.brief}
         onChange={(e) => change("brief", e.target.value)}
@@ -333,7 +333,7 @@ function SettingsDemo() {
 
       <FormSection title="Studio" description="What clients see on your public page and on every invoice.">
         <TextField label="Website" type="url" inputMode="url" spellCheck={false} autoComplete="url" {...text("website")} />
-        <Textarea label="Bio" rows={4} help="Shown under your studio name. Keep it to a sentence or two." {...text("bio")} />
+        <Textarea label="Bio" rows={4} hint="Shown under your studio name. Keep it to a sentence or two." {...text("bio")} />
         <Fieldset legend="Invoice address" description="Printed on every invoice.">
           <TextField label="Street" autoComplete="address-line1" {...text("street")} />
           <TextField label="City" autoComplete="address-level2" {...text("city")} />
@@ -604,7 +604,7 @@ function RepairDemo() {
         id={REPAIR_IDS.detail}
         label="The fault"
         rows={5}
-        help="What happens, on which input and since when."
+        hint="What happens, on which input and since when."
         value={values.detail}
         error={errors.detail}
         onChange={(e) => change("detail", e.target.value)}
@@ -704,7 +704,7 @@ function LibrarySettingsDemo() {
 
       <FormSection title="Sound report" description="What post reads with every card you hand over.">
         <TextField label="Production" spellCheck={false} {...text("production")} />
-        <Textarea label="Notes" rows={4} help="Printed at the top of the report. Keep it to the routing and the format." {...text("notes")} />
+        <Textarea label="Notes" rows={4} hint="Printed at the top of the report. Keep it to the routing and the format." {...text("notes")} />
         <Fieldset legend="Return address" description="Where post sends the cards back.">
           <TextField label="Street" autoComplete="address-line1" {...text("street")} />
           <TextField label="City" autoComplete="address-level2" {...text("city")} />
@@ -958,7 +958,7 @@ function SendInDemo() {
         id={SEND_IN_IDS.note}
         label="A few lines"
         rows={5}
-        help="What it is, and where and when."
+        hint="What it is, and where and when."
         value={values.note}
         error={errors.note}
         onChange={(e) => change("note", e.target.value)}

@@ -356,7 +356,7 @@ function ScheduleForm({
         onSave(nextDue, nextState);
       }}
     >
-      <TextField label="Due date" type="date" value={nextDue} onChange={(e) => setNextDue(e.target.value)} />
+      <TextField label="Due date" type="date" value={nextDue} onValueChange={setNextDue} />
       <fieldset className="grid gap-2">
         <legend className="mb-2 text-small font-title text-fg">Status</legend>
         <div className="-mx-3 flex">
@@ -512,7 +512,7 @@ function RenameForm({ name, onSave }: { name: string; onSave: (name: string) => 
         value={next}
         autoComplete="off"
         error={empty ? "A project needs a name." : undefined}
-        onChange={(e) => setNext(e.target.value)}
+        onValueChange={setNext}
       />
       <div className="flex justify-end gap-3">
         <PopoverClose asChild>
@@ -762,7 +762,7 @@ function MixForm({ due, state, onSave }: { due: string; state: MixState; onSave:
         onSave(nextDue, nextState);
       }}
     >
-      <TextField label="Mix due" type="date" value={nextDue} onChange={(e) => setNextDue(e.target.value)} />
+      <TextField label="Mix due" type="date" value={nextDue} onValueChange={setNextDue} />
       <fieldset className="grid gap-2">
         <legend className="mb-2 text-small font-title text-fg">Mix</legend>
         <div className="-mx-3 flex">
@@ -911,12 +911,11 @@ function RenameTakeForm({ name, onSave }: { name: string; onSave: (name: string)
     >
       <TextField
         label="Take name"
-        mono
         spellCheck={false}
         value={next}
         autoComplete="off"
         error={empty ? "A take needs a name." : undefined}
-        onChange={(e) => setNext(e.target.value)}
+        onValueChange={setNext}
       />
       <div className="flex justify-end gap-3">
         <PopoverClose asChild>

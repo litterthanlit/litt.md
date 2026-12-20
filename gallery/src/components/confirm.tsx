@@ -427,7 +427,7 @@ function SlideConfirm({ label, confirmedLabel = "Done", onConfirm, confirmText, 
             ref={field}
             label={`Type "${confirmText}" to confirm`}
             value={typed}
-            onChange={(e) => setTyped(e.target.value)}
+            onValueChange={setTyped}
             onKeyDown={onFieldKeyDown}
             disabled={disabled || done}
             autoComplete="off"

@@ -478,7 +478,7 @@ function SlateDemo() {
         placeholder="Search 30 locations"
         hint="Accents are optional: zurich finds Zürich."
       />
-      <TextField label="Take name" name="take" mono defaultValue="take_04" spellCheck={false} />
+      <TextField label="Take name" name="take" defaultValue="take_04" spellCheck={false} />
       <div className="grid gap-3">
         <Button variant="primary" type="submit">
           Slate take

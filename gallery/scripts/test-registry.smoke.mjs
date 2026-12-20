@@ -178,13 +178,13 @@ const RECIPES = {
   input: {
     needs: ["TextField", "Input", "Textarea"],
     jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="matter-inputs">
-          <TextField label="Project name" defaultValue="matterui.dev" help="Shown in the dashboard." data-testid="matter-textfield" />
+          <TextField label="Project name" defaultValue="matterui.dev" hint="Shown in the dashboard." data-testid="matter-textfield" />
           <TextField label="Work email" type="email" defaultValue="nina@" error="Enter a full address, like nina@halo.studio." />
           <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
             <Input size="lg" aria-label="Email" placeholder="you@studio.com" data-testid="matter-input-lg" />
             <@Btn type="submit">Send</@Btn>
           </div>
-          <Textarea label="Project brief" rows={3} help="What you are building." />
+          <Textarea label="Project brief" rows={3} hint="What you are building." />
         </div>`,
   },
   checkbox: {

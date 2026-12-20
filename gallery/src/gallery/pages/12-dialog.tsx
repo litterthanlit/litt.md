@@ -309,13 +309,12 @@ function DeleteDemo() {
                 Type <span className="font-mono text-caption font-normal text-fg">{SLUG}</span> to confirm
               </>
             }
-            mono
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
             placeholder={SLUG}
             value={typed}
-            onChange={(e) => setTyped(e.target.value)}
+            onValueChange={setTyped}
           />
         </DialogContent>
       </Dialog>
@@ -361,8 +360,8 @@ function SheetDemo() {
               setStatus(`Saved settings for ${name || "this project"}.`);
             }}
           >
-            <TextField label="Project name" spellCheck={false} value={name} onChange={(e) => setName(e.target.value)} />
-            <TextField label="Custom domain" spellCheck={false} defaultValue="matterui.dev" help="Point a CNAME record at framer.app." />
+            <TextField label="Project name" spellCheck={false} value={name} onValueChange={setName} />
+            <TextField label="Custom domain" spellCheck={false} defaultValue="matterui.dev" hint="Point a CNAME record at framer.app." />
             <div className="grid gap-2">
               <span aria-hidden="true" className="text-small text-fg-muted">Visibility</span>
               <Segmented
@@ -673,13 +672,12 @@ function DeleteTakeDemo() {
                 Type <span className="font-mono text-caption font-normal text-fg">{TAKE_NAME}</span> to confirm
               </>
             }
-            mono
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
             placeholder={TAKE_NAME}
             value={typed}
-            onChange={(e) => setTyped(e.target.value)}
+            onValueChange={setTyped}
           />
         </DialogContent>
       </Dialog>
@@ -725,8 +723,8 @@ function RecorderSettingsDemo() {
               setStatus(`Saved settings for ${name || "this recorder"}.`);
             }}
           >
-            <TextField label="Recorder name" spellCheck={false} value={name} onChange={(e) => setName(e.target.value)} />
-            <TextField label="Take name" spellCheck={false} defaultValue="take_" help="Takes are named take_01, take_02 and so on." />
+            <TextField label="Recorder name" spellCheck={false} value={name} onValueChange={setName} />
+            <TextField label="Take name" spellCheck={false} defaultValue="take_" hint="Takes are named take_01, take_02 and so on." />
             <div className="grid gap-2">
               <span aria-hidden="true" className="text-small text-fg-muted">Sample rate</span>
               <Segmented

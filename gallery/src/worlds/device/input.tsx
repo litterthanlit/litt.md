@@ -19,7 +19,7 @@
  * - The contract (the real input or textarea, its label, aria-invalid, aria-describedby) is input.tsx's.
  */
 import type { CSSProperties } from "react";
-import type { FieldBodyProps, InputBodyProps, InputSize, TextareaBodyProps } from "@/components/input";
+import type { FieldBodyProps, InputBodyProps, TextareaBodyProps } from "@/components/input";
 
 /* Clean recessed hairline frame around crisp cut glass; carries focus & error states via :has. */
 const well =
@@ -39,41 +39,25 @@ const glass =
   "pointer-coarse:text-(length:--control-text-lg) outline-none " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled";
 
-const wellSizes: Record<InputSize, string> = {
-  sm: "h-control-sm text-small pointer-coarse:h-control-md",
-  md: "h-control-md text-body",
-  lg: "h-control-lg text-(length:--control-text-lg)",
-};
-const wellText: Record<InputSize, string> = {
-  sm: "text-small",
-  md: "text-body",
-  lg: "text-(length:--control-text-lg)",
-};
-const inputSizes: Record<InputSize, string> = {
-  sm: "px-control-pad-sm text-small",
-  md: "px-control-pad-md text-body",
-  lg: "px-control-pad-lg text-(length:--control-text-lg)",
-};
-const textareaSizes: Record<InputSize, string> = {
-  sm: "px-control-pad-sm py-1.5 text-small",
-  md: "px-control-pad-md py-2.5 text-body",
-  lg: "px-control-pad-lg py-3 text-(length:--control-text-lg)",
-};
+const wellLook = "h-control-md text-body";
+const wellText = "text-body";
+const inputLook = "px-control-pad-md text-body";
+const textareaLook = "px-control-pad-md py-2.5 text-body";
 
 /** Device, the bare input: crisp surface + 1px hairline in Geist. */
-export function InputDeviceBody({ size, invalid, mono, className, control }: InputBodyProps) {
+export function InputDeviceBody({ className, control }: InputBodyProps) {
   return (
-    <span data-body="device" className={["flex w-full", wellSizes[size], well, className].join(" ")} style={steps}>
-      <input aria-invalid={invalid || undefined} className={[glass, "h-full", inputSizes[size], mono ? "font-mono" : ""].join(" ")} {...control} />
+    <span data-body="device" className={["flex w-full", wellLook, well, className].join(" ")} style={steps}>
+      <input className={[glass, "h-full", inputLook, ""].join(" ")} {...control} />
     </span>
   );
 }
 
 /** Device, the textarea: crisp surface + 1px hairline, resizable vertically. */
-export function TextareaDeviceBody({ size, invalid, mono, className, control }: TextareaBodyProps) {
+export function TextareaDeviceBody({ className, control }: TextareaBodyProps) {
   return (
-    <span data-body="device" className={["block w-full", wellText[size], well, className].join(" ")} style={steps}>
-      <textarea aria-invalid={invalid || undefined} className={[glass, "block resize-y", textareaSizes[size], mono ? "font-mono" : ""].join(" ")} {...control} />
+    <span data-body="device" className={["block w-full", wellText, well, className].join(" ")} style={steps}>
+      <textarea className={[glass, "block resize-y", textareaLook, ""].join(" ")} {...control} />
     </span>
   );
 }

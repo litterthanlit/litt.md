@@ -367,10 +367,9 @@ function SetDemo() {
             <span className="sr-only">Search icons</span>
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-fg-subtle" />
             <Input
-              size="sm"
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onValueChange={setQuery}
               placeholder={`Search ${COUNT} icons`}
               autoComplete="off"
               aria-controls={id}

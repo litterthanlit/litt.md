@@ -43,7 +43,7 @@ const LINEUP: readonly Specimen[] = [
   { world: "matte", part: "Button", Render: () => <Button size="lg" variant="primary">Merge</Button> },
   { world: "flat", part: "Switch", Render: () => <Switch label={<span className="sr-only">Sample switch</span>} defaultChecked /> },
   { world: "press", part: "Button", Render: () => <Button size="lg" variant="primary">Deploy</Button> },
-  { world: "plain", part: "Input", Render: () => <Input size="lg" aria-label="Sample field" defaultValue="page" className="w-[4.5ch]! text-display!" /> },
+  { world: "plain", part: "Input", Render: () => <Input aria-label="Sample field" defaultValue="page" className="w-[4.5ch]! text-display!" /> },
   { world: "device", part: "Button", Render: () => <Button size="lg">Record</Button> },
   {
     world: "rack",
@@ -381,7 +381,7 @@ function useDemos(run: boolean) {
         </Button>
       ),
     },
-    { name: "Input", node: <TextField label="Agent" value={typed} onChange={(e) => setTyped(e.currentTarget.value)} className="w-56 max-w-full" /> },
+    { name: "Input", node: <TextField label="Agent" value={typed} onValueChange={setTyped} className="w-56 max-w-full" /> },
     { name: "Slider", node: <Slider label="Effort" value={level} onValueChange={setLevel} className="w-56 max-w-full" /> },
     {
       name: "Radio",

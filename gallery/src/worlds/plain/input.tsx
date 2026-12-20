@@ -10,7 +10,7 @@
  * - The rule is a 1px background along the foot (--rule, --rule-w), so it never moves the text; forced colors
  *   draws a real bottom border there too.
  */
-import type { FieldBodyProps, InputBodyProps, InputSize, TextareaBodyProps } from "@/components/input";
+import type { FieldBodyProps, InputBodyProps, TextareaBodyProps } from "@/components/input";
 
 const field =
   "w-full min-w-0 rounded-none bg-transparent px-0 font-normal text-field-ink placeholder:text-field-ink-subtle " +
@@ -21,37 +21,27 @@ const field =
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled disabled:[--rule:var(--line)] " +
   "forced-colors:border-b forced-colors:focus-visible:border-b-2";
 
-const inputSizes: Record<InputSize, string> = {
-  sm: "h-control-sm text-small pointer-coarse:h-control-md",
-  md: "h-control-md text-body",
-  lg: "h-control-lg text-(length:--control-text-lg)",
-};
+const inputLook = "h-control-md text-body";
 
-const textareaSizes: Record<InputSize, string> = {
-  sm: "py-1.5 text-small",
-  md: "py-2 text-body",
-  lg: "py-3 text-(length:--control-text-lg)",
-};
+const textareaLook = "py-2 text-body";
 
 /** Plain, the line under what you type. */
-export function InputPlainBody({ size, invalid, mono, className, control }: InputBodyProps) {
+export function InputPlainBody({ className, control }: InputBodyProps) {
   return (
     <input
       data-body="plain"
-      aria-invalid={invalid || undefined}
-      className={[field, inputSizes[size], mono ? "font-mono" : "font-field", className].join(" ")}
+      className={[field, inputLook, "font-field", className].join(" ")}
       {...control}
     />
   );
 }
 
 /** Plain, the same line under the last line of a longer text. */
-export function TextareaPlainBody({ size, invalid, mono, className, control }: TextareaBodyProps) {
+export function TextareaPlainBody({ className, control }: TextareaBodyProps) {
   return (
     <textarea
       data-body="plain"
-      aria-invalid={invalid || undefined}
-      className={[field, "block resize-y", textareaSizes[size], mono ? "font-mono" : "font-field", className].join(" ")}
+      className={[field, "block resize-y", textareaLook, "font-field", className].join(" ")}
       {...control}
     />
   );

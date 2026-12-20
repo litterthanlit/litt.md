@@ -732,13 +732,12 @@ function ValueControl({ condition, label, invalid, describedBy }: { condition: R
   }
   return (
     <Input
-      size="sm"
       aria-label={label}
       aria-describedby={describedBy}
       placeholder="Value"
       value={typeof v === "string" ? v : ""}
       onChange={(e) => set(e.target.value === "" ? null : e.target.value)}
-      invalid={invalid}
+      aria-invalid={invalid}
       disabled={disabled}
     />
   );

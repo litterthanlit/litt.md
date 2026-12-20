@@ -5,7 +5,7 @@
  * error is red words that say what to fix. No hover state: a field that shifts under the cursor reads as pressed.
  * The contract (props, ids, aria-invalid, aria-describedby) is input.tsx's.
  */
-import type { FieldBodyProps, InputBodyProps, InputSize, TextareaBodyProps } from "@/components/input";
+import type { FieldBodyProps, InputBodyProps, TextareaBodyProps } from "@/components/input";
 
 const matteField =
   "w-full min-w-0 bg-surface-2 font-normal text-fg placeholder:text-fg-subtle " +
@@ -19,37 +19,27 @@ const matteField =
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:placeholder:text-fg-disabled disabled:shadow-none " +
   "forced-colors:border forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-offset-2";
 
-const inputSizes: Record<InputSize, string> = {
-  sm: "h-control-sm px-3 text-small pointer-coarse:h-control-md",
-  md: "h-control-md px-3.5 text-body",
-  lg: "h-control-lg px-4 text-(length:--control-text-lg)",
-};
+const inputLook = "h-control-md px-3.5 text-body";
 
-const textareaSizes: Record<InputSize, string> = {
-  sm: "px-3 py-2 text-small",
-  md: "px-3.5 py-2.5 text-body",
-  lg: "px-4 py-3 text-(length:--control-text-lg)",
-};
+const textareaLook = "px-3.5 py-2.5 text-body";
 
 /** Single-line field: a grey well that turns to paper under focus. */
-export function InputMatteBody({ size, invalid, mono, className, control }: InputBodyProps) {
+export function InputMatteBody({ className, control }: InputBodyProps) {
   return (
     <input
       data-body="matte"
-      aria-invalid={invalid || undefined}
-      className={[matteField, "rounded-control", inputSizes[size], mono ? "font-mono" : "font-field", className].join(" ")}
+      className={[matteField, "rounded-control", inputLook, "font-field", className].join(" ")}
       {...control}
     />
   );
 }
 
 /** Multiline field: the same well, at the control's corner. */
-export function TextareaMatteBody({ size, invalid, mono, className, control }: TextareaBodyProps) {
+export function TextareaMatteBody({ className, control }: TextareaBodyProps) {
   return (
     <textarea
       data-body="matte"
-      aria-invalid={invalid || undefined}
-      className={[matteField, "block resize-y rounded-control", textareaSizes[size], mono ? "font-mono" : "font-field", className].join(" ")}
+      className={[matteField, "block resize-y rounded-control", textareaLook, "font-field", className].join(" ")}
       {...control}
     />
   );

@@ -484,16 +484,15 @@ export function ColorPanel({
           <span className={hairline} />
         </span>
         <Input
-          size="sm"
           className="min-w-0 flex-1"
           aria-label="Hex"
-          invalid={draft !== null && !typed}
+          aria-invalid={draft !== null && !typed}
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
           maxLength={7}
           value={draft ?? value}
-          onChange={(e) => setDraft(e.target.value)}
+          onValueChange={setDraft}
           onBlur={commitDraft}
           onKeyDown={(e) => {
             if (e.key === "Enter") {

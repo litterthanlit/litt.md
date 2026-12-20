@@ -12,7 +12,7 @@
  * - Forced colors drops shadows, so the line becomes a real border and focus gets an outline.
  * - The contract (the real input or textarea, its label, aria-invalid, aria-describedby) is input.tsx's.
  */
-import type { FieldBodyProps, InputBodyProps, InputSize, TextareaBodyProps } from "@/components/input";
+import type { FieldBodyProps, InputBodyProps, TextareaBodyProps } from "@/components/input";
 
 const rackField =
   "w-full min-w-0 rounded-control bg-field font-normal text-field-ink placeholder:text-field-ink-subtle " +
@@ -26,37 +26,27 @@ const rackField =
   "disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-offset-2";
 
-const inputSizes: Record<InputSize, string> = {
-  sm: "h-control-sm px-control-pad-sm text-small pointer-coarse:h-control-md",
-  md: "h-control-md px-control-pad-md text-body",
-  lg: "h-control-lg px-control-pad-lg text-(length:--control-text-lg)",
-};
+const inputLook = "h-control-md px-control-pad-md text-body";
 
-const textareaSizes: Record<InputSize, string> = {
-  sm: "px-control-pad-sm py-2 text-small",
-  md: "px-control-pad-md py-3 text-body",
-  lg: "px-control-pad-lg py-4 text-(length:--control-text-lg)",
-};
+const textareaLook = "px-control-pad-md py-3 text-body";
 
 /** Rack, the bare input: a light box in the control line. */
-export function InputRackBody({ size, invalid, mono, className, control }: InputBodyProps) {
+export function InputRackBody({ className, control }: InputBodyProps) {
   return (
     <input
       data-body="rack"
-      aria-invalid={invalid || undefined}
-      className={[rackField, inputSizes[size], mono ? "font-mono" : "font-field", className].join(" ")}
+      className={[rackField, inputLook, "font-field", className].join(" ")}
       {...control}
     />
   );
 }
 
 /** Rack, the textarea: the same box, taller. */
-export function TextareaRackBody({ size, invalid, mono, className, control }: TextareaBodyProps) {
+export function TextareaRackBody({ className, control }: TextareaBodyProps) {
   return (
     <textarea
       data-body="rack"
-      aria-invalid={invalid || undefined}
-      className={[rackField, "block resize-y", textareaSizes[size], mono ? "font-mono" : "font-field", className].join(" ")}
+      className={[rackField, "block resize-y", textareaLook, "font-field", className].join(" ")}
       {...control}
     />
   );

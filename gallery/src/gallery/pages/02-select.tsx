@@ -390,7 +390,7 @@ function RecorderSettingsDemo() {
     <form onSubmit={send} className="grid w-full max-w-sm gap-6">
       <Select label="Sample rate" name="rate" options={RATES} defaultValue="48" />
       <TextField label="Recorder name" name="name" defaultValue="Mara’s FR-2" />
-      <TextField label="File prefix" name="prefix" mono spellCheck={false} defaultValue="take_" />
+      <TextField label="File prefix" name="prefix" spellCheck={false} defaultValue="take_" />
       <div className="grid gap-3">
         <Button variant="primary" type="submit">
           Save settings

@@ -355,12 +355,11 @@ function ManyDeploysDemo() {
     <div className="grid w-full max-w-4xl gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Input
-          size="sm"
           type="search"
           aria-label="Search deploys"
           placeholder="Search site, branch or id"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onValueChange={setSearch}
           className="w-full sm:w-64"
         />
         <div className="flex items-center gap-3">
@@ -947,12 +946,11 @@ function ManyTakesDemo() {
     <div className="grid w-full max-w-4xl gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Input
-          size="sm"
           type="search"
           aria-label="Search takes"
           placeholder="Search scene, card or take"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onValueChange={setSearch}
           className="w-full sm:w-64"
         />
         <div className="flex items-center gap-3">

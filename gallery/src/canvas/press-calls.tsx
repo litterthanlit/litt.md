@@ -326,8 +326,8 @@ const CALLS: Record<PressCallId, Call> = {
   4: {
     why: "The audit found the cut faint at 1440, but you turned down the deeper well on 26 October and plan 022 put the shallow cut back. Keep it.",
     recommend: "Recommend: yes (keep today)",
-    left: { label: "Alternative: the deeper well", call: "deep-cut", render: () => <TextField label="Project" defaultValue="harbor-web" help="Lowercase, no spaces." /> },
-    right: today(() => <TextField label="Project" defaultValue="harbor-web" help="Lowercase, no spaces." />, "Proposal: today, kept"),
+    left: { label: "Alternative: the deeper well", call: "deep-cut", render: () => <TextField label="Project" defaultValue="harbor-web" hint="Lowercase, no spaces." /> },
+    right: today(() => <TextField label="Project" defaultValue="harbor-web" hint="Lowercase, no spaces." />, "Proposal: today, kept"),
     pick: "right",
   },
   5: {

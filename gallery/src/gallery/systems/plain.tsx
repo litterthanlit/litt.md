@@ -95,7 +95,7 @@ export function Search() {
   return (
     <div className="grid gap-4">
       <form role="search" onSubmit={(e) => e.preventDefault()} className="flex items-end gap-2">
-        <TextField label="Search the help" type="search" name="q" value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1" />
+        <TextField label="Search the help" type="search" name="q" value={q} onValueChange={setQ} className="min-w-0 flex-1" />
         <Button type="submit" variant="secondary">
           Search
         </Button>

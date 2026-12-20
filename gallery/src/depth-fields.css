@@ -13,10 +13,15 @@
   letter-spacing: -.012em;
 }
 
-[data-material="flat"] [data-depth-part="input"] > label,
 [data-material="flat"] [data-depth-part="checkbox"] ~ label {
   font-weight: 500;
   letter-spacing: -.015em;
+}
+
+/* A field's label is grey and plain: what you type is the loud thing. */
+[data-material="flat"] [data-depth-part="input"] > label {
+  font-weight: 400;
+  letter-spacing: -.01em;
 }
 
 [data-material="flat"] [data-depth-part="checkbox"][type="checkbox"] {

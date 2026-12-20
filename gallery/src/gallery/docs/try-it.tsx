@@ -170,7 +170,7 @@ export function ControlRow({ control, value, onChange }: { control: Control; val
       return (
         <label className="grid gap-2">
           <span className={rowLabel}>{name}</span>
-          <Input size="sm" value={typeof value === "string" ? value : ""} onChange={(e) => onChange(e.target.value)} />
+          <Input value={typeof value === "string" ? value : ""} onValueChange={onChange} />
         </label>
       );
     case "number":
@@ -178,7 +178,6 @@ export function ControlRow({ control, value, onChange }: { control: Control; val
         <label className="grid gap-2">
           <span className={rowLabel}>{name}</span>
           <Input
-            size="sm"
             type="number"
             className="tabular-nums"
             min={control.min}
