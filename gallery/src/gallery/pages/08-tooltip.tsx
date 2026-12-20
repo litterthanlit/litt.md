@@ -125,10 +125,10 @@ function PhoneDemo() {
 function CutOff() {
   const name = "atelier-nord-case-study-spring-2027-final-v3.pdf";
   return (
-    <div className="grid w-full max-w-60 gap-3">
+    <div className="grid w-full max-w-60 grid-cols-[minmax(0,1fr)] gap-3">
       <Tooltip content={name}>
-        <Button variant="ghost" className="max-w-full justify-start">
-          <span className="truncate">{name}</span>
+        <Button variant="ghost" className="min-w-0 max-w-full justify-start [&_span]:min-w-0">
+          <span className="block truncate">{name}</span>
         </Button>
       </Tooltip>
     </div>
@@ -164,10 +164,10 @@ function TakeToolbar() {
 function TakeCutOff() {
   const name = "take_04_interview_by_the_road_card_a_backup.wav";
   return (
-    <div className="grid w-full max-w-60 gap-3">
+    <div className="grid w-full max-w-60 grid-cols-[minmax(0,1fr)] gap-3">
       <Tooltip content={name}>
-        <Button variant="ghost" className="max-w-full justify-start">
-          <span className="truncate">{name}</span>
+        <Button variant="ghost" className="min-w-0 max-w-full justify-start [&_span]:min-w-0">
+          <span className="block truncate">{name}</span>
         </Button>
       </Tooltip>
     </div>
