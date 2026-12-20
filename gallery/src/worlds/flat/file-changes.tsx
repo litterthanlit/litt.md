@@ -10,7 +10,7 @@
  * - A file with a diff is a disclosure: its name opens the diff under the row.
  * - The footer, over a hairline: "3 files" in grey, Undo all as a ghost, Keep as the one primary. With `summary` off (an
  *   edit call's details) there is no footer. A new row rises in on the responsive spring.
- * - Semantics: a group named by the label; the files are a list, each row's counts read as "12 added, 3 removed". A polite
+ * - Semantics: a group named "Files changed"; the files are a list, each row's counts read as "12 added, 3 removed". A polite
  *   status says what was undone or kept.
  */
 import { useEffect, useId, useRef, useState } from "react";
@@ -26,7 +26,7 @@ const split = (path: string) => {
 };
 
 /** Depth: names in ink, folders grey, Undo on hover, and Undo all and Keep below. */
-export function FileChangesFlatBody({ review, onDecide, label = "Files changed", summary = true, defaultOpen, onOpenChange, className = "" }: FileChangesBodyProps) {
+export function FileChangesFlatBody({ review, onDecide, summary = true, onOpenChange, className = "" }: FileChangesBodyProps) {
   const { reduced } = useMotionDial();
   const rise = useTransition("responsive");
   const uid = useId();
@@ -35,7 +35,7 @@ export function FileChangesFlatBody({ review, onDecide, label = "Files changed",
   const [said, setSaid] = useState("");
   const [opened, setOpened] = useState<Record<string, boolean>>({});
   const { rows } = review;
-  const [startOpen] = useState(defaultOpen ?? rows.length === 1);
+  const [startOpen] = useState(rows.length === 1 || !summary);
   const pending = rows.filter((r) => r.state === "pending").map((r) => r.change.id);
   const count = `${rows.length} file${rows.length === 1 ? "" : "s"}`;
 
@@ -49,7 +49,7 @@ export function FileChangesFlatBody({ review, onDecide, label = "Files changed",
   });
 
   return (
-    <div ref={root} role="group" aria-label={label} tabIndex={-1} data-body="flat" data-depth-part="file-changes" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 gap-1 rounded-surface bg-surface-1 p-2 text-fg outline-none forced-colors:border " + className}>
+    <div ref={root} role="group" aria-label="Files changed" tabIndex={-1} data-body="flat" data-depth-part="file-changes" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 gap-1 rounded-surface bg-surface-1 p-2 text-fg outline-none forced-colors:border " + className}>
       <ul className="m-0 grid min-h-10 list-none content-start p-0">
         <AnimatePresence initial={false}>
           {rows.map((row, i) => {

@@ -23,7 +23,7 @@ const KEY =
 const WORD = { kept: "Kept", undone: "Undone", pending: "Waiting" } as const;
 
 /** Device: hairline rows with a cobalt selection, the selected diff in mono, and keys with an LCD readout. */
-export function FileChangesDeviceBody({ review, onDecide, label = "Files changed", className = "" }: FileChangesBodyProps) {
+export function FileChangesDeviceBody({ review, onDecide, className = "" }: FileChangesBodyProps) {
   const uid = useId();
   const { play } = useSound();
   const { rows } = review;
@@ -75,7 +75,7 @@ export function FileChangesDeviceBody({ review, onDecide, label = "Files changed
         <div
           role="listbox"
           tabIndex={0}
-          aria-label={label}
+          aria-label="Files changed"
           aria-activedescendant={active ? `${uid}-file-${active.change.id}` : undefined}
           onKeyDown={onKeyDown}
           className="grid min-w-0 gap-0 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
