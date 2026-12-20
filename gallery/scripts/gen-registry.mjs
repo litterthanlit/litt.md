@@ -895,25 +895,10 @@ const COPY = {
     description: "An agent's turns as checkpoints, a line each on one Flat paper, and a Now line you pull back up through them: a figure says how many turns a rewind undoes, each turn it passes turns muted and struck through and turns its mark back, the turn it lands on takes the one tint, the footer names what comes back, and Rewind and Redo apply it. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Pass checkpoints oldest first; drag Now or use the arrow keys on it, then restore on onRewind and reapply on onRedo.",
   },
-  "agent-swarm": {
-    title: "Agent swarm",
-    description: "One question fanned out to parallel agents, a line each on one Flat paper: reports lift off into the findings below, a claim two agents back rises to the top in full ink, pointing at a finding lights its agents, a looping agent says so and offers Stop, and Answer now previews who it stops before it answers. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass agents and findings from your run, stop an agent on onStop and answer on onAnswer by setting answer; reports fly from an agent's line to its finding as new ids appear in a finding's by.",
-  },
-  "worktree-merge": {
-    title: "Worktree merge",
-    description: "Parallel agent worktrees landing on one branch, a line each on one Flat paper: an overlap opens in place with a two-line diff and a previewed fix, and holding the merge pulls the rows together into one stacked commit. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Pass worktrees from your agents and re-run one on onResolve; hold the pill by pointer, touch, or Space/Enter to merge, and press the commit to fan its worktrees out.",
-  },
   "approval": {
     title: "Approval",
     description: "An agent asking before it runs something: the question as the title with the command inline in mono, one muted line for the risk and who asked, and Always allow, Deny and Allow once. Answering swaps the buttons for the outcome and Undo in the same place.",
     docs: "Import Approval from components/matter/approval. Pass request ({ command, where, risk, question }), the agent that asked and the answer, and handle onAnswer (null is Undo). Enter allows once and Escape denies while it waits.",
-  },
-  "crew-swarm": {
-    title: "Crew swarm",
-    description: "A crew of agents on one task: a row and a bar per agent in its own hue, its status with the working wave, and the tasks done as the figure. A Flat part.",
-    docs: "Needs data-material=\"flat\" on <html>. Controlled: pass each member's state, line and progress, and done of total.",
   },
   "agent-status": {
     title: "Agent status",
@@ -984,16 +969,6 @@ const COPY = {
     title: "Spotlight card",
     description: "A Flat paper with one large figure and a grey bubble that rides under the pointer, held in so the paper keeps its white rim; cards in a SpotlightGroup share one pointer. A Flat part.",
     docs: "Needs data-material=\"flat\" on <html>. Wrap cards in SpotlightGroup so the bubble crosses from one to the next.",
-  },
-  "agent-dispatch": {
-    title: "Agent dispatch",
-    description: "A four-channel hardware agent console on an aluminium plate with smoked LCD glass, monochrome token-burst meters, recessed signal lamps and tactile channel keys with synthesized sound. A Device part.",
-    docs: "Needs data-material=\"device\" on <html>. Select channels with the hardware keys, approve waiting work when the orange lamp lights, or hold and retry channels.",
-  },
-  "agent-chain": {
-    title: "Agent chain",
-    description: "An Ableton-style modular five-stage agent signal chain with clip-colored stages, per-stage bypass switches, vertical-drag parameter boxes, tool toggles and instant-cut presets. A Rack part.",
-    docs: "Needs data-material=\"rack\" on <html>. Drag parameter boxes vertically, bypass stages on the frame or recall a pipeline preset.",
   },
   "agent-throttle": {
     title: "Agent throttle",
@@ -1342,6 +1317,11 @@ const COPY = {
     description: "One agent's run: the answer in ink, and the steps it took folded into one line (\"4 steps · 1m 12s\") that opens on demand, with Stop while it works. Depth draws a paper, Press a raised card, Device an instrument with a screen and an LCD, and Plain a numbered ledger.",
     docs: "Import Run from components/matter/run. Pass state, steps ({ id, text, detail? }), answer once there is one, elapsed in seconds and onStop, and give the run a title.",
   },
+  "parallel-agents": {
+    title: "Parallel agents",
+    description: "One task fanned out to several agents, then brought back together: a row per agent with its state in a word and a bar for how far along it is, the tasks done as the one figure, and Merge as the last stage once every agent is done. Depth gives each agent its hue on a white paper, Press is a raised card, Device a channel strip with an LCD and Rack hue-coded modules.",
+    docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, progress }), done and total, and onMerge to offer Merge once every agent is done; set merged when it has landed.",
+  },
   "run-list": {
     title: "Run list",
     description: "An agent's runs for a sidebar or an inbox: each run's title, its status in words and a mark (running, needs you, done, failed, stopped), where it has got and when it last changed, the runs that need you first, the selected run as a raised block that glides from row to row, a filter by status with counts, and Stop or Archive on a row.",
@@ -1492,11 +1472,6 @@ const COPY = {
     title: "Tool rack",
     description: "A frameless Device agent tool and MCP permission matrix with recessed signal lamps, Geist Mono capability scopes, concentric 3-way Off/Ask/Auto selector wells, Safe mode and Lock all keys, and a smoked-LCD armed readout.",
     docs: "Needs data-material=\"device\" on <html>. Import ToolRack from components/matter/tool-rack.",
-  },
-  "agent-orchestrator": {
-    title: "Agent orchestrator",
-    description: "A frameless Device parent-to-subagent orchestration deck with 1px hairline branches, recessed worker lamps, cobalt keyboard selection, inline Geist Mono handoff notes, tactile Approve/Pause/Resume/Spawn keys, and a smoked-LCD run readout.",
-    docs: "Needs data-material=\"device\" on <html>. Import AgentOrchestrator from components/matter/agent-orchestrator.",
   },
   "schedule-deck": {
     title: "Schedule deck",

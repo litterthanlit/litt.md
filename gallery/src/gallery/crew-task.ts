@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CrewAgent, CrewState } from "@/components/agent-crew";
-import type { CrewMember } from "@/components/crew-swarm";
+import type { ParallelAgent } from "@/components/parallel-agents";
 import type { ContextSource } from "@/components/context-meter";
 import type { RunStep } from "@/components/run";
 
@@ -54,7 +54,7 @@ export function taskAt(t: number, live: boolean) {
   const at = Math.min(t, END);
   const state: CrewState = at >= END ? "done" : live ? "working" : t > 0 ? "stopped" : "queued";
   const steps = STEPS.filter((s) => at >= s.at);
-  const members: CrewMember[] = CREW.map(({ agent, doing, did, from, to }) => {
+  const members: ParallelAgent[] = CREW.map(({ agent, doing, did, from, to }) => {
     const progress = Math.max(0, Math.min(1, (at - from) / (to - from)));
     const own: CrewState = progress >= 1 ? "done" : progress > 0 ? (state === "stopped" ? "stopped" : "working") : state === "stopped" ? "stopped" : "queued";
     return { ...agent, state: own, progress, line: own === "done" ? did : own === "working" ? doing : "Waiting" };

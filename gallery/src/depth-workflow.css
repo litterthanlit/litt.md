@@ -2,7 +2,7 @@
    marks a movable value. Pale blue identifies a reversible selection. */
 [data-material="flat"] {
   :is([data-depth-part="booking-calendar"],
-      [data-depth-part="checkpoint-rewind"], [data-depth-part="worktree-merge"], [data-depth-part="tool-connectors"]) {
+      [data-depth-part="checkpoint-rewind"], [data-depth-part="tool-connectors"]) {
     --choice-fill: color-mix(in oklab, var(--flat-study-progress) 10%, var(--flat-study-paper));
     --choice-ink: color-mix(in oklab, var(--flat-study-progress) 76%, var(--flat-study-ink));
   }
@@ -27,12 +27,11 @@
   }
 
 
-  :is([data-depth-part="checkpoint-rewind"], [data-depth-part="worktree-merge"]) {
+  :is([data-depth-part="checkpoint-rewind"]) {
     header + div { align-items: start; }
     header + div > :last-child { gap: var(--space-1); }
     header + div > :last-child > span:last-child { font-size: var(--type-body-size); }
     @container (width < 352px) {
-      [data-depth-part="worktree-merge"] h3, [data-file-detail], [data-branch], [data-commit] { font-size: var(--type-caption-size); }
       header { gap: var(--space-2); }
       li, li > span:has(> span) { column-gap: var(--space-1); }
     }
@@ -49,28 +48,12 @@
     }
   }
 
-  [data-depth-part="worktree-merge"] {
-    [data-readiness] { display: flex; gap: 3px; overflow: hidden; border-radius: 2px; }
-    [data-readiness] > span {
-      flex: 1;
-      height: 4px;
-      background: var(--flat-study-track);
-      transition: background-color var(--dur-instant) var(--ease-out);
-      &[data-state="ready"] { background: var(--success); }
-      &[data-state="overlap"] { background: var(--danger); }
-    }
-    @container (width < 352px) {
-      header { flex-wrap: wrap; }
-      li [data-elapsed] { width: auto; }
-    }
-  }
 }
 
 @media (forced-colors: none) {
   [data-material="flat"] {
     [data-depth-part="booking-calendar"] button:not([data-iso], [role="radio"], [data-depth-part="button"]),
-    [data-depth-part="checkpoint-rewind"] button:not([data-depth-part="button"]),
-    [data-depth-part="worktree-merge"] button[data-preview] {
+    [data-depth-part="checkpoint-rewind"] button:not([data-depth-part="button"]) {
       background-color: var(--flat-study-paper);
       background-image: var(--flat-glass);
       box-shadow: var(--flat-glass-lift);
@@ -97,19 +80,6 @@
       [data-answer] { background-color: var(--choice-fill); }
       [data-rewind-line] > span { background-color: var(--flat-action); color: var(--flat-action-fg); }
       [role="slider"] { box-shadow: none; }
-    }
-
-    [data-depth-part="worktree-merge"] {
-      header h3 > svg:first-child { color: var(--choice-ink); }
-      button[data-part="pill"][aria-disabled="false"] {
-        color: var(--choice-ink);
-        background-color: var(--flat-study-paper);
-        background-image: var(--flat-glass);
-        box-shadow: var(--flat-glass-lift);
-        @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); } }
-        &:active { box-shadow: var(--flat-glass-press); }
-      }
-      [data-part="mark"] { background: var(--flat-action); color: var(--flat-action-fg); }
     }
 
     [data-depth-part="booking-calendar"] button[data-book]:enabled,

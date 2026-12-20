@@ -12,7 +12,15 @@
  * - R4: silent and still at rest. Web Audio voices and indicator mechanisms run only in response to a hand.
  */
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { AgentDispatch } from "@/components/agent-dispatch";
+import { ParallelAgents, type ParallelAgent } from "@/components/parallel-agents";
+/** The four channels of the standalone dispatch. */
+const DISPATCH_AGENTS: ParallelAgent[] = [
+  { name: "Planner", hue: "sky", state: "working", line: "Map route graph · 14 files", progress: 0.7 },
+  { name: "Coder", hue: "violet", state: "waiting", line: "Approve write: src/session.ts", progress: 0.45 },
+  { name: "Verifier", hue: "bubblegum", state: "queued", line: "Hold before suite run", progress: 0.1 },
+  { name: "Indexer", hue: "amber", state: "failed", line: "Timeout on AST cache", progress: 0 },
+];
+
 /** The phases a Device agent passes through, in the order the workstation lists them, with the word a screen reader hears. */
 type AgentPhase = "thinking" | "searching" | "reading" | "reasoning" | "running" | "writing";
 const AGENT_PHASES: readonly { phase: AgentPhase; words: string }[] = [
@@ -758,11 +766,11 @@ export function DeviceAgentWorkspace({ headingAs = "h2", topActions, className =
                   </div>
                 )}
 
-                {/* ---------- AGENTS VIEW (AgentDispatch + Smoked LCD Telemetry + Reels + Voice Audition + Limits) ---------- */}
+                {/* ---------- AGENTS VIEW (ParallelAgents + Smoked LCD Telemetry + Reels + Voice Audition + Limits) ---------- */}
                 {view === "agents" && (
                   <div className="grid grid-cols-1 min-w-0 items-start gap-7 lg:grid-cols-2">
                     <div className="grid grid-cols-1 min-w-0 gap-6">
-                      <AgentDispatch label="Standalone dispatch · 4 ch" className="max-w-none" />
+                      <ParallelAgents title="Standalone dispatch · 4 ch" agents={DISPATCH_AGENTS} done={0} total={4} className="max-w-none" />
 
                       <section aria-labelledby={`${uid}-lcd-hd`} className="grid grid-cols-1 min-w-0 gap-3 border-t border-line pt-5">
                         <div className="flex min-w-0 items-center justify-between gap-2">

@@ -17,7 +17,7 @@ const bundle = await build({
       export { createRoot } from "react-dom/client";
       export { flushSync } from "react-dom";
       export { CHECKPOINTS, CheckpointRewind } from "@/components/checkpoint-rewind";
-      export { WORKTREES, WorktreeMerge } from "@/components/worktree-merge";
+      export { ParallelAgents } from "@/components/parallel-agents";
       export { ShopifyCart, useShopifyCart } from "@/components/shopify-cart";
     `,
   },
@@ -57,33 +57,29 @@ try {
 
   await page.evaluate(() => {
     window.merges = 0;
-    window.merge = (worktrees = parts.WORKTREES, target = "main") =>
-      show(parts.WorktreeMerge, { worktrees, target, holdMs: 200, onMerge: () => merges++ });
-    merge();
+    window.merge = (states, merged = false) =>
+      show(parts.ParallelAgents, {
+        title: "Fix checkout retry",
+        agents: states.map((state, i) => ({ name: "Agent" + i, hue: "sky", state, progress: state === "done" ? 1 : 0.5 })),
+        done: states.filter((s) => s === "done").length,
+        total: states.length,
+        merged,
+        onMerge: () => merges++,
+      });
+    merge(["done", "working"]);
   });
-  // Stop wall time so a slow runner cannot finish a hold before the prop change.
-  await page.clock.pauseAt(new Date(start.getTime() + 60_000));
-  const pill = page.locator("[data-part=pill]");
-  const hold = async (ms) => {
-    await pill.focus();
-    await page.keyboard.down("Enter");
-    await page.clock.runFor(ms);
-  };
-  await hold(100);
-  await page.evaluate(() => merge(undefined, "other"));
-  await page.clock.runFor(450);
-  await page.keyboard.up("Enter");
-  assert.equal(await page.evaluate(() => merges), 0, "changing target cancels a hold");
-  await hold(240);
-  await page.evaluate(() => merge([]));
-  await page.clock.runFor(200);
-  await page.keyboard.up("Enter");
-  assert.equal(await page.evaluate(() => merges), 0, "empty worktrees cancel the pending commit");
-  assert.equal(await pill.getAttribute("aria-disabled"), "true");
-  await page.evaluate(() => merge());
-  await hold(450);
-  await page.keyboard.up("Enter");
-  assert.equal(await page.evaluate(() => merges), 1, "an uninterrupted hold commits once");
+  const mergeKey = page.getByRole("button", { name: "Merge" });
+  assert.equal(await mergeKey.isDisabled(), true, "Merge waits while an agent still works");
+  await page.evaluate(() => merge(["done", "done"]));
+  assert.equal(await mergeKey.isDisabled(), false, "Merge is offered once every agent is done");
+  await page.evaluate(() => merge(["done", "done", "working"]));
+  assert.equal(await mergeKey.isDisabled(), true, "a new agent still working takes Merge away again");
+  assert.equal(await page.evaluate(() => merges), 0, "nothing merged without a press");
+  await page.evaluate(() => merge(["done", "done"]));
+  await mergeKey.click();
+  assert.equal(await page.evaluate(() => merges), 1, "a press merges once");
+  await page.evaluate(() => merge(["done", "done"], true));
+  assert.equal(await page.getByRole("button", { name: "Merge" }).count(), 0, "once merged the button gives way to the word");
 
   await page.clock.resume();
   const calls = await page.evaluate(async () => {

@@ -17,7 +17,7 @@ const hrefOf = (page: { id: string }) => routeHref("flat/" + page.id);
 const description = (page: PageEntry) => depthDescriptions[page.id] ?? lineIn(page, "lede", "flat");
 // Give each of the first rows a mix of visual, audio and agent interactions.
 // The three taller previews share the third row on wide screens.
-const opening = ["card-picker", "audio-player", "heatmap", "agent-shapes", "composer", "date-picker", "checkpoint-rewind", "agent-swarm"];
+const opening = ["card-picker", "audio-player", "heatmap", "agent-shapes", "composer", "date-picker", "checkpoint-rewind", "parallel-agents"];
 
 function catalogPages() {
   const parts = shelvesOf("flat").flatMap(s => s.pages).filter(isCoreComponent);

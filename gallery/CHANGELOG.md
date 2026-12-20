@@ -26,7 +26,6 @@ To update an item, read the entries since your version, then reinstall it with `
 - **added** `press-agent-status`, `device-agent-status`, `plain-agent-status`, `rack-agent-status`, `heat-agent-status`, `matte-agent-status`: The other bodies of `agent-status`. Depth has the one Nick approved; Press draws the rows in a recessed tray, Device parts them with hairlines, and Plain, Rack and Heat draw Press's.
 - **changed** `agent`, `device-agent-workspace`: The Device Thinking row and the indicator wells no longer draw AgentIndicator mechanisms; the workstation lists the phases in words.
 - **changed** `thinking`, `press-thinking`, `flat-thinking`, `device-thinking`, `plain-thinking`, `rack-thinking`, `heat-thinking`, `matte-thinking`: The `indicator` slot's notes name a spinner where they named the AgentIndicator.
-- **changed** `crew-swarm`, `flat-crew-swarm`: Import the crew's marks from `components/agent-crew` and `worlds/flat/agent-status`.
 - **removed** `crew-composer`, `flat-crew-composer`: Use `composer`. Depth's body of `composer` is this card: the ask on its own paper, quiet context chips, the model as a ghost button and Send with ⌘↵.
   Migrate: Replace `<CrewComposer value onValueChange onSend chips model />` with `<Composer value onValueChange onSend files tools />`, imported from `components/composer`: `chips` become `files` (with `onRemoveFile`), and `model` is a ghost `Button` in `tools`.
 - **removed** `prompt-box`, `flat-prompt-box`: Use `composer`. Context chips are its `files`, the model switch is whatever you put in `tools`, and `running` is `streaming`.
@@ -49,6 +48,20 @@ To update an item, read the entries since your version, then reinstall it with `
 - **removed** `agent-transcript`, `plain-agent-transcript`: Use `run`. Plain has a body: a numbered ledger of the steps behind a link, then the answer. Inspect, Approve, Skip and Rollback here are gone; approvals are `approval`'s job.
   Migrate: Replace `<AgentTranscript title steps />` with `<Run title steps state />`, with each step's `verb target` as its `text` and its tokens as its `detail`.
 - **added** `run`, `press-run`, `flat-run`, `device-run`, `plain-run`, `rack-run`, `heat-run`, `matte-run`: One part for one agent's run: the answer, and the steps folded into one line once it lands. Depth is a paper, Press a raised card, Device an instrument with a screen and an LCD, Plain a numbered ledger; Rack and Heat draw Press's.
+- **removed** `crew-swarm`, `flat-crew-swarm`: Use `parallel-agents`. Depth's body of `parallel-agents` is this card: each agent in its hue, the tasks done as the figure.
+  Migrate: Replace `<CrewSwarm title members done total />` with `<ParallelAgents title agents done total />`, imported from `components/parallel-agents`; `members` is `agents` and `CrewMember` is now `ParallelAgent`.
+- **removed** `agent-swarm`, `flat-agent-swarm`: Use `parallel-agents`. The findings that converge into one answer, the Looping state and Answer now are gone; the swarm shows each agent's state and the tasks done, and the answer is a `Run`'s.
+  Migrate: Replace `<AgentSwarm question agents findings answer />` with `<ParallelAgents agents done total />`, and show the answer in a `Run`.
+- **removed** `worktree-merge`, `flat-worktree-merge`: Use `parallel-agents`. Merging back is the last stage of the swarm: Merge is a plain press that waits until every agent is done. The overlap resolution and the hold gesture are gone.
+  Migrate: Replace `<WorktreeMerge worktrees onMerge />` with `<ParallelAgents agents onMerge />`; set `merged` once it has landed.
+- **removed** `agent-orchestrator`, `device-agent-orchestrator`: Use `parallel-agents`. Device has its own body: a listbox of agents on cobalt selection with an LCD readout and the Merge key. Spawn, Pause and Resume are gone.
+  Migrate: Replace `<AgentOrchestrator workers />` with `<ParallelAgents agents done total />`.
+- **removed** `agent-dispatch`, `device-agent-dispatch`: Use `parallel-agents`. Device draws it as the listbox of agents with the LCD; the four-channel transport keys and level meters are gone.
+  Migrate: Replace `<AgentDispatch channels label />` with `<ParallelAgents agents title done total />`.
+- **removed** `agent-chain`, `rack-agent-chain`: Use `parallel-agents`. Rack has its own body: a module per agent with its hue strip and a value bar. The bypass switches, drag parameters and presets are gone.
+  Migrate: Replace `<AgentChain nodes presets />` with `<ParallelAgents agents done total />`.
+- **added** `parallel-agents`, `press-parallel-agents`, `flat-parallel-agents`, `device-parallel-agents`, `plain-parallel-agents`, `rack-parallel-agents`, `heat-parallel-agents`, `matte-parallel-agents`: One part for one task fanned out to several agents and brought back together. Depth is a paper with each agent in its hue, Press a raised card, Device a channel strip with an LCD, Rack hue-coded modules; Plain and Heat draw Press's.
+- **changed** `device-agent-workspace`: The standalone dispatch is a `ParallelAgents` where it was an AgentDispatch.
 - **removed** `crew-approval`, `flat-crew-approval`: Use `approval`. The card is the same in Depth: the question as the title with the command in mono, one muted line for the risk and who asked, and Always allow, Deny and Allow once.
   Migrate: Replace `CrewApproval` with `Approval`, imported from `components/approval`; the props are unchanged, and `CrewAnswer` is now `ApprovalAnswer`.
 - **removed** `autonomy-gate`, `press-autonomy-gate`: Use `approval`. Press draws it as a recessed tray holding the question in a cut-in field, with the keys under it. The stance selector and the budget slot are gone: an agent asks before it runs something, and how much it may do alone is a setting.

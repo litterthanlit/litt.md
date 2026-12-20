@@ -5,7 +5,7 @@ export const depthDescriptions: Record<string, string> = {
   "activity-timeline": "Browse recent events and expand an entry for details.",
   "agent-shapes": "Follow each phase of a task through animated symbols.",
   "agent-status": "See where each agent is and answer the one that needs you.",
-  "agent-swarm": "Ask several agents one question and compare their findings.",
+  "parallel-agents": "Split one task across several agents, then merge their work back.",
   "agent-timeline": "Track completed steps and see where a task stalled.",
   "app-shell": "Frame an application with a sidebar, header and scrolling content.",
   "audio-player": "Play a clip or jump to a point on its waveform.",
@@ -101,5 +101,4 @@ export const depthDescriptions: Record<string, string> = {
   tree: "Browse nested folders and hierarchies one level at a time.",
   tune: "Adjust component styling parameters live against design rules.",
   "vu-meter": "Check microphone levels before recording or joining a call.",
-  "worktree-merge": "Review changes from parallel agents before merging their work.",
 };

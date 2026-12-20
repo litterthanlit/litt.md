@@ -58,7 +58,7 @@ export function routes({ only = [] } = {}) {
 export async function openVariants(pg) {
   const button = pg.locator('main button[data-variants][aria-expanded="false"]');
   /* Pressed in the page, as openProps does: a pointer click waits for the button to hold still, and the lazy docs
-     sections above and below it are still taking their heights on a slow runner (a 2s timeout on agent-swarm and table). */
+     sections above and below it are still taking their heights on a slow runner (a 2s timeout on parallel-agents and table). */
   if (await button.count()) {
     await button.first().evaluate((b) => b.click());
     await pg.waitForSelector('main button[data-variants][aria-expanded="true"]', { state: "attached", timeout: 5000 }).catch(() => {});

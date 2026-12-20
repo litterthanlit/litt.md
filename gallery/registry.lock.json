@@ -22,21 +22,9 @@
       "version": "2027.01.27",
       "hash": "cbf37cffa170bcea"
     },
-    "agent-chain": {
-      "version": "2026.12.18.2",
-      "hash": "5a71d41849d17e52"
-    },
-    "agent-dispatch": {
-      "version": "2027.01.20",
-      "hash": "edd5ccd7aa2c4800"
-    },
     "agent-mark": {
       "version": "2027.01.14",
       "hash": "057a280d5df2379e"
-    },
-    "agent-orchestrator": {
-      "version": "2027.01.20",
-      "hash": "b11e2e723a5804ef"
     },
     "agent-shapes": {
       "version": "2027.01.10",
@@ -45,10 +33,6 @@
     "agent-status": {
       "version": "2027.01.27",
       "hash": "4cfaac89f30f3e04"
-    },
-    "agent-swarm": {
-      "version": "2027.01.21",
-      "hash": "575ecd967d633920"
     },
     "agent-throttle": {
       "version": "2027.01.24",
@@ -190,10 +174,6 @@
       "version": "2027.01.27",
       "hash": "0c48ef06b96c88d2"
     },
-    "crew-swarm": {
-      "version": "2027.01.27",
-      "hash": "751d9950ad228c7d"
-    },
     "curve-editor": {
       "version": "2027.01.24",
       "hash": "00ef2c7fdf4b71b0"
@@ -266,17 +246,9 @@
       "version": "2027.01.21",
       "hash": "279780aad4b9add6"
     },
-    "device-agent-dispatch": {
-      "version": "2027.01.20",
-      "hash": "edd5ccd7aa2c4800"
-    },
     "device-agent-mark": {
       "version": "2027.01.27",
       "hash": "057a280d5df2379e"
-    },
-    "device-agent-orchestrator": {
-      "version": "2027.01.20",
-      "hash": "b11e2e723a5804ef"
     },
     "device-agent-shapes": {
       "version": "2027.01.10",
@@ -288,7 +260,7 @@
     },
     "device-agent-workspace": {
       "version": "2027.01.27",
-      "hash": "6f26b02f9091f694"
+      "hash": "15a63bcb02b057ae"
     },
     "device-app-shell": {
       "version": "2027.01.21",
@@ -538,6 +510,10 @@
       "version": "2026.12.18.2",
       "hash": "903086429ed2be85"
     },
+    "device-parallel-agents": {
+      "version": "2027.01.27",
+      "hash": "62338b3dbfa50ddd"
+    },
     "device-plan": {
       "version": "2027.01.20",
       "hash": "190785cc43ce1916"
@@ -758,10 +734,6 @@
       "version": "2027.01.27",
       "hash": "7d1407c1a4de921b"
     },
-    "flat-agent-swarm": {
-      "version": "2027.01.20",
-      "hash": "575ecd967d633920"
-    },
     "flat-agent-timeline": {
       "version": "2027.01.20",
       "hash": "5bed6ce94a19e145"
@@ -869,10 +841,6 @@
     "flat-context-meter": {
       "version": "2027.01.27",
       "hash": "978b4b9a3c2a50af"
-    },
-    "flat-crew-swarm": {
-      "version": "2027.01.27",
-      "hash": "751d9950ad228c7d"
     },
     "flat-curve-editor": {
       "version": "2026.12.28",
@@ -988,7 +956,7 @@
     },
     "flat-matter": {
       "version": "2027.01.27",
-      "hash": "e11ed5972681ff12"
+      "hash": "6b0b648f3a1e200a"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1021,6 +989,10 @@
     "flat-pagination": {
       "version": "2027.01.19",
       "hash": "fd37d7c9a125ef54"
+    },
+    "flat-parallel-agents": {
+      "version": "2027.01.27",
+      "hash": "e3637036e0145b2e"
     },
     "flat-plan": {
       "version": "2027.01.20",
@@ -1189,10 +1161,6 @@
     "flat-vu-meter": {
       "version": "2027.01.20",
       "hash": "96f949caabd5afc5"
-    },
-    "flat-worktree-merge": {
-      "version": "2027.01.20",
-      "hash": "daa7e4b12cc70e01"
     },
     "fling-ruler": {
       "version": "2027.01.24",
@@ -1469,6 +1437,10 @@
     "heat-pagination": {
       "version": "2026.12.18.2",
       "hash": "df6b1aebfc14823a"
+    },
+    "heat-parallel-agents": {
+      "version": "2027.01.27",
+      "hash": "a912ee366f31e99f"
     },
     "heat-plan": {
       "version": "2027.01.20",
@@ -1918,6 +1890,10 @@
       "version": "2027.01.19",
       "hash": "fd37d7c9a125ef54"
     },
+    "matte-parallel-agents": {
+      "version": "2027.01.27",
+      "hash": "e3637036e0145b2e"
+    },
     "matte-plan": {
       "version": "2027.01.20",
       "hash": "190785cc43ce1916"
@@ -2068,7 +2044,7 @@
     },
     "matter": {
       "version": "2027.01.27",
-      "hash": "c92d27013a61665c"
+      "hash": "3292a6dd46307ab0"
     },
     "media": {
       "version": "2026.12.29",
@@ -2105,6 +2081,10 @@
     "pagination": {
       "version": "2027.01.19",
       "hash": "6f1a2734cce87469"
+    },
+    "parallel-agents": {
+      "version": "2027.01.27",
+      "hash": "baaea3631d57a5dd"
     },
     "plain-accordion": {
       "version": "2026.12.29",
@@ -2345,6 +2325,10 @@
     "plain-pagination": {
       "version": "2026.12.18.2",
       "hash": "28835a8b890db822"
+    },
+    "plain-parallel-agents": {
+      "version": "2027.01.27",
+      "hash": "a912ee366f31e99f"
     },
     "plain-plan": {
       "version": "2027.01.20",
@@ -2750,6 +2734,10 @@
       "version": "2026.12.18.2",
       "hash": "28835a8b890db822"
     },
+    "press-parallel-agents": {
+      "version": "2027.01.27",
+      "hash": "a912ee366f31e99f"
+    },
     "press-plan": {
       "version": "2027.01.20",
       "hash": "190785cc43ce1916"
@@ -2929,10 +2917,6 @@
     "rack-action-bar": {
       "version": "2027.01.21",
       "hash": "279780aad4b9add6"
-    },
-    "rack-agent-chain": {
-      "version": "2026.12.18.2",
-      "hash": "5a71d41849d17e52"
     },
     "rack-agent-mark": {
       "version": "2027.01.27",
@@ -3173,6 +3157,10 @@
     "rack-pagination": {
       "version": "2026.12.18.2",
       "hash": "ff25c63b4baf5873"
+    },
+    "rack-parallel-agents": {
+      "version": "2027.01.27",
+      "hash": "6b15c56e1bad8f4c"
     },
     "rack-plan": {
       "version": "2027.01.20",
@@ -3505,10 +3493,6 @@
     "vu-meter": {
       "version": "2027.01.24",
       "hash": "96f949caabd5afc5"
-    },
-    "worktree-merge": {
-      "version": "2027.01.20",
-      "hash": "daa7e4b12cc70e01"
     }
   }
 }
