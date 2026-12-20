@@ -227,7 +227,7 @@ const RECIPES = {
   toast: {
     needs: ["Toaster", "toast"],
     wrap: "Toaster",
-    jsx: `<@Btn type="button" data-testid="toast-trigger" onClick={() => toast({ title: "Matter toast", description: "Saved from the smoke page" })}>Show toast</@Btn>`,
+    jsx: `<@Btn type="button" data-testid="toast-trigger" onClick={() => toast({ message: "Saved from the smoke page" })}>Show toast</@Btn>`,
   },
   select: {
     needs: ["Select"],

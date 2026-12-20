@@ -173,20 +173,11 @@
           backdrop-filter: none;
         }
       }
-      > div > div { padding-inline: 16px; gap: 8px; }
       > div > div p:first-child { color: var(--flat-study-ink); }
-      > div > div p + p { color: var(--flat-study-muted); opacity: 1; }
-      > div > div > svg path { color: var(--flat-study-paper); }
-      &[data-tone="success"] > div > div > svg { color: var(--status-success-mark); }
-      &[data-tone="error"] > div > div > svg { color: var(--status-danger-mark); }
       button {
         color: var(--flat-study-ink);
         @media (hover: hover) { &:hover { background-color: color-mix(in oklab, var(--flat-study-ink) 8%, transparent); } }
         &:focus-visible { outline-color: var(--flat-study-progress); }
-      }
-      button:not([aria-label]) {
-        background-color: color-mix(in oklab, var(--flat-study-ink) 8%, transparent);
-        @media (hover: hover) { &:hover { background-color: color-mix(in oklab, var(--flat-study-ink) 12%, transparent); } }
       }
     }
 

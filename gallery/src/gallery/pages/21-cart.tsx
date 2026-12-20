@@ -102,7 +102,7 @@ function AddDemo() {
         onAdd={async () => {
           await new Promise((done) => setTimeout(done, 450)); // a store's round trip
           cart.add(lineFor(product, picks));
-          toast({ title: `Added ${product.title}`, description: `A3 · ${frame}`, action: { label: "View cart", onClick: () => setOpen(true) } });
+          toast({ message: `Added ${product.title}`, action: { label: "View cart", onClick: () => setOpen(true) } });
         }}
       />
       <Cart open={open} onOpenChange={setOpen} cart={cart} />
@@ -122,13 +122,13 @@ function LinesDemo() {
             onQuantityChange={(q) => cart.update(item.id, q)}
             onRemove={() => {
               cart.remove(item.id);
-              toast({ title: `Removed ${item.title}`, action: { label: "Undo", onClick: () => cart.restore(item, i) } });
+              toast({ message: `Removed ${item.title}`, action: { label: "Undo", keys: "⌘Z", onClick: () => cart.restore(item, i) } });
             }}
           />
         ))}
       </ul>
       <div className="border-t border-line pt-6">
-        <CartSummary subtotal={cart.subtotal} freeShippingAt={eur(350)} disabled={cart.items.length === 0} onCheckout={() => toast({ title: "Off to checkout" })} />
+        <CartSummary subtotal={cart.subtotal} freeShippingAt={eur(350)} disabled={cart.items.length === 0} onCheckout={() => toast({ message: "Off to checkout" })} />
       </div>
     </section>
   );

@@ -152,7 +152,7 @@ export function ProductPage() {
       compareAt: variant.compareAt,
       image: variant.image,
     });
-    toast({ title: `Added ${product.title}`, description: `${picks.Size} · ${picks.Frame}`, action: { label: "View cart", onClick: () => setCartOpen(true) } });
+    toast({ message: `Added ${product.title}`, action: { label: "View cart", onClick: () => setCartOpen(true) } });
   };
 
   return (

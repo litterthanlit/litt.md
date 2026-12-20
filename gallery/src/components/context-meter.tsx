@@ -5,6 +5,7 @@
  * - One bar. Its parts are listed in grey under it, in the bar's order, each with its share of the window. Colour never says
  *   which is which; the names do.
  * - Past 90% the words beside the percent become an amber triangle and "Nearly full", in ink.
+ * - Props: `sources`, `limit`, `onCompact`.
  * - Compact appears on demand: pass `onCompact` and a ghost Compact shows on hover or focus (always on touch). The caller
  *   owns the sources, so Compact only says it was pressed.
  * - Press, here: the percent over a slot cut into the ground (--slot, --slot-shade) with the sources as steps of one fill
@@ -14,7 +15,7 @@
  * - One contract, three bodies (proposals/worlds.md, Bodies). This file is the contract: the props and the sums. It resolves
  *   them once into ContextMeterBodyProps and renders the body the material picks (byWorld). Rack, Heat and Plain draw
  *   Press's in their own tokens.
- * - Semantics: a group named by the title; the bar is a meter with the share used and the full sentence as its value text and
+ * - Semantics: a group named "Context"; the bar is a meter with the share used and the full sentence as its value text and
  *   its steps aria-hidden; the parts are a list.
  */
 import { byWorld, useMaterial } from "@/motion";
@@ -37,8 +38,7 @@ export type ContextMeterProps = {
   limit: number;
   /** Called by Compact. Leave it out and there is no Compact. */
   onCompact?: () => void;
-  /** The group's name, and the heading in Device. Defaults to "Context". */
-  title?: string;
+  /** Extra classes on the meter. */
   className?: string;
 };
 
@@ -60,13 +60,13 @@ export type ContextMeterBodyProps = {
 };
 
 /** A context window: the share used as the one figure, one bar, its parts in grey beneath. */
-export function ContextMeter({ sources, limit, onCompact, title = "Context", className = "" }: ContextMeterProps) {
+export function ContextMeter({ sources, limit, onCompact, className = "" }: ContextMeterProps) {
   const Body = byWorld(useMaterial(), { press: ContextMeterPressBody, flat: ContextMeterFlatBody, device: ContextMeterDeviceBody });
   const used = sources.reduce((a, s) => a + s.tokens, 0);
   const share = Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
   return (
     <Body
-      title={title}
+      title="Context"
       sources={sources}
       limit={limit}
       used={used}

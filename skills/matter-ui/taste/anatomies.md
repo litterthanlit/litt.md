@@ -14,6 +14,7 @@ Approved by Nick. Each part names its one loud thing first, then what stays quie
 - Actions: "Always allow" ghost on the left, then Deny, then "Allow once" as the primary with ↵.
 - Answering swaps only the action row for the outcome and Undo in the same grid cell; the question stays, muted, so the card still says what was decided and nothing below moves. Undo takes focus. Esc denies.
 - Press follows the world's press tokens, not a scale of its own.
+- Props: `request`, `agent`, `answer`, `onAnswer`.
 
 ## Run
 **Loud:** the answer.
@@ -29,15 +30,18 @@ Approved by Nick. Each part names its one loud thing first, then what stays quie
 **Loud:** what you write.
 - No frame inside the composer. Context chips are quiet.
 - Model picker is a ghost button. Send is the primary with ⌘↵.
+- Props: `onSend`, `files`, `tools`, `streaming`, `onStop`, plus the textarea's own (`value`, `onChange`, `placeholder`, `disabled`).
 
 ## Context meter
 **Loud:** the percent.
 - One bar. Its parts are listed in grey under it.
 - Compact appears on demand.
+- Props: `sources`, `limit`, `onCompact`.
 
 ## Toast
 **Loud:** what happened, in one line, with Undo and ⌘Z.
 - No title, no close button, no timer bar.
+- Props: `message`, `action` (`label`, `onClick`, `keys`).
 
 ## Usage block
 **Loud:** the spend.

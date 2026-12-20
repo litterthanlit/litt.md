@@ -1,26 +1,18 @@
 /**
- * Toast: custom, no Radix. The other half of the expressive moment.
+ * Toast: custom, no Radix (skills/matter-ui/taste/anatomies.md, Toast). The loud thing is what happened, in one line,
+ * with Undo and its key. No title, no description, no tone, no close button and no timer bar.
  *
- * - <Toaster> is a provider plus a portal. Mount it once around the part of the
- *   app that fires toasts; children call useToast(). A bare toast() also works
- *   and routes to the Toaster mounted last.
- * - Bodies: the card itself (its surface, words, action, close button and clock) is drawn by the body the material
- *   picks (byWorld); the stack, the clock, the drag, the announcing and the keys stay here. Matte's is
- *   worlds/matte/toast.tsx: a white paper card, one line and an optional action, a 1px hairline along its bottom that
- *   drains to show the time left (paused with the clock), a close button that appears on hover or focus, and a status
- *   (success, error) as a 6px dot with its word.
- * - Device: worlds/device/toast.tsx, an LCD strip: the words in the field's ink on smoked glass with one key for the action and one
- *   to dismiss. Under a Toaster with `line`, the strip is the whole stack, a feed of news in one line: one line at a time, the
- *   newest, with the older ones waiting out of sight until it goes.
- * - Flat: an ink pill with canvas words and buttons; an error keeps canvas too, since red
- *   would not read on ink.
- * - Plain: the page inside one line, as it is everywhere else: matter-glass is --canvas inside the 1px --line-control edge
- *   with no shadow, blur or radius, so the toast needs no class of its own; the description steps down to --fg-muted.
- * - Look: matter-glass (float shadow), rounded-surface, 360px, at least 72px tall and
- *   taller when its words wrap (WCAG 1.4.10 and 1.4.12): the title takes up to two
- *   lines and the description up to four, so a narrow screen or larger text never cuts
- *   what to do. No status dot: an error's title is --danger, the rest are --fg, and the
- *   words say the rest. A small ghost action and a round close button.
+ * - <Toaster> is a provider plus a portal. Mount it once around the part of the app that fires toasts; children call
+ *   useToast(). A bare toast() also works and routes to the Toaster mounted last.
+ * - `toast({ message, action })`: the message is one line (it wraps to two at most). The action is one small button, such as
+ *   Undo; give it `keys: "⌘Z"` and the key shows beside the label and presses it while the toast is up (never from inside a
+ *   text field, which keeps its own undo).
+ * - Bodies: the card (its surface, one line and the action) is drawn by the body the material picks (byWorld); the stack, the
+ *   clock, the drag, the announcing and the keys stay here. Depth is worlds/flat/toast.tsx: frosted glass with the words in
+ *   ink and a ghost action. Matte is worlds/matte/toast.tsx: a white paper card. Device is worlds/device/toast.tsx: an LCD
+ *   strip. Press, Plain, Rack and Heat draw the default body below in their own tokens.
+ * - Look: matter-glass (float shadow), rounded-surface, 360px, at least 72px tall and taller when its words wrap (WCAG 1.4.10
+ *   and 1.4.12).
  * - Stack: the newest is in front. Older toasts sit behind, 8px and 16px up,
  *   scaled 0.96 and 0.92, fading, cut to the front toast's height so only their top
  *   edges show. Beyond three they wait out of sight and move up as space frees. Hover
@@ -79,23 +71,15 @@ import { byWorld, useDevice, useFun, useMaterial, useOverlayRoot, useSheetOpen, 
 import { useMatteMotion } from "@/motion/deal";
 import { ToastMatteBody } from "@/worlds/matte/toast";
 import { ToastDeviceBody } from "@/worlds/device/toast";
+import { ToastFlatBody } from "@/worlds/flat/toast";
 import { useDismissDrag, type DismissInfo } from "@/motion/drag";
 import { Button } from "@/components/button";
-import { StatusDot, XIcon } from "@/components/icons";
-
-export type ToastTone = "neutral" | "success" | "error";
 
 export type ToastOptions = {
-  /** The message. Keep it to a few words: it wraps to two lines at most. */
-  title: ReactNode;
-  /** More detail in a quieter color, such as what to do next. It wraps to four lines at most, and the toast grows to fit. */
-  description?: ReactNode;
-  /** "neutral" (the default), "success" or "error". An error's title is the danger color; errors are announced at once and stay until dismissed. */
-  tone?: ToastTone;
-  /** A small button on the right, such as Undo or View. Pressing it runs onClick and then dismisses the toast. A toast with an action stays until dismissed, so there is time to reach it. */
-  action?: { label: string; onClick: () => void };
-  /** Milliseconds before it dismisses itself. The default is 5000; errors and toasts with an action stay unless you set it. 0 or Infinity stays until dismissed. */
-  duration?: number;
+  /** What happened, in one line. It wraps to two lines at most. */
+  message: ReactNode;
+  /** One small button on the right, such as Undo. Pressing it runs onClick and dismisses the toast. `keys` ("⌘Z") shows the key beside the label and presses it from the keyboard while the toast is up. */
+  action?: { label: string; onClick: () => void; keys?: string };
 };
 
 type ToastItem = ToastOptions & { id: string };
@@ -125,61 +109,33 @@ export type ToastBodyProps = {
   showContent: boolean;
   /** The responsive tier, for what fades with the stack. */
   move: Transition;
-  tone: ToastTone;
-  title: ReactNode;
-  description?: ReactNode;
-  action?: { label: string; onClick: () => void };
+  message: ReactNode;
+  action?: { label: string; onClick: () => void; keys?: string };
   /** Runs the action, then dismisses. */
   onAction: () => void;
-  onDismiss: () => void;
-  /** The time left. `ms` is the whole wait (null when the toast stays until dismissed) and `idle` is true while the clock is held (hover, focus, a finger, a hidden tab or a toast out of sight). */
-  clock: { ms: number | null; idle: boolean };
 };
 
-/** The card of every world but Matte: glass in Press, an ink pill in the flat worlds. */
-function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showContent, move, tone, title, description, action, onAction, onDismiss }: ToastBodyProps) {
+/** The card of Press, Plain, Rack and Heat: glass in the world's tokens, one line and the action. */
+function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showContent, move, message, action, onAction }: ToastBodyProps) {
   const { style, ...root } = rootProps;
   return (
     <motion.div
       {...root}
       data-depth-part="toast"
-      data-tone={tone}
-      className={"matter-glass absolute inset-x-0 rounded-surface " + FLAT_PILL + place}
+      className={"matter-glass absolute inset-x-0 rounded-surface " + place}
       style={fit ? { ...style, height: fit } : style}
     >
       {/* A folded toast cut to the front's height hides the rest here: clipping the glass itself would cut its shadow. */}
       <div className={"h-full " + (fit ? "overflow-hidden" : "")}>
-        <motion.div
-          ref={contentRef}
-          className="flex min-h-18 items-center gap-3 px-4 py-3 in-[[data-material=flat],[data-material=matte]]:px-6"
-          initial={false}
-          animate={{ opacity: showContent ? 1 : 0, transition: move }}
-        >
-          {tone !== "neutral" && (
-            <svg aria-hidden="true" className="hidden shrink-0 in-[[data-material=flat],[data-material=matte]]:block" width="20" height="20" viewBox="0 0 20 20" fill="none">
-              <circle cx="10" cy="10" r="10" fill="currentColor" />
-              <path d={tone === "success" ? "m5.5 10 3 3 6-6" : "M10 5.5v5m0 3.5v.1"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          )}
+        <motion.div ref={contentRef} className="flex min-h-18 items-center gap-3 px-4 py-3" initial={false} animate={{ opacity: showContent ? 1 : 0, transition: move }}>
           <div ref={wordsRef} className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-small font-title text-fg in-[[data-material=flat],[data-material=matte]]:text-canvas">
-              {tone === "error" && <StatusDot tone="danger" className="mr-2 align-middle in-[[data-material=flat],[data-material=matte]]:hidden" />}
-              {title}
-            </p>
-            {description && <p className="line-clamp-4 text-caption font-normal text-fg-subtle in-[[data-material=plain]]:text-fg-muted in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:opacity-80">{description}</p>}
+            <p className="line-clamp-2 text-small font-title text-fg">{message}</p>
           </div>
           {action && (
-            <Button size="sm" variant="ghost" className={"pointer-coarse:h-control-md " + FLAT_BUTTON} onClick={onAction}>
+            <Button size="sm" variant="ghost" keys={action.keys} className="pointer-coarse:h-control-md" onClick={onAction}>
               {action.label}
             </Button>
           )}
-          <Button icon={<XIcon />}
-            size="sm"
-            variant="ghost"
-            aria-label="Dismiss notification"
-            className={"pointer-coarse:-mr-1.5 pointer-coarse:h-control-md pointer-coarse:w-control-md " + FLAT_BUTTON}
-            onClick={onDismiss}
-           />
         </motion.div>
       </div>
     </motion.div>
@@ -187,14 +143,6 @@ function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showCon
 }
 
 /* Stack geometry. A toast is at least MIN_HEIGHT tall, and is taken as that until it has been measured. */
-/** Flat: an ink pill, solid, no hairline; its buttons read canvas on it. */
-const FLAT_PILL =
-  "in-[[data-material=flat],[data-material=matte]]:rounded-control in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--fg)] in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
-  "in-[[data-material=flat],[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=matte]]:[--glass-blur:0px] ";
-const FLAT_BUTTON =
-  "in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:hover:bg-[color-mix(in_oklab,var(--canvas)_16%,transparent)] " +
-  "in-[[data-material=flat],[data-material=matte]]:focus-visible:outline-canvas";
-
 const MAX_VISIBLE = 3;
 const MIN_HEIGHT = 72;
 const GAP = 8;
@@ -202,6 +150,7 @@ const PEEK = 8;
 const SCALES = [1, 0.96, 0.92];
 const FADES = [1, 0.8, 0.55];
 const AUTO_DISMISS_MS = 5000;
+const ACTION_DISMISS_MS = 8000;
 
 type Slot = { y: number; scale: number; opacity: number };
 
@@ -255,20 +204,15 @@ const subscribeNever = () => () => {};
  * the part of the app that fires toasts. A Toaster inside another one adds nothing: its toasts go to the outer one,
  * so a page that nests them (a section that brings its own) still has one stack and one Notifications region.
  */
-export function Toaster({
-  children,
-  line = false,
-}: {
+export function Toaster({ children }: {
   /** The part of the app that fires toasts. It renders as it is; the toasts themselves are drawn in a portal on the page body. */
   children?: ReactNode;
-  /** One line at a time instead of a stack: only the newest toast shows, and the older ones wait out of sight until it goes. */
-  line?: boolean;
 }) {
   const outer = useContext(ToastContext);
-  return outer ? <>{children}</> : <ToasterRoot line={line}>{children}</ToasterRoot>;
+  return outer ? <>{children}</> : <ToasterRoot>{children}</ToasterRoot>;
 }
 
-function ToasterRoot({ children, line }: { children?: ReactNode; line: boolean }) {
+function ToasterRoot({ children }: { children?: ReactNode }) {
   const mounted = useSyncExternalStore(subscribeNever, () => true, () => false);
   const overlayRoot = useOverlayRoot();
   const [items, setItems] = useState<ToastItem[]>([]);
@@ -299,37 +243,33 @@ function ToasterRoot({ children, line }: { children?: ReactNode; line: boolean }
   return (
     <ToastContext value={api}>
       {children}
-      {mounted && createPortal(<ToastRegion items={items} dismiss={dismiss} place={place} line={line} />, overlayRoot ?? document.body)}
+      {mounted && createPortal(<ToastRegion items={items} dismiss={dismiss} place={place} />, overlayRoot ?? document.body)}
     </ToastContext>
   );
 }
 
-type Announce = (id: string, text: string, urgent: boolean) => void;
+type Announce = (id: string, text: string) => void;
 
 /* The words go in a frame after the region is cleared, so the same words twice are heard twice. Toasts that arrive in
    one frame are read together. Keyed by toast, so a strict-mode double mount reads it once. */
 function useAnnouncer() {
   const status = useRef<HTMLDivElement>(null);
-  const alert = useRef<HTMLDivElement>(null);
-  const queued = useRef({ status: new Map<string, string>(), alert: new Map<string, string>() });
+  const queued = useRef(new Map<string, string>());
   const frame = useRef(0);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
-  const announce = useCallback<Announce>((id, text, urgent) => {
-    const region = (urgent ? alert : status).current;
-    queued.current[urgent ? "alert" : "status"].set(id, text);
-    if (region) region.textContent = "";
+  const announce = useCallback<Announce>((id, text) => {
+    queued.current.set(id, text);
+    if (status.current) status.current.textContent = "";
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
-      for (const [q, el] of [[queued.current.status, status.current], [queued.current.alert, alert.current]] as const) {
-        if (q.size && el) el.textContent = [...q.values()].join(" ");
-        q.clear();
-      }
+      if (queued.current.size && status.current) status.current.textContent = [...queued.current.values()].join(" ");
+      queued.current.clear();
     });
   }, []);
-  return { status, alert, announce };
+  return { status, announce };
 }
 
-/* The title and the description, each read as a sentence. */
+/* The message, read as a sentence. */
 function spoken(words: HTMLElement): string {
   return [...words.children]
     .map((el) => el.textContent?.trim() ?? "")
@@ -338,7 +278,7 @@ function spoken(words: HTMLElement): string {
     .join(" ");
 }
 
-function ToastRegion({ items, dismiss, place, line }: { items: ToastItem[]; dismiss: (id: string) => void; place: number; line: boolean }) {
+function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (id: string) => void; place: number }) {
   const { compact, coarse } = useDevice();
   const live = useAnnouncer();
   /* The edge is chosen while the stack is empty and kept until it empties again, so a toast never jumps. */
@@ -366,8 +306,8 @@ function ToastRegion({ items, dismiss, place, line }: { items: ToastItem[]; dism
     });
   }, []);
 
-  const visible = line ? 1 : MAX_VISIBLE;
-  const expanded = !line && (hover || kbd || pinned);
+  const visible = MAX_VISIBLE;
+  const expanded = hover || kbd || pinned;
   const paused = hover || focusIn || pinned || tabHidden;
   const count = Math.min(items.length, visible);
   /* Newest first: before[d] is the room the newer visible toasts take in the expanded list. */
@@ -406,11 +346,28 @@ function ToastRegion({ items, dismiss, place, line }: { items: ToastItem[]; dism
       if (e.key !== "F8" || items.length === 0) return;
       e.preventDefault();
       const newest = items[items.length - 1];
-      regionRef.current?.querySelector<HTMLElement>(`[data-toast-id="${newest.id}"] button`)?.focus();
+      const toast = regionRef.current?.querySelector<HTMLElement>(`[data-toast-id="${newest.id}"]`);
+      (toast?.querySelector<HTMLElement>("button") ?? toast)?.focus();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [items]);
+
+  /* An action's key ("⌘Z") presses it from the keyboard while its toast is up, but never from a text field, which keeps its own undo. */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.shiftKey || !(e.metaKey || e.ctrlKey)) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable]")) return;
+      const hit = [...items].reverse().find((t) => t.action?.keys && t.action.keys.replace("⌘", "").toLowerCase() === e.key.toLowerCase());
+      if (!hit?.action) return;
+      e.preventDefault();
+      hit.action.onClick();
+      dismiss(hit.id);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [items, dismiss]);
 
   /* On touch the stack opens by tap and closes by tapping elsewhere. */
   useEffect(() => {
@@ -453,7 +410,7 @@ function ToastRegion({ items, dismiss, place, line }: { items: ToastItem[]; dism
         }
       }}
       onClick={(e) => {
-        if (coarse && !line && items.length > 1 && !(e.target as HTMLElement).closest("button")) setPinned((p) => !p);
+        if (coarse && items.length > 1 && !(e.target as HTMLElement).closest("button")) setPinned((p) => !p);
       }}
       onKeyDown={(e) => {
         if (e.key !== "Escape") return;
@@ -463,13 +420,12 @@ function ToastRegion({ items, dismiss, place, line }: { items: ToastItem[]; dism
         dismiss(id);
         const next = rest[rest.length - 1];
         requestAnimationFrame(() => {
-          const target = next && regionRef.current?.querySelector<HTMLElement>(`[data-toast-id="${next.id}"] button`);
-          (target || returnFocus.current)?.focus();
+          const card = next && regionRef.current?.querySelector<HTMLElement>(`[data-toast-id="${next.id}"]`);
+          ((card && (card.querySelector<HTMLElement>("button") ?? card)) || returnFocus.current)?.focus();
         });
       }}
     >
       <div ref={live.status} role="status" aria-live="polite" aria-atomic="true" className="sr-only" />
-      <div ref={live.alert} role="alert" aria-live="assertive" aria-atomic="true" className="sr-only" />
       <AnimatePresence onExitComplete={syncFocus}>
         {items.map((item, i) => {
           const depth = items.length - 1 - i;
@@ -514,7 +470,7 @@ function ToastView({
   /** The front toast's height, while this one peeks from behind it in the folded stack. */
   fit: number | undefined;
   expanded: boolean;
-  /** How many toasts show at once: the stack's depth, or one under a Toaster with `line`. */
+  /** How many toasts show at once: the stack's depth. */
   visible: number;
   paused: boolean;
   top: boolean;
@@ -525,7 +481,7 @@ function ToastView({
   const { compact, coarse } = useDevice();
   const material = useMaterial();
   const calm = useMatteMotion();
-  const Body = byWorld(material, { press: ToastDefaultBody, matte: ToastMatteBody, device: ToastDeviceBody });
+  const Body = byWorld(material, { press: ToastDefaultBody, flat: ToastFlatBody, matte: ToastMatteBody, device: ToastDeviceBody });
   const matte = material === "matte";
   const enter = useTransition("expressive");
   const move = useTransition("responsive");
@@ -542,7 +498,6 @@ function ToastView({
   const fun = useFun();
   const [held, setHeld] = useState(false);
 
-  const tone = item.tone ?? "neutral";
   const away = depth >= visible;
   /* Arrivals and timeouts come from, and go back to, the edge the stack is docked at. */
   const edge = top ? -travel : travel;
@@ -577,8 +532,8 @@ function ToastView({
   }, [item.id, onMeasure]);
 
   useEffect(() => {
-    if (words.current) onAnnounce(item.id, spoken(words.current), tone === "error");
-  }, [item.id, tone, onAnnounce]);
+    if (words.current) onAnnounce(item.id, spoken(words.current));
+  }, [item.id, onAnnounce]);
 
   /* A finger resting on a toast holds its clock, so it never leaves under the thumb. */
   useEffect(() => {
@@ -592,10 +547,10 @@ function ToastView({
     };
   }, [held]);
 
-  const wanted = item.duration ?? (tone === "error" || item.action ? Infinity : AUTO_DISMISS_MS);
-  const persistent = !Number.isFinite(wanted) || wanted <= 0;
-  const remaining = useRef(persistent ? 0 : wanted);
-  const idle = persistent || paused || away || held;
+  /* A toast with an action waits longer, so there is time to reach it. */
+  const wanted = item.action ? ACTION_DISMISS_MS : AUTO_DISMISS_MS;
+  const remaining = useRef(wanted);
+  const idle = paused || away || held;
 
   /* The clock only runs while the toast is visible and nobody is reading it. */
   useEffect(() => {
@@ -616,20 +571,17 @@ function ToastView({
       wordsRef={words}
       showContent={showContent}
       move={matte ? calm.menuIn : move}
-      tone={tone}
-      title={item.title}
-      description={item.description}
+      message={item.message}
       action={item.action}
       onAction={() => {
         item.action?.onClick();
         onDismiss(item.id);
       }}
-      onDismiss={() => onDismiss(item.id)}
-      clock={{ ms: persistent ? null : wanted, idle }}
       rootProps={{
         ref: node,
         ...drag.panel,
         "data-toast-id": item.id,
+        tabIndex: -1,
         inert: away,
         style: drag.panel.style,
         onPointerDown: (e) => {

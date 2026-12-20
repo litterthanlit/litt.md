@@ -4,6 +4,15 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-30 · Anatomy: Approval, Composer, Toast, Context meter in Depth
+
+- **breaking** `context-meter`, `press-context-meter`, `flat-context-meter`, `device-context-meter`, `plain-context-meter`, `rack-context-meter`, `heat-context-meter`, `matte-context-meter`: The `title` prop is gone; the group is always named "Context" (Device's heading too). Migrate: delete `title`.
+- **breaking** `toast`, `press-toast`, `flat-toast`, `device-toast`, `plain-toast`, `rack-toast`, `heat-toast`, `matte-toast`: A toast is what happened in one line, with an action. `toast({ title, description, tone, action, duration })` becomes `toast({ message, action })`; `action` takes `keys` ("⌘Z"), which shows beside the label and presses it from the keyboard (never from a text field). `Toaster` no longer takes `line`. The close button, the timer hairline, the status chip and dot, and the assertive alert region are gone; a toast waits five seconds, eight with an action. Migrate: rename `title` to `message`; delete `description`, `tone`, `duration` and `line`; put what the description said into the message or the page.
+- **changed** `flat-toast`: Depth's own body (`worlds/flat/toast.tsx`): frosted glass, the words in ink, a ghost action with its key.
+- **changed** `matte-toast`, `device-toast`: One line and the action; no close, no hairline clock, no status.
+- **changed** `matter`, `flat-matter`, `cart`, `press-cart`, `flat-cart`, `device-cart`, `plain-cart`, `rack-cart`, `heat-cart`, `matte-cart`, `dashboard`, `product`, `settings`, `team`: Their toasts say `message` and drop the description and tone; Undo toasts carry `keys: "⌘Z"`.
+- **changed** `agent-workspace`: Toasts say `message`, and Undo toasts carry `keys: "⌘Z"`. The context meter no longer passes `title`.
+
 ## 2027-01-29 · Anatomy: Switch, Menu, Dialog, Table, Stat in Depth
 
 - **fixed** `command-menu`, `press-command-menu`, `flat-command-menu`, `device-command-menu`, `plain-command-menu`, `rack-command-menu`, `heat-command-menu`, `matte-command-menu`: The esc key names itself "Esc, clear search" or "Esc, close command menu", so the word you see is in what a screen reader says.
