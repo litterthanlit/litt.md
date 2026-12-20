@@ -141,7 +141,7 @@ function PublishDemo() {
             </Button>
           </>}
       >
-        <p className="text-small text-fg-subtle">Home, Work and Journal go live on matterui.dev. You can roll back from the history.</p>
+        Home, Work and Journal go live on matterui.dev. You can roll back from the history.
         <dl className="grid gap-3">
           <Row label="Pages changed">3</Row>
           <Row label="Build size">
@@ -198,7 +198,7 @@ function InviteDemo() {
             </Button>
           </>}
       >
-        <p className="text-small text-fg-subtle">They get an email with a link to matterui.dev.</p>
+        They get an email with a link to matterui.dev.
         <form id="invite-form" onSubmit={submit} noValidate className="grid gap-6">
           <TextField
             label="Email address"
@@ -271,7 +271,7 @@ function DeleteDemo() {
             </Button>
           </>}
       >
-        <p className="text-small text-fg-subtle">This permanently deletes the project, its 14 pages and 6 published versions. It cannot be undone.</p>
+        This permanently deletes the project, its 14 pages and 6 published versions. It cannot be undone.
         <TextField
           label={
             <>
@@ -311,7 +311,7 @@ function SheetDemo() {
             </Button>
           </>}
       >
-        <p className="text-small text-fg-subtle">Changes apply to every page in matterui.dev.</p>
+        Changes apply to every page in matterui.dev.
         <form
           id="settings-form"
           noValidate
@@ -475,7 +475,7 @@ function ExportSceneDemo() {
             </Button>
           </>}
       >
-        <p className="text-small text-fg-subtle">Four takes go to card B as WAV. The originals stay on card A.</p>
+        Four takes go to card B as WAV. The originals stay on card A.
         <dl className="grid gap-3">
           <Row label="Takes">4</Row>
           <Row label="Format">
@@ -530,7 +530,7 @@ function ShareTakeDemo() {
             </Button>
           </>}
       >
-        <p className="text-small text-fg-subtle">They get an email with a link to the take.</p>
+        They get an email with a link to the take.
         <form id="share-take-form" onSubmit={submit} noValidate className="grid gap-6">
           <TextField
             label="Email address"
@@ -603,7 +603,7 @@ function DeleteTakeDemo() {
             </Button>
           </>}
       >
-        <p className="text-small text-fg-subtle">This permanently deletes the take, its safety track and its 3 markers. It cannot be undone.</p>
+        This permanently deletes the take, its safety track and its 3 markers. It cannot be undone.
         <TextField
           label={
             <>
@@ -643,7 +643,7 @@ function RecorderSettingsDemo() {
             </Button>
           </>}
       >
-        <p className="text-small text-fg-subtle">Changes apply from the next take.</p>
+        Changes apply from the next take.
         <form
           id="recorder-settings-form"
           noValidate
@@ -731,7 +731,7 @@ function SendIssueDemo() {
             </Button>
           </>}
       >
-        <p className="text-small text-fg-subtle">It goes to every subscriber and onto the site under Letter. A sent letter cannot be called back.</p>
+        It goes to every subscriber and onto the site under Letter. A sent letter cannot be called back.
         <dl className="grid gap-3">
           <Row label="Subscribers">412</Row>
           <Row label="Pictures">

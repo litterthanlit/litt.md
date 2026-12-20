@@ -93,7 +93,7 @@ import {
     "Several related actions behind one control, such as Open, Duplicate, Move and Delete on a project.",
     "A more-actions button on a row or a card. It keeps the row quiet until someone needs the rest.",
     "View options that change in one visit. Checkbox and radio rows keep the menu open, so several can change at once.",
-    "A destructive action. Put it last, after a separator, and mark it danger so it takes the danger color. In Depth that is the only place a line is drawn.",
+    "A destructive action. Put it last, after a separator, and mark it danger so it takes the danger color.",
     "Actions on the thing under the pointer, a project row, a file or a card: a ContextMenu opens the same rows where you right-clicked. It is a shortcut for people who right-click out of habit, never the only way.",
     "Submenus that must also work on a phone. Below 640px a submenu replaces the list inside the same panel, with a Back row first, so it can never land off the screen.",
   ],

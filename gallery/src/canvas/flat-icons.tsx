@@ -325,9 +325,7 @@ function UseFrame({ dark }: { dark: boolean }) {
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="primary" icon={<I n="Send" />}>Send issue 14</Button>
         <Button icon={<I n="Edit" />}>Edit draft</Button>
-        <Button variant="ghost">Read the letter
-<I n="ArrowUpRight" />
-</Button>
+        <Button variant="ghost">Read the letter <I n="ArrowUpRight" /></Button>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Button icon={<I n={saved ? "Bookmark" : "Heart"} />} aria-label={saved ? `Saved, ${which}` : `Save, ${which}`} aria-pressed={saved} onClick={() => setSaved((s) => !s)} />

@@ -69,7 +69,7 @@
  * Inside it, var(--sheet-foot) is the bottom padding a last row needs: --space-6
  * or the safe-area inset, whichever is larger.
  */
-import { useLayoutEffect, useRef, type ComponentProps, type ReactNode, type Ref, useCallback } from "react";
+import { Children, useLayoutEffect, useRef, type ComponentProps, type ReactNode, type Ref, useCallback } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion, useTransform } from "motion/react";
 import { byWorld, useDevice, useExit, useMaterial, useMotionDial, useOverlayRoot, usePanelEnter, useSheetPresence, useTransition, useTravel, useVisibleScreen } from "@/motion";
@@ -84,7 +84,7 @@ export type DialogProps = {
   onOpenChange: (open: boolean) => void;
   /** The question the dialog asks, in ink: the loud thing. It also names the dialog for screen readers, so it is required. */
   title: ReactNode;
-  /** What happens, in grey, in one or two lines. A string is also read as the dialog's description. Elements, such as a form or a list, are the body as they are, and the dialog has no description. */
+  /** What happens, in grey, in one or two lines. Words that come first are the dialog's description, set under the title and read with it; a form or a list after them is the body. */
   children?: ReactNode;
   /** The buttons, right-aligned and 12px apart, the primary last. A destructive confirm here is the one red fill. A Cancel here closes the dialog by calling onOpenChange(false): there is no close X. */
   actions?: ReactNode;
@@ -361,8 +361,13 @@ function DialogDefaultPanel({ sheet, grows: _grows, switches: _switches, classNa
  */
 function DialogLayer({ open, onOpenChange: change, title, actions: footer, side, className = "", children: body }: DialogProps & { side: "center" | "right" }) {
   const tier = "expressive" as const;
-  const description = typeof body === "string" ? body : undefined;
-  const children = description ? undefined : body;
+  /* Leading words are the description, under the title and linked to it; what follows them (a form, a list) is the body. */
+  const parts = Children.toArray(body);
+  let words = 0;
+  while (words < parts.length && (typeof parts[words] === "string" || typeof parts[words] === "number")) words++;
+  const description = parts.slice(0, words).join("").trim() || undefined;
+  const rest = parts.slice(words).filter((p) => !(typeof p === "string" && p.trim() === ""));
+  const children = rest.length ? rest : undefined;
   const { compact, coarse } = useDevice();
   const material = useMaterial();
   const flat = material === "flat";
@@ -389,7 +394,7 @@ function DialogLayer({ open, onOpenChange: change, title, actions: footer, side,
     ref.current = el;
     grow.ref(el);
   };
-  const hasBody = children != null && children !== false;
+  const hasBody = children != null;
 
   /* Radix returns focus to its trigger, and there is none: the dialog is opened from your state. So remember what had
      focus as it opened (before anything inside takes it) and give it back on close. */

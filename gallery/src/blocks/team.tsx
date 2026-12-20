@@ -93,7 +93,7 @@ function InviteDialog({ seatsLeft, onInvite }: { seatsLeft: number; onInvite: (e
             </Button>
           </>}
       >
-        <p className="text-small text-fg-subtle">Each one gets an email with a link that joins the studio.</p>
+        Each one gets an email with a link that joins the studio.
         <form id={formId} noValidate onSubmit={submit} className="grid gap-6">
           <TokenInput
             label="Email addresses"

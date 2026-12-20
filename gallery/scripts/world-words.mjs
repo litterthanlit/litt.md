@@ -173,7 +173,6 @@ const KNOWN = [
     "plain/slider": ["plate", "cap", "cast", "raised", "sinks", "glides", "another world"],
     "plain/spring-editor": ["settles", "expressive"],
     "plain/switch": ["tray", "cast", "sinks", "another world"],
-    "plain/table": ["expressive"],
     "plain/tabs": ["slides"],
     "plain/thinking": ["fades"],
     "plain/time-scrubber": ["settles"],

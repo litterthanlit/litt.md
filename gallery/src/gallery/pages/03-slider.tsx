@@ -24,6 +24,7 @@ export const meta: PageMeta = {
   summary:
     "One value on a range, such as the default animation speed, or a span, such as the builds that took between 20s and 80s. Take the thumb and it follows your hand 1:1, or press the track and it goes there. The label row says the value.",
   summaryByWorld: {
+    matte: "One value on a range, such as the default animation speed, or a span, such as the builds that took between 20s and 80s. Take the thumb and it follows your hand 1:1, or press the track and it goes there. The label row says the value.",
     flat: "One value on a range, such as how large a post's words are, or a span. A thin recessed track fills with blue glass from its start to a glass bead riding at the fill's end: take the bead and it follows your hand 1:1, press the track and it goes there. The value is the loud thing: it sits in ink at the end of the label's line, with the label in grey, and the words for the two ends sit under the track only when they mean something.",
     device: "One value on a range, such as a level, or a span. A fader: a well cut into the body with engraved ticks under it, the pulled-out part lit in the ink like a meter, and a key for a cap with a line across its face. Take the key and it follows your hand 1:1, or press the well and it goes there. The value reads on an LCD in the label row.",
     rack: "One value on a range, such as a track's gain, or a span. A box set into the panel fills as a solid bar up to the value, with a 2px line in the ink at it: take the box anywhere and the line and the bar follow your hand 1:1. The value reads at the box's end in words with its unit.",
@@ -95,7 +96,7 @@ export const docs: PageDocs = {
   a11y: [
     "Radix Slider puts role=\"slider\" on the thumb, with aria-valuemin, aria-valuemax and aria-valuenow. The label names the thumb with aria-labelledby. The label is required.",
     "format feeds aria-valuetext, so a screen reader says \"1.4x\" and not \"1.4\". Without it, the number is read as it is.",
-    "The value at the end of the label row is hidden from screen readers, because the thumb's aria-valuetext already says it. It is --fg-muted, and --fg while held, 4.5:1 and more in both themes. Under Depth it is --fg at all times: it is the loud thing of the row. The words under the ends are plain text and are not part of the name, so give the label enough context on its own.",
+    "The value at the end of the label row is hidden from screen readers, because the thumb's aria-valuetext already says it. It is --fg-muted, and --fg while held, 4.5:1 and more in both themes. The words under the ends are plain text and are not part of the name, so give the label enough context on its own.",
     "The slider is 44px tall, so the whole of it is the hit area. A press on the thumb holds it where it was taken; a press on the track sends the thumb there.",
     "The thumb's place and the words in the label row show the value, not color (R5). The focus ring is a 2px outline at a 2px offset, for keyboard focus only. A click or a tap does not show it. On a range the focused thumb draws the ring around itself, so you can tell which one the keys move.",
     "A drag on a slider never moves a sheet: the slider is marked data-no-drag. A vertical swipe that starts on it still scrolls the page or the sheet's body.",
@@ -462,7 +463,7 @@ function MotionSheetDemo() {
             </Button>
           </>}
       >
-        <p className="text-small text-fg-subtle">Applies to every page in Halden Studio.</p>
+        Applies to every page in Halden Studio.
         <div className="grid gap-6">
           <Slider
             range={{ min: 0.5, max: 2, step: 0.1, minLabel: "Slower", maxLabel: "Faster" }}
@@ -693,7 +694,7 @@ function MonitorSheetDemo() {
             </Button>
           </>}
       >
-        <p className="text-small text-fg-subtle">Applies to both headphone outputs.</p>
+        Applies to both headphone outputs.
         <div className="grid gap-6">
           <Slider
             range={{ min: -24, max: 12, step: 1, minLabel: "Quieter", maxLabel: "Louder" }}

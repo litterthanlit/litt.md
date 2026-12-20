@@ -127,6 +127,14 @@ export type ComboboxProps<Multiple extends boolean = false> = {
   id?: string;
   /** Extra classes for the whole component: the label, the field and the note under it. */
   className?: string;
+  /** Marks the field as required for forms and assistive tech. */
+  required?: boolean;
+  /** Names the field from an element of your own, in place of the label. */
+  "aria-labelledby"?: string;
+  /** Links help or an error of your own, read after the field's name. */
+  "aria-describedby"?: string;
+  /** Marks the field invalid when the error is drawn by you rather than through `error`. */
+  "aria-invalid"?: boolean | "true" | "false";
 };
 
 type Side = "top" | "right" | "bottom" | "left";
@@ -284,6 +292,10 @@ export function Combobox<Multiple extends boolean = false>({
   disabled = false,
   id: idProp,
   className = "",
+  required,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
 }: ComboboxProps<Multiple>) {
   const many = multiple === true;
   const uid = useId();
@@ -509,8 +521,10 @@ export function Combobox<Multiple extends boolean = false>({
       aria-controls={open ? listId : undefined}
       aria-autocomplete="list"
       aria-activedescendant={open && currentEntry ? optionId(currentEntry) : undefined}
-      aria-invalid={error ? true : undefined}
-      aria-describedby={note ? noteId : undefined}
+      aria-invalid={error || ariaInvalid === true || ariaInvalid === "true" ? true : undefined}
+      aria-describedby={[note ? noteId : "", ariaDescribedBy ?? ""].filter(Boolean).join(" ") || undefined}
+      aria-labelledby={ariaLabelledBy}
+      aria-required={required || undefined}
       value={text}
       placeholder={many && picked.length > 0 ? undefined : placeholder}
       disabled={disabled}

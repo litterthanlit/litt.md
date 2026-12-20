@@ -267,7 +267,7 @@ function InviteDemo() {
             </Button>
           </>}
       >
-        <p className="text-small text-fg-subtle">They get an email with a link to the matterui.dev workspace.</p>
+        They get an email with a link to the matterui.dev workspace.
         <form id="invite-form" onSubmit={submit} noValidate className="grid gap-6">
           <TextField
             label="Work email"
@@ -488,7 +488,7 @@ function ShareCardDemo() {
             </Button>
           </>}
       >
-        <p className="text-small text-fg-subtle">They get an email with a link to every take on card A.</p>
+        They get an email with a link to every take on card A.
         <form id="share-card-form" onSubmit={submit} noValidate className="grid gap-6">
           <TextField
             label="Email"

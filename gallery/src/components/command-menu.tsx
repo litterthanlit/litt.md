@@ -458,7 +458,7 @@ function CommandPanelDefaultBody({
             <button
               type="button"
               tabIndex={-1}
-              aria-label={query ? "Clear search" : "Close command menu"}
+              aria-label={query ? "Esc, clear search" : "Esc, close command menu"}
               data-part="key"
               onClick={() => {
                 play("key-up");

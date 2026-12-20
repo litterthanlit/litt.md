@@ -273,7 +273,7 @@ export function Table<R extends TableRowData = TableRowData>({
                   /* font-normal because a <th> is bold by default, and a host app may not reset it. */
                   "h-control-md px-4 py-3 align-middle font-normal whitespace-nowrap",
                   dress.cell,
-                  column.numeric ? "text-right text-caption font-normal tabular-nums" : "text-left text-small",
+                  column.numeric ? "text-right text-small font-normal tabular-nums" : "text-left text-small",
                   name ? dress.primary : dress.secondary,
                 ].join(" ");
                 const inner =

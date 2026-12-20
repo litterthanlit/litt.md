@@ -317,7 +317,7 @@ function ReviewDemo() {
             </Button>
           </>}
       >
-        <p className="text-small text-fg-subtle">They get a link to the preview of marlow-labs.framer.website.</p>
+        They get a link to the preview of marlow-labs.framer.website.
         <form id="review-form" onSubmit={submit} noValidate className="grid gap-6">
           <Combobox
             label="Reviewer"
@@ -566,7 +566,7 @@ function ListenDemo() {
             </Button>
           </>}
       >
-        <p className="text-small text-fg-subtle">They get a link to take_04.wav · 48 kHz · 24 bit.</p>
+        They get a link to take_04.wav · 48 kHz · 24 bit.
         <form id="listen-form" onSubmit={submit} noValidate className="grid gap-6">
           <Combobox
             label="Listener"

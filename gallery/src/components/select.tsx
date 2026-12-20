@@ -469,7 +469,23 @@ export function Select(props: SelectProps) {
 }
 
 /** The long list: the same label, value and options, in a Combobox. */
-function SelectCombobox({ label, options, value, defaultValue, onValueChange, placeholder, disabled, name, id, className, "aria-label": ariaLabel }: SelectProps) {
+function SelectCombobox({
+  label,
+  options,
+  value,
+  defaultValue,
+  onValueChange,
+  placeholder,
+  disabled,
+  required,
+  name,
+  id,
+  className,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
+}: SelectProps) {
   return (
     <Combobox
       label={label ?? ariaLabel ?? ""}
@@ -483,6 +499,10 @@ function SelectCombobox({ label, options, value, defaultValue, onValueChange, pl
       name={name}
       id={id}
       className={className}
+      required={required}
+      aria-labelledby={ariaLabelledBy}
+      aria-describedby={ariaDescribedBy}
+      aria-invalid={ariaInvalid === true || ariaInvalid === "true"}
     />
   );
 }

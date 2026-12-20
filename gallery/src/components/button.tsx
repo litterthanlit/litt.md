@@ -254,7 +254,7 @@ export function Button({
         {icon != null && (loading && !keys ? swap(icon) : icon)}
         {!iconOnly && label(children)}
         {keys && (
-          <span className="text-caption font-normal tabular-nums opacity-80 in-data-[variant=ghost]:opacity-100">
+          <span className="text-caption font-normal tabular-nums text-fg-subtle in-data-[variant=primary]:text-current in-data-[variant=primary]:opacity-80 in-data-[variant=danger]:text-current in-data-[variant=danger]:opacity-80">
             {loading ? swap(keys) : keys}
           </span>
         )}
