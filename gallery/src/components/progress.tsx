@@ -10,9 +10,9 @@
  *   often). Its end is square: a radius would squash with the scale. Never the accent.
  * - Not known yet: leave `value` out and the bar moves, a short band travelling along the floor, while the label says
  *   what is happening ("Preparing export"). There is no spinner as well, and no reading until there is a number.
- *   Under reduced motion the band stands still at the start.
- * - Done: when `value` reaches `max` the reading says "Done" in words, then the row goes, a moment later, by fading and
- *   folding to nothing. It never rests at 100%. A value that falls below `max` again brings the row back.
+ *   The band goes back and forth along the floor on the responsive spring. Under reduced motion it stands still at the start.
+ * - Done: when `value` reaches `max` the reading says "Done" in words, then the row goes, a moment later, by fading
+ *   away. It never rests at 100%. A value that falls below `max` again brings the row back.
  * - There is no failed state here: say a failure where it happened (a Toast, or the row's own error text), because
  *   Progress is what is still going.
  * - Rest: nothing, until work starts.
@@ -84,10 +84,9 @@ export function Progress({ label, value, max = 100, format, className = "" }: Pr
         {!gone && (
           <motion.div
             key="row"
-            className="overflow-hidden"
             initial={false}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0, transition: exit }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: exit }}
           >
             <Body label={label} max={max} share={share} known={known} reading={reading} done={done} />
           </motion.div>
@@ -104,6 +103,7 @@ export function Progress({ label, value, max = 100, format, className = "" }: Pr
 function ProgressBarBody({ label, max, share, known, reading }: ProgressBodyProps) {
   const labelId = useId();
   const { reduced } = useMotionDial();
+  const sweep = useTransition("responsive");
   const material = useMaterial();
   const isDepth = material === "flat";
   const slot = isDepth ? "bg-(--flat-track)" : "bg-slot";
@@ -138,8 +138,8 @@ function ProgressBarBody({ label, max, share, known, reading }: ProgressBodyProp
             data-progress-fill=""
             className="h-full w-[35%] bg-data-blue forced-colors:bg-[CanvasText]!"
             initial={false}
-            animate={reduced ? { x: "0%" } : { x: ["-100%", "290%"] }}
-            transition={reduced ? { duration: 0 } : { duration: 1.4, ease: "easeInOut", repeat: Infinity }}
+            animate={reduced ? { x: "0%" } : { x: ["0%", "185%"] }}
+            transition={reduced ? sweep : { ...sweep, repeat: Infinity, repeatType: "reverse" }} /* matter-allow: anatomies.md, Progress: with no number the bar moves while the work runs, and it ends when value arrives */
           />
         )}
         {!isDepth && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control shadow-(--slot-shade) in-[[data-material=matte]]:shadow-none" />}

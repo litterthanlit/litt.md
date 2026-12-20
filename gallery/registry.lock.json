@@ -504,7 +504,7 @@
     },
     "device-progress": {
       "version": "2027.02.03",
-      "hash": "924e76a6a06ad999"
+      "hash": "990c5c1fd728baad"
     },
     "device-rack": {
       "version": "2027.01.24",
@@ -968,7 +968,7 @@
     },
     "flat-progress": {
       "version": "2027.02.03",
-      "hash": "e7f6881af7feb658"
+      "hash": "12d7b25b292ab3e0"
     },
     "flat-range-chart": {
       "version": "2027.01.25",
@@ -1408,7 +1408,7 @@
     },
     "heat-progress": {
       "version": "2027.02.03",
-      "hash": "e7f6881af7feb658"
+      "hash": "12d7b25b292ab3e0"
     },
     "heat-pursuit-meter": {
       "version": "2026.12.18.2",
@@ -1852,7 +1852,7 @@
     },
     "matte-progress": {
       "version": "2027.02.03",
-      "hash": "e7f6881af7feb658"
+      "hash": "12d7b25b292ab3e0"
     },
     "matte-range-chart": {
       "version": "2027.01.25",
@@ -2280,7 +2280,7 @@
     },
     "plain-progress": {
       "version": "2027.02.03",
-      "hash": "e7f6881af7feb658"
+      "hash": "12d7b25b292ab3e0"
     },
     "plain-range-chart": {
       "version": "2027.01.25",
@@ -2676,7 +2676,7 @@
     },
     "press-progress": {
       "version": "2027.02.03",
-      "hash": "e7f6881af7feb658"
+      "hash": "12d7b25b292ab3e0"
     },
     "press-range-chart": {
       "version": "2027.01.25",
@@ -2812,7 +2812,7 @@
     },
     "progress": {
       "version": "2027.02.03",
-      "hash": "7c5142db59537e14"
+      "hash": "36118a0f8fcf3b12"
     },
     "projects": {
       "version": "2027.01.28",
@@ -3092,7 +3092,7 @@
     },
     "rack-progress": {
       "version": "2027.02.03",
-      "hash": "e7f6881af7feb658"
+      "hash": "12d7b25b292ab3e0"
     },
     "rack-range-chart": {
       "version": "2027.01.25",
