@@ -106,17 +106,8 @@ const RECIPES = {
     jsx: `<Tooltip content="Matter tooltip"><@Btn type="button" data-testid="tooltip-trigger">Hover me</@Btn></Tooltip>`,
   },
   tabs: {
-    needs: ["Tabs", "TabsList", "TabsTrigger", "TabsPanels", "TabsPanel"],
-    jsx: `<Tabs defaultValue="one" className="w-full max-w-md">
-          <TabsList>
-            <TabsTrigger value="one">One</TabsTrigger>
-            <TabsTrigger value="two">Two</TabsTrigger>
-          </TabsList>
-          <TabsPanels>
-            <TabsPanel value="one">Panel one</TabsPanel>
-            <TabsPanel value="two">Panel two</TabsPanel>
-          </TabsPanels>
-        </Tabs>`,
+    needs: ["Tabs"],
+    jsx: `<Tabs label="Smoke tabs" className="w-full max-w-md" tabs={[{ value: "one", label: "One", panel: "Panel one" }, { value: "two", label: "Two", panel: "Panel two" }]} />`,
   },
   menu: {
     needs: ["Menu", "ContextMenu", "MenuItem", "MenuSub", "MenuCheckboxItem", "MenuSeparator"],
@@ -215,13 +206,9 @@ const RECIPES = {
         </div>`,
   },
   popover: {
-    needs: ["Popover", "PopoverTrigger", "PopoverContent", "PopoverClose"],
-    jsx: `<Popover>
-          <PopoverTrigger asChild><@Btn type="button" data-testid="popover-trigger">Open popover</@Btn></PopoverTrigger>
-          <PopoverContent label="Matter popover">
-            <p>Popover body</p>
-            <PopoverClose asChild><@Btn type="button" data-testid="popover-close">Close popover</@Btn></PopoverClose>
-          </PopoverContent>
+    needs: ["Popover"],
+    jsx: `<Popover title="Matter popover" trigger={<@Btn type="button" data-testid="popover-trigger">Open popover</@Btn>}>
+          <p>Popover body</p>
         </Popover>`,
   },
   toast: {
@@ -688,7 +675,7 @@ const RECIPES = {
   },
   "list-cover": { needs: ["ProjectCover"], jsx: `<div className="relative h-28 w-48 overflow-hidden"><ProjectCover name={"@cover0"} /></div>` },
   list: {
-    needs: ["ProjectList"],
+    needs: ["List", "projectItem"],
     types: ["Project"],
     top: [
       `const projects: Project[] = [`,
@@ -697,7 +684,7 @@ const RECIPES = {
       `  { id: "p3", name: "Archive", client: "Matter Studio", status: "draft", updated: "2024" }, // only the required fields`,
       `];`,
     ],
-    jsx: `<div className="w-full max-w-xl"><ProjectList projects={projects} /></div>`,
+    jsx: `<div className="w-full max-w-xl"><List label="Projects" items={projects.map(projectItem)} /></div>`,
   },
   progress: {
     needs: ["Progress"],

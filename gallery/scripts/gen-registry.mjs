@@ -982,13 +982,13 @@ const COPY = {
   },
   tooltip: {
     title: "Tooltip",
-    description: "A small solid label for icons, shortcuts and status. It opens after a short hover or at once on focus, then grows from its trigger.",
-    docs: "Import Tooltip from components/matter/tooltip. Mount TooltipProvider once near the root so tooltips share one skip window.",
+    description: "One short line that names an icon-only button or finishes cut-off text, with its key in grey. It opens after half a second of hover or at once on focus, then grows from its trigger.",
+    docs: "Import Tooltip from components/matter/tooltip. It takes content, keys and the trigger. Mount TooltipProvider once near the root so a neighbouring tooltip opens at once.",
   },
   tabs: {
     title: "Tabs",
-    description: "Underline or segmented tabs. The indicator slides between tabs, the label only changes color and the panel fades in from the side of the tab you picked.",
-    docs: "Import Tabs, TabsList, TabsTrigger, TabsPanels and TabsPanel from components/matter/tabs.",
+    description: "One row of words over one panel. The open tab is in ink with a rule that slides between tabs, the label only changes color and the panel fades in from the side of the tab you picked. Past six tabs the row is a Select.",
+    docs: "Import Tabs from components/matter/tabs and pass tabs (each a value, a label and a panel), label, and optionally value and onValueChange. For a view switch with no panels use Segmented.",
   },
   menu: {
     title: "Menu",
@@ -1021,9 +1021,9 @@ const COPY = {
     docs: "Import ProjectCover from components/matter/list-cover.",
   },
   list: {
-    title: "List and cards",
-    description: "Airy project rows and raised cards that arrive in one staggered cascade. Filtering and inserting stay responsive, and hover never moves anything.",
-    docs: "Import ProjectList, ProjectGrid, ProjectFilters and ProjectsEmpty from components/matter/list.",
+    title: "List",
+    description: "One row per item: a title in ink, one grey line under it and one grey value at the end, with no lines between rows. A row's own action shows on hover or focus. Project cards and filters live in the same file.",
+    docs: "Import List and projectItem, and ProjectGrid, ProjectFilters and ProjectsEmpty for cards, from components/matter/list. List takes items, onOpen, label and empty.",
   },
   input: {
     title: "Input",
@@ -1072,8 +1072,8 @@ const COPY = {
   },
   popover: {
     title: "Popover",
-    description: "A floating glass panel for a small form, a share link or a detail card. It grows from its trigger's corner, slides in from the side it really opens on, and flips near an edge.",
-    docs: "Import Popover, PopoverTrigger, PopoverContent and PopoverClose from components/matter/popover. It turns solid when its trigger sits inside glass.",
+    description: "A floating panel for one small task: a form, a share link or a detail card. It grows from its trigger, slides in from the side it really opens on, flips near an edge, and has no close button. On a phone it is a bottom sheet.",
+    docs: "Import Popover from components/matter/popover. It takes trigger, children, title, open and onOpenChange. It turns solid when its trigger sits inside another floating surface.",
   },
   header: {
     title: "Glass header",
