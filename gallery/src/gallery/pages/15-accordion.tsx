@@ -157,7 +157,6 @@ function SiteSettingsDemo() {
           <AccordionTrigger>Password protection</AccordionTrigger>
           <AccordionContent className="max-w-none">
             <Switch
-              align="end"
               label="Ask for a password"
               description="Visitors see a password page until the type specimens launch."
             />
@@ -166,8 +165,8 @@ function SiteSettingsDemo() {
         <AccordionItem value="analytics">
           <AccordionTrigger>Analytics</AccordionTrigger>
           <AccordionContent className="max-w-none">
-            <Switch align="end" label="Count visits" description="No cookies, so there is no banner." defaultChecked />
-            <Switch align="end" label="Share a public dashboard" />
+            <Switch label="Count visits" description="No cookies, so there is no banner." defaultChecked />
+            <Switch label="Share a public dashboard" />
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="redirects">
@@ -321,14 +320,14 @@ function ChannelSettingsDemo() {
         <AccordionItem value="phantom">
           <AccordionTrigger>Phantom power</AccordionTrigger>
           <AccordionContent className="max-w-none">
-            <Switch align="end" label="48 V phantom power" description="For a condenser mic. Leave it off for a dynamic one." defaultChecked />
+            <Switch label="48 V phantom power" description="For a condenser mic. Leave it off for a dynamic one." defaultChecked />
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="safety">
           <AccordionTrigger>Safety track</AccordionTrigger>
           <AccordionContent className="max-w-none">
-            <Switch align="end" label="Record a safety track" description="A second copy 12 dB lower, in case a shout clips." defaultChecked />
-            <Switch align="end" label="Link to channel 1" />
+            <Switch label="Record a safety track" description="A second copy 12 dB lower, in case a shout clips." defaultChecked />
+            <Switch label="Link to channel 1" />
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="routing">
@@ -480,14 +479,14 @@ function YourSiteSettingsDemo() {
         <AccordionItem value="private">
           <AccordionTrigger>Private posts</AccordionTrigger>
           <AccordionContent className="max-w-none">
-            <Switch align="end" label="Ask for a password" description="For drafts you want a friend to read before they go out." />
+            <Switch label="Ask for a password" description="For drafts you want a friend to read before they go out." />
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="readers">
           <AccordionTrigger>Readers</AccordionTrigger>
           <AccordionContent className="max-w-none">
-            <Switch align="end" label="Count readers" description="No cookies, so there is no banner." defaultChecked />
-            <Switch align="end" label="Show the reader count on the site" />
+            <Switch label="Count readers" description="No cookies, so there is no banner." defaultChecked />
+            <Switch label="Show the reader count on the site" />
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="links">

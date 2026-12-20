@@ -380,8 +380,8 @@ function Letter({ dir }: { dir: FlatDirection }) {
   return (
     <Section dir={dir} kind="letter" title="The letter">
       <TextField label="Replies go to" type="email" defaultValue="you@example.com" />
-      <Switch align="end" label="Send on Fridays at 9:00" defaultChecked />
-      <Switch align="end" label="Show likes under each post" />
+      <Switch label="Send on Fridays at 9:00" defaultChecked />
+      <Switch label="Show likes under each post" />
     </Section>
   );
 }

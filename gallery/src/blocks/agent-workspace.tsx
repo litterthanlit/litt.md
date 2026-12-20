@@ -2153,7 +2153,6 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                 {automations.map((auto) => (
                   <article key={auto.id} className={PRESS_RAISED_PLATE + " grid gap-4 p-5"}>
                     <Switch
-                      align="end"
                       checked={auto.enabled}
                       onCheckedChange={(checked) => {
                         setAutomations((prev) => prev.map((a) => (a.id === auto.id ? { ...a, enabled: checked } : a)));
@@ -2224,7 +2223,6 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                 return (
                   <div key={item.id} className="px-6 py-4">
                     <Switch
-                      align="end"
                       checked={on}
                       onCheckedChange={(checked) => {
                         setConnectedIds((prev) => (checked ? [...prev, item.id] : prev.filter((id) => id !== item.id)));

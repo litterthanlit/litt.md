@@ -100,7 +100,7 @@ function Controls({ look }: { look: Look }) {
             <Segmented legend="View" value={view} onValueChange={setView} options={[{ value: "list", label: "List" }, { value: "board", label: "Board" }, { value: "calendar", label: "Calendar" }]} />
           </div>
           <div data-part="switch" className="w-full">
-            <Switch align="end" label="Publish on every push" defaultChecked tone={accent ? "accent" : undefined} />
+            <Switch label="Publish on every push" defaultChecked />
           </div>
           <div className="flex flex-wrap gap-3">
             <Button variant="primary" data-part="primary">

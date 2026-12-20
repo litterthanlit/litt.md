@@ -279,7 +279,7 @@ const RECIPES = {
     state: [`const [on, setOn] = useState(true);`],
     jsx: `<div className="grid w-full max-w-sm gap-2" data-testid="matter-switches">
           <Switch label="Email me when a build finishes" checked={on} onCheckedChange={setOn} />
-          <Switch align="end" label="Weekly digest" description="A Monday email." name="digest" />
+          <Switch label="Weekly digest" description="A Monday email." name="digest" />
           <Switch disabled label="Password protection" />
         </div>`,
   },

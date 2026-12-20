@@ -4,6 +4,13 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-01-29 · Anatomy: Switch, Menu, Dialog, Table, Stat in Depth
+
+- **breaking** `switch`, `press-switch`, `flat-switch`, `device-switch`, `plain-switch`, `rack-switch`, `heat-switch`, `matte-switch`: `tone`, `align` and `words` are gone, and the row is always the setting's name first with the switch at its end, so a settings list lines up in one column. A switch that is on takes its world's own fill: the accent is no longer spent on a switch. A disabled switch says why in its description.
+  Migrate: Delete `tone`, `align="end"` and `words` from every `<Switch>`; a switch that used to come first, like a checkbox, now sits at the end of a full-width row, so give it the width you want with `className`.
+- **changed** `flat-switch`: Depth's body keeps its ink pill and over-centre hand and drops the accent fill; the name is the loud thing and the description stays one grey line.
+- **changed** `form`, `tune`, `tool-permissions`, `settings`, `press-form`, `flat-form`, `device-form`, `plain-form`, `rack-form`, `heat-form`, `matte-form`, `press-tune`, `flat-tune`, `device-tune`, `plain-tune`, `rack-tune`, `heat-tune`, `matte-tune`, `flat-tool-permissions`, `device-tool-permissions`, `agent-workspace`: Their `Switch` calls no longer pass `align`.
+
 ## 2027-01-27 · Subtraction 7: the crew and agent parts merge
 
 - **removed** `context-budget`, `flat-context-budget`: Use `context-meter`. The sources are no longer pills to toggle in or out; the meter shows what filled the window, and the caller decides what to leave out.

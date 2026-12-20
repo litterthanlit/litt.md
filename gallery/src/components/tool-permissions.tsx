@@ -118,7 +118,6 @@ function ToolPermissionsFlatBody({ title, tools, isOn, count, onFlip, live, clas
             return (
               <li key={tool.id} data-connected={on} className="grid min-w-0 grid-cols-1">
                 <Switch
-                  align="end"
                   checked={on}
                   disabled={tool.disabled}
                   onCheckedChange={(checked) => onFlip(tool, checked)}

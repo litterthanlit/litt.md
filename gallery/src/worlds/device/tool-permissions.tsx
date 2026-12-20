@@ -29,7 +29,6 @@ export function ToolPermissionsDeviceBody({ title, tools, isOn, count, onFlip, l
           return (
             <li key={tool.id} className="grid min-w-0 grid-cols-1 py-1.5 first:pt-0 last:pb-0">
               <Switch
-                align="end"
                 checked={on}
                 disabled={tool.disabled}
                 onCheckedChange={(checked) => onFlip(tool, checked)}

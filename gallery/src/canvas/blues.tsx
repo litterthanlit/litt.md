@@ -62,7 +62,7 @@ export function AccentBlues() {
           <a href="#canvas" onClick={(e) => e.preventDefault()} className="w-fit text-small text-accent-text underline underline-offset-4">
             View changes
           </a>
-          <Switch tone="accent" defaultChecked label="Live" />
+          <Switch defaultChecked label="Live" />
           <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-caption">
             <Ratio label="White on it" value={a.white} />
             <Ratio label="As text" value={a.asText} />

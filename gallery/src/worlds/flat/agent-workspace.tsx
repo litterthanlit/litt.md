@@ -3504,7 +3504,6 @@ function WorkspaceInner({
                   className="grid min-w-0 gap-4 rounded-[calc(var(--radius-surface)-4px)] border border-line bg-surface-1 p-5"
                 >
                   <Switch
-                    align="end"
                     checked={rule.enabled}
                     onCheckedChange={(checked) => toggleAutomation(rule.id, checked)}
                     className="min-w-0"
@@ -3741,7 +3740,6 @@ function WorkspaceInner({
                 return (
                   <li key={item.id} className="py-4">
                     <Switch
-                      align="end"
                       checked={on}
                       onCheckedChange={(checked) => {
                         const next = checked

@@ -104,7 +104,7 @@ function HandFrame({ which }: { which: "today" | "snappy" }) {
             <Segmented legend={`View, ${which}`} value={view} onValueChange={setView} options={[{ value: "list", label: "List" }, { value: "board", label: "Board" }, { value: "calendar", label: "Calendar" }]} />
           </div>
           <div data-part="switch">
-            <Switch align="end" label={`Publish on every push, ${which}`} />
+            <Switch label={`Publish on every push, ${which}`} />
           </div>
           <SelectField label={`Region, ${which}`} options={REGIONS} defaultValue="fra" />
           <div>

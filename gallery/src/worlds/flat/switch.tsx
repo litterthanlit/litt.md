@@ -13,7 +13,7 @@
  */
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import { useCallback, useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent, type Ref } from "react";
-import type { SwitchBodyProps, SwitchTone } from "@/components/switch";
+import type { SwitchBodyProps } from "@/components/switch";
 import { useMotionDial } from "@/motion";
 
 /* The pill, in px: 52 by 32, the circle 24 and 4px in, so it crosses 20. */
@@ -65,8 +65,7 @@ const pill =
    sixth of the way, so off is the outline alone. */
 const inkBase =
   "pointer-events-none absolute inset-y-0 left-0 w-12 rounded-[calc(var(--radius-surface)-8px)] forced-colors:bg-[Highlight] " +
-  "[translate:calc((var(--x)_-_1)*var(--sw-travel))_0] [opacity:clamp(0,calc(var(--x)*6),1)] group-data-[state=checked]/pill:opacity-100";
-const ink: Record<SwitchTone, string> = { neutral: " bg-fg", accent: " bg-accent" };
+  "bg-fg [translate:calc((var(--x)_-_1)*var(--sw-travel))_0] [opacity:clamp(0,calc(var(--x)*6),1)] group-data-[state=checked]/pill:opacity-100";
 
 /* The thumb stays inset by 4px throughout the gesture. */
 const cap =
@@ -76,7 +75,7 @@ const cap =
 type Hand = { id: number; anchorX: number; anchorP: number; lastX: number; startX: number; travelPx: number; samples: [number, number][]; moved: boolean; flying: number };
 
 /** A switch you can tap, drag or flick. */
-export function SwitchFlatBody({ disabled, tone, root: rootProps, className }: SwitchBodyProps) {
+export function SwitchFlatBody({ disabled, root: rootProps, className }: SwitchBodyProps) {
   const { ref: outerRef, checked, onCheckedChange, ...rest } = rootProps;
   const on = !!checked;
   const { reduced } = useMotionDial();
@@ -267,7 +266,7 @@ export function SwitchFlatBody({ disabled, tone, root: rootProps, className }: S
       data-depth-part="switch"
       className={"group/pill " + pill + className}
     >
-      <span aria-hidden="true" className={inkBase + ink[tone]} />
+      <span aria-hidden="true" className={inkBase} />
       <SwitchPrimitive.Thumb className={cap + (on && !disabled ? " bg-surface-1 forced-colors:bg-[Canvas]" : " bg-line-control forced-colors:bg-[CanvasText]")} />
     </SwitchPrimitive.Root>
   );

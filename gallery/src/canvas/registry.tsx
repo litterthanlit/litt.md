@@ -138,7 +138,7 @@ function SettingsToday() {
     <Panel title="Settings, today">
       <TextField label="Workspace name" defaultValue="Atelier Nord" />
       <Segmented legend="Theme" showLegend value={theme} onValueChange={setTheme} options={[{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} />
-      <Switch align="end" label="Email me when a build finishes" defaultChecked />
+      <Switch label="Email me when a build finishes" defaultChecked />
       <Slider label="Animation speed" min={0.5} max={2} step={0.1} defaultValue={1} formatValue={speed} minLabel="Slower" maxLabel="Faster" />
       <div className="flex justify-end gap-3">
         <Button variant="ghost">Cancel</Button>
@@ -159,7 +159,7 @@ function SettingsPhysical({ title = "Settings, physical" }: { title?: string }) 
         </span>
         <SegmentedTray legend="Theme" value={theme} onValueChange={setTheme} options={[{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} />
       </div>
-      <Switch align="end" label="Email me when a build finishes" defaultChecked />
+      <Switch label="Email me when a build finishes" defaultChecked />
       <Slider label="Animation speed" min={0.5} max={2} step={0.1} defaultValue={1} formatValue={speed} minLabel="Slower" maxLabel="Faster" />
       <div className="flex justify-end gap-3">
         <BlockButton variant="ghost">Cancel</BlockButton>
