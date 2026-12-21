@@ -2,11 +2,15 @@
 
 Approved by Nick. Each part names its one loud thing first, then what stays quiet. The hierarchy is the same in every world; only the material changes (see the end of this file). Build Depth first, then carry the same anatomy into each world.
 
+Three habits hold across every part. A count is said in words inside a sentence ("Three of seven done", "Four agents working"), never as a digit badge. Agent parts show no clocks and no elapsed times; when something happened belongs to the history, not the row. A quantity is a thin line, and its number shows when you reach for it.
+
 ## Crew
 **Loud:** the agent that needs you.
-- Sort by urgency.
-- The one that needs you is a lifted row (a soft fill, not a frame) with its question and Deny / Allow inline.
-- Every other agent is a quiet row: status icon, name in ink, activity in grey, time in grey mono.
+- What needs you goes first, on the paper itself, with no fill: its question and its own Deny / Allow.
+- Two or more asking stack, oldest first, split by a hairline. Only the first Allow is primary.
+- The others fold into one grey line under a hairline ("Three others working"). It opens to their rows: status mark, name in ink, activity in grey. No times.
+- Rest: one line, "Four agents working". It opens to the rows.
+- One part: `AgentStatus` folds into Crew.
 - **Props:** `agents`, `onAnswer`.
 
 ## Approval
@@ -36,8 +40,8 @@ Approved by Nick. Each part names its one loud thing first, then what stays quie
 - Props: `onSend`, `files`, `tools`, `streaming`, `onStop`, plus the textarea's own (`value`, `onChange`, `placeholder`, `disabled`).
 
 ## Context meter
-**Loud:** the percent.
-- One bar. Its parts are listed in grey under it.
+**Loud:** the percent, as "62% of context".
+- The words under it say what fills it, in grey ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would say the figure a second time.
 - Compact appears on demand.
 - Props: `sources`, `limit`, `onCompact`.
 
@@ -49,6 +53,7 @@ Approved by Nick. Each part names its one loud thing first, then what stays quie
 ## Usage block
 **Loud:** the spend.
 - One line chart. Three quiet facts under a hairline.
+- The change is said in words ("$212 more than last month"), with no green or red arrow: spending more is not good news.
 - **Props:** none. The sample data sits at the top of the file; `Allowance`, its sibling card, keeps `title`, `windows`, `windowId`, `defaultWindowId` and `onWindowChange`.
 
 ## Settings block
@@ -59,7 +64,8 @@ Approved by Nick. Each part names its one loud thing first, then what stays quie
 
 ## Deploy block
 **Loud:** where the deploy is.
-- Status is said once. Steps are thin bars.
+- The step names are the progress: past steps in ink, the current one at weight, the rest grey. No bars.
+- Each state says itself in one word beside its mark, in every state (Building, Failed, Ready), so nothing rests on position or colour alone.
 - Logs is a ghost button, Cancel is secondary.
 - **Props:** none. The deploy and its build script sit at the top of the file; `useBuild` stands in for your build's stream.
 
@@ -204,6 +210,83 @@ Approved by Nick. Each part names its one loud thing first, then what stays quie
 - Errors stay until you act on them. Everything else leaves on its own.
 - Rest: nothing.
 - Props: the toast takes `message` and `action` (`label`, `onClick`, `keys`); `toast.error` is the one that stays. The Toaster takes none.
+
+## Message
+**Loud:** the words.
+- Your turn is an ink bubble on the right. The agent's turn is words on the page: no bubble, no paper.
+- No names or avatars when two talk. A name shows only when more than two speak.
+- Copy and Retry show on hover or focus, and always on the latest turn.
+- An error is one line in red words with Retry, in place of the actions.
+- Rest: the words.
+- Props: `from`, `name`, `streaming`, `error`, `onRetry`. The words and attachments are its children.
+
+## Thinking
+**Loud:** nothing once it's done. While it thinks, the word "Thinking".
+- One grey line: "Thinking" while active, "Thought" when done. No clock and no duration.
+- It opens on demand to the reasoning, in grey, indented. It folds itself closed when done.
+- No paper and no frame.
+- Rest: one grey line.
+- Props: `active`, `open`, `onOpenChange`. The reasoning is its children.
+
+## Tool call
+**Loud:** what it touched: the target, in ink mono.
+- One row: status mark, the action in grey, the target, and the result in grey words ("five sources"). Diff counts keep green and red.
+- Failed and waiting say themselves in a word. Done and running are a mark only.
+- No card per call and no duration. Input and output open on demand, in one grey well.
+- A run of calls folds into one grey line ("Four tool calls") that opens on demand.
+- Asking to run is the Approval part, not a tool call.
+- Rest: one grey line per call, or one for the run.
+- Props: `status`, `action`, `target`, `result`. The details are its children. The group takes `summary` and children.
+
+## Plan
+**Loud:** the step that's running, in ink at weight.
+- Done steps are grey with a tick. Waiting steps are grey with an empty ring. Failed and skipped say so in a word.
+- Progress is said once, in words above the list: "Three of seven done". No rail.
+- No paper and no times. A step's detail is one grey line under it, shown while it runs or fails.
+- Rest: the label line and the running step; the list opens on demand.
+- Props: `label`, `steps`. A step is `label`, `status`, `detail`.
+
+## Run list
+**Loud:** the run that needs you, first, its title at 500.
+- Rows: status mark, title in ink, one grey line. The status word appears only for needs you and failed.
+- A running run's progress is a thin line under its row; the percent shows on hover or focus.
+- No count in the header and none in the filter. The filter is All / Needs you. No times.
+- Stop or Archive shows on hover or focus. The selected row is lifted.
+- Rest: the titles. An empty list says so in one grey line.
+- Props: `runs`, `selectedId`, `onSelect`, `onAction`, `label`.
+
+## Sources
+**Loud:** the answer's own words. A citation is a small grey number in the line.
+- Hover or focus on a citation waits half a second, then shows site, title and passage.
+- The list: title in ink, site in grey. No count, no paper, no "read 2 minutes ago".
+- Reaching a row lights its citations in the answer.
+- Rest: the titles.
+- Props: `Sources` takes `sources` and children; `Citation` takes `source`; `SourceList` takes `label`. A source is `id`, `title`, `url`, `site`, `passage`.
+
+## Code block
+**Loud:** the code.
+- One grey well, no hairline and no header bar. A filename, when it matters, is one grey mono line above the well.
+- Copy shows on hover or focus in the top corner and says Copied in its tooltip.
+- A diff keeps its + and − in green and red, with a faint band on the changed lines.
+- Long code scrolls inside the well. No wrap switch.
+- Rest: the code.
+- Props: `code`, `lang`, `filename`, `label`, `lineNumbers`.
+
+## Checkpoints
+**Loud:** the Now line.
+- Rows: the verb in grey, the file in ink mono, diff counts in green and red. No times on rows and no big figure.
+- Drag Now up, or use the arrow keys, to preview. Undone rows go grey and struck through.
+- The footer says in words what Rewind undoes ("Undoes three turns"), and Rewind is the primary. After rewinding it becomes Redo.
+- Rest: the list and the Now line.
+- Props: `checkpoints`, `onRewind`, `onRedo`, `label`.
+
+## Tool permissions
+**Loud:** each tool's name.
+- Rows: the logo in grey, the name in ink, the scope in grey, a switch at the end. The switch alone says on or off; the logo doesn't change.
+- No count, no paper, no bead behind the logo.
+- A locked tool has a locked switch and says why in its scope line.
+- Rest: the names.
+- Props: `tools`, `value`, `onValueChange`, `label`.
 
 ## Material per world
 - **Depth:** glass primary, cobalt, round.
