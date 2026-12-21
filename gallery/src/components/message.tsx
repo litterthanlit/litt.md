@@ -1,36 +1,31 @@
 /**
  * Conversation, Message, MessageText and MessageActions: a chat between a person and an agent, read top to
- * bottom with the newest turn at the foot (components.md, "Conversation and message").
+ * bottom with the newest turn at the foot (taste/anatomies.md, "Message"). The loud thing is the words.
  *
- * - The agent's turn has no bubble. Its words sit on the page at the body size in --fg-muted, in a measure of
- *   about 68ch, because the answer is the content and a box around long prose cramps it. The parts of a turn
+ * - The agent's turn has no bubble and no paper in any world. Its words sit on the page at the body size in --fg-muted, in a
+ *   measure of about 68ch, because the answer is the content and a box around long prose cramps it. The parts of a turn
  *   (thinking, a plan, tool calls, the answer, its actions) are children of one Message and sit --space-3 apart.
- * - Flat: the agent's answer (MessageText) is a grey bubble at the surface radius and the person's turn an ink bubble
- *   with --canvas text and no hairline (flat-pill.md, rules 3 and 4).
- * - The person's turn is a bubble: right-aligned, `.matter-raised` at the surface radius, padding --space-3 and
- *   --space-4, text in --fg, at most 80% of the column (85% on compact screens) and 32rem. No tail and no accent
- *   fill: the accent stays on Send. Files the person sent sit above it.
- * - Who is speaking: the side says it. Each turn is an `article` named by a heading that is visually hidden ("You",
- *   or the agent's name). A `name` shows that heading instead, at the small size in --fg (never colored), with an
- *   optional sm Avatar beside it, for a thread with more than one agent or person.
- * - MessageText styles what a markdown renderer puts inside a turn, with no markdown library: paragraphs --space-3
- *   apart, headings at the body size and the title weight in --fg, lists with the marker in --fg-subtle, links in --accent-text, inline
- *   code in the mono on fg 6% at the control radius, a `pre` as a quiet mono block on --surface-2, a blockquote
- *   with no rail, and strong text in --fg at the title weight (R8). It never bolds and never italicises.
- * - MessageActions: sm ghost icon-only buttons with tooltips (Copy swaps to a check and a polite live region says
- *   "Copied", Retry, and the caller's own). They always show under the latest turn, on hover and focus-within under
- *   older ones, and always on a coarse pointer, where they grow to 44px. A streaming turn has none.
- * - Error: a turn that stopped says so on a line under its text: a 16px alert icon in --danger, the words in
- *   --fg-muted and a Retry sm secondary button. Status color is on the icon only. It has no actions row.
+ * - The person's turn is an ink bubble on the right (Depth and Matte: --fg with --canvas text; the other worlds keep their
+ *   raised bubble), padding --space-3 and --space-4, at most 80% of the column (85% on compact screens) and 32rem. No tail and
+ *   no accent fill: the accent stays on Send. Its children are the text, which becomes the bubble, and any elements (such as
+ *   the Composer's file chips), which sit above the bubble.
+ * - Who is speaking: the side says it. Each turn is an `article` named by a heading that is visually hidden ("You", or the
+ *   agent's name). No names or avatars when two talk. `name` shows that heading instead, at the small size in --fg (never
+ *   colored), with an sm Avatar beside it (hidden from assistive tech, as the name is written next to it), for a thread
+ *   with more than one agent or person.
+ * - MessageActions: sm ghost icon-only buttons with tooltips (Copy swaps to a check and a polite live region says "Copied",
+ *   Retry, and the caller's own). Put it in the turn's children. It shows on hover and focus-within, always under the last
+ *   turn of the Conversation, and always on a coarse pointer, where the buttons grow to 44px. It draws nothing while the turn
+ *   streams or has stopped.
+ * - Error: a turn that stopped says so in one line of --danger words with a Retry sm ghost button, in place of the actions.
+ *   The line is an alert when the turn is not inside a Conversation, whose own live region says it stopped.
  * - Conversation: a labelled region that scrolls on its own and holds the turns in a column up to 48rem wide,
  *   centered, so the composer under it can share the column. It keeps the latest line in view while content grows
  *   (a ResizeObserver) unless the reader has scrolled up. Then a "Jump to latest" sm secondary button with an
  *   ArrowDown icon floats --space-4 above the bottom, centered, and jumps without a smooth scroll. It is aria-busy
  *   while the agent answers, and a polite live region says when a turn starts and ends, never the words.
- * - Motion (responsive tier, hooks only): a turn added after the Conversation mounted fades in and travels half of
- *   --travel upward, once. The turns that were there at the start, and a re-render, never animate. Nothing moves
- *   while text streams: there is no caret, no fade per word and no shimmer. The Jump button fades on the same
- *   tier. The actions' reveal is a color-family fade on the instant tier.
+ * - Motion: a turn never animates in, and nothing moves while text streams: there is no caret, no fade per word and
+ *   no shimmer. The Jump button fades on the responsive tier. The actions' reveal is a color-family fade on the instant tier.
  * - Phones: the bubble is 85% wide on compact screens, the actions, the Retry and the Jump button are 44px on
  *   coarse pointers, and the actions are always visible there. Both signals come from useDevice, so
  *   <DeviceProvider mode="phone"> previews them with a mouse.
@@ -45,15 +40,17 @@ import {
   useMemo,
   useRef,
   useState,
+  Children,
   type HTMLAttributes,
   type ReactNode,
   type Ref,
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
-import { AlertIcon, ArrowDownIcon, CheckIcon, CopyIcon, RetryIcon } from "@/components/icons";
+import { ArrowDownIcon, CheckIcon, CopyIcon, RetryIcon } from "@/components/icons";
 import { Tooltip } from "@/components/tooltip";
-import { useDevice, useExit, useTransition, useTravel } from "@/motion";
+import { useDevice, useExit, useTransition } from "@/motion";
 
 /* ----------------------------------------------------------------- conversation */
 
@@ -229,60 +226,36 @@ export function Conversation({ label, busy = false, agentName = "Matter", classN
 
 /* ----------------------------------------------------------------- message */
 
+/** What a turn tells its MessageActions: whether they should draw at all. */
+const TurnContext = createContext<{ quiet: boolean }>({ quiet: false });
+
 export type MessageProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
-  /** Who is speaking. The person's turn is a right-aligned bubble. The agent's turn has no bubble. */
+  /** Who is speaking. The person's turn is an ink bubble on the right. The agent's turn is words on the page. */
   from?: "user" | "agent";
-  /** A name shown above the turn, for a thread with more than one agent or person. It becomes the visible heading. Without it the heading is hidden: "You", or the Conversation's agentName. */
-  name?: ReactNode;
-  /** An sm Avatar beside the name. Pass it `aria-hidden`, because the name is written next to it. */
-  avatar?: ReactNode;
-  /** Files the person sent, shown above their bubble, such as the Composer's file chips. */
-  attachments?: ReactNode;
-  /** The row under a finished agent turn, usually a MessageActions. It is left out while the turn streams or has stopped. */
-  actions?: ReactNode;
+  /** A name and an Avatar above the turn, for a thread with more than two speakers. It becomes the visible heading. Without it the heading is hidden: "You", or the Conversation's agentName. */
+  name?: string;
   /** True while this turn's text is still arriving. The actions wait until it ends. */
   streaming?: boolean;
-  /** Says the turn stopped, on a line under its text with a Retry button. Pass true for "The answer stopped.", or the reason as words. */
+  /** Says the turn stopped, in one line of red words with a Retry button in place of the actions. Pass true for "The answer stopped.", or the reason as words. */
   error?: ReactNode;
   /** Called by the error line's Retry button. Without it the line has no button. */
   onRetry?: () => void;
-  /** Marks the newest turn, so its actions always show. It is needed only when something other than a Message follows it in the column. */
-  latest?: boolean;
-  /** The level of the turn's heading. Three suits a page with a title and sections. */
-  headingLevel?: 2 | 3 | 4 | 5 | 6;
-  /** The parts of the turn, in order: thinking, a plan, tool calls, then a MessageText. For the person's turn, the text they wrote. */
+  /** The parts of the turn, in order: thinking, a plan, tool calls, a MessageText, then a MessageActions. For the person's turn, the text they wrote (the bubble) and any attachments, which sit above it. */
   children?: ReactNode;
   /** Extra classes for the article. */
   className?: string;
 };
 
 /**
- * One turn: an article named by a heading. The agent's words sit bare on the page, the person's in a raised bubble on the right.
- * A turn added after the Conversation mounted fades in once; the person's own turn also scrolls the Conversation to the foot.
+ * One turn: an article named by a heading. The agent's words sit bare on the page, the person's in an ink bubble on the right.
+ * The person's own turn scrolls the Conversation to the foot when it arrives.
  */
-export function Message({
-  from = "agent",
-  name,
-  avatar,
-  attachments,
-  actions,
-  streaming = false,
-  error,
-  onRetry,
-  latest,
-  headingLevel = 3,
-  className = "",
-  children,
-  ...rest
-}: MessageProps) {
+export function Message({ from = "agent", name, streaming = false, error, onRetry, className = "", children, ...rest }: MessageProps) {
   const conversation = useContext(ConversationContext);
   const headingId = useId();
   const { compact, coarse } = useDevice();
-  const enter = useTransition("responsive");
-  const travel = useTravel();
 
-  /* A turn that mounts with the Conversation is history. One that arrives later enters, once. The travel is 0 under
-     reduced motion, so there it simply appears, with no frame at zero opacity. */
+  /* A turn that mounts with the Conversation is history. One that arrives later is new, and the person's own scrolls to the foot. */
   const [fresh] = useState(() => conversation?.mounted.current ?? false);
   const follow = conversation?.follow;
   useLayoutEffect(() => {
@@ -297,96 +270,83 @@ export function Message({
   }, [failed, noteError]);
 
   const person = from === "user";
-  const Heading = `h${headingLevel}` as "h3";
   const hidden = person ? "You" : (conversation?.agentName ?? "Matter");
   const words = error === true ? "The answer stopped." : error;
+  const named = name !== undefined && name !== null && name !== "";
+  const quiet = streaming || failed;
+  const turn = useMemo(() => ({ quiet }), [quiet]);
 
-  const header =
-    name !== undefined && name !== null && name !== false ? (
-      <div className={`flex items-center gap-2 ${person ? "justify-end" : ""}`}>
-        {avatar}
-        <Heading id={headingId} className="text-small font-title text-fg">
-          {name}
-        </Heading>
-      </div>
-    ) : (
-      <Heading id={headingId} className="sr-only">
-        {hidden}
-      </Heading>
-    );
+  /* The person's text is the bubble; anything that is not text, such as a file chip, sits above it. */
+  const parts = person ? Children.toArray(children) : [];
+  const text = parts.filter((c) => typeof c === "string" || typeof c === "number");
+  const attached = parts.filter((c) => typeof c !== "string" && typeof c !== "number");
 
   return (
     <article
       {...rest}
       aria-labelledby={headingId}
       data-from={from}
-      data-latest={latest ? "" : undefined}
       data-coarse={coarse ? "" : undefined}
       className={`group/turn ${className}`}
     >
-      <motion.div
-        initial={fresh && travel > 0 ? { opacity: 0, y: travel / 2 } : false}
-        animate={{ opacity: 1, y: 0, transition: enter }}
-        className={person ? "flex flex-col items-end gap-3" : "flex flex-col gap-3 text-body text-fg-muted"}
-      >
-        {header}
-
-        {person ? (
-          <>
-            {attachments && <div className="flex max-w-full flex-wrap justify-end gap-2">{attachments}</div>}
-            <div
-              className={
-                "matter-raised px-4 py-3 text-body text-fg whitespace-pre-wrap [overflow-wrap:anywhere] " +
-                "in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:shadow-none " +
-                "in-[[data-material=flat],[data-material=matte]]:forced-colors:border " +
-                (compact ? "max-w-[min(85%,32rem)]" : "max-w-[min(80%,32rem)]")
-              }
-            >
-              {children}
+      <TurnContext value={turn}>
+        <div className={person ? "flex flex-col items-end gap-3" : "flex flex-col gap-3 text-body text-fg-muted"}>
+          {named ? (
+            <div className={`flex items-center gap-2 ${person ? "justify-end" : ""}`}>
+              <Avatar name={name} size="sm" aria-hidden />
+              <h3 id={headingId} className="text-small font-title text-fg">
+                {name}
+              </h3>
             </div>
-          </>
-        ) : (
-          <>
-            {children}
+          ) : (
+            <h3 id={headingId} className="sr-only">
+              {hidden}
+            </h3>
+          )}
 
-            {failed && (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <p className="flex min-w-0 items-start gap-2 text-small text-fg-muted">
-                  <span className="flex h-[1lh] shrink-0 items-center text-danger-mark">
-                    <AlertIcon />
-                  </span>
-                  <span className="min-w-0">{words}</span>
-                </p>
-                {onRetry && (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={onRetry}
-                    data-coarse={coarse ? "" : undefined}
-                    className="pointer-coarse:h-control-md data-coarse:h-control-md"
-                  >
-                    Retry
-                  </Button>
-                )}
-              </div>
-            )}
+          {person ? (
+            <>
+              {attached.length > 0 && <div className="flex max-w-full flex-wrap justify-end gap-2">{attached}</div>}
+              {text.length > 0 && (
+                <div
+                  className={
+                    "matter-raised px-4 py-3 text-body text-fg whitespace-pre-wrap [overflow-wrap:anywhere] " +
+                    "in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:shadow-none " +
+                    "in-[[data-material=flat],[data-material=matte]]:forced-colors:border " +
+                    (compact ? "max-w-[min(85%,32rem)]" : "max-w-[min(80%,32rem)]")
+                  }
+                >
+                  {text}
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              {children}
 
-            {actions && !streaming && !failed && (
-              <div
-                className={
-                  /* The first icon lines up with the text's edge, so the hover fill hangs out into the gutter. */
-                  "-ms-2 pointer-coarse:-ms-3.5 group-data-coarse/turn:-ms-3.5 " +
-                  "opacity-0 transition-[opacity] duration-(--dur-instant) ease-matter " +
-                  "group-hover/turn:opacity-100 group-focus-within/turn:opacity-100 group-last/turn:opacity-100 " +
-                  "group-data-latest/turn:opacity-100 group-data-coarse/turn:opacity-100 pointer-coarse:opacity-100"
-                }
-              >
-                {actions}
-              </div>
-            )}
-          </>
-        )}
-      </motion.div>
+              {failed && (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  {/* status-ok: the approved anatomy says an error is one line of red words, in place of the actions. */}
+                  <p role={conversation ? undefined : "alert"} className="min-w-0 text-small text-danger">
+                    {words}
+                  </p>
+                  {onRetry && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={onRetry}
+                      data-coarse={coarse ? "" : undefined}
+                      className="pointer-coarse:h-control-md data-coarse:h-control-md"
+                    >
+                      Retry
+                    </Button>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </TurnContext>
     </article>
   );
 }
@@ -414,9 +374,8 @@ const PROSE = [
   "[&_blockquote]:grid [&_blockquote]:gap-3 [&_blockquote]:ps-4 [&_blockquote]:text-fg-subtle",
   "[&_hr]:my-1 [&_hr]:border-line",
   "[&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-surface",
-  /* Flat: the answer is paper on the ground (the person's is the ink one), and inline code is a grey pill inside it. */
-  "in-[[data-material=flat],[data-material=matte]]:w-fit in-[[data-material=flat],[data-material=matte]]:self-start in-[[data-material=flat],[data-material=matte]]:rounded-surface in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:px-4 in-[[data-material=flat],[data-material=matte]]:py-4 in-[[data-material=flat],[data-material=matte]]:text-fg",
-  "in-[[data-material=flat],[data-material=matte]]:[&_code]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:[&_code]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat],[data-material=matte]]:[&_pre_code]:rounded-none in-[[data-material=flat],[data-material=matte]]:[&_pre]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:[&_pre]:shadow-none in-[[data-material=flat],[data-material=matte]]:[&_tr]:border-0 in-[[data-material=flat],[data-material=matte]]:[&_hr]:border-0",
+  /* Depth and Matte: the answer is words on the page, so a pre sits on a step lighter than the page's grey and inline code is a grey pill. */
+  "in-[[data-material=flat],[data-material=matte]]:[&_code]:bg-surface-2 in-[[data-material=flat],[data-material=matte]]:[&_code]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat],[data-material=matte]]:[&_pre_code]:rounded-none in-[[data-material=flat],[data-material=matte]]:[&_pre]:bg-surface-2 in-[[data-material=flat],[data-material=matte]]:[&_pre]:shadow-none in-[[data-material=flat],[data-material=matte]]:[&_tr]:border-0 in-[[data-material=flat],[data-material=matte]]:[&_hr]:border-0",
   /* A table: hairlines between rows, headings in --fg, cells that wrap instead of scrolling. */
   "[&_table]:w-full [&_table]:border-collapse [&_table]:text-small [&_tr]:border-b [&_tr]:border-line",
   "[&_th]:py-2 [&_th]:pe-4 [&_th]:text-start [&_th]:text-caption [&_th]:text-fg [&_td]:py-2 [&_td]:pe-4 [&_td]:align-top [&_:is(th,td)]:[overflow-wrap:anywhere]",
@@ -485,10 +444,11 @@ const COPIED_FOR = 2000;
 
 /**
  * The row under a finished agent turn: Copy (it swaps to a check and says "Copied" politely), Retry, and your own buttons.
- * Pass it to a Message's actions, which shows it under the latest turn, on hover and focus under older ones, and always on touch.
+ * Put it last among a Message's children. It shows under the last turn, on hover and focus under older ones, and always on touch.
  */
 export function MessageActions({ copyText, onRetry, label = "Message actions", children, className = "" }: MessageActionsProps) {
   const { coarse } = useDevice();
+  const { quiet } = useContext(TurnContext);
   const [copied, setCopied] = useState(false);
   const [said, setSaid] = useState("");
   const timer = useRef<number | undefined>(undefined);
@@ -507,13 +467,20 @@ export function MessageActions({ copyText, onRetry, label = "Message actions", c
     }, COPIED_FOR);
   }
 
+  /* A streaming or stopped turn has no actions. */
+  if (quiet) return null;
+
   return (
     <div
       role="group"
       aria-label={label}
       data-coarse={coarse ? "" : undefined}
       className={
-        "flex flex-wrap items-center gap-1 " +
+        /* The first icon lines up with the text's edge, so the hover fill hangs out into the gutter. Hidden at rest and
+           shown on hover or focus, always under the last turn and on a coarse pointer. */
+        "-ms-2 pointer-coarse:-ms-3.5 data-coarse:-ms-3.5 flex flex-wrap items-center gap-1 " +
+        "opacity-0 transition-[opacity] duration-(--dur-instant) ease-matter " +
+        "group-hover/turn:opacity-100 group-focus-within/turn:opacity-100 group-last/turn:opacity-100 pointer-coarse:opacity-100 data-coarse:opacity-100 " +
         "pointer-coarse:[&_button]:h-control-md pointer-coarse:[&_button]:w-control-md " +
         "data-coarse:[&_button]:h-control-md data-coarse:[&_button]:w-control-md " +
         className

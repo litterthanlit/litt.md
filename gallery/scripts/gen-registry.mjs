@@ -1209,8 +1209,8 @@ const COPY = {
   /* The agents step: chat, thinking and tool calls. Each entry is owned by the agent that builds the item. */
   message: {
     title: "Message",
-    description: "A chat between a person and an agent. The agent's words sit on the page with no bubble, and the person's turn is a raised bubble on the right. MessageText styles what a markdown renderer produces, with no library: paragraphs, lists, accent links, inline code, a quiet pre and quotes with no rail. MessageActions puts Copy and Retry under a finished answer, and a turn that stopped says so with a Retry button. The conversation scrolls on its own in a column up to 48rem, follows the newest line while an answer streams, and offers Jump to latest once you scroll up.",
-    docs: "Import Conversation, Message, MessageText and MessageActions from components/matter/message. Give the Conversation a label and a height, and mark it busy while the agent answers. Inside it put a Message with from=\"user\" for the person's turn, and a Message for the agent's, holding a MessageText (your markdown renderer's output goes inside it) and actions={<MessageActions copyText onRetry />}. Pass streaming while the text arrives, and error with onRetry for a turn that stopped.",
+    description: "A chat between a person and an agent. The agent's words sit on the page with no bubble and no paper, and the person's turn is an ink bubble on the right. MessageText styles what a markdown renderer produces, with no library: paragraphs, lists, accent links, inline code, a quiet pre and quotes with no rail. MessageActions puts Copy and Retry under a finished answer, on hover or focus and always under the latest turn, and a turn that stopped says so in one line of red words with a Retry button. The conversation scrolls on its own in a column up to 48rem, follows the newest line while an answer streams, and offers Jump to latest once you scroll up.",
+    docs: "Import Conversation, Message, MessageText and MessageActions from components/matter/message. Give the Conversation a label and a height, and mark it busy while the agent answers. Inside it put a Message with from=\"user\" for the person's turn, and a Message for the agent's, holding a MessageText (your markdown renderer's output goes inside it) and then a MessageActions with copyText and onRetry. Message takes from, name (a heading with an Avatar, for a thread with more than two speakers), streaming, error and onRetry; a person's attachments are children, and sit above their bubble.",
   },
   composer: {
     title: "Composer",
@@ -1219,8 +1219,8 @@ const COPY = {
   },
   thinking: {
     title: "Thinking",
-    description: "The agent's reasoning as a quiet disclosure above its answer: a row with a chevron, \"Thinking\" and a clock that counts whole seconds, never a shimmer, a pulse or a spinner, then \"Thought for 12s\". The reasoning sits under it in the quiet text tone with no box. It is open while the agent thinks and closes itself when it stops, unless the reader toggled it.",
-    docs: "Import Thinking from components/matter/thinking. Pass active while the agent thinks and the reasoning as children: the clock counts from when active turned true. For a thought loaded from history leave active off and pass duration in seconds. open, defaultOpen and onOpenChange control it, and label replaces the words.",
+    description: "The agent's reasoning as one grey line above its answer: a chevron and the word \"Thinking\" while the agent works, \"Thought\" when it is done, with no clock, no duration, no shimmer, no pulse and no spinner. The reasoning sits under it in grey with no box. It is open while the agent thinks and closes itself when it stops, unless the reader toggled it.",
+    docs: "Import Thinking from components/matter/thinking. Pass active while the agent thinks and the reasoning as children. For a thought loaded from history leave active off: it reads Thought and starts closed. open and onOpenChange control it.",
   },
   "tool-call": {
     title: "Tool call",
@@ -1234,8 +1234,8 @@ const COPY = {
   },
   "code-block": {
     title: "Code block",
-    description: "Code in an answer, a tool's output or a diff: mono on a quiet surface with a 32px header that holds the file name and a Copy button. tsx, ts, jsx and js are highlighted in the foreground's tones only (strings take a hint of the accent text), a diff shows a + in success and a - in danger on a faint band with hidden \"Added\" and \"Removed\" words, line numbers sit in a gutter that is not selected or copied, and long lines scroll sideways inside a focusable, labelled block. Static.",
-    docs: "Import CodeBlock from components/matter/code-block. Pass the code, a lang (tsx, ts, jsx, js, diff, shell or text) and a filename for the header. The label names the scroll area and defaults to the file name. lineNumbers adds a gutter, wrap wraps long lines, and maxHeight (a number or a CSS length) makes a tall block scroll. A diff reads each line's first character as its sign. The syntax colors are declared on the block itself, so it needs no stylesheet. It imports sugar-high.",
+    description: "Code in an answer, a tool's output or a diff: mono in one grey well with no header bar and no hairline, the filename as a grey mono line above it, and Copy in the corner on hover or focus. tsx, ts, jsx and js are highlighted in the foreground's tones only (strings take a hint of the accent text), a diff shows a + in success and a - in danger on a faint band with hidden \"Added\" and \"Removed\" words, line numbers sit in a gutter that is not selected or copied, and long code scrolls inside a focusable, labelled well. Static.",
+    docs: "Import CodeBlock from components/matter/code-block. Pass the code, a lang (tsx, ts, jsx, js, diff, shell or text) and a filename for the grey line above the well. The label names the scroll area and defaults to the filename. lineNumbers adds a gutter. A diff reads each line's first character as its sign. The syntax colors are declared on the block itself, so it needs no stylesheet. It imports sugar-high.",
   },
   /* The staples step (proposals/staples.md). Each entry is owned by the agent that builds the
      item; the lead checks every docs line against the finished component. */
@@ -1271,8 +1271,8 @@ const COPY = {
   },
   sources: {
     title: "Sources",
-    description: "Where an answer came from: Sources holds a turn's sources and numbers them once, Citation is a quiet numbered chip in the running text that opens its source and previews it in a hover card (the site, the title, the passage, when it was read), and SourceList lists them under the answer or as what a search call found. Resting on a citation lights its row, and resting on a row lights its citations. A source the model gives a url that is not http or https shows as text.",
-    docs: "Import Sources, Citation and SourceList from components/matter/sources. Wrap the turn's parts in Sources with the sources ({ id, title, url, site?, passage?, readAt?, kind? }); a source's number is its place in that list. Have your markdown renderer turn a #cite-<id> link into <Citation source=\"<id>\" /> (citationId reads the href, unlinkCitations cleans text for Copy). Put a SourceList after the answer, and a SourceList with the search's own sources in a ToolCall's details.",
+    description: "Where an answer came from: Sources holds a turn's sources and numbers them once, Citation is a small grey number in the running text that opens its source and previews it in a hover card (the site, the title and the passage), and SourceList lists them under the answer, or as what a search call found, with no paper, no count and no times. Resting on a citation lights its row, and resting on a row lights its citations. A source the model gives a url that is not http or https shows as text.",
+    docs: "Import Sources, Citation and SourceList from components/matter/sources. Wrap the turn's parts in Sources with the sources ({ id, title, url, site?, passage? }); a source's number is its place in that list. Have your markdown renderer turn a #cite-<id> link into <Citation source=\"<id>\" /> (citationId reads the href, unlinkCitations cleans text for Copy). Put a SourceList after the answer, and a Sources with the search's own sources holding a SourceList in a ToolCall's details: the rows the turn cites wear its numbers.",
   },
   "file-changes": {
     title: "File changes",

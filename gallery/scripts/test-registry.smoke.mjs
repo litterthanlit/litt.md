@@ -583,17 +583,17 @@ const RECIPES = {
     types: ["Source"],
     top: [
       `const SMOKE_SOURCES: Source[] = [`,
-      `  { id: "fonts", title: "Font optimization in Next.js", url: "https://nextjs.org/docs/app/getting-started/fonts", passage: "next/font self-hosts any font file.", readAt: "2 minutes ago" },`,
-      `  { id: "geist", title: "geist on npm", url: "https://www.npmjs.com/package/geist", site: "npmjs.com", readAt: "2 minutes ago" },`,
+      `  { id: "fonts", title: "Font optimization in Next.js", url: "https://nextjs.org/docs/app/getting-started/fonts", passage: "next/font self-hosts any font file." },`,
+      `  { id: "geist", title: "geist on npm", url: "https://www.npmjs.com/package/geist", site: "npmjs.com" },`,
       `  { id: "unsafe", title: "A model's bad link", url: "javascript:alert(1)" },`,
       `];`,
-      `const SMOKE_FOUND: Source[] = [SMOKE_SOURCES[0], SMOKE_SOURCES[1], { id: "blog", title: "Introducing Geist", url: "https://vercel.com/blog/introducing-geist", readAt: "a minute ago" }];`,
+      `const SMOKE_FOUND: Source[] = [SMOKE_SOURCES[0], SMOKE_SOURCES[1], { id: "blog", title: "Introducing Geist", url: "https://vercel.com/blog/introducing-geist" }];`,
       `const SMOKE_ANSWER = "Next.js loads fonts through next/font [1](#cite-fonts), and geist ships both faces [2](#cite-geist) as next/font modules [2](#cite-geist).";`,
     ],
     jsx: `<div className="grid w-full max-w-md gap-3" data-testid="matter-sources">
           <Sources sources={SMOKE_SOURCES}>
-            <p data-testid="sources-answer">Next.js loads fonts through next/font<Citation source="fonts" />, and geist ships both faces<Citation source="geist" /> as next/font modules<Citation source="geist" quote="import { GeistMono } from 'geist/font/mono'" />. A bad link<Citation source="unsafe" />, and a missing one<Citation source="missing" />.</p>
-            <SourceList sources={SMOKE_FOUND} label="Search results" hideLabel />
+            <p data-testid="sources-answer">Next.js loads fonts through next/font<Citation source="fonts" />, and geist ships both faces<Citation source="geist" /> as next/font modules<Citation source="geist" />. A bad link<Citation source="unsafe" />, and a missing one<Citation source="missing" />.</p>
+            <Sources sources={SMOKE_FOUND}><SourceList label="Search results" /></Sources>
             <SourceList />
           </Sources>
           <p data-testid="sources-copy">{unlinkCitations(SMOKE_ANSWER)}</p>
@@ -645,8 +645,9 @@ const RECIPES = {
     jsx: `<div className="h-72 w-full max-w-xl" data-testid="matter-message">
           <Conversation label="Smoke conversation" className="h-full">
             <Message from="user">Why did the Halo build fail?</Message>
-            <Message actions={<MessageActions copyText="The Halo build ran out of memory." onRetry={() => {}} />}>
+            <Message>
               <MessageText><p data-testid="message-answer">The build ran out of memory. Run <code data-testid="message-code">npm run build</code> again.</p></MessageText>
+              <MessageActions copyText="The Halo build ran out of memory." onRetry={() => {}} />
             </Message>
           </Conversation>
         </div>`,
@@ -654,7 +655,7 @@ const RECIPES = {
   thinking: {
     needs: ["Thinking"],
     jsx: `<div className="grid w-full max-w-md gap-6" data-testid="matter-thinking">
-          <Thinking duration={12}><p>Smoke reasoning one.</p><p>Smoke reasoning two.</p></Thinking>
+          <Thinking><p>Smoke reasoning one.</p><p>Smoke reasoning two.</p></Thinking>
           <Thinking active><p>Smoke live reasoning.</p></Thinking>
         </div>`,
   },
@@ -3324,21 +3325,21 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("sources")) {
-        await attempt("sources: numbered marks are links in fg-muted, resting on a mark lights its row and its sibling mark, resting on a row lights its marks, focus opens the card and Esc closes it, a search's uncited result says Not cited, an unsafe url is a plain chip, an unknown id draws nothing, citationId and unlinkCitations read and strip the scheme", async () => {
+        await attempt("sources: numbered citations are links in fg-subtle with no chip, resting on a citation lights its row and its sibling citation, resting on a row lights its citations, focus opens the card and Esc closes it, a search's uncited result says Not cited, an unsafe url is a plain number, an unknown id draws nothing, citationId and unlinkCitations read and strip the scheme", async () => {
           const box = item("sources").locator("[data-testid=matter-sources]");
           const answer = box.getByTestId("sources-answer");
           await answer.waitFor({ state: "visible", timeout: 5000 });
           await box.scrollIntoViewIfNeeded(); // the all-items app puts it far down the page, out of the mouse's reach
           const marks = answer.locator("a[data-citation]");
           if ((await marks.count()) !== 3) throw new Error(`the answer has ${await marks.count()} linked marks, not 3 (the unsafe url is a chip, the unknown id nothing)`);
-          if ((await answer.locator("[data-citation]").count()) !== 4) throw new Error("the unsafe url did not become a plain chip");
-          if (!/A bad link\s*3/.test((await answer.innerText()).replace(/\n/g, " ")) || /missing/.test(await answer.locator("[data-citation]").allInnerTexts().then((t) => t.join()))) throw new Error("the unsafe chip or the missing mark is wrong");
+          if ((await answer.locator("[data-citation]").count()) !== 4) throw new Error("the unsafe url did not become a plain number");
+          if (!/A bad link\s*3/.test((await answer.innerText()).replace(/\n/g, " ")) || /missing/.test(await answer.locator("[data-citation]").allInnerTexts().then((t) => t.join()))) throw new Error("the unsafe number or the missing citation is wrong");
           const names = await marks.evaluateAll((els) => els.map((e) => [e.getAttribute("aria-label"), e.target, e.rel]));
           if (names[0][0] !== "Source 1: Font optimization in Next.js" || names[1][0] !== "Source 2: geist on npm" || !names.every(([, t, r]) => t === "_blank" && r === "noreferrer")) throw new Error(`the marks are named ${JSON.stringify(names)}`);
           const colorOf = (v) => page.evaluate((value) => { const probe = document.createElement("span"); probe.style.color = value; document.body.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; }, v);
-          const [muted, fg] = [await colorOf("var(--matter-fg-muted)"), await colorOf("var(--matter-fg)")];
+          const [subtle, fg] = [await colorOf("var(--matter-fg-subtle)"), await colorOf("var(--matter-fg)")];
           const look = await marks.first().evaluate((e) => { const cs = getComputedStyle(e); return { color: cs.color, deco: cs.textDecorationLine, h: Math.round(e.getBoundingClientRect().height) }; });
-          if (look.color !== muted || look.deco !== "none" || look.h !== 16) throw new Error(`a resting mark is ${JSON.stringify(look)}, not 16px in --matter-fg-muted with no underline`);
+          if (look.color !== subtle || look.deco !== "none" || look.h > 20) throw new Error(`a resting citation is ${JSON.stringify(look)}, not a number under 20px tall in --matter-fg-subtle with no underline`);
           const lists = box.getByRole("list");
           if ((await lists.count()) !== 2) throw new Error(`${await lists.count()} lists, not the search results and the turn's`);
           const results = lists.first().getByRole("listitem");
@@ -3384,7 +3385,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           const copy = (await box.getByTestId("sources-copy").innerText()).trim();
           if (copy !== "Next.js loads fonts through next/font [1], and geist ships both faces [2] as next/font modules [2].") throw new Error(`unlinkCitations gives "${copy}"`);
           if ((await box.getByTestId("sources-id").innerText()).trim() !== "geist,null") throw new Error("citationId did not read #cite-geist and refuse an ordinary link");
-          return "3 linked marks in --matter-fg-muted, the unsafe url a chip and the unknown id nothing, a mark lights its row and its sibling, a row lights its mark, focus opens the card and Esc closes it, Not cited on the uncited result, citationId and unlinkCitations agree";
+          return "3 linked citations in --matter-fg-subtle, the unsafe url a plain number and the unknown id nothing, a citation lights its row and its sibling, a row lights its citations, focus opens the card and Esc closes it, Not cited on the uncited result, citationId and unlinkCitations agree";
         });
       }
       if (has("composer")) {
@@ -3511,8 +3512,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (rows[1].bg !== "rgba(0, 0, 0, 0)") throw new Error("a context line has a band");
 
           await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(page.url()).origin });
-          const block = ts.locator("xpath=..");
-          await block.getByRole("button", { name: "Copy code" }).click();
+          const block = ts.locator("xpath=../..");
+          await block.getByRole("button", { name: "Copy Smoke badge" }).click();
           await block.getByRole("status").getByText("Copied").waitFor({ state: "attached", timeout: 3000 });
           const clip = await page.evaluate(() => navigator.clipboard.readText());
           const want = ["// halo", "const label = 'live';", "export default label;", "// a long comment that runs past the edge of a block twenty rem wide"].join("\n");
@@ -3649,7 +3650,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (geo.turnBg !== "rgba(0, 0, 0, 0)" || geo.turnShadow !== "none") throw new Error(`the agent's turn has a fill (${geo.turnBg}) or a shadow (${geo.turnShadow})`);
           if (geo.answer !== muted) throw new Error(`the agent's words are ${geo.answer}, not --matter-fg-muted (${muted})`);
           if (geo.codeBg !== code6 || geo.codeRadius !== "4px" || geo.codeWeight !== "400") throw new Error(`inline code is ${geo.codeBg} at ${geo.codeRadius}, weight ${geo.codeWeight}, not fg 6% at 4px, 400`);
-          const latest = await box.getByRole("group", { name: "Message actions" }).evaluate((g) => getComputedStyle(g.parentElement).opacity);
+          const latest = await box.getByRole("group", { name: "Message actions" }).evaluate((g) => getComputedStyle(g).opacity);
           if (latest !== "1") throw new Error(`the latest turn's actions have opacity ${latest}, not 1`);
           if ((await box.getByRole("button", { name: "Retry", exact: true }).count()) !== 1) throw new Error("no Retry button in the actions");
           await box.getByRole("button", { name: "Copy", exact: true }).click();
@@ -3660,18 +3661,16 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("thinking")) {
-        await attempt("thinking: a finished thought reads Thought for 12s, is closed and opens on click with its body; a live one counts seconds and never loops", async () => {
+        await attempt("thinking: a finished thought reads Thought, is closed and opens on click with its body; a live one reads Thinking with no clock and never loops", async () => {
           const box = item("thinking").locator("[data-testid=matter-thinking]");
-          const done = box.getByRole("button", { name: "Thought for 12 seconds" });
+          const done = box.getByRole("button", { name: "Thought", exact: true });
           await done.waitFor({ state: "visible", timeout: 5000 });
           if ((await done.getAttribute("aria-expanded")) !== "false") throw new Error("a finished thought starts open");
-          const words = (btn) =>
-            btn.evaluate((b) => [...b.querySelectorAll("span")].filter((s) => s.children.length === 0 && !s.classList.contains("sr-only")).map((s) => s.textContent).join(" "));
-          const shown = await words(done);
-          if (shown !== "Thought for 12s") throw new Error(`the row reads "${shown}"`);
+          const shown = (await done.innerText()).trim();
+          if (shown !== "Thought") throw new Error(`the line reads "${shown}"`);
           if (await box.getByText("Smoke reasoning one.").count()) throw new Error("the reasoning is in the page while closed");
           const rowBox = await done.boundingBox();
-          if (Math.round(rowBox.height) !== 32) throw new Error(`the row is ${rowBox.height}px tall, not 32`);
+          if (Math.round(rowBox.height) !== 32) throw new Error(`the line is ${rowBox.height}px tall, not 32`);
           const probe = await page.evaluate(() => {
             const read = (v) => {
               const el = document.createElement("span");
@@ -3681,7 +3680,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
               el.remove();
               return c;
             };
-            return { muted: read("--matter-fg-muted"), subtle: read("--matter-fg-subtle") };
+            return { subtle: read("--matter-fg-subtle") };
           });
           await done.click();
           const body = box.getByText("Smoke reasoning one.");
@@ -3691,37 +3690,29 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (!(await page.evaluate((id) => !!document.getElementById(id)?.textContent?.includes("Smoke reasoning two."), controls))) throw new Error(`aria-controls="${controls}" does not hold the reasoning`);
           const color = await body.evaluate((el) => getComputedStyle(el).color);
           if (color !== probe.subtle) throw new Error(`the reasoning is ${color}, not --matter-fg-subtle (${probe.subtle})`);
-          await page.mouse.move(0, 0); // hover brightens the label to --matter-fg, so read it with the pointer away
+          await page.mouse.move(0, 0); // hover brightens the word, so read it with the pointer away
           await page.waitForTimeout(400);
-          const label = await done.evaluate((b) => getComputedStyle([...b.querySelectorAll("span")].find((s) => s.textContent === "Thought for")).color);
-          if (label !== probe.muted) throw new Error(`the label is ${label}, not --matter-fg-muted (${probe.muted})`);
-          const labelBox = await done.evaluate((b) => [...b.querySelectorAll("span")].find((s) => s.textContent === "Thought for").getBoundingClientRect().x);
+          const word = await done.evaluate((b) => getComputedStyle(b).color);
+          if (word !== probe.subtle) throw new Error(`the word is ${word}, not --matter-fg-subtle (${probe.subtle})`);
+          const wordBox = await done.evaluate((b) => b.querySelector("span").getBoundingClientRect().x);
           const bodyBox = await body.boundingBox();
-          if (Math.abs(bodyBox.x - labelBox) > 1.5) throw new Error(`the reasoning starts at x=${bodyBox.x}, the label at x=${labelBox}`);
+          if (Math.abs(bodyBox.x - wordBox) > 1.5) throw new Error(`the reasoning starts at x=${bodyBox.x}, the word at x=${wordBox}`);
           await done.click();
           if ((await done.getAttribute("aria-expanded")) !== "false") throw new Error("a second click did not close it");
-          await body.waitFor({ state: "detached", timeout: 3000 }); // the fade ends, then the height snaps
+          await body.waitFor({ state: "detached", timeout: 3000 });
 
           const live = box.getByRole("button", { name: "Thinking", exact: true });
           await live.waitFor({ state: "visible", timeout: 3000 });
           if ((await live.getAttribute("aria-expanded")) !== "true") throw new Error("a live thought is not open");
-          const clock = () => live.locator("span[aria-hidden=true]").first().textContent();
-          /* The clock reads "59s", then "1m 1s" (formatClock): the smoke page can be open past a minute when this runs. */
-          const seconds = (t) => {
-            const m = /^(?:(\d+)m)?(?: ?(\d+)s)?$/.exec(t ?? "");
-            return m && (m[1] || m[2]) ? Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0) : NaN;
-          };
-          const first = await clock();
-          if (Number.isNaN(seconds(first))) throw new Error(`the live clock reads "${first}"`);
           const before = await live.boundingBox();
-          await page.waitForTimeout(2300);
-          const later = await clock();
-          if (!(seconds(later) >= seconds(first) + 2)) throw new Error(`the clock went from ${first} to ${later} in 2.3 seconds`);
+          await page.waitForTimeout(1500);
+          const text = (await live.innerText()).trim();
+          if (text !== "Thinking") throw new Error(`the live line reads "${text}", not just Thinking`);
           const after = await live.boundingBox();
-          if (before.x !== after.x || before.y !== after.y || before.height !== after.height) throw new Error("the row moved while the clock counted");
+          if (before.x !== after.x || before.y !== after.y || before.height !== after.height) throw new Error("the line moved while the agent thought");
           const loops = await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations === Infinity).length);
           if (loops) throw new Error(`${loops} animation(s) loop while the agent thinks`);
-          return `Thought for 12s, 32px, opens on click; live clock ${first} to ${later}`;
+          return "Thought, 32px, opens on click; Thinking with no clock";
         });
       }
       if (has("app-shell")) {
