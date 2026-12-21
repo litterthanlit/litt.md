@@ -114,7 +114,7 @@ export function ParallelAgentsFlatBody({ roster, className = "" }: ParallelAgent
             aria-expanded={open}
             aria-controls={listId}
             onClick={() => setOpen((v) => !v)}
-            className="group/trigger matter-target relative -ms-1 inline-flex min-h-8 cursor-pointer items-center gap-1.5 justify-self-start rounded-control px-1 text-small text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:active:scale-[var(--press-scale)]"
+            className="group/trigger -ms-1 inline-flex min-h-8 pointer-coarse:min-h-11 cursor-pointer items-center gap-1.5 justify-self-start rounded-control px-1 text-small text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:active:scale-[var(--press-scale)]"
           >
             <ChevronRightIcon size={12} aria-hidden="true" className={"shrink-0 transition-[rotate] duration-(--dur-responsive) ease-responsive " + (open ? "rotate-90" : "")} />
             {summary}
