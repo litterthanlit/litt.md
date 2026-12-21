@@ -2,21 +2,21 @@
  * ContextMeter: how full the context window is, and what filled it (skills/matter-ui/taste/anatomies.md, Context meter).
  * The loud thing is the percent.
  *
- * - One bar. Its parts are listed in grey under it, in the bar's order, each with its share of the window. Colour never says
- *   which is which; the names do.
+ * - Depth (and Matte, which shares its body): the percent is the one figure ("62% of context"), with the parts in grey words
+ *   under it, in the order you pass them ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would
+ *   say the figure a second time. The percent changes in place. The other worlds keep a bar of their own.
  * - Past 90% the words beside the percent become an amber triangle and "Nearly full", in ink.
  * - Props: `sources`, `limit`, `onCompact`.
  * - Compact appears on demand: pass `onCompact` and a ghost Compact shows on hover or focus (always on touch). The caller
  *   owns the sources, so Compact only says it was pressed.
  * - Press, here: the percent over a slot cut into the ground (--slot, --slot-shade) with the sources as steps of one fill
- *   (--slot-fill), each a lighter step than the one before. Depth, worlds/flat/context-meter.tsx: a white paper with the
- *   percent rolling on the expressive spring and a recessed track of one hue. Device, worlds/device/context-meter.tsx: a
- *   smoked-LCD bar of 24 segments with the sources as a listbox that lights each one's share, and one Compact key.
+ *   (--slot-fill), each a lighter step than the one before. Device, worlds/device/context-meter.tsx: a smoked-LCD bar of 24
+ *   segments with the sources as a listbox that lights each one's share, and one Compact key.
  * - One contract, three bodies (proposals/worlds.md, Bodies). This file is the contract: the props and the sums. It resolves
  *   them once into ContextMeterBodyProps and renders the body the material picks (byWorld). Rack, Heat and Plain draw
  *   Press's in their own tokens.
- * - Semantics: a group named "Context"; the bar is a meter with the share used and the full sentence as its value text and
- *   its steps aria-hidden; the parts are a list.
+ * - Semantics: a group named "Context"; the percent and its words are text and the parts are a list. Where a world draws a
+ *   bar (Press, Device) it is a meter with the share used and the full sentence as its value text and its steps aria-hidden.
  */
 import { byWorld, useMaterial } from "@/motion";
 import { WarningIcon } from "@/components/icons";
@@ -59,7 +59,7 @@ export type ContextMeterBodyProps = {
   className: string;
 };
 
-/** A context window: the share used as the one figure, one bar, its parts in grey beneath. */
+/** A context window: the share used as the one figure, its parts in grey beneath (Press and Device add a bar). */
 export function ContextMeter({ sources, limit, onCompact, className = "" }: ContextMeterProps) {
   const Body = byWorld(useMaterial(), { press: ContextMeterPressBody, flat: ContextMeterFlatBody, device: ContextMeterDeviceBody });
   const used = sources.reduce((a, s) => a + s.tokens, 0);

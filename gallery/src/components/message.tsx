@@ -57,7 +57,7 @@ import { useDevice, useExit, useTransition } from "@/motion";
 type ConversationContextValue = {
   /** The agent's name: the hidden heading of an agent turn, and the live region's words. */
   agentName: string;
-  /** False until the Conversation has mounted, so the turns that were already there never animate. */
+  /** False until the Conversation has mounted, so a turn that was already there is history: only one that arrives later follows to the foot. */
   mounted: { current: boolean };
   /** Scrolls to the foot and keeps following, as when the person sends a message. */
   follow: () => void;
@@ -255,7 +255,7 @@ export function Message({ from = "agent", name, streaming = false, error, onRetr
   const headingId = useId();
   const { compact, coarse } = useDevice();
 
-  /* A turn that mounts with the Conversation is history. One that arrives later is new, and the person's own scrolls to the foot. */
+  /* A turn that mounts with the Conversation is history. One that arrives later is new, and the person's own scrolls to the foot (nothing fades in). */
   const [fresh] = useState(() => conversation?.mounted.current ?? false);
   const follow = conversation?.follow;
   useLayoutEffect(() => {
