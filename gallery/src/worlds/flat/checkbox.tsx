@@ -1,4 +1,9 @@
-/** Depth choices. The box and round radio share a 20px target and keep their native input semantics. */
+/**
+ * Depth choices (taste/anatomies.md, Checkbox). The box and the round radio share a 20px target and keep their native
+ * input semantics. Unchecked, the box is recessed into the paper with no colour; checked, the ink fills it with the tick
+ * in the paper's colour; mixed is the same ink with a dash. The surfaces live in depth-fields.css under
+ * [data-depth-part="checkbox"]. Never Depth blue: the one blue fill on a view is the primary action's.
+ */
 import { CheckIcon } from "@/components/icons";
 import type { ChoiceBodyProps } from "@/components/checkbox";
 

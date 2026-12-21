@@ -191,49 +191,43 @@
     border-radius: var(--radius-surface);
   }
 
-  /* Keep the control edge on small checks. The unchecked face catches the same top light. */
+  /* A box is recessed into the paper with no colour: the well's ground, its control edge and a shade under the top
+     wall. Checked or mixed, the ink fills it, lit on its top edge, with the tick or dash in the paper's colour. A chosen radio is the ink
+     with a paper dot. Never Depth blue: the one blue fill is the primary action's, and a form holds many boxes. */
   [data-material="flat"] [data-depth-part="checkbox"]:enabled {
-    background-image: var(--flat-glass);
-    background-color: var(--flat-study-paper);
-    box-shadow: inset 0 0 0 1.5px var(--flat-control-edge);
+    background-color: var(--cut);
+    box-shadow: inset 0 1px 2px color-mix(in oklab, var(--fg) 14%, transparent), inset 0 0 0 1px var(--line-control);
   }
 
   [data-material="flat"] [data-depth-part="checkbox"]:enabled:is(:checked, [type="checkbox"]:indeterminate) {
-    background-color: var(--flat-glass-primary-base);
-    background-image: var(--flat-glass-primary);
-    box-shadow: var(--flat-glass-primary-lift);
+    background-color: var(--fg);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, white 22%, transparent);
   }
 
   [data-material="flat"] [data-depth-part="checkbox"]:enabled:is(:checked, [type="checkbox"]:indeterminate) ~ span {
-    color: var(--flat-action-fg);
+    color: var(--canvas);
   }
 
   [data-material="flat"] [data-depth-part="checkbox"][type="radio"]:enabled:checked {
-    background-image: radial-gradient(circle, var(--flat-action-fg) 4px, transparent 4.5px), var(--flat-glass-primary);
+    background-image: radial-gradient(circle, var(--canvas) 4px, transparent 4.5px);
   }
 
   @media (hover: hover) {
     [data-material="flat"] div:has(> [data-depth-part="checkbox"]:enabled):hover > [data-depth-part="checkbox"]:enabled:not(:checked):not([type="checkbox"]:indeterminate) {
-      background-color: var(--flat-study-well);
-      box-shadow: inset 0 0 0 1.5px var(--flat-study-ink);
+      box-shadow: inset 0 1px 2px color-mix(in oklab, var(--fg) 14%, transparent), inset 0 0 0 1px var(--fg-muted);
     }
 
     [data-material="flat"] div:has(> [data-depth-part="checkbox"]:enabled):hover > [data-depth-part="checkbox"]:enabled:is(:checked, [type="checkbox"]:indeterminate) {
-      background-image: var(--flat-glass-primary-hover);
-    }
-
-    [data-material="flat"] div:has(> [data-depth-part="checkbox"][type="radio"]:enabled):hover > [data-depth-part="checkbox"][type="radio"]:enabled:checked {
-      background-image: radial-gradient(circle, var(--flat-action-fg) 4px, transparent 4.5px), var(--flat-glass-primary-hover);
+      background-color: color-mix(in oklab, var(--fg) 86%, var(--canvas));
     }
   }
 
   [data-material="flat"] div:has(> [data-depth-part="checkbox"]:enabled):active > [data-depth-part="checkbox"]:enabled:not(:checked):not([type="checkbox"]:indeterminate) {
-    background-color: color-mix(in oklab, var(--flat-study-well) 60%, var(--flat-study-ink) 8%);
-    box-shadow: inset 0 0 0 1.5px var(--flat-study-ink);
+    box-shadow: inset 0 1px 3px color-mix(in oklab, var(--fg) 22%, transparent), inset 0 0 0 1px var(--fg-muted);
   }
 
   [data-material="flat"] div:has(> [data-depth-part="checkbox"]:enabled):active > [data-depth-part="checkbox"]:enabled:is(:checked, [type="checkbox"]:indeterminate) {
-    box-shadow: var(--flat-glass-primary-press);
+    background-color: color-mix(in oklab, var(--fg) 78%, var(--canvas));
   }
 
   [data-material="flat"] [data-depth-part="checkbox"]:enabled[aria-invalid="true"] {

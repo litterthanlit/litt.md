@@ -248,12 +248,12 @@ for (const look of ["press", "flat"]) {
   await ctx.close();
 }
 
-/* ---------- A checked box's highlight: Press and Depth (glass) catch light; Heat has none ---------- */
+/* ---------- A checked box's highlight: Press and Depth catch light; Heat has none ---------- */
 for (const [look, want] of [["press", 1], ["flat", 1], ["heat", 0]]) {
   const { ctx, pg, errors } = await open(`${look}/checkbox`);
   const box = pg.locator("main input[type=checkbox]:checked:not(:disabled)").first();
   /* The light falls on what the box draws: under Press the ink block seated in the cut beside the input (wave one's
-     body), under Depth the primary glass fill, so every shown piece of the mark is read, not only the input. */
+     body), under Depth the ink fill with its lit top edge, so every shown piece of the mark is read, not only the input. */
   const lit = await box.evaluate((input) =>
     [input, ...input.parentElement.querySelectorAll("*")]
       .filter((el) => getComputedStyle(el).opacity !== "0")

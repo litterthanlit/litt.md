@@ -1047,8 +1047,8 @@ const COPY = {
   },
   checkbox: {
     title: "Checkbox and radio",
-    description: "Real checkboxes and radios drawn in the matter look, with the label on the right and the whole row clickable. A group is a fieldset with a legend, and a select-all box can show the mixed state.",
-    docs: "Import Checkbox, CheckboxGroup, Radio and RadioGroup from components/matter/checkbox. They are native inputs, so name and value work in a form. Pass appearance=\"native\" for the browser's own 16px box.",
+    description: "Real checkboxes and radios. The option's words lead, the box sits left of them and the whole row is the target. Checked is the ink with a tick, some-but-not-all a dash. A group has a grey legend, no frame, and a help line that an error takes with a mark and words.",
+    docs: "Import Checkbox, CheckboxGroup, Radio and RadioGroup from components/matter/checkbox. Checkbox takes label, description, checked (true, false or \"mixed\"), onCheckedChange and disabled. CheckboxGroup takes legend, options ({ value, label, description, disabled }), value, onValueChange and error. They are native inputs, so name and value work in a form.",
   },
   segmented: {
     title: "Segmented control",

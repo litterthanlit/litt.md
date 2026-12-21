@@ -166,13 +166,10 @@ const RECIPES = {
   },
   checkbox: {
     needs: ["Checkbox", "CheckboxGroup", "Radio", "RadioGroup"],
-    state: [`const [target, setTarget] = useState("a");`],
+    state: [`const [target, setTarget] = useState("a");`, `const [deliverables, setDeliverables] = useState(["source"]);`],
     jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="matter-choices">
-          <CheckboxGroup legend="Deliverables" help="Pick what the client gets.">
-            <Checkbox label="Source files" defaultChecked data-testid="matter-checkbox" />
-            <Checkbox label="All pages" indeterminate />
-            <Checkbox label="Native box" appearance="native" />
-          </CheckboxGroup>
+          <Checkbox label="All pages" checked="mixed" data-testid="matter-checkbox" />
+          <CheckboxGroup legend="Deliverables" options={[{ value: "source", label: "Source files" }, { value: "notes", label: "Handoff notes", description: "A PDF with the type and spacing." }]} value={deliverables} onValueChange={setDeliverables} error={deliverables.length ? undefined : "Pick at least one."} />
           <RadioGroup legend="Deploy to" value={target} onValueChange={setTarget}>
             <Radio value="a" label="Production" description="matterui.dev" />
             <Radio value="b" label="Preview" />
