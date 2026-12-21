@@ -4,26 +4,17 @@
  *
  * - Rows part by 1px hairlines (--line). Each holds the name in ink and the scope in mono under it, and Device's toggle
  *   key at the row's end; the key's own lamp and word say on or off, so the row adds no second one.
- * - The header is the title and one quiet tabular count ("3 of 4 on"). Nothing else says it.
+ * - No header and no count: the list is named for a screen reader and the keys say on or off.
  * - Static: nothing moves at rest. The key answers a hand with Device's own switch voice.
  */
 import { Switch } from "@/components/switch";
-import type { ToolPermissionsBodyProps } from "@/components/tool-permissions";
-import { useId } from "react";
+import { scopeLine, type ToolPermissionsBodyProps } from "@/components/tool-permissions";
 
 /** Device: hairline rows, a lamp per tool and the toggle key. */
-export function ToolPermissionsDeviceBody({ title, tools, isOn, count, onFlip, live, className }: ToolPermissionsBodyProps) {
-  const titleId = useId();
+export function ToolPermissionsDeviceBody({ label, tools, isOn, onFlip, live, className }: ToolPermissionsBodyProps) {
   return (
-    <div data-body="device" className={"grid w-full max-w-lg min-w-0 gap-3 text-fg " + className}>
-      <div className="flex min-w-0 items-baseline justify-between gap-3 border-b border-line pb-2.5">
-        <span id={titleId} className="min-w-0 truncate text-small font-title text-fg">
-          {title}
-        </span>
-        <span className="shrink-0 text-caption tabular-nums text-fg-subtle">{count}</span>
-      </div>
-
-      <ul aria-labelledby={titleId} className="divide-y divide-line">
+    <div data-body="device" className={"grid w-full max-w-lg min-w-0 text-fg " + className}>
+      <ul aria-label={label} className="divide-y divide-line">
         {tools.map((tool) => {
           const on = isOn(tool.id);
           return (
@@ -37,7 +28,7 @@ export function ToolPermissionsDeviceBody({ title, tools, isOn, count, onFlip, l
                   <span className="flex min-w-0 flex-1 items-center gap-2.5">
                     <span className="grid min-w-0 flex-1 gap-0.5">
                       <span className="truncate text-small font-title text-fg">{tool.name}</span>
-                      {tool.scope && <span className="truncate font-mono text-caption text-fg-subtle">{tool.scope}</span>}
+                      {scopeLine(tool) && <span className="truncate font-mono text-caption text-fg-subtle">{scopeLine(tool)}</span>}
                     </span>
                   </span>
                 }
