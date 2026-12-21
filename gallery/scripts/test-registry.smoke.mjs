@@ -471,7 +471,7 @@ const RECIPES = {
   callout: {
     needs: ["Callout"],
     state: [`const [noteOpen, setNoteOpen] = useState(true);`],
-    jsx: `<div className="grid w-80 gap-4" data-testid="matter-callout">
+    jsx: `<div className="grid w-full max-w-md gap-4" data-testid="matter-callout">
           {noteOpen && <Callout tone="warning" title="Your plan renews on 4 November." action={{ label: "Manage plan", onClick: () => {} }} onDismiss={() => setNoteOpen(false)}>Switch to monthly billing before then.</Callout>}
         </div>`,
   },
