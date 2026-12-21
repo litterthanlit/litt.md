@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   group: "Agents",
   verbs: ["watch", "open"],
   summary:
-    "The agent's reasoning as a quiet disclosure above its answer. It reads \"Thinking\" with a clock that counts whole seconds, then \"Thought for 12s\", and it folds itself away when the answer starts unless you opened it. No shimmer, no pulse, no spinner: the clock is the only live signal.",
-  tiers: ["instant", "responsive"],
+    "The agent's reasoning as one grey line above its answer. It reads \"Thinking\" while the agent works and \"Thought\" when it is done, with no clock and no duration, and it folds itself closed unless you opened it. No shimmer, no pulse, no spinner, no paper.",
+  tiers: ["instant"],
   mechanism:
-    "No hand moves this; the agent does. While it thinks, the row reads Thinking and a clock counts whole seconds, the only live signal. The reasoning streams in with no fade per word. When the thought ends the clock stops and the body folds away. A reader's choice always wins. The chevron turns a quarter on the instant tier, and the body fades in and travels a little on the responsive tier. Its height snaps. Under reduced motion the body appears and leaves at once.",
+    "No hand moves this; the agent does. While it thinks, the line reads Thinking and the reasoning streams in underneath with no fade per word. When the thought ends the line reads Thought and the body folds closed, unless the reader opened it. A reader's choice always wins. The chevron turns a quarter on the instant tier, and the body appears and leaves at once.",
 };
 
 export const docs: PageDocs = {
@@ -23,53 +23,46 @@ export const docs: PageDocs = {
   exports: ["Thinking"],
   usage: `import { Thinking } from "@/components/thinking";
 
-// While the agent thinks. The clock counts from when active turned true, and the reasoning streams in as children.
+// While the agent thinks. The reasoning streams in as children, and the line reads "Thinking".
 <Thinking active={thinking}>
   <p>{reasoning}</p>
 </Thinking>
 
-// A thought loaded from history: not active, with the seconds it took. It starts closed.
-<Thinking duration={12}>
+// A thought loaded from history: not active. It reads "Thought" and starts closed.
+<Thinking>
   <p>The deploy log stops at the image step.</p>
   <p>Eleven of the images are over 6 MB.</p>
 </Thinking>
 
-// Something that shows what the agent is doing beside the clock while it thinks. Gone once the thought is finished.
-<Thinking active={thinking} indicator={<Spinner size={14} />}>
-  <p>{reasoning}</p>
-</Thinking>
-
-// Your own words in place of "Thinking" and "Thought for", and your own control of the open state.
-<Thinking label="Reasoning" active={thinking} open={open} onOpenChange={setOpen}>
+// Your own control of the open state.
+<Thinking active={thinking} open={open} onOpenChange={setOpen}>
   <p>{reasoning}</p>
 </Thinking>`,
   use: [
     "An agent reasons before it answers and you want to show it without letting it crowd the answer. The reasoning is there to read, and out of the way once it has been read.",
     "The reasoning streams in. Open while the agent works, it lets the reader watch, and when the answer starts it folds away by itself.",
-    "The row should say what the agent is doing as well as how long, with a mark that shows it. Pass the mark as the indicator, and it sits beside the clock while the thought runs.",
-    "A saved conversation. Pass the seconds the thought took as duration and it reads \"Thought for 12s\", closed, ready to open.",
+    "A saved conversation. Leave `active` off and it reads \"Thought\", closed, ready to open.",
     "The reader should always win. A thought they opened stays open, and one they closed stays closed, whatever the agent does next.",
   ],
   skip: [
     "What the agent did, such as reading a file or running a command. Use Tool call.",
     "The steps of a task and where they stand. Use Plan.",
-    "A thought with no words to show. Leave the row out: the composer's Stop and the message's busy state already say the agent is working.",
-    "Folding other content, such as an FAQ or a section of settings. Thinking is built around a clock and a stream of reasoning. Use a plain details element.",
+    "How long the agent thought. Agent parts show no clocks, and when something happened belongs to the history.",
+    "A thought with no words to show. Leave the line out: the composer's Stop and the message's busy state already say the agent is working.",
+    "Folding other content, such as an FAQ or a section of settings. Use a plain details element.",
     "A loading signal for something that is not an agent. Use Skeleton or Loading.",
   ],
   keyboard: [
-    [["Tab"], "Moves focus to the row. It is one stop, whether the thought is open or closed."],
+    [["Tab"], "Moves focus to the line. It is one stop, whether the thought is open or closed."],
     [["Enter", "Space"], "Opens or closes the reasoning."],
   ],
   a11y: [
-    "The row is a native button with aria-expanded and aria-controls. The region it controls is always in the page, empty while closed, so the reference never points at nothing.",
-    "While the agent thinks, the clock is hidden from assistive tech, so it is never read out once a second, and the button is named \"Thinking\". Once the thought is finished the clock is read in words: the page shows \"Thought for 12s\" and the button's name is \"Thought for 12 seconds\".",
-    "A polite live region says \"Thinking\" once when the thought starts and \"Thought for 12 seconds\" when it ends, in words. It says nothing for a thought loaded from history, and it never reads the reasoning as it streams. With label, it says your label instead.",
+    "The line is a native button with aria-expanded and aria-controls. The region it controls is always in the page, empty while closed, so the reference never points at nothing. Its name is \"Thinking\" while the agent works and \"Thought\" when it is done.",
+    "A polite live region says \"Thinking\" once when the thought starts and \"Thought\" when it ends. It says nothing for a thought loaded from history, and it never reads the reasoning as it streams.",
     "Open or closed is not said by the chevron alone: aria-expanded carries it, and the words say whether the agent is still thinking.",
-    "The row is 32px tall, and 44px on a coarse pointer. Hover and a press on a finger brighten the label, and focus-visible draws the 2px ring.",
-    "Reduced motion removes the travel and the fade, and the chevron turns at once. The clock keeps counting, because it is a number and not an animation.",
-    "The indicator is a sibling of the row's button, never inside it, so the button's name is unchanged. It carries its own status words for a screen reader. It shows only while the thought is active, and the row keeps its height when it goes.",
-    "What the reasoning says is the caller's. Show what your model gives you to show, and leave the row out when there is nothing to read.",
+    "The line is 32px tall, and 44px on a coarse pointer. Hover and a press on a finger brighten the word, and focus-visible draws the 2px ring.",
+    "Reduced motion makes the chevron turn at once. The body has no entrance to remove.",
+    "What the reasoning says is the caller's. Show what your model gives you to show, and leave the line out when there is nothing to read.",
   ],
 };
 
@@ -98,7 +91,6 @@ const LONG_REASONING = [
 
 const HISTORY = [
   {
-    duration: 12,
     reasoning: [
       "The Halo hero is a video of 18 MB that loads before the headline. On a phone that is most of the first load.",
       "A poster image with the video loading on interaction would keep the look and cut the first load to under 2 MB.",
@@ -106,7 +98,6 @@ const HISTORY = [
     answer: "The Halo hero video is 18 MB and loads before the text. Show a poster first and load the video when someone taps it.",
   },
   {
-    duration: 65,
     reasoning: [
       "Searching the site for the old wordmark gives 14 matches: 9 in page content, 3 in the footer component and 2 in the social card templates.",
       "The footer component is shared, so one fix covers all pages that use it. The 9 page matches need a look at each, because 3 of them are quoted in client testimonials and should stay.",
@@ -114,7 +105,6 @@ const HISTORY = [
     answer: "Six Northwind pages still show the old wordmark, plus the footer and two social cards. Three more are client quotes that should stay as they are.",
   },
   {
-    duration: 0.4,
     reasoning: ["A plain rename. The slug stays as it is, so no link breaks."],
     answer: "Renamed the project to Marlow Labs. The address did not change.",
   },
@@ -175,7 +165,7 @@ function HistoryDemo() {
     <div className="grid w-full max-w-xl gap-8">
       {HISTORY.map((turn) => (
         <div key={turn.answer} className="grid gap-3">
-          <Thinking duration={turn.duration}>
+          <Thinking>
             {turn.reasoning.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
@@ -191,7 +181,7 @@ function LongDemo() {
   const [open, setOpen] = useState(true);
   return (
     <div className="grid w-full max-w-xl gap-3">
-      <Thinking duration={148} open={open} onOpenChange={setOpen}>
+      <Thinking open={open} onOpenChange={setOpen}>
         {LONG_REASONING.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
@@ -226,11 +216,12 @@ const STUDY_REASONING = [
   "Adding the variable to the project and running the build again should clear it. No code needs to change.",
 ];
 
-/* The study's object: a finished thought, open on two lines of its reasoning, with a fixed duration so no clock runs. */
+/* The study's object: a finished thought, open on two lines of its reasoning. */
 function StudyThought({ open }: { open: boolean }) {
+  const [shown, setShown] = useState(open);
   return (
     <div className="w-full max-w-xl">
-      <Thinking duration={12} defaultOpen={open}>
+      <Thinking open={shown} onOpenChange={setShown}>
         {STUDY_REASONING.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
@@ -252,7 +243,7 @@ function ReplayTurn() {
   const lines = reduced || !thinking ? STUDY_REASONING : shown;
   return (
     <div className="grid w-full max-w-xl gap-3">
-      <Thinking active={thinking} duration={reduced ? 3 : undefined}>
+      <Thinking active={thinking}>
         {lines.map((paragraph, i) => (
           <p key={i}>{paragraph}</p>
         ))}
@@ -265,11 +256,10 @@ function ReplayTurn() {
 export const study: PageStudy = {
   object: <StudyThought open />,
   parts: [
-    { name: "The row", selector: "button[aria-expanded]" },
+    { name: "The line", selector: "button[aria-expanded]" },
     { name: "The chevron", selector: "button[aria-expanded] svg" },
-    { name: "The label", selector: "button[aria-expanded] > span > span" },
-    { name: "The clock", selector: "button[aria-expanded] span[aria-hidden=true]" },
-    { name: "The body", selector: "[id$=-body] > div" },
+    { name: "The word", selector: "button[aria-expanded] > span" },
+    { name: "The reasoning", selector: "[id$=-body] > div" },
     { name: "A line of thought", selector: "[id$=-body] p" },
   ],
   states: {
@@ -277,7 +267,7 @@ export const study: PageStudy = {
   },
   replay: {
     label: "Replay",
-    caption: "Watch the clock count whole seconds while the reasoning streams, then stop and fold away at 3 seconds.",
+    caption: "Watch the reasoning stream in under Thinking, then the line read Thought and fold away after 3 seconds.",
     run: () => <ReplayTurn />,
   },
 };
@@ -307,7 +297,6 @@ const SCENE_REASONING = [
 
 const TAKE_HISTORY = [
   {
-    duration: 12,
     reasoning: [
       "take_04 has a hum at 50 Hz on lav 2 from 01M 02S to the end. It starts when the lighting cart is plugged in.",
       "A notch at 50 Hz and its first two harmonics takes it out without touching the voice, which sits well above 150 Hz.",
@@ -315,7 +304,6 @@ const TAKE_HISTORY = [
     answer: "take_04 picks up a 50 Hz hum on lav 2 from 01M 02S. A notch at 50, 100 and 150 Hz takes it out and leaves the voice as it is.",
   },
   {
-    duration: 65,
     reasoning: [
       "Searching the library for the old slate, Scene 9, gives 14 takes: 9 on Card A, 3 on Card B and 2 wild lines.",
       "The Card B takes share one slate file, so one fix covers all three. The 9 on Card A need a look each, because 3 of them are pickups and should keep their own slate.",
@@ -323,7 +311,6 @@ const TAKE_HISTORY = [
     answer: "Six Card A takes still carry the old slate, plus the three on Card B and two wild lines. Three more are pickups that should keep theirs.",
   },
   {
-    duration: 0.4,
     reasoning: ["A plain rename. The file on the card stays as it is, so the edit does not lose it."],
     answer: "Renamed the take to Scene 12 · take_04. The file on the card did not change.",
   },
@@ -363,7 +350,7 @@ function TakeHistoryDemo() {
     <div className="grid w-full max-w-xl gap-8">
       {TAKE_HISTORY.map((turn) => (
         <div key={turn.answer} className="grid gap-3">
-          <Thinking duration={turn.duration}>
+          <Thinking>
             {turn.reasoning.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
@@ -379,7 +366,7 @@ function SceneThoughtDemo() {
   const [open, setOpen] = useState(true);
   return (
     <div className="grid w-full max-w-xl gap-3">
-      <Thinking duration={148} open={open} onOpenChange={setOpen}>
+      <Thinking open={open} onOpenChange={setOpen}>
         {SCENE_REASONING.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
@@ -471,7 +458,7 @@ export default function ThinkingPage() {
             ),
             code: "OpensThoughtDemo",
             caption:
-              "Matter thinks about why fewer readers opened this week's letter. The row reads Thinking with a clock that counts whole seconds, and nothing else moves: no shimmer, no pulse. The reasoning streams in with no fade per word. When the thought ends the clock stops, the row reads Thought for, and the body closes by itself as the answer starts. The body fades in and travels a little on the responsive tier, and its height snaps.",
+              "Matter thinks about why fewer readers opened this week's letter. The line reads Thinking and nothing else moves: no shimmer, no pulse, no clock. The reasoning streams in with no fade per word. When the thought ends the line reads Thought and the body closes by itself as the answer starts.",
           },
           device: {
             demo: (
@@ -481,10 +468,10 @@ export default function ThinkingPage() {
             ),
             code: "ExportThoughtDemo",
             caption:
-              "Matter thinks about an export that keeps failing. The row reads Thinking with a clock that counts whole seconds, and nothing else moves: no shimmer, no pulse. The reasoning streams in with no fade per word. When the thought ends the clock stops, the row reads Thought for, and the body closes by itself as the answer starts. The body fades in and travels a little on the responsive tier, and its height snaps.",
+              "Matter thinks about an export that keeps failing. The line reads Thinking and nothing else moves: no shimmer, no pulse, no clock. The reasoning streams in with no fade per word. When the thought ends the line reads Thought and the body closes by itself as the answer starts.",
           },
         }}
-        caption="Matter thinks about a failed deploy. The row reads Thinking with a clock that counts whole seconds, and nothing else moves: no shimmer, no pulse. The reasoning streams in with no fade per word. When the thought ends the clock stops, the row reads Thought for, and the body closes by itself as the answer starts. The body fades in and travels a little on the responsive tier, and its height snaps."
+        caption="Matter thinks about a failed deploy. The line reads Thinking and nothing else moves: no shimmer, no pulse, no clock. The reasoning streams in with no fade per word. When the thought ends the line reads Thought and the body closes by itself as the answer starts."
       >
         <div key={liveKey} className="w-full">
           <LiveDemo />
@@ -498,7 +485,7 @@ export default function ThinkingPage() {
         size="lg"
         code="HistoryDemo"
         byWorld={{ device: { demo: <TakeHistoryDemo />, code: "TakeHistoryDemo" } }}
-        caption="A conversation loaded from history. Each thought is closed and says how long it took, from duration. Click a row, or press Enter or Space, to read it. The chevron turns a quarter on the instant tier and the body arrives on the responsive tier. A thought under a second reads Thought for a moment."
+        caption="A conversation loaded from history. Each thought is closed and reads Thought. Click the line, or press Enter or Space, to read it. The chevron turns a quarter on the instant tier and the reasoning appears at once."
       >
         <HistoryDemo />
       </Stage>
@@ -510,7 +497,7 @@ export default function ThinkingPage() {
         size="lg"
         code="LongDemo"
         byWorld={{ device: { demo: <SceneThoughtDemo />, code: "SceneThoughtDemo" } }}
-        caption="A long thought is not boxed or scrolled: it is paragraphs in fg-subtle that line up with the label, and the answer sits below. This one is controlled, so a button outside it can open and close it with the same state. The row says Thought for 2m 28s."
+        caption="A long thought is not boxed or scrolled: it is paragraphs in grey that line up with the word, and the answer sits below. This one is controlled, so a button outside it can open and close it with the same state."
       >
         <LongDemo />
       </Stage>
@@ -532,7 +519,7 @@ export default function ThinkingPage() {
             code: "ExportPhoneDemo",
           },
         }}
-        caption="In a phone the row is 44px tall, and a press on it brightens the label. The reasoning wraps to the narrow column and keeps its indent. The clock is the only live signal here too, and a screen reader hears Thinking once at the start and the finished time in words at the end."
+        caption="In a phone the line is 44px tall, and a press on it brightens the word. The reasoning wraps to the narrow column and keeps its indent. A screen reader hears Thinking once at the start and Thought at the end."
       >
         <div key={phoneKey} className="w-full">
           <PhoneDemo />

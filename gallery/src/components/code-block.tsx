@@ -1,11 +1,13 @@
 /**
- * CodeBlock: code in an answer, in a tool's output, or a diff (components.md, "Code block").
+ * CodeBlock: code in an answer, in a tool's output, or a diff (taste/anatomies.md, "Code block"). The loud thing is the
+ * code: one grey well, and nothing else at rest.
  *
- * - Surface: `--surface-2` with an inset `--line` hairline at the surface radius, drawn as an overlay so a
- *   changed line's band never paints over it. A 32px header holds the file name or the language in mono at
- *   the caption size in `--fg-subtle`, and the Copy button. The header is its own row, so the button can never
- *   cover code. The code is mono at the small size in `--fg`, padded `--space-4`, with a tab size of 2.
- * - Flat: a grey card (--surface-2, as Press, so a diff row's tint keeps its words at 4.5:1) with no hairline, and the Copy key a round white key on it.
+ * - Well: `--surface-2` at the surface radius, with no hairline and no header bar, in every world. The code is mono at the
+ *   small size in `--fg`, padded `--space-4`, with a tab size of 2. A filename, when it matters, is one grey mono line
+ *   above the well at the caption size in `--fg-subtle`. It is hidden from screen readers when it is also the well's name.
+ * - Copy: a ghost icon button in the well's top corner. It shows on hover and on focus within, and always on a coarse
+ *   pointer, where it is 44px. Its tooltip says "Copy", then "Copied", and a polite live region says "Copied" (or that the
+ *   copy failed). It copies `code` exactly as given, a diff with its signs included. No toast.
  * - Highlighting: tsx, ts, jsx and js go through sugar-high, and every other language is plain. Code is not
  *   data, so the colors are the foreground's tones and the accent text for strings (no data hues, R7).
  *   sugar-high paints each token with a syntax variable, so this file declares all of them on the block
@@ -21,35 +23,32 @@
  *   selection never picks them up.
  * - Line numbers: an optional gutter in mono at the caption size in `--fg-subtle`. It is hidden from screen
  *   readers, cannot be selected, and is not part of Copy.
- * - Overflow: lines scroll sideways inside the block (`wrap` wraps them), and a block taller than `maxHeight`
- *   scrolls down. The scroller is focusable and named by `label`, so a keyboard can scroll it.
- * - Copy: the button copies `code` exactly as given, a diff with its signs included. It swaps its icon for a
- *   check at once, and a polite live region says "Copied". No toast.
- * - Touch: the header and the button grow to 44px on a coarse pointer.
- * - Focus: the scroller and the Copy button both draw the 2px focus ring inside themselves, because the button
- *   fills the header's height and an outer ring would run past the block's edge.
+ * - Overflow: long lines scroll sideways inside the well and long code scrolls down inside it, from 28rem tall. There is no
+ *   wrap switch. The scroller is focusable and named by `label`, so a keyboard can scroll it.
+ * - Touch: the Copy button grows to 44px on a coarse pointer and stays visible.
+ * - Focus: the scroller and the Copy button both draw the 2px focus ring inside themselves, so an outer ring never runs
+ *   past the well's edge.
+ * - Forced colors: the well takes a real border, since its grey fill is dropped.
  * - Motion: none. The copy icon swaps at once.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { highlight } from "sugar-high";
 import { Button } from "@/components/button";
 import { CheckIcon, CopyIcon } from "@/components/icons";
+import { Tooltip } from "@/components/tooltip";
+import { useDevice } from "@/motion";
 
 export type CodeBlockProps = {
   /** The source to show. Copy puts exactly this text on the clipboard. */
   code: string;
-  /** Names the scroll area for screen readers and keyboard users. Defaults to the file name, or "Code". */
+  /** Names the scroll area for screen readers and keyboard users. Defaults to the filename, or "Code". */
   label?: string;
   /** tsx, ts, jsx and js are highlighted. diff reads each line's first character as its sign. shell and text are plain. */
   lang?: "tsx" | "ts" | "jsx" | "js" | "diff" | "shell" | "text";
-  /** Shown in the header in place of the language, such as "next.config.ts". */
+  /** One grey mono line above the well, such as "next.config.ts". It also names the well when there is no `label`. */
   filename?: string;
   /** Shows a gutter of line numbers. It is hidden from screen readers, cannot be selected and is not copied. */
   lineNumbers?: boolean;
-  /** Wraps long lines instead of scrolling them sideways. */
-  wrap?: boolean;
-  /** Caps the height of the code, which then scrolls down. A number is px, a string is any CSS length such as "16rem". */
-  maxHeight?: number | string;
   /** Extra classes for the block, such as a top margin. It fills the width of its container. */
   className?: string;
 };
@@ -152,10 +151,10 @@ function useCopy(): [CopyState, (text: string) => void] {
 }
 
 /**
- * A block of code on a quiet surface, with a header that names the file or the language and a Copy button.
+ * Code in one grey well, with the filename, when it matters, as a grey line above it and Copy in the corner on hover or focus.
  * tsx, ts, jsx and js are highlighted in the foreground's tones; lang "diff" shows signs, bands and hidden
- * "Added" and "Removed" words; the rest is plain. Long lines scroll sideways inside the block, and a
- * focusable, labelled scroller lets a keyboard reach them.
+ * "Added" and "Removed" words; the rest is plain. Long code scrolls inside the well, and a focusable,
+ * labelled scroller lets a keyboard reach it.
  */
 export function CodeBlock({
   code,
@@ -163,11 +162,10 @@ export function CodeBlock({
   lang = "text",
   filename,
   lineNumbers = false,
-  wrap = false,
-  maxHeight,
   className = "",
 }: CodeBlockProps) {
   const [state, copy] = useCopy();
+  const { coarse } = useDevice();
   const diff = lang === "diff";
 
   const rows = useMemo<Row[]>(() => {
@@ -184,56 +182,64 @@ export function CodeBlock({
   const name = label ?? filename ?? "Code";
 
   return (
-    <div className={`relative min-w-0 max-w-full rounded-surface bg-surface-2 ${SYNTAX} ${className}`}>
-      <div className="flex h-control-sm items-center justify-between gap-2 pl-4 pr-1 pointer-coarse:h-control-md">
-        <span className="min-w-0 truncate font-mono text-caption font-normal text-fg-subtle">{filename ?? lang}</span>
-        <Button icon={state === "copied" ? <CheckIcon /> : <CopyIcon />}
-          variant="ghost"
-          size="sm"
-          aria-label="Copy code"
-          className="focus-visible:outline-offset-[-2px] pointer-coarse:h-control-md pointer-coarse:w-control-md in-[[data-material=flat],[data-material=matte]]:rounded-pill in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-1"
-          onClick={() => copy(code)}
-         />
-      </div>
-      {/* The scroller. A diff's bands and the gutter live in the rows, so they scroll with the code. */}
-      <pre
-        tabIndex={0}
-        role="group"
-        aria-label={name}
-        style={maxHeight === undefined ? undefined : { maxHeight }}
-        className={
-          "m-0 overflow-auto rounded-b-surface py-4 font-mono text-small font-normal text-fg [tab-size:2] " +
-          "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
-        }
-      >
-        <code
-          style={{ "--code-gutter": `${digits}ch` } as CSSProperties}
-          className={wrap ? "block w-full" : "block w-max min-w-full"}
+    <div data-coarse={coarse ? "" : undefined} className={`group/code min-w-0 max-w-full ${SYNTAX} ${className}`}>
+      {filename && (
+        <p aria-hidden={name === filename ? "true" : undefined} className="mb-1.5 truncate font-mono text-caption font-normal text-fg-subtle">
+          {filename}
+        </p>
+      )}
+      <div className="relative rounded-surface bg-surface-2 forced-colors:border">
+        {/* The scroller. A diff's bands and the gutter live in the rows, so they scroll with the code. */}
+        <pre
+          tabIndex={0}
+          role="group"
+          aria-label={name}
+          className={
+            "m-0 max-h-[28rem] overflow-auto rounded-surface py-4 font-mono text-small font-normal text-fg [tab-size:2] " +
+            "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+          }
         >
-          {rows.map((row, i) => (
-            <span key={i} className={`flex items-baseline gap-3 px-4 ${ROW_COLOR[row.kind]}`}>
-              {lineNumbers && (
-                <span aria-hidden="true" className="w-(--code-gutter) shrink-0 select-none text-right font-mono text-caption font-normal text-fg-subtle">
-                  {i + 1}
+          <code style={{ "--code-gutter": `${digits}ch` } as CSSProperties} className="block w-max min-w-full">
+            {rows.map((row, i) => (
+              <span key={i} className={`flex items-baseline gap-3 px-4 ${ROW_COLOR[row.kind]}`}>
+                {lineNumbers && (
+                  <span aria-hidden="true" className="w-(--code-gutter) shrink-0 select-none text-right font-mono text-caption font-normal text-fg-subtle">
+                    {i + 1}
+                  </span>
+                )}
+                {diff && (
+                  <span aria-hidden="true" className={`w-[1ch] shrink-0 select-none ${SIGN_COLOR[row.kind] ?? ""}`}>
+                    {SIGN[row.kind]}
+                  </span>
+                )}
+                <span className="min-w-0 grow whitespace-pre">
+                  {SAID[row.kind] && <span className="sr-only select-none">{SAID[row.kind]}</span>}
+                  {/* An empty line holds a line break, so it keeps its height and a hand copy keeps the blank line. */}
+                  {row.text === "" ? "\n" : row.html === undefined ? row.text : <span dangerouslySetInnerHTML={{ __html: row.html }} />}
                 </span>
-              )}
-              {diff && (
-                <span aria-hidden="true" className={`w-[1ch] shrink-0 select-none ${SIGN_COLOR[row.kind] ?? ""}`}>
-                  {SIGN[row.kind]}
-                </span>
-              )}
-              <span
-                className={"min-w-0 grow " + (wrap ? "whitespace-pre-wrap [overflow-wrap:anywhere]" : "whitespace-pre")}
-              >
-                {SAID[row.kind] && <span className="sr-only select-none">{SAID[row.kind]}</span>}
-                {/* An empty line holds a line break, so it keeps its height and a hand copy keeps the blank line. */}
-                {row.text === "" ? "\n" : row.html === undefined ? row.text : <span dangerouslySetInnerHTML={{ __html: row.html }} />}
               </span>
-            </span>
-          ))}
-        </code>
-      </pre>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-surface shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:hidden" />
+            ))}
+          </code>
+        </pre>
+        {/* Copy sits over the well's corner, outside the scroller so it stays put while the code scrolls. */}
+        <div
+          className={
+            "absolute top-1 right-1 opacity-0 transition-[opacity] duration-(--dur-instant) ease-matter " +
+            "group-hover/code:opacity-100 group-focus-within/code:opacity-100 group-data-coarse/code:opacity-100 pointer-coarse:opacity-100"
+          }
+        >
+          <Tooltip content={state === "copied" ? "Copied" : "Copy"}>
+            <Button
+              icon={state === "copied" ? <CheckIcon /> : <CopyIcon />}
+              variant="ghost"
+              size="sm"
+              aria-label={label || filename ? `Copy ${name}` : "Copy code"}
+              className="bg-surface-2 focus-visible:outline-offset-[-2px] pointer-coarse:h-control-md pointer-coarse:w-control-md group-data-coarse/code:h-control-md group-data-coarse/code:w-control-md"
+              onClick={() => copy(code)}
+            />
+          </Tooltip>
+        </div>
+      </div>
       <span role="status" aria-live="polite" className="sr-only">
         {state === "copied" ? "Copied" : state === "failed" ? "Copy failed. Select the text and copy it by hand." : ""}
       </span>

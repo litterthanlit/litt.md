@@ -1,5 +1,3 @@
-import { useState } from "react";
-import { Button } from "@/components/button";
 import { CodeBlock } from "@/components/code-block";
 import { DeviceProvider } from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
@@ -12,7 +10,7 @@ export const meta: PageMeta = {
   group: "Agents",
   verbs: ["press"],
   summary:
-    "Code in an answer, in a tool's output, or a diff. Mono on a quiet surface with the file name and a Copy button in a header, highlighting in the foreground's tones only, and a diff whose sign carries the status color. Long lines scroll inside the block. Nothing moves.",
+    "Code in an answer, in a tool's output, or a diff. Mono in one grey well with no header bar and no hairline, the filename as a grey line above it, Copy in the corner on hover or focus, highlighting in the foreground's tones only, and a diff whose sign carries the status color. Long code scrolls inside the well. Nothing moves.",
   tiers: [],
 };
 
@@ -21,20 +19,20 @@ export const docs: PageDocs = {
   exports: ["CodeBlock"],
   usage: `import { CodeBlock } from "@/components/code-block";
 
-// A file in an answer. The language picks the highlighting, and the file name replaces it in the header.
+// A file in an answer. The language picks the highlighting, and the filename is one grey line above the well.
 <CodeBlock lang="ts" filename="next.config.ts" code={source} />
 
 // A diff: the first character of every line is its sign (+, - or a space).
 <CodeBlock lang="diff" filename="app/layout.tsx" label="Fix for the missing font" code={patch} />
 
-// A terminal session, numbered and capped in height.
-<CodeBlock lang="shell" lineNumbers maxHeight="16rem" label="Build output" code={log} />`,
+// A terminal session, numbered. Long output scrolls inside the well.
+<CodeBlock lang="shell" lineNumbers label="Build output" code={log} />`,
   use: [
     "Code the agent wrote or ran: a file in an answer, the output of a command, or a patch it made.",
     "A change to show as a diff, so the person sees what moved and not the whole file. The sign carries the color, and the words are there for a screen reader.",
-    "Long output. Set maxHeight so a build log never pushes the answer off the screen, and the block scrolls inside itself.",
-    "Something to copy. The Copy button puts exactly the text you passed on the clipboard, a diff with its signs included.",
-    "More than one block on a page. Give each a label or a file name, so a keyboard user hears which one has focus.",
+    "Long output. A build log scrolls inside the well, so it never pushes the answer off the screen.",
+    "Something to copy. Copy shows on hover or focus and puts exactly the text you passed on the clipboard, a diff with its signs included.",
+    "More than one block on a page. Give each a label or a filename, so a keyboard user hears which one has focus.",
   ],
   skip: [
     "A word of code inside a sentence. Use the inline code style of Message text.",
@@ -44,19 +42,19 @@ export const docs: PageDocs = {
     "A language other than tsx, ts, jsx or js that needs colors. It shows as plain mono, because Matter UI does not ship a rainbow theme.",
   ],
   keyboard: [
-    [["Tab"], "Moves to the Copy button, then to the code. The code takes focus so it can be scrolled."],
+    [["Tab"], "Moves to the code, then to the Copy button, which appears when it takes focus. The code takes focus so it can be scrolled."],
     [["←", "→", "↑", "↓"], "Scrolls the focused code sideways or down."],
     [["Page Up", "Page Down", "Home", "End"], "Scrolls the focused code by a page, or to its start or end."],
     [["Enter", "Space"], "Presses the focused Copy button."],
   ],
   a11y: [
-    "The code sits in a focusable group named by label. It defaults to the file name, or \"Code\". Because the block is focusable, a keyboard user can scroll long lines and tall blocks. Give two blocks on one page two different names.",
-    "The Copy button is named \"Copy code\". After a press the icon becomes a check at once, and a polite live region says \"Copied\", or says how to copy by hand if the browser refused. No toast.",
+    "The code sits in a focusable group named by label. It defaults to the filename, or \"Code\". The filename line above the well is hidden from screen readers when it is also the name, so it is heard once. Because the block is focusable, a keyboard user can scroll long lines and tall blocks. Give two blocks on one page two different names.",
+    "The Copy button is named for the block (\"Copy next.config.ts\", or \"Copy code\" when there is no name) and has a tooltip that says Copy, then Copied. After a press the icon becomes a check at once, and a polite live region says \"Copied\", or says how to copy by hand if the browser refused. No toast.",
     "In a diff the sign column is hidden from screen readers, and each added or removed line starts with hidden words, \"Added:\" or \"Removed:\". Context lines say nothing. Color is never the only signal: the sign and the words say it too.",
     "Line numbers and diff signs are hidden from screen readers and cannot be selected, so a hand selection gives the code only. Copy gives the text as you passed it.",
-    "Comments and removed lines use fg-subtle, and the other tones are fg and fg-muted, all on surface-2. The page's axe run checks them in both themes.",
+    "Comments and removed lines use fg-subtle, and the other tones are fg and fg-muted, all on the grey well. The page's axe run checks them in both themes.",
     "Highlighting never leans on color to carry meaning. Keywords, strings and comments step through tones of the foreground and a hint of the accent text, which the words around them already explain.",
-    "On a touch screen the header and the Copy button grow to 44px. The button sits in the header, so it never covers a line.",
+    "On a touch screen the Copy button is always visible and grows to 44px. It sits in the well's corner, outside the scroller, so it stays put while the code scrolls.",
     "Nothing moves. Under reduced motion there is nothing to turn off.",
   ],
 };
@@ -172,19 +170,18 @@ function DiffDemo() {
   );
 }
 
+/** A long output, to show the well's own scrolling. */
+const LONG_OUTPUT = Array.from({ length: 36 }, (_, i) => {
+  const n = String(i + 1).padStart(2, "0");
+  return `Resized case-study-${n}.jpg  4096 x 2730  ${(5.8 + (i % 7) * 0.4).toFixed(1)} MB`;
+}).join("\n");
+
 function LongDemo() {
-  const [wrap, setWrap] = useState(false);
   return (
     <div className="grid w-full min-w-0 max-w-2xl gap-6">
-      <CodeBlock lang="ts" filename="next.config.ts" lineNumbers maxHeight="16rem" code={NEXT_CONFIG} />
-      <div className="grid min-w-0 gap-3">
-        <div className="flex justify-end">
-          <Button size="sm" aria-pressed={wrap} onClick={() => setWrap((w) => !w)}>
-            {wrap ? "Scroll long lines" : "Wrap long lines"}
-          </Button>
-        </div>
-        <CodeBlock lang="ts" filename="headers.ts" label="A long line from headers.ts" wrap={wrap} code={LONG_LINE} />
-      </div>
+      <CodeBlock lang="ts" filename="next.config.ts" lineNumbers code={NEXT_CONFIG} />
+      <CodeBlock lang="shell" label="Image resize output" lineNumbers code={LONG_OUTPUT} />
+      <CodeBlock lang="ts" filename="headers.ts" label="A long line from headers.ts" code={LONG_LINE} />
     </div>
   );
 }
@@ -308,19 +305,17 @@ function ExportFixDemo() {
   );
 }
 
+const RECORDER_OUTPUT = Array.from({ length: 36 }, (_, i) => {
+  const n = String(i + 1).padStart(2, "0");
+  return `Offloaded S12_T${n}.wav  48 kHz · 24 bit  ${(1.2 + (i % 5) * 0.3).toFixed(1)} GB`;
+}).join("\n");
+
 function RecorderConfigDemo() {
-  const [wrap, setWrap] = useState(false);
   return (
     <div className="grid w-full min-w-0 max-w-2xl gap-6">
-      <CodeBlock lang="ts" filename="recorder.config.ts" lineNumbers maxHeight="16rem" code={RECORDER_CONFIG} />
-      <div className="grid min-w-0 gap-3">
-        <div className="flex justify-end">
-          <Button size="sm" aria-pressed={wrap} onClick={() => setWrap((w) => !w)}>
-            {wrap ? "Scroll long lines" : "Wrap long lines"}
-          </Button>
-        </div>
-        <CodeBlock lang="ts" filename="routing.ts" label="A long line from routing.ts" wrap={wrap} code={ROUTE_LINE} />
-      </div>
+      <CodeBlock lang="ts" filename="recorder.config.ts" lineNumbers code={RECORDER_CONFIG} />
+      <CodeBlock lang="shell" label="Offload output" lineNumbers code={RECORDER_OUTPUT} />
+      <CodeBlock lang="ts" filename="routing.ts" label="A long line from routing.ts" code={ROUTE_LINE} />
     </div>
   );
 }
@@ -383,7 +378,7 @@ function SignUpFilesDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-2xl gap-6">
       <CodeBlock lang="tsx" filename="SignUp.tsx" code={SIGN_UP} />
-      <CodeBlock lang="shell" wrap label="A test send of issue 14" code={TEST_SEND} />
+      <CodeBlock lang="shell" label="A test send of issue 14" code={TEST_SEND} />
     </div>
   );
 }
@@ -409,16 +404,16 @@ export default function CodeBlockPage() {
             title: "A sign-up box and a test send",
             code: "SignUpFilesDemo",
             caption:
-              "The letter's sign-up box, to paste into another site, sits on a quiet surface with its file name in the header. Keywords and signs step back to fg-muted, comments to fg-subtle, and strings take a hint of the accent text, so the code stays calm and no data hue appears. The test send is a shell session, so it shows plain. Nothing moves, and Copy swaps its icon at once.",
+              "The letter's sign-up box, to paste into another site, sits in a grey well with its filename as a grey line above it. Keywords and signs step back to fg-muted, comments to fg-subtle, and strings take a hint of the accent text, so the code stays calm and no data hue appears. The test send is a shell session, so it shows plain. Copy appears in the corner on hover or focus, and swaps its icon at once.",
           },
           device: {
             demo: <RecorderFilesDemo />,
             code: "RecorderFilesDemo",
             caption:
-              "The recorder's slate script sits on a quiet surface with its file name in the header. Keywords and signs step back to fg-muted and comments to fg-subtle, so the code stays calm and no hue appears. The export log is a shell session, so it shows plain. Nothing moves, and Copy swaps its icon at once.",
+              "The recorder's slate script sits in a grey well with its filename as a grey line above it. Keywords and signs step back to fg-muted and comments to fg-subtle, so the code stays calm and no hue appears. The export log is a shell session, so it shows plain. Copy appears in the corner on hover or focus, and swaps its icon at once.",
           },
         }}
-        caption="The Halo site's Framer component sits on a quiet surface with its file name in the header. Keywords and signs step back to fg-muted, comments to fg-subtle, and strings take a hint of the accent text, so the code stays calm and no data hue appears. The build log is a shell session, so it shows plain. Nothing moves, and Copy swaps its icon at once."
+        caption="The Halo site's Framer component sits in a grey well with its filename as a grey line above it. Keywords and signs step back to fg-muted, comments to fg-subtle, and strings take a hint of the accent text, so the code stays calm and no data hue appears. The build log is a shell session, so it shows plain. Copy appears in the corner on hover or focus, and swaps its icon at once."
       >
         <FilesDemo />
       </Stage>
@@ -446,7 +441,7 @@ export default function CodeBlockPage() {
         size="lg"
         code="LongDemo"
         byWorld={{ device: { demo: <RecorderConfigDemo />, code: "RecorderConfigDemo" } }}
-        caption="Numbers sit in a gutter that cannot be selected and is not copied. The first block stops at its max height and scrolls down. A long line scrolls sideways inside its block, and the button turns that into wrapping. Tab into either block and use the arrow keys, because the scroller takes focus."
+        caption="Numbers sit in a gutter that cannot be selected and is not copied. The output block stops at its height and scrolls down inside the well. A long line scrolls sideways inside its well. There is no wrap switch. Tab into a block and use the arrow keys, because the scroller takes focus."
       >
         <LongDemo />
       </Stage>
@@ -457,7 +452,7 @@ export default function CodeBlockPage() {
         size="lg"
         code="PhoneDemo"
         byWorld={{ device: { demo: <RecorderPhoneDemo />, code: "RecorderPhoneDemo" } }}
-        caption="In a phone-wide frame the block keeps the width of its column, and long lines scroll inside it, so the page never moves sideways. The Copy button lives in the header, so a line never runs under it. On a touch screen the header and the button grow to 44px."
+        caption="In a phone-wide frame the block keeps the width of its column, and long lines scroll inside it, so the page never moves sideways. Copy is always visible on a touch screen, in the well's corner, and grows to 44px."
       >
         <PhoneDemo />
       </Stage>

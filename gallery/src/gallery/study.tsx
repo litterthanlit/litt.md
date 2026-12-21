@@ -104,7 +104,7 @@ function Source({ stem, headingId }: { stem: string; headingId: string }) {
         </Button>
       </div>
       <div id={panel} hidden={!open} className="min-w-0">
-        {open && code !== null && <CodeBlock code={code} lang="tsx" label={`${stem} source`} maxHeight="36rem" />}
+        {open && code !== null && <CodeBlock code={code} lang="tsx" label={`${stem} source`} />}
         {open && code === null && !failed && <div aria-hidden="true" className="min-h-40" />}
         {open && failed && <p role="alert" className="flex items-center gap-1.5 text-small text-fg"><StatusDot tone="danger" />The source could not be loaded.</p>}
       </div>

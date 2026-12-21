@@ -34,8 +34,7 @@ import { useDevice } from "@/motion";
 
    One timeline drives the whole run. A beat is a wait and a step of the story: after `ms`, `to` turns one view of the
    chat into the next. The views are folded once, at load, so the chat at any moment is a pure function of the track and
-   a cursor. Nothing here is random and nothing reads the clock, so every load plays the same run. The Thinking clock
-   is the one thing that reads real time, because that is what a clock is.
+   a cursor. Nothing here is random and nothing reads the clock, so every load plays the same run.
 
    The run has three tracks. "run" goes from the first message to the approval and stops there: the person decides.
    Allow continues on the "allow" track and Deny on the "deny" track. The phone shows the end of "allow". */
@@ -154,28 +153,24 @@ const FOUND: Source[] = [
     title: "Optimizing: Fonts",
     url: "https://nextjs.org/docs/app/building-your-application/optimizing/fonts",
     passage: "next/font will automatically optimize your fonts (including custom fonts) and remove external network requests for improved privacy and performance.",
-    readAt: "just now",
   },
   {
     id: "geist",
     title: "geist",
     url: "https://www.npmjs.com/package/geist",
     passage: "Import GeistSans from geist/font/sans and add its className to the html element of your root layout.",
-    readAt: "just now",
   },
   {
     id: "vercel-font",
     title: "Geist font",
     url: "https://vercel.com/font",
     passage: "Geist is a typeface made for developers and designers, embodying Vercel's design principles of simplicity, minimalism, and speed.",
-    readAt: "just now",
   },
   {
     id: "fontsource",
     title: "Geist Sans",
     url: "https://fontsource.org/fonts/geist-sans",
     passage: "Self-host the Geist Sans font in a neatly bundled npm package.",
-    readAt: "just now",
   },
 ];
 
@@ -390,9 +385,6 @@ const TRACKS: Record<Track, { beats: Beat[]; views: View[] }> = {
 };
 const FINISHED = TRACKS.allow.views[TRACKS.allow.views.length - 1]!;
 
-/** Whole seconds the reasoning takes to stream, which is what its clock reads when it ends. */
-const THOUGHT_SECONDS = Math.floor((total(THOUGHT) * THOUGHT_MS + 300) / 1000);
-
 /** What Stop leaves behind: the work in flight is marked as stopped, and nothing runs on. */
 const halt = (view: View): View => ({
   ...view,
@@ -546,7 +538,7 @@ function found(call: CallSpec, written: number | null, review: Review): ReactNod
     case "output":
       return ended ? shows.text : undefined;
     case "sources":
-      return ended ? <SourceList sources={shows.sources} label="Search results" hideLabel /> : undefined;
+      return ended ? <Sources sources={shows.sources}><SourceList label="Search results" /></Sources> : undefined;
     case "edit":
       return ended ? <FileChanges changes={review.changes.filter((c) => c.id === shows.file)} onDecide={review.decide} summary={false} /> : undefined;
   }
@@ -557,7 +549,6 @@ function MatterTurn({
   view,
   stopped,
   frozen,
-  later,
   review,
   onAllow,
   onDeny,
@@ -567,7 +558,6 @@ function MatterTurn({
   view: View;
   stopped: boolean;
   frozen: boolean;
-  later: boolean;
   review: Review;
   onAllow?: () => void;
   onDeny?: () => void;
@@ -584,19 +574,14 @@ function MatterTurn({
   return (
     <Message
       streaming={busy}
-      latest={!later}
       error={stopped ? "You stopped Matter before it finished." : undefined}
       onRetry={onRetry}
-      actions={<MessageActions copyText={view.approval === "denied" ? COPY_LEFT : COPY_LIVE} onRetry={onRetry} />}
     >
       {/* The sources the answer has cited so far, numbered in the order it cites them, for the marks, the search's results and the list. */}
       <Sources sources={cited}>
         {/* One measure for every part, the prose's, so the rows end where the words do. */}
         <div className="grid min-w-0 max-w-(--measure) gap-3">
-          <Thinking
-            active={view.thinking}
-            duration={frozen ? THOUGHT_SECONDS : undefined}
-          >
+          <Thinking active={view.thinking}>
             {reveal(THOUGHT, view.thought).map((runs, i) => (
               <p key={i}>
                 <Runs runs={runs} />
@@ -676,6 +661,7 @@ function MatterTurn({
           {view.done && <SourceList />}
         </div>
       </Sources>
+      <MessageActions copyText={view.approval === "denied" ? COPY_LEFT : COPY_LIVE} onRetry={onRetry} />
     </Message>
   );
 }
@@ -720,14 +706,14 @@ function LiveChat({ label, onRestart }: { label: string; onRestart?: () => void 
   return (
     <Studio halo={haloRun(view, stopped)}>
       <Conversation label={label} agentName="Matter" busy={busy} className={"flex-1 " + scrollbar(coarse)}>
-        <Message from="user" attachments={<FileChip name="halo-deploy-error.png" size={217088} />}>
+        <Message from="user">
+          <FileChip name="halo-deploy-error.png" size={217088} />
           {ASK}
         </Message>
         <MatterTurn
           view={view}
           stopped={stopped}
           frozen={false}
-          later={asked.length > 0}
           review={review}
           onAllow={allow}
           onDeny={deny}
@@ -737,8 +723,9 @@ function LiveChat({ label, onRestart }: { label: string; onRestart?: () => void 
         {asked.map((text, i) => (
           <Fragment key={i}>
             <Message from="user">{text}</Message>
-            <Message latest={i === asked.length - 1} actions={<MessageActions copyText={REPLY} />}>
+            <Message>
               <MessageText>{REPLY}</MessageText>
+              <MessageActions copyText={REPLY} />
             </Message>
           </Fragment>
         ))}
@@ -762,10 +749,11 @@ function FinishedChat({ label }: { label: string }) {
   return (
     <Studio halo={haloRun(FINISHED, false)}>
       <Conversation label={label} agentName="Matter" className={"flex-1 " + scrollbar(coarse)}>
-        <Message from="user" attachments={<FileChip name="halo-deploy-error.png" size={217088} />}>
+        <Message from="user">
+          <FileChip name="halo-deploy-error.png" size={217088} />
           {ASK}
         </Message>
-        <MatterTurn view={FINISHED} stopped={false} frozen later={false} review={KEPT} />
+        <MatterTurn view={FINISHED} stopped={false} frozen review={KEPT} />
       </Conversation>
       <Foot>
         <Composer aria-label="Message Matter" placeholder="Message Matter" disabled tools={<ModelSelect />} />

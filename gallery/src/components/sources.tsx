@@ -1,55 +1,47 @@
 /**
- * Sources: where an answer came from (components.md, "Sources"; proposals/agents-2.md). Sources holds a turn's sources
- * and numbers them once, Citation is the numbered mark a markdown renderer puts in the running text, and SourceList is
- * the same sources as rows: under the answer, or inside the search call that found them. One Source feeds all three.
+ * Sources: where an answer came from (taste/anatomies.md, "Sources"). Sources holds a turn's sources and numbers them
+ * once, Citation is the small grey number a markdown renderer puts in the running text, and SourceList is the same sources
+ * as rows under the answer, or inside the search call that found them. One Source feeds all three.
  *
- * - Anatomy, the mark: a 16px chip on the line, min 16 wide with 4px of side padding at the control radius, the
- *   number at the caption size (text weight, tabular) in fg-muted on fg 6%, 4px after the word. It never grows the line
- *   box. It is flat (R3): a reference you follow, not an object you move, so it never rises, takes no underline and no
- *   accent. It is a link to the source in a new tab (rel noreferrer), as citations are everywhere, and the HoverCard's
- *   trigger: after the pointer rests 500ms, or at once on keyboard focus, the card grows from it (the responsive tier)
- *   with the kind's icon and the site (small, fg-muted), the title (small, title weight, fg, two lines) as the link,
- *   the passage in quotes (small, fg-muted, four lines, no rail and no tint) and the read words (caption, fg-subtle).
- *   `quote` replaces the passage for one mark, because one page can back two claims.
- * - Anatomy, the list: an ol, bare in the turn. A heading holds the label (small, title weight) and the count (caption,
- *   tabular). Each row is one link to the source in a new tab, at least 44px, two lines: the title (small, fg, cut at the
- *   end; a file's title in the mono) over the site and the read words (caption, fg-subtle). A 16px lead column holds the
- *   number chip, the mark's look but not a control, where a Tool call row shows its mark; the row's fill hangs 8px into
- *   the gutter so its text keeps the turn's edge. With `sources` (what a search found) a row the turn cites wears its
- *   number and an uncited one shows its kind's icon in fg-subtle with hidden "Not cited".
- * - Flat: the list is a grey card at the surface radius with no frame, its rows concentric inside it, and the number chip
- *   a white pill.
- * - The moment: rest on a mark and its row lights (fg 6%), and so does every other mark of that source (fg on fg 12%).
- *   Rest on a row and its marks light. Color only, on the instant tier; nothing moves. The light is a small store in
- *   Sources with two fields, `hovered` (the pointer) and `focused` (the keyboard), merged where it is read
- *   (hovered ?? focused), so two hands never fight over one field, and marks and rows subscribe by id through
- *   useSyncExternalStore, so pointing re-renders only the marks and rows of the ids involved.
- * - Fun mode (motion/fun.tsx, a trial, off unless a <FunMode> is on): resting on a row pops its marks in reading order
+ * - Loud: the answer's own words. A citation is a number in grey at the caption size, in the line, with no chip and no
+ *   fill at rest. It never grows the line box and takes no underline and no accent. It is a link to the source in a new tab
+ *   (rel noreferrer), as citations are everywhere, and the HoverCard's trigger: after the pointer rests 500ms, or at once on
+ *   keyboard focus, the card shows the site (small, fg-muted), the title (small, title weight, fg, two lines) as the link
+ *   and the passage in quotes (small, fg-muted, four lines).
+ * - The list: a label in grey, then an ol, bare in the turn, with no paper, no count and no times. Each row is one link to
+ *   the source in a new tab, at least 44px, two lines: the title (small, fg, cut at the end) over the site (caption,
+ *   fg-subtle). A 16px lead column holds the row's number in grey, the same number the citation shows. A row the turn does
+ *   not cite (a search's other results) has an empty lead and says "Not cited" to a screen reader. The row's fill hangs 8px
+ *   into the gutter so its text keeps the turn's edge.
+ * - A Sources inside another Sources (a search call's results among the turn's) shares the parent's light and takes its
+ *   numbers from the parent, so a result the turn cites wears its number and lights its citations.
+ * - The moment: rest on a citation and its row lights (fg 6%), and so does every other citation of that source. Rest on a
+ *   row and its citations light. Color only, on the instant tier; nothing moves. The light is a small store in Sources with
+ *   two fields, `hovered` (the pointer) and `focused` (the keyboard), merged where it is read (hovered ?? focused), so two
+ *   hands never fight over one field, and citations and rows subscribe by id through useSyncExternalStore, so pointing
+ *   re-renders only the ones of the ids involved.
+ * - Fun mode (motion/fun.tsx, a trial, off unless a <FunMode> is on): resting on a row pops its citations in reading order
  *   (scale 1.2 to 1 on the pop spring, a wave apart), and each transform is cleared when it lands, so the rest frame is
  *   Calm's exactly. Reduced motion turns it off.
  * - The boundary: parseSources is the one place a Source is checked. A later duplicate id is dropped, an href is kept
  *   only for http and https (a model's javascript: url shows as text), the site is read from the host when it is
  *   missing, and the number is the place in `sources`. `citationId` reads the `#cite-<id>` link a model writes and
- *   `unlinkCitations` strips those links for Copy, so the scheme lives in one file. A mark whose id the Sources does not
- *   hold, or a mark outside a Sources, renders nothing and warns once in development: a mark can stream in before its
- *   source does.
- * - Keys and assistive tech: marks and rows are links in the tab order. A mark is named "Source 2: <title>" and
+ *   `unlinkCitations` strips those links for Copy, so the scheme lives in one file. A citation whose id the Sources does not
+ *   hold, or one outside a Sources, renders nothing and warns once in development: it can stream in before its source does.
+ * - Keys and assistive tech: citations and rows are links in the tab order. A citation is named "Source 2: <title>" and
  *   described by its site and "opens in a new tab"; focus opens the card at once and Esc closes it. The list is an ol
- *   named by the label (kept for assistive tech with `hideLabel`); a row reads its number, title, site, read words and
- *   "Opens in a new tab". The card is a preview only: everything in it is on the row or on the page the link opens.
- * - Motion: only the chip's and the row's colors fade, on the instant tier. The card is the HoverCard's (responsive
- *   tier, the exit token out).
- * - Touch: the card never opens (HoverCard's rule); the number pairs the mark with its row. A mark's hit area is 44px
- *   tall and 24px wide on a coarse pointer (an after: box), because two marks sit 4px apart in a line: the named
- *   exception to R9's 44 in width that prose links take. Rows are 44px, and a pressed row takes its hover fill.
- * - Disabled or read-only: nothing to disable. A source with no safe url is text: its mark is a plain chip and its row
- *   has no link.
- * - Forced colors: the chip keeps a 1px CanvasText border, and a lit chip or row takes Highlight and HighlightText.
+ *   named by the label; a row reads its number, title, site and "Opens in a new tab". The card is a preview only:
+ *   everything in it is on the row or on the page the link opens.
+ * - Motion: only colors fade, on the instant tier. The card is the HoverCard's (responsive tier, the exit token out).
+ * - Touch: the card never opens (HoverCard's rule); the number pairs the citation with its row. A citation's hit area is 44px
+ *   tall and 24px wide on a coarse pointer (an after: box), because two sit 4px apart in a line: the named exception to R9's
+ *   44 in width that prose links take. Rows are 44px, and a pressed row takes its hover fill.
+ * - Disabled or read-only: nothing to disable. A source with no safe url is text: its citation is plain and its row has no link.
+ * - Forced colors: a lit citation or row takes Highlight and HighlightText.
  */
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { animate } from "motion/react";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/hover-card";
-import { FileIcon, GlobeIcon } from "@/components/icons";
 import { useFun } from "@/motion";
 
 /* ----------------------------------------------------------------- data */
@@ -64,12 +56,8 @@ export type Source = {
   url: string;
   /** The site in words ("nextjs.org"). Without it, the url's host without "www.". */
   site?: string;
-  /** The line the answer leans on, quoted in the card. A Citation's `quote` replaces it for that one mark. */
+  /** The line the answer leans on, quoted in the citation's card. */
   passage?: string;
-  /** When the agent read it, as words: "2 minutes ago", "27 Oct, 14:02". The card and the row say "Read 2 minutes ago". */
-  readAt?: string;
-  /** web shows the globe; file shows the file icon and sets the title in the mono. */
-  kind?: "web" | "file";
 };
 
 /** A Source after the boundary: the link is safe or absent, the host is a word, and the number is its place. */
@@ -82,8 +70,6 @@ type ParsedSource = {
   href: string | null;
   site: string | null;
   passage: string | null;
-  readAt: string | null;
-  kind: "web" | "file";
 };
 
 /** The url when a browser would open it as a page. A model's `javascript:` or a bare path is not a link. */
@@ -114,8 +100,6 @@ function parseSources(raw: readonly Source[]): ParsedSource[] {
       href,
       site: s.site ?? hostOf(href),
       passage: s.passage ?? null,
-      readAt: s.readAt ?? null,
-      kind: s.kind ?? "web",
     });
   }
   return out;
@@ -217,6 +201,8 @@ type SourcesContextValue = {
   list: readonly ParsedSource[];
   byId: ReadonlyMap<string, ParsedSource>;
   store: LightStore;
+  /** The enclosing turn's sources, when this Sources sits inside another: its rows take their numbers from there. */
+  cited: ReadonlyMap<string, ParsedSource> | null;
 };
 
 const SourcesContext = createContext<SourcesContextValue | null>(null);
@@ -230,39 +216,39 @@ export type SourcesProps = {
 
 /**
  * Holds one turn's sources, their numbers and what the reader points at. It draws nothing: put it inside the Message,
- * around the turn's parts, so a search call's results, the marks in the text and the list under it share one numbering.
+ * around the turn's parts, so the citations in the text and the list under it share one numbering. Inside it, a second
+ * Sources holds one search's results and takes its numbers from the turn's.
  */
 export function Sources({ sources, children }: SourcesProps) {
-  const [store] = useState(createLightStore);
+  const parent = useContext(SourcesContext);
+  const [own] = useState(createLightStore);
+  const store = parent?.store ?? own;
+  const parentById = parent?.byId ?? null;
   const value = useMemo<SourcesContextValue>(() => {
     const list = parseSources(sources);
-    return { list, byId: new Map(list.map((s) => [s.id, s])), store };
-  }, [sources, store]);
+    return { list, byId: new Map(list.map((s) => [s.id, s])), store, cited: parentById };
+  }, [sources, store, parentById]);
   return <SourcesContext value={value}>{children}</SourcesContext>;
 }
 
 /* ----------------------------------------------------------------- shared looks */
 
-/** The flat 16px chip with the number, shared by the mark and the row's lead so they read as one thing. Rest or lit, never both. */
-const CHIP =
-  "inline-flex h-4 min-w-4 items-center justify-center rounded-control px-1 text-caption font-normal leading-none tabular-nums " +
-  "transition-colors duration-(--dur-instant) ease-matter forced-colors:border forced-colors:border-[CanvasText]";
-const CHIP_REST = "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] text-fg-muted in-[[data-material=flat],[data-material=matte]]:bg-surface-1";
-const CHIP_LIT = "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] text-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
-const chip = (lit: boolean) => CHIP + " " + (lit ? CHIP_LIT : CHIP_REST);
+/* The citation is a grey number in the line: no chip and no fill at rest. Lit, it steps to ink on a faint fill. */
+const MARK =
+  "inline-block min-w-4 rounded-control px-0.5 text-center align-baseline text-caption font-normal leading-none tabular-nums " +
+  "transition-colors duration-(--dur-instant) ease-matter";
+const MARK_LIT = "bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] text-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
+const MARK_REST = "text-fg-subtle";
+const mark = (lit: boolean) => MARK + " " + (lit ? MARK_LIT : MARK_REST);
 /* MessageText styles every `a` inside it at (0,1,1); the data-citation variant compiles to (0,2,0) and wins. */
 const MARK_LINK = "data-citation:no-underline";
-const markInk = (lit: boolean) => (lit ? "data-citation:text-fg" : "data-citation:text-fg-muted");
-/* 24px square under a mouse, 44px tall and 24px wide on a finger: marks sit 4px apart in a line, so the box cannot be wider. */
+const markInk = (lit: boolean) => (lit ? "data-citation:text-fg" : "data-citation:text-fg-subtle");
+/* 24px square under a mouse, 44px tall and 24px wide on a finger: citations sit 4px apart in a line, so the box cannot be wider. */
 const MARK_HIT = "relative after:absolute after:-inset-1 pointer-coarse:after:-inset-y-3.5";
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** How many waves apart the marks of one source pop in fun mode. One wave is tuned for neighbouring bars; marks sit a clause apart. */
 const MARK_WAVES = 6;
-
-function KindIcon({ kind, className = "" }: { kind: "web" | "file"; className?: string }) {
-  return kind === "file" ? <FileIcon className={"shrink-0 " + className} /> : <GlobeIcon className={"shrink-0 " + className} />;
-}
 
 /** Whether this is a development build. The bundler replaces `process.env.NODE_ENV`; where it does not, stay quiet. */
 declare const process: { env: { NODE_ENV?: string } };
@@ -287,9 +273,7 @@ function warnOnce(key: string, message: string) {
 export type CitationProps = {
   /** The id of the source it cites, in the nearest Sources. An id the Sources does not hold draws nothing. */
   source: string;
-  /** The passage this mark leans on, when it is not the source's own. The card quotes it in place of the passage. */
-  quote?: string;
-  /** Extra classes for the mark. */
+  /** Extra classes for the citation. */
   className?: string;
 };
 
@@ -298,7 +282,7 @@ export type CitationProps = {
  * link to the source in a new tab, and a preview card after the pointer rests or at once on keyboard focus. Resting on it
  * lights its row and its sibling marks.
  */
-export function Citation({ source, quote, className = "" }: CitationProps) {
+export function Citation({ source, className = "" }: CitationProps) {
   const ctx = useContext(SourcesContext);
   const parsed = ctx?.byId.get(source);
   if (!ctx) {
@@ -309,15 +293,15 @@ export function Citation({ source, quote, className = "" }: CitationProps) {
     warnOnce("unknown:" + source, `matter: <Citation source="${source}"> names no source in its Sources and draws nothing.`);
     return null;
   }
-  return <Mark source={parsed} quote={quote} store={ctx.store} className={className} />;
+  return <Mark source={parsed} store={ctx.store} className={className} />;
 }
 
-function Mark({ source, quote, store, className }: { source: ParsedSource; quote?: string; store: LightStore; className: string }) {
+function Mark({ source, store, className }: { source: ParsedSource; store: LightStore; className: string }) {
   const { id, n, title, href, site } = source;
   const lit = useLit(store, id);
   const fun = useFun();
   const el = useRef<HTMLElement | null>(null);
-  /* One ref for the link and the plain chip. */
+  /* One ref for the link and the plain number. */
   const setEl = (node: HTMLElement | null) => {
     el.current = node;
   };
@@ -346,12 +330,12 @@ function Mark({ source, quote, store, className }: { source: ParsedSource; quote
     };
   }, [lit, fun, store, id]);
 
-  const look = chip(lit) + " " + className;
+  const look = mark(lit) + " " + className;
   const name = `Source ${n}: ${title}`;
 
   if (!href) {
     return (
-      <span ref={setEl} data-citation="" data-lit={lit ? "" : undefined} className={"ms-1 align-baseline " + look}>
+      <span ref={setEl} data-citation="" data-lit={lit ? "" : undefined} className={"ms-0.5 " + look}>
         <span aria-hidden="true">{n}</span>
         <span className="sr-only">{name}</span>
       </span>
@@ -374,7 +358,7 @@ function Mark({ source, quote, store, className }: { source: ParsedSource; quote
           onPointerLeave={() => store.release("hovered", id, "mark")}
           onFocus={() => store.point("focused", id, "mark")}
           onBlur={() => store.release("focused", id, "mark")}
-          className={"ms-1 align-baseline " + look + " " + MARK_LINK + " " + markInk(lit) + " " + MARK_HIT + " " + FOCUS}
+          className={"ms-0.5 " + look + " " + MARK_LINK + " " + markInk(lit) + " " + MARK_HIT + " " + FOCUS}
         >
           {n}
           <span id={describedBy} className="sr-only">
@@ -383,24 +367,18 @@ function Mark({ source, quote, store, className }: { source: ParsedSource; quote
         </a>
       </HoverCardTrigger>
       <HoverCardContent size="md">
-        <SourcePreview source={source} quote={quote} />
+        <SourcePreview source={source} />
       </HoverCardContent>
     </HoverCard>
   );
 }
 
-/** The card: the kind's icon and the site, the title as the link, the passage in quotes, when it was read. */
-function SourcePreview({ source, quote }: { source: ParsedSource; quote?: string }) {
-  const passage = quote ?? source.passage;
-  const titleLook = "line-clamp-2 text-small text-fg " + (source.kind === "file" ? "font-mono font-normal " : "font-title ");
+/** The card: the site, the title as the link, the passage in quotes. */
+function SourcePreview({ source }: { source: ParsedSource }) {
+  const titleLook = "line-clamp-2 text-small font-title text-fg ";
   return (
     <div className="grid gap-1">
-      {source.site && (
-        <p className="flex items-center gap-2 text-small text-fg-muted">
-          <KindIcon kind={source.kind} className="text-fg-subtle" />
-          <span className="min-w-0 truncate">{source.site}</span>
-        </p>
-      )}
+      {source.site && <p className="min-w-0 truncate text-small text-fg-muted">{source.site}</p>}
       {source.href ? (
         <a href={source.href} target="_blank" rel="noreferrer" className={titleLook + "rounded-control hover:underline " + FOCUS}>
           {source.title}
@@ -408,8 +386,7 @@ function SourcePreview({ source, quote }: { source: ParsedSource; quote?: string
       ) : (
         <p className={titleLook}>{source.title}</p>
       )}
-      {passage && <p className="line-clamp-4 text-small text-fg-muted">{`“${passage}”`}</p>}
-      {source.readAt && <p className="mt-1 text-caption font-normal tabular-nums text-fg-subtle">Read {source.readAt}</p>}
+      {source.passage && <p className="line-clamp-4 text-small text-fg-muted">{`“${source.passage}”`}</p>}
     </div>
   );
 }
@@ -417,46 +394,34 @@ function SourcePreview({ source, quote }: { source: ParsedSource; quote?: string
 /* ----------------------------------------------------------------- SourceList */
 
 export type SourceListProps = {
-  /** Sources to list in place of the turn's, such as one search's results. A result the turn cites wears its number; the others show their icon and say "Not cited". */
-  sources?: Source[];
-  /** The list's name: its heading, with the count, and its name for assistive tech. */
+  /** The list's name: its grey heading and its name for assistive tech. */
   label?: string;
-  /** Keeps the label for assistive tech only, as inside a search call whose row already says what the list is. */
-  hideLabel?: boolean;
   /** Extra classes for the list, such as a top margin. */
   className?: string;
 };
 
 /**
- * The sources as rows: the turn's under the answer, or one search's results inside its ToolCall's details. Each row is a
- * link that opens the source in a new tab, and resting on it lights the marks that cite it.
+ * The sources as rows: the turn's under the answer, or one search's results (a Sources of their own) inside its ToolCall's
+ * details. Each row is a link that opens the source in a new tab, and resting on it lights the citations that cite it.
  */
-export function SourceList({ sources, label = "Sources", hideLabel = false, className = "" }: SourceListProps) {
+export function SourceList({ label = "Sources", className = "" }: SourceListProps) {
   const ctx = useContext(SourcesContext);
   const labelId = useId();
-  const own = useMemo(() => (sources ? parseSources(sources) : null), [sources]);
   if (!ctx) {
     warnOnce("list-outside", "matter: <SourceList> sits outside a Sources and draws nothing.");
     return null;
   }
-  const rows = own ?? ctx.list;
+  const rows = ctx.list;
   if (!rows.length) return null;
 
   return (
-    <div
-      className={
-        "matter-paper grid min-w-0 font-sans whitespace-normal in-[[data-material=flat],[data-material=matte]]:rounded-surface in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:p-2 " +
-        "in-[[data-material=flat],[data-material=matte]]:forced-colors:border " +
-        className
-      }
-    >
-      <p id={labelId} className={hideLabel ? "sr-only" : "flex min-h-8 items-center gap-2 in-[[data-material=flat],[data-material=matte]]:px-2"}>
-        <span className="text-small font-title text-fg">{label}</span>
-        <span className="text-caption font-normal tabular-nums text-fg-subtle">{rows.length}</span>
+    <div className={"grid min-w-0 font-sans whitespace-normal " + className}>
+      <p id={labelId} className="flex min-h-8 items-center text-small text-fg-subtle">
+        {label}
       </p>
       <ol role="list" aria-labelledby={labelId} className="m-0 grid list-none p-0">
         {rows.map((row) => (
-          <SourceRow key={row.id} row={row} n={own ? (ctx.byId.get(row.id)?.n ?? null) : row.n} store={ctx.store} />
+          <SourceRow key={row.id} row={row} n={ctx.cited ? (ctx.cited.get(row.id)?.n ?? null) : row.n} store={ctx.store} />
         ))}
       </ol>
     </div>
@@ -467,35 +432,26 @@ export function SourceList({ sources, label = "Sources", hideLabel = false, clas
    Tool call row shows its mark, and the row never runs past its container's end. */
 const ROW =
   "-ms-2 grid min-h-11 grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 rounded-control px-2 py-1 text-start " +
-  "in-[[data-material=flat],[data-material=matte]]:ms-0 in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] " +
   "transition-colors duration-(--dur-instant) ease-matter";
 const ROW_LINK =
   "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [-webkit-tap-highlight-color:transparent]";
 const ROW_LIT = "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
 
-/** One row: the lead (the number chip, or the kind's icon for an uncited result), the title over the site and the read words. */
+/** One row: the lead (the row's number in grey, empty for a result the turn does not cite), the title over the site. */
 function SourceRow({ row, n, store }: { row: ParsedSource; n: number | null; store: LightStore }) {
   const lit = useLit(store, row.id);
-  const meta = [row.site, row.readAt ? `Read ${row.readAt}` : null].filter(Boolean).join(" · ");
   const body = (
     <>
-      <span className="flex h-5 items-center" aria-hidden={n === null ? undefined : "true"}>
-        {n === null ? (
-          <>
-            <KindIcon kind={row.kind} className="text-fg-subtle" />
-            <span className="sr-only">Not cited.</span>
-          </>
-        ) : (
-          <span className={chip(lit)}>{n}</span>
-        )}
+      <span className="flex h-5 items-center text-caption font-normal tabular-nums text-fg-subtle forced-colors:text-[inherit]" aria-hidden="true">
+        {n}
       </span>
       <span className="grid min-w-0">
-        <span className={"truncate text-small text-fg " + (row.kind === "file" ? "font-mono" : "")}>
-          {n !== null && <span className="sr-only">Source {n}: </span>}
+        <span className="truncate text-small text-fg">
+          {n === null ? <span className="sr-only">Not cited: </span> : <span className="sr-only">Source {n}: </span>}
           {row.title}
         </span>
-        {meta && <span className="truncate text-caption font-normal tabular-nums text-fg-subtle">{meta}</span>}
+        {row.site && <span className="truncate text-caption font-normal text-fg-subtle">{row.site}</span>}
       </span>
     </>
   );
