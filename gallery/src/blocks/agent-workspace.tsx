@@ -51,7 +51,7 @@ import {
 import { Kbd } from "@/components/kbd";
 import { Menu, MenuItem } from "@/components/menu";
 import { Popover } from "@/components/popover";
-import { AgentStatus } from "@/components/agent-status";
+import { ParallelAgents } from "@/components/parallel-agents";
 import { RollingNumber } from "@/components/stat";
 import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/switch";
@@ -62,9 +62,9 @@ import { byWorld, useExit, useMaterial, useMotionDial, useTransition } from "@/m
 /** How a stage's working mark was once drawn; kept as the data names it. */
 type PressLoaderVariant = "keys" | "carriage" | "steps" | "draft";
 
-/** One working agent as a single AgentStatus row: what it is doing, and the detail in grey. */
+/** One working agent as a single Crew row: what it is doing, and the detail in grey. */
 function WorkingRow({ label, detail }: { label: string; detail?: string }) {
-  return <AgentStatus agents={[{ name: "Agent", hue: "sky", state: "working", line: detail ? `${label} · ${detail}` : label }]} className="max-w-none" />;
+  return <ParallelAgents agents={[{ name: "Agent", hue: "sky", state: "working", line: detail ? `${label} · ${detail}` : label }]} className="max-w-none" />;
 }
 
 /* ---------- Press Tactile Button & Surface Primitives ---------- */

@@ -2,20 +2,25 @@
  * Deployment: where one deploy is, as one small object. A block: a whole screen built from the Matter UI parts, to copy
  * and make your own. Swap the sample deploy and `useBuild` (which plays a script) for your build's stream.
  *
- * Where it is is the one loud thing: the project's name in ink with the commit in grey mono, and under it the status,
- * said once as a mark and words ("Building · 12s"). Four thin bars show the steps, the ones done in ink. Logs is a
- * ghost button that opens the build log under the bars; Cancel is secondary while it builds. When it is live, Cancel
- * gives way to Redeploy and Visit site, the one primary.
+ * Where it is is the one loud thing: the project's name in ink with the commit in grey mono, and the step names are the
+ * progress: the steps behind are in ink, the current one at the title weight, the rest grey. There are no bars. The
+ * state says itself in one word beside its mark in every state (Building, Failed, Ready, Cancelled), so nothing rests on
+ * position or colour alone. Logs is a ghost button that opens the build log under the steps; Cancel is secondary while
+ * it builds. When it is live, Cancel gives way to Redeploy and Visit site, the one primary; after a failure Redeploy is
+ * what is left.
  */
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, Spinner } from "@/components/button";
-import { ArrowUpRightIcon, StatusDot } from "@/components/icons";
+import { ArrowUpRightIcon, StatusIcon } from "@/components/icons";
 import { LogView, type LogLine } from "@/components/log-view";
 
 /* ----------------------------------------------------------------- data */
 
 /** The deploy. Point the links at your routes. */
 const DEPLOY = { id: "8f2ka1c", project: "Halo site", domain: "halo.studio" };
+
+/** Set to a line of SCRIPT to play a build that fails there instead of finishing. */
+const FAILS_AT: number | undefined = undefined;
 
 /** The steps, each one the lines of the script it covers: [first line, one past the last]. */
 const STEPS = [
@@ -42,6 +47,9 @@ const SCRIPT: LogLine[] = [
   { text: "Build completed in 29s. halo.studio is live.", level: "success" },
 ];
 
+/** What the build writes: the whole script, or up to the line it fails at and the error. */
+const PLAYED: LogLine[] = FAILS_AT === undefined ? SCRIPT : [...SCRIPT.slice(0, FAILS_AT), { text: "Build failed. See the lines above.", level: "error" }];
+
 /* ----------------------------------------------------------------- the run */
 
 /** Plays the script a line at a time, unevenly, as a real build writes, until it is stopped. Replace it with your build's stream. */
@@ -57,7 +65,7 @@ function useBuild(run: number, stopped: boolean) {
     let timer = 0;
     const next = () => {
       const at = played.current;
-      const line = SCRIPT[at.n];
+      const line = PLAYED[at.n];
       if (!line) return;
       at.t += 0.8 + (at.n % 3) * 1.4;
       const written: LogLine = { ...line, id: at.n, time: `+${at.t.toFixed(1)}s` };
@@ -73,8 +81,15 @@ function useBuild(run: number, stopped: boolean) {
 
 /* ----------------------------------------------------------------- the object */
 
-/** How far along a step is, from 0 to 1, from the lines written so far. */
-const share = (step: (typeof STEPS)[number], written: number) => Math.max(0, Math.min(1, (written - step.from) / (step.to - step.from)));
+type State = "Building" | "Failed" | "Ready" | "Cancelled";
+
+/** The mark beside a state's word. */
+function StateMark({ state }: { state: State }) {
+  if (state === "Building") return <Spinner size={14} />;
+  if (state === "Ready") return <StatusIcon status="done" size={14} aria-hidden="true" className="shrink-0 text-success-mark forced-colors:text-[CanvasText]" />;
+  if (state === "Failed") return <StatusIcon status="failed" size={14} aria-hidden="true" className="shrink-0 text-danger-mark forced-colors:text-[CanvasText]" />;
+  return <StatusIcon status="skipped" size={14} aria-hidden="true" className="shrink-0 text-fg-subtle forced-colors:text-[CanvasText]" />;
+}
 
 export function Deployment() {
   const logsId = useId();
@@ -82,9 +97,10 @@ export function Deployment() {
   const [stopped, setStopped] = useState(false);
   const [showLogs, setShowLogs] = useState(false);
   const lines = useBuild(run, stopped);
-  const done = lines.length === SCRIPT.length;
-  const seconds = Math.round(parseFloat(String(lines[lines.length - 1]?.time ?? "0").replace("+", "")) || 0);
-  const state = done ? "Ready" : stopped ? "Cancelled" : "Building";
+  const finished = lines.length === PLAYED.length;
+  const state: State = finished ? (FAILS_AT === undefined ? "Ready" : "Failed") : stopped ? "Cancelled" : "Building";
+  /* The step the build is in: the first one not yet written out. A finished build has none; a failed one stops in its step. */
+  const at = state === "Ready" ? STEPS.length : Math.max(0, STEPS.findIndex((step) => lines.length < step.to));
   const redeploy = () => {
     setStopped(false);
     setRun((r) => r + 1);
@@ -95,32 +111,30 @@ export function Deployment() {
       <div className="matter-paper grid gap-1 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="min-w-0 truncate text-h3 text-fg">{DEPLOY.project}</h2>
-          <span className="shrink-0 font-mono text-small font-normal text-fg-subtle">{DEPLOY.id}</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-small text-fg-subtle">
+            <StateMark state={state} />
+            {state}
+          </span>
         </div>
-        <p className="mb-3 flex items-center gap-2 text-small text-fg-subtle">
-          {state === "Building" ? <Spinner size={14} /> : <StatusDot tone={done ? "success" : "neutral"} />}
-          {state} · {seconds}s
-        </p>
+        <p className="font-mono text-small font-normal text-fg-subtle">{DEPLOY.id}</p>
         <span role="status" className="sr-only">
           {state}
         </span>
 
-        <ol aria-label="Steps" className="grid grid-cols-4 gap-1.5">
-          {STEPS.map((step) => {
-            const part = share(step, lines.length);
+        <ol aria-label="Steps" className="m-0 mt-3 grid list-none gap-1.5 p-0">
+          {STEPS.map((step, i) => {
+            const past = i < at;
+            const current = i === at;
             return (
-              <li key={step.label} className="grid min-w-0 gap-1.5">
-                <div
-                  role="progressbar"
-                  aria-label={step.label}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.round(part * 100)}
-                  className="h-1 overflow-hidden rounded-pill bg-block"
-                >
-                  <div data-progress-fill="" className="h-full rounded-pill bg-fg" style={{ width: `${part * 100}%` }} />
-                </div>
-                <span className={"text-small " + (part > 0 ? "text-fg" : "text-fg-subtle")}>{step.label}</span>
+              <li key={step.label} aria-current={current ? "step" : undefined} className="flex min-w-0 items-center gap-2.5 text-body">
+                <StatusIcon
+                  status={past ? "done" : current ? (state === "Failed" ? "failed" : state === "Cancelled" ? "skipped" : "running") : "pending"}
+                  size={14}
+                  aria-hidden="true"
+                  className={"shrink-0 forced-colors:text-[CanvasText] " + (past ? "text-fg-muted" : current ? (state === "Failed" ? "text-danger-mark" : state === "Cancelled" ? "text-fg-subtle" : "text-fg") : "text-fg-subtle")}
+                />
+                <span className={past ? "text-fg" : current ? "font-title text-fg" : "text-fg-subtle"}>{step.label}</span>
+                <span className="sr-only">{past ? ", done" : current ? (state === "Failed" ? ", failed" : state === "Cancelled" ? ", stopped" : ", now") : ", waiting"}</span>
               </li>
             );
           })}
@@ -140,7 +154,7 @@ export function Deployment() {
                 <Button size="sm" onClick={redeploy}>
                   Redeploy
                 </Button>
-                {done && (
+                {state === "Ready" && (
                   <Button size="sm" variant="primary" icon={<ArrowUpRightIcon />}>
                     Visit site
                   </Button>

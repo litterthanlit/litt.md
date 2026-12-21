@@ -31,7 +31,7 @@ const SET: Record<Material, string[]> = {
   /* Depth opens with a mix of gestures and visual styles across the three masonry columns; the crew and the three
      things to touch lead, so Nick can inspect them first. The set holds at most 36, so Depth's own tail (fader, switch, code-input, vu-meter, run, spotlight-card, stat) stays
      in the gallery's shelves, not in the set. */
-  flat: ["distribution", "confirm", "agent-mark", "run", "approval", "parallel-agents", "composer", "context-meter", "file-changes", "fling-ruler", "card-toss", "card-picker", "audio-player", "date-picker", "knob", "checkpoints", "command-menu", "heatmap", "step-sequencer", "tool-permissions", "agent-status"],
+  flat: ["distribution", "confirm", "agent-mark", "run", "approval", "parallel-agents", "composer", "context-meter", "file-changes", "fling-ruler", "card-toss", "card-picker", "audio-player", "date-picker", "knob", "checkpoints", "command-menu", "heatmap", "step-sequencer", "tool-permissions"],
   device: ["agent-mark", "run", "code-input", "button", "toast", "file-browser", "command-menu", "memory-bank", "event-tape", "context-meter", "checkpoints", "parallel-agents"],
   plain: ["run", "form", "input", "select", "checkbox", "button", "table", "details", "callout", "breadcrumb", "tabs", "dialog"],
   rack: ["parallel-agents", "clip-launcher", "device-rack", "step-sequencer", "slider", "curve-editor", "pad", "time-scrubber", "inspector", "number-field", "segmented", "switch"],

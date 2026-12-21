@@ -146,7 +146,7 @@ function isButtonOrStatusSelector(selector) {
   const subject = subjectOf(s);
   return (
     /^button(?=$|[.#:[])/.test(subject) ||
-    /\[data-depth-part="(?:button|copy|confirm|tag|toast|callout|agent-status)"\]/.test(s) ||
+    /\[data-depth-part="(?:button|copy|confirm|tag|toast|callout|parallel-agents)"\]/.test(s) ||
     /\[role="(?:button|status|alert)"\]/.test(s) ||
     /\[data-status(?:=|\])/.test(s) ||
     /\[data-tone(?:=|\])/.test(s)
@@ -424,8 +424,8 @@ const BUTTON_AND_STATUS_TSX = [
   "gallery/src/worlds/flat/tag.tsx",
   "gallery/src/components/toast.tsx",
   "gallery/src/components/callout.tsx",
-  "gallery/src/components/agent-status.tsx",
-  "gallery/src/worlds/flat/agent-status.tsx",
+  "gallery/src/components/parallel-agents.tsx",
+  "gallery/src/worlds/flat/parallel-agents.tsx",
 ];
 
 async function runGlassGuard(tailwind) {
@@ -629,7 +629,7 @@ async function runSelfTest(tailwind) {
       button.primary { color: var(--agent-rill); }
       [role="status"] { color: var(--agent-oriel); }
       [data-depth-part="tag"][data-status="success"] { background-color: var(--agent-moss); }
-      [data-depth-part="agent-status"] { color: var(--agent-dawn); }
+      [data-depth-part="parallel-agents"] { color: var(--agent-dawn); }
     }`,
     "self-test-agent-button-status.css",
   );
@@ -719,9 +719,10 @@ export function inspectDepthControls(id) {
     "inspector": ['button.w-full.text-left', "Section headings expand the settings below."],
     "tune": ['button.w-full.text-left', "Section headings expand the settings below."],
     "list": ['[data-list-rows] li button.text-left, [data-list-filters] button', "Rows and filter labels share the list selection layer."],
-    "run-list": ['[data-glide-row] button.grid', "The shared highlight follows the active run."],
+    "run-list": ['button[data-run-row]', "A run row is one grey line. The selected row is lifted and an unselected row only tints on hover."],
     "scroll-area": ['button.text-left', "The contact list scrolls as one surface."],
     "table": ['th button', "Sort and filter labels stay in the table header."],
+    "plan": ['button[aria-expanded][aria-controls].text-small', "The count line is one grey line that opens the steps in place (anatomy: Plan)."],
     "run": ['button[aria-expanded][aria-controls].text-small', "The steps line is one grey line that opens the steps in place (anatomy: Run)."],
     "thinking": ['[data-state] > button.group', "Disclosure text expands the transcript in place."],
     "tooltip": ['p button[data-state]', "The definition trigger is an inline word."],

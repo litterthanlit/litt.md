@@ -11,7 +11,7 @@
  */
 import { Button } from "@/components/button";
 import { ChevronRightIcon } from "@/components/icons";
-import { CrewStateIcon } from "@/worlds/flat/agent-status";
+import { CrewStateIcon } from "@/worlds/flat/parallel-agents";
 import type { RunBodyProps } from "@/components/run";
 
 /** Depth: the answer in ink, and the steps folded into one grey line. */

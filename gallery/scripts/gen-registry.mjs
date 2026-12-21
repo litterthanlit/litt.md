@@ -621,7 +621,7 @@ function itemOf(file) {
   const r = norm(path.relative(srcDir, file));
   if (r.startsWith("motion/")) return "motion";
   if (r === "components/agent-glyphs.ts") return "agent-mark";
-  if (r === "components/agent-crew.ts") return "agent-status";
+  if (r === "components/agent-crew.ts") return "parallel-agents";
   // A body (proposals/worlds.md, Bodies) ships inside the part it is named after: worlds/flat/switch.tsx is the switch's.
   const body = BODY_FILE.exec(r);
   if (body) return body[2];
@@ -882,23 +882,18 @@ const COPY = {
   /* World-native agentic parts (2026-11-22): one signature agentic component built in each world's own materials. */
   "checkpoints": {
     title: "Checkpoints",
-    description: "An agent's turns as checkpoints, a line each on one Flat paper, and a Now line you pull back up through them: a figure says how many turns a rewind undoes, each turn it passes turns muted and struck through and turns its mark back, the turn it lands on takes the one tint, the footer names what comes back, and Rewind and Redo apply it. Device draws the same turns on a tape with a red HEAD needle and a list with Rewind and Redo keys.",
-    docs: "Pass checkpoints oldest first; in Depth drag Now or use the arrow keys on it, in Device pick a turn on the tape or the list, then restore on onRewind and reapply on onRedo.",
+    description: "An agent's turns as checkpoints, a line each on the page, and a Now line you pull back up through them: each turn it passes turns grey and struck through and turns its mark back, the footer says in words what Rewind undoes (\"Undoes three turns\"), and Rewind and Redo apply it (at rest there is only the list and the Now line, and the footer shows once Now moves back or after a rewind). There are no times and no figure. Device draws the same turns on a tape with a red HEAD needle and a list with Rewind and Redo keys.",
+    docs: "Import Checkpoints from components/matter/checkpoints. Pass checkpoints oldest first ({ id, kind, target, added, removed, result? }) and a label, which names the part and is not drawn. In Depth drag Now or use the arrow keys on it, in Device pick a turn on the tape or the list, then restore on onRewind and reapply on onRedo.",
   },
   "approval": {
     title: "Approval",
     description: "An agent asking before it runs something: the question as the title with the command inline in mono, one muted line for the risk and who asked, and Always allow, Deny and Allow once. Answering swaps the buttons for the outcome and Undo in the same place.",
     docs: "Import Approval from components/matter/approval. Pass request ({ command, where, risk, question }), the agent that asked and the answer, and handle onAnswer (null is Undo). Enter allows once and Escape denies while it waits.",
   },
-  "agent-status": {
-    title: "Agent status",
-    description: "Where each agent of a crew is, one row each, sorted by urgency: a glyph, the name in ink, what it is doing and the time in grey, and a status icon. The agent that needs you is one lifted row with its question and Deny and Allow. One agent that is working is a loader. Device marks a working row with step lights on an LCD cell.",
-    docs: "Import AgentStatus from components/matter/agent-status. Pass agents with their state, line, time and question, and handle onAnswer.",
-  },
   "tool-permissions": {
     title: "Tool permissions",
-    description: "Which tools an agent may use, one switch each: a name in ink, its scope in grey and a count in the header. Depth draws one white paper with a monochrome app mark in a grey bead and the over-centre Switch; Device draws hairline rows with a lamp that lights when a tool is on.",
-    docs: "Needs data-material=\"flat\" or \"device\" on <html>. Pass tools ({ id, brand?, logo?, name, scope?, allowed?, disabled? }[]); control allowedIds and onAllowedChange if needed.",
+    description: "Which tools an agent may use, one switch each: the logo and scope in grey, the name in ink and a switch at the end that alone says on or off. No count, no paper, no bead behind the logo; a locked tool says why in its scope line. Device draws hairline rows with a toggle key.",
+    docs: "Needs data-material=\"flat\" or \"device\" on <html>. Pass tools ({ id, brand?, logo?, name, scope?, allowed?, disabled? }[]) and label; control the allowed ids with value and onValueChange if needed. For a locked tool, set disabled and put the reason in scope.",
   },
   compare: {
     title: "Compare",
@@ -1209,8 +1204,8 @@ const COPY = {
   /* The agents step: chat, thinking and tool calls. Each entry is owned by the agent that builds the item. */
   message: {
     title: "Message",
-    description: "A chat between a person and an agent. The agent's words sit on the page with no bubble, and the person's turn is a raised bubble on the right. MessageText styles what a markdown renderer produces, with no library: paragraphs, lists, accent links, inline code, a quiet pre and quotes with no rail. MessageActions puts Copy and Retry under a finished answer, and a turn that stopped says so with a Retry button. The conversation scrolls on its own in a column up to 48rem, follows the newest line while an answer streams, and offers Jump to latest once you scroll up.",
-    docs: "Import Conversation, Message, MessageText and MessageActions from components/matter/message. Give the Conversation a label and a height, and mark it busy while the agent answers. Inside it put a Message with from=\"user\" for the person's turn, and a Message for the agent's, holding a MessageText (your markdown renderer's output goes inside it) and actions={<MessageActions copyText onRetry />}. Pass streaming while the text arrives, and error with onRetry for a turn that stopped.",
+    description: "A chat between a person and an agent. The agent's words sit on the page with no bubble and no paper, and the person's turn is an ink bubble on the right. MessageText styles what a markdown renderer produces, with no library: paragraphs, lists, accent links, inline code, a quiet pre and quotes with no rail. MessageActions puts Copy and Retry under a finished answer, on hover or focus and always under the latest turn, and a turn that stopped says so in one line of red words with a Retry button. The conversation scrolls on its own in a column up to 48rem, follows the newest line while an answer streams, and offers Jump to latest once you scroll up.",
+    docs: "Import Conversation, Message, MessageText and MessageActions from components/matter/message. Give the Conversation a label and a height, and mark it busy while the agent answers. Inside it put a Message with from=\"user\" for the person's turn, and a Message for the agent's, holding a MessageText (your markdown renderer's output goes inside it) and then a MessageActions with copyText and onRetry. Message takes from, name (a heading with an Avatar, for a thread with more than two speakers), streaming, error and onRetry; a person's attachments are children, and sit above their bubble.",
   },
   composer: {
     title: "Composer",
@@ -1219,23 +1214,23 @@ const COPY = {
   },
   thinking: {
     title: "Thinking",
-    description: "The agent's reasoning as a quiet disclosure above its answer: a row with a chevron, \"Thinking\" and a clock that counts whole seconds, never a shimmer, a pulse or a spinner, then \"Thought for 12s\". The reasoning sits under it in the quiet text tone with no box. It is open while the agent thinks and closes itself when it stops, unless the reader toggled it.",
-    docs: "Import Thinking from components/matter/thinking. Pass active while the agent thinks and the reasoning as children: the clock counts from when active turned true. For a thought loaded from history leave active off and pass duration in seconds. open, defaultOpen and onOpenChange control it, and label replaces the words.",
+    description: "The agent's reasoning as one grey line above its answer: a chevron and the word \"Thinking\" while the agent works, \"Thought\" when it is done, with no clock, no duration, no shimmer, no pulse and no spinner. The reasoning sits under it in grey with no box. It is open while the agent thinks and closes itself when it stops, unless the reader toggled it.",
+    docs: "Import Thinking from components/matter/thinking. Pass active while the agent thinks and the reasoning as children. For a thought loaded from history leave active off: it reads Thought and starts closed. open and onOpenChange control it.",
   },
   "tool-call": {
     title: "Tool call",
-    description: "What an agent did, one row per call: a status mark (a still half circle while it runs, never a spinner), the action in words, the target in mono cut at the end, what it found (\"5 sources\", \"+2 −2\") and the time. A call with an input or an output opens them under it, in a mono well; a part with its own surface (a log, a diff, a list of sources) opens as given in details. A group folds a run of calls and closes itself when they finish, and an approval asks first on a raised panel with Allow as the accent fill and Deny beside it, then becomes a row that says what was chosen.",
-    docs: "Import ToolCall, ToolCallGroup and ToolApproval from components/matter/tool-call. Give a call a status, an action and a target, plus an input or an output to make it open. Put a LogView, a SourceList or a FileChanges in details, never in output, and say what the call found in result. Pass running to a group, and hold decision in state for an approval, setting it in onAllow and onDeny. Keep an approval outside a group, and disable your Send while it waits so the view holds one accent fill.",
+    description: "What an agent did, one grey line per call: a status mark (a still half circle while it runs, never a spinner), the action in grey, the target in ink mono cut at the end, and what it found in grey words (\"five sources\"; a diff's counts keep green and red). There is no card and no duration. A call with children opens them on demand, text in one grey well and a part with its own surface (a log, a diff, a list of sources) as it is. A group folds a run of calls into one line that says the count in words, and says \"one failed\" on that line when a call inside it failed. Failed, waiting, denied and stopped say themselves in a word, and a call that turns failed is said once in a polite status.",
+    docs: "Import ToolCall and ToolCallGroup (and ToolLogo, a tool's monochrome mark) from components/matter/tool-call. Give a call a status, an action and a target, and children to make it open: text for a grey well, or a LogView, a SourceList, a FileChanges or a CodeBlock as it is. Say what the call found in result. ToolCallGroup takes a summary and the calls, and says the count in words without one. To ask before a call runs, use the Approval part.",
   },
   plan: {
     title: "Plan",
-    description: "An agent's steps for a task, ticked off as it works: the label and a mono count (\"3 of 7\") over a 4px rail in the foreground, then an ordered list of steps, each with a 16px status mark and, when it helps, a time at the end of the row (a clock time, a duration or \"Now\"), so a finished plan reads as a history: a deploy, an agent's run, an audit log. The running step is a half-filled circle that never spins, a done step steps its color back and is never struck through, a failed step has a danger x and says Failed, a skipped one is a dashed circle that says Skipped, and any step can carry a detail line. A polite live region says which step started and when the plan is done. Statuses swap at once, and a step added later fades in.",
-    docs: "Import Plan from components/matter/plan. Pass a label and steps of { id, label, status, detail?, time? }, with status one of pending, running, done, failed or skipped. Hold the steps in state and change a status in place as the agent works, and give every step a stable id so only a step you add later fades in. The count is the done steps over all steps, and failed and skipped steps do not count. It fills its container and has no card, so put it in a turn or in a panel you draw.",
+    description: "An agent's steps for a task, on the page with no card and no rail: one grey line says how far it has got in words (\"Three of seven done\") and the step that is running stands in ink at weight, with a half-filled circle that never spins. Press the line to open every step: done steps are grey with a tick, waiting steps are grey with an empty ring, and a failed or skipped step says so in a word. A step can carry one grey detail line while it runs or fails. There are no times. A polite live region says which step started and when the plan is done.",
+    docs: "Import Plan from components/matter/plan. Pass a label and steps of { label, status, detail? }, with status one of pending, running, done, failed or skipped. Hold the steps in state and change a status in place as the agent works. The count is the done steps over all steps, and failed and skipped steps do not count. It fills its container and has no card, so put it in a turn or in a panel you draw.",
   },
   "code-block": {
     title: "Code block",
-    description: "Code in an answer, a tool's output or a diff: mono on a quiet surface with a 32px header that holds the file name and a Copy button. tsx, ts, jsx and js are highlighted in the foreground's tones only (strings take a hint of the accent text), a diff shows a + in success and a - in danger on a faint band with hidden \"Added\" and \"Removed\" words, line numbers sit in a gutter that is not selected or copied, and long lines scroll sideways inside a focusable, labelled block. Static.",
-    docs: "Import CodeBlock from components/matter/code-block. Pass the code, a lang (tsx, ts, jsx, js, diff, shell or text) and a filename for the header. The label names the scroll area and defaults to the file name. lineNumbers adds a gutter, wrap wraps long lines, and maxHeight (a number or a CSS length) makes a tall block scroll. A diff reads each line's first character as its sign. The syntax colors are declared on the block itself, so it needs no stylesheet. It imports sugar-high.",
+    description: "Code in an answer, a tool's output or a diff: mono in one grey well with no header bar and no hairline, the filename as a grey mono line above it, and Copy in the corner on hover or focus. tsx, ts, jsx and js are highlighted in the foreground's tones only (strings take a hint of the accent text), a diff shows a + in success and a - in danger on a faint band with hidden \"Added\" and \"Removed\" words, line numbers sit in a gutter that is not selected or copied, and long code scrolls inside a focusable, labelled well. Static.",
+    docs: "Import CodeBlock from components/matter/code-block. Pass the code, a lang (tsx, ts, jsx, js, diff, shell or text) and a filename for the grey line above the well. The label names the scroll area and defaults to the filename. lineNumbers adds a gutter. A diff reads each line's first character as its sign. The syntax colors are declared on the block itself, so it needs no stylesheet. It imports sugar-high.",
   },
   /* The staples step (proposals/staples.md). Each entry is owned by the agent that builds the
      item; the lead checks every docs line against the finished component. */
@@ -1271,8 +1266,8 @@ const COPY = {
   },
   sources: {
     title: "Sources",
-    description: "Where an answer came from: Sources holds a turn's sources and numbers them once, Citation is a quiet numbered chip in the running text that opens its source and previews it in a hover card (the site, the title, the passage, when it was read), and SourceList lists them under the answer or as what a search call found. Resting on a citation lights its row, and resting on a row lights its citations. A source the model gives a url that is not http or https shows as text.",
-    docs: "Import Sources, Citation and SourceList from components/matter/sources. Wrap the turn's parts in Sources with the sources ({ id, title, url, site?, passage?, readAt?, kind? }); a source's number is its place in that list. Have your markdown renderer turn a #cite-<id> link into <Citation source=\"<id>\" /> (citationId reads the href, unlinkCitations cleans text for Copy). Put a SourceList after the answer, and a SourceList with the search's own sources in a ToolCall's details.",
+    description: "Where an answer came from: Sources holds a turn's sources and numbers them once, Citation is a small grey number in the running text that opens its source and previews it in a hover card (the site, the title and the passage), and SourceList lists them under the answer, or as what a search call found, with no paper, no count and no times. Resting on a citation lights its row, and resting on a row lights its citations. A source the model gives a url that is not http or https shows as text.",
+    docs: "Import Sources, Citation and SourceList from components/matter/sources. Wrap the turn's parts in Sources with the sources ({ id, title, url, site?, passage? }); a source's number is its place in that list. Have your markdown renderer turn a #cite-<id> link into <Citation source=\"<id>\" /> (citationId reads the href, unlinkCitations cleans text for Copy). Put a SourceList after the answer, and a Sources with the search's own sources holding a SourceList in a ToolCall's details: the rows the turn cites wear its numbers.",
   },
   "file-changes": {
     title: "File changes",
@@ -1285,14 +1280,14 @@ const COPY = {
     docs: "Import Run from components/matter/run. Pass state, steps ({ id, text, detail? }), answer once there is one, elapsed in seconds and onStop.",
   },
   "parallel-agents": {
-    title: "Parallel agents",
-    description: "A crew of agents, the one that needs you first: sorted by urgency, with its question and Deny and Allow inline and a quiet row for each other agent. Depth draws the roster on a white paper, Press a raised card with bars, Device a channel strip with an LCD and Rack hue-coded modules.",
-    docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, time?, question?, progress? }) and onAnswer, called with the agent and \"deny\" or \"allow\" by the buttons on the row that needs you.",
+    title: "Crew",
+    description: "A crew of agents, the one that needs you first: its question with Deny and Allow on the paper itself, two or more stacked oldest first with only the first Allow primary, and everyone else folded into one grey line (\"Three others working\") that opens to quiet rows. With nothing asking the whole crew is one line (\"Four agents working\"). No times. Depth draws a white paper, Press a raised card with bars, Device a channel strip with an LCD and Rack hue-coded modules. It also holds the one-agent row that AgentStatus used to be.",
+    docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, question?, progress? }) and onAnswer, called with the agent and \"deny\" or \"allow\" by the buttons on an agent that asks. Pass a single working agent for one loader row. AgentStatus is gone: use ParallelAgents.",
   },
   "run-list": {
     title: "Run list",
-    description: "An agent's runs for a sidebar or an inbox: each run's title, its status in words and a mark (running, needs you, done, failed, stopped), where it has got and when it last changed, the runs that need you first, the selected run as a raised block that glides from row to row, a filter by status with counts, and Stop or Archive on a row.",
-    docs: "Import RunList from components/matter/run-list. Pass runs ({ id, title, status, detail?, progress?, updated, href? }) in your order, selectedId and onSelect, and onStop and onArchive for the row actions. updated is words you give (\"2m ago\"): the list reads no clock.",
+    description: "An agent's runs for a sidebar or an inbox: a mark, the title in ink and one grey line for each, the run that needs you first with its title at the title weight and Needs you in a word, a thin progress line under a running row whose percent shows on hover or focus, an All or Needs you filter with no counts, the open run lifted, and Stop or Archive on hover or focus. There are no times.",
+    docs: "Import RunList from components/matter/run-list. Pass runs ({ id, title, status, detail?, progress?, href? }) in your order, selectedId and onSelect, onAction(run, \"stop\" | \"archive\") for the row actions, and a label. The list reads no clock and shows no times.",
   },
   "date-picker": {
     title: "Date picker",
@@ -1427,7 +1422,7 @@ const COPY = {
   },
   "context-meter": {
     title: "Context meter",
-    description: "How full the context window is, and what filled it: the percent as the one figure, one bar of the sources, the parts listed in grey under it, and Compact on hover or focus. Device draws it as a smoked-LCD bar with the sources as a listbox.",
+    description: "How full the context window is, and what filled it: the percent as the one figure (\"62% of context\"), the parts in grey words under it, and Compact on hover or focus. No bar in Depth, which would say the figure twice. Device draws it as a smoked-LCD bar with the sources as a listbox.",
     docs: "Import ContextMeter from components/matter/context-meter. Pass sources with name and tokens and the window's limit, and onCompact to show Compact.",
   },
   "schedule-deck": {
@@ -1462,7 +1457,7 @@ const COPY = {
   },
   deployment: {
     title: "Deployment block",
-    description: "Where one deploy is, as one small object: the project and its commit, the status said once, four thin bars for the steps, Logs as a ghost button that opens the build log and Cancel as a secondary one. When it is live, Redeploy and Visit site take Cancel's place.",
+    description: "Where one deploy is, as one small object: the project and its commit, the step names as the progress (past in ink, the current at weight, the rest grey, no bars), the state in one word beside its mark (Building, Failed, Ready), Logs as a ghost button that opens the build log and Cancel as a secondary one. When it is live, Redeploy and Visit site take Cancel's place.",
     docs: "Import Deployment from components/matter-blocks/deployment and render it inside your app's shell. The deploy, its steps and the build script sit at the top of the file; replace useBuild with your build's stream.",
   },
   "sign-in": {

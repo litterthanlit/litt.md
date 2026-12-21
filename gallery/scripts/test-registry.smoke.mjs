@@ -521,12 +521,12 @@ const RECIPES = {
     top: [
       `const PLAN_LABELS = ["Read the layout", "Map the sections", "Run the build", "Publish a preview", "Send the link"];`,
       `// The steps before "at" are done, step "at" runs and the rest wait.`,
-      `const planSteps = (at: number): PlanStep[] => PLAN_LABELS.map((label, i): PlanStep => ({ id: "s" + i, label, status: i < at ? "done" : i === at ? "running" : "pending" }));`,
+      `const planSteps = (at: number): PlanStep[] => PLAN_LABELS.map((label, i): PlanStep => ({ label, status: i < at ? "done" : i === at ? "running" : "pending" }));`,
       `const FAILED_STEPS: PlanStep[] = [`,
-      `  { id: "read", label: "Read the layout", status: "done" },`,
-      `  { id: "build", label: "Run the build", status: "failed", detail: "Build failed: font file missing" },`,
-      `  { id: "video", label: "Compress the videos", status: "skipped" },`,
-      `  { id: "preview", label: "Publish a preview", status: "pending" },`,
+      `  { label: "Read the layout", status: "done" },`,
+      `  { label: "Run the build", status: "failed", detail: "Build failed: font file missing" },`,
+      `  { label: "Compress the videos", status: "skipped" },`,
+      `  { label: "Publish a preview", status: "pending" },`,
       `];`,
     ],
     state: [`const [planAt, setPlanAt] = useState(2);`],
@@ -548,34 +548,36 @@ const RECIPES = {
   },
   "run-list": {
     needs: ["RunList"],
-    types: ["AgentRun"],
+    types: ["AgentRun", "RunAction"],
     top: [
       `const SMOKE_RUNS: AgentRun[] = [`,
-      `  { id: "world", title: "Creating your world", status: "running", detail: "Step 2 of 3", progress: 0.45, updated: "Just now" },`,
-      `  { id: "halo", title: "Fix the Halo build", status: "needs-you", detail: "Approve npm run deploy", updated: "1m ago" },`,
-      `  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Step 4: font file missing", updated: "12m ago" },`,
-      `  { id: "cosmos", title: "Import the Cosmos catalog", status: "done", detail: "1,240 products", updated: "1h ago" },`,
+      `  { id: "world", title: "Creating your world", status: "running", detail: "Writing the first scene", progress: 0.45 },`,
+      `  { id: "halo", title: "Fix the Halo build", status: "needs-you", detail: "Approve npm run deploy" },`,
+      `  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Font file missing" },`,
+      `  { id: "cosmos", title: "Import the Cosmos catalog", status: "done", detail: "1,240 products" },`,
       `];`,
     ],
     state: [`const [runListRuns, setRunListRuns] = useState<AgentRun[]>(SMOKE_RUNS);`, `const [runListId, setRunListId] = useState("world");`],
     jsx: `<div className="grid w-full max-w-72 gap-4" data-testid="matter-run-list">
-          <RunList runs={runListRuns} selectedId={runListId} onSelect={(run) => setRunListId(run.id)} onStop={(run) => setRunListRuns((all) => all.map((r) => (r.id === run.id ? { ...r, status: "stopped" } : r)))} onArchive={(run) => setRunListRuns((all) => all.filter((r) => r.id !== run.id))} />
+          <RunList runs={runListRuns} selectedId={runListId} onSelect={(run) => setRunListId(run.id)} onAction={(run: AgentRun, action: RunAction) => setRunListRuns((all) => (action === "archive" ? all.filter((r) => r.id !== run.id) : all.map((r) => (r.id === run.id ? { ...r, status: "stopped" } : r))))} />
           <p data-testid="run-list-selected">{runListId}</p>
           <div><@Btn type="button" data-testid="run-list-agent" onClick={() => setRunListRuns((all) => all.map((r) => (r.id === "world" ? { ...r, status: "needs-you", detail: "Choose a climate", progress: undefined } : r)))}>Agent asks</@Btn></div>
         </div>`,
   },
   "tool-call": {
-    needs: ["ToolCall", "ToolCallGroup", "ToolApproval"],
-    state: [`const [toolDecision, setToolDecision] = useState<"pending" | "allowed" | "denied">("pending");`, `const [toolAllowed, setToolAllowed] = useState(0);`],
+    needs: ["ToolCall", "ToolCallGroup"],
     jsx: `<div className="grid w-full max-w-md gap-4" data-testid="matter-tool-call">
-          <ToolCall status="failed" action="Ran" target="npm run build" duration={14} output={"Build failed: no such file"} />
-          <ToolCall status="done" action="Read" target="src/app.tsx" duration={0.2} />
-          <ToolCallGroup summary="Read 2 files and ran the tests">
+          <ToolCall status="failed" action="Ran" target="npm run build" result="Exit 1">{"Build failed: no such file"}</ToolCall>
+          <ToolCall status="done" action="Read" target="src/app.tsx" />
+          <ToolCallGroup summary="Read two files and ran the tests">
             <ToolCall status="done" action="Read" target="a.ts" />
             <ToolCall status="done" action="Ran" target="npm test" />
           </ToolCallGroup>
-          <ToolApproval command="npm run deploy" description="Publishes the smoke site." alwaysAllowLabel="Always allow npm run deploy" decision={toolDecision} onAllow={() => { setToolAllowed((n) => n + 1); setToolDecision("allowed"); }} onDeny={() => setToolDecision("denied")} />
-          <p data-testid="tool-call-allowed">{toolAllowed}</p>
+          <ToolCallGroup>
+            <ToolCall status="done" action="Read" target="b.ts" />
+            <ToolCall status="done" action="Read" target="c.ts" />
+            <ToolCall status="stopped" action="Ran" target="npm run dev" />
+          </ToolCallGroup>
         </div>`,
   },
   sources: {
@@ -583,17 +585,17 @@ const RECIPES = {
     types: ["Source"],
     top: [
       `const SMOKE_SOURCES: Source[] = [`,
-      `  { id: "fonts", title: "Font optimization in Next.js", url: "https://nextjs.org/docs/app/getting-started/fonts", passage: "next/font self-hosts any font file.", readAt: "2 minutes ago" },`,
-      `  { id: "geist", title: "geist on npm", url: "https://www.npmjs.com/package/geist", site: "npmjs.com", readAt: "2 minutes ago" },`,
+      `  { id: "fonts", title: "Font optimization in Next.js", url: "https://nextjs.org/docs/app/getting-started/fonts", passage: "next/font self-hosts any font file." },`,
+      `  { id: "geist", title: "geist on npm", url: "https://www.npmjs.com/package/geist", site: "npmjs.com" },`,
       `  { id: "unsafe", title: "A model's bad link", url: "javascript:alert(1)" },`,
       `];`,
-      `const SMOKE_FOUND: Source[] = [SMOKE_SOURCES[0], SMOKE_SOURCES[1], { id: "blog", title: "Introducing Geist", url: "https://vercel.com/blog/introducing-geist", readAt: "a minute ago" }];`,
+      `const SMOKE_FOUND: Source[] = [SMOKE_SOURCES[0], SMOKE_SOURCES[1], { id: "blog", title: "Introducing Geist", url: "https://vercel.com/blog/introducing-geist" }];`,
       `const SMOKE_ANSWER = "Next.js loads fonts through next/font [1](#cite-fonts), and geist ships both faces [2](#cite-geist) as next/font modules [2](#cite-geist).";`,
     ],
     jsx: `<div className="grid w-full max-w-md gap-3" data-testid="matter-sources">
           <Sources sources={SMOKE_SOURCES}>
-            <p data-testid="sources-answer">Next.js loads fonts through next/font<Citation source="fonts" />, and geist ships both faces<Citation source="geist" /> as next/font modules<Citation source="geist" quote="import { GeistMono } from 'geist/font/mono'" />. A bad link<Citation source="unsafe" />, and a missing one<Citation source="missing" />.</p>
-            <SourceList sources={SMOKE_FOUND} label="Search results" hideLabel />
+            <p data-testid="sources-answer">Next.js loads fonts through next/font<Citation source="fonts" />, and geist ships both faces<Citation source="geist" /> as next/font modules<Citation source="geist" />. A bad link<Citation source="unsafe" />, and a missing one<Citation source="missing" />.</p>
+            <Sources sources={SMOKE_FOUND}><SourceList label="Search results" /></Sources>
             <SourceList />
           </Sources>
           <p data-testid="sources-copy">{unlinkCitations(SMOKE_ANSWER)}</p>
@@ -645,8 +647,9 @@ const RECIPES = {
     jsx: `<div className="h-72 w-full max-w-xl" data-testid="matter-message">
           <Conversation label="Smoke conversation" className="h-full">
             <Message from="user">Why did the Halo build fail?</Message>
-            <Message actions={<MessageActions copyText="The Halo build ran out of memory." onRetry={() => {}} />}>
+            <Message>
               <MessageText><p data-testid="message-answer">The build ran out of memory. Run <code data-testid="message-code">npm run build</code> again.</p></MessageText>
+              <MessageActions copyText="The Halo build ran out of memory." onRetry={() => {}} />
             </Message>
           </Conversation>
         </div>`,
@@ -654,7 +657,7 @@ const RECIPES = {
   thinking: {
     needs: ["Thinking"],
     jsx: `<div className="grid w-full max-w-md gap-6" data-testid="matter-thinking">
-          <Thinking duration={12}><p>Smoke reasoning one.</p><p>Smoke reasoning two.</p></Thinking>
+          <Thinking><p>Smoke reasoning one.</p><p>Smoke reasoning two.</p></Thinking>
           <Thinking active><p>Smoke live reasoning.</p></Thinking>
         </div>`,
   },
@@ -3111,9 +3114,14 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("plan")) {
-        await attempt("plan: an ordered list named by its label, the count over the rail, the running step current, failed and skipped said in words, done labels not struck through, a live region that follows the run", async () => {
+        await attempt("plan: an ordered list named by its label, the count in words on the line that opens it, the running step current, failed and skipped said in words, done labels not struck through, a live region that follows the run", async () => {
           const box = item("plan").locator("[data-testid=matter-plan]");
           const running = box.locator("[data-testid=plan-running]");
+          const line = running.getByRole("button", { name: /Smoke plan/ });
+          await line.waitFor({ state: "visible", timeout: 5000 });
+          if ((await line.getAttribute("aria-expanded")) !== "false") throw new Error("the plan's line starts open");
+          if ((await running.getByRole("listitem").count()) !== 1) throw new Error("at rest the plan shows more than the running step");
+          await line.click();
           const list = running.getByRole("list", { name: "Smoke plan" });
           await list.waitFor({ state: "visible", timeout: 5000 });
           if ((await list.evaluate((el) => el.tagName)) !== "OL") throw new Error("the steps are not an ol");
@@ -3132,7 +3140,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           const readStep = (scope, n) =>
             scope.getByRole("listitem").nth(n).evaluate((li) => {
               const label = li.querySelector("p");
-              return { text: li.textContent.replace(/\s+/g, " ").trim(), icon: getComputedStyle(li.querySelector("svg")).color, label: getComputedStyle(label).color, deco: getComputedStyle(label).textDecorationLine, current: li.getAttribute("aria-current"), height: li.getBoundingClientRect().height };
+              return { text: li.textContent.replace(/\s+/g, " ").trim(), icon: getComputedStyle(li.querySelector("svg")).color, label: getComputedStyle(label).color, weight: getComputedStyle(label).fontWeight, deco: getComputedStyle(label).textDecorationLine, current: li.getAttribute("aria-current"), height: li.getBoundingClientRect().height };
             });
           const [done, current, pending] = [await readStep(list, 0), await readStep(list, 2), await readStep(list, 3)];
           if (current.current !== "step" || (await list.locator("[aria-current=step]").count()) !== 1) throw new Error("the running step is not the one aria-current=step");
@@ -3142,16 +3150,11 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (done.icon !== muted || done.label !== muted) throw new Error(`a done step is ${done.label} / ${done.icon}, not --matter-fg-muted (${muted})`);
           if (done.deco !== "none") throw new Error(`a done label has text-decoration ${done.deco}`);
           if (current.icon !== fg || current.label !== fg) throw new Error(`the running step is ${current.label} / ${current.icon}, not --matter-fg (${fg})`);
+          if (Number(current.weight) <= Number(done.weight)) throw new Error(`the running step is weight ${current.weight}, not heavier than a done step's ${done.weight}`);
           if (pending.icon !== subtle || pending.label !== subtle) throw new Error(`a pending step is ${pending.label}, not --matter-fg-subtle (${subtle})`);
           if (done.height < 32) throw new Error(`a row is ${done.height}px tall`);
-          const shown = async () => ((await running.textContent()) ?? "").replace(/\s+/g, " ");
-          if (!/Smoke plan ?2 of 5 steps done/.test(await shown())) throw new Error(`the header reads "${await shown()}"`);
-          const fill = running.locator("div[aria-hidden=true] > div").first();
-          const rail = await fill.evaluate((el) => ({ width: el.style.width, bg: getComputedStyle(el).backgroundColor, track: getComputedStyle(el.parentElement).height, motion: getComputedStyle(el).transitionDuration }));
-          if (rail.width !== "40%") throw new Error(`the rail fill is ${rail.width}, not 40%`);
-          if (rail.bg !== fg) throw new Error(`the rail fill is ${rail.bg}, not --matter-fg (${fg})`);
-          if (rail.track !== "4px") throw new Error(`the rail is ${rail.track} tall`);
-          if (rail.motion !== "0s") throw new Error(`the rail fill transitions over ${rail.motion}`);
+          const shown = async () => ((await line.textContent()) ?? "").replace(/\s+/g, " ");
+          if (!/Smoke plan.*Two of five done/.test(await shown())) throw new Error(`the line reads "${await shown()}"`);
           if ((await running.getByRole("status").textContent())?.trim()) throw new Error("the live region spoke on the first render");
           const said = async (text) => {
             const deadline = Date.now() + 3000;
@@ -3163,20 +3166,22 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           };
           await box.getByTestId("plan-next").click();
           await said("Step 4 of 5: Publish a preview");
-          if (!/3 of 5 steps done/.test(await shown())) throw new Error(`the header reads "${await shown()}" after one step`);
+          if (!/Three of five done/.test(await shown())) throw new Error(`the line reads "${await shown()}" after one step`);
           await box.getByTestId("plan-next").click();
           await box.getByTestId("plan-next").click();
           await said("Plan done");
-          if (!/5 of 5 steps done/.test(await shown())) throw new Error(`the header reads "${await shown()}" at the end`);
+          if (!/Five of five done/.test(await shown())) throw new Error(`the line reads "${await shown()}" at the end`);
           if (await list.locator("[aria-current=step]").count()) throw new Error("a step is still current when the plan is done");
           const failed = box.locator("[data-testid=plan-failed]");
+          if ((await failed.getByRole("listitem").count()) !== 1) throw new Error("at rest a failed plan does not show its failed step alone");
+          await failed.getByRole("button", { name: /Smoke failed plan/ }).click();
           const [bad, skip] = [await readStep(failed, 1), await readStep(failed, 2)];
           if (bad.text !== "Run the build, failedFailedBuild failed: font file missing") throw new Error(`the failed step reads "${bad.text}"`);
           if (bad.icon !== danger) throw new Error(`the failed icon is ${bad.icon}, not --matter-danger (${danger})`);
           if (bad.label !== fg) throw new Error(`the failed label is ${bad.label}, not --matter-fg (${fg})`);
           if (skip.text !== "Compress the videos, skippedSkipped" || skip.icon !== subtle) throw new Error(`the skipped step reads "${skip.text}" in ${skip.icon}`);
-          if (!/1 of 4 steps done/.test(((await failed.textContent()) ?? "").replace(/\s+/g, " "))) throw new Error("a failed and a skipped step counted as done");
-          return "ol, aria-current, fg tones, danger x, 40% rail, Step 4 of 5 then Plan done";
+          if (!/One of four done/.test(((await failed.textContent()) ?? "").replace(/\s+/g, " "))) throw new Error("a failed and a skipped step counted as done");
+          return "ol behind the count line, aria-current, fg tones and weight, danger x, Step 4 of 5 then Plan done";
         });
       }
       if (has("run")) {
@@ -3197,16 +3202,27 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("run-list")) {
-        await attempt("run list: needs you lifted under its heading, the open run is one --matter-block with aria-current, a mouse press moves it, the arrows rove one Tab stop, → reaches Archive and Enter archives with focus kept in the list, a run the agent changes jumps to the top with no motion and the status says so", async () => {
+        await attempt("run list: one list named Runs with needs you first, the status word only on Needs you and Failed, the All / Needs you filter, the open run is one --matter-block with aria-current, a mouse press moves it, the arrows rove one Tab stop, → reaches Archive and Enter archives with focus kept in the list, a run the agent changes jumps to the top with no motion and the status says so", async () => {
           const box = item("run-list").locator("[data-testid=matter-run-list]");
-          const rows = box.locator("li[data-glide-row] > :is(button,a)");
+          const rows = box.locator("[data-run-row]");
           await rows.first().waitFor({ state: "visible", timeout: 5000 });
           const titles = async () => (await rows.allTextContents()).map((t) => t.split(",")[0]).join(" / ");
           if ((await titles()) !== "Fix the Halo build / Creating your world / Move the Northwind site / Import the Cosmos catalog") throw new Error(`the rows read "${await titles()}"`);
           const named = await box.locator("ul").evaluateAll((uls) => uls.map((u) => document.getElementById(u.getAttribute("aria-labelledby"))?.textContent).join(","));
-          if (named !== "Needs you,Runs") throw new Error(`the lists are named "${named}", not "Needs you,Runs"`);
+          if (named !== "Runs") throw new Error(`the lists are named "${named}", not one list named "Runs"`);
+          const rowText = (title) => rows.filter({ hasText: title }).innerText().then((t) => t.replace(/\s+/g, " "));
+          if (!/Needs you/.test(await rowText("Fix the Halo build"))) throw new Error("the run that needs you does not say Needs you");
+          if (!/Failed/.test(await rowText("Move the Northwind site"))) throw new Error("the failed run does not say Failed");
+          for (const title of ["Creating your world", "Import the Cosmos catalog"]) {
+            if (/Needs you|Failed|Running|Done/.test(await rowText(title))) throw new Error(`"${title}" shows a status word: "${await rowText(title)}"`);
+          }
+          const filter = box.getByRole("group", { name: "Filter runs" });
+          await filter.getByText("Needs you", { exact: true }).click();
+          if ((await titles()) !== "Fix the Halo build") throw new Error(`the Needs you filter shows "${await titles()}"`);
+          await filter.getByText("All", { exact: true }).click();
+          if ((await rows.count()) !== 4) throw new Error(`All shows ${await rows.count()} runs, not four`);
           if ((await box.locator('[aria-current="true"]').count()) !== 1 || !/Creating your world/.test(await box.locator('[aria-current="true"]').textContent())) throw new Error("aria-current is not on Creating your world alone");
-          const block = box.locator("li > span[aria-hidden=true]");
+          const block = box.locator("li > span[aria-hidden=true]:first-child");
           if ((await block.count()) !== 1) throw new Error(`${await block.count()} blocks, not one`);
           const look = await block.evaluate((el) => {
             const probe = document.createElement("span");
@@ -3217,7 +3233,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
             return { bg: getComputedStyle(el).backgroundColor, want, shadow: getComputedStyle(el).boxShadow };
           });
           if (look.bg !== look.want || look.shadow === "none") throw new Error(`the block is ${look.bg} with ${look.shadow}, not --matter-block with its lift`);
-          if ((await box.locator("li[data-glide-row] > :is(button,a)[tabindex='0']").count()) !== 1) throw new Error("the rows are not one Tab stop");
+          if ((await box.locator("[data-run-row][tabindex='0']").count()) !== 1) throw new Error("the rows are not one Tab stop");
           if ((await box.getByRole("button", { name: /^(Stop|Archive) Fix the Halo build$/ }).count()) !== 0) throw new Error("the run that needs you has a verb");
 
           await box.scrollIntoViewIfNeeded(); // with every item on the page, the list can sit under the fold, where the mouse cannot reach it
@@ -3248,7 +3264,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
             let worst = 0;
             const start = performance.now();
             const frame = () => {
-              for (const li of document.querySelectorAll("[data-item=run-list] [data-testid=matter-run-list] li[data-glide-row]")) {
+              for (const li of document.querySelectorAll("[data-item=run-list] [data-testid=matter-run-list] li")) {
                 const t = getComputedStyle(li).transform;
                 const moved = t !== "none" && t !== "matrix(1, 0, 0, 1, 0, 0)";
                 const run = moved ? (seen.get(li) ?? 0) + 1 : 0;
@@ -3262,18 +3278,18 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           }));
           await box.getByTestId("run-list-agent").click();
           const worst = await watch;
-          if (worst >= 3) throw new Error(`a row moved for ${worst} frames when the agent changed a run`);
+          if (worst > 0) throw new Error(`a row moved for ${worst} frames when the agent changed a run`);
           if ((await titles()).split(" / ")[0] !== "Creating your world") throw new Error(`after the agent's change the rows read "${await titles()}"`);
           const deadline = Date.now() + 3000;
           while ((await status.textContent()).trim() !== "Creating your world needs you") {
             if (Date.now() > deadline) throw new Error(`the live region says "${(await status.textContent()).trim()}"`);
             await page.waitForTimeout(100);
           }
-          return "Needs you lifted and named, one --matter-block with aria-current, a press selects Northwind, ↑ End → Enter archive Cosmos with focus on Northwind, the agent's change lifts Creating your world with no row moving and says it needs you";
+          return "one list named Runs, status words only on Needs you and Failed, the filter, needs you lifted, one --matter-block with aria-current, a press selects Northwind, ↑ End → Enter archive Cosmos with focus on Northwind, the agent's change lifts Creating your world with no row moving and says it needs you";
         });
       }
       if (has("tool-call")) {
-        await attempt("tool call: a failed row says Failed and opens its output, a group folds its calls, Allow is the accent, calls back and becomes a row", async () => {
+        await attempt("tool call: a failed row says Failed in --matter-status-danger-mark and opens its details, a call with no details is not a button, a group folds its calls into one line (its summary, or the count in words) that opens a list of them", async () => {
           const box = item("tool-call").locator("[data-testid=matter-tool-call]");
           const colorOf = (v) =>
             page.evaluate((value) => {
@@ -3284,61 +3300,57 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
               probe.remove();
               return c;
             }, v);
-          const [danger, accent] = [await colorOf("var(--matter-danger)"), await colorOf("var(--matter-accent)")];
-          const row = box.getByRole("button", { name: "Ran npm run build Failed 14 seconds" });
+          const danger = await colorOf("var(--matter-status-danger-mark)");
+          const row = box.getByRole("button", { name: "Ran npm run build Exit 1 Failed" });
           await row.waitFor({ state: "visible", timeout: 8000 });
           if ((await row.getAttribute("aria-expanded")) !== "false") throw new Error("the failed row starts open");
           await box.getByText("Failed", { exact: true }).waitFor({ state: "visible", timeout: 3000 });
           const mark = await row.locator("svg").first().evaluate((el) => getComputedStyle(el).color);
-          if (mark !== danger) throw new Error(`the failed mark is ${mark}, not --matter-danger (${danger})`);
-          if ((await box.getByRole("region").count()) !== 0) throw new Error("an output shows before the row is opened");
+          if (mark !== danger) throw new Error(`the failed mark is ${mark}, not --matter-status-danger-mark (${danger})`);
+          if ((await box.getByRole("region").count()) !== 0) throw new Error("details show before the row is opened");
+          if ((await box.getByRole("status").first().textContent())?.trim()) throw new Error("the live region spoke for a call that was already failed on the first render");
+          const plain = box.getByText("src/app.tsx", { exact: true });
+          if ((await plain.evaluate((el) => !!el.closest("button")))) throw new Error("a call with no details is a button");
           await row.click();
           if ((await row.getAttribute("aria-expanded")) !== "true") throw new Error("a click did not set aria-expanded to true");
-          const output = box.getByRole("region", { name: "Output of npm run build" });
+          const output = box.getByRole("region", { name: "Details of npm run build" });
           await output.waitFor({ state: "visible", timeout: 3000 });
-          if ((await output.getAttribute("tabindex")) !== "0") throw new Error("the output is not focusable");
-          if ((await output.innerText()).trim() !== "Build failed: no such file") throw new Error(`the output reads "${await output.innerText()}"`);
-          const group = box.getByRole("button", { name: "Read 2 files and ran the tests" });
-          if ((await group.getAttribute("aria-expanded")) !== "false") throw new Error("a group that is not running starts open");
+          if ((await output.getAttribute("tabindex")) !== "0") throw new Error("the details are not focusable");
+          if ((await output.innerText()).trim() !== "Build failed: no such file") throw new Error(`the details read "${await output.innerText()}"`);
+
+          const group = box.getByRole("button", { name: "Read two files and ran the tests" });
+          if ((await group.getAttribute("aria-expanded")) !== "false") throw new Error("a group starts open");
           await group.click();
-          const calls = box.getByRole("list", { name: "Read 2 files and ran the tests" }).getByRole("listitem");
+          const calls = box.getByRole("list", { name: "Read two files and ran the tests" }).getByRole("listitem");
           await calls.first().waitFor({ state: "visible", timeout: 3000 });
-          if ((await calls.count()) !== 2) throw new Error(`the group holds ${await calls.count()} calls, not 2`);
-          const panel = box.getByRole("group", { name: "Run a command?" });
-          await panel.waitFor({ state: "visible", timeout: 3000 });
-          const said = box.getByRole("status");
-          await page.waitForFunction(() => document.querySelector("[data-item=tool-call] [data-testid=matter-tool-call] [role=status]")?.textContent?.trim() === "Waiting for your approval: npm run deploy", null, { timeout: 3000 });
-          if ((await said.count()) !== 1) throw new Error("the approval has no live region");
-          if (await panel.evaluate((el) => el.parentElement.contains(document.activeElement))) throw new Error("the approval took focus");
-          const allow = box.getByRole("button", { name: "Allow", exact: true });
-          const fill = await allow.evaluate((el) => getComputedStyle(el).backgroundColor);
-          if (fill !== accent) throw new Error(`Allow is ${fill}, not --matter-accent (${accent})`);
-          const glass = await panel.evaluate((el) => getComputedStyle(el).backdropFilter);
-          if (glass && glass !== "none") throw new Error(`the approval panel has a backdrop filter: ${glass}`);
-          await box.getByRole("checkbox", { name: "Always allow npm run deploy" }).waitFor({ state: "visible", timeout: 3000 });
-          await allow.click();
-          await panel.waitFor({ state: "detached", timeout: 3000 });
-          if ((await box.getByTestId("tool-call-allowed").innerText()).trim() !== "1") throw new Error("Allow did not call onAllow once");
-          await box.getByText("Allowed", { exact: true }).waitFor({ state: "visible", timeout: 3000 });
-          return "Failed in words and --matter-danger, output opens, group folds two calls, Allow is --matter-accent and becomes an Allowed row";
+          if ((await calls.count()) !== 2) throw new Error(`the group holds ${await calls.count()} calls, not two`);
+
+          const counted = box.getByRole("button", { name: "Three tool calls" });
+          if ((await counted.getAttribute("aria-expanded")) !== "false") throw new Error("the group with no summary starts open");
+          await counted.click();
+          const three = box.getByRole("list", { name: "Three tool calls" }).getByRole("listitem");
+          await three.first().waitFor({ state: "visible", timeout: 3000 });
+          if ((await three.count()) !== 3) throw new Error(`the group with no summary holds ${await three.count()} calls, not three`);
+          if (!/Stopped/.test(await three.nth(2).innerText())) throw new Error(`the stopped call reads "${await three.nth(2).innerText()}"`);
+          return "Failed in words and --matter-status-danger-mark, details open, group folds two calls under its summary and the other says Three tool calls";
         });
       }
       if (has("sources")) {
-        await attempt("sources: numbered marks are links in fg-muted, resting on a mark lights its row and its sibling mark, resting on a row lights its marks, focus opens the card and Esc closes it, a search's uncited result says Not cited, an unsafe url is a plain chip, an unknown id draws nothing, citationId and unlinkCitations read and strip the scheme", async () => {
+        await attempt("sources: numbered citations are links in fg-subtle with no chip, resting on a citation lights its row and its sibling citation, resting on a row lights its citations, focus opens the card and Esc closes it, a search's uncited result says Not cited, an unsafe url is a plain number, an unknown id draws nothing, citationId and unlinkCitations read and strip the scheme", async () => {
           const box = item("sources").locator("[data-testid=matter-sources]");
           const answer = box.getByTestId("sources-answer");
           await answer.waitFor({ state: "visible", timeout: 5000 });
           await box.scrollIntoViewIfNeeded(); // the all-items app puts it far down the page, out of the mouse's reach
           const marks = answer.locator("a[data-citation]");
           if ((await marks.count()) !== 3) throw new Error(`the answer has ${await marks.count()} linked marks, not 3 (the unsafe url is a chip, the unknown id nothing)`);
-          if ((await answer.locator("[data-citation]").count()) !== 4) throw new Error("the unsafe url did not become a plain chip");
-          if (!/A bad link\s*3/.test((await answer.innerText()).replace(/\n/g, " ")) || /missing/.test(await answer.locator("[data-citation]").allInnerTexts().then((t) => t.join()))) throw new Error("the unsafe chip or the missing mark is wrong");
+          if ((await answer.locator("[data-citation]").count()) !== 4) throw new Error("the unsafe url did not become a plain number");
+          if (!/A bad link\s*3/.test((await answer.innerText()).replace(/\n/g, " ")) || /missing/.test(await answer.locator("[data-citation]").allInnerTexts().then((t) => t.join()))) throw new Error("the unsafe number or the missing citation is wrong");
           const names = await marks.evaluateAll((els) => els.map((e) => [e.getAttribute("aria-label"), e.target, e.rel]));
           if (names[0][0] !== "Source 1: Font optimization in Next.js" || names[1][0] !== "Source 2: geist on npm" || !names.every(([, t, r]) => t === "_blank" && r === "noreferrer")) throw new Error(`the marks are named ${JSON.stringify(names)}`);
           const colorOf = (v) => page.evaluate((value) => { const probe = document.createElement("span"); probe.style.color = value; document.body.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; }, v);
-          const [muted, fg] = [await colorOf("var(--matter-fg-muted)"), await colorOf("var(--matter-fg)")];
-          const look = await marks.first().evaluate((e) => { const cs = getComputedStyle(e); return { color: cs.color, deco: cs.textDecorationLine, h: Math.round(e.getBoundingClientRect().height) }; });
-          if (look.color !== muted || look.deco !== "none" || look.h !== 16) throw new Error(`a resting mark is ${JSON.stringify(look)}, not 16px in --matter-fg-muted with no underline`);
+          const [subtle, fg] = [await colorOf("var(--matter-fg-subtle)"), await colorOf("var(--matter-fg)")];
+          const look = await marks.first().evaluate((e) => { const cs = getComputedStyle(e); const box = e.getBoundingClientRect(); return { color: cs.color, deco: cs.textDecorationLine, h: Math.round(e.firstElementChild.getBoundingClientRect().height), target: [Math.round(box.width), Math.round(box.height)] }; });
+          if (look.color !== subtle || look.deco !== "none" || look.h > 20 || look.target[0] < 24 || look.target[1] < 24) throw new Error(`a resting citation is ${JSON.stringify(look)}, not a number under 20px tall in --matter-fg-subtle with no underline, on a link at least 24px square`);
           const lists = box.getByRole("list");
           if ((await lists.count()) !== 2) throw new Error(`${await lists.count()} lists, not the search results and the turn's`);
           const results = lists.first().getByRole("listitem");
@@ -3384,7 +3396,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           const copy = (await box.getByTestId("sources-copy").innerText()).trim();
           if (copy !== "Next.js loads fonts through next/font [1], and geist ships both faces [2] as next/font modules [2].") throw new Error(`unlinkCitations gives "${copy}"`);
           if ((await box.getByTestId("sources-id").innerText()).trim() !== "geist,null") throw new Error("citationId did not read #cite-geist and refuse an ordinary link");
-          return "3 linked marks in --matter-fg-muted, the unsafe url a chip and the unknown id nothing, a mark lights its row and its sibling, a row lights its mark, focus opens the card and Esc closes it, Not cited on the uncited result, citationId and unlinkCitations agree";
+          return "3 linked citations in --matter-fg-subtle, the unsafe url a plain number and the unknown id nothing, a citation lights its row and its sibling, a row lights its citations, focus opens the card and Esc closes it, Not cited on the uncited result, citationId and unlinkCitations agree";
         });
       }
       if (has("composer")) {
@@ -3511,8 +3523,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (rows[1].bg !== "rgba(0, 0, 0, 0)") throw new Error("a context line has a band");
 
           await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(page.url()).origin });
-          const block = ts.locator("xpath=..");
-          await block.getByRole("button", { name: "Copy code" }).click();
+          const block = ts.locator("xpath=../..");
+          await block.getByRole("button", { name: "Copy Smoke badge" }).click();
           await block.getByRole("status").getByText("Copied").waitFor({ state: "attached", timeout: 3000 });
           const clip = await page.evaluate(() => navigator.clipboard.readText());
           const want = ["// halo", "const label = 'live';", "export default label;", "// a long comment that runs past the edge of a block twenty rem wide"].join("\n");
@@ -3649,7 +3661,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (geo.turnBg !== "rgba(0, 0, 0, 0)" || geo.turnShadow !== "none") throw new Error(`the agent's turn has a fill (${geo.turnBg}) or a shadow (${geo.turnShadow})`);
           if (geo.answer !== muted) throw new Error(`the agent's words are ${geo.answer}, not --matter-fg-muted (${muted})`);
           if (geo.codeBg !== code6 || geo.codeRadius !== "4px" || geo.codeWeight !== "400") throw new Error(`inline code is ${geo.codeBg} at ${geo.codeRadius}, weight ${geo.codeWeight}, not fg 6% at 4px, 400`);
-          const latest = await box.getByRole("group", { name: "Message actions" }).evaluate((g) => getComputedStyle(g.parentElement).opacity);
+          const latest = await box.getByRole("group", { name: "Message actions" }).evaluate((g) => getComputedStyle(g).opacity);
           if (latest !== "1") throw new Error(`the latest turn's actions have opacity ${latest}, not 1`);
           if ((await box.getByRole("button", { name: "Retry", exact: true }).count()) !== 1) throw new Error("no Retry button in the actions");
           await box.getByRole("button", { name: "Copy", exact: true }).click();
@@ -3660,18 +3672,16 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("thinking")) {
-        await attempt("thinking: a finished thought reads Thought for 12s, is closed and opens on click with its body; a live one counts seconds and never loops", async () => {
+        await attempt("thinking: a finished thought reads Thought, is closed and opens on click with its body; a live one reads Thinking with no clock and never loops", async () => {
           const box = item("thinking").locator("[data-testid=matter-thinking]");
-          const done = box.getByRole("button", { name: "Thought for 12 seconds" });
+          const done = box.getByRole("button", { name: "Thought", exact: true });
           await done.waitFor({ state: "visible", timeout: 5000 });
           if ((await done.getAttribute("aria-expanded")) !== "false") throw new Error("a finished thought starts open");
-          const words = (btn) =>
-            btn.evaluate((b) => [...b.querySelectorAll("span")].filter((s) => s.children.length === 0 && !s.classList.contains("sr-only")).map((s) => s.textContent).join(" "));
-          const shown = await words(done);
-          if (shown !== "Thought for 12s") throw new Error(`the row reads "${shown}"`);
+          const shown = (await done.innerText()).trim();
+          if (shown !== "Thought") throw new Error(`the line reads "${shown}"`);
           if (await box.getByText("Smoke reasoning one.").count()) throw new Error("the reasoning is in the page while closed");
           const rowBox = await done.boundingBox();
-          if (Math.round(rowBox.height) !== 32) throw new Error(`the row is ${rowBox.height}px tall, not 32`);
+          if (Math.round(rowBox.height) !== 32) throw new Error(`the line is ${rowBox.height}px tall, not 32`);
           const probe = await page.evaluate(() => {
             const read = (v) => {
               const el = document.createElement("span");
@@ -3681,7 +3691,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
               el.remove();
               return c;
             };
-            return { muted: read("--matter-fg-muted"), subtle: read("--matter-fg-subtle") };
+            return { subtle: read("--matter-fg-subtle") };
           });
           await done.click();
           const body = box.getByText("Smoke reasoning one.");
@@ -3691,37 +3701,29 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (!(await page.evaluate((id) => !!document.getElementById(id)?.textContent?.includes("Smoke reasoning two."), controls))) throw new Error(`aria-controls="${controls}" does not hold the reasoning`);
           const color = await body.evaluate((el) => getComputedStyle(el).color);
           if (color !== probe.subtle) throw new Error(`the reasoning is ${color}, not --matter-fg-subtle (${probe.subtle})`);
-          await page.mouse.move(0, 0); // hover brightens the label to --matter-fg, so read it with the pointer away
+          await page.mouse.move(0, 0); // hover brightens the word, so read it with the pointer away
           await page.waitForTimeout(400);
-          const label = await done.evaluate((b) => getComputedStyle([...b.querySelectorAll("span")].find((s) => s.textContent === "Thought for")).color);
-          if (label !== probe.muted) throw new Error(`the label is ${label}, not --matter-fg-muted (${probe.muted})`);
-          const labelBox = await done.evaluate((b) => [...b.querySelectorAll("span")].find((s) => s.textContent === "Thought for").getBoundingClientRect().x);
+          const word = await done.evaluate((b) => getComputedStyle(b).color);
+          if (word !== probe.subtle) throw new Error(`the word is ${word}, not --matter-fg-subtle (${probe.subtle})`);
+          const wordBox = await done.evaluate((b) => b.querySelector("span").getBoundingClientRect().x);
           const bodyBox = await body.boundingBox();
-          if (Math.abs(bodyBox.x - labelBox) > 1.5) throw new Error(`the reasoning starts at x=${bodyBox.x}, the label at x=${labelBox}`);
+          if (Math.abs(bodyBox.x - wordBox) > 1.5) throw new Error(`the reasoning starts at x=${bodyBox.x}, the word at x=${wordBox}`);
           await done.click();
           if ((await done.getAttribute("aria-expanded")) !== "false") throw new Error("a second click did not close it");
-          await body.waitFor({ state: "detached", timeout: 3000 }); // the fade ends, then the height snaps
+          await body.waitFor({ state: "detached", timeout: 3000 });
 
           const live = box.getByRole("button", { name: "Thinking", exact: true });
           await live.waitFor({ state: "visible", timeout: 3000 });
           if ((await live.getAttribute("aria-expanded")) !== "true") throw new Error("a live thought is not open");
-          const clock = () => live.locator("span[aria-hidden=true]").first().textContent();
-          /* The clock reads "59s", then "1m 1s" (formatClock): the smoke page can be open past a minute when this runs. */
-          const seconds = (t) => {
-            const m = /^(?:(\d+)m)?(?: ?(\d+)s)?$/.exec(t ?? "");
-            return m && (m[1] || m[2]) ? Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0) : NaN;
-          };
-          const first = await clock();
-          if (Number.isNaN(seconds(first))) throw new Error(`the live clock reads "${first}"`);
           const before = await live.boundingBox();
-          await page.waitForTimeout(2300);
-          const later = await clock();
-          if (!(seconds(later) >= seconds(first) + 2)) throw new Error(`the clock went from ${first} to ${later} in 2.3 seconds`);
+          await page.waitForTimeout(1500);
+          const text = (await live.innerText()).trim();
+          if (text !== "Thinking") throw new Error(`the live line reads "${text}", not just Thinking`);
           const after = await live.boundingBox();
-          if (before.x !== after.x || before.y !== after.y || before.height !== after.height) throw new Error("the row moved while the clock counted");
+          if (before.x !== after.x || before.y !== after.y || before.height !== after.height) throw new Error("the line moved while the agent thought");
           const loops = await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations === Infinity).length);
           if (loops) throw new Error(`${loops} animation(s) loop while the agent thinks`);
-          return `Thought for 12s, 32px, opens on click; live clock ${first} to ${later}`;
+          return "Thought, 32px, opens on click; Thinking with no clock";
         });
       }
       if (has("app-shell")) {

@@ -1980,11 +1980,7 @@ function InsightsDeploy() {
         <p className="font-mono text-caption font-normal text-fg-subtle">Ines · main / 7be04d1</p>
         <p className="text-h3 tabular-nums text-fg">{total}s</p>
       </div>
-      <Plan
-        bare
-        label="Steps of the deploy"
-        steps={DEPLOY.flatMap((phase) => phase.steps).map((step) => ({ id: step.label, label: step.label, status: step.status, time: `${step.seconds}s` }))}
-      />
+      <Plan label="Steps of the deploy" steps={DEPLOY.flatMap((phase) => phase.steps).map((step) => ({ label: step.label, status: step.status }))} />
     </Panel>
   );
 }

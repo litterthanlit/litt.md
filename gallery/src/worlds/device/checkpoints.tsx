@@ -4,10 +4,10 @@
  *
  * - The tape: a hairline ruler with a tick per turn and a signal-red HEAD needle on the newest turn kept. A press on the
  *   tape picks a turn. The needle moves by transform on the instant tier, in steps, never a spring.
- * - The list (`role="listbox"`): a row per turn, in time order: when (mono), what the agent did and its target, and what it
+ * - The list (`role="listbox"`): a row per turn, in order: what the agent did and its target, and what it
  *   changed (`+12 −3`, or a test run's result in a word). The turn a rewind would land on wears the selection bar
  *   (--select); the turns it would undo are muted and struck through (R12, never faded).
- * - The footer: one figure says how many turns a rewind undoes ("Rewind undoes 2 turns"); the Rewind key is the one
+ * - The footer: one figure says how many turns a rewind undoes ("Undoes two turns"); the Rewind key is the one
  *   primary (ink on canvas) and, once something is undone, a Redo key brings it all back.
  * - Keys: the list is one tab stop. Up and Down move the pick, Home and End go to the ends, Enter rewinds. A polite status
  *   says what a move or a rewind did. Silent and still at rest (R4).
@@ -15,7 +15,7 @@
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useMotionDial } from "@/motion";
 import { useSound } from "@/motion/sound";
-import { CHECKPOINTS, VERB, plural, type CheckpointsProps } from "@/components/checkpoints";
+import { CHECKPOINTS, VERB, turnsIn, type CheckpointsProps } from "@/components/checkpoints";
 
 const KEY =
   "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key px-3 text-caption font-title shadow-(--key-lift) select-none pointer-coarse:h-11 " +
@@ -24,8 +24,10 @@ const KEY =
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-none " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border ";
 
+const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 /** Device: a tape with a HEAD needle, the turns as a list, and Rewind and Redo keys. */
-export function CheckpointsDeviceBody({ title = "Fix checkout retry", checkpoints = CHECKPOINTS, onRewind, onRedo, className = "" }: CheckpointsProps) {
+export function CheckpointsDeviceBody({ checkpoints = CHECKPOINTS, onRewind, onRedo, label = "Checkpoints", className = "" }: CheckpointsProps) {
   const uid = useId();
   const { reduced } = useMotionDial();
   const { play } = useSound();
@@ -47,14 +49,14 @@ export function CheckpointsDeviceBody({ title = "Fix checkout retry", checkpoint
     play("notch");
     const c = at(i);
     const gone = head - (i + 1);
-    setLive(c ? `${VERB[c.kind]} ${c.target} at ${c.at}. A rewind would undo ${plural(Math.max(0, gone), "turn")}.` : "");
+    setLive(c ? `${VERB[c.kind]} ${c.target}. A rewind would undo ${turnsIn(Math.max(0, gone))}.` : "");
   };
 
   const rewind = () => {
     if (!undoing) return;
     play("key-down");
     setHead(pick + 1);
-    setLive(`Rewound ${plural(undoing, "turn")}.`);
+    setLive(`Rewound ${turnsIn(undoing)}.`);
     onRewind?.(undoing);
   };
 
@@ -63,7 +65,7 @@ export function CheckpointsDeviceBody({ title = "Fix checkout retry", checkpoint
     play("key-down");
     setHead(n);
     setPick(n - 1);
-    setLive(`Redid ${plural(undone, "turn")}.`);
+    setLive(`Redid ${turnsIn(undone)}.`);
     onRedo?.(undone);
   };
 
@@ -90,10 +92,10 @@ export function CheckpointsDeviceBody({ title = "Fix checkout retry", checkpoint
     <div data-body="device" className={"grid w-full max-w-xl min-w-0 gap-3 text-fg " + className}>
       <div className="flex min-w-0 items-baseline justify-between gap-3 border-b border-line pb-2.5">
         <span id={`${uid}-title`} className="min-w-0 truncate text-small font-title text-fg">
-          {title}
+          {label}
         </span>
         <span className="shrink-0 text-caption tabular-nums text-fg-subtle">
-          {undone ? `${plural(undone, "turn")} undone` : `${plural(n, "turn")}`}
+          {sentence(undone ? `${turnsIn(undone)} undone` : turnsIn(n))}
         </span>
       </div>
 
@@ -146,7 +148,6 @@ export function CheckpointsDeviceBody({ title = "Fix checkout retry", checkpoint
               }
             >
               <span className="flex min-w-0 items-baseline gap-2.5">
-                <span className={"shrink-0 font-mono text-caption tabular-nums " + (sel ? "text-select-ink" : "text-fg-subtle")}>{c.at}</span>
                 <span className={"min-w-0 truncate text-small " + tone}>
                   <span className={sel ? "" : "text-fg-muted"}>{VERB[c.kind]} </span>
                   <span className="font-mono text-caption">{c.target}</span>
@@ -162,7 +163,7 @@ export function CheckpointsDeviceBody({ title = "Fix checkout retry", checkpoint
 
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
         <span className="text-small text-fg-muted tabular-nums">
-          Rewind undoes <span className="text-fg">{plural(undoing, "turn")}</span>
+          Undoes <span className="text-fg">{turnsIn(undoing)}</span>
         </span>
         <div className="flex items-center gap-1.5">
           {undone > 0 && (

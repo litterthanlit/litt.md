@@ -36,9 +36,10 @@ const decide = (ids: string[], decision: FileDecision) => {
 // The end of a turn: every file, Keep all and Undo all.
 <FileChanges changes={changes} onDecide={decide} />
 
-// An edit call: its one file, the diff open, no header (the call's row says the rest).
-<ToolCall action="Edited" target="src/styles/fonts.css" result="+2 −2"
-  details={<FileChanges changes={[fonts]} onDecide={decide} summary={false} />} />
+// An edit call: its one file as the call's children, no header (the call's row says the rest).
+<ToolCall action="Edited" target="src/styles/fonts.css" result="+2 −2">
+  <FileChanges changes={[fonts]} onDecide={decide} summary={false} />
+</ToolCall>
 
 // A review screen: diffs load when a row opens.
 <FileChanges changes={changes} onDecide={decide}
@@ -46,7 +47,7 @@ const decide = (ids: string[], decision: FileDecision) => {
   use: [
     "An agent changed files and the person should decide whether to keep them: a fix, a refactor, a migration. One row per file says what happened in words and figures, and Keep and Undo sit on the row.",
     "The end of a turn reviews every file. The header counts the files and the lines, says what is left to review, and offers Keep all and Undo all, which act on the files still pending only.",
-    "An edit call should show what it changed. Put the one file in the call's details with summary off, and the call's row says the rest.",
+    "An edit call should show what it changed. Put the one file in the call's children with summary off, and the call's row says the rest.",
     "Diffs are large or come from a server. Leave diff out, pass onOpenChange, and fetch it when a row first opens: the row says Loading the diff until you pass it.",
   ],
   skip: [
@@ -219,15 +220,11 @@ function EditCallDemo() {
   const [changes, decide] = useReview([FONTS]);
   return (
     <div className="grid w-full min-w-0 max-w-xl">
-      <ToolCall action="Read" target="src/styles/fonts.css" duration={0.1} />
-      <ToolCall
-        action="Edited"
-        target="src/styles/fonts.css"
-        result="+2 −2"
-        duration={0.3}
-        details={<FileChanges changes={changes} onDecide={decide} summary={false} />}
-      />
-      <ToolCall action="Ran" target="npm run build" result="Exit 0" duration={6.1} />
+      <ToolCall action="Read" target="src/styles/fonts.css" />
+      <ToolCall action="Edited" target="src/styles/fonts.css" result="+2 −2">
+        <FileChanges changes={changes} onDecide={decide} summary={false} />
+      </ToolCall>
+      <ToolCall action="Ran" target="npm run build" result="Exit 0" />
     </div>
   );
 }
@@ -452,15 +449,11 @@ function PresetCallDemo() {
   const [changes, decide] = useReview([PRESET]);
   return (
     <div className="grid w-full min-w-0 max-w-xl">
-      <ToolCall action="Read" target="presets/field.json" duration={0.1} />
-      <ToolCall
-        action="Edited"
-        target="presets/field.json"
-        result="+2 −2"
-        duration={0.3}
-        details={<FileChanges changes={changes} onDecide={decide} summary={false} />}
-      />
-      <ToolCall action="Ran" target="rec check --preset field" result="Exit 0" duration={6.1} />
+      <ToolCall action="Read" target="presets/field.json" />
+      <ToolCall action="Edited" target="presets/field.json" result="+2 −2">
+        <FileChanges changes={changes} onDecide={decide} summary={false} />
+      </ToolCall>
+      <ToolCall action="Ran" target="rec check --preset field" result="Exit 0" />
     </div>
   );
 }
@@ -621,7 +614,7 @@ export default function FileChangesPage() {
         align="start"
         code="EditCallDemo"
         byWorld={{ device: { demo: <PresetCallDemo />, code: "PresetCallDemo" } }}
-        caption="An edit call's details are the one file it changed, with no header: the call's row already says +2 −2. Its diff starts open, and Keep and Undo sit on the row, so the person can decide while the agent works on. Open or close the row and the diff fades in and travels a quarter of the travel token on the responsive tier, and its height snaps."
+        caption="An edit call's children are the one file it changed, with no header: the call's row already says +2 −2. Open the row to read the diff, where Keep and Undo sit, so the person can decide while the agent works on. Open or close the row and the diff fades in and travels a quarter of the travel token on the responsive tier, and its height snaps."
       >
         <EditCallDemo />
       </Stage>

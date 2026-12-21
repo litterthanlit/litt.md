@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   group: "Agents",
   verbs: ["press", "watch"],
   summary:
-    "How full the context window is, and what filled it. The percent is the one figure, one bar holds the sources, and the parts are listed in grey under it. Past 90% it says Nearly full beside an amber triangle. Compact shows on hover or focus when you pass onCompact.",
-  tiers: ["responsive", "expressive"],
+    "How full the context window is, and what filled it. The percent is the one figure, and what fills the window is listed in grey words under it. Past 90% it says Nearly full beside an amber triangle. Compact shows on hover or focus when you pass onCompact.",
+  tiers: ["instant"],
   mechanism:
-    "The segments resize as tokens arrive and the percent rolls in when it changes. You pass the sources, so it never moves on its own. Under reduced motion both change at once.",
+    "The percent and the words change in place as tokens arrive, with no entrance. You pass the sources, so it never changes on its own.",
 };
 
 export const docs: PageDocs = {
@@ -34,11 +34,8 @@ import { ContextMeter } from "@/components/context-meter";
 />`,
   use: ["An agent or a crew sharing one context window, where what filled it explains what to drop."],
   skip: ["Monthly spend or a plan's quota. Use Allowance in the Usage block.", "Progress on a finite task. Use Progress."],
-  keyboard: [
-    [["Tab"], "Reaches Compact, which appears when it has focus."],
-    [["↑", "↓"], "Where the sources are a list, steps through them and lights the chosen one's share on the bar."],
-  ],
-  a11y: ["The bar is a meter with the share used and the full sentence as its value text.", "The parts are a list with each name and share in words, so no step of colour says which is which."],
+  keyboard: [[["Tab"], "Reaches Compact, which appears when it has focus."]],
+  a11y: ["The percent and its words are plain text, so a screen reader reads \"62% of context\" and then each part.", "The parts are a list with each name and share in words, so colour never says which is which."],
 };
 
 function ContextDemo() {
@@ -80,7 +77,7 @@ function FullDemo() {
 export default function ContextMeterPage() {
   return (
     <Page meta={meta} docs={docs} tile={<ContextDemo />}>
-      <Stage title="Filling up" tier="expressive" code="ContextDemo" caption="As the crew works, each part grows in the bar and the percent rolls up. Hover for Compact.">
+      <Stage title="Filling up" code="ContextDemo" caption="As the crew works, the percent and the parts under it follow. Hover for Compact.">
         <ContextDemo />
       </Stage>
       <Stage title="Compact" code="CompactDemo" caption="Compact is the caller's to run: here it folds the tools and the conversation to a third.">

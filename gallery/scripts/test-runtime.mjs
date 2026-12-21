@@ -66,7 +66,7 @@ try {
     });
   });
   assert.equal(await page.getByRole("button", { name: "Allow" }).count(), 1, "the agent that needs you has Allow inline");
-  assert.equal(await page.getByRole("listitem").first().getAttribute("data-state"), "waiting", "the agent that needs you comes first");
+  assert.equal(await page.getByRole("group", { name: "Crew" }).locator(":scope > [data-state]").first().getAttribute("data-state"), "waiting", "the agent that needs you comes first");
   await page.getByRole("button", { name: "Allow" }).click();
   assert.deepEqual(await page.evaluate(() => answers), ["Agent1 allow"], "a press answers once");
 

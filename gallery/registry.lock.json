@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.02.05",
+  "latest": "2027.02.09",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -15,32 +15,28 @@
       "hash": "ab6a0f332b2e8b16"
     },
     "agent": {
-      "version": "2027.01.30",
-      "hash": "1b8967b10b514a83"
+      "version": "2027.02.09",
+      "hash": "afe8f6bff6f0f103"
     },
     "agent-mark": {
       "version": "2027.01.26",
       "hash": "ca3ac7ab88211dc1"
-    },
-    "agent-status": {
-      "version": "2027.01.31",
-      "hash": "bdd2c7215589bfdb"
     },
     "agent-throttle": {
       "version": "2027.01.24",
       "hash": "65d3fdeab4fde7e8"
     },
     "agent-workspace": {
-      "version": "2027.02.05",
-      "hash": "eeaeeb81e597744f"
+      "version": "2027.02.09",
+      "hash": "79908f23d97033bf"
     },
     "app-shell": {
       "version": "2027.01.28",
       "hash": "81ae56a1fb819133"
     },
     "approval": {
-      "version": "2027.01.30",
-      "hash": "a8354cab0e73c58c"
+      "version": "2027.02.08",
+      "hash": "613f126b0a65cce5"
     },
     "audio-player": {
       "version": "2027.01.25",
@@ -107,8 +103,8 @@
       "hash": "9358b2b565a367e8"
     },
     "checkpoints": {
-      "version": "2027.01.26",
-      "hash": "1bc0d787aa954518"
+      "version": "2027.02.09",
+      "hash": "9e1bbc581932fd94"
     },
     "click-wheel": {
       "version": "2027.01.24",
@@ -119,8 +115,8 @@
       "hash": "0c1640b1c134cadb"
     },
     "code-block": {
-      "version": "2027.01.28",
-      "hash": "a3535e8536f244f3"
+      "version": "2027.02.06",
+      "hash": "896a1ce6f5cdae71"
     },
     "code-input": {
       "version": "2027.01.20",
@@ -155,24 +151,24 @@
       "hash": "669878a60324cdd1"
     },
     "context-meter": {
-      "version": "2027.01.30",
-      "hash": "5d902ccf09178598"
+      "version": "2027.02.09",
+      "hash": "29ffae0f80af3df0"
     },
     "curve-editor": {
       "version": "2027.01.24",
       "hash": "00ef2c7fdf4b71b0"
     },
     "dashboard": {
-      "version": "2027.02.04",
-      "hash": "6e898509a25118eb"
+      "version": "2027.02.07",
+      "hash": "8873b69df5d460cb"
     },
     "date-picker": {
       "version": "2027.02.02",
       "hash": "39fc789aa5a639c7"
     },
     "deployment": {
-      "version": "2027.02.01",
-      "hash": "4e085b5e7d07b397"
+      "version": "2027.02.09",
+      "hash": "069710e8a8b12946"
     },
     "depth-composer": {
       "version": "2027.01.20",
@@ -230,17 +226,13 @@
       "version": "2027.01.27",
       "hash": "33234ab313417527"
     },
-    "device-agent-status": {
-      "version": "2027.01.31",
-      "hash": "7698329bb91f1ffb"
-    },
     "device-app-shell": {
       "version": "2027.01.28",
       "hash": "81ae56a1fb819133"
     },
     "device-approval": {
-      "version": "2027.01.30",
-      "hash": "273284565a97a747"
+      "version": "2027.02.08",
+      "hash": "84ac0c4e2186b69d"
     },
     "device-audio-player": {
       "version": "2027.01.25",
@@ -295,16 +287,16 @@
       "hash": "46d620ba284d7f71"
     },
     "device-checkpoints": {
-      "version": "2027.01.26",
-      "hash": "32a226002ec2f288"
+      "version": "2027.02.09",
+      "hash": "91ed8bb4f07c7aa7"
     },
     "device-click-wheel": {
       "version": "2026.12.18.2",
       "hash": "67dbd03a458d779b"
     },
     "device-code-block": {
-      "version": "2027.01.28",
-      "hash": "a3535e8536f244f3"
+      "version": "2027.02.06",
+      "hash": "896a1ce6f5cdae71"
     },
     "device-code-input": {
       "version": "2026.12.18.2",
@@ -335,8 +327,8 @@
       "hash": "c3aeaafd44bc9e45"
     },
     "device-context-meter": {
-      "version": "2027.01.30",
-      "hash": "3adae7ef6bae3c3b"
+      "version": "2027.02.09",
+      "hash": "3db47ec695fdf27a"
     },
     "device-curve-editor": {
       "version": "2026.12.29",
@@ -459,8 +451,8 @@
       "hash": "d70dd085a7e50ccd"
     },
     "device-message": {
-      "version": "2027.02.04",
-      "hash": "209a229a4583e420"
+      "version": "2027.02.09",
+      "hash": "f06563b7fff1139b"
     },
     "device-motion": {
       "version": "2026.12.29",
@@ -483,12 +475,12 @@
       "hash": "903086429ed2be85"
     },
     "device-parallel-agents": {
-      "version": "2027.01.31",
-      "hash": "c492621008cfd9b9"
+      "version": "2027.02.08",
+      "hash": "dee49cfb7dbb5685"
     },
     "device-plan": {
-      "version": "2027.01.26",
-      "hash": "7249c8a9dae5dc8b"
+      "version": "2027.02.07",
+      "hash": "7692b3feb912d4fc"
     },
     "device-popover": {
       "version": "2027.02.05",
@@ -523,12 +515,12 @@
       "hash": "6128464c374fe267"
     },
     "device-run": {
-      "version": "2027.01.31",
-      "hash": "92444b703acb339a"
+      "version": "2027.02.08",
+      "hash": "81e5e46037382f22"
     },
     "device-run-list": {
-      "version": "2027.01.28",
-      "hash": "dcb8284029b80848"
+      "version": "2027.02.09",
+      "hash": "937ad9cba6d72779"
     },
     "device-schedule-deck": {
       "version": "2026.12.18.2",
@@ -563,8 +555,8 @@
       "hash": "ac7fa33d2954dcc8"
     },
     "device-sources": {
-      "version": "2027.01.21",
-      "hash": "a290f7433856f11d"
+      "version": "2027.02.09",
+      "hash": "825dd1c3cf3f3eb1"
     },
     "device-sparkline": {
       "version": "2027.02.05",
@@ -607,8 +599,8 @@
       "hash": "e6c85c7823cc89bf"
     },
     "device-thinking": {
-      "version": "2027.01.27",
-      "hash": "28766737a04975eb"
+      "version": "2027.02.09",
+      "hash": "42bd2642d79b4f88"
     },
     "device-time-scrubber": {
       "version": "2026.12.29",
@@ -623,12 +615,12 @@
       "hash": "10d39c7c599bc658"
     },
     "device-tool-call": {
-      "version": "2027.01.26",
-      "hash": "8c4fa5a3ab7c2b7e"
+      "version": "2027.02.09",
+      "hash": "c30a9ae00b83d438"
     },
     "device-tool-permissions": {
-      "version": "2027.01.29",
-      "hash": "7cc9135e813334bf"
+      "version": "2027.02.08",
+      "hash": "bd608dd49bf1bf05"
     },
     "device-tooltip": {
       "version": "2027.02.02",
@@ -671,8 +663,8 @@
       "hash": "3f1f8bc5f2a11428"
     },
     "file-changes": {
-      "version": "2027.01.31",
-      "hash": "ab1516d8787d9593"
+      "version": "2027.02.06",
+      "hash": "90679eef32da295a"
     },
     "file-drop": {
       "version": "2027.02.05",
@@ -690,17 +682,13 @@
       "version": "2027.01.26",
       "hash": "651dc0e957ddd387"
     },
-    "flat-agent-status": {
-      "version": "2027.01.31",
-      "hash": "d0da953b5275c5f4"
-    },
     "flat-app-shell": {
       "version": "2027.01.28",
       "hash": "81ae56a1fb819133"
     },
     "flat-approval": {
-      "version": "2027.01.30",
-      "hash": "afa0eb45a51b59c8"
+      "version": "2027.02.08",
+      "hash": "6ae289f2d5a7cd80"
     },
     "flat-audio-player": {
       "version": "2027.01.25",
@@ -759,12 +747,12 @@
       "hash": "50ed3ec77bfbbb99"
     },
     "flat-checkpoints": {
-      "version": "2027.01.26",
-      "hash": "42c151348f797210"
+      "version": "2027.02.09",
+      "hash": "2a480ae59c321bc6"
     },
     "flat-code-block": {
-      "version": "2027.01.28",
-      "hash": "a3535e8536f244f3"
+      "version": "2027.02.06",
+      "hash": "896a1ce6f5cdae71"
     },
     "flat-code-input": {
       "version": "2027.01.20",
@@ -795,8 +783,8 @@
       "hash": "7c20299b2345d2a7"
     },
     "flat-context-meter": {
-      "version": "2027.01.30",
-      "hash": "1f12540306c0b7b2"
+      "version": "2027.02.09",
+      "hash": "83d5ad5fd221c6bf"
     },
     "flat-curve-editor": {
       "version": "2026.12.28",
@@ -827,8 +815,8 @@
       "hash": "01c12ca76afc1a28"
     },
     "flat-file-changes": {
-      "version": "2027.01.31",
-      "hash": "f55884f290ec1169"
+      "version": "2027.02.06",
+      "hash": "c88f790e28caaa47"
     },
     "flat-file-drop": {
       "version": "2027.02.05",
@@ -911,8 +899,8 @@
       "hash": "6b43cf279e2092c5"
     },
     "flat-matter": {
-      "version": "2027.02.03",
-      "hash": "e87b4111f029fdf7"
+      "version": "2027.02.09",
+      "hash": "13efc8eb1459c1fe"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -923,8 +911,8 @@
       "hash": "d70dd085a7e50ccd"
     },
     "flat-message": {
-      "version": "2027.02.04",
-      "hash": "209a229a4583e420"
+      "version": "2027.02.09",
+      "hash": "f06563b7fff1139b"
     },
     "flat-motion": {
       "version": "2026.12.29",
@@ -947,12 +935,12 @@
       "hash": "fd37d7c9a125ef54"
     },
     "flat-parallel-agents": {
-      "version": "2027.01.31",
-      "hash": "7901297688620baa"
+      "version": "2027.02.09",
+      "hash": "9b6b4ed4a434109c"
     },
     "flat-plan": {
-      "version": "2027.01.26",
-      "hash": "7249c8a9dae5dc8b"
+      "version": "2027.02.07",
+      "hash": "7692b3feb912d4fc"
     },
     "flat-popover": {
       "version": "2027.02.05",
@@ -987,12 +975,12 @@
       "hash": "6128464c374fe267"
     },
     "flat-run": {
-      "version": "2027.01.31",
-      "hash": "9284c998ac1a62cf"
+      "version": "2027.02.08",
+      "hash": "0caf93cf833d5b4a"
     },
     "flat-run-list": {
-      "version": "2027.01.28",
-      "hash": "dcb8284029b80848"
+      "version": "2027.02.09",
+      "hash": "937ad9cba6d72779"
     },
     "flat-scroll-area": {
       "version": "2026.12.28",
@@ -1019,8 +1007,8 @@
       "hash": "ffffb6ef600f2b71"
     },
     "flat-sources": {
-      "version": "2027.01.21",
-      "hash": "a290f7433856f11d"
+      "version": "2027.02.09",
+      "hash": "825dd1c3cf3f3eb1"
     },
     "flat-sparkline": {
       "version": "2027.02.05",
@@ -1071,8 +1059,8 @@
       "hash": "ba699f24c141ee94"
     },
     "flat-thinking": {
-      "version": "2027.01.27",
-      "hash": "28766737a04975eb"
+      "version": "2027.02.09",
+      "hash": "42bd2642d79b4f88"
     },
     "flat-time-scrubber": {
       "version": "2026.12.28",
@@ -1087,12 +1075,12 @@
       "hash": "a67de61404d2538a"
     },
     "flat-tool-call": {
-      "version": "2027.01.26",
-      "hash": "8c4fa5a3ab7c2b7e"
+      "version": "2027.02.09",
+      "hash": "c30a9ae00b83d438"
     },
     "flat-tool-permissions": {
-      "version": "2027.01.29",
-      "hash": "564f07725d13a6dc"
+      "version": "2027.02.08",
+      "hash": "43e716c3841803a7"
     },
     "flat-tooltip": {
       "version": "2027.02.02",
@@ -1150,10 +1138,6 @@
       "version": "2027.01.27",
       "hash": "651dc0e957ddd387"
     },
-    "heat-agent-status": {
-      "version": "2027.01.31",
-      "hash": "28dad715f1447cce"
-    },
     "heat-agent-throttle": {
       "version": "2026.12.18.2",
       "hash": "65d3fdeab4fde7e8"
@@ -1163,8 +1147,8 @@
       "hash": "81ae56a1fb819133"
     },
     "heat-approval": {
-      "version": "2027.01.30",
-      "hash": "273284565a97a747"
+      "version": "2027.02.08",
+      "hash": "84ac0c4e2186b69d"
     },
     "heat-avatar": {
       "version": "2027.02.04",
@@ -1215,8 +1199,8 @@
       "hash": "90f7b06aae55b519"
     },
     "heat-code-block": {
-      "version": "2027.01.28",
-      "hash": "a3535e8536f244f3"
+      "version": "2027.02.06",
+      "hash": "896a1ce6f5cdae71"
     },
     "heat-code-input": {
       "version": "2026.12.18.2",
@@ -1247,8 +1231,8 @@
       "hash": "c51500b488b3526b"
     },
     "heat-context-meter": {
-      "version": "2027.01.30",
-      "hash": "d60a673a5a7c77fd"
+      "version": "2027.02.09",
+      "hash": "33123f6e10814963"
     },
     "heat-curve-editor": {
       "version": "2026.12.29",
@@ -1271,8 +1255,8 @@
       "hash": "9dad658c1126aae0"
     },
     "heat-file-changes": {
-      "version": "2027.01.31",
-      "hash": "6d7503bf8eb7cef5"
+      "version": "2027.02.06",
+      "hash": "17ba7b4406588850"
     },
     "heat-file-drop": {
       "version": "2027.02.05",
@@ -1363,8 +1347,8 @@
       "hash": "d70dd085a7e50ccd"
     },
     "heat-message": {
-      "version": "2027.02.04",
-      "hash": "209a229a4583e420"
+      "version": "2027.02.09",
+      "hash": "f06563b7fff1139b"
     },
     "heat-motion": {
       "version": "2026.12.29",
@@ -1387,12 +1371,12 @@
       "hash": "df6b1aebfc14823a"
     },
     "heat-parallel-agents": {
-      "version": "2027.01.31",
-      "hash": "dba161cb482716b3"
+      "version": "2027.02.08",
+      "hash": "645b1ce321154d85"
     },
     "heat-plan": {
-      "version": "2027.01.26",
-      "hash": "7249c8a9dae5dc8b"
+      "version": "2027.02.07",
+      "hash": "7692b3feb912d4fc"
     },
     "heat-popover": {
       "version": "2027.02.05",
@@ -1427,12 +1411,12 @@
       "hash": "6128464c374fe267"
     },
     "heat-run": {
-      "version": "2027.01.31",
-      "hash": "f652ec4e74977b07"
+      "version": "2027.02.08",
+      "hash": "0ab80fb1408a6d11"
     },
     "heat-run-list": {
-      "version": "2027.01.28",
-      "hash": "dcb8284029b80848"
+      "version": "2027.02.09",
+      "hash": "937ad9cba6d72779"
     },
     "heat-scroll-area": {
       "version": "2026.12.29",
@@ -1459,8 +1443,8 @@
       "hash": "4992f534efe20944"
     },
     "heat-sources": {
-      "version": "2027.01.21",
-      "hash": "a290f7433856f11d"
+      "version": "2027.02.09",
+      "hash": "825dd1c3cf3f3eb1"
     },
     "heat-sparkline": {
       "version": "2027.02.05",
@@ -1503,8 +1487,8 @@
       "hash": "11340be5bcb0c32d"
     },
     "heat-thinking": {
-      "version": "2027.01.27",
-      "hash": "28766737a04975eb"
+      "version": "2027.02.09",
+      "hash": "42bd2642d79b4f88"
     },
     "heat-time-scrubber": {
       "version": "2026.12.29",
@@ -1519,8 +1503,8 @@
       "hash": "2ea563aebfeeafa9"
     },
     "heat-tool-call": {
-      "version": "2027.01.26",
-      "hash": "8c4fa5a3ab7c2b7e"
+      "version": "2027.02.09",
+      "hash": "c30a9ae00b83d438"
     },
     "heat-tooltip": {
       "version": "2027.02.02",
@@ -1602,17 +1586,13 @@
       "version": "2027.01.27",
       "hash": "651dc0e957ddd387"
     },
-    "matte-agent-status": {
-      "version": "2027.01.31",
-      "hash": "d0da953b5275c5f4"
-    },
     "matte-app-shell": {
       "version": "2027.01.28",
       "hash": "81ae56a1fb819133"
     },
     "matte-approval": {
-      "version": "2027.01.30",
-      "hash": "afa0eb45a51b59c8"
+      "version": "2027.02.08",
+      "hash": "6ae289f2d5a7cd80"
     },
     "matte-avatar": {
       "version": "2027.02.04",
@@ -1663,8 +1643,8 @@
       "hash": "6bd0d3962f6930ad"
     },
     "matte-code-block": {
-      "version": "2027.01.28",
-      "hash": "a3535e8536f244f3"
+      "version": "2027.02.06",
+      "hash": "896a1ce6f5cdae71"
     },
     "matte-code-input": {
       "version": "2027.01.20",
@@ -1695,8 +1675,8 @@
       "hash": "7c20299b2345d2a7"
     },
     "matte-context-meter": {
-      "version": "2027.01.30",
-      "hash": "1f12540306c0b7b2"
+      "version": "2027.02.09",
+      "hash": "83d5ad5fd221c6bf"
     },
     "matte-curve-editor": {
       "version": "2026.12.28",
@@ -1719,8 +1699,8 @@
       "hash": "9dad658c1126aae0"
     },
     "matte-file-changes": {
-      "version": "2027.01.31",
-      "hash": "f55884f290ec1169"
+      "version": "2027.02.06",
+      "hash": "c88f790e28caaa47"
     },
     "matte-file-drop": {
       "version": "2027.02.05",
@@ -1807,8 +1787,8 @@
       "hash": "09559dfd187a3a2b"
     },
     "matte-message": {
-      "version": "2027.02.04",
-      "hash": "209a229a4583e420"
+      "version": "2027.02.09",
+      "hash": "f06563b7fff1139b"
     },
     "matte-motion": {
       "version": "2026.12.29",
@@ -1831,12 +1811,12 @@
       "hash": "fd37d7c9a125ef54"
     },
     "matte-parallel-agents": {
-      "version": "2027.01.31",
-      "hash": "7901297688620baa"
+      "version": "2027.02.09",
+      "hash": "9b6b4ed4a434109c"
     },
     "matte-plan": {
-      "version": "2027.01.26",
-      "hash": "7249c8a9dae5dc8b"
+      "version": "2027.02.07",
+      "hash": "7692b3feb912d4fc"
     },
     "matte-popover": {
       "version": "2027.02.05",
@@ -1867,12 +1847,12 @@
       "hash": "6128464c374fe267"
     },
     "matte-run": {
-      "version": "2027.01.31",
-      "hash": "9284c998ac1a62cf"
+      "version": "2027.02.08",
+      "hash": "0caf93cf833d5b4a"
     },
     "matte-run-list": {
-      "version": "2027.01.28",
-      "hash": "dcb8284029b80848"
+      "version": "2027.02.09",
+      "hash": "937ad9cba6d72779"
     },
     "matte-scroll-area": {
       "version": "2026.12.28",
@@ -1899,8 +1879,8 @@
       "hash": "ffffb6ef600f2b71"
     },
     "matte-sources": {
-      "version": "2027.01.21",
-      "hash": "a290f7433856f11d"
+      "version": "2027.02.09",
+      "hash": "825dd1c3cf3f3eb1"
     },
     "matte-sparkline": {
       "version": "2027.02.05",
@@ -1943,8 +1923,8 @@
       "hash": "8b91d4a8566c459c"
     },
     "matte-thinking": {
-      "version": "2027.01.27",
-      "hash": "28766737a04975eb"
+      "version": "2027.02.09",
+      "hash": "42bd2642d79b4f88"
     },
     "matte-time-scrubber": {
       "version": "2026.12.28",
@@ -1959,8 +1939,8 @@
       "hash": "a67de61404d2538a"
     },
     "matte-tool-call": {
-      "version": "2027.01.26",
-      "hash": "8c4fa5a3ab7c2b7e"
+      "version": "2027.02.09",
+      "hash": "c30a9ae00b83d438"
     },
     "matte-tooltip": {
       "version": "2027.02.05",
@@ -1975,8 +1955,8 @@
       "hash": "9ff58150fe990498"
     },
     "matter": {
-      "version": "2027.02.03",
-      "hash": "ad19d2072774174c"
+      "version": "2027.02.09",
+      "hash": "0a536ed7924931b6"
     },
     "media": {
       "version": "2026.12.29",
@@ -1991,8 +1971,8 @@
       "hash": "7abb46c990920bdb"
     },
     "message": {
-      "version": "2027.02.04",
-      "hash": "209a229a4583e420"
+      "version": "2027.02.09",
+      "hash": "f06563b7fff1139b"
     },
     "motion": {
       "version": "2026.12.29",
@@ -2015,8 +1995,8 @@
       "hash": "6f1a2734cce87469"
     },
     "parallel-agents": {
-      "version": "2027.01.31",
-      "hash": "93d58c13bf735bec"
+      "version": "2027.02.09",
+      "hash": "4954bacd245bee7c"
     },
     "plain-accordion": {
       "version": "2026.12.29",
@@ -2030,17 +2010,13 @@
       "version": "2027.01.27",
       "hash": "651dc0e957ddd387"
     },
-    "plain-agent-status": {
-      "version": "2027.01.31",
-      "hash": "28dad715f1447cce"
-    },
     "plain-app-shell": {
       "version": "2027.01.28",
       "hash": "81ae56a1fb819133"
     },
     "plain-approval": {
-      "version": "2027.01.30",
-      "hash": "273284565a97a747"
+      "version": "2027.02.08",
+      "hash": "84ac0c4e2186b69d"
     },
     "plain-avatar": {
       "version": "2027.02.04",
@@ -2091,8 +2067,8 @@
       "hash": "07221448951db110"
     },
     "plain-code-block": {
-      "version": "2027.01.28",
-      "hash": "a3535e8536f244f3"
+      "version": "2027.02.06",
+      "hash": "896a1ce6f5cdae71"
     },
     "plain-code-input": {
       "version": "2026.12.18.2",
@@ -2123,8 +2099,8 @@
       "hash": "641738929a0e3c0f"
     },
     "plain-context-meter": {
-      "version": "2027.01.30",
-      "hash": "d60a673a5a7c77fd"
+      "version": "2027.02.09",
+      "hash": "33123f6e10814963"
     },
     "plain-curve-editor": {
       "version": "2026.12.29",
@@ -2147,8 +2123,8 @@
       "hash": "9dad658c1126aae0"
     },
     "plain-file-changes": {
-      "version": "2027.01.31",
-      "hash": "6d7503bf8eb7cef5"
+      "version": "2027.02.06",
+      "hash": "17ba7b4406588850"
     },
     "plain-file-drop": {
       "version": "2027.02.05",
@@ -2235,8 +2211,8 @@
       "hash": "d70dd085a7e50ccd"
     },
     "plain-message": {
-      "version": "2027.02.04",
-      "hash": "209a229a4583e420"
+      "version": "2027.02.09",
+      "hash": "f06563b7fff1139b"
     },
     "plain-motion": {
       "version": "2026.12.29",
@@ -2259,12 +2235,12 @@
       "hash": "28835a8b890db822"
     },
     "plain-parallel-agents": {
-      "version": "2027.01.31",
-      "hash": "dba161cb482716b3"
+      "version": "2027.02.08",
+      "hash": "645b1ce321154d85"
     },
     "plain-plan": {
-      "version": "2027.01.26",
-      "hash": "7249c8a9dae5dc8b"
+      "version": "2027.02.07",
+      "hash": "7692b3feb912d4fc"
     },
     "plain-popover": {
       "version": "2027.02.05",
@@ -2295,12 +2271,12 @@
       "hash": "6128464c374fe267"
     },
     "plain-run": {
-      "version": "2027.01.31",
-      "hash": "7d4daad4ee712339"
+      "version": "2027.02.08",
+      "hash": "e562e77444820ee3"
     },
     "plain-run-list": {
-      "version": "2027.01.28",
-      "hash": "dcb8284029b80848"
+      "version": "2027.02.09",
+      "hash": "937ad9cba6d72779"
     },
     "plain-scroll-area": {
       "version": "2026.12.29",
@@ -2327,8 +2303,8 @@
       "hash": "301774feb08276b7"
     },
     "plain-sources": {
-      "version": "2027.01.21",
-      "hash": "a290f7433856f11d"
+      "version": "2027.02.09",
+      "hash": "825dd1c3cf3f3eb1"
     },
     "plain-sparkline": {
       "version": "2027.02.05",
@@ -2371,8 +2347,8 @@
       "hash": "2b44d5d25bf4299c"
     },
     "plain-thinking": {
-      "version": "2027.01.27",
-      "hash": "28766737a04975eb"
+      "version": "2027.02.09",
+      "hash": "42bd2642d79b4f88"
     },
     "plain-time-scrubber": {
       "version": "2026.12.29",
@@ -2387,8 +2363,8 @@
       "hash": "26ac143de86584ba"
     },
     "plain-tool-call": {
-      "version": "2027.01.26",
-      "hash": "8c4fa5a3ab7c2b7e"
+      "version": "2027.02.09",
+      "hash": "c30a9ae00b83d438"
     },
     "plain-tooltip": {
       "version": "2027.02.02",
@@ -2403,8 +2379,8 @@
       "hash": "9ff58150fe990498"
     },
     "plan": {
-      "version": "2027.01.26",
-      "hash": "7249c8a9dae5dc8b"
+      "version": "2027.02.07",
+      "hash": "7692b3feb912d4fc"
     },
     "popover": {
       "version": "2027.02.05",
@@ -2422,17 +2398,13 @@
       "version": "2027.01.27",
       "hash": "651dc0e957ddd387"
     },
-    "press-agent-status": {
-      "version": "2027.01.31",
-      "hash": "28dad715f1447cce"
-    },
     "press-app-shell": {
       "version": "2027.01.28",
       "hash": "81ae56a1fb819133"
     },
     "press-approval": {
-      "version": "2027.01.30",
-      "hash": "273284565a97a747"
+      "version": "2027.02.08",
+      "hash": "84ac0c4e2186b69d"
     },
     "press-avatar": {
       "version": "2027.02.04",
@@ -2483,8 +2455,8 @@
       "hash": "9545be8c43f83464"
     },
     "press-code-block": {
-      "version": "2027.01.28",
-      "hash": "a3535e8536f244f3"
+      "version": "2027.02.06",
+      "hash": "896a1ce6f5cdae71"
     },
     "press-code-input": {
       "version": "2026.12.18.2",
@@ -2515,8 +2487,8 @@
       "hash": "641738929a0e3c0f"
     },
     "press-context-meter": {
-      "version": "2027.01.30",
-      "hash": "d60a673a5a7c77fd"
+      "version": "2027.02.09",
+      "hash": "33123f6e10814963"
     },
     "press-curve-editor": {
       "version": "2026.12.29",
@@ -2543,8 +2515,8 @@
       "hash": "b53af4d1c5e46abd"
     },
     "press-file-changes": {
-      "version": "2027.01.31",
-      "hash": "6d7503bf8eb7cef5"
+      "version": "2027.02.06",
+      "hash": "17ba7b4406588850"
     },
     "press-file-drop": {
       "version": "2027.02.05",
@@ -2631,8 +2603,8 @@
       "hash": "d70dd085a7e50ccd"
     },
     "press-message": {
-      "version": "2027.02.04",
-      "hash": "209a229a4583e420"
+      "version": "2027.02.09",
+      "hash": "f06563b7fff1139b"
     },
     "press-motion": {
       "version": "2026.12.29",
@@ -2655,12 +2627,12 @@
       "hash": "28835a8b890db822"
     },
     "press-parallel-agents": {
-      "version": "2027.01.31",
-      "hash": "dba161cb482716b3"
+      "version": "2027.02.08",
+      "hash": "645b1ce321154d85"
     },
     "press-plan": {
-      "version": "2027.01.26",
-      "hash": "7249c8a9dae5dc8b"
+      "version": "2027.02.07",
+      "hash": "7692b3feb912d4fc"
     },
     "press-popover": {
       "version": "2027.02.05",
@@ -2691,12 +2663,12 @@
       "hash": "6128464c374fe267"
     },
     "press-run": {
-      "version": "2027.01.31",
-      "hash": "f652ec4e74977b07"
+      "version": "2027.02.08",
+      "hash": "0ab80fb1408a6d11"
     },
     "press-run-list": {
-      "version": "2027.01.28",
-      "hash": "dcb8284029b80848"
+      "version": "2027.02.09",
+      "hash": "937ad9cba6d72779"
     },
     "press-scroll-area": {
       "version": "2026.12.29",
@@ -2723,8 +2695,8 @@
       "hash": "301774feb08276b7"
     },
     "press-sources": {
-      "version": "2027.01.21",
-      "hash": "a290f7433856f11d"
+      "version": "2027.02.09",
+      "hash": "825dd1c3cf3f3eb1"
     },
     "press-sparkline": {
       "version": "2027.02.05",
@@ -2767,8 +2739,8 @@
       "hash": "2b44d5d25bf4299c"
     },
     "press-thinking": {
-      "version": "2027.01.27",
-      "hash": "28766737a04975eb"
+      "version": "2027.02.09",
+      "hash": "42bd2642d79b4f88"
     },
     "press-time-scrubber": {
       "version": "2026.12.29",
@@ -2783,8 +2755,8 @@
       "hash": "26ac143de86584ba"
     },
     "press-tool-call": {
-      "version": "2027.01.26",
-      "hash": "8c4fa5a3ab7c2b7e"
+      "version": "2027.02.09",
+      "hash": "c30a9ae00b83d438"
     },
     "press-tooltip": {
       "version": "2027.02.02",
@@ -2834,17 +2806,13 @@
       "version": "2027.01.27",
       "hash": "651dc0e957ddd387"
     },
-    "rack-agent-status": {
-      "version": "2027.01.31",
-      "hash": "28dad715f1447cce"
-    },
     "rack-app-shell": {
       "version": "2027.01.28",
       "hash": "81ae56a1fb819133"
     },
     "rack-approval": {
-      "version": "2027.01.30",
-      "hash": "273284565a97a747"
+      "version": "2027.02.08",
+      "hash": "84ac0c4e2186b69d"
     },
     "rack-avatar": {
       "version": "2027.02.04",
@@ -2899,8 +2867,8 @@
       "hash": "0c1640b1c134cadb"
     },
     "rack-code-block": {
-      "version": "2027.01.28",
-      "hash": "a3535e8536f244f3"
+      "version": "2027.02.06",
+      "hash": "896a1ce6f5cdae71"
     },
     "rack-code-input": {
       "version": "2026.12.18.2",
@@ -2931,8 +2899,8 @@
       "hash": "978ac812e031cc1a"
     },
     "rack-context-meter": {
-      "version": "2027.01.30",
-      "hash": "d60a673a5a7c77fd"
+      "version": "2027.02.09",
+      "hash": "33123f6e10814963"
     },
     "rack-curve-editor": {
       "version": "2026.12.29",
@@ -2959,8 +2927,8 @@
       "hash": "9dad658c1126aae0"
     },
     "rack-file-changes": {
-      "version": "2027.01.31",
-      "hash": "6d7503bf8eb7cef5"
+      "version": "2027.02.06",
+      "hash": "17ba7b4406588850"
     },
     "rack-file-drop": {
       "version": "2027.02.05",
@@ -3047,8 +3015,8 @@
       "hash": "d70dd085a7e50ccd"
     },
     "rack-message": {
-      "version": "2027.02.04",
-      "hash": "209a229a4583e420"
+      "version": "2027.02.09",
+      "hash": "f06563b7fff1139b"
     },
     "rack-motion": {
       "version": "2026.12.29",
@@ -3071,12 +3039,12 @@
       "hash": "ff25c63b4baf5873"
     },
     "rack-parallel-agents": {
-      "version": "2027.01.31",
-      "hash": "65d4c98e6fdd40fa"
+      "version": "2027.02.08",
+      "hash": "4161906cb17e6132"
     },
     "rack-plan": {
-      "version": "2027.01.26",
-      "hash": "7249c8a9dae5dc8b"
+      "version": "2027.02.07",
+      "hash": "7692b3feb912d4fc"
     },
     "rack-popover": {
       "version": "2027.02.05",
@@ -3107,12 +3075,12 @@
       "hash": "6128464c374fe267"
     },
     "rack-run": {
-      "version": "2027.01.31",
-      "hash": "f652ec4e74977b07"
+      "version": "2027.02.08",
+      "hash": "0ab80fb1408a6d11"
     },
     "rack-run-list": {
-      "version": "2027.01.28",
-      "hash": "dcb8284029b80848"
+      "version": "2027.02.09",
+      "hash": "937ad9cba6d72779"
     },
     "rack-scroll-area": {
       "version": "2026.12.29",
@@ -3139,8 +3107,8 @@
       "hash": "0be731b0ba5458b4"
     },
     "rack-sources": {
-      "version": "2027.01.21",
-      "hash": "a290f7433856f11d"
+      "version": "2027.02.09",
+      "hash": "825dd1c3cf3f3eb1"
     },
     "rack-sparkline": {
       "version": "2027.02.05",
@@ -3187,8 +3155,8 @@
       "hash": "bdf2b4b5bb9da4a8"
     },
     "rack-thinking": {
-      "version": "2027.01.27",
-      "hash": "28766737a04975eb"
+      "version": "2027.02.09",
+      "hash": "42bd2642d79b4f88"
     },
     "rack-time-scrubber": {
       "version": "2026.12.29",
@@ -3203,8 +3171,8 @@
       "hash": "7de31245d934fb23"
     },
     "rack-tool-call": {
-      "version": "2027.01.26",
-      "hash": "8c4fa5a3ab7c2b7e"
+      "version": "2027.02.09",
+      "hash": "c30a9ae00b83d438"
     },
     "rack-tooltip": {
       "version": "2027.02.02",
@@ -3235,12 +3203,12 @@
       "hash": "6128464c374fe267"
     },
     "run": {
-      "version": "2027.01.31",
-      "hash": "b591013b7d743e8c"
+      "version": "2027.02.08",
+      "hash": "3d2337158e8c95a8"
     },
     "run-list": {
-      "version": "2027.01.28",
-      "hash": "dcb8284029b80848"
+      "version": "2027.02.09",
+      "hash": "937ad9cba6d72779"
     },
     "schedule-deck": {
       "version": "2027.01.24",
@@ -3283,8 +3251,8 @@
       "hash": "39623be2d524f7be"
     },
     "sources": {
-      "version": "2027.01.21",
-      "hash": "a290f7433856f11d"
+      "version": "2027.02.09",
+      "hash": "825dd1c3cf3f3eb1"
     },
     "sparkline": {
       "version": "2027.02.05",
@@ -3339,8 +3307,8 @@
       "hash": "69ba7277b1a31598"
     },
     "thinking": {
-      "version": "2027.01.27",
-      "hash": "28766737a04975eb"
+      "version": "2027.02.09",
+      "hash": "42bd2642d79b4f88"
     },
     "time-scrubber": {
       "version": "2026.12.29",
@@ -3355,12 +3323,12 @@
       "hash": "00a0b013a9956358"
     },
     "tool-call": {
-      "version": "2027.01.26",
-      "hash": "8c4fa5a3ab7c2b7e"
+      "version": "2027.02.09",
+      "hash": "c30a9ae00b83d438"
     },
     "tool-permissions": {
-      "version": "2027.01.29",
-      "hash": "55679ff86696a14e"
+      "version": "2027.02.08",
+      "hash": "8713ba5c786976da"
     },
     "tooltip": {
       "version": "2027.02.05",
@@ -3379,8 +3347,8 @@
       "hash": "969b4976ff5bec5e"
     },
     "usage": {
-      "version": "2027.02.01",
-      "hash": "bac4744a9b57c1b0"
+      "version": "2027.02.08",
+      "hash": "fe43e104be1749c2"
     },
     "vu-meter": {
       "version": "2027.01.24",

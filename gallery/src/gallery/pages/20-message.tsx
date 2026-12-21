@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { Conversation, Message, MessageActions, MessageText } from "@/components/message";
 import { Empty } from "@/components/states";
@@ -14,7 +13,7 @@ export const meta: PageMeta = {
   order: 11.01,
   group: "Agents",
   summary:
-    "A chat between a person and an agent, read top to bottom. The agent's words sit on the page with no bubble, and the person's turn is a bubble on the right. The conversation scrolls on its own, keeps the latest line in view while an answer streams, and offers Jump to latest when you scroll up. A new turn enters once on the responsive tier, and nothing moves while text streams.",
+    "A chat between a person and an agent, read top to bottom. The agent's words sit on the page with no bubble and no paper, and the person's turn is an ink bubble on the right. Copy and Retry show on hover or focus, and always under the latest turn. The conversation scrolls on its own, keeps the latest line in view while an answer streams, and offers Jump to latest when you scroll up. Nothing moves while text streams.",
   tiers: ["responsive", "instant"],
 };
 
@@ -30,10 +29,10 @@ export const docs: PageDocs = {
 
     <Message
       streaming={answering}
-      actions={<MessageActions copyText={answer} onRetry={retry} />}
     >
       {/* thinking, a plan and tool calls go here, above the answer */}
       <MessageText>{answer}</MessageText>
+      <MessageActions copyText={answer} onRetry={retry} />
     </Message>
   </Conversation>
   {/* the Composer goes here, in a max-w-3xl column of its own */}
@@ -52,8 +51,8 @@ export const docs: PageDocs = {
   <MessageText>I checked the deploy history for the Atlas portfolio.</MessageText>
 </Message>
 
-// A thread with more than one person or agent shows names, and an sm Avatar beside them.
-<Message from="user" name="Ines Duarte" avatar={<Avatar name="Ines Duarte" size="sm" aria-hidden />}>
+// A thread with more than two speakers shows each name, with a small Avatar beside it. Attachments are children too: elements sit above the person's bubble.
+<Message from="user" name="Ines Duarte">
   Can you check Northwind too?
 </Message>`,
   use: [
@@ -77,14 +76,14 @@ export const docs: PageDocs = {
   ],
   a11y: [
     "The conversation is a landmark region named by its label, and it takes focus so a keyboard can scroll it. It is aria-busy while busy is on.",
-    "Each turn is an article named by its heading: \"You\", or the agent's name. The heading is visually hidden unless you pass a name, and then the name is the heading. Pass headingLevel to fit the page, and offset the headings your markdown renderer produces so they sit below it.",
+    "Each turn is an article named by its heading: \"You\", or the agent's name. The heading is visually hidden unless you pass a name, and then the name is the heading, and its Avatar is hidden from assistive tech because the name is written beside it. The heading is an h3, so offset the headings your markdown renderer produces to sit below it.",
     "A polite live region says \"Matter is answering\" when busy turns on and \"Matter answered\" when it turns off, or \"Matter stopped answering\" when a turn reports an error. The words never reach it, so a screen reader is not read to while the answer streams. Read the answer by moving to it.",
     "Copy is named \"Copy\" and swaps to a check, and a polite status says \"Copied\", or \"Could not copy\" when the browser refuses. Retry is named \"Retry\". Each has a tooltip, and the row is a group named by its label.",
-    "The actions are hidden only until hover, and they show on focus-within, so a keyboard never lands on a control it cannot see. On a coarse pointer they always show and are 44px, as are Retry and Jump to latest.",
-    "An error line is words with a 16px icon: the words say it stopped, and the icon's color is only a second signal. The icon is hidden from assistive tech.",
+    "The actions are hidden only until hover, and they show on focus-within, so a keyboard never lands on a control it cannot see. They always show under the last turn, and on a coarse pointer they always show and are 44px, as are Retry and Jump to latest.",
+    "An error line is words in the danger color with a Retry button, in place of the actions. The words say it stopped, so the color is only a second signal, and the Conversation's live region says the turn stopped. Outside a Conversation the line is an alert.",
     "Links in MessageText are underlined as well as colored. Strong text steps to the title weight and fg, never bold, and emphasis steps the color only, because Matter UI has no italic, so write words that carry the meaning without it.",
     "A pre in MessageText wraps its lines, so it never becomes a scroll area a keyboard cannot reach. Use CodeBlock for code that is long, or that the reader will copy.",
-    "A turn that arrives fades in once and rises half of the travel token. Reduced motion removes the movement and the fade through the motion hooks.",
+    "A turn never animates in, so reduced motion has nothing to remove. Jump to latest fades on the responsive tier and appears at once under reduced motion.",
     "You still need to label each conversation, keep the label unique on the page, and write the answer so that it reads in order.",
   ],
 };
@@ -222,8 +221,8 @@ const WORD_MS = 60;
 
 function ThreadDemo() {
   const [names, setNames] = useState(false);
-  const person = (who: string) => (names ? { name: who, avatar: <Avatar name={who} size="sm" aria-hidden /> } : {});
-  const matter = names ? { name: "Matter", avatar: <Avatar name="Matter" size="sm" aria-hidden /> } : {};
+  const person = (who: string) => (names ? { name: who } : {});
+  const matter = names ? { name: "Matter" } : {};
   return (
     <div className="grid w-full gap-6">
       <Switch label="Show names" checked={names} onCheckedChange={setNames} />
@@ -232,15 +231,17 @@ function ThreadDemo() {
           <Message from="user" {...person("Ines Duarte")}>
             Why did the Halo site build fail this morning?
           </Message>
-          <Message {...matter} actions={<MessageActions copyText={markdownOf(ANSWER)} onRetry={noop} />}>
+          <Message {...matter}>
             <Answer blocks={ANSWER} />
+            <MessageActions copyText={markdownOf(ANSWER)} onRetry={noop} />
           </Message>
           <Message from="user" {...person("Nick")}>
             Compress the loop and run the build again.
           </Message>
-          <Message {...matter} actions={<MessageActions copyText={markdownOf(DONE)} onRetry={noop} />}>
+          <Message {...matter}>
             <p className="text-small text-fg-subtle">The thinking and tool call rows sit here.</p>
             <Answer blocks={DONE} />
+            <MessageActions copyText={markdownOf(DONE)} onRetry={noop} />
           </Message>
         </Conversation>
       </Frame>
@@ -251,8 +252,8 @@ function ThreadDemo() {
 /** `replayed`: the page loads with the turn already there, so nothing is mid-fade when it is read; a Replay brings it in after a beat. */
 function TakeThreadDemo() {
   const [names, setNames] = useState(false);
-  const person = (who: string) => (names ? { name: who, avatar: <Avatar name={who} size="sm" aria-hidden /> } : {});
-  const matter = names ? { name: "Matter", avatar: <Avatar name="Matter" size="sm" aria-hidden /> } : {};
+  const person = (who: string) => (names ? { name: who } : {});
+  const matter = names ? { name: "Matter" } : {};
   return (
     <div className="grid w-full gap-6">
       <Switch label="Show names" checked={names} onCheckedChange={setNames} />
@@ -261,15 +262,17 @@ function TakeThreadDemo() {
           <Message from="user" {...person("Ines Duarte")}>
             Why does take_04 clip at 00M 41S?
           </Message>
-          <Message {...matter} actions={<MessageActions copyText={markdownOf(TAKE_ANSWER)} onRetry={noop} />}>
+          <Message {...matter}>
             <Answer blocks={TAKE_ANSWER} />
+            <MessageActions copyText={markdownOf(TAKE_ANSWER)} onRetry={noop} />
           </Message>
           <Message from="user" {...person("Nick")}>
             Swap in the safety track and normalize it.
           </Message>
-          <Message {...matter} actions={<MessageActions copyText={markdownOf(TAKE_DONE)} onRetry={noop} />}>
+          <Message {...matter}>
             <p className="text-small text-fg-subtle">The thinking and tool call rows sit here.</p>
             <Answer blocks={TAKE_DONE} />
+            <MessageActions copyText={markdownOf(TAKE_DONE)} onRetry={noop} />
           </Message>
         </Conversation>
       </Frame>
@@ -283,7 +286,7 @@ function StreamDemo({ replayed = false }: { replayed?: boolean }) {
   const [shown, setShown] = useState(replayed ? 0 : 1);
   const streaming = started && shown < count;
 
-  /* On a Replay the turn arrives after a beat, once. Then the words follow, one at a time. */
+  /* On a Replay the turn arrives after a beat. Then the words follow, one at a time. */
   useEffect(() => {
     if (started) return;
     const t = window.setTimeout(() => {
@@ -304,8 +307,9 @@ function StreamDemo({ replayed = false }: { replayed?: boolean }) {
         <Conversation label="Halo build, streaming reply" busy={streaming} className="flex-1">
           <Message from="user">Why did the Halo site build fail this morning?</Message>
           {started && (
-            <Message streaming={streaming} actions={<MessageActions copyText={markdownOf(ANSWER)} onRetry={noop} />}>
+            <Message streaming={streaming}>
               <Answer blocks={reveal(ANSWER, shown)} />
+              <MessageActions copyText={markdownOf(ANSWER)} onRetry={noop} />
             </Message>
           )}
         </Conversation>
@@ -367,9 +371,9 @@ function ErrorDemo({ replayed = false }: { replayed?: boolean }) {
             streaming={streaming}
             error={phase === "stopped" ? "The answer stopped: the connection dropped." : undefined}
             onRetry={retry}
-            actions={<MessageActions copyText={markdownOf(ATLAS)} onRetry={retry} />}
           >
             <Answer blocks={reveal(blocks, shown)} />
+            <MessageActions copyText={markdownOf(ATLAS)} onRetry={retry} />
           </Message>
         )}
       </Conversation>
@@ -533,8 +537,9 @@ function LongDemo() {
                 {t.text}
               </Message>
             ) : (
-              <Message key={t.id} streaming={busy && t.id === last.id} actions={<MessageActions copyText={t.text} onRetry={noop} />}>
+              <Message key={t.id} streaming={busy && t.id === last.id}>
                 <MessageText>{t.text}</MessageText>
+                <MessageActions copyText={t.text} onRetry={noop} />
               </Message>
             ),
           )}
@@ -556,12 +561,14 @@ function PhoneDemo() {
         <Frame className="h-176">
           <Conversation label="Halo build thread on a phone" className="flex-1">
             <Message from="user">Why did the Halo site build fail this morning?</Message>
-            <Message actions={<MessageActions copyText={markdownOf(ANSWER)} onRetry={noop} />}>
+            <Message>
               <Answer blocks={ANSWER} />
+              <MessageActions copyText={markdownOf(ANSWER)} onRetry={noop} />
             </Message>
             <Message from="user">Compress the loop and run the build again.</Message>
-            <Message actions={<MessageActions copyText={markdownOf(DONE)} onRetry={noop} />}>
+            <Message>
               <Answer blocks={DONE} />
+              <MessageActions copyText={markdownOf(DONE)} onRetry={noop} />
             </Message>
           </Conversation>
         </Frame>
@@ -578,7 +585,7 @@ function TakeStreamDemo({ replayed = false }: { replayed?: boolean }) {
   const [shown, setShown] = useState(replayed ? 0 : 1);
   const streaming = started && shown < count;
 
-  /* On a Replay the turn arrives after a beat, once. Then the words follow, one at a time. */
+  /* On a Replay the turn arrives after a beat. Then the words follow, one at a time. */
   useEffect(() => {
     if (started) return;
     const t = window.setTimeout(() => {
@@ -599,8 +606,9 @@ function TakeStreamDemo({ replayed = false }: { replayed?: boolean }) {
         <Conversation label="take_04, streaming reply" busy={streaming} className="flex-1">
           <Message from="user">Why does take_04 clip at 00M 41S?</Message>
           {started && (
-            <Message streaming={streaming} actions={<MessageActions copyText={markdownOf(TAKE_ANSWER)} onRetry={noop} />}>
+            <Message streaming={streaming}>
               <Answer blocks={reveal(TAKE_ANSWER, shown)} />
+              <MessageActions copyText={markdownOf(TAKE_ANSWER)} onRetry={noop} />
             </Message>
           )}
         </Conversation>
@@ -662,9 +670,9 @@ function OffloadErrorDemo({ replayed = false }: { replayed?: boolean }) {
             streaming={streaming}
             error={phase === "stopped" ? "The answer stopped: the connection dropped." : undefined}
             onRetry={retry}
-            actions={<MessageActions copyText={markdownOf(OFFLOAD)} onRetry={retry} />}
           >
             <Answer blocks={reveal(blocks, shown)} />
+            <MessageActions copyText={markdownOf(OFFLOAD)} onRetry={retry} />
           </Message>
         )}
       </Conversation>
@@ -826,8 +834,9 @@ function ShootLongDemo() {
                 {t.text}
               </Message>
             ) : (
-              <Message key={t.id} streaming={busy && t.id === last.id} actions={<MessageActions copyText={t.text} onRetry={noop} />}>
+              <Message key={t.id} streaming={busy && t.id === last.id}>
                 <MessageText>{t.text}</MessageText>
+                <MessageActions copyText={t.text} onRetry={noop} />
               </Message>
             ),
           )}
@@ -849,12 +858,14 @@ function TakePhoneDemo() {
         <Frame className="h-176">
           <Conversation label="take_04 thread on a phone" className="flex-1">
             <Message from="user">Why does take_04 clip at 00M 41S?</Message>
-            <Message actions={<MessageActions copyText={markdownOf(TAKE_ANSWER)} onRetry={noop} />}>
+            <Message>
               <Answer blocks={TAKE_ANSWER} />
+              <MessageActions copyText={markdownOf(TAKE_ANSWER)} onRetry={noop} />
             </Message>
             <Message from="user">Swap in the safety track and normalize it.</Message>
-            <Message actions={<MessageActions copyText={markdownOf(TAKE_DONE)} onRetry={noop} />}>
+            <Message>
               <Answer blocks={TAKE_DONE} />
+              <MessageActions copyText={markdownOf(TAKE_DONE)} onRetry={noop} />
             </Message>
           </Conversation>
         </Frame>
@@ -880,8 +891,8 @@ const BOUNCE_DONE: Block[] = [{ p: ["Done. Tomas gets issue 13 now, and issue 14
 
 function LetterThreadDemo() {
   const [names, setNames] = useState(false);
-  const person = (who: string) => (names ? { name: who, avatar: <Avatar name={who} size="sm" aria-hidden /> } : {});
-  const matter = names ? { name: "Matter", avatar: <Avatar name="Matter" size="sm" aria-hidden /> } : {};
+  const person = (who: string) => (names ? { name: who } : {});
+  const matter = names ? { name: "Matter" } : {};
   return (
     <div className="grid w-full gap-6">
       <Switch label="Show names" checked={names} onCheckedChange={setNames} />
@@ -890,15 +901,17 @@ function LetterThreadDemo() {
           <Message from="user" {...person("Nick")}>
             Why did three readers not get issue 13?
           </Message>
-          <Message {...matter} actions={<MessageActions copyText={markdownOf(BOUNCE_ANSWER)} onRetry={noop} />}>
+          <Message {...matter}>
             <Answer blocks={BOUNCE_ANSWER} />
+            <MessageActions copyText={markdownOf(BOUNCE_ANSWER)} onRetry={noop} />
           </Message>
           <Message from="user" {...person("Nick")}>
             Move Tomas to his new address and send it to him again.
           </Message>
-          <Message {...matter} actions={<MessageActions copyText={markdownOf(BOUNCE_DONE)} onRetry={noop} />}>
+          <Message {...matter}>
             <p className="text-small text-fg-subtle">The thinking and tool call rows sit here.</p>
             <Answer blocks={BOUNCE_DONE} />
+            <MessageActions copyText={markdownOf(BOUNCE_DONE)} onRetry={noop} />
           </Message>
         </Conversation>
       </Frame>
@@ -919,7 +932,7 @@ export default function MessagePage() {
         size="lg"
         code="ThreadDemo"
         byWorld={{ flat: { demo: <LetterThreadDemo />, title: "A thread about the letter", code: "LetterThreadDemo" }, device: { demo: <TakeThreadDemo />, title: "A thread about a take", code: "TakeThreadDemo" } }}
-        caption="Matter's words sit on the page in fg-muted with no bubble, and the person's turn is a raised bubble on the right. The actions under the latest answer are always there. Hover the older answer, or tab into it, to see its actions. Turn on names to see the optional heading and sm avatar. Nothing moves when the thread loads."
+        caption="Matter's words sit on the page with no bubble and no paper, and the person's turn is a bubble on the right. The actions under the latest answer are always there. Hover the older answer, or tab into it, to see its actions. Turn on names to see the heading and its small avatar. Nothing moves when the thread loads."
       >
         <ThreadDemo />
       </Stage>
@@ -940,7 +953,7 @@ export default function MessagePage() {
             code: "TakeStreamDemo",
           },
         }}
-        caption="Replay it. Matter's turn arrives once, fading in and rising by half of the travel token on the responsive tier. Then the words appear as they come, with no caret, no fade per word and no shimmer, and nothing moves. The region is busy while it streams, and a polite status says the turn started and ended, never the words. The actions appear when the answer ends."
+        caption="Replay it. Matter's turn arrives and the words appear as they come, with no caret, no fade per word and no shimmer, and nothing moves. The region is busy while it streams, and a polite status says the turn started and ended, never the words. The actions appear when the answer ends."
       >
         <div key={streamKey} className="w-full">
           <StreamDemo replayed={streamKey > 0} />
@@ -979,10 +992,10 @@ export default function MessagePage() {
             ),
             code: "OffloadErrorDemo",
             caption:
-              "Replay it. The answer streams a few words and then the connection drops. The line under the text says so: the alert icon in red, the colour Device keeps for a fault, the words in fg-muted and a Retry button. Only the icon takes the colour, and a polite status says Matter stopped answering. A stopped turn has no actions. Retry streams the answer again, and the actions come back when it ends.",
+              "Replay it. The answer streams a few words and then the connection drops. The line under the text says so: one line of words in the colour Device keeps for a fault, and a Retry button. A polite status says Matter stopped answering. A stopped turn has no actions. Retry streams the answer again, and the actions come back when it ends.",
           },
         }}
-        caption="Replay it. The answer streams a few words and then the connection drops. The line under the text says so: the alert icon in the danger mark color, the words in fg-muted and a Retry button. Only the icon takes the status color, and a polite status says Matter stopped answering. A stopped turn has no actions. Retry streams the answer again, and the actions come back when it ends."
+        caption="Replay it. The answer streams a few words and then the connection drops. The line under the text says so: one line of red words and a Retry button. A polite status says Matter stopped answering. A stopped turn has no actions. Retry streams the answer again, and the actions come back when it ends."
       >
         <div key={errorKey} className="w-full">
           <ErrorDemo replayed={errorKey > 0} />

@@ -2,7 +2,7 @@
  * Usage: what a plan has spent, as one small object. A block: a whole screen built from the Matter UI parts, to copy and
  * make your own. Swap the sample data at the top for yours; the layout and the words around it stay.
  *
- * The spend is the one loud thing: its figure at the figure step, a grey line saying how it changed since last month,
+ * The spend is the one loud thing: its figure at the figure step, a grey line that says in words how it changed since last month, with no arrow and no green or red (spending more is not good news),
  * then one line chart of the month. Under a hairline three quiet facts (runs, tokens, when it resets) sit in grey
  * labels over plain values. There is no box inside the box, no legend and no second chart: the line is one quantity, so
  * it is one data hue. The object is a paper surface in every world and takes that world's material.
@@ -15,7 +15,7 @@ import { useId, useState } from "react";
 import { motion } from "motion/react";
 import { Sparkline } from "@/components/sparkline";
 import { Segmented } from "@/components/segmented";
-import { RollingNumber, deltaMark } from "@/components/stat";
+import { RollingNumber } from "@/components/stat";
 import { useMaterial, useMotionDial, useTransition } from "@/motion";
 
 /* ----------------------------------------------------------------- data */
@@ -43,7 +43,7 @@ function spendByDay(total: number, count = 30) {
 
 /** This month's spend and the quiet facts under it. Load yours from your billing. */
 const SPEND = 1284;
-const SINCE_LAST_MONTH = "Up $212 on last month";
+const SINCE_LAST_MONTH = "$212 more than last month";
 const DAILY = spendByDay(SPEND);
 const FACTS = [
   { label: "Runs", value: "3,410" },
@@ -65,10 +65,7 @@ export function Usage() {
         <p className="text-figure tabular-nums text-fg">
           <RollingNumber value={SPEND} locale="en-US" format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }} />
         </p>
-        <p className="flex items-center gap-1.5 text-small text-fg-subtle">
-          {deltaMark(SINCE_LAST_MONTH, "neutral")}
-          {SINCE_LAST_MONTH}
-        </p>
+        <p className="text-small text-fg-subtle">{SINCE_LAST_MONTH}</p>
 
         <Sparkline className="mt-4 mb-3" label="Spend per day this month, running total" values={DAILY} hue={material === "flat" ? "blue" : undefined} height={72} formatValue={(v) => `$${v.toLocaleString("en-US")}`} />
 

@@ -548,7 +548,7 @@ function FileChangesPressBody({
                 {opens && (
                   <Reveal open={open} id={bodyId} className="pt-1 pb-2 pl-6">
                     {change.diff !== undefined ? (
-                      <CodeBlock lang="diff" code={change.diff} label={`Diff of ${change.path}`} maxHeight="20rem" />
+                      <CodeBlock lang="diff" code={change.diff} label={`Diff of ${change.path}`} />
                     ) : (
                       <p className="py-1.5 text-small text-fg-subtle">Loading the diff</p>
                     )}

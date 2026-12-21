@@ -68,7 +68,7 @@ Technical precision, lit from above. Token values live only in `assets/tokens.cs
 ## Subtraction (every part)
 
 Every element earns its place. A part passes all five:
-1. **One loud thing.** One element in full ink at weight; everything else grey or regular.
+1. **One loud thing.** One element in full ink at weight; everything else grey or regular. When nothing is loud, the part is one line or nothing.
 2. **No box unless it carries.** A frame, well or card stays only if it holds a header, a footer or an action.
 3. **Say it once.** A state appears once, as a mark plus words. Never a pill, a word and a colour for the same fact.
 4. **Show it when reached for.** Secondary actions and details appear on hover, focus or open, and stay reachable by keyboard.
@@ -94,7 +94,7 @@ Matte is the default. Flat is the world the gallery calls Depth (id `flat`). Eac
 - **R10 Easy, then felt:** A stranger names the answer in 2 seconds with no text. Feeling comes only from spacing, type size and the world's one material.
 - **R11 One anchor, readable rest:** One figure per part (`text-figure`, 28 to 32px, unit muted). Rows 13 to 14px; 12px for labels and units. Changes read before to after (`412 → 356 lines`, `Saves $27.75`), never bare symbols. Code diffs keep `+12 −3`.
 - **R12 Dim with ink, not opacity:** Dimmed or superseded text uses `--fg-muted` and replaced values strike through. Never fade resting text.
-- **R13 Mark the answer once:** At most one tinted row per part: the answer, marked `data-answer`, or in a crew the row that needs you (a soft fill, not a frame). Never behind an error. To group a result, one borderless well per part.
+- **R13 Mark the answer once:** At most one tinted row per part: the answer, marked `data-answer`, or in a crew, what needs you goes first, on the paper itself, with no fill. Never behind an error. To group a result, one borderless well per part.
 - **R14 Calm at rest, alive in the hand:** Hand motion is springs, FLIP reorders (transform only), `0fr → 1fr` disclosure (never inside a dragged or held element), blur only on content swaps, cascades within 180ms total. Default is zero flourishes. Add one only when a state change has no other cue, and make it from the world's material. Plain and reduced motion snap to 0ms.
 
 ## Rules from Nick's references

@@ -119,7 +119,7 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, onOpenCh
                 {open && (
                   <div id={body} className="px-3 pb-2">
                     {change.diff !== undefined ? (
-                      <CodeBlock lang="diff" code={change.diff} label={`Diff of ${change.path}`} maxHeight="20rem" />
+                      <CodeBlock lang="diff" code={change.diff} label={`Diff of ${change.path}`} />
                     ) : (
                       <p className="py-1.5 text-small text-fg-subtle">Loading the diff</p>
                     )}
