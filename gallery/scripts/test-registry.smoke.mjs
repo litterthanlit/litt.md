@@ -3349,8 +3349,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (names[0][0] !== "Source 1: Font optimization in Next.js" || names[1][0] !== "Source 2: geist on npm" || !names.every(([, t, r]) => t === "_blank" && r === "noreferrer")) throw new Error(`the marks are named ${JSON.stringify(names)}`);
           const colorOf = (v) => page.evaluate((value) => { const probe = document.createElement("span"); probe.style.color = value; document.body.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; }, v);
           const [subtle, fg] = [await colorOf("var(--matter-fg-subtle)"), await colorOf("var(--matter-fg)")];
-          const look = await marks.first().evaluate((e) => { const cs = getComputedStyle(e); return { color: cs.color, deco: cs.textDecorationLine, h: Math.round(e.getBoundingClientRect().height) }; });
-          if (look.color !== subtle || look.deco !== "none" || look.h > 20) throw new Error(`a resting citation is ${JSON.stringify(look)}, not a number under 20px tall in --matter-fg-subtle with no underline`);
+          const look = await marks.first().evaluate((e) => { const cs = getComputedStyle(e); const box = e.getBoundingClientRect(); return { color: cs.color, deco: cs.textDecorationLine, h: Math.round(e.firstElementChild.getBoundingClientRect().height), target: [Math.round(box.width), Math.round(box.height)] }; });
+          if (look.color !== subtle || look.deco !== "none" || look.h > 20 || look.target[0] < 24 || look.target[1] < 24) throw new Error(`a resting citation is ${JSON.stringify(look)}, not a number under 20px tall in --matter-fg-subtle with no underline, on a link at least 24px square`);
           const lists = box.getByRole("list");
           if ((await lists.count()) !== 2) throw new Error(`${await lists.count()} lists, not the search results and the turn's`);
           const results = lists.first().getByRole("listitem");

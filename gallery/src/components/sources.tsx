@@ -243,8 +243,11 @@ const mark = (lit: boolean) => MARK + " " + (lit ? MARK_LIT : MARK_REST);
 /* MessageText styles every `a` inside it at (0,1,1); the data-citation variant compiles to (0,2,0) and wins. */
 const MARK_LINK = "data-citation:no-underline";
 const markInk = (lit: boolean) => (lit ? "data-citation:text-fg" : "data-citation:text-fg-subtle");
-/* 24px square under a mouse, 44px tall and 24px wide on a finger: citations sit 4px apart in a line, so the box cannot be wider. */
-const MARK_HIT = "relative after:absolute after:-inset-1 pointer-coarse:after:-inset-y-3.5";
+/* The link itself is a 24px square around the number, so it meets the target size whatever the line height; its
+   vertical margins give the room back to the line. On a finger it reaches 44px tall; citations sit side by side in
+   a line, so it cannot be wider. The visible number is the span inside. */
+const MARK_HIT =
+  "relative inline-flex size-6 -my-1.5 -me-1 items-center justify-center rounded-control align-baseline after:absolute after:inset-x-0 after:inset-y-0 pointer-coarse:after:-inset-y-2.5";
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** How many waves apart the marks of one source pop in fun mode. One wave is tuned for neighbouring bars; marks sit a clause apart. */
@@ -358,9 +361,9 @@ function Mark({ source, store, className }: { source: ParsedSource; store: Light
           onPointerLeave={() => store.release("hovered", id, "mark")}
           onFocus={() => store.point("focused", id, "mark")}
           onBlur={() => store.release("focused", id, "mark")}
-          className={"ms-0.5 " + look + " " + MARK_LINK + " " + markInk(lit) + " " + MARK_HIT + " " + FOCUS}
+          className={MARK_LINK + " " + markInk(lit) + " " + MARK_HIT + " " + FOCUS}
         >
-          {n}
+          <span aria-hidden="true" className={look}>{n}</span>
           <span id={describedBy} className="sr-only">
             {site ? `${site}, opens in a new tab` : "Opens in a new tab"}
           </span>
