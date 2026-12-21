@@ -198,6 +198,7 @@ function Status({ children }: { children: string }) {
 
 /** An error you draw under the field yourself, linked with aria-describedby. */
 function FieldError({ id, children }: { id: string; children: string | null }) {
+  /* status-ok: a field's validation note */
   return (
     <p id={id} className="min-h-5 text-small text-danger">
       {children}

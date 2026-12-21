@@ -3809,6 +3809,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           await page.keyboard.type("teel");
           await page.getByRole("dialog").getByText("Nothing called teel").waitFor({ state: "visible", timeout: 3000 });
           if (await page.getByRole("dialog").getByText("to close").count()) throw new Error("the command menu still draws a footer of key hints");
+          // The first Esc clears the query, the second closes the menu.
+          await page.keyboard.press("Escape");
           await page.keyboard.press("Escape");
           await page
             .getByRole("dialog")
