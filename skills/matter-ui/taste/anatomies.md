@@ -288,6 +288,74 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - Rest: the names.
 - Props: `tools`, `value`, `onValueChange`, `label`.
 
+## Checkbox
+**Loud:** the option's words.
+- The box sits left of its words and the whole row is the target. Checked is an ink box with a tick; unchecked is a recessed box with no colour. Some-but-not-all is a dash.
+- A group has a grey legend above it and no frame around it.
+- An error takes the group's help line, with a mark and words, as in Field.
+- Props: `label`, `description`, `checked`, `onCheckedChange`, `disabled`. Group: `legend`, `options`, `value`, `onValueChange`, `error`.
+
+## Combobox
+**Loud:** what you typed, then the first match.
+- Field's recessed field. Typing filters the list; the matched letters are ink and the rest grey.
+- No match says so in one grey line ("Nothing called teel"), never an empty box.
+- With many values, the chosen ones sit in the field as Tags; past three they fold into words ("Four chosen").
+- Props: `label`, `options`, `value`, `onValueChange`, `multiple`.
+
+## Date picker
+**Loud:** the chosen date, in words ("Tue 14 Jan").
+- The trigger is Field's recessed field with the date in words, never a format hint like DD/MM/YYYY. Typing a date in any common form works.
+- In the calendar, today is ink at weight, the chosen day is an ink fill, and days you can't pick are grey. No week numbers and no lines between days.
+- A range tints the days between it, with its ends in ink.
+- Presets ("Last week") only when the task has them, as grey words above the calendar.
+- Props: `label`, `value`, `onValueChange`, `mode`, `range`.
+
+## Number field
+**Loud:** the number, in ink, tabular.
+- Field's recessed field, with the unit in grey after the number inside it.
+- The steppers show when reached for. The arrow keys always step it, and holding a stepper repeats.
+- Out of range says the limit in words on the hint line ("Up to 64"), and keeps what you typed until you leave the field.
+- Props: `label`, `value`, `onValueChange`, `range`, `unit`.
+
+## Accordion
+**Loud:** the open section's title.
+- Titles in ink with a grey chevron at the end, a hairline between sections, and no cards.
+- One open at a time unless `multiple`. Opening pushes what's below; nothing animates on first paint.
+- Props: `items`, `value`, `onValueChange`, `multiple`.
+
+## Breadcrumb
+**Loud:** where you are: the last crumb, in ink, not a link.
+- The crumbs before it are grey links, split by a grey slash.
+- Past four, the middle folds into "…", which opens a menu.
+- Props: `items`, `label`.
+
+## Pagination
+**Loud:** where you are, said in words ("21 to 40 of 312").
+- Previous and Next are quiet buttons. No row of page numbers.
+- At either end its button stays in place, disabled, so nothing shifts.
+- Props: `page`, `pageSize`, `total`, `onPageChange`, `label`.
+
+## Tag
+**Loud:** the word.
+- Grey words on a soft tint, no border, and no icon unless it is a status mark.
+- A status tag puts its mark beside the word (Failed, Ready); the colour is only on the mark.
+- A removable tag shows its × when reached for. In a field, Backspace removes the last one.
+- Props: `children`, `status`, `onRemove`.
+
+## Callout
+**Loud:** the message, one sentence in ink.
+- No box: a status mark on the left, then the words. A grey second line only when it adds something.
+- At most one action, a text button on the sentence's line.
+- A warning or an error is announced once; information is not.
+- Props: `tone`, `title`, `children`, `action`, `onDismiss`.
+
+## Command menu
+**Loud:** what you typed, then the first match, a soft fill.
+- One field and one list. No tabs and no footer of key hints. Groups get a grey label.
+- Shortcuts sit grey on the right of their item. Recent items show only before you type.
+- No match says so in one line and offers the nearest thing ("Search the docs for teel").
+- Props: `groups`, `onSelect`, `open`, `onOpenChange`, `placeholder`.
+
 ## Material per world
 - **Depth:** glass primary, cobalt, round.
 - **Rack:** grey, 2px corners. Yellow fills only the primary and a switch that is on. A single data series is drawn in ink; track clips keep their track tints. Never yellow data.
