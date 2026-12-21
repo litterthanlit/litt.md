@@ -137,9 +137,9 @@ function Controls() {
         />
       </div>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3">
-        <NumberField label="Temperature" defaultValue={0.2} min={0} max={1} step={0.1} format={{ minimumFractionDigits: 1 }} />
-        <NumberField label="Max tokens" defaultValue={4096} min={256} max={32768} step={256} />
-        <NumberField label="Retries" defaultValue={2} min={0} max={5} />
+        <NumberField label="Temperature" defaultValue={0.2} range={{ min: 0, max: 1, step: 0.1 }} />
+        <NumberField label="Max tokens" defaultValue={4096} range={{ min: 256, max: 32768, step: 256 }} />
+        <NumberField label="Retries" defaultValue={2} range={{ min: 0, max: 5 }} />
       </div>
       <Switch
         label="Web access"

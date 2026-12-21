@@ -197,7 +197,7 @@ export function ProductPage() {
                 onValueChange={(value) => setPicks({ ...picks, [option.name]: value })}
               />
             ))}
-            <NumberField label="Quantity" min={1} max={10} required value={quantity} onValueChange={setQuantity} className="w-40" />
+            <NumberField label="Quantity" range={{ min: 1, max: 10 }} required value={quantity} onValueChange={setQuantity} className="w-40" />
           </div>
 
           <div className="grid gap-3">

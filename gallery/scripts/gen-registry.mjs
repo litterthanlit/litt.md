@@ -1291,8 +1291,8 @@ const COPY = {
   },
   "date-picker": {
     title: "Date picker",
-    description: "A day or a range from a month calendar, as YYYY-MM-DD strings. A field in the Select trigger's look opens the calendar in a popover, a bottom sheet on a phone, with optional presets. Day numbers in mono, the picked day filled with the foreground, today ringed, six weeks always, the full date-grid keyboard, and months that slide in from the side they come from.",
-    docs: "Import DatePicker and Calendar from components/matter/date-picker, plus getToday, addDays and getWeekday for date math on YYYY-MM-DD strings. Values are YYYY-MM-DD strings, or { start, end } with mode=\"range\". DatePicker needs a label; hold the value in state with value and onValueChange, and pass name for a form (a range sends name-start and name-end). min, max and isDisabled rule days out; presets take { label, value }.",
+    description: "A day or a range as YYYY-MM-DD strings, shown in words (\"Tue 14 Jan\"), never a format hint. Type a date in any common form, or open a month calendar from the button at the field's start, in a popover (a bottom sheet on a phone): today in ink, the chosen day an ink fill, days you can't pick grey, a range's days tinted between its ends, and presets as grey words above it. Six weeks always, the full date-grid keyboard, and months that slide in from the side they come from.",
+    docs: "Import DatePicker and Calendar from components/matter/date-picker, plus getToday, addDays, getWeekday and parseDay for dates as YYYY-MM-DD strings. Values are YYYY-MM-DD strings, or { start, end } with mode=\"range\". DatePicker takes label, value, onValueChange, mode and range; range is { min, max, isDisabled, presets }, and a preset is { label, value }. Pass name for a form (a range sends name-start and name-end), and your own error through aria-invalid and aria-describedby.",
   },
   accordion: {
     title: "Accordion",
@@ -1346,8 +1346,8 @@ const COPY = {
   },
   "number-field": {
     title: "Number field",
-    description: "A labelled number with − and + inside the field's end: steps by the arrow keys, a press or a hold, reads what is typed in the page's locale, keeps it between its bounds and on its step, and shows it formatted with Intl.NumberFormat.",
-    docs: "Import NumberField from components/matter/number-field. Pass a label, min, max and step, and a unit or a format for a currency or a percent. The value is a number, or null when empty.",
+    description: "A labelled number in ink with tabular figures and its unit in grey inside the field: − and + show when reached for, the arrow keys always step, a held stepper repeats, out of range says the limit in words under the field, and what is typed is read in the page's locale and kept in range and on its step.",
+    docs: "Import NumberField from components/matter/number-field. Pass a label, a unit and range { min, max, step }; hold the value with value and onValueChange. The value is a number, or null when empty. A field with no visible label takes aria-label.",
   },
   "hover-card": {
     title: "Hover card",

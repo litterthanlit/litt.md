@@ -295,9 +295,9 @@ const RECIPES = {
   "date-picker": {
     needs: ["DatePicker", "Calendar"],
     jsx: `<form className="grid w-full max-w-sm gap-6" data-testid="matter-date-picker" aria-label="Date picker smoke">
-          <DatePicker label="Launch date" name="launch" defaultValue="2026-10-17" hint="The site goes live at 09:00." />
-          <DatePicker mode="range" label="Report period" name="period" defaultValue={{ start: "2026-10-03", end: "2026-10-17" }} presets={[{ label: "First week", value: { start: "2026-10-01", end: "2026-10-07" } }]} />
-          <Calendar label="Studio schedule" defaultValue="2026-10-17" isDisabled={(d) => d === "2026-10-20"} />
+          <DatePicker label="Launch date" name="launch" defaultValue="2026-10-17" />
+          <DatePicker mode="range" label="Report period" name="period" defaultValue={{ start: "2026-10-03", end: "2026-10-17" }} range={{ presets: [{ label: "First week", value: { start: "2026-10-01", end: "2026-10-07" } }] }} />
+          <Calendar label="Studio schedule" defaultValue="2026-10-17" range={{ isDisabled: (d) => d === "2026-10-20" }} />
         </form>`,
   },
   "color-picker": {
@@ -707,7 +707,7 @@ const RECIPES = {
   },
   "number-field": {
     needs: ["NumberField"],
-    jsx: `<div className="w-full max-w-xs" data-testid="matter-number-field"><NumberField label="Seats" unit="seats" min={1} max={50} defaultValue={8} help="€12 a seat a month." /></div>`,
+    jsx: `<div className="w-full max-w-xs" data-testid="matter-number-field"><NumberField label="Seats" unit="seats" range={{ min: 1, max: 50 }} defaultValue={8} /></div>`,
   },
   "hover-card": {
     needs: ["HoverCard", "HoverCardTrigger", "HoverCardContent"],
@@ -2030,13 +2030,15 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
       }
       if (has("date-picker")) {
         const active = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? "");
-        await attempt("date picker opens on the picked day, the keys move, Enter picks and returns focus", async () => {
-          const field = item("date-picker").getByRole("button", { name: /^Launch date/ });
-          const before = (await field.textContent())?.trim();
-          if (before !== "17 Oct 2026") throw new Error(`the field reads "${before}", not "17 Oct 2026"`);
-          if ((await field.getAttribute("aria-haspopup")) !== "dialog") throw new Error("the field has no aria-haspopup=dialog");
-          await field.click();
-          const dialog = page.getByRole("dialog", { name: "Launch date" });
+        /* The field says the date in words, with the year only when it is not this year, so drop 2026 before comparing. */
+        const words = async (field) => (await field.inputValue()).replace(/ 2026/g, "").trim();
+        await attempt("date picker: the date in words, opens on the picked day, the keys move, Enter picks and returns focus", async () => {
+          const field = item("date-picker").getByRole("textbox", { name: "Launch date" });
+          const opener = item("date-picker").getByRole("button", { name: "Calendar for Launch date" });
+          const before = await words(field);
+          if (before !== "Sat 17 Oct") throw new Error(`the field reads "${before}", not "Sat 17 Oct"`);
+          await opener.click();
+          const dialog = page.getByRole("dialog", { name: "Calendar for Launch date" });
           await dialog.waitFor({ state: "visible", timeout: 5000 });
           await page.waitForTimeout(500);
           await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-date-picker.png`) });
@@ -2047,27 +2049,43 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (!/^Sunday,? 18 October 2026/.test(moved)) throw new Error(`ArrowRight moved focus to "${moved}"`);
           await page.keyboard.press("Enter");
           await dialog.waitFor({ state: "hidden", timeout: 4000 });
-          const after = (await field.textContent())?.trim();
-          if (after !== "18 Oct 2026") throw new Error(`the field reads "${after}" after picking 18 October`);
-          if (!(await field.evaluate((el) => el === document.activeElement))) throw new Error("focus did not return to the field");
+          const after = await words(field);
+          if (after !== "Sun 18 Oct") throw new Error(`the field reads "${after}" after picking 18 October`);
+          if (!(await opener.evaluate((el) => el === document.activeElement))) throw new Error("focus did not return to the calendar button");
           const sent = await page.evaluate(() => new FormData(document.querySelector("[data-item=date-picker] [data-testid=matter-date-picker]")).get("launch"));
           if (sent !== "2026-10-18") throw new Error(`the form sends launch=${sent}`);
           return `${before} to ${after}, sends ${sent}`;
         });
+        await attempt("date picker: a typed date is read on Enter, and text that is not a date goes back and says why", async () => {
+          const field = item("date-picker").getByRole("textbox", { name: "Launch date" });
+          await field.fill("20 oct 2026");
+          await field.press("Enter");
+          const typed = await words(field);
+          if (typed !== "Tue 20 Oct") throw new Error(`typing "20 oct 2026" left the field at "${typed}"`);
+          await field.fill("someday");
+          await field.press("Tab");
+          const back = await words(field);
+          if (back !== "Tue 20 Oct") throw new Error(`text that is not a date left the field at "${back}"`);
+          const note = item("date-picker").getByText("Try a date like 14 Jan", { exact: true }).first();
+          if (!(await note.isVisible())) throw new Error("no note says why the text was not taken");
+          if ((await field.getAttribute("aria-invalid")) !== "true") throw new Error("the field is not aria-invalid while the note shows");
+          return `${typed}, then kept after "someday"`;
+        });
         await attempt("date range: a preset picks and closes, two days pick a range, the form sends start and end", async () => {
-          const field = item("date-picker").getByRole("button", { name: /^Report period/ });
-          const before = (await field.textContent())?.trim();
-          if (before !== "3 Oct to 17 Oct 2026") throw new Error(`the field reads "${before}"`);
-          const dialog = page.getByRole("dialog", { name: "Report period" });
-          await field.click();
+          const field = item("date-picker").getByRole("textbox", { name: "Report period" });
+          const opener = item("date-picker").getByRole("button", { name: "Calendar for Report period" });
+          const before = await words(field);
+          if (before !== "Sat 3 Oct to Sat 17 Oct") throw new Error(`the field reads "${before}"`);
+          const dialog = page.getByRole("dialog", { name: "Calendar for Report period" });
+          await opener.click();
           await dialog.waitFor({ state: "visible", timeout: 5000 });
           await page.waitForTimeout(400);
           await dialog.getByRole("button", { name: "First week" }).click();
           await dialog.waitFor({ state: "hidden", timeout: 4000 });
-          const preset = (await field.textContent())?.trim();
-          if (preset !== "1 Oct to 7 Oct 2026") throw new Error(`the preset left the field at "${preset}"`);
+          const preset = await words(field);
+          if (preset !== "Thu 1 Oct to Wed 7 Oct") throw new Error(`the preset left the field at "${preset}"`);
           await page.waitForTimeout(300);
-          await field.click();
+          await opener.click();
           await dialog.waitFor({ state: "visible", timeout: 5000 });
           await page.waitForTimeout(400);
           await dialog.getByRole("button", { name: /^Monday,? 12 October 2026/ }).click();
@@ -2075,8 +2093,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (!(await dialog.isVisible())) throw new Error("the popover closed after the first end of a range");
           await dialog.getByRole("button", { name: /^Wednesday,? 14 October 2026/ }).click();
           await dialog.waitFor({ state: "hidden", timeout: 4000 });
-          const picked = (await field.textContent())?.trim();
-          if (picked !== "12 Oct to 14 Oct 2026") throw new Error(`two picks left the field at "${picked}"`);
+          const picked = await words(field);
+          if (picked !== "Mon 12 Oct to Wed 14 Oct") throw new Error(`two picks left the field at "${picked}"`);
           const sent = await page.evaluate(() => {
             const data = new FormData(document.querySelector("[data-item=date-picker] [data-testid=matter-date-picker]"));
             return `${data.get("period-start")} ${data.get("period-end")}`;

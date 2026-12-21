@@ -742,7 +742,9 @@ export function inspectDepthControls(id) {
     const rect = el.getBoundingClientRect();
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ||
         !rect.width || !rect.height || el.closest(".sr-only") || getComputedStyle(el).clipPath === "inset(50%)") continue;
-    const shell = el.matches('input,textarea,[data-depth-part="number-field"] button[aria-controls],button[aria-label="Show options"]') && el.closest('[data-depth-part="number-field"],[data-depth-part="token-input"],[data-command-search],[data-combobox-field],div:has(> input[data-sidebar-filter])');
+    /* The date field's calendar button sits inside the field, so it is judged by the field's own surface. */
+    const shell = (el.matches("[data-date-field] > button") && el.parentElement.querySelector("input")) ||
+      (el.matches('input,textarea,[data-depth-part="number-field"] button[aria-controls],button[aria-label="Show options"]') && el.closest('[data-depth-part="number-field"],[data-depth-part="token-input"],[data-command-search],[data-combobox-field],div:has(> input[data-sidebar-filter])'));
     const style = getComputedStyle(shell || el);
     // A disabled Button uses the frost tint alone. Verify the actual paint,
     // so an arbitrary flat disabled face still fails.

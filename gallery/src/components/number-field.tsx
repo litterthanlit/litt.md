@@ -1,55 +1,45 @@
 /**
- * NumberField: a number someone sets, such as seats on a plan, a limit or a price (components.md, "Number field").
- * The Input's field with − and + inside its end, a label above and a hint or an error below, like TextField.
+ * NumberField: a number someone sets, such as seats on a plan, a limit or a size (taste/anatomies.md, "Number field").
+ * The loud thing is the number, in ink with tabular figures. Everything else is quiet.
  *
- * - Field: the Input's cut and sizes (sm 32, md 44, lg 56; sm grows to 44 on a touch screen): the --cut floor, the
- *   --line-control line and the top wall's shade (R3), the focus line and ring while the text is focus-visible, the
- *   danger line with an error, flat on surface-2 when disabled. The number at the text weight with tabular figures,
- *   so it does not shift as it changes, and an optional unit after it in --fg-subtle ("seats", "GB").
- * - Steppers (Press): − then +, the two halves of one raised block beside the cut, 8px from it, a 1px seam between
- *   (R3: --block, --block-lift), each the field's height square, its outer corners the control radius and the corners
- *   at the seam square. You press them, so they stand up; pressed, a half sinks --press-depth
- *   and its cast tightens (--block-press) at once while the other half lifts 1px, so the rocker tips toward the side
- *   pressed. At its bound a half is disabled and lies flat in a socket (--slot, --tray-shade, --fg-disabled): nothing
- *   to push. A press steps once; held, it repeats after 400ms, every 70ms, until it lets go or reaches the bound.
- *   They are not Tab stops (the arrow keys do the same in the field), and pressing one leaves focus where it was.
- * - Flat: one grey pill around three words. The figure in ink at the title weight with its unit after it in grey, and
- *   − and + set as words either side, no fill until the pointer is over them. No bubble, no icon, no shade. At a bound
- *   its word goes grey and light. Focus is the ink ring on the pill, an error the danger ring.
+ * - Five props: label, value, onValueChange, range ({ min, max, step }) and unit, plus what a native input takes
+ *   (defaultValue, name, required, disabled, id, className, aria-label, aria-describedby, aria-invalid). One height,
+ *   44px, like every field. No format, help, error, size or hideLabel: a field with no visible label takes aria-label.
+ * - The label sits above and the field is Field's (FieldFrame and the world's field). The unit sits after the number
+ *   inside the field, in the subtle ink, drawn aria-hidden and said in aria-valuetext.
+ * - Out of range says the limit in words on the note line under the field ("Up to 64 GB", "At least 1 seat"), with
+ *   the danger mark, and keeps what you typed until you leave the field; then the number is kept between min and max.
+ *   The note is also said once in a polite status. A value that a parent holds out of range says the same.
  * - Typing is free: what is typed is read when the field is left or Enter is pressed, in the page's locale (group
- *   separators, a comma decimal). Then it is kept between min and max, put on the step, and shown formatted
- *   (Intl.NumberFormat, with `format` for a currency or a percent). Text that is not a number goes back to the last
- *   value. Empty is allowed unless `required`, and gives null.
- * - Keys: ↑ and ↓ step, Shift with them or Page Up and Page Down step ten times, Home and End go to min and max.
- * - Motion: none of its own. The line fades on the instant tier, as the Input's does; a stepper's sink and hover fill
- *   run on the instant tier; the value changes at once.
- * - Fun mode (motion/fun.tsx, a trial, off unless a <FunMode> is on): a step by a stepper or a key kicks the number
- *   the way it went (up from below for more, down from above for less) and it lands on fun mode's pop spring. The
- *   label can be dragged sideways to scrub the value, a step every 8px, and past min or max the number gives like a
- *   rubber band and springs back when let go. The steppers and keys still do everything a scrub does. Transform only,
- *   and the field rests exactly as it does without fun mode. Reduced motion turns it off.
- * - hideLabel keeps the label for screen readers only, where the row around the field already says what it counts (a
- *   cart line's quantity). A hidden label is not a scrub handle.
- * - Bodies (proposals/worlds.md, Bodies): the component resolves the props, the value, the keys and the hold into
- *   NumberFieldBodyProps and renders the body the material picks (byWorld). Press is the cut with its rocker, above.
- *   Flat is the one grey pill with the figure and − and + set as words. Device is an LCD readout (glass in a bezel
- *   well, the number in the mono) with − and + as keys on their 2px skirts beside the glass, not inside it; a key sinks
- *   the whole --press-depth, and a held one repeats as above. Rack is a value box (a light box in a 1px control line)
- *   with − and + as small flat keys in outlines beside it, flat at a bound (worlds/rack/number-field.tsx). The label and the hint stay the component's own; each
- *   body carries data-body on its field and never changes a prop, a key or what a screen reader hears.
+ *   separators, a comma decimal). Then it is kept in range and put on the step. Text that is not a number goes back to
+ *   the last value. Empty is allowed unless `required`, and gives null. A step with decimals shows them ("0.5" steps
+ *   show one place).
+ * - Keys: ↑ and ↓ always step, Shift with them or Page Up and Page Down step ten times, Home and End go to min and max.
+ * - Steppers: − and +. A press steps once; held, it repeats after 400ms, every 70ms, until it lets go or reaches the
+ *   bound, where its button is disabled. They are not Tab stops (the arrow keys do the same in the field), and pressing
+ *   one leaves focus where it was.
+ * - Motion: none of its own. The edge fades on the instant tier, as a field's does; the value changes at once.
+ * - Fun mode (motion/fun.tsx, a trial, off unless a <FunMode> is on): a step by a stepper or a key kicks the number the
+ *   way it went and it lands on fun mode's pop spring. Transform only. Reduced motion turns it off.
+ * - Bodies (proposals/worlds.md, Bodies): the component resolves the value, the keys and the hold into
+ *   NumberFieldBodyProps and renders the body the material picks (byWorld). Depth (worlds/flat/number-field.tsx) is
+ *   Field's recessed field with the number and its unit, and − and + show only when reached for: on hover or focus,
+ *   always on a touch screen. Press is the cut with a rocker block beside it, below. Device is an LCD readout with keys
+ *   beside the glass; Rack a value box with small flat keys beside it; Heat a square box with square keys. Each body
+ *   carries data-body on its field and never changes a prop, a key or what a screen reader hears.
  * - Accessibility: the input is a spinbutton named by the label, with aria-valuenow, -valuemin, -valuemax and the
- *   formatted value and unit as aria-valuetext. The steppers are named "Decrease seats" and "Increase seats".
+ *   value and unit as aria-valuetext. The steppers are named "Decrease seats" and "Increase seats". The note is linked
+ *   with aria-describedby and sets aria-invalid.
  */
 import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEventHandler, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { animate } from "motion/react";
 import { byWorld, useFun, useMaterial } from "@/motion";
 import { MinusIcon, PlusIcon } from "@/components/icons";
+import { FieldFrame } from "@/components/input";
 import { NumberFieldDeviceBody } from "@/worlds/device/number-field";
 import { NumberFieldFlatBody } from "@/worlds/flat/number-field";
 import { NumberFieldRackBody } from "@/worlds/rack/number-field";
 import { NumberFieldHeatBody } from "@/worlds/heat/number-field";
-
-export type NumberFieldSize = "sm" | "md" | "lg";
 
 /* The Input's cut (floor, line, shade), on a wrapper that holds the text and the steppers. The ring follows the text only. */
 const FIELD =
@@ -62,19 +52,14 @@ const FIELD =
   "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:text-fg-disabled data-[disabled]:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border forced-colors:has-[input:focus-visible]:outline-2 forced-colors:has-[input:focus-visible]:outline-solid forced-colors:has-[input:focus-visible]:outline-offset-2";
 
-/* Height, the text's size and the air before it, and the steppers' size: the field's height less 8px, so each block
-   sits 4px inside the field. */
-const SIZE: Record<NumberFieldSize, NumberFieldSizeClasses> = {
-  sm: { field: "h-control-sm pointer-coarse:h-control-md", type: "text-small", pad: "pl-control-pad-sm", step: "size-6 pointer-coarse:size-9" },
-  md: { field: "h-control-md", type: "text-body", pad: "pl-control-pad-md", step: "size-9" },
-  lg: { field: "h-control-lg", type: "text-(length:--control-text-lg)", pad: "pl-control-pad-lg", step: "size-12" },
-};
-
-/** The classes a size gives its body: the field's height, the text's size, the air before it and the steppers' size. */
+/** The classes the one size gives a body: the field's height, the text's size, the air before it and the steppers' size. */
 export type NumberFieldSizeClasses = { field: string; type: string; pad: string; step: string };
 
+/* One height, 44px, as every field: the steppers are 36px blocks 4px inside it. */
+const SIZE: NumberFieldSizeClasses = { field: "h-control-md", type: "text-body", pad: "pl-control-pad-md", step: "size-9" };
+
 /**
- * What every body of the NumberField draws (proposals/worlds.md, Bodies): the field between the label and the hint. It
+ * What every body of the NumberField draws (proposals/worlds.md, Bodies): the field between the label and the note. It
  * is resolved once by NumberField, which owns the value, the keys, the hold and the fun mode, so a body only lays out
  * and styles. `input` is the spinbutton's props without a class; the body adds its own and attaches `inputRef`.
  * `minus` and `plus` are the stepper buttons' props without a class or children. Each body carries data-body on its
@@ -83,7 +68,7 @@ export type NumberFieldSizeClasses = { field: string; type: string; pad: string;
 export type NumberFieldBodyProps = {
   /** The size's classes. */
   sz: NumberFieldSizeClasses;
-  /** An error is showing. */
+  /** Out of range, or the host says the value is invalid. */
   invalid: boolean;
   disabled: boolean;
   /** The word after the number, drawn aria-hidden. */
@@ -154,8 +139,6 @@ function PressBody({ sz, invalid, disabled, unit, input, inputRef, minus, plus, 
 
 const HOLD_DELAY = 400; // ms before a held stepper starts repeating
 const HOLD_EVERY = 70; // ms between repeats
-const SCRUB_PX = 8; // fun mode: px of sideways drag on the label per step
-const SCRUB_SLOP = 4; // px before a press on the label is a scrub, not a click
 const KICK = 4; // fun mode: px a step starts the number from, the way it went
 
 /** The decimals a step has, so 0.1 + 0.2 lands on 0.3 and not 0.30000000000000004. */
@@ -165,35 +148,31 @@ const decimalsOf = (n: number) => {
   return s.includes(".") ? s.split(".")[1]!.length : 0;
 };
 
+/** The numbers a field takes. Every field is optional: no bounds, in steps of 1. */
+export type NumberFieldRange = {
+  /** The lowest value. − is disabled at it, Home goes to it, and below it the note says "At least …". */
+  min?: number;
+  /** The highest value. + is disabled at it, End goes to it, and above it the note says "Up to …". */
+  max?: number;
+  /** How much one step moves, and the grid a typed value is put on (from min, or from 0). Its decimals are shown. */
+  step?: number;
+};
+
 export type NumberFieldProps = {
-  /** The label above the field. Required: it names the field and its steppers ("Increase seats"). */
-  label: ReactNode;
-  /** Hides the label from sight and keeps it for screen readers, where the row already says what the number is, such as a cart line's quantity. */
-  hideLabel?: boolean;
+  /** The label above the field. It names the field and its steppers ("Increase seats"). Leave it out only where the row already says what the number is, such as a cart line's quantity, and pass aria-label. */
+  label?: ReactNode;
   /** The value, or null when the field is empty. Pair it with onValueChange. Leave it out and the field keeps its own. */
   value?: number | null;
-  /** The value to start with when you do not control it. */
-  defaultValue?: number | null;
   /** Called with the new value after a step, a key or a typed number is read. */
   onValueChange?: (value: number | null) => void;
-  /** The lowest value. − is disabled at it, and Home goes to it. */
-  min?: number;
-  /** The highest value. + is disabled at it, and End goes to it. */
-  max?: number;
-  /** How much one step moves, and the grid a typed value is put on (from min, or from 0). */
-  step?: number;
-  /** How the value is shown, as Intl.NumberFormat takes it: { style: "currency", currency: "EUR" }, { style: "percent" }, { maximumFractionDigits: 1 }. */
-  format?: Intl.NumberFormatOptions;
-  /** A word after the number, in the grey: "seats", "GB", "days". */
+  /** The bounds and the step: { min, max, step }. */
+  range?: NumberFieldRange;
+  /** A word after the number, in grey: "seats", "GB", "%". */
   unit?: string;
-  /** A hint under the field. An error replaces it. */
-  help?: ReactNode;
-  /** Shown in the danger color under the field and linked to it. Also sets aria-invalid. Say how to fix it. */
-  error?: ReactNode;
+  /** The value to start with when you do not control it. */
+  defaultValue?: number | null;
   /** Empty is not allowed: leaving the field empty goes back to the last value. */
   required?: boolean;
-  /** Height on the shared control scale: sm is 32, md is 44, lg is 56. */
-  size?: NumberFieldSize;
   disabled?: boolean;
   /** The field name a form sends the value under, as a plain number. */
   name?: string;
@@ -201,45 +180,47 @@ export type NumberFieldProps = {
   id?: string;
   /** Extra classes for the whole component, such as a max width. */
   className?: string;
+  /** Names the field when there is no visible label. */
+  "aria-label"?: string;
+  /** Your own note under the field (an error you draw), linked beside the field's own. */
+  "aria-describedby"?: string;
+  /** Marks the field invalid from outside, with your own words linked by aria-describedby. */
+  "aria-invalid"?: boolean;
 };
 
-/** A labelled number with − and + in the field: steps by key, by press or by hold, and reads what is typed in the page's locale. */
+/** A labelled number: steps by key, by press or by hold, says out of range in words, and reads what is typed in the page's locale. */
 export function NumberField({
   label,
-  hideLabel = false,
   value: valueProp,
-  defaultValue = null,
   onValueChange,
-  min,
-  max,
-  step = 1,
-  format,
+  range = {},
   unit,
-  help,
-  error,
+  defaultValue = null,
   required = false,
-  size = "md",
   disabled = false,
   name,
   id: idProp,
   className = "",
+  "aria-label": ariaLabel,
+  "aria-describedby": describedBy,
+  "aria-invalid": ariaInvalid,
 }: NumberFieldProps) {
+  const { min, max, step = 1 } = range;
   const auto = useId();
   const id = idProp ?? auto;
   const noteId = `${id}-note`;
-  const note = error ?? help;
   const [inner, setInner] = useState<number | null>(defaultValue);
   const value = valueProp !== undefined ? valueProp : inner;
   const input = useRef<HTMLInputElement>(null);
 
-  const formatter = useMemo(() => new Intl.NumberFormat(undefined, format), [format]);
+  const places = decimalsOf(step);
+  const formatter = useMemo(() => new Intl.NumberFormat(undefined, { minimumFractionDigits: places, maximumFractionDigits: Math.max(places, 3) }), [places]);
   /* The page locale's own marks, so "1.234,5" reads as 1234.5 in German and "1,234.5" in English. */
   const marks = useMemo(() => {
     const parts = new Intl.NumberFormat(undefined).formatToParts(-12345.6);
     const of = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
     return { group: of("group"), decimal: of("decimal") || "." };
   }, []);
-  const percent = format?.style === "percent";
   const show = (n: number | null) => (n === null ? "" : formatter.format(n));
 
   /* While someone types, the field holds their text; otherwise it shows the value, formatted. */
@@ -248,9 +229,9 @@ export function NumberField({
 
   const fit = (n: number) => {
     const base = min ?? 0;
-    const places = Math.max(decimalsOf(step), decimalsOf(base));
+    const dp = Math.max(places, decimalsOf(base));
     let v = Math.round((n - base) / step) * step + base;
-    v = Number(v.toFixed(places));
+    v = Number(v.toFixed(dp));
     if (min !== undefined) v = Math.max(min, v);
     if (max !== undefined) v = Math.min(max, v);
     return v;
@@ -265,12 +246,11 @@ export function NumberField({
     let s = raw.trim();
     if (!s) return null;
     if (marks.group) s = s.split(marks.group).join("");
-    s = s.replace(/[\s  ]/g, "").split(marks.decimal).join(".");
+    s = s.replace(/[\s  ]/g, "").split(marks.decimal).join(".");
     s = s.replace(/[−‒–]/g, "-").replace(/[^\d.-]/g, "");
     if (!s || s === "-" || s === ".") return undefined;
     const n = Number(s);
-    if (!Number.isFinite(n)) return undefined;
-    return percent ? n / 100 : n;
+    return Number.isFinite(n) ? n : undefined;
   };
 
   const commit = () => {
@@ -280,6 +260,16 @@ export function NumberField({
     if (n === undefined || (n === null && required)) return; // not a number: back to the last value
     set(n === null ? null : fit(n));
   };
+
+  /* Out of range, said in words: what is being typed, else the value a parent holds. */
+  const typed = draft !== null ? parse(draft) : value;
+  const unitText = unit ? ` ${unit}` : "";
+  const note =
+    typeof typed === "number" && max !== undefined && typed > max
+      ? `Up to ${show(max)}${unitText}`
+      : typeof typed === "number" && min !== undefined && typed < min
+        ? `At least ${show(min)}${unitText}`
+        : null;
 
   /* Fun mode: the number lands from the way it went. */
   const fun = useFun();
@@ -302,61 +292,6 @@ export function NumberField({
     setDraft(null);
     set(bound);
     if (fun) kick(Math.sign(bound - (value ?? bound)));
-  };
-
-  /* Fun mode: scrub by dragging the label sideways. Past a bound the number gives like a rubber band. */
-  const scrub = (e: ReactPointerEvent<HTMLLabelElement>) => {
-    if (!fun || disabled || (e.pointerType === "mouse" && e.button !== 0)) return;
-    const el = e.currentTarget;
-    const id0 = e.pointerId;
-    const x0 = e.clientX;
-    const start = value ?? min ?? 0;
-    let last = value;
-    let claimed = false;
-    const move = (ev: PointerEvent) => {
-      if (ev.pointerId !== id0) return;
-      const dx = ev.clientX - x0;
-      if (!claimed) {
-        if (Math.abs(dx) < SCRUB_SLOP) return;
-        claimed = true;
-        try {
-          el.setPointerCapture(id0);
-        } catch {
-          /* the pointer is already gone */
-        }
-      }
-      const raw = start + Math.round(dx / SCRUB_PX) * step;
-      const next = fit(raw);
-      if (next !== last) {
-        /* Told directly, not through set(): set compares with the value this render saw, which a scrub has moved on from. */
-        last = next;
-        setDraft(null);
-        if (valueProp === undefined) setInner(next);
-        onValueChange?.(next);
-      }
-      const over = raw === next ? 0 : ((raw - next) / step) * SCRUB_PX;
-      if (input.current) input.current.style.translate = over ? `${fun.rubber(over)}px` : "";
-    };
-    const up = (ev: PointerEvent) => {
-      if (ev.pointerId !== id0) return;
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", up);
-      if (!claimed) return;
-      /* The click that ends a scrub is not a press on the label, which would focus the text. */
-      const swallow = (c: Event) => {
-        c.stopPropagation();
-        c.preventDefault();
-      };
-      window.addEventListener("click", swallow, { capture: true, once: true });
-      setTimeout(() => window.removeEventListener("click", swallow, true), 0);
-      const field = input.current;
-      const pulled = field ? parseFloat(field.style.translate) || 0 : 0;
-      if (field && pulled) void animate(pulled, 0, { ...fun.throw, onUpdate: (v) => (field.style.translate = v ? `${v}px` : "") });
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-    window.addEventListener("pointercancel", up);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -407,13 +342,14 @@ export function NumberField({
   /* A press with a pointer steps on pointerdown; the click that follows must not step again. */
   const pointerStep = useRef(false);
 
+  const named = typeof label === "string" ? label : ariaLabel;
   const stepperProps = (dir: 1 | -1): ComponentProps<"button"> => {
     const bound = dir < 0 ? atMin : atMax;
     const word = dir < 0 ? "Decrease" : "Increase";
     return {
       type: "button",
       tabIndex: -1,
-      "aria-label": typeof label === "string" ? `${word} ${label.toLowerCase()}` : word,
+      "aria-label": named ? `${word} ${named.toLowerCase()}` : word,
       "aria-controls": id,
       disabled: disabled || bound,
       onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => {
@@ -437,57 +373,68 @@ export function NumberField({
   };
 
   const Body = byWorld(useMaterial(), { press: PressBody, flat: NumberFieldFlatBody, device: NumberFieldDeviceBody, rack: NumberFieldRackBody, heat: NumberFieldHeatBody });
-  const valueText = value === null ? undefined : `${show(value)}${unit ? ` ${unit}` : ""}`;
+  const valueText = value === null ? undefined : `${show(value)}${unitText}`;
+  const invalid = !!note || !!ariaInvalid;
+
+  const field = (
+    <Body
+      sz={SIZE}
+      invalid={invalid}
+      disabled={disabled}
+      unit={unit}
+      inputRef={input}
+      input={{
+        id,
+        type: "text",
+        inputMode: places > 0 ? "decimal" : "numeric",
+        role: "spinbutton",
+        autoComplete: "off",
+        spellCheck: false,
+        "aria-label": label ? undefined : ariaLabel,
+        "aria-valuenow": value ?? undefined,
+        "aria-valuemin": min,
+        "aria-valuemax": max,
+        "aria-valuetext": valueText,
+        "aria-invalid": invalid || undefined,
+        "aria-describedby": [describedBy, note ? noteId : undefined].filter(Boolean).join(" ") || undefined,
+        "aria-required": required || undefined,
+        disabled,
+        value: text,
+        onChange: (e) => setDraft(e.target.value),
+        onBlur: commit,
+        onKeyDown,
+      }}
+      minus={stepperProps(-1)}
+      plus={stepperProps(1)}
+      onFieldClick={(e) => {
+        /* A press on the field's air focuses the text; a press on a stepper leaves focus where it was, so a phone's
+           keyboard does not open under a thumb that is only stepping. */
+        if (!(e.target as Element).closest("button")) input.current?.focus();
+      }}
+    />
+  );
 
   return (
-    <div className={"grid gap-2 " + className}>
-      <label
-        htmlFor={id}
-        onPointerDown={fun && !hideLabel ? scrub : undefined}
-        className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg") + (hideLabel ? " sr-only" : fun && !disabled ? " w-fit cursor-ew-resize touch-pan-y select-none" : "")}
-      >
-        {label}
-      </label>
-      <Body
-        sz={SIZE[size]}
-        invalid={!!error}
-        disabled={disabled}
-        unit={unit}
-        inputRef={input}
-        input={{
-          id,
-          type: "text",
-          inputMode: (format?.maximumFractionDigits ?? 0) > 0 || decimalsOf(step) > 0 || percent ? "decimal" : "numeric",
-          role: "spinbutton",
-          autoComplete: "off",
-          spellCheck: false,
-          "aria-valuenow": value ?? undefined,
-          "aria-valuemin": min,
-          "aria-valuemax": max,
-          "aria-valuetext": valueText,
-          "aria-invalid": error ? true : undefined,
-          "aria-describedby": note ? noteId : undefined,
-          "aria-required": required || undefined,
-          disabled,
-          value: text,
-          onChange: (e) => setDraft(e.target.value),
-          onBlur: commit,
-          onKeyDown,
-        }}
-        minus={stepperProps(-1)}
-        plus={stepperProps(1)}
-        onFieldClick={(e) => {
-          /* A press on the field's air focuses the text; a press on a stepper leaves focus where it was, so a phone's
-             keyboard does not open under a thumb that is only stepping. */
-          if (!(e.target as Element).closest("button")) input.current?.focus();
-        }}
-      />
-      {name && <input type="hidden" name={name} value={value ?? ""} />}
-      {note && (
-        <p id={noteId} className={"text-small " + (error ? "text-danger" : "text-fg-subtle")}>
-          {note}
-        </p>
+    <div className={"min-w-0 " + className}>
+      {label ? (
+        <FieldFrame id={id} labelId={`${id}-label`} noteId={noteId} label={label} note={note} error={note} disabled={disabled}>
+          {field}
+        </FieldFrame>
+      ) : (
+        <div className="grid gap-2">
+          {field}
+          {note && (
+            <p id={noteId} className="text-small text-danger">
+              {note}
+            </p>
+          )}
+        </div>
       )}
+      {/* The limit, said once when it appears. */}
+      <span role="status" className="sr-only">
+        {note}
+      </span>
+      {name && <input type="hidden" name={name} value={value ?? ""} />}
     </div>
   );
 }
