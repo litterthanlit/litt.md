@@ -14,7 +14,7 @@ export const meta: PageMeta = {
   group: "Agents",
   verbs: ["press", "open"],
   summary:
-    "What an agent changed in a codebase, to review before keeping it: a header that counts the files and lines and what is left to review, and a row per file with its kind and its lines added and removed, a diff that opens under it, and Keep and Undo beside it. A decision settles the row at once and the count rolls down; when every file is decided the header becomes a receipt. Send keeps the view's accent, so Keep all is a secondary button.",
+    "What an agent changed in a codebase, to review before keeping it: a header that counts the files and lines and what is left to review, and a row per file with its kind and its lines added and removed, a diff that opens under it, and Keep and Undo beside it. A decision settles the row at once and the count rolls down; when every file is decided the header becomes a receipt.",
   fun: "Press Keep all: the check of each file pops in, one after another down the list.",
   tiers: ["instant", "responsive"],
 };
@@ -33,21 +33,20 @@ const decide = (ids: string[], decision: FileDecision) => {
   decision === "kept" ? repo.keep(ids) : repo.revert(ids);
 };
 
-// The end of a turn: every file, Keep all and Undo all. Send keeps the accent.
+// The end of a turn: every file, Keep all and Undo all.
 <FileChanges changes={changes} onDecide={decide} />
 
 // An edit call: its one file, the diff open, no header (the call's row says the rest).
 <ToolCall action="Edited" target="src/styles/fonts.css" result="+2 −2"
-  details={<FileChanges changes={[fonts]} onDecide={decide} summary={false} defaultOpen />} />
+  details={<FileChanges changes={[fonts]} onDecide={decide} summary={false} />} />
 
-// A review screen with no composer: Keep all is the one accent fill, and diffs load when a row opens.
-<FileChanges changes={changes} onDecide={decide} accent
+// A review screen: diffs load when a row opens.
+<FileChanges changes={changes} onDecide={decide}
   onOpenChange={(change, open) => open && !change.diff && loadDiff(change.id)} />`,
   use: [
     "An agent changed files and the person should decide whether to keep them: a fix, a refactor, a migration. One row per file says what happened in words and figures, and Keep and Undo sit on the row.",
     "The end of a turn reviews every file. The header counts the files and the lines, says what is left to review, and offers Keep all and Undo all, which act on the files still pending only.",
-    "An edit call should show what it changed. Put the one file in the call's details with summary off and defaultOpen, and the call's row says the rest.",
-    "A review screen has no composer. Pass accent and Keep all becomes the view's one accent fill. In a chat leave it off: Send keeps the accent while the person can still reply.",
+    "An edit call should show what it changed. Put the one file in the call's details with summary off, and the call's row says the rest.",
     "Diffs are large or come from a server. Leave diff out, pass onOpenChange, and fetch it when a row first opens: the row says Loading the diff until you pass it.",
   ],
   skip: [
@@ -67,7 +66,6 @@ const decide = (ids: string[], decision: FileDecision) => {
     "The signs are hidden from screen readers and the figures read as words. A decision is said in words, \"Kept\" or \"Undone\", never by color or a strikethrough.",
     "One polite status says \"Kept src/styles/fonts.css\", \"Undid 3 files\" and \"All reviewed: 3 kept, 1 undone\" when the states change, whoever changed them. It never speaks on the first render.",
     "When the button you pressed had focus and goes, focus moves to the verb that replaces it, or to the header once Keep all and Undo all have gone, so a keyboard never falls back to the top of the page.",
-    "The caller keeps the view's one accent fill: leave accent off wherever a Composer's Send can be on.",
     "Rows, verbs and the header's buttons are 44px on a finger. The diff fades in and travels a quarter of the travel token on the responsive tier, and appears at once under reduced motion.",
   ],
 };
@@ -212,7 +210,7 @@ function TurnDemo() {
         </p>
         <FileChanges changes={changes} onDecide={decide} />
       </div>
-      <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
+      <Composer placeholder="Message Matter" aria-label="Message Matter" className="w-full" />
     </div>
   );
 }
@@ -227,8 +225,7 @@ function EditCallDemo() {
         target="src/styles/fonts.css"
         result="+2 −2"
         duration={0.3}
-        defaultOpen
-        details={<FileChanges changes={changes} onDecide={decide} summary={false} defaultOpen />}
+        details={<FileChanges changes={changes} onDecide={decide} summary={false} />}
       />
       <ToolCall action="Ran" target="npm run build" result="Exit 0" duration={6.1} />
     </div>
@@ -256,7 +253,7 @@ function ReviewScreenDemo() {
         <p className="text-body font-title text-fg">Move the Northwind site to the grid</p>
         <p className="text-small text-fg-muted">Matter's branch matter/new-grid. Nothing reaches the site until you keep it.</p>
       </div>
-      <FileChanges changes={changes.map((c) => ({ ...c, diff: diffs[c.id] }))} onDecide={decide} onOpenChange={load} accent />
+      <FileChanges changes={changes.map((c) => ({ ...c, diff: diffs[c.id] }))} onDecide={decide} onOpenChange={load} />
     </div>
   );
 }
@@ -298,7 +295,7 @@ function PhoneDemo() {
               <p className="text-body text-fg-muted">Fixed. Here is what I changed.</p>
               <FileChanges changes={changes} onDecide={decide} />
             </div>
-            <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
+            <Composer placeholder="Message Matter" aria-label="Message Matter" className="w-full" />
           </div>
         </DeviceProvider>
       </div>
@@ -312,7 +309,7 @@ function ReviewTile() {
   const [changes, decide] = useReview(HALO);
   return (
     <div className="w-full max-w-md">
-      <FileChanges changes={changes} onDecide={decide} />
+      <FileChanges changes={changes} onDecide={decide} summary={false} />
     </div>
   );
 }
@@ -446,7 +443,7 @@ function LavsTurnDemo() {
         </p>
         <FileChanges changes={changes} onDecide={decide} />
       </div>
-      <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
+      <Composer placeholder="Message Matter" aria-label="Message Matter" className="w-full" />
     </div>
   );
 }
@@ -461,8 +458,7 @@ function PresetCallDemo() {
         target="presets/field.json"
         result="+2 −2"
         duration={0.3}
-        defaultOpen
-        details={<FileChanges changes={changes} onDecide={decide} summary={false} defaultOpen />}
+        details={<FileChanges changes={changes} onDecide={decide} summary={false} />}
       />
       <ToolCall action="Ran" target="rec check --preset field" result="Exit 0" duration={6.1} />
     </div>
@@ -490,7 +486,7 @@ function MixBusReviewDemo() {
         <p className="text-body font-title text-fg">Route Scene 14 through the mix bus</p>
         <p className="text-small text-fg-muted">Matter's branch matter/mix-bus. Nothing reaches the recorder until you keep it.</p>
       </div>
-      <FileChanges changes={changes.map((c) => ({ ...c, diff: diffs[c.id] }))} onDecide={decide} onOpenChange={load} accent />
+      <FileChanges changes={changes.map((c) => ({ ...c, diff: diffs[c.id] }))} onDecide={decide} onOpenChange={load} />
     </div>
   );
 }
@@ -507,7 +503,7 @@ function LavsPhoneDemo() {
               <p className="text-body text-fg-muted">Fixed. Here is what I changed.</p>
               <FileChanges changes={changes} onDecide={decide} />
             </div>
-            <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
+            <Composer placeholder="Message Matter" aria-label="Message Matter" className="w-full" />
           </div>
         </DeviceProvider>
       </div>
@@ -519,7 +515,7 @@ function LavsReviewTile() {
   const [changes, decide] = useReview(LAVS);
   return (
     <div className="w-full max-w-md">
-      <FileChanges changes={changes} onDecide={decide} />
+      <FileChanges changes={changes} onDecide={decide} summary={false} />
     </div>
   );
 }
@@ -570,7 +566,7 @@ function PicturesTurnDemo() {
         </p>
         <FileChanges changes={changes} onDecide={decide} />
       </div>
-      <Composer placeholder="Message Matter" label="Message Matter" className="w-full" />
+      <Composer placeholder="Message Matter" aria-label="Message Matter" className="w-full" />
     </div>
   );
 }
@@ -613,7 +609,7 @@ export default function FileChangesPage() {
               "Matter stopped the lavs clipping and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt. Send stays the view's primary key, so Keep all is a key like the others.",
           },
         }}
-        caption="Matter fixed the Halo build and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt. Send keeps the view's one accent fill, so Keep all is a raised block."
+        caption="Matter fixed the Halo build and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt."
       >
         <TurnDemo key={turnKey} />
       </Stage>
@@ -639,7 +635,7 @@ export default function FileChangesPage() {
         onReplay={resetReview}
         replayLabel="Reset"
         byWorld={{ device: { demo: <MixBusReviewDemo key={reviewKey} />, code: "MixBusReviewDemo" } }}
-        caption="A screen with no composer has no Send, so accent makes Keep all the view's one accent fill. The counts come with the list and each diff is fetched when its row first opens: the row says Loading the diff in words until it arrives, then the diff takes its place at once."
+        caption="The counts come with the list and each diff is fetched when its row first opens: the row says Loading the diff in words until it arrives, then the diff takes its place at once."
       >
         <ReviewScreenDemo key={reviewKey} />
       </Stage>
@@ -666,7 +662,7 @@ export default function FileChangesPage() {
         <PhoneDemo />
       </Stage>
 
-      <TryIt of="FileChanges" component={TryFileChanges} props={{ label: "Files changed", className: "w-full max-w-xl" }} controls={["label", "summary", "accent"]} />
+      <TryIt of="FileChanges" component={TryFileChanges} props={{ className: "w-full max-w-xl" }} controls={["summary"]} />
     </Page>
   );
 }

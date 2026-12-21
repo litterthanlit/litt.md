@@ -1,6 +1,6 @@
 /**
  * ParallelAgents, the Rack body: a modular strip of agents. Each agent is a module with a header strip in its clip hue and a
- * value bar filled in the same hue; one color means one agent. The tasks done and Merge sit in the module's foot.
+ * value bar filled in the same hue; one color means one agent. The tasks done sit in the module's foot.
  *
  * - Crisp 1px outlines only (no shadows), no `--accent` fill (R6), and nothing moves on mount (R4): a bar changes on the
  *   frame as the caller passes progress.
@@ -18,11 +18,11 @@ const TONE: Record<CrewHue, { header: string; fill: string }> = {
 const WORD: Record<CrewState, string> = { queued: "Queued", working: "Working", waiting: "Needs you", done: "Done", stopped: "Stopped", failed: "Didn't finish" };
 
 /** Rack: hue-coded modules, one per agent, with a value bar and the tasks done in the foot. */
-export function ParallelAgentsRackBody({ title, agents, done, total, head, said, mergeSlot, className = "" }: ParallelAgentsBodyProps) {
+export function ParallelAgentsRackBody({ agents, done, total, head, said, className = "" }: ParallelAgentsBodyProps) {
   return (
-    <div role="group" aria-label={title} data-body="rack" className={"grid w-full max-w-xl min-w-0 gap-0 rounded-panel border border-line-strong bg-surface-1 text-fg forced-colors:border " + className}>
+    <div role="group" aria-label="Crew" data-body="rack" className={"grid w-full max-w-xl min-w-0 gap-0 rounded-panel border border-line-strong bg-surface-1 text-fg forced-colors:border " + className}>
       <div className="flex min-w-0 items-baseline justify-between gap-3 border-b border-line px-2.5 py-1.5">
-        <span className="min-w-0 truncate text-small font-title">{title}</span>
+        <span className="min-w-0 truncate text-small font-title">Crew</span>
         <span className="shrink-0 text-caption text-fg-subtle">{WORD[head]}</span>
       </div>
       <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-2 p-2.5">
@@ -53,7 +53,6 @@ export function ParallelAgentsRackBody({ title, agents, done, total, head, said,
         <span className="text-small tabular-nums text-fg-muted">
           {done} of {total} tasks done
         </span>
-        {mergeSlot}
       </div>
       <span role="status" className="sr-only">
         {said}

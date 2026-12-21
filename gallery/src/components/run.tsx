@@ -7,7 +7,7 @@
  *   raised card (here), Device's instrument and Plain's ledger. Rack and Heat draw Press's.
  * - Until there is an answer the state says itself once, in grey: an icon and its word ("Working", "Didn't finish").
  * - Stop appears only while the run works, and Escape stops it too.
- * - Semantics: a group named by `title`. The fold is a button with `aria-expanded` controlling the steps list. The state
+ * - Semantics: a group named "Run". The fold is a button with `aria-expanded` controlling the steps list. The state
  *   is said in a polite status when it changes.
  */
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
@@ -32,8 +32,6 @@ export type RunStep = {
 };
 
 export type RunProps = {
-  /** Names the run: "Fix the checkout retry". Heads it in the worlds that have a header, and names the group. Defaults to "Run". */
-  title?: string;
   /** What it did, oldest first. They fold into one line. */
   steps: RunStep[];
   /** The answer, in full ink. Leave it out until there is one. */
@@ -48,7 +46,7 @@ export type RunProps = {
 };
 
 /** What a world's body gets: the props, and the run read once. */
-export type RunBodyProps = Required<Pick<RunProps, "title" | "steps" | "state">> &
+export type RunBodyProps = Required<Pick<RunProps, "steps" | "state">> &
   Pick<RunProps, "answer" | "onStop" | "className"> & {
     /** The state in a word: "Working", "Didn't finish". */
     word: string;
@@ -71,7 +69,7 @@ const WORD: Record<RunState, string> = { queued: "Queued", working: "Working", w
 const took = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m ${Math.floor(s % 60)}s` : `${Math.floor(s)}s`);
 
 /** One agent's run: the answer, and its steps folded into one line. */
-export function Run({ title = "Run", steps, answer, state, elapsed, onStop, className = "" }: RunProps) {
+export function Run({ steps, answer, state, elapsed, onStop, className = "" }: RunProps) {
   const [open, setOpen] = useState(false);
   const [said, setSaid] = useState("");
   const last = useRef(state);
@@ -95,7 +93,6 @@ export function Run({ title = "Run", steps, answer, state, elapsed, onStop, clas
 
   return (
     <Body
-      title={title}
       steps={steps}
       answer={answer}
       state={state}
@@ -112,12 +109,12 @@ export function Run({ title = "Run", steps, answer, state, elapsed, onStop, clas
   );
 }
 
-/** Press: a raised card with the run's title and state, the steps folded under one line, and the answer. */
-function RunPressBody({ title, steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, className = "" }: RunBodyProps) {
+/** Press: a raised card with its state, the steps folded under one line, and the answer. */
+function RunPressBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, className = "" }: RunBodyProps) {
   return (
-    <div role="group" aria-label={title} data-body="press" data-state={state} onKeyDown={onKeyDown} className={"matter-raised grid w-full max-w-md min-w-0 gap-3 p-4 text-fg " + className}>
+    <div role="group" aria-label="Run" data-body="press" data-state={state} onKeyDown={onKeyDown} className={"matter-raised grid w-full max-w-md min-w-0 gap-3 p-4 text-fg " + className}>
       <div className="flex min-w-0 items-baseline justify-between gap-3">
-        <p className="m-0 min-w-0 truncate text-body font-title">{title}</p>
+        <p className="m-0 min-w-0 truncate text-body font-title">Run</p>
         <p className="m-0 shrink-0 text-small text-fg-muted">{word}</p>
       </div>
 

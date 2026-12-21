@@ -23,12 +23,12 @@ function Check() {
 }
 
 /** Device: steps on a screen, the answer on the glass, an LCD with the state and a Stop key. */
-export function RunDeviceBody({ title, steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, className = "" }: RunBodyProps) {
+export function RunDeviceBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, className = "" }: RunBodyProps) {
   const working = state === "working";
   const shown = open || !answer;
   return (
-    <div role="group" aria-label={title} data-body="device" data-state={state} onKeyDown={onKeyDown} className={"grid w-full max-w-xl min-w-0 gap-3 text-fg " + className}>
-      <p className="m-0 text-small font-title text-fg [text-transform:var(--label-case)] [letter-spacing:var(--label-tracking)]">{title}</p>
+    <div role="group" aria-label="Run" data-body="device" data-state={state} onKeyDown={onKeyDown} className={"grid w-full max-w-xl min-w-0 gap-3 text-fg " + className}>
+      <p className="m-0 text-small font-title text-fg [text-transform:var(--label-case)] [letter-spacing:var(--label-tracking)]">Run</p>
       <div data-part="screen" className="relative min-w-0 overflow-hidden rounded-well [background:var(--slab-glass)] p-1.5 shadow-[var(--window-rim),inset_0_0_0_1px_var(--line)]">
         {shown && steps.length > 0 && (
           <ol id={listId} aria-label="Steps" className="m-0 grid list-none p-0">

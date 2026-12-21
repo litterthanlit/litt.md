@@ -7,6 +7,7 @@ Approved by Nick. Each part names its one loud thing first, then what stays quie
 - Sort by urgency.
 - The one that needs you is a lifted row (a soft fill, not a frame) with its question and Deny / Allow inline.
 - Every other agent is a quiet row: status icon, name in ink, activity in grey, time in grey mono.
+- **Props:** `agents`, `onAnswer`.
 
 ## Approval
 **Loud:** the question, as the title (`text-h4` at the label weight), with the command inline in mono.
@@ -14,44 +15,53 @@ Approved by Nick. Each part names its one loud thing first, then what stays quie
 - Actions: "Always allow" ghost on the left, then Deny, then "Allow once" as the primary with ↵.
 - Answering swaps only the action row for the outcome and Undo in the same grid cell; the question stays, muted, so the card still says what was decided and nothing below moves. Undo takes focus. Esc denies.
 - Press follows the world's press tokens, not a scale of its own.
+- Props: `request`, `agent`, `answer`, `onAnswer`.
 
 ## Run
 **Loud:** the answer.
 - The steps fold into one grey line ("4 steps · 1m 12s") that opens on demand.
+- **Props:** `steps`, `answer`, `state`, `elapsed`, `onStop`.
 
 ## File changes
 **Loud:** each file name, in ink. The folder is grey.
 - Undo per file appears on hover or focus.
 - Diff counts (+/−) keep green and red.
 - Footer: "3 files", Undo all as ghost, Keep as primary.
+- **Props:** `changes`, `onDecide`, `summary`, `onOpenChange`.
 
 ## Composer
 **Loud:** what you write.
 - No frame inside the composer. Context chips are quiet.
 - Model picker is a ghost button. Send is the primary with ⌘↵.
+- Props: `onSend`, `files`, `tools`, `streaming`, `onStop`, plus the textarea's own (`value`, `onChange`, `placeholder`, `disabled`).
 
 ## Context meter
 **Loud:** the percent.
 - One bar. Its parts are listed in grey under it.
 - Compact appears on demand.
+- Props: `sources`, `limit`, `onCompact`.
 
 ## Toast
 **Loud:** what happened, in one line, with Undo and ⌘Z.
 - No title, no close button, no timer bar.
+- Props: `message`, `action` (`label`, `onClick`, `keys`).
 
 ## Usage block
 **Loud:** the spend.
 - One line chart. Three quiet facts under a hairline.
+- **Props:** none. The sample data sits at the top of the file; `Allowance`, its sibling card, keeps `title`, `windows`, `windowId`, `defaultWindowId` and `onWindowChange`.
 
 ## Settings block
 **Loud:** each setting's name.
 - Grey section labels. Rows with switches. No boxes.
 - Secondary actions appear on demand.
+- **Props:** none. The saved values sit at the top of the file; Change and Delete wait for hover or focus and open a dialog.
 
 ## Deploy block
 **Loud:** where the deploy is.
 - Status is said once. Steps are thin bars.
 - Logs is a ghost button, Cancel is secondary.
+- **Props:** none. The deploy and its build script sit at the top of the file; `useBuild` stands in for your build's stream.
 
 ## Button
 **Loud:** the label.

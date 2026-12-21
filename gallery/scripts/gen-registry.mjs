@@ -1213,7 +1213,7 @@ const COPY = {
   composer: {
     title: "Composer",
     description: "Where the person writes to an agent: a box on surface-1 with the Input's edge, a text field that grows a line at a time to eight rows, file chips, a toolbar for your controls and a round Send that turns into Stop while the agent answers. Send is the view's one accent fill. Enter sends, Shift+Enter starts a line, Esc stops, and Enter never sends mid-composition. Attach, paste and drop add files, suggestions fill the field, and a count shows near maxLength. FileChip is exported for a message that was already sent.",
-    docs: "Import Composer (and FileChip) from components/matter/composer. Hold the files yourself and pass onSend, streaming and onStop: the field clears after a send, and Send becomes Stop while streaming is true. Pass onFiles to show Attach and take pastes and drops, files and onRemoveFile to draw the chips, tools for a model Select at sm, suggestions for an empty chat, hint for a line under the box, and maxLength for the count. On a touch screen Return adds a line and Send sends by itself (enterSends overrides it); keep the composer above the keyboard with useVisibleScreen.",
+    docs: "Import Composer (and FileChip) from components/matter/composer. Pass onSend, streaming and onStop: the field clears after a send, and Send becomes Stop while streaming is true. The text area's own attributes (value, onChange, placeholder, disabled, aria-label) pass through. files draws the context chips (give a file onRemove to make its chip removable) and tools holds a model Select or ghost Button at sm. In Depth and Matte Cmd+Enter sends and Enter adds a line; on a touch screen Return adds a line and Send sends by itself. Keep the composer above the keyboard with useVisibleScreen.",
   },
   thinking: {
     title: "Thinking",
@@ -1274,18 +1274,18 @@ const COPY = {
   },
   "file-changes": {
     title: "File changes",
-    description: "What an agent changed in a codebase, to review before keeping it: the files added, modified, deleted and renamed, each with its lines added and removed said in words and figures, each opening to its diff, each kept or undone on its row, and Keep all and Undo all for the rest. Send keeps the view's accent fill: Keep all is a raised block unless accent is set on a screen with no composer.",
+    description: "What an agent changed in a codebase, to review before keeping it: the files added, modified, deleted and renamed, each with its lines added and removed said in words and figures, each opening to its diff, each kept or undone on its row, and Keep all and Undo all for the rest.",
     docs: "Import FileChanges from components/matter/file-changes. Pass changes ({ id, path, kind, diff?, added?, removed?, from? for a rename, state? }) and onDecide(ids, decision), and set each change's state from it: the component holds no decision of its own. Use one change in an edit call's details and every change at the end of the turn.",
   },
   "run": {
     title: "Run",
     description: "One agent's run: the answer in ink, and the steps it took folded into one line (\"4 steps · 1m 12s\") that opens on demand, with Stop while it works. Depth draws a paper, Press a raised card, Device an instrument with a screen and an LCD, and Plain a numbered ledger.",
-    docs: "Import Run from components/matter/run. Pass state, steps ({ id, text, detail? }), answer once there is one, elapsed in seconds and onStop, and give the run a title.",
+    docs: "Import Run from components/matter/run. Pass state, steps ({ id, text, detail? }), answer once there is one, elapsed in seconds and onStop.",
   },
   "parallel-agents": {
     title: "Parallel agents",
-    description: "One task fanned out to several agents, then brought back together: a row per agent with its state in a word and a bar for how far along it is, the tasks done as the one figure, and Merge as the last stage once every agent is done. Depth gives each agent its hue on a white paper, Press is a raised card, Device a channel strip with an LCD and Rack hue-coded modules.",
-    docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, progress }), done and total, and onMerge to offer Merge once every agent is done; set merged when it has landed.",
+    description: "A crew of agents, the one that needs you first: sorted by urgency, with its question and Deny and Allow inline and a quiet row for each other agent. Depth draws the roster on a white paper, Press a raised card with bars, Device a channel strip with an LCD and Rack hue-coded modules.",
+    docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, time?, question?, progress? }) and onAnswer, called with the agent and \"deny\" or \"allow\" by the buttons on the row that needs you.",
   },
   "run-list": {
     title: "Run list",
@@ -1395,8 +1395,8 @@ const COPY = {
   },
   usage: {
     title: "Usage block",
-    description: "A plan's usage as one screen, drawn only in rails: trends under the figures, storage and bandwidth by kind of file, the plan's limits against their budgets and build times by site. Each kind of file keeps one data hue on the whole screen, and nothing moves.",
-    docs: "Import Usage from components/matter-blocks/usage. The sample data sits at the top of the file: keep one hue per kind of thing across the screen when you replace it.",
+    description: "What a plan has spent as one small object: the month's spend as the one loud figure, how it changed in grey words, one line chart of the month, and three quiet facts under a hairline. The file also exports Allowance, an agent's token quota as one small card.",
+    docs: "Import Usage from components/matter-blocks/usage. The sample spend, its daily values and the three facts sit at the top of the file: replace them with your billing's.",
   },
   agent: {
     title: "Agent block",
@@ -1445,7 +1445,7 @@ const COPY = {
   },
   settings: {
     title: "Settings block",
-    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart behind a slide to confirm. A failed save puts a summary on top that takes focus, and a good one ends in a toast.",
+    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart behind a slide to confirm. A failed save puts a summary on top that takes focus, and a good one ends in a toast. Under Depth it is rows instead: grey section labels, the name of each setting in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a dialog.",
     docs: "Import Settings from components/matter-blocks/settings and render it inside your app's shell, with the Toaster mounted once near your root. The saved values sit at the top of the file, and useSave stands in for your request.",
   },
   team: {
@@ -1460,8 +1460,8 @@ const COPY = {
   },
   deployment: {
     title: "Deployment block",
-    description: "One deploy as a screen: its commit and who started it, the status, the facts and a progress rail, then the changed files in a tree beside the build log with a line to drag, and each file's diff a press away. On a phone the two take turns.",
-    docs: "Import Deployment from components/matter-blocks/deployment and render it inside your app's shell. The deploy, its files and diffs and the build script sit at the top of the file; replace useBuild with your build's stream.",
+    description: "Where one deploy is, as one small object: the project and its commit, the status said once, four thin bars for the steps, Logs as a ghost button that opens the build log and Cancel as a secondary one. When it is live, Redeploy and Visit site take Cancel's place.",
+    docs: "Import Deployment from components/matter-blocks/deployment and render it inside your app's shell. The deploy, its steps and the build script sit at the top of the file; replace useBuild with your build's stream.",
   },
   "sign-in": {
     title: "Sign in block",

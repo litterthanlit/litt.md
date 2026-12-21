@@ -4,7 +4,7 @@ export const depthDescriptions: Record<string, string> = {
   "action-bar": "Act on a multi-row selection from a floating toolbar.",
   "agent-mark": "Follow each phase of a task through animated symbols.",
   "agent-status": "See where each agent is and answer the one that needs you.",
-  "parallel-agents": "Split one task across several agents, then merge their work back.",
+  "parallel-agents": "See where each agent of a crew is and answer the one that needs you.",
   "app-shell": "Frame an application with a sidebar, header and scrolling content.",
   "audio-player": "Play a clip or jump to a point on its waveform.",
   avatar: "Represent a person, workspace or team with an image or initials.",

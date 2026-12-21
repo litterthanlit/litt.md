@@ -775,7 +775,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
     });
     const finishId = window.setTimeout(() => {
       setSweeping(false);
-      toast({ title: "Studio sweep complete", description: "4 items ready in your queue." });
+      toast({ message: "Studio sweep complete" });
     }, SWEEP_STAGES.length * 950 + 250);
     sweepTimersRef.current.push(finishId);
   };
@@ -805,7 +805,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
     prTimersRef.current.push(
       window.setTimeout(() => {
         setPrStage("ready");
-        toast({ title: "PR #194 ready to merge", description: "All 3 Press checks passed." });
+        toast({ message: "PR #194 ready to merge" });
       }, 2100 + INITIAL_PR_CHECKS.length * 1050 + 180),
     );
   };
@@ -816,7 +816,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
     prTimersRef.current.push(
       window.setTimeout(() => {
         setPrStage("merged");
-        toast({ title: "PR #194 merged into main", description: "Commit 6a4f12e landed · branch deleted." });
+        toast({ message: "PR #194 merged into main" });
       }, 1250),
     );
   };
@@ -837,7 +837,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
       }),
     );
     setPrPatchNotes((prev) => ({ ...prev, [fileId]: note }));
-    toast({ title: "Patch applied", description: note });
+    toast({ message: "Patch applied" });
   };
 
   /* Review queue helpers */
@@ -850,24 +850,22 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
       updateReview(item.id, (r) => ({ ...r, status: "done" }));
       setBusyReviewId(null);
       toast({
-        title: `${item.actionLabel} completed`,
-        description: item.title,
-        action: { label: "Undo", onClick: () => updateReview(item.id, (r) => ({ ...r, status: "pending" })) },
+        message: `${item.actionLabel} completed: "${item.title}"`,
+        action: { label: "Undo", keys: "⌘Z", onClick: () => updateReview(item.id, (r) => ({ ...r, status: "pending" })) },
       });
     }, 500);
   };
 
   const snoozeReview = (item: ReviewItem, until: string) => {
     updateReview(item.id, (r) => ({ ...r, status: "snoozed", snoozedUntil: until }));
-    toast({ title: `Snoozed until ${until}`, description: item.title });
+    toast({ message: `Snoozed until ${until}` });
   };
 
   const dismissReview = (item: ReviewItem) => {
     updateReview(item.id, (r) => ({ ...r, status: "dismissed" }));
     toast({
-      title: "Dismissed from queue",
-      description: item.title,
-      action: { label: "Undo", onClick: () => updateReview(item.id, (r) => ({ ...r, status: "pending" })) },
+      message: `Dismissed "${item.title}"`,
+      action: { label: "Undo", keys: "⌘Z", onClick: () => updateReview(item.id, (r) => ({ ...r, status: "pending" })) },
     });
   };
 
@@ -933,7 +931,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
           );
           if (sIdx === steps.length - 1) {
             setWorkersRunning(false);
-            toast({ title: "All 3 workers finished", description: "Branch feat/press-loaders verified." });
+            toast({ message: "All 3 workers finished" });
           }
         }, ms),
       );
@@ -942,7 +940,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
 
   const steerWorker = (id: string, instruction: string) => {
     setWorkers((prev) => prev.map((w) => (w.id === id ? { ...w, task: instruction } : w)));
-    toast({ title: "Redirected worker", description: instruction });
+    toast({ message: "Redirected worker" });
   };
 
   const stopWorker = (id: string) => {
@@ -976,7 +974,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
               },
         ),
       );
-      toast({ title: "Release 0.7 shipped", description: "PR #194 merged into main." });
+      toast({ message: "Release 0.7 shipped" });
     }, 1600);
   };
 
@@ -2155,7 +2153,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                       checked={auto.enabled}
                       onCheckedChange={(checked) => {
                         setAutomations((prev) => prev.map((a) => (a.id === auto.id ? { ...a, enabled: checked } : a)));
-                        toast({ title: `${auto.name} ${checked ? "enabled" : "paused"}` });
+                        toast({ message: `${auto.name} ${checked ? "enabled" : "paused"}` });
                       }}
                       className="min-w-0"
                       label={
@@ -2224,7 +2222,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                       checked={on}
                       onCheckedChange={(checked) => {
                         setConnectedIds((prev) => (checked ? [...prev, item.id] : prev.filter((id) => id !== item.id)));
-                        toast({ title: `${item.name} ${checked ? "connected" : "disconnected"}` });
+                        toast({ message: `${item.name} ${checked ? "connected" : "disconnected"}` });
                       }}
                       className="min-w-0"
                       label={
@@ -2417,7 +2415,6 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
 
               <div className="grid flex-1 content-start gap-6 overflow-y-auto px-5 py-5">
                 <ContextMeter
-                  title="Active window"
                   sources={CONTEXT_SOURCES.filter((s) => contextIds.includes(s.id)).map((s) => ({ name: s.label, tokens: s.tokens }))}
                   limit={128000}
                   className="max-w-none!"

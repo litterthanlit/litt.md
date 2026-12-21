@@ -4,12 +4,12 @@ import { AppFrame, Page, Stage, useReplay, type PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "deployment",
   title: "Deployment",
-  lede: "One deploy, from the first line to live.",
+  lede: "Where one deploy is.",
   order: 30.65,
   group: "Blocks",
-  verbs: ["watch", "select", "drag", "hover"],
+  verbs: ["watch", "press"],
   summary:
-    "One deploy as a screen: where it sits, its commit as the title with who started it behind a hover card, the status in words, the facts in a row and a progress rail while it builds. The files it changed sit in a tree beside the build log, with a line between them to drag; pick a file and its diff takes the log's place. On a phone the two take turns. Visit site is the one accent fill and waits until the site is live.",
+    "Where one deploy is, as one small object: the project's name and commit, the status said once as a mark and words, four thin bars for the steps, Logs as a ghost button that opens the build log, and Cancel as a secondary button while it builds. When it is live, Redeploy and Visit site take Cancel's place; Visit site is the one primary.",
   tiers: ["instant", "responsive"],
   block: "deployment",
 };
@@ -41,7 +41,7 @@ export default function DeploymentPage() {
         align="start"
         code="DesktopDemo"
         onReplay={replay}
-        caption="The build plays as it would stream: the log follows its newest line, the rail fills, and at the end the status turns Ready and Visit site wakes. Rest the pointer on the name for who started it. Pick a file in the tree and its diff takes the log's place; drag the line between them, and the split is kept for next time."
+        caption="The build plays as it would stream: the four bars fill in turn, the steps already reached go to ink, and at the end the status turns Ready and Visit site takes Cancel's place. Logs opens the build log under the bars and follows its newest line. Cancel stops the build where it is."
       >
         <DesktopDemo key={desktop} />
       </Stage>
@@ -52,7 +52,7 @@ export default function DeploymentPage() {
         size="lg"
         align="start"
         code="PhoneDemo"
-        caption="Two panels side by side would both be too narrow, so the log and the changed files take turns behind a segmented control. Pick a file and its diff opens under the tree."
+        caption="The same object in one narrow column. The bars keep their four across, and the log opens full width under them."
       >
         <PhoneDemo />
       </Stage>

@@ -141,9 +141,9 @@ function LiveProduct({ product }: { product: Product }) {
           if (!variant) return;
           try {
             await cart.add({ variantId: variant.id, title: product.title, price: variant.price });
-            toast({ title: `Added ${product.title}`, action: { label: "View cart", onClick: () => setOpen(true) } });
+            toast({ message: `Added ${product.title}`, action: { label: "View cart", onClick: () => setOpen(true) } });
           } catch (e) {
-            toast({ title: "Shopify said no", description: e instanceof Error ? e.message : undefined, tone: "error" });
+            toast({ message: e instanceof Error ? `Shopify said no: ${e.message}` : "Shopify said no" });
           }
         }}
       />

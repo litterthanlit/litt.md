@@ -5,7 +5,7 @@
  * - Anatomy: bare in the turn, as a Plan is (R3: a review is not an approval, so it is no box). A header, when
  *   `summary`, at least 32px tall (44px on a finger): "4 files changed" (small, the title weight, --fg) over a caption
  *   in --fg-subtle, "15 lines added, 9 removed · 4 left to review", the count a Rolling number. At its end Keep all (a
- *   secondary sm button, the raised block; primary with `accent`) and Undo all (ghost sm). Once any file is decided
+ *   primary sm button) and Undo all (ghost sm). Once any file is decided
  *   they say "Keep the rest" and "Undo the rest", and both act on pending files only, so a press never re-decides a
  *   file the person chose. With nothing pending the buttons go, the header keeps its height, and the caption is a
  *   receipt: "All reviewed: 3 kept, 1 undone". Below 28rem (a container query) the buttons sit under the words.
@@ -27,7 +27,7 @@
  *   --fg-subtle (undone), and the word says it (R5).
  * - Diff: a CodeBlock with lang "diff", no filename (the row says it) and a 20rem cap, indented 24px under the row in
  *   a copy of Tool call's Reveal, so this item installs without tool-call. One change starts open, many start closed,
- *   and `defaultOpen` overrides. A change with no diff has no chevron, unless `onOpenChange` is given: then it opens
+ *   and a lone file or one without a header starts open. A change with no diff has no chevron, unless `onOpenChange` is given: then it opens
  *   and says "Loading the diff" until the caller passes one.
  * - Counts: `added` and `removed` when given, else counted from the diff's hunks as CodeBlock reads them (`+` and `-`
  *   lines, never the `+++` and `---` header lines).
@@ -39,7 +39,7 @@
  *   wave down the list (k × fun.wave apart, scale 0.6 to 1 on fun.pop), and a single Keep pops its own. Only a press
  *   here pops a check: a state the caller changes by itself settles as in Calm (R4). The transform is cleared when it
  *   lands, and a mark stands on its own paint layer in both modes, so the rest frame is Calm's to the pixel.
- * - Keys and assistive tech: the files are a list named by `label`. Tab visits each row's disclosure (aria-expanded,
+ * - Keys and assistive tech: the files are a list named "Files changed". Tab visits each row's disclosure (aria-expanded,
  *   aria-controls while open, named in one run by the path, the kind, the lines in words and the decision: "src/app.tsx,
  *   added, 12 lines added, kept"; the drawn parts are hidden from it), then its verbs; Enter or Space opens the diff,
  *   whose scroller is the next stop. No single-letter keys: every verb is a Tab stop. One polite
@@ -103,14 +103,8 @@ export type FileChangesProps = {
   changes: FileChange[];
   /** Called with the ids a press decides and the decision: one id from a row's Keep or Undo, every pending id from Keep all or Undo all. Set those changes' state in it. Without it the list is read-only and shows the state words only. */
   onDecide?: (ids: string[], decision: FileDecision) => void;
-  /** Names the list for assistive tech. */
-  label?: string;
   /** Shows the header: how many files changed, the lines in words, how many are left to review, and Keep all and Undo all. Turn it off for one file in an edit call's details, where the call's row says the rest. */
   summary?: boolean;
-  /** Whether every diff starts open. Left out, one change starts open and many start closed. */
-  defaultOpen?: boolean;
-  /** Makes Keep all the primary action, the view's one accent fill, on a review screen with no Composer. In a chat leave it off: Send keeps the accent. */
-  accent?: boolean;
   /** Called with the change and whether its diff is now open, when the person opens or closes a row. With it a change with no diff opens too and says "Loading the diff" until you pass one. */
   onOpenChange?: (change: FileChange, open: boolean) => void;
   /** Extra classes for the review, such as a top margin. It fills its container. */
@@ -306,10 +300,7 @@ export function FileChanges(props: FileChangesProps) {
 /** Press: the review bare in the turn, a header and a disclosure row per file. */
 function FileChangesPressBody({
   onDecide,
-  label = "Files changed",
   summary = true,
-  defaultOpen,
-  accent = false,
   onOpenChange,
   className = "",
   review,
@@ -321,7 +312,7 @@ function FileChangesPressBody({
   const decidedCount = review.kept + review.undone;
 
   /* Disclosure is the only state the review keeps: it dies with the page. What starts open is settled on the first render. */
-  const [startOpen] = useState(defaultOpen ?? rows.length === 1);
+  const [startOpen] = useState(rows.length === 1 || !summary);
   const [opened, setOpened] = useState<Record<string, boolean>>({});
 
   const verbs = useRef(new Map<string, HTMLButtonElement>());
@@ -429,7 +420,7 @@ function FileChangesPressBody({
       {onDecide &&
         (review.pending > 0 ? (
           <div className="flex shrink-0 items-center gap-2">
-            <Button size={control} variant={accent ? "primary" : "secondary"} onClick={(e) => press(pendingIds, "kept", true, e)}>
+            <Button size={control} variant="primary" onClick={(e) => press(pendingIds, "kept", true, e)}>
               {decidedCount ? "Keep the rest" : "Keep all"}
             </Button>
             <Button size={control} variant="ghost" onClick={(e) => press(pendingIds, "undone", true, e)}>
@@ -449,7 +440,7 @@ function FileChangesPressBody({
       {rows.length === 0 ? (
         <p className={"text-small text-fg-subtle " + (summary ? "mt-2" : "")}>No files changed.</p>
       ) : (
-        <ul aria-label={label} className={"m-0 grid list-none p-0 " + (summary ? "mt-2" : "")}>
+        <ul aria-label="Files changed" className={"m-0 grid list-none p-0 " + (summary ? "mt-2" : "")}>
           {rows.map((row) => {
             const { change, state } = row;
             const key = change.id;
