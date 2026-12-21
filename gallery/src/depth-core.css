@@ -78,11 +78,6 @@
       background-color: var(--flat-study-well);
       box-shadow: none;
     }
-
-    [data-orientation="vertical"]:not([data-state]) > [data-state="open"]:not(:is(.matter-raised, .matter-glass, .matter-paper) *) {
-      background-color: var(--flat-study-paper);
-      box-shadow: var(--flat-panel-lift);
-    }
   }
 
   [data-orientation="vertical"] button[aria-expanded]:focus-visible {

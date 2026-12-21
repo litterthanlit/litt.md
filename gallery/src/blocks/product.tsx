@@ -15,7 +15,7 @@
  * page's one expressive moment. Mount the Toaster once near your root.
  */
 import { useState } from "react";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/accordion";
+import { Accordion } from "@/components/accordion";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { AddToCart, Cart, CartButton, useCartState } from "@/components/cart";
 import { Carousel, CarouselContent, CarouselControls, CarouselItem } from "@/components/carousel";
@@ -205,16 +205,11 @@ export function ProductPage() {
             <p className="text-small text-fg-subtle">Made to order, ships in three to five days. Free shipping over €250.</p>
           </div>
 
-          <Accordion type="multiple" headingLevel={2}>
-            {MORE.map((m) => (
-              <AccordionItem key={m.title} value={m.title}>
-                <AccordionTrigger>{m.title}</AccordionTrigger>
-                <AccordionContent>
-                  <p className="max-w-(--measure) text-body text-fg-muted">{m.body}</p>
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <Accordion
+            multiple
+            headingLevel={2}
+            items={MORE.map((m) => ({ id: m.title, title: m.title, content: <p>{m.body}</p> }))}
+          />
         </div>
       </div>
 
