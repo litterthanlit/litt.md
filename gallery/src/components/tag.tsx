@@ -17,7 +17,7 @@
  * - Static: no motion of its own. The × fades on the instant tier; it never moves. A tag without `onRemove` takes no
  *   focus: it is a label, not a control.
  */
-import { useId, type HTMLAttributes, type ReactNode } from "react";
+import { useId, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { StatusDot, XIcon } from "@/components/icons";
 import { byWorld, useMaterial } from "@/motion";
 import { TagDeviceBody } from "@/worlds/device/tag";
@@ -62,6 +62,25 @@ const REMOVE =
   "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus " +
   "pointer-coarse:-my-2.5 pointer-coarse:-mr-3.5 pointer-coarse:size-11 pointer-coarse:opacity-100 forced-colors:opacity-100";
 
+export type TagRemoveProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> & {
+  /** The button, for a field that walks its Tags' × buttons with the arrow keys. */
+  ref?: Ref<HTMLButtonElement>;
+};
+
+/**
+ * The Tag's ×, for a part that holds Tags and owns their keys (Combobox): the same 12px cross, 24px box under a mouse
+ * and 44px on a coarse pointer, shown when its Tag is reached for. Put it last inside the Tag and name it
+ * ("Remove Billing"). Children are read before the cross, for a name of your own.
+ */
+export function TagRemove({ className = "", children, ...props }: TagRemoveProps) {
+  return (
+    <button type="button" {...props} className={REMOVE + (className ? " " + className : "")}>
+      {children}
+      <XIcon size={12} aria-hidden="true" />
+    </button>
+  );
+}
+
 const BASE = "group/tag inline-flex h-6 max-w-full shrink-0 items-center whitespace-nowrap px-2 text-caption ";
 
 /** Press, the default: a small block at the control radius, its word on the face. */
@@ -97,16 +116,13 @@ export function Tag({ status, onRemove, children, className = "", ...rest }: Tag
     children
   );
   const remove = onRemove ? (
-    <button
-      type="button"
+    <TagRemove
       id={`${id}-remove`}
       {...(text ? { "aria-label": `Remove ${children}` } : { "aria-labelledby": `${id}-remove ${labelId}` })}
       onClick={onRemove}
-      className={REMOVE}
     >
       {!text && <span className="sr-only">Remove</span>}
-      <XIcon size={12} aria-hidden="true" />
-    </button>
+    </TagRemove>
   ) : null;
   return <Body status={status} label={label} remove={remove} rest={rest} className={className} />;
 }

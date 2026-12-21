@@ -10,11 +10,11 @@
  *   option is grey with the letters you typed in ink at the title weight, so the eye goes from the query to the
  *   match. The lit option is a soft fill; the picked one carries a check. Group labels are grey. No match says so in
  *   one grey line ("Nothing called teel"), never an empty box.
- * - multiple: the picks sit in the field before the query as Tags (Tag's own contract, a word on a soft tint with no
- *   border). Each Tag's remove button shows when the pointer is over it or it has focus (always on a coarse pointer):
- *   24px, with a 44px target on a finger. Past three picks they fold into words ("Four chosen"), with the names kept
- *   for screen readers. A pick clears the query and keeps the list open, and picking a picked option again removes
- *   it. Backspace in an empty query removes the last pick. ArrowLeft at the start of the query walks into the remove
+ * - multiple: the picks sit in the field before the query as Tags, drawn by Tag in each world. Each Tag's × is Tag's
+ *   own (TagRemove: the 12px cross in a 24px box under a mouse, a 44px box on a coarse pointer), shown when the pointer
+ *   is over the Tag or the × has focus, and always on a coarse pointer. Past three picks they fold into words ("Four
+ *   chosen"), with the names kept for screen readers. A pick clears the query and keeps the list open, and picking a
+ *   picked option again removes it. Backspace in an empty query removes the last pick. ArrowLeft at the start of the query walks into the remove
  *   buttons, which are not Tab stops, so the field stays one Tab stop.
  * - The list is anchored under the field and flipped above it when there is no room, as wide as the field: the Menu's
  *   panel (glass at the surface radius with the 4px inset, 44px rows, one gliding highlight from glide.tsx), at most
@@ -30,7 +30,8 @@
  *   placement the side is pinned, so the list never jumps from side to side while typing changes its height.
  * - Motion, responsive tier, as the Menu: the list grows from the field and leaves on useExit with its rows frozen, so
  *   a pick never flashes the full list on the way out. Typing changes the list at once and its height is never
- *   animated. A new Tag fades in with a 0.98 scale, its neighbours slide by transform, and a removed one fades out.
+ *   animated. On a press a new Tag fades in with a 0.98 scale, its neighbours slide by transform, and a removed one
+ *   fades out; a Tag a key added or removed (Enter, Backspace, Delete) appears or goes at once (lastInput, @/motion).
  * - Compact screens (useDevice().compact): the list stays anchored, never a sheet, and its height is the visible screen
  *   on its side of the field less --space-2, from the visual viewport, so no option hides behind the keyboard.
  * - Coarse pointers: a tap on the chevron opens the list without focusing the field, so the keyboard stays shut.
@@ -55,11 +56,11 @@ import {
   type RefObject,
 } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { AnimatePresence, animate, motion, useIsPresent, useMotionValue } from "motion/react";
-import { useDevice, useExit, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
+import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, type Transition, type Variants } from "motion/react";
+import { AT_ONCE, lastInput, useDevice, useExit, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
-import { Tag } from "@/components/tag";
+import { Tag, TagRemove } from "@/components/tag";
 import { GLIDE_ROW, useGlide, type GlideSource } from "@/components/glide";
 
 export type ComboboxOption = {
@@ -223,23 +224,14 @@ const CHEVRON =
   "[-webkit-tap-highlight-color:transparent] transition-[color] duration-(--dur-instant) ease-matter hover:text-field-ink " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled";
 
-/* The remove button inside a Tag: 24px, shown when the Tag is reached for (hover, its own focus, always on a finger),
-   with an invisible 44px target around it on a coarse pointer. */
-const REMOVE =
-  "matter-target relative -mr-1 grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle in-[[data-material=flat],[data-material=matte]]:rounded-pill " +
-  "opacity-0 group-hover/tag:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 " +
-  "transition-[color,opacity] duration-(--dur-instant) ease-matter hover:text-fg " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
-  "forced-colors:opacity-100";
-
-/** A 16px cross, drawn smaller than the 24px button so it sits with the Tag's caption-size word. */
-function RemoveIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" focusable="false">
-      <path d="M5.5 5.5l5 5M10.5 5.5l-5 5" />
-    </svg>
-  );
-}
+/* A Tag arrives with a fade and a 0.98 scale and leaves with a fade, on a press; a key's change is instant. The exit
+   reads AnimatePresence's `custom`, so a Tag removed by a key goes at once even though it was drawn before the key. */
+/** `custom` is the exit transition for a press, or null for a key. */
+const TAG_MOTION: Variants = {
+  out: (leave: Transition | null) => (leave ? { opacity: 0, scale: 0.98 } : { opacity: 1, scale: 1 }),
+  in: { opacity: 1, scale: 1 },
+  gone: (leave: Transition | null) => ({ opacity: 0, transition: leave ?? AT_ONCE }),
+};
 
 /* ------------------------------------------------------------------ combobox */
 
@@ -277,6 +269,9 @@ export function Combobox<Multiple extends boolean = false>({
   const enter = useTransition("responsive");
   const overlayRoot = useOverlayRoot();
   const exit = useExit("responsive");
+  /* A Tag a key added or removed (Enter, Backspace, Delete) appears and goes at once, and its neighbours jump; only a
+     press moves them. Read on each render, so it follows the hand behind the change being drawn. */
+  const instant = lastInput() === "keyboard";
 
   const sections = useMemo(() => sectionsOf(options), [options]);
   const all = useMemo(() => sections.flatMap((s) => s.options), [sections]);
@@ -364,14 +359,16 @@ export function Combobox<Multiple extends boolean = false>({
     setSaid(`${had ? "Removed" : "Added"} ${o.label}`);
   }
 
-  /** Removes a pick. A key moves focus to the next Tag or the field; a press leaves it where it was. */
-  function remove(v: string, focus: "stay" | "key") {
+  /** Removes a pick. A key moves focus to the next Tag or the field; a press leaves focus where it was, or puts it in
+      the field when the pressed button held it, so focus never falls to the page. */
+  function remove(v: string, focus: "stay" | "key" | "input") {
     const at = picked.indexOf(v);
     if (at < 0 || disabled) return;
     const next = picked.filter((p) => p !== v);
     setValue(next);
     setSaid(`Removed ${labelOf(v)}`);
     if (focus === "key") after.current = next[at] !== undefined && next.length <= SHOWN_TAGS ? { token: next[at] } : "input";
+    else if (focus === "input") after.current = "input";
   }
 
   /* Focus lands where the removed Tag was, once the Tags have re-rendered. */
@@ -557,35 +554,33 @@ export function Combobox<Multiple extends boolean = false>({
                   </span>
                 ) : (
                   <ul role="list" aria-labelledby={labelId} className="contents">
-                    <AnimatePresence initial={false} mode="popLayout">
+                    <AnimatePresence initial={false} mode="popLayout" custom={instant ? null : exit}>
                       {picked.map((v, at) => (
                         <motion.li
                           key={v}
                           layout="position"
                           className="group/tag flex max-w-full min-w-0 cursor-default"
-                          initial={{ opacity: 0, scale: 0.98 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          exit={{ opacity: 0, transition: exit }}
-                          transition={enter}
+                          custom={instant ? null : exit}
+                          variants={TAG_MOTION}
+                          initial="out"
+                          animate="in"
+                          exit="gone"
+                          transition={instant ? AT_ONCE : enter}
                         >
                           <Tag>
                             <span className={"min-w-0 truncate " + (disabled ? "text-fg-subtle" : "")}>{labelOf(v)}</span>
                             {!disabled && (
-                              <button
-                                type="button"
+                              <TagRemove
                                 ref={(el) => {
                                   if (el) buttons.current.set(v, el);
                                   else buttons.current.delete(v);
                                 }}
                                 aria-label={`Remove ${labelOf(v)}`}
                                 tabIndex={-1}
-                                className={REMOVE}
                                 onMouseDown={holdFocus}
                                 onKeyDown={(e) => onRemoveKeyDown(e, v, at)}
-                                onClick={(e) => remove(v, e.detail === 0 ? "key" : "stay")}
-                              >
-                                <RemoveIcon />
-                              </button>
+                                onClick={(e) => remove(v, e.detail === 0 ? "key" : document.activeElement === e.currentTarget ? "input" : "stay")}
+                              />
                             )}
                           </Tag>
                         </motion.li>
@@ -594,7 +589,7 @@ export function Combobox<Multiple extends boolean = false>({
                   </ul>
                 )}
                 {/* A disabled field takes no text, so its query does not claim a line of its own after the Tags. */}
-                <motion.div layout="position" transition={enter} className={"flex flex-1 " + (disabled && picked.length ? "min-w-1" : "min-w-[8ch]")}>
+                <motion.div layout="position" transition={instant ? AT_ONCE : enter} className={"flex flex-1 " + (disabled && picked.length ? "min-w-1" : "min-w-[8ch]")}>
                   {input}
                 </motion.div>
               </div>
