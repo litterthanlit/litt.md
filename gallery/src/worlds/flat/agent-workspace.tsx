@@ -164,7 +164,7 @@ type WorkStep = {
 };
 
 /** A run's steps as a Plan: the title leads one grey line that says how far it has got, and the running step shows under it. */
-function WorkSteps({ title, steps, className = "" }: { title: string; /** Unused: the Plan says the count in words itself. */ meta?: string; steps: WorkStep[]; className?: string }) {
+function WorkSteps({ title, steps, className = "" }: { title: string; steps: WorkStep[]; className?: string }) {
   return (
     <Plan
       className={className}
@@ -2906,7 +2906,6 @@ function WorkspaceInner({
 
                 <WorkSteps
                   title={sweeping ? "Live sweep" : "Last sweep"}
-                  meta={sweeping ? `${Math.min(activeSweepStages.length, sweepIndex + 1)} of ${activeSweepStages.length}` : "3.8s"}
                   steps={timelineSteps}
                     
                 />
@@ -4366,11 +4365,9 @@ function ChatTurn({
   const small = useTransition("responsive");
   const leave = useExit("responsive");
   const words = turn.answer.split(/(?<=\s)/);
-  const totalSec = Math.max(1, Math.round(turn.stages.length * 0.9 + 1));
 
   const [open, setOpen] = useState(turn.live);
   const [stepIdx, setStepIdx] = useState(turn.live ? 0 : turn.stages.length);
-  const [elapsed, setElapsed] = useState(0);
   const [streamed, setStreamed] = useState(turn.live ? 0 : words.length);
   const [working, setWorking] = useState(turn.live);
   const onDoneRef = useRef(onDone);
@@ -4395,9 +4392,6 @@ function ChatTurn({
     setOpen(true);
     setStepIdx(0);
     setStreamed(0);
-    setElapsed(0);
-    const started = Date.now();
-    const tick = window.setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 250);
     const timers: number[] = [];
     const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
 
@@ -4407,7 +4401,6 @@ function ChatTurn({
       t += 1000;
     });
     at(t, () => {
-      window.clearInterval(tick);
       setStepIdx(turn.stages.length);
       setWorking(false);
       setOpen(false);
@@ -4416,7 +4409,6 @@ function ChatTurn({
     words.forEach((_, idx) => at(t + idx * WORD_MS, () => setStreamed(idx + 1)));
     at(t + words.length * WORD_MS, () => onDoneRef.current());
     return () => {
-      window.clearInterval(tick);
       timers.forEach((id) => window.clearTimeout(id));
     };
     // Play live turn whenever turn.live flips true
@@ -4465,7 +4457,7 @@ function ChatTurn({
             onClick={() => setOpen((v) => !v)}
             className="matter-target relative -mx-2 inline-flex h-8 w-fit cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2 text-small text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            <span>{working ? (open ? "Hide steps" : "Show steps") : `Thought for ${totalSec}s`}</span>
+            <span>{open ? "Hide steps" : "Show steps"}</span>
             <ChevronRightIcon
               size={13}
               className={"transition-transform duration-(--dur-instant) ease-matter " + (open ? "rotate-90" : "")}
@@ -4496,7 +4488,6 @@ function ChatTurn({
             >
               <WorkSteps
                 title={working ? "Running steps" : "Steps taken"}
-                meta={working ? `${elapsed}s` : `${totalSec}s`}
                 steps={steps}
                 
               />
@@ -4958,7 +4949,6 @@ function ActivityTaskCard({
           >
             <WorkSteps
               title="Process steps"
-              meta={`${doneCount} of ${task.steps.length}`}
               steps={task.steps}
               
             />
