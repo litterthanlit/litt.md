@@ -432,6 +432,15 @@
     color: var(--flat-study-ink);
   }
 
+  /* Command menu, once you type: the rows go grey and the letters you typed and the lit row stay ink. */
+  [data-material="flat"] [data-depth-part="command-menu"][data-filtered] [role="option"]:not([aria-disabled="true"]):not([data-active]) {
+    color: var(--flat-study-muted);
+  }
+
+  [data-material="flat"] [data-depth-part="command-menu"][data-filtered] [data-match] {
+    color: var(--flat-study-ink);
+  }
+
   /* Combobox: grey options with the letters you typed in ink; the picked and lit options are ink. */
   [data-material="flat"] [data-depth-float="combobox"] [role="option"]:not([aria-disabled="true"]) {
     color: var(--flat-study-muted);

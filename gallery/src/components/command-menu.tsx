@@ -384,6 +384,7 @@ function CommandPanelDefaultBody({
           role="listbox"
           data-depth-part="command-menu"
           aria-label="Results"
+          data-filtered={query.trim() ? "" : undefined}
           ref={glide.ref}
           {...glide.props}
           onMouseDown={(e) => e.preventDefault()}
@@ -401,8 +402,10 @@ function CommandPanelDefaultBody({
               <div
                 id={`${uid}-g-${s.id}`}
                 className={
-                  "flex h-control-sm items-center justify-between gap-2 px-3 text-caption text-fg-subtle " +
-                  (isDevice ? "font-title" : "matter-legend")
+                  /* A fallback's row says what it is ("Search the docs for teel"), so its label is for screen readers only. */
+                  s.rows[0]?.fallback
+                    ? "sr-only"
+                    : "flex h-control-sm items-center justify-between gap-2 px-3 text-caption text-fg-subtle " + (isDevice ? "font-title" : "matter-legend")
                 }
               >
                 <span className="truncate">{s.heading}</span>
