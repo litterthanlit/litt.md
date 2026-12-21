@@ -17,8 +17,9 @@
  *   not squeezed or wrapped: they leave the bar and live behind a menu button that opens
  *   Matter UI's Menu (responsive tier, owned by Menu). Actions stay in the bar.
  * - No router. Links take an href and a current flag. renderLink swaps the anchor for your
- *   router's link. The menu's rows are real links too (MenuItem href), unless you pass
- *   onNavigate: then choosing a row calls it, for client-side routing.
+ *   router's link. Menu rows are not anchors (MenuItem takes no href): choosing one loads
+ *   its href (window.location.assign), unless you pass onNavigate: then it calls that, for
+ *   client-side routing.
  * - Only one nav is ever visible, so there is always exactly one landmark.
  *
  * On a phone (foundations.md section 6)
@@ -148,8 +149,7 @@ export function Header({
                     <MenuItem
                       key={l.href}
                       icon={l.current ? <CheckIcon /> : <span />}
-                      /* A real link by default; with onNavigate, the router does the navigating. */
-                      {...(onNavigate ? { onSelect: () => onNavigate(l) } : { href: l.href })}
+                      onSelect={() => (onNavigate ? onNavigate(l) : window.location.assign(l.href))}
                     >
                       {l.label}
                       {l.current && <span className="sr-only">, current page</span>}

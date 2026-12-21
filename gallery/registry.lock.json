@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.02.09",
+  "latest": "2027.02.10",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -387,8 +387,8 @@
       "hash": "6e921080fd8ee895"
     },
     "device-header": {
-      "version": "2027.01.29",
-      "hash": "7fb2b6cfc5e441af"
+      "version": "2027.02.10",
+      "hash": "78b721985f8551bc"
     },
     "device-heatmap": {
       "version": "2027.01.21",
@@ -847,8 +847,8 @@
       "hash": "6e921080fd8ee895"
     },
     "flat-header": {
-      "version": "2027.01.29",
-      "hash": "7fb2b6cfc5e441af"
+      "version": "2027.02.10",
+      "hash": "78b721985f8551bc"
     },
     "flat-heatmap": {
       "version": "2027.01.21",
@@ -1123,8 +1123,8 @@
       "hash": "6e921080fd8ee895"
     },
     "header": {
-      "version": "2027.01.29",
-      "hash": "7fb2b6cfc5e441af"
+      "version": "2027.02.10",
+      "hash": "78b721985f8551bc"
     },
     "heat-accordion": {
       "version": "2026.12.29",
@@ -1283,8 +1283,8 @@
       "hash": "6e921080fd8ee895"
     },
     "heat-header": {
-      "version": "2027.01.29",
-      "hash": "7fb2b6cfc5e441af"
+      "version": "2027.02.10",
+      "hash": "78b721985f8551bc"
     },
     "heat-heatmap": {
       "version": "2027.01.21",
@@ -1727,8 +1727,8 @@
       "hash": "6e921080fd8ee895"
     },
     "matte-header": {
-      "version": "2027.01.29",
-      "hash": "7fb2b6cfc5e441af"
+      "version": "2027.02.10",
+      "hash": "78b721985f8551bc"
     },
     "matte-heatmap": {
       "version": "2027.01.21",
@@ -2151,8 +2151,8 @@
       "hash": "6e921080fd8ee895"
     },
     "plain-header": {
-      "version": "2027.01.29",
-      "hash": "7fb2b6cfc5e441af"
+      "version": "2027.02.10",
+      "hash": "78b721985f8551bc"
     },
     "plain-heatmap": {
       "version": "2027.01.21",
@@ -2543,8 +2543,8 @@
       "hash": "6e921080fd8ee895"
     },
     "press-header": {
-      "version": "2027.01.29",
-      "hash": "7fb2b6cfc5e441af"
+      "version": "2027.02.10",
+      "hash": "78b721985f8551bc"
     },
     "press-heatmap": {
       "version": "2027.01.21",
@@ -2955,8 +2955,8 @@
       "hash": "6e921080fd8ee895"
     },
     "rack-header": {
-      "version": "2027.01.29",
-      "hash": "7fb2b6cfc5e441af"
+      "version": "2027.02.10",
+      "hash": "78b721985f8551bc"
     },
     "rack-heatmap": {
       "version": "2027.01.21",
