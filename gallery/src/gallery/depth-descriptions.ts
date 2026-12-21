@@ -57,7 +57,7 @@ export const depthDescriptions: Record<string, string> = {
   "number-field": "Type or step a number with its unit, with − and + when reached for.",
   "option-picker": "Select product variants such as size, finish or color swatch.",
   pad: "Control two linked values simultaneously on a two-axis surface.",
-  pagination: "Move through multi-page results with range counts and page controls.",
+  pagination: "Move through multi-page results: where you are in words, with Previous and Next.",
   plan: "Show an agent’s multi-step checklist updating as work progresses.",
   popover: "Anchor a compact form or detail panel directly to its trigger.",
   price: "Format current, discounted and recurring prices clearly.",

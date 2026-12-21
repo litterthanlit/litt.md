@@ -182,7 +182,7 @@ function RemoveIcon() {
   );
 }
 
-/* Press, the cut: today's field, with the Tag's raised block for each token. */
+/* Press, the cut: today's field, with a small lit key (--highlight, --key-lift) for each token. */
 const PRESS_SKIN: TokenSkin = {
   Chip: ({ disabled, children }) => (
     <span

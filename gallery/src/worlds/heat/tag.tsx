@@ -4,7 +4,7 @@
  * - Square corners (`rounded-none`), zero cast, crisp 1px edges.
  * - Status tags sit in a flat dark cell (`bg-block border border-line`) with a 4px square status indicator bar before
  *   the word (color never carries state alone).
- * - A plain tag sits flat in `--surface-2`. A removable tag's × sits last and shows when reached for.
+ * - A plain tag sits flat in `--surface-2`, with no border. A removable tag's × sits last and shows when reached for.
  * - Forced colors keeps borders on every chip.
  */
 import type { TagBodyProps, TagStatus } from "@/components/tag";
@@ -16,7 +16,7 @@ const STATUS: Record<TagStatus, { text: string; bar: string }> = {
   neutral: { text: "text-fg-muted", bar: "bg-fg-subtle" },
 };
 
-const PLAIN = "border border-line bg-surface-2 text-fg-muted";
+const PLAIN = "bg-surface-2 text-fg-muted";
 
 /** Heat: a sharp square telemetry chip. */
 export function TagHeatBody({ status, label, remove, rest, className }: TagBodyProps) {
