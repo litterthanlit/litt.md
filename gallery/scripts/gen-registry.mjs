@@ -1103,8 +1103,8 @@ const COPY = {
   },
   pagination: {
     title: "Pagination",
-    description: "Previous and next for a table that shows one page of many. The range comes first, in words and mono, like 21 to 40 of 143. Page numbers show only when the row is wide enough, and the buttons at either end disable.",
-    docs: "Import Pagination from components/matter/pagination. Hold the page in state and pass page, pageSize, total and onPageChange. Give it a label that says what is paged.",
+    description: "Previous and next for a table that shows one page of many. Where you are comes first, in words: 21 to 40 of 312 orders, the range in ink and the rest grey. Previous and Next are quiet buttons that stay in place, disabled, at either end. No row of page numbers.",
+    docs: "Import Pagination from components/matter/pagination. Hold the page in state and pass page, pageSize, total and onPageChange. Pass as label what is paged, in the plural as it reads after a number (\"orders\"): the range says it and the nav is named \"Pages of orders\".",
   },
   states: {
     title: "Empty and loading states",
@@ -1296,8 +1296,8 @@ const COPY = {
   },
   accordion: {
     title: "Accordion",
-    description: "Sections that open in place, split by hairlines: 56px triggers in headings with a chevron that turns half a turn, one section open at a time or several. The height snaps, the content fades in and drops a little, and the rows below move by transform, so the page never jumps.",
-    docs: "Import Accordion, AccordionItem, AccordionTrigger and AccordionContent from components/matter/accordion. Give each AccordionItem a unique value and put an AccordionTrigger and an AccordionContent in it. Use type=\"multiple\" to let several stay open (the value is then a list), defaultValue or value with onValueChange for the open state, and headingLevel to fit the page's outline.",
+    description: "Sections that open in place: titles in ink split by hairlines, each in a heading with a grey chevron at its end, and the open one at the title weight. One section open at a time or several. Opening pushes what is below, and nothing animates on first paint.",
+    docs: "Import Accordion from components/matter/accordion. Pass items as { id, title, content, disabled? }. Hold the open section in value with onValueChange (an id, \"\" when all are closed); set multiple to let several stay open, and the value is then a list of ids. Pass headingLevel to fit the page's outline.",
   },
   "scroll-area": {
     title: "Scroll area",
@@ -1306,8 +1306,8 @@ const COPY = {
   },
   breadcrumb: {
     title: "Breadcrumb",
-    description: "Where a page sits, with a slash between the levels and the current page in the foreground. Past four levels the middle folds into a round ghost button that opens the Menu, and phones show the last two levels. No motion of its own.",
-    docs: "Import Breadcrumb from components/matter/breadcrumb. Pass items as { label, href }, the last one being the current page. Pass renderLink and onNavigate to route with your router, and maxVisible to change where the trail folds.",
+    description: "Where a page sits: the current page in ink and not a link, the levels before it as grey links split by a grey slash. Past four levels the middle folds behind a \"…\" button named in words that unfolds them in place, and phones show the last two levels. No motion of its own.",
+    docs: "Import Breadcrumb from components/matter/breadcrumb. Pass items as { label, href }, the last one being the current page, and a label for the nav when a page has more than one. Every level is a plain link.",
   },
   progress: {
     title: "Progress",

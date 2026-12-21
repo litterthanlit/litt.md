@@ -135,7 +135,6 @@ const k = (page, words, why) => ({ page, words, why });
 const KNOWN = [
   ...["rack", "heat", "plain"].flatMap((w) => [
     k(`${w}/header`, ["glass"], NAME),
-    k(`${w}/breadcrumb`, ["glass"], NAME),
     k(`${w}/components`, ["glass"], NAME + "; the gallery view lists it by name" + (w === "rack" ? ", and the clip launcher's preset Glass Pad is a name in Rack's demo (rack-fixes.md, step 8)" : "")),
   ]),
   k("matte/header", ["glass"], NAME),
@@ -147,7 +146,6 @@ const KNOWN = [
   ...Object.entries({
     "plain": ["cast", "sinks", "fades", "another world"],
     "plain/about": ["slides", "cast"],
-    "plain/accordion": ["fades"],
     "plain/action-bar": ["rises"],
     "plain/app-shell": ["rises", "expressive"],
     "plain/button": ["cast", "sinks", "fades", "another world"],
