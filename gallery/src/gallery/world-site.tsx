@@ -149,7 +149,7 @@ export function WorldSite({ material }: { material: Material }) {
   else if (here === "own") body = <SoundPage />;
   else if (studyEntry)
     body = (
-      <Suspense fallback={null}>
+      <Suspense fallback={<div aria-hidden="true" className="min-h-svh" />}>
         <DepthStudyPage key={studyEntry.id} id={studyEntry.id} />
         <FocusPageTitle key={`focus-study-${studyEntry.id}`} main={main} />
       </Suspense>
@@ -157,7 +157,8 @@ export function WorldSite({ material }: { material: Material }) {
   else if (page)
     body = (
       <>
-        <Suspense fallback={null}>
+        {/* Holds the page's room while its chunk loads, so Previous and Next do not sit under the breadcrumb and then jump away. */}
+        <Suspense fallback={<div aria-hidden="true" className="min-h-svh" />}>
           <page.Component key={page.id} />
           <FocusPageTitle key={`focus-${page.id}`} main={main} />
         </Suspense>
