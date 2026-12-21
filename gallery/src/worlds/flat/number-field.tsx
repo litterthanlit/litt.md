@@ -40,7 +40,8 @@ const stepper =
 export function NumberFieldFlatBody({ sz, invalid, disabled, unit, input, inputRef, minus, plus, onFieldClick }: NumberFieldBodyProps) {
   const type = sz.type + " pointer-coarse:text-(length:--control-text-lg)";
   /* Where field-sizing is missing (Firefox, older Safari) the input would keep its default width and push the unit
-     away, so it is sized to its characters instead: tabular digits are 1ch each. */
+     away, so it is sized to its characters instead: tabular digits are 1ch each. Its 4px of padding each side, given
+     back by negative margins, keep a one-digit number's box 24px wide or more, a target, without moving the unit. */
   const chars = Math.max(2, String(input.value ?? "").length || String(input.placeholder ?? "").length);
   return (
     <div
@@ -55,8 +56,8 @@ export function NumberFieldFlatBody({ sz, invalid, disabled, unit, input, inputR
         <input
           ref={inputRef}
           {...input}
-          style={{ ...input.style, "--nf-chars": `calc(${chars}ch + 2px)` } as CSSProperties}
-          className={"field-sizing-content not-supports-[field-sizing:content]:w-(--nf-chars) min-h-6 min-w-[2ch] max-w-full bg-transparent font-normal tabular-nums outline-none disabled:cursor-not-allowed " + type}
+          style={{ ...input.style, "--nf-chars": `calc(${chars}ch + 2px + 0.5rem)` } as CSSProperties}
+          className={"field-sizing-content not-supports-[field-sizing:content]:w-(--nf-chars) -mx-1 min-h-6 min-w-[calc(2ch+0.5rem)] max-w-full bg-transparent px-1 font-normal tabular-nums outline-none disabled:cursor-not-allowed " + type}
         />
         {unit && (
           <span aria-hidden="true" className={"shrink-0 " + (disabled ? "text-fg-disabled " : "text-field-ink-subtle ") + type}>
