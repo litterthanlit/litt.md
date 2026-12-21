@@ -1,18 +1,139 @@
 /**
- * ParallelAgents, the Depth body (skills/matter-ui/taste/anatomies.md, Crew): a crew by urgency. The loud thing is the agent
- * that needs you.
+ * Crew (ParallelAgents), the Depth body (skills/matter-ui/taste/anatomies.md, Crew): a crew by urgency on one white paper.
+ * The loud thing is the agent that needs you.
  *
- * - It draws the same roster as AgentStatus (CrewRosterFlat): the agent that needs you is the one lifted row (a soft fill,
- *   not a frame) with its question and Deny and Allow inline; every other agent is a quiet row: status icon, name in ink,
- *   activity in grey, time in grey.
+ * - What needs you goes first, on the paper itself with no fill: the agent's mark, its question (the name at the label
+ *   weight) and its own Deny and Allow. Two or more asking stack, oldest first, split by a hairline, and only the first
+ *   Allow is primary. A Deny or Allow says whose it is ("Deny Equinox").
+ * - The others fold into one grey line under a hairline ("Three others working") that opens to quiet rows: a status mark,
+ *   the name in ink, what it is doing in grey. No times. With nothing asking, the whole crew is that one line ("Four agents
+ *   working"). One agent alone is its row, with nothing to open.
  * - No bars, no figure, no head: how far along an agent is stays with the other worlds.
- * - Semantics: a list named "Crew"; the lifted row is a group named for its question. A decision is said in a polite status
- *   and focus stays on the answered row.
+ * - Semantics: a group named "Crew". The fold is a button with `aria-expanded` controlling the rows. Each asking agent is
+ *   a group named for its question. A decision, and an agent that finishes or fails, is said in a polite status; focus
+ *   goes to the next agent that asks, else to the fold.
+ *
+ * The Depth marks that other crew parts draw with (CrewAvatar, CrewStateIcon, CrewStateMark) live here too.
  */
-import { CrewRosterFlat } from "@/worlds/flat/agent-status";
+import { useId, useState, type ReactNode } from "react";
+import { CheckCircleIcon, ChevronRightIcon, StatusIcon, StopIcon, WarningIcon, XCircleIcon } from "@/components/icons";
+import { Button, Spinner } from "@/components/button";
+import { AgentMark, type AgentMarkState } from "@/components/agent-mark";
+import { STATE_WORD, crewAgentId, crewLabel, type CrewAgent, type CrewRow, type CrewState } from "@/components/agent-crew";
 import type { ParallelAgentsBodyProps } from "@/components/parallel-agents";
 
-/** Depth: the crew's roster on one white paper. */
+/** The state's mark: an empty ring, an amber triangle, a green check, a square, a red cross. Working has the spinner instead. */
+export function CrewStateMark({ state, size = 14 }: { state: CrewState; size?: number }) {
+  const cls = "shrink-0 forced-colors:text-[CanvasText] ";
+  if (state === "queued") return <StatusIcon status="pending" size={size} aria-hidden="true" className={cls + "text-fg-subtle"} />;
+  if (state === "waiting") return <WarningIcon size={size} aria-hidden="true" className={cls + "text-warning-mark"} />;
+  if (state === "done") return <CheckCircleIcon size={size} aria-hidden="true" className={cls + "text-success-mark"} />;
+  if (state === "failed") return <XCircleIcon size={size} aria-hidden="true" className={cls + "text-danger-mark"} />;
+  if (state === "stopped") return <StopIcon size={size} aria-hidden="true" className={cls + "text-fg-subtle"} />;
+  return null;
+}
+
+/** An agent's mark: its Depth AgentMark glyph in its traditional Japanese colour. */
+export function CrewAvatar({ agent, size = 28, state = "idle", className = "" }: { agent: CrewAgent; size?: number; state?: AgentMarkState; className?: string }) {
+  return <AgentMark agent={crewAgentId(agent)} size={size} state={state} decorative className={className} />;
+}
+
+/** The icon that says a state: a spinner while it works, else its mark. The word stays as text for a screen reader. */
+export function CrewStateIcon({ state }: { state: CrewState }): ReactNode {
+  if (state === "working") return <Spinner size={14} />;
+  return <CrewStateMark state={state} />;
+}
+
+/** One quiet row: the mark, the name in ink and what it is doing in grey. */
+function QuietRow({ agent }: { agent: CrewRow }) {
+  return (
+    <li data-state={agent.state} className="grid min-h-8 min-w-0 grid-cols-[1.375rem_auto_minmax(0,1fr)] items-center gap-x-2.5">
+      <span aria-hidden="true" className="grid place-items-center text-fg-muted forced-colors:text-[CanvasText]">
+        <CrewStateIcon state={agent.state} />
+      </span>
+      <span className="min-w-0 truncate text-body">
+        {crewLabel(agent)}
+        <span className="sr-only">, {STATE_WORD[agent.state]}</span>
+      </span>
+      <span className="min-w-0 truncate ps-2 text-body text-fg-muted">{agent.line}</span>
+    </li>
+  );
+}
+
+/** Depth: what needs you on the paper, the rest folded into one grey line. */
 export function ParallelAgentsFlatBody({ roster, className = "" }: ParallelAgentsBodyProps) {
-  return <CrewRosterFlat data-body="flat" data-depth-part="parallel-agents" className={className} {...roster} />;
+  const { asking, others, summary, said, rowRef, anchorRef, answer } = roster;
+  const listId = useId();
+  const [open, setOpen] = useState(false);
+  const alone = asking.length === 0 && others.length === 1;
+  const fold = others.length > 0 && !alone;
+  return (
+    <div role="group" aria-label="Crew" data-body="flat" data-depth-part="parallel-agents" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}>
+      {asking.map((a, i) => (
+        <div
+          role="group"
+          key={a.name}
+          ref={rowRef(a.name)}
+          tabIndex={-1}
+          data-state="waiting"
+          data-answer=""
+          aria-label={`${crewLabel(a)}: ${a.question ?? "needs you"}`}
+          className="grid min-w-0 gap-2 outline-none not-first:mt-3 not-first:border-t not-first:border-line not-first:pt-3"
+        >
+          <div className="grid min-w-0 grid-cols-[1.375rem_minmax(0,1fr)] items-start gap-x-2.5">
+            <span className="grid h-6 place-items-center">
+              <CrewAvatar agent={a} size={22} />
+            </span>
+            <span className="min-w-0 text-body">
+              <span className="font-label">{crewLabel(a)}</span> {a.question}
+              <span className="sr-only">, {STATE_WORD.waiting}</span>
+            </span>
+          </div>
+          <div className="-me-2 flex justify-end gap-2">
+            <Button size="sm" variant="secondary" type="button" aria-label={`Deny ${crewLabel(a)}`} onClick={() => answer(a, "deny")}>
+              Deny
+            </Button>
+            <Button size="sm" variant={i === 0 ? "primary" : "secondary"} type="button" aria-label={`Allow ${crewLabel(a)}`} onClick={() => answer(a, "allow")}>
+              Allow
+            </Button>
+          </div>
+        </div>
+      ))}
+
+      {alone && (
+        <ul ref={(el) => void (anchorRef.current = el)} tabIndex={-1} aria-label="Agents" className="m-0 grid list-none p-0 outline-none">
+          <QuietRow agent={others[0]!} />
+        </ul>
+      )}
+
+      {fold && (
+        <div className={"grid min-w-0 " + (asking.length ? "mt-3 border-t border-line pt-1.5" : "")}>
+          <button
+            ref={(el) => void (anchorRef.current = el)}
+            type="button"
+            aria-expanded={open}
+            aria-controls={listId}
+            onClick={() => setOpen((v) => !v)}
+            className="group/trigger matter-target relative -ms-1 inline-flex min-h-8 cursor-pointer items-center gap-1.5 justify-self-start rounded-control px-1 text-small text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:active:scale-[var(--press-scale)]"
+          >
+            <ChevronRightIcon size={12} aria-hidden="true" className={"shrink-0 transition-[rotate] duration-(--dur-responsive) ease-responsive " + (open ? "rotate-90" : "")} />
+            {summary}
+          </button>
+          <div className={"grid transition-[grid-template-rows] duration-(--dur-responsive) ease-responsive " + (open ? "grid-rows-[1fr]" : "grid-rows-[0fr]") /* matter-allow: R14 0fr to 1fr disclosure */}>
+            <div className="overflow-hidden">
+              <ul id={listId} aria-label="Agents" inert={!open} className="m-0 grid list-none gap-0.5 p-0 pt-1">
+                {others.map((a) => (
+                  <QuietRow key={a.name} agent={a} />
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <span role="status" className="sr-only">
+        {said}
+      </span>
+    </div>
+  );
 }

@@ -14,7 +14,7 @@
  *   Squash & merge approval → Merged receipt), plus LIN-422 triage, editable letter to Mara, and nightly audit.
  * - Activity: executed and live background tasks filterable by All / Waiting / Running / Done, featuring a mid-run
  *   approval gate that pauses and resumes a multi-step pipeline live with `WorkSteps` and monochrome `CommandTrace`.
- * - Chat: continuous pure-white thread where live runs show compact inline `AgentStatus` rows, expandable
+ * - Chat: continuous pure-white thread where live runs show compact inline `ParallelAgents` rows, expandable
  *   `WorkSteps`, and command traces above the streamed prose, hairline file diff, and pinned composer.
  * - Connectors & Usage: one calm pure-white settings sheet with 8px Flat switches and a live Usage breakdown.
  *
@@ -63,7 +63,7 @@ import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/switch";
 import { Toaster, toast } from "@/components/toast";
 import { ToolLogo, type ToolBrand } from "@/components/tool-call";
-import { AgentStatus } from "@/components/agent-status";
+import { ParallelAgents } from "@/components/parallel-agents";
 import { useExit, useMotionDial, useTransition } from "@/motion";
 
 /** What an agent is doing, in the order a run usually passes through it. */
@@ -148,9 +148,9 @@ const ON_AT_START = CONNECTORS.filter((c) => c.connected).map((c) => c.id);
 /** How a stage's working mark was once drawn; kept as the data names it. */
 type LoaderStyle = "shimmer" | "wave" | "spinner" | "typing";
 
-/** One working agent as a single AgentStatus row, for a chat turn or a PR check that is running. */
-function WorkingRow({ label, seconds }: { label: string; seconds?: number }) {
-  return <AgentStatus agents={[{ name: "Agent", hue: "sky", state: "working", line: label, time: seconds === undefined ? undefined : `0:${String(seconds % 60).padStart(2, "0")}` }]} className="max-w-none" />;
+/** One working agent as a single Crew row, for a chat turn or a PR check that is running. */
+function WorkingRow({ label }: { label: string }) {
+  return <ParallelAgents agents={[{ name: "Agent", hue: "sky", state: "working", line: label }]} className="max-w-none" />;
 }
 
 /** One step of a run as the workspace keeps it: a title, a line about it, how it stands and when. */
@@ -186,7 +186,7 @@ function WorkSteps({ title, meta, steps, className = "" }: { title: string; meta
   );
 }
 
-/* Sweep blueprint: drives AgentMark, AgentStatus rows and WorkSteps in lockstep. */
+/* Sweep blueprint: drives AgentMark, ParallelAgents rows and WorkSteps in lockstep. */
 type SweepStage = {
   id: string;
   phase: WorkPhase;
@@ -4460,7 +4460,7 @@ function ChatTurn({
               exit={reduced ? undefined : { opacity: 0, y: -4, transition: leave }}
               className="flex min-w-0 items-center justify-between gap-3 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3.5 py-2.5"
             >
-              <WorkingRow label={currentStage.label} seconds={elapsed} />
+              <WorkingRow label={currentStage.label} />
             </motion.div>
           )}
         </AnimatePresence>

@@ -24,7 +24,6 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   "tool-permissions": [P],
   "audio-player": [D, P],
   heatmap: [P],
-  "agent-status": [P],
   "command-menu": [T, P, C],
   fader: [D],
   switch: [P, D],

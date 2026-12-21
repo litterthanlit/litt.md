@@ -1,6 +1,5 @@
 /**
- * The crew's identity and state, shared by every part that names an agent of a crew (AgentStatus, Approval, Run,
- * ParallelAgents). Not a part of its own: the types and the agent's label and glyph id. Each world's own look lives
+ * The crew's identity and state, shared by every part that names an agent of a crew (Crew, Approval, Run). Not a part of its own: the types and the agent's label and glyph id. Each world's own look lives
  * in its body.
  */
 import { AGENTS, type AgentId, type AgentMarkState } from "@/components/agent-mark";
@@ -75,14 +74,12 @@ export const STATE_WORD: Record<CrewState, string> = {
   failed: "Didn't finish",
 };
 
-/** One agent in the roster. */
+/** One agent in the roster. A row has no clock: when something happened belongs to the history. */
 export type CrewRow = CrewAgent & {
   /** Where it is. */
   state: CrewState;
   /** What it is doing or did, in grey: "Running tests". */
   line?: string;
-  /** How long, in grey: "1:12", "4m". */
-  time?: string;
   /** What it asks while waiting: "wants to run a migration". Shown only for the state "waiting". */
   question?: string;
 };

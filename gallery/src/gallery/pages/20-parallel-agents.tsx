@@ -8,15 +8,15 @@ import { useSelfRun } from "../self-run";
 
 export const meta: PageMeta = {
   id: "parallel-agents",
-  title: "Parallel agents",
+  title: "Crew",
   lede: "A crew of agents, with the one that needs you on top.",
   order: 0.504,
   group: "Agents",
   verbs: ["watch", "press"],
   summary:
-    "A crew sorted by urgency. The agent that needs you is one lifted row with its question and Deny and Allow inline. Every other agent is a quiet row: its status icon, its name, what it is doing in grey, and the time. The bar worlds also draw how far along each agent is.",
-  tiers: ["instant"],
-  mechanism: "Nothing moves at rest. The working mark moves only on an agent that is working. A press follows the world's press tokens on the instant tier.",
+    "A crew of agents. What needs you goes first, on the paper itself: its question and its own Deny and Allow. Two or more asking stack, oldest first, and only the first Allow is the primary. Everyone else folds into one grey line (\"Three others working\") that opens to quiet rows, and with nothing asking the whole crew is one line (\"Four agents working\"). No times. The bar worlds also draw how far along each agent is.",
+  tiers: ["instant", "responsive"],
+  mechanism: "Nothing moves at rest. The fold opens on the responsive tier, and the working mark moves only on an agent that is working. A press follows the world's press tokens on the instant tier.",
 };
 
 export const docs: PageDocs = {
@@ -27,41 +27,65 @@ export const docs: PageDocs = {
 <ParallelAgents
   agents={[
     { name: "Tester", hue: "bubblegum", state: "waiting", question: "wants to run a migration" },
-    { name: "Builder", hue: "violet", state: "working", line: "Running tests", time: "1:12" },
+    { name: "Builder", hue: "violet", state: "working", line: "Running tests" },
   ]}
   onAnswer={(agent, answer) => {}}
 />`,
-  use: ["Two to four agents on one task, where who needs a decision matters most.", "Next to other crew parts, so each agent's glyph carries across."],
+  use: ["Any place a crew's agents are listed and one may need a decision, so a person sees who needs them first and the rest in a line.", "One working agent as a single row: pass one agent in the state working.", "Next to other crew parts, so each agent's glyph carries across."],
   skip: ["Many independent runs to pick from. Use RunList.", "One agent and its answer. Use Run."],
   keyboard: [
-    [["Tab"], "Moves to Deny and Allow on the row that needs you."],
-    [["Enter"], "Answers with the focused button. Focus then rests on that agent's row."],
+    [["Tab"], "Moves to Deny and Allow on each agent that asks, then to the line that folds the rest."],
+    [["Enter", "Space"], "Answers with the focused button, or opens and closes the fold. After an answer focus goes to the next agent that asks, else to the fold."],
   ],
   a11y: [
-    "The agents are a list. Each state is an icon and also text for a screen reader.",
-    "The answer is announced in a polite status, and focus moves to the answered row instead of dropping to the page.",
+    "Each agent that asks is a group named for its question, and its buttons say whose they are (\"Allow Tester\").",
+    "The fold is a button with aria-expanded. Each state is an icon and also text for a screen reader, so colour never says it alone.",
+    "A decision, and an agent that finishes or fails, is announced once in a polite status.",
   ],
 };
 
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-
 const START: CrewRow[] = [
-  { ...SCOUT, state: "done", line: "Wrote the release notes", time: "4m" },
-  { ...BUILDER, state: "working", line: "Running tests", time: "1:12" },
+  { ...SCOUT, state: "done", line: "Wrote the release notes" },
+  { ...BUILDER, state: "working", line: "Running tests" },
   { ...TESTER, state: "waiting", question: "wants to run a migration" },
   { ...DOCS, state: "queued", line: "Queued" },
 ];
 
+const TWO_ASK: CrewRow[] = [
+  { ...TESTER, state: "waiting", question: "wants to run a migration" },
+  { ...BUILDER, state: "waiting", question: "wants to push to main" },
+  { ...SCOUT, state: "working", line: "Reading the Stripe docs" },
+  { ...DOCS, state: "working", line: "Updating the README" },
+];
+
+const REST: CrewRow[] = [
+  { ...SCOUT, state: "working", line: "Reading the Stripe docs" },
+  { ...BUILDER, state: "working", line: "Editing pay.tsx" },
+  { ...TESTER, state: "working", line: "Running tests" },
+  { ...DOCS, state: "working", line: "Updating the README" },
+];
+
+/** What an answer does to the crew in these demos: Allow sends the agent to work, Deny stops it. */
+function answered(crew: CrewRow[], name: string, answer: "allow" | "deny"): CrewRow[] {
+  return crew.map((x) => (x.name === name ? { ...x, state: answer === "allow" ? "working" : "stopped", line: answer === "allow" ? "Running the migration" : "Denied", question: undefined } : x));
+}
+
 function AnswerDemo() {
   const [crew, setCrew] = useState(START);
-  return (
-    <ParallelAgents
-      agents={crew}
-      onAnswer={(a, answer) =>
-        setCrew((c) => c.map((x) => (x.name === a.name ? { ...x, state: answer === "allow" ? "working" : "stopped", line: answer === "allow" ? "Running the migration" : "Denied", time: "0:00" } : x)))
-      }
-    />
-  );
+  return <ParallelAgents agents={crew} onAnswer={(a, answer) => setCrew((c) => answered(c, a.name, answer))} />;
+}
+
+function StackDemo() {
+  const [crew, setCrew] = useState(TWO_ASK);
+  return <ParallelAgents agents={crew} onAnswer={(a, answer) => setCrew((c) => answered(c, a.name, answer))} />;
+}
+
+function RestDemo() {
+  return <ParallelAgents agents={REST} />;
+}
+
+function RowDemo() {
+  return <ParallelAgents agents={[{ ...BUILDER, state: "working", line: "Searching 12 sources" }]} />;
 }
 
 function CrewDemo() {
@@ -71,7 +95,7 @@ function CrewDemo() {
   }, { every: 3000, first: 1000 });
   return (
     <div ref={self.ref} className="grid w-full justify-items-center gap-4">
-      <ParallelAgents agents={task.members.map((m) => ({ ...m, time: m.state === "queued" ? undefined : clock(task.elapsed) }))} />
+      <ParallelAgents agents={task.members} />
       <Button variant="secondary" onClick={task.live ? task.stop : task.start}>
         {task.live ? "Stop the task" : "Run the task"}
       </Button>
@@ -82,11 +106,23 @@ function CrewDemo() {
 export default function ParallelAgentsPage() {
   return (
     <Page meta={meta} docs={docs} tile={<CrewDemo />}>
-      <Stage title="Needs you, then the rest" tier="instant" code="AnswerDemo" caption="Tester asks first, in the one lifted row. Allow it and the row folds into the list, and focus stays on it.">
+      <Stage title="Needs you, then the rest" tier="instant" code="AnswerDemo" caption="Tester asks first, on the paper, with its own Deny and Allow. The other three fold into one grey line; open it to see them. Allow Tester and it joins them, and focus goes to that line.">
         <AnswerDemo />
       </Stage>
 
-      <Stage title="Three agents, one task" tier="instant" code="CrewDemo" caption="Crocus reads the docs. Oriel writes the fix. Equinox runs the tests. Rows keep their order by urgency.">
+      <Stage title="Two ask, oldest first" tier="instant" code="StackDemo" caption="Two agents ask, so they stack in the order they asked, split by a hairline. Only the first Allow is the primary.">
+        <StackDemo />
+      </Stage>
+
+      <Stage title="At rest" tier="responsive" code="RestDemo" caption="With nothing asking, the whole crew is one line. It opens to the rows.">
+        <RestDemo />
+      </Stage>
+
+      <Stage title="One agent is one row" tier="instant" code="RowDemo" caption="A loader is the working state of a row: the mark moves while it works, and the words say what it is doing.">
+        <RowDemo />
+      </Stage>
+
+      <Stage title="Three agents, one task" tier="instant" code="CrewDemo" caption="Crocus reads the docs. Oriel writes the fix. Equinox runs the tests. The line says how many are working, in words.">
         <CrewDemo />
       </Stage>
     </Page>

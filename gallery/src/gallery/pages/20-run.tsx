@@ -31,7 +31,7 @@ export const docs: PageDocs = {
 />`,
   use: ["One agent's turn where the answer matters and the steps are there if someone asks."],
   skip: [
-    "Who is working and who needs you, across several agents. Use AgentStatus.",
+    "Who is working and who needs you, across several agents. Use ParallelAgents.",
     "A list of runs to pick from, stop or archive. Use RunList.",
     "A run's tool calls one by one, each with its own result. Put ToolCalls under the steps line, or use ToolCall.",
   ],

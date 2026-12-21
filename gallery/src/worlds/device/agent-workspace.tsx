@@ -144,7 +144,7 @@ const INITIAL_FILES: SessionFile[] = [
     seed: 412,
     diff: [
       { kind: "ctx", text: "const MECHANISMS = [Segments, Tuner, Meters, Matrix, Chase, Reels];" },
-      { kind: "add", text: "+ <AgentStatus agents={[{ name: \"Builder\", hue: \"violet\", state: \"working\", line: phase }]} />" },
+      { kind: "add", text: "+ <ParallelAgents agents={[{ name: \"Builder\", hue: \"violet\", state: \"working\", line: phase }]} />" },
     ],
   },
   {

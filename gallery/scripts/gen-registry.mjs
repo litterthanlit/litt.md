@@ -621,7 +621,7 @@ function itemOf(file) {
   const r = norm(path.relative(srcDir, file));
   if (r.startsWith("motion/")) return "motion";
   if (r === "components/agent-glyphs.ts") return "agent-mark";
-  if (r === "components/agent-crew.ts") return "agent-status";
+  if (r === "components/agent-crew.ts") return "parallel-agents";
   // A body (proposals/worlds.md, Bodies) ships inside the part it is named after: worlds/flat/switch.tsx is the switch's.
   const body = BODY_FILE.exec(r);
   if (body) return body[2];
@@ -890,15 +890,10 @@ const COPY = {
     description: "An agent asking before it runs something: the question as the title with the command inline in mono, one muted line for the risk and who asked, and Always allow, Deny and Allow once. Answering swaps the buttons for the outcome and Undo in the same place.",
     docs: "Import Approval from components/matter/approval. Pass request ({ command, where, risk, question }), the agent that asked and the answer, and handle onAnswer (null is Undo). Enter allows once and Escape denies while it waits.",
   },
-  "agent-status": {
-    title: "Agent status",
-    description: "Where each agent of a crew is, one row each, sorted by urgency: a glyph, the name in ink, what it is doing and the time in grey, and a status icon. The agent that needs you is one lifted row with its question and Deny and Allow. One agent that is working is a loader. Device marks a working row with step lights on an LCD cell.",
-    docs: "Import AgentStatus from components/matter/agent-status. Pass agents with their state, line, time and question, and handle onAnswer.",
-  },
   "tool-permissions": {
     title: "Tool permissions",
-    description: "Which tools an agent may use, one switch each: a name in ink, its scope in grey and a count in the header. Depth draws one white paper with a monochrome app mark in a grey bead and the over-centre Switch; Device draws hairline rows with a lamp that lights when a tool is on.",
-    docs: "Needs data-material=\"flat\" or \"device\" on <html>. Pass tools ({ id, brand?, logo?, name, scope?, allowed?, disabled? }[]); control allowedIds and onAllowedChange if needed.",
+    description: "Which tools an agent may use, one switch each: the logo and scope in grey, the name in ink and a switch at the end that alone says on or off. No count, no paper, no bead behind the logo; a locked tool says why in its scope line. Device draws hairline rows with a toggle key.",
+    docs: "Needs data-material=\"flat\" or \"device\" on <html>. Pass tools ({ id, brand?, logo?, name, scope?, allowed?, disabled? }[]) and label; control the allowed ids with value and onValueChange if needed. For a locked tool, set disabled and put the reason in scope.",
   },
   compare: {
     title: "Compare",
@@ -1285,9 +1280,9 @@ const COPY = {
     docs: "Import Run from components/matter/run. Pass state, steps ({ id, text, detail? }), answer once there is one, elapsed in seconds and onStop.",
   },
   "parallel-agents": {
-    title: "Parallel agents",
-    description: "A crew of agents, the one that needs you first: sorted by urgency, with its question and Deny and Allow inline and a quiet row for each other agent. Depth draws the roster on a white paper, Press a raised card with bars, Device a channel strip with an LCD and Rack hue-coded modules.",
-    docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, time?, question?, progress? }) and onAnswer, called with the agent and \"deny\" or \"allow\" by the buttons on the row that needs you.",
+    title: "Crew",
+    description: "A crew of agents, the one that needs you first: its question with Deny and Allow on the paper itself, two or more stacked oldest first with only the first Allow primary, and everyone else folded into one grey line (\"Three others working\") that opens to quiet rows. With nothing asking the whole crew is one line (\"Four agents working\"). No times. Depth draws a white paper, Press a raised card with bars, Device a channel strip with an LCD and Rack hue-coded modules. It also holds the one-agent row that AgentStatus used to be.",
+    docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, question?, progress? }) and onAnswer, called with the agent and \"deny\" or \"allow\" by the buttons on an agent that asks. Pass a single working agent for one loader row. AgentStatus is gone: use ParallelAgents.",
   },
   "run-list": {
     title: "Run list",
@@ -1427,7 +1422,7 @@ const COPY = {
   },
   "context-meter": {
     title: "Context meter",
-    description: "How full the context window is, and what filled it: the percent as the one figure, one bar of the sources, the parts listed in grey under it, and Compact on hover or focus. Device draws it as a smoked-LCD bar with the sources as a listbox.",
+    description: "How full the context window is, and what filled it: the percent as the one figure (\"62% of context\"), the parts in grey words under it, and Compact on hover or focus. No bar in Depth, which would say the figure twice. Device draws it as a smoked-LCD bar with the sources as a listbox.",
     docs: "Import ContextMeter from components/matter/context-meter. Pass sources with name and tokens and the window's limit, and onCompact to show Compact.",
   },
   "schedule-deck": {
@@ -1462,7 +1457,7 @@ const COPY = {
   },
   deployment: {
     title: "Deployment block",
-    description: "Where one deploy is, as one small object: the project and its commit, the status said once, four thin bars for the steps, Logs as a ghost button that opens the build log and Cancel as a secondary one. When it is live, Redeploy and Visit site take Cancel's place.",
+    description: "Where one deploy is, as one small object: the project and its commit, the step names as the progress (past in ink, the current at weight, the rest grey, no bars), the state in one word beside its mark (Building, Failed, Ready), Logs as a ghost button that opens the build log and Cancel as a secondary one. When it is live, Redeploy and Visit site take Cancel's place.",
     docs: "Import Deployment from components/matter-blocks/deployment and render it inside your app's shell. The deploy, its steps and the build script sit at the top of the file; replace useBuild with your build's stream.",
   },
   "sign-in": {
