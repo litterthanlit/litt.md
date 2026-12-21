@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-02-10 · Header menu links
+
+- **fixed** `header`, `press-header`, `flat-header`, `device-header`, `plain-header`, `rack-header`, `heat-header`, `matte-header`: Choosing a link from the Header's menu now opens it. Without `onNavigate` the row did nothing, because `MenuItem` takes no `href`; it now loads the link's `href` (`window.location.assign`), and with `onNavigate` it calls that as before. Menu rows are not anchors, so a modifier key or a middle click does not open one in a new tab.
+
 ## 2027-02-09 · Review fixes for batch four
 
 - **changed** `sources`, `press-sources`, `flat-sources`, `device-sources`, `plain-sources`, `rack-sources`, `heat-sources`, `matte-sources`: A citation's link is now a 24px square around its number (its vertical margins give the room back to the line), so it meets the target size however tight the lines are; the visible number is a span inside it, and the link reaches 44px tall on a touch screen.
