@@ -213,9 +213,10 @@ const FIELD =
 
 /* One value: a fixed height, and the text field fills it, so a click anywhere places the caret. */
 const ONE_FIELD = "h-control-md in-[[data-material=device]]:rounded-[calc(var(--radius-well)-4px)]";
-/* Several values: Token input's padding on the 4px grid, so the field grows by whole 24px rows of Tags. The chevron
-   cancels the padding to fill the field's height and keeps the control padding from the right edge. */
-const MANY_FIELD = "min-h-control-md px-2 py-2";
+/* Several values: the Tags sit as far in from the side as a 24px Tag sits from the top of a 44px field (10px), so a
+   Tag's corner nests in the field's at any radius, and the field grows by whole rows of Tags. The chevron cancels the
+   padding to fill the field's height and keeps the control padding from the right edge. */
+const MANY_FIELD = "min-h-control-md px-2.5 py-2";
 
 const CHEVRON =
   "grid shrink-0 cursor-pointer place-items-center self-stretch pl-control pr-control-pad-md text-field-ink-subtle outline-none " +
@@ -550,7 +551,7 @@ export function Combobox<Multiple extends boolean = false>({
               <div className="relative flex min-w-0 flex-1 flex-wrap items-center gap-1">
                 {folded ? (
                   /* Past three, the picks are said in words; a screen reader hears their names too. */
-                  <span data-combobox-count="" className={"flex h-6 shrink-0 items-center pl-2 " + (disabled ? "text-fg-disabled" : "text-field-ink")}>
+                  <span data-combobox-count="" className={"flex h-6 shrink-0 items-center pl-2 " + (disabled ? "text-fg-subtle" : "text-field-ink")}>
                     {count(picked.length)} chosen
                     <span className="sr-only">: {names.join(", ")}</span>
                   </span>
@@ -568,7 +569,7 @@ export function Combobox<Multiple extends boolean = false>({
                           transition={enter}
                         >
                           <Tag>
-                            <span className={"min-w-0 truncate " + (disabled ? "text-fg-disabled" : "")}>{labelOf(v)}</span>
+                            <span className={"min-w-0 truncate " + (disabled ? "text-fg-subtle" : "")}>{labelOf(v)}</span>
                             {!disabled && (
                               <button
                                 type="button"
@@ -608,7 +609,7 @@ export function Combobox<Multiple extends boolean = false>({
               aria-expanded={open}
               aria-controls={open ? listId : undefined}
               disabled={disabled}
-              className={CHEVRON + (many ? " -my-2 -mr-2" : "")}
+              className={CHEVRON + (many ? " -my-2 -mr-2.5" : "")}
               onMouseDown={holdFocus}
               onClick={() => {
                 if (open) return closeList();
