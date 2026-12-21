@@ -553,7 +553,7 @@ const RECIPES = {
       `const SMOKE_RUNS: AgentRun[] = [`,
       `  { id: "world", title: "Creating your world", status: "running", detail: "Writing the first scene", progress: 0.45 },`,
       `  { id: "halo", title: "Fix the Halo build", status: "needs-you", detail: "Approve npm run deploy" },`,
-      `  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Step 4: font file missing" },`,
+      `  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Font file missing" },`,
       `  { id: "cosmos", title: "Import the Cosmos catalog", status: "done", detail: "1,240 products" },`,
       `];`,
     ],

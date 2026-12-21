@@ -882,7 +882,7 @@ const COPY = {
   /* World-native agentic parts (2026-11-22): one signature agentic component built in each world's own materials. */
   "checkpoints": {
     title: "Checkpoints",
-    description: "An agent's turns as checkpoints, a line each on the page, and a Now line you pull back up through them: each turn it passes turns grey and struck through and turns its mark back, the footer says in words what Rewind undoes (\"Undoes three turns\"), and Rewind and Redo apply it. There are no times and no figure. Device draws the same turns on a tape with a red HEAD needle and a list with Rewind and Redo keys.",
+    description: "An agent's turns as checkpoints, a line each on the page, and a Now line you pull back up through them: each turn it passes turns grey and struck through and turns its mark back, the footer says in words what Rewind undoes (\"Undoes three turns\"), and Rewind and Redo apply it (at rest there is only the list and the Now line, and the footer shows once Now moves back or after a rewind). There are no times and no figure. Device draws the same turns on a tape with a red HEAD needle and a list with Rewind and Redo keys.",
     docs: "Import Checkpoints from components/matter/checkpoints. Pass checkpoints oldest first ({ id, kind, target, added, removed, result? }) and a label, which names the part and is not drawn. In Depth drag Now or use the arrow keys on it, in Device pick a turn on the tape or the list, then restore on onRewind and reapply on onRedo.",
   },
   "approval": {
@@ -1219,7 +1219,7 @@ const COPY = {
   },
   "tool-call": {
     title: "Tool call",
-    description: "What an agent did, one grey line per call: a status mark (a still half circle while it runs, never a spinner), the action in grey, the target in ink mono cut at the end, and what it found in grey words (\"5 sources\"; a diff's counts keep green and red). There is no card and no duration. A call with children opens them on demand, text in one grey well and a part with its own surface (a log, a diff, a list of sources) as it is. A group folds a run of calls into one line that says the count in words. Failed, waiting, denied and stopped say themselves in a word.",
+    description: "What an agent did, one grey line per call: a status mark (a still half circle while it runs, never a spinner), the action in grey, the target in ink mono cut at the end, and what it found in grey words (\"five sources\"; a diff's counts keep green and red). There is no card and no duration. A call with children opens them on demand, text in one grey well and a part with its own surface (a log, a diff, a list of sources) as it is. A group folds a run of calls into one line that says the count in words, and says \"one failed\" on that line when a call inside it failed. Failed, waiting, denied and stopped say themselves in a word, and a call that turns failed is said once in a polite status.",
     docs: "Import ToolCall and ToolCallGroup (and ToolLogo, a tool's monochrome mark) from components/matter/tool-call. Give a call a status, an action and a target, and children to make it open: text for a grey well, or a LogView, a SourceList, a FileChanges or a CodeBlock as it is. Say what the call found in result. ToolCallGroup takes a summary and the calls, and says the count in words without one. To ask before a call runs, use the Approval part.",
   },
   plan: {
