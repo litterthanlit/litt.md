@@ -50,7 +50,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `agent-workspace`: Its command menus no longer pass `openedBy`.
 - **changed** `matter`, `flat-matter`: The bundle carries the parts changed above. Its Depth styles drop the blue keyboard fill and the hint footer's rule for Combobox and Command menu, draw Combobox options grey with the matched letters and the picked and lit options in ink and its check in ink, and set Command menu group labels at the text weight and its rows grey once you type, with the matched letters and the lit row in ink.
 
-## 2027-02-10 · Anatomy: Checkbox, Tag and Callout in Depth
+## 2027-02-10 · Anatomy: Checkbox, Tag and Callout in Depth, and Header menu links
 
 - **breaking** `checkbox`, `press-checkbox`, `flat-checkbox`, `device-checkbox`, `plain-checkbox`, `rack-checkbox`, `heat-checkbox`, `matte-checkbox`: `Checkbox` takes `label`, `description`, `checked`, `onCheckedChange` and `disabled`, plus the input's own attributes (name, value, id, required, `defaultChecked`, aria-*). `checked` is `true`, `false` or `"mixed"` (the dash for a select-all box while only some of its items are on). Gone: `indeterminate` (pass `checked="mixed"`), `invalid` (pass `aria-invalid`, and the box's `description` turns into the error line, a mark and words), `appearance` (the browser's own "native" box is gone; the world draws the box) and `onChange` (use `onCheckedChange`, which gets a boolean). A group's legend is grey, with no frame.
   Migrate: Replace `indeterminate={some}` with `checked={all ? true : some ? "mixed" : false}`, `onChange={(e) => f(e.target.checked)}` with `onCheckedChange={f}`, and `invalid={x}` with `aria-invalid={x || undefined}`. Delete `appearance`.
@@ -64,6 +64,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `dashboard`: The snooze tip is a callout with its count in words and no key hint; the mail's Finance label is a plain tag.
 - **changed** `sign-in`: The answer from the server is a callout with its detail as the grey line; a refusal is still an alert and Signed in a polite status.
 - **changed** `matter`, `flat-matter`: The bundle carries the parts changed above. Depth's checkbox styles draw the recessed box and the ink in place of the blue glass, and the tag styles for a paper pill with a hairline and for a raised value are gone.
+- **fixed** `header`, `press-header`, `flat-header`, `device-header`, `plain-header`, `rack-header`, `heat-header`, `matte-header`: Choosing a link from the Header's menu now opens it. Without `onNavigate` the row did nothing, because `MenuItem` takes no `href`; it now loads the link's `href` (`window.location.assign`), and with `onNavigate` it calls that as before. Menu rows are not anchors, so a modifier key or a middle click does not open one in a new tab.
 
 ## 2027-02-09 · Review fixes for batch four
 
