@@ -12,7 +12,7 @@
  * - Keyboard: Tab moves across the switches, Space or Enter flips the focused one. A polite live region says
  *   "Figma allowed" or "Figma blocked".
  *
- * An Ask tier (a tool that asks first) is not a state of this part: a call that asks is a `ToolApproval`.
+ * An Ask tier (a tool that asks first) is not a state of this part: a call that asks is the Approval part.
  */
 import { useState, type ReactNode } from "react";
 import { Switch } from "@/components/switch";

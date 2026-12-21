@@ -3,10 +3,10 @@
  * screen built from the Matter UI parts, to copy and make your own.
  *
  * Matter, a studio's agent, fixes a failing build while you watch: the conversation, the thinking, a plan, a run of tool
- * calls that each open to what they found (a build's log as it streams, the web search's sources, the edit's file), an
+ * calls folded under one line, each opening to what it found (a build's log as it streams, the web search's sources, the edit's file), an
  * approval, the answer with its citations, the review of the files Matter changed, the sources it cites, and the
  * composer. On a wide frame the studio's runs sit beside the chat, and the Halo row is read from the same moment of the
- * chat, so it says Needs you while the approval waits. The one accent fill is Allow while the approval waits, and Send
+ * chat, so it says Needs you while the approval waits. The one accent fill is Allow once while the approval waits, and Send
  * when there is something to send; Keep all is a raised block, because a review does not stop the agent.
  *
  * The run is a script (below), so every state of a turn shows without a model. Keeping or undoing a file is the
@@ -25,7 +25,9 @@ import { RunList, type AgentRun } from "@/components/run-list";
 import { Select } from "@/components/select";
 import { Citation, SourceList, Sources, unlinkCitations, type Source } from "@/components/sources";
 import { Thinking } from "@/components/thinking";
-import { ToolApproval, ToolCall, ToolCallGroup, type ToolApprovalDecision, type ToolCallProps } from "@/components/tool-call";
+import { Approval } from "@/components/approval";
+import type { CrewAgent } from "@/components/agent-crew";
+import { ToolCall, ToolCallGroup } from "@/components/tool-call";
 import { useDevice } from "@/motion";
 
 /* ---------------------------------------------------------------- the script
@@ -50,7 +52,7 @@ type View = {
   calls: CallState[];
   /** Lines the running call's log has written so far. A call that has ended shows all of its lines. */
   lines: number;
-  approval: "none" | ToolApprovalDecision;
+  approval: "none" | "pending" | "allowed" | "denied";
   deploy: "none" | "running" | "done" | "stopped";
   /** Words of the answer's two paragraphs, and whether the review of the changed files is in between them. */
   words1: number;
@@ -248,9 +250,10 @@ const CALLS: CallSpec[] = [
   { action: "Ran", doing: "Running", target: "npm run build", seconds: 41, runs: 1800, step: 3, result: "Exit 0", shows: { kind: "log", lines: BUILD_PASSED } },
 ];
 
-const RUN_SECONDS = Math.round(CALLS.reduce((sum, c) => sum + c.seconds, 0));
-
 const COMMAND = "npm run deploy -- --prod";
+
+/** The agent that asks, for the Approval. */
+const MATTER: CrewAgent = { name: "Matter", hue: "sky" };
 
 const WHAT_BROKE: Run[][] = [
   [
@@ -402,7 +405,7 @@ const halt = (view: View): View => ({
 /* ---- the state machine: a track, a cursor into its beats, and whether the person pressed Stop */
 
 type State = { track: Track; cursor: number; stopped: boolean };
-type Action = { type: "next" } | { type: "decide"; track: "allow" | "deny" } | { type: "stop" };
+type Action = { type: "next" } | { type: "decide"; track: "allow" | "deny" } | { type: "undo" } | { type: "stop" };
 
 const atEnd = (s: State) => s.cursor >= TRACKS[s.track].beats.length;
 
@@ -413,6 +416,9 @@ function reduce(s: State, action: Action): State {
       return atEnd(s) ? s : { ...s, cursor: s.cursor + 1 };
     case "decide":
       return s.track === "run" && atEnd(s) ? { track: action.track, cursor: 0, stopped: false } : s;
+    case "undo":
+      /* Undo on the approval takes the answer back: the chat returns to the question, waiting. */
+      return s.track === "run" ? s : { track: "run", cursor: TRACKS.run.beats.length, stopped: false };
     case "stop":
       return atEnd(s) ? s : { ...s, stopped: true };
   }
@@ -434,6 +440,7 @@ function useRun() {
     stopped: state.stopped,
     allow: () => dispatch({ type: "decide", track: "allow" }),
     deny: () => dispatch({ type: "decide", track: "deny" }),
+    undo: () => dispatch({ type: "undo" }),
     stop: () => dispatch({ type: "stop" }),
   };
 }
@@ -460,16 +467,16 @@ function useReview(): Review {
 
 /** The studio's other runs, newest change first. The Halo run joins them from the chat. */
 const STUDIO: AgentRun[] = [
-  { id: "case", title: "Write the Halo case study", status: "needs-you", detail: "Pick one of three intros", updated: "9m ago" },
-  { id: "framer", title: "Compress the Framer site images", status: "running", detail: "Step 3 of 5", progress: 0.62, updated: "4m ago" },
-  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Step 4: font file missing", updated: "12m ago" },
-  { id: "cosmos", title: "Import the Cosmos catalog", status: "done", detail: "1,240 products", updated: "1h ago" },
-  { id: "atelier", title: "Rename the Atelier Nord pages", status: "stopped", detail: "At step 2 of 4", updated: "Yesterday" },
+  { id: "case", title: "Write the Halo case study", status: "needs-you", detail: "Pick one of three intros" },
+  { id: "framer", title: "Compress the Framer site images", status: "running", detail: "Step 3 of 5", progress: 0.62 },
+  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Step 4: font file missing" },
+  { id: "cosmos", title: "Import the Cosmos catalog", status: "done", detail: "1,240 products" },
+  { id: "atelier", title: "Rename the Atelier Nord pages", status: "stopped", detail: "At step 2 of 4" },
 ];
 
 /** The Halo run as a Run list row, read from the moment the chat shows: no state of its own, so the two never disagree. */
 function haloRun(view: View, stopped: boolean): AgentRun {
-  const row = { id: "halo", title: "Fix the Halo build", updated: "now" };
+  const row = { id: "halo", title: "Fix the Halo build" };
   if (stopped) return { ...row, status: "stopped" };
   if (view.done) return { ...row, status: "done", detail: view.approval === "denied" ? "Deploy left to you" : "Live on halo.studio" };
   if (view.approval === "pending") return { ...row, status: "needs-you", detail: "Approve npm run deploy" };
@@ -523,25 +530,25 @@ function ModelSelect() {
   );
 }
 
-const CALL_STATUS = { running: "running", done: "done", failed: "failed", stopped: "denied" } as const;
+const CALL_STATUS = { running: "running", done: "done", failed: "failed", stopped: "stopped" } as const;
 
 /**
  * What opens under a call's row. `written` is how many lines a call that has not ended (running, or stopped) has
  * written, and null once it ends: a log streams while the call runs, and everything else arrives when it ends.
  */
-function found(call: CallSpec, written: number | null, review: Review): Pick<ToolCallProps, "output" | "details"> {
+function found(call: CallSpec, written: number | null, review: Review): ReactNode {
   const shows = call.shows;
   const ended = written === null;
-  if (!shows) return {};
+  if (!shows) return undefined;
   switch (shows.kind) {
     case "log":
-      return { details: <LogView label={call.target} lines={ended ? shows.lines : shows.lines.slice(0, written)} height="12rem" /> };
+      return <LogView label={call.target} lines={ended ? shows.lines : shows.lines.slice(0, written)} height="12rem" />;
     case "output":
-      return ended ? { output: shows.text } : {};
+      return ended ? shows.text : undefined;
     case "sources":
-      return ended ? { details: <SourceList sources={shows.sources} label="Search results" hideLabel /> } : {};
+      return ended ? <SourceList sources={shows.sources} label="Search results" hideLabel /> : undefined;
     case "edit":
-      return ended ? { details: <FileChanges changes={review.changes.filter((c) => c.id === shows.file)} onDecide={review.decide} summary={false} /> } : {};
+      return ended ? <FileChanges changes={review.changes.filter((c) => c.id === shows.file)} onDecide={review.decide} summary={false} /> : undefined;
   }
 }
 
@@ -554,6 +561,7 @@ function MatterTurn({
   review,
   onAllow,
   onDeny,
+  onUndo,
   onRetry,
 }: {
   view: View;
@@ -563,6 +571,7 @@ function MatterTurn({
   review: Review;
   onAllow?: () => void;
   onDeny?: () => void;
+  onUndo?: () => void;
   onRetry?: () => void;
 }) {
   const busy = !view.done && !stopped;
@@ -571,9 +580,6 @@ function MatterTurn({
   const [p1] = reveal(WHAT_BROKE, view.words1);
   const [p2] = reveal(closing, view.words2);
   const cited = CITED_SO_FAR[citesIn([p1 ?? [], p2 ?? []]).length]!;
-  /* The reader's own open or close of a call, once they make one. Until then a log is open while it streams, and a
-     failed call stays open so its error can be read. */
-  const [chosen, setChosen] = useState<Record<number, boolean>>({});
 
   return (
     <Message
@@ -611,11 +617,7 @@ function MatterTurn({
           )}
 
           {view.calls.length > 0 && (
-            <ToolCallGroup
-              running={running}
-              summary={running ? "Working on the build" : "Looked up Geist, fixed the layout and ran the build twice"}
-              duration={running ? undefined : RUN_SECONDS}
-            >
+            <ToolCallGroup summary={running ? "Working on the build" : "Looked up Geist, fixed the layout and ran the build twice"}>
               {view.calls.map((state, i) => {
                 const call = CALLS[i]!;
                 const live = state === "running";
@@ -623,15 +625,12 @@ function MatterTurn({
                   <ToolCall
                     key={i}
                     status={CALL_STATUS[state]}
-                    statusLabel={state === "stopped" ? "Stopped" : undefined}
                     action={live ? call.doing : call.action}
                     target={call.target}
                     result={live ? undefined : call.result}
-                    duration={live ? undefined : call.seconds}
-                    {...found(call, live || state === "stopped" ? view.lines : null, review)}
-                    open={chosen[i] ?? (!frozen && ((live && call.shows?.kind === "log") || state === "failed"))}
-                    onOpenChange={(open) => setChosen((all) => ({ ...all, [i]: open }))}
-                  />
+                  >
+                    {found(call, live || state === "stopped" ? view.lines : null, review)}
+                  </ToolCall>
                 );
               })}
             </ToolCallGroup>
@@ -639,20 +638,21 @@ function MatterTurn({
 
           {view.approval !== "none" && (
             <div className="grid">
-              <ToolApproval
-                command={COMMAND}
-                description="Publishes the Halo site to halo.studio."
-                decision={view.approval}
-                onAllow={onAllow}
-                onDeny={onDeny}
-              />
+              {view.approval === "pending" || !(frozen || stopped) ? (
+                <Approval
+                  request={{ command: COMMAND, risk: "Publishes the Halo site to halo.studio" }}
+                  agent={MATTER}
+                  answer={view.approval === "pending" ? null : view.approval === "allowed" ? "once" : "deny"}
+                  onAnswer={(answer) => (answer === null ? onUndo?.() : answer === "deny" ? onDeny?.() : onAllow?.())}
+                />
+              ) : (
+                view.approval === "denied" && <ToolCall status="denied" action="Run" target={COMMAND} />
+              )}
               {view.deploy !== "none" && (
                 <ToolCall
-                  status={view.deploy === "running" ? "running" : view.deploy === "stopped" ? "denied" : "done"}
-                  statusLabel={view.deploy === "stopped" ? "Stopped" : undefined}
+                  status={view.deploy === "running" ? "running" : view.deploy === "stopped" ? "stopped" : "done"}
                   action={view.deploy === "done" ? "Published" : "Publishing"}
                   target="halo.studio"
-                  duration={view.deploy === "done" ? 12 : undefined}
                 />
               )}
             </div>
@@ -711,7 +711,7 @@ export function AgentChat({ finished = false, label = "Conversation with Matter"
 const scrollbar = (coarse: boolean) => (coarse ? "[&>[role=region]]:[scrollbar-width:none]" : "[&>[role=region]]:[scrollbar-gutter:stable_both-edges]");
 
 function LiveChat({ label, onRestart }: { label: string; onRestart?: () => void }) {
-  const { view, stopped, allow, deny, stop } = useRun();
+  const { view, stopped, allow, deny, undo, stop } = useRun();
   const review = useReview();
   const { coarse } = useDevice();
   const [asked, setAsked] = useState<string[]>([]);
@@ -731,6 +731,7 @@ function LiveChat({ label, onRestart }: { label: string; onRestart?: () => void 
           review={review}
           onAllow={allow}
           onDeny={deny}
+          onUndo={undo}
           onRetry={onRestart}
         />
         {asked.map((text, i) => (

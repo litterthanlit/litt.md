@@ -25,25 +25,9 @@
   }
 
 
-  :is([data-depth-part="checkpoints"]) {
-    header + div { align-items: start; }
-    header + div > :last-child { gap: var(--space-1); }
-    header + div > :last-child > span:last-child { font-size: var(--type-body-size); }
-    @container (width < 352px) {
-      header { gap: var(--space-2); }
-      li, li > span:has(> span) { column-gap: var(--space-1); }
-    }
-  }
-
   /* Keep the same 36px checkpoint row height as the drag and undo geometry. */
   [data-depth-part="checkpoints"] {
-    [data-lines] { display: flex; width: 4rem; height: 4px; overflow: hidden; border-radius: 2px; }
-    [data-lines] > :first-child { background: var(--success); }
-    [data-lines] > :last-child { background: var(--danger); }
     [role="slider"] { letter-spacing: -.01em; }
-    @container (width < 352px) {
-      li > :first-child { font-size: var(--type-caption-size); width: 2.25rem; }
-    }
   }
 
 }
@@ -75,7 +59,6 @@
 
 
     [data-depth-part="checkpoints"] {
-      [data-answer] { background-color: var(--choice-fill); }
       [data-rewind-line] > span { background-color: var(--flat-action); color: var(--flat-action-fg); }
       [role="slider"] { box-shadow: none; }
     }

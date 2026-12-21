@@ -43,7 +43,9 @@ const components = {
 // Wrap the turn's parts in Sources. Copy gets the text with the links taken out, the numbers kept.
 <Message actions={<MessageActions copyText={unlinkCitations(answer)} />}>
   <Sources sources={sources}>
-    <ToolCall action="Searched" target='"geist next/font"' result="4 sources" details={<SourceList sources={found} hideLabel />} />
+    <ToolCall action="Searched" target='"geist next/font"' result="4 sources">
+      <SourceList sources={found} hideLabel />
+    </ToolCall>
     <MessageText>
       <Markdown components={components}>{answer}</Markdown>
     </MessageText>
@@ -52,7 +54,7 @@ const components = {
 </Message>`,
   use: [
     "An agent answered from the web or from files, and the person should see where each claim came from without leaving the text. A numbered chip after the claim and a row under the answer are the convention readers know.",
-    "A search call found pages the answer then cited. Put a SourceList with the search's results in the call's details: the rows the answer uses wear their numbers, the rest show an icon and say Not cited.",
+    "A search call found pages the answer then cited. Put a SourceList with the search's results as the call's children (they open on demand): the rows the answer uses wear their numbers, the rest show an icon and say Not cited.",
     "One page backs two claims. Give the second Citation a quote of its own, and the card quotes the right line.",
     "You render markdown. The model writes a #cite-<id> link, which survives every sanitizer; citationId reads it and unlinkCitations cleans the text for Copy, so the scheme lives in one file.",
   ],
@@ -60,7 +62,7 @@ const components = {
     "The link leads somewhere in your own app, such as a project page. Use a plain link in MessageText, with a Hover card if it needs a preview.",
     "The reference is a footnote the reader should jump to on the page. A citation opens its source; the light and the shared number pair it with its row.",
     "You want the sources as a table with columns to sort. Use Table.",
-    "The call's result is a log or a diff. Use Log view or Code block in the Tool call's details.",
+    "The call's result is a log or a diff. Use Log view or Code block as the Tool call's children.",
   ],
   keyboard: [
     [["Tab"], "Moves through the marks in the text, then the rows of the list. Each is a link."],
@@ -219,14 +221,9 @@ function SearchDemo() {
     <div className="grid w-full min-w-0 max-w-xl gap-3">
       <p className="text-small text-fg-subtle">Matter is fixing the failing Halo build</p>
       <Sources sources={CITED}>
-        <ToolCall
-          action="Searched"
-          target={'"geist next/font"'}
-          result="4 sources"
-          duration={1.2}
-          defaultOpen
-          details={<SourceList sources={FOUND} label="Search results" hideLabel />}
-        />
+        <ToolCall action="Searched" target={'"geist next/font"'} result="4 sources">
+          <SourceList sources={FOUND} label="Search results" hideLabel />
+        </ToolCall>
         <MessageText>
           <p>
             Next.js loads fonts through <code>next/font</code>, which self-hosts the files and removes the layout shift
@@ -261,13 +258,9 @@ function PhoneDemo() {
       <div className="w-full min-w-0 max-w-[22.375rem]">
         <div role="region" aria-label="Matter on a phone" className="grid gap-3 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
           <Sources sources={CITED}>
-            <ToolCall
-              action="Searched"
-              target={'"geist next/font"'}
-              result="4 sources"
-              duration={1.2}
-              details={<SourceList sources={FOUND} label="Search results" hideLabel />}
-            />
+            <ToolCall action="Searched" target={'"geist next/font"'} result="4 sources">
+              <SourceList sources={FOUND} label="Search results" hideLabel />
+            </ToolCall>
             <MessageText>
               <p>
                 Next.js loads fonts through <code>next/font</code>, which self-hosts the files and removes the layout shift
@@ -410,14 +403,9 @@ function TakeSearchDemo() {
     <div className="grid w-full min-w-0 max-w-xl gap-3">
       <p className="text-small text-fg-subtle">Matter is looking into take_04</p>
       <Sources sources={TAKE_CITED}>
-        <ToolCall
-          action="Searched"
-          target={'"limiter off clipping"'}
-          result="4 sources"
-          duration={1.2}
-          defaultOpen
-          details={<SourceList sources={TAKE_FOUND} label="Search results" hideLabel />}
-        />
+        <ToolCall action="Searched" target={'"limiter off clipping"'} result="4 sources">
+          <SourceList sources={TAKE_FOUND} label="Search results" hideLabel />
+        </ToolCall>
         <MessageText>
           <p>
             With the limiter on, the recorder holds each channel under −1 dBFS
@@ -452,13 +440,9 @@ function TakePhoneDemo() {
       <div className="w-full min-w-0 max-w-[22.375rem]">
         <div role="region" aria-label="Matter on a phone" className="grid gap-3 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
           <Sources sources={TAKE_CITED}>
-            <ToolCall
-              action="Searched"
-              target={'"limiter off clipping"'}
-              result="4 sources"
-              duration={1.2}
-              details={<SourceList sources={TAKE_FOUND} label="Search results" hideLabel />}
-            />
+            <ToolCall action="Searched" target={'"limiter off clipping"'} result="4 sources">
+              <SourceList sources={TAKE_FOUND} label="Search results" hideLabel />
+            </ToolCall>
             <MessageText>
               <p>
                 With the limiter on, the recorder holds each channel under −1 dBFS
@@ -600,7 +584,7 @@ export default function SourcesPage() {
         align="start"
         code="SearchDemo"
         byWorld={{ device: { demo: <TakeSearchDemo />, code: "TakeSearchDemo" } }}
-        caption="The search call says how many sources it found, and opens to them as a list in its details, with no well around it. The answer cites two of the four, so those two rows wear their numbers, and the others show the globe and say Not cited for a screen reader. One Sources wraps the call, the answer and the list, so the numbers agree everywhere. Rest on a result and the chip it feeds lights in the text below."
+        caption="The search call says how many sources it found, and opens on demand to them as a list, with no well around it. The answer cites two of the four, so those two rows wear their numbers, and the others show the globe and say Not cited for a screen reader. One Sources wraps the call, the answer and the list, so the numbers agree everywhere. Rest on a result and the chip it feeds lights in the text below."
       >
         <SearchDemo />
       </Stage>

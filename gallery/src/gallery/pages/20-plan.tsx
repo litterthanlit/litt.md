@@ -12,10 +12,11 @@ export const meta: PageMeta = {
   lede: "An agent's steps, ticked off as it works.",
   order: 11.07,
   group: "Agents",
-  verbs: ["watch"],
+  verbs: ["watch", "open"],
   summary:
-    "An agent's steps for a task, ticked off as it works: the label and a count over a thin rail in the foreground, then each step with its status mark. The running step is a half-filled circle that stays still, and a done step steps its color back and is never struck through. A status swaps at once and only colors fade. A step added later fades in.",
-  tiers: ["instant", "responsive"],
+    "An agent's steps for a task, on the page with no card and no rail. One grey line says how far it has got in words (\"Three of seven done\"), and under it the step that is running stands in ink at weight. Press the line to open every step: done steps are grey with a tick, waiting steps are grey with an empty ring, and a failed or skipped step says so in a word. There are no times.",
+  tiers: ["instant"],
+  mechanism: "A status swaps at once and only its color fades. Nothing arrives on its own: the list opens when you press the line.",
 };
 
 export const docs: PageDocs = {
@@ -25,45 +26,45 @@ export const docs: PageDocs = {
 import { Plan, type PlanStep } from "@/components/plan";
 
 // Hold the steps in state and change a status in place as the agent works.
-// Give every step an id: a step you add later gets a new one and fades in.
 const [steps, setSteps] = useState<PlanStep[]>([
-  { id: "read", label: "Read the layout of the Northwind site", status: "done" },
-  { id: "build", label: "Run the build", status: "running" },
-  { id: "preview", label: "Publish a preview", status: "pending" },
+  { label: "Read the layout of the Northwind site", status: "done" },
+  { label: "Run the build", status: "running", detail: "Building 12 pages" },
+  { label: "Publish a preview", status: "pending" },
 ]);
 
 <Plan label="Move the Northwind site to the new grid" steps={steps} />
 
-// A step can end its row with a time: when it ran, how long it took, or "Now".
-{ id: "upload", label: "Upload build output", status: "done", time: "9s" }
-
-// A failed step says why on a detail line. A step the agent will not run is skipped.
-{ id: "build", label: "Run the build", status: "failed", detail: "Build failed: font file missing" }
-{ id: "video", label: "Compress the case study videos", status: "skipped" }`,
+// A detail is one grey line under a step, shown while it runs or fails.
+{ label: "Run the build", status: "failed", detail: "Build failed: font file missing" }
+// A step the agent will not run is skipped.
+{ label: "Compress the case study videos", status: "skipped" }`,
   use: [
-    "An agent has a list of steps for a task and the person wants to see where it is. It sits bare in the agent's turn, or in a panel you draw beside the chat.",
-    "The plan changes while the agent works. Add a step with a new id and it fades in without moving the steps above it.",
-    "A step can fail or be skipped. Each says so in words, and a detail line gives the reason in the label's column.",
-    "The count is the steps that are done over all the steps, and the rail shows the same share. A failed or a skipped step does not count, so a plan with a skipped step ends one short, and the step says Skipped.",
-    "The plan is a record of what ran: a deploy, an agent's sweep, a security log. Give each done step a time, a clock time or a duration, and it ends the row in tabular figures.",
+    "An agent has a list of steps for a task and the person wants to see where it is. It sits on the page in the agent's turn, or in a panel you draw beside the chat.",
+    "The plan changes while the agent works. Add a step to the array and it is there; nothing slides in.",
+    "A step can fail or be skipped. Each says so in a word, and the detail line gives the reason while it runs or fails.",
+    "The count is the steps that are done over all the steps, said once in words above the list. A failed or a skipped step does not count, so a plan with a skipped step ends one short, and the step says Skipped.",
     "A screen reader user should hear the plan move. A polite live region says which step started, which one failed and when the plan is done, and it stays quiet when the plan first appears.",
   ],
   skip: [
     "The steps are a checklist the person ticks off. Use a Checkbox group, because nothing here takes input.",
-    "You need bars sized by how long each step took, phases in colour or filters over a long log. A plan is a list with a time at the end of each row, and it stops there.",
+    "You need times, bars sized by how long each step took or filters over a long log. A plan is a list of intentions and keeps no clock.",
     "It is one number filling toward a limit, such as storage. Use Meter.",
     "You want the running step to spin, pulse or shimmer. Matter does not animate a status. The running step is a half-filled circle and the words say the rest.",
     "You want to show what a step did, with its input and output. Use Tool call, and let the plan stay a list of intentions.",
   ],
+  keyboard: [
+    [["Tab"], "Moves to the grey line above the list. The steps are not controls."],
+    [["Enter", "Space"], "Opens or closes the whole list."],
+  ],
   a11y: [
-    "The steps are an ordered list named by the label, so a screen reader says \"Move the Northwind site to the new grid, list, 7 items\". The list keeps role=\"list\", because Safari drops the semantics of a list without bullets.",
-    "Each step reads its label, then its status from hidden text, then its detail: \"Run the build, failed. Build failed: font file missing\". The visible \"Failed\" and \"Skipped\" are hidden from assistive tech, so the status is said once.",
+    "The grey line is a button with aria-expanded that points to the list. Its words read as a sentence: \"Move the Northwind site to the new grid, Three of seven done\".",
+    "The steps are an ordered list named by the label. The list keeps role=\"list\", because Safari drops the semantics of a list without bullets.",
+    "Each step reads its label, then its status from hidden text: \"Run the build, failed\". The visible \"Failed\" and \"Skipped\" are hidden from assistive tech, so the status is said once.",
     "The running step has aria-current=\"step\", so it is the one a screen reader's \"current\" jump lands on.",
-    "The count reads \"3 of 7 steps done\". The rail repeats it and is hidden from assistive tech.",
     "A polite status region says \"Step 4 of 7: Run the build\" when the running step changes, \"Step 4 of 7 failed: Run the build\" when a step fails, and \"Plan done\" when every step is done or skipped. It never speaks on the first render, so a plan loaded from history is silent, and it never reads a detail line.",
     "Status is never color alone. Each mark has its own shape (an empty circle, a half circle, a check, an x, a dashed circle), and failed and skipped are also words. Only the failed icon takes a status color.",
-    "Text is the small size in fg, fg-muted or fg-subtle and the caption in fg-subtle, which pass 4.5:1 on the canvas and on a panel in both themes. A done step steps back to fg-muted and is never struck through, so it stays easy to read.",
-    "The plan takes no focus, because it is not a control. Under reduced motion a step that is added appears at once, and the color fades are instant.",
+    "Text is the small size in fg, fg-muted or fg-subtle and the caption in fg-subtle, which pass 4.5:1 on the canvas and on a panel in both themes. A done step steps back to grey and is never struck through, so it stays easy to read.",
+    "The line grows to 44px on a coarse pointer. Under reduced motion the color fades are instant.",
   ],
 };
 
@@ -173,8 +174,8 @@ function PanelDemo() {
   const frame = useFrame(HALO_FRAMES.length, 1600);
   return (
     <div className="@container w-full">
-      <div className="grid items-start gap-8 @2xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="grid content-start gap-6">
+      <div className="grid grid-cols-1 items-start gap-8 @2xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid grid-cols-1 content-start gap-6">
           <p className="matter-raised ml-auto max-w-[80%] rounded-surface px-4 py-3 text-body text-fg">
             Halo wants the case study live today. Swap in the new hero images and publish a preview.
           </p>
@@ -182,7 +183,7 @@ function PanelDemo() {
             On it. The steps are in the panel. If the build needs another one, I will add it there.
           </p>
         </div>
-        <div className="matter-raised rounded-surface p-4">
+        <div>
           <Plan label="Update the Halo case study" steps={haloSteps(frame)} />
         </div>
       </div>
@@ -202,13 +203,13 @@ function PhoneDemo() {
               <Plan
                 label="Move the Northwind site to the new grid"
                 steps={[
-                  { id: "read", label: "Read the layout of the Northwind site", status: "done" },
-                  { id: "map", label: "Map its sections to the 12-column grid", status: "done" },
-                  { id: "rebuild", label: "Rebuild the hero and the project pages for the new grid", status: "done", detail: "Hero and 6 project pages" },
-                  { id: "build", label: "Run the build", status: "running", detail: "Building 12 pages" },
-                  { id: "check", label: "Check the pages at 390 and 1440 wide", status: "pending" },
-                  { id: "preview", label: "Publish a preview", status: "pending" },
-                  { id: "send", label: "Send the link to Priya", status: "pending" },
+                  { label: "Read the layout of the Northwind site", status: "done" },
+                  { label: "Map its sections to the 12-column grid", status: "done" },
+                  { label: "Rebuild the hero and the project pages for the new grid", status: "done", detail: "Hero and 6 project pages" },
+                  { label: "Run the build", status: "running", detail: "Building 12 pages" },
+                  { label: "Check the pages at 390 and 1440 wide", status: "pending" },
+                  { label: "Publish a preview", status: "pending" },
+                  { label: "Send the link to Priya", status: "pending" },
                 ]}
               />
             </div>
@@ -221,11 +222,11 @@ function PhoneDemo() {
 
 /** A finished deploy read as a history: each step done, with how long it took, and the one that failed with its reason. */
 const DEPLOY_RUN: PlanStep[] = [
-  { id: "clone", label: "Clone the repository", status: "done", time: "2s" },
-  { id: "cache", label: "Restore the build cache", status: "done", time: "4s" },
-  { id: "build", label: "Run the build commands", status: "done", time: "21s" },
-  { id: "upload", label: "Upload the build output", status: "done", time: "9s" },
-  { id: "assign", label: "Assign atelier-nord.com", status: "failed", detail: "The domain points at another project", time: "2s" },
+  { label: "Clone the repository", status: "done" },
+  { label: "Restore the build cache", status: "done" },
+  { label: "Run the build commands", status: "done" },
+  { label: "Upload the build output", status: "done" },
+  { label: "Assign atelier-nord.com", status: "failed", detail: "The domain points at another project" },
 ];
 
 function HistoryDemo() {
@@ -238,7 +239,7 @@ function HistoryDemo() {
 
 /* ---------- the overview's tile ---------- */
 
-const RUN: (Omit<PlanStep, "status"> & { doing: string; did: string; target: string; seconds: number })[] = [
+const RUN: ({ id: string; label: string; doing: string; did: string; target: string; seconds: number })[] = [
   { id: "read", label: "Read the layout of the Northwind site", doing: "Reading", did: "Read", target: "src/app/layout.tsx", seconds: 0.2 },
   { id: "grid", label: "Move the case studies to the new grid", doing: "Editing", did: "Edited", target: "src/pages/work.tsx", seconds: 1.4 },
   { id: "build", label: "Run the build", doing: "Running", did: "Ran", target: "npm run build", seconds: 31 },
@@ -250,14 +251,14 @@ const RUN: (Omit<PlanStep, "status"> & { doing: string; did: string; target: str
 function PlanTile() {
   const total = RUN.length + 2; // each step, then two beats on the finished plan
   const [ref, step] = useLoop<HTMLDivElement>(total, 1400, RUN.length);
-  const steps: PlanStep[] = RUN.map(({ id, label }, i) => ({ id, label, status: i < step ? "done" : i === step ? "running" : "pending" }));
+  const steps: PlanStep[] = RUN.map(({ label }, i) => ({ label, status: i < step ? "done" : i === step ? "running" : "pending" }));
   return (
     <div ref={ref} className="grid w-full max-w-md gap-6">
       <Plan label="Move the Northwind site to the new grid" steps={steps} />
       <div className="grid min-h-44 content-start gap-1 border-t border-line pt-4">
         {RUN.slice(0, step + 1).map((s, i) =>
           i < step ? (
-            <ToolCall key={s.id} status="done" action={s.did} target={s.target} duration={s.seconds} />
+            <ToolCall key={s.id} status="done" action={s.did} target={s.target} />
           ) : (
             <ToolCall key={s.id} status="running" action={s.doing} target={s.target} />
           ),
@@ -337,8 +338,8 @@ function MixPanelDemo() {
   const frame = useFrame(HALO_FRAMES.length, 1600);
   return (
     <div className="@container w-full">
-      <div className="grid items-start gap-8 @2xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="grid content-start gap-6">
+      <div className="grid grid-cols-1 items-start gap-8 @2xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid grid-cols-1 content-start gap-6">
           <p className="matter-raised ml-auto max-w-[80%] rounded-surface px-4 py-3 text-body text-fg">
             The director wants take_04 tonight. Level the boom and the lavs and export a mix.
           </p>
@@ -346,7 +347,7 @@ function MixPanelDemo() {
             On it. The steps are in the panel. If the export needs another one, I will add it there.
           </p>
         </div>
-        <div className="matter-raised rounded-surface p-4">
+        <div>
           <Plan label="Mix take_04 for the director" steps={mixSteps(frame)} />
         </div>
       </div>
@@ -366,13 +367,13 @@ function CardPhoneDemo() {
               <Plan
                 label="Clean up the takes on Card A"
                 steps={[
-                  { id: "read", label: "Read the takes on Card A", status: "done" },
-                  { id: "peaks", label: "Find the peaks over −1 dBFS", status: "done", detail: "3 takes clip" },
-                  { id: "normalize", label: "Normalize take_02, take_04 and take_06 to −1 dBFS", status: "running", detail: "3 takes, 06M 12S" },
-                  { id: "check", label: "Check them against the boom", status: "pending" },
-                  { id: "slate", label: "Write the slate", status: "pending" },
-                  { id: "offload", label: "Offload to the library", status: "pending" },
-                  { id: "send", label: "Send the sound report to Tom", status: "pending" },
+                  { label: "Read the takes on Card A", status: "done" },
+                  { label: "Find the peaks over −1 dBFS", status: "done", detail: "3 takes clip" },
+                  { label: "Normalize take_02, take_04 and take_06 to −1 dBFS", status: "running", detail: "3 takes, 06M 12S" },
+                  { label: "Check them against the boom", status: "pending" },
+                  { label: "Write the slate", status: "pending" },
+                  { label: "Offload to the library", status: "pending" },
+                  { label: "Send the sound report to Tom", status: "pending" },
                 ]}
               />
             </div>
@@ -383,7 +384,7 @@ function CardPhoneDemo() {
   );
 }
 
-const CARD_RUN: (Omit<PlanStep, "status"> & { doing: string; did: string; target: string; seconds: number })[] = [
+const CARD_RUN: ({ id: string; label: string; doing: string; did: string; target: string; seconds: number })[] = [
   { id: "read", label: "Read the takes on Card A", doing: "Reading", did: "Read", target: "take_04.wav", seconds: 0.2 },
   { id: "peaks", label: "Find the peaks over −1 dBFS", doing: "Searching", did: "Searched", target: "peaks over −1 dBFS", seconds: 1.4 },
   { id: "normalize", label: "Normalize the takes that clip", doing: "Running", did: "Ran", target: "rec normalize --card A", seconds: 4.2 },
@@ -395,14 +396,14 @@ const CARD_RUN: (Omit<PlanStep, "status"> & { doing: string; did: string; target
 function CardPlanTile() {
   const total = CARD_RUN.length + 2; // each step, then two beats on the finished plan
   const [ref, step] = useLoop<HTMLDivElement>(total, 1400, CARD_RUN.length);
-  const steps: PlanStep[] = CARD_RUN.map(({ id, label }, i) => ({ id, label, status: i < step ? "done" : i === step ? "running" : "pending" }));
+  const steps: PlanStep[] = CARD_RUN.map(({ label }, i) => ({ label, status: i < step ? "done" : i === step ? "running" : "pending" }));
   return (
     <div ref={ref} className="grid w-full max-w-md gap-6">
       <Plan label="Clean up the takes on Card A" steps={steps} />
       <div className="grid min-h-44 content-start gap-1 border-t border-line pt-4">
         {CARD_RUN.slice(0, step + 1).map((s, i) =>
           i < step ? (
-            <ToolCall key={s.id} status="done" action={s.did} target={s.target} duration={s.seconds} />
+            <ToolCall key={s.id} status="done" action={s.did} target={s.target} />
           ) : (
             <ToolCall key={s.id} status="running" action={s.doing} target={s.target} />
           ),
@@ -437,7 +438,7 @@ function IssueReadyDemo() {
   );
 }
 
-const ISSUE_RUN: (Omit<PlanStep, "status"> & { doing: string; did: string; target: string; seconds: number })[] = [
+const ISSUE_RUN: ({ id: string; label: string; doing: string; did: string; target: string; seconds: number })[] = [
   { id: "posts", label: "Gather the week's posts", doing: "Reading", did: "Read", target: "posts/spring", seconds: 0.4 },
   { id: "opening", label: "Draft the opening lines", doing: "Writing", did: "Wrote", target: "letter/issue-14.md", seconds: 2.1 },
   { id: "smaller", label: "Make the pictures smaller", doing: "Resizing", did: "Resized", target: "6 pictures", seconds: 6 },
@@ -447,14 +448,14 @@ const ISSUE_RUN: (Omit<PlanStep, "status"> & { doing: string; did: string; targe
 function IssuePlanTile() {
   const total = ISSUE_RUN.length + 2; // each step, then two beats on the finished plan
   const [ref, step] = useLoop<HTMLDivElement>(total, 1400, ISSUE_RUN.length);
-  const steps: PlanStep[] = ISSUE_RUN.map(({ id, label }, i) => ({ id, label, status: i < step ? "done" : i === step ? "running" : "pending" }));
+  const steps: PlanStep[] = ISSUE_RUN.map(({ label }, i) => ({ label, status: i < step ? "done" : i === step ? "running" : "pending" }));
   return (
     <div ref={ref} className="grid w-full max-w-md gap-6">
       <Plan label="Get issue 14 ready" steps={steps} />
       <div className="grid min-h-44 content-start gap-1 border-t border-line pt-4">
         {ISSUE_RUN.slice(0, step + 1).map((s, i) =>
           i < step ? (
-            <ToolCall key={s.id} status="done" action={s.did} target={s.target} duration={s.seconds} />
+            <ToolCall key={s.id} status="done" action={s.did} target={s.target} />
           ) : (
             <ToolCall key={s.id} status="running" action={s.doing} target={s.target} />
           ),
@@ -486,7 +487,7 @@ export default function PlanPage() {
             title: "Getting an issue ready, step by step",
             code: "IssueReadyDemo",
             caption:
-              "Matter gets issue 14 ready one step at a time. When a status changes, the mark swaps at once and only its colors fade, on the instant tier. The running step is full strength with a half-filled circle that never spins. A done step steps back to the muted color with a check, and is never struck through. The count and the rail move together, and the rail jumps with no tween. A screen reader hears the step as it starts.",
+              "Matter gets issue 14 ready one step at a time. The line above the list says how far it has got in words, and the step that is running stands in ink at weight. Press the line to open every step: done steps are grey with a tick and waiting steps are grey with an empty ring. When a status changes, the mark swaps at once and only its colors fade. A screen reader hears the step as it starts.",
           },
           device: {
             demo: (
@@ -497,10 +498,10 @@ export default function PlanPage() {
             title: "Cleaning up a card, step by step",
             code: "CardDemo",
             caption:
-              "Matter works through Card A one step at a time. When a status changes, the mark swaps at once and only its tones fade, on the instant tier. The running step is full strength with a half-filled circle that never spins. A done step steps back to the muted ink with a check, and is never struck through. The count and the rail move together, and the rail jumps with no tween. A screen reader hears the step as it starts.",
+              "Matter works through Card A one step at a time. The line above the list says how far it has got in words, and the step that is running stands in full ink with a half-filled circle that never spins. Press the line to open every step: done steps are muted with a check, and none is struck through. When a status changes, the mark swaps at once and only its tones fade. A screen reader hears the step as it starts.",
           },
         }}
-        caption="Matter works through the Northwind move one step at a time. When a status changes, the mark swaps at once and only its colors fade, on the instant tier. The running step is full strength with a half-filled circle that never spins. A done step steps back to the muted color with a check, and is never struck through. The count and the rail move together, and the rail jumps with no tween. A screen reader hears the step as it starts."
+        caption="Matter works through the Northwind move one step at a time. The line above the list says how far it has got in words, and the step that is running stands in ink at weight with a half-filled circle that never spins. Press the line to open every step: done steps are grey with a tick, waiting steps are grey with an empty ring, and none is struck through. When a status changes, the mark swaps at once and only its colors fade. A screen reader hears the step as it starts."
       >
         <div key={moveKey} className="w-full">
           <MoveDemo />
@@ -522,10 +523,10 @@ export default function PlanPage() {
             ),
             code: "SceneFailedDemo",
             caption:
-              "Matter skips the room tone because Scene 12 has none, then the render fails. A skipped step is a dashed circle with Skipped in words. A failed step has the x in red, the one place Device lets a fault show, keeps its label in the foreground and says Failed, with the reason on a detail line in the label's column. Neither counts as done, so the count stops at 2 of 6. A screen reader hears the failure when it happens.",
+              "Matter skips the room tone because Scene 12 has none, then the render fails. A skipped step is a dashed circle with Skipped in a word. A failed step has the x in red, the one place Device lets a fault show, keeps its label in ink and says Failed, with the reason on a grey detail line under it. Neither counts as done, so the line says Two of six done. A screen reader hears the failure when it happens.",
           },
         }}
-        caption="Matter skips the video step because the site has none, then the build fails. A skipped step is a dashed circle with Skipped in words. A failed step has the x in danger, keeps its label in the foreground and says Failed, with the reason on a detail line in the label's column. Neither counts as done, so the count stops at 2 of 6. A screen reader hears the failure when it happens. Status color stays on the icon."
+        caption="Matter skips the video step because the site has none, then the build fails. A skipped step is a dashed circle with Skipped in a word. A failed step has the x in danger, keeps its label in ink and says Failed, with the reason on a grey detail line under it. A failure stays on the page even while the list is closed. Neither counts as done, so the line says Two of six done. A screen reader hears the failure when it happens."
       >
         <div key={failedKey} className="w-full">
           <FailedDemo />
@@ -533,18 +534,18 @@ export default function PlanPage() {
       </Stage>
 
       <Stage
-        title="A history of what ran"
+        title="A finished run"
         tier="instant"
         size="lg"
         code="HistoryDemo"
-        caption="A finished run reads as the same list. Each step ends its row with how long it took, in tabular figures so the times line up, and the step that failed says why on its detail line. There are no bars and no phases: the order and the words are the record."
+        caption="A finished run reads as the same list. The line says Four of five done, and the step that failed stays on the page with its reason on a grey detail line. There are no times, no bars and no phases: the order and the words are the record. Press the line to read every step."
       >
         <HistoryDemo />
       </Stage>
 
       <Stage
         title="A plan that grows, beside the chat"
-        tier="responsive"
+        tier="instant"
         size="lg"
         align="start"
         code="PanelDemo"
@@ -558,10 +559,10 @@ export default function PlanPage() {
             ),
             code: "MixPanelDemo",
             caption:
-              "The plan sits in a raised panel next to the chat. The panel is the caller's, and the plan inside it is the same bare list. While the mix exports, Matter adds a last step, so the total goes from 4 to 5. The new step fades in on the responsive tier with a quarter of the travel token, and the steps above it do not move. Steps that were there from the start never animate.",
+              "The plan sits in a panel next to the chat. The panel is the caller's, and the plan inside it is the same list. While the mix exports, Matter adds a last step, so the line goes from Three of four done to Three of five done, in words. The new step is simply there: nothing slides in, and the steps above it do not move.",
           },
         }}
-        caption="The plan sits in a raised panel next to the chat. The panel is the caller's, and the plan inside it is the same bare list. While the preview publishes, Matter adds a last step, so the total goes from 4 to 5. The new step fades in on the responsive tier with a quarter of the travel token, and the steps above it do not move. Steps that were there from the start never animate."
+        caption="The plan sits in a panel next to the chat. The panel is the caller's, and the plan inside it is the same list. While the preview publishes, Matter adds a last step, so the line goes from Three of four done to Three of five done, in words. The new step is simply there: nothing slides in, and the steps above it do not move."
       >
         <div key={panelKey} className="w-full">
           <PanelDemo />
@@ -574,7 +575,7 @@ export default function PlanPage() {
         align="start"
         code="PhoneDemo"
         byWorld={{ device: { demo: <CardPhoneDemo />, code: "CardPhoneDemo" } }}
-        caption="On a phone the plan sits bare in the agent's turn, with no card of its own. A long label wraps under its first line, and a detail line stays in the label's column. Nothing here takes a tap, so nothing grows on touch."
+        caption="On a phone the plan sits on the page in the agent's turn, with no card of its own. The line truncates, a long step label wraps under its first line, and a detail line stays in the label's column. The line grows to 44px on a finger."
       >
         <PhoneDemo />
       </Stage>

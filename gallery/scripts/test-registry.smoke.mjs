@@ -521,12 +521,12 @@ const RECIPES = {
     top: [
       `const PLAN_LABELS = ["Read the layout", "Map the sections", "Run the build", "Publish a preview", "Send the link"];`,
       `// The steps before "at" are done, step "at" runs and the rest wait.`,
-      `const planSteps = (at: number): PlanStep[] => PLAN_LABELS.map((label, i): PlanStep => ({ id: "s" + i, label, status: i < at ? "done" : i === at ? "running" : "pending" }));`,
+      `const planSteps = (at: number): PlanStep[] => PLAN_LABELS.map((label, i): PlanStep => ({ label, status: i < at ? "done" : i === at ? "running" : "pending" }));`,
       `const FAILED_STEPS: PlanStep[] = [`,
-      `  { id: "read", label: "Read the layout", status: "done" },`,
-      `  { id: "build", label: "Run the build", status: "failed", detail: "Build failed: font file missing" },`,
-      `  { id: "video", label: "Compress the videos", status: "skipped" },`,
-      `  { id: "preview", label: "Publish a preview", status: "pending" },`,
+      `  { label: "Read the layout", status: "done" },`,
+      `  { label: "Run the build", status: "failed", detail: "Build failed: font file missing" },`,
+      `  { label: "Compress the videos", status: "skipped" },`,
+      `  { label: "Publish a preview", status: "pending" },`,
       `];`,
     ],
     state: [`const [planAt, setPlanAt] = useState(2);`],
@@ -548,34 +548,36 @@ const RECIPES = {
   },
   "run-list": {
     needs: ["RunList"],
-    types: ["AgentRun"],
+    types: ["AgentRun", "RunAction"],
     top: [
       `const SMOKE_RUNS: AgentRun[] = [`,
-      `  { id: "world", title: "Creating your world", status: "running", detail: "Step 2 of 3", progress: 0.45, updated: "Just now" },`,
-      `  { id: "halo", title: "Fix the Halo build", status: "needs-you", detail: "Approve npm run deploy", updated: "1m ago" },`,
-      `  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Step 4: font file missing", updated: "12m ago" },`,
-      `  { id: "cosmos", title: "Import the Cosmos catalog", status: "done", detail: "1,240 products", updated: "1h ago" },`,
+      `  { id: "world", title: "Creating your world", status: "running", detail: "Step 2 of 3", progress: 0.45 },`,
+      `  { id: "halo", title: "Fix the Halo build", status: "needs-you", detail: "Approve npm run deploy" },`,
+      `  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Step 4: font file missing" },`,
+      `  { id: "cosmos", title: "Import the Cosmos catalog", status: "done", detail: "1,240 products" },`,
       `];`,
     ],
     state: [`const [runListRuns, setRunListRuns] = useState<AgentRun[]>(SMOKE_RUNS);`, `const [runListId, setRunListId] = useState("world");`],
     jsx: `<div className="grid w-full max-w-72 gap-4" data-testid="matter-run-list">
-          <RunList runs={runListRuns} selectedId={runListId} onSelect={(run) => setRunListId(run.id)} onStop={(run) => setRunListRuns((all) => all.map((r) => (r.id === run.id ? { ...r, status: "stopped" } : r)))} onArchive={(run) => setRunListRuns((all) => all.filter((r) => r.id !== run.id))} />
+          <RunList runs={runListRuns} selectedId={runListId} onSelect={(run) => setRunListId(run.id)} onAction={(run: AgentRun, action: RunAction) => setRunListRuns((all) => (action === "archive" ? all.filter((r) => r.id !== run.id) : all.map((r) => (r.id === run.id ? { ...r, status: "stopped" } : r))))} />
           <p data-testid="run-list-selected">{runListId}</p>
           <div><@Btn type="button" data-testid="run-list-agent" onClick={() => setRunListRuns((all) => all.map((r) => (r.id === "world" ? { ...r, status: "needs-you", detail: "Choose a climate", progress: undefined } : r)))}>Agent asks</@Btn></div>
         </div>`,
   },
   "tool-call": {
-    needs: ["ToolCall", "ToolCallGroup", "ToolApproval"],
-    state: [`const [toolDecision, setToolDecision] = useState<"pending" | "allowed" | "denied">("pending");`, `const [toolAllowed, setToolAllowed] = useState(0);`],
+    needs: ["ToolCall", "ToolCallGroup"],
     jsx: `<div className="grid w-full max-w-md gap-4" data-testid="matter-tool-call">
-          <ToolCall status="failed" action="Ran" target="npm run build" duration={14} output={"Build failed: no such file"} />
-          <ToolCall status="done" action="Read" target="src/app.tsx" duration={0.2} />
-          <ToolCallGroup summary="Read 2 files and ran the tests">
+          <ToolCall status="failed" action="Ran" target="npm run build" result="Exit 1">{"Build failed: no such file"}</ToolCall>
+          <ToolCall status="done" action="Read" target="src/app.tsx" />
+          <ToolCallGroup summary="Read two files and ran the tests">
             <ToolCall status="done" action="Read" target="a.ts" />
             <ToolCall status="done" action="Ran" target="npm test" />
           </ToolCallGroup>
-          <ToolApproval command="npm run deploy" description="Publishes the smoke site." alwaysAllowLabel="Always allow npm run deploy" decision={toolDecision} onAllow={() => { setToolAllowed((n) => n + 1); setToolDecision("allowed"); }} onDeny={() => setToolDecision("denied")} />
-          <p data-testid="tool-call-allowed">{toolAllowed}</p>
+          <ToolCallGroup>
+            <ToolCall status="done" action="Read" target="b.ts" />
+            <ToolCall status="done" action="Read" target="c.ts" />
+            <ToolCall status="stopped" action="Ran" target="npm run dev" />
+          </ToolCallGroup>
         </div>`,
   },
   sources: {
@@ -3111,9 +3113,14 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("plan")) {
-        await attempt("plan: an ordered list named by its label, the count over the rail, the running step current, failed and skipped said in words, done labels not struck through, a live region that follows the run", async () => {
+        await attempt("plan: an ordered list named by its label, the count in words on the line that opens it, the running step current, failed and skipped said in words, done labels not struck through, a live region that follows the run", async () => {
           const box = item("plan").locator("[data-testid=matter-plan]");
           const running = box.locator("[data-testid=plan-running]");
+          const line = running.getByRole("button", { name: /Smoke plan/ });
+          await line.waitFor({ state: "visible", timeout: 5000 });
+          if ((await line.getAttribute("aria-expanded")) !== "false") throw new Error("the plan's line starts open");
+          if ((await running.getByRole("listitem").count()) !== 1) throw new Error("at rest the plan shows more than the running step");
+          await line.click();
           const list = running.getByRole("list", { name: "Smoke plan" });
           await list.waitFor({ state: "visible", timeout: 5000 });
           if ((await list.evaluate((el) => el.tagName)) !== "OL") throw new Error("the steps are not an ol");
@@ -3132,7 +3139,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           const readStep = (scope, n) =>
             scope.getByRole("listitem").nth(n).evaluate((li) => {
               const label = li.querySelector("p");
-              return { text: li.textContent.replace(/\s+/g, " ").trim(), icon: getComputedStyle(li.querySelector("svg")).color, label: getComputedStyle(label).color, deco: getComputedStyle(label).textDecorationLine, current: li.getAttribute("aria-current"), height: li.getBoundingClientRect().height };
+              return { text: li.textContent.replace(/\s+/g, " ").trim(), icon: getComputedStyle(li.querySelector("svg")).color, label: getComputedStyle(label).color, weight: getComputedStyle(label).fontWeight, deco: getComputedStyle(label).textDecorationLine, current: li.getAttribute("aria-current"), height: li.getBoundingClientRect().height };
             });
           const [done, current, pending] = [await readStep(list, 0), await readStep(list, 2), await readStep(list, 3)];
           if (current.current !== "step" || (await list.locator("[aria-current=step]").count()) !== 1) throw new Error("the running step is not the one aria-current=step");
@@ -3142,16 +3149,11 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (done.icon !== muted || done.label !== muted) throw new Error(`a done step is ${done.label} / ${done.icon}, not --matter-fg-muted (${muted})`);
           if (done.deco !== "none") throw new Error(`a done label has text-decoration ${done.deco}`);
           if (current.icon !== fg || current.label !== fg) throw new Error(`the running step is ${current.label} / ${current.icon}, not --matter-fg (${fg})`);
+          if (Number(current.weight) <= Number(done.weight)) throw new Error(`the running step is weight ${current.weight}, not heavier than a done step's ${done.weight}`);
           if (pending.icon !== subtle || pending.label !== subtle) throw new Error(`a pending step is ${pending.label}, not --matter-fg-subtle (${subtle})`);
           if (done.height < 32) throw new Error(`a row is ${done.height}px tall`);
-          const shown = async () => ((await running.textContent()) ?? "").replace(/\s+/g, " ");
-          if (!/Smoke plan ?2 of 5 steps done/.test(await shown())) throw new Error(`the header reads "${await shown()}"`);
-          const fill = running.locator("div[aria-hidden=true] > div").first();
-          const rail = await fill.evaluate((el) => ({ width: el.style.width, bg: getComputedStyle(el).backgroundColor, track: getComputedStyle(el.parentElement).height, motion: getComputedStyle(el).transitionDuration }));
-          if (rail.width !== "40%") throw new Error(`the rail fill is ${rail.width}, not 40%`);
-          if (rail.bg !== fg) throw new Error(`the rail fill is ${rail.bg}, not --matter-fg (${fg})`);
-          if (rail.track !== "4px") throw new Error(`the rail is ${rail.track} tall`);
-          if (rail.motion !== "0s") throw new Error(`the rail fill transitions over ${rail.motion}`);
+          const shown = async () => ((await line.textContent()) ?? "").replace(/\s+/g, " ");
+          if (!/Smoke plan.*Two of five done/.test(await shown())) throw new Error(`the line reads "${await shown()}"`);
           if ((await running.getByRole("status").textContent())?.trim()) throw new Error("the live region spoke on the first render");
           const said = async (text) => {
             const deadline = Date.now() + 3000;
@@ -3163,20 +3165,22 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           };
           await box.getByTestId("plan-next").click();
           await said("Step 4 of 5: Publish a preview");
-          if (!/3 of 5 steps done/.test(await shown())) throw new Error(`the header reads "${await shown()}" after one step`);
+          if (!/Three of five done/.test(await shown())) throw new Error(`the line reads "${await shown()}" after one step`);
           await box.getByTestId("plan-next").click();
           await box.getByTestId("plan-next").click();
           await said("Plan done");
-          if (!/5 of 5 steps done/.test(await shown())) throw new Error(`the header reads "${await shown()}" at the end`);
+          if (!/Five of five done/.test(await shown())) throw new Error(`the line reads "${await shown()}" at the end`);
           if (await list.locator("[aria-current=step]").count()) throw new Error("a step is still current when the plan is done");
           const failed = box.locator("[data-testid=plan-failed]");
+          if ((await failed.getByRole("listitem").count()) !== 1) throw new Error("at rest a failed plan does not show its failed step alone");
+          await failed.getByRole("button", { name: /Smoke failed plan/ }).click();
           const [bad, skip] = [await readStep(failed, 1), await readStep(failed, 2)];
           if (bad.text !== "Run the build, failedFailedBuild failed: font file missing") throw new Error(`the failed step reads "${bad.text}"`);
           if (bad.icon !== danger) throw new Error(`the failed icon is ${bad.icon}, not --matter-danger (${danger})`);
           if (bad.label !== fg) throw new Error(`the failed label is ${bad.label}, not --matter-fg (${fg})`);
           if (skip.text !== "Compress the videos, skippedSkipped" || skip.icon !== subtle) throw new Error(`the skipped step reads "${skip.text}" in ${skip.icon}`);
-          if (!/1 of 4 steps done/.test(((await failed.textContent()) ?? "").replace(/\s+/g, " "))) throw new Error("a failed and a skipped step counted as done");
-          return "ol, aria-current, fg tones, danger x, 40% rail, Step 4 of 5 then Plan done";
+          if (!/One of four done/.test(((await failed.textContent()) ?? "").replace(/\s+/g, " "))) throw new Error("a failed and a skipped step counted as done");
+          return "ol behind the count line, aria-current, fg tones and weight, danger x, Step 4 of 5 then Plan done";
         });
       }
       if (has("run")) {

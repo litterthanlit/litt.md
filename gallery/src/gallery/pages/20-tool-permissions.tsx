@@ -45,7 +45,7 @@ export const docs: PageDocs = {
   ],
   skip: [
     "Showing the calls an agent is making right now. Use Tool call.",
-    "Asking before one risky call runs. Use ToolApproval from Tool call, which asks at the moment it matters.",
+    "Asking before one risky call runs. Use Approval, which asks at the moment it matters.",
   ],
   keyboard: [
     [["Tab"], "Moves across the switches."],
