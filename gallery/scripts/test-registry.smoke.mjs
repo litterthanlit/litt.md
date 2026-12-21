@@ -3800,12 +3800,15 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("command-menu")) {
-        await attempt("command menu opens", async () => {
+        await attempt("command menu opens, says when nothing matches and has no key-hint footer", async () => {
           await item("command-menu").locator("[data-testid=cmd-trigger]").click();
           await page.getByRole("dialog").waitFor({ state: "visible", timeout: 5000 });
           await page.getByText("Settings page").first().waitFor({ state: "visible", timeout: 3000 });
           await page.waitForTimeout(500);
           await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-command.png`) });
+          await page.keyboard.type("teel");
+          await page.getByRole("dialog").getByText("Nothing called teel").waitFor({ state: "visible", timeout: 3000 });
+          if (await page.getByRole("dialog").getByText("to close").count()) throw new Error("the command menu still draws a footer of key hints");
           await page.keyboard.press("Escape");
           await page
             .getByRole("dialog")

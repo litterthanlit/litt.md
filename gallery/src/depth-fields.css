@@ -136,9 +136,10 @@
   letter-spacing: -.015em;
 }
 
+/* A group's label is grey words, not a heading at weight. */
 [data-material="flat"] [data-depth-part="command-menu"] [role="group"] > :first-child {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: -.01em;
 }
 
@@ -424,10 +425,6 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
-  }
-
-  [data-material="flat"] [data-depth-part="command-menu"][data-depth-hints] {
-    border-color: var(--flat-edge);
   }
 
   [data-material="flat"] [data-depth-part="select"] [role="option"]:not([data-disabled]),

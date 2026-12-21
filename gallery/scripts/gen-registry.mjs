@@ -992,8 +992,8 @@ const COPY = {
   },
   "command-menu": {
     title: "Command menu",
-    description: "Search every page, project and action from the keyboard. The panel drops in over a dimmed canvas and one highlight glides between rows.",
-    docs: "Import CommandMenu and useCommandShortcut from components/matter/command-menu. Give it groups of items and an onSelect.",
+    description: "Search every page, project and action from the keyboard. One field and one list, with no tabs and no footer of key hints: what you type leads, then the first match, a soft fill, with the letters you typed at the title weight, grey group labels and grey shortcuts on the right. Recent items show only before you type, and a search that finds nothing says so in one line and offers the nearest thing (\"Search the docs for teel\"). The panel drops in over a dimmed canvas when a pointer opens it and appears at once from the keyboard.",
+    docs: "Import CommandMenu and useCommandShortcut from components/matter/command-menu. Give it open, onOpenChange, groups of { id, heading, items, kind? } and an onSelect, which gets the item and the query. A group with kind \"recent\" shows only before you type, and one with kind \"fallback\" only when nothing matches, with the query after each row. placeholder names the field.",
   },
   dialog: {
     title: "Dialog",
