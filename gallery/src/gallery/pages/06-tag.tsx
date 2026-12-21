@@ -1,63 +1,58 @@
-import { Tag, type TagHue, type TagStatus } from "@/components/tag";
-import { TokenInput } from "@/components/token-input";
+import { useId, useRef, useState } from "react";
+import { Tag, type TagStatus } from "@/components/tag";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
   id: "tag",
   title: "Tag",
-  lede: "A small label that names, files or reports.",
+  lede: "A small label. The word leads.",
   order: 3.08, group: "Selection",
   summary:
-    "A small label that names a thing, files it under a category or reports its state. A status tag is a small mark in the status color beside the word in ink, and always says the status in words. A category can take one of the five data hues. A value in a field, one you can lift back out, takes the raised prop. Nothing about it moves.",
+    "A small label that names a thing or says how it stands. The word leads: grey words on a soft tint, with no border and no icon unless it is a status mark. A status tag puts its mark beside the word, and only the mark takes the colour. A removable tag shows its × when you reach for it, and in a field Backspace removes the last one. Nothing moves.",
   tiers: [],
 };
 
 export const docs: PageDocs = {
   components: ["tag"],
   exports: ["Tag"],
-  usage: `import { Tag, type TagStatus } from "@/components/tag";
+  usage: `import { Tag } from "@/components/tag";
 
 // A plain label: the kind of thing, the client, the platform.
 <Tag>Framer</Tag>
 
-// A status: a dot in the status color, and the word in ink.
-<Tag status="success">Live</Tag>
+// A status: a mark in the status colour beside the word.
+<Tag status="success">Ready</Tag>
 <Tag status="warning">In review</Tag>
 <Tag status="danger">Failed</Tag>
-
-// Neutral for states with no color. Two of them differ by their words.
 <Tag status="neutral">Draft</Tag>
-<Tag status="neutral">Idea</Tag>
 
-// A category, filed under one of the five data hues: a tint and the hue's text tone.
-<Tag hue="amber">Finance</Tag>
-<Tag hue="blue">Clients</Tag>
-
-// A value in a field that you can lift back out: a raised block. Combobox draws its picks this way.
-<Tag raised>Identity</Tag>`,
+// A removable tag: the × shows on hover or focus, and always on touch. It is named "Remove Billing".
+<Tag onRemove={() => remove("Billing")}>Billing</Tag>`,
   use: [
     "A short word names what something is: a kind (Framer, Landing), a client or a platform.",
-    "A state is worth scanning for in a list: Live, In review, Failed. Put the tag next to the thing it describes.",
+    "A state is worth scanning for in a list: Ready, In review, Failed. Put the tag next to the thing it describes.",
     "The label is one or two words. A tag never wraps, so a longer one runs out of room.",
     "Several tags sit on one item, such as a project card. Keep one status tag and let the rest be plain.",
-    "Items fall into a few categories that people sort by eye, such as mail labels. Give each category one hue and keep it everywhere in the view.",
-    "A value sits in a field and can be taken out again, as in a token field of your own. Pass the raised prop, so it reads as a value you can take back out.",
+    "Values someone added and can take away again, such as an item's labels. Pass onRemove, and let Backspace in the field remove the last one.",
   ],
   skip: [
-    "People press it to filter or select. Use the filter chips in List and cards, or a Button, because a tag is not a control and takes no focus.",
+    "People press it to filter or select. Use the filter chips in List and cards, or a Button, because a tag is not a control.",
     "It would hold a sentence, or something that needs to be read. Put it in body text.",
     "It tells someone what just happened, such as saved or failed. Use Toast.",
     "It names a keyboard shortcut. Use Kbd.",
-    "You want the accent. There is no accent tag, because the accent changes per project and its text is not promised 4.5:1 for caption text. A category takes a data hue instead.",
-    "Every item gets its own hue, or the hue is only there to brighten the row. A hue carries a category (R7): with more than five categories, leave them plain.",
+    "You want it to stand out with a colour. A tag's colour is only ever its status mark.",
   ],
-  keyboard: [[["Tab"], "Skips it. A tag is a label, so it never takes focus and has no key of its own."]],
+  keyboard: [
+    [["Tab"], "Skips a plain tag: it is a label and never takes focus. On a removable tag it reaches the ×."],
+    [["Enter", "Space"], "On the ×, removes the tag."],
+    [["Backspace"], "In a field that holds tags, with nothing typed, removes the last tag. The field handles the key."],
+  ],
   a11y: [
     "A tag is a plain span of text, so a screen reader reads its label like any other text.",
-    "The status is the word, never the color alone. Write \"Failed\", not \"Red\", and check that the label would still make sense in grayscale.",
-    "The words are always the ink, which reaches 4.5:1 on the tag's block in light and dark. The status mark reaches 3:1 as a graphic.",
-    "A hue tag's text is the hue's text tone, which reaches 4.5:1 on its own tint in light and dark (check.mjs checks every pair). The category is in the word, so the hue is never the only signal.",
-    "At 24px a tag is too small to be a touch target. If it must be pressed, build a chip or a Button at 32 or 44px.",
+    "The status is the word, never the colour alone. Write \"Failed\", not \"Red\", and check that the label would still make sense in greyscale. The mark is hidden from assistive tech.",
+    "The words reach 4.5:1 on the tag's tint in light and dark. The status mark reaches 3:1 as a graphic.",
+    "A removable tag's × is a real button named \"Remove\" and the tag's word, so a row of them reads \"Remove Billing\", \"Remove Q1\". It is 24px under a mouse and 44px on a touch screen, and it stays in the tab order while it is hidden; focus shows it.",
+    "When a tag is removed, move focus somewhere sensible, such as the field it sat in.",
     "Nothing moves, so there is nothing to reduce under reduced motion.",
   ],
 };
@@ -137,39 +132,55 @@ function DeploysDemo() {
   );
 }
 
-const LABELS: { name: string; hue: TagHue; mail: string; from: string }[] = [
-  { name: "Finance", hue: "amber", mail: "Invoice #4821 is ready", from: "Stripe" },
-  { name: "Clients", hue: "blue", mail: "Round two of the landing page", from: "Marlow Labs" },
-  { name: "Hiring", hue: "teal", mail: "Portfolio for the motion role", from: "Ines Duarte" },
-  { name: "Press", hue: "violet", mail: "Feature on studio tools", from: "Sidebar Weekly" },
-  { name: "Finance", hue: "amber", mail: "March statement", from: "Ramp" },
-];
-
-function RaisedDemo() {
+/** Tags in a field: Enter adds what you typed, the × removes one, and Backspace with nothing typed removes the last. */
+function TagFieldDemo({ label, start, placeholder }: { label: string; start: string[]; placeholder: string }) {
+  const [tags, setTags] = useState(start);
+  const [said, setSaid] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const id = useId();
+  const remove = (t: string) => {
+    setTags((all) => all.filter((x) => x !== t));
+    setSaid(`Removed ${t}`);
+    input.current?.focus();
+  };
   return (
-    <div className="grid w-full max-w-md gap-6">
-      <div className="flex flex-wrap gap-2">
-        <Tag raised>Identity</Tag>
-        <Tag raised>Framer</Tag>
-        <Tag raised>Type</Tag>
+    <div className="grid w-full max-w-md gap-1.5">
+      <label htmlFor={id} className="text-small text-fg-muted">
+        {label}
+      </label>
+      <div className="flex min-h-control-md flex-wrap items-center gap-1.5 rounded-control bg-field px-2 py-1.5 shadow-[inset_0_0_0_1px_var(--line-control),var(--field-shade)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
+        {tags.map((t) => (
+          <Tag key={t} onRemove={() => remove(t)}>
+            {t}
+          </Tag>
+        ))}
+        <input
+          ref={input}
+          id={id}
+          placeholder={placeholder}
+          className="h-6 min-w-24 flex-1 bg-transparent px-1 text-body text-fg outline-none placeholder:text-fg-subtle"
+          onKeyDown={(e) => {
+            const v = e.currentTarget.value.trim();
+            if (e.key === "Enter" && v) {
+              e.preventDefault();
+              if (!tags.includes(v)) setTags([...tags, v]);
+              setSaid(`Added ${v}`);
+              e.currentTarget.value = "";
+            } else if (e.key === "Backspace" && !e.currentTarget.value && tags.length) {
+              remove(tags[tags.length - 1]!);
+            }
+          }}
+        />
       </div>
-      <TokenInput label="Project tags" defaultValue={["Identity", "Framer", "Type"]} placeholder="Add a tag" />
+      <p role="status" className="sr-only">
+        {said}
+      </p>
     </div>
   );
 }
 
-function CategoriesDemo() {
-  return (
-    <ul aria-label="Inbox" className="w-full max-w-2xl">
-      {LABELS.map((m) => (
-        <li key={m.mail} className="flex items-center gap-4 border-b border-line py-3 last:border-b-0">
-          <span className="w-28 shrink-0 truncate text-small text-fg">{m.from}</span>
-          <span className="w-0 min-w-0 flex-1 truncate text-small text-fg-subtle">{m.mail}</span>
-          <Tag hue={m.hue}>{m.name}</Tag>
-        </li>
-      ))}
-    </ul>
-  );
+function LabelsFieldDemo() {
+  return <TagFieldDemo label="Labels" start={["Billing", "Q1"]} placeholder="Add a label" />;
 }
 
 /* ---------- Device's own (plans/024, phase 3): a recorder's takes, their states, labels and exports ---------- */
@@ -221,39 +232,8 @@ function TakeStatusDemo() {
   );
 }
 
-const FILED: { name: string; hue: TagHue; take: string; note: string }[] = [
-  { name: "Interviews", hue: "amber", take: "take_04.wav", note: "Nina, by the road, first question" },
-  { name: "Ambience", hue: "blue", take: "take_02.wav", note: "The marsh at dawn, 20 minutes" },
-  { name: "Room tone", hue: "teal", take: "take_03.wav", note: "The kitchen, with the fridge off" },
-  { name: "Foley", hue: "violet", take: "take_06.wav", note: "Footsteps on gravel, three passes" },
-  { name: "Interviews", hue: "amber", take: "take_05.wav", note: "Nina, the second answer" },
-];
-
-function FiledTakesDemo() {
-  return (
-    <ul aria-label="Takes by label" className="w-full max-w-2xl">
-      {FILED.map((t) => (
-        <li key={t.take} className="flex items-center gap-4 border-b border-line py-3 last:border-b-0">
-          <span className="w-28 shrink-0 truncate text-small text-fg">{t.take}</span>
-          <span className="w-0 min-w-0 flex-1 truncate text-small text-fg-subtle">{t.note}</span>
-          <Tag hue={t.hue}>{t.name}</Tag>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function TakeTagsDemo() {
-  return (
-    <div className="grid w-full max-w-md gap-6">
-      <div className="flex flex-wrap gap-2">
-        <Tag raised>Interview</Tag>
-        <Tag raised>Lavalier</Tag>
-        <Tag raised>Scene A</Tag>
-      </div>
-      <TokenInput label="Take tags" defaultValue={["Interview", "Lavalier", "Scene A"]} placeholder="Add a tag" />
-    </div>
-  );
+  return <TagFieldDemo label="Take tags" start={["Interview", "Lavalier"]} placeholder="Add a tag" />;
 }
 
 const EXPORTS: { file: string; to: string; status: TagStatus; label: string; when: string }[] = [
@@ -331,9 +311,9 @@ function PostStatusDemo() {
 }
 
 const LETTERS: { issue: string; to: string; status: TagStatus; label: string; when: string }[] = [
-  { issue: "Issue 13, a red sun in March", to: "412 readers", status: "success", label: "Sent", when: "Friday" },
-  { issue: "Issue 14, the last of the spring series", to: "412 readers", status: "warning", label: "Scheduled", when: "Fri 9:00" },
-  { issue: "Welcome letter", to: "3 readers", status: "danger", label: "Bounced", when: "1 h ago" },
+  { issue: "Issue thirteen, a red sun in March", to: "Every reader", status: "success", label: "Sent", when: "Friday" },
+  { issue: "Issue fourteen, the last of the spring series", to: "Every reader", status: "warning", label: "Scheduled", when: "Fri 9:00" },
+  { issue: "Welcome letter", to: "Three readers", status: "danger", label: "Bounced", when: "1 h ago" },
 ];
 
 function LettersDemo() {
@@ -360,16 +340,11 @@ export default function TagPage() {
     <Page meta={meta} docs={docs}>
       <Stage
         title="Labels"
-        caption="A plain tag is 24px tall at the control radius: in Press a small block with a lit top edge, its word on the face, in the sans at the caption size and the label weight in fg-muted; in Depth the word in a grey pill; in Device the word engraved in capitals on a small plate. It names a kind or a platform and never asks to be pressed. Nothing moves."
+        caption="The word leads: grey words on a soft tint, 24px tall at the control radius, with no border and no icon. A tag names a kind or a platform and never asks to be pressed. Nothing moves."
         align="start"
         code="LabelsDemo"
         byWorld={{
-          flat: {
-            demo: <PostLabelsDemo />,
-            code: "PostLabelsDemo",
-            caption:
-              "A plain tag is 24px tall at the control radius: the word in a paper pill with a 1px hairline, in the sans at the caption size in muted ink. It names a kind or a platform and never asks to be pressed. Nothing moves.",
-          },
+          flat: { demo: <PostLabelsDemo />, code: "PostLabelsDemo" },
           device: {
             demo: <TakeLabelsDemo />,
             code: "TakeLabelsDemo",
@@ -383,15 +358,10 @@ export default function TagPage() {
 
       <Stage
         title="Status"
-        caption="Only the mark takes the status color. The word stays in ink and the fill stays the tag's own, so a row of tags stays calm. Device adds a lamp in the status color, but every tag says its state in words, and neutral Draft and Idea differ by theirs."
+        caption="A status tag puts its mark beside the word, and only the mark takes the colour, so a row of tags stays calm. Every tag says its state in words, and neutral Draft and Idea differ by theirs."
         code="StatusDemo"
         byWorld={{
-          flat: {
-            demo: <PostStatusDemo />,
-            code: "PostStatusDemo",
-            caption:
-              "A status is a small circle in the status color and its word in the ink, with no pill, so a row of tags stays calm. The color sits only on the circle; every tag says its state in words, and neutral Draft and Idea differ by theirs.",
-          },
+          flat: { demo: <PostStatusDemo />, code: "PostStatusDemo" },
           device: {
             demo: <TakeStatusDemo />,
             code: "TakeStatusDemo",
@@ -404,35 +374,18 @@ export default function TagPage() {
       </Stage>
 
       <Stage
-        title="Categories"
-        caption="A hue tag files mail under a label. Each label keeps one of the five data hues everywhere in the view, so Finance reads as amber at a glance, and the word still says it. The fill is the hue's tint and the text its text tone, so it stays readable in both themes."
+        title="Removable, in a field"
+        caption="Hover a tag, or Tab to it: its × shows, named for its tag (Remove Billing). On a touch screen the × always shows, at 44px. Type a label and press Enter to add it; press Backspace with nothing typed to remove the last one. Focus stays in the field."
         align="start"
-        code="CategoriesDemo"
-        byWorld={{
-          device: {
-            demo: <FiledTakesDemo />,
-            code: "FiledTakesDemo",
-            caption:
-              "A hue tag files a take under a label. Device has no data hues, so each label is the body's ink and its word says which it is, the same everywhere in the view.",
-          },
-        }}
-      >
-        <CategoriesDemo />
-      </Stage>
-
-      <Stage
-        title="Raised, in a field"
-        caption="A value someone put in a field and can lift back out is the raised block: the block's fill and its lift, the label in fg, and corners 2px tighter than the field's so they sit concentric inside it. Combobox draws its picks this way, standing up out of the cut. A disabled field lays them flat again."
-        align="start"
-        code="RaisedDemo"
+        code="LabelsFieldDemo"
         byWorld={{ device: { demo: <TakeTagsDemo />, code: "TakeTagsDemo" } }}
       >
-        <RaisedDemo />
+        <LabelsFieldDemo />
       </Stage>
 
       <Stage
         title="In a list of deploys"
-        caption="A plain tag says where a build went and a status tag says how it did. Read in grayscale, the words still tell the story."
+        caption="A plain tag says where a build went and a status tag says how it did. Read in greyscale, the words still tell the story."
         align="start"
         code="DeploysDemo"
         byWorld={{
@@ -440,7 +393,7 @@ export default function TagPage() {
             demo: <LettersDemo />,
             title: "In a list of letters",
             code: "LettersDemo",
-            caption: "A plain tag says who a letter went to and a status tag says how it did. Read in grayscale, the words still tell the story.",
+            caption: "A plain tag says who a letter went to and a status tag says how it did. Read in greyscale, the words still tell the story.",
           },
           device: {
             demo: <ExportsDemo />,

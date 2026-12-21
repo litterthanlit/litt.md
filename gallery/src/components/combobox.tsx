@@ -587,7 +587,7 @@ export function Combobox<Multiple extends boolean = false>({
                         exit={{ opacity: 0, transition: exit }}
                         transition={enter}
                       >
-                        <Tag raised={!disabled} className="max-w-full min-w-0 pr-0">
+                        <Tag className="max-w-full min-w-0 pr-0">
                           <span className={"min-w-0 truncate " + (disabled ? "text-fg-subtle" : "")}>{labelOf(v)}</span>
                           <button
                             type="button"

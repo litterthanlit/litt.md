@@ -1062,8 +1062,8 @@ const COPY = {
   },
   tag: {
     title: "Tag",
-    description: "A small label at the control radius that names a thing or reports its state. A status tag colors its text, never the fill, and always says the status in words.",
-    docs: "Import Tag from components/matter/tag. Leave status out for a plain label, or set it to success, warning, danger or neutral: the text takes that color and there is no dot, so the word carries the status.",
+    description: "A small label that names a thing or says how it stands: grey words on a soft tint, no border. A status tag puts a mark in the status colour beside the word, which says the status. A removable tag shows its × when reached for.",
+    docs: "Import Tag from components/matter/tag. It takes children, status (success, warning, danger or neutral) and onRemove, which shows a × named \"Remove\" and the tag's word on hover or focus, and always on touch.",
   },
   popover: {
     title: "Popover",

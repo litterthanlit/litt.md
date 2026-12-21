@@ -110,7 +110,7 @@ function ClientDemo() {
       <DetailsItem label="Sites">3 on Framer</DetailsItem>
       <DetailsItem label="Billing">Monthly, on the 1st</DetailsItem>
       <DetailsItem label="Category">
-        <Tag hue="violet">Fintech</Tag>
+        <Tag>Fintech</Tag>
       </DetailsItem>
       <DetailsItem label="Contact">Ines Duarte</DetailsItem>
       <DetailsItem label="Email" copy="ines@marlowlabs.com">

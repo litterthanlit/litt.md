@@ -365,9 +365,7 @@ function Readers({ dir }: { dir: FlatDirection }) {
               </span>
             </Tag>
           ) : (
-            <Tag key={t.name} hue={t.hue}>
-              {t.name}
-            </Tag>
+            <Tag key={t.name}>{t.name}</Tag>
           ),
         )}
       </div>

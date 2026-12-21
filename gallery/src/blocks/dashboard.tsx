@@ -1911,7 +1911,7 @@ function NewRule() {
         <TokenInput label="Mail from" defaultValue={["@stripe.com", "ramp.com", "brex.com"]} collapseAfter={1} placeholder="Add a sender" />
         <TextField label="That says" defaultValue="invoice" />
         <p className="flex items-center gap-3 text-small text-fg">
-          Goes to <Tag hue="amber">Finance</Tag>
+          Goes to <Tag>Finance</Tag>
         </p>
       </div>
       <div className="grid gap-2">
