@@ -62,7 +62,7 @@ function Frame({ column, dark }: { column: PressColumn; dark: boolean }) {
         <Segmented label="View" value={view} onValueChange={setView} options={[{ value: "list", label: "List" }, { value: "board", label: "Board" }, { value: "calendar", label: "Calendar" }]} />
         <TextField label="Project name" defaultValue="Atelier Nord" />
         <Slider label="Image quality" range={{ min: 0, max: 100, step: 5 }} defaultValue={70} format={percent} />
-        <Confirm label="Slide to publish Atelier Nord" confirmedLabel="Publishing Atelier Nord" />
+        <Confirm label="Slide to publish Atelier Nord" />
       </div>
     </MaterialProvider>
   );

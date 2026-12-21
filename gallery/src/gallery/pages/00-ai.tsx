@@ -6,7 +6,8 @@
  * example per component page (gen-registry.mjs, EXAMPLES). So the setup is two pastes, and the page says what an agent
  * can then do, with prompts that work.
  */
-import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from "@/components/tabs";
+import { useState } from "react";
+import { Segmented } from "@/components/segmented";
 import { CodeBlock } from "../docs/code-block";
 import { PageTitle, type PageMeta } from "../kit";
 
@@ -95,6 +96,8 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 }
 
 export default function AiToolsPage() {
+  const [client, setClient] = useState<string>(CLIENTS[0].id);
+  const current = CLIENTS.find((c) => c.id === client) ?? CLIENTS[0];
   return (
     <article aria-labelledby="page-ai" className="grid gap-12 pb-24">
       <PageTitle id="page-ai" title={meta.title} lede={meta.lede} />
@@ -112,23 +115,13 @@ export default function AiToolsPage() {
       </Step>
 
       <Step n={2} title="Connect shadcn's MCP server">
-        <Tabs defaultValue="claude" variant="segmented" size="sm" className="grid gap-4">
-          <TabsList aria-label="AI tool" className="justify-self-start">
-            {CLIENTS.map((c) => (
-              <TabsTrigger key={c.id} value={c.id}>
-                {c.name}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          <TabsPanels>
-            {CLIENTS.map((c) => (
-              <TabsPanel key={c.id} value={c.id} tabIndex={-1} className="grid gap-4">
-                <CodeBlock code={c.code} lang={c.lang} label={`${c.name} setup`} />
-                <p className="text-small text-fg-subtle">{c.then}</p>
-              </TabsPanel>
-            ))}
-          </TabsPanels>
-        </Tabs>
+        <div className="grid gap-4">
+          <Segmented label="AI tool" value={client} onValueChange={setClient} options={CLIENTS.map((c) => ({ value: c.id, label: c.name }))} className="justify-self-start" />
+          <div role="group" aria-label={`${current.name} setup`} className="grid gap-4">
+            <CodeBlock code={current.code} lang={current.lang} label={`${current.name} setup`} />
+            <p className="text-small text-fg-subtle">{current.then}</p>
+          </div>
+        </div>
       </Step>
 
       <Step n={3} title="Ask for Matter UI by name">

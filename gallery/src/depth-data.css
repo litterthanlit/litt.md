@@ -104,10 +104,6 @@
       background-color: var(--flat-study-progress);
     }
 
-    [role="progressbar"][data-progress-status="failed"] [data-progress-fill] {
-      background-color: var(--flat-study-muted);
-    }
-
     /* Standalone paper cards keep one soft lift (tokens.css); nested paper cards
        drop the lift for a well fill with a 1px hairline. A slim inner edge defines
        artwork against both light and dark photos. */

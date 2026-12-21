@@ -1,22 +1,21 @@
 /**
  * Chart, Flat's body (skills/matter-ui/taste/matter-principles.md, Flat; proposals/flat-pill.md): airy shapes on the ground
- * with no gridlines and no baseline rule.
+ * with no gridlines and no frame, and the baseline as the only line.
  *
- * - No lines between things: horizontal gridlines and the baseline hairline are gone, leaving crisp tabular value labels
- *   and category labels in air so the Candy data hues stand on their own.
+ * - No lines between things and no value axis: only the baseline, in grey, with the first and last label at its two ends
+ *   (the contract's ChartAxis), so the data stand on their own.
  * - BarChart: capsule bars (rounded pill corners) that spring up from the baseline on Flat's expressive spring (0.28
  *   bounce on arrival, instant under reduced motion), with a soft rounded bubble band behind the active column.
- * - LineChart: 2.5px smooth-capped traces with a bold circular pearl (5px radius ringed in the canvas) on the active point.
+ * - Chart (the line): a 2.5px smooth-capped trace that ends in a bold circular pearl (5px radius ringed in the canvas) at
+ *   the latest value, or at the active point while the pointer or focus is on another.
  * - StackedBarChart: pill-capped capsule columns with clean air between segments, springing up from the baseline.
- * - Forced colors keeps a crisp focus ring and CanvasText/Highlight readability; the contract (pointer layer, roving
- *   buttons, tooltip, hidden data table) stays in chart.tsx.
+ * - Forced colors keeps a crisp focus ring and CanvasText/Highlight readability; the contract (the large value, pointer
+ *   layer, roving buttons, tooltip, hidden data table) stays in chart.tsx.
  */
 import { motion } from "motion/react";
 import { useTransition } from "@/motion";
-import type { ChartBodyProps } from "@/components/chart";
+import { ChartAxis, type ChartBodyProps } from "@/components/chart";
 
-const FIGURE = 7.2;
-const LABEL_GAP = 8;
 const MAX_CAPSULE = 12;
 const PART_GAP = 3;
 const EDGE = "stroke-[color-mix(in_oklab,var(--fg)_55%,transparent)]";
@@ -25,30 +24,9 @@ const BAND = "fill-[color-mix(in_oklab,var(--fg)_5%,transparent)]";
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
-/** Flat: gridline-free pill bars, Candy pearl line points, and bouncy expressive arrival. */
-export function ChartFlatBody({ kind, width, height, text, g, labels, fmt, bars, traces, columns, ring, band, emphasis, entrance }: ChartBodyProps) {
-  const n = labels.length;
+/** Flat: pill bars and a pearl at the end of the line, with the baseline the only rule, and a bouncy expressive arrival. */
+export function ChartFlatBody({ kind, width, height, text, g, labels, bars, traces, columns, ring, band, emphasis }: ChartBodyProps) {
   const spring = useTransition("expressive");
-
-  const axis = (
-    <g aria-hidden="true" className="fill-fg-subtle text-caption font-normal tabular-nums">
-      {g.ticks.map((t) => (
-        <text key={t} x={round(g.left - LABEL_GAP)} y={round(g.y(t))} textAnchor="end" dominantBaseline="central">
-          {fmt(t)}
-        </text>
-      ))}
-      {labels.map((l, i) => {
-        if ((n - 1 - i) % g.step !== 0) return null;
-        const half = (l.length * FIGURE) / 2;
-        const last = i === n - 1 && g.cx(i) + half > g.width;
-        return (
-          <text key={i} x={round(last ? g.width : g.cx(i))} y={round(g.base + 20)} textAnchor={last ? "end" : "middle"}>
-            {l}
-          </text>
-        );
-      })}
-    </g>
-  );
 
   let marks;
   if (kind === "bar") {
@@ -65,7 +43,7 @@ export function ChartFlatBody({ kind, width, height, text, g, labels, fmt, bars,
               height={round(b.height)}
               rx={r}
               ry={r}
-              initial={entrance ? { scaleY: 0 } : false}
+              initial={false}
               animate={{ scaleY: 1, transition: spring }}
               style={{ originX: 0.5, originY: 1 }}
               strokeWidth={1}
@@ -87,7 +65,7 @@ export function ChartFlatBody({ kind, width, height, text, g, labels, fmt, bars,
           return (
             <motion.g
               key={c.index}
-              initial={entrance ? { scaleY: 0 } : false}
+              initial={false}
               animate={{ scaleY: 1, transition: spring }}
               style={{ originX: 0.5, originY: 1, transformOrigin: `${round(c.x)}px ${round(baseline)}px` }}
             >
@@ -118,7 +96,7 @@ export function ChartFlatBody({ kind, width, height, text, g, labels, fmt, bars,
   } else {
     marks = (
       <g aria-hidden="true">
-        <motion.g initial={entrance ? { opacity: 0 } : false} animate={{ opacity: 1, transition: spring }}>
+        <motion.g initial={false} animate={{ opacity: 1, transition: spring }}>
           {traces.map((t) => (
             <path
               key={t.key}
@@ -150,7 +128,7 @@ export function ChartFlatBody({ kind, width, height, text, g, labels, fmt, bars,
 
   return (
     <svg data-body="flat" width={width} height={height} role="img" aria-label={text} className="block overflow-visible">
-      {axis}
+      <ChartAxis g={g} labels={labels} />
       {band && <rect x={round(band.x)} y={round(band.y)} width={round(band.width)} height={round(band.height)} rx={8} className={BAND} />}
       {marks}
     </svg>

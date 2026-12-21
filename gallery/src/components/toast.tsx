@@ -7,13 +7,19 @@
  * - `toast({ message, action })`: the message is one line (it wraps to two at most). The action is one small button, such as
  *   Undo; give it `keys: "⌘Z"` and the key shows beside the label and presses it while the toast is up (never from inside a
  *   text field, which keeps its own undo).
+ * - `toast.error({ message, action })` (also on the `toast` that useToast returns) is the one that stays: it has no clock, and leaves when you act
+ *   on it, press Esc or swipe it away. Everything else leaves on its own. An error with no action gets a Dismiss button, so a
+ *   mouse can always close it. Naming and announcing: the card is a group named "Error", and the one polite live region says
+ *   "Error." before the message. A second, assertive region was removed in the last rebuild because it talks over what the
+ *   person is doing; a polite one waits for a pause, and a toast that stays does not need to interrupt, because it is still
+ *   there (F8 reaches it). So an error is loud on screen, in being the toast that stays, and spoken in the same calm voice.
  * - Bodies: the card (its surface, one line and the action) is drawn by the body the material picks (byWorld); the stack, the
  *   clock, the drag, the announcing and the keys stay here. Depth is worlds/flat/toast.tsx: frosted glass with the words in
  *   ink and a ghost action. Matte is worlds/matte/toast.tsx: a white paper card. Device is worlds/device/toast.tsx: an LCD
  *   strip. Press, Plain, Rack and Heat draw the default body below in their own tokens.
  * - Look: matter-glass (float shadow), rounded-surface, 360px, at least 72px tall and taller when its words wrap (WCAG 1.4.10
  *   and 1.4.12).
- * - Stack: the newest is in front. Older toasts sit behind, 8px and 16px up,
+ * - Stack (the Toaster takes no props, only the app as children): the newest is in front. Older toasts sit behind, 8px and 16px up,
  *   scaled 0.96 and 0.92, fading, cut to the front toast's height so only their top
  *   edges show. Beyond three they wait out of sight and move up as space frees. Hover
  *   or keyboard focus expands the stack into a list, each toast at its own measured
@@ -21,7 +27,7 @@
  * - Motion: entering is expressive (from below by useTravel(), scale 0.98 to 1).
  *   Restacking is responsive. Exiting is useExit("expressive"): x by travel
  *   toward the right edge, fading, never bouncing.
- * - Behavior: auto-dismiss after 5s, or 8s with an action. Paused while hovered,
+ * - Behavior: auto-dismiss after 5s, or 8s with an action (an error never auto-dismisses). Paused while hovered,
  *   focused, held by a finger or when the tab is hidden. Esc dismisses the
  *   focused toast. F8 moves focus to the newest toast. The Toaster keeps one empty,
  *   hidden polite live region and writes a toast's message and action into it
@@ -82,10 +88,13 @@ export type ToastOptions = {
   action?: { label: string; onClick: () => void; keys?: string };
 };
 
-type ToastItem = ToastOptions & { id: string };
+type ToastItem = ToastOptions & { id: string; error?: boolean };
+
+/** Shows a toast. Its `error` shows one that stays until you act on it or press Esc; with no action it gets a Dismiss button. */
+type ToastFn = ((options: ToastOptions) => string) & { error: (options: ToastOptions) => string };
 
 type ToastApi = {
-  toast: (options: ToastOptions) => string;
+  toast: ToastFn;
   dismiss: (id: string) => void;
   dismissAll: () => void;
 };
@@ -168,23 +177,37 @@ function slotFor(depth: number, expanded: boolean, top: boolean, before: number,
 const ToastContext = createContext<ToastApi | null>(null);
 
 /** Toasters that are mounted, newest last. toast() talks to the last one. */
-const sinks: Array<(options: ToastOptions) => string> = [];
+const sinks: Array<(options: ToastOptions, error?: boolean) => string> = [];
 const sinkWatchers = new Set<() => void>();
 const watchSinks = (notify: () => void) => {
   sinkWatchers.add(notify);
   return () => void sinkWatchers.delete(notify);
 };
 
+function show(options: ToastOptions): string {
+  return sinks[sinks.length - 1]?.(options) ?? "";
+}
+
+/**
+ * Fire a toast that stays: something failed and needs you. It has no clock, so it leaves when you press its action, press
+ * Esc or swipe it away. With no `action` it shows a Dismiss button, so a mouse can close it too. Everything else is as for
+ * toast(): it goes to the Toaster mounted last, and it returns an empty string when none is mounted.
+ *
+ * @param options What to show: the message and, usually, the action that puts it right, such as Try again.
+ * @returns An id you can pass to dismiss().
+ */
+function showError(options: ToastOptions): string {
+  return sinks[sinks.length - 1]?.(options, true) ?? "";
+}
+
 /**
  * Fire a toast from anywhere, without a hook. It goes to the Toaster mounted last, and does nothing
- * (it returns an empty string) when no Toaster is mounted.
+ * (it returns an empty string) when no Toaster is mounted. `toast.error(options)` is the one that stays until acted on.
  *
  * @param options What to show. Only the message is required.
  * @returns An id you can pass to dismiss().
  */
-export function toast(options: ToastOptions): string {
-  return sinks[sinks.length - 1]?.(options) ?? "";
-}
+export const toast = Object.assign(show, { error: showError });
 
 /**
  * The Toaster's controls: toast(options) shows a toast and returns its id, dismiss(id) removes one, and
@@ -218,11 +241,14 @@ function ToasterRoot({ children }: { children?: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const counter = useRef(0);
 
-  const push = useCallback((options: ToastOptions) => {
+  const push = useCallback((options: ToastOptions, error = false) => {
     const id = `toast-${++counter.current}`;
-    setItems((list) => [...list, { ...options, id }]);
+    /* An error with no action still needs a way out for a mouse: Dismiss, which does nothing but close it. */
+    const action = options.action ?? (error ? { label: "Dismiss", onClick: () => {} } : undefined);
+    setItems((list) => [...list, { ...options, action, error, id }]);
     return id;
   }, []);
+  const fail = useCallback((options: ToastOptions) => push(options, true), [push]);
   const dismiss = useCallback((id: string) => setItems((list) => list.filter((t) => t.id !== id)), []);
   const dismissAll = useCallback(() => setItems([]), []);
 
@@ -238,7 +264,7 @@ function ToasterRoot({ children }: { children?: ReactNode }) {
   /* Two Toasters on one page (a page of separate demos) must not share a region name. */
   const place = useSyncExternalStore(watchSinks, () => sinks.indexOf(push), () => 0);
 
-  const api = useMemo<ToastApi>(() => ({ toast: push, dismiss, dismissAll }), [push, dismiss, dismissAll]);
+  const api = useMemo<ToastApi>(() => ({ toast: Object.assign((options: ToastOptions) => push(options), { error: fail }), dismiss, dismissAll }), [push, fail, dismiss, dismissAll]);
 
   return (
     <ToastContext value={api}>
@@ -270,13 +296,14 @@ function useAnnouncer() {
 }
 
 /* The message, read as a sentence, then the action and its key when there is one. */
-function spoken(words: HTMLElement, action?: { label: string; keys?: string }): string {
+function spoken(words: HTMLElement, action?: { label: string; keys?: string }, error?: boolean): string {
   const said = [...words.children]
     .map((el) => el.textContent?.trim() ?? "")
     .filter(Boolean)
     .map((line) => (/[.!?…]$/.test(line) ? line : line + "."))
     .join(" ");
-  return action ? said + " " + action.label + (action.keys ? ", " + action.keys : "") + "." : said;
+  const heard = action ? said + " " + action.label + (action.keys ? ", " + action.keys : "") + "." : said;
+  return error ? "Error. " + heard : heard;
 }
 
 function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (id: string) => void; place: number }) {
@@ -533,8 +560,8 @@ function ToastView({
   }, [item.id, onMeasure]);
 
   useEffect(() => {
-    if (words.current) onAnnounce(item.id, spoken(words.current, item.action));
-  }, [item.id, item.action, onAnnounce]);
+    if (words.current) onAnnounce(item.id, spoken(words.current, item.action, item.error));
+  }, [item.id, item.action, item.error, onAnnounce]);
 
   /* A finger resting on a toast holds its clock, so it never leaves under the thumb. */
   useEffect(() => {
@@ -551,7 +578,8 @@ function ToastView({
   /* A toast with an action waits longer, so there is time to reach it. */
   const wanted = item.action ? ACTION_DISMISS_MS : AUTO_DISMISS_MS;
   const remaining = useRef(wanted);
-  const idle = paused || away || held;
+  /* An error has no clock at all: it waits for you. */
+  const idle = paused || away || held || !!item.error;
 
   /* The clock only runs while the toast is visible and nobody is reading it. */
   useEffect(() => {
@@ -582,6 +610,9 @@ function ToastView({
         ref: node,
         ...drag.panel,
         "data-toast-id": item.id,
+        "data-toast-kind": item.error ? "error" : undefined,
+        role: item.error ? "group" : undefined,
+        "aria-label": item.error ? "Error" : undefined,
         tabIndex: -1,
         inert: away,
         style: drag.panel.style,

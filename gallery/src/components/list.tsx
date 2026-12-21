@@ -1,27 +1,26 @@
 /**
- * List and cards: project rows, project cards, filter chips and the empty state.
+ * List: one row per item, then project cards, filter chips and the empty state for the project views
+ * (taste/anatomies.md, List).
  *
- * "Placed, not thrown": things arrive with intent and settle.
- *
- * - ProjectList is the page's ONE expressive moment. Rows fade in and rise from
- *   the travel token's distance to rest, each waiting index x stagger. The cascade is
- *   capped at six, so row 7 onward arrive with row 6 and a long list never drags.
- * - ProjectGrid is responsive. Filtering re-flows the grid with Motion `layout`
- *   (position only, so text never stretches). Leaving cards fade and shrink to
- *   0.98 with no travel; added cards enter on the same tier.
- * - Hover is the instant tier and only changes fills and the hairline color.
- *   Rows and cards never move, and selection only turns the card's ring to the
- *   focus color.
- * - Touch has no hover, so on a coarse pointer a row (and an unselected filter chip) that is held
- *   down fills (PRESS_FILL, color only, instant tier), and a pressed card shows its hover steps.
- *   The box never moves, and the OS tap flash is off so the two do not double.
- * - Corners: the list container and cards are rounded-surface; the rows inset 4px
- *   inside the container and the card cover inset 4px inside the card are
- *   rounded-control (concentric), and so are the chips and tags.
+ * - List takes four props: `items`, `onOpen`, `label` and `empty`. Each row is its title in ink at the title weight, one
+ *   grey line under it and one grey value at the end. There are no cards, no boxes and no lines between rows: the
+ *   hover fill shows the row's edge, and it is the only thing drawn.
+ * - The row itself opens the item: a button that calls onOpen, or a link when the item has an href. A row's own action
+ *   is a second, quiet button at its end that shows on hover or focus, and always on a touch screen, where there is no
+ *   hover. It is a separate control, never nested in the row's button.
+ * - An empty list says so in one grey line, the `empty` text, and nothing else.
+ * - Hover is the instant tier and only changes the fill. Rows never move and nothing arrives in a cascade.
+ * - Touch has no hover, so on a coarse pointer a row (and an unselected filter chip) that is held down fills (PRESS_FILL,
+ *   color only, instant tier), and a pressed card shows its hover steps. The box never moves, and the OS tap flash is
+ *   off so the two do not double. A row is 56px tall, so every target is over 44px.
+ * - ProjectGrid is responsive. Filtering re-flows the grid with Motion `layout` (position only, so text never
+ *   stretches). Leaving cards fade and shrink to 0.98 with no travel; added cards enter on the same tier.
+ * - Corners: rows are rounded-control, and cards are rounded-surface with the cover inset 4px (concentric), and so are
+ *   the chips and tags.
  */
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useExit, useStagger, useTransition, useTravel } from "@/motion";
+import { useExit, useTransition, useTravel } from "@/motion";
 import { Button } from "@/components/button";
 import { Empty } from "@/components/states";
 import { Tag, type TagStatus } from "@/components/tag";
@@ -62,30 +61,13 @@ export type Project = {
   href?: string;
 };
 
-/** The entrance cascade stops counting at this many rows. */
-export const CASCADE_CAP = 6;
-
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const ISO_DATE = /^\d{4}-(\d{2})-(\d{2})$/;
-/** A machine-readable year, month or day ("2024", "2024-10", "2024-10-09"), which a <time> can carry. */
-const DATETIME = /^\d{4}(-\d{2}(-\d{2})?)?$/;
-
 /** "2026-10-09" becomes "09 Oct": always six characters, so tabular dates align. Anything that is not an ISO date ("2024", "Q3") stays as written. */
 export function formatDate(value: string) {
   const m = ISO_DATE.exec(value);
   const month = m ? MONTHS[Number(m[1]) - 1] : undefined;
   return m && month ? `${m[2]} ${month}` : value;
-}
-
-/** The date column: a <time> when the value is a real date or year, plain text otherwise. */
-function When({ value, className }: { value: string; className: string }) {
-  return DATETIME.test(value) ? (
-    <time dateTime={value} className={className}>
-      {formatDate(value)}
-    </time>
-  ) : (
-    <span className={className}>{value}</span>
-  );
 }
 
 /**
@@ -134,89 +116,106 @@ export function ProjectTag({ children }: { children: ReactNode }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* ProjectList: airy rows with the staggered entrance                         */
+/* List                                                                       */
 /* -------------------------------------------------------------------------- */
 
 /** What a finger holding a row shows: fg 6%, a step above the 4% hover fill because the finger covers the row. */
 const PRESS_FILL = "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]";
 
-/* The row reaches 1px past its bottom, over the divider, so a pointer between two rows is always on one. */
-const rowClass =
-  "relative flex size-full items-center gap-4 rounded-control px-4 text-left after:absolute after:inset-x-0 after:-bottom-px after:h-px " +
-  "cursor-pointer transition-[background-color] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
-  "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-3 " + PRESS_FILL + " " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+export type ListItem = {
+  /** Unique. It is the React key. */
+  id: string;
+  /** The item's name, in ink. It truncates with an ellipsis instead of wrapping. */
+  title: string;
+  /** One grey line under the title: who, where, when. Leave it out and the row is one line. */
+  line?: string;
+  /** One grey value at the end, in tabular figures: a date, a count, a size. */
+  value?: string;
+  /** When set, the row is a link; otherwise it is a button that calls onOpen. */
+  href?: string;
+  /** The row's own action, such as Retry or Remove. It shows on hover or focus, and always on a touch screen. It is its own button, so the row still opens the item. */
+  action?: { label: string; onClick: () => void };
+};
 
-function RowContent({ project }: { project: Project }) {
+export type ListProps = {
+  /** The rows, in order. */
+  items: ListItem[];
+  /** Called with the item when its row (without an href) is pressed. */
+  onOpen?: (item: ListItem) => void;
+  /** The list's accessible name. Required, because a list with no name is announced without context. */
+  label: string;
+  /** What an empty list says, in one grey line. */
+  empty?: string;
+  /** Native: extra classes for the list, such as a max width. */
+  className?: string;
+};
+
+/* The row fills on hover and on a held touch. The fill is the row's edge: nothing else is drawn around it. */
+const rowFill =
+  "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-3 " +
+  PRESS_FILL;
+
+const rowOpen =
+  "flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-4 rounded-control px-4 py-2 text-left " +
+  "[-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+
+function RowText({ item }: { item: ListItem }) {
   return (
     <>
-      <span className="grid min-w-0 flex-1 gap-1">
-        <span className="truncate text-body font-title text-fg">{project.name}</span>
-        <span className="truncate text-caption text-fg-subtle">
-          {project.client}
-          {project.deploy && <span className="hidden sm:inline"> · {project.deploy}</span>}
-        </span>
+      <span className="grid min-w-0 flex-1 gap-0.5">
+        <span className="truncate text-body font-title text-fg">{item.title}</span>
+        {item.line && <span className="truncate text-caption font-normal text-fg-subtle">{item.line}</span>}
       </span>
-      <span className="flex shrink-0 sm:w-24">
-        <StatusTag status={project.status} />
-      </span>
-      <When
-        value={project.updated}
-        className="hidden min-w-14 shrink-0 text-right text-caption font-normal whitespace-nowrap tabular-nums text-fg-subtle sm:block"
-      />
+      {item.value && <span className="shrink-0 text-right text-caption font-normal tabular-nums whitespace-nowrap text-fg-subtle">{item.value}</span>}
     </>
   );
 }
 
-export type ProjectListProps = {
-  /** The rows, in order. Each row is a button, or a link when the project has an href. */
-  projects: Project[];
-  /** Called when a row without an href is pressed. */
-  onOpen?: (project: Project) => void;
-  /** Play the staggered entrance on mount. Remount (change `key`) to replay. */
-  entrance?: boolean;
-  /** The list's accessible name. Change it when the page has more than one list. */
-  label?: string;
-  /** Extra classes for the list, such as a max width. */
-  className?: string;
-};
-
-/** Airy project rows in one hairline box. The rows arrive in a staggered cascade, the page's one expressive moment. */
-export function ProjectList({ projects, onOpen, entrance = true, label = "Projects", className = "" }: ProjectListProps) {
-  const enter = useTransition("expressive");
-  const travel = useTravel();
-  const stagger = useStagger();
+/** One row per item: the title in ink, one grey line under it and one grey value at the end. No cards and no lines between rows; the hover fill shows the row. */
+export function List({ items, onOpen, label, empty = "Nothing here yet.", className = "" }: ListProps) {
+  if (items.length === 0) {
+    return (
+      <p role="status" className={"px-4 py-3 text-small text-fg-subtle " + className}>
+        {empty}
+      </p>
+    );
+  }
   return (
-    <ul
-      data-depth-part="list"
-      data-list-rows=""
-      aria-label={label}
-      className={"w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none " + className}
-    >
-      {projects.map((p, i) => {
-        // Rows after the sixth reuse the sixth's delay.
-        const wait = Math.min(i, CASCADE_CAP - 1) * stagger;
-        return (
-          <motion.li
-            key={p.id}
-            className="h-16 border-b border-line last:border-b-0 in-[[data-material=flat],[data-material=matte]]:border-transparent"
-            initial={entrance ? { opacity: 0, y: travel } : false}
-            animate={{ opacity: 1, y: 0, transition: { ...enter, delay: wait } }}
-          >
-            {p.href ? (
-              <a href={p.href} className={rowClass}>
-                <RowContent project={p} />
-              </a>
-            ) : (
-              <button type="button" onClick={() => onOpen?.(p)} className={rowClass}>
-                <RowContent project={p} />
-              </button>
-            )}
-          </motion.li>
-        );
-      })}
+    <ul data-depth-part="list" data-list-rows="" aria-label={label} className={"grid w-full " + className}>
+      {items.map((item) => (
+        <li key={item.id} className={"group/row flex items-center rounded-control transition-[background-color] duration-(--dur-instant) ease-matter " + rowFill}>
+          {item.href ? (
+            <a href={item.href} className={rowOpen}>
+              <RowText item={item} />
+            </a>
+          ) : (
+            <button type="button" onClick={() => onOpen?.(item)} className={rowOpen}>
+              <RowText item={item} />
+            </button>
+          )}
+          {item.action && (
+            <button
+              type="button"
+              onClick={item.action.onClick}
+              aria-label={`${item.action.label} ${item.title}`}
+              className={
+                "matter-target relative mr-2 shrink-0 cursor-pointer rounded-control px-3 text-small text-fg-muted opacity-0 transition-[opacity,color] duration-(--dur-instant) ease-matter " +
+                "hover:text-fg group-hover/row:opacity-100 group-has-[:focus-visible]/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 " +
+                "[-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+              }
+            >
+              {item.action.label}
+            </button>
+          )}
+        </li>
+      ))}
     </ul>
   );
+}
+
+/** A project as a row: the name, the client and its status under it, and the day it was touched at the end. */
+export function projectItem(p: Project): ListItem {
+  return { id: p.id, title: p.name, line: `${p.client} · ${STATUS[p.status].label}`, value: formatDate(p.updated), href: p.href };
 }
 
 /* -------------------------------------------------------------------------- */

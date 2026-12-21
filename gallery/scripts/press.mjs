@@ -101,7 +101,7 @@ async function checkPage(id) {
           const r = el.getBoundingClientRect();
           const name = (el.getAttribute("aria-label") || el.textContent || "").trim();
           if (r.width < 16 || r.height < 16 || el.disabled || el.getAttribute("aria-disabled") === "true" || getComputedStyle(el).visibility === "hidden") continue;
-          if (el.matches("[data-variants], [data-props], [data-try-toggle]") || (el.getAttribute("role") === "tab" && /^\W*(Preview|Code)\W*$/.test(name))) continue;
+          if (el.matches("[data-variants], [data-props], [data-try-toggle]") || el.closest("[data-stage-switch]")) continue;
           const key = `${el.tagName}|${el.getAttribute("role")}|${name.slice(0, 24)}`;
           if (seen.has(key)) continue;
           seen.add(key);

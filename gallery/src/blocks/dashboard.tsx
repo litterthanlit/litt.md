@@ -132,9 +132,6 @@ function PressDashboard({ label = "Studio", viewportHeight }: PressDashboardProp
               label="Deploys per day, last 14 days"
               labels={DAYS}
               series={[{ name: "Deploys", values: PER_DAY }]}
-              unit={["deploy", "deploys"]}
-              xTitle="Day"
-              height={220}
             />
           </div>
         </PressSection>
@@ -1705,7 +1702,7 @@ export function Growth() {
               format={(i) => WEEKS[i] ?? ""}
             />
           </div>
-          <StackedBarChart label="Sign-ups per week by source" labels={labels} series={shown} unit={["sign-up", "sign-ups"]} xTitle="Week of" height={256} legend={false} />
+          <StackedBarChart label="Sign-ups per week by source" labels={labels} series={shown} />
         </GrowthSection>
 
         <div className="grid grid-cols-1 gap-16 @min-[52rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -1870,21 +1867,13 @@ function ReplySpeed() {
       </div>
       <Distribution
         label="Reply times, last 14 days"
-        values={values}
-        scale="log"
-        domain={[3, 2880]}
-        ticks={[
-          { value: 5, label: "5m" },
-          { value: 60, label: "1h" },
-          { value: 240, label: "4h" },
-          { value: 1440, label: "1d" },
+        parts={[
+          { name: "Within 1 h", value: values.filter((v) => v <= 60).length },
+          { name: "1 to 4 h", value: values.filter((v) => v > 60 && v <= 240).length },
+          { name: "4 to 24 h", value: values.filter((v) => v > 240 && v <= 1440).length },
+          { name: "Over a day", value: values.filter((v) => v > 1440).length },
         ]}
-        formatValue={duration}
-        unit={["reply", "replies"]}
-        goal={240}
-        goalLabel="4 h goal"
-        markers={who === "vip" ? [] : [{ value: 1980, label: "Rui · 33 h" }]}
-        height={144}
+        format={(count) => `${count} ${count === 1 ? "reply" : "replies"}`}
       />
     </Panel>
   );
@@ -1932,7 +1921,7 @@ function NewRule() {
         <ul aria-label="Mail the rule would catch">
           {CAUGHT.map((m) => (
             <li key={m.from} className="flex items-center gap-3 border-t border-line py-3 first:border-t-0">
-              <Avatar name={m.from} size="sm" hue="neutral" decorative />
+              <Avatar name={m.from} size="sm" aria-hidden />
               <span className="w-16 shrink-0 text-small text-fg">{m.from}</span>
               <span className="w-0 min-w-0 flex-1 truncate text-small text-fg-subtle">{m.subject}</span>
             </li>

@@ -803,18 +803,9 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                           <span id={`${uid}-reels-hd`} className="text-small font-title text-fg">
                             Transport · Reel
                           </span>
-                          <span className="text-caption tabular-nums text-fg-subtle">
-                            {progress}%
-                          </span>
                         </div>
-                        <Progress
-                          label="Session progress"
-                          hideLabel
-                          value={progress}
-                          max={100}
-                          status={progress >= 100 ? "done" : "active"}
-                          message={selectedFile.spec}
-                        />
+                        <Progress label="Session progress" value={progress} max={100} />
+                        <p className="text-small text-fg-subtle">{selectedFile.spec}</p>
                       </section>
                     </div>
 

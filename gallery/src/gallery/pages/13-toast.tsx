@@ -11,7 +11,7 @@ export const meta: PageMeta = {
   order: 5.09, group: "Overlays",
   verbs: ["press", "watch"],
   summary:
-    "A toast says what happened in one line, with Undo and its key when there is one. It arrives from just below the corner and leaves sideways by the same small distance. Older ones stack behind the newest and open into a list when you hover or tab into them. There is no title, no close button and no timer bar. On a phone a swipe sends it off sideways.",
+    "A toast says what happened in one line, with Undo and its key when there is one. It arrives from just below the corner and leaves sideways by the same small distance. Older ones stack behind the newest and open into a list when you hover or tab into them. An error is the one that stays until you act on it. There is no title, no close button and no timer bar. On a phone a swipe sends it off sideways.",
   fun: "Fire a toast, then throw it away with the mouse; let one go short and it springs home.",
   tiers: ["instant", "responsive", "expressive"],
 };
@@ -35,7 +35,13 @@ toast({
   action: { label: "Undo", keys: "⌘Z", onClick: restore },
 });
 
-// Inside the Toaster, useToast adds dismiss and dismissAll.
+// An error stays until you act on it or press Esc. Give it the action that puts it right.
+toast.error({
+  message: "Couldn't add Open water",
+  action: { label: "Try again", onClick: retry },
+});
+
+// Inside the Toaster, useToast gives the same toast (and toast.error), plus dismiss and dismissAll.
 const { dismiss } = useToast();
 const id = toast({ message: "Exporting 12 pages" });
 dismiss(id);`,
@@ -43,12 +49,13 @@ dismiss(id);`,
     "Something just happened and needs no answer: saved, copied, exported, deployed.",
     "A change the person can take back. Give it an Undo action with its key, ⌘Z.",
     "Several results in a row. They stack with the newest in front, and open into a list on hover or focus. On touch, tap the stack to open it.",
+    "Something failed and the person has to answer it: toast.error stays, with the action that puts it right, such as Try again.",
     "A message from outside a component, such as an API client. Call toast() without the hook.",
   ],
   skip: [
     "The person must choose before going on. Use Dialog.",
     "The message is about one field. Show it under the field, as Field does with error, because a toast leaves and the field stays wrong.",
-    "The message must stay on the page, like an empty state or a running status. Put it in the page, because a toast leaves after about five seconds.",
+    "The message must stay on the page, like an empty state or a running status. Put it in the page, because a toast leaves after about five seconds. The exception is toast.error, which stays until it is answered.",
     "A hint for a button or an icon. Use Tooltip.",
     "A long message. It wraps to two lines and then cuts. Say more in the page and link to it.",
   ],
@@ -56,12 +63,13 @@ dismiss(id);`,
     [["F8"], "Moves focus to the newest toast, so the keyboard can reach its action."],
     [["⌘Z"], "Presses an action that names this key, such as Undo, while its toast is up. It never fires from inside a text field."],
     [["Tab", "Shift+Tab"], "Moves between the actions in the toasts. Focus from the keyboard opens the stack into a list and pauses the timers."],
-    [["Esc"], "Dismisses the toast that has focus. Focus moves to the next toast, or back to where it was."],
+    [["Esc"], "Dismisses the toast that has focus, an error too. Focus moves to the next toast, or back to where it was."],
     [["Enter", "Space"], "Presses the focused action."],
   ],
   a11y: [
     "The Toaster keeps a hidden live region inside the region labelled Notifications (F8), empty until a toast appears, and then writes the message into it: role=\"status\", polite. A region that arrives with its words already in it is often missed by VoiceOver and by NVDA with Firefox. The same toast twice is read twice.",
     "A toast does not take focus when it appears, so a keyboard user reaches it with F8. Never make a toast action the only way to do something, because the toast goes away.",
+    "An error has no timer and stays until it is answered. A card that stays is named Error, and the live region says \"Error.\" before its message, in the same polite voice as every other toast: an assertive region talks over what the person is doing, and an error that stays does not need to, because it is still there when they reach it with F8. With no action it shows a Dismiss button, so a mouse can close it.",
     "The timer pauses while the pointer is over the stack, while focus is inside it, and while the tab is hidden. A toast with an action waits longer, so there is time to reach it.",
     "Toasts beyond the third are inert, so Tab skips them and screen readers do not read them. They return as space frees up.",
     "Your action's label is its name, so make it a verb: View, Undo. Esc dismisses the focused toast.",
@@ -112,6 +120,23 @@ function UndoDemo() {
 }
 
 const BURST = ["Images optimised", "Pages exported", "Build queued"];
+
+function ErrorDemo() {
+  const { toast } = useToast(); // needs a <Toaster> above it
+  const [note, setNote] = useState<string | null>(null);
+  return (
+    <Launcher note={note ?? "It stays until you press Try again, press Esc or swipe it away."}>
+      <Button
+        onClick={() => {
+          setNote(null);
+          toast.error({ message: "Couldn't add Open water", action: { label: "Try again", onClick: () => setNote("Added on the second try.") } });
+        }}
+      >
+        Add Open water
+      </Button>
+    </Launcher>
+  );
+}
 
 function BurstDemo({
   note = "Hover or tap the stack, or press F8 and Tab through it.",
@@ -169,6 +194,15 @@ export default function ToastPage() {
           caption="Undo carries its key. Press ⌘Z (Ctrl+Z) while the toast is up, or press the button. Using it dismisses the toast. Hover pauses the clock, and so does keyboard focus or a hidden tab."
         >
           <UndoDemo />
+        </Stage>
+
+        <Stage
+          title="An error"
+          tier="expressive"
+          code="ErrorDemo"
+          caption="toast.error has no clock: it waits for you, behind the toasts that arrive after it and in front when it is the newest. Its action puts the thing right, and with none it shows Dismiss. Esc closes it as it does any toast."
+        >
+          <ErrorDemo />
         </Stage>
 
         <Stage

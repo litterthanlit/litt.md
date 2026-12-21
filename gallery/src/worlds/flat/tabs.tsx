@@ -1,29 +1,14 @@
-/** Depth tabs. Page sections use an underline. Segmented tabs raise the selected view. */
+/** Depth tabs: grey words over one rule, the open tab in ink with a 2px rule under it that glides to the next. */
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { motion } from "motion/react";
 import type { TabsListBodyProps, TabsTriggerBodyProps } from "@/components/tabs";
 
-/** Keep long labels reachable on narrow screens. */
-export function TabsListFlatBody({ variant, size, className, rootProps }: TabsListBodyProps) {
-  if (variant === "underline") {
-    return (
-      <div data-body="flat" data-depth-part="tabs" data-variant={variant}>
-        <TabsPrimitive.List className={"flex w-full gap-1 overflow-x-auto [scrollbar-width:none] " + className} {...rootProps} />
-      </div>
-    );
-  }
+/** The row scrolls when the tabs do not fit; the rule under it is the only line. */
+export function TabsListFlatBody({ className, rootProps }: TabsListBodyProps) {
   return (
-    <TabsPrimitive.List
-      data-body="flat"
-      data-depth-part="tabs"
-      data-variant={variant}
-      className={
-        "inline-flex w-fit max-w-full gap-0.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] " +
-        (size === "sm" ? "h-control-sm pointer-coarse:h-control-md " : "h-control-md ") +
-        className
-      }
-      {...rootProps}
-    />
+    <div data-body="flat" data-depth-part="tabs">
+      <TabsPrimitive.List className={"flex w-full gap-1 overflow-x-auto [scrollbar-width:none] " + className} {...rootProps} />
+    </div>
   );
 }
 
@@ -39,7 +24,7 @@ const trigger =
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
-/** Keep the selected indicator mounted under the active label. */
+/** The open tab carries the rule, kept mounted under its label so it glides. */
 export function TabsTriggerFlatBody({ value, active, shapeClass, enter, className, triggerRef, rootProps, children }: TabsTriggerBodyProps) {
   return (
     <TabsPrimitive.Trigger ref={triggerRef} value={value} data-body="flat" className={[trigger, shapeClass, className].join(" ")} {...rootProps}>

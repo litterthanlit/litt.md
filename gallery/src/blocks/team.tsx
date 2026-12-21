@@ -164,7 +164,7 @@ export function Team() {
     columns={[
       { id: "person", label: "Person", cell: (m) => (
 <span className="flex max-w-40 items-center gap-3">
-                  <Avatar name={m.name} size="sm" decorative />
+                  <Avatar name={m.name} size="sm" aria-hidden />
                   <span className="grid min-w-0">
                     <span className="flex items-center gap-2">
                       <span title={m.invited ? m.email : m.name} className="truncate">{m.invited ? m.email : m.name}</span>

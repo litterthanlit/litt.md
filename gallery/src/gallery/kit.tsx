@@ -14,7 +14,7 @@ import { Framed } from "@/components/framed";
 import { ChevronDownIcon, ExpandIcon, SparkleIcon, StatusDot } from "@/components/icons";
 import type { Material } from "./look";
 import { takeAddress } from "./route";
-import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from "@/components/tabs";
+import { Segmented } from "@/components/segmented";
 import "./depth-doc.css";
 import { JumpRow } from "./jump-row";
 
@@ -732,22 +732,28 @@ export function Stage(props: StageProps) {
   );
 
   const views = code !== undefined && (
-    <TabsList aria-label={`${title} view`}>
-      <TabsTrigger value="preview">Preview</TabsTrigger>
-      {/* Start fetching the code view as soon as someone reaches for it. */}
-      <TabsTrigger value="code" onPointerEnter={() => void loadStageCode()} onFocus={() => void loadStageCode()}>
-        Code
-      </TabsTrigger>
-    </TabsList>
+    /* Start fetching the code view as soon as someone reaches for it. */
+    <div data-stage-switch onPointerEnter={() => void loadStageCode()} onFocus={() => void loadStageCode()}>
+      <Segmented
+        label={`${title} view`}
+        value={view}
+        onValueChange={setView}
+        options={[
+          { value: "preview", label: "Preview" },
+          { value: "code", label: "Code" },
+        ]}
+      />
+    </div>
   );
 
-  const panels = (
-    <TabsPanels className="grid min-w-0 grid-cols-[minmax(0,1fr)]">
-      {/* The preview remounts when you come back to it, so a replay always starts clean. */}
-      <TabsPanel value="preview" tabIndex={-1} className={"grid min-w-0 grid-cols-[minmax(0,1fr)] p-4 min-[24rem]:p-8 sm:p-12 " + place}>
+  const panel =
+    view === "preview" ? (
+      /* The preview remounts when you come back to it, so a replay always starts clean. */
+      <div key="preview" data-stage-panel role="group" aria-label={`${title}, preview`} className={"grid min-w-0 grid-cols-[minmax(0,1fr)] p-4 min-[24rem]:p-8 sm:p-12 " + place}>
         {children}
-      </TabsPanel>
-      <TabsPanel value="code" tabIndex={-1} className="min-w-0">
+      </div>
+    ) : (
+      <div key="code" data-stage-panel role="group" aria-label={`${title}, code`} className="min-w-0">
         <Suspense fallback={<div aria-hidden="true" className="min-h-40" />}>
           {pageId && code ? (
             <StageCode pageId={pageId} name={code} title={title} />
@@ -758,13 +764,11 @@ export function Stage(props: StageProps) {
             </p>
           )}
         </Suspense>
-      </TabsPanel>
-    </TabsPanels>
-  );
+      </div>
+    );
 
-  /* The stage, its switch and Replay. With a code view the tabs root wraps the switch and the panels (`contents` keeps
-     it out of the grid), and the switch comes first in the DOM, last on screen: after you pick Code with the arrow keys,
-     Tab lands in the code, and a screen reader hears the switch, then the demo. */
+  /* The stage, its switch and Replay. With a code view the switch comes first in the DOM, last on screen: after you pick
+     Code with the arrow keys, Tab lands in the code, and a screen reader hears the switch, then the demo. */
   const stage =
     code === undefined ? (
       <>
@@ -772,13 +776,13 @@ export function Stage(props: StageProps) {
         {replay && <div className="col-start-2 row-start-2 flex items-center justify-end gap-2">{replay}</div>}
       </>
     ) : (
-      <Tabs value={view} onValueChange={(v) => setView(v as View)} variant="segmented" size="sm" className="contents">
+      <>
         <div className="col-start-2 row-start-2 flex items-center justify-end gap-2">
           {views}
           {replay}
         </div>
-        {box(panels, false)}
-      </Tabs>
+        {box(<div className="grid min-w-0 grid-cols-[minmax(0,1fr)]">{panel}</div>, false)}
+      </>
     );
 
   if (lead) {

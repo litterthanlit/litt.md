@@ -982,13 +982,13 @@ const COPY = {
   },
   tooltip: {
     title: "Tooltip",
-    description: "A small solid label for icons, shortcuts and status. It opens after a short hover or at once on focus, then grows from its trigger.",
-    docs: "Import Tooltip from components/matter/tooltip. Mount TooltipProvider once near the root so tooltips share one skip window.",
+    description: "One short line that names an icon-only button or finishes cut-off text, with its key in grey. It opens after half a second of hover or at once on focus, then grows from its trigger.",
+    docs: "Import Tooltip from components/matter/tooltip. It takes content, keys and the trigger. Mount TooltipProvider once near the root so a neighbouring tooltip opens at once.",
   },
   tabs: {
     title: "Tabs",
-    description: "Underline or segmented tabs. The indicator slides between tabs, the label only changes color and the panel fades in from the side of the tab you picked.",
-    docs: "Import Tabs, TabsList, TabsTrigger, TabsPanels and TabsPanel from components/matter/tabs.",
+    description: "One row of words over one panel. The open tab is in ink with a rule that slides between tabs, the label only changes color and the panel fades in from the side of the tab you picked. Past six tabs the row is a Select.",
+    docs: "Import Tabs from components/matter/tabs and pass tabs (each a value, a label and a panel), label, and optionally value and onValueChange. For a view switch with no panels use Segmented.",
   },
   menu: {
     title: "Menu",
@@ -1021,9 +1021,9 @@ const COPY = {
     docs: "Import ProjectCover from components/matter/list-cover.",
   },
   list: {
-    title: "List and cards",
-    description: "Airy project rows and raised cards that arrive in one staggered cascade. Filtering and inserting stay responsive, and hover never moves anything.",
-    docs: "Import ProjectList, ProjectGrid, ProjectFilters and ProjectsEmpty from components/matter/list.",
+    title: "List",
+    description: "One row per item: a title in ink, one grey line under it and one grey value at the end, with no lines between rows. A row's own action shows on hover or focus. Project cards and filters live in the same file.",
+    docs: "Import List and projectItem, and ProjectGrid, ProjectFilters and ProjectsEmpty for cards, from components/matter/list. List takes items, onOpen, label and empty.",
   },
   input: {
     title: "Input",
@@ -1072,8 +1072,8 @@ const COPY = {
   },
   popover: {
     title: "Popover",
-    description: "A floating glass panel for a small form, a share link or a detail card. It grows from its trigger's corner, slides in from the side it really opens on, and flips near an edge.",
-    docs: "Import Popover, PopoverTrigger, PopoverContent and PopoverClose from components/matter/popover. It turns solid when its trigger sits inside glass.",
+    description: "A floating panel for one small task: a form, a share link or a detail card. It grows from its trigger, slides in from the side it really opens on, flips near an edge, and has no close button. On a phone it is a bottom sheet.",
+    docs: "Import Popover from components/matter/popover. It takes trigger, children, title, open and onOpenChange. It turns solid when its trigger sits inside another floating surface.",
   },
   header: {
     title: "Glass header",
@@ -1097,9 +1097,10 @@ const COPY = {
   },
   chart: {
     title: "Chart",
-    description: "Bar, line and stacked charts in plain SVG, and a meter. The marks are never the accent: the quiet foreground by default, one series at 55% with the current mark full or up to three stepping down, or up to five data hues when color tells the series apart. The stacked chart draws each category's parts as one thin rail, a hue per series, with the total in the tooltip. Hairline gridlines, mono labels, a tooltip on hover and focus, and one entrance on the responsive tier.",
-    docs: "Import BarChart, LineChart, StackedBarChart and Meter from components/matter/chart. Pass a label, the category labels and series of { name, values }, with an optional hue per series or hues on the chart. The chart measures its container, so give it a width. Every chart ships a hidden table and a summary for screen readers.",
+    description: "A line chart that writes its latest value large above it, ending in a dot there, plus bar and stacked charts and a meter, in plain SVG. No gridlines and no frame: only the baseline, with the first and last label at its two ends. One series is the data colour and a second is grey; the marks are never the accent. A tooltip on hover and focus, and one entrance on the responsive tier.",
+    docs: "Import Chart, BarChart, StackedBarChart and Meter from components/matter/chart. Pass a label, the category labels and series of { name, values }, and format((value) => string) to say a value in your unit. Chart takes baseline for a line that lives far from zero. The chart measures its container, so give it a width. Every chart ships a hidden table and a summary for screen readers.",
   },
+
   "app-shell": {
     title: "App shell",
     description: "The frame around an app's pages: a 240px sidebar that runs the full height of the page with its links kept in view, and a main area. On a phone the sidebar goes, a glass top bar holds a menu button, and the nav opens in the bottom sheet.",
@@ -1119,8 +1120,8 @@ const COPY = {
   /* The data-color step (v0.11). Each entry is owned by the agent that builds the item; keep the order. */
   avatar: {
     title: "Avatar",
-    description: "A round mark for a person, a client or a company, in three sizes: a photo, or initials on the tint of one of the five data hues, picked from the name so the same name always gets the same color. A group overlaps them with a ring in the surface they sit on, and counts the rest in a +N pill.",
-    docs: "Import Avatar and AvatarGroup from components/matter/avatar. Pass a name: the initials and the hue come from it unless you set a hue. Set decorative when the name is written beside the avatar. Give AvatarGroup a label, the first few avatars and a total, and match its ring to the surface it sits on.",
+    description: "A face for a person, a client or a company, in three sizes: a photo, or initials on the tint of one of the five data hues, picked from the name so the same name always gets the same color. A status dot shows only when you say whether they are there, and its word is in the avatar's name. A stack shows three faces and a +N circle, and its label has every name.",
+    docs: "Import Avatar and AvatarGroup from components/matter/avatar. Pass a name: the initials and the color come from it. Set status (online, away, busy or offline) only when presence matters. Set aria-hidden when the name is written beside the avatar. AvatarGroup shows the first three of the Avatars you pass and counts the rest from total.",
   },
   callout: {
     title: "Callout",
@@ -1129,9 +1130,10 @@ const COPY = {
   },
   distribution: {
     title: "Distribution",
-    description: "How values spread, in one of two drawings by what you give it. Values draw a dot plot: stacks of dots mirrored about a center line, so you see where most values fall. Items draw rails: one thin row each on a shared scale, the full range faint, the middle half in a data hue, the median a tick. A distribution drawn as stacks of dots, mirrored about a center line, so you see where most values fall. With a goal, dots inside it take a data hue and the rest stay gray; the median is a line, an outlier can be named, and the legend gives the shares in numbers.",
-    docs: "Import Distribution from components/matter/distribution. Pass items ({ label, values } or { label, min, p25, median, p75, max }) for rails, one per row on a shared scale, or values for a dot plot. Both take a scale, domain, ticks, formatValue, unit, hue and goal. For the dots: pass a label, the values, a scale (log for durations) and a formatValue. Add a goal to split the dots, markers to name outliers. It measures its container, so give it a width. Each non-empty column is reachable with the arrow keys.",
+    description: "How a whole divides into its parts: the biggest share named large above one bar of shades of the data colour, biggest first, at most four parts and Other, and a legend under it that writes every value. No donut and no hover-only numbers.",
+    docs: "Import Distribution from components/matter/distribution. Pass a label and parts as { name, value }, in any order: the four biggest keep their own and the rest fold into Other. format((value, total) => string) says each value in your unit; the default is the share as a percent.",
   },
+
   heatmap: {
     title: "Heatmap",
     description: "A dot matrix whose depth says how much: usage per day in a month, deploys per day over a year, mail per hour of the week. One data hue in four steps over an empty dot, row labels and totals in mono, a tooltip on hover, touch and focus, and a legend from less to more. A wide grid scrolls sideways inside its own box.",
@@ -1254,8 +1256,8 @@ const COPY = {
   },
   confirm: {
     title: "Confirm",
-    description: "A deliberate yes to something that cannot be undone, by one of two gestures. Slide drags a thumb to the end of a track: it follows the finger one to one, springs back if let go early and confirms at the end with a check; the thumb is also a button, so Enter, Space or a screen reader confirms. Hold fills a button while it is pressed and runs back if let go early.",
-    docs: "Import Confirm from components/matter/confirm. Give it a label that says what happens (\"Slide to delete Atelier Nord\"), a confirmedLabel and onConfirm, which runs once, and method=\"hold\" for a button held until it fills instead of a track to slide. Add confirmText so anyone who cannot drag can type the name instead. Remount it with a new key to ask again. Use it for what cannot be undone; anything that can be undone should just happen, with Undo in a toast.",
+    description: "A deliberate yes to something that cannot be undone, by one of two gestures. Slide drags a thumb to the end of a track: it follows the finger one to one, springs back if let go early and confirms at the end, filling in red and saying Done; the thumb is also a button, so the right arrow, End, Enter, Space or a screen reader confirms. Hold fills a button while it is pressed and runs back if let go early.",
+    docs: "Import Confirm from components/matter/confirm. Give it a label that says what happens (\"Slide to delete Atelier Nord\"), and onConfirm, which runs once, and method=\"hold\" for a button held until it fills instead of a track to slide. Remount it with a new key to ask again. Use it for what cannot be undone; anything that can be undone should just happen, with Undo in a toast.",
   },
   "range-chart": {
     title: "Range chart",
@@ -1314,8 +1316,8 @@ const COPY = {
   },
   progress: {
     title: "Progress",
-    description: "A thin rail for work that is happening now, such as an upload or an import. It fills on the instant tier, ends done or failed in words, and with no value yet stays empty: nothing sweeps, pulses or shimmers.",
-    docs: "Import Progress from components/matter/progress. Pass a label, a value and a max, and status=\"done\" or \"failed\" when it ends. A quantity that does not move while you watch is a Meter.",
+    description: "How far along work is that is happening now, such as an upload or an import: the reading on the label's line in tabular figures and one thin bar under it. With no value yet the bar moves and the label says what is happening. At max it says Done in words and the row goes.",
+    docs: "Import Progress from components/matter/progress. Pass a label, a value and a max, and format((value, max) => string) to say it as \"3.2 of 8 MB\". Leave value out while it is not known. A quantity that does not move while you watch is a Meter.",
   },
   "code-input": {
     title: "Code input",

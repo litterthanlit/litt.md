@@ -1,7 +1,7 @@
 /**
  * Sparkline: a trend in one thin line, with no axes, no gridlines and no labels. It sits beside a figure (a Stat's
  * `trend` slot) or in a table row, and shows shape, not values: put the exact figure next to it. A sibling of the
- * LineChart and the Meter, drawn the way the Meter is (R7: a hue is a thread through neutral space).
+ * Chart and the Meter, drawn the way the Meter is (R7: a hue is a thread through neutral space).
  *
  * - Bodies (proposals/worlds.md): this file measures the box, scales the values and writes the summary once, resolves
  *   them into SparklineBodyProps and renders the body the material picks (byWorld). The box is the caller's height in

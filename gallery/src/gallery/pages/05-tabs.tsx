@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Kbd } from "@/components/kbd";
-import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from "@/components/tabs";
+import { Tabs, type TabItem } from "@/components/tabs";
 import { Tag } from "@/components/tag";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 import { useLoop } from "../tile";
@@ -13,64 +13,100 @@ export const meta: PageMeta = {
   order: 3.07, group: "Selection",
   verbs: ["select"],
   summary:
-    "Underline or segmented. The chosen tab is marked by its line or its face, the label only changes color, and the panel shows the tab you picked.",
+    "One row of words over one panel. The open tab is in ink with a rule under it, the others are grey, and the panel shows the tab you picked. When the tabs do not fit the row scrolls, and past six it is a Select.",
   summaryByWorld: {
-    heat: "Underline or segmented. Each tab is a square cell, and the chosen one is lit and framed in corner brackets with ‹ › beside its label. Nothing slides between tabs: the label changes color on the instant tier, and the panel fades in from the side of the tab you picked.",
+    heat: "Each tab is a square cell, and the open one is lit and framed in corner brackets with ‹ › beside its label. Nothing slides between tabs: the label changes color on the instant tier, and the panel fades in from the side of the tab you picked.",
   },
-  fun: "Pick a tab far away: the standing tab, or the bubble, glides over on a looser spring.",
+  fun: "Pick a tab far away: the standing tab, or the rule, glides over on a looser spring.",
   tiers: ["instant", "responsive"],
 };
 
 export const docs: PageDocs = {
   components: ["tabs"],
-  exports: ["Tabs", "TabsList", "TabsTrigger", "TabsPanels", "TabsPanel"],
-  usage: `import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from "@/components/tabs";
+  exports: ["Tabs"],
+  usage: `import { Tabs } from "@/components/tabs";
 
-// Add variant="segmented" for a view switch. Pass value and onValueChange to control it.
-<Tabs defaultValue="overview">
-  <TabsList aria-label="Atelier Nord">
-    <TabsTrigger value="overview">Overview</TabsTrigger>
-    <TabsTrigger value="activity">Activity</TabsTrigger>
-    <TabsTrigger value="deploys">Deploys</TabsTrigger>
-  </TabsList>
-  {/* One min-height for every panel keeps the page below from jumping. */}
-  <TabsPanels className="min-h-72 pt-6">
-    <TabsPanel value="overview"><Overview /></TabsPanel>
-    <TabsPanel value="activity"><Activity /></TabsPanel>
-    <TabsPanel value="deploys"><Deploys /></TabsPanel>
-  </TabsPanels>
-</Tabs>`,
+// Each tab has a value, its words and its panel. Pass value and onValueChange to control it;
+// left alone, the first tab starts open.
+<Tabs
+  label="Atelier Nord"
+  tabs={[
+    { value: "overview", label: "Overview", panel: <Overview /> },
+    { value: "activity", label: "Activity", panel: <Activity /> },
+    { value: "deploys", label: "Deploys", panel: <Deploys /> },
+  ]}
+/>`,
   use: [
-    "Views of one thing that belong together, such as a project's Overview, Activity, Deploys and Settings. Use the underline style.",
-    "A compact switch between ways to look at the same content, such as List, Grid and Timeline. Use the segmented style.",
-    "Two to six sections with short labels that fit in one row.",
-    "Content people read one panel at a time, because only the selected panel is on the page.",
+    "Views of one thing that belong together, such as a project's Overview, Activity, Deploys and Settings.",
+    "Two to six sections with short labels. When they do not fit in one row the row scrolls, and past six it becomes a Select.",
+    "Content people read one panel at a time, because only the open panel is on the page.",
   ],
   skip: [
+    "A switch between ways to look at the same content, such as List, Grid and Timeline. Use Segmented, which has no panels.",
     "Each section is its own page with its own address. Use links, because tabs do not change the URL.",
     "Steps that must happen in order. Show them as a numbered list on one page.",
-    "Choosing a value in a form, such as a plan or a unit. Use radio inputs, which a segmented control is built from.",
-    "More sections than fit in one row. The list scrolls sideways and hides the rest. Use Menu.",
+    "Choosing a value in a form, such as a plan or a unit. Use Segmented or radio inputs.",
     "People need to compare panels or see them together. Use headings on one page, because hidden panels are not in the page at all.",
   ],
   keyboard: [
-    [["Tab"], "Moves focus into the tab list, onto the selected tab. Press it again to reach the panel."],
-    [["←", "→"], "Moves to the previous or next tab and selects it. At either end it wraps around."],
-    [["Home", "PageUp"], "Jumps to the first tab and selects it."],
-    [["End", "PageDown"], "Jumps to the last tab and selects it."],
-    [["Enter", "Space"], "Selects the focused tab. Focus already selects, so you rarely need it."],
+    [["Tab"], "Moves focus into the tab list, onto the open tab. Press it again to reach the panel."],
+    [["←", "→"], "Moves to the previous or next tab and opens it. At either end it wraps around."],
+    [["Home", "PageUp"], "Jumps to the first tab and opens it."],
+    [["End", "PageDown"], "Jumps to the last tab and opens it."],
+    [["Enter", "Space"], "Opens the focused tab. Focus already opens it, so you rarely need it."],
   ],
   a11y: [
     "Radix supplies the ARIA tabs pattern: tablist, tab and tabpanel roles, aria-selected, and each tab and panel pointing at the other.",
-    "Only the selected tab is in the tab order, and the arrow keys move between tabs. Tab then moves on to the panel, which can take focus so a keyboard user can always reach it.",
-    "Always give TabsList an aria-label, because a group of tabs with no name is announced without context. Each TabsTrigger value must match one TabsPanel value, because that is what links them.",
-    "The selected tab is marked by the indicator and by aria-selected, not by color alone. The indicator is hidden from screen readers.",
+    "Only the open tab is in the tab order, and the arrow keys move between tabs. Tab then moves on to the panel, which can take focus so a keyboard user can always reach it.",
+    "The row is named by the label prop, because a group of tabs with no name is announced without context. Past six tabs the Select carries the same name and the panel is a region with it.",
+    "The open tab is marked by the rule and by aria-selected, not by color alone. The rule is hidden from screen readers.",
     "Keyboard focus draws a 2px outline inside the tab, so the scrolling list does not clip it. The panel gets the usual 2px outline at a 2px offset.",
-    "Medium tabs are 44px tall and small are 32px. Use medium where people tap, and small in dense UI such as a toolbar. The small segmented list is the exception: on touch screens its track grows to 44px, like the small Segmented control.",
+    "Every tab is 44px tall, so no touch target is smaller.",
     "Touch has no hover, so on a touch screen a tab held down fills and takes the stronger text color, on the instant tier. The OS tap flash is off, and the tab never moves.",
-    "Under reduced motion the indicator jumps and the panel appears without sliding.",
+    "Under reduced motion the rule jumps and the panel appears without sliding.",
   ],
 };
+
+/* ---------- shared panels ---------- */
+
+function Rows({ children }: { children: ReactNode }) {
+  return <ul className="min-h-56 px-control-pad-md">{children}</ul>;
+}
+
+/** A panel of big figures under grey names. */
+function Figures({ items, mono = false }: { items: [string, string][]; mono?: boolean }) {
+  return (
+    <dl className="grid min-h-56 grid-cols-2 content-start gap-x-6 gap-y-8 px-control-pad-md">
+      {items.map(([label, value]) => (
+        <div key={label} className="grid gap-1">
+          <dt className="text-small text-fg-subtle">{label}</dt>
+          <dd className={"text-h3 text-fg" + (mono ? " font-mono tabular-nums" : "")}>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** A panel of one line per fact: the words in ink, the value at the end. */
+function Facts({ items, grey = false }: { items: [string, string][]; grey?: boolean }) {
+  return (
+    <Rows>
+      {items.map(([what, value]) => (
+        <li key={what} className="flex min-h-control-md items-center justify-between gap-4 py-2 text-small">
+          <span className={grey ? "text-fg-subtle" : "text-fg"}>{what}</span>
+          <span className={"shrink-0 tabular-nums " + (grey ? "text-fg" : "text-fg-subtle")}>{value}</span>
+        </li>
+      ))}
+    </Rows>
+  );
+}
+
+/** A panel that is one grey sentence. */
+function Line({ children }: { children: ReactNode }) {
+  return <p className="min-h-16 px-control-pad-md text-small text-fg-muted">{children}</p>;
+}
+
+/* ---------- (a) Project tabs ---------- */
 
 /** A deploy's result as a status Tag in a fixed column, so the hashes line up: the live one, an earlier one that is ready, or a failure. */
 function Result({ tone }: { tone: "success" | "danger" | "muted" }) {
@@ -81,7 +117,6 @@ function Result({ tone }: { tone: "success" | "danger" | "muted" }) {
   );
 }
 
-/* ---------- (a) Project tabs, underline ---------- */
 
 const STATS: [string, string][] = [
   ["Visits, last 7 days", "12,480"],
@@ -112,205 +147,6 @@ const SETTINGS: [string, string][] = [
   ["Password", "Off"],
 ];
 
-function Rows({ children }: { children: ReactNode }) {
-  return <ul className="divide-y divide-line">{children}</ul>;
-}
-
-function ProjectTabs() {
-  return (
-    <Tabs defaultValue="overview" className="w-full max-w-xl">
-      <TabsList aria-label="Atelier Nord">
-        <TabsTrigger value="overview">Overview</TabsTrigger>
-        <TabsTrigger value="activity">Activity</TabsTrigger>
-        <TabsTrigger value="deploys">Deploys</TabsTrigger>
-        <TabsTrigger value="settings">Settings</TabsTrigger>
-      </TabsList>
-      <TabsPanels className="min-h-72 px-control-pad-md pt-6">
-        <TabsPanel value="overview">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-8">
-            {STATS.map(([label, value]) => (
-              <div key={label} className="grid gap-1">
-                <dt className="text-small text-fg-subtle">{label}</dt>
-                <dd className="text-h3 text-fg">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </TabsPanel>
-        <TabsPanel value="activity">
-          <Rows>
-            {ACTIVITY.map(([what, when]) => (
-              <li key={what} className="flex min-h-control-md items-center justify-between gap-4 py-2 text-small">
-                <span className="text-fg">{what}</span>
-                <span className="shrink-0 text-fg-subtle">{when}</span>
-              </li>
-            ))}
-          </Rows>
-        </TabsPanel>
-        <TabsPanel value="deploys">
-          <Rows>
-            {DEPLOYS.map((d) => (
-              <li key={d.hash} className="flex min-h-control-md items-center gap-3 py-2 text-small">
-                <Result tone={d.tone} />
-                <span className="font-mono text-caption font-normal text-fg-subtle">{d.hash}</span>
-                <span className="min-w-0 flex-1 truncate text-fg">{d.message}</span>
-                <span className="shrink-0 tabular-nums text-caption font-normal text-fg-subtle">{d.time}</span>
-              </li>
-            ))}
-          </Rows>
-        </TabsPanel>
-        <TabsPanel value="settings">
-          <Rows>
-            {SETTINGS.map(([label, value]) => (
-              <li key={label} className="flex min-h-control-md items-center justify-between gap-4 py-2 text-small">
-                <span className="text-fg-subtle">{label}</span>
-                <span className="text-fg">{value}</span>
-              </li>
-            ))}
-          </Rows>
-        </TabsPanel>
-      </TabsPanels>
-    </Tabs>
-  );
-}
-
-/* ---------- (b) View switch, segmented ---------- */
-
-const PROJECTS: { name: string; kind: string; when: string; time: string }[] = [
-  { name: "Atelier Nord", kind: "Framer site", when: "4 min ago", time: "09:12" },
-  { name: "Kiln & Co.", kind: "Framer site", when: "2 h ago", time: "07:40" },
-  { name: "Sundial", kind: "CMS migration", when: "Yesterday", time: "16:05" },
-  { name: "Parcel", kind: "Design system", when: "3 days ago", time: "11:30" },
-];
-
-function ViewSwitch() {
-  return (
-    <Tabs defaultValue="list" variant="segmented" className="grid w-full max-w-md gap-6">
-      <TabsList aria-label="View">
-        <TabsTrigger value="list">List</TabsTrigger>
-        <TabsTrigger value="grid">Grid</TabsTrigger>
-        <TabsTrigger value="timeline">Timeline</TabsTrigger>
-      </TabsList>
-      <TabsPanels className="min-h-64">
-        <TabsPanel value="list">
-          <Rows>
-            {PROJECTS.map((p) => (
-              <li key={p.name} className="flex min-h-control-md items-center justify-between gap-4 py-2 text-small">
-                <span className="text-fg">{p.name}</span>
-                <span className="text-fg-subtle">{p.kind}</span>
-              </li>
-            ))}
-          </Rows>
-        </TabsPanel>
-        <TabsPanel value="grid">
-          <ul className="grid grid-cols-2 gap-3">
-            {PROJECTS.map((p) => (
-              <li key={p.name} className="grid h-28 content-between rounded-surface bg-surface-2 p-4">
-                <span className="text-small font-title text-fg">{p.name}</span>
-                <span className="text-caption text-fg-subtle">{p.kind}</span>
-              </li>
-            ))}
-          </ul>
-        </TabsPanel>
-        <TabsPanel value="timeline">
-          <ol className="relative grid gap-5 before:absolute before:top-2 before:bottom-2 before:left-[3px] before:w-px before:bg-line">
-            {PROJECTS.map((p) => (
-              <li key={p.name} className="relative flex items-center gap-4 text-small">
-                <span aria-hidden="true" className="relative h-px w-2 shrink-0 bg-fg-subtle" />
-                <span className="tabular-nums text-caption font-normal text-fg-subtle">{p.time}</span>
-                <span className="text-fg">{p.name}</span>
-                <span className="text-fg-subtle">{p.when}</span>
-              </li>
-            ))}
-          </ol>
-        </TabsPanel>
-      </TabsPanels>
-    </Tabs>
-  );
-}
-
-/* ---------- (c) Keyboard ---------- */
-
-const PHASES: [string, string][] = [
-  ["brief", "Scope agreed. Two Framer pages and a CMS collection."],
-  ["design", "Frames signed off. Breakpoints are next."],
-  ["build", "Home and services are built. Case studies are in progress."],
-  ["review", "Two rounds of comments. One open on the footer."],
-  ["ship", "Domain connected. Publish when the copy is final."],
-];
-
-function KeyboardDemo() {
-  return (
-    <div className="grid w-full min-w-0 max-w-xl gap-8">
-      <Tabs defaultValue="design" size="sm">
-        <TabsList aria-label="Project phase">
-          {PHASES.map(([id]) => (
-            <TabsTrigger key={id} value={id}>
-              {id[0].toUpperCase() + id.slice(1)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        <TabsPanels className="min-h-20 px-control-pad-sm pt-4">
-          {PHASES.map(([id, text]) => (
-            <TabsPanel key={id} value={id}>
-              <p className="text-small text-fg-muted">{text}</p>
-            </TabsPanel>
-          ))}
-        </TabsPanels>
-      </Tabs>
-      <dl className="grid gap-3 text-small text-fg-subtle">
-        {(
-          [
-            [["←", "→"], "Move to the previous or next tab"],
-            [["Home", "End"], "Jump to the first or last tab"],
-            [["Tab"], "Leave the list for the panel"],
-          ] as [string[], string][]
-        ).map(([keys, label]) => (
-          <div key={label} className="flex items-center gap-3">
-            <dt className="flex min-w-24 gap-1">
-              {keys.map((k) => (
-                <Kbd key={k}>{k}</Kbd>
-              ))}
-            </dt>
-            <dd>{label}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
-
-/* ---------- the overview's tile ---------- */
-
-const TILE_TABS = ["Overview", "Activity", "Deploys"];
-const TILE_TEXT = ["12,480 visits in the last 7 days.", "Published to production 4 minutes ago.", "Build 5f2e9c1 finished in 42 seconds."];
-
-/** While the pointer rests on the tile, the underline glides from tab to tab on the responsive tier, until someone
-    picks one. */
-function TabsTile() {
-  const [ref, step] = useLoop<HTMLDivElement>(TILE_TABS.length, 2200, 0);
-  const [own, setOwn] = useState<string | null>(null);
-  const value = own ?? TILE_TABS[step]!;
-  return (
-    <div ref={ref} className="w-full max-w-sm">
-      <Tabs value={value} onValueChange={setOwn}>
-        <TabsList aria-label="Atelier Nord">
-          {TILE_TABS.map((t) => (
-            <TabsTrigger key={t} value={t}>{t}</TabsTrigger>
-          ))}
-        </TabsList>
-        <TabsPanels className="min-h-16 px-control-pad-md pt-4">
-          {TILE_TABS.map((t, i) => (
-            <TabsPanel key={t} value={t}>
-              <p className="text-small text-fg-muted">{TILE_TEXT[i]}</p>
-            </TabsPanel>
-          ))}
-        </TabsPanels>
-      </Tabs>
-    </div>
-  );
-}
-
-/* ---------- Device's own (plans/024, phase 3): a take's tabs, the takes view and a take's steps ---------- */
 
 function ExportResult({ tone }: { tone: "success" | "danger" | "muted" }) {
   return (
@@ -319,6 +155,7 @@ function ExportResult({ tone }: { tone: "success" | "danger" | "muted" }) {
     </span>
   );
 }
+
 
 const TAKE_STATS: [string, string][] = [
   ["Length", "00M 47S 08F"],
@@ -349,193 +186,6 @@ const TAKE_SETTINGS: [string, string][] = [
   ["Safety track", "On, 12 dB lower"],
 ];
 
-function TakeTabs() {
-  return (
-    <Tabs defaultValue="overview" className="w-full max-w-xl">
-      <TabsList aria-label="take_04.wav">
-        <TabsTrigger value="overview">Overview</TabsTrigger>
-        <TabsTrigger value="markers">Markers</TabsTrigger>
-        <TabsTrigger value="exports">Exports</TabsTrigger>
-        <TabsTrigger value="settings">Settings</TabsTrigger>
-      </TabsList>
-      <TabsPanels className="min-h-72 px-control-pad-md pt-6">
-        <TabsPanel value="overview">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-8">
-            {TAKE_STATS.map(([label, value]) => (
-              <div key={label} className="grid gap-1">
-                <dt className="text-small text-fg-subtle">{label}</dt>
-                <dd className="text-h3 text-fg">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </TabsPanel>
-        <TabsPanel value="markers">
-          <Rows>
-            {TAKE_MARKERS.map(([what, when]) => (
-              <li key={what} className="flex min-h-control-md items-center justify-between gap-4 py-2 text-small">
-                <span className="text-fg">{what}</span>
-                <span className="shrink-0 tabular-nums text-fg-subtle">{when}</span>
-              </li>
-            ))}
-          </Rows>
-        </TabsPanel>
-        <TabsPanel value="exports">
-          <Rows>
-            {TAKE_EXPORTS.map((x) => (
-              <li key={x.id} className="flex min-h-control-md items-center gap-3 py-2 text-small">
-                <ExportResult tone={x.tone} />
-                <span className="font-mono text-caption font-normal text-fg-subtle">{x.format}</span>
-                <span className="min-w-0 flex-1 truncate text-fg">{x.to}</span>
-                <span className="shrink-0 tabular-nums text-caption font-normal text-fg-subtle">{x.time}</span>
-              </li>
-            ))}
-          </Rows>
-        </TabsPanel>
-        <TabsPanel value="settings">
-          <Rows>
-            {TAKE_SETTINGS.map(([label, value]) => (
-              <li key={label} className="flex min-h-control-md items-center justify-between gap-4 py-2 text-small">
-                <span className="text-fg-subtle">{label}</span>
-                <span className="text-fg">{value}</span>
-              </li>
-            ))}
-          </Rows>
-        </TabsPanel>
-      </TabsPanels>
-    </Tabs>
-  );
-}
-
-const TAKES: { name: string; kind: string; when: string; time: string }[] = [
-  { name: "take_04.wav", kind: "Interview", when: "4 min ago", time: "09:12" },
-  { name: "take_03.wav", kind: "Room tone", when: "2 h ago", time: "07:40" },
-  { name: "take_02.wav", kind: "Dawn chorus", when: "Yesterday", time: "05:05" },
-  { name: "take_01.wav", kind: "Slate test", when: "3 days ago", time: "11:30" },
-];
-
-function TakesViewSwitch() {
-  return (
-    <Tabs defaultValue="list" variant="segmented" className="grid w-full max-w-md gap-6">
-      <TabsList aria-label="View">
-        <TabsTrigger value="list">List</TabsTrigger>
-        <TabsTrigger value="grid">Grid</TabsTrigger>
-        <TabsTrigger value="timeline">Timeline</TabsTrigger>
-      </TabsList>
-      <TabsPanels className="min-h-64">
-        <TabsPanel value="list">
-          <Rows>
-            {TAKES.map((t) => (
-              <li key={t.name} className="flex min-h-control-md items-center justify-between gap-4 py-2 text-small">
-                <span className="text-fg">{t.name}</span>
-                <span className="text-fg-subtle">{t.kind}</span>
-              </li>
-            ))}
-          </Rows>
-        </TabsPanel>
-        <TabsPanel value="grid">
-          <ul className="grid grid-cols-2 gap-3">
-            {TAKES.map((t) => (
-              <li key={t.name} className="grid h-28 content-between rounded-surface bg-surface-2 p-4">
-                <span className="text-small font-title text-fg">{t.name}</span>
-                <span className="text-caption text-fg-subtle">{t.kind}</span>
-              </li>
-            ))}
-          </ul>
-        </TabsPanel>
-        <TabsPanel value="timeline">
-          <ol className="relative grid gap-5 before:absolute before:top-2 before:bottom-2 before:left-[3px] before:w-px before:bg-line">
-            {TAKES.map((t) => (
-              <li key={t.name} className="relative flex items-center gap-4 text-small">
-                <span aria-hidden="true" className="relative h-px w-2 shrink-0 bg-fg-subtle" />
-                <span className="tabular-nums text-caption font-normal text-fg-subtle">{t.time}</span>
-                <span className="text-fg">{t.name}</span>
-                <span className="text-fg-subtle">{t.when}</span>
-              </li>
-            ))}
-          </ol>
-        </TabsPanel>
-      </TabsPanels>
-    </Tabs>
-  );
-}
-
-const TAKE_STEPS: [string, string][] = [
-  ["slate", "Scene A, take 4, by the road."],
-  ["record", "00M 47S 08F at 48 kHz · 24 bit."],
-  ["review", "Three markers, and one clip at 00M 31S."],
-  ["mix", "Input 1 at −3 dB, with the safety track under the clip."],
-  ["export", "take_04.wav to card A and the phone."],
-];
-
-function TakeStepsDemo() {
-  return (
-    <div className="grid w-full min-w-0 max-w-xl gap-8">
-      <Tabs defaultValue="record" size="sm">
-        <TabsList aria-label="Take step">
-          {TAKE_STEPS.map(([id]) => (
-            <TabsTrigger key={id} value={id}>
-              {id[0].toUpperCase() + id.slice(1)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        <TabsPanels className="min-h-20 px-control-pad-sm pt-4">
-          {TAKE_STEPS.map(([id, text]) => (
-            <TabsPanel key={id} value={id}>
-              <p className="text-small text-fg-muted">{text}</p>
-            </TabsPanel>
-          ))}
-        </TabsPanels>
-      </Tabs>
-      <dl className="grid gap-3 text-small text-fg-subtle">
-        {(
-          [
-            [["←", "→"], "Move to the previous or next tab"],
-            [["Home", "End"], "Jump to the first or last tab"],
-            [["Tab"], "Leave the list for the panel"],
-          ] as [string[], string][]
-        ).map(([keys, label]) => (
-          <div key={label} className="flex items-center gap-3">
-            <dt className="flex min-w-24 gap-1">
-              {keys.map((k) => (
-                <Kbd key={k}>{k}</Kbd>
-              ))}
-            </dt>
-            <dd>{label}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
-
-const TAKE_TILE_TABS = ["Overview", "Markers", "Exports"];
-const TAKE_TILE_TEXT = ["take_04.wav · 48 kHz · 24 bit, 00M 47S.", "Marker 3, room tone, at 00M 39S.", "Exported to card A in 4 seconds."];
-
-function TakeTabsTile() {
-  const [ref, step] = useLoop<HTMLDivElement>(TAKE_TILE_TABS.length, 2200, 0);
-  const [own, setOwn] = useState<string | null>(null);
-  const value = own ?? TAKE_TILE_TABS[step]!;
-  return (
-    <div ref={ref} className="w-full max-w-sm">
-      <Tabs value={value} onValueChange={setOwn}>
-        <TabsList aria-label="take_04.wav">
-          {TAKE_TILE_TABS.map((t) => (
-            <TabsTrigger key={t} value={t}>{t}</TabsTrigger>
-          ))}
-        </TabsList>
-        <TabsPanels className="min-h-16 px-control-pad-md pt-4">
-          {TAKE_TILE_TABS.map((t, i) => (
-            <TabsPanel key={t} value={t}>
-              <p className="text-small text-fg-muted">{TAKE_TILE_TEXT[i]}</p>
-            </TabsPanel>
-          ))}
-        </TabsPanels>
-      </Tabs>
-    </div>
-  );
-}
-
-/* ---------- Flat's own (plans/024, phase 3): a small site's dashboard ---------- */
 
 function IssueResult({ tone }: { tone: "success" | "warning" | "muted" }) {
   return (
@@ -544,6 +194,7 @@ function IssueResult({ tone }: { tone: "success" | "warning" | "muted" }) {
     </span>
   );
 }
+
 
 const SITE_STATS: [string, string][] = [
   ["Readers, last 7 days", "1,204"],
@@ -574,193 +225,6 @@ const SITE_SETTINGS: [string, string][] = [
   ["Replies", "On"],
 ];
 
-function SiteTabs() {
-  return (
-    <Tabs defaultValue="overview" className="w-full max-w-xl">
-      <TabsList aria-label="Your site">
-        <TabsTrigger value="overview">Overview</TabsTrigger>
-        <TabsTrigger value="activity">Activity</TabsTrigger>
-        <TabsTrigger value="letter">Letter</TabsTrigger>
-        <TabsTrigger value="settings">Settings</TabsTrigger>
-      </TabsList>
-      <TabsPanels className="min-h-72 px-control-pad-md pt-6">
-        <TabsPanel value="overview">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-8">
-            {SITE_STATS.map(([label, value]) => (
-              <div key={label} className="grid gap-1">
-                <dt className="text-small text-fg-subtle">{label}</dt>
-                <dd className="text-h3 text-fg">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </TabsPanel>
-        <TabsPanel value="activity">
-          <Rows>
-            {SITE_ACTIVITY.map(([what, when]) => (
-              <li key={what} className="flex min-h-control-md items-center justify-between gap-4 py-2 text-small">
-                <span className="text-fg">{what}</span>
-                <span className="shrink-0 text-fg-subtle">{when}</span>
-              </li>
-            ))}
-          </Rows>
-        </TabsPanel>
-        <TabsPanel value="letter">
-          <Rows>
-            {ISSUES.map((issue) => (
-              <li key={issue.n} className="flex min-h-control-md items-center gap-3 py-2 text-small">
-                <IssueResult tone={issue.tone} />
-                <span className="tabular-nums text-caption font-normal text-fg-subtle">Issue {issue.n}</span>
-                <span className="min-w-0 flex-1 truncate text-fg">{issue.title}</span>
-                <span className="shrink-0 tabular-nums text-caption font-normal text-fg-subtle">{issue.when}</span>
-              </li>
-            ))}
-          </Rows>
-        </TabsPanel>
-        <TabsPanel value="settings">
-          <Rows>
-            {SITE_SETTINGS.map(([label, value]) => (
-              <li key={label} className="flex min-h-control-md items-center justify-between gap-4 py-2 text-small">
-                <span className="text-fg-subtle">{label}</span>
-                <span className="text-fg">{value}</span>
-              </li>
-            ))}
-          </Rows>
-        </TabsPanel>
-      </TabsPanels>
-    </Tabs>
-  );
-}
-
-const SITE_POSTS: { name: string; kind: string; when: string; time: string }[] = [
-  { name: "Open water", kind: "Spring series", when: "2 days ago", time: "08:10" },
-  { name: "Dusk tide", kind: "Spring series", when: "Last week", time: "19:42" },
-  { name: "What the garden did", kind: "The garden", when: "October", time: "07:05" },
-  { name: "Drawing the tide line", kind: "Pencil studies", when: "October", time: "11:30" },
-];
-
-function PostViewSwitch() {
-  return (
-    <Tabs defaultValue="list" variant="segmented" className="grid w-full max-w-md gap-6">
-      <TabsList aria-label="View">
-        <TabsTrigger value="list">List</TabsTrigger>
-        <TabsTrigger value="grid">Grid</TabsTrigger>
-        <TabsTrigger value="timeline">Timeline</TabsTrigger>
-      </TabsList>
-      <TabsPanels className="min-h-64">
-        <TabsPanel value="list">
-          <Rows>
-            {SITE_POSTS.map((p) => (
-              <li key={p.name} className="flex min-h-control-md items-center justify-between gap-4 py-2 text-small">
-                <span className="text-fg">{p.name}</span>
-                <span className="text-fg-subtle">{p.kind}</span>
-              </li>
-            ))}
-          </Rows>
-        </TabsPanel>
-        <TabsPanel value="grid">
-          <ul className="grid grid-cols-2 gap-3">
-            {SITE_POSTS.map((p) => (
-              <li key={p.name} className="grid h-28 content-between rounded-surface bg-surface-2 p-4">
-                <span className="text-small font-title text-fg">{p.name}</span>
-                <span className="text-caption text-fg-subtle">{p.kind}</span>
-              </li>
-            ))}
-          </ul>
-        </TabsPanel>
-        <TabsPanel value="timeline">
-          <ol className="relative grid gap-5 before:absolute before:top-2 before:bottom-2 before:left-[3px] before:w-px before:bg-line">
-            {SITE_POSTS.map((p) => (
-              <li key={p.name} className="relative flex items-center gap-4 text-small">
-                <span aria-hidden="true" className="relative h-px w-2 shrink-0 bg-fg-subtle" />
-                <span className="tabular-nums text-caption font-normal text-fg-subtle">{p.time}</span>
-                <span className="text-fg">{p.name}</span>
-                <span className="text-fg-subtle">{p.when}</span>
-              </li>
-            ))}
-          </ol>
-        </TabsPanel>
-      </TabsPanels>
-    </Tabs>
-  );
-}
-
-const ISSUE_PHASES: [string, string][] = [
-  ["draft", "The opening lines are written. Two posts and one picture to add."],
-  ["pictures", "Six pictures picked. Each gets a line saying what it shows."],
-  ["read", "Read it aloud once. One sentence in the second post is too long."],
-  ["test", "A test went to you. The links all work on a phone."],
-  ["send", "Goes out Friday at 9:00 to 412 subscribers."],
-];
-
-function IssueStepsDemo() {
-  return (
-    <div className="grid w-full min-w-0 max-w-xl gap-8">
-      <Tabs defaultValue="pictures" size="sm">
-        <TabsList aria-label="Issue 14">
-          {ISSUE_PHASES.map(([id]) => (
-            <TabsTrigger key={id} value={id}>
-              {id[0].toUpperCase() + id.slice(1)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        <TabsPanels className="min-h-20 px-control-pad-sm pt-4">
-          {ISSUE_PHASES.map(([id, text]) => (
-            <TabsPanel key={id} value={id}>
-              <p className="text-small text-fg-muted">{text}</p>
-            </TabsPanel>
-          ))}
-        </TabsPanels>
-      </Tabs>
-      <dl className="grid gap-3 text-small text-fg-subtle">
-        {(
-          [
-            [["←", "→"], "Move to the previous or next tab"],
-            [["Home", "End"], "Jump to the first or last tab"],
-            [["Tab"], "Leave the list for the panel"],
-          ] as [string[], string][]
-        ).map(([keys, label]) => (
-          <div key={label} className="flex items-center gap-3">
-            <dt className="flex min-w-24 gap-1">
-              {keys.map((k) => (
-                <Kbd key={k}>{k}</Kbd>
-              ))}
-            </dt>
-            <dd>{label}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
-
-const SITE_TILE_TABS = ["Overview", "Readers", "Letter"];
-const SITE_TILE_TEXT = ["1,204 readers in the last 7 days.", "Mara Lindqvist subscribed 5 hours ago.", "Issue 14 goes out Friday at 9:00."];
-
-function SiteTabsTile() {
-  const [ref, step] = useLoop<HTMLDivElement>(SITE_TILE_TABS.length, 2200, 0);
-  const [own, setOwn] = useState<string | null>(null);
-  const value = own ?? SITE_TILE_TABS[step]!;
-  return (
-    <div ref={ref} className="w-full max-w-sm">
-      <Tabs value={value} onValueChange={setOwn}>
-        <TabsList aria-label="Your site">
-          {SITE_TILE_TABS.map((t) => (
-            <TabsTrigger key={t} value={t}>{t}</TabsTrigger>
-          ))}
-        </TabsList>
-        <TabsPanels className="min-h-16 px-control-pad-md pt-4">
-          {SITE_TILE_TABS.map((t, i) => (
-            <TabsPanel key={t} value={t}>
-              <p className="text-small text-fg-muted">{SITE_TILE_TEXT[i]}</p>
-            </TabsPanel>
-          ))}
-        </TabsPanels>
-      </Tabs>
-    </div>
-  );
-}
-
-/* ---------- Heat's own (proposals/heat.md): a garage car sheet and race session views ---------- */
 
 const GARAGE_STATS: [string, string][] = [
   ["Best lap", "1:11.402"],
@@ -790,116 +254,287 @@ const GARAGE_SETUP: [string, string][] = [
   ["Tire compound", "Soft"],
 ];
 
-function GarageTabs() {
+
+const PHASES: [string, string][] = [
+  ["brief", "Scope agreed. Two Framer pages and a CMS collection."],
+  ["design", "Frames signed off. Breakpoints are next."],
+  ["build", "Home and services are built. Case studies are in progress."],
+  ["review", "Two rounds of comments. One open on the footer."],
+  ["ship", "Domain connected. Publish when the copy is final."],
+];
+
+
+const TAKE_STEPS: [string, string][] = [
+  ["slate", "Scene A, take 4, by the road."],
+  ["record", "00M 47S 08F at 48 kHz · 24 bit."],
+  ["review", "Three markers, and one clip at 00M 31S."],
+  ["mix", "Input 1 at −3 dB, with the safety track under the clip."],
+  ["export", "take_04.wav to card A and the phone."],
+];
+
+
+const ISSUE_PHASES: [string, string][] = [
+  ["draft", "The opening lines are written. Two posts and one picture to add."],
+  ["pictures", "Six pictures picked. Each gets a line saying what it shows."],
+  ["read", "Read it aloud once. One sentence in the second post is too long."],
+  ["test", "A test went to you. The links all work on a phone."],
+  ["send", "Goes out Friday at 9:00 to 412 subscribers."],
+];
+
+
+function ProjectTabs() {
   return (
-    <Tabs defaultValue="overview" className="w-full max-w-xl">
-      <TabsList aria-label="Skyline GT-R">
-        <TabsTrigger value="overview">Overview</TabsTrigger>
-        <TabsTrigger value="splits">Splits</TabsTrigger>
-        <TabsTrigger value="runs">Runs</TabsTrigger>
-        <TabsTrigger value="setup">Setup</TabsTrigger>
-      </TabsList>
-      <TabsPanels className="min-h-72 px-control-pad-md pt-6">
-        <TabsPanel value="overview">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-8">
-            {GARAGE_STATS.map(([label, value]) => (
-              <div key={label} className="grid gap-1">
-                <dt className="text-small text-fg-subtle">{label}</dt>
-                <dd className="font-mono text-h3 tabular-nums text-fg">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </TabsPanel>
-        <TabsPanel value="splits">
-          <Rows>
-            {GARAGE_SPLITS.map(([what, when]) => (
-              <li key={what} className="flex min-h-control-md items-center justify-between gap-4 py-2 text-small">
-                <span className="text-fg">{what}</span>
-                <span className="shrink-0 font-mono tabular-nums text-accent-text">{when}</span>
-              </li>
-            ))}
-          </Rows>
-        </TabsPanel>
-        <TabsPanel value="runs">
-          <Rows>
-            {GARAGE_RUNS.map((r) => (
-              <li key={r.code} className="flex min-h-control-md items-center gap-3 py-2 text-small">
-                <span className="flex w-20 shrink-0">
-                  {r.tone === "success" ? <Tag status="success">Win</Tag> : r.tone === "danger" ? <Tag status="danger">Busted</Tag> : <Tag status="neutral">Clean</Tag>}
-                </span>
-                <span className="font-mono text-caption font-normal text-fg-subtle">{r.code}</span>
-                <span className="min-w-0 flex-1 truncate text-fg">{r.event}</span>
-                <span className="shrink-0 font-mono tabular-nums text-caption font-normal text-fg-subtle">{r.time}</span>
-              </li>
-            ))}
-          </Rows>
-        </TabsPanel>
-        <TabsPanel value="setup">
-          <Rows>
-            {GARAGE_SETUP.map(([label, value]) => (
-              <li key={label} className="flex min-h-control-md items-center justify-between gap-4 py-2 text-small">
-                <span className="text-fg-subtle">{label}</span>
-                <span className="text-fg">{value}</span>
-              </li>
-            ))}
-          </Rows>
-        </TabsPanel>
-      </TabsPanels>
-    </Tabs>
+    <Tabs
+      label="Atelier Nord"
+      className="w-full max-w-xl"
+      tabs={[
+        { value: "overview", label: "Overview", panel: <Figures items={STATS} /> },
+        { value: "activity", label: "Activity", panel: <Facts items={ACTIVITY} /> },
+        {
+          value: "deploys",
+          label: "Deploys",
+          panel: (
+            <Rows>
+              {DEPLOYS.map((d) => (
+                <li key={d.hash} className="flex min-h-control-md items-center gap-3 py-2 text-small">
+                  <Result tone={d.tone} />
+                  <span className="font-mono text-caption font-normal text-fg-subtle">{d.hash}</span>
+                  <span className="min-w-0 flex-1 truncate text-fg">{d.message}</span>
+                  <span className="shrink-0 tabular-nums text-caption font-normal text-fg-subtle">{d.time}</span>
+                </li>
+              ))}
+            </Rows>
+          ),
+        },
+        { value: "settings", label: "Settings", panel: <Facts items={SETTINGS} grey /> },
+      ]}
+    />
   );
 }
 
-const HEAT_VIEWS: [string, string][] = [
-  ["standings", "Five drivers on the grid. Rin Vale leads by 1.218 s on lap 14."],
-  ["splits", "Sector 1 and Sector 2 set personal bests on soft compound tires."],
-  ["telemetry", "Turbo boost holding 1.6 bar with 72% nitrous reserve remaining."],
-];
+/* ---------- (b) When they do not fit ---------- */
 
-function GarageViewSwitch() {
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August"];
+
+/** Eight tabs is past six, so the row is a Select and the panel stays under it. */
+function ManyTabs() {
   return (
-    <Tabs defaultValue="standings" variant="segmented" className="w-full max-w-md">
-      <TabsList aria-label="Race view">
-        <TabsTrigger value="standings">Standings</TabsTrigger>
-        <TabsTrigger value="splits">Splits</TabsTrigger>
-        <TabsTrigger value="telemetry">Telemetry</TabsTrigger>
-      </TabsList>
-      <TabsPanels className="min-h-20 pt-4">
-        {HEAT_VIEWS.map(([id, text]) => (
-          <TabsPanel key={id} value={id}>
-            <p className="text-small text-fg-muted">{text}</p>
-          </TabsPanel>
-        ))}
-      </TabsPanels>
-    </Tabs>
+    <Tabs
+      label="Month"
+      className="w-full max-w-xs"
+      tabs={MONTHS.map((m, i) => ({ value: m.toLowerCase(), label: m, panel: <Line>{`${m}: ${12 + i * 3} deploys.`}</Line> }))}
+    />
+  );
+}
+
+/** Five tabs in a narrow box: the row scrolls sideways, and there is no More menu. */
+function NarrowTabs() {
+  return (
+    <Tabs
+      label="Project phase"
+      className="w-full max-w-60"
+      tabs={PHASES.map(([id, text]) => ({ value: id, label: id[0].toUpperCase() + id.slice(1), panel: <Line>{text}</Line> }))}
+    />
+  );
+}
+
+/* ---------- (c) Keyboard ---------- */
+
+/** The keys a tab list answers to, in grey words with their keycaps. */
+function Keys() {
+  return (
+    <dl className="grid gap-3 text-small text-fg-subtle">
+      {(
+        [
+          [["←", "→"], "Move to the previous or next tab"],
+          [["Home", "End"], "Jump to the first or last tab"],
+          [["Tab"], "Leave the list for the panel"],
+        ] as [string[], string][]
+      ).map(([keys, label]) => (
+        <div key={label} className="flex items-center gap-3">
+          <dt className="flex min-w-24 gap-1">
+            {keys.map((k) => (
+              <Kbd key={k}>{k}</Kbd>
+            ))}
+          </dt>
+          <dd>{label}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function stepTabs(steps: [string, string][]): TabItem[] {
+  return steps.map(([id, text]) => ({ value: id, label: id[0].toUpperCase() + id.slice(1), panel: <Line>{text}</Line> }));
+}
+
+function KeyboardDemo() {
+  return (
+    <div className="grid w-full min-w-0 max-w-xl gap-8">
+      <Tabs label="Project phase" tabs={stepTabs(PHASES)} />
+      <Keys />
+    </div>
+  );
+}
+
+/* ---------- the overview's tile ---------- */
+
+/** While the pointer rests on the tile, the rule glides from tab to tab on the responsive tier, until someone picks one. */
+function LoopTile({ label, names, text }: { label: string; names: string[]; text: string[] }) {
+  const [ref, step] = useLoop<HTMLDivElement>(names.length, 2200, 0);
+  const [own, setOwn] = useState<string | null>(null);
+  const value = own ?? names[step]!;
+  return (
+    <div ref={ref} className="w-full max-w-sm">
+      <Tabs label={label} value={value} onValueChange={setOwn} tabs={names.map((t, i) => ({ value: t, label: t, panel: <Line>{text[i]}</Line> }))} />
+    </div>
+  );
+}
+
+const TILE_TABS = ["Overview", "Activity", "Deploys"];
+const TILE_TEXT = ["12,480 visits in the last 7 days.", "Published to production 4 minutes ago.", "Build 5f2e9c1 finished in 42 seconds."];
+const TabsTile = () => <LoopTile label="Atelier Nord" names={TILE_TABS} text={TILE_TEXT} />;
+
+/* ---------- Device's own (plans/024, phase 3): a take's tabs and a take's steps ---------- */
+
+function TakeTabs() {
+  return (
+    <Tabs
+      label="take_04.wav"
+      className="w-full max-w-xl"
+      tabs={[
+        { value: "overview", label: "Overview", panel: <Figures items={TAKE_STATS} /> },
+        { value: "markers", label: "Markers", panel: <Facts items={TAKE_MARKERS} /> },
+        {
+          value: "exports",
+          label: "Exports",
+          panel: (
+            <Rows>
+              {TAKE_EXPORTS.map((x) => (
+                <li key={x.id} className="flex min-h-control-md items-center gap-3 py-2 text-small">
+                  <ExportResult tone={x.tone} />
+                  <span className="font-mono text-caption font-normal text-fg-subtle">{x.format}</span>
+                  <span className="min-w-0 flex-1 truncate text-fg">{x.to}</span>
+                  <span className="shrink-0 tabular-nums text-caption font-normal text-fg-subtle">{x.time}</span>
+                </li>
+              ))}
+            </Rows>
+          ),
+        },
+        { value: "settings", label: "Settings", panel: <Facts items={TAKE_SETTINGS} grey /> },
+      ]}
+    />
+  );
+}
+
+function TakeStepsDemo() {
+  return (
+    <div className="grid w-full min-w-0 max-w-xl gap-8">
+      <Tabs label="Take step" tabs={stepTabs(TAKE_STEPS)} />
+      <Keys />
+    </div>
+  );
+}
+
+const TAKE_TILE_TABS = ["Overview", "Markers", "Exports"];
+const TAKE_TILE_TEXT = ["take_04.wav · 48 kHz · 24 bit, 00M 47S.", "Marker 3, room tone, at 00M 39S.", "Exported to card A in 4 seconds."];
+const TakeTabsTile = () => <LoopTile label="take_04.wav" names={TAKE_TILE_TABS} text={TAKE_TILE_TEXT} />;
+
+/* ---------- Flat's own (plans/024, phase 3): a small site's dashboard ---------- */
+
+function SiteTabs() {
+  return (
+    <Tabs
+      label="Your site"
+      className="w-full max-w-xl"
+      tabs={[
+        { value: "overview", label: "Overview", panel: <Figures items={SITE_STATS} /> },
+        { value: "activity", label: "Activity", panel: <Facts items={SITE_ACTIVITY} /> },
+        {
+          value: "letter",
+          label: "Letter",
+          panel: (
+            <Rows>
+              {ISSUES.map((issue) => (
+                <li key={issue.n} className="flex min-h-control-md items-center gap-3 py-2 text-small">
+                  <IssueResult tone={issue.tone} />
+                  <span className="tabular-nums text-caption font-normal text-fg-subtle">Issue {issue.n}</span>
+                  <span className="min-w-0 flex-1 truncate text-fg">{issue.title}</span>
+                  <span className="shrink-0 tabular-nums text-caption font-normal text-fg-subtle">{issue.when}</span>
+                </li>
+              ))}
+            </Rows>
+          ),
+        },
+        { value: "settings", label: "Settings", panel: <Facts items={SITE_SETTINGS} grey /> },
+      ]}
+    />
+  );
+}
+
+function IssueStepsDemo() {
+  return (
+    <div className="grid w-full min-w-0 max-w-xl gap-8">
+      <Tabs label="Issue 14" tabs={stepTabs(ISSUE_PHASES)} />
+      <Keys />
+    </div>
+  );
+}
+
+const SITE_TILE_TABS = ["Overview", "Readers", "Letter"];
+const SITE_TILE_TEXT = ["1,204 readers in the last 7 days.", "Mara Lindqvist subscribed 5 hours ago.", "Issue 14 goes out Friday at 9:00."];
+const SiteTabsTile = () => <LoopTile label="Your site" names={SITE_TILE_TABS} text={SITE_TILE_TEXT} />;
+
+/* ---------- Heat's own (proposals/heat.md): a garage car sheet ---------- */
+
+function GarageTabs() {
+  return (
+    <Tabs
+      label="Skyline GT-R"
+      className="w-full max-w-xl"
+      tabs={[
+        { value: "overview", label: "Overview", panel: <Figures items={GARAGE_STATS} mono /> },
+        {
+          value: "splits",
+          label: "Splits",
+          panel: (
+            <Rows>
+              {GARAGE_SPLITS.map(([what, when]) => (
+                <li key={what} className="flex min-h-control-md items-center justify-between gap-4 py-2 text-small">
+                  <span className="text-fg">{what}</span>
+                  <span className="shrink-0 font-mono tabular-nums text-accent-text">{when}</span>
+                </li>
+              ))}
+            </Rows>
+          ),
+        },
+        {
+          value: "runs",
+          label: "Runs",
+          panel: (
+            <Rows>
+              {GARAGE_RUNS.map((r) => (
+                <li key={r.code} className="flex min-h-control-md items-center gap-3 py-2 text-small">
+                  <span className="flex w-20 shrink-0">
+                    {r.tone === "success" ? <Tag status="success">Win</Tag> : r.tone === "danger" ? <Tag status="danger">Busted</Tag> : <Tag status="neutral">Clean</Tag>}
+                  </span>
+                  <span className="font-mono text-caption font-normal text-fg-subtle">{r.code}</span>
+                  <span className="min-w-0 flex-1 truncate text-fg">{r.event}</span>
+                  <span className="shrink-0 font-mono tabular-nums text-caption font-normal text-fg-subtle">{r.time}</span>
+                </li>
+              ))}
+            </Rows>
+          ),
+        },
+        { value: "setup", label: "Setup", panel: <Facts items={GARAGE_SETUP} grey /> },
+      ]}
+    />
   );
 }
 
 const HEAT_TILE_TABS = ["Garage", "Splits", "Heat"];
 const HEAT_TILE_TEXT = ["Skyline GT-R · 318 km/h top speed.", "Best lap 1:11.402 · −0.248 s delta.", "Condition ×3 · 142,500 bounty."];
-
-function GarageTabsTile() {
-  const [ref, step] = useLoop<HTMLDivElement>(HEAT_TILE_TABS.length, 2200, 0);
-  const [own, setOwn] = useState<string | null>(null);
-  const value = own ?? HEAT_TILE_TABS[step]!;
-  return (
-    <div ref={ref} className="w-full max-w-sm">
-      <Tabs value={value} onValueChange={setOwn}>
-        <TabsList aria-label="Garage">
-          {HEAT_TILE_TABS.map((t) => (
-            <TabsTrigger key={t} value={t}>{t}</TabsTrigger>
-          ))}
-        </TabsList>
-        <TabsPanels className="min-h-16 px-control-pad-md pt-4">
-          {HEAT_TILE_TABS.map((t, i) => (
-            <TabsPanel key={t} value={t}>
-              <p className="text-small text-fg-muted">{HEAT_TILE_TEXT[i]}</p>
-            </TabsPanel>
-          ))}
-        </TabsPanels>
-      </Tabs>
-    </div>
-  );
-}
+const GarageTabsTile = () => <LoopTile label="Garage" names={HEAT_TILE_TABS} text={HEAT_TILE_TEXT} />;
 
 export default function TabsPage() {
   return (
@@ -908,7 +543,7 @@ export default function TabsPage() {
         title="Project tabs"
         tier="responsive"
         size="lg"
-        caption="Pick a tab. The chosen face (a tab standing on the plate in Press, a grey bubble in Depth) slides to it on the responsive tier while the label only changes color, on the instant tier. The new panel fades in from the side you chose, about half the travel distance, and the old one fades out the other way."
+        caption="Pick a tab. The open tab's face (a tab standing on the plate in Press, a rule under the word in Depth) slides to it on the responsive tier while the label only changes color, on the instant tier. The new panel fades in from the side you chose, about half the travel distance, and the old one fades out the other way."
         code="ProjectTabs"
         byWorld={{
           flat: {
@@ -916,14 +551,14 @@ export default function TabsPage() {
             title: "A site's tabs",
             code: "SiteTabs",
             caption:
-              "A small site's dashboard: its overview, what happened, its letter and its settings. Pick a tab. The blue underline slides to it on the responsive tier while the label only changes color, on the instant tier. The new panel fades in from the side you chose, about half the travel distance, and the old one fades out the other way.",
+              "A small site's dashboard: its overview, what happened, its letter and its settings. Pick a tab. The rule slides to it on the responsive tier while the label only changes color, on the instant tier. The new panel fades in from the side you chose, about half the travel distance, and the old one fades out the other way.",
           },
           device: {
             demo: <TakeTabs />,
             title: "A take's tabs",
             code: "TakeTabs",
             caption:
-              "A take's page in a recorder's app: its overview, its markers, its exports and its settings. Pick a tab. The chosen face slides to it on the responsive tier while the label only changes colour, on the instant tier. The new panel fades in from the side you chose, about half the travel distance, and the old one fades out the other way.",
+              "A take's page in a recorder's app: its overview, its markers, its exports and its settings. Pick a tab. The lamp switches to it on the instant tier. The new panel fades in from the side you chose, about half the travel distance, and the old one fades out the other way.",
           },
           heat: {
             demo: <GarageTabs />,
@@ -938,29 +573,34 @@ export default function TabsPage() {
       </Stage>
 
       <Stage
-        title="View switch"
+        title="Past six"
         tier="responsive"
-        caption="The segmented style uses the same sliding face as a raised block in a tray (Press) or a bubble behind the word (Depth). Pick a view and the preview crossfades. Labels never change weight or size, so the group keeps its exact box. On a touch screen a tab you hold fills."
-        code="ViewSwitch"
-        byWorld={{
-          flat: { demo: <PostViewSwitch />, code: "PostViewSwitch" },
-          device: { demo: <TakesViewSwitch />, code: "TakesViewSwitch" },
-          heat: { demo: <GarageViewSwitch />, code: "GarageViewSwitch" },
-        }}
+        align="start"
+        caption="Eight months do not make a row of tabs, so the row is a Select and the panel stays under it. Pick a month from the list; the panel changes the same way it does for a tab."
+        code="ManyTabs"
       >
-        <ViewSwitch />
+        <ManyTabs />
+      </Stage>
+
+      <Stage
+        title="When they do not fit"
+        tier="responsive"
+        align="start"
+        caption="Five tabs in a box that holds three: the row scrolls sideways under your finger or with the arrow keys, and the open tab scrolls into view. There is no More menu, and nothing is cut off silently."
+        code="NarrowTabs"
+      >
+        <NarrowTabs />
       </Stage>
 
       <Stage
         title="Keyboard navigation"
         tier="responsive"
-        caption="Arrow keys move between tabs and select them, Home and End jump to the first and last, and Tab leaves the list for the panel. The indicator and the panel move the same way they do for a click."
+        caption="Arrow keys move between tabs and open them, Home and End jump to the first and last, and Tab leaves the list for the panel. The rule and the panel move the same way they do for a click."
         code="KeyboardDemo"
         byWorld={{ flat: { demo: <IssueStepsDemo />, code: "IssueStepsDemo" }, device: { demo: <TakeStepsDemo />, code: "TakeStepsDemo" } }}
       >
         <KeyboardDemo />
       </Stage>
-
     </Page>
   );
 }

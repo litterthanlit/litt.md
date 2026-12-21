@@ -69,7 +69,7 @@ function PersonDemo() {
         <HoverCardContent>
           <div className="grid gap-4">
             <div className="flex items-center gap-3">
-              <Avatar name="Ines Duarte" size="lg" decorative />
+              <Avatar name="Ines Duarte" size="lg" aria-hidden />
               <div className="grid gap-1">
                 <p className="text-small font-title text-fg">Ines Duarte</p>
                 <p className="text-small text-fg-subtle">Design lead, Halo Studio</p>
@@ -135,7 +135,7 @@ function RecordistDemo() {
         <HoverCardContent>
           <div className="grid gap-4">
             <div className="flex items-center gap-3">
-              <Avatar name="Ines Duarte" size="lg" decorative />
+              <Avatar name="Ines Duarte" size="lg" aria-hidden />
               <div className="grid gap-1">
                 <p className="text-small font-title text-fg">Ines Duarte</p>
                 <p className="text-small text-fg-subtle">Sound recordist, scene A</p>
@@ -201,7 +201,7 @@ function ReaderDemo() {
         <HoverCardContent>
           <div className="grid gap-4">
             <div className="flex items-center gap-3">
-              <Avatar name="Mara Lindqvist" size="lg" decorative />
+              <Avatar name="Mara Lindqvist" size="lg" aria-hidden />
               <div className="grid gap-1">
                 <p className="text-small font-title text-fg">Mara Lindqvist</p>
                 <p className="text-small text-fg-subtle">Reader since issue 2</p>

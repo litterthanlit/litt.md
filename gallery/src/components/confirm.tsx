@@ -1,55 +1,45 @@
 /**
- * Confirm: a deliberate yes to something that cannot be undone, such as deleting a project, made by
- * sliding a thumb to the end of its track (components.md, "Slide to confirm"). It asks for more than a tap, so a
- * stray press on a phone does nothing.
+ * Confirm: a deliberate yes to something that cannot be undone, such as deleting a project, made by sliding a thumb
+ * to the end of its track or by holding a button until it fills (taste/anatomies.md, "Confirm"). It asks for more than a
+ * tap, so a stray press on a phone does nothing. Anything that can be undone gets an Undo toast and no confirm.
  *
- * - Anatomy (Press, the instrument): a plate (--block, --plate-lift) with a slot cut into it (--slot, --slot-shade) and
- *   a gripped cap riding in the slot (--cap, --cap-lift, grip lines in --cap-grip, 48px wide, 4px proud of the slot) to a
- *   raised end stop. The words ("Slide to delete Atelier Nord") are in the slot's floor at the small size in
- *   --fg-subtle, and the part the cap has pulled out is a step darker (--slot-fill). Held, the cap sinks --press-depth
- *   with --cap-press. A disabled plate lies flat (surface-2 and a hairline): nothing to push.
- * - Flat (the page): a grey --surface-3 pill and a plain ink circle, no chevron, the words in ink; once confirmed the
- *   whole pill is ink with --canvas words. A disabled thumb is a flat --surface-3 on --surface-2.
- * - Sizes: md is 44 tall, lg 56; on a coarse pointer md grows to 56, because a finger does the sliding.
- * - Drag: the thumb follows the pointer one to one, with no easing, as the Slider's does. The words fade as it
- *   goes, by its position, not by a timer. Let go before the end and it springs back to the start on the
- *   responsive tier (bounce 0). Reach the end and it confirms: the thumb stays there with a check, the words
- *   become the confirmed label, and onConfirm runs once. Esc while dragging sends it back.
- * - Keyboard and assistive tech: the thumb is a real button named by the label. Enter, Space or a screen reader's
- *   activate confirms, because a key press is already deliberate; a mouse click on the thumb does not, or the slide
- *   would be pointless. Focus is the 2px ring on the thumb.
- * - Typing (confirmText): for a mouse or a pen that cannot drag (WCAG 2.5.7), a quiet "Or type to confirm" under the
- *   track opens a field labelled with the words to type and a danger button that says the label's verb ("Delete
- *   Atelier Nord"). The button waits until the field holds exactly those words (trimmed, case kept, pasting is fine);
- *   it or Enter confirms by the same path as the slide. Esc in the field closes it and puts focus back on the link.
- *   It shows at once, with nothing animating. Without confirmText nothing is added.
- * - After it confirms, the thumb is aria-disabled, not disabled, so focus stays on it (a typed confirm moves focus
- *   there too), and a polite status says the confirmed label. Remount it (a new key) to ask again.
- * - One contract, three bodies (proposals/worlds.md, Bodies). This file is the contract: the props, the drag and its
- *   thresholds, the keyboard confirm, the typing path, the confirmed state and the reset. It resolves them once into
- *   ConfirmBodyProps and renders the body the material picks (byWorld). PressBody, below, is the default (the plate,
- *   slot and cap above). worlds/flat/confirm.tsx is the grey pill with an ink circle. worlds/device/confirm.tsx
- *   is a latch key pushed along a well to an end stop: the words sit on an LCD strip in the well, a lamp at the stop
- *   lights once confirmed, and a key let go short goes home in three steps on the instant tier, not on a spring.
- *   worlds/rack/confirm.tsx is a track box with a flat key in a 1px outline: the part the key has passed fills as the slot's own fill, the key darkens its outline while held, and a confirmed track lights in the ink.
- * - Touch: the thumb owns the drag (touch-action none, data-no-drag), so a sheet never moves under it.
+ * - Anatomy: the loud thing is the track's words, which name the thing ("Slide to delete Atelier Nord"). At rest it is
+ *   the track and its words, nothing else. Let go before the end and the thumb slides back to the start on the responsive
+ *   tier (bounce 0). Reach the end and it confirms: the thumb stays there with a check, the track fills in red under
+ *   Depth and says Done, and onConfirm runs once.
+ * - Keyboard and assistive tech: the thumb is a real button named by the label. → or End takes it to the end and
+ *   confirms, and Enter, Space or a screen reader's activate does too, because a key press is already deliberate; a
+ *   mouse click on the thumb does not, or the slide would be pointless. Esc while dragging sends it back. Focus is the
+ *   2px ring on the thumb.
+ * - No drag (WCAG 2.5.7): press the thumb and hold it without moving for HOLD_MS, the time the hold method takes, and it
+ *   travels to the end at one speed and confirms; let go early and it slides home; moving more than SLOP px turns the
+ *   press into a drag. Under reduced motion the thumb waits and then confirms at once, with no travel.
+ * - Hold (`method="hold"`): a button the width of the track whose words are the label. It fills while it is pressed
+ *   (1.2 s, one speed) and runs back if let go early, then confirms once when full. A held Enter or Space does the same,
+ *   so a mouse, a pen or a keyboard has a way that needs no drag. Under reduced motion one press confirms.
+ * - After it confirms, the thumb is aria-disabled, not disabled, so focus stays on it, and a polite status says Done.
+ *   Remount it (a new key) to ask again.
+ * - Sizes: the track is 44 tall, and 56 on a coarse pointer, because a finger does the sliding.
+ * - Drag: the thumb follows the pointer one to one, with no easing, as the Slider's does. The words fade as it goes,
+ *   by its position, not by a timer. Only transform and opacity change: the passed part is a full-width band scaled
+ *   from the left. Under reduced motion it snaps back.
  * - Disabled: the track at fg 3%, the thumb --surface-2 with a --line edge, no pointer, no tab stop. The words stay
- *   --fg-subtle, because they still say what it would do, as a disabled Slider's end words do.
- * - Motion: position follows the pointer and never animates, except the spring back. Only transform and opacity
- *   change: the passed part is a full-width band scaled from the left. Under reduced motion it snaps back.
+ *   --fg-subtle, because they still say what it would do.
+ * - One contract, several bodies (proposals/worlds.md, Bodies). This file is the contract: the props, the drag and its
+ *   thresholds, the keyboard confirm, the confirmed state and the reset. It resolves them once into ConfirmBodyProps
+ *   and renders the body the material picks (byWorld). PressBody, below, is the default (a plate, a slot and a gripped cap).
+ *   worlds/flat/confirm.tsx is the pill, worlds/device/confirm.tsx a latch key in a well, worlds/rack/confirm.tsx a
+ *   track box with a flat key, worlds/heat/confirm.tsx a square track.
+ * - Touch: the thumb owns the drag (touch-action none, data-no-drag), so a sheet never moves under it.
  * - Fun mode (motion/fun.tsx, a trial, off unless a <FunMode> is on): the thumb can be thrown. Let go and it keeps
  *   the speed it had: if that would carry it to the end, it coasts there and confirms when it lands; if not, it
- *   springs back with it. Both landings use fun mode's throw spring, and the ends of the track are walls: a thumb
- *   that arrives with speed squashes against one and springs back to its shape, instead of passing it. The check
- *   pops in. Still only transform and opacity, and the thumb rests exactly where it does without fun mode. A key
- *   or a screen reader still confirms at once. Reduced motion turns it off.
+ *   springs back with it. Both landings use fun mode's throw spring, and the ends of the track are walls. Still only
+ *   transform and opacity. A key or a screen reader still confirms at once. Reduced motion turns it off.
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from "react";
 import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import { byWorld, useFun, useMaterial, useMotionDial, useTransition } from "@/motion";
 import { CheckIcon, ChevronRightIcon } from "@/components/icons";
-import { TextField } from "@/components/input";
-import { Button } from "@/components/button";
 import { ConfirmDeviceBody } from "@/worlds/device/confirm";
 import { ConfirmFlatBody } from "@/worlds/flat/confirm";
 import { ConfirmRackBody } from "@/worlds/rack/confirm";
@@ -58,29 +48,24 @@ import { ConfirmHeatBody } from "@/worlds/heat/confirm";
 type ConfirmSize = "md" | "lg";
 
 export type ConfirmProps = {
-  /** What the gesture does: in the track and as the thumb's name ("Slide to delete Atelier Nord"), or on the held button ("Hold to delete Atelier Nord"). */
+  /** What the gesture does, naming the thing: in the track and as the thumb's name ("Slide to delete Atelier Nord"), or on the held button ("Hold to delete Atelier Nord"). */
   label: string;
-  /** What the track says once it has confirmed: "Deleting Atelier Nord". It is also announced. */
-  confirmedLabel?: string;
-  /** Runs once, when the thumb reaches the end or the thumb is activated by a key or a screen reader. */
+  /** Runs once, when the thumb reaches the end, the button fills, or a key or a screen reader's activate confirms. */
   onConfirm?: () => void;
   /**
    * The gesture. `slide` (the default) drags a thumb along a track, for a finger on a phone. `hold` fills a button
-   * while it is pressed and let go early runs it back, for a mouse or a desktop. Both confirm once, and a key press,
-   * a screen reader's activate (slide) or a held key (hold) confirms too.
+   * while it is pressed and let go early runs it back, for a mouse or a desktop. Both confirm once, and a key press
+   * (slide) or a held key (hold) confirms too.
    */
   method?: "slide" | "hold";
   /** Makes it unavailable: muted, skipped by Tab, and ignoring the pointer. */
   disabled?: boolean;
-  /**
-   * The words to type instead of sliding, such as the project's name: "Atelier Nord". Adds "Or type to confirm" under
-   * the track, for anyone who cannot drag (slide only). The match is exact after trimming, case included. The confirm button says
-   * the label without its "Slide to".
-   */
-  confirmText?: string;
-  /** Extra classes for the track (with confirmText, the track and its typing panel), such as a width. It fills its container by default. */
+  /** Extra classes for the track, such as a width. It fills its container by default. */
   className?: string;
 };
+
+/** The words once it has confirmed. */
+const DONE = "Done";
 
 /**
  * What a body draws: the contract (confirm.tsx) resolves the drag, the keys and the state once, and a body only
@@ -191,9 +176,12 @@ function PressBody({ label, confirmedLabel, done, disabled, track, box, band, wo
 
 /** How close to the end counts as the end, in px, so a finger need not land on the last pixel. */
 const SLACK = 4;
+/** How far a press may wander, in px, and still count as a hold rather than the start of a drag. */
+const SLOP = 6;
 
 /** A track with a thumb to slide to the end. The thumb is also a button: Enter, Space or a screen reader confirms. */
-function SlideConfirm({ label, confirmedLabel = "Done", onConfirm, confirmText, disabled = false, className = "" }: Omit<ConfirmProps, "method">) {
+function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Omit<ConfirmProps, "method">) {
+  const confirmedLabel = DONE;
   const size: ConfirmSize = "md";
   const material = useMaterial();
   const Body = byWorld(material, { press: PressBody, flat: ConfirmFlatBody, device: ConfirmDeviceBody, rack: ConfirmRackBody, heat: ConfirmHeatBody });
@@ -208,12 +196,15 @@ function SlideConfirm({ label, confirmedLabel = "Done", onConfirm, confirmText, 
   const [max, setMax] = useState(0); // how far the thumb can travel
   const [inner, setInner] = useState(0); // the track's width inside its padding
   const [done, setDone] = useState(false);
-  const [typing, setTyping] = useState(false);
-  const [typed, setTyped] = useState("");
-  const panelId = useId();
-  const opener = useRef<HTMLButtonElement>(null);
-  const field = useRef<HTMLInputElement>(null);
-  const drag = useRef<{ from: number; id: number } | null>(null);
+  const drag = useRef<{ from: number; id: number; at: number } | null>(null);
+  /* The press-and-hold path: the thumb's travel (or, under reduced motion, a timer) and where the press began. */
+  const { reduced } = useMotionDial();
+  const hold = useRef<{ run?: AnimationPlaybackControls; timer?: ReturnType<typeof setTimeout> } | null>(null);
+  const stopHold = () => {
+    hold.current?.run?.stop();
+    clearTimeout(hold.current?.timer);
+    hold.current = null;
+  };
   /* Fun mode: the throw. The last moves, to read the speed the thumb is let go at, and the flight it is on. */
   const fun = useFun();
   const trail = useRef<{ t: number; x: number }[]>([]);
@@ -221,6 +212,7 @@ function SlideConfirm({ label, confirmedLabel = "Done", onConfirm, confirmText, 
   /* A thumb still in the air when the track goes away never lands, so it never confirms. */
   useEffect(
     () => () => {
+      stopHold();
       flight.current?.stop();
       flight.current = null;
     },
@@ -267,33 +259,14 @@ function SlideConfirm({ label, confirmedLabel = "Done", onConfirm, confirmText, 
 
   const confirm = () => {
     if (done || disabled) return;
+    stopHold();
     drag.current = null;
     x.set(max);
     setDone(true);
     onConfirm?.();
   };
-  const matches = confirmText !== undefined && typed.trim() === confirmText;
-  const typeConfirm = () => {
-    if (!matches || done || disabled) return;
-    /* Focus moves before the commit that disables the field and the button, so it never falls to the page. */
-    thumb.current?.focus();
-    confirm();
-  };
-  useEffect(() => {
-    if (typing) field.current?.focus();
-  }, [typing]);
-  const onFieldKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      typeConfirm();
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      setTyping(false);
-      opener.current?.focus();
-    }
-  };
-  const verb = label.replace(/^slide to /i, "").replace(/^./, (c) => c.toUpperCase());
   const goBack = () => {
+    stopHold();
     drag.current = null;
     if (fun) return fly(0, 0);
     void animate(x, 0, back);
@@ -329,14 +302,29 @@ function SlideConfirm({ label, confirmedLabel = "Done", onConfirm, confirmText, 
       x.set(Math.min(max, Math.max(0, x.get())));
       trail.current = [];
     }
-    drag.current = { from: e.clientX - x.get(), id: e.pointerId };
+    drag.current = { from: e.clientX - x.get(), id: e.pointerId, at: e.clientX };
+    /* Held without moving, it carries itself to the end: the same HOLD_MS as the hold method, at one speed. */
+    stopHold();
+    if (max <= 0) return;
+    if (reduced) {
+      hold.current = { timer: setTimeout(confirm, HOLD_MS) };
+    } else {
+      const left = (max - x.get()) / max;
+      hold.current = { run: animate(x, max, { duration: (left * HOLD_MS) / 1000, ease: straight, onComplete: confirm }) };
+    }
   };
   const onPointerMove = (e: PointerEvent<HTMLButtonElement>) => {
     if (!drag.current || drag.current.id !== e.pointerId) return;
+    if (hold.current) {
+      if (Math.abs(e.clientX - drag.current.at) < SLOP) return; // a steady press is still a hold
+      stopHold();
+      drag.current.from = e.clientX - x.get(); // the hand takes over from where the thumb is
+    }
     x.set(Math.min(max, Math.max(0, e.clientX - drag.current.from)));
     if (fun) trail.current.push({ t: performance.now(), x: x.get() });
   };
   const onPointerUp = () => {
+    stopHold();
     if (!drag.current) return;
     if (fun) {
       drag.current = null;
@@ -351,6 +339,10 @@ function SlideConfirm({ label, confirmedLabel = "Done", onConfirm, confirmText, 
     if (e.key === "Escape" && drag.current) {
       e.preventDefault();
       goBack();
+    } else if (e.key === "ArrowRight" || e.key === "End") {
+      /* The keyboard's way to the end: a key press is already deliberate. */
+      e.preventDefault();
+      confirm();
     }
   };
 
@@ -365,14 +357,14 @@ function SlideConfirm({ label, confirmedLabel = "Done", onConfirm, confirmText, 
     <ChevronRightIcon />
   );
 
-  const slider = (
+  return (
     <Body
       label={label}
       confirmedLabel={confirmedLabel}
       done={done}
       disabled={disabled}
       size={size}
-      track={trackSizes[size] + " " + (confirmText === undefined ? className : "")}
+      track={trackSizes[size] + " " + className}
       box={box}
       band={band}
       words={words}
@@ -396,7 +388,7 @@ function SlideConfirm({ label, confirmedLabel = "Done", onConfirm, confirmText, 
       tail={
         <>
           <span id={hintId} className="sr-only">
-            Drag the thumb to the end, or press Enter.
+            Drag the thumb to the end, press and hold it, or press the right arrow, End or Enter.
           </span>
           <span role="status" className="sr-only">
             {done ? confirmedLabel : ""}
@@ -404,42 +396,6 @@ function SlideConfirm({ label, confirmedLabel = "Done", onConfirm, confirmText, 
         </>
       }
     />
-  );
-  if (confirmText === undefined) return slider;
-  return (
-    <div className={"grid w-full gap-2 " + className}>
-      {slider}
-      <Button
-        ref={opener}
-        variant="ghost"
-        size="sm"
-        disabled={disabled || done}
-        aria-expanded={typing}
-        aria-controls={typing ? panelId : undefined}
-        onClick={() => setTyping((t) => !t)}
-        className="justify-self-start pointer-coarse:h-control-md"
-      >
-        Or type to confirm
-      </Button>
-      {typing && (
-        <div id={panelId} className="grid gap-3">
-          <TextField
-            ref={field}
-            label={`Type "${confirmText}" to confirm`}
-            value={typed}
-            onValueChange={setTyped}
-            onKeyDown={onFieldKeyDown}
-            disabled={disabled || done}
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-          />
-          <Button variant="danger" disabled={!matches || disabled || done} onClick={typeConfirm} className="justify-self-start">
-            {verb}
-          </Button>
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -450,7 +406,8 @@ const REWIND_MS = 220;
 const straight = (t: number) => t;
 
 /** A button that fills while it is held. Let go early and it runs back; full, it confirms once. */
-function HoldConfirm({ label, confirmedLabel = "Done", onConfirm, disabled = false, className = "" }: Omit<ConfirmProps, "method" | "confirmText">) {
+function HoldConfirm({ label, onConfirm, disabled = false, className = "" }: Omit<ConfirmProps, "method">) {
+  const confirmedLabel = DONE;
   /* These parts are named in Depth's materials, so only Depth names them. */
   const depth = useMaterial() === "flat";
   const { reduced } = useMotionDial();

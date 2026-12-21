@@ -42,7 +42,7 @@
  *   while the panel is open, with a 16px chip of the color, the hex
  *   and a 16px chevron at the end, or a placeholder in --fg-subtle. A button with aria-haspopup="dialog", named by its
  *   label and the color in words. Label above, hint or error below.
- * - It opens the ColorPanel in a PopoverContent (md, 320px, so eight swatches fit a row), which is a bottom sheet on compact screens. Focus lands on
+ * - It opens the ColorPanel in a Popover (320px, so eight swatches fit a row), which is a bottom sheet on compact screens. Focus lands on
  *   the area (the first control in it). The value changes live while the panel is open; Esc or a click outside closes it.
  * - A form gets the value through a hidden field named `name`.
  */
@@ -60,7 +60,7 @@ import {
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { Popover } from "@/components/popover";
 
 /* ----------------------------------------------------------------- color math */
 
@@ -636,8 +636,10 @@ export function ColorPicker({
       >
         {label}
       </label>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
+      <Popover
+        open={open}
+        onOpenChange={setOpen}
+        trigger={
           <button
             ref={trigger}
             id={id}
@@ -666,18 +668,17 @@ export function ColorPicker({
             )}
             <ChevronDownIcon className="shrink-0 text-fg-subtle group-disabled/trigger:text-fg-disabled" />
           </button>
-        </PopoverTrigger>
-        <PopoverContent label={label}>
-          <ColorFloat>
-            <ColorPanel
-              label={label}
-              value={value ?? undefined}
-              onValueChange={change}
-              onValueCommit={onValueCommit}
-              swatches={swatches}
-            />
-          </ColorFloat>
-        </PopoverContent>
+        }
+      >
+        <ColorFloat>
+          <ColorPanel
+            label={label}
+            value={value ?? undefined}
+            onValueChange={change}
+            onValueCommit={onValueCommit}
+            swatches={swatches}
+          />
+        </ColorFloat>
       </Popover>
       {name && <input type="hidden" name={name} value={value ?? ""} />}
       {note && (

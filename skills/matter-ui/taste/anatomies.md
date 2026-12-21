@@ -129,6 +129,82 @@ Approved by Nick. Each part names its one loud thing first, then what stays quie
 - In a group only one figure is large; the others are row-sized values under it.
 - Props: `label`, `value`, `change`, `format`, `trend`.
 
+## Tabs
+**Loud:** the open tab, in ink with a 2px rule under it.
+- The others are grey words. No box around the panel: the rule under the tabs is the only line.
+- Arrow keys move, and the panel follows. When they don't fit, the row scrolls; there is no More menu. Past six tabs it is a Select.
+- Rest: the open tab. Nothing else is drawn.
+- Props: `tabs`, `value`, `onValueChange`, `label`.
+
+## Tooltip
+**Loud:** the words.
+- One short line, and its key in grey. No title, no picture, no link: anything with an action is a Popover.
+- It names an icon-only button or finishes cut-off text. Anything that already has words gets none.
+- It waits half a second, then moves to a neighbour instantly.
+- Rest: nothing.
+- Props: `content`, `keys`, `children`.
+
+## Popover
+**Loud:** what you opened it for.
+- It opens from the thing you pressed and holds one small task. A title only when the trigger doesn't already say it.
+- No close X. Esc and a click outside close it, and focus goes back to the trigger.
+- On a phone it is a bottom sheet, the same as a dialog.
+- Rest: nothing but its trigger.
+- Props: `trigger`, `children`, `title`, `open`, `onOpenChange`.
+
+## Progress
+**Loud:** how far, in words or a percent on the label's line, in tabular figures.
+- The bar is a thin data mark under it.
+- With no number yet, the bar moves and the words say what is happening. No spinner as well.
+- Done says Done in words, then the row goes. It doesn't stay at 100%.
+- Rest: nothing.
+- Props: `value`, `max`, `label`, `format`.
+
+## Confirm
+**Loud:** what you're about to do, in the track's words, naming the thing.
+- Only for what can't be undone. Anything you can undo gets an Undo toast and no confirm.
+- Let go early and it slides back. At the end it fills in red and says it's done. The keyboard reaches the end with → or End.
+- Rest: the track and its words.
+- Props: `label`, `onConfirm`, `method`, `disabled`.
+
+## Distribution
+**Loud:** the biggest share, named large above one bar.
+- The rest are shades of one data colour, biggest first. At most four parts and Other.
+- A legend sits under the bar in grey, with each value in ink. No donut and no hover-only numbers: every value is written.
+- Rest: the bar and its legend.
+- Props: `label`, `parts`, `format`.
+
+## Chart
+**Loud:** the latest value, written large above the line. The line ends in a dot at it.
+- No gridlines and no frame, in every world. Only the baseline, and the axis says its two ends.
+- One series in the data colour. A second one is grey. Values show under the pointer, but never only there.
+- Rest: the line and its latest value.
+- Props: `label`, `labels`, `series`, `format`, `baseline`.
+
+## List
+**Loud:** each item's title, in ink at 500.
+- One grey line under it, and one grey value at the end.
+- No cards and no lines between rows. The hover fill shows the row's edge.
+- A row's own action shows on hover or focus. The row itself opens the item.
+- Rest: the titles. An empty list says so in one grey line.
+- Props: `items`, `onOpen`, `label`, `empty`.
+
+## Avatar
+**Loud:** the face: a picture when there is one, else initials on a colour from the name.
+- Round in Depth and Matte.
+- A status dot only when presence matters, and the word is in its name.
+- A stack shows three and a count. The names are in the stack's label.
+- Rest: the face alone.
+- Props: `name`, `src`, `size`, `status`.
+
+## Toast stack
+**Loud:** the newest toast, in front.
+- Older ones tuck behind it, smaller, at most three. Hover or focus fans them out, and their timers stop.
+- Each toast is one line with at most one action.
+- Errors stay until you act on them. Everything else leaves on its own.
+- Rest: nothing.
+- Props: the toast takes `message` and `action` (`label`, `onClick`, `keys`); `toast.error` is the one that stays. The Toaster takes none.
+
 ## Material per world
 - **Depth:** glass primary, cobalt, round.
 - **Rack:** grey, 2px corners. Yellow fills only the primary and a switch that is on. A single data series is drawn in ink; track clips keep their track tints. Never yellow data.

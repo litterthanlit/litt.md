@@ -1,40 +1,37 @@
 /**
- * Tabs: underline or segmented, built on Radix Tabs (roles, arrow keys, Home
- * and End come from Radix; everything visual is ours).
+ * Tabs: one row of words over one panel, on Radix Tabs (roles, arrow keys, Home and End come from Radix; everything
+ * visual is ours). The anatomy is in taste/anatomies.md, Tabs.
  *
- * - Labels sit at the title weight (R8) and never change weight or size. Only the color
- *   changes (fg-subtle to fg), on the instant tier.
- * - The indicator (a 2px underline, or the segmented fill block) slides
- *   between tabs with Motion layoutId on the responsive tier. It moves through
- *   transform, so it is allowed.
- * - Panels crossfade. The incoming panel fades in and travels travel/2 from
- *   the side of the tab that was just chosen (right if the new tab sits to the
- *   right of the old one, left if it sits to the left). The outgoing panel
- *   leaves with useExit and drifts travel/4 the other way. It is taken out of
- *   the flow while it leaves (popLayout), so the two never stack and the page
- *   below does not jump. Give panels a shared min-height to keep it still when
- *   their content differs.
- * - Fun mode (motion/fun.tsx, a trial, off unless a <FunMode> is on): the chosen face (Press's raised tab or block, Flat's
- *   bubble) glides on fun mode's glide spring instead of the responsive one. It rests exactly as it does without fun
- *   mode. Reduced motion turns it off.
- * - Bodies (proposals/worlds.md): this file keeps the contract (value, variant, size, direction, the roles, the roving
- *   focus and arrow keys, which Radix supplies) and Press's body. It resolves each piece into TabsListBodyProps and
- *   TabsTriggerBodyProps and picks a body by the material on <html> (byWorld, useMaterial).
- *   - Press, the instrument. Underline is folder tabs cut from the top edge of a plate: the panel is the plate
- *     (--block, --plate-lift), the chosen tab stands forward in the plate's own face, lit on its top edge and open at its
- *     foot, so it and the panel are one lit surface; the others sit lower in --tray, seated, a shade darker. Segmented is
- *     blocks in a tray (--tray, --tray-shade): the others seated flush, the chosen one raised (--block, --block-lift) and
- *     gliding. A tab under the hand sinks --press-depth (--block-press).
- *   - Flat's words with a grey pill behind the chosen one is worlds/flat/tabs.tsx; Device's engraved legends, a lamp under
- *     the current one that switches on in place (and, segmented, a row of keys on one skirt with the current one latched
- *     down) is worlds/device/tabs.tsx. Only Press's and Flat's faces glide.
- *   - Rack's square keys (worlds/rack/tabs.tsx): a strip of outlined keys over a rule (underline), or one outlined box divided
- *     by rules (segmented), the chosen key lit in the ink; nothing glides.
- * - Touch: there is no hover, so on a coarse pointer a tab that is held down fills and takes
- *   the --fg text (PRESS, color only, instant tier). The box never moves, and the OS tap flash
- *   is off so the two do not double. Small tabs grow to the control-md height on a coarse
- *   pointer, so no touch target is under 44px: the underline tab itself, and the segmented
- *   track (the same track Segmented uses there).
+ * - One part, four props: `tabs` (each a `value`, a `label` and its `panel`), `value`, `onValueChange` and `label`, the
+ *   row's name. There is one look: the open tab in ink with a 2px rule under it, the others grey words, and no box
+ *   around the panel. A view switch is the Segmented part's job, not a variant here.
+ * - Labels sit at the title weight (R8) and never change weight or size. Only the color changes (fg-subtle to fg), on the
+ *   instant tier.
+ * - Arrow keys move and the panel follows. When the tabs do not fit, the row scrolls; there is no More menu. Past six
+ *   tabs the row is a Select instead, with the panel under it.
+ * - The indicator slides between tabs with Motion layoutId on the responsive tier. It moves through transform, so it is
+ *   allowed.
+ * - Panels crossfade. The incoming panel fades in and travels travel/2 from the side of the tab that was just chosen
+ *   (right if the new tab sits to the right of the old one, left if it sits to the left). The outgoing panel leaves with
+ *   useExit and drifts travel/4 the other way. It is taken out of the flow while it leaves (popLayout), so the two never
+ *   stack and the page below does not jump. Give panels a shared min-height to keep it still when their content differs.
+ * - Fun mode (motion/fun.tsx, a trial, off unless a <FunMode> is on): the chosen face (Press's raised tab, Flat's rule)
+ *   glides on fun mode's glide spring instead of the responsive one. It rests exactly as it does without fun mode.
+ *   Reduced motion turns it off.
+ * - Bodies (proposals/worlds.md): this file keeps the contract (value, the roles, the roving focus and arrow keys, which
+ *   Radix supplies) and Press's body. It resolves each piece into TabsListBodyProps and TabsTriggerBodyProps and picks a
+ *   body by the material on <html> (byWorld, useMaterial).
+ *   - Press, the instrument: folder tabs cut from the top edge of a plate. The panel is the plate (--block, --plate-lift),
+ *     the chosen tab stands forward in the plate's own face, lit on its top edge and open at its foot, so it and the panel
+ *     are one lit surface; the others sit lower in --tray, seated, a shade darker. A tab under the hand sinks
+ *     --press-depth (--block-press).
+ *   - Flat's grey words over one 2px rule is worlds/flat/tabs.tsx; Device's engraved legends with a lamp under the current
+ *     one is worlds/device/tabs.tsx. Only Press's and Flat's faces glide.
+ *   - Rack's square keys (worlds/rack/tabs.tsx): a strip of outlined keys over a rule, the chosen key lit in the ink;
+ *     nothing glides.
+ * - Touch: there is no hover, so on a coarse pointer a tab that is held down fills and takes the --fg text (PRESS, color
+ *   only, instant tier). The box never moves, and the OS tap flash is off so the two do not double. A tab is 44px tall, so
+ *   no touch target is smaller.
  */
 import {
   createContext,
@@ -46,7 +43,6 @@ import {
   useState,
   type ComponentPropsWithoutRef,
   type ReactNode,
-  type RefObject,
 } from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { AnimatePresence, LayoutGroup, motion, type Variants } from "motion/react";
@@ -57,18 +53,17 @@ import { TabsListDeviceBody, TabsTriggerDeviceBody } from "@/worlds/device/tabs"
 import { TabsListPlainBody, TabsTriggerPlainBody } from "@/worlds/plain/tabs";
 import { TabsListRackBody, TabsTriggerRackBody } from "@/worlds/rack/tabs";
 import { TabsListHeatBody, TabsTriggerHeatBody } from "@/worlds/heat/tabs";
+import { Select } from "@/components/select";
 
-export type TabsVariant = "underline" | "segmented";
-export type TabsSize = "sm" | "md";
+/** Past this many tabs the row is a Select. */
+const MAX_TABS = 6;
 
 type Ctx = {
+  /** The open tab's value. */
   value: string;
-  variant: TabsVariant;
-  size: TabsSize;
   /** +1 when the newest tab sits after the previous one, -1 before it. */
   dir: 1 | -1;
   register: (value: string, el: HTMLElement | null) => void;
-  triggers: RefObject<Map<string, HTMLElement>>;
 };
 const TabsContext = createContext<Ctx | null>(null);
 function useTabs() {
@@ -77,36 +72,37 @@ function useTabs() {
   return ctx;
 }
 
-export type TabsProps = {
-  /** The selected tab, when you control it. Pair it with onValueChange. */
-  value?: string;
-  /** The tab that starts selected when you do not control it. Pass one, because the default selects none and no panel shows. */
-  defaultValue?: string;
-  /** Called with the new tab's value each time the selected tab changes, by click, tap or key. */
-  onValueChange?: (value: string) => void;
-  /** Underline puts a 2px line under the selected tab. Segmented puts a filled block in a track, for view switches. */
-  variant?: TabsVariant;
-  /** Height on the shared control scale: sm is 32, md is 44. Use sm in dense UI and md everywhere else. On a coarse pointer sm grows to 44. */
-  size?: TabsSize;
-  /** Extra classes for the root, such as a width. */
-  className?: string;
-  /** A TabsList and a TabsPanels. */
-  children: ReactNode;
+export type TabItem = {
+  /** Which tab this is. Keep it unique. It is what `value` and onValueChange carry. */
+  value: string;
+  /** The words on the tab. Keep it to a word or two. */
+  label: ReactNode;
+  /** What shows when this tab is open. Only the open tab's panel is mounted, so state inside the others resets when you leave them. */
+  panel?: ReactNode;
 };
 
-/** The root. It holds the selected tab and passes the variant and size to the other parts. */
-export function Tabs({
-  value: valueProp,
-  defaultValue = "",
-  onValueChange,
-  variant = "underline",
-  size = "md",
-  className = "",
-  children,
-}: TabsProps) {
-  const [inner, setInner] = useState(defaultValue);
+export type TabsProps = {
+  /** The tabs, in order. They scroll when they do not fit; past six the row becomes a Select. */
+  tabs: TabItem[];
+  /** The open tab's value, when you control it. Pair it with onValueChange. Leave it out and the first tab starts open. */
+  value?: string;
+  /** Called with the new tab's value each time the open tab changes, by click, tap or key. */
+  onValueChange?: (value: string) => void;
+  /** The row's name, read out with each tab. It is never drawn. */
+  label: string;
+  /** Native: extra classes for the root, such as a width. */
+  className?: string;
+};
+
+/** One row of tabs over the open tab's panel: the open tab in ink with a 2px rule, the others grey. For a view switch use Segmented. */
+export function Tabs({ tabs, value: valueProp, onValueChange, label, className = "" }: TabsProps) {
+  const [inner, setInner] = useState(tabs[0]?.value ?? "");
   const value = valueProp ?? inner;
   const group = useId();
+  const change = (v: string) => {
+    setInner(v);
+    onValueChange?.(v);
+  };
 
   /* Trigger elements, so the direction can come from their DOM order. */
   const triggers = useRef(new Map<string, HTMLElement>());
@@ -124,71 +120,68 @@ export function Tabs({
     const from = triggers.current.get(seen);
     const to = triggers.current.get(value);
     if (from && to) setDir(from.compareDocumentPosition(to) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : -1);
+    else {
+      const a = tabs.findIndex((t) => t.value === seen);
+      const b = tabs.findIndex((t) => t.value === value);
+      if (a >= 0 && b >= 0) setDir(b > a ? 1 : -1);
+    }
   }
 
+  const many = tabs.length > MAX_TABS;
   return (
-    <TabsContext.Provider value={{ value, variant, size, dir, register, triggers }}>
+    <TabsContext.Provider value={{ value, dir, register }}>
       <LayoutGroup id={group}>
-        <TabsPrimitive.Root
-          value={value}
-          onValueChange={(v) => {
-            setInner(v);
-            onValueChange?.(v);
-          }}
-          className={"min-w-0 " + className}
-        >
-          {children}
+        <TabsPrimitive.Root value={value} onValueChange={change} className={"min-w-0 " + className}>
+          {many ? (
+            <Select aria-label={label} value={value} onValueChange={change} options={tabs.map((t) => ({ value: t.value, label: t.label }))} />
+          ) : (
+            <TabList label={label}>
+              {tabs.map((t) => (
+                <Tab key={t.value} value={t.value}>
+                  {t.label}
+                </Tab>
+              ))}
+            </TabList>
+          )}
+          <Panels>
+            {tabs.map((t) => (
+              <Panel key={t.value} value={t.value} regionLabel={many ? label : undefined}>
+                {t.panel}
+              </Panel>
+            ))}
+          </Panels>
         </TabsPrimitive.Root>
       </LayoutGroup>
     </TabsContext.Provider>
   );
 }
 
-/** What a list body gets from the contract: the variant and size, the extra classes, and the tablist's own attributes. A body adds its look and its data-body, and nothing else about what the list is. */
+/** What a list body gets from the contract: the extra classes, and the tablist's own attributes. A body adds its look and its data-body, and nothing else about what the list is. */
 export type TabsListBodyProps = {
-  variant: TabsVariant;
-  size: TabsSize;
   className: string;
   rootProps: ComponentPropsWithoutRef<typeof TabsPrimitive.List>;
 };
 
-/** Press's list: the row of folder tabs standing on the plate's top edge (underline), or a tray of blocks (segmented). */
-function PressListBody({ variant, size, className, rootProps }: TabsListBodyProps) {
-  if (variant === "underline") {
-    /* The row sits 1px into the plate (-mb-px), above it (z-10), so the chosen tab's face, which runs to the row's foot,
-       covers the plate's lit top edge and ring under it: tab and plate are one surface. The 1px of padding keeps the
-       tab's ring from being clipped by the scroll. */
-    return (
-      <div data-body="press" className="relative z-10 -mb-px">
-        <TabsPrimitive.List
-          className={"-mx-px flex w-[calc(100%+2px)] items-end gap-0.5 overflow-x-auto px-px pt-px [scrollbar-width:none] " + className}
-          {...rootProps}
-        />
-      </div>
-    );
-  }
+/** Press's list: the row of folder tabs standing on the plate's top edge. */
+function PressListBody({ className, rootProps }: TabsListBodyProps) {
+  /* The row sits 1px into the plate (-mb-px), above it (z-10), so the chosen tab's face, which runs to the row's foot,
+     covers the plate's lit top edge and ring under it: tab and plate are one surface. The 1px of padding keeps the
+     tab's ring from being clipped by the scroll. */
   return (
-    <TabsPrimitive.List
-      data-body="press"
-      className={
-        "inline-flex w-fit max-w-full gap-0.5 overflow-x-auto overflow-y-hidden rounded-control bg-tray p-0.5 shadow-(--tray-shade) forced-colors:border [scrollbar-width:none] " +
-        (size === "sm" ? "h-control-sm pointer-coarse:h-control-md " : "h-control-md ") +
-        className
-      }
-      {...rootProps}
-    />
+    <div data-body="press" className="relative z-10 -mb-px">
+      <TabsPrimitive.List
+        className={"-mx-px flex w-[calc(100%+2px)] items-end gap-0.5 overflow-x-auto px-px pt-px [scrollbar-width:none] " + className}
+        {...rootProps}
+      />
+    </div>
   );
 }
 
-/** The row of tabs. It is a named group, so give it an aria-label. */
-export function TabsList({ className = "", ...rest }: ComponentPropsWithoutRef<typeof TabsPrimitive.List>) {
-  const { variant, size } = useTabs();
+/** The row of tabs. It is a named group. */
+function TabList({ label, children }: { label: string; children: ReactNode }) {
   const Body = byWorld(useMaterial(), { press: PressListBody, flat: TabsListFlatBody, device: TabsListDeviceBody, plain: TabsListPlainBody, rack: TabsListRackBody, heat: TabsListHeatBody, matte: TabsListMatteBody });
-  return <Body variant={variant} size={size} className={className} rootProps={rest} />;
+  return <Body className="" rootProps={{ "aria-label": label, children }} />;
 }
-
-/** Concentric with the track: control radius minus the 2px inset. */
-const FILL_RADIUS = "rounded-[calc(var(--radius-control)-2px)]"; // matter-allow: concentric inside the segmented track's 2px inset
 
 /* isolate: the faces sit at -z-10 inside the tab, behind the label and the focus ring. The chosen tab is above its
    neighbours (z-10), so its face glides over them whichever way it goes. */
@@ -199,31 +192,15 @@ const triggerBase =
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
-/* The radius is the body's: Press's tab is cut square at its foot, its segment is concentric with the tray. */
-const triggerShape: Record<TabsVariant, Record<TabsSize, string>> = {
-  underline: {
-    md: "h-control-md px-control-pad-md text-body",
-    sm: "h-control-sm pointer-coarse:h-control-md px-control-pad-sm text-small",
-  },
-  segmented: {
-    md: "h-full px-control-pad-md text-small",
-    sm: "h-full px-control-pad-sm text-caption pointer-coarse:text-small",
-  },
-};
-
-type TabsTriggerProps = ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> & {
-  /** Which tab this is. Match it to the value of its TabsPanel. */
-  value: string;
-};
+/* The radius is the body's: Press's tab is cut square at its foot. */
+const SHAPE = "h-control-md px-control-pad-md text-body";
 
 /** What a trigger body gets from the contract: the tab's value, its geometry on the control scale (without a radius), whether the sliding face belongs on this tab, and the button's attributes. A body adds its look, its radius and its data-body; the selected state is Radix's (aria-selected, data-state). */
 export type TabsTriggerBodyProps = {
   value: string;
-  variant: TabsVariant;
-  size: TabsSize;
-  /** The size and padding classes the control scale gives this variant and size. */
+  /** The size and padding classes the control scale gives a tab. */
   shapeClass: string;
-  /** Whether the sliding face (Press's raised tab or block, Flat's bubble) belongs on this tab: it is the selected one. */
+  /** Whether the sliding face (Press's raised tab, Flat's rule) belongs on this tab: it is the open one. */
   active: boolean;
   /** The spring the face slides on. */
   enter: ReturnType<typeof useTransition>;
@@ -233,122 +210,70 @@ export type TabsTriggerBodyProps = {
   children: ReactNode;
 };
 
-/* A segment under the hand sinks the --press-depth with the pressed cast; on touch the held tab shows it too. */
-const SINK = "group-active/tab:translate-y-(--press-depth) group-active/tab:shadow-(--block-press)";
-
-/** Press's tab: a folder tab cut from the plate's top edge (underline) or a block seated in the tray (segmented). */
-function PressTriggerBody({ value, variant, shapeClass, active, enter, className, triggerRef, rootProps, children }: TabsTriggerBodyProps) {
-  const underline = variant === "underline";
+/** Press's tab: a folder tab cut from the plate's top edge. */
+function PressTriggerBody({ value, shapeClass, active, enter, className, triggerRef, rootProps, children }: TabsTriggerBodyProps) {
   return (
     <TabsPrimitive.Trigger
       ref={triggerRef}
       value={value}
       data-body="press"
-      className={[triggerBase, shapeClass, underline ? "rounded-t-control" : FILL_RADIUS, className].join(" ")}
+      className={[triggerBase, shapeClass, "rounded-t-control", className].join(" ")}
       {...rootProps}
     >
-      {/* Every tab has its seated face: a tab a shade darker and lower than the plate, or a block flush with the tray. */}
+      {/* Every tab has its seated face: a tab a shade darker and lower than the plate. */}
       <span
         aria-hidden="true"
-        className={
-          (underline
-            ? "absolute inset-x-0 top-1 bottom-0.5 -z-10 rounded-t-control bg-tray shadow-(--tray-shade) forced-colors:border group-hover/tab:bg-[color-mix(in_oklab,var(--tray),var(--fg)_4%)] group-active/tab:translate-y-(--press-depth) "
-            : "absolute inset-0 -z-10 bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] group-hover/tab:bg-[color-mix(in_oklab,var(--block),var(--tray)_30%)] " + FILL_RADIUS + " ") +
-          "transition-colors duration-(--dur-instant) ease-matter"
-        }
+        className="absolute inset-x-0 top-1 bottom-0.5 -z-10 rounded-t-control bg-tray shadow-(--tray-shade) forced-colors:border group-hover/tab:bg-[color-mix(in_oklab,var(--tray),var(--fg)_4%)] group-active/tab:translate-y-(--press-depth) transition-colors duration-(--dur-instant) ease-matter"
       />
       {active && (
         <motion.span
           layoutId="tabs-indicator"
           transition={enter}
           aria-hidden="true"
-          className={
-            underline
-              ? /* Standing forward: the plate's own face, lit on its top edge, open at its foot (the cast below is clipped). */
-                "absolute inset-x-0 top-0 bottom-0 -z-10 rounded-t-control bg-block shadow-(--plate-lift) [clip-path:inset(-4px_-4px_0_-4px)] forced-colors:border forced-colors:border-b-0 forced-colors:border-[Highlight] forced-colors:[forced-color-adjust:none]"
-              : "absolute inset-0 -z-10 bg-block [box-shadow:var(--highlight),var(--block-lift)] forced-colors:border forced-colors:border-[Highlight] " + FILL_RADIUS + " " + SINK
-          }
+          /* Standing forward: the plate's own face, lit on its top edge, open at its foot (the cast below is clipped). */
+          className="absolute inset-x-0 top-0 bottom-0 -z-10 rounded-t-control bg-block shadow-(--plate-lift) [clip-path:inset(-4px_-4px_0_-4px)] forced-colors:border forced-colors:border-b-0 forced-colors:border-[Highlight] forced-colors:[forced-color-adjust:none]"
         />
       )}
-      <span className={"matter-trim relative" + (underline && !active ? " translate-y-0.5" : "")}>{children}</span>
+      <span className={"matter-trim relative" + (!active ? " translate-y-0.5" : "")}>{children}</span>
     </TabsPrimitive.Trigger>
   );
 }
 
 /** One tab. Its label only changes color, so the tab never moves or resizes. */
-export function TabsTrigger({
-  value,
-  className = "",
-  children,
-  ...rest
-}: TabsTriggerProps) {
-  const { value: current, variant, size, register } = useTabs();
+function Tab({ value, children }: { value: string; children: ReactNode }) {
+  const { value: current, register } = useTabs();
   const responsive = useTransition("responsive");
   const material = useMaterial();
   /* Fun mode: the chosen face glides on the glide spring. */
   const fun = useFun();
   const enter = fun ? fun.glide : responsive;
-  const active = current === value;
   const ref = useCallback((el: HTMLButtonElement | null) => register(value, el), [register, value]);
   const Body = byWorld(material, { press: PressTriggerBody, flat: TabsTriggerFlatBody, device: TabsTriggerDeviceBody, plain: TabsTriggerPlainBody, rack: TabsTriggerRackBody, heat: TabsTriggerHeatBody, matte: TabsTriggerMatteBody });
 
   return (
-    <Body
-      value={value}
-      variant={variant}
-      size={size}
-      shapeClass={triggerShape[variant][size]}
-      active={active}
-      enter={enter}
-      className={className}
-      triggerRef={ref}
-      rootProps={rest}
-    >
+    <Body value={value} shapeClass={SHAPE} active={current === value} enter={enter} className="" triggerRef={ref} rootProps={{}}>
       {children}
     </Body>
   );
 }
 
-/** The positioned box the panels live in. Put the shared min-height here. */
-export function TabsPanels({
-  className = "",
-  children,
-}: {
-  /** Extra classes for the box, such as a shared min-height and padding. */
-  className?: string;
-  /** The TabsPanel for each tab. */
-  children: ReactNode;
-}) {
-  const { variant } = useTabs();
-  /* Press's underline tabs stand on a plate: the panel box is that plate (the chosen tab joins it), square at the corner
-     the first tab stands on. Every other body, and the segmented variant, leaves the panel bare. */
-  const plate = useMaterial() === "press" && variant === "underline";
+/** The positioned box the panels live in. */
+function Panels({ children }: { children: ReactNode }) {
+  /* Press's tabs stand on a plate: the panel box is that plate (the chosen tab joins it), square at the corner the
+     first tab stands on. Every other body leaves the panel bare. */
+  const plate = useMaterial() === "press";
   return (
     <div
       data-body={plate ? "press" : undefined}
-      className={"relative " + (plate ? "rounded-surface rounded-tl-none bg-block pb-4 shadow-(--plate-lift) forced-colors:border " : "") + className}
+      className={"relative " + (plate ? "rounded-surface rounded-tl-none bg-block px-control-pad-md pt-6 pb-4 shadow-(--plate-lift) forced-colors:border" : "pt-6")}
     >
       {children}
     </div>
   );
 }
 
-/** The content for one tab. Only the selected panel is mounted, so state inside the others resets when you leave them. */
-export function TabsPanel({
-  value,
-  className = "",
-  tabIndex,
-  children,
-}: {
-  /** Which tab this panel belongs to. Match it to the value of its TabsTrigger. */
-  value: string;
-  /** Extra classes for this panel. */
-  className?: string;
-  /** The panel is a Tab stop by default. Pass -1 when it starts with its own focusable content, so it is not an extra stop. */
-  tabIndex?: number;
-  /** What shows when this tab is selected. */
-  children: ReactNode;
-}) {
+/** The content for one tab. Only the open panel is mounted. */
+function Panel({ value, regionLabel, children }: { value: string; regionLabel?: string; children: ReactNode }) {
   const { value: current, dir } = useTabs();
   const enter = useTransition("responsive");
   const exit = useExit("responsive");
@@ -366,23 +291,27 @@ export function TabsPanel({
     show: { opacity: 1, x: 0, transition: enter },
     out: (d: 1 | -1) => ({ opacity: 0, x: -d * (travel / 4), transition: exit }),
   };
+  const motionProps = {
+    custom: dir,
+    variants,
+    initial: mounted.current ? "in" : false,
+    animate: "show",
+    exit: "out",
+    className: "data-[state=inactive]:pointer-events-none",
+  } as const;
 
   return (
     <AnimatePresence mode="popLayout" custom={dir}>
-      {current === value && (
-        <TabsPrimitive.Content key={value} value={value} forceMount asChild {...(tabIndex === undefined ? {} : { tabIndex })}>
-          <motion.div
-            custom={dir}
-            variants={variants}
-            initial={mounted.current ? "in" : false}
-            animate="show"
-            exit="out"
-            className={"data-[state=inactive]:pointer-events-none " + className}
-          >
+      {current === value &&
+        (regionLabel ? (
+          <motion.div key={value} role="region" aria-label={regionLabel} {...motionProps}>
             {children}
           </motion.div>
-        </TabsPrimitive.Content>
-      )}
+        ) : (
+          <TabsPrimitive.Content key={value} value={value} forceMount asChild>
+            <motion.div {...motionProps}>{children}</motion.div>
+          </TabsPrimitive.Content>
+        ))}
     </AnimatePresence>
   );
 }

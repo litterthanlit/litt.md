@@ -44,11 +44,11 @@
  *   words from Intl ("17 Oct 2026"; a range is "3 Oct to 17 Oct 2026") or a placeholder in --fg-subtle, with
  *   a 16px calendar icon at the end. It is a button with aria-haspopup="dialog", named by its label and its
  *   value. Label above, hint or error below, as Select's.
- * - It opens the Calendar in a PopoverContent, which is a bottom sheet on compact screens. Focus lands on the
+ * - It opens the Calendar in a Popover, which is a bottom sheet on compact screens. Focus lands on the
  *   tab-stop day. Picking a day closes it and focus returns to the field at once; in a range it closes after
  *   the second day. Presets sit in a column of 36px rows beside the calendar, and above it as a row of sm
  *   secondary Buttons on compact screens. A preset is a pick, so it closes the popover too.
- * - PopoverContent's widths (256, 320, 384) cannot hold a 280px calendar and a presets column, so on the
+ * - The Popover's 320px width cannot hold a 280px calendar and a presets column, so on the
  *   desktop the panel makes the popover surface hug it (one inline width, set before Radix measures it).
  * - A form gets the value through a hidden field named `name`, or `name-start` and `name-end` for a range.
  */
@@ -71,7 +71,7 @@ import { AnimatePresence, motion, useIsPresent, type Variants } from "motion/rea
 import { useDevice, useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
 import { Button } from "@/components/button";
 import { CalendarIcon, CheckCircleIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { Popover } from "@/components/popover";
 
 /* ------------------------------------------------------------- date math */
 
@@ -770,8 +770,10 @@ export function DatePicker<M extends CalendarMode = "single">({
       >
         {label}
       </label>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
+      <Popover
+        open={open}
+        onOpenChange={setOpen}
+        trigger={
           <button
             ref={trigger}
             id={id}
@@ -788,41 +790,40 @@ export function DatePicker<M extends CalendarMode = "single">({
             </span>
             <CalendarIcon className="shrink-0 text-fg-subtle in-[[data-material=device]]:text-field-ink-subtle group-disabled/trigger:text-fg-disabled" />
           </button>
-        </PopoverTrigger>
-        <PopoverContent label={label} padded={compact}>
-          {compact ? (
-            <div className="grid gap-4">
-              {presets && presets.length > 0 && (
-                <div className="flex flex-wrap gap-3">
-                  {presets.map((p) => (
-                    <Button key={p.label} size="sm" className="pointer-coarse:h-control-md" onClick={() => pick(p.value)}>
-                      {p.label}
-                    </Button>
-                  ))}
-                </div>
-              )}
-              {calendar}
-            </div>
-          ) : (
-            <Hug>
-              {presets && presets.length > 0 && (
-                <div className="grid min-w-32 content-start border-r border-line pt-3 pr-1 in-[[data-material=flat],[data-material=matte]]:border-r-0">
-                  {presets.map((p) => (
-                    <button
-                      key={p.label}
-                      type="button"
-                      onClick={() => pick(p.value)}
-                      className={presetRow + " " + (sameValue(p.value, value) ? "text-fg in-[[data-material=flat],[data-material=matte]]:bg-surface-3 forced-colors:underline" : "text-fg-muted")}
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <div className="p-3">{calendar}</div>
-            </Hug>
-          )}
-        </PopoverContent>
+        }
+      >
+        {compact ? (
+          <div className="grid gap-4">
+            {presets && presets.length > 0 && (
+              <div className="flex flex-wrap gap-3">
+                {presets.map((p) => (
+                  <Button key={p.label} size="sm" className="pointer-coarse:h-control-md" onClick={() => pick(p.value)}>
+                    {p.label}
+                  </Button>
+                ))}
+              </div>
+            )}
+            {calendar}
+          </div>
+        ) : (
+          <Hug>
+            {presets && presets.length > 0 && (
+              <div className="grid min-w-32 content-start border-r border-line pt-3 pr-1 in-[[data-material=flat],[data-material=matte]]:border-r-0">
+                {presets.map((p) => (
+                  <button
+                    key={p.label}
+                    type="button"
+                    onClick={() => pick(p.value)}
+                    className={presetRow + " " + (sameValue(p.value, value) ? "text-fg in-[[data-material=flat],[data-material=matte]]:bg-surface-3 forced-colors:underline" : "text-fg-muted")}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="p-3">{calendar}</div>
+          </Hug>
+        )}
       </Popover>
       {name && !range && <input type="hidden" name={name} value={picked.start ?? ""} />}
       {name && range && (
@@ -841,7 +842,7 @@ export function DatePicker<M extends CalendarMode = "single">({
 }
 
 /**
- * The desktop panel. PopoverContent's widths are 256, 320 and 384, and a calendar with a presets column needs more,
+ * The desktop panel. The Popover is 320px wide, and a calendar with a presets column needs more,
  * so the surface hugs this panel instead. It is set in a layout effect, before Radix measures and places the surface.
  */
 function Hug({ children }: { children: ReactNode }) {
@@ -854,7 +855,7 @@ function Hug({ children }: { children: ReactNode }) {
     }
   }, []);
   return (
-    <div ref={ref} className="flex">
+    <div ref={ref} className="-m-3 flex">
       {children}
     </div>
   );

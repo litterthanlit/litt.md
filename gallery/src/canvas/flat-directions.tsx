@@ -20,18 +20,18 @@
  */
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Avatar, AvatarGroup, type AvatarHue } from "@/components/avatar";
+import { Avatar, AvatarGroup } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { BarChart } from "@/components/chart";
 import { TextField } from "@/components/input";
-import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { Popover } from "@/components/popover";
 import { Segmented } from "@/components/segmented";
 import { Sparkline } from "@/components/sparkline";
 import { Stat } from "@/components/stat";
 import { Empty } from "@/components/states";
 import { Switch } from "@/components/switch";
-import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from "@/components/tabs";
+import { Tabs } from "@/components/tabs";
 import { Tag } from "@/components/tag";
 import { Toaster, useToast } from "@/components/toast";
 import { MaterialProvider, OverlayRoot, useExit, useMotionDial, useTransition } from "@/motion";
@@ -103,12 +103,12 @@ const POSTS = [
   { name: "Issue 15", note: "Three lines so far", status: "Draft", tone: "neutral", icon: "Issue", pop: "grape" },
 ] as const;
 
-const READERS: { name: string; hue: AvatarHue; pop: Pop }[] = [
-  { name: "Ines Duarte", hue: "violet", pop: "grape" },
-  { name: "Tom Okafor", hue: "teal", pop: "grass" },
-  { name: "Mia Laine", hue: "rose", pop: "bubblegum" },
-  { name: "Sam Reyes", hue: "amber", pop: "sun" },
-  { name: "Ada Brook", hue: "blue", pop: "sky" },
+const READERS: { name: string; pop: Pop }[] = [
+  { name: "Ines Duarte", pop: "grape" },
+  { name: "Tom Okafor", pop: "grass" },
+  { name: "Mia Laine", pop: "bubblegum" },
+  { name: "Sam Reyes", pop: "sun" },
+  { name: "Ada Brook", pop: "sky" },
 ];
 
 const REACTIONS = [
@@ -174,6 +174,7 @@ function Section({ dir, kind, title, aside, sticker, children }: { dir: FlatDire
 
 function Header({ dir }: { dir: FlatDirection }) {
   const [range, setRange] = useState<"week" | "month">("week");
+  const [shareOpen, setShareOpen] = useState(false);
   const { toast } = useToast();
   const big = dir === "playful";
   return (
@@ -184,7 +185,7 @@ function Header({ dir }: { dir: FlatDirection }) {
         </Sticker>
       )}
       <div className="flex items-center gap-3">
-        <Avatar name="You" hue="neutral" size={big ? "lg" : "md"} decorative />
+        <Avatar name="You" size={big ? "lg" : "md"} aria-hidden />
         <p className="text-small text-fg-subtle">Good morning. Your site had a calm week.</p>
       </div>
       <h2 data-dir-headline="" className="max-w-[22ch] text-h1 text-balance text-fg">
@@ -203,28 +204,27 @@ function Header({ dir }: { dir: FlatDirection }) {
               Send a test
             </Button>
           </Press>
-          <Popover>
-            <PopoverTrigger asChild>
+          <Popover
+            open={shareOpen}
+            onOpenChange={setShareOpen}
+            trigger={
               <Button size={big ? "lg" : "md"} icon={<FlatIcon name="Share" />}>
                 Share
               </Button>
-            </PopoverTrigger>
-            <PopoverContent label="Share a preview" size="sm">
-              <div className="grid gap-3">
-                <p className="text-small text-fg-muted">Anyone with the link can read the draft of issue 14.</p>
-                <p className="truncate rounded-control bg-block px-4 py-2 text-small text-fg">example.com/issue-14</p>
-                <div className="flex gap-2">
-                  <Button variant="primary" size="sm" data-autofocus icon={<FlatIcon name="Link" />}>
-                    Copy link
-                  </Button>
-                  <PopoverClose asChild>
-                    <Button size="sm" variant="ghost">
-                      Done
-                    </Button>
-                  </PopoverClose>
-                </div>
+            }
+          >
+            <div className="grid gap-3">
+              <p className="text-small text-fg-muted">Anyone with the link can read the draft of issue 14.</p>
+              <p className="truncate rounded-control bg-block px-4 py-2 text-small text-fg">example.com/issue-14</p>
+              <div className="flex gap-2">
+                <Button variant="primary" size="sm" data-autofocus icon={<FlatIcon name="Link" />}>
+                  Copy link
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setShareOpen(false)}>
+                  Done
+                </Button>
               </div>
-            </PopoverContent>
+            </div>
           </Popover>
         </div>
         <Segmented label="Range" value={range} onValueChange={setRange} options={[{ value: "week", label: "This week" }, { value: "month", label: "This month" }]} />
@@ -252,7 +252,7 @@ function Numbers({ dir }: { dir: FlatDirection }) {
   return (
     <Section dir={dir} kind="numbers" title="Reads a day">
       <div data-dir-chart="" className="rounded-control">
-        <BarChart label="Reads a day, this week" labels={DAYS} series={[{ name: "Reads", values: READS, hue: dir === "soft" ? undefined : "blue" }]} unit="reads" xTitle="Day" height={180} highlight={dir === "pops" ? "none" : "last"} entrance={false} />
+        <BarChart label="Reads a day, this week" labels={DAYS} series={[{ name: "Reads", values: READS, hue: dir === "soft" ? undefined : "blue" }]} />
       </div>
     </Section>
   );
@@ -293,24 +293,23 @@ function Posts({ dir }: { dir: FlatDirection }) {
         </Sticker>
       }
     >
-      <Tabs defaultValue="posts" variant="segmented">
-        <TabsList aria-label="Your posts">
-          <TabsTrigger value="posts">Posts</TabsTrigger>
-          <TabsTrigger value="series">Series</TabsTrigger>
-        </TabsList>
-        <TabsPanels>
-          <TabsPanel value="posts">
-            <ul className="grid gap-1 pt-3">
-              {POSTS.map((p) => (
-                <PostRow key={p.name} dir={dir} post={p} />
-              ))}
-            </ul>
-          </TabsPanel>
-          <TabsPanel value="series">
-            <p className="pt-3 text-small text-fg-muted">Spring series · twelve pictures from the coast, six posted.</p>
-          </TabsPanel>
-        </TabsPanels>
-      </Tabs>
+      <Tabs
+        label="Your posts"
+        tabs={[
+          {
+            value: "posts",
+            label: "Posts",
+            panel: (
+              <ul className="grid gap-1">
+                {POSTS.map((p) => (
+                  <PostRow key={p.name} dir={dir} post={p} />
+                ))}
+              </ul>
+            ),
+          },
+          { value: "series", label: "Series", panel: <p className="text-small text-fg-muted">Spring series · twelve pictures from the coast, six posted.</p> },
+        ]}
+      />
     </Section>
   );
 }
@@ -344,9 +343,9 @@ function Readers({ dir }: { dir: FlatDirection }) {
   return (
     <Section dir={dir} kind="readers" title="Readers wrote back">
       <div className="flex items-center gap-3">
-        <AvatarGroup label="Readers who wrote back, 9 people" total={9} max={5} size={dir === "playful" ? "lg" : "md"} ring="surface-1">
+        <AvatarGroup total={9} size={dir === "playful" ? "lg" : "md"}>
           {READERS.map((r) => (
-            <Avatar key={r.name} name={r.name} hue={r.hue} data-pop="" style={popVar(r.pop)} />
+            <Avatar key={r.name} name={r.name} data-pop="" style={popVar(r.pop)} />
           ))}
         </AvatarGroup>
         <span className="text-small text-fg-muted">9 replies to issue 13</span>

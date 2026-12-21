@@ -160,7 +160,6 @@ const KNOWN = [
     "plain/form": ["expressive"],
     "plain/inspector": ["settles"],
     "plain/lightbox": ["rises", "settles", "expressive"],
-    "plain/list": ["expressive"],
     "plain/media": ["fades"],
     "plain/message": ["fades", "rises"],
     "plain/pad": ["fades"],
