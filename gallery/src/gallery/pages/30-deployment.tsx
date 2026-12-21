@@ -9,7 +9,7 @@ export const meta: PageMeta = {
   group: "Blocks",
   verbs: ["watch", "press"],
   summary:
-    "Where one deploy is, as one small object: the project's name and commit, the status said once as a mark and words, four thin bars for the steps, Logs as a ghost button that opens the build log, and Cancel as a secondary button while it builds. When it is live, Redeploy and Visit site take Cancel's place; Visit site is the one primary.",
+    "Where one deploy is, as one small object: the project's name and commit, the step names as the progress (the ones behind in ink, the current one at weight, the rest grey, no bars), the state said in one word beside its mark (Building, Failed, Ready), Logs as a ghost button that opens the build log, and Cancel as a secondary button while it builds. When it is live, Redeploy and Visit site take Cancel's place; Visit site is the one primary.",
   tiers: ["instant", "responsive"],
   block: "deployment",
 };
@@ -41,7 +41,7 @@ export default function DeploymentPage() {
         align="start"
         code="DesktopDemo"
         onReplay={replay}
-        caption="The build plays as it would stream: the four bars fill in turn, the steps already reached go to ink, and at the end the status turns Ready and Visit site takes Cancel's place. Logs opens the build log under the bars and follows its newest line. Cancel stops the build where it is."
+        caption="The build plays as it would stream: each step goes to ink as the next one takes the weight, and at the end the word beside the mark turns Ready and Visit site takes Cancel's place. Logs opens the build log under the steps and follows its newest line. Cancel stops the build where it is."
       >
         <DesktopDemo key={desktop} />
       </Stage>
@@ -52,7 +52,7 @@ export default function DeploymentPage() {
         size="lg"
         align="start"
         code="PhoneDemo"
-        caption="The same object in one narrow column. The bars keep their four across, and the log opens full width under them."
+        caption="The same object in one narrow column. The steps stay in one column, and the log opens full width under them."
       >
         <PhoneDemo />
       </Stage>

@@ -7,7 +7,7 @@ export const meta: PageMeta = {
   lede: "What a plan has spent: one figure, one line.",
   order: 30.2, group: "Blocks",
   summary:
-    "What a plan has spent, as one small object: the month's spend as the one loud figure, a grey line saying how it changed since last month, one line chart of the month, and under a hairline three quiet facts (runs, tokens, when it resets). It takes each world's material. For an agent, its allowance is one small card of its own.",
+    "What a plan has spent, as one small object: the month's spend as the one loud figure, a grey line that says in words how it changed since last month, one line chart of the month, and under a hairline three quiet facts (runs, tokens, when it resets). It takes each world's material. For an agent, its allowance is one small card of its own.",
   tiers: [],
   block: "usage",
 };
