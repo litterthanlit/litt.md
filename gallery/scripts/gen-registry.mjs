@@ -882,8 +882,8 @@ const COPY = {
   /* World-native agentic parts (2026-11-22): one signature agentic component built in each world's own materials. */
   "checkpoints": {
     title: "Checkpoints",
-    description: "An agent's turns as checkpoints, a line each on one Flat paper, and a Now line you pull back up through them: a figure says how many turns a rewind undoes, each turn it passes turns muted and struck through and turns its mark back, the turn it lands on takes the one tint, the footer names what comes back, and Rewind and Redo apply it. Device draws the same turns on a tape with a red HEAD needle and a list with Rewind and Redo keys.",
-    docs: "Pass checkpoints oldest first; in Depth drag Now or use the arrow keys on it, in Device pick a turn on the tape or the list, then restore on onRewind and reapply on onRedo.",
+    description: "An agent's turns as checkpoints, a line each on the page, and a Now line you pull back up through them: each turn it passes turns grey and struck through and turns its mark back, the footer says in words what Rewind undoes (\"Undoes three turns\"), and Rewind and Redo apply it. There are no times and no figure. Device draws the same turns on a tape with a red HEAD needle and a list with Rewind and Redo keys.",
+    docs: "Import Checkpoints from components/matter/checkpoints. Pass checkpoints oldest first ({ id, kind, target, added, removed, result? }) and a label, which names the part and is not drawn. In Depth drag Now or use the arrow keys on it, in Device pick a turn on the tape or the list, then restore on onRewind and reapply on onRedo.",
   },
   "approval": {
     title: "Approval",
@@ -1224,13 +1224,13 @@ const COPY = {
   },
   "tool-call": {
     title: "Tool call",
-    description: "What an agent did, one row per call: a status mark (a still half circle while it runs, never a spinner), the action in words, the target in mono cut at the end, what it found (\"5 sources\", \"+2 −2\") and the time. A call with an input or an output opens them under it, in a mono well; a part with its own surface (a log, a diff, a list of sources) opens as given in details. A group folds a run of calls and closes itself when they finish, and an approval asks first on a raised panel with Allow as the accent fill and Deny beside it, then becomes a row that says what was chosen.",
-    docs: "Import ToolCall, ToolCallGroup and ToolApproval from components/matter/tool-call. Give a call a status, an action and a target, plus an input or an output to make it open. Put a LogView, a SourceList or a FileChanges in details, never in output, and say what the call found in result. Pass running to a group, and hold decision in state for an approval, setting it in onAllow and onDeny. Keep an approval outside a group, and disable your Send while it waits so the view holds one accent fill.",
+    description: "What an agent did, one grey line per call: a status mark (a still half circle while it runs, never a spinner), the action in grey, the target in ink mono cut at the end, and what it found in grey words (\"5 sources\"; a diff's counts keep green and red). There is no card and no duration. A call with children opens them on demand, text in one grey well and a part with its own surface (a log, a diff, a list of sources) as it is. A group folds a run of calls into one line that says the count in words. Failed, waiting, denied and stopped say themselves in a word.",
+    docs: "Import ToolCall and ToolCallGroup (and ToolLogo, a tool's monochrome mark) from components/matter/tool-call. Give a call a status, an action and a target, and children to make it open: text for a grey well, or a LogView, a SourceList, a FileChanges or a CodeBlock as it is. Say what the call found in result. ToolCallGroup takes a summary and the calls, and says the count in words without one. To ask before a call runs, use the Approval part.",
   },
   plan: {
     title: "Plan",
-    description: "An agent's steps for a task, ticked off as it works: the label and a mono count (\"3 of 7\") over a 4px rail in the foreground, then an ordered list of steps, each with a 16px status mark and, when it helps, a time at the end of the row (a clock time, a duration or \"Now\"), so a finished plan reads as a history: a deploy, an agent's run, an audit log. The running step is a half-filled circle that never spins, a done step steps its color back and is never struck through, a failed step has a danger x and says Failed, a skipped one is a dashed circle that says Skipped, and any step can carry a detail line. A polite live region says which step started and when the plan is done. Statuses swap at once, and a step added later fades in.",
-    docs: "Import Plan from components/matter/plan. Pass a label and steps of { id, label, status, detail?, time? }, with status one of pending, running, done, failed or skipped. Hold the steps in state and change a status in place as the agent works, and give every step a stable id so only a step you add later fades in. The count is the done steps over all steps, and failed and skipped steps do not count. It fills its container and has no card, so put it in a turn or in a panel you draw.",
+    description: "An agent's steps for a task, on the page with no card and no rail: one grey line says how far it has got in words (\"Three of seven done\") and the step that is running stands in ink at weight, with a half-filled circle that never spins. Press the line to open every step: done steps are grey with a tick, waiting steps are grey with an empty ring, and a failed or skipped step says so in a word. A step can carry one grey detail line while it runs or fails. There are no times. A polite live region says which step started and when the plan is done.",
+    docs: "Import Plan from components/matter/plan. Pass a label and steps of { label, status, detail? }, with status one of pending, running, done, failed or skipped. Hold the steps in state and change a status in place as the agent works. The count is the done steps over all steps, and failed and skipped steps do not count. It fills its container and has no card, so put it in a turn or in a panel you draw.",
   },
   "code-block": {
     title: "Code block",
@@ -1291,8 +1291,8 @@ const COPY = {
   },
   "run-list": {
     title: "Run list",
-    description: "An agent's runs for a sidebar or an inbox: each run's title, its status in words and a mark (running, needs you, done, failed, stopped), where it has got and when it last changed, the runs that need you first, the selected run as a raised block that glides from row to row, a filter by status with counts, and Stop or Archive on a row.",
-    docs: "Import RunList from components/matter/run-list. Pass runs ({ id, title, status, detail?, progress?, updated, href? }) in your order, selectedId and onSelect, and onStop and onArchive for the row actions. updated is words you give (\"2m ago\"): the list reads no clock.",
+    description: "An agent's runs for a sidebar or an inbox: a mark, the title in ink and one grey line for each, the run that needs you first with its title at the title weight and Needs you in a word, a thin progress line under a running row whose percent shows on hover or focus, an All or Needs you filter with no counts, the open run lifted, and Stop or Archive on hover or focus. There are no times.",
+    docs: "Import RunList from components/matter/run-list. Pass runs ({ id, title, status, detail?, progress?, href? }) in your order, selectedId and onSelect, onAction(run, \"stop\" | \"archive\") for the row actions, and a label. The list reads no clock and shows no times.",
   },
   "date-picker": {
     title: "Date picker",
