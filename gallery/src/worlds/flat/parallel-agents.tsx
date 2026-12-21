@@ -77,14 +77,14 @@ export function ParallelAgentsFlatBody({ roster, className = "" }: ParallelAgent
           tabIndex={-1}
           data-state="waiting"
           data-answer=""
-          aria-label={`${crewLabel(a)}: ${a.question ?? "needs you"}`}
+          aria-labelledby={`${listId}-ask-${i}`}
           className="grid min-w-0 gap-2 outline-none not-first:mt-3 not-first:border-t not-first:border-line not-first:pt-3"
         >
           <div className="grid min-w-0 grid-cols-[1.375rem_minmax(0,1fr)] items-start gap-x-2.5">
             <span className="grid h-6 place-items-center">
               <CrewAvatar agent={a} size={22} />
             </span>
-            <span className="min-w-0 text-body">
+            <span id={`${listId}-ask-${i}`} className="min-w-0 text-body">
               <span className="font-label">{crewLabel(a)}</span> {a.question}
               <span className="sr-only">, {STATE_WORD.waiting}</span>
             </span>

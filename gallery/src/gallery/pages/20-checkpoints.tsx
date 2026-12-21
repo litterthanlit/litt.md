@@ -52,7 +52,7 @@ export const docs: PageDocs = {
     device: ["A git history with branches. Use a commit graph.", "A single undo. An undo button is enough."],
   },
   keyboard: [
-    [["Tab"], "Moves to Now, then to Rewind or Redo. Rewind is off while there is nothing to undo."],
+    [["Tab"], "Moves to Now, then to Rewind or Redo once they show: Rewind after Now has moved back, Redo after a rewind."],
     [["↑", "↓"], "On Now: moves it a turn up (undo one more) or down."],
     [["Page Up", "Page Down"], "On Now: moves it three turns."],
     [["Home", "End"], "On Now: back to the latest turn, or all the way to the start."],
@@ -68,8 +68,8 @@ export const docs: PageDocs = {
   a11y: [
     "Now is a native slider whose value is the number of turns to undo, and whose value text names the turn it goes back to.",
     "Each turn says it is to be undone in words to a screen reader, never by its dimming alone.",
-    "The footer says what Rewind undoes in words (\"Undoes three turns\"), and Rewind is disabled while there is nothing to undo.",
-    "The section and its list are named by `label`, which is not drawn.",
+    "At rest there is only the list and Now. Once Now moves back the footer says what Rewind undoes in words (\"Undoes three turns\"), and after a rewind it says what was undone and offers Redo. Redo returns focus to Now.",
+    "The section and its list are named by `label`, which Depth does not draw.",
     "Moving Now, rewinding and redoing each announce once in a polite status region.",
   ],
 };

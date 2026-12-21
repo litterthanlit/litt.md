@@ -13,7 +13,7 @@
  *   keyboard Now is a slider: arrows step a turn at a time, Home and End go to the ends, Enter rewinds.
  * - The footer says in words what Rewind undoes ("Undoes three turns") and Rewind is the primary. Once rewound the footer
  *   says what was undone and the primary becomes Redo, which brings the turns back.
- * - The `label` names the section and the list. It is not drawn.
+ * - The `label` names the section and the list. Depth does not draw it; Device uses it as its header.
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
@@ -44,7 +44,7 @@ export type CheckpointsProps = {
   onRewind?: (turns: number) => void;
   /** Fires on Redo with how many turns came back. */
   onRedo?: (turns: number) => void;
-  /** What the session is about, such as "Fix checkout retry". It names the section and the list for assistive tech, and is not drawn. */
+  /** What the session is about, such as "Fix checkout retry". It names the section and the list for assistive tech; Depth does not draw it and Device uses it as its header. */
   label?: string;
   /** Extra classes for the part, such as a width. */
   className?: string;
@@ -52,7 +52,7 @@ export type CheckpointsProps = {
 
 export const CHECKPOINTS: Checkpoint[] = [
   { id: "c1", kind: "edit", target: "checkout/pay.tsx", added: 12, removed: 3 },
-  { id: "c2", kind: "run", target: "pnpm test checkout", added: 0, removed: 0, result: { text: "2 failed", good: false } },
+  { id: "c2", kind: "run", target: "pnpm test checkout", added: 0, removed: 0, result: { text: "two failed", good: false } },
   { id: "c3", kind: "edit", target: "hooks/use-retry.ts", added: 8, removed: 5 },
   { id: "c4", kind: "create", target: "checkout/retry.spec.ts", added: 41, removed: 0 },
   { id: "c5", kind: "run", target: "pnpm test checkout", added: 0, removed: 0, result: { text: "Passed", good: true } },
@@ -97,6 +97,7 @@ function CheckpointsFlatBody({ checkpoints = CHECKPOINTS, onRewind, onRedo, labe
   const y = useMotionValue(checkpoints.length * ROW);
   const list = useRef<HTMLDivElement | null>(null);
   const footer = useRef<HTMLDivElement | null>(null);
+  const grip = useRef<HTMLSpanElement | null>(null);
   const settle = useRef<ReturnType<typeof animate> | null>(null);
 
   const shown = Math.min(rawShown, checkpoints.length);
@@ -205,6 +206,8 @@ function CheckpointsFlatBody({ checkpoints = CHECKPOINTS, onRewind, onRedo, labe
     setShown(checkpoints.length);
     moveTo(checkpoints.length, false);
     setLive(`Redid ${turnsIn(back)}.`);
+    /* Redo takes the footer with it, so focus goes to the Now line first and a keyboard is never dropped on the page. */
+    grip.current?.focus({ preventScroll: true });
     onRedo?.(back);
   };
 
@@ -213,7 +216,11 @@ function CheckpointsFlatBody({ checkpoints = CHECKPOINTS, onRewind, onRedo, labe
   const footerTop = useRef<number | null>(null);
   useLayoutEffect(() => {
     const el = footer.current;
-    if (!el) return;
+    if (!el) {
+      /* No footer at rest: it arrives where it is, with no glide. */
+      footerTop.current = null;
+      return;
+    }
     const top = el.offsetTop;
     const before = footerTop.current;
     footerTop.current = top;
@@ -224,7 +231,7 @@ function CheckpointsFlatBody({ checkpoints = CHECKPOINTS, onRewind, onRedo, labe
 
   const rewound = shown < checkpoints.length;
   const valueText = undoing ? `Undoes ${turnsIn(undoing)}, back to ${keep ? `${VERB[keep.kind]} ${keep.target}` : "the start"}` : "Latest checkpoint";
-  const foot = undoing ? `Undoes ${turnsIn(undoing)}` : rewound ? `Rewound ${turnsIn(checkpoints.length - shown)}` : "Nothing to undo";
+  const foot = undoing ? `Undoes ${turnsIn(undoing)}` : `Rewound ${turnsIn(checkpoints.length - shown)}`;
 
   return (
     <div className={"@container w-full max-w-md min-w-0 " + className}>
@@ -251,6 +258,7 @@ function CheckpointsFlatBody({ checkpoints = CHECKPOINTS, onRewind, onRedo, labe
           <motion.div style={{ y }} data-rewind-line="" className="pointer-events-none absolute inset-x-0 top-0 h-0">
             <span aria-hidden="true" className="absolute top-[-0.75px] right-0 left-0 h-[1.5px] rounded-pill bg-fg forced-colors:bg-[CanvasText]" />
             <span
+              ref={grip}
               role="slider"
               tabIndex={0}
               aria-label="Rewind point"
@@ -290,18 +298,21 @@ function CheckpointsFlatBody({ checkpoints = CHECKPOINTS, onRewind, onRedo, labe
           </motion.div>
         </div>
 
-        <motion.div ref={footer} style={{ y: footerY }} className="flex min-w-0 items-center justify-between gap-3">
-          <span className="min-w-0 text-small font-normal text-fg-muted">{foot}</span>
-          {rewound && !undoing ? (
-            <Button variant="primary" onClick={redo}>
-              Redo
-            </Button>
-          ) : (
-            <Button variant="primary" disabled={!undoing} onClick={rewind}>
-              Rewind
-            </Button>
-          )}
-        </motion.div>
+        {/* At rest the part is the list and the Now line. The footer shows once Now has moved back, and after a rewind. */}
+        {(undoing > 0 || rewound) && (
+          <motion.div ref={footer} style={{ y: footerY }} className="flex min-w-0 items-center justify-between gap-3">
+            <span className="min-w-0 text-small font-normal text-fg-muted">{foot}</span>
+            {rewound && !undoing ? (
+              <Button variant="primary" onClick={redo}>
+                Redo
+              </Button>
+            ) : (
+              <Button variant="primary" onClick={rewind}>
+                Rewind
+              </Button>
+            )}
+          </motion.div>
+        )}
 
         <span id={hintId} className="sr-only">
           Arrow keys move it a turn at a time; Enter rewinds to it.
