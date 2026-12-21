@@ -551,7 +551,7 @@ const RECIPES = {
     types: ["AgentRun", "RunAction"],
     top: [
       `const SMOKE_RUNS: AgentRun[] = [`,
-      `  { id: "world", title: "Creating your world", status: "running", detail: "Step 2 of 3", progress: 0.45 },`,
+      `  { id: "world", title: "Creating your world", status: "running", detail: "Writing the first scene", progress: 0.45 },`,
       `  { id: "halo", title: "Fix the Halo build", status: "needs-you", detail: "Approve npm run deploy" },`,
       `  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Step 4: font file missing" },`,
       `  { id: "cosmos", title: "Import the Cosmos catalog", status: "done", detail: "1,240 products" },`,
@@ -3202,16 +3202,27 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("run-list")) {
-        await attempt("run list: needs you lifted under its heading, the open run is one --matter-block with aria-current, a mouse press moves it, the arrows rove one Tab stop, → reaches Archive and Enter archives with focus kept in the list, a run the agent changes jumps to the top with no motion and the status says so", async () => {
+        await attempt("run list: one list named Runs with needs you first, the status word only on Needs you and Failed, the All / Needs you filter, the open run is one --matter-block with aria-current, a mouse press moves it, the arrows rove one Tab stop, → reaches Archive and Enter archives with focus kept in the list, a run the agent changes jumps to the top with no motion and the status says so", async () => {
           const box = item("run-list").locator("[data-testid=matter-run-list]");
-          const rows = box.locator("li[data-glide-row] > :is(button,a)");
+          const rows = box.locator("[data-run-row]");
           await rows.first().waitFor({ state: "visible", timeout: 5000 });
           const titles = async () => (await rows.allTextContents()).map((t) => t.split(",")[0]).join(" / ");
           if ((await titles()) !== "Fix the Halo build / Creating your world / Move the Northwind site / Import the Cosmos catalog") throw new Error(`the rows read "${await titles()}"`);
           const named = await box.locator("ul").evaluateAll((uls) => uls.map((u) => document.getElementById(u.getAttribute("aria-labelledby"))?.textContent).join(","));
-          if (named !== "Needs you,Runs") throw new Error(`the lists are named "${named}", not "Needs you,Runs"`);
+          if (named !== "Runs") throw new Error(`the lists are named "${named}", not one list named "Runs"`);
+          const rowText = (title) => rows.filter({ hasText: title }).innerText().then((t) => t.replace(/\s+/g, " "));
+          if (!/Needs you/.test(await rowText("Fix the Halo build"))) throw new Error("the run that needs you does not say Needs you");
+          if (!/Failed/.test(await rowText("Move the Northwind site"))) throw new Error("the failed run does not say Failed");
+          for (const title of ["Creating your world", "Import the Cosmos catalog"]) {
+            if (/Needs you|Failed|Running|Done/.test(await rowText(title))) throw new Error(`"${title}" shows a status word: "${await rowText(title)}"`);
+          }
+          const filter = box.getByRole("group", { name: "Filter runs" });
+          await filter.getByText("Needs you", { exact: true }).click();
+          if ((await titles()) !== "Fix the Halo build") throw new Error(`the Needs you filter shows "${await titles()}"`);
+          await filter.getByText("All", { exact: true }).click();
+          if ((await rows.count()) !== 4) throw new Error(`All shows ${await rows.count()} runs, not four`);
           if ((await box.locator('[aria-current="true"]').count()) !== 1 || !/Creating your world/.test(await box.locator('[aria-current="true"]').textContent())) throw new Error("aria-current is not on Creating your world alone");
-          const block = box.locator("li > span[aria-hidden=true]");
+          const block = box.locator("li > span[aria-hidden=true]:first-child");
           if ((await block.count()) !== 1) throw new Error(`${await block.count()} blocks, not one`);
           const look = await block.evaluate((el) => {
             const probe = document.createElement("span");
@@ -3222,7 +3233,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
             return { bg: getComputedStyle(el).backgroundColor, want, shadow: getComputedStyle(el).boxShadow };
           });
           if (look.bg !== look.want || look.shadow === "none") throw new Error(`the block is ${look.bg} with ${look.shadow}, not --matter-block with its lift`);
-          if ((await box.locator("li[data-glide-row] > :is(button,a)[tabindex='0']").count()) !== 1) throw new Error("the rows are not one Tab stop");
+          if ((await box.locator("[data-run-row][tabindex='0']").count()) !== 1) throw new Error("the rows are not one Tab stop");
           if ((await box.getByRole("button", { name: /^(Stop|Archive) Fix the Halo build$/ }).count()) !== 0) throw new Error("the run that needs you has a verb");
 
           await box.scrollIntoViewIfNeeded(); // with every item on the page, the list can sit under the fold, where the mouse cannot reach it
@@ -3253,7 +3264,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
             let worst = 0;
             const start = performance.now();
             const frame = () => {
-              for (const li of document.querySelectorAll("[data-item=run-list] [data-testid=matter-run-list] li[data-glide-row]")) {
+              for (const li of document.querySelectorAll("[data-item=run-list] [data-testid=matter-run-list] li")) {
                 const t = getComputedStyle(li).transform;
                 const moved = t !== "none" && t !== "matrix(1, 0, 0, 1, 0, 0)";
                 const run = moved ? (seen.get(li) ?? 0) + 1 : 0;
@@ -3267,18 +3278,18 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           }));
           await box.getByTestId("run-list-agent").click();
           const worst = await watch;
-          if (worst >= 3) throw new Error(`a row moved for ${worst} frames when the agent changed a run`);
+          if (worst > 0) throw new Error(`a row moved for ${worst} frames when the agent changed a run`);
           if ((await titles()).split(" / ")[0] !== "Creating your world") throw new Error(`after the agent's change the rows read "${await titles()}"`);
           const deadline = Date.now() + 3000;
           while ((await status.textContent()).trim() !== "Creating your world needs you") {
             if (Date.now() > deadline) throw new Error(`the live region says "${(await status.textContent()).trim()}"`);
             await page.waitForTimeout(100);
           }
-          return "Needs you lifted and named, one --matter-block with aria-current, a press selects Northwind, ↑ End → Enter archive Cosmos with focus on Northwind, the agent's change lifts Creating your world with no row moving and says it needs you";
+          return "one list named Runs, status words only on Needs you and Failed, the filter, needs you lifted, one --matter-block with aria-current, a press selects Northwind, ↑ End → Enter archive Cosmos with focus on Northwind, the agent's change lifts Creating your world with no row moving and says it needs you";
         });
       }
       if (has("tool-call")) {
-        await attempt("tool call: a failed row says Failed and opens its output, a group folds its calls, Allow is the accent, calls back and becomes a row", async () => {
+        await attempt("tool call: a failed row says Failed in --matter-status-danger-mark and opens its details, a call with no details is not a button, a group folds its calls into one line (its summary, or the count in words) that opens a list of them", async () => {
           const box = item("tool-call").locator("[data-testid=matter-tool-call]");
           const colorOf = (v) =>
             page.evaluate((value) => {
@@ -3289,43 +3300,39 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
               probe.remove();
               return c;
             }, v);
-          const [danger, accent] = [await colorOf("var(--matter-danger)"), await colorOf("var(--matter-accent)")];
-          const row = box.getByRole("button", { name: "Ran npm run build Failed 14 seconds" });
+          const danger = await colorOf("var(--matter-status-danger-mark)");
+          const row = box.getByRole("button", { name: "Ran npm run build Exit 1 Failed" });
           await row.waitFor({ state: "visible", timeout: 8000 });
           if ((await row.getAttribute("aria-expanded")) !== "false") throw new Error("the failed row starts open");
           await box.getByText("Failed", { exact: true }).waitFor({ state: "visible", timeout: 3000 });
           const mark = await row.locator("svg").first().evaluate((el) => getComputedStyle(el).color);
-          if (mark !== danger) throw new Error(`the failed mark is ${mark}, not --matter-danger (${danger})`);
-          if ((await box.getByRole("region").count()) !== 0) throw new Error("an output shows before the row is opened");
+          if (mark !== danger) throw new Error(`the failed mark is ${mark}, not --matter-status-danger-mark (${danger})`);
+          if ((await box.getByRole("region").count()) !== 0) throw new Error("details show before the row is opened");
+          if ((await box.getByRole("status").first().textContent())?.trim()) throw new Error("the live region spoke for a call that was already failed on the first render");
+          const plain = box.getByText("src/app.tsx", { exact: true });
+          if ((await plain.evaluate((el) => !!el.closest("button")))) throw new Error("a call with no details is a button");
           await row.click();
           if ((await row.getAttribute("aria-expanded")) !== "true") throw new Error("a click did not set aria-expanded to true");
-          const output = box.getByRole("region", { name: "Output of npm run build" });
+          const output = box.getByRole("region", { name: "Details of npm run build" });
           await output.waitFor({ state: "visible", timeout: 3000 });
-          if ((await output.getAttribute("tabindex")) !== "0") throw new Error("the output is not focusable");
-          if ((await output.innerText()).trim() !== "Build failed: no such file") throw new Error(`the output reads "${await output.innerText()}"`);
-          const group = box.getByRole("button", { name: "Read 2 files and ran the tests" });
-          if ((await group.getAttribute("aria-expanded")) !== "false") throw new Error("a group that is not running starts open");
+          if ((await output.getAttribute("tabindex")) !== "0") throw new Error("the details are not focusable");
+          if ((await output.innerText()).trim() !== "Build failed: no such file") throw new Error(`the details read "${await output.innerText()}"`);
+
+          const group = box.getByRole("button", { name: "Read two files and ran the tests" });
+          if ((await group.getAttribute("aria-expanded")) !== "false") throw new Error("a group starts open");
           await group.click();
-          const calls = box.getByRole("list", { name: "Read 2 files and ran the tests" }).getByRole("listitem");
+          const calls = box.getByRole("list", { name: "Read two files and ran the tests" }).getByRole("listitem");
           await calls.first().waitFor({ state: "visible", timeout: 3000 });
-          if ((await calls.count()) !== 2) throw new Error(`the group holds ${await calls.count()} calls, not 2`);
-          const panel = box.getByRole("group", { name: "Run a command?" });
-          await panel.waitFor({ state: "visible", timeout: 3000 });
-          const said = box.getByRole("status");
-          await page.waitForFunction(() => document.querySelector("[data-item=tool-call] [data-testid=matter-tool-call] [role=status]")?.textContent?.trim() === "Waiting for your approval: npm run deploy", null, { timeout: 3000 });
-          if ((await said.count()) !== 1) throw new Error("the approval has no live region");
-          if (await panel.evaluate((el) => el.parentElement.contains(document.activeElement))) throw new Error("the approval took focus");
-          const allow = box.getByRole("button", { name: "Allow", exact: true });
-          const fill = await allow.evaluate((el) => getComputedStyle(el).backgroundColor);
-          if (fill !== accent) throw new Error(`Allow is ${fill}, not --matter-accent (${accent})`);
-          const glass = await panel.evaluate((el) => getComputedStyle(el).backdropFilter);
-          if (glass && glass !== "none") throw new Error(`the approval panel has a backdrop filter: ${glass}`);
-          await box.getByRole("checkbox", { name: "Always allow npm run deploy" }).waitFor({ state: "visible", timeout: 3000 });
-          await allow.click();
-          await panel.waitFor({ state: "detached", timeout: 3000 });
-          if ((await box.getByTestId("tool-call-allowed").innerText()).trim() !== "1") throw new Error("Allow did not call onAllow once");
-          await box.getByText("Allowed", { exact: true }).waitFor({ state: "visible", timeout: 3000 });
-          return "Failed in words and --matter-danger, output opens, group folds two calls, Allow is --matter-accent and becomes an Allowed row";
+          if ((await calls.count()) !== 2) throw new Error(`the group holds ${await calls.count()} calls, not two`);
+
+          const counted = box.getByRole("button", { name: "Three tool calls" });
+          if ((await counted.getAttribute("aria-expanded")) !== "false") throw new Error("the group with no summary starts open");
+          await counted.click();
+          const three = box.getByRole("list", { name: "Three tool calls" }).getByRole("listitem");
+          await three.first().waitFor({ state: "visible", timeout: 3000 });
+          if ((await three.count()) !== 3) throw new Error(`the group with no summary holds ${await three.count()} calls, not three`);
+          if (!/Stopped/.test(await three.nth(2).innerText())) throw new Error(`the stopped call reads "${await three.nth(2).innerText()}"`);
+          return "Failed in words and --matter-status-danger-mark, details open, group folds two calls under its summary and the other says Three tool calls";
         });
       }
       if (has("sources")) {
