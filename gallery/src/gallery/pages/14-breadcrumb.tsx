@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
-import { Breadcrumb, type BreadcrumbItem, type BreadcrumbLinkProps } from "@/components/breadcrumb";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type Ref, type RefObject } from "react";
+import { Breadcrumb, type BreadcrumbItem } from "@/components/breadcrumb";
 import { Button } from "@/components/button";
 import { ShareIcon } from "@/components/icons";
 import { DeviceProvider } from "@/motion";
@@ -13,12 +13,12 @@ export const meta: PageMeta = {
   group: "Navigation",
   verbs: ["open"],
   summary:
-    "Where a page sits, with a slash between the levels and the current page in the foreground. A long trail folds its middle into a menu, and a phone shows the last two levels.",
+    "Where a page sits. The current page is the loud thing, in ink and not a link; the levels before it are grey links split by a grey slash. Past four levels the middle folds behind a \"…\" button that unfolds it, and a phone shows the last two levels.",
   tiers: ["instant", "responsive"],
 };
 
 export const docs: PageDocs = {
-  components: ["breadcrumb", "menu", "button", "icons"],
+  components: ["breadcrumb", "button", "icons"],
   exports: ["Breadcrumb"],
   usage: `import { Breadcrumb } from "@/components/breadcrumb";
 
@@ -31,49 +31,34 @@ export const docs: PageDocs = {
   ]}
 />
 
-// With a router, draw the links with its Link and navigate from the folded menu too.
-// In Next.js these are functions, so build the breadcrumb in a "use client" file.
-<Breadcrumb
-  items={items}
-  renderLink={(item, props) => <Link href={item.href} {...props} />}
-  onNavigate={(item) => router.push(item.href)}
-/>`,
+// A long trail folds its middle behind "…". Give a second breadcrumb on the page its own label.
+<Breadcrumb items={docsTrail} label="Docs breadcrumb" />`,
   use: [
     "A page two or more levels deep, where people need to see where it sits and step back up: a project's settings, a docs article, a folder.",
     "The top of a page or an app's bar, beside the page's own actions.",
-    "Long trails. Past four levels the middle folds into a menu, so the line never wraps.",
+    "Long trails. Past four levels the middle folds behind one button, so the line does not wrap until someone asks for the rest.",
     "Phones. Only the current page and its parent show, and the rest is one tap away.",
   ],
   skip: [
     "A flat site with one level under home. The header's current link already says where you are.",
     "The steps of a flow, such as checkout or onboarding. A breadcrumb is a place, not progress: say the step in the title.",
     "Switching between sibling pages. Use Tabs.",
-    "The main navigation. Use the Glass header or the App shell's sidebar.",
+    "The main navigation. Use the Header or the App shell's sidebar.",
   ],
-  skipByWorld: {
-    flat: [
-      "A flat site with one level under home. The header's current link already says where you are.",
-      "The steps of a flow, such as checkout or onboarding. A breadcrumb is a place, not progress: say the step in the title.",
-      "Switching between sibling pages. Use Tabs.",
-      "The main navigation. Use the Header or the App shell's sidebar.",
-    ],
-  },
   keyboard: [
     [["Tab"], "Moves through the links and the \"…\" button, in order. The current page is text, so Tab skips it."],
     [["Enter"], "Follows the focused link."],
-    [["Enter", "Space", "ArrowDown"], "On the \"…\" button: opens the menu of folded levels and moves focus to the first one."],
-    [["ArrowDown", "ArrowUp"], "In the menu: moves between the folded levels."],
-    [["Enter"], "In the menu: follows the level, or runs onNavigate when you pass it, and closes the menu."],
-    [["Escape"], "Closes the menu and returns focus to the \"…\" button."],
+    [["Enter", "Space"], "On the \"…\" button: unfolds the hidden levels in place and moves focus to the first of them."],
   ],
   a11y: [
     "It is a nav landmark named Breadcrumb (label) around an ordered list, so a screen reader announces the landmark and how many levels it holds. Give each breadcrumb on a page its own label.",
-    "The current page carries aria-current=\"page\" and the full text color, a lightness step from the links, never a hue or a dot. It is text, not a link to the page you are on.",
+    "The current page carries aria-current=\"page\" and is in ink, a lightness step from the grey links, never a hue or a dot. It is text, not a link to the page you are on.",
     "The slashes are aria-hidden, because the list already says where one level ends.",
-    "The \"…\" button is named for what it hides (\"Show 3 more levels\"), and the menu's rows are real links (role menuitem on an anchor), so a modifier key or a middle click opens them in a new tab. With onNavigate they call your router instead and lose that.",
-    "Links are 32px tall with a mouse. On touch screens their hit area and the \"…\" button's grow to 44px through an invisible layer, so the text never moves and the row keeps its height. A pressed link turns the full text color. Keyboard focus draws a 2px outline at a 2px offset.",
+    "The \"…\" button is named for what it hides, in words (\"Show three more levels\"). Pressing it puts the hidden levels back in the list as links and moves focus to the first of them, so nothing is lost to a screen reader or a keyboard.",
+    "Every crumb, folded or not, is a plain link, so a modifier key or a middle click opens it in a new tab. A router that handles same-origin links keeps its client-side navigation; otherwise the browser loads the page.",
+    "Links are 32px tall and at least 24px wide with a mouse. On touch screens every link and the \"…\" button are 44px each way, and the row grows to fit them. A pressed link turns ink. Keyboard focus draws a 2px outline at a 2px offset.",
     "The current page truncates with an ellipsis instead of wrapping. Its full text stays in the DOM for a screen reader, so keep the page's title on the page too.",
-    "The breadcrumb itself never moves. Under reduced motion the menu of folded levels appears and leaves at once.",
+    "The breadcrumb never moves, so reduced motion changes nothing.",
   ],
 };
 
@@ -96,22 +81,17 @@ const DOCS_TRAIL: BreadcrumbItem[] = [
   { label: "Verify that you own the domain", href: "/docs/guides/publishing/domains/custom/dns/verify" },
 ];
 
-/** A stand-in for your router: links stay on this page and say where they would have gone. */
+/** A stand-in for your router: a click on any link in the demo stays on this page and says where it would have gone. */
 function useDemoRouter() {
   const [went, setWent] = useState("Nothing followed yet");
   return {
     went,
-    renderLink: (item: BreadcrumbItem, props: BreadcrumbLinkProps) => (
-      <a
-        href={item.href}
-        {...props}
-        onClick={(e) => {
-          e.preventDefault();
-          setWent(`Went to ${item.href}`);
-        }}
-      />
-    ),
-    onNavigate: (item: BreadcrumbItem) => setWent(`Went to ${item.href}`),
+    onClick: (e: MouseEvent) => {
+      const a = (e.target as Element).closest("a");
+      if (!a) return;
+      e.preventDefault();
+      setWent(`Went to ${a.getAttribute("href")}`);
+    },
   };
 }
 
@@ -128,8 +108,8 @@ function Status({ children }: { children: ReactNode }) {
 function SettingsTrailDemo() {
   const router = useDemoRouter();
   return (
-    <div className="grid w-full max-w-lg gap-4">
-      <Breadcrumb items={SETTINGS} renderLink={router.renderLink} />
+    <div className="grid w-full max-w-lg gap-4" onClick={router.onClick}>
+      <Breadcrumb items={SETTINGS} />
       <Status>{router.went}</Status>
     </div>
   );
@@ -138,8 +118,8 @@ function SettingsTrailDemo() {
 function DocsTrailDemo() {
   const router = useDemoRouter();
   return (
-    <div className="grid w-full max-w-xl gap-4">
-      <Breadcrumb items={DOCS_TRAIL} label="Docs breadcrumb" renderLink={router.renderLink} onNavigate={router.onNavigate} />
+    <div className="grid w-full max-w-xl gap-4" onClick={router.onClick}>
+      <Breadcrumb items={DOCS_TRAIL} label="Docs breadcrumb" />
       <Status>{router.went}</Status>
     </div>
   );
@@ -242,14 +222,14 @@ function GlassBarDemo() {
   const router = useDemoRouter();
   useStartUnderBar(frame);
   return (
-    <div className="grid w-full gap-4">
+    <div className="grid w-full gap-4" onClick={router.onClick}>
       <Frame ref={frame} label="Marlow Labs settings page" className="h-112 max-sm:[--gutter:var(--space-4)]">
         {/* Full-bleed glass, so no corners: .matter-glass carries the surface radius. */}
         <div className="matter-glass sticky top-0 z-10 flex h-(--header-h) items-center gap-3 rounded-none px-gutter">
           <Breadcrumb
             items={SETTINGS}
-            renderLink={router.renderLink}
-            onNavigate={router.onNavigate}
+           
+           
             className="flex-1"
           />
           <Button icon={<ShareIcon />}
@@ -299,8 +279,8 @@ const MANUAL_TRAIL: BreadcrumbItem[] = [
 function TakeTrailDemo() {
   const router = useDemoRouter();
   return (
-    <div className="grid w-full max-w-lg gap-4">
-      <Breadcrumb items={TAKE_TRAIL} renderLink={router.renderLink} />
+    <div className="grid w-full max-w-lg gap-4" onClick={router.onClick}>
+      <Breadcrumb items={TAKE_TRAIL} />
       <Status>{router.went}</Status>
     </div>
   );
@@ -309,8 +289,8 @@ function TakeTrailDemo() {
 function ManualTrailDemo() {
   const router = useDemoRouter();
   return (
-    <div className="grid w-full max-w-xl gap-4">
-      <Breadcrumb items={MANUAL_TRAIL} label="Manual breadcrumb" renderLink={router.renderLink} onNavigate={router.onNavigate} />
+    <div className="grid w-full max-w-xl gap-4" onClick={router.onClick}>
+      <Breadcrumb items={MANUAL_TRAIL} label="Manual breadcrumb" />
       <Status>{router.went}</Status>
     </div>
   );
@@ -381,10 +361,10 @@ function TakeBarDemo() {
   const router = useDemoRouter();
   useStartUnderBar(frame);
   return (
-    <div className="grid w-full gap-4">
+    <div className="grid w-full gap-4" onClick={router.onClick}>
       <Frame ref={frame} label="take_04.wav page" className="h-112 max-sm:[--gutter:var(--space-4)]">
         <div className="matter-glass sticky top-0 z-10 flex h-(--header-h) items-center gap-3 rounded-none px-gutter">
-          <Breadcrumb items={TAKE_TRAIL} renderLink={router.renderLink} onNavigate={router.onNavigate} className="flex-1" />
+          <Breadcrumb items={TAKE_TRAIL} className="flex-1" />
           <Button icon={<ShareIcon />}
             size="sm"
             variant="ghost"
@@ -421,8 +401,8 @@ const POST_TRAIL: BreadcrumbItem[] = [
 function PostTrailDemo() {
   const router = useDemoRouter();
   return (
-    <div className="grid w-full max-w-lg gap-4">
-      <Breadcrumb items={POST_TRAIL} renderLink={router.renderLink} />
+    <div className="grid w-full max-w-lg gap-4" onClick={router.onClick}>
+      <Breadcrumb items={POST_TRAIL} />
       <Status>{router.went}</Status>
     </div>
   );
@@ -437,7 +417,7 @@ export default function BreadcrumbPage() {
         align="start"
         code="SettingsTrailDemo"
         byWorld={{ flat: { demo: <PostTrailDemo />, title: "Where a post sits", code: "PostTrailDemo" }, device: { demo: <TakeTrailDemo />, title: "Where a take sits", code: "TakeTrailDemo" } }}
-        caption="Each level is a link in muted text that turns to the full text color on hover, on the instant tier, with no underline and no fill. A slash in the subtle color sits between levels, because a chevron reads as something that opens. The current page is plain text in the full color and the browser hears aria-current. Nothing moves."
+        caption="Where you are is the loud thing: the current page, in ink and not a link, with aria-current. The levels before it are grey links that turn ink on hover, on the instant tier, with no underline and no fill, split by a grey slash, because a chevron reads as something that opens. Nothing moves."
       >
         <SettingsTrailDemo />
       </Stage>
@@ -449,13 +429,13 @@ export default function BreadcrumbPage() {
         align="start"
         code="DocsTrailDemo"
         byWorld={{ device: { demo: <ManualTrailDemo />, code: "ManualTrailDemo" } }}
-        caption="Past four levels the middle ones fold into a round ghost button. It opens Matter UI's Menu of them in order, on the responsive tier, and its rows are real links. The first level and the last three stay. The current page is long here, so it truncates with an ellipsis instead of wrapping onto a second line."
+        caption={"Past four levels the middle ones fold into a quiet button named in words (\"Show four more levels\"). Press it and they unfold in place, as links, with focus on the first of them. The first level and the last two stay. The current page is long here, so it truncates with an ellipsis instead of wrapping onto a second line."}
       >
         <DocsTrailDemo />
       </Stage>
 
       <Stage
-        title="In a glass bar"
+        title="In a page's bar"
         tier="instant"
         size="lg"
         code="GlassBarDemo"
@@ -464,10 +444,10 @@ export default function BreadcrumbPage() {
             demo: <TakeBarDemo />,
             code: "TakeBarDemo",
             caption:
-              "A breadcrumb at the top of a take's page, in a sticky glass bar beside a share button. The take's format and inputs scroll under the glass. The bar owns no motion, and the breadcrumb keeps one line however long the take's name is.",
+              "A breadcrumb at the top of a take's page, in a sticky bar beside a share button. The take's format and inputs scroll under the bar. The bar owns no motion, and the breadcrumb keeps one line however long the take's name is.",
           },
         }}
-        caption="A breadcrumb at the top of a page, in a sticky glass bar beside a share button. The settings scroll under the glass. The bar owns no motion, and the breadcrumb keeps one line however long the page title is."
+        caption="A breadcrumb at the top of a page, in a sticky bar beside a share button. The settings scroll under the bar. The bar owns no motion, and the breadcrumb keeps one line however long the page title is."
       >
         <GlassBarDemo />
       </Stage>
@@ -478,7 +458,7 @@ export default function BreadcrumbPage() {
         size="lg"
         code="PhoneDemo"
         byWorld={{ device: { demo: <TakePhoneDemo />, code: "TakePhoneDemo" } }}
-        caption="On a narrow screen only the current page and its parent show. The rest fold into the button, which opens the Menu beside it. On a touch screen every link and the button take a 44px hit area through an invisible layer, so the text never moves. This stage forces the phone behavior, so a mouse can try it."
+        caption="On a narrow screen only the current page and its parent show. The rest fold into the button, which unfolds them. On a touch screen every link and the button are 44px each way. This stage forces the phone behavior, so a mouse can try it."
       >
         <PhoneDemo />
       </Stage>
