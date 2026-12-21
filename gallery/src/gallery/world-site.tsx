@@ -182,21 +182,9 @@ export function WorldSite({ material }: { material: Material }) {
     );
 
   const fullApp =
-    (material === "flat" && here === "page" && (sub === "agent-workspace" || sub === "dashboard" || sub === "settings")) ||
+    (material === "flat" && here === "page" && (sub === "agent-workspace" || sub === "dashboard")) ||
     (material === "press" && here === "page" && sub === "agent-workspace") ||
     (material === "device" && here === "page" && sub === "agent-workspace");
-
-  if (fullApp) {
-    return (
-      <div data-world={material} className={"min-h-dvh w-full text-fg " + (material === "flat" ? "bg-surface-1" : "bg-canvas")}>
-        <main ref={main} id="main" tabIndex={-1} className="min-h-dvh min-w-0 outline-none">
-          <WorldContext.Provider value={material}>
-            <SoundProvider muted={muted}>{body}</SoundProvider>
-          </WorldContext.Provider>
-        </main>
-      </div>
-    );
-  }
 
   const sidebarId =
     here === "about"
@@ -232,6 +220,19 @@ export function WorldSite({ material }: { material: Material }) {
     }
     return [{ label: world.name, route: material }, { label: ownLabel ?? page?.title ?? studyEntry?.title ?? sub }];
   }, [here, world.name, material, sidebarEntry, ownLabel, page?.title, studyEntry?.title, sub]);
+
+  /* After every hook: a return above one breaks React's hook order when a visit moves between an app and a page. */
+  if (fullApp) {
+    return (
+      <div data-world={material} className={"min-h-dvh w-full text-fg " + (material === "flat" ? "bg-surface-1" : "bg-canvas")}>
+        <main ref={main} id="main" tabIndex={-1} className="min-h-dvh min-w-0 outline-none">
+          <WorldContext.Provider value={material}>
+            <SoundProvider muted={muted}>{body}</SoundProvider>
+          </WorldContext.Provider>
+        </main>
+      </div>
+    );
+  }
 
   const activeRouteStr = sub ? `${material}/${sub}` : material;
 
