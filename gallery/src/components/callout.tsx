@@ -5,8 +5,9 @@
  * - Loud: the message, one sentence in ink (`title`).
  * - No box: a status mark on the left, then the words. No surface, no rail, no tinted fill, no coloured border, in any
  *   world. A grey second line (`children`) only when it adds something.
- * - At most one action, a text button on the sentence's line (`action`: its words and what it does). It is 24px tall
- *   under a mouse and 44px on a coarse pointer, as its own box, with negative margins that give the room back to the line.
+ * - At most one action, a text button on the sentence's line (`action`: its words and what it does): a ghost Button,
+ *   words alone until hovered or focused. It is 32px tall under a mouse and 44px on a coarse pointer, as its own box,
+ *   with negative margins that give the room back to the line.
  * - Colour: only the mark, in the tone's mark colour; the words stay in ink. Neutral is fg-subtle. A non-neutral tone
  *   also puts hidden text before the sentence ("Warning: "), so colour is never the only signal.
  * - Said once: a warning is a polite status and an error an alert, so a callout that appears after something the person
@@ -66,11 +67,9 @@ export type CalloutProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "child
   onDismiss?: () => void;
 };
 
-/* The action: words in ink at the title weight, underlined in a hairline, on the sentence's line. */
-const ACTION =
-  "relative ml-1.5 inline-flex min-h-6 cursor-pointer items-center rounded-control align-baseline text-body font-title text-fg underline decoration-line-strong underline-offset-3 " +
-  "hover:decoration-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-  "pointer-coarse:-my-2.5 pointer-coarse:min-h-11";
+/* The action: a ghost Button, words alone at rest, on the sentence's line. It is 32px tall (44px on a coarse pointer)
+   as its own box, and its negative margins give the room back to the line, so the line keeps its height. */
+const ACTION = "ml-1 -my-1 align-baseline pointer-coarse:-my-2.5 pointer-coarse:h-control-md";
 
 /** A note with no box: a status mark, one sentence in ink, an optional grey line, one optional text action, and an optional ×. */
 export function Callout({ tone = "neutral", title, children, action, onDismiss, className = "", ...rest }: CalloutProps) {
@@ -86,9 +85,9 @@ export function Callout({ tone = "neutral", title, children, action, onDismiss, 
           {SAID[tone] && <span className="sr-only">{SAID[tone]}</span>}
           <span id={titleId}>{title}</span>
           {action && (
-            <button type="button" onClick={action.onClick} className={ACTION}>
+            <Button size="sm" variant="ghost" onClick={action.onClick} className={ACTION}>
               {action.label}
-            </button>
+            </Button>
           )}
         </p>
         {children && <p className="mt-0.5 text-small text-fg-subtle">{children}</p>}

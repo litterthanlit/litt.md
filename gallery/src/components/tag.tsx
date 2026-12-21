@@ -86,7 +86,7 @@ export function Tag({ status, onRemove, children, className = "", ...rest }: Tag
   const labelId = `${id}-label`;
   const text = typeof children === "string" || typeof children === "number";
   const label = text ? (
-    <span id={onRemove ? labelId : undefined} className="min-w-0 truncate">
+    <span className="min-w-0 truncate">
       {children}
     </span>
   ) : onRemove ? (
@@ -97,8 +97,14 @@ export function Tag({ status, onRemove, children, className = "", ...rest }: Tag
     children
   );
   const remove = onRemove ? (
-    <button type="button" id={`${id}-remove`} aria-labelledby={`${id}-remove ${labelId}`} onClick={onRemove} className={REMOVE}>
-      <span className="sr-only">Remove</span>
+    <button
+      type="button"
+      id={`${id}-remove`}
+      {...(text ? { "aria-label": `Remove ${children}` } : { "aria-labelledby": `${id}-remove ${labelId}` })}
+      onClick={onRemove}
+      className={REMOVE}
+    >
+      {!text && <span className="sr-only">Remove</span>}
       <XIcon size={12} aria-hidden="true" />
     </button>
   ) : null;

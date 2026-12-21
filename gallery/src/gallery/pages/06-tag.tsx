@@ -1,4 +1,5 @@
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { TextField } from "@/components/input";
 import { Tag, type TagStatus } from "@/components/tag";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 
@@ -132,45 +133,40 @@ function DeploysDemo() {
   );
 }
 
-/** Tags in a field: Enter adds what you typed, the × removes one, and Backspace with nothing typed removes the last. */
+/** A field and its tags: Enter adds what you typed, the × removes one, and Backspace with nothing typed removes the last. */
 function TagFieldDemo({ label, start, placeholder }: { label: string; start: string[]; placeholder: string }) {
   const [tags, setTags] = useState(start);
   const [said, setSaid] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  const id = useId();
   const remove = (t: string) => {
     setTags((all) => all.filter((x) => x !== t));
     setSaid(`Removed ${t}`);
     input.current?.focus();
   };
   return (
-    <div className="grid w-full max-w-md gap-1.5">
-      <label htmlFor={id} className="text-small text-fg-muted">
-        {label}
-      </label>
-      <div className="flex min-h-control-md flex-wrap items-center gap-1.5 rounded-control bg-field px-2 py-1.5 shadow-[inset_0_0_0_1px_var(--line-control),var(--field-shade)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
+    <div className="grid w-full max-w-sm gap-3">
+      <TextField
+        ref={input}
+        label={label}
+        placeholder={placeholder}
+        onKeyDown={(e) => {
+          const v = e.currentTarget.value.trim();
+          if (e.key === "Enter" && v) {
+            e.preventDefault();
+            if (!tags.includes(v)) setTags([...tags, v]);
+            setSaid(`Added ${v}`);
+            e.currentTarget.value = "";
+          } else if (e.key === "Backspace" && !e.currentTarget.value && tags.length) {
+            remove(tags[tags.length - 1]!);
+          }
+        }}
+      />
+      <div className="flex min-h-6 flex-wrap gap-1.5">
         {tags.map((t) => (
           <Tag key={t} onRemove={() => remove(t)}>
             {t}
           </Tag>
         ))}
-        <input
-          ref={input}
-          id={id}
-          placeholder={placeholder}
-          className="h-6 min-w-24 flex-1 bg-transparent px-1 text-body text-fg outline-none placeholder:text-fg-subtle"
-          onKeyDown={(e) => {
-            const v = e.currentTarget.value.trim();
-            if (e.key === "Enter" && v) {
-              e.preventDefault();
-              if (!tags.includes(v)) setTags([...tags, v]);
-              setSaid(`Added ${v}`);
-              e.currentTarget.value = "";
-            } else if (e.key === "Backspace" && !e.currentTarget.value && tags.length) {
-              remove(tags[tags.length - 1]!);
-            }
-          }}
-        />
       </div>
       <p role="status" className="sr-only">
         {said}
@@ -180,7 +176,7 @@ function TagFieldDemo({ label, start, placeholder }: { label: string; start: str
 }
 
 function LabelsFieldDemo() {
-  return <TagFieldDemo label="Labels" start={["Billing", "Q1"]} placeholder="Add a label" />;
+  return <TagFieldDemo label="Labels" start={["Billing", "Q1"]} placeholder="Add a label and press Enter" />;
 }
 
 /* ---------- Device's own (plans/024, phase 3): a recorder's takes, their states, labels and exports ---------- */
@@ -233,7 +229,7 @@ function TakeStatusDemo() {
 }
 
 function TakeTagsDemo() {
-  return <TagFieldDemo label="Take tags" start={["Interview", "Lavalier"]} placeholder="Add a tag" />;
+  return <TagFieldDemo label="Take tags" start={["Interview", "Lavalier"]} placeholder="Add a tag and press Enter" />;
 }
 
 const EXPORTS: { file: string; to: string; status: TagStatus; label: string; when: string }[] = [
@@ -374,8 +370,8 @@ export default function TagPage() {
       </Stage>
 
       <Stage
-        title="Removable, in a field"
-        caption="Hover a tag, or Tab to it: its × shows, named for its tag (Remove Billing). On a touch screen the × always shows, at 44px. Type a label and press Enter to add it; press Backspace with nothing typed to remove the last one. Focus stays in the field."
+        title="Removable, with a field"
+        caption="Hover a tag, or Tab to it: its × shows, named for its tag (Remove Billing). On a touch screen the × always shows, at 44px. Type a label and press Enter to add it; press Backspace with nothing typed to remove the last one. Focus goes back to the field."
         align="start"
         code="LabelsFieldDemo"
         byWorld={{ device: { demo: <TakeTagsDemo />, code: "TakeTagsDemo" } }}

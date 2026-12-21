@@ -54,7 +54,7 @@ export const docs: PageDocs = {
     "Information is a note and is not announced. A success or a warning is a polite status and an error an alert, so a callout that appears after something the person did is said once as it arrives.",
     "Colour is never the only signal. A tone adds a hidden \"Success: \", \"Warning: \" or \"Error: \" before the sentence, and the mark is hidden from assistive tech.",
     "The status marks reach 3:1 as an icon on the page in light and dark, and the words are in fg and fg-subtle, which reach 4.5:1.",
-    "The action is a real button, 24px tall under a mouse and 44px on a touch screen as its own box.",
+    "The action is a real button, words alone until it is hovered or focused, 32px tall under a mouse and 44px on a touch screen as its own box.",
     "The × is named \"Dismiss\" and the sentence, so two of them on a page are told apart. It grows to 44px on a coarse pointer. Remove the callout in the handler, and if focus was on the ×, move it somewhere sensible.",
     "Nothing moves. Dismissing just unmounts it.",
   ],
