@@ -32,8 +32,7 @@ import { useDevice } from "@/motion";
 
    One timeline drives the whole run. A beat is a wait and a step of the story: after `ms`, `to` turns one view of the
    chat into the next. The views are folded once, at load, so the chat at any moment is a pure function of the track and
-   a cursor. Nothing here is random and nothing reads the clock, so every load plays the same run. The Thinking clock
-   is the one thing that reads real time, because that is what a clock is.
+   a cursor. Nothing here is random and nothing reads the clock, so every load plays the same run.
 
    The run has three tracks. "run" goes from the first message to the approval and stops there: the person decides.
    Allow continues on the "allow" track and Deny on the "deny" track. The phone shows the end of "allow". */

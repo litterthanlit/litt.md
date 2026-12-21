@@ -224,7 +224,7 @@ export function CodeBlock({
         {/* Copy sits over the well's corner, outside the scroller so it stays put while the code scrolls. */}
         <div
           className={
-            "absolute top-1.5 right-1.5 opacity-0 transition-[opacity] duration-(--dur-instant) ease-matter " +
+            "absolute top-1 right-1 opacity-0 transition-[opacity] duration-(--dur-instant) ease-matter " +
             "group-hover/code:opacity-100 group-focus-within/code:opacity-100 group-data-coarse/code:opacity-100 pointer-coarse:opacity-100"
           }
         >
