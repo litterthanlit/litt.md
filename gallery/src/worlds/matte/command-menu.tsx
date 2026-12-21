@@ -67,11 +67,7 @@ export function CommandPanelMatteBody({
       </div>
 
       <div role="status" className={nothing ? "px-6 pt-6 pb-2 text-center text-body font-normal text-fg-muted" : "sr-only"}>
-        {nothing && (
-          <>
-            <span className="break-words">Nothing for “{query.trim()}”.</span> Check the spelling, or try a project name.
-          </>
-        )}
+        {nothing ? <span className="break-words">Nothing called {query.trim()}</span> : ""}
       </div>
 
       {flat.length > 0 && (
