@@ -369,8 +369,9 @@ function GroupShell({
     <fieldset {...rest} disabled={disabled} aria-describedby={note ? noteId : undefined} className={"m-0 min-w-0 border-0 p-0 " + className}>
       <legend className={"p-0 text-small " + (disabled ? "text-fg-disabled" : "text-fg-muted")}>{legend}</legend>
       <div className={row ? "flex flex-wrap gap-x-5" : "grid justify-items-start"}>{children}</div>
-      {/* Always in the document, so an error that appears is said once, politely. */}
-      <p id={noteId} aria-live="polite" className={"flex items-center gap-2 text-small empty:hidden " + (error ? "text-danger" : "text-fg-subtle")}>
+      {/* Always in the document and in the accessibility tree, so an error that appears is said once, politely. With
+          nothing to say it is visually hidden (never display:none, which would drop the live region) and takes no room. */}
+      <p id={noteId} aria-live="polite" className={note ? "flex items-center gap-2 text-small " + (error ? "text-danger" : "text-fg-subtle") : "sr-only"}>
         {error ? <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" /> : null}
         {note ? <span>{note}</span> : null}
       </p>
