@@ -326,7 +326,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Breadcrumb
 **Loud:** where you are: the last crumb, in ink, not a link.
 - The crumbs before it are grey links, split by a grey slash.
-- Past four, the middle folds into "…", which opens a menu.
+- Past four, the middle folds into "…", which unfolds the hidden crumbs in place.
 - Props: `items`, `label`.
 
 ## Pagination
