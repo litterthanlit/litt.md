@@ -3,13 +3,14 @@
  *
  * - Field's recessed field (`data-depth-part="number-field"`, the glass tube of depth-fields.css: its well, the focus
  *   outline while the text has focus, the danger edge when invalid, the frost when disabled).
- * - The number in ink at the text weight with tabular figures, sized to its digits, and the unit right after it inside
- *   the field in the subtle ink.
+ * - The number in ink at the text weight with tabular figures, sized to its digits (field-sizing, or a width in ch
+ *   where the browser has none), and the unit right after it inside the field in the subtle ink.
  * - − and + show only when reached for: while the pointer is over the field or the text has focus, and always on a touch
  *   screen and in forced colors. They are quiet icon buttons at the field's end, 28px (44px on a touch screen), with a
  *   faint fill under the pointer; at a bound the one that cannot move is disabled and grey. The arrow keys always step.
  * - Motion: the steppers fade in and out on the instant tier, and reduced motion zeroes it. Nothing else moves.
  */
+import type { CSSProperties } from "react";
 import { MinusIcon, PlusIcon } from "@/components/icons";
 import type { NumberFieldBodyProps } from "@/components/number-field";
 
@@ -38,6 +39,9 @@ const stepper =
 /** Depth: the number and its unit in the recessed field, − and + when reached for. */
 export function NumberFieldFlatBody({ sz, invalid, disabled, unit, input, inputRef, minus, plus, onFieldClick }: NumberFieldBodyProps) {
   const type = sz.type + " pointer-coarse:text-(length:--control-text-lg)";
+  /* Where field-sizing is missing (Firefox, older Safari) the input would keep its default width and push the unit
+     away, so it is sized to its characters instead: tabular digits are 1ch each. */
+  const chars = Math.max(2, String(input.value ?? "").length || String(input.placeholder ?? "").length);
   return (
     <div
       data-body="flat"
@@ -51,7 +55,8 @@ export function NumberFieldFlatBody({ sz, invalid, disabled, unit, input, inputR
         <input
           ref={inputRef}
           {...input}
-          className={"field-sizing-content min-h-6 min-w-[2ch] max-w-full bg-transparent font-normal tabular-nums outline-none disabled:cursor-not-allowed " + type}
+          style={{ ...input.style, "--nf-chars": `calc(${chars}ch + 2px)` } as CSSProperties}
+          className={"field-sizing-content not-supports-[field-sizing:content]:w-(--nf-chars) min-h-6 min-w-[2ch] max-w-full bg-transparent font-normal tabular-nums outline-none disabled:cursor-not-allowed " + type}
         />
         {unit && (
           <span aria-hidden="true" className={"shrink-0 " + (disabled ? "text-fg-disabled " : "text-field-ink-subtle ") + type}>
