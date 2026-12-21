@@ -1,55 +1,40 @@
 /**
- * Date picker: a day, or a range of days, from a month calendar (components.md, "Date picker"). Calendar is the
- * grid on its own; DatePicker is a field that opens it in a Popover; BookingCalendar is the option that adds a
- * day's timeslots and a booking confirmation.
+ * Date picker: a day, or a range of days (taste/anatomies.md, "Date picker"). The loud thing is the chosen date, in
+ * words ("Tue 14 Jan"). Calendar is the month grid on its own; DatePicker is a field that holds the date in words, takes
+ * a typed date and opens the Calendar in a Popover. BookingCalendar, at the end of the file, is a separate part: a day,
+ * its timeslots and a booking confirmation, outside this anatomy.
  *
- * - Values are YYYY-MM-DD strings, never Date objects. The date math here runs on whole days counted from
- *   1970-01-01 in UTC, and Intl formats with timeZone "UTC", so no time zone can move a day. Today is the
- *   viewer's own date. It is read after hydration (null on the server), so Next.js never renders a stale
- *   ring. The locale defaults to en-GB and the week to Monday, both props.
- * - Calendar: a header with the month and year at the body size in --fg and previous and next as icon-only
- *   ghost sm Buttons (44px on a coarse pointer). Weekday names in caption --fg-subtle, from Intl. Always six
- *   weeks, so the height never changes. Days are 40px cells (44 on a coarse pointer) at the control radius,
- *   numbers at the small size with tabular figures. Days of the last and next month are
- *   --fg-disabled and inert: they carry no state and take no pointer, and the keys page to them. Disabled
- *   days (min, max, isDisabled) are --fg-disabled too, take no hover and stay reachable by the keys, as
- *   aria-disabled buttons.
- * - Day states: hover fills with fg 6% on the instant tier (a finger's press too). Today has an inset 1px
- *   --line-strong ring. A picked day is an --fg fill with --canvas text, never the accent (R6). In a range the
- *   two ends are filled and the days between sit on an fg 8% band that runs square across each row; the band
- *   covers the end cells too, rounded on their outer side, so it only shows its round end under a preview.
- *   While the second end is chosen, the pointer (or the focused day) previews the band. Picking the second
- *   end before the first swaps them.
- * - Flat (proposals/flat-pill.md): days are circles, a picked day or a range end an ink circle with
- *   --canvas on it, the days between a --surface-3 band. The field is a grey pill with no
- *   outline (ink ring on focus, danger ring on an error). The presets column loses its divider and the chosen
- *   preset is a grey bubble.
- * - Keyboard: the date grid pattern. One day is the tab stop (the picked day, else today, kept inside min and
- *   max). Arrows move a day or a week, Home and End go to the week's ends, PageUp and PageDown a month (the
- *   same day, or the month's last), with Shift a year. Enter or Space picks (the day is a real button). Focus
- *   is an inset 2px --focus ring. Paging past min or max stops at them, and the previous and next buttons
- *   disable there and hand focus to each other.
- * - Motion: a new month slides half of the travel token in from the side it comes from and cross-fades, on
- *   the responsive tier, as Tabs panels do: the old month leaves a quarter of it the other way on the exit
- *   token, taken out of the flow (popLayout) so the grid never jumps. The month name cross-fades with it.
- *   Nothing else moves. The hooks return 0 under reduced motion.
- * - Accessibility: the grid is labelled by the month, a polite live region that also announces paging.
- *   Each day's button reads in full ("Saturday 17 October 2026, today, selected", the date as Intl writes it for
- *   the locale), and its gridcell carries aria-selected. Another month's day is an aria-disabled gridcell with a
- *   hidden number. A leaving month is inert.
- *
- * DatePicker:
- * - Field: the Select's raised trigger, its look and sizes (copied: select.tsx does not export them). You press
- *   it, so it is a block, not a cut (R3), and it stays pressed while the calendar is open. It shows the date in
- *   words from Intl ("17 Oct 2026"; a range is "3 Oct to 17 Oct 2026") or a placeholder in --fg-subtle, with
- *   a 16px calendar icon at the end. It is a button with aria-haspopup="dialog", named by its label and its
- *   value. Label above, hint or error below, as Select's.
- * - It opens the Calendar in a Popover, which is a bottom sheet on compact screens. Focus lands on the
- *   tab-stop day. Picking a day closes it and focus returns to the field at once; in a range it closes after
- *   the second day. Presets sit in a column of 36px rows beside the calendar, and above it as a row of sm
- *   secondary Buttons on compact screens. A preset is a pick, so it closes the popover too.
- * - The Popover's 320px width cannot hold a 280px calendar and a presets column, so on the
- *   desktop the panel makes the popover surface hug it (one inline width, set before Radix measures it).
+ * - Five props: label, value, onValueChange, mode and range ({ min, max, isDisabled, presets }), plus what a native
+ *   input takes (defaultValue, name, required, disabled, id, className, aria-describedby, aria-invalid). Calendar takes
+ *   the same mode, value, onValueChange and range, and a label that names it for a screen reader. Dates are en-GB words
+ *   and weeks start on Monday.
+ * - Values are YYYY-MM-DD strings, never Date objects. The date math runs on whole days counted from 1970-01-01 in UTC,
+ *   and Intl formats with timeZone "UTC", so no time zone can move a day. Today is the viewer's own date, read after
+ *   hydration (null on the server).
+ * - The field is Field's (FieldFrame and the world's Input): the date in words ("Tue 14 Jan", with the year when it is
+ *   not this year; a range is "Fri 3 Oct to Fri 17 Oct"), never a format hint. Typing a date in any common form works
+ *   ("jan 20", "20 Jan 2027", "20/1", "2027-01-20", "tomorrow"; a range is two of them with "to" between), read when
+ *   the field is left or Enter is pressed. A date it cannot read, or a day that cannot be picked, puts the field back to
+ *   the last date and says why on the note line under it ("From Mon 21 Dec", "Try a date like 14 Jan"), with the danger
+ *   mark, once in a polite status too. A grey calendar button at the field's start opens the calendar, as do ↓ and
+ *   Alt+↓ in the field.
+ * - Calendar: the month and year, previous and next as icon-only ghost buttons, weekday names in grey, and six weeks of
+ *   days, so the height never changes. No week numbers and no lines between days. Today is in ink at the label weight
+ *   (Depth; the other worlds keep a hairline ring). The chosen day is an ink fill with canvas text, never the accent.
+ *   Days that cannot be picked (before min, after max, isDisabled) are grey, take no hover and stay reachable by the
+ *   keys, as aria-disabled buttons. Days of the next and last month are blank in Depth and grey in the other worlds,
+ *   and take no pointer. A range tints the days between it, with its ends in ink; while the second end is chosen the
+ *   pointer (or the focused day) previews the tint.
+ * - Presets (range.presets) only when the task has them, as grey words above the calendar; the one that matches the
+ *   value is in ink and pressed. A preset is a pick.
+ * - Keyboard: the date grid pattern. One day is the tab stop (the picked day, else today, kept inside min and max).
+ *   Arrows move a day or a week, Home and End go to the week's ends, PageUp and PageDown a month, with Shift a year.
+ *   Enter or Space picks. Focus is an inset 2px ring. Previous and next disable at min and max and hand focus to each
+ *   other.
+ * - Motion: a new month slides half of the travel token in from the side it comes from and cross-fades on the responsive
+ *   tier, because a hand paged it; nothing else moves. Reduced motion changes the month at once.
+ * - In the picker the Calendar sits in a Popover (a bottom sheet on a phone) named by its button ("Calendar for Launch date"). Focus lands on the
+ *   tab-stop day; a pick closes it (in a range, the second day) and focus goes back to the calendar button.
  * - A form gets the value through a hidden field named `name`, or `name-start` and `name-end` for a range.
  */
 import {
@@ -64,13 +49,13 @@ import {
   useState,
   useSyncExternalStore,
   type KeyboardEvent,
-  type ReactNode,
   type Ref,
 } from "react";
 import { AnimatePresence, motion, useIsPresent, type Variants } from "motion/react";
-import { useDevice, useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
+import { useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
 import { Button } from "@/components/button";
 import { CalendarIcon, CheckCircleIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
+import { FieldFrame, Input } from "@/components/input";
 import { Popover } from "@/components/popover";
 
 /* ------------------------------------------------------------- date math */
@@ -170,91 +155,155 @@ function useToday(): string | null {
   return useSyncExternalStore(noSubscribe, getToday, serverToday);
 }
 
+
 /* ------------------------------------------------------------- formatting */
 
-function useFormats(locale: string) {
-  return useMemo(() => {
-    const make = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...o });
-    return {
-      month: make({ month: "long", year: "numeric" }),
-      weekday: make({ weekday: "short" }),
-      weekdayLong: make({ weekday: "long" }),
-      full: make({ weekday: "long", day: "numeric", month: "long", year: "numeric" }),
-      day: make({ day: "numeric" }),
-      field: make({ day: "numeric", month: "short", year: "numeric" }),
-      fieldNoYear: make({ day: "numeric", month: "short" }),
-    };
-  }, [locale]);
+const LOCALE = "en-GB";
+const WEEK_STARTS_ON: Weekday = 1;
+const make = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALE, { timeZone: "UTC", ...o });
+const FMT = {
+  month: make({ month: "long", year: "numeric" }),
+  weekday: make({ weekday: "short" }),
+  weekdayLong: make({ weekday: "long" }),
+  full: make({ weekday: "long", day: "numeric", month: "long", year: "numeric" }),
+  day: make({ day: "numeric" }),
+  words: make({ weekday: "short", day: "numeric", month: "short" }),
+  wordsYear: make({ weekday: "short", day: "numeric", month: "short", year: "numeric" }),
+};
+
+/** A day in words: "Tue 14 Jan", with the year when it is not this year (or this year is not known yet). */
+function inWords(date: string, today: string | null): string {
+  const fmt = today && date.slice(0, 4) === today.slice(0, 4) ? FMT.words : FMT.wordsYear;
+  /* From the parts, so no locale data can put a comma after the weekday. */
+  return fmt
+    .formatToParts(asUtc(date))
+    .filter((p) => p.type !== "literal")
+    .map((p) => p.value)
+    .join(" ");
 }
 
-/** The field's words: "17 Oct 2026", or "3 Oct to 17 Oct 2026" for a range. Null when nothing is picked. */
-function fieldText(value: unknown, fmt: ReturnType<typeof useFormats>): string | null {
+/** The field's words: "Tue 14 Jan", or "Fri 3 Oct to Fri 17 Oct" for a range. Null when nothing is picked. */
+function fieldText(value: unknown, today: string | null): string | null {
   const { start, end } = readValue(value);
   if (!start || !end) return null;
-  if (start === end) return fmt.field.format(asUtc(start));
-  const from = start.slice(0, 4) === end.slice(0, 4) ? fmt.fieldNoYear : fmt.field;
-  return `${from.format(asUtc(start))} to ${fmt.field.format(asUtc(end))}`;
+  if (start === end) return inWords(start, today);
+  return `${inWords(start, today)} to ${inWords(end, today)}`;
+}
+
+/* --------------------------------------------------------------- typing */
+
+const MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+const DAY_NAMES = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+const FILLER = new Set(["the", "of", "on"]);
+
+/**
+ * A day typed in any common form, as YYYY-MM-DD, or null when it cannot be read: "today", "tomorrow", "yesterday",
+ * "2027-01-20", "20/1", "20.1.27", "20 jan", "jan 20", "Tue 20 January 2027", "20th Jan". Numbers put the day first,
+ * as en-GB writes them. With no year it is this year.
+ */
+export function parseDay(text: string, today: string): string | null {
+  const s = text.trim().toLowerCase().replace(/,/g, " ").replace(/(\d)(st|nd|rd|th)\b/g, "$1");
+  if (!s) return null;
+  if (s === "today") return today;
+  if (s === "tomorrow") return addDays(today, 1);
+  if (s === "yesterday") return addDays(today, -1);
+  if (ISO.test(s)) return isDate(s) ? s : null;
+  const year0 = Number(today.slice(0, 4));
+  const day = (d: number, m: number, y?: number) => {
+    const full = y === undefined ? year0 : y < 100 ? 2000 + y : y;
+    const iso = `${pad(full, 4)}-${pad(m)}-${pad(d)}`;
+    return isDate(iso) ? iso : null;
+  };
+  const numeric = /^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2}|\d{4}))?$/.exec(s);
+  if (numeric) return day(Number(numeric[1]), Number(numeric[2]), numeric[3] ? Number(numeric[3]) : undefined);
+  let month = -1;
+  const nums: number[] = [];
+  for (const w of s.split(/[\s/.-]+/).filter(Boolean)) {
+    if (/^\d+$/.test(w)) nums.push(Number(w));
+    else if (month < 0 && w.length >= 3 && MONTH_NAMES.some((m) => m.startsWith(w))) month = MONTH_NAMES.findIndex((m) => m.startsWith(w));
+    else if (!(FILLER.has(w) || (w.length >= 2 && DAY_NAMES.some((d) => d.startsWith(w))))) return null;
+  }
+  if (month < 0) return null;
+  const at = nums.findIndex((n) => n > 31);
+  const year = at >= 0 ? nums.splice(at, 1)[0] : nums.length === 2 ? nums.pop() : undefined;
+  return nums.length === 1 ? day(nums[0]!, month + 1, year) : null;
+}
+
+/** What is typed in the field read as a value: one day, or in a range two days with "to" (or a dash) between. */
+function parseTyped(text: string, range: boolean, today: string): { start: string; end: string } | null {
+  const parts = range ? text.split(/\s+(?:to|until|-|–|—)\s+|\s*[–—]\s*/i) : [text];
+  if (parts.length > 2) return null;
+  const days = parts.map((p) => parseDay(p, today));
+  if (days.some((d) => !d)) return null;
+  const [a, b = a] = days as string[];
+  return a! <= b! ? { start: a!, end: b! } : { start: b!, end: a! };
 }
 
 /* ------------------------------------------------------------------ props */
 
-/* DatePicker's props come first, so its docs table starts with the label, the hint and the error. */
-export type DatePickerSize = "sm" | "md" | "lg";
-
-/** A one-click choice beside the calendar, such as "Last 7 days". */
+/** A one-press choice above the calendar, such as "Last 7 days". */
 export type DatePreset<M extends CalendarMode = "single"> = {
-  /** What the row or button says. */
+  /** What it says. */
   label: string;
   /** What it picks: a YYYY-MM-DD string, or { start, end } in range mode. */
   value: CalendarValue<M>;
 };
 
-export type DatePickerProps<M extends CalendarMode = "single"> = Omit<CalendarProps<M>, "label" | "className"> & {
-  /** The label above the field. It also names the popover, and is the sheet's heading on a phone. Required, because a placeholder is not a label. */
+/** Which days can be picked, and the presets above the calendar. Every field is optional. */
+export type DatePickerRange<M extends CalendarMode = "single"> = {
+  /** The earliest day that can be picked, as YYYY-MM-DD. Earlier days are grey, and the calendar does not page before its month. */
+  min?: string;
+  /** The latest day that can be picked, as YYYY-MM-DD. Later days are grey, and the calendar does not page past its month. */
+  max?: string;
+  /** Rules out more days, such as weekends: return true for a day that cannot be picked. */
+  isDisabled?: (date: string) => boolean;
+  /** One-press choices as grey words above the calendar, only when the task has them, such as "Last 7 days". */
+  presets?: DatePreset<M>[];
+};
+
+export type DatePickerProps<M extends CalendarMode = "single"> = {
+  /** The label above the field. It also names the calendar's popover, and is the sheet's heading on a phone. */
   label: string;
-  /** A hint under the field. An error replaces it. */
-  hint?: ReactNode;
-  /** Shown in danger color under the field and linked with aria-describedby. Also draws the danger edge. Say how to fix it. */
-  error?: ReactNode;
-  /** Shown while nothing is picked, in the subtle color. Defaults to "Choose a date", or "Choose dates" for a range. */
-  placeholder?: string;
-  /** Height on the shared control scale: sm is 32, md is 44, lg is 56. Use lg next to an lg button. */
-  size?: DatePickerSize;
+  /** The picked day as YYYY-MM-DD, or { start, end } in range mode. Pair it with onValueChange. Leave it out and the field keeps its own. */
+  value?: CalendarValue<M> | null;
+  /** Called with the picked or typed day, or in range mode with { start, end } once both ends are known. */
+  onValueChange?: (value: CalendarValue<M>) => void;
+  /** "single" (the default) picks one day. "range" picks a start and then an end. */
+  mode?: M;
+  /** Which days can be picked ({ min, max, isDisabled }) and the presets above the calendar. */
+  range?: DatePickerRange<M>;
+  /** The value to start with when you do not control it. */
+  defaultValue?: CalendarValue<M> | null;
   /** The field name a form sends the value under, as YYYY-MM-DD. A range sends two: name-start and name-end. */
   name?: string;
-  /** One-click choices, such as "Last 7 days". A column of rows beside the calendar, and a row of buttons above it on a phone. */
-  presets?: DatePreset<M>[];
+  required?: boolean;
   /** Dims the field and keeps the calendar closed. */
   disabled?: boolean;
-  /** The id of the field's button. One is made for you. */
+  /** The id of the text field. One is made for you. */
   id?: string;
-  /** Extra classes for the field's wrapper, such as a width. */
+  /** Extra classes for the wrapper, such as a width. */
   className?: string;
+  /** Your own note under the field (an error you draw), linked beside the field's own. */
+  "aria-describedby"?: string;
+  /** Marks the field invalid from outside, with your own words linked by aria-describedby. */
+  "aria-invalid"?: boolean;
 };
 
 /* --------------------------------------------------------------- calendar */
 
 export type CalendarProps<M extends CalendarMode = "single"> = {
-  /** "single" (the default) picks one day. "range" picks a start and then an end, and previews the band while the end is chosen. */
+  /** "single" (the default) picks one day. "range" picks a start and then an end, and previews the tint while the end is chosen. */
   mode?: M;
   /** The picked day as YYYY-MM-DD, or { start, end } in range mode. Pair it with onValueChange. Leave it out and the calendar keeps its own. */
   value?: CalendarValue<M> | null;
-  /** The value to start with when you do not control it. */
-  defaultValue?: CalendarValue<M> | null;
   /** Called with the picked day, or in range mode with { start, end } once the second end is picked. */
   onValueChange?: (value: CalendarValue<M>) => void;
-  /** The earliest day that can be picked, as YYYY-MM-DD. Earlier days are dimmed, and the calendar does not page before its month. */
-  min?: string;
-  /** The latest day that can be picked, as YYYY-MM-DD. Later days are dimmed, and the calendar does not page past its month. */
-  max?: string;
-  /** Rules out more days, such as weekends: return true for a day that cannot be picked. It gets the day as YYYY-MM-DD. */
-  isDisabled?: (date: string) => boolean;
-  /** The locale for the month, the weekday names and each day's spoken name, as a BCP 47 tag. */
-  locale?: string;
-  /** The first column of each week: 0 is Sunday, 1 is Monday. */
-  weekStartsOn?: Weekday;
+  /** Which days can be picked ({ min, max, isDisabled }) and the presets above the month. */
+  range?: DatePickerRange<M>;
   /** Names the calendar as a group for assistive tech, such as "Studio schedule". The grid itself is named by the month. */
   label?: string;
+  /** The value to start with when you do not control it. */
+  defaultValue?: CalendarValue<M> | null;
   /** Extra classes for the root, such as a margin. The calendar is as wide as its seven columns. */
   className?: string;
 };
@@ -262,13 +311,12 @@ export type CalendarProps<M extends CalendarMode = "single"> = {
 /** Set by DatePicker: the tab-stop day is where focus lands when the popover opens. */
 const InPicker = createContext(false);
 
-/** The fg 6% fill a day or a preset row takes under the pointer, and under a finger while it is pressed. */
+/** The fg 6% fill a day or a preset takes under the pointer, and under a finger while it is pressed. */
 const HOVER =
   "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]";
 /** Day cells: 40px, 44px on a finger. In a container narrower than seven of them the columns share what there is. */
 const CELL = "aspect-square w-full";
 const ROW = "grid grid-cols-[repeat(7,minmax(0,2.5rem))] pointer-coarse:grid-cols-[repeat(7,minmax(0,2.75rem))]";
-
 const dayBase =
   "matter-target relative grid size-full place-items-center rounded-control in-[[data-material=flat],[data-material=matte]]:rounded-pill text-small tabular-nums select-none " +
   "[-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-(--dur-instant) ease-matter " +
@@ -281,12 +329,18 @@ type Day = {
   inMonth: boolean;
   disabled: boolean;
   today: boolean;
-  /** Filled with --fg: the picked day, a range's ends, or the first end while the second is chosen. */
+  /** Filled with ink: the picked day, a range's ends, or the first end while the second is chosen. */
   filled: boolean;
-  /** Where the fg 8% band sits in this cell. */
+  /** Where the tint sits in this cell. */
   band: "none" | "mid" | "start" | "end";
   selected: boolean;
   name: string;
+};
+
+const sameValue = (a: unknown, b: unknown) => {
+  const x = readValue(a);
+  const y = readValue(b);
+  return x.start !== null && x.start === y.start && x.end === y.end;
 };
 
 /**
@@ -297,19 +351,15 @@ type Day = {
 export function Calendar<M extends CalendarMode = "single">({
   mode,
   value: valueProp,
-  defaultValue = null,
   onValueChange,
-  min,
-  max,
-  isDisabled,
-  locale = "en-GB",
-  weekStartsOn = 1,
+  range: limits = {},
   label,
+  defaultValue = null,
   className = "",
 }: CalendarProps<M>) {
+  const { min, max, isDisabled, presets } = limits;
   const range = mode === "range";
   const inPicker = useContext(InPicker);
-  const fmt = useFormats(locale);
   const today = useToday();
   const enter = useTransition("responsive");
   const exit = useExit("responsive");
@@ -391,7 +441,7 @@ export function Calendar<M extends CalendarMode = "single">({
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!(e.target as HTMLElement).dataset.day) return;
-    const col = (getWeekday(focus) - weekStartsOn + 7) % 7;
+    const col = (getWeekday(focus) - WEEK_STARTS_ON + 7) % 7;
     const moves: Record<string, () => string> = {
       ArrowLeft: () => addDays(focus, -1),
       ArrowRight: () => addDays(focus, 1),
@@ -409,7 +459,7 @@ export function Calendar<M extends CalendarMode = "single">({
     setChosen(clampDay(move(), min, max));
   };
 
-  /* The band: a committed range, or the first end and the day under the pointer (or the focused day) while the second
+  /* The tint: a committed range, or the first end and the day under the pointer (or the focused day) while the second
      end is chosen. */
   const lead = pending ? (hover ?? focus) : null;
   const [lo, hi] = pending
@@ -418,8 +468,8 @@ export function Calendar<M extends CalendarMode = "single">({
 
   const weekdays = Array.from({ length: 7 }, (_, i) => {
     /* 1970-01-04 was a Sunday. */
-    const sample = fromDays(3 + ((weekStartsOn + i) % 7));
-    return { short: fmt.weekday.format(asUtc(sample)), long: fmt.weekdayLong.format(asUtc(sample)) };
+    const sample = fromDays(3 + ((WEEK_STARTS_ON + i) % 7));
+    return { short: FMT.weekday.format(asUtc(sample)), long: FMT.weekdayLong.format(asUtc(sample)) };
   });
 
   const describe = (date: string): Day => {
@@ -444,12 +494,12 @@ export function Calendar<M extends CalendarMode = "single">({
       }
       if (lo && hi && lo !== hi && date >= lo && date <= hi) band = date === lo ? "start" : date === hi ? "end" : "mid";
     }
-    const name = [fmt.full.format(asUtc(date)), isToday ? "today" : null, state].filter(Boolean).join(", ");
+    const name = [FMT.full.format(asUtc(date)), isToday ? "today" : null, state].filter(Boolean).join(", ");
     return { date, inMonth, disabled: blocked(date), today: isToday, filled, band, selected, name };
   };
 
-  const weeks = sixWeeks(month, weekStartsOn).map((week) => week.map(describe));
-  const title = fmt.month.format(asUtc(`${month}-01`));
+  const weeks = sixWeeks(month, WEEK_STARTS_ON).map((week) => week.map(describe));
+  const title = FMT.month.format(asUtc(`${month}-01`));
 
   const variants: Variants = {
     in: (d: 1 | -1) => ({ opacity: 0, x: d * (travel / 2) }),
@@ -466,6 +516,33 @@ export function Calendar<M extends CalendarMode = "single">({
       aria-label={label}
       className={"grid w-full max-w-max content-start gap-3 " + className}
     >
+      {presets && presets.length > 0 && (
+        <div className="-mx-2 flex flex-wrap gap-x-1">
+          {presets.map((p) => {
+            const on = sameValue(p.value, value);
+            return (
+              <button
+                key={p.label}
+                type="button"
+                aria-pressed={on}
+                onClick={() => {
+                  setPending(null);
+                  commit(p.value);
+                }}
+                className={
+                  "matter-target relative h-8 cursor-pointer rounded-control px-2 text-small whitespace-nowrap pointer-coarse:h-11 " +
+                  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
+                  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:aria-pressed:underline " +
+                  HOVER +
+                  (on ? " text-fg" : " text-fg-muted hover:text-fg")
+                }
+              >
+                {p.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
       <div className="flex items-center justify-between gap-2">
         {/* The grid's name, and a polite live region, so paging is announced. The animated title is only seen. */}
         <span id={titleId} aria-live="polite" aria-atomic="true" className="sr-only">
@@ -529,7 +606,6 @@ export function Calendar<M extends CalendarMode = "single">({
               dir={dir}
               variants={variants}
               autoFocus={inPicker}
-              format={fmt.day}
               onPick={pick}
               onHover={pending ? setHover : undefined}
             />
@@ -548,13 +624,12 @@ type MonthRowsProps = {
   dir: 1 | -1;
   variants: Variants;
   autoFocus: boolean;
-  format: Intl.DateTimeFormat;
   onPick: (date: string) => void;
   onHover?: (date: string) => void;
 };
 
 /** One month's six weeks. It forwards its ref, because AnimatePresence's popLayout measures the leaving month. */
-function MonthRows({ ref, month, weeks, focus, dir, variants, autoFocus, format, onPick, onHover }: MonthRowsProps) {
+function MonthRows({ ref, month, weeks, focus, dir, variants, autoFocus, onPick, onHover }: MonthRowsProps) {
   const present = useIsPresent();
   return (
     <motion.div
@@ -572,7 +647,7 @@ function MonthRows({ ref, month, weeks, focus, dir, variants, autoFocus, format,
       {weeks.map((week) => (
         <div key={week[0]!.date} role="row" className={ROW}>
           {week.map((d) => (
-            <DayCell key={d.date} day={d} tabStop={d.date === focus} autoFocus={autoFocus} format={format} onPick={onPick} onHover={onHover} />
+            <DayCell key={d.date} day={d} tabStop={d.date === focus} autoFocus={autoFocus} onPick={onPick} onHover={onHover} />
           ))}
         </div>
       ))}
@@ -591,23 +666,24 @@ function DayCell({
   day,
   tabStop,
   autoFocus,
-  format,
   onPick,
   onHover,
 }: {
   day: Day;
   tabStop: boolean;
   autoFocus: boolean;
-  format: Intl.DateTimeFormat;
   onPick: (date: string) => void;
   onHover?: (date: string) => void;
 }) {
-  const number = format.format(asUtc(day.date));
+  const number = FMT.day.format(asUtc(day.date));
   if (!day.inMonth) {
-    /* Another month's day: inactive here (aria-disabled), so its dimmed number is exempt from contrast, as a disabled control's is. */
+    /* Another month's day: inactive here (aria-disabled), so its grey number is exempt from contrast, as a disabled
+       control's is. Depth leaves the cell blank. */
     return (
       <div role="gridcell" aria-disabled="true" className={"grid place-items-center text-small tabular-nums text-fg-disabled select-none " + CELL}>
-        <span aria-hidden="true">{number}</span>
+        <span aria-hidden="true" className="in-[[data-material=flat],[data-material=matte]]:invisible">
+          {number}
+        </span>
       </div>
     );
   }
@@ -616,6 +692,8 @@ function DayCell({
     : day.disabled
       ? "text-fg-disabled"
       : "text-fg " + HOVER;
+  /* Today: Depth and Matte say it with weight in ink; the other worlds keep a hairline ring. */
+  const today = day.today && !day.filled ? "shadow-[inset_0_0_0_1px_var(--line-strong)] in-[[data-material=flat],[data-material=matte]]:shadow-none in-[[data-material=flat],[data-material=matte]]:font-label" : "";
   return (
     <div role="gridcell" aria-selected={day.selected} className={"relative " + CELL}>
       {day.band !== "none" && (
@@ -628,14 +706,10 @@ function DayCell({
         tabIndex={tabStop ? 0 : -1}
         aria-label={day.name}
         aria-disabled={day.disabled || undefined}
+        aria-current={day.today ? "date" : undefined}
         onClick={() => onPick(day.date)}
         onPointerEnter={onHover && !day.disabled ? () => onHover(day.date) : undefined}
-        className={[
-          dayBase,
-          look,
-          day.disabled ? "cursor-not-allowed" : "cursor-pointer",
-          day.today && !day.filled ? "shadow-[inset_0_0_0_1px_var(--line-strong)]" : "",
-        ].join(" ")}
+        className={[dayBase, look, day.disabled ? "cursor-not-allowed" : "cursor-pointer", today].join(" ")}
       >
         {number}
       </button>
@@ -645,186 +719,140 @@ function DayCell({
 
 /* ------------------------------------------------------------ date picker */
 
-/* The Select trigger's look and sizes (select.tsx), which do not ship as exports. */
-const field =
-  "group/trigger flex w-full min-w-0 cursor-pointer items-center gap-control rounded-control bg-block text-left font-normal text-fg " +
-  "data-placeholder:text-fg-subtle " +
-  "pointer-coarse:text-(length:--control-text-lg) " +
-  "[-webkit-tap-highlight-color:transparent] " +
-  "shadow-(--block-lift) enabled:active:shadow-(--block-press) data-[state=open]:shadow-(--block-press) " +
-  "hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " +
-  "transition-[background-color,color,translate] duration-(--dur-instant) ease-matter " +
-  "active:translate-y-(--press-depth) disabled:active:translate-y-0 data-[state=open]:translate-y-(--press-depth) " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-  "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger),var(--block-lift)] " +
-  "aria-invalid:enabled:active:shadow-[inset_0_0_0_1px_var(--danger),var(--block-press)] " +
-  "aria-invalid:data-[state=open]:shadow-[inset_0_0_0_1px_var(--danger),var(--block-press)] " +
-  "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled " +
-  "disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
-  /* Flat (rule 4): a grey pill with no outline, the ink ring for focus, the danger ring for an error, disabled flat. */
-  "in-[[data-material=flat],[data-material=matte]]:focus-visible:outline-none in-[[data-material=flat],[data-material=matte]]:focus-visible:shadow-(--focus-ring) " +
-  "in-[[data-material=flat],[data-material=matte]]:aria-invalid:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
-  "in-[[data-material=flat],[data-material=matte]]:aria-invalid:enabled:active:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
-  "in-[[data-material=flat],[data-material=matte]]:aria-invalid:data-[state=open]:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
-  "in-[[data-material=flat],[data-material=matte]]:disabled:shadow-none " +
-  /* Device: clean surface trigger with a 1px hairline and cobalt focus ring. */
-  "in-[[data-material=device]]:bg-cut in-[[data-material=device]]:hover:bg-surface-1 in-[[data-material=device]]:shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=device]]:enabled:active:shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=device]]:data-[state=open]:shadow-[inset_0_0_0_1px_var(--focus),var(--focus-ring)] in-[[data-material=device]]:aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] in-[[data-material=device]]:aria-invalid:enabled:active:shadow-[inset_0_0_0_1px_var(--danger)] in-[[data-material=device]]:aria-invalid:data-[state=open]:shadow-[inset_0_0_0_1px_var(--danger),var(--focus-ring)] in-[[data-material=device]]:active:translate-y-0 in-[[data-material=device]]:data-[state=open]:translate-y-0 in-[[data-material=device]]:disabled:bg-surface-2 in-[[data-material=device]]:disabled:text-fg-disabled in-[[data-material=device]]:disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
-  "forced-colors:border";
-
-const sizes: Record<DatePickerSize, string> = {
-  sm: "h-control-sm px-control-pad-sm text-small pointer-coarse:h-control-md",
-  md: "h-control-md px-control-pad-md text-body",
-  lg: "h-control-lg px-control-pad-lg text-(length:--control-text-lg)",
-};
-
-const presetRow =
-  "flex h-9 w-full cursor-pointer items-center whitespace-nowrap rounded-control px-3 text-left text-small " +
+/* The calendar button at the field's start: grey, the field's height square, so it is 44px under any pointer. */
+const opener =
+  "matter-target absolute inset-y-0 start-0 z-10 grid w-11 place-items-center rounded-control text-fg-subtle " +
   "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
-  "hover:text-fg pointer-coarse:active:text-fg " +
-  HOVER +
-  " " +
+  "enabled:cursor-pointer enabled:hover:text-fg data-[state=open]:text-fg disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
-const sameValue = (a: unknown, b: unknown) => {
-  const x = readValue(a);
-  const y = readValue(b);
-  return x.start !== null && x.start === y.start && x.end === y.end;
-};
-
 /**
- * A form field that opens a Calendar: the Select trigger's look, the date in words, and the calendar in a popover (a
- * bottom sheet on a phone). Picking closes it, after the second day in a range. Pass name and a form gets the value.
+ * A form field for a day or a range: the date in words, typed or picked from a Calendar in a popover (a bottom sheet on a
+ * phone). Picking closes it, after the second day in a range. Pass name and a form gets the value.
  */
 export function DatePicker<M extends CalendarMode = "single">({
   label,
-  hint,
-  error,
-  placeholder,
-  size = "md",
+  value: valueProp,
+  onValueChange,
+  mode,
+  range: limits = {},
+  defaultValue = null,
   name,
-  presets,
+  required,
   disabled = false,
   id: idProp,
   className = "",
-  mode,
-  value: valueProp,
-  defaultValue = null,
-  onValueChange,
-  min,
-  max,
-  isDisabled,
-  locale = "en-GB",
-  weekStartsOn = 1,
+  "aria-describedby": describedBy,
+  "aria-invalid": ariaInvalid,
 }: DatePickerProps<M>) {
   const range = mode === "range";
-  const { compact } = useDevice();
-  const fmt = useFormats(locale);
+  const { min, max, isDisabled } = limits;
+  const today = useToday();
   const [inner, setInner] = useState<CalendarValue<M> | null>(defaultValue);
   const value = valueProp === undefined ? inner : valueProp;
   const [open, setOpen] = useState(false);
-  const trigger = useRef<HTMLButtonElement | null>(null);
+  /* What is being typed, until the field is left or Enter is pressed. */
+  const [draft, setDraft] = useState<string | null>(null);
+  /* Why a typed date was not taken, said under the field until the next edit. */
+  const [note, setNote] = useState<string | null>(null);
 
   const auto = useId();
   const id = idProp ?? auto;
-  const labelId = `${id}-label`;
-  const valueId = `${id}-value`;
   const noteId = `${id}-note`;
-  const note = error ?? hint;
-  const text = fieldText(value, fmt);
   const picked = readValue(value);
+  const text = draft ?? fieldText(value, today) ?? "";
 
-  /* A pick closes the popover and puts focus back on the field at once, not when the exit has played. */
-  const pick = (next: CalendarValue<M>) => {
+  const set = (next: CalendarValue<M>) => {
     setInner(next);
     onValueChange?.(next);
-    setOpen(false);
-    trigger.current?.focus({ preventScroll: true });
   };
 
-  const calendar = (
-    <InPicker value>
-      <Calendar<M>
-        mode={mode}
-        value={value}
-        onValueChange={pick}
-        min={min}
-        max={max}
-        isDisabled={isDisabled}
-        locale={locale}
-        weekStartsOn={weekStartsOn}
-      />
-    </InPicker>
-  );
+  /* A pick closes the popover; Radix puts focus back on the calendar button. */
+  const pick = (next: CalendarValue<M>) => {
+    set(next);
+    setDraft(null);
+    setNote(null);
+    setOpen(false);
+  };
+
+  /** Why a day cannot be picked, in words, or null when it can. */
+  const refuse = (day: string) => {
+    const now = today ?? getToday();
+    if (min && day < min) return `From ${inWords(min, now)}`;
+    if (max && day > max) return `Up to ${inWords(max, now)}`;
+    if (isDisabled?.(day)) return `${inWords(day, now)} can't be picked`;
+    return null;
+  };
+
+  const commit = () => {
+    if (draft === null) return;
+    const typed = draft.trim();
+    setDraft(null);
+    if (!typed) return setNote(null); // empty: back to the last date
+    const read = parseTyped(typed, range, today ?? getToday());
+    if (!read) return setNote(range ? "Try dates like 3 Oct to 17 Oct" : "Try a date like 14 Jan");
+    const why = refuse(read.start) ?? (read.end !== read.start ? refuse(read.end) : null);
+    if (why) return setNote(why);
+    setNote(null);
+    const next = (range ? read : read.start) as CalendarValue<M>;
+    if (!sameValue(next, value)) set(next);
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && draft !== null) {
+      e.preventDefault(); // read it first, so a form sends the new date on the next Enter
+      commit();
+    } else if (e.key === "ArrowDown" && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      commit();
+      setOpen(true);
+    }
+  };
+
+  const invalid = !!note || !!ariaInvalid;
 
   return (
-    <div className={"grid gap-2 " + className}>
-      {/* The label points at the field, but a click only moves focus: a label click would otherwise open the calendar. */}
-      <label
-        id={labelId}
-        htmlFor={id}
-        onClick={(e) => {
-          e.preventDefault();
-          trigger.current?.focus();
-        }}
-        className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}
-      >
-        {label}
-      </label>
-      <Popover
-        open={open}
-        onOpenChange={setOpen}
-        trigger={
-          <button
-            ref={trigger}
+    <div className={"min-w-0 " + className}>
+      <FieldFrame id={id} labelId={`${id}-label`} noteId={noteId} label={label} note={note} error={note} disabled={disabled}>
+        <div data-date-field="" className="relative">
+          <Input
             id={id}
-            type="button"
+            value={text}
+            onValueChange={(t) => {
+              setDraft(t);
+              setNote(null);
+            }}
+            onBlur={commit}
+            onKeyDown={onKeyDown}
             disabled={disabled}
-            aria-labelledby={`${labelId} ${valueId}`}
-            aria-describedby={note ? noteId : undefined}
-            aria-invalid={error ? true : undefined}
-            data-placeholder={text ? undefined : ""}
-            className={field + " " + sizes[size]}
+            required={required}
+            autoComplete="off"
+            spellCheck={false}
+            placeholder={range ? "Pick or type dates" : "Pick or type a date"}
+            aria-invalid={invalid || undefined}
+            aria-describedby={[describedBy, note ? noteId : undefined].filter(Boolean).join(" ") || undefined}
+            style={{ paddingInlineStart: "2.75rem" }}
+            className="tabular-nums"
+          />
+          <Popover
+            open={open}
+            onOpenChange={setOpen}
+            trigger={
+              <button type="button" disabled={disabled} aria-label={`Calendar for ${label}`} className={opener}>
+                <CalendarIcon />
+              </button>
+            }
           >
-            <span id={valueId} className="min-w-0 flex-1 truncate">
-              {text ?? placeholder ?? (range ? "Choose dates" : "Choose a date")}
-            </span>
-            <CalendarIcon className="shrink-0 text-fg-subtle in-[[data-material=device]]:text-field-ink-subtle group-disabled/trigger:text-fg-disabled" />
-          </button>
-        }
-      >
-        {compact ? (
-          <div className="grid gap-4">
-            {presets && presets.length > 0 && (
-              <div className="flex flex-wrap gap-3">
-                {presets.map((p) => (
-                  <Button key={p.label} size="sm" className="pointer-coarse:h-control-md" onClick={() => pick(p.value)}>
-                    {p.label}
-                  </Button>
-                ))}
-              </div>
-            )}
-            {calendar}
-          </div>
-        ) : (
-          <Hug>
-            {presets && presets.length > 0 && (
-              <div className="grid min-w-32 content-start border-r border-line pt-3 pr-1 in-[[data-material=flat],[data-material=matte]]:border-r-0">
-                {presets.map((p) => (
-                  <button
-                    key={p.label}
-                    type="button"
-                    onClick={() => pick(p.value)}
-                    className={presetRow + " " + (sameValue(p.value, value) ? "text-fg in-[[data-material=flat],[data-material=matte]]:bg-surface-3 forced-colors:underline" : "text-fg-muted")}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="p-3">{calendar}</div>
-          </Hug>
-        )}
-      </Popover>
+            <InPicker value>
+              <Calendar<M> mode={mode} value={value} onValueChange={pick} range={limits} />
+            </InPicker>
+          </Popover>
+        </div>
+      </FieldFrame>
+      {/* Why a typed date was not taken, said once. */}
+      <span role="status" className="sr-only">
+        {note}
+      </span>
       {name && !range && <input type="hidden" name={name} value={picked.start ?? ""} />}
       {name && range && (
         <>
@@ -832,31 +860,6 @@ export function DatePicker<M extends CalendarMode = "single">({
           <input type="hidden" name={`${name}-end`} value={picked.end ?? ""} />
         </>
       )}
-      {note && (
-        <p id={noteId} className={"text-small " + (error ? "text-danger" : "text-fg-subtle")}>
-          {note}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/**
- * The desktop panel. The Popover is 320px wide, and a calendar with a presets column needs more,
- * so the surface hugs this panel instead. It is set in a layout effect, before Radix measures and places the surface.
- */
-function Hug({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  useLayoutEffect(() => {
-    const surface = ref.current?.closest<HTMLElement>("[data-popover-surface]");
-    if (surface) {
-      surface.style.width = "auto";
-      surface.dataset.depthFloat = "date-picker";
-    }
-  }, []);
-  return (
-    <div ref={ref} className="-m-3 flex">
-      {children}
     </div>
   );
 }
