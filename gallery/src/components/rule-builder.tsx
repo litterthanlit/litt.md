@@ -728,7 +728,7 @@ function ValueControl({ condition, label, invalid, describedBy }: { condition: R
     );
   }
   if (field?.type === "number") {
-    return <NumberField size="sm" hideLabel label={label} value={typeof v === "number" ? v : null} onValueChange={set} disabled={disabled} />;
+    return <NumberField aria-label={label} value={typeof v === "number" ? v : null} onValueChange={set} disabled={disabled} />;
   }
   return (
     <Input
