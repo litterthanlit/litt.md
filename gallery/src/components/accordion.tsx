@@ -10,9 +10,10 @@
  *   reading measure (--measure).
  * - Behavior: one section open at a time, and pressing the open one closes it, unless `multiple`. Each title sits in a
  *   heading, h3 unless headingLevel says otherwise, and carries aria-expanded and aria-controls (Radix).
- * - Motion: opening pushes what is below it; no height and no row is animated. Content a hand opened fades in on the
- *   responsive tier, and the chevron turns on the same tier. Nothing animates on first paint: a section that starts open
- *   is simply there. Closing takes the content away at once. Reduced motion zeroes both.
+ * - Motion: opening pushes what is below it; no height and no row is animated. Content a press opened fades in on the
+ *   responsive tier, and the chevron turns on the same tier. A key (Enter, Space) opens and turns at once, as nothing a
+ *   keyboard does animates (lastInput, @/motion). Nothing animates on first paint: a section that starts open is simply
+ *   there. Closing takes the content away at once. Reduced motion zeroes both.
  * - Touch: there is no hover, so on a coarse pointer a pressed title fills at fg 6% (instant tier, color only).
  * - Focus by modality: :focus-visible only, the 2px ring at a 2px offset around the title.
  * - One body for every world: the world gives it its ink, hairline and type through the tokens.
@@ -21,7 +22,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import { motion } from "motion/react";
 import { ChevronRightIcon } from "@/components/icons";
-import { useTransition } from "@/motion";
+import { lastInput, useTransition } from "@/motion";
 
 /** One section of the accordion. */
 export type AccordionItem = {
@@ -73,10 +74,13 @@ export function Accordion<M extends boolean = false>({
   className = "",
 }: AccordionProps<M>) {
   const [inner, setInner] = useState<string[]>([]);
+  /* The hand behind the last open or close: a key's change is drawn at once, a press's moves. */
+  const [hand, setHand] = useState<"keyboard" | "pointer">("pointer");
   const open = valueProp === undefined ? inner : toList(valueProp);
   const Heading = `h${headingLevel}` as const;
 
   const change = (next: string[]) => {
+    setHand(lastInput());
     setInner(next);
     onValueChange?.((multiple ? next : (next[0] ?? "")) as AccordionValue<M>);
   };
@@ -88,13 +92,13 @@ export function Accordion<M extends boolean = false>({
           <AccordionPrimitive.Trigger className={trigger}>
             <span className="min-w-0 flex-1">{item.title}</span>
             {/* Two layers: the turn is responsive, the color instant, and one element cannot pair two tiers. */}
-            <span aria-hidden="true" className="grid shrink-0 transition-[rotate] duration-(--dur-responsive) ease-responsive group-data-[state=open]/trigger:rotate-90">
+            <span aria-hidden="true" className={"grid shrink-0 group-data-[state=open]/trigger:rotate-90 " + (hand === "keyboard" ? "" : "transition-[rotate] duration-(--dur-responsive) ease-responsive")}>
               <ChevronRightIcon className="text-fg-subtle transition-colors duration-(--dur-instant) ease-matter group-hover/trigger:text-fg group-disabled/trigger:text-fg-disabled" />
             </span>
           </AccordionPrimitive.Trigger>
         </Heading>
       </AccordionPrimitive.Header>
-      <Content>{item.content}</Content>
+      <Content instant={hand === "keyboard"}>{item.content}</Content>
     </AccordionPrimitive.Item>
   ));
 
@@ -115,8 +119,8 @@ export function Accordion<M extends boolean = false>({
   );
 }
 
-/** A section's content: a region named by its title, mounted only while open. It fades in when a hand opened it. */
-function Content({ children }: { children: ReactNode }) {
+/** A section's content: a region named by its title, mounted only while open. It fades in when a press opened it. */
+function Content({ instant, children }: { instant: boolean; children: ReactNode }) {
   const enter = useTransition("responsive");
   /* Content that is open on first paint is simply there; only a section opened after it fades in. */
   const painted = useRef(false);
@@ -127,7 +131,7 @@ function Content({ children }: { children: ReactNode }) {
   return (
     <AccordionPrimitive.Content asChild>
       <motion.div
-        initial={painted.current ? { opacity: 0 } : false}
+        initial={painted.current && !instant ? { opacity: 0 } : false}
         animate={{ opacity: 1, transition: enter }}
         className="max-w-(--measure) pb-5 text-body text-fg-muted"
       >
