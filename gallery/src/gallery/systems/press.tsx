@@ -228,7 +228,7 @@ function Recent() {
           ]}
           rows={rows.map((r, i) => ({ ...r, id: `${page}-${i}` }))}
         />
-        <Pagination label="Recent deploys pages" page={page} pageSize={5} total={DEPLOYS.length} onPageChange={setPage} />
+        <Pagination label="recent deploys" page={page} pageSize={5} total={DEPLOYS.length} onPageChange={setPage} />
       </div>
     </Plate>
   );

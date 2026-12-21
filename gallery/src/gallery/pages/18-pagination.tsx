@@ -11,7 +11,7 @@ export const meta: PageMeta = {
   order: 6.07, group: "Navigation",
   verbs: ["press"],
   summary:
-    "Previous and next for a table that shows one page of many. The range comes first, in words and tabular figures. Previous and Next sit at the ends with the page numbers between them. The numbers show when the row is wide enough. The button at either end disables and lies flat. Nothing about it moves; the rows it pages are the table's job.",
+    "Previous and next for a table that shows one page of many. Where you are is the loud thing, said in words: \"21 to 40 of 312 orders\". Previous and Next are quiet buttons, and at either end the button stays in place, disabled, so nothing shifts. There is no row of page numbers. Nothing about it moves; the rows it pages are the table's job.",
   tiers: ["instant"],
 };
 
@@ -28,7 +28,7 @@ const rows = deploys.slice((page - 1) * 20, page * 20);
 <Table label="Deploys" animateChanges>{/* the rows */}</Table>
 <Pagination
   className="mt-4"
-  label="Deploys pages"
+  label="deploys"
   page={page}
   pageSize={20}
   total={deploys.length}
@@ -37,8 +37,8 @@ const rows = deploys.slice((page - 1) * 20, page * 20);
   use: [
     "A table or list has more rows than fit: deploys, invoices, clients. Show one page and say how many there are in all.",
     "Rows come from a server and each page is a request. Pagination only reports the next page, so you fetch it.",
-    "The reader needs to know where they are. \"21 to 40 of 143\" says it better than a row of numbers.",
-    "The same bar must work on a phone. The range and two buttons always fit, and the numbered pages appear when there is room.",
+    "The reader needs to know where they are. \"21 to 40 of 143 deploys\" says it better than a row of numbers.",
+    "The same bar must work on a phone. The words and two buttons fit, and wrap under each other on a narrow row.",
   ],
   skip: [
     "The rows are few enough to scroll. Use a Table with a max height, and let the header stick.",
@@ -47,15 +47,14 @@ const rows = deploys.slice((page - 1) * 20, page * 20);
     "The reader should jump straight to a row by name. Use the Command menu.",
   ],
   keyboard: [
-    [["Tab"], "Moves through Previous, the page numbers when they show, and Next. A disabled button is skipped."],
+    [["Tab"], "Moves to Previous, then Next. A disabled button is skipped."],
     [["Enter", "Space"], "Press the focused button."],
   ],
   a11y: [
-    "It is a nav with its own name, so a page with two tables can have two paginations and a screen reader tells them apart.",
-    "The range is a polite live region: after a page change a screen reader hears \"21 to 40 of 143\" without moving focus.",
-    "The current page number has aria-current=\"page\" and its world marks it by shape as well as color. In forced colors every control and the current page keep a border. Each number is named \"Page 3\". Where the range is drawn in segments, a screen reader skips them; the same range is said in words in the live region.",
-    "An end button that is pressed and becomes disabled hands its focus to the other one, so focus never drops to the page.",
-    "Previous, Next and the pages are 32px tall, and 44px on a touch screen, where a page number is 40px wide. The numbered pages are hidden under 36rem, which is a width and not a device, so a narrow frame on a desktop gets the same bar as a phone.",
+    "It is a nav named for what it pages (\"Pages of deploys\"), so a page with two tables can have two paginations and a screen reader tells them apart.",
+    "Where you are is a polite live region: after a page change a screen reader hears \"21 to 40 of 143 deploys\" without moving focus. Where a world draws the range another way, the same words are in the live region.",
+    "An end button that is pressed and becomes disabled hands its focus to the other one, so focus never drops to the page. A disabled button stays where it was, so nothing under the pointer moves.",
+    "Previous and Next are 32px tall, and 44px on a touch screen. In forced colors every button keeps its edge.",
     "Under reduced motion nothing changes: pagination has no motion of its own.",
   ],
 };
@@ -96,7 +95,7 @@ function DeploysDemo() {
     ]}
     rows={rows.map((d) => ({ ...d, id: String(d.id) }))}
   />
-      <Pagination className="mt-4" label="Deploys pages" page={page} pageSize={size} total={DEPLOYS.length} onPageChange={setPage} />
+      <Pagination className="mt-4" label="deploys" page={page} pageSize={size} total={DEPLOYS.length} onPageChange={setPage} />
     </div>
   );
 }
@@ -105,7 +104,7 @@ function LongRunDemo() {
   const [page, setPage] = useState(31);
   return (
     <div className="w-full max-w-3xl">
-      <Pagination label="All deploys pages" page={page} pageSize={20} total={1240} onPageChange={setPage} />
+      <Pagination label="deploys" page={page} pageSize={20} total={1240} onPageChange={setPage} />
     </div>
   );
 }
@@ -114,19 +113,19 @@ function NarrowDemo() {
   const [page, setPage] = useState(2);
   return (
     <div className="w-full max-w-sm">
-      <Pagination label="Clients pages" page={page} pageSize={20} total={143} onPageChange={setPage} />
+      <Pagination label="clients" page={page} pageSize={20} total={143} onPageChange={setPage} />
     </div>
   );
 }
 
 /* ---------- the overview's tile ---------- */
 
-/** The control alone: where you are in 143 clients, and the way to the next twenty. */
+/** The control alone: where you are among the clients, and the way to the next page. */
 function PagesTile() {
   const [page, setPage] = useState(1);
   return (
     <div className="w-full max-w-sm">
-      <Pagination label="Clients pages" page={page} pageSize={20} total={143} onPageChange={setPage} />
+      <Pagination label="clients" page={page} pageSize={20} total={143} onPageChange={setPage} />
     </div>
   );
 }
@@ -160,7 +159,7 @@ function TakesDemo() {
     ]}
     rows={rows.map((t) => ({ ...t, id: String(t.id) }))}
   />
-      <Pagination className="mt-4" label="Takes pages" page={page} pageSize={size} total={TAKES.length} onPageChange={setPage} />
+      <Pagination className="mt-4" label="takes" page={page} pageSize={size} total={TAKES.length} onPageChange={setPage} />
     </div>
   );
 }
@@ -169,7 +168,7 @@ function LibraryRunDemo() {
   const [page, setPage] = useState(31);
   return (
     <div className="w-full max-w-3xl">
-      <Pagination label="Library pages" page={page} pageSize={20} total={1240} onPageChange={setPage} />
+      <Pagination label="takes" page={page} pageSize={20} total={1240} onPageChange={setPage} />
     </div>
   );
 }
@@ -178,17 +177,17 @@ function TakesNarrowDemo() {
   const [page, setPage] = useState(2);
   return (
     <div className="w-full max-w-sm">
-      <Pagination label="Takes pages" page={page} pageSize={20} total={143} onPageChange={setPage} />
+      <Pagination label="takes" page={page} pageSize={20} total={143} onPageChange={setPage} />
     </div>
   );
 }
 
-/** The control alone: where you are in 143 takes, and the way to the next twenty. */
+/** The control alone: where you are among the takes, and the way to the next page. */
 function TakesPagesTile() {
   const [page, setPage] = useState(1);
   return (
     <div className="w-full max-w-sm">
-      <Pagination label="Takes pages" page={page} pageSize={20} total={143} onPageChange={setPage} />
+      <Pagination label="takes" page={page} pageSize={20} total={143} onPageChange={setPage} />
     </div>
   );
 }
@@ -223,7 +222,7 @@ function PostsDemo() {
     ]}
     rows={rows.map((p) => ({ ...p, id: String(p.id) }))}
   />
-      <Pagination className="mt-4" label="Posts pages" page={page} pageSize={size} total={POSTS.length} onPageChange={setPage} />
+      <Pagination className="mt-4" label="posts" page={page} pageSize={size} total={POSTS.length} onPageChange={setPage} />
     </div>
   );
 }
@@ -232,7 +231,7 @@ function ReadersPagesTile() {
   const [page, setPage] = useState(1);
   return (
     <div className="w-full max-w-sm">
-      <Pagination label="Subscribers pages" page={page} pageSize={20} total={412} onPageChange={setPage} />
+      <Pagination label="readers" page={page} pageSize={20} total={412} onPageChange={setPage} />
     </div>
   );
 }
@@ -255,33 +254,26 @@ export default function PaginationPage() {
             title: "Under a list of posts",
             code: "PostsDemo",
             caption:
-              "Five posts to a page, 23 on the site in all. The range says where you are, and Previous is disabled on the first page. Press Next to the end and Next is disabled while focus moves to Previous, so a keyboard user is never dropped.",
+              "Five posts to a page. Where you are is said in words, and Previous is disabled on the first page, where it stands. Press Next to the end and Next is disabled while focus moves to Previous, so a keyboard user is never dropped.",
           },
           device: {
             demo: <TakesDemo key={key} />,
             code: "TakesDemo",
             caption:
-              "Five takes to a page, 23 on the card in all. The range says where you are, in seven segments on the LCD and in words for a screen reader, and Previous is disabled on the first page. Press Next to the end and Next is disabled while focus moves to Previous, so a keyboard user is never dropped. The page numbers show because the row is wide enough, and the current one is a latched key.",
+              "Five takes to a page. Where you are is said in seven segments and, for a screen reader, in words, and Previous is disabled on the first page, where it stands. Press Next to the end and Next is disabled while focus moves to Previous, so a keyboard user is never dropped.",
           },
         }}
-        caption="Five rows to a page, 23 deploys in all. The range says where you are, and Previous is disabled on the first page. Press Next to the end and Next is disabled while focus moves to Previous, so a keyboard user is never dropped. The page numbers show because the row is wide enough. Under Press the range is on a raised face and the control is one sunken tray: Previous and Next are blocks at its ends, the current page a block between them, and at either end a block lies flat in its socket."
+        caption="Five rows to a page. Where you are is said in words, and Previous is disabled on the first page, where it stands. Press Next to the end and Next is disabled while focus moves to Previous, so a keyboard user is never dropped."
       >
         <DeploysDemo key={key} />
       </Stage>
 
       <Stage
-        title="A long run"
+        title="A long list"
         tier="instant"
         code="LongRunDemo"
-        byWorld={{
-          device: {
-            demo: <LibraryRunDemo />,
-            code: "LibraryRunDemo",
-            caption:
-              "1,240 takes in the library, 62 pages, fold to the first, the last and the neighbours of the current page, with an ellipsis for the gaps. The current page is a latched key and carries aria-current. Move to page 3 or page 60 and the run reshapes at the end.",
-          },
-        }}
-        caption="62 pages fold to the first, the last and the neighbours of the current page, with an ellipsis for the gaps. The current page is the raised block (a grey bubble under Depth, a latched key under Device) and carries aria-current. Move to page 3 or page 60 and the run reshapes at the end."
+        byWorld={{ device: { demo: <LibraryRunDemo />, code: "LibraryRunDemo" } }}
+        caption="Many pages need no row of numbers: the words say where you are in all of them, with the figures grouped in thousands. Previous and Next step one page."
       >
         <LongRunDemo />
       </Stage>
@@ -291,7 +283,7 @@ export default function PaginationPage() {
         tier="instant"
         code="NarrowDemo"
         byWorld={{ device: { demo: <TakesNarrowDemo />, code: "TakesNarrowDemo" } }}
-        caption="The row measures its own width. Under 36rem the page numbers go, and the range with Previous and Next is all there is. That is the phone layout, and a narrow column on a desktop gets it too."
+        caption="When the row is too narrow for the words and both buttons, the buttons wrap under the words. That is the phone layout, and a narrow column on a desktop gets it too."
       >
         <NarrowDemo />
       </Stage>

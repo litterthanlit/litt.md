@@ -147,7 +147,7 @@ function PressDashboard({ label = "Studio", viewportHeight }: PressDashboardProp
     ]}
     rows={rows.map((d) => ({ ...d, id: `${page}-${d.project}-${d.time}` }))}
   />
-            <Pagination className="mt-4" label={`${label} deploys pages`} page={page} pageSize={PAGE_SIZE} total={DEPLOYS.length} onPageChange={setPage} />
+            <Pagination className="mt-4" label={`${label} deploys`} page={page} pageSize={PAGE_SIZE} total={DEPLOYS.length} onPageChange={setPage} />
           </div>
         </PressSection>
       </div>

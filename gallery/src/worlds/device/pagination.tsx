@@ -5,11 +5,9 @@
  *   (Seven-segment), the first row, the last and the total, with TO and OF engraved between them (matter-legend). The
  *   figures are aria-hidden; the range in words stays in the polite live region as hidden text, and the panes all
  *   take the width of the total's digits so the panel never resizes as the page changes.
- * - The keys: Previous and Next are step keys (--block on --key-lift, 2px skirts) at the two ends of a row, their words
- *   engraved. The page numbers are a row of keys in a well between them, in the mono (font-field). The current page is
- *   latched, as the Segmented control's: sunk the whole --press-depth, its face a step darker with --tray-shade. A
- *   disabled step key lies flat (--surface-2, a hairline, --fg-disabled).
- * - Motion: nothing glides. A key sinks and a latch changes in three steps on the instant tier; reduced motion zeroes the tier.
+ * - The keys: Previous and Next are step keys (--block on --key-lift, 2px skirts), their words engraved. A disabled
+ *   step key lies flat (--surface-2, a hairline, --fg-disabled).
+ * - Motion: nothing glides. A key sinks in three steps on the instant tier; reduced motion zeroes the tier.
  * - Forced colors gives the wells, the keys and the panes real borders.
  */
 import type { CSSProperties } from "react";
@@ -33,10 +31,6 @@ const KEY =
   "enabled:hover:bg-(--block-hover) enabled:active:shadow-(--block-press) enabled:active:[transform:translateY(var(--press-depth))] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-[inset_0_0_0_1px_var(--line)] disabled:forced-colors:border " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
-/* The chosen page: latched down, a step darker, the well's own cut. */
-const LATCHED =
-  "bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] text-fg shadow-(--tray-shade) [transform:translateY(var(--press-depth))] forced-colors:border-2";
-const UP = "bg-block text-fg-subtle shadow-(--key-lift) hover:text-fg forced-colors:border";
 
 function Step({ end, word }: { end: PaginationEnd; word: string }) {
   return (
@@ -61,8 +55,8 @@ function Pane({ value, digits }: { value: number; digits: number }) {
   return <SevenSegment value={value} digits={digits} className={PANE} />;
 }
 
-/** Device, the machine: the range in segments on an LCD panel, step keys at the ends of a row of page keys. */
-export function PaginationDeviceBody({ label, className, range, first, last, total, current, count, items, previous, next, onPage }: PaginationBodyProps) {
+/** Device, the machine: the range in segments on an LCD panel, then Previous and Next as step keys. */
+export function PaginationDeviceBody({ label, className, range, first, last, total, previous, next }: PaginationBodyProps) {
   const digits = String(total).length;
   return (
     <nav data-body="device" aria-label={label} className={"@container " + className}>
@@ -81,37 +75,6 @@ export function PaginationDeviceBody({ label, className, range, first, last, tot
           <li>
             <Step end={previous} word="Previous" />
           </li>
-          {count > 1 && (
-            <li className="hidden @min-[36rem]:block">
-              <ul className={WELL}>
-                {items.map((n, i) =>
-                  n === null ? (
-                    <li key={`gap-${i}`} aria-hidden="true" className="grid min-w-5 place-items-center font-field text-caption text-fg-subtle">
-                      …
-                    </li>
-                  ) : (
-                    <li key={n} className="flex">
-                      <button
-                        type="button"
-                        aria-current={n === current ? "page" : undefined}
-                        aria-label={`Page ${n}`}
-                        onClick={() => onPage(n)}
-                        style={flip}
-                        className={
-                          "matter-target relative grid h-6 min-w-7 shrink-0 cursor-pointer select-none place-items-center px-1.5 font-field text-small tabular-nums " +
-                          KEY_RADIUS + " [-webkit-tap-highlight-color:transparent] pointer-coarse:h-8 pointer-coarse:min-w-9 " +
-                          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-                          (n === current ? LATCHED : UP)
-                        }
-                      >
-                        <span className="matter-trim">{n}</span>
-                      </button>
-                    </li>
-                  ),
-                )}
-              </ul>
-            </li>
-          )}
           <li>
             <Step end={next} word="Next" />
           </li>
