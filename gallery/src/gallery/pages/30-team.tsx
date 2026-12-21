@@ -10,7 +10,7 @@ export const meta: PageMeta = {
   group: "Blocks",
   verbs: ["select", "open", "type", "press"],
   summary:
-    "A studio's people as one screen: the head count, the seats as one meter, and a table with each person's avatar, a role you change in place, an Invited tag on an open invite, when they were last active and a menu of actions. Invite opens a dialog that takes several addresses at once, and a removal is undone from its toast. Invite is the one accent fill.",
+    "A studio's people as one screen: the head count, the seats as one meter, and a table with each person's avatar, a role you change in place, when they were last active or invited, and a menu of actions. Invite opens a dialog that takes several addresses at once, and a removal is undone from its toast. Invite is the one accent fill.",
   tiers: ["instant", "responsive", "expressive"],
   block: "team",
 };
