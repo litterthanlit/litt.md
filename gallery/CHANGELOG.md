@@ -4,6 +4,16 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-02-15 · Depth's Dashboard, rebuilt from the parts
+
+- **breaking** `range-chart`, `press-range-chart`, `flat-range-chart`, `device-range-chart`, `plain-range-chart`, `rack-range-chart`, `heat-range-chart`, `matte-range-chart`: `RangeChart` loses `onBarHover` and `formatBarValue`, which only the old Depth dashboard used, and gains `format` (`Intl.NumberFormatOptions`), which writes every value, so money reads as one figure ("$816").
+  Migrate: Replace `formatBarValue` with `format`: `format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }}`. Delete `onBarHover`; the chart shows the bar's own value under the pointer, and `onValueChange` says what is brushed.
+- **fixed** `range-chart`, `press-range-chart`, `flat-range-chart`, `device-range-chart`, `plain-range-chart`, `rack-range-chart`, `heat-range-chart`, `matte-range-chart`: Fewer bars than before (90 days to 7) no longer throws; the edges are seated on the range at once. `bars` built inline no longer stops the edges part way. On a touch screen the chart no longer widens a page whose gutter is under 22px.
+- **changed** `range-chart`, `press-range-chart`, `flat-range-chart`, `device-range-chart`, `plain-range-chart`, `rack-range-chart`, `heat-range-chart`, `matte-range-chart`: In Depth the bars in the range are blue with round ends and the ones outside are grey, the rail is the Slider's glass tube with a bead at each end, the readout is a frosted pill, and Whole range shows only while the range is narrowed. In every world the readout says a group of bars as "1 Jan to 3 Jan". Nothing else changes outside Depth.
+- **changed** `dashboard`: Depth's screen is drawn with the parts, from `worlds/flat/dashboard.tsx`. Overview has one large figure over a Range chart; brushing it recounts four facts, the models (Distribution) and the agents (a sortable Table with each agent's mark). Models is one table, Budgets is a Slider for the cap with Save only once it has moved and Undo in the toast, and Invoices is a List whose months open to their own page. Every figure is counted from one list of days, so parts add up. Gone from the sample: the spend and tokens switch, the cap card in the sidebar, the Allowance card and the split of tokens by kind. `Dashboard` takes the same props, and every other world is unchanged.
+- **fixed** `team`: An open invite no longer draws its "Invited" tag over the role control; the row already says "Invited 2 days ago".
+- **changed** `matter`, `flat-matter`: The bundle carries the Range chart above.
+
 ## 2027-02-10 · Header menu links
 
 - **fixed** `header`, `press-header`, `flat-header`, `device-header`, `plain-header`, `rack-header`, `heat-header`, `matte-header`: Choosing a link from the Header's menu now opens it. Without `onNavigate` the row did nothing, because `MenuItem` takes no `href`; it now loads the link's `href` (`window.location.assign`), and with `onNavigate` it calls that as before. Menu rows are not anchors, so a modifier key or a middle click does not open one in a new tab.
