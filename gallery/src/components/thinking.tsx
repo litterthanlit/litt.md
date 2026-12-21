@@ -3,9 +3,9 @@
  * nothing once it is done; while the agent thinks it is the word "Thinking". It opens on demand to the reasoning, in
  * grey and indented, and folds itself closed when the thought ends.
  *
- * - One line: a button with a small chevron and one word in grey at the small size, "Thinking" while `active` and "Thought"
- *   when it is done. No clock, no duration and no spinner anywhere, so nothing counts and nothing moves but the chevron.
- *   Hover steps the word to ink-muted. The row is 32px tall and 44px on a coarse pointer, or inside a phone DeviceProvider.
+ * - One line: a button with a small chevron and one word at the small size, "Thinking" in ink while `active` and "Thought"
+ *   in grey when it is done. No clock, no duration and no spinner anywhere, so nothing counts and nothing moves but the
+ *   chevron. Hover steps the grey word to ink-muted. The row is 32px tall and 44px on a coarse pointer, or inside a phone DeviceProvider.
  * - No paper and no frame in any world: the line and the reasoning sit on the page.
  * - Body: the reasoning at the small size in fg-subtle, indented by the chevron and its gap so it lines up with the word,
  *   with no box, no rail and no tint. A grid with --space-2 between paragraphs, so a fragment of <p> or a bare string both
@@ -91,9 +91,10 @@ export function Thinking({ active = false, open: openProp, onOpenChange, childre
         aria-controls={bodyId}
         onClick={toggle}
         className={
-          "group inline-flex max-w-full cursor-pointer items-center gap-2 rounded-control text-small font-normal text-fg-subtle select-none " +
+          "group inline-flex max-w-full cursor-pointer items-center gap-2 rounded-control text-small font-normal select-none " +
           "transition-[color] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
-          "hover:text-fg-muted pointer-coarse:active:text-fg-muted pointer-coarse:h-control-md " +
+          "pointer-coarse:h-control-md " +
+          (active ? "text-fg " : "text-fg-subtle hover:text-fg-muted pointer-coarse:active:text-fg-muted ") +
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
           (coarse ? "h-control-md" : "h-control-sm")
         }

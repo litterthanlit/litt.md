@@ -1,12 +1,12 @@
 /**
  * Run list: an agent's runs for an app's sidebar or an inbox (skills/matter-ui/taste/anatomies.md, Run list). The loud
- * thing is the run that needs you, first in the list, its title at the title weight. Everything else is grey. A row opens
+ * thing is the run that needs you, first in the list, its title at the title weight. The other titles are in ink at regular weight and everything else is grey. A row opens
  * the run's conversation or its Run card; it replaces neither.
  *
  * - Header: the label in grey and a Segmented filter, All or Needs you. No count in the header and none in the filter. The
  *   filter is the list's own state: it is not controlled.
  * - Rows: the status mark, the title in ink, and one grey line under it (the run's `detail`). The status word starts that
- *   line only for a run that needs you ("Needs you · Approve npm run deploy") or one that failed ("Failed · Step 4: font file
+ *   line only for a run that needs you ("Needs you · Approve npm run deploy") or one that failed ("Failed · Font file
  *   missing"); a running, done or stopped run says it with its mark and a hidden word. Nothing reads a clock: there are no times.
  * - The runs that need you come first, then the rest, each in the caller's order. `lift` is the one place the rule lives.
  * - Progress: a running run with a `progress` has a thin line under its row. Its percent shows at the row's end on hover or
@@ -48,7 +48,7 @@ export type AgentRun = {
   title: string;
   /** Where it stands. The mark says it, and the word only for a run that needs you or failed. */
   status: RunStatus;
-  /** The one grey line under the title: what it is on or why it stopped, "Step 2 of 5", "Approve npm run deploy". */
+  /** The one grey line under the title: what it is on or why it stopped, "Writing the first scene", "Approve npm run deploy". */
   detail?: string;
   /** How far a running run has got, from 0 to 1: a thin line under its row, and its percent on hover or focus. Ignored in any other status. */
   progress?: number;
@@ -90,7 +90,7 @@ type Look = {
 
 /** Everything a status decides. A new status is one row here; nothing else branches on it. */
 const STATUS: Record<RunStatus, Look> = {
-  running: { word: null, hidden: "Running", mark: "running", markTone: "text-fg", titleTone: "text-fg-muted", needsYou: false, action: "stop", voice: null },
+  running: { word: null, hidden: "Running", mark: "running", markTone: "text-fg", titleTone: "text-fg", needsYou: false, action: "stop", voice: null },
   "needs-you": {
     word: "Needs you",
     hidden: null,
@@ -101,9 +101,9 @@ const STATUS: Record<RunStatus, Look> = {
     action: null,
     voice: (title) => `${title} needs you`,
   },
-  done: { word: null, hidden: "Done", mark: "done", markTone: "text-fg-muted", titleTone: "text-fg-muted", needsYou: false, action: "archive", voice: (title) => `${title} is done` },
-  failed: { word: "Failed", hidden: null, mark: "failed", markTone: "text-danger-mark", titleTone: "text-fg-muted", needsYou: false, action: "archive", voice: (title) => `${title} failed` },
-  stopped: { word: null, hidden: "Stopped", mark: "skipped", markTone: "text-fg-subtle", titleTone: "text-fg-muted", needsYou: false, action: "archive", voice: null },
+  done: { word: null, hidden: "Done", mark: "done", markTone: "text-fg-muted", titleTone: "text-fg", needsYou: false, action: "archive", voice: (title) => `${title} is done` },
+  failed: { word: "Failed", hidden: null, mark: "failed", markTone: "text-danger-mark", titleTone: "text-fg", needsYou: false, action: "archive", voice: (title) => `${title} failed` },
+  stopped: { word: null, hidden: "Stopped", mark: "skipped", markTone: "text-fg-subtle", titleTone: "text-fg", needsYou: false, action: "archive", voice: null },
 };
 
 const ACTION: Record<RunAction, { word: string; icon: ReactNode }> = {

@@ -128,10 +128,10 @@ export function Deployment() {
             return (
               <li key={step.label} aria-current={current ? "step" : undefined} className="flex min-w-0 items-center gap-2.5 text-body">
                 <StatusIcon
-                  status={past ? "done" : current ? (state === "Failed" ? "failed" : "running") : "pending"}
+                  status={past ? "done" : current ? (state === "Failed" ? "failed" : state === "Cancelled" ? "skipped" : "running") : "pending"}
                   size={14}
                   aria-hidden="true"
-                  className={"shrink-0 forced-colors:text-[CanvasText] " + (past ? "text-fg-muted" : current ? (state === "Failed" ? "text-danger-mark" : "text-fg") : "text-fg-subtle")}
+                  className={"shrink-0 forced-colors:text-[CanvasText] " + (past ? "text-fg-muted" : current ? (state === "Failed" ? "text-danger-mark" : state === "Cancelled" ? "text-fg-subtle" : "text-fg") : "text-fg-subtle")}
                 />
                 <span className={past ? "text-fg" : current ? "font-title text-fg" : "text-fg-subtle"}>{step.label}</span>
                 <span className="sr-only">{past ? ", done" : current ? (state === "Failed" ? ", failed" : state === "Cancelled" ? ", stopped" : ", now") : ", waiting"}</span>
