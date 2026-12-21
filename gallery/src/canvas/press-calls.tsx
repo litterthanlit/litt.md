@@ -101,13 +101,13 @@ export function DeployStat({ hue }: { hue: boolean }) {
   );
 }
 
-export function Statuses({ building }: { building: "tint" | "word" }) {
+export function Statuses() {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Tag status="success">Ready</Tag>
       <Tag status="success">Live</Tag>
       <Tag status="warning">In review</Tag>
-      {building === "tint" ? <Tag hue="blue">Building</Tag> : <Tag>Building</Tag>}
+      <Tag>Building</Tag>
       <Tag status="neutral">Draft</Tag>
       <Tag status="danger">Failed</Tag>
     </div>
@@ -153,7 +153,7 @@ function ProjectPanel({ voice }: { voice: "studio" | "deploy" }) {
           <h3 className="text-body font-title text-fg">{w.name}</h3>
           <p className="truncate text-small text-fg-subtle">{w.sub}</p>
         </div>
-        {voice === "studio" ? <Tag status="success">Live</Tag> : <Tag hue="blue">Building</Tag>}
+        {voice === "studio" ? <Tag status="success">Live</Tag> : <Tag status="neutral">Building</Tag>}
       </div>
       <Progress label={w.progress} value={68} />
       <p className="text-small text-fg-subtle">{w.meta}</p>
@@ -296,8 +296,8 @@ const CALLS: Record<PressCallId, Call> = {
   2: {
     why: "Green, amber and a blue tint make four colours mean status. Under Press only: success and warning go, danger stays, and the word always says it.",
     recommend: "Recommend: yes",
-    left: today(() => <Statuses building="tint" />),
-    right: { label: "Proposal", call: "ink-status", render: () => <Statuses building="word" /> },
+    left: today(() => <Statuses />),
+    right: { label: "Proposal", call: "ink-status", render: () => <Statuses /> },
     pick: "right",
   },
   3: {

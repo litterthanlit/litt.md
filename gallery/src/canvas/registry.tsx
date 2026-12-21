@@ -8,7 +8,7 @@
  */
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
-import { Checkbox, CheckboxGroup } from "@/components/checkbox";
+import { CheckboxGroup } from "@/components/checkbox";
 import { TextField } from "@/components/input";
 import { NumberField } from "@/components/number-field";
 import { Progress } from "@/components/progress";
@@ -88,12 +88,18 @@ function SegmentedToday() {
 }
 
 function CheckboxesToday() {
+  const [picked, setPicked] = useState(["source", "fonts"]);
   return (
-    <CheckboxGroup legend="Include in the export">
-      <Checkbox label="Source files" defaultChecked />
-      <Checkbox label="Fonts" description="Only the ones the site uses." defaultChecked />
-      <Checkbox label="Analytics history" />
-    </CheckboxGroup>
+    <CheckboxGroup
+      legend="Include in the export"
+      value={picked}
+      onValueChange={setPicked}
+      options={[
+        { value: "source", label: "Source files" },
+        { value: "fonts", label: "Fonts", description: "Only the ones the site uses." },
+        { value: "analytics", label: "Analytics history" },
+      ]}
+    />
   );
 }
 

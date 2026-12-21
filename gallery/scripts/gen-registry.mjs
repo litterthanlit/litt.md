@@ -1047,8 +1047,8 @@ const COPY = {
   },
   checkbox: {
     title: "Checkbox and radio",
-    description: "Real checkboxes and radios drawn in the matter look, with the label on the right and the whole row clickable. A group is a fieldset with a legend, and a select-all box can show the mixed state.",
-    docs: "Import Checkbox, CheckboxGroup, Radio and RadioGroup from components/matter/checkbox. They are native inputs, so name and value work in a form. Pass appearance=\"native\" for the browser's own 16px box.",
+    description: "Real checkboxes and radios. The option's words lead, the box sits left of them and the whole row is the target. Checked is the ink with a tick, some-but-not-all a dash. A group has a grey legend, no frame, and a help line that an error takes with a mark and words.",
+    docs: "Import Checkbox, CheckboxGroup, Radio and RadioGroup from components/matter/checkbox. Checkbox takes label, description, checked (true, false or \"mixed\"), onCheckedChange and disabled. CheckboxGroup takes legend, options ({ value, label, description, disabled }), value, onValueChange and error. They are native inputs, so name and value work in a form.",
   },
   segmented: {
     title: "Segmented control",
@@ -1062,8 +1062,8 @@ const COPY = {
   },
   tag: {
     title: "Tag",
-    description: "A small label at the control radius that names a thing or reports its state. A status tag colors its text, never the fill, and always says the status in words.",
-    docs: "Import Tag from components/matter/tag. Leave status out for a plain label, or set it to success, warning, danger or neutral: the text takes that color and there is no dot, so the word carries the status.",
+    description: "A small label that names a thing or says how it stands: grey words on a soft tint, no border. A status tag puts a mark in the status colour beside the word, which says the status. A removable tag shows its × when reached for.",
+    docs: "Import Tag from components/matter/tag. It takes children, status (success, warning, danger or neutral) and onRemove, which shows a × named \"Remove\" and the tag's word on hover or focus, and always on touch.",
   },
   popover: {
     title: "Popover",
@@ -1120,8 +1120,8 @@ const COPY = {
   },
   callout: {
     title: "Callout",
-    description: "An inline note in the page flow: a tip, a heads-up or a result to act on. A raised surface with a 16px icon, a title, a line of detail, and an optional action and close button. Only the icon takes the status color, and a hidden word before the title says the same thing, so there is never a rail, a tinted fill or a colored border. It measures its own width and drops the action below the text under 28rem.",
-    docs: "Import Callout from components/matter/callout. Pass a title, a description and a tone, and an action (an sm Button or a Kbd) or onDismiss when there is something to do. Set live for a callout that appears after an action. It fills the width of its container, so give the container a width.",
+    description: "A note in the page flow with no box: a status mark on the left, then one sentence in ink. A grey second line only when it adds something, at most one action as a text button on the sentence's line, and a quiet × to dismiss. Only the mark takes the status colour, and a warning or an error is announced once.",
+    docs: "Import Callout from components/matter/callout. It takes tone (neutral, success, warning or danger), title (the sentence), children (a grey second line), action ({ label, onClick }) and onDismiss. Information is a note; success and warning are polite statuses and danger an alert.",
   },
   distribution: {
     title: "Distribution",

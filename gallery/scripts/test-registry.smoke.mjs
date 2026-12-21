@@ -166,13 +166,10 @@ const RECIPES = {
   },
   checkbox: {
     needs: ["Checkbox", "CheckboxGroup", "Radio", "RadioGroup"],
-    state: [`const [target, setTarget] = useState("a");`],
+    state: [`const [target, setTarget] = useState("a");`, `const [deliverables, setDeliverables] = useState(["source"]);`],
     jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="matter-choices">
-          <CheckboxGroup legend="Deliverables" help="Pick what the client gets.">
-            <Checkbox label="Source files" defaultChecked data-testid="matter-checkbox" />
-            <Checkbox label="All pages" indeterminate />
-            <Checkbox label="Native box" appearance="native" />
-          </CheckboxGroup>
+          <Checkbox label="All pages" checked="mixed" data-testid="matter-checkbox" />
+          <CheckboxGroup legend="Deliverables" options={[{ value: "source", label: "Source files" }, { value: "notes", label: "Handoff notes", description: "A PDF with the type and spacing." }]} value={deliverables} onValueChange={setDeliverables} error={deliverables.length ? undefined : "Pick at least one."} />
           <RadioGroup legend="Deploy to" value={target} onValueChange={setTarget}>
             <Radio value="a" label="Production" description="matterui.dev" />
             <Radio value="b" label="Preview" />
@@ -475,7 +472,7 @@ const RECIPES = {
     needs: ["Callout"],
     state: [`const [noteOpen, setNoteOpen] = useState(true);`],
     jsx: `<div className="grid w-80 gap-4" data-testid="matter-callout">
-          {noteOpen && <Callout tone="warning" title="Plan renews in 3 days" description="Change it before 4 November." action={<@Btn type="button" data-testid="callout-action">Manage plan</@Btn>} onDismiss={() => setNoteOpen(false)} />}
+          {noteOpen && <Callout tone="warning" title="Your plan renews on 4 November." action={{ label: "Manage plan", onClick: () => {} }} onDismiss={() => setNoteOpen(false)}>Switch to monthly billing before then.</Callout>}
         </div>`,
   },
   sparkline: {
@@ -3100,39 +3097,41 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("callout")) {
-        await attempt("callout: a note with its tone in the icon only, the action below the text when narrow, and a close that unmounts", async () => {
+        await attempt("callout: no box, the tone in the mark only, a warning said as a status, the action a text button on the sentence's line, and a × named for the sentence that unmounts", async () => {
           const box = item("callout").locator("[data-testid=matter-callout]");
-          const note = box.getByRole("note");
+          const note = box.getByRole("status");
           await note.waitFor({ state: "visible", timeout: 5000 });
           const said = ((await note.textContent()) ?? "").replace(/\s+/g, " ").trim();
-          if (!said.startsWith("Warning: Plan renews in 3 days")) throw new Error(`the note reads "${said}"`);
+          if (!said.startsWith("Warning: Your plan renews on 4 November.")) throw new Error(`the callout reads "${said}"`);
           const hidden = await note.locator("p > span").first().boundingBox();
           if (!hidden || hidden.width > 1.5) throw new Error("the Warning: prefix is visible");
           const probe = await page.evaluate(() => {
             const el = document.createElement("span");
             document.body.append(el);
             el.style.color = "var(--matter-warning)";
-            el.style.backgroundColor = "var(--matter-surface-1)";
-            const out = { warning: getComputedStyle(el).color, surface: getComputedStyle(el).backgroundColor };
+            const out = { warning: getComputedStyle(el).color };
             el.remove();
             return out;
           });
           const icon = await note.locator("svg").first().evaluate((el) => getComputedStyle(el).color);
-          if (icon !== probe.warning) throw new Error(`the icon is ${icon}, not --matter-warning (${probe.warning})`);
+          if (icon !== probe.warning) throw new Error(`the mark is ${icon}, not --matter-warning (${probe.warning})`);
           const title = await note.locator("p").first().evaluate((el) => getComputedStyle(el).color);
-          if (title === probe.warning) throw new Error("the title took the status color");
-          const surface = await note.locator("xpath=./*").first().evaluate((el) => {
+          if (title === probe.warning) throw new Error("the sentence took the status color");
+          const surface = await note.evaluate((el) => {
             const cs = getComputedStyle(el);
-            return { fill: cs.backgroundColor, left: cs.borderLeftWidth, shadow: cs.boxShadow };
+            return { fill: cs.backgroundColor, shadow: cs.boxShadow, left: cs.borderLeftWidth, top: cs.borderTopWidth };
           });
-          if (surface.fill !== probe.surface) throw new Error(`the callout fill is ${surface.fill}, not --matter-surface-1`);
-          if (surface.left !== "0px") throw new Error(`the callout has a ${surface.left} left border`);
-          const [text, action, close] = [await note.locator("p").nth(1).boundingBox(), await box.getByTestId("callout-action").boundingBox(), await note.getByRole("button", { name: "Dismiss" }).boundingBox()];
-          if (action.y < text.y + text.height - 1) throw new Error("at 20rem wide the action did not drop below the text");
-          if (close.y > text.y) throw new Error("the close button is not at the top end");
-          await note.getByRole("button", { name: "Dismiss" }).click();
+          if (!/rgba\(0, 0, 0, 0\)|transparent/.test(surface.fill)) throw new Error(`the callout has a fill, ${surface.fill}`);
+          if (surface.shadow !== "none") throw new Error(`the callout has a shadow, ${surface.shadow}`);
+          if (surface.left !== "0px" || surface.top !== "0px") throw new Error("the callout has a border");
+          const sentence = await note.locator("p").first().boundingBox();
+          const action = await note.getByRole("button", { name: "Manage plan" }).boundingBox();
+          if (!action || action.y > sentence.y + 8) throw new Error("the action is not on the sentence's line");
+          if (action.height < 23.5) throw new Error(`the action is ${action.height}px tall, under 24px`);
+          const close = note.getByRole("button", { name: /^Dismiss Your plan renews/ });
+          await close.click();
           await note.waitFor({ state: "detached", timeout: 3000 });
-          return "warning icon, hairline surface, action below, close unmounts";
+          return "no box, warning mark, status role, action on the line, named close unmounts";
         });
       }
       if (has("plan")) {

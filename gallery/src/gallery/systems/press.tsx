@@ -36,7 +36,7 @@ function Deploy() {
           <h3 className="text-body font-title text-fg">harbor-web</h3>
           <p className="text-small text-fg-subtle">main · 4f9c2e1 · Add pricing page</p>
         </div>
-        {cancelled ? <Tag status="neutral">Cancelled</Tag> : <Tag hue="blue">Building</Tag>}
+        {cancelled ? <Tag status="neutral">Cancelled</Tag> : <Tag status="neutral">Building</Tag>}
       </div>
       {cancelled ? (
         <p className="text-small text-fg-subtle">Stopped by Mara at 14:07, at 41%.</p>
@@ -205,9 +205,9 @@ const DEPLOYS: Row[] = [
   { project: "harbor-web", status: "Ready", time: "Mon" },
   { project: "status-page", status: "Failed", time: "Sun" },
 ];
-const TAG: Record<Row["status"], Pick<TagProps, "status" | "hue">> = {
+const TAG: Record<Row["status"], Pick<TagProps, "status">> = {
   Ready: { status: "success" },
-  Building: { hue: "blue" },
+  Building: { status: "neutral" },
   Failed: { status: "danger" },
   Queued: { status: "neutral" },
 };

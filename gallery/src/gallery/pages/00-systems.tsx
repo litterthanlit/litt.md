@@ -366,7 +366,7 @@ function useDemos(run: boolean) {
       node: (
         <div className="grid gap-1">
           {tasks.map((t, i) => (
-            <Checkbox key={t} label={t} checked={done > i} onChange={(e) => setDone(e.currentTarget.checked ? i + 1 : i)} />
+            <Checkbox key={t} label={t} checked={done > i} onCheckedChange={(on) => setDone(on ? i + 1 : i)} />
           ))}
         </div>
       ),

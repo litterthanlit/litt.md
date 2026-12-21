@@ -88,18 +88,6 @@
 
 @media (forced-colors: none) {
   [data-material="flat"] {
-    [data-depth-part="tag"][data-tag-kind="plain"] {
-      background-color: var(--flat-study-paper);
-      box-shadow: inset 0 0 0 1px var(--flat-edge);
-      color: var(--flat-study-muted);
-    }
-
-    [data-depth-part="tag"][data-tag-kind="raised"] {
-      background-color: var(--flat-study-well);
-      box-shadow: inset 0 0 0 1px var(--flat-edge);
-      color: var(--flat-study-ink);
-    }
-
     [role="progressbar"] [data-progress-fill] {
       background-color: var(--flat-study-progress);
     }

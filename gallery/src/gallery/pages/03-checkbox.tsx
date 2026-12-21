@@ -1,22 +1,23 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "@/components/button";
-import { Checkbox, CheckboxGroup, Radio, RadioGroup } from "@/components/checkbox";
+import { Checkbox, CheckboxGroup, Radio, RadioGroup, type CheckboxOption } from "@/components/checkbox";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
   id: "checkbox",
   title: "Checkbox and radio",
-  lede: "Real checkboxes and radios, with a mark when on.",
+  lede: "Real checkboxes and radios. The option's words lead.",
   ledeByWorld: { heat: "Real checkboxes as square cells that take brackets and a check when on, and radios with a dot." },
   order: 3.01,
   group: "Selection",
   verbs: ["press"],
   summary:
-    "Real checkboxes and radios, drawn as a small cut, like a field: a 20px box at the control radius, or a circle for a radio. On, the ink fills the box around its tick, and a chosen radio takes a small bead at its middle. The accent stays for the one primary action. The label sits on the right and the whole row is clickable. Fill, edge and mark fade on the instant tier, and nothing moves.",
+    "Real checkboxes and radios. The option's words lead; the box sits left of them and the whole row is the target. Checked is the ink with a tick, some-but-not-all is a dash, and unchecked has no colour. A group has a grey legend above it and no frame, and an error takes its help line with a mark and words. Fill, edge and mark fade on the instant tier, and nothing moves.",
   summaryByWorld: {
-    flat: "Real checkboxes and radios, drawn as a 20px paper outline (or a circle for a radio). On, the box fills in blue around a white mark, and a chosen radio takes a white dot. The label sits on the right and the whole row is clickable. Fill, edge and mark fade on the instant tier, and nothing moves.",
-    matte: "Real checkboxes and radios: a 20px well with a subtle ring, or a circle for a radio. On, the ink fills the box around its tick, and a chosen radio takes a small dot at its middle. The label sits on the right and the whole row is clickable. Fill, edge and mark fade on the instant tier, and nothing moves.",
-    heat: "Real checkboxes and radios: a 20px square cell in a 1px line, or a ring for a radio. On, a checkbox takes four corner brackets and a lit check, and a chosen radio a small lit dot. The accent fill stays for the one primary action. The label sits on the right and the whole row is clickable. Edge, brackets and marks fade on the instant tier, and nothing moves.",
+    press: "Real checkboxes and radios, drawn as a small cut, like a field: a 20px box at the control radius, or a circle for a radio. On, the ink fills the box around its tick, and a chosen radio takes a small bead at its middle. The words lead and the whole row is the target. A group has a grey legend and no frame. Fill, edge and mark fade on the instant tier, and nothing moves.",
+    flat: "Real checkboxes and radios. The option's words lead, in ink; the 20px box sits left of them, recessed into the paper with no colour. Checked, the ink fills it around a tick; some-but-not-all is a dash. A group has a grey legend and no frame, and an error takes its help line with a mark and words. Nothing moves.",
+    matte: "Real checkboxes and radios: a 20px well with a subtle ring, or a circle for a radio. On, the ink fills the box around its tick, and a chosen radio takes a small dot at its middle. The words lead and the whole row is the target. A group has a grey legend and no frame. Fill, edge and mark fade on the instant tier, and nothing moves.",
+    heat: "Real checkboxes and radios: a 20px square cell in a 1px line, or a ring for a radio. On, a checkbox takes four corner brackets and a lit check, and a chosen radio a small lit dot. The accent fill stays for the one primary action. The words lead and the whole row is the target. Edge, brackets and marks fade on the instant tier, and nothing moves.",
   },
   fun: "Check a box: it pops and draws its tick.",
   tiers: ["instant"],
@@ -25,27 +26,35 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["checkbox"],
   exports: ["Checkbox", "CheckboxGroup", "Radio", "RadioGroup"],
-  usage: `import { Checkbox, CheckboxGroup, Radio, RadioGroup } from "@/components/checkbox";
+  usage: `import { Checkbox, CheckboxGroup, Radio, RadioGroup, type CheckboxOption } from "@/components/checkbox";
 
-<Checkbox label="Include motion study" defaultChecked />
+<Checkbox label="Send me a copy" checked={copy} onCheckedChange={setCopy} />
 
-<CheckboxGroup legend="Deliverables" help="Pick what the client gets.">
-  <Checkbox name="deliverables" value="source" label="Source files" />
-  <Checkbox name="deliverables" value="notes" label="Handoff notes" description="A PDF with the type and spacing." />
-</CheckboxGroup>
+<CheckboxGroup
+  legend="Email me about"
+  name="email"
+  options={[
+    { value: "comments", label: "Comments", description: "When someone replies to you" },
+    { value: "deploys", label: "Deploys" },
+    { value: "invoices", label: "Invoices" },
+  ]}
+  value={topics}
+  onValueChange={setTopics}
+  error={topics.length ? undefined : "Pick at least one, or we can't reach you."}
+/>
+
+// Select all: "mixed" draws a dash while only some of the items are on.
+<Checkbox label="All pages" checked={all ? true : some ? "mixed" : false} onCheckedChange={toggleAll} />
 
 <RadioGroup legend="Deploy to" value={target} onValueChange={setTarget}>
   <Radio value="production" label="Production" description="matterui.dev, visible to everyone." />
   <Radio value="preview" label="Preview" description="A private link for the client." />
-</RadioGroup>
-
-// Select all: set indeterminate when only some of the items are on.
-<Checkbox label="All pages" checked={all} indeterminate={some} onChange={toggleAll} />`,
+</RadioGroup>`,
   use: [
-    "Any number of independent yes or no choices: deliverables, notification settings, an agreement. Use Checkbox, alone or in a CheckboxGroup.",
+    "Any number of independent yes or no choices: notification settings, deliverables, an agreement. Use Checkbox alone, or CheckboxGroup for a set.",
     "Exactly one of three or more options, where each needs room for a description: a deploy target, a plan. Use RadioGroup.",
-    "A select-all box above a list. Set indeterminate while only some items are on.",
-    "Anything that submits with a form. These are real inputs, so name and value work as usual.",
+    "A select-all box above a list. Pass checked=\"mixed\" while only some items are on.",
+    "Anything that submits with a form. These are real inputs, so name and value work as usual; a group's name goes to every box.",
   ],
   skip: [
     "One choice from two to five short options in a toolbar or a dialog. Use Segmented, which is built from radios too.",
@@ -60,34 +69,68 @@ export const docs: PageDocs = {
   ],
   a11y: [
     "Both are native inputs. The role, the checked state and the mixed state, which a browser reads out as mixed, come from the element, not from ARIA.",
-    "The label is a real <label for> stretched over the whole row, so a click or tap anywhere in it toggles the input. The accessible name is only the label text, and the description is linked with aria-describedby.",
-    "A group is a fieldset with a legend, so a screen reader says the group's name when focus enters it. A group error is linked to the fieldset with aria-describedby and marks every input invalid. It is not announced by itself, so after a failed submit move focus to the first input.",
-    "The chip is 20px, but the whole row is the target: 36px tall, and 44px on touch screens.",
-    "On is shown by a mark inside the chip (a check, a dash or a bead), not by color alone. In forced colors the box keeps a real border and the mark takes the system text color.",
-    "Keyboard focus draws a 2px outline at a 2px offset around the chip. Mouse and touch presses do not show it.",
+    "The label is a real <label for> stretched over the whole row, so a click or tap anywhere in it toggles the input. The accessible name is only the option's words, and the description is linked with aria-describedby.",
+    "A group is a fieldset with a legend, so a screen reader says the group's name when focus enters it. The help line is linked to the fieldset and is a polite live region, so an error that appears is said once; it marks every input invalid.",
+    "A box of its own with aria-invalid shows its description as the error, with a mark and words.",
+    "The box is 20px, but the whole row is the target: 36px tall, and 44px on touch screens.",
+    "On is shown by a mark inside the box (a check, a dash or a dot), not by color alone. In forced colors the box keeps a real border and the mark takes the system text color.",
+    "Keyboard focus draws a 2px outline at a 2px offset around the box. Mouse and touch presses do not show it.",
     "A disabled input is muted, skipped by Tab and exempt from contrast rules. In a group, disable the fieldset and every input follows.",
   ],
 };
 
+const WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const inWords = (n: number) => WORDS[n] ?? String(n);
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+/** A group whose help line takes an error when every box is off. */
+function TopicsGroup({ legend, options, start, error }: { legend: string; options: CheckboxOption[]; start: string[]; error: string }) {
+  const [picked, setPicked] = useState(start);
+  return <CheckboxGroup legend={legend} options={options} value={picked} onValueChange={setPicked} error={picked.length ? undefined : error} className="w-full max-w-xs" />;
+}
+
+const TOPICS: CheckboxOption[] = [
+  { value: "comments", label: "Comments", description: "When someone replies to you" },
+  { value: "deploys", label: "Deploys" },
+  { value: "invoices", label: "Invoices" },
+];
+
+const STUDIO: CheckboxOption[] = [
+  { value: "domain", label: "Custom domain" },
+  { value: "password", label: "Password protection" },
+  { value: "badge", label: "Remove the Framer badge", description: "Part of the Studio plan." },
+];
+
 function StatesDemo() {
   return (
     <div className="grid w-full max-w-xl gap-x-12 gap-y-6 sm:grid-cols-2">
-      <CheckboxGroup legend="Deliverables">
-        <Checkbox name="deliverables" value="motion" label="Include motion study" defaultChecked />
-        <Checkbox name="deliverables" value="template" label="Send me the template" />
-        <Checkbox
-          name="deliverables"
-          value="deploy-email"
-          label="Email me when it deploys"
-          description="A note when a build finishes or fails."
-          defaultChecked
-        />
-      </CheckboxGroup>
-      <CheckboxGroup legend="On the Studio plan" disabled>
-        <Checkbox label="Custom domain" defaultChecked />
-        <Checkbox label="Password protection" />
-        <Checkbox label="Remove the Framer badge" description="Part of the Studio plan." />
-      </CheckboxGroup>
+      <TopicsGroup legend="Email me about" options={TOPICS} start={["comments"]} error="Pick at least one, or we can't reach you." />
+      <CheckboxGroup legend="On the Studio plan" options={STUDIO} value={["domain"]} disabled />
+    </div>
+  );
+}
+
+/** A select-all box over its items: a dash while only some are on. */
+function SelectAll({ label, items, start, noun, verb }: { label: string; items: string[]; start: string[]; noun: string; verb: string }) {
+  const [picked, setPicked] = useState<string[]>(start);
+  const all = picked.length === items.length;
+  const some = picked.length > 0 && !all;
+  const legendId = useId();
+  return (
+    <div role="group" aria-labelledby={legendId} className="grid w-full max-w-xs">
+      <p id={legendId} className="text-small text-fg-muted">
+        {label}
+      </p>
+      <Checkbox label={`All ${noun}`} checked={all ? true : some ? "mixed" : false} onCheckedChange={(on) => setPicked(on ? items : [])} />
+      {/* The indent is the box's width plus its gap, so the items line up under the parent's words. */}
+      <div className="grid justify-items-start pl-[calc(1.25rem+var(--control-gap))]">
+        {items.map((item) => (
+          <Checkbox key={item} label={item} checked={picked.includes(item)} onCheckedChange={(on) => setPicked((p) => (on ? [...p, item] : p.filter((x) => x !== item)))} />
+        ))}
+      </div>
+      <p className="text-small text-fg-subtle">
+        {cap(inWords(picked.length))} of {inWords(items.length)} {noun} {verb}.
+      </p>
     </div>
   );
 }
@@ -95,26 +138,7 @@ function StatesDemo() {
 const PAGES = ["Home", "Work", "Journal", "About"];
 
 function SelectAllDemo() {
-  const [picked, setPicked] = useState<string[]>(["Home", "Work"]);
-  const all = picked.length === PAGES.length;
-  const some = picked.length > 0 && !all;
-
-  return (
-    <CheckboxGroup legend="Publish matterui.dev v3" help={`${picked.length} of ${PAGES.length} pages will go live.`} className="w-full max-w-xs">
-      <Checkbox label="All pages" checked={all} indeterminate={some} onChange={(e) => setPicked(e.target.checked ? PAGES : [])} />
-      {/* The indent is the chip's width plus its gap, so the pages line up under the parent's label. */}
-      <div className="grid justify-items-start pl-[calc(1.25rem+var(--control-gap))]">
-        {PAGES.map((page) => (
-          <Checkbox
-            key={page}
-            label={page}
-            checked={picked.includes(page)}
-            onChange={(e) => setPicked((p) => (e.target.checked ? [...p, page] : p.filter((x) => x !== page)))}
-          />
-        ))}
-      </div>
-    </CheckboxGroup>
-  );
+  return <SelectAll label="Publish matterui.dev" items={PAGES} start={["Home", "Work"]} noun="pages" verb="will go live" />;
 }
 
 const TARGETS = [
@@ -167,60 +191,31 @@ function DeployTargetDemo() {
   );
 }
 
-function AppearanceDemo() {
-  return (
-    <div className="grid w-full max-w-xl gap-x-12 gap-y-6 sm:grid-cols-2">
-      <div className="grid content-start gap-2">
-        <p className="text-small text-fg-subtle">Drawn, the default</p>
-        <div className="grid justify-items-start">
-          <Checkbox label="Checked" defaultChecked />
-          <Checkbox label="Unchecked" />
-          <Checkbox label="Mixed" indeterminate />
-          <Radio name="drawn" value="on" label="Selected" defaultChecked />
-          <Radio name="drawn" value="off" label="Not selected" />
-        </div>
-      </div>
-      <div className="grid content-start gap-2">
-        <p className="text-small text-fg-subtle">Native, the browser's own</p>
-        <div className="grid justify-items-start">
-          <Checkbox appearance="native" label="Checked" defaultChecked />
-          <Checkbox appearance="native" label="Unchecked" />
-          <Checkbox appearance="native" label="Mixed" indeterminate />
-          <Radio appearance="native" name="native" value="on" label="Selected" defaultChecked />
-          <Radio appearance="native" name="native" value="off" label="Not selected" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ---------- the overview's tile ---------- */
 
 function DeliverablesTile() {
-  return (
-    <CheckboxGroup legend="Deliverables">
-      <Checkbox name="deliverables" value="motion" label="Include motion study" defaultChecked />
-      <Checkbox name="deliverables" value="template" label="Send me the template" />
-      <Checkbox name="deliverables" value="deploy-email" label="Email me when it deploys" description="A note when a build finishes or fails." defaultChecked />
-    </CheckboxGroup>
-  );
+  return <TopicsGroup legend="Email me about" options={TOPICS} start={["comments"]} error="Pick at least one, or we can't reach you." />;
 }
 
 /* ---------- Device's own (plans/024, phase 3): a recorder's recording settings and its export sheet ---------- */
 
+const RECORDING: CheckboxOption[] = [
+  { value: "safety", label: "Record a safety track", description: "A second file 12 dB lower, for a take that clips." },
+  { value: "pre-roll", label: "Pre-roll two seconds" },
+  { value: "clip-marker", label: "Mark the take where it clips" },
+];
+
+const SECOND_CARD: CheckboxOption[] = [
+  { value: "mirror", label: "Mirror to card B" },
+  { value: "split", label: "Split files at 4 GB" },
+  { value: "backup", label: "Back up each take to card B", description: "Needs a card in slot B." },
+];
+
 function RecordingOptionsDemo() {
   return (
     <div className="grid w-full max-w-xl gap-x-12 gap-y-6 sm:grid-cols-2">
-      <CheckboxGroup legend="Recording">
-        <Checkbox name="recording" value="safety" label="Record a safety track" description="A second file 12 dB lower, for a take that clips." defaultChecked />
-        <Checkbox name="recording" value="pre-roll" label="Pre-roll 2 s" />
-        <Checkbox name="recording" value="clip-marker" label="Mark the take where it clips" defaultChecked />
-      </CheckboxGroup>
-      <CheckboxGroup legend="With a second card" disabled>
-        <Checkbox label="Mirror to card B" defaultChecked />
-        <Checkbox label="Split files at 4 GB" />
-        <Checkbox label="Back up each take to card B" description="Needs a card in slot B." />
-      </CheckboxGroup>
+      <TopicsGroup legend="Recording" options={RECORDING} start={["safety", "clip-marker"]} error="Pick at least one, or the recorder keeps its defaults." />
+      <CheckboxGroup legend="With a second card" options={SECOND_CARD} value={["mirror"]} disabled />
     </div>
   );
 }
@@ -228,25 +223,7 @@ function RecordingOptionsDemo() {
 const TAKES = ["take_01.wav", "take_02.wav", "take_03.wav", "take_04.wav"];
 
 function ExportTakesDemo() {
-  const [picked, setPicked] = useState<string[]>(["take_01.wav", "take_02.wav"]);
-  const all = picked.length === TAKES.length;
-  const some = picked.length > 0 && !all;
-
-  return (
-    <CheckboxGroup legend="Export scene A" help={`${picked.length} of ${TAKES.length} takes will export.`} className="w-full max-w-xs">
-      <Checkbox label="All takes" checked={all} indeterminate={some} onChange={(e) => setPicked(e.target.checked ? TAKES : [])} />
-      <div className="grid justify-items-start pl-[calc(1.25rem+var(--control-gap))]">
-        {TAKES.map((take) => (
-          <Checkbox
-            key={take}
-            label={take}
-            checked={picked.includes(take)}
-            onChange={(e) => setPicked((p) => (e.target.checked ? [...p, take] : p.filter((x) => x !== take)))}
-          />
-        ))}
-      </div>
-    </CheckboxGroup>
-  );
+  return <SelectAll label="Export scene A" items={TAKES} start={["take_01.wav", "take_02.wav"]} noun="takes" verb="will export" />;
 }
 
 const DESTINATIONS = [
@@ -300,48 +277,34 @@ function ExportToDemo() {
 }
 
 function RecordingTile() {
-  return (
-    <CheckboxGroup legend="Recording">
-      <Checkbox name="recording" value="safety" label="Record a safety track" description="A second file 12 dB lower, for a take that clips." defaultChecked />
-      <Checkbox name="recording" value="pre-roll" label="Pre-roll 2 s" />
-      <Checkbox name="recording" value="clip-marker" label="Mark the take where it clips" defaultChecked />
-    </CheckboxGroup>
-  );
+  return <TopicsGroup legend="Recording" options={RECORDING} start={["safety", "clip-marker"]} error="Pick at least one, or the recorder keeps its defaults." />;
 }
 
 /* ---------- Flat's own (plans/024, phase 3): what goes in an issue ---------- */
 
+const ISSUE: CheckboxOption[] = [
+  { value: "posts", label: "The week's posts" },
+  { value: "outtake", label: "A picture that did not make it" },
+  { value: "replies", label: "Replies from readers", description: "Only the ones whose writers said yes." },
+];
+
+const PAID: CheckboxOption[] = [
+  { value: "paid", label: "Paid posts" },
+  { value: "sender", label: "Your own sender address" },
+  { value: "footer", label: "No footer", description: "Comes with a paid plan." },
+];
+
 function IssueOptionsDemo() {
   return (
     <div className="grid w-full max-w-xl gap-x-12 gap-y-6 sm:grid-cols-2">
-      <CheckboxGroup legend="In issue 14">
-        <Checkbox name="issue" value="posts" label="The week's posts" defaultChecked />
-        <Checkbox name="issue" value="outtake" label="A picture that did not make it" />
-        <Checkbox
-          name="issue"
-          value="replies"
-          label="Replies from readers"
-          description="Only the ones whose writers said yes."
-          defaultChecked
-        />
-      </CheckboxGroup>
-      <CheckboxGroup legend="With a paid plan" disabled>
-        <Checkbox label="Paid posts" defaultChecked />
-        <Checkbox label="Your own sender address" />
-        <Checkbox label="No footer" description="Comes with a paid plan." />
-      </CheckboxGroup>
+      <TopicsGroup legend="In issue fourteen" options={ISSUE} start={["posts", "replies"]} error="Pick at least one, or the issue goes out empty." />
+      <CheckboxGroup legend="With a paid plan" options={PAID} value={["paid"]} disabled />
     </div>
   );
 }
 
 function IssueOptionsTile() {
-  return (
-    <CheckboxGroup legend="In issue 14">
-      <Checkbox name="issue" value="posts" label="The week's posts" defaultChecked />
-      <Checkbox name="issue" value="outtake" label="A picture that did not make it" />
-      <Checkbox name="issue" value="replies" label="Replies from readers" description="Only the ones whose writers said yes." defaultChecked />
-    </CheckboxGroup>
-  );
+  return <TopicsGroup legend="In issue fourteen" options={ISSUE} start={["posts", "replies"]} error="Pick at least one, or the issue goes out empty." />;
 }
 
 export default function CheckboxPage() {
@@ -350,20 +313,20 @@ export default function CheckboxPage() {
       <Stage
         title="Checkbox"
         tier="instant"
-        caption="Click anywhere on a row, not only the chip. Hover and press wash the chip, and the fill, the edge and the check fade together on the instant tier. A description sits under the label, and the disabled group is muted and skipped by Tab."
+        caption="The option's words lead. Click anywhere on a row, not only the box. A grey legend sits above the group with no frame around it, and a description sits grey under its words. Untick every box: the help line says what to fix, with a mark and words. The disabled group is muted and skipped by Tab."
         code="StatesDemo"
         byWorld={{
           flat: {
             demo: <IssueOptionsDemo />,
             code: "IssueOptionsDemo",
             caption:
-              "What goes in this week's issue. Click anywhere on a row, not only the box. An empty box is a paper outline and a checked one fills in blue, fading on the instant tier. A description sits under the label. The paid plan's group is muted and skipped by Tab.",
+              "What goes in this week's issue. The option's words lead, in ink. An empty box is recessed into the paper with no colour and a checked one fills with the ink around its tick. Untick every box: the help line says what to fix, with a mark and words. The paid plan's group is frosted and skipped by Tab.",
           },
           device: {
             demo: <RecordingOptionsDemo />,
             code: "RecordingOptionsDemo",
             caption:
-              "A recorder's recording settings. Click anywhere on a row, not only the chip. A description sits under the label. The second card's settings wait for a card in slot B, so the group is muted and skipped by Tab.",
+              "A recorder's recording settings. Click anywhere on a row, not only the key. Untick every box: the help line says what to fix. The second card's settings wait for a card in slot B, so the group is muted and skipped by Tab.",
           },
         }}
       >
@@ -389,7 +352,7 @@ export default function CheckboxPage() {
       <Stage
         title="Radio group"
         tier="instant"
-        caption="Arrow keys move between the radios and select, because they share one name. Press Deploy with nothing picked: the group gets a danger message, linked to the fieldset, and focus moves in."
+        caption="Arrow keys move between the radios and select, because they share one name. Press Deploy with nothing picked: the help line says what to fix, with a mark and words, and focus moves in."
         code="DeployTargetDemo"
         byWorld={{
           device: {
@@ -402,16 +365,7 @@ export default function CheckboxPage() {
         <DeployTargetDemo />
       </Stage>
 
-      <Stage
-        title="Drawn and native"
-        tier="instant"
-        caption="Drawn is the default: the 20px chip is the material's own box (a cut in Press, an outline in Depth), with the control line and the control radius, the same in every browser. Native is the spec's other option, the browser's own 16px box in the foreground color. Both are real inputs with the same label."
-        code="AppearanceDemo"
-      >
-        <AppearanceDemo />
-      </Stage>
-
-      <TryIt of="Checkbox" component={Checkbox} props={{ label: "Send the invoice to Marlow Labs", description: "A PDF goes to billing@marlowlabs.com." }} controls={["label", "description", "appearance", "indeterminate", "invalid", { name: "disabled", type: "boolean" }]} />
+      <TryIt of="Checkbox" component={Checkbox} props={{ label: "Send the invoice to Marlow Labs", description: "A PDF goes to billing@marlowlabs.com." }} controls={["label", "description", { name: "disabled", type: "boolean" }]} />
     </Page>
   );
 }

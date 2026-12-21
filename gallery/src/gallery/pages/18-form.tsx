@@ -72,7 +72,7 @@ useEffect(() => {
   skip: [
     "A dialog's fields. Keep them md, with the actions bottom right and the primary last. Use Dialog.",
     "A form of three fields or fewer. Skip the summary and call focusFirstInvalid, because the errors sit right under the fields.",
-    "Checkboxes or radios that share one choice. CheckboxGroup and RadioGroup are fieldsets already, with a legend, a hint and an error.",
+    "Checkboxes or radios that share one choice. CheckboxGroup and RadioGroup are fieldsets already, with a legend and an error.",
     "One field beside its button, such as an email signup. Use Input at size lg next to a size lg Button.",
     "A message about one field. Show it under that field with the error prop of TextField, because a toast leaves and the field stays wrong.",
   ],
@@ -239,9 +239,9 @@ function StartProjectDemo() {
         id={PROJECT_IDS.consent}
         label="matterui.dev may reply to me by email"
         checked={values.consent}
-        invalid={!!errors.consent}
+        aria-invalid={errors.consent ? true : undefined}
         description={errors.consent}
-        onChange={(e) => change("consent", e.target.checked)}
+        onCheckedChange={(on) => change("consent", on)}
       />
       <Button className="w-full" type="submit" variant="primary" pending={saving}>
         Send brief
@@ -611,9 +611,9 @@ function RepairDemo() {
         id={REPAIR_IDS.consent}
         label="The service team may email me about this repair"
         checked={values.consent}
-        invalid={!!errors.consent}
+        aria-invalid={errors.consent ? true : undefined}
         description={errors.consent}
-        onChange={(e) => change("consent", e.target.checked)}
+        onCheckedChange={(on) => change("consent", on)}
       />
       <Button className="w-full" type="submit" variant="primary" pending={saving}>
         Send report
@@ -963,9 +963,9 @@ function SendInDemo() {
         id={SEND_IN_IDS.consent}
         label="You may print it in the letter, with my first name"
         checked={values.consent}
-        invalid={!!errors.consent}
+        aria-invalid={errors.consent ? true : undefined}
         description={errors.consent}
-        onChange={(e) => change("consent", e.target.checked)}
+        onCheckedChange={(on) => change("consent", on)}
       />
       <Button className="w-full" type="submit" variant="primary" pending={saving}>
         Send it in
