@@ -25,7 +25,7 @@ import { RunList, type AgentRun } from "@/components/run-list";
 // Your runs, in your order. The list reads no clock and shows no times.
 const [runs, setRuns] = useState<AgentRun[]>([
   { id: "halo", title: "Fix the Halo build", status: "needs-you", detail: "Approve npm run deploy", href: "/runs/halo" },
-  { id: "world", title: "Creating your world", status: "running", detail: "Step 2 of 3", progress: 0.45, href: "/runs/world" },
+  { id: "world", title: "Creating your world", status: "running", progress: 0.45, href: "/runs/world" },
   { id: "cosmos", title: "Import the Cosmos catalog", status: "done", detail: "1,240 products", href: "/runs/cosmos" },
 ]);
 const [runId, setRunId] = useState("world");
@@ -71,12 +71,12 @@ const [runId, setRunId] = useState("world");
 /* ---------------------------------------------------------------- data */
 
 const STUDIO: AgentRun[] = [
-  { id: "world", title: "Creating your world", status: "running", detail: "Step 2 of 3", progress: 0.45 },
+  { id: "world", title: "Creating your world", status: "running", progress: 0.45 },
   { id: "halo", title: "Fix the Halo build", status: "needs-you", detail: "Approve npm run deploy" },
-  { id: "framer", title: "Compress the Framer site images", status: "running", detail: "Step 3 of 5", progress: 0.62 },
-  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Step 4: font file missing" },
+  { id: "framer", title: "Compress the Framer site images", status: "running", progress: 0.62 },
+  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Font file missing" },
   { id: "cosmos", title: "Import the Cosmos catalog", status: "done", detail: "1,240 products" },
-  { id: "atelier", title: "Rename the Atelier Nord pages", status: "stopped", detail: "At step 2 of 4" },
+  { id: "atelier", title: "Rename the Atelier Nord pages", status: "stopped", detail: "Left partway" },
 ];
 
 /** Stop and Archive, as an app would answer them: a stopped run says where it stopped, an archived one leaves. */
@@ -95,19 +95,19 @@ function useStudio(start: AgentRun[]) {
    the Cosmos import finishes, the world moves on a step, and the Halo deploy, once approved, runs. */
 const LIVE: AgentRun[][] = [
   [
-    { id: "world", title: "Creating your world", status: "running", detail: "Step 1 of 3", progress: 0.12 },
-    { id: "framer", title: "Compress the Framer site images", status: "running", detail: "Step 3 of 5", progress: 0.62 },
-    { id: "halo", title: "Fix the Halo build", status: "running", detail: "Step 3 of 4", progress: 0.7 },
-    { id: "northwind", title: "Move the Northwind site", status: "running", detail: "Step 4 of 6", progress: 0.5 },
-    { id: "cosmos", title: "Import the Cosmos catalog", status: "running", detail: "Step 2 of 2", progress: 0.86 },
+    { id: "world", title: "Creating your world", status: "running", progress: 0.12 },
+    { id: "framer", title: "Compress the Framer site images", status: "running", progress: 0.62 },
+    { id: "halo", title: "Fix the Halo build", status: "running", progress: 0.7 },
+    { id: "northwind", title: "Move the Northwind site", status: "running", progress: 0.5 },
+    { id: "cosmos", title: "Import the Cosmos catalog", status: "running", progress: 0.86 },
   ],
 ];
 const change = (frame: AgentRun[], id: string, next: Partial<AgentRun>) => frame.map((r) => (r.id === id ? { ...r, ...next } : r));
 LIVE.push(change(LIVE[0], "halo", { status: "needs-you", detail: "Approve npm run deploy", progress: undefined }));
-LIVE.push(change(LIVE[1], "northwind", { status: "failed", detail: "Step 4: font file missing", progress: undefined }));
+LIVE.push(change(LIVE[1], "northwind", { status: "failed", detail: "Font file missing", progress: undefined }));
 LIVE.push(change(LIVE[2], "cosmos", { status: "done", detail: "1,240 products", progress: undefined }));
-LIVE.push(change(LIVE[3], "world", { detail: "Step 2 of 3", progress: 0.45 }));
-LIVE.push(change(LIVE[4], "halo", { status: "running", detail: "Step 4 of 4", progress: 0.9 }));
+LIVE.push(change(LIVE[3], "world", { progress: 0.45 }));
+LIVE.push(change(LIVE[4], "halo", { status: "running", progress: 0.9 }));
 
 /** The frame the agent is on: it moves on by itself every `ms` and holds the last. A Replay remounts it from the first. */
 function useFrame(count: number, ms: number) {
@@ -122,10 +122,10 @@ function useFrame(count: number, ms: number) {
 
 const INBOX: AgentRun[] = [
   { id: "case", title: "Write the Halo case study from the launch notes", status: "needs-you", detail: "Pick one of three intros" },
-  { id: "framer", title: "Compress every image on the Framer portfolio site", status: "running", detail: "Step 3 of 5, the project pages", progress: 0.62 },
-  { id: "northwind", title: "Move the Northwind site to the new grid", status: "failed", detail: "Step 4: the build could not find Geist Mono" },
+  { id: "framer", title: "Compress every image on the Framer portfolio site", status: "running", detail: "The project pages", progress: 0.62 },
+  { id: "northwind", title: "Move the Northwind site to the new grid", status: "failed", detail: "The build could not find Geist Mono" },
   { id: "cosmos", title: "Import the Cosmos catalog into the shop", status: "done", detail: "1,240 products, 3 skipped" },
-  { id: "atelier", title: "Rename the Atelier Nord pages to the new names", status: "stopped", detail: "At step 2 of 4" },
+  { id: "atelier", title: "Rename the Atelier Nord pages to the new names", status: "stopped", detail: "Left partway" },
 ];
 
 /* ---------------------------------------------------------------- demos */
@@ -224,37 +224,37 @@ function RunTile() {
 /* ---------- Device's own (plans/024, phase 3): Matter's runs on a shoot's takes and cards ---------- */
 
 const SHOOT: AgentRun[] = [
-  { id: "mix", title: "Mixing take_04", status: "running", detail: "Step 2 of 3", progress: 0.45 },
+  { id: "mix", title: "Mixing take_04", status: "running", progress: 0.45 },
   { id: "lavs", title: "Fix the lavs that clip", status: "needs-you", detail: "Approve rec normalize --card A" },
-  { id: "offload", title: "Offload Card A to the library", status: "running", detail: "Step 3 of 5", progress: 0.62 },
-  { id: "stems", title: "Export the Scene 12 stems", status: "failed", detail: "Step 2: Card B is full" },
+  { id: "offload", title: "Offload Card A to the library", status: "running", progress: 0.62 },
+  { id: "stems", title: "Export the Scene 12 stems", status: "failed", detail: "Card B is full" },
   { id: "report", title: "Write the sound report for day 4", status: "done", detail: "24 takes, 3 circled" },
-  { id: "rename", title: "Rename the Scene 9 takes", status: "stopped", detail: "At step 2 of 4" },
+  { id: "rename", title: "Rename the Scene 9 takes", status: "stopped", detail: "Left partway" },
 ];
 
 /* What the agent does on its own: the lavs come to need you, the stems fail, the report finishes, the mix moves on a
    step, and the lavs, once approved, run. */
 const SHOOT_LIVE: AgentRun[][] = [
   [
-    { id: "mix", title: "Mixing take_04", status: "running", detail: "Step 1 of 3", progress: 0.12 },
-    { id: "offload", title: "Offload Card A to the library", status: "running", detail: "Step 3 of 5", progress: 0.62 },
-    { id: "lavs", title: "Fix the lavs that clip", status: "running", detail: "Step 3 of 4", progress: 0.7 },
-    { id: "stems", title: "Export the Scene 12 stems", status: "running", detail: "Step 2 of 3", progress: 0.5 },
-    { id: "report", title: "Write the sound report for day 4", status: "running", detail: "Step 2 of 2", progress: 0.86 },
+    { id: "mix", title: "Mixing take_04", status: "running", progress: 0.12 },
+    { id: "offload", title: "Offload Card A to the library", status: "running", progress: 0.62 },
+    { id: "lavs", title: "Fix the lavs that clip", status: "running", progress: 0.7 },
+    { id: "stems", title: "Export the Scene 12 stems", status: "running", progress: 0.5 },
+    { id: "report", title: "Write the sound report for day 4", status: "running", progress: 0.86 },
   ],
 ];
 SHOOT_LIVE.push(change(SHOOT_LIVE[0], "lavs", { status: "needs-you", detail: "Approve rec normalize --card A", progress: undefined }));
-SHOOT_LIVE.push(change(SHOOT_LIVE[1], "stems", { status: "failed", detail: "Step 2: Card B is full", progress: undefined }));
+SHOOT_LIVE.push(change(SHOOT_LIVE[1], "stems", { status: "failed", detail: "Card B is full", progress: undefined }));
 SHOOT_LIVE.push(change(SHOOT_LIVE[2], "report", { status: "done", detail: "24 takes, 3 circled", progress: undefined }));
-SHOOT_LIVE.push(change(SHOOT_LIVE[3], "mix", { detail: "Step 2 of 3", progress: 0.45 }));
-SHOOT_LIVE.push(change(SHOOT_LIVE[4], "lavs", { status: "running", detail: "Step 4 of 4", progress: 0.9 }));
+SHOOT_LIVE.push(change(SHOOT_LIVE[3], "mix", { progress: 0.45 }));
+SHOOT_LIVE.push(change(SHOOT_LIVE[4], "lavs", { status: "running", progress: 0.9 }));
 
 const SHOOT_INBOX: AgentRun[] = [
   { id: "slate", title: "Write the slate notes from the script supervisor's log", status: "needs-you", detail: "Pick one of two scene numbers" },
-  { id: "offload", title: "Offload every card from day 4 to the library", status: "running", detail: "Step 3 of 5, Card C", progress: 0.62 },
-  { id: "stems", title: "Export the Scene 12 stems for the edit", status: "failed", detail: "Step 2: Card B is full, 0.4 GB free" },
+  { id: "offload", title: "Offload every card from day 4 to the library", status: "running", detail: "Card C", progress: 0.62 },
+  { id: "stems", title: "Export the Scene 12 stems for the edit", status: "failed", detail: "Card B is full, 0.4 GB free" },
   { id: "report", title: "Write the sound report for day 4", status: "done", detail: "24 takes, 3 circled, 1 clipped" },
-  { id: "rename", title: "Rename the Scene 9 takes to the new slate", status: "stopped", detail: "At step 2 of 4" },
+  { id: "rename", title: "Rename the Scene 9 takes to the new slate", status: "stopped", detail: "Left partway" },
 ];
 
 function ShootSidebarDemo() {
@@ -323,12 +323,12 @@ function ShootRunTile() {
 /* ---------- Flat's own (plans/024, phase 3): what Matter is doing for a small site ---------- */
 
 const SITE_RUNS: AgentRun[] = [
-  { id: "series", title: "Making the spring series page", status: "running", detail: "Step 2 of 3", progress: 0.45 },
+  { id: "series", title: "Making the spring series page", status: "running", progress: 0.45 },
   { id: "issue", title: "Get issue 14 ready", status: "needs-you", detail: "Approve the opening lines" },
-  { id: "pictures", title: "Make the pictures smaller", status: "running", detail: "Step 3 of 5", progress: 0.62 },
-  { id: "links", title: "Mend the old picture links", status: "failed", detail: "Step 2: a picture is missing" },
+  { id: "pictures", title: "Make the pictures smaller", status: "running", progress: 0.62 },
+  { id: "links", title: "Mend the old picture links", status: "failed", detail: "A picture is missing" },
   { id: "alt", title: "Describe every picture for readers", status: "done", detail: "38 pictures" },
-  { id: "tags", title: "Tag the garden posts", status: "stopped", detail: "At step 2 of 4" },
+  { id: "tags", title: "Tag the garden posts", status: "stopped", detail: "Left partway" },
 ];
 
 function SiteSidebarDemo() {

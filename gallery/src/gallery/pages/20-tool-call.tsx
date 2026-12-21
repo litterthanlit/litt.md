@@ -128,7 +128,7 @@ function RunDemo() {
       <p className="text-small text-fg-subtle">Matter is fixing the failing Halo build</p>
       <div className="grid">
         <ToolCall status="done" action="Read" target="src/pages/index.tsx" />
-        <ToolCall status="done" action="Searched" target={'"fontsource"'} result="3 matches">
+        <ToolCall status="done" action="Searched" target={'"fontsource"'} result="three matches">
           {SEARCH_MATCHES}
         </ToolCall>
         <ToolCall status="failed" action="Ran" target="npm run build" result="Exit 1">
@@ -236,7 +236,7 @@ function TakesRunDemo() {
       <p className="text-small text-fg-subtle">Matter is fixing the takes that clip on card A</p>
       <div className="grid">
         <ToolCall status="done" action="Read" target="take_04.wav" />
-        <ToolCall status="done" action="Searched" target="peaks over −1 dB" result="3 takes">
+        <ToolCall status="done" action="Searched" target="peaks over −1 dB" result="three takes">
           {PEAK_MATCHES}
         </ToolCall>
         <ToolCall status="failed" action="Ran" target="ffmpeg -i take_04.wav -af loudnorm" result="Exit 1">
@@ -323,7 +323,7 @@ function PicturesRunDemo() {
       <p className="text-small text-fg-subtle">Matter is mending the spring series' pictures</p>
       <div className="grid">
         <ToolCall status="done" action="Read" target="posts/spring/open-water.md" />
-        <ToolCall status="done" action="Searched" target={'"/photos/"'} result="3 matches">
+        <ToolCall status="done" action="Searched" target={'"/photos/"'} result="three matches">
           {PICTURE_MATCHES}
         </ToolCall>
         <ToolCall status="failed" action="Checked" target="every picture link" result="3 missing">

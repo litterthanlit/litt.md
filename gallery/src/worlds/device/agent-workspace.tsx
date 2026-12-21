@@ -66,7 +66,7 @@ type SessionFile = FileItem & {
 
 const MECHANISM_META: Record<AgentPhase, { deviceName: string; line: string }> = {
   thinking: { deviceName: "Segments", line: "Mapping component tree" },
-  searching: { deviceName: "Tuner", line: "Searching 12 sources" },
+  searching: { deviceName: "Tuner", line: "Searching twelve sources" },
   reading: { deviceName: "Meters", line: "Reading take_1191.wav" },
   reasoning: { deviceName: "Matrix", line: "Weighing 3 layout cuts" },
   running: { deviceName: "Chase", line: "Running 8 verify steps" },

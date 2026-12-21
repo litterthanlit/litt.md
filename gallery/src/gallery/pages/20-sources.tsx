@@ -43,7 +43,7 @@ const components = {
 // Wrap the turn's parts in Sources. Copy gets the text with the links taken out, the numbers kept.
 <Message>
   <Sources sources={sources}>
-    <ToolCall action="Searched" target='"geist next/font"' result="4 sources">
+    <ToolCall action="Searched" target='"geist next/font"' result="four sources">
       <Sources sources={found}><SourceList label="Search results" /></Sources>
     </ToolCall>
     <MessageText>
@@ -214,7 +214,7 @@ function SearchDemo() {
     <div className="grid w-full min-w-0 max-w-xl gap-3">
       <p className="text-small text-fg-subtle">Matter is fixing the failing Halo build</p>
       <Sources sources={CITED}>
-        <ToolCall action="Searched" target={'"geist next/font"'} result="4 sources">
+        <ToolCall action="Searched" target={'"geist next/font"'} result="four sources">
           <Sources sources={FOUND}><SourceList label="Search results" /></Sources>
         </ToolCall>
         <MessageText>
@@ -252,7 +252,7 @@ function PhoneDemo() {
       <div className="w-full min-w-0 max-w-[22.375rem]">
         <div role="region" aria-label="Matter on a phone" className="grid gap-3 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
           <Sources sources={CITED}>
-            <ToolCall action="Searched" target={'"geist next/font"'} result="4 sources">
+            <ToolCall action="Searched" target={'"geist next/font"'} result="four sources">
               <Sources sources={FOUND}><SourceList label="Search results" /></Sources>
             </ToolCall>
             <MessageText>
@@ -390,7 +390,7 @@ function TakeSearchDemo() {
     <div className="grid w-full min-w-0 max-w-xl gap-3">
       <p className="text-small text-fg-subtle">Matter is looking into take_04</p>
       <Sources sources={TAKE_CITED}>
-        <ToolCall action="Searched" target={'"limiter off clipping"'} result="4 sources">
+        <ToolCall action="Searched" target={'"limiter off clipping"'} result="four sources">
           <Sources sources={TAKE_FOUND}><SourceList label="Search results" /></Sources>
         </ToolCall>
         <MessageText>
@@ -428,7 +428,7 @@ function TakePhoneDemo() {
       <div className="w-full min-w-0 max-w-[22.375rem]">
         <div role="region" aria-label="Matter on a phone" className="grid gap-3 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
           <Sources sources={TAKE_CITED}>
-            <ToolCall action="Searched" target={'"limiter off clipping"'} result="4 sources">
+            <ToolCall action="Searched" target={'"limiter off clipping"'} result="four sources">
               <Sources sources={TAKE_FOUND}><SourceList label="Search results" /></Sources>
             </ToolCall>
             <MessageText>

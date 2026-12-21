@@ -146,6 +146,9 @@ const BUILD_PASSED: LogLine[] = [
   { time: "41.0s", level: "success", text: "✓ Finalizing page optimization" },
 ];
 
+/** A count in words, to ten, for the grey result words ("three sources"). */
+const inWords = (n: number) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] ?? String(n);
+
 /** What the web search found. The answer cites the first two; the list in the search call says the others are not cited. */
 const FOUND: Source[] = [
   {
@@ -215,8 +218,7 @@ type CallSpec = {
   action: string;
   doing: string;
   target: string;
-  /** What the row reads when it is done. The demo compresses it: a call shows as running for `runs` ms. */
-  seconds: number;
+  /** The demo compresses a call: it shows as running for `runs` ms. */
   runs: number;
   /** The plan step the call belongs to. */
   step: number;
@@ -227,22 +229,22 @@ type CallSpec = {
 };
 
 const CALLS: CallSpec[] = [
-  { action: "Read", doing: "Reading", target: LAYOUT, seconds: 0.1, runs: 900, step: 0 },
-  { action: "Searched", doing: "Searching", target: '"fontsource"', seconds: 0.4, runs: 1000, step: 1, result: "1 match", shows: { kind: "output", text: SEARCH_MATCHES } },
-  { action: "Ran", doing: "Running", target: "npm run build", seconds: 6.4, runs: 1600, step: 2, fail: true, result: "Exit 1", shows: { kind: "log", lines: BUILD_FAILED } },
+  { action: "Read", doing: "Reading", target: LAYOUT, runs: 900, step: 0 },
+  { action: "Searched", doing: "Searching", target: '"fontsource"', runs: 1000, step: 1, result: "one match", shows: { kind: "output", text: SEARCH_MATCHES } },
+  { action: "Ran", doing: "Running", target: "npm run build", runs: 1600, step: 2, fail: true, result: "Exit 1", shows: { kind: "log", lines: BUILD_FAILED } },
   {
     action: "Searched the web",
     doing: "Searching the web",
     target: '"next.js geist font"',
-    seconds: 1.2,
+   
     runs: 1200,
     step: 3,
-    result: `${FOUND.length} sources`,
+    result: `${inWords(FOUND.length)} sources`,
     shows: { kind: "sources", sources: FOUND },
   },
-  { action: "Edited", doing: "Editing", target: LAYOUT, seconds: 0.2, runs: 900, step: 3, result: "+2 −2", shows: { kind: "edit", file: LAYOUT } },
-  { action: "Ran", doing: "Running", target: "npm install geist", seconds: 3.1, runs: 1000, step: 3, result: "Exit 0", shows: { kind: "log", lines: INSTALLED } },
-  { action: "Ran", doing: "Running", target: "npm run build", seconds: 41, runs: 1800, step: 3, result: "Exit 0", shows: { kind: "log", lines: BUILD_PASSED } },
+  { action: "Edited", doing: "Editing", target: LAYOUT, runs: 900, step: 3, result: "+2 −2", shows: { kind: "edit", file: LAYOUT } },
+  { action: "Ran", doing: "Running", target: "npm install geist", runs: 1000, step: 3, result: "Exit 0", shows: { kind: "log", lines: INSTALLED } },
+  { action: "Ran", doing: "Running", target: "npm run build", runs: 1800, step: 3, result: "Exit 0", shows: { kind: "log", lines: BUILD_PASSED } },
 ];
 
 const COMMAND = "npm run deploy -- --prod";
@@ -460,10 +462,10 @@ function useReview(): Review {
 /** The studio's other runs, newest change first. The Halo run joins them from the chat. */
 const STUDIO: AgentRun[] = [
   { id: "case", title: "Write the Halo case study", status: "needs-you", detail: "Pick one of three intros" },
-  { id: "framer", title: "Compress the Framer site images", status: "running", detail: "Step 3 of 5", progress: 0.62 },
-  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Step 4: font file missing" },
+  { id: "framer", title: "Compress the Framer site images", status: "running", progress: 0.62 },
+  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Font file missing" },
   { id: "cosmos", title: "Import the Cosmos catalog", status: "done", detail: "1,240 products" },
-  { id: "atelier", title: "Rename the Atelier Nord pages", status: "stopped", detail: "At step 2 of 4" },
+  { id: "atelier", title: "Rename the Atelier Nord pages", status: "stopped", detail: "Left partway" },
 ];
 
 /** The Halo run as a Run list row, read from the moment the chat shows: no state of its own, so the two never disagree. */
@@ -475,7 +477,7 @@ function haloRun(view: View, stopped: boolean): AgentRun {
   if (!view.plan) return { ...row, status: "running", detail: "Thinking" };
   const at = view.steps.findIndex((s) => s === "running" || s === "pending");
   const settled = view.steps.filter((s) => s === "done" || s === "skipped").length;
-  return { ...row, status: "running", detail: at < 0 ? "Writing the answer" : `Step ${at + 1} of ${PLAN.length}`, progress: settled / PLAN.length };
+  return { ...row, status: "running", detail: at < 0 ? "Writing the answer" : undefined, progress: settled / PLAN.length };
 }
 
 /** The runs, with the Halo row the open one until the person opens another. */

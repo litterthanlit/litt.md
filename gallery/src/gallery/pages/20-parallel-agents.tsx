@@ -85,7 +85,7 @@ function RestDemo() {
 }
 
 function RowDemo() {
-  return <ParallelAgents agents={[{ ...BUILDER, state: "working", line: "Searching 12 sources" }]} />;
+  return <ParallelAgents agents={[{ ...BUILDER, state: "working", line: "Searching twelve sources" }]} />;
 }
 
 function CrewDemo() {
