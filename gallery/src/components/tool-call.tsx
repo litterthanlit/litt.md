@@ -3,13 +3,16 @@
  * (skills/matter-ui/taste/anatomies.md, Tool call). The loud thing is what it touched: the target, in ink mono.
  *
  * - A call is one row: the status mark, the action in grey, the target in ink mono (cut at the end), and the result in grey
- *   words after it ("5 sources"). A diff's counts ("+2 −2") keep green and red. No card per call and no duration.
+ *   words after it ("five sources"). A diff's counts ("+2 −2") keep green and red. No card per call and no duration.
  * - Status: running and done are a mark alone (a hidden word says them to a screen reader; the half circle never spins).
  *   Failed, waiting, denied and stopped say themselves in one grey word, with the mark beside it.
  * - Details: the children of a call open on demand, under the row, when the row is reached for. A string is drawn in one
  *   grey well in mono, which scrolls inside past 16rem and is focusable and named ("Details of npm test"). An element (a
  *   LogView, a SourceList, a CodeBlock) is drawn as given, since it has its own surface, so it is never a well in a well.
  *   The chevron shows on hover and focus, and always on a touch screen.
+ * - Failure: a call that turns failed is said once in a polite status ("Ran npm run build failed"), never on the first render.
+ *   A folded group says it on its line ("· one failed", with the failed mark) and in its own polite status, so a failure
+ *   is never hidden inside a fold.
  * - Group: ToolCallGroup folds a run of calls into one grey line, the caller's `summary` or the count in words ("Four tool
  *   calls"). It is a button that opens the calls, which are a list named by the line.
  * - Asking before a call runs is the Approval part, not a tool call.
@@ -45,6 +48,23 @@ const HIDDEN_WORD: Partial<Record<ToolCallStatus, string>> = { running: "running
 const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
 /** A count in words up to twenty, digits above: "four", "37". */
 const inWords = (n: number) => (Number.isInteger(n) && n >= 0 && n <= 20 ? ONES[n]! : String(n));
+
+/** What a call is called when it is spoken: its action and its target, as far as they are text. */
+const callName = (action: ReactNode, target: ReactNode) => [action, target].filter((n) => typeof n === "string" && n).join(" ");
+
+/** Says `words` once, when `failed` turns true after the first render, and nothing while it stays so or when it starts so. */
+function useFailureVoice(failed: boolean, words: string) {
+  const [said, setSaid] = useState("");
+  const was = useRef(failed);
+  useEffect(() => {
+    if (failed && !was.current) setSaid(words);
+    else if (!failed) setSaid("");
+    was.current = failed;
+    // Only a change of `failed` is an announcement.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [failed]);
+  return said;
+}
 
 const given = (node: ReactNode) => node !== undefined && node !== null && node !== false && node !== "";
 
@@ -130,7 +150,7 @@ export type ToolCallProps = {
   action: ReactNode;
   /** What it did it to, in ink mono: a file, a command or a query. It is cut at the end with an ellipsis, and a text target is the full text in a tooltip. */
   target?: ReactNode;
-  /** A few grey words on what the call found or changed, after the target: "5 sources", "Exit 1". A diff's counts ("+2 −2") keep green and red. */
+  /** A few grey words on what the call found or changed, after the target: "five sources", "Exit 1". A diff's counts ("+2 −2") keep green and red. */
   result?: ReactNode;
   /** The call's details, opened on demand under its row: its input and output as text (one grey well), or a part with its own surface (a LogView, a SourceList, a FileChanges, a CodeBlock) drawn as given. A call with none does not open. */
   children?: ReactNode;
@@ -151,6 +171,8 @@ export function ToolCall({ status = "done", action, target, result, children, cl
   const name = typeof target === "string" ? target : typeof action === "string" ? action : undefined;
   const word = WORD[status];
   const text = typeof children === "string";
+  /* In a group the group speaks, because a call inside a closed group is not mounted. */
+  const said = useFailureVoice(status === "failed" && !inGroup, `${callName(action, target) || "A tool call"} failed`);
 
   const content = (
     <>
@@ -181,6 +203,11 @@ export function ToolCall({ status = "done", action, target, result, children, cl
         </button>
       ) : (
         <div className={ROW}>{content}</div>
+      )}
+      {!inGroup && (
+        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+          {said}
+        </div>
       )}
       {opens && (
         <Reveal open={open} id={id} className="pt-1 pb-2 pl-6">
@@ -222,7 +249,24 @@ export function ToolCallGroup({ summary, children, className = "" }: ToolCallGro
   const id = useId();
   const summaryId = useId();
   const [open, setOpen] = useState(false);
-  const count = Children.toArray(children).filter(isValidElement).length;
+  const calls = Children.toArray(children).filter(isValidElement);
+  const count = calls.length;
+  const failed = calls.filter((c) => (c.props as { status?: ToolCallStatus }).status === "failed");
+  const failedNames = failed.map((c) => (c.props as { action?: ReactNode; target?: ReactNode })).map((p) => callName(p.action, p.target) || "A tool call");
+  /* A failure that arrives while the group is folded is said once, by the call's own name. */
+  const [voice, setVoice] = useState("");
+  const knew = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const keys = new Set(failed.map((c) => String(c.key)));
+    if (knew.current) {
+      const arrived = failed.map((c, i) => (knew.current!.has(String(c.key)) ? null : failedNames[i])).filter(Boolean);
+      if (arrived.length) setVoice(arrived.map((n) => `${n} failed`).join(". "));
+      else if (!keys.size) setVoice("");
+    }
+    knew.current = keys;
+    // The calls are read from this render; only the set of failed calls is a change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [failed.map((c) => String(c.key)).join("|")]);
   const said = summary ?? (count === 1 ? "One tool call" : `${inWords(count)[0]!.toUpperCase()}${inWords(count).slice(1)} tool calls`);
 
   return (
@@ -231,10 +275,21 @@ export function ToolCallGroup({ summary, children, className = "" }: ToolCallGro
         <span id={summaryId} className={"min-w-0 py-1 text-small text-fg-muted " + BRIGHTEN}>
           {said}
         </span>
+        {failed.length > 0 && (
+          <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-small text-fg-muted">
+            <span aria-hidden="true">·</span>
+            <StatusIcon status="failed" aria-hidden="true" className="text-danger-mark" />
+            <span className="sr-only">, </span>
+            {inWords(failed.length)} failed
+          </span>
+        )}
         <span className="ml-auto flex shrink-0 items-center gap-2">
           <Chevron open={open} />
         </span>
       </button>
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {voice}
+      </div>
       <Reveal open={open} id={id} className="pt-1 pb-2 pl-6">
         <InGroup.Provider value>
           <div role="list" aria-labelledby={summaryId}>
