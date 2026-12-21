@@ -163,26 +163,18 @@ type WorkStep = {
   detail?: string;
 };
 
-/** A run's steps as a titled Plan with the count said once at the end of the title row. */
-function WorkSteps({ title, meta, steps, className = "" }: { title: string; meta?: string; steps: WorkStep[]; className?: string }) {
+/** A run's steps as a Plan: the title leads one grey line that says how far it has got, and the running step shows under it. */
+function WorkSteps({ title, steps, className = "" }: { title: string; /** Unused: the Plan says the count in words itself. */ meta?: string; steps: WorkStep[]; className?: string }) {
   return (
-    <div className={"grid gap-2 " + className}>
-      <div className="flex items-baseline justify-between gap-4">
-        <span className="text-small font-title text-fg">{title}</span>
-        {meta ? <span className="text-caption font-normal tabular-nums text-fg-subtle">{meta}</span> : null}
-      </div>
-      <Plan
-        bare
-        label={title}
-        steps={steps.map((s) => ({
-          id: s.id,
-          label: s.title,
-          status: s.status === "active" ? "running" : s.status,
-          detail: s.summary,
-          time: s.time || undefined,
-        }))}
-      />
-    </div>
+    <Plan
+      className={className}
+      label={title}
+      steps={steps.map((s) => ({
+        label: s.title,
+        status: s.status === "active" ? "running" : s.status,
+        detail: s.summary,
+      }))}
+    />
   );
 }
 
