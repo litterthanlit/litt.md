@@ -18,7 +18,7 @@ import type { Material } from "./look";
 
 type Action = { id: string; label: string; icon?: CommandItem["icon"]; run: () => void };
 
-export default function SearchMenu({ open, onOpenChange, openedBy, world }: { open: boolean; onOpenChange: (open: boolean) => void; openedBy: "keyboard" | "pointer"; world?: Material }) {
+export default function SearchMenu({ open, onOpenChange, world }: { open: boolean; onOpenChange: (open: boolean) => void; world?: Material }) {
   const { theme, setTheme, look } = useCustomize();
   /* Inside a world the menu finds that world's components and opens them there, and leaves the site's own pages out. */
   const material = world ?? look.material;
@@ -56,5 +56,5 @@ export default function SearchMenu({ open, onOpenChange, openedBy, world }: { op
     else navigate(world ? `${world}/${item.id}` : item.id);
   };
 
-  return <CommandMenu open={open} onOpenChange={onOpenChange} groups={groups} onSelect={select} openedBy={openedBy} />;
+  return <CommandMenu open={open} onOpenChange={onOpenChange} groups={groups} onSelect={select} placeholder={world ? "Search components" : "Search pages and actions"} />;
 }

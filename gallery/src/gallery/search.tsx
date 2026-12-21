@@ -16,10 +16,8 @@ import { SearchIcon } from "@/components/icons";
 import { Kbd } from "@/components/kbd";
 import type { Material } from "./look";
 
-type OpenedBy = "keyboard" | "pointer";
-
 const SearchMenu = lazy(() => import("./search-menu"));
-const OpenSearch = createContext<(by: OpenedBy) => void>(() => {});
+const OpenSearch = createContext<() => void>(() => {});
 /* A world's pages mount their own provider, scoped to the world, inside the shell's: only the innermost one answers the keys. */
 const Nested = createContext(false);
 let innerMounted = 0;
@@ -41,10 +39,8 @@ function typing(target: EventTarget | null): boolean {
 /** The gallery's search, for the page on screen. The Command menu's page keeps ⌘K for its own demo. */
 export function SearchProvider({ pageId, world, children }: { pageId: string | undefined; world?: Material; children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [openedBy, setOpenedBy] = useState<OpenedBy>("keyboard");
   const [used, setUsed] = useState(false);
-  const show = (by: OpenedBy) => {
-    setOpenedBy(by);
+  const show = () => {
     setUsed(true);
     setOpen(true);
   };
@@ -81,7 +77,6 @@ export function SearchProvider({ pageId, world, children }: { pageId: string | u
         if (!typing(e.target)) {
           e.preventDefault();
           e.stopPropagation();
-          setOpenedBy("keyboard");
           setUsed(true);
           setOpen(true);
           return;
@@ -90,7 +85,6 @@ export function SearchProvider({ pageId, world, children }: { pageId: string | u
       if (e.isComposing || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "k") return;
       e.preventDefault();
       e.stopPropagation();
-      setOpenedBy("keyboard");
       setUsed(true);
       setOpen((o) => !o);
     };
@@ -103,7 +97,7 @@ export function SearchProvider({ pageId, world, children }: { pageId: string | u
       <Nested.Provider value={true}>{children}</Nested.Provider>
       {used && (
         <Suspense fallback={null}>
-          <SearchMenu open={open} onOpenChange={setOpen} openedBy={openedBy} world={world} />
+          <SearchMenu open={open} onOpenChange={setOpen} world={world} />
         </Suspense>
       )}
     </OpenSearch.Provider>
@@ -111,7 +105,7 @@ export function SearchProvider({ pageId, world, children }: { pageId: string | u
 }
 
 /** Opens search, for a control that draws its own button (the discovery toolbar's). */
-export function useOpenSearch(): (by: OpenedBy) => void {
+export function useOpenSearch(): () => void {
   return useContext(OpenSearch);
 }
 
@@ -122,10 +116,9 @@ export function useOpenSearch(): (by: OpenedBy) => void {
 export function SearchButton({ place }: { place: "header" | "hero" }) {
   const open = useContext(OpenSearch);
   const { compact, coarse } = useDevice();
-  const by = (detail: number): OpenedBy => (detail === 0 ? "keyboard" : "pointer");
   if (place === "header" && compact) {
     return (
-      <Button icon={<SearchIcon />} size="sm" variant="ghost" aria-label="Search" onClick={(e) => open(by(e.detail))} />
+      <Button icon={<SearchIcon />} size="sm" variant="ghost" aria-label="Search" onClick={() => open()} />
     );
   }
   return (
@@ -134,7 +127,7 @@ export function SearchButton({ place }: { place: "header" | "hero" }) {
       variant={place === "hero" ? "secondary" : "ghost"}
       icon={<SearchIcon />}
       aria-keyshortcuts="Meta+K Control+K"
-      onClick={(e) => open(by(e.detail))}
+      onClick={() => open()}
     >
       {place === "hero" ? "Search components" : "Search"}
     

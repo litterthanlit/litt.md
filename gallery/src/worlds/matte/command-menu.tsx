@@ -8,7 +8,8 @@
  *   quiet 13px group label. The row under the keys or the hand is the grey well (--matte-well, never blue) with its words
  *   in the ink, and a ↵ keycap says what Enter will do. Its shortcut is a small grey keycap: paper, a 0.5px ring, 12px words.
  *   An icon is grey (--matte-icon). The blue keyboard ring of the other worlds is not drawn: the words and the ↵ say which.
- * - A search with no match says so in words, in the muted ink, with what to try. No footer of hints: the keys are on the rows.
+ * - A search with no match says so in words, in the muted ink, with what to try, above any fallback rows ("Search the
+ *   docs for teel"). No footer of hints: the keys are on the rows.
  * - Opens in 180ms of cubic-bezier(.23, 1, .32, 1), scaling up from 0.97 out of its opener while it fades; a keyboard open
  *   shows at once. The state, the keys, the listbox ARIA, the focus trap and Esc are command-menu.tsx's.
  */
@@ -17,7 +18,7 @@ import { Button } from "@/components/button";
 import { GLIDE_ROW } from "@/components/glide";
 import { Kbd } from "@/components/kbd";
 import { useDevice } from "@/motion";
-import type { CommandPanelBodyProps } from "@/components/command-menu";
+import { RowLabel, type CommandPanelBodyProps } from "@/components/command-menu";
 
 /** The dim behind the palette: 28% black with a 3px softening, in both themes (--matte-backdrop). */
 export const MATTE_SCRIM = "fixed inset-0 z-50 bg-(--matte-backdrop) [-webkit-backdrop-filter:blur(3px)] [backdrop-filter:blur(3px)]";
@@ -29,7 +30,7 @@ export const MATTE_SHELL = "pointer-events-auto w-full max-w-140 origin-top over
 const KEYS = "[&_kbd]:rounded-[calc(var(--radius-control)-8px)] [&_kbd]:border-0 [&_kbd]:bg-surface-1 [&_kbd]:px-1.5 [&_kbd]:text-fg-muted [&_kbd]:shadow-(--matte-key-shadow)";
 
 export function CommandPanelMatteBody({
-  uid, listId, query, onQueryChange, onCancel, sections, flat, current, active, glide, optionId, onKeyDown, onPick, autoFocus, onSelect,
+  uid, listId, query, onQueryChange, onCancel, sections, flat, nothing, placeholder, current, active, glide, optionId, onKeyDown, onPick, autoFocus, onSelect,
 }: CommandPanelBodyProps) {
   const { coarse } = useDevice();
   return (
@@ -38,7 +39,7 @@ export function CommandPanelMatteBody({
         <SearchIcon className="shrink-0 text-(--matte-icon)" />
         <input
           role="combobox"
-          aria-label="Search pages, projects and actions"
+          aria-label={placeholder}
           aria-expanded={flat.length > 0}
           aria-controls={flat.length > 0 ? listId : undefined}
           aria-activedescendant={active ? optionId(active) : undefined}
@@ -48,7 +49,7 @@ export function CommandPanelMatteBody({
           spellCheck={false}
           autoFocus={autoFocus}
           value={query}
-          placeholder={coarse && onCancel ? "Search pages and actions" : "Search pages, projects and actions"}
+          placeholder={placeholder}
           onChange={(e) => {
             onQueryChange(e.target.value);
             onPick();
@@ -65,7 +66,15 @@ export function CommandPanelMatteBody({
         )}
       </div>
 
-      {flat.length > 0 ? (
+      <div role="status" className={nothing ? "px-6 pt-6 pb-2 text-center text-body font-normal text-fg-muted" : "sr-only"}>
+        {nothing && (
+          <>
+            <span className="break-words">Nothing for “{query.trim()}”.</span> Check the spelling, or try a project name.
+          </>
+        )}
+      </div>
+
+      {flat.length > 0 && (
         <div
           id={listId}
           role="listbox"
@@ -110,7 +119,9 @@ export function CommandPanelMatteBody({
                     {r.icon !== undefined && (
                       <span className="grid size-4 shrink-0 place-items-center text-(--matte-icon) group-aria-disabled/opt:text-fg-disabled">{r.icon}</span>
                     )}
-                    <span className="min-w-0 truncate">{r.label}</span>
+                    <span className="min-w-0 truncate">
+                      {r.fallback ? <RowLabel row={r} query={query} /> : r.label}
+                    </span>
                     {!coarse && (r.shortcut || on) && (
                       <span className="ml-auto flex shrink-0 items-center gap-2 pl-4">
                         {r.shortcut && <Kbd>{r.shortcut}</Kbd>}
@@ -126,10 +137,6 @@ export function CommandPanelMatteBody({
               })}
             </div>
           ))}
-        </div>
-      ) : (
-        <div role="status" className="px-6 py-8 text-center text-body font-normal text-fg-muted">
-          <span className="break-words">Nothing for “{query.trim()}”.</span> Check the spelling, or try a project name.
         </div>
       )}
     </div>

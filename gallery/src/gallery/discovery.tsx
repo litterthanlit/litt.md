@@ -241,7 +241,7 @@ export function DiscoveryBar({
       <button
         type="button"
         aria-keyshortcuts="/ Meta+K Control+K"
-        onClick={(e) => openSearch(e.detail === 0 ? "keyboard" : "pointer")}
+        onClick={() => openSearch()}
         className={WORD + WORD_OFF + " gap-2"}
       >
         <SearchIcon />

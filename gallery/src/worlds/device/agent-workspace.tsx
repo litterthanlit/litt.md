@@ -225,7 +225,6 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
 
   /* Command Menu state (inline Command view + global ⌘K dialog) */
   const [cmdOpen, setCmdOpen] = useState<boolean>(false);
-  const [cmdOpenedBy, setCmdOpenedBy] = useState<"keyboard" | "pointer">("keyboard");
   const [cmdQuery, setCmdQuery] = useState<string>("");
   const [cmdStatus, setCmdStatus] = useState<{ text: string; detail?: string } | null>(null);
 
@@ -243,7 +242,6 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
   }, []);
 
   useCommandShortcut(() => {
-    setCmdOpenedBy("keyboard");
     setCmdOpen((o) => !o);
   });
 
@@ -497,9 +495,8 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                onClick={(e) => {
+                onClick={() => {
                   play("key-down");
-                  setCmdOpenedBy(e.detail === 0 ? "keyboard" : "pointer");
                   setCmdOpen(true);
                 }}
                 className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-2 rounded-control border border-line bg-cut px-2.5 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
@@ -1038,7 +1035,6 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
           open={cmdOpen}
           onOpenChange={setCmdOpen}
           groups={commandGroups}
-          openedBy={cmdOpenedBy}
           onSelect={handleCommandSelect}
         />
       </div>

@@ -992,8 +992,8 @@ const COPY = {
   },
   "command-menu": {
     title: "Command menu",
-    description: "Search every page, project and action from the keyboard. The panel drops in over a dimmed canvas and one highlight glides between rows.",
-    docs: "Import CommandMenu and useCommandShortcut from components/matter/command-menu. Give it groups of items and an onSelect.",
+    description: "Search every page, project and action from the keyboard. One field and one list, with no tabs and no footer of key hints: what you type leads, then the first match, a soft fill, with the letters you typed at the title weight, grey group labels and grey shortcuts on the right. Recent items show only before you type, and a search that finds nothing says so in one line and offers the nearest thing (\"Search the docs for teel\"). The panel drops in over a dimmed canvas when a pointer opens it and appears at once from the keyboard.",
+    docs: "Import CommandMenu and useCommandShortcut from components/matter/command-menu. Give it open, onOpenChange, groups of { id, heading, items, kind? } and an onSelect, which gets the item and the query. A group with kind \"recent\" shows only before you type, and one with kind \"fallback\" only when nothing matches, with the query after each row. placeholder names the field.",
   },
   dialog: {
     title: "Dialog",
@@ -1236,8 +1236,8 @@ const COPY = {
      item; the lead checks every docs line against the finished component. */
   combobox: {
     title: "Combobox",
-    description: "Type to find one value, or several, in a long list: a client, a framework, a teammate. The Input's field with the Menu's glass list under it: filtered as you type, ignoring case and accents, with the first match lit, one gliding highlight, a check on each pick and optional group labels. With multiple the picks sit in the field as removable tokens. Solid inside a dialog, and anchored under the field on a phone.",
-    docs: "Import Combobox from components/matter/combobox. Give it a label and options as { value, label, disabled?, group? } or groups of { label, options }, and hold the value in state with value and onValueChange: a string (\"\" for none), or an array with multiple. Add hint, error and placeholder as on a field, and name to post the value with a form.",
+    description: "Type to find one value, or several, in a long list: a client, a framework, a teammate. What you type leads, then the first match: the list under the field filters as you type, ignoring case and accents, each option grey with the letters you typed in ink and the first match a soft fill, with a check on each pick and optional grey group labels. No match says so in one grey line (\"Nothing called teel\"). With multiple up to three picks sit in the field as Tags whose x shows when reached for, and more fold into words (\"Four chosen\"). Solid inside a dialog, and anchored under the field on a phone.",
+    docs: "Import Combobox from components/matter/combobox. Give it a label and options as { value, label, disabled?, group? } or groups of { label, options }, and hold the value in state with value and onValueChange: a string (\"\" for none), or an array with multiple. Pass name to post the value with a form. Without a visible label pass aria-label; for an error set aria-invalid and link your message with aria-describedby. It imports Tag.",
   },
   "color-picker": {
     title: "Color picker",

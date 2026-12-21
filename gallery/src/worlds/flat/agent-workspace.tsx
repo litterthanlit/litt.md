@@ -1185,7 +1185,6 @@ function WorkspaceInner({
   const [studioRules, setStudioRules] = useState<string[]>(INITIAL_STUDIO_RULES);
   const [newRuleText, setNewRuleText] = useState("");
   const [cmdOpen, setCmdOpen] = useState(false);
-  const [cmdOpenedBy, setCmdOpenedBy] = useState<"keyboard" | "pointer">("keyboard");
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [celebrateTick, setCelebrateTick] = useState(0);
 
@@ -1203,7 +1202,6 @@ function WorkspaceInner({
 
   useCommandShortcut(() => {
     setShortcutsOpen(false);
-    setCmdOpenedBy("keyboard");
     setCmdOpen((open) => !open);
   });
 
@@ -2547,7 +2545,6 @@ function WorkspaceInner({
         onOpenChange={setCmdOpen}
         groups={commandGroups}
         onSelect={handleCommandSelect}
-        openedBy={cmdOpenedBy}
       />
 
       <ShortcutsSheet open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
@@ -2795,7 +2792,6 @@ function WorkspaceInner({
             <button
               type="button"
               onClick={() => {
-                setCmdOpenedBy("pointer");
                 setCmdOpen(true);
               }}
               className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"

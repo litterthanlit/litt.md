@@ -703,10 +703,7 @@ function ValueControl({ condition, label, invalid, describedBy }: { condition: R
       return (
         <Combobox
           multiple
-          size="sm"
-          hideLabel
-          label={label}
-          placeholder="Values"
+          aria-label={label}
           options={options}
           value={Array.isArray(v) ? v : []}
           onValueChange={set}

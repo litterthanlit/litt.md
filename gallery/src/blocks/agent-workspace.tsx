@@ -704,7 +704,6 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
 
   /* Command menu, Shortcuts sheet, Context drawer */
   const [cmdOpen, setCmdOpen] = useState(false);
-  const [cmdOpenedBy, setCmdOpenedBy] = useState<"keyboard" | "pointer">("keyboard");
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
   const [contextIds] = useState<string[]>(CONTEXT_SOURCES.map((s) => s.id));
@@ -1216,7 +1215,6 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
         onOpenChange={setCmdOpen}
         groups={commandGroups}
         onSelect={handleCommandSelect}
-        openedBy={cmdOpenedBy}
       />
 
       <PressShortcutsSheet open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
@@ -1394,7 +1392,6 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
               type="button"
               aria-label="Command ⌘K, open quick dispatch"
               onClick={() => {
-                setCmdOpenedBy("pointer");
                 setCmdOpen(true);
               }}
               className={PRESS_KEY_SECONDARY}
