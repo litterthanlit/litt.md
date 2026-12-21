@@ -326,7 +326,7 @@ function PicturesRunDemo() {
         <ToolCall status="done" action="Searched" target={'"/photos/"'} result="three matches">
           {PICTURE_MATCHES}
         </ToolCall>
-        <ToolCall status="failed" action="Checked" target="every picture link" result="3 missing">
+        <ToolCall status="failed" action="Checked" target="every picture link" result="three missing">
           {CHECK_LOG}
         </ToolCall>
         <ToolCall status="running" action="Mending" target="posts/spring/open-water.md" />
