@@ -457,7 +457,7 @@ function CommandPanelDefaultBody({
                         {r.shortcut}
                       </kbd>
                     ) : (
-                      <span className="ml-auto shrink-0 pl-4 text-caption font-normal tabular-nums text-fg-subtle">
+                      <span className="ml-auto shrink-0 pl-4 text-caption font-normal tabular-nums text-fg-subtle group-data-[active]/opt:text-fg">
                         {r.shortcut}
                       </span>
                     )
