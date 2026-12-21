@@ -62,9 +62,9 @@ export const docs: PageDocs = {
   ],
   a11y: [
     "A line with children is a real button with aria-expanded, named by the whole line: \"Ran npm run build Exit 1 Failed\". While the details are open it points to them with aria-controls. The chevron shows on hover and focus and is hidden from screen readers.",
-    "Status is never color or shape alone. A done or running call carries a hidden word, and a failed, waiting, denied or stopped call says it in its visible word. The mark is hidden from screen readers. Running is a half circle that stays still, so there is nothing to reduce under reduced motion.",
+    "A call that turns failed is said once in a polite status ("Ran npm run build failed"), and never on the first render. Status is never color or shape alone. A done or running call carries a hidden word, and a failed, waiting, denied or stopped call says it in its visible word. The mark is hidden from screen readers. Running is a half circle that stays still, so there is nothing to reduce under reduced motion.",
     "A well of text is a focusable region named \"Details of npm run build\", so a keyboard can scroll it. The name comes from the target, or from the action when the target is not text.",
-    "ToolCallGroup is a button with aria-expanded. Its calls are a list named by its line, and opening and closing it is not announced; each call inside keeps its own status.",
+    "ToolCallGroup is a button with aria-expanded. Its calls are a list named by its line, and opening and closing it is not announced; each call inside keeps its own status. A failure inside a folded group shows on its line ("one failed") and is said once in the group's polite status, so it is never hidden in the fold.",
     "Text is the small or caption size in fg, fg-muted or fg-subtle, and the target is ink mono. Lines grow to 44px on coarse pointers, and the chevron shows there without hover. Details fade in on the responsive tier, and appear at once under reduced motion.",
   ],
 };
