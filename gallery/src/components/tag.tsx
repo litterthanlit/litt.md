@@ -57,7 +57,7 @@ export type TagBodyProps = {
    so the tag stays its height. Hidden by opacity until the tag is hovered or the × has focus, so it stays in the tab
    order; always shown on touch and in forced colors. */
 const REMOVE =
-  "relative -mr-1.5 ml-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-[max(calc(var(--radius-control)-4px),2px)] text-fg-muted " +
+  "relative -mr-1.5 ml-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-muted " +
   "opacity-0 transition-opacity duration-(--dur-instant) ease-matter group-hover/tag:opacity-100 focus-visible:opacity-100 hover:text-fg " +
   "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus " +
   "pointer-coarse:-my-2.5 pointer-coarse:-mr-3.5 pointer-coarse:size-11 pointer-coarse:opacity-100 forced-colors:opacity-100";

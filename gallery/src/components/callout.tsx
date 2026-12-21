@@ -68,7 +68,7 @@ export type CalloutProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "child
 
 /* The action: words in ink at the title weight, underlined in a hairline, on the sentence's line. */
 const ACTION =
-  "relative ml-1.5 inline-flex min-h-6 cursor-pointer items-center rounded-[2px] align-baseline text-body font-title text-fg underline decoration-line-strong underline-offset-3 " +
+  "relative ml-1.5 inline-flex min-h-6 cursor-pointer items-center rounded-control align-baseline text-body font-title text-fg underline decoration-line-strong underline-offset-3 " +
   "hover:decoration-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
   "pointer-coarse:-my-2.5 pointer-coarse:min-h-11";
 
