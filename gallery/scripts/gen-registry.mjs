@@ -1120,8 +1120,8 @@ const COPY = {
   },
   callout: {
     title: "Callout",
-    description: "An inline note in the page flow: a tip, a heads-up or a result to act on. A raised surface with a 16px icon, a title, a line of detail, and an optional action and close button. Only the icon takes the status color, and a hidden word before the title says the same thing, so there is never a rail, a tinted fill or a colored border. It measures its own width and drops the action below the text under 28rem.",
-    docs: "Import Callout from components/matter/callout. Pass a title, a description and a tone, and an action (an sm Button or a Kbd) or onDismiss when there is something to do. Set live for a callout that appears after an action. It fills the width of its container, so give the container a width.",
+    description: "A note in the page flow with no box: a status mark on the left, then one sentence in ink. A grey second line only when it adds something, at most one action as a text button on the sentence's line, and a quiet × to dismiss. Only the mark takes the status colour, and a warning or an error is announced once.",
+    docs: "Import Callout from components/matter/callout. It takes tone (neutral, success, warning or danger), title (the sentence), children (a grey second line), action ({ label, onClick }) and onDismiss. Information is a note; success and warning are polite statuses and danger an alert.",
   },
   distribution: {
     title: "Distribution",

@@ -1,33 +1,37 @@
 /**
- * Callout: an inline note in the page flow. A tip, a heads-up, or a result to act on, such as
- * "Try H to snooze" or "Your Framer plan renews in 3 days".
+ * Callout (taste/anatomies.md, Callout): a note in the page flow, such as "Invoices now round after tax" or "Your card
+ * expires on 31 January".
  *
- * - Flat: a grey card (surface-3) with no hairline.
- * - Surface (components.md, Callout): `.matter-raised`, because it sits in the flow. Never glass (R3),
- *   no shadow (R3), and never a left rail, a tinted background or a colored border. A status that
- *   colored the whole box would turn a note into an alarm, and a rail is the one thing matter bans.
- * - Anatomy: a 16px icon at the start, aligned with the title's first line; the title (body, fg);
- *   an optional description (small, fg-subtle); an optional `action` at the end (an sm secondary
- *   Button or a Kbd); and, with `onDismiss`, an icon-only ghost close button at the top end.
- *   Padding is space-4 and the gap space-3. Everything lines up on the title's first line through
- *   a one-line-tall cell (`1lh`), so a taller button hangs evenly above and below the line.
- * - Color: only the icon, in the tone's mark color; the words stay in ink. Neutral is fg-subtle. A non-neutral tone also
- *   puts hidden text before the title ("Warning: "), so color is never the only signal.
- * - Container: the callout measures itself (a container query), not the window. Under 28rem wide
- *   the action drops below the text, aligned with it, so a narrow column or a phone never squeezes
- *   the words.
- * - Semantics: a `note` by default. `live` makes it a `status`, or an `alert` for danger, for a
- *   callout that appears after something the person did, so a screen reader hears it arrive.
- * - Touch: the close button and a Button action grow to 44px on a coarse pointer, and a Kbd action
- *   is hidden, as every key hint is on touch.
- * - Motion: none of its own. Dismissing just unmounts it, so the caller decides what replaces it.
+ * - Loud: the message, one sentence in ink (`title`).
+ * - No box: a status mark on the left, then the words. No surface, no rail, no tinted fill, no coloured border, in any
+ *   world. A grey second line (`children`) only when it adds something.
+ * - At most one action, a text button on the sentence's line (`action`: its words and what it does). It is 24px tall
+ *   under a mouse and 44px on a coarse pointer, as its own box, with negative margins that give the room back to the line.
+ * - Colour: only the mark, in the tone's mark colour; the words stay in ink. Neutral is fg-subtle. A non-neutral tone
+ *   also puts hidden text before the sentence ("Warning: "), so colour is never the only signal.
+ * - Said once: a warning is a polite status and an error an alert, so a callout that appears after something the person
+ *   did is announced as it arrives. A success is a polite status too. Information (neutral) is a note and is not
+ *   announced.
+ * - `onDismiss` adds a quiet × at the end of the sentence's line, named "Dismiss" and the sentence. The callout does not
+ *   hide itself: remove it in the handler.
+ * - Props: `tone`, `title`, `children`, `action`, `onDismiss`, plus the div's own attributes (className, id, aria-*).
+ * - One body for every world: there is nothing to draw but a mark and words, and the mark takes the world's own status
+ *   tokens. Motion: none. Dismissing just unmounts it.
  */
-import type { HTMLAttributes, ReactNode } from "react";
+import { useId, type HTMLAttributes, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { CheckCircleIcon, InfoIcon, WarningIcon, XCircleIcon, XIcon } from "@/components/icons";
 
-/** Neutral for a tip or a note. Success, warning and danger color the icon (never the words) and add a hidden word before the title. */
+/** Neutral for information. Success, warning and danger colour the mark (never the words) and add a hidden word before the sentence. */
 export type CalloutTone = "neutral" | "success" | "warning" | "danger";
+
+/** The one thing to do about it: a text button at the end of the sentence. */
+export type CalloutAction = {
+  /** The button's words, such as "Update card". */
+  label: string;
+  /** What pressing it does. */
+  onClick: () => void;
+};
 
 const ICON: Record<CalloutTone, ReactNode> = {
   neutral: <InfoIcon />,
@@ -43,82 +47,66 @@ const COLOR: Record<CalloutTone, string> = {
   danger: "text-danger-mark",
 };
 
-/* What a screen reader hears before the title, so the icon's color is never the only signal. */
+/* What a screen reader hears before the sentence, so the mark's colour is never the only signal. */
 const SAID: Record<CalloutTone, string> = { neutral: "", success: "Success: ", warning: "Warning: ", danger: "Error: " };
 
-export type CalloutProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
-  /** What the note says, in a short sentence: "Your Framer plan renews in 3 days". */
-  title: ReactNode;
-  /** One line of detail under the title, in the quieter tone. */
-  description?: ReactNode;
-  /** Neutral is the default. Success, warning and danger color the icon, and a hidden word before the title says the same thing. */
+/* A warning or a success is said politely as it arrives, an error at once; information is a note and is not said. */
+const ROLE: Record<CalloutTone, "note" | "status" | "alert"> = { neutral: "note", success: "status", warning: "status", danger: "alert" };
+
+export type CalloutProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> & {
+  /** Neutral, the default, is information and is not announced. Success and warning are said politely as they appear, danger at once. Only the mark takes the colour. */
   tone?: CalloutTone;
-  /** Replaces the tone's icon, such as a lightbulb for a tip. It is drawn in the tone's color, so make it a 16px icon in currentColor. */
-  icon?: ReactNode;
-  /** The one thing to do about it, at the end: an sm secondary Button or a Kbd. It drops below the text when the callout is under 28rem wide. */
-  action?: ReactNode;
-  /** Shows an icon-only close button at the top end and calls this when it is pressed. Remove the callout in the handler, because it does not hide itself. */
+  /** The message: one sentence, in ink. */
+  title: ReactNode;
+  /** A grey second line, only when it adds something. */
+  children?: ReactNode;
+  /** At most one action, a text button on the sentence's line: `{ label: "Update card", onClick }`. */
+  action?: CalloutAction;
+  /** Shows a quiet × at the end of the line, named "Dismiss" and the sentence, and calls this when it is pressed. Remove the callout in the handler, because it does not hide itself. */
   onDismiss?: () => void;
-  /** Set it for a callout that appears after something the person did: a screen reader announces it as a status, or as an alert for danger. */
-  live?: boolean;
-  /** Extra classes for the callout, such as a top margin. It fills the width of its container. */
-  className?: string;
 };
 
-/** An inline note: a raised surface with an icon, a title, a line of detail, an optional action and an optional close button. */
-export function Callout({
-  title,
-  description,
-  tone = "neutral",
-  icon,
-  action,
-  onDismiss,
-  live = false,
-  className = "",
-  ...rest
-}: CalloutProps) {
-  const role = live ? (tone === "danger" ? "alert" : "status") : "note";
-  /* With an action there is a column for it; without one the close button takes its place. */
-  const cols = action
-    ? "grid-cols-[auto_minmax(0,1fr)_auto_auto] @max-[28rem]:grid-cols-[auto_minmax(0,1fr)_auto]"
-    : "grid-cols-[auto_minmax(0,1fr)_auto]";
-  const closeAt = action ? "col-start-4 @max-[28rem]:col-start-3" : "col-start-3";
+/* The action: words in ink at the title weight, underlined in a hairline, on the sentence's line. */
+const ACTION =
+  "relative ml-1.5 inline-flex min-h-6 cursor-pointer items-center rounded-[2px] align-baseline text-body font-title text-fg underline decoration-line-strong underline-offset-3 " +
+  "hover:decoration-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+  "pointer-coarse:-my-2.5 pointer-coarse:min-h-11";
+
+/** A note with no box: a status mark, one sentence in ink, an optional grey line, one optional text action, and an optional ×. */
+export function Callout({ tone = "neutral", title, children, action, onDismiss, className = "", ...rest }: CalloutProps) {
+  const id = useId();
+  const titleId = `${id}-title`;
   return (
-    <div role={role} className={`@container ${className}`} {...rest}>
-      <div className={`matter-raised in-[[data-material=flat],[data-material=matte]]:shadow-none grid items-start gap-x-3 p-4 ${cols}`}>
-        <span className={`flex h-[1lh] items-center text-body [&>svg]:size-4 [&>svg]:shrink-0 ${COLOR[tone]}`}>
-          {icon ?? ICON[tone]}
-        </span>
-        <div className="min-w-0">
-          <p className="text-body font-title text-fg">
-            {SAID[tone] && <span className="sr-only">{SAID[tone]}</span>}
-            {title}
-          </p>
-          {description && <p className="mt-1 text-small text-fg-subtle">{description}</p>}
-        </div>
-        {action && (
-          <div
-            className={
-              "col-start-3 flex h-[1lh] items-center text-body " +
-              "@max-[28rem]:col-start-2 @max-[28rem]:row-start-2 @max-[28rem]:mt-3 @max-[28rem]:h-auto " +
-              "pointer-coarse:[&_button]:h-control-md pointer-coarse:has-[>kbd]:hidden"
-            }
-          >
-            {action}
-          </div>
-        )}
-        {onDismiss && (
-          <div className={`row-start-1 flex h-[1lh] items-center text-body ${closeAt}`}>
-            <Button icon={<XIcon />}
-              size="sm"
-              variant="ghost"
-              aria-label="Dismiss"
-              className="-mr-1 pointer-coarse:-mr-2.5 pointer-coarse:h-control-md pointer-coarse:w-control-md"
-              onClick={onDismiss}
-             />
-          </div>
-        )}
+    <div role={ROLE[tone]} className={"flex items-start gap-2.5 text-body " + className} {...rest}>
+      <span aria-hidden="true" className={`flex h-[1lh] shrink-0 items-center [&>svg]:size-4 ${COLOR[tone]}`}>
+        {ICON[tone]}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-fg">
+          {SAID[tone] && <span className="sr-only">{SAID[tone]}</span>}
+          <span id={titleId}>{title}</span>
+          {action && (
+            <button type="button" onClick={action.onClick} className={ACTION}>
+              {action.label}
+            </button>
+          )}
+        </p>
+        {children && <p className="mt-0.5 text-small text-fg-subtle">{children}</p>}
       </div>
+      {onDismiss && (
+        <span className="flex h-[1lh] shrink-0 items-center">
+          <Button
+            icon={<XIcon />}
+            size="sm"
+            variant="ghost"
+            id={`${id}-dismiss`}
+            aria-label="Dismiss"
+            aria-labelledby={`${id}-dismiss ${titleId}`}
+            className="-my-1 -mr-1.5 pointer-coarse:-my-2.5 pointer-coarse:-mr-2.5 pointer-coarse:h-control-md pointer-coarse:w-control-md"
+            onClick={onDismiss}
+          />
+        </span>
+      )}
     </div>
   );
 }

@@ -1893,7 +1893,7 @@ function Shortcuts() {
           { label: "Reply", value: 164, lead: <Kbd>R</Kbd> },
         ]}
       />
-      <Callout title="Try H to snooze" description="You snoozed 31 threads with the mouse this week." action={<Kbd>H</Kbd>} />
+      <Callout title="Try H to snooze">You snoozed thirty-one threads with the mouse this week.</Callout>
     </Panel>
   );
 }
