@@ -307,6 +307,9 @@ export function StillMotion({ active = true, children }: { active?: boolean; chi
   );
 }
 
+/** No motion: the transition for a change a key made (lastInput() is "keyboard"), which is drawn at once. */
+export const AT_ONCE: Transition = { duration: 0 };
+
 /** The enter transition for a tier. Pass it to a motion component's `transition`. */
 export function useTransition(tier: Tier): Transition {
   const { dial, locked, slow, reduced, tuning } = useMotionDial();
@@ -346,7 +349,7 @@ export function useStagger(): number {
 }
 
 /* One contract, three bodies (proposals/worlds.md, Bodies): a part picks its body by the material on <html>. */
-export { byWorld, MaterialProvider, OverlayRoot, useFinish, useMaterial, useOverlayRoot, useSettles } from "./deal";
+export { byWorld, lastInput, MaterialProvider, OverlayRoot, useFinish, useMaterial, useOverlayRoot, useSettles } from "./deal";
 export type { Finish } from "./deal";
 /* Device's voice (plans/021): synthesized Web Audio answers to a hand, only under Device and while unmuted. */
 export { SoundProvider, useSound, type PlayOptions, type VoiceName } from "./sound";

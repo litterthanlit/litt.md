@@ -48,21 +48,13 @@ import {
 } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "motion/react";
-import { byWorld, useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
+import { byWorld, lastInput, useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
 import { MATTE_GROW, GROW, useMatteMotion, useGrowFrom, useOverlayMotion } from "@/motion/deal";
 import { useSound } from "@/motion/sound";
 import { Button } from "./button";
 import { SearchIcon } from "./icons";
 import { GLIDE_ROW, useGlide, type GlideSource } from "./glide";
 import { MATTE_SHELL, MATTE_SCRIM, CommandPanelMatteBody } from "@/worlds/matte/command-menu";
-
-/* Which hand opened the menu: the last key or press anywhere on the page, heard first, in the capture phase. A
-   shortcut or Enter on a trigger is a key; a click or a tap is a press. */
-let lastInput: "keyboard" | "pointer" = "keyboard";
-if (typeof window !== "undefined") {
-  window.addEventListener("keydown", () => (lastInput = "keyboard"), true);
-  window.addEventListener("pointerdown", () => (lastInput = "pointer"), true);
-}
 
 /** One row. The search matches its label. */
 export type CommandItem = {
