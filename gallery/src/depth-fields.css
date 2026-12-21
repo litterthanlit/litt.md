@@ -431,8 +431,17 @@
   }
 
   [data-material="flat"] [data-depth-part="select"] [role="option"]:not([data-disabled]),
-  [data-material="flat"] [data-depth-float="combobox"] [role="option"]:not([aria-disabled="true"]),
   [data-material="flat"] [data-depth-part="command-menu"] [role="option"]:not([aria-disabled="true"]) {
+    color: var(--flat-study-ink);
+  }
+
+  /* Combobox: grey options with the letters you typed in ink; the picked and lit options are ink. */
+  [data-material="flat"] [data-depth-float="combobox"] [role="option"]:not([aria-disabled="true"]) {
+    color: var(--flat-study-muted);
+  }
+
+  [data-material="flat"] [data-depth-float="combobox"] [role="option"]:not([aria-disabled="true"]):is([aria-selected="true"], [data-active]),
+  [data-material="flat"] [data-depth-float="combobox"] [data-match] {
     color: var(--flat-study-ink);
   }
 
@@ -441,7 +450,10 @@
     color: var(--flat-study-ink);
   }
 
-  [data-material="flat"] [data-depth-float="combobox"] [role="option"][aria-selected="true"] svg,
+  [data-material="flat"] [data-depth-float="combobox"] [role="option"][aria-selected="true"] svg {
+    color: var(--flat-study-ink);
+  }
+
   [data-material="flat"] [data-depth-part="menu"] [data-state="checked"] svg {
     color: var(--flat-study-progress);
   }
@@ -461,19 +473,20 @@
   }
 
   [data-material="flat"] [data-depth-part="menu"]:not(:has([data-glide-row][data-destructive][data-highlighted])) [data-ring="true"],
-  [data-material="flat"] :is([data-depth-float="select"], [data-depth-float="combobox"], [data-depth-part="command-menu"]) [data-ring="true"] {
+  [data-material="flat"] [data-depth-float="select"] [data-ring="true"] {
     background: var(--flat-blue);
+    box-shadow: none;
+  }
+
+  /* Combobox and Command menu: the first match is a soft fill from the keys as from the pointer, never blue. */
+  [data-material="flat"] :is([data-depth-float="combobox"], [data-depth-part="command-menu"]) [data-ring="true"] {
     box-shadow: none;
   }
 
   [data-material="flat"] [data-depth-part="menu"]:has([data-ring="true"]) [data-glide-row][data-highlighted]:not([data-destructive]),
   [data-material="flat"] [data-depth-part="menu"]:has([data-ring="true"]) [data-glide-row][data-highlighted]:not([data-destructive]) :is(span, svg),
   [data-material="flat"] [data-depth-float="select"]:has([data-ring="true"]) [role="option"][data-highlighted],
-  [data-material="flat"] [data-depth-float="select"]:has([data-ring="true"]) [role="option"][data-highlighted] :is(span, svg),
-  [data-material="flat"] [data-depth-float="combobox"]:has([data-ring="true"]) [role="option"][data-active],
-  [data-material="flat"] [data-depth-float="combobox"]:has([data-ring="true"]) [role="option"][data-active] :is(span, svg),
-  [data-material="flat"] [data-depth-part="command-menu"]:has([data-ring="true"]) [role="option"][data-active],
-  [data-material="flat"] [data-depth-part="command-menu"]:has([data-ring="true"]) [role="option"][data-active] :is(span, svg) {
+  [data-material="flat"] [data-depth-float="select"]:has([data-ring="true"]) [role="option"][data-highlighted] :is(span, svg) {
     color: var(--flat-action-fg);
   }
 

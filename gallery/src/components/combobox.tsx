@@ -1,53 +1,44 @@
 /**
- * Combobox: type to find one value, or several, in a long list (components.md, "Combobox"): a client, a
- * framework, a teammate. Select is for a short fixed list, and Command menu is for actions.
+ * Combobox: type to find one value, or several, in a long list (anatomies.md, "Combobox"): a client, a framework, a
+ * teammate. Select is for a short fixed list, and Command menu is for actions.
  *
- * - Field: the Input's cut (R3: the --cut floor, the control line and the top wall's shade) and sizes (sm 32, md 44,
- *   lg 56; 16px text on coarse pointers, where sm grows to 44), with the same focus line and ring, error line and
- *   flat disabled look. The text is the query. A 16px chevron button in
- *   --fg-subtle sits at the end, --control-gap from the text, and opens and closes the list; it never turns.
- *   The label sits above and the hint or error under it, wired as TextField's are. Under Device the field is LCD glass in the mono, through the --field tokens.
- * - Flat (proposals/flat-pill.md): the field is a grey pill with no outline (ink ring on focus, danger ring on an
- *   error), tokens are --surface-1 bubbles on it; list rows are grey bubbles at the panel radius less its 4px padding,
- *   groups parted by a gap, no separators.
- * - List: anchored under the field and flipped above it when there is no room, as wide as the field. It is the
- *   Menu's panel: glass at the surface radius with the 4px inset, 44px rows at the control radius, one gliding
- *   highlight (glide.tsx), and the picked option's 16px check in a fixed cell at the row's start, so labels never
- *   shift. Group labels are the Menu's. At most eight rows show, then it scrolls inside. With no match a quiet row
- *   says so and nothing is lit. Opened inside glass (a dialog, a sheet, the header, a popover) it is solid
+ * - Loud: what you typed, then the first match. The field is Field's recessed field (the Input's cut, 44px, 16px text
+ *   on coarse pointers) with the label above it in grey. The text is the query. A 16px chevron button in
+ *   --fg-subtle sits at the end and opens and closes the list; it never turns. Under Device the field is LCD glass in
+ *   the mono, through the --field tokens.
+ * - The list: typing filters it in the original order, ignoring case and accents, and lights the first match. Each
+ *   option is grey with the letters you typed in ink at the title weight, so the eye goes from the query to the
+ *   match. The lit option is a soft fill; the picked one carries a check. Group labels are grey. No match says so in
+ *   one grey line ("Nothing called teel"), never an empty box.
+ * - multiple: the picks sit in the field before the query as Tags (Tag's own contract, a word on a soft tint with no
+ *   border). Each Tag's remove button shows when the pointer is over it or it has focus (always on a coarse pointer):
+ *   24px, with a 44px target on a finger. Past three picks they fold into words ("Four chosen"), with the names kept
+ *   for screen readers. A pick clears the query and keeps the list open, and picking a picked option again removes
+ *   it. Backspace in an empty query removes the last pick. ArrowLeft at the start of the query walks into the remove
+ *   buttons, which are not Tab stops, so the field stays one Tab stop.
+ * - The list is anchored under the field and flipped above it when there is no room, as wide as the field: the Menu's
+ *   panel (glass at the surface radius with the 4px inset, 44px rows, one gliding highlight from glide.tsx), at most
+ *   eight rows, then it scrolls inside. Opened inside glass (a dialog, a sheet, the header, a popover) it is solid
  *   (bg-surface-2 + shadow-float), found from the DOM when it opens.
  * - Behavior: the combobox and listbox pattern. Focus stays in the field and aria-activedescendant names the lit
- *   option; rows never take focus (the panel prevents mousedown). Typing opens the list and filters it in the
- *   original order, ignoring case and accents, and lights the first match. With an empty query the picked option
- *   is lit. ArrowDown opens or moves, ArrowUp moves, both wrap and skip disabled options, and Enter picks the lit
- *   option. Esc closes the list first (the list is a Radix layer, so inside a dialog it closes only the list), then
- *   puts back the picked option's label. Leaving the field closes the list and puts the label back, so the field
- *   never holds text that is not a value; a field left empty clears the pick. Every key handler returns early
- *   while an IME is composing.
- * - multiple: the picks sit inside the field before the query as Token input's tokens (raised Tags, R3: blocks you can
- *   lift out of the cut, flat while the field is disabled; a 24px remove button that grows to 44px on coarse
- *   pointers). A pick clears the query and keeps the list open, and
- *   picking a picked option again removes it. Backspace in an empty query removes the last token. ArrowLeft at the
- *   start of the query walks into the remove buttons, which are not Tab stops, so the field stays one Tab stop.
- * - Positioning is Radix Popover with the field as its anchor (role, focus and the trigger are ours): it places
- *   and flips the list, gives its transform origin and the room on screen, closes it on Esc and outside presses,
- *   and stacks it above a dialog's own layer. After the first placement the side is pinned, so the list never
- *   jumps from one side to the other while typing changes its height.
- * - Motion, responsive tier, as the Menu: the list grows from the field (--radix-popover-content-transform-origin),
- *   travels a quarter of the travel token from the side it really opens on, and leaves on useExit with its rows
- *   frozen, so a pick never flashes the full list on the way out. Typing changes the list at once and its height
- *   is never animated. Tokens fade in with a 0.98 scale, their neighbors slide by transform (layout="position"),
- *   and a removed one fades out on the exit token. The edge and the ring fade on the instant tier.
- * - Compact screens (useDevice().compact): the list stays anchored, never a sheet, because a sheet would cover the
- *   field. Once placed, its height is the visible screen on its side of the field less --space-2, read from the
- *   visual viewport (useVisibleScreen), so no option hides behind the keyboard; inside an OverlayRoot, from the frame.
- * - Coarse pointers: a tap on the chevron opens the list without focusing the field, so the keyboard stays shut
- *   while a person browses.
- * - hideLabel keeps the label for screen readers only, where the row around the field already says what it holds (the
- *   value of a rule in a Rule builder).
- * - Accessibility: a real label; aria-expanded, aria-controls and aria-autocomplete="list" on the field; a polite
- *   live region says how many options match a moment after typing stops, and with multiple what was added or
- *   removed. A form gets one hidden field per value under `name`.
+ *   option; rows never take focus (the panel prevents mousedown). With an empty query the picked option is lit.
+ *   ArrowDown opens or moves, ArrowUp moves, both wrap and skip disabled options, and Enter picks the lit option. Esc
+ *   closes the list first (the list is a Radix layer, so inside a dialog it closes only the list), then puts back the
+ *   picked option's label. Leaving the field closes the list and puts the label back, so the field never holds text
+ *   that is not a value; a field left empty clears the pick. Every key handler returns early while an IME composes.
+ * - Positioning is Radix Popover with the field as its anchor (role, focus and the trigger are ours). After the first
+ *   placement the side is pinned, so the list never jumps from side to side while typing changes its height.
+ * - Motion, responsive tier, as the Menu: the list grows from the field and leaves on useExit with its rows frozen, so
+ *   a pick never flashes the full list on the way out. Typing changes the list at once and its height is never
+ *   animated. A new Tag fades in with a 0.98 scale, its neighbours slide by transform, and a removed one fades out.
+ * - Compact screens (useDevice().compact): the list stays anchored, never a sheet, and its height is the visible screen
+ *   on its side of the field less --space-2, from the visual viewport, so no option hides behind the keyboard.
+ * - Coarse pointers: a tap on the chevron opens the list without focusing the field, so the keyboard stays shut.
+ * - Accessibility: a real label (or `aria-label` where the row around the field already says what it holds); aria-expanded,
+ *   aria-controls and aria-autocomplete="list" on the field; a polite live region says how many options match in words
+ *   a moment after typing stops ("Four options", "Nothing called teel"), and with multiple what was added or removed.
+ *   A form gets one hidden field per value under `name`. An error is yours to draw: set aria-invalid for the danger
+ *   edge and link your message with aria-describedby.
  */
 import {
   Fragment,
@@ -71,8 +62,6 @@ import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import { Tag } from "@/components/tag";
 import { GLIDE_ROW, useGlide, type GlideSource } from "@/components/glide";
 
-export type ComboboxSize = "sm" | "md" | "lg";
-
 export type ComboboxOption = {
   /** What the form sends and onValueChange receives. Keep it unique, and not an empty string. */
   value: string;
@@ -85,7 +74,7 @@ export type ComboboxOption = {
 };
 
 export type ComboboxGroup = {
-  /** The group label above its options, at the caption size. */
+  /** The group label above its options, in grey. */
   label: string;
   /** The options in the group, in order. */
   options: ComboboxOption[];
@@ -95,45 +84,35 @@ export type ComboboxGroup = {
 export type ComboboxValue<Multiple extends boolean> = Multiple extends true ? string[] : string;
 
 export type ComboboxProps<Multiple extends boolean = false> = {
-  /** The label above the field. Required, because a placeholder is not a label. Clicking it focuses the field. */
-  label: ReactNode;
-  /** Hides the label from sight and keeps it for screen readers, where the row already says what the field holds, such as the value of a rule. */
-  hideLabel?: boolean;
-  /** A hint under the field. An error replaces it. */
-  hint?: ReactNode;
-  /** Shown in danger color under the field and linked with aria-describedby. Also draws the danger edge and sets aria-invalid. Say how to fix it. */
-  error?: ReactNode;
+  /** The label above the field, in grey. Clicking it focuses the field. Leave it out only where the row around the field says what it holds, and give `aria-label` instead. */
+  label?: ReactNode;
   /** The choices: a flat list of { value, label, disabled?, group? }, or groups of { label, options }. */
   options: ComboboxOption[] | ComboboxGroup[];
-  /** Pick several values. They sit in the field as removable tokens, and the list stays open after each pick. */
-  multiple?: Multiple;
   /** The picked value, when you control it: a string, or an array with multiple. Pair it with onValueChange. */
   value?: ComboboxValue<Multiple>;
-  /** The value to start with when you do not control it. */
-  defaultValue?: ComboboxValue<Multiple>;
   /** Called with the new value after a pick, a removal, or a field left empty: a string ("" for none), or an array with multiple. */
   onValueChange?: (value: ComboboxValue<Multiple>) => void;
-  /** Hint text inside the empty field, in the subtle color. It is never a label. With multiple it shows only while nothing is picked. */
-  placeholder?: string;
-  /** Height on the shared control scale: sm is 32, md is 44, lg is 56. With multiple it is the minimum, and the field grows as tokens wrap. */
-  size?: ComboboxSize;
+  /** Pick several values. Up to three sit in the field as Tags, more fold into words ("Four chosen"), and the list stays open after each pick. */
+  multiple?: Multiple;
+  /** The value to start with when you do not control it. */
+  defaultValue?: ComboboxValue<Multiple>;
   /** The field name a form sends the value under, through one hidden input per value. */
   name?: string;
-  /** What the quiet row says when nothing matches. It gets the query. The default reads No matches for “marl”. */
-  emptyText?: (query: string) => ReactNode;
   /** Makes the field unavailable: muted, skipped by Tab, and left out of a form, like a native field. */
   disabled?: boolean;
-  /** The id of the text field, for a label or an error summary link of your own. */
-  id?: string;
-  /** Extra classes for the whole component: the label, the field and the note under it. */
-  className?: string;
   /** Marks the field as required for forms and assistive tech. */
   required?: boolean;
+  /** The id of the text field, for a label or an error summary link of your own. */
+  id?: string;
+  /** Extra classes for the whole component: the label and the field. */
+  className?: string;
+  /** Names the field when there is no visible `label`. */
+  "aria-label"?: string;
   /** Names the field from an element of your own, in place of the label. */
   "aria-labelledby"?: string;
-  /** Links help or an error of your own, read after the field's name. */
+  /** Links help or an error you draw yourself, read after the field's name. */
   "aria-describedby"?: string;
-  /** Marks the field invalid when the error is drawn by you rather than through `error`. */
+  /** Draws the danger edge and marks the field invalid. Say what is wrong in text you link with aria-describedby. */
   "aria-invalid"?: boolean | "true" | "false";
 };
 
@@ -151,9 +130,37 @@ const GAP = 8;
 const EIGHT_ROWS = "calc(8 * var(--control-md) + var(--space-2))";
 /** How long typing must pause before the live region says how many options match, in ms. */
 const SETTLE = 500;
+/** Up to this many picks show as Tags; more fold into words. */
+const SHOWN_TAGS = 3;
 
 /** Lowercase, with accents taken off, so "zurich" finds "Zürich". */
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+const ONES = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"];
+/** A count in words up to twenty, digits above, at the start of a sentence: "Four", "37". */
+const count = (n: number) => ONES[n] ?? String(n);
+
+/**
+ * The label split around the first place the query matches, ignoring case and accents, so the matched letters can
+ * be drawn in ink. Null when the query is empty or not found.
+ */
+function splitMatch(label: string, query: string): [string, string, string] | null {
+  if (!query) return null;
+  const chars = Array.from(label);
+  /* Where each character starts in the folded label: folding can drop marks, so the two lengths differ. */
+  const starts: number[] = [];
+  let folded = "";
+  for (const c of chars) {
+    starts.push(folded.length);
+    folded += fold(c);
+  }
+  const at = folded.indexOf(query);
+  if (at < 0) return null;
+  const from = starts.findIndex((s, i) => s <= at && (starts[i + 1] ?? folded.length) > at);
+  let to = from;
+  while (to < chars.length && starts[to] < at + query.length) to += 1;
+  return [chars.slice(0, from).join(""), chars.slice(from, to).join(""), chars.slice(to).join("")];
+}
 
 /** Groups or a flat list, as sections in order. Flat options with a group gather under it where the group first appears. */
 function sectionsOf(options: ComboboxOption[] | ComboboxGroup[]): Section[] {
@@ -179,9 +186,12 @@ const toList = (value: string | string[] | undefined): string[] | undefined =>
 /* ---------------------------------------------------------------- the field */
 
 /* The Input's cut (floor, line, shade) and its focus, error and disabled looks, on a wrapper that holds the text
-   field (and the tokens). The ring follows the text field only: the remove buttons draw their own. */
+   field (and the Tags). The ring follows the text field only: the remove buttons draw their own. The corners are the
+   control radius, but never past half the one-line height, so a field that wraps to more rows of Tags keeps the
+   corners it had on one line. */
 const FIELD =
-  "relative flex w-full min-w-0 cursor-text bg-field font-field font-normal text-field-ink " +
+  "relative flex w-full min-w-0 cursor-text bg-field font-field font-normal text-body text-field-ink " +
+  "rounded-[min(var(--radius-control),calc(var(--control-md)/2))] " +
   "shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)] " +
   "transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--focus),var(--field-shade),var(--focus-ring)] " +
@@ -189,77 +199,39 @@ const FIELD =
   "data-[invalid]:has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade),var(--focus-ring)] " +
   "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:shadow-[inset_0_0_0_1px_var(--line)] " +
   "pointer-coarse:text-(length:--control-text-lg) " +
-  /* Flat: a grey field with no outline; the ink ring on focus, the danger ring on an error. */
+  /* Flat and Matte: a grey field with no outline; the ink ring on focus, the danger ring on an error. */
   "in-[[data-material=flat],[data-material=matte]]:shadow-none in-[[data-material=flat],[data-material=matte]]:has-[input:focus-visible]:shadow-(--focus-ring) " +
   "in-[[data-material=flat],[data-material=matte]]:data-[invalid]:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
   "in-[[data-material=flat],[data-material=matte]]:data-[invalid]:has-[input:focus-visible]:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
   "in-[[data-material=flat],[data-material=matte]]:data-[disabled]:shadow-none " +
   /* Device (plans/024): the glass under its sheen, set 4px into a well drawn round it (--tray, a dark rim); focus rings
-     the well. On one line the glass takes Device's well radius less 4px (ONE_FIELD); one that holds tokens keeps the
-     control radius, so the tokens inside stay concentric. */
+     the well. On one line the glass takes Device's well radius less 4px; one that holds Tags keeps the control
+     radius, so the Tags inside stay concentric. */
   "in-[[data-material=device]]:[background-image:var(--lcd)] in-[[data-material=device]]:shadow-[var(--field-shade),0_0_0_4px_var(--tray),0_0_0_5px_color-mix(in_oklab,black_10%,transparent)] in-[[data-material=device]]:has-[input:focus-visible]:shadow-[var(--field-shade),0_0_0_4px_var(--tray),0_0_0_6px_var(--canvas),0_0_0_8px_var(--focus)] in-[[data-material=device]]:data-[invalid]:shadow-[var(--field-shade),0_0_0_4px_var(--tray),0_0_0_6px_var(--danger)] in-[[data-material=device]]:data-[disabled]:[background-image:none] " +
   /* Forced colors drops box-shadow, so the edge becomes a real border and focus gets an outline. */
   "forced-colors:border forced-colors:has-[input:focus-visible]:outline-2 forced-colors:has-[input:focus-visible]:outline-solid forced-colors:has-[input:focus-visible]:outline-offset-2";
 
-/* The corners: the control radius, but never past half the one-line height, so a field that wraps to more rows of
-   tokens keeps the corners it had on one line and stays concentric with the tokens inside, instead of turning into a
-   lozenge at the pill. On one line it is the same as the control radius. */
-const RADIUS: Record<ComboboxSize, string> = {
-  sm: "rounded-[min(var(--radius-control),calc(var(--control-sm)/2))] pointer-coarse:rounded-[min(var(--radius-control),calc(var(--control-md)/2))]",
-  md: "rounded-[min(var(--radius-control),calc(var(--control-md)/2))]",
-  lg: "rounded-[min(var(--radius-control),calc(var(--control-lg)/2))]",
-};
-
-const TEXT_SIZE: Record<ComboboxSize, string> = {
-  sm: "text-small",
-  md: "text-body",
-  lg: "text-(length:--control-text-lg)",
-};
-
 /* One value: a fixed height, and the text field fills it, so a click anywhere places the caret. */
-const ONE_FIELD: Record<ComboboxSize, string> = {
-  sm: "h-control-sm pointer-coarse:h-control-md in-[[data-material=device]]:rounded-[calc(var(--radius-well)-4px)]",
-  md: "h-control-md in-[[data-material=device]]:rounded-[calc(var(--radius-well)-4px)]",
-  lg: "h-control-lg in-[[data-material=device]]:rounded-[calc(var(--radius-well)-4px)]",
-};
-const ONE_INPUT: Record<ComboboxSize, string> = {
-  sm: "pl-control-pad-sm",
-  md: "pl-control-pad-md",
-  lg: "pl-control-pad-lg",
-};
-const ONE_CHEVRON: Record<ComboboxSize, string> = {
-  sm: "pl-control pr-control-pad-sm",
-  md: "pl-control pr-control-pad-md",
-  lg: "pl-control pr-control-pad-lg",
-};
-
-/* Several values: Token input's padding on the 4px grid, so the field grows by whole 24px token rows. The chevron
+const ONE_FIELD = "h-control-md in-[[data-material=device]]:rounded-[calc(var(--radius-well)-4px)]";
+/* Several values: Token input's padding on the 4px grid, so the field grows by whole 24px rows of Tags. The chevron
    cancels the padding to fill the field's height and keeps the control padding from the right edge. */
-const MANY_FIELD: Record<ComboboxSize, string> = {
-  sm: "min-h-control-sm px-1 py-1 pointer-coarse:min-h-control-md",
-  md: "min-h-control-md px-2 py-2",
-  lg: "min-h-control-lg px-4 py-4",
-};
-const MANY_CHEVRON: Record<ComboboxSize, string> = {
-  sm: "-my-1 -mr-1 pl-control pr-control-pad-sm",
-  md: "-my-2 -mr-2 pl-control pr-control-pad-md",
-  lg: "-my-4 -mr-4 pl-control pr-control-pad-lg",
-};
+const MANY_FIELD = "min-h-control-md px-2 py-2";
 
 const CHEVRON =
-  "grid shrink-0 cursor-pointer place-items-center self-stretch text-field-ink-subtle outline-none " +
+  "grid shrink-0 cursor-pointer place-items-center self-stretch pl-control pr-control-pad-md text-field-ink-subtle outline-none " +
   "[-webkit-tap-highlight-color:transparent] transition-[color] duration-(--dur-instant) ease-matter hover:text-field-ink " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled";
 
+/* The remove button inside a Tag: 24px, shown when the Tag is reached for (hover, its own focus, always on a finger),
+   with an invisible 44px target around it on a coarse pointer. */
 const REMOVE =
-  "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle in-[[data-material=flat],[data-material=matte]]:rounded-pill " +
-  "transition-[color] duration-(--dur-instant) ease-matter hover:text-fg " +
+  "matter-target relative -mr-1 grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle in-[[data-material=flat],[data-material=matte]]:rounded-pill " +
+  "opacity-0 group-hover/tag:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 " +
+  "transition-[color,opacity] duration-(--dur-instant) ease-matter hover:text-fg " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
-  "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled " +
-  /* An invisible 44px target around the 24px button on a finger. */
-  "pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5";
+  "forced-colors:opacity-100";
 
-/** A 16px cross, drawn smaller than the 24px button so it sits with the caption-size label (Token input's). */
+/** A 16px cross, drawn smaller than the 24px button so it sits with the Tag's caption-size word. */
 function RemoveIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" focusable="false">
@@ -273,26 +245,21 @@ function RemoveIcon() {
 /**
  * A labelled field that filters a long list as you type and picks one value, or several with multiple. Give it a
  * label and options, and hold the value in state with value and onValueChange, or pass a defaultValue and a name to
- * post it with a form. The label, the hint and the error are wired up for you.
+ * post it with a form.
  */
 export function Combobox<Multiple extends boolean = false>({
   label,
-  hideLabel = false,
-  hint,
-  error,
   options,
   multiple,
   value: valueProp,
   defaultValue,
   onValueChange,
-  placeholder,
-  size = "md",
   name,
-  emptyText,
   disabled = false,
   id: idProp,
   className = "",
   required,
+  "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
@@ -301,9 +268,9 @@ export function Combobox<Multiple extends boolean = false>({
   const uid = useId();
   const inputId = idProp ?? `${uid}-input`;
   const labelId = `${uid}-label`;
-  const noteId = `${uid}-note`;
   const listId = `${uid}-list`;
   const optionId = (o: Entry) => `${uid}-option-${o.index}`;
+  const invalid = ariaInvalid === true || ariaInvalid === "true";
 
   const { coarse } = useDevice();
   const enter = useTransition("responsive");
@@ -316,6 +283,8 @@ export function Combobox<Multiple extends boolean = false>({
 
   const [inner, setInner] = useState<string[]>(() => toList(defaultValue) ?? []);
   const picked = toList(valueProp) ?? inner;
+  /* Past three picks the Tags fold into words. */
+  const folded = many && picked.length > SHOWN_TAGS;
 
   /* The typed text. Null while nothing is typed: the field then shows the picked label (one value) or nothing. */
   const [query, setQuery] = useState<string | null>(null);
@@ -335,14 +304,14 @@ export function Combobox<Multiple extends boolean = false>({
 
   const text = query ?? (many || picked[0] === undefined ? "" : labelOf(picked[0]));
   const filter = (query ?? "").trim();
+  const q = fold(filter);
 
   const { shown, visible } = useMemo(() => {
-    const q = fold(filter);
     const kept = sections
       .map((s) => ({ ...s, options: q ? s.options.filter((o) => o.folded.includes(q)) : s.options }))
       .filter((s) => s.options.length > 0);
     return { shown: kept, visible: kept.flatMap((s) => s.options) };
-  }, [sections, filter]);
+  }, [sections, q]);
 
   const enabled = visible.filter((o) => !o.disabled);
   const lightable = (v: string | undefined) => v !== undefined && enabled.some((o) => o.value === v);
@@ -350,8 +319,6 @@ export function Combobox<Multiple extends boolean = false>({
   const current = active !== null && lightable(active) ? active : fallback;
   const currentIndex = current === null ? -1 : visible.findIndex((o) => o.value === current);
   const currentEntry = currentIndex >= 0 ? visible[currentIndex] : undefined;
-
-  const note = error ?? hint;
 
   function setValue(next: string[]) {
     if (valueProp === undefined) setInner(next);
@@ -396,17 +363,17 @@ export function Combobox<Multiple extends boolean = false>({
     setSaid(`${had ? "Removed" : "Added"} ${o.label}`);
   }
 
-  /** Removes a token. A key moves focus to the next token or the field; a press leaves it where it was. */
+  /** Removes a pick. A key moves focus to the next Tag or the field; a press leaves it where it was. */
   function remove(v: string, focus: "stay" | "key") {
     const at = picked.indexOf(v);
     if (at < 0 || disabled) return;
     const next = picked.filter((p) => p !== v);
     setValue(next);
     setSaid(`Removed ${labelOf(v)}`);
-    if (focus === "key") after.current = next[at] !== undefined ? { token: next[at] } : "input";
+    if (focus === "key") after.current = next[at] !== undefined && next.length <= SHOWN_TAGS ? { token: next[at] } : "input";
   }
 
-  /* Focus lands where the removed token was, once the tokens have re-rendered. */
+  /* Focus lands where the removed Tag was, once the Tags have re-rendered. */
   useEffect(() => {
     const target = after.current;
     if (!target) return;
@@ -418,13 +385,14 @@ export function Combobox<Multiple extends boolean = false>({
     inputRef.current?.focus();
   });
 
-  /* A moment after typing stops, say how many options match. */
-  const count = visible.length;
+  /* A moment after typing stops, say how many options match, in words. */
+  const matches = visible.length;
   useEffect(() => {
     if (!open || query === null) return;
-    const timer = window.setTimeout(() => setSaid(count === 0 ? "No matches" : count === 1 ? "1 option" : `${count} options`), SETTLE);
+    const said = matches === 0 ? (filter ? `Nothing called ${filter}` : "No options") : matches === 1 ? "One option" : `${count(matches)} options`;
+    const timer = window.setTimeout(() => setSaid(said), SETTLE);
     return () => window.clearTimeout(timer);
-  }, [open, query, count]);
+  }, [open, query, matches, filter]);
 
   function move(dir: 1 | -1) {
     if (!enabled.length) return;
@@ -482,7 +450,7 @@ export function Combobox<Multiple extends boolean = false>({
         return;
       }
       case "ArrowLeft": {
-        if (many && picked.length > 0 && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && el.selectionStart === 0 && el.selectionEnd === 0) {
+        if (many && !folded && picked.length > 0 && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && el.selectionStart === 0 && el.selectionEnd === 0) {
           e.preventDefault();
           buttons.current.get(picked[picked.length - 1])?.focus();
         }
@@ -521,12 +489,11 @@ export function Combobox<Multiple extends boolean = false>({
       aria-controls={open ? listId : undefined}
       aria-autocomplete="list"
       aria-activedescendant={open && currentEntry ? optionId(currentEntry) : undefined}
-      aria-invalid={error || ariaInvalid === true || ariaInvalid === "true" ? true : undefined}
-      aria-describedby={[note ? noteId : "", ariaDescribedBy ?? ""].filter(Boolean).join(" ") || undefined}
+      aria-invalid={invalid || undefined}
+      aria-describedby={ariaDescribedBy}
       aria-labelledby={ariaLabelledBy}
       aria-required={required || undefined}
       value={text}
-      placeholder={many && picked.length > 0 ? undefined : placeholder}
       disabled={disabled}
       autoComplete="off"
       autoCorrect="off"
@@ -535,17 +502,23 @@ export function Combobox<Multiple extends boolean = false>({
       onChange={onChange}
       onKeyDown={onKeyDown}
       className={
-        "min-w-0 flex-1 truncate bg-transparent text-field-ink outline-none placeholder:text-field-ink-subtle " +
-        "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled " +
-        (many ? "box-content h-6 pl-2" : "h-full " + ONE_INPUT[size])
+        "min-w-0 flex-1 truncate bg-transparent text-field-ink outline-none " +
+        "disabled:cursor-not-allowed disabled:text-fg-disabled " +
+        (many ? "box-content h-6 pl-2" : "h-full pl-control-pad-md")
       }
     />
   );
 
+  const names = picked.map(labelOf);
+
   return (
     <div className={"grid gap-2 " + className}>
-      <label id={labelId} htmlFor={inputId} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg") + (hideLabel ? " sr-only" : "")}>
-        {label}
+      <label
+        id={labelId}
+        htmlFor={inputId}
+        className={label === undefined ? "sr-only" : "text-small font-normal " + (disabled ? "text-fg-disabled" : "text-fg-muted")}
+      >
+        {label ?? ariaLabel}
       </label>
 
       <PopoverPrimitive.Root
@@ -558,9 +531,9 @@ export function Combobox<Multiple extends boolean = false>({
           <div
             ref={fieldRef}
             data-combobox-field=""
-            data-invalid={error ? "" : undefined}
+            data-invalid={invalid ? "" : undefined}
             data-disabled={disabled ? "" : undefined}
-            className={[FIELD, RADIUS[size], many ? MANY_FIELD[size] : ONE_FIELD[size], TEXT_SIZE[size]].join(" ")}
+            className={FIELD + " " + (many ? MANY_FIELD : ONE_FIELD)}
             onMouseDown={(e) => {
               /* A press on the field's own air focuses the text field and keeps focus from falling off it. */
               if (disabled || (e.target as HTMLElement).closest("button, input")) return;
@@ -575,42 +548,51 @@ export function Combobox<Multiple extends boolean = false>({
           >
             {many ? (
               <div className="relative flex min-w-0 flex-1 flex-wrap items-center gap-1">
-                <ul role="list" aria-labelledby={labelId} className="contents">
-                  <AnimatePresence initial={false} mode="popLayout">
-                    {picked.map((v, at) => (
-                      <motion.li
-                        key={v}
-                        layout="position"
-                        className="flex max-w-full min-w-0 cursor-default"
-                        initial={{ opacity: 0, scale: 0.98 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, transition: exit }}
-                        transition={enter}
-                      >
-                        <Tag raised={!disabled} className="max-w-full min-w-0 pr-0">
-                          <span className={"min-w-0 truncate " + (disabled ? "text-fg-subtle" : "")}>{labelOf(v)}</span>
-                          <button
-                            type="button"
-                            ref={(el) => {
-                              if (el) buttons.current.set(v, el);
-                              else buttons.current.delete(v);
-                            }}
-                            aria-label={`Remove ${labelOf(v)}`}
-                            tabIndex={-1}
-                            disabled={disabled}
-                            className={REMOVE}
-                            onMouseDown={holdFocus}
-                            onKeyDown={(e) => onRemoveKeyDown(e, v, at)}
-                            onClick={(e) => remove(v, e.detail === 0 ? "key" : "stay")}
-                          >
-                            <RemoveIcon />
-                          </button>
-                        </Tag>
-                      </motion.li>
-                    ))}
-                  </AnimatePresence>
-                </ul>
-                {/* A disabled field takes no text, so its query does not claim a line of its own after the tokens. */}
+                {folded ? (
+                  /* Past three, the picks are said in words; a screen reader hears their names too. */
+                  <span data-combobox-count="" className={"flex h-6 shrink-0 items-center pl-2 " + (disabled ? "text-fg-disabled" : "text-field-ink")}>
+                    {count(picked.length)} chosen
+                    <span className="sr-only">: {names.join(", ")}</span>
+                  </span>
+                ) : (
+                  <ul role="list" aria-labelledby={labelId} className="contents">
+                    <AnimatePresence initial={false} mode="popLayout">
+                      {picked.map((v, at) => (
+                        <motion.li
+                          key={v}
+                          layout="position"
+                          className="group/tag flex max-w-full min-w-0 cursor-default"
+                          initial={{ opacity: 0, scale: 0.98 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, transition: exit }}
+                          transition={enter}
+                        >
+                          <Tag>
+                            <span className={"min-w-0 truncate " + (disabled ? "text-fg-disabled" : "")}>{labelOf(v)}</span>
+                            {!disabled && (
+                              <button
+                                type="button"
+                                ref={(el) => {
+                                  if (el) buttons.current.set(v, el);
+                                  else buttons.current.delete(v);
+                                }}
+                                aria-label={`Remove ${labelOf(v)}`}
+                                tabIndex={-1}
+                                className={REMOVE}
+                                onMouseDown={holdFocus}
+                                onKeyDown={(e) => onRemoveKeyDown(e, v, at)}
+                                onClick={(e) => remove(v, e.detail === 0 ? "key" : "stay")}
+                              >
+                                <RemoveIcon />
+                              </button>
+                            )}
+                          </Tag>
+                        </motion.li>
+                      ))}
+                    </AnimatePresence>
+                  </ul>
+                )}
+                {/* A disabled field takes no text, so its query does not claim a line of its own after the Tags. */}
                 <motion.div layout="position" transition={enter} className={"flex flex-1 " + (disabled && picked.length ? "min-w-1" : "min-w-[8ch]")}>
                   {input}
                 </motion.div>
@@ -626,7 +608,7 @@ export function Combobox<Multiple extends boolean = false>({
               aria-expanded={open}
               aria-controls={open ? listId : undefined}
               disabled={disabled}
-              className={CHEVRON + " " + (many ? MANY_CHEVRON[size] : ONE_CHEVRON[size])}
+              className={CHEVRON + (many ? " -my-2 -mr-2" : "")}
               onMouseDown={holdFocus}
               onClick={() => {
                 if (open) return closeList();
@@ -657,7 +639,8 @@ export function Combobox<Multiple extends boolean = false>({
                 current={currentIndex}
                 source={source}
                 picked={picked}
-                empty={emptyText ? emptyText(filter) : filter ? `No matches for “${filter}”` : "No options"}
+                query={q}
+                empty={filter ? `Nothing called ${filter}` : "No options"}
                 optionId={optionId}
                 onPointerRow={(index, type) => {
                   const o = visible[index];
@@ -674,12 +657,6 @@ export function Combobox<Multiple extends boolean = false>({
           </AnimatePresence>
         </PopoverPrimitive.Portal>
       </PopoverPrimitive.Root>
-
-      {note && (
-        <p id={noteId} className={"text-small " + (error ? "text-danger" : "text-fg-subtle")}>
-          {note}
-        </p>
-      )}
 
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {said}
@@ -702,6 +679,8 @@ type PanelProps = {
   current: number;
   source: GlideSource;
   picked: string[];
+  /** The folded query, to draw the matched letters in ink. */
+  query: string;
   empty: ReactNode;
   optionId: (o: Entry) => string;
   onPointerRow: (index: number, type: "mouse" | "touch") => void;
@@ -710,11 +689,13 @@ type PanelProps = {
   onEscape: (e: Event) => void;
 };
 
+/* Grey rows; the letters you typed are ink (MATCH), and the picked and lit rows are ink. */
 const ROW =
   "relative flex h-control-md w-full cursor-pointer select-none items-center gap-3 rounded-control in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] px-3 text-small outline-none " +
   "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
   "text-fg-muted aria-selected:text-fg data-[active]:text-fg aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled " +
   "forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText]";
+const MATCH = "font-title text-fg group-aria-disabled/option:text-fg-disabled forced-colors:text-[inherit]";
 /** The group label row: the Menu's. */
 const LABEL_ROW = "flex h-control-sm items-center px-3 text-caption text-fg-subtle matter-legend";
 
@@ -726,7 +707,7 @@ function Panel(props: PanelProps) {
   const present = useIsPresent();
   const frozen = useRef(props);
   if (present) frozen.current = props;
-  const { field, input, listId, labelId, many, shown, visible, current, source, empty, optionId, onPointerRow, onPick, onEscape } =
+  const { field, input, listId, labelId, many, shown, visible, current, source, query, empty, optionId, onPointerRow, onPick, onEscape } =
     frozen.current;
   const { picked } = props;
 
@@ -854,6 +835,7 @@ function Panel(props: PanelProps) {
   const row = (o: Entry) => {
     at += 1;
     const isPicked = picked.includes(o.value);
+    const parts = splitMatch(o.label, query);
     return (
       <div
         key={o.index}
@@ -864,10 +846,22 @@ function Panel(props: PanelProps) {
         data-active={at === current || undefined}
         {...GLIDE_ROW}
         onClick={() => onPick(o)}
-        className={ROW + (grouped ? " scroll-mt-9" : "")}
+        className={"group/option " + ROW + (grouped ? " scroll-mt-9" : "")}
       >
         <span className="grid size-4 shrink-0 place-items-center text-fg">{isPicked && <CheckIcon />}</span>
-        <span className="min-w-0 truncate">{o.label}</span>
+        <span className="min-w-0 truncate">
+          {parts ? (
+            <>
+              {parts[0]}
+              <span data-match="" className={MATCH}>
+                {parts[1]}
+              </span>
+              {parts[2]}
+            </>
+          ) : (
+            o.label
+          )}
+        </span>
       </div>
     );
   };
@@ -940,7 +934,7 @@ function Panel(props: PanelProps) {
             )}
           </div>
           {visible.length === 0 && (
-            <div className="flex h-control-md min-w-0 items-center px-3 text-small text-fg-subtle">
+            <div data-combobox-empty="" className="flex h-control-md min-w-0 items-center px-3 text-small text-fg-muted">
               <span className="min-w-0 truncate">{empty}</span>
             </div>
           )}

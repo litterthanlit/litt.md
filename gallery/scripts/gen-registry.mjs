@@ -1236,8 +1236,8 @@ const COPY = {
      item; the lead checks every docs line against the finished component. */
   combobox: {
     title: "Combobox",
-    description: "Type to find one value, or several, in a long list: a client, a framework, a teammate. The Input's field with the Menu's glass list under it: filtered as you type, ignoring case and accents, with the first match lit, one gliding highlight, a check on each pick and optional group labels. With multiple the picks sit in the field as removable tokens. Solid inside a dialog, and anchored under the field on a phone.",
-    docs: "Import Combobox from components/matter/combobox. Give it a label and options as { value, label, disabled?, group? } or groups of { label, options }, and hold the value in state with value and onValueChange: a string (\"\" for none), or an array with multiple. Add hint, error and placeholder as on a field, and name to post the value with a form.",
+    description: "Type to find one value, or several, in a long list: a client, a framework, a teammate. What you type leads, then the first match: the list under the field filters as you type, ignoring case and accents, each option grey with the letters you typed in ink and the first match a soft fill, with a check on each pick and optional grey group labels. No match says so in one grey line (\"Nothing called teel\"). With multiple up to three picks sit in the field as Tags whose x shows when reached for, and more fold into words (\"Four chosen\"). Solid inside a dialog, and anchored under the field on a phone.",
+    docs: "Import Combobox from components/matter/combobox. Give it a label and options as { value, label, disabled?, group? } or groups of { label, options }, and hold the value in state with value and onValueChange: a string (\"\" for none), or an array with multiple. Pass name to post the value with a form. Without a visible label pass aria-label; for an error set aria-invalid and link your message with aria-describedby. It imports Tag.",
   },
   "color-picker": {
     title: "Color picker",

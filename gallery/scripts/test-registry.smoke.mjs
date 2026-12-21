@@ -232,7 +232,7 @@ const RECIPES = {
     ],
     state: [`const [cbStack, setCbStack] = useState<string[]>(["astro"]);`],
     jsx: `<form className="grid w-full max-w-sm gap-4" data-testid="matter-combobox" aria-label="Combobox smoke" onSubmit={(e) => e.preventDefault()}>
-          <Combobox label="Client" name="client" options={CB_CLIENTS} placeholder="Search clients" hint="Type to search." />
+          <Combobox label="Client" name="client" options={CB_CLIENTS} />
           <Combobox multiple label="Stack" name="stack" options={CB_STACK} value={cbStack} onValueChange={setCbStack} />
         </form>`,
   },
@@ -1579,7 +1579,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("combobox")) {
-        await attempt("combobox filters past accents, wraps past a disabled option, picks by key and keeps tokens with multiple", async () => {
+        await attempt("combobox filters past accents, inks the matched letters, wraps past a disabled option, picks by key and keeps Tags with multiple", async () => {
           const form = item("combobox").locator("[data-testid=matter-combobox]");
           const input = form.getByRole("combobox", { name: "Client" });
           await input.waitFor({ state: "visible", timeout: 5000 });
@@ -1612,6 +1612,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-combobox.png`) });
           if (!info.glass) throw new Error('the combobox list has no ".matter-glass" class');
           if (!info.blur || info.blur === "none") throw new Error(`.matter-glass has no backdrop-filter: ${JSON.stringify(info)}`);
+          const matched = await list.locator("[data-match]").first().textContent();
+          if (matched !== "Zür") throw new Error(`"zur" should draw "Zür" as the matched letters; it draws ${JSON.stringify(matched)}`);
           if (info.options.join("|") !== "Zürich Opera House") throw new Error(`"zur" should find only Zürich Opera House, ignoring the accent; the list shows ${JSON.stringify(info.options)}`);
           if (info.rows.some((h) => h !== 44)) throw new Error(`rows are ${info.rows}px, not 44`);
           if ((await lit(input)) !== "Zürich Opera House") throw new Error(`the first match is not lit: ${await lit(input)}`);
@@ -1641,16 +1643,16 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           await page.waitForTimeout(400);
           if ((await posted("stack")) !== "astro|nextjs") throw new Error(`picking Next.js should add it; the form posts "${await posted("stack")}"`);
           if ((await stack.getAttribute("aria-expanded")) !== "true" || (await stack.inputValue()) !== "") throw new Error("with multiple a pick should clear the text and keep the list open");
-          if (!(await form.getByRole("button", { name: "Remove Next.js" }).count())) throw new Error('no "Remove Next.js" button on the new token');
+          if (!(await form.getByRole("button", { name: "Remove Next.js" }).count())) throw new Error('no "Remove Next.js" button on the new Tag');
           await page.keyboard.press("Escape");
           await page.waitForTimeout(400);
           await page.keyboard.press("Backspace");
           await page.waitForTimeout(400);
-          if ((await posted("stack")) !== "astro") throw new Error(`Backspace in an empty field should remove the last token; the form posts "${await posted("stack")}"`);
+          if ((await posted("stack")) !== "astro") throw new Error(`Backspace in an empty field should remove the last pick; the form posts "${await posted("stack")}"`);
           const said = await form.locator("[role=status]").nth(1).textContent();
           if (said !== "Removed Next.js") throw new Error(`the live region says "${said}"`);
           await page.evaluate(() => document.activeElement?.blur());
-          return `glass list, rows ${info.rows.join("/")}, accents, wrap, Enter, tokens`;
+          return `glass list, rows ${info.rows.join("/")}, accents, matched letters, wrap, Enter, Tags`;
         });
       }
       if (has("form")) {
@@ -2925,7 +2927,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if ((await input.getAttribute("aria-invalid")) !== null) throw new Error("changing the text should clear the rejection");
           await page.keyboard.press("Backspace");
           await page.waitForTimeout(300);
-          if ((await posted()) !== "@stripe.com|ramp.com|brex.com") throw new Error(`Backspace in an empty input should remove the last token; the form posts "${await posted()}"`);
+          if ((await posted()) !== "@stripe.com|ramp.com|brex.com") throw new Error(`Backspace in an empty input should remove the last pick; the form posts "${await posted()}"`);
           await page.keyboard.press("ArrowLeft");
           const onButton = await page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
           if (onButton !== "Remove brex.com") throw new Error(`ArrowLeft focused "${onButton}", not "Remove brex.com"`);

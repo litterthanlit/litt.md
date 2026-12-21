@@ -475,7 +475,6 @@ function SelectCombobox({
   value,
   defaultValue,
   onValueChange,
-  placeholder,
   disabled,
   required,
   name,
@@ -488,13 +487,12 @@ function SelectCombobox({
 }: SelectProps) {
   return (
     <Combobox
-      label={label ?? ariaLabel ?? ""}
-      hideLabel={!label}
+      label={label}
+      aria-label={ariaLabel}
       options={options.map((o) => ({ value: o.value, label: typeof o.label === "string" ? o.label : (o.textValue ?? o.value), disabled: o.disabled }))}
       value={value}
       defaultValue={defaultValue}
       onValueChange={onValueChange}
-      placeholder={typeof placeholder === "string" ? placeholder : undefined}
       disabled={disabled}
       name={name}
       id={id}
