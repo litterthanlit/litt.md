@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.02.10",
+  "latest": "2027.02.15",
   "items": {
     "accordion": {
       "version": "2026.12.29",
@@ -159,8 +159,8 @@
       "hash": "00ef2c7fdf4b71b0"
     },
     "dashboard": {
-      "version": "2027.02.07",
-      "hash": "8873b69df5d460cb"
+      "version": "2027.02.15",
+      "hash": "3bc1b0cb67ff5761"
     },
     "date-picker": {
       "version": "2027.02.02",
@@ -503,8 +503,8 @@
       "hash": "0f775cfaef009c15"
     },
     "device-range-chart": {
-      "version": "2027.01.25",
-      "hash": "be6f57538061a2f4"
+      "version": "2027.02.15",
+      "hash": "ab625a22864e63e8"
     },
     "device-resizable": {
       "version": "2027.01.21",
@@ -899,8 +899,8 @@
       "hash": "6b43cf279e2092c5"
     },
     "flat-matter": {
-      "version": "2027.02.09",
-      "hash": "13efc8eb1459c1fe"
+      "version": "2027.02.15",
+      "hash": "d15a57fed94c58c4"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -959,8 +959,8 @@
       "hash": "5aeb892922430734"
     },
     "flat-range-chart": {
-      "version": "2027.01.25",
-      "hash": "be6f57538061a2f4"
+      "version": "2027.02.15",
+      "hash": "5262a342081b3ab6"
     },
     "flat-reaction-bar": {
       "version": "2027.01.25",
@@ -1399,8 +1399,8 @@
       "hash": "86d257b9692236c9"
     },
     "heat-range-chart": {
-      "version": "2027.01.25",
-      "hash": "be6f57538061a2f4"
+      "version": "2027.02.15",
+      "hash": "ab625a22864e63e8"
     },
     "heat-resizable": {
       "version": "2027.01.21",
@@ -1835,8 +1835,8 @@
       "hash": "5aeb892922430734"
     },
     "matte-range-chart": {
-      "version": "2027.01.25",
-      "hash": "be6f57538061a2f4"
+      "version": "2027.02.15",
+      "hash": "ab625a22864e63e8"
     },
     "matte-resizable": {
       "version": "2027.01.21",
@@ -1955,8 +1955,8 @@
       "hash": "9ff58150fe990498"
     },
     "matter": {
-      "version": "2027.02.09",
-      "hash": "0a536ed7924931b6"
+      "version": "2027.02.15",
+      "hash": "d76bcc5da8d1da6a"
     },
     "media": {
       "version": "2026.12.29",
@@ -2259,8 +2259,8 @@
       "hash": "5aeb892922430734"
     },
     "plain-range-chart": {
-      "version": "2027.01.25",
-      "hash": "be6f57538061a2f4"
+      "version": "2027.02.15",
+      "hash": "ab625a22864e63e8"
     },
     "plain-resizable": {
       "version": "2027.01.21",
@@ -2651,8 +2651,8 @@
       "hash": "5aeb892922430734"
     },
     "press-range-chart": {
-      "version": "2027.01.25",
-      "hash": "be6f57538061a2f4"
+      "version": "2027.02.15",
+      "hash": "ab625a22864e63e8"
     },
     "press-resizable": {
       "version": "2027.01.21",
@@ -3063,8 +3063,8 @@
       "hash": "5aeb892922430734"
     },
     "rack-range-chart": {
-      "version": "2027.01.25",
-      "hash": "be6f57538061a2f4"
+      "version": "2027.02.15",
+      "hash": "ab625a22864e63e8"
     },
     "rack-resizable": {
       "version": "2027.01.21",
@@ -3187,8 +3187,8 @@
       "hash": "9ff58150fe990498"
     },
     "range-chart": {
-      "version": "2027.01.25",
-      "hash": "be6f57538061a2f4"
+      "version": "2027.02.15",
+      "hash": "ee2e54b20cd9a9f8"
     },
     "reaction-bar": {
       "version": "2027.01.25",
@@ -3303,8 +3303,8 @@
       "hash": "637879b1f08b2e95"
     },
     "team": {
-      "version": "2027.02.04",
-      "hash": "69ba7277b1a31598"
+      "version": "2027.02.15",
+      "hash": "83127f77132c2407"
     },
     "thinking": {
       "version": "2027.02.09",

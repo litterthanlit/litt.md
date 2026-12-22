@@ -38,7 +38,10 @@ const [range, setRange] = useState<[number, number]>([103, 130]);
   value={range}
   onValueChange={setRange}
   onValueCommit={(r) => loadVisits(r)}      // once the edges have settled
-/>`,
+/>
+
+// Money: the total reads as one figure, $816
+<RangeChart label="Spend" bars={days} format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }} />`,
   use: [
     "A count over many days, hours or builds where the span is the question: how many visitors the launch brought, how many deploys went out during the incident, what a quarter earned.",
     "The series is dense, hundreds of bars, and the reader wants to brush a stretch by eye rather than type two dates.",

@@ -1257,7 +1257,7 @@ const COPY = {
   "range-chart": {
     title: "Range chart",
     description: "One quantity over time as a barcode of thin bars, with labelled segments and their shares in a tray above, and a range you brush by hand: drag across the bars, drag either edge, or drag the whole span. The edges follow the pointer one to one and settle on a bar or a segment start; the segment that matches the range is raised. The total of what is brushed rolls as you go, its last group of digits in the quiet ink. In fun mode the span can be thrown and the bars it sweeps rise and settle.",
-    docs: "Import RangeChart from components/matter/range-chart. Give it a label, bars as { label, value }, and optionally segments as { label, start }, axis ticks and a unit. Hold the range in state with value and onValueChange ([first, last], both inclusive), or load on onValueCommit, which fires once the edges have settled. The figure is a sum, so the values must add up. A single moment in a run is a TimeScrubber; a value that stays is a Slider.",
+    docs: "Import RangeChart from components/matter/range-chart. Give it a label, bars as { label, value }, and optionally segments as { label, start }, axis ticks, a unit, or a format for money. Hold the range in state with value and onValueChange ([first, last], both inclusive), or load on onValueCommit, which fires once the edges have settled. The figure is a sum, so the values must add up. A single moment in a run is a TimeScrubber; a value that stays is a Slider.",
   },
   "rule-builder": {
     title: "Rule builder",
@@ -1387,8 +1387,8 @@ const COPY = {
   /* Blocks: whole screens. The docs line says where the sample data is, because that is the first thing to change. */
   dashboard: {
     title: "Dashboard block",
-    description: "A deploy dashboard as one screen: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day and a table of recent deploys with its pagination. On a phone the sidebar becomes a top bar and its nav opens in the bottom sheet. Under Depth it is the full-bleed usage and analytics studio instead. The file also exports Growth (twelve weeks of sign-ups, the funnel and retention) and Insights (inbox and build panels in the data colors).",
-    docs: "Import Dashboard from components/matter-blocks/dashboard and render it as a whole page; under Depth set data-material=\"flat\" on <html>, render it full-bleed and pass headingAs=\"h1\" and topActions. The sample deploys and the sidebar links sit at the top of the file: replace them with your data and your routes. Growth and Insights are exported from the same file and each is a whole view.",
+    description: "A deploy dashboard as one screen: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day and a table of recent deploys with its pagination. On a phone the sidebar becomes a top bar and its nav opens in the bottom sheet. Under Depth it is what the studio's agents spend instead: a figure over a chart you brush by hand, the models, the monthly cap and the invoices. The file also exports Growth (twelve weeks of sign-ups, the funnel and retention) and Insights (inbox and build panels in the data colors).",
+    docs: "Import Dashboard from components/matter-blocks/dashboard and render it as a whole page; under Depth set data-material=\"flat\" on <html>, render it full-bleed and pass headingAs=\"h1\" and topActions. The sample deploys and the sidebar links sit at the top of the file, and Depth's spend at the top of its own body: replace them with your data and your routes. Growth and Insights are exported from the same file and each is a whole view.",
   },
   usage: {
     title: "Usage block",

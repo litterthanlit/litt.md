@@ -1,5 +1,6 @@
 import { useContext } from "react";
 import { Dashboard, Growth, Insights } from "@/blocks/dashboard";
+import { Framed } from "@/components/framed";
 import { useMaterial } from "@/motion";
 import { AppFrame, Page, PreviewContext, Stage, useReplay, type PageMeta } from "../kit";
 import { SpaceTopNav } from "../world-switcher";
@@ -8,13 +9,15 @@ export const meta: PageMeta = {
   id: "dashboard",
   title: "Dashboard",
   lede: "A deploy dashboard, built from the parts.",
-  ledeByWorld: { flat: "A full-bleed Depth usage and analytics studio: brushed daily spend, rolling KPIs, model mix, budgets, and invoices." },
+  /* Matte borrows Depth's words where it has none, but its dashboard is the deploys. */
+  ledeByWorld: { flat: "What the studio's agents spend, brushed by hand and read as one figure.", matte: "A deploy dashboard, built from the parts." },
   order: 30.1, group: "Blocks",
   verbs: ["hover"],
   summary:
     "The studio's deploy dashboard, built from the parts: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day, and a table of recent deploys with its pagination. On a phone the sidebar becomes the bottom sheet. One accent fill in the view would be a primary button, and this view has none.",
   summaryByWorld: {
-    flat: "A full-bleed Depth usage and analytics studio on pure white paper with a whisper-soft left section rail, gliding window switcher (7d / 30d / 90d), standing RollingNumber KPIs synced live to a brushable RangeChart, click-to-filter pure-2D model mix bar, sortable workspace spend list with authentic brand marks inside pure-white tiles, Sparkline model latency trends, interactive monthly spend cap Slider with guardrail Switches and Allowance card, and expandable itemized invoices. It belongs to Depth.",
+    flat: "What the studio's agents spend, as four views in one app shell. Overview has one large figure over its own chart: drag across the days and the figure, the facts, the models and the agents all recount. Models compares four models in one table. Budgets says what is left this month, with the cap as a slider and Save only once it has moved. Invoices is a list, and a month opens to its own page. Blue is the data, and each agent keeps its own color.",
+    matte: "The studio's deploy dashboard, built from the parts: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day, and a table of recent deploys with its pagination. On a phone the sidebar becomes the bottom sheet. One accent fill in the view would be a primary button, and this view has none.",
   },
   tiers: ["instant", "responsive"],
   block: "dashboard",
@@ -65,10 +68,14 @@ export default function DashboardPage() {
   const [desktop, replayDesktop] = useReplay();
   const [phone, replayPhone] = useReplay();
   const [insights, replayInsights] = useReplay();
-  /* Under Depth it is the studio's full-bleed usage and analytics, not the deploy dashboard in a frame. */
+  /* Under Depth it is the studio's full-bleed spend screen, not the deploy dashboard in a frame. */
   if (material === "flat") {
     if (preview) return <Dashboard />;
-    return <Dashboard headingAs="h1" topActions={<SpaceTopNav material="flat" activeSpace="dashboard" />} />;
+    return (
+      <Framed>
+        <Dashboard headingAs="h1" topActions={<SpaceTopNav material="flat" activeSpace="dashboard" />} />
+      </Framed>
+    );
   }
   return (
     <Page meta={meta}>
