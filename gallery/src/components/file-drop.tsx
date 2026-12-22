@@ -54,6 +54,9 @@ function matches(file: File, rule: string): boolean {
 
 type Kind = { many: string; one: string };
 
+const office = (app: string, ...rules: string[]) =>
+  Object.fromEntries(rules.map((r) => [r, { many: `${app} files`, one: `${app === "Excel" ? "an" : "a"} ${app} file` }]));
+
 const KINDS: Record<string, Kind> = {
   ".pdf": { many: "PDFs", one: "a PDF" },
   "application/pdf": { many: "PDFs", one: "a PDF" },
@@ -62,7 +65,17 @@ const KINDS: Record<string, Kind> = {
   "audio/*": { many: "sound files", one: "a sound file" },
   ".csv": { many: "CSV files", one: "a CSV file" },
   "text/csv": { many: "CSV files", one: "a CSV file" },
+  "image/svg+xml": { many: "SVG files", one: "an SVG file" },
+  "text/plain": { many: "text files", one: "a text file" },
+  ".txt": { many: "text files", one: "a text file" },
+  "text/*": { many: "text files", one: "a text file" },
+  ...office("Word", ".doc", ".docx", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+  ...office("Excel", ".xls", ".xlsx", "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+  ...office("PowerPoint", ".ppt", ".pptx", "application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation"),
 };
+
+/* What any file is called, and one the well can't put a name to. */
+const ANY: Kind = { many: "files", one: "a file" };
 
 /* Any other entry is named by its extension or its subtype: ".zip" is "ZIP files". */
 function kindOf(rule: string): Kind {
@@ -70,7 +83,7 @@ function kindOf(rule: string): Kind {
   const known = KINDS[r];
   if (known) return known;
   const name = (r.startsWith(".") ? r.slice(1) : (r.split("/")[1] ?? r).replace(/^x-/, "")).toUpperCase();
-  if (!/^[A-Z0-9]+$/.test(name)) return { many: "files", one: "a file" };
+  if (!/^[A-Z0-9]+$/.test(name)) return ANY;
   /* "an MP4 file", "an SVG file", "a FLAC file": the article follows how the name is said, not only its first letter. */
   return { many: `${name} files`, one: `${/^([AEIOX]|MP|SVG|SRT|HTML|RTF|M4|STL)/.test(name) ? "an" : "a"} ${name} file` };
 }
@@ -80,7 +93,7 @@ const joined = (words: string[]) => (words.length < 2 ? (words[0] ?? "") : `${wo
 /** What the files are called, several and one: "PDFs or images", "a PDF or an image". */
 function namesOf(accept: string[] | undefined): Kind {
   const kinds = [...new Map((accept ?? []).map((r) => [kindOf(r).many, kindOf(r)])).values()];
-  if (!kinds.length) return { many: "files", one: "a file" };
+  if (!kinds.length || kinds.includes(ANY)) return ANY; // one type without a name, and a list of the others would be wrong
   return { many: joined(kinds.map((k) => k.many)), one: joined(kinds.map((k) => k.one)) };
 }
 
@@ -142,7 +155,7 @@ export function FileDrop({ label, accept, maxSize, multiple = true, onFiles, dis
     batch.current += 1;
     for (const file of files) {
       const key = `${batch.current}-${no.length}`;
-      if (accept?.length && !accept.some((r) => matches(file, r))) no.push({ key, name: file.name, reason: `${file.name} isn't ${names.one}` });
+      if (accept?.length && !accept.some((r) => matches(file, r))) no.push({ key, name: file.name, reason: `${file.name} isn't ${names === ANY ? "a type this takes" : names.one}` });
       else if (maxSize !== undefined && file.size > maxSize) no.push({ key, name: file.name, reason: `${file.name} is over ${limitWords(maxSize)}` });
       else ok.push(file);
     }

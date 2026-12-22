@@ -26,8 +26,12 @@ export const docs: PageDocs = {
 <CodeInput
   label="Enter the code we sent to ana@ink.studio"
   onComplete={async (code) => {
-    const { ok } = await verify(code);
-    return ok ? true : "That code didn't match. Type it again.";
+    try {
+      const { ok } = await verify(code);
+      return ok ? true : "That code didn't match. Type it again.";
+    } catch {
+      return "We couldn't check that. Paste or type it again.";
+    }
   }}
 />`,
   use: [

@@ -53,11 +53,11 @@ export function Steps({ steps, current, onStepSelect, label, className = "" }: S
   const now = steps[current];
 
   /* The button that was pressed becomes plain words, which would drop focus to the page. */
-  const chosen = useRef(false);
+  const chosen = useRef<number | null>(null);
   const here = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    if (chosen.current) here.current?.focus();
-    chosen.current = false;
+    if (chosen.current === current) here.current?.focus();
+    chosen.current = null;
   }, [current]);
 
   return (
@@ -96,7 +96,7 @@ export function Steps({ steps, current, onStepSelect, label, className = "" }: S
                 <button
                   type="button"
                   onClick={() => {
-                    chosen.current = true;
+                    chosen.current = i;
                     onStepSelect(i);
                   }}
                   className={"matter-target relative cursor-pointer hover:text-fg " + word + " " + INK.done}

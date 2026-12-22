@@ -37,7 +37,7 @@ const field =
   "data-placeholder:font-normal data-placeholder:text-fg-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) " +
   "[-webkit-tap-highlight-color:transparent] " +
-  "hover:border-line-strong hover:bg-(--block-hover) data-[state=open]:border-line-strong data-[state=open]:bg-(--block-hover) " +
+  "not-aria-invalid:hover:border-line-strong hover:bg-(--block-hover) not-aria-invalid:data-[state=open]:border-line-strong data-[state=open]:bg-(--block-hover) " +
   "transition-[background-color,border-color,color] duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
   "aria-invalid:border-danger " +

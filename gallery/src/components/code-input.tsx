@@ -39,7 +39,10 @@ export type CodeInputProps = {
   defaultValue?: string;
   /** Runs on every change with the digits so far. */
   onValueChange?: (value: string) => void;
-  /** Runs once when the last cell fills, with the whole code. Check it here and return, or resolve to, what you found. */
+  /**
+   * Runs when the last cell fills, with the whole code, and again when the same code is pasted. Check it here and return,
+   * or resolve to, what you found. Catch a failure of your own, such as no connection, and return words for it.
+   */
   onComplete?: (code: string) => CodeResult | Promise<CodeResult>;
   /** Unavailable: muted, skipped by Tab, and left out of a form. */
   disabled?: boolean;
@@ -161,13 +164,15 @@ export function CodeInput({
   const verified = current?.result === true;
   const invalid = wrong || ariaInvalid === true || ariaInvalid === "true";
 
-  /* A wrong code is selected where the hand already is; it never pulls focus back. */
+  /* A wrong code is selected where the hand already is; it never pulls focus back. Each check that ends badly selects
+     afresh, so one wrong code pasted over another is ready to be typed over too. */
+  const checked = wrong ? current?.ticket : undefined;
   useEffect(() => {
     const el = input.current;
-    if (!wrong || !el || document.activeElement !== el) return;
+    if (checked === undefined || !el || document.activeElement !== el) return;
     el.select();
     setAll(true);
-  }, [wrong]);
+  }, [checked]);
 
   /* The caret sits at the end, so a click on any cell carries on from the last digit, unless everything is selected. */
   const settle = () => {
@@ -238,6 +243,12 @@ export function CodeInput({
                 e.preventDefault();
                 e.currentTarget.focus();
                 settle();
+              }}
+              /* The same code again changes nothing in the field, so the browser says nothing: check it again here. */
+              onPaste={(e) => {
+                if (busy || code.length < length || clean(e.clipboardData.getData("text")) !== code) return;
+                e.preventDefault();
+                complete(code);
               }}
               onClick={settle}
               onKeyUp={settle}

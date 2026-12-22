@@ -11,6 +11,9 @@
  *   The list stays until the next submit: nothing changes while someone types.
  * - Worked: the words take the list's place with the success mark, and focus moves there.
  * - While onSubmit's promise is pending the form is aria-busy and a second submit does nothing.
+ * - A late answer never takes the page from someone who has moved on. If they typed, moved focus or scrolled away while
+ *   it was on its way, the answer shows at the top and is said politely, and focus and scroll stay with them.
+ * - A form inside this one in React but not on the page, such as one in a Dialog, submits on its own.
  * - Fields draw their own errors. Keep the same list in state and pass each field its error.
  * - FormSection is a heading with a hairline above it, its grey line and its fields. Fieldset groups fields under a grey
  *   legend with no frame; with rows it is a list of switches with a hairline between rows. FormActions is the row of
@@ -31,6 +34,9 @@ const FOCUSABLE =
 
 /* Keep the focused control clear of a sticky header and the screen's edge. Scrolls only when it has to. */
 const EDGE = 96;
+
+/* How far the page has to move under someone, in px, to count as having scrolled away. */
+const MOVED = 24;
 
 function focusElement(el: HTMLElement) {
   el.focus({ preventScroll: true });
@@ -73,6 +79,9 @@ const link =
   "inline-flex min-h-6 items-center rounded-control text-fg underline underline-offset-4 pointer-coarse:min-h-11 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
+const saidOf = (answer: FormError[] | string) =>
+  typeof answer === "string" ? answer : `${sentence(inWords(answer.length))} ${answer.length === 1 ? "thing" : "things"} to fix`;
+
 /* The list of problems, or the words that say it worked: a mark and words on the page, focusable so focus can read it out.
    No ring of its own: it is not a control, and a ring around it would draw the box the anatomy leaves out. */
 function Answer({ answer, ref }: { answer: FormError[] | string; ref: Ref<HTMLDivElement> }) {
@@ -92,7 +101,7 @@ function Answer({ answer, ref }: { answer: FormError[] | string; ref: Ref<HTMLDi
       </span>
       <div className="min-w-0 flex-1">
         <p id={id} className={worked ? "text-fg" : "font-title text-fg"}>
-          {worked ? answer : `${sentence(inWords(answer.length))} ${answer.length === 1 ? "thing" : "things"} to fix`}
+          {saidOf(answer)}
         </p>
         {!worked && (
           <ul role="list" aria-labelledby={id} className="m-0 list-disc pt-1 pl-4">
@@ -122,7 +131,7 @@ function Answer({ answer, ref }: { answer: FormError[] | string; ref: Ref<HTMLDi
 
 export type FormProps = {
   /**
-   * Called on each submit with the form's data. Return the problems, or the words that say it worked, or nothing, now
+   * Called on each submit with the form's data, the pressed button's name and value included. Return the problems, or the words that say it worked, or nothing, now
    * or as a promise. While a promise is pending the form is aria-busy and a second submit does nothing.
    */
   onSubmit: (data: FormData) => FormResult | Promise<FormResult>;
@@ -140,28 +149,37 @@ export type FormProps = {
 
 /** A form in one column that says after a submit what to fix, or that it worked. */
 export function Form({ onSubmit, children, className = "", ...rest }: FormProps) {
-  const [answer, setAnswer] = useState<{ said: FormError[] | string } | null>(null);
+  const [answer, setAnswer] = useState<{ said: FormError[] | string; quiet: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
+  const typed = useRef(false);
   const top = useRef<HTMLDivElement>(null);
 
   /* A new object on every submit, so the same problems twice still take focus twice. */
   useEffect(() => {
-    if (answer && top.current) focusElement(top.current);
+    if (answer && !answer.quiet && top.current) focusElement(top.current);
   }, [answer]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
+    const form = event.currentTarget;
+    if (event.target !== form) return; // a form in a portal, whose submit bubbles through React and not the page
     event.preventDefault();
     if (pending.current) return;
     pending.current = true;
+    typed.current = false;
     try {
-      const result = onSubmit(new FormData(event.currentTarget));
-      if (result instanceof Promise) {
+      const result = onSubmit(new FormData(form, (event.nativeEvent as SubmitEvent).submitter));
+      const late = result instanceof Promise;
+      if (late) {
         setAnswer(null);
         setBusy(true);
       }
+      const focused = document.activeElement;
+      const { top: y } = form.getBoundingClientRect();
       const said = await result;
-      setAnswer(said?.length ? { said } : null);
+      /* Focus on the page itself is a submit button that was disabled for the wait. */
+      const stayed = [focused, document.body].includes(document.activeElement) && !typed.current && Math.abs(form.getBoundingClientRect().top - y) < MOVED;
+      setAnswer(said?.length ? { said, quiet: late && !stayed } : null);
     } finally {
       pending.current = false;
       setBusy(false);
@@ -169,7 +187,17 @@ export function Form({ onSubmit, children, className = "", ...rest }: FormProps)
   };
 
   return (
-    <form {...rest} noValidate aria-busy={busy || undefined} onSubmit={submit} className={"grid w-full grid-cols-[minmax(0,1fr)] content-start gap-4 " + className}>
+    <form
+      {...rest}
+      noValidate
+      aria-busy={busy || undefined}
+      onSubmit={submit}
+      onInput={() => (typed.current = true)}
+      className={"grid w-full grid-cols-[minmax(0,1fr)] content-start gap-4 " + className}
+    >
+      <p role="status" className="sr-only">
+        {answer?.quiet && saidOf(answer.said)}
+      </p>
       {answer && <Answer ref={top} answer={answer.said} />}
       {children}
     </form>

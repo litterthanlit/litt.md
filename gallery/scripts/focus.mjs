@@ -20,13 +20,16 @@
  *   in it, and one more Tab leaves it.
  * - dialog-mouse: in every world, a mouse click on an open dialog's Cancel lands on Cancel, not on the scrim behind it,
  *   and the click closes the dialog (the page behind takes no clicks, so a panel that loses its own takes none either).
+ * - form-late: Settings saves over 1.2s. Someone who goes on typing in Name while it saves keeps the field and every
+ *   letter, and the answer is said in a status. Someone who waits has focus moved to the answer.
  * And on a 412 by 823 phone with the CPU slowed 4x:
  * - cls-button, cls-table: the layout shift score of #button and #table over their first 5s, shifts after input
  *   left out, is at most 0.1, Google's good.
  *
  * The self-test breaks each one in the page, as it used to be or as a regression would: a blur after the route
  * focuses its h1, a submit that disables its button, a blur after Enter, a 300px block put on top of main
- * 800ms in, every cell of a grid put back in the tab order, and a dialog that takes no clicks. It fails if any scenario still passes.
+ * 800ms in, every cell of a grid put back in the tab order, a dialog that takes no clicks, and an answer
+ * that always takes focus. It fails if any scenario still passes.
  *
  * Needs Playwright, found as a11y.mjs finds it (A11Y_TOOLS, then here, then the cloud container's global copy).
  */
@@ -271,6 +274,30 @@ const SCENARIOS = {
       style.textContent = '[role="dialog"]{pointer-events:none!important}';
       document.head.append(style);
     }),
+  },
+  "form-late": {
+    context: DESKTOP,
+    async run(pg) {
+      const answer = pg.locator('main form [role="group"]', { hasText: "Settings saved." }).first();
+      await open(pg, "matte/settings");
+      const field = pg.locator("main form input").first();
+      await field.fill("Ana");
+      await field.press("Enter");
+      for (const letter of " Lindqvist") { await pg.keyboard.type(letter); await pg.waitForTimeout(190); }
+      await answer.waitFor({ timeout: 5_000 });
+      const value = await field.inputValue();
+      if (value !== "Ana Lindqvist") return `typing on while it saves leaves "${value}"`;
+      if (!(await pg.locator('main form > [role="status"]').innerText()).includes("Settings saved.")) return "the late answer is not said";
+      await field.press("Enter");
+      await answer.waitFor({ state: "hidden", timeout: 3_000 });
+      await answer.waitFor({ timeout: 5_000 });
+      await pg.waitForTimeout(100);
+      return (await answer.evaluate((el) => el === document.activeElement)) ? "" : "someone who waited is not taken to the answer";
+    },
+    broken: () => new MutationObserver(() => {
+      const el = [...document.querySelectorAll('main form [role="group"]')].find((x) => x.textContent.includes("Settings saved."));
+      if (el && !el.dataset.taken) { el.dataset.taken = "1"; el.focus(); }
+    }).observe(document, { subtree: true, childList: true }),
   },
   "grid-clip-launcher": grid("rack/clip-launcher"),
   "grid-step-sequencer": grid("rack/step-sequencer"),

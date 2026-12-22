@@ -11,7 +11,7 @@
  *   addCartLines, updateCartLines and removeCartLines are the cart's calls; toCartItems maps a cart's lines. toProduct does the mapping on
  *   its own, for a query of yours that uses PRODUCT_FIELDS.
  * - The mapping: images become ProductImages with a srcSet from Shopify's image CDN; option values keep their swatch
- *   (Shopify's hex color, or its image), which OptionPicker draws as chips; a product with no options (Shopify's one
+ *   (Shopify's hex color, or its image), which OptionPicker draws as swatches; a product with no options (Shopify's one
  *   "Title" option with "Default Title") has none; variants keep their price, compare-at price and stock.
  * - No React in this file, so it ships as lib/matter/shopify.ts without "use client" and runs anywhere: in the browser,
  *   in a Next.js server component, in a route handler. The cart, which needs React, is shopify-cart.tsx.

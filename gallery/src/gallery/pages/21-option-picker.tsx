@@ -13,7 +13,7 @@ export const meta: PageMeta = {
   group: "Commerce",
   verbs: ["select"],
   summary:
-    "One option of a product, with the chosen value written after its name. Words are segments, colours are round swatches, and a value that is sold out stays pickable with a line across it.",
+    "One option of a product, with the chosen value written after its name. A few words are segments, a long list is a select, colours are round swatches, and a value that is sold out stays pickable with a line across it.",
   tiers: ["instant"],
 };
 
@@ -40,12 +40,11 @@ const variant = findVariant(product, picks);
 // When every value has a swatch, they show as circles. The colour is the product's (Shopify's hex).
 <OptionPicker name="Colour" values={colours.map((c) => ({ value: c.name, swatch: { color: c.hex } }))} />`,
   use: [
-    "A product's option with two to five short words: a size, a fit, a finish.",
+    "A product's option: a size, a fit, a finish. Two to five short words are segments. More of them, or long ones such as 30W x 30L, open as a Select.",
     "A colour or a material, where the swatch is the fastest way to tell values apart. Give every value a swatch.",
     "Any value can be sold out among the other picks. optionsFor works that out from the variants.",
   ],
   skip: [
-    "More than five words, or long ones, such as 30 shoe sizes. Use a Select.",
     "A choice that is not a product's option, such as Light or Dark. Use the Segmented control.",
     "A colour someone mixes freely, not one from a product's list. Use the Color picker.",
   ],

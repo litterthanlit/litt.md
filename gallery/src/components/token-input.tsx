@@ -163,6 +163,7 @@ export function TokenInput({
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const after = useRef<{ token: string } | "input" | null>(null);
   const pressing = useRef(false);
+  const hadFocus = useRef(false);
 
   useEffect(() => {
     const down = () => (pressing.current = true);
@@ -280,7 +281,8 @@ export function TokenInput({
 
   /* A press on a remove button keeps focus in the field when it is already there, so an open keyboard stays put. */
   const holdFocus = (e: MouseEvent) => {
-    if (fieldRef.current?.contains(document.activeElement)) e.preventDefault();
+    hadFocus.current = fieldRef.current?.contains(document.activeElement) ?? false;
+    if (hadFocus.current) e.preventDefault();
   };
 
   /** Folds once a press that took focus away has finished, or at once. */
@@ -360,8 +362,9 @@ export function TokenInput({
                             onMouseDown={holdFocus}
                             onKeyDown={(e) => onRemoveKeyDown(e, token, at)}
                             onClick={(e) =>
-                              /* A finger does not call up the keyboard unless the field already had it. */
-                              remove(token, e.detail === 0 ? "key" : !coarse || fieldRef.current?.contains(document.activeElement) ? "input" : "stay")
+                              /* A finger does not call up the keyboard unless the field had it before the tap, which may
+                                 itself have put focus on the ×. */
+                              remove(token, e.detail === 0 ? "key" : !coarse || hadFocus.current ? "input" : "stay")
                             }
                           />
                         )}

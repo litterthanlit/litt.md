@@ -207,7 +207,7 @@ export default function ShopifyPage() {
           tier="responsive"
           align="start"
           code="MappingDemo"
-          caption="One product as Shopify sends it, through toProduct, into a Product card and two option pickers. The frame's swatches are Shopify's own colors; A2 in Natural oak is out of stock, so it fades when A2 is picked. No network here: the answer is written into the page."
+          caption="One product as Shopify sends it, through toProduct, into a Product card and two option pickers. The frame's swatches are Shopify's own colors; A2 in Natural oak is out of stock, so it takes a line when A2 is picked. No network here: the answer is written into the page."
         >
           <MappingDemo />
         </Stage>

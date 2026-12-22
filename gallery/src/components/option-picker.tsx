@@ -8,17 +8,21 @@
  * - Words are the world's own Segmented control: its track, its chosen segment and its radios, so the two never drift.
  *   The line above is hidden from screen readers there, which hear the name from Segmented's legend and the value from
  *   the checked radio.
+ * - A track holds two to five short words. More of them, or long ones ("30W x 30L"), would be cut, so they open as a
+ *   Select, which says the same things: the chosen value in ink, and "sold out" in grey after a value that is.
  * - Colours and images (every value has a swatch) are 32px circles, 10px apart, with no track, in one fieldset named by
  *   the option. Rack and Heat cut them square with 2px corners. The chosen one has a 2px ink ring held 2px off, and
  *   nothing else. The colour is the product's, so it is content: forced colors leaves it alone.
  * - Sold out: a value with `available: false` stays in place, focusable and pickable, so picking it tells the person
- *   why they cannot buy it. It goes grey, takes one thin line corner to corner, and its name ends in ", sold out".
+ *   why they cannot buy it. It goes grey, takes one thin line corner to corner, and its name ends in ", sold out". A
+ *   swatch is washed with the page's own colour under an ink line, so the line reads on any product colour.
  * - A choice a key makes is drawn at once: the track does not glide for an arrow key.
  */
 import { useContext, useId, useState } from "react";
 import { MotionConfig, MotionConfigContext } from "motion/react";
 import { lastInput, useMaterial } from "@/motion";
 import { Segmented } from "@/components/segmented";
+import { Select } from "@/components/select";
 
 /** One value of an option, as a product lists it. */
 export type OptionValue = {
@@ -42,7 +46,7 @@ export type ProductOption = {
 export type OptionPickerProps = {
   /** The option's name, written before the chosen value and read as the group's name: "Size". */
   name: string;
-  /** The values, in the store's order. Two to five words, or any number of swatches. */
+  /** The values, in the store's order. Two to five short words are a track, more or longer ones a Select, and any number with a swatch each are circles. */
   values: OptionValue[];
   /** The chosen value, when you control it. Pair it with onValueChange. */
   value?: string;
@@ -68,6 +72,9 @@ const SOLD =
   "[&_label:has([data-out])]:after:pointer-events-none [&_label:has([data-out])]:after:absolute [&_label:has([data-out])]:after:inset-0 " +
   "[&_label:has([data-out])]:after:[border-radius:inherit] [&_label:has([data-out])]:after:bg-(image:--line-across) [&_label:has([data-out])]:after:forced-color-adjust-none " +
   "[&_label:not(:has(:checked))_[data-out]]:text-fg-disabled";
+
+/* Equal segments across a phone: about 33 letters in all, so three of "Natural oak" or five of "Large". */
+const fits = (labels: string[]) => labels.length <= 5 && labels.length * Math.max(...labels.map((l) => l.length)) <= 33;
 
 /* Plain's segment is its word: the line runs between the brackets' corners, not across the whole hit area. */
 const SOLD_WORD = " [&_label:has([data-out])]:after:inset-x-1! [&_label:has([data-out])]:after:inset-y-2.5!";
@@ -106,6 +113,32 @@ export function OptionPicker({
     </span>
   );
 
+  if (!swatches && !fits(values.map(labelOf))) {
+    return (
+      <div className={"min-w-0 " + className}>
+        <Select
+          label={name}
+          name={inputName}
+          value={value}
+          onValueChange={pick}
+          options={values.map((v) => ({
+            value: v.value,
+            textValue: labelOf(v),
+            label:
+              v.available === false ? (
+                <>
+                  {labelOf(v)}
+                  <span className="text-fg-subtle"> · sold out</span>
+                </>
+              ) : (
+                labelOf(v)
+              ),
+          }))}
+        />
+      </div>
+    );
+  }
+
   if (!swatches) {
     return (
       <div className={"min-w-0 " + className}>
@@ -121,6 +154,8 @@ export function OptionPicker({
             value={value}
             onValueChange={pick}
             className={
+              /* One letter is narrower than a finger. */
+              "pointer-coarse:[&_label]:min-w-11 " +
               SOLD +
               /* Rack's chosen key is ink with light words, which grey would sink into. */
               (material === "rack" ? "" : " [&_label:has(:checked)_[data-out]]:text-fg-subtle") +
@@ -155,7 +190,7 @@ export function OptionPicker({
         {line}
       </legend>
       {/* 12px under a finger, so two 44px targets never overlap. */}
-      <div data-body={material} className={"flex flex-wrap gap-2.5 [--strike:var(--fg-subtle)] pointer-coarse:gap-3 " + LINE}>
+      <div data-body={material} className={"flex flex-wrap gap-2.5 [--strike:var(--fg)] pointer-coarse:gap-3 " + LINE}>
         {values.map((v) => {
           const on = v.value === value;
           const out = v.available === false;
@@ -171,6 +206,7 @@ export function OptionPicker({
                   backgroundImage: v.swatch?.image ? `url("${v.swatch.image}")` : undefined,
                 }}
               >
+                {out && <span className="absolute inset-0 bg-canvas/65 forced-colors:bg-[Canvas]/65" />}
                 {out && <span className="absolute inset-0 bg-(image:--line-across)" />}
                 {/* The product's color needs an edge on any page. */}
                 <span className={"absolute inset-0 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--fg)_12%,transparent)] " + corner} />

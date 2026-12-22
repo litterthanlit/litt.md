@@ -146,7 +146,7 @@ function Activity() {
 const scenes: Scene[] = [
   { id: "limit-order", title: "A limit order", line: "A heavy figure over hairline rows: each label has a quiet icon on the left and its value in ink on the right, the status is a word in a pale chip, and the one action is a lit ink key.", Render: LimitOrder },
   { id: "buying-power", title: "Buying power", line: "What is left to spend, in a figure that stays tabular, with a gain in green and the ink for everything else; a range and a switch carry the ink.", Render: BuyingPower },
-  { id: "activity", title: "Activity", line: "A transfer's steps as a line that stops at the ring, then the money that moved: a gain is green, a loss is only ink.", Render: Activity },
+  { id: "activity", title: "Activity", line: "A transfer's steps in a row of names, then the money that moved: a gain is green, a loss is only ink.", Render: Activity },
 ];
 
 export const matte: SystemScenes = { scenes, cover: "limit-order" };

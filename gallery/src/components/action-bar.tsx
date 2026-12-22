@@ -30,8 +30,8 @@ import { inWords, sentence } from "@/motion/words";
 export type ActionBarProps = {
   /** How many are selected. The bar shows while it is above zero, so render it always and let it decide. */
   count: number;
-  /** What is selected, in the plural: "photos" makes "Three photos selected" and "One photo selected". */
-  noun?: string;
+  /** What is selected, in the plural: "photos" makes "One photo selected" too. For a word that does more than drop its s, pass both: ["entry", "entries"]. */
+  noun?: string | [one: string, many: string];
   /** Clears the selection. Clear and Esc call it. */
   onClear: () => void;
   /** The actions, as ghost Buttons, and a danger Button for one that destroys. Words are required. */
@@ -46,7 +46,8 @@ const TYPING =
 
 /** A floating bar for the current selection: the count, the actions and Clear. Place it after the list. */
 export function ActionBar({ count, noun = "items", onClear, children, className = "" }: ActionBarProps) {
-  const phrase = `${sentence(inWords(count))} ${count === 1 ? noun.replace(/s$/, "") : noun} selected`;
+  const [one, many] = typeof noun === "string" ? [noun.replace(/s$/, ""), noun] : noun;
+  const phrase = `${sentence(inWords(count))} ${count === 1 ? one : many} selected`;
   const [said, setSaid] = useState("");
   const before = useRef(count);
   useEffect(() => {
@@ -56,7 +57,8 @@ export function ActionBar({ count, noun = "items", onClear, children, className 
     setSaid(count === 0 ? "Selection cleared." : was === 0 ? `${phrase}. Actions below.` : `${phrase}.`);
   }, [count, phrase]);
 
-  /* The selection is made outside the bar, so Esc has to be heard there too: in whatever holds the list and the bar. */
+  /* The selection is made outside the bar, so Esc has to be heard there too: in whatever holds the list and the bar. It is
+     heard on the document, after everything in the list has had its turn, so an item that uses Esc itself keeps it. */
   const wrap = useRef<HTMLDivElement>(null);
   const clear = useRef(onClear);
   clear.current = onClear;
@@ -65,12 +67,13 @@ export function ActionBar({ count, noun = "items", onClear, children, className 
     const area = wrap.current?.parentElement;
     if (!up || !area) return;
     const onEscape = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || (e.target as Element).closest(TYPING)) return;
+      const from = e.target as Element;
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || !area.contains(from) || from.closest(TYPING)) return;
       e.preventDefault();
       clear.current();
     };
-    area.addEventListener("keydown", onEscape);
-    return () => area.removeEventListener("keydown", onEscape);
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
   }, [up]);
 
   const atOnce = lastInput() === "keyboard";
@@ -78,7 +81,7 @@ export function ActionBar({ count, noun = "items", onClear, children, className 
     <div ref={wrap} className={"@container pointer-events-none sticky bottom-4 z-10 flex w-full justify-center " + className}>
       <AnimatePresence initial={false} custom={atOnce}>
         {up && (
-          <Bar key="bar" atOnce={atOnce} phrase={phrase} noun={noun} onClear={onClear}>
+          <Bar key="bar" atOnce={atOnce} phrase={phrase} noun={many} onClear={onClear}>
             {children}
           </Bar>
         )}
