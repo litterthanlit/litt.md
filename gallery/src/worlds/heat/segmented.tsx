@@ -60,7 +60,7 @@ export function SegmentedHeatBody({ label, name, value, options, disabled, class
                   (off
                     ? " bg-surface-2 text-fg-disabled"
                     : selected
-                      ? " bg-block text-accent-text forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+                      ? " bg-block text-accent-text forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                       : " bg-canvas text-fg-muted hover:bg-surface-1 hover:text-fg")
                 }
               >

@@ -117,7 +117,6 @@ function Plan() {
     <Plate>
       <CardPicker
         legend="Plan"
-        size="sm"
         value={plan}
         onValueChange={setPlan}
         options={PLANS.map(({ value, label, description, price }) => ({ value, label, description, detail: `$${price} / mo` }))}

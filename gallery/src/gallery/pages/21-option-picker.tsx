@@ -8,12 +8,12 @@ import { PRODUCTS } from "../shop";
 export const meta: PageMeta = {
   id: "option-picker",
   title: "Option picker",
-  lede: "One option of a product, such as its size or its frame.",
+  lede: "One option of a product, such as its size or its colour.",
   order: 12.02,
   group: "Commerce",
   verbs: ["select"],
   summary:
-    "One option of a product as native radios with a visible legend that names the pick. Words, colors and images each get their own small control, and the pick shows it in more than color. A value that is sold out stays pickable, steps back and says so in words.",
+    "One option of a product, with the chosen value written after its name. Words are segments, colours are round swatches, and a value that is sold out stays pickable with a line across it.",
   tiers: ["instant"],
 };
 
@@ -37,28 +37,28 @@ const variant = findVariant(product, picks);
   />
 ))}
 
-// Values with a swatch show as chips. The color is the product's (Shopify's hex), not Matter UI's.
-<OptionPicker name="Frame" values={frames.map((f) => ({ value: f.name, swatch: { color: f.hex } }))} />`,
+// When every value has a swatch, they show as circles. The colour is the product's (Shopify's hex).
+<OptionPicker name="Colour" values={colours.map((c) => ({ value: c.name, swatch: { color: c.hex } }))} />`,
   use: [
-    "A product's option with a few short values: a size, a fit, a finish. Words show as a segmented track.",
-    "A color or a material, where the swatch is the fastest way to tell values apart. Give each value a swatch.",
+    "A product's option with two to five short words: a size, a fit, a finish.",
+    "A colour or a material, where the swatch is the fastest way to tell values apart. Give every value a swatch.",
     "Any value can be sold out among the other picks. optionsFor works that out from the variants.",
   ],
   skip: [
-    "An option with many values, or long ones, such as 30 shoe sizes. Use a Select, which a long list fits.",
+    "More than five words, or long ones, such as 30 shoe sizes. Use a Select.",
     "A choice that is not a product's option, such as Light or Dark. Use the Segmented control.",
-    "A color someone picks freely, not from a product's list. Use the Color picker.",
+    "A colour someone mixes freely, not one from a product's list. Use the Color picker.",
   ],
   keyboard: [
-    [["Tab"], "Moves into the option, onto its picked value, and on to the next option."],
-    [["ArrowLeft", "ArrowRight"], "Picks the previous or next value. Up and Down do the same."],
+    [["Tab"], "Moves into the option, onto its chosen value, and on to the next option."],
+    [["ArrowLeft", "ArrowRight"], "Chooses the previous or next value, at once. Up and Down do the same."],
   ],
   a11y: [
-    "Each option is a fieldset of native radios named by its legend (\"Frame\"), so a screen reader says which option and how many values.",
-    "A swatch's radio is named by its value (\"Natural oak\"), and the picked value's name is written in the legend, so the color is never the only label.",
-    "A sold-out value says \"sold out\" in its name, and the legend says \"Sold out\" while it is picked. It stays pickable, so the reason is found, not hidden behind a disabled control.",
-    "The picked part of the legend is hidden from screen readers, which hear the pick on the checked radio instead of twice.",
-    "Focus is the 2px ring: inset on a segment, at a 2px offset around a chip. On a touch screen a chip grows to 32px.",
+    "Each option is a group of native radios named by the option (\"Size\"), so a screen reader says which option and how many values.",
+    "A swatch's radio is named by its value (\"Sand\"), and the chosen value is written after the option's name, so colour is never the only label.",
+    "A sold-out value's name ends in \", sold out\". It stays focusable and pickable, so the reason is found.",
+    "The line above the values is read as the option's name alone; the choice is heard once, on the checked radio.",
+    "Targets are at least 24px under a mouse and 44px on a touch screen.",
   ],
 };
 
@@ -82,33 +82,24 @@ function PrintOptionsDemo() {
           onValueChange={(value) => setPicks({ ...picks, [option.name]: value })}
         />
       ))}
-      <p className="text-small text-fg-subtle" aria-live="polite">
-        {variant?.available ? `${variant.title} is in stock.` : `${variant?.title ?? "That pick"} is sold out.`}
-      </p>
     </div>
   );
 }
 
-function KindsDemo() {
+function OvershirtDemo() {
   return (
-    <div className="grid w-full max-w-sm gap-6">
-      <OptionPicker name="Fit" values={[{ value: "Slim" }, { value: "Regular" }, { value: "Relaxed" }]} defaultValue="Regular" />
+    <div className="grid w-full max-w-sm gap-4">
       <OptionPicker
-        name="Paper"
-        values={[{ value: "Matte" }, { value: "Satin" }, { value: "Gloss", available: false }]}
-        defaultValue="Matte"
-      />
-      <OptionPicker
-        name="Color"
+        name="Colour"
         values={[
-          { value: "Ink", swatch: { color: "#22262e" } }, // matter-allow: user data, a product's color
-          { value: "Sand", swatch: { color: "#d8c7a8" } }, // matter-allow: user data
-          { value: "Moss", swatch: { color: "#5f6b4a" } }, // matter-allow: user data
-          { value: "Rust", swatch: { color: "#a4512f" }, available: false }, // matter-allow: user data
-          { value: "Chalk", swatch: { color: "#f3f1ec" } }, // matter-allow: user data
+          { value: "Sand", swatch: { color: "#d9c7a7" } }, // matter-allow: user data, a product's colour
+          { value: "Ink", swatch: { color: "#22252b" } }, // matter-allow: user data
+          { value: "Sage", swatch: { color: "#a9b8a0" } }, // matter-allow: user data
+          { value: "Clay", swatch: { color: "#c07a5c" }, available: false }, // matter-allow: user data
         ]}
         defaultValue="Sand"
       />
+      <OptionPicker name="Size" values={[{ value: "S" }, { value: "M" }, { value: "L" }, { value: "XL", available: false }]} defaultValue="M" />
     </div>
   );
 }
@@ -117,25 +108,24 @@ export default function OptionPickerPage() {
   return (
     <Page meta={meta} docs={docs}>
       <Stage
-        title="A print's size and frame"
+        title="An overshirt's colour and size"
         tier="instant"
         align="start"
-        code="PrintOptionsDemo"
-        caption="Pick A1: Walnut and White fade, because they are sold out at that size. Pick one of them anyway and the legend says Sold out, in words. A pick changes on the instant tier; nothing glides. The price follows the variant."
+        code="OvershirtDemo"
+        caption="The chosen value is written after the option's name. Clay and XL are sold out: each keeps its place with a line across it, and choosing one adds the words sold out."
       >
-        <PrintOptionsDemo />
+        <OvershirtDemo />
       </Stage>
 
       <Stage
-        title="Words and swatches"
+        title="A print, priced by its variant"
         tier="instant"
         align="start"
-        code="KindsDemo"
-        caption="Values with no swatch are words, in blocks or pills by world. Values with a color are chips; in Press the check is black or white, whichever reads on that color, and in Depth the chosen circle is ringed in ink. A sold-out value steps back and stays pickable."
+        code="PrintOptionsDemo"
+        caption="Choose A1 and two of the frames are struck, because no variant of them is in stock at that size. The price follows the choice."
       >
-        <KindsDemo />
+        <PrintOptionsDemo />
       </Stage>
-
     </Page>
   );
 }

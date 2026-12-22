@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-02-23 · Review fixes for batch six
+
+- **fixed** `segmented`, `plain-segmented`, `rack-segmented`, `heat-segmented`: In forced colors the chosen word can be read in Rack and Heat, where the browser had painted it out, and has a box in Plain, where it had no mark at all.
+
 ## 2027-02-22 · Anatomy: Tree and Action bar
 
 - **breaking** `tree`, `press-tree`, `flat-tree`, `device-tree`, `plain-tree`, `rack-tree`, `heat-tree`, `matte-tree`: `Tree` takes `items`, `label`, `selected`, `onSelect` and `defaultExpanded`, with `defaultSelected` and `className`. `expanded`, `onExpandedChange` and `on` are gone. Rows are 34px (44px on touch) with labels in ink, 18px of indent a level and no guide lines. The selected row is a soft fill at weight (Depth's pale blue tint; in Plain, corner brackets) with no raised block. A row's `detail` shows on hover or focus, and always on touch. `icon: null` draws no icon, and a key turns the chevron at once.
@@ -20,6 +24,13 @@ To update an item, read the entries since your version, then reinstall it with `
 - **breaking** `steps`, `press-steps`, `flat-steps`, `device-steps`, `plain-steps`, `rack-steps`, `heat-steps`, `matte-steps`: `Steps` takes `steps` (`{ id, label }`), `current`, `onStepSelect`, `label` and `className`. Gone: `orientation`, a step's `description`, the vertical checklist, the step marks and the rails. Every world draws one grey line ("Step two of four") over a row of names with a hairline between, done ones grey with a tick. Under 29rem of its own box it is one sentence, "Step two of four · Shipping".
   Migrate: Delete `orientation` and each step's `description`. For a checklist, use a List.
 - **changed** `settings`: The form is `Form` in one narrower column. A failed save lists what to fix at the top, and a good one says "Settings saved." there instead of in a toast. Cancel also clears the list. Depth's rows are unchanged.
+
+## 2027-02-20 · Anatomy: Option picker and Card picker in Depth
+
+- **breaking** `card-picker`, `press-card-picker`, `flat-card-picker`, `device-card-picker`, `plain-card-picker`, `rack-card-picker`, `heat-card-picker`, `matte-card-picker`: `CardPicker` takes `legend`, `options`, `value` and `onValueChange`, plus `defaultValue`, `name`, `required`, `disabled`, `className`, `aria-label` (with no `legend`), `aria-describedby` and `aria-invalid`. Gone: `size` (the `sm` tiles), `hideLegend`, `help`, `error`, the `CardPickerSize` type and the body exports. It is one column of cards at every width, 8px apart: a 40px picture well, the title in ink over its line in grey, and the detail at the end. Every world draws the same hierarchy from its own paper and corner: a hairline, and a 2px ink ring on the chosen card, with no tick, lamp, badge, tray or raised plate. `legend` is grey. `CoverPicker` is unchanged.
+  Migrate: Replace `size="sm"` with a `Segmented` (a word or two) or with cards that carry a picture or a detail. Replace `hideLegend legend="…"` with `aria-label="…"`. Draw `help` yourself and link it with `aria-describedby`; draw `error` the same way and add `aria-invalid`. For cards side by side, lay out your own parts: the picker is one column, and `className` sets its width.
+- **breaking** `option-picker`, `press-option-picker`, `flat-option-picker`, `device-option-picker`, `plain-option-picker`, `rack-option-picker`, `heat-option-picker`, `matte-option-picker`: The props are the same; the `OptionPickerBodyProps` export is gone, and the item now installs `segmented`. The line above the values reads the name in grey, the chosen value in ink ("Colour · Sand") and "sold out" in grey words. Words are the world's Segmented control. Colours and images are 32px circles (2px corners in Rack and Heat), the chosen one ringed in ink, with no tick or lamp. A sold-out value stays pickable and takes one line corner to corner, and its name still ends in ", sold out". An arrow key's choice is drawn at once, with no glide.
+  Migrate: Nothing for `OptionPicker` itself. A body you wrote for it is no longer read: swatches are the part's own markup and words are `segmented`.
 
 ## 2027-02-17 · One list of number words
 

@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.02.22",
+  "latest": "2027.02.23",
   "items": {
     "accordion": {
       "version": "2027.02.14",
@@ -75,8 +75,8 @@
       "hash": "419bb6024b26dbbb"
     },
     "card-picker": {
-      "version": "2027.01.25",
-      "hash": "bd130cda5789c94c"
+      "version": "2027.02.20",
+      "hash": "31a6938359461dd0"
     },
     "card-toss": {
       "version": "2027.01.24",
@@ -267,8 +267,8 @@
       "hash": "419bb6024b26dbbb"
     },
     "device-card-picker": {
-      "version": "2027.01.25",
-      "hash": "0cf4ca6faf24275a"
+      "version": "2027.02.20",
+      "hash": "31a6938359461dd0"
     },
     "device-carousel": {
       "version": "2027.01.28",
@@ -463,8 +463,8 @@
       "hash": "c2f9d32f5fe78567"
     },
     "device-option-picker": {
-      "version": "2026.12.18.2",
-      "hash": "903962042af3c9b3"
+      "version": "2027.02.20",
+      "hash": "bac6ec231f910833"
     },
     "device-pad": {
       "version": "2026.12.29",
@@ -723,8 +723,8 @@
       "hash": "419bb6024b26dbbb"
     },
     "flat-card-picker": {
-      "version": "2027.01.25",
-      "hash": "ad22fd79720c0179"
+      "version": "2027.02.20",
+      "hash": "31a6938359461dd0"
     },
     "flat-card-toss": {
       "version": "2027.01.08",
@@ -923,8 +923,8 @@
       "hash": "8cd6a59ed259c282"
     },
     "flat-option-picker": {
-      "version": "2026.12.28",
-      "hash": "db5981aeec7fa72b"
+      "version": "2027.02.20",
+      "hash": "bac6ec231f910833"
     },
     "flat-pad": {
       "version": "2026.12.28",
@@ -1179,8 +1179,8 @@
       "hash": "419bb6024b26dbbb"
     },
     "heat-card-picker": {
-      "version": "2027.01.25",
-      "hash": "6578c7076761fa32"
+      "version": "2027.02.20",
+      "hash": "31a6938359461dd0"
     },
     "heat-carousel": {
       "version": "2027.01.28",
@@ -1359,8 +1359,8 @@
       "hash": "d4397ff1d34c7442"
     },
     "heat-option-picker": {
-      "version": "2026.12.18.2",
-      "hash": "517c403416974dd5"
+      "version": "2027.02.20",
+      "hash": "bac6ec231f910833"
     },
     "heat-pad": {
       "version": "2026.12.29",
@@ -1423,8 +1423,8 @@
       "hash": "b133f62d4c5797e2"
     },
     "heat-segmented": {
-      "version": "2027.01.28",
-      "hash": "6dabbc8f4182c41e"
+      "version": "2027.02.23",
+      "hash": "a0a58f9d15b1ac9d"
     },
     "heat-select": {
       "version": "2027.02.11",
@@ -1623,8 +1623,8 @@
       "hash": "419bb6024b26dbbb"
     },
     "matte-card-picker": {
-      "version": "2027.01.25",
-      "hash": "ad22fd79720c0179"
+      "version": "2027.02.20",
+      "hash": "31a6938359461dd0"
     },
     "matte-carousel": {
       "version": "2027.01.28",
@@ -1799,8 +1799,8 @@
       "hash": "8cd6a59ed259c282"
     },
     "matte-option-picker": {
-      "version": "2026.12.28",
-      "hash": "db5981aeec7fa72b"
+      "version": "2027.02.20",
+      "hash": "bac6ec231f910833"
     },
     "matte-pad": {
       "version": "2026.12.28",
@@ -1983,8 +1983,8 @@
       "hash": "2cfb23bdcf350903"
     },
     "option-picker": {
-      "version": "2026.12.25",
-      "hash": "cfdf0e405fa6b0a2"
+      "version": "2027.02.20",
+      "hash": "bac6ec231f910833"
     },
     "pad": {
       "version": "2027.01.24",
@@ -2047,8 +2047,8 @@
       "hash": "419bb6024b26dbbb"
     },
     "plain-card-picker": {
-      "version": "2027.01.25",
-      "hash": "5527ecaa8a22dadb"
+      "version": "2027.02.20",
+      "hash": "31a6938359461dd0"
     },
     "plain-carousel": {
       "version": "2027.01.28",
@@ -2223,8 +2223,8 @@
       "hash": "e2b952fbbae05151"
     },
     "plain-option-picker": {
-      "version": "2026.12.18.2",
-      "hash": "b22750b39c40bc38"
+      "version": "2027.02.20",
+      "hash": "bac6ec231f910833"
     },
     "plain-pad": {
       "version": "2026.12.29",
@@ -2283,8 +2283,8 @@
       "hash": "b133f62d4c5797e2"
     },
     "plain-segmented": {
-      "version": "2027.01.28",
-      "hash": "4536ef8044bcbd42"
+      "version": "2027.02.23",
+      "hash": "f38e83e1a66e7620"
     },
     "plain-select": {
       "version": "2027.02.11",
@@ -2435,8 +2435,8 @@
       "hash": "419bb6024b26dbbb"
     },
     "press-card-picker": {
-      "version": "2027.01.25",
-      "hash": "5527ecaa8a22dadb"
+      "version": "2027.02.20",
+      "hash": "31a6938359461dd0"
     },
     "press-carousel": {
       "version": "2027.01.28",
@@ -2615,8 +2615,8 @@
       "hash": "e2b952fbbae05151"
     },
     "press-option-picker": {
-      "version": "2026.12.18.2",
-      "hash": "b22750b39c40bc38"
+      "version": "2027.02.20",
+      "hash": "bac6ec231f910833"
     },
     "press-pad": {
       "version": "2026.12.29",
@@ -2843,8 +2843,8 @@
       "hash": "419bb6024b26dbbb"
     },
     "rack-card-picker": {
-      "version": "2027.01.25",
-      "hash": "7b04614c9c134e00"
+      "version": "2027.02.20",
+      "hash": "31a6938359461dd0"
     },
     "rack-carousel": {
       "version": "2027.01.28",
@@ -3027,8 +3027,8 @@
       "hash": "bf8050eb0480d5e0"
     },
     "rack-option-picker": {
-      "version": "2026.12.18.2",
-      "hash": "22678d25d48fbc88"
+      "version": "2027.02.20",
+      "hash": "bac6ec231f910833"
     },
     "rack-pad": {
       "version": "2026.12.29",
@@ -3087,8 +3087,8 @@
       "hash": "b133f62d4c5797e2"
     },
     "rack-segmented": {
-      "version": "2027.01.28",
-      "hash": "d34fec638634fae3"
+      "version": "2027.02.23",
+      "hash": "47d83dd1539c92ed"
     },
     "rack-select": {
       "version": "2027.02.11",
@@ -3219,8 +3219,8 @@
       "hash": "b133f62d4c5797e2"
     },
     "segmented": {
-      "version": "2027.01.28",
-      "hash": "dcaffde10aee3db0"
+      "version": "2027.02.23",
+      "hash": "dd19305486c2d52a"
     },
     "select": {
       "version": "2027.02.11",
