@@ -1,34 +1,36 @@
 /**
- * Tree: things inside things, opened a level at a time: a project's files, a docs site's pages, folders of assets
- * (components.md, "Tree"). The WAI-ARIA tree pattern, from data: pass `items` and the tree draws and wires itself.
+ * Tree (taste/anatomies.md, Tree): things inside things, opened a level at a time: a project's files, a docs site's
+ * pages, folders of assets. The WAI-ARIA tree pattern, from data: pass `items` and the tree draws and wires itself.
  *
- * - Rows: 32px (44px on a touch screen) at the control radius, indented 16px a level. A 16px chevron for a branch, an
- *   icon (a folder or a file unless the item brings its own), the label at the small size, truncated, and an optional
- *   detail at the end in tabular figures at the caption size in --fg-subtle (a size, a change mark). A 1px --line guide runs
- *   down each level, under the chevrons, so the nesting reads without color.
- * - Hover fills fg 6% on the instant tier. The selected row is raised (R3, selected is raised): the press material's
- *   block (--block, --block-lift) on whatever the tree sits on, and its label in --fg at the title weight. Never the
- *   accent. A pressed row on a touch screen takes the hover fill.
- * - Opening: the chevron turns a quarter on the responsive tier. The children appear in place, at once; no height
- *   animates, as in the Accordion. A closed branch does not render its children.
- * - Keys (one Tab stop, on the selected row or the first): ↑ ↓ move through the open rows, → opens a branch or goes
- *   to its first child, ← closes it or goes to the parent, Home and End go to the ends, Enter and Space select (and
- *   open or close a branch), * opens every branch beside the focused one, and typing a name's first letters jumps to it.
+ * - Loud: the selected row, on the world's soft selected fill at the title weight. Depth's is its pale blue tint, the
+ *   other worlds' a neutral fill, and Plain, which has no fills, holds the word in its four corner brackets.
+ * - Rows: 34px (44px on a touch screen), labels in ink, a grey chevron and a grey 14px icon. Depth is indent alone,
+ *   18px a level, with no guide lines in any world.
+ * - A row's detail waits until the row is hovered or has focus. It is always shown on touch and in forced colors, and
+ *   always in the accessibility tree. It keeps its room, so nothing moves when it appears.
+ * - Opening: the chevron turns on the responsive tier for a press and at once for a key. The children appear in place;
+ *   no height animates. A closed branch does not render its children.
+ * - Keys (one Tab stop, on the selected row or the first): up and down move through the open rows, right opens a branch
+ *   or goes to its first child, left closes it or goes to the parent, Home and End go to the ends, Enter and Space
+ *   select (and open or close a branch), * opens every branch beside the focused one, and typing a name jumps to it.
  * - Accessibility: role="tree" named by `label`, each row a treeitem with aria-level, aria-setsize, aria-posinset,
  *   aria-expanded on branches and aria-selected, and children in a group. Focus shows the 2px ring inside the row.
- * - Flat: no level guides; the selected row is a grey bubble and a row takes one on hover.
  */
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronRightIcon, FileIcon, FolderIcon } from "@/components/icons";
+import { lastInput } from "@/motion";
 
 export type TreeNode = {
   /** Unique in the tree. */
   id: string;
   /** The row's text. Typing its first letters jumps to it. */
   label: string;
-  /** A 16px icon in place of the folder or file. */
+  /**
+   * A 14px icon in place of the folder or file, for telling kinds apart. `null` draws none: a tree of one kind of
+   * thing, such as a docs site's pages, needs no icons.
+   */
   icon?: ReactNode;
-  /** A short note at the end of the row: a size, a count, a change mark ("M", "+12"). */
+  /** A short note at the end of the row, shown when the row is reached for: a size, a count, a change ("Draft"). */
   detail?: ReactNode;
   /** The items inside it. An item with children, even an empty list, is a branch that opens. */
   children?: TreeNode[];
@@ -46,23 +48,38 @@ function visibleRows(items: TreeNode[], open: Set<string>, level = 1, parent: st
 }
 
 const ROW =
-  "relative flex h-8 min-w-0 cursor-pointer items-center gap-2 rounded-control pr-2 text-small select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,color] duration-(--dur-instant) ease-matter pointer-coarse:h-11";
+  "group/row relative flex h-8.5 min-w-0 cursor-pointer items-center gap-1.5 rounded-control pr-2 text-small text-fg select-none [-webkit-tap-highlight-color:transparent] " +
+  "transition-[background-color] duration-(--dur-instant) ease-matter pointer-coarse:h-11 in-[[data-material=flat]]:rounded-well";
 
 /* The focus ring sits on the focused item's own row only: items nest, so a group-focus-visible ring would also light
    every row inside an open branch. The row is the item's one direct div; its children are in a ul. */
 const ITEM_FOCUS = "[&:focus-visible>div]:outline-2 [&:focus-visible>div]:-outline-offset-2 [&:focus-visible>div]:outline-focus";
 
+/* Plain has no fills: the word under the hand takes an underline, as its links do. */
 const IDLE =
-  "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-3";
+  "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
+  "in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:pointer-coarse:active:bg-transparent " +
+  "in-[[data-material=plain]]:[@media(hover:hover)_and_(pointer:fine)]:[&:hover_[data-label]]:underline in-[[data-material=plain]]:underline-offset-4";
 
-/* Selected is raised (R3): the press material's block, the same on the canvas and on a surface. */
-const SELECTED = {
-  canvas: "bg-block font-title text-fg shadow-(--block-lift) forced-colors:border",
-  "surface-1": "bg-block font-title text-fg shadow-(--block-lift) forced-colors:border",
-} as const;
+/* Forced colors drops every fill above, so the selected row takes the system's own. */
+const SELECTED =
+  "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] font-title in-[[data-material=flat]]:bg-(--accent-blue-tint) in-[[data-material=plain]]:bg-transparent " +
+  "forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:**:text-[HighlightText] forced-colors:[forced-color-adjust:none]";
 
-const INDENT = 16; // px per level
+/* Plain's chosen word: four corner marks, each two 1px bars 4px long, as on its chosen tab. */
+const BRACKETS =
+  "pointer-events-none absolute -inset-x-1 -inset-y-1.5 hidden bg-no-repeat in-[[data-material=plain]]:block " +
+  "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
+  "[background-size:4px_1px,1px_4px,4px_1px,1px_4px,4px_1px,1px_4px,4px_1px,1px_4px] " +
+  "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";
+
+/* Hidden by opacity, so it is still read out and still has its room. A finger cannot hover, so it sees every one.
+   Its grey leans toward the ink, to hold 4.5:1 on the row's fills. */
+const DETAIL =
+  "shrink-0 text-caption font-normal text-[color-mix(in_oklab,var(--fg-muted),var(--fg)_25%)] tabular-nums opacity-0 group-hover/row:opacity-100 " +
+  "[[role=treeitem]:focus>div>&]:opacity-100 pointer-coarse:opacity-100 [@media(hover:none)]:opacity-100 forced-colors:opacity-100";
+
+const INDENT = 18; // px per level
 const START = 8; // px before the first level's chevron
 
 export type TreeProps = {
@@ -70,40 +87,24 @@ export type TreeProps = {
   label: string;
   /** The items at the top level. */
   items: TreeNode[];
-  /** The open branches. Pair it with onExpandedChange. Leave it out and the tree keeps its own. */
-  expanded?: string[];
-  /** The branches open to start with, when you do not control them. */
-  defaultExpanded?: string[];
-  /** Called with every open branch whenever one opens or closes. */
-  onExpandedChange?: (expanded: string[]) => void;
   /** The selected item. Pair it with onSelect. Leave it out and the tree keeps its own. */
   selected?: string | null;
   /** The item selected to start with, when you do not control it. */
   defaultSelected?: string | null;
   /** Called when a row is chosen by a click, Enter or Space, with the item. */
   onSelect?: (id: string, node: TreeNode) => void;
-  /** What the tree sits on, so the selected row is one surface up from it: the canvas, or a surface-1 panel. */
-  on?: "canvas" | "surface-1";
+  /** The branches open to start with. To open a different set later, give the tree a new `key`. */
+  defaultExpanded?: string[];
   /** Extra classes for the tree, such as a width. */
   className?: string;
 };
 
 /** Things inside things, opened a level at a time, with the keys of a file tree. Pass the items as data. */
-export function Tree({
-  label,
-  items,
-  expanded: expandedProp,
-  defaultExpanded = [],
-  onExpandedChange,
-  selected: selectedProp,
-  defaultSelected = null,
-  onSelect,
-  on = "canvas",
-  className = "",
-}: TreeProps) {
-  const [innerOpen, setInnerOpen] = useState<string[]>(defaultExpanded);
-  const openList = expandedProp ?? innerOpen;
+export function Tree({ label, items, selected: selectedProp, defaultSelected = null, onSelect, defaultExpanded = [], className = "" }: TreeProps) {
+  const [openList, setOpenList] = useState<string[]>(defaultExpanded);
   const open = useMemo(() => new Set(openList), [openList]);
+  /* The hand behind the last open or close: a key's turn is drawn at once, a press's moves. */
+  const [hand, setHand] = useState<"keyboard" | "pointer">("pointer");
   const [innerSelected, setInnerSelected] = useState<string | null>(defaultSelected);
   const selected = selectedProp !== undefined ? selectedProp : innerSelected;
 
@@ -114,8 +115,8 @@ export function Tree({
   const tree = useRef<HTMLUListElement>(null);
 
   const setOpen = (next: string[]) => {
-    if (expandedProp === undefined) setInnerOpen(next);
-    onExpandedChange?.(next);
+    setHand(lastInput());
+    setOpenList(next);
   };
   const toggle = (id: string, to = !open.has(id)) => {
     if (to === open.has(id)) return;
@@ -194,7 +195,7 @@ export function Tree({
           className={"outline-none " + ITEM_FOCUS}
         >
           <div
-            className={ROW + " " + (isSelected ? SELECTED[on] : IDLE)}
+            className={ROW + " " + (isSelected ? SELECTED : IDLE)}
             style={{ paddingInlineStart: START + (level - 1) * INDENT }}
             onClick={() => {
               focus(node.id);
@@ -202,31 +203,31 @@ export function Tree({
               if (branch) toggle(node.id);
             }}
           >
-            {/* One guide per level above this one, under that level's chevrons. */}
-            {Array.from({ length: level - 1 }, (_, l) => (
-              <span
-                key={l}
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 w-px bg-line in-[[data-material=flat],[data-material=matte]]:hidden"
-                style={{ insetInlineStart: START + l * INDENT + 7.5 }}
-              />
-            ))}
-            <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center text-fg-subtle">
+            <span aria-hidden="true" className="grid size-3.5 shrink-0 place-items-center text-fg-subtle [&>svg]:size-3.5">
               {branch && (
                 <ChevronRightIcon
                   className={
-                    "transition-[rotate] duration-(--dur-responsive) ease-responsive rtl:-scale-x-100 " + (isOpen ? "rotate-90 rtl:-rotate-90" : "")
+                    "rtl:-scale-x-100 " +
+                    (hand === "keyboard" ? "" : "transition-[rotate] duration-(--dur-responsive) ease-responsive ") +
+                    (isOpen ? "rotate-90 rtl:-rotate-90" : "")
                   }
                 />
               )}
             </span>
-            <span aria-hidden="true" className={"grid size-4 shrink-0 place-items-center " + (isSelected ? "text-fg" : "text-fg-subtle")}>
-              {node.icon ?? (branch ? <FolderIcon /> : <FileIcon />)}
-            </span>
-            <span className="min-w-0 flex-1 truncate">{node.label}</span>
-            {node.detail !== undefined && (
-              <span className="shrink-0 text-caption font-normal text-fg-subtle tabular-nums">{node.detail}</span>
+            {node.icon !== null && (
+              <span aria-hidden="true" className="grid size-3.5 shrink-0 place-items-center text-fg-muted [&>svg]:size-3.5">
+                {node.icon ?? (branch ? <FolderIcon /> : <FileIcon />)}
+              </span>
             )}
+            {/* The hidden line under the word is set at weight, so choosing a row never changes how wide it wants to be. */}
+            <span
+              data-label={node.label}
+              className="relative me-auto min-w-0 after:invisible after:block after:h-0 after:overflow-hidden after:font-title after:content-[attr(data-label)]"
+            >
+              {isSelected && <span aria-hidden="true" className={BRACKETS} />}
+              <span className="block truncate">{node.label}</span>
+            </span>
+            {node.detail !== undefined && <span className={DETAIL}>{node.detail}</span>}
           </div>
           {isOpen && node.children!.length > 0 && (
             <ul role="group" className="m-0 list-none p-0">
