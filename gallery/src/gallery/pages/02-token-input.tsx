@@ -1,18 +1,16 @@
 import { useState } from "react";
-import { TextField } from "@/components/input";
-import { Tag } from "@/components/tag";
 import { TokenInput } from "@/components/token-input";
-import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
+import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
   id: "token-input",
   title: "Token input",
-  lede: "Typed values that turn into tokens.",
+  lede: "Typed values that turn into Tags.",
   order: 2.04,
   group: "Inputs",
   verbs: ["type"],
   summary:
-    "A field that turns typed or pasted values into removable tokens, such as the senders of a mail rule. It is the Input's field with tokens inside, each one you can take out again: it grows as tokens wrap, a long list folds into a +N token until you focus it, and tokens fade in and out on the responsive tier while their neighbors slide.",
+    "A short list of values you type or paste, such as who a report goes to. Each one becomes a Tag in Field's recessed field. Enter, a comma, a paste or leaving the field adds what you typed, Backspace takes the last one back to fix, and a value that fails its check stays, marked, with its reason on the line under the field.",
   tiers: ["instant", "responsive"],
 };
 
@@ -21,290 +19,101 @@ export const docs: PageDocs = {
   exports: ["TokenInput"],
   usage: `import { TokenInput } from "@/components/token-input";
 
-// Hold the list in state. A value is added on Enter, a comma or blur, and a paste is split into several.
-const [senders, setSenders] = useState(["@stripe.com", "ramp.com", "brex.com"]);
+// One check, used by the field and again when you send.
+const address = (v: string) => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v) || \`\${v} is not a full address.\`;
 
-<TokenInput
-  label="Mail from"
-  hint="Press Enter or a comma to add a sender."
-  placeholder="Add a sender"
-  value={senders}
-  onValueChange={setSenders}
-  collapseAfter={1}
-/>
+const [to, setTo] = useState(["ana@ink.studio"]);
 
-// validate rejects a value with a message: it stays in the input until the text changes.
-<TokenInput
-  label="Send the invoice to"
-  validate={(v) => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v) || \`\${v} is not a full address. Use name@studio.com.\`}
-/>
+<TokenInput label="Send the report to" value={to} onValueChange={setTo} validate={address} />
+
+// A value that fails is still in \`to\`, so check before you send.
+const ready = to.length > 0 && to.every((v) => address(v) === true);
 
 // In a form, pass a name: one hidden input per value, so the form posts them all.
 <TokenInput name="tags" label="Project tags" defaultValue={["landing"]} max={5} />`,
   use: [
-    "A short list of short values the person types or pastes: sender domains, recipients, tags, allowed origins.",
-    "The list can grow past a line. The field gets taller as the tokens wrap, and collapseAfter folds it into a +N token while nobody is editing it.",
-    "Each value can be wrong in its own way. Pass validate, and a value that fails stays in the input with a message that says how to fix it.",
+    "A short list of short values someone types or pastes: recipients, tags, sender domains, allowed origins.",
+    "Each value can be wrong on its own. Pass validate, and the one that fails is marked with what is wrong.",
+    "A cap on the list. Pass max, and adding stops there and the line says so.",
     "A form field. Pass name and every value is posted under it.",
-    "A cap on the list. Pass max, and the field stops adding and says so under it.",
   ],
   skip: [
     "One value. Use TextField.",
-    "A choice from a fixed list. Use Select, or Segmented for a few options.",
+    "A choice from a list you already have. Use Combobox with multiple.",
     "Long or free text, such as a brief. Use Textarea.",
-    "Values that need a search, a picture or a second line each, such as people with avatars. Build a combobox for that.",
-    "Tokens that only show state and are never edited. Use Tag, because it takes no focus and has no remove button.",
+    "Labels that are only read. Use Tag.",
   ],
   keyboard: [
-    [["Enter", ","], "Adds what you typed as a token. Enter in an empty field still submits its form."],
-    [["Backspace"], "In an empty input, removes the last token. On a focused remove button, removes that token."],
-    [["Delete"], "On a focused remove button, removes that token."],
-    [["←"], "At the start of the input, moves focus to the last token's remove button. On a remove button, moves to the one before."],
-    [["→"], "On a remove button, moves to the next one, and past the last returns to the input."],
-    [["Tab"], "Moves between the input and one remove button, the one last used. The arrow keys reach the rest."],
+    [["Enter", ","], "Adds what you typed. Enter in an empty field still submits its form."],
+    [["Backspace"], "In an empty field, takes the last Tag back into the text. On a remove button, removes that Tag."],
+    [["Delete"], "On a remove button, removes that Tag."],
+    [["←"], "At the start of the text, moves to the last Tag's remove button, then to the one before."],
+    [["→"], "Moves to the next remove button, and past the last back to the text."],
+    [["Tab"], "Leaves the field, which adds what you typed. The field is one tab stop."],
   ],
   a11y: [
-    "The label is a real <label for> on the text input, so clicking it focuses the field and a screen reader reads it. It is required.",
-    "The tokens are a list named by the label. Each remove button is named for its value (\"Remove @stripe.com\"), and the +N token is named \"2 more\".",
-    "A polite live region says \"Added stripe.com\" and \"Removed stripe.com\", and the message of a rejected value, so nothing happens silently.",
-    "The hint, the rejection message and the limit are linked to the input with aria-describedby. An invalid field sets aria-invalid. The danger edge is never alone: the message says what is wrong.",
-    "The 2px focus ring wraps the whole field while the text input has keyboard focus, and each remove button draws its own ring inside it.",
-    "The remove buttons are one tab stop, not one per token, and the arrow keys walk them. Every token can also be removed from the input with Backspace.",
-    "Remove buttons are 24px, and 44px targets on touch screens through an invisible area around them. Text is 16px on touch screens so iOS does not zoom.",
+    "The label is a real <label for> on the text input. Without a visible label, pass aria-label.",
+    "The Tags are a list named by the label, and each remove button is named for its value. Folded into words, every value is still read.",
+    "A polite live region says what was added and removed.",
+    "A value that fails is said to need fixing, the field sets aria-invalid, and the line with the reason is linked with aria-describedby. The mark is never alone: the words say what is wrong.",
+    "Remove buttons are 24px under a mouse and 44px on a touch screen, where they always show. Text is 16px on touch screens so iOS does not zoom.",
     "A disabled field is muted, skipped by Tab and left out of a form.",
   ],
 };
 
-function SendersDemo() {
+const address = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || (v.endsWith("@") ? `${v} is missing a domain.` : `${v} is not a full address.`);
+
+function ReportDemo() {
+  const [to, setTo] = useState(["ana@ink.studio", "sam@ink.studio", "lee@north.co", "jo@north.co"]);
   return (
-    <div className="grid w-full max-w-xl gap-6">
-      <TokenInput
-        label="Mail from"
-        defaultValue={["@stripe.com", "ramp.com", "brex.com"]}
-        collapseAfter={1}
-        placeholder="Add a sender"
-        hint="Press Enter or a comma to add one. Click the field to see them all."
-      />
-      <TextField label="That says" defaultValue="invoice" />
-      <p className="flex items-center gap-2 text-small text-fg-muted">
-        Goes to <Tag>Finance</Tag>
-      </p>
+    <div className="w-full max-w-sm">
+      <TokenInput label="Send the report to" value={to} onValueChange={setTo} validate={address} />
     </div>
   );
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function RecipientsDemo() {
-  const [to, setTo] = useState(["nina@halo.studio", "accounts@marlow.co"]);
-  return (
-    <div className="grid w-full max-w-xl gap-4">
-      <TokenInput
-        label="Send the invoice to"
-        value={to}
-        onValueChange={setTo}
-        placeholder="name@studio.com"
-        hint="Paste a list from your contacts, or type and press Enter."
-        validate={(v) => EMAIL.test(v) || `${v} is not a full address. Use the form name@studio.com.`}
-      />
-      <p role="status" className="text-small text-fg-subtle">
-        {to.length === 0 ? "Add at least one recipient." : `The invoice goes to ${to.length} ${to.length === 1 ? "address" : "addresses"}.`}
-      </p>
-    </div>
-  );
-}
+const tag = (v: string) => /^[a-z0-9-]+$/.test(v) || `Use lowercase letters, numbers and dashes for ${v}.`;
 
 function TagsDemo() {
   return (
-    <form className="grid w-full max-w-xl gap-4" aria-label="Project settings" onSubmit={(e) => e.preventDefault()}>
-      <TokenInput
-        name="tags"
-        label="Project tags"
-        defaultValue={["landing", "portfolio", "dark-mode", "cms"]}
-        max={5}
-        placeholder="Add a tag"
-        hint="Lowercase letters, numbers and dashes. Up to 5."
-        validate={(v) => /^[a-z0-9-]+$/.test(v) || "Use lowercase letters, numbers and dashes, like dark-mode."}
-      />
+    <form className="w-full max-w-sm" aria-label="Project settings" onSubmit={(e) => e.preventDefault()}>
+      <TokenInput name="tags" label="Project tags" defaultValue={["landing", "portfolio"]} max={5} validate={tag} />
     </form>
   );
 }
 
-/* ---------- the overview's tile ---------- */
-
-function SendersTile() {
+function ReportTile() {
   return (
     <div className="w-full max-w-sm">
-      <TokenInput
-        label="Mail from"
-        defaultValue={["@stripe.com", "ramp.com", "brex.com"]}
-        collapseAfter={1}
-        placeholder="Add a sender"
-        hint="Press Enter or a comma to add one."
-      />
-    </div>
-  );
-}
-
-/* ---------- Device's own (plans/024, phase 3): a field recorder's routing rule, its sends and its tags ---------- */
-
-function RoutingRuleDemo() {
-  return (
-    <div className="grid w-full max-w-xl gap-6">
-      <TokenInput
-        label="Takes from"
-        defaultValue={["Input 1", "Input 2", "Input 3"]}
-        collapseAfter={1}
-        placeholder="Add an input"
-        hint="Press Enter or a comma to add one. Click the field to see them all."
-      />
-      <TextField label="Named like" spellCheck={false} defaultValue="take_" />
-      <p className="flex items-center gap-2 text-small text-fg-muted">
-        Go to <Tag>Scene 12</Tag>
-      </p>
-    </div>
-  );
-}
-
-function SendTakesDemo() {
-  const [to, setTo] = useState(["nina@studio.com", "mix@soundhouse.co"]);
-  return (
-    <div className="grid w-full max-w-xl gap-4">
-      <TokenInput
-        label="Send the takes to"
-        value={to}
-        onValueChange={setTo}
-        placeholder="name@studio.com"
-        hint="Paste a list from your contacts, or type and press Enter."
-        validate={(v) => EMAIL.test(v) || `${v} is not a full address. Use the form name@studio.com.`}
-      />
-      <p role="status" className="text-small text-fg-subtle">
-        {to.length === 0 ? "Add at least one address." : `The takes go to ${to.length} ${to.length === 1 ? "address" : "addresses"}.`}
-      </p>
-    </div>
-  );
-}
-
-function TakeTagsDemo() {
-  return (
-    <form className="grid w-full max-w-xl gap-4" aria-label="Take settings" onSubmit={(e) => e.preventDefault()}>
-      <TokenInput
-        name="tags"
-        label="Tags on take_04"
-        defaultValue={["room-tone", "exterior", "wind", "keep"]}
-        max={5}
-        placeholder="Add a tag"
-        hint="Lowercase letters, numbers and dashes. Up to 5."
-        validate={(v) => /^[a-z0-9-]+$/.test(v) || "Use lowercase letters, numbers and dashes, like room-tone."}
-      />
-    </form>
-  );
-}
-
-function RoutingTile() {
-  return (
-    <div className="w-full max-w-sm">
-      <TokenInput
-        label="Takes from"
-        defaultValue={["Input 1", "Input 2", "Input 3"]}
-        collapseAfter={1}
-        placeholder="Add an input"
-        hint="Press Enter or a comma to add one."
-      />
-    </div>
-  );
-}
-
-/* ---------- Flat's own (plans/024, phase 3): a post's tags ---------- */
-
-function PostTagsDemo() {
-  return (
-    <div className="grid w-full max-w-xl gap-6">
-      <TokenInput
-        label="Tags"
-        defaultValue={["coast", "long exposure", "morning"]}
-        collapseAfter={1}
-        placeholder="Add a tag"
-        hint="Press Enter or a comma to add one. Click the field to see them all."
-      />
-      <TextField label="Post title" defaultValue="Open water" />
-      <p className="flex items-center gap-2 text-small text-fg-muted">
-        Part of <Tag>Spring series</Tag>
-      </p>
-    </div>
-  );
-}
-
-function PostTagsTile() {
-  return (
-    <div className="w-full max-w-sm">
-      <TokenInput
-        label="Tags"
-        defaultValue={["coast", "long exposure", "morning"]}
-        collapseAfter={1}
-        placeholder="Add a tag"
-        hint="Press Enter or a comma to add one."
-      />
+      <TokenInput label="Send the report to" defaultValue={["ana@ink.studio", "sam@ink.studio"]} validate={address} />
     </div>
   );
 }
 
 export default function TokenInputPage() {
   return (
-    <Page meta={meta} docs={docs} tile={<SendersTile />} tileByWorld={{ device: <RoutingTile />, flat: <PostTagsTile /> }}>
+    <Page meta={meta} docs={docs} tile={<ReportTile />}>
       <Stage
-        title="Senders"
+        title="Who the report goes to"
         tier="responsive"
-        caption="A mail rule. The field shows the first sender and a bare +N for the rest, and opens to all of them when you focus it. Each sender is a token with its own remove button. The tokens that appear fade in and slide, and they fold back when focus leaves."
-        code="SendersDemo"
-        byWorld={{
-          flat: {
-            demo: <PostTagsDemo />,
-            title: "A post's tags",
-            code: "PostTagsDemo",
-            caption:
-              "The tags a reader can browse a post by. The field shows the first tag and a bare +N for the rest, and opens to all of them when you focus it. Each tag is a token with its own remove button. The tokens that appear fade in and slide, and they fold back when focus leaves.",
-          },
-          device: {
-            demo: <RoutingRuleDemo />,
-            title: "A routing rule",
-            code: "RoutingRuleDemo",
-            caption:
-              "A rule that files takes as they are recorded. The field shows the first input and a bare +N for the rest, and opens to all of them when you focus it. Each input is a token with its own remove button. The tokens that appear come in and slide, and they fold back when focus leaves.",
-          },
-        }}
+        align="start"
+        code="ReportDemo"
+        caption="Four addresses, folded into words until you click in. Type an address and press Enter or a comma, or paste a list. Try ana@: it stays, marked, and the line says what is missing. Backspace in the empty field takes the last one back into the text."
       >
-        <SendersDemo />
+        <ReportDemo />
       </Stage>
 
       <Stage
-        title="Recipients"
+        title="Five at most"
         tier="responsive"
-        caption="Type an address and press Enter or a comma, or paste a list. An address that is not whole stays in the input, the line turns to danger and the message says how to fix it, until you change the text. A new token fades in, and a removed one fades out while its neighbors close the gap."
-        code="RecipientsDemo"
-        byWorld={{ device: { demo: <SendTakesDemo />, title: "Where the takes go", code: "SendTakesDemo" } }}
-      >
-        <RecipientsDemo />
-      </Stage>
-
-      <Stage
-        title="Project tags"
-        tier="responsive"
-        caption="Tags for a Framer project, in a form. Five is the limit: at the fifth the input stops adding and the hint says so, and removing one opens it again. Each tag posts under the same name."
+        align="start"
         code="TagsDemo"
-        byWorld={{
-          device: {
-            demo: <TakeTagsDemo />,
-            title: "Tags on a take",
-            code: "TakeTagsDemo",
-            caption:
-              "Tags for a take, in a form. Five is the limit: at the fifth the input stops adding and the hint says so, and removing one opens it again. Each tag posts under the same name.",
-          },
-        }}
+        caption="Tags for a project, in a form. At the fifth, adding stops and the line says so; removing one opens it again. Each tag posts under the same name."
       >
         <TagsDemo />
       </Stage>
 
+      <TryIt of="TokenInput" component={TokenInput} props={{ label: "Project tags", defaultValue: ["landing", "portfolio"] }} controls={["label", "max", "disabled"]} />
     </Page>
   );
 }

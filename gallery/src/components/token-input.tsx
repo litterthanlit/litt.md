@@ -1,168 +1,78 @@
 /**
- * TokenInput: a field that collects short values as removable tokens, such as the sender
- * domains of a mail rule, the recipients of an invoice or the tags of a project. It is the
- * Input's sibling (components.md, "Token input"): same field, same label and hint.
+ * Token input (taste/anatomies.md, "Token input"): a short list of typed or pasted values, each a Tag in Field's
+ * recessed field: who a report goes to, the senders of a mail rule, the tags of a project.
  *
- * - Bodies (proposals/worlds.md): the contract below is one, and the material picks the look.
- *   Press is the Input's cut (--slot-shade with --field-shade: the top wall shaded, the lower wall lit) with each
- *   token a block standing out of it (--block with --highlight and --key-lift) and a small block on it (--block with
- *   --block-lift) that removes it. Flat is a grey pill field, the tokens darker grey pills with a cross, and the "+N"
- *   bare words. Device is the Input's glass (worlds/device/token-input.tsx), each token an inverted cell of lit mono
- *   words with a small key. Rack is the Input's light box in a 1px line holding small flat keys in outlines (worlds/rack/token-input.tsx).
- *   The body decides the field, the chip, the remove button and the "+N", through TokenSkin.
- * - Field: heights are minimums on the shared scale (sm 32, md 44, lg 56), and the 2px focus ring wraps the whole
- *   field while its text input is focus-visible. An invalid field draws a --danger line. Like the Input it has no
- *   hover. Padding sits on the 4px grid, so the field grows by whole token rows (24px tokens, 4px apart) as they wrap.
- * - Token: 24px, the sans at the caption size, corners the control radius less 4px, with a remove button that grows to
- *   a 44px hit area on coarse pointers through an invisible ::before. The "+N" stands for tokens, it is not one: no
- *   button. The placeholder shows only while there are no tokens.
- * - Adding: Enter, a comma and blur commit the typed text, and a paste is split on commas,
- *   semicolons and line breaks. Values are trimmed, and empty ones and case-insensitive
- *   duplicates are ignored. A value that `validate` rejects stays in the input with its message
- *   until the text changes. Blur is the field losing focus, so moving to a remove button
- *   inside it does not commit.
- * - Removing: the x, Backspace in an empty input, and Backspace or Delete on a remove button.
- *   The remove buttons are one roving tab stop, and the arrow keys move between them and the
- *   input. A polite live region says what was added and removed.
- * - Disabled: the Input's, flat (surface-2 fill, --line hairline, no shade), and the tokens lie flat too, as plain
- *   Tags. The labels stay at --fg-subtle because they are still read, and the remove buttons are disabled and left
- *   out of Tab.
- * - Collapse: while the field is not focused and holds more tokens than `collapseAfter`, it
- *   shows that many and a "+N" token, and it opens when it takes focus.
- * - Motion (responsive tier, hooks only): a new token fades in with a 0.98 scale, its neighbors
- *   and the input move with `layout="position"`, and a removed token fades out on the exit
- *   token. The edge and the ring fade on the instant tier. Nothing else moves.
- * - Phones: 16px text in the input on coarse pointers so iOS never zooms, the small field grows
- *   to 44, and the remove buttons are 44px targets. After a tap on x the input is not focused,
- *   so the keyboard does not open.
+ * - Loud: the tokens, as Tags. The label is Field's (FieldFrame), in each world's own lettering.
+ * - The field is the one Combobox keeps its picks in: 44px and growing by whole rows, the Tags 10px in from the side as
+ *   a 24px Tag sits from the top, their ×'s out of the Tab order so the field is one Tab stop. ArrowLeft at the start of
+ *   the text walks into them. Each world draws the field as it draws Field's; the Tags are Tag's.
+ * - Making Tags: Enter, a comma, a paste (split on commas, semicolons, line breaks and the spaces between addresses)
+ *   and leaving the field. Values are trimmed, and empty ones and repeats (ignoring case) are dropped.
+ * - Backspace in an empty field takes the last Tag back into the text, to be fixed, and out of the value.
+ * - A value that fails `validate` is still a Tag and still in the value, as a text field keeps what you typed. It
+ *   carries the danger mark, and the first failing one's reason takes the hint line.
+ * - The hint line is the part's own and its height is always reserved, so nothing below moves.
+ * - Past three, the Tags fold into words ("Four added") when focus leaves, with every value kept for screen readers.
+ *   A failing value keeps the field open, so the problem stays in sight. A press elsewhere folds it only once the
+ *   press is over, so the thing being pressed does not move from under the pointer.
+ * - Motion: a Tag a press added or removed fades and its neighbours slide; a key's change is at once. Device and Rack
+ *   switch in place.
  */
-import { useEffect, useId, useRef, useState, type ClipboardEvent, type FocusEventHandler, type KeyboardEvent, type MouseEventHandler, type ReactNode, type RefObject } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { byWorld, useDevice, useExit, useMaterial, useTransition } from "@/motion";
+import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { AnimatePresence, motion, type Transition, type Variants } from "motion/react";
+import { AT_ONCE, lastInput, useDevice, useExit, useMaterial, useTransition } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
-import { TokenInputDeviceBody } from "@/worlds/device/token-input";
-import { TokenInputFlatBody } from "@/worlds/flat/token-input";
-import { TokenInputHeatBody } from "@/worlds/heat/token-input";
-import { TokenInputRackBody } from "@/worlds/rack/token-input";
+import { inWords, sentence } from "@/motion/words";
+import { XCircleIcon } from "@/components/icons";
+import { FieldFrame } from "@/components/input";
+import { Tag, TagRemove } from "@/components/tag";
 
 export type TokenInputProps = {
-  /** The label above the field. Required, because a placeholder is not a label. Clicking it focuses the input. */
-  label: ReactNode;
-  /** A hint under the field. An error, a rejected value or the limit replaces it. */
-  hint?: ReactNode;
-  /** Shown in danger color under the field and linked with aria-describedby. Also draws the danger edge. Say how to fix it. */
-  error?: ReactNode;
-  /** The values, when you control them. Pair it with onValueChange. Values are unique, ignoring case. */
+  /** The label above the field, in grey or ink as the world's fields have it. Clicking it focuses the field. Leave it out only where the row around the field says what it holds, and give `aria-label` instead. */
+  label?: ReactNode;
+  /** The values, when you control them. Pair it with onValueChange. */
   value?: string[];
   /** The values it starts with when you do not control it. */
   defaultValue?: string[];
-  /** Called with the new list whenever a value is added or removed. */
+  /** Called with the new list whenever a value is added or removed, or taken back into the text. */
   onValueChange?: (value: string[]) => void;
-  /** Checks a value before it is added. Return true to accept it, or a message that says how to fix it. A rejected value stays in the input with the message under the field until the text changes. */
+  /** Checks a value: return true, or the words that say what is wrong with it. A value that fails still becomes a Tag and stays in `value`, marked, with its words on the hint line. So check with the same function before you send. */
   validate?: (value: string) => string | true;
-  /** Hint text inside the empty field. It disappears once there is a token, and it is never a label. */
-  placeholder?: string;
-  /** Minimum height on the shared control scale: sm is 32, md is 44, lg is 56. The field grows taller as tokens wrap. */
-  size?: "sm" | "md" | "lg";
-  /** The most values it holds. At the limit the input stops adding and the hint area says so. */
+  /** The most values it holds. At the limit adding stops and the hint line says so ("Up to five"). */
   max?: number;
-  /** While the field is not focused and holds more values than this, it shows this many and a "+N" token. It opens on focus. */
-  collapseAfter?: number;
   /** The field name a form sends the values under, once per value, through hidden inputs. */
   name?: string;
   /** Makes the field unavailable: muted, skipped by Tab, and left out of a form, like a native field. */
   disabled?: boolean;
-  /** Extra classes for the whole component: the label, the field and the note under it. */
+  /** The id of the text input, for a label or an error summary link of your own. */
+  id?: string;
+  /** Extra classes for the whole component: the label, the field and the hint line. */
   className?: string;
+  /** Names the field when there is no visible `label`. */
+  "aria-label"?: string;
+  /** Names the field from an element of your own, in place of the label. */
+  "aria-labelledby"?: string;
+  /** Links an error you draw yourself, read before the hint line. */
+  "aria-describedby"?: string;
+  /** Draws the danger edge and marks the field invalid. Say what is wrong in text you link with aria-describedby. */
+  "aria-invalid"?: boolean | "true" | "false";
 };
 
-/** What a body decides about one token: its chip, its label, its remove button and the "+N" chip. The part owns the list, the motion and the handlers. */
-export type TokenSkin = {
-  /** The chip around one token: its label and its remove button are the children. */
-  Chip: (props: { disabled: boolean; children: ReactNode }) => ReactNode;
-  /** The classes of the token's label. */
-  text: (disabled: boolean) => string;
-  /** The classes of the remove button, which keeps its name, its tab stop and its 44px target on coarse pointers. */
-  remove: string;
-  /** The cross in the remove button. */
-  Cross: () => ReactNode;
-  /** The classes of the "+N" chip. */
-  more: string;
-};
-
-/** The state the part resolves, and the pieces it owns, for a body to dress. A body draws the label, the field, the note and the live region. */
-export type TokenInputBodyProps = {
-  size: "sm" | "md" | "lg";
-  invalid: boolean;
-  disabled: boolean;
-  className: string;
-  label: ReactNode;
-  labelId: string;
-  inputId: string;
-  note: ReactNode;
-  noteId: string;
-  /** Goes on the element that wraps the tokens and the input: it finds focus and takes a press on its own air. */
-  field: { ref: RefObject<HTMLDivElement | null>; onMouseDown: MouseEventHandler<HTMLDivElement>; onFocus: () => void; onBlur: FocusEventHandler<HTMLDivElement> };
-  /** The tokens and the "+N" chip, drawn with the body's skin. */
-  list: (skin: TokenSkin) => ReactNode;
-  /** The real text input, in its slot. */
-  input: ReactNode;
-  /** One hidden input per value when the field has a name. */
-  hidden: ReactNode;
-  /** What the polite live region says. */
-  said: string;
-};
-
-/* The field: the Input's cut (floor, line, shade) and its focus, error and disabled looks, on a
-   wrapper that holds the tokens. The ring follows the text input only (the remove buttons draw their own). */
-const FIELD =
-  "relative flex w-full min-w-0 cursor-text bg-field font-field font-normal text-field-ink " +
-  "shadow-[var(--slot-shade),var(--field-shade)] " +
-  "transition-[box-shadow] duration-(--dur-instant) ease-matter " +
-  "has-[input:focus-visible]:shadow-[var(--slot-shade),var(--field-shade),var(--focus-ring)] " +
-  "data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger),var(--slot-shade),var(--field-shade)] " +
-  "data-[invalid]:has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--danger),var(--slot-shade),var(--field-shade),var(--focus-ring)] " +
-  "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:shadow-[inset_0_0_0_1px_var(--line)] " +
-  /* Forced colors drops box-shadow, so the edge becomes a real border and focus gets an outline. */
-  "forced-colors:border forced-colors:has-[input:focus-visible]:outline-2 forced-colors:has-[input:focus-visible]:outline-solid forced-colors:has-[input:focus-visible]:outline-offset-2";
-
-/* The corners: the control radius, but never past half the one-line height, so a field that wraps to more rows of
-   tokens keeps the corners it had on one line and stays concentric with the tokens inside, instead of turning into a
-   lozenge at the pill. On one line it is the same as the control radius. */
-const RADIUS = {
-  sm: "rounded-[min(var(--radius-control),calc(var(--control-sm)/2))] pointer-coarse:rounded-[min(var(--radius-control),calc(var(--control-md)/2))]",
-  md: "rounded-[min(var(--radius-control),calc(var(--control-md)/2))]",
-  lg: "rounded-[min(var(--radius-control),calc(var(--control-lg)/2))]",
-};
-
-/* Padding on the 4px grid. A 24px token row plus this air lands on 32, 44 (centered in the minimum) and 56. */
-const FIELD_SIZE = {
-  sm: "min-h-control-sm px-1 py-1 pointer-coarse:min-h-control-md",
-  md: "min-h-control-md px-2 py-2",
-  lg: "min-h-control-lg px-4 py-4",
-};
-
-/* The text's size. The input inherits it, so 8ch is measured in the input's own font. */
-const TEXT_SIZE = {
-  sm: "text-small",
-  md: "text-body",
-  lg: "text-(length:--control-text-lg)",
-};
-
-/* Press: a small block on the token. It stands on the token's face (--block with its --highlight and --block-lift) and
-   sinks the --press-depth under a press, its cast stepping down to --block-press. Nothing glides: the sink and the cast
-   are on the instant tier. A disabled token lies flat, so its key does too. */
-const CORNER = "rounded-[max(calc(var(--radius-control)-4px),min(calc(var(--radius-control)-2px),2px))]";
-const REMOVE =
-  "relative grid size-5 shrink-0 cursor-pointer place-items-center " + CORNER + " bg-block text-fg-muted shadow-[var(--highlight),var(--block-lift)] " +
-  "transition-[color,transform,box-shadow] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) hover:text-fg " +
-  "active:shadow-[var(--highlight),var(--block-press)] active:[transform:translateY(var(--press-depth))] " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
-  "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled disabled:shadow-none disabled:hover:bg-transparent disabled:hover:text-fg-disabled " +
-  /* An invisible 44px target around the 20px block on a finger. */
-  "matter-target";
-
+/** Past this many, the Tags fold into words while the field is left. */
+const SHOWN_TAGS = 3;
+const HINT = "Press Enter or a comma after each one.";
 const SEPARATOR = /[,;\r\n]/;
+
+/** Typed or pasted text as values. Spaces part addresses only, so a tag such as "long exposure" stays whole. */
+function split(text: string): string[] {
+  return text
+    .split(/[,;\r\n]+/)
+    .flatMap((part) => {
+      const words = part.trim().split(/\s+/);
+      return words.every((w) => w.includes("@")) ? words : [part.trim()];
+    })
+    .filter(Boolean);
+}
 
 /** The text that went in between two states of the input: its change, found by trimming the shared start and end. */
 function inserted(before: string, after: string): string {
@@ -173,115 +83,101 @@ function inserted(before: string, after: string): string {
   return after.slice(start, after.length - end);
 }
 
-/** A 16px cross, sitting with the caption-size label. */
-function RemoveIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" focusable="false">
-      <path d="M5.5 5.5l5 5M10.5 5.5l-5 5" />
-    </svg>
-  );
-}
+/* The field, as each world draws Field's: the cut with its line and shade; Depth's tube comes from depth-fields.css by
+   data-depth-part. The ring follows the text input only, because the remove buttons draw their own. The corners never
+   pass half the one-line height, so a field that wraps keeps the corners it had on one line. */
+const FIELD =
+  "relative flex min-h-control-md w-full min-w-0 cursor-text bg-field px-2.5 py-2 font-field font-normal text-body text-field-ink " +
+  "rounded-[min(var(--radius-control),calc(var(--control-md)/2))] in-[[data-material=flat]]:rounded-surface " +
+  "shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)] " +
+  "transition-[box-shadow,background-color] duration-(--dur-instant) ease-matter " +
+  "has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--focus),var(--field-shade),var(--focus-ring)] " +
+  "data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade)] " +
+  "data-[invalid]:has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade),var(--focus-ring)] " +
+  "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:shadow-[inset_0_0_0_1px_var(--line)] " +
+  "pointer-coarse:text-(length:--control-text-lg) " +
+  /* Matte's well: grey in a half-pixel ring, paper with the blue ring under focus. */
+  "in-[[data-material=matte]]:bg-surface-2 in-[[data-material=matte]]:shadow-[inset_0_0_0_1px_var(--line)] " +
+  "in-[[data-material=matte]]:has-[input:focus-visible]:bg-surface-1 in-[[data-material=matte]]:has-[input:focus-visible]:shadow-[0_0_0_3px_color-mix(in_oklab,var(--focus)_22%,transparent),inset_0_0_0_2px_var(--focus)] " +
+  "in-[[data-material=matte]]:data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger)] in-[[data-material=matte]]:data-[disabled]:shadow-none " +
+  /* Device: a clean surface in a hairline. */
+  "in-[[data-material=device]]:bg-cut in-[[data-material=device]]:text-fg in-[[data-material=device]]:shadow-[inset_0_0_0_1px_var(--line)] " +
+  "in-[[data-material=device]]:has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--line-strong),var(--focus-ring)] " +
+  "in-[[data-material=device]]:data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger)] " +
+  /* Forced colors drops box-shadow, so the edge becomes a real border and focus gets an outline. */
+  "forced-colors:border forced-colors:has-[input:focus-visible]:outline-2 forced-colors:has-[input:focus-visible]:outline-solid forced-colors:has-[input:focus-visible]:outline-offset-2";
 
-/* Press, the cut: today's field, with a small lit key (--highlight, --key-lift) for each token. */
-const PRESS_SKIN: TokenSkin = {
-  Chip: ({ disabled, children }) => (
-    <span
-      className={
-        "inline-flex h-6 max-w-full min-w-0 shrink-0 items-center gap-1 whitespace-nowrap pr-0.5 pl-2 text-caption " +
-        CORNER +
-        (disabled ? " bg-surface-3 text-fg-subtle" : " bg-block text-fg shadow-[var(--highlight),var(--key-lift)] forced-colors:border")
-      }
-    >
-      {children}
-    </span>
-  ),
-  text: () => "min-w-0 truncate",
-  remove: REMOVE,
-  Cross: RemoveIcon,
-  /* "+N" stands for tokens and is not one: a shallow dent in the field, with no block to lift out. */
-  more: "inline-flex h-6 shrink-0 cursor-default items-center bg-tray px-2 text-caption text-fg shadow-(--tray-shade) " + CORNER + " forced-colors:border",
+/** `custom` is the exit transition for a press, or null for a key, which shows each state at once. */
+const TAG_MOTION: Variants = {
+  out: (leave: Transition | null) => (leave ? { opacity: 0, scale: 0.98 } : { opacity: 1, scale: 1 }),
+  in: { opacity: 1, scale: 1 },
+  gone: (leave: Transition | null) => ({ opacity: 0, transition: leave ?? AT_ONCE }),
 };
 
-function PressBody({ size, invalid, disabled, className, label, labelId, inputId, note, noteId, field, list, input, hidden, said }: TokenInputBodyProps) {
-  return (
-    <div data-body="press" className={"grid gap-2 " + className}>
-      <label id={labelId} htmlFor={inputId} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
-        {label}
-      </label>
-
-      <div
-        ref={field.ref}
-        data-invalid={invalid ? "" : undefined}
-        data-disabled={disabled ? "" : undefined}
-        className={[FIELD, RADIUS[size], FIELD_SIZE[size], TEXT_SIZE[size], "pointer-coarse:text-(length:--control-text-lg)"].join(" ")}
-        onMouseDown={field.onMouseDown}
-        onFocus={field.onFocus}
-        onBlur={field.onBlur}
-      >
-        <div className="relative flex min-w-0 flex-1 flex-wrap items-center gap-1">
-          {list(PRESS_SKIN)}
-          {input}
-        </div>
-        {hidden}
-      </div>
-
-      {note && (
-        <p id={noteId} className={"text-small " + (invalid ? "text-danger" : "text-fg-subtle")}>
-          {note}
-        </p>
-      )}
-
-      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-        {said}
-      </div>
-    </div>
-  );
-}
-
 /**
- * A labelled field that turns typed or pasted values into removable tokens. Enter or a comma adds what you typed, blur adds it
- * too so nothing is lost, and a pasted list is split into tokens. Backspace removes the last token; the arrow keys walk the
- * remove buttons. Hold the values in state with value and onValueChange, or give it a defaultValue and a name to post them with a form.
+ * A labelled field that turns typed or pasted values into Tags. Enter, a comma, a paste or leaving the field adds what
+ * you typed, and Backspace takes the last one back to fix. Hold the values with value and onValueChange, or give it a
+ * defaultValue and a name to post them with a form.
  */
 export function TokenInput({
   label,
-  hint,
-  error,
   value: valueProp,
   defaultValue,
   onValueChange,
   validate,
-  placeholder,
-  size = "md",
   max,
-  collapseAfter,
   name,
   disabled = false,
+  id: idProp,
   className = "",
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
 }: TokenInputProps) {
   const uid = useId();
-  const inputId = `${uid}-input`;
+  const inputId = idProp ?? `${uid}-input`;
   const labelId = `${uid}-label`;
   const noteId = `${uid}-note`;
 
   const [inner, setInner] = useState<string[]>(defaultValue ?? []);
   const value = valueProp ?? inner;
   const [draft, setDraft] = useState("");
-  const [rejection, setRejection] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
-  const [active, setActive] = useState<string | null>(null);
   const [said, setSaid] = useState("");
 
   const { coarse } = useDevice();
-  const enter = useTransition("responsive");
-  const exit = useExit("responsive");
+  const material = useMaterial();
+  const om = useOverlayMotion();
+  const spring = useTransition("responsive");
+  const springOut = useExit("responsive");
+  /* Device and Rack switch in place and nothing glides. */
+  const switches = (material === "device" || material === "rack") && om.switches;
+  /* Read on each render, so it follows the hand behind the change being drawn. */
+  const instant = lastInput() === "keyboard";
+  const enter = instant ? AT_ONCE : switches ? om.switchIn : spring;
+  const leave = instant ? null : switches ? om.switchOut : springOut;
 
   const fieldRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const after = useRef<{ token: string } | "input" | null>(null);
+  const pressing = useRef(false);
 
-  /* Focus lands where the removed token was, once the list has re-rendered. */
+  useEffect(() => {
+    const down = () => (pressing.current = true);
+    const up = () => (pressing.current = false);
+    window.addEventListener("pointerdown", down, true);
+    window.addEventListener("pointerup", up, true);
+    window.addEventListener("pointercancel", up, true);
+    return () => {
+      window.removeEventListener("pointerdown", down, true);
+      window.removeEventListener("pointerup", up, true);
+      window.removeEventListener("pointercancel", up, true);
+    };
+  }, []);
+
+  /* Focus lands where the removed Tag was, once the Tags have re-rendered. */
   useEffect(() => {
     const target = after.current;
     if (!target) return;
@@ -293,77 +189,56 @@ export function TokenInput({
     inputRef.current?.focus();
   });
 
-  /* A focused button that is removed fires no blur, so the field checks where focus really is once a token has gone. */
-  const syncFocus = () => setFocused(fieldRef.current?.contains(document.activeElement) ?? false);
-
-  const collapsed = !focused && collapseAfter !== undefined && value.length > collapseAfter;
-  const shown = collapsed ? value.slice(0, collapseAfter) : value;
-  const more = value.length - shown.length;
-  /* One roving tab stop among the remove buttons: the one last focused, else the last one in view. */
-  const stop = active !== null && shown.includes(active) ? active : shown[shown.length - 1];
-
-  const atMax = max !== undefined && value.length >= max;
-  const invalid = rejection !== null || !!error;
-  const note = rejection ?? error ?? (atMax ? `Limit of ${max} reached. Remove one to add another.` : hint);
+  const check = (v: string) => (validate ? validate(v) : true);
+  const problem = value.map(check).find((verdict) => verdict !== true);
+  const invalid = problem !== undefined || ariaInvalid === true || ariaInvalid === "true";
+  const full = max !== undefined && value.length >= max;
+  const limit = max !== undefined ? `Up to ${inWords(max)}` : "";
+  const folded = !focused && value.length > SHOWN_TAGS && problem === undefined;
 
   function setValue(next: string[]) {
     if (valueProp === undefined) setInner(next);
     onValueChange?.(next);
   }
 
-  /** Splits text on commas, semicolons and line breaks, then adds each part that passes. Rejected parts stay in the input. */
   function commit(text: string) {
-    const parts = text.split(/[,;\r\n]+/).map((s) => s.trim()).filter(Boolean);
     const next = [...value];
     const taken = new Set(next.map((v) => v.toLowerCase()));
     const added: string[] = [];
-    const kept: string[] = [];
-    let duplicate: string | null = null;
-    let message: string | null = null;
-    let full = false;
-    for (const part of parts) {
-      if (taken.has(part.toLowerCase())) {
-        duplicate ??= part;
-      } else if (max !== undefined && next.length >= max) {
-        full = true;
-      } else {
-        const verdict = validate ? validate(part) : true;
-        if (verdict !== true) {
-          kept.push(part);
-          message ??= verdict;
-        } else {
-          next.push(part);
-          taken.add(part.toLowerCase());
-          added.push(part);
-        }
+    let repeat: string | undefined;
+    let over = false;
+    for (const part of split(text)) {
+      if (taken.has(part.toLowerCase())) repeat ??= part;
+      else if (max !== undefined && next.length >= max) over = true;
+      else {
+        next.push(part);
+        taken.add(part.toLowerCase());
+        added.push(part);
       }
     }
+    setDraft("");
     if (added.length) setValue(next);
-    setDraft(kept.join(", "));
-    setRejection(message);
     const spoken: string[] = [];
     if (added.length) spoken.push(`Added ${added.join(", ")}`);
-    if (message) spoken.push(message);
-    else if (full || (added.length && max !== undefined && next.length >= max)) spoken.push(`Limit of ${max} reached`);
-    else if (!added.length && duplicate) spoken.push(`${duplicate} is already added`);
+    const wrong = added.map(check).find((verdict) => verdict !== true);
+    if (wrong) spoken.push(wrong);
+    if (over || (added.length && max !== undefined && next.length >= max)) spoken.push(limit);
+    else if (!added.length && repeat) spoken.push(`${repeat} is already added`);
     if (spoken.length) setSaid(spoken.join(". "));
   }
 
-  /** Removes a token. `stay` leaves focus alone; otherwise it moves to the next token or the input, except after a tap, so the keyboard stays shut. */
-  function remove(token: string, focus: "stay" | "key" | "pointer") {
+  /** Removes a Tag. A key moves focus to the next Tag or the input; `input` puts it in the input; `stay` leaves it. */
+  function remove(token: string, focus: "stay" | "key" | "input") {
     const at = value.indexOf(token);
     if (at < 0 || disabled) return;
     const next = value.filter((v) => v !== token);
     setValue(next);
     setSaid(`Removed ${token}`);
-    if (focus === "key" || (focus === "pointer" && !coarse)) after.current = next[at] !== undefined ? { token: next[at] } : "input";
+    if (focus === "key") after.current = next[at] !== undefined ? { token: next[at] } : "input";
+    else if (focus === "input") after.current = "input";
   }
 
-  function focusButton(token: string | undefined) {
-    if (token !== undefined) buttons.current.get(token)?.focus();
-  }
-
-  function onInputKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+  function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (e.nativeEvent.isComposing) return;
     const el = e.currentTarget;
     if (e.key === "Enter" && draft.trim() !== "") {
@@ -371,29 +246,23 @@ export function TokenInput({
       commit(draft);
     } else if (e.key === "Backspace" && el.value === "" && value.length > 0) {
       e.preventDefault();
-      remove(value[value.length - 1], "stay");
-    } else if (e.key === "ArrowLeft" && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && el.selectionStart === 0 && el.selectionEnd === 0 && shown.length > 0) {
+      const last = value[value.length - 1];
+      setValue(value.slice(0, -1));
+      setDraft(last);
+      setSaid(`Removed ${last}, back in the field to fix`);
+    } else if (e.key === "ArrowLeft" && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && el.selectionStart === 0 && el.selectionEnd === 0 && value.length > 0) {
       e.preventDefault();
-      focusButton(shown[shown.length - 1]);
+      buttons.current.get(value[value.length - 1])?.focus();
     }
-  }
-
-  function onPaste(e: ClipboardEvent<HTMLInputElement>) {
-    const text = e.clipboardData.getData("text");
-    if (!SEPARATOR.test(text)) return; // one value lands in the input, to check before it is added
-    e.preventDefault(); // an input flattens line breaks, so the list is read from the clipboard itself
-    const el = e.currentTarget;
-    const from = el.selectionStart ?? draft.length;
-    commit(draft.slice(0, from) + text + draft.slice(el.selectionEnd ?? from));
   }
 
   function onRemoveKeyDown(e: KeyboardEvent<HTMLButtonElement>, token: string, at: number) {
     if (e.key === "ArrowLeft") {
       e.preventDefault();
-      focusButton(shown[Math.max(0, at - 1)]);
+      buttons.current.get(value[Math.max(0, at - 1)])?.focus();
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
-      if (at < shown.length - 1) focusButton(shown[at + 1]);
+      if (at < value.length - 1) buttons.current.get(value[at + 1])?.focus();
       else inputRef.current?.focus();
     } else if (e.key === "Backspace" || e.key === "Delete") {
       e.preventDefault();
@@ -401,126 +270,156 @@ export function TokenInput({
     }
   }
 
-  const material = useMaterial();
-  const om = useOverlayMotion();
-  /* Press and Flat grow and slide their neighbors; Device and Rack switch in place and nothing glides. */
-  const switches = (material === "device" || material === "rack") && om.switches;
-  const itemEnter = switches ? om.switchIn : enter;
-  const itemExit = switches ? om.switchOut : exit;
-  const Body = byWorld(material, { press: PressBody, flat: TokenInputFlatBody, device: TokenInputDeviceBody, rack: TokenInputRackBody, heat: TokenInputHeatBody });
+  function onPaste(e: ClipboardEvent<HTMLInputElement>) {
+    const text = e.clipboardData.getData("text");
+    if (!text) return;
+    e.preventDefault(); // an input flattens line breaks, so the list is read from the clipboard itself
+    const el = e.currentTarget;
+    commit(draft.slice(0, el.selectionStart ?? draft.length) + text + draft.slice(el.selectionEnd ?? draft.length));
+  }
 
-  const list = (skin: TokenSkin) => (
-    <ul role="list" aria-labelledby={labelId} className="contents">
-      <AnimatePresence initial={false} mode="popLayout" onExitComplete={syncFocus}>
-        {shown.map((token, at) => (
-          <motion.li
-            key={token}
-            layout={switches ? false : "position"}
-            className="flex max-w-full min-w-0 cursor-default"
-            initial={{ opacity: 0, scale: switches ? 1 : 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, transition: itemExit }}
-            transition={itemEnter}
-          >
-            <skin.Chip disabled={disabled}>
-              <span className={skin.text(disabled)}>{token}</span>
-              <button
-                type="button"
-                ref={(el) => {
-                  if (el) buttons.current.set(token, el);
-                  else buttons.current.delete(token);
-                }}
-                aria-label={`Remove ${token}`}
-                tabIndex={token === stop ? 0 : -1}
-                disabled={disabled}
-                className={skin.remove}
-                onFocus={() => setActive(token)}
-                onKeyDown={(e) => onRemoveKeyDown(e, token, at)}
-                onClick={(e) => remove(token, e.detail === 0 ? "key" : "pointer")}
-              >
-                <skin.Cross />
-              </button>
-            </skin.Chip>
-          </motion.li>
-        ))}
-        {more > 0 && (
-          <motion.li
-            key="more"
-            layout={switches ? false : "position"}
-            aria-label={`${more} more`}
-            className={skin.more}
-            initial={{ opacity: 0, scale: switches ? 1 : 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, transition: itemExit }}
-            transition={itemEnter}
-          >
-            +{more}
-          </motion.li>
-        )}
-      </AnimatePresence>
-    </ul>
-  );
+  /* A press on a remove button keeps focus in the field when it is already there, so an open keyboard stays put. */
+  const holdFocus = (e: MouseEvent) => {
+    if (fieldRef.current?.contains(document.activeElement)) e.preventDefault();
+  };
 
-  return (
-    <Body
-      size={size}
-      invalid={invalid}
-      disabled={disabled}
-      className={className}
-      label={label}
-      labelId={labelId}
-      inputId={inputId}
-      note={note}
-      noteId={noteId}
-      field={{
-        ref: fieldRef,
-        onMouseDown: (e) => {
+  /** Folds once a press that took focus away has finished, or at once. */
+  function left() {
+    const fold = () => {
+      if (!fieldRef.current?.contains(document.activeElement)) setFocused(false);
+    };
+    if (!pressing.current) return setFocused(false);
+    const done = new AbortController();
+    const later = () => {
+      done.abort();
+      window.setTimeout(fold);
+    };
+    window.addEventListener("pointerup", later, { signal: done.signal });
+    window.addEventListener("pointercancel", later, { signal: done.signal });
+  }
+
+  const body = (
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5">
+      <div
+        ref={fieldRef}
+        data-depth-part="token-input"
+        data-invalid={invalid ? "" : undefined}
+        data-disabled={disabled ? "" : undefined}
+        className={FIELD}
+        onMouseDown={(e) => {
           /* A press on the field's own air focuses the input and keeps focus from falling off it. */
           if (disabled || (e.target as HTMLElement).closest("button, input")) return;
           e.preventDefault();
           inputRef.current?.focus();
-        },
-        onFocus: () => setFocused(true),
-        onBlur: (e) => {
+        }}
+        onFocus={() => setFocused(true)}
+        onBlur={(e) => {
           if (e.currentTarget.contains(e.relatedTarget as Node | null)) return; // moving inside the field
           if (document.activeElement === e.target) return; // the window lost focus, not the field
-          setFocused(false);
           if (draft.trim() !== "") commit(draft);
-        },
-      }}
-      list={list}
-      input={
-        <motion.div layout={switches ? false : "position"} transition={itemEnter} className={"flex flex-1 " + (atMax ? "min-w-1" : "min-w-[8ch]")}>
-          <input
-            ref={inputRef}
-            id={inputId}
-            type="text"
-            value={draft}
-            placeholder={value.length === 0 ? placeholder : undefined}
-            disabled={disabled}
-            readOnly={atMax}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            aria-invalid={invalid || undefined}
-            aria-describedby={note ? noteId : undefined}
-            className={
-              "box-content h-6 min-w-0 flex-1 bg-transparent pl-2 text-field-ink outline-none placeholder:text-field-ink-subtle " +
-              "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled"
-            }
-            onChange={(e) => {
-              const text = e.target.value;
-              if (SEPARATOR.test(inserted(draft, text))) return commit(text); // a typed comma, or a paste the browser kept whole
-              setDraft(text);
-              setRejection(null);
-            }}
-            onKeyDown={onInputKeyDown}
-            onPaste={onPaste}
-          />
-        </motion.div>
-      }
-      hidden={name && value.map((v) => <input key={v} type="hidden" name={name} value={v} disabled={disabled} />)}
-      said={said}
-    />
+          left();
+        }}
+      >
+        <div className="relative flex min-w-0 flex-1 flex-wrap items-center gap-1">
+          {folded ? (
+            <span className={"flex h-6 shrink-0 items-center pl-2 " + (disabled ? "text-fg-subtle" : "")}>
+              {sentence(inWords(value.length))} added
+              <span className="sr-only">: {value.join(", ")}</span>
+            </span>
+          ) : (
+            <ul role="list" aria-labelledby={ariaLabelledBy ?? (label === undefined ? undefined : labelId)} aria-label={label === undefined ? ariaLabel : undefined} className="contents">
+              <AnimatePresence initial={false} mode="popLayout" custom={leave}>
+                {value.map((token, at) => (
+                  <motion.li
+                    key={token}
+                    layout={switches ? false : "position"}
+                    className="group/tag flex max-w-full min-w-0 cursor-default"
+                    custom={leave}
+                    variants={TAG_MOTION}
+                    initial="out"
+                    animate="in"
+                    exit="gone"
+                    transition={enter}
+                  >
+                    <Tag status={check(token) === true ? undefined : "danger"}>
+                      {/* One child, so a world's Tag that boxes its label keeps the × beside the word. A value is
+                          someone's text, so Device does not set it in capitals. */}
+                      <span className="flex min-w-0 items-center gap-1">
+                        <span className={"min-w-0 truncate in-[[data-material=device]]:normal-case in-[[data-material=device]]:tracking-normal " + (disabled ? "text-fg-subtle" : "")}>
+                          {token}
+                          {check(token) !== true && <span className="sr-only">, needs fixing</span>}
+                        </span>
+                        {!disabled && (
+                          <TagRemove
+                            ref={(el) => {
+                              if (el) buttons.current.set(token, el);
+                              else buttons.current.delete(token);
+                            }}
+                            aria-label={`Remove ${token}`}
+                            tabIndex={-1}
+                            onMouseDown={holdFocus}
+                            onKeyDown={(e) => onRemoveKeyDown(e, token, at)}
+                            onClick={(e) =>
+                              /* A finger does not call up the keyboard unless the field already had it. */
+                              remove(token, e.detail === 0 ? "key" : !coarse || fieldRef.current?.contains(document.activeElement) ? "input" : "stay")
+                            }
+                          />
+                        )}
+                      </span>
+                    </Tag>
+                  </motion.li>
+                ))}
+              </AnimatePresence>
+            </ul>
+          )}
+          <motion.div layout={switches ? false : "position"} transition={enter} className={"flex flex-1 " + (full || disabled ? "min-w-1" : "min-w-[8ch]")}>
+            <input
+              ref={inputRef}
+              id={inputId}
+              type="text"
+              value={draft}
+              disabled={disabled}
+              readOnly={full}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              aria-label={label === undefined ? ariaLabel : undefined}
+              aria-labelledby={ariaLabelledBy}
+              aria-invalid={invalid || undefined}
+              aria-describedby={[ariaDescribedBy, noteId].filter(Boolean).join(" ")}
+              className="box-content h-6 min-w-0 flex-1 bg-transparent pl-2 outline-none disabled:cursor-not-allowed disabled:text-fg-disabled"
+              onChange={(e) => {
+                const text = e.target.value;
+                if (SEPARATOR.test(inserted(draft, text))) return commit(text); // a typed comma, or a drop the browser kept whole
+                setDraft(text);
+              }}
+              onKeyDown={onKeyDown}
+              onPaste={onPaste}
+            />
+          </motion.div>
+        </div>
+        {name && value.map((v) => <input key={v} type="hidden" name={name} value={v} disabled={disabled} />)}
+      </div>
+      <p id={noteId} className={"flex min-h-5 items-center gap-2 text-small in-[[data-material=flat]]:px-0.5 " + (problem !== undefined ? "text-danger" : "text-fg-subtle")}>
+        {problem !== undefined && <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />}
+        <span className="min-w-0">{problem ?? (full ? limit : HINT)}</span>
+      </p>
+    </div>
+  );
+
+  return (
+    <div className={"min-w-0 " + className}>
+      {label === undefined ? (
+        body
+      ) : (
+        <FieldFrame id={inputId} labelId={labelId} noteId={noteId} label={label} note={undefined} error={undefined} disabled={disabled}>
+          {body}
+        </FieldFrame>
+      )}
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {said}
+      </div>
+    </div>
   );
 }
