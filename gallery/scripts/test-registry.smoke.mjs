@@ -677,7 +677,7 @@ const RECIPES = {
   },
   "file-drop": {
     needs: ["FileDrop", "FileList", "FileRow"],
-    jsx: `<div className="grid w-full max-w-lg gap-4" data-testid="matter-file-drop"><FileDrop label="Project files" accept={[".pdf", "image/*"]} hint="PDF or images, up to 10 MB" onFiles={() => {}} /><FileList label="Project files"><FileRow name="halo-brief.pdf" size={2516582} /><FileRow name="brand-fonts.zip" size={6291456} progress={64} error="The connection dropped." onRetry={() => {}} onRemove={() => {}} /></FileList></div>`,
+    jsx: `<div className="grid w-full max-w-lg gap-4" data-testid="matter-file-drop"><FileDrop label="Project files" accept={[".pdf", "image/*"]} maxSize={10485760} onFiles={() => {}} /><FileList label="Project files"><FileRow file={{ name: "halo-brief.pdf", size: 2516582 }} /><FileRow file={{ name: "brand-fonts.zip", size: 6291456 }} progress={64} error="The connection dropped." onRetry={() => {}} onRemove={() => {}} /></FileList></div>`,
   },
   steps: {
     needs: ["Steps"],
@@ -1970,7 +1970,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         await attempt("color picker opens on the area, the keys and the hex change it, the form sends the hex", async () => {
           const field = item("color-picker").getByRole("button", { name: /^Brand color/ });
           const before = (await field.textContent())?.trim() ?? "";
-          if (!before.startsWith("#2f5bd3")) throw new Error(`the field reads "${before}"`);
+          if (!before.startsWith("#2F5BD3")) throw new Error(`the field reads "${before}"`);
           await field.click();
           const dialog = page.getByRole("dialog", { name: "Brand color" });
           await dialog.waitFor({ state: "visible", timeout: 5000 });

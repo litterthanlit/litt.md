@@ -59,7 +59,7 @@
   &:is([width="20"], [width="24"], [width="32"]) { stroke-width: 1.375; }
 }
 
-/* Standalone paper surfaces (Table, FileDrop, Callout) get one soft Depth
+/* Standalone paper surfaces (Table, Callout) get one soft Depth
    shadow on the neutral ground while nested groups remain matte. */
 [data-material="flat"] {
   @media (forced-colors: none) {
