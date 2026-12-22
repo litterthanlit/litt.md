@@ -174,12 +174,14 @@ export function Table<R extends TableRowData = TableRowData>({
 }: TableProps<R>) {
   const captionId = useId();
   const region = useRef<HTMLDivElement>(null);
-  const [scrolls, setScrolls] = useState(false);
+  const [scrolls, setScrolls] = useState<boolean>();
   const material = useMaterial();
   const dress = byWorld(material, { press: pressDress, flat: tableFlatDress, device: tableDeviceDress, rack: tableRackDress, heat: tableHeatDress });
 
-  /* The region is focusable only while there is something to scroll. It is measured after every commit, in the same
-     frame; the observer catches what React does not draw: a resize, a font that loads. */
+  /* The region scrolls, and takes focus, only while there is something to scroll: a column that lands on part of a pixel
+     would otherwise let a finger nudge a table that fits. Until it has been measured it can scroll, so nothing is cut off
+     before the script runs. It is measured after every commit, in the same frame; the observer catches what React does
+     not draw: a resize, a font that loads. */
   const measure = useCallback(() => {
     const el = region.current;
     if (el) setScrolls(el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
@@ -206,7 +208,7 @@ export function Table<R extends TableRowData = TableRowData>({
       data-body={material}
       data-depth-part="table"
       {...(scrolls ? { role: "group", "aria-labelledby": captionId, tabIndex: 0 } : {})}
-      className={"relative w-full overflow-auto " + dress.region + " focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " + className}
+      className={"relative w-full " + (scrolls === false ? "overflow-hidden " : "overflow-auto ") + dress.region + " focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " + className}
     >
       <table className="w-full min-w-max border-separate border-spacing-0 text-left text-small contain-paint">
         <caption id={captionId} className="sr-only">
