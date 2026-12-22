@@ -121,8 +121,8 @@ function PlayCircle({ play, className }: { play: PlayObjectBodyProps["play"]; cl
       {...play}
       data-part="circle"
       className={
-        "grid shrink-0 cursor-pointer place-items-center rounded-pill bg-block text-fg transition-[background-color,scale] duration-(--dur-instant) ease-matter " +
-        "hover:bg-(--block-hover) active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+        "grid shrink-0 cursor-pointer place-items-center rounded-pill bg-block text-fg matter-press " +
+        "hover:bg-(--block-hover) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
         "forced-colors:border forced-colors:aria-pressed:border-[Highlight] " +
         className
       }
@@ -261,7 +261,7 @@ function FlatHome({ takes, current, list, row, everything, part, compact }: Play
       </nav>
       <a
         {...link}
-        className="matter-target relative justify-self-start rounded-control px-4 py-1 text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="matter-target relative justify-self-start rounded-control px-4 py-1 text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
       >
         {words}
       </a>

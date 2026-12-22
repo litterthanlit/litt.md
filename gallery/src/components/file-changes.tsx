@@ -204,7 +204,7 @@ function spokenRow({ change, state, added, removed }: FileChangeRow): string {
 const COLOR_FADE = "transition-colors duration-(--dur-instant) ease-matter";
 /* A row that opens takes fg 6% under the pointer, and under a finger while it is pressed. */
 const ROW_FILL =
-  "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
+  "transition-[background-color] duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]";
 
 /** The body under a row, copied from Tool call's Reveal: it fades in and travels a quarter of the travel token on the responsive tier, and leaves on the exit token. Its height snaps. */
@@ -398,7 +398,7 @@ function FileChangesPressBody({
       tabIndex={-1}
       className={
         "grid gap-2 rounded-control @md:flex @md:items-center @md:justify-between @md:gap-4 " +
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+        "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
         rowHeight
       }
     >
@@ -512,8 +512,8 @@ function FileChangesPressBody({
                       onClick={toggle}
                       className={
                         grid +
-                        " cursor-pointer rounded-control [-webkit-tap-highlight-color:transparent] " +
-                        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        " cursor-pointer matter-press rounded-control [-webkit-tap-highlight-color:transparent] " +
+                        "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                       }
                     >
                       {content}

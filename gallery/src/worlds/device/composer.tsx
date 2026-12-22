@@ -92,7 +92,7 @@ export function ComposerDeviceBody({ className, disabled, big, chips, label, are
 const REMOVE =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle " +
   "hover:bg-surface-2 hover:text-fg " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
   "matter-target forced-colors:border";
 
 /** Device, the file chip: crisp hairline chip in Geist. */

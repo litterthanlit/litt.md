@@ -88,7 +88,7 @@ const FROM = {
 const link =
   "relative flex h-control-sm items-center rounded-control px-control-pad-sm text-small in-[[data-material=flat],[data-material=matte]]:text-fg-muted whitespace-nowrap select-none " +
   "[-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-(--dur-instant) ease-matter " +
-  "pointer-coarse:h-control-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "pointer-coarse:h-control-md focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 /* The current page is raised (R3); the others fill on hover, and on a press on touch. */
 const current = "bg-block text-fg shadow-(--block-lift) forced-colors:border";
 const other =

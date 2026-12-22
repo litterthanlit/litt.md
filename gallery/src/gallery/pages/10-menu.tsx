@@ -518,7 +518,7 @@ const rowFill =
   "pointer-coarse:group-active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]";
 const rowButton =
   "flex h-full min-w-0 flex-1 cursor-pointer items-center gap-4 rounded-control pl-4 text-left [-webkit-tap-highlight-color:transparent] " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 /* ----------------------------------------------------------------------- demos */
 
@@ -674,7 +674,7 @@ function FileGridDemo() {
                       "grid w-full cursor-pointer gap-3 rounded-control p-3 text-left [-webkit-tap-highlight-color:transparent] " +
                       "transition-[background-color] duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
                       "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
-                      "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                      "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
                     }
                   >
                     <span className="grid size-10 place-items-center rounded-control bg-surface-2 text-fg-muted">
@@ -848,7 +848,7 @@ function CardFolderDemo() {
                       "grid w-full cursor-pointer gap-3 rounded-control p-3 text-left [-webkit-tap-highlight-color:transparent] " +
                       "transition-[background-color] duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
                       "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
-                      "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                      "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
                     }
                   >
                     <span className="grid size-10 place-items-center rounded-control bg-surface-2 text-fg-muted">

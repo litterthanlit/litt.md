@@ -11,11 +11,8 @@ import type { ButtonBodyProps, ButtonVariant, CopyButtonBodyProps } from "@/comp
 
 const base =
   "matter-target relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title " +
-  "cursor-pointer transition-[background-color,color,translate,scale] duration-(--dur-instant) ease-matter " +
-  "[-webkit-tap-highlight-color:transparent] enabled:not-data-loading:active:scale-[var(--press-scale)] " +
-  "active:translate-y-(--press-depth) disabled:cursor-not-allowed disabled:active:translate-y-0 " +
-  "data-loading:cursor-wait data-loading:active:translate-y-0 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "matter-press cursor-pointer disabled:cursor-not-allowed data-loading:cursor-wait [-webkit-tap-highlight-color:transparent] " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 const variants: Record<ButtonVariant, string> = {
   primary:
@@ -139,8 +136,8 @@ export function CopyButtonFlatBody({ label, shown, state, onPress, className }: 
         onClick={onPress}
         className={
           "matter-target relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill bg-fg text-canvas forced-colors:border forced-colors:text-[ButtonText] sm:size-12 " +
-          "transition-transform duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] active:scale-[var(--press-scale)] " +
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          "matter-press [-webkit-tap-highlight-color:transparent] " +
+          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
         }
       >
         <span aria-hidden="true" className="grid place-items-center">

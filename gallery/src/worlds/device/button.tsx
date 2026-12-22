@@ -4,7 +4,7 @@
  * - Anatomy: the button is the 44px target. Behind it sits the skirt, its own element, the key's face darkened and
  *   stepped 2px down; on it stands the face, on the Device key tokens (--block, --highlight, the dark rim). The label
  *   is in the mono at the title weight and rides on the face.
- * - Press: the face and its label sink the whole --press-depth (2px) onto the skirt on the instant tier, and the lit
+ * - Press: the face and its label sink the whole --press-depth (2px) onto the skirt in two steps, and the lit
  *   edge gives way to the shade of a key that is down. Under reduced motion the depth is 0, so the key does not
  *   travel, and the fill still darkens to show the press. Fun mode's deeper sink is not used: a key's travel is its
  *   2px.
@@ -25,8 +25,8 @@ import { useSound } from "@/motion/sound";
 
 const base =
   "matter-target group relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none font-title " +
-  "cursor-pointer [-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed data-loading:cursor-wait " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "active:translate-y-0 cursor-pointer [-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed data-loading:cursor-wait " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /* The face's edge: the lit top, a darker lower edge and the rim. Down, the lit edge gives way to the shade of a key that is pressed. */
 const edgeUp =
@@ -59,7 +59,7 @@ const variants: Record<ButtonVariant, string> = {
     "enabled:not-data-loading:active:text-fg enabled:not-data-loading:active:[--key:var(--tray)] enabled:not-data-loading:active:[--key-edge:var(--tray-shade)]",
 };
 
-const down = "group-[:enabled:not([data-loading]):active]:translate-y-(--press-depth)";
+const down = "group-[:enabled:not([data-loading]):active]:translate-y-(--press-sink)";
 const downHalf = "group-[:enabled:not([data-loading]):active]:translate-y-[calc(var(--press-depth)/2)]";
 
 export function ButtonDeviceBody({ variant, sizeClass, shapeClass, className, children, loading, disabled, rootProps }: ButtonBodyProps) {
@@ -164,8 +164,8 @@ function ScreenFace({ label, shown, state, onPress, className }: CopyButtonBodyP
         className={
           "matter-target relative inline-flex h-11 min-w-28 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control bg-select px-4 text-caption font-title text-select-ink select-none shadow-(--key-lift) forced-colors:border " +
           "[text-transform:var(--label-case)] [letter-spacing:var(--label-tracking)] [-webkit-tap-highlight-color:transparent] " +
-          "transition-[transform,box-shadow] duration-(--dur-instant) ease-matter active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          "matter-press active:shadow-(--block-press) active:translate-y-(--press-sink) " +
+          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
         }
       >
         <span aria-hidden="true" className="grid place-items-center">

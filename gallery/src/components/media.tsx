@@ -186,7 +186,7 @@ export function Media({
       onClick={onOpen}
       className={[
         "group/media relative block w-full cursor-zoom-in text-left [-webkit-tap-highlight-color:transparent]",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+        "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus",
         corners,
         caption ? "" : className,
       ].join(" ")}

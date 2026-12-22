@@ -115,7 +115,7 @@ function Frame({ label, className = "", children }: { label: string; className?:
       tabIndex={0}
       className={
         "relative h-136 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=flat],[data-material=matte]]:outline-0 " +
-        "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+        "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
         className
       }
     >

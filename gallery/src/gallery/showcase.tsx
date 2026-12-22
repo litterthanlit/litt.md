@@ -115,7 +115,7 @@ function interactionHint(page: PageEntry, fun: boolean): string | null {
 const TOP_LINK =
   "matter-target relative inline-flex h-control-sm items-center gap-1 rounded-control px-2 text-small font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 export function ShowcaseView({
   material,
@@ -407,7 +407,7 @@ export function ShowcaseView({
               onKeyDown={onHandleKey}
               className={
                 "group/handle absolute top-1/2 -right-3 flex h-16 w-6 -translate-y-1/2 cursor-ew-resize touch-none items-center justify-center rounded-control " +
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
               }
             >
               <span
@@ -558,7 +558,7 @@ export function ShowcaseView({
                           className={
                             "flex h-control-md w-full items-center justify-between gap-2 rounded-control px-3 text-left text-small select-none " +
                             "transition-colors duration-(--dur-instant) ease-matter " +
-                            "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+                            "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
                             (active ? "bg-surface-2 font-title text-fg" : "text-fg-muted hover:bg-surface-2 hover:text-fg")
                           }
                         >
@@ -598,7 +598,7 @@ export function ShowcaseView({
                 value={failedUrl}
                 aria-label="Showcase link"
                 onFocus={(e) => e.currentTarget.select()}
-                className="h-control-sm w-full max-w-sm rounded-control border border-line-control bg-surface-1 px-control-pad-sm text-small text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="h-control-sm w-full max-w-sm rounded-control border border-line-control bg-surface-1 px-control-pad-sm text-small text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
               />
             </div>
           )}

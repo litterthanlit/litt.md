@@ -178,7 +178,7 @@
   --text-caption: var(--type-caption-size);
   --text-caption--line-height: var(--type-caption-leading);
   --text-caption--letter-spacing: var(--type-caption-tracking);
-  --text-caption--font-weight: var(--weight-label);
+  --text-caption--font-weight: var(--weight);
 
   /* Weight by role (R8): font-title (500) for titles, buttons and tab labels,
      font-label (600) for 12px labels. Display to h4 carry the title weight and the

@@ -588,7 +588,7 @@ function MoodPicker() {
       <div className="flex gap-2">
         {MOODS.map((m) => (
           <Press key={m.id}>
-            <label data-mood="" data-on={mood === m.id || undefined} style={popVar(m.pop)} className="grid w-14 cursor-pointer justify-items-center gap-1 rounded-control py-2 text-caption text-fg has-focus-visible:outline-2 has-focus-visible:outline-focus">
+            <label data-mood="" data-on={mood === m.id || undefined} style={popVar(m.pop)} className="grid w-14 cursor-pointer justify-items-center gap-1 rounded-control py-2 text-caption text-fg has-focus-visible:outline-(length:--focus-width) has-focus-visible:outline-focus">
               <input type="radio" name="mood" value={m.id} checked={mood === m.id} onChange={() => setMood(m.id)} className="sr-only" />
               <Face mouth={m.mouth} />
               {m.label}
@@ -611,7 +611,7 @@ function ColourTagPicker() {
       <fieldset className="flex items-center gap-2">
         <legend className="pb-3 text-small font-title text-fg">Colour for “Garden notes”</legend>
         {PICKABLE.map((p) => (
-          <label key={p} data-swatch="" data-on={pick === p || undefined} style={popVar(p)} className="relative grid size-9 cursor-pointer place-items-center rounded-pill has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
+          <label key={p} data-swatch="" data-on={pick === p || undefined} style={popVar(p)} className="relative grid size-9 cursor-pointer place-items-center rounded-pill has-focus-visible:outline-(length:--focus-width) has-focus-visible:outline-offset-(--focus-gap) has-focus-visible:outline-focus">
             <input type="radio" name="tag-colour" value={p} checked={pick === p} onChange={() => setPick(p)} aria-label={POP_NAMES[p]} className="sr-only" />
             {pick === p && <FlatIcon name="Check" />}
           </label>

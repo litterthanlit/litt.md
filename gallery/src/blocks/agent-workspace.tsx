@@ -74,9 +74,9 @@ const PRESS_RAISED_PLATE =
 
 const PRESS_KEY_BASE =
   "matter-target relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-block font-title text-fg select-none " +
-  "shadow-[var(--highlight),var(--block-lift)] transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-matter " +
-  "hover:bg-surface-2 active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "shadow-[var(--highlight),var(--block-lift)] matter-press " +
+  "hover:bg-surface-2 active:shadow-(--block-press) active:translate-y-(--press-sink) " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 const PRESS_KEY_SECONDARY = PRESS_KEY_BASE + " h-8 justify-center px-3 text-caption";
 const PRESS_KEY_SM = PRESS_KEY_BASE + " h-7 justify-center px-2.5 text-caption";
@@ -84,9 +84,9 @@ const PRESS_KEY_START = PRESS_KEY_BASE + " h-8 min-w-0 flex-1 justify-start px-2
 
 const PRESS_KEY_ICON_BASE =
   "matter-target relative grid shrink-0 cursor-pointer place-items-center rounded-control bg-block text-fg-muted select-none " +
-  "shadow-[var(--highlight),var(--block-lift)] transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-matter " +
-  "hover:bg-surface-2 hover:text-fg active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "shadow-[var(--highlight),var(--block-lift)] matter-press " +
+  "hover:bg-surface-2 hover:text-fg active:shadow-(--block-press) active:translate-y-(--press-sink) " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 const PRESS_KEY_ICON = PRESS_KEY_ICON_BASE + " size-8";
 const PRESS_KEY_ICON_SM = PRESS_KEY_ICON_BASE + " size-7";
@@ -114,13 +114,13 @@ function PressActionKey({
       onClick={onClick}
       className={
         "group matter-target relative inline-flex h-8 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-control px-3.5 text-small font-title select-none " +
-        "transition-[background-color,color,box-shadow,transform,opacity] duration-(--dur-instant) ease-matter " +
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
+        "matter-press " +
+        "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
         (disabled
           ? "cursor-not-allowed bg-tray text-fg-subtle shadow-(--tray-shade) "
           : primary
-            ? "cursor-pointer bg-accent text-accent-fg shadow-[var(--highlight),var(--block-lift)] hover:bg-accent-hover active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] "
-            : "cursor-pointer bg-block text-fg shadow-[var(--highlight),var(--block-lift)] hover:bg-surface-2 active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] ") +
+            ? "cursor-pointer bg-accent text-accent-fg shadow-[var(--highlight),var(--block-lift)] hover:bg-accent-hover active:shadow-(--block-press) active:translate-y-(--press-sink) "
+            : "cursor-pointer bg-block text-fg shadow-[var(--highlight),var(--block-lift)] hover:bg-surface-2 active:shadow-(--block-press) active:translate-y-(--press-sink) ") +
         className
       }
     >
@@ -1315,7 +1315,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
             <button
               type="button"
               onClick={() => setShortcutsOpen(true)}
-              className="matter-target relative flex min-h-8 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-control px-2.5 text-left text-caption text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative flex min-h-8 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-control px-2.5 text-left text-caption text-fg-muted matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
             >
               <span>Shortcuts</span>
               <Kbd>?</Kbd>
@@ -1323,7 +1323,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
             <button
               type="button"
               onClick={() => setView({ kind: "connectors" })}
-              className="matter-target relative grid w-full min-w-0 cursor-pointer gap-1.5 rounded-control bg-surface-1 px-2.5 py-2 text-left shadow-[var(--highlight),var(--block-lift)] transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative grid w-full min-w-0 cursor-pointer gap-1.5 rounded-control bg-surface-1 px-2.5 py-2 text-left shadow-[var(--highlight),var(--block-lift)] matter-press hover:bg-surface-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
             >
               <span className="flex items-center justify-between gap-2 text-caption">
                 <span className="font-title text-fg">matter press</span>
@@ -1374,7 +1374,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                   onClick={() => setView({ kind })}
                   aria-current={view.kind === kind ? "page" : undefined}
                   className={
-                    "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control px-2.5 text-caption transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                    "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control px-2.5 text-caption matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                     (view.kind === kind
                       ? "bg-block font-title text-fg shadow-[var(--highlight),var(--block-lift)]"
                       : "text-fg-muted hover:text-fg")
@@ -1407,7 +1407,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
               onClick={() => setContextOpen((v) => !v)}
               className={
                 contextOpen
-                  ? "matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-accent px-3 text-caption font-title text-accent-fg shadow-[var(--highlight),var(--block-lift)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  ? "matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-accent px-3 text-caption font-title text-accent-fg shadow-[var(--highlight),var(--block-lift)] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                   : PRESS_KEY_SECONDARY
               }
             >
@@ -1427,7 +1427,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                   type="button"
                   className={
                     sweeping
-                      ? "matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-control bg-accent px-3 text-caption font-title text-accent-fg shadow-[var(--highlight),var(--block-lift)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      ? "matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-control bg-accent px-3 text-caption font-title text-accent-fg shadow-[var(--highlight),var(--block-lift)] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                       : PRESS_KEY_SECONDARY
                   }
                 >
@@ -1557,7 +1557,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                             setFilterMode("pending");
                             setActiveReviewId(INITIAL_REVIEWS[0]!.id);
                           }}
-                          className="matter-target relative inline-flex h-7 cursor-pointer items-center rounded-control px-2 text-caption font-title text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                          className="matter-target relative inline-flex h-7 cursor-pointer items-center rounded-control px-2 text-caption font-title text-fg-subtle matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                         >
                           Reset queue
                         </button>
@@ -1574,7 +1574,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                       <button
                         type="button"
                         onClick={() => setShortcutsOpen(true)}
-                        className="inline-flex min-h-6 cursor-pointer items-center gap-1.5 transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
+                        className="inline-flex min-h-6 cursor-pointer items-center gap-1.5 matter-press hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-focus"
                       >
                         <Kbd>?</Kbd>
                         <span>shortcuts</span>
@@ -1603,7 +1603,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                         aria-current={isActive ? "true" : undefined}
                         onClick={() => focusReviewCard(item.id)}
                         className={
-                          "matter-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-2 text-left transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                          "matter-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-2 text-left matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                           (isActive
                             ? "bg-block text-fg shadow-[var(--highlight),var(--block-lift)]"
                             : "bg-transparent text-fg-muted hover:bg-surface-2 hover:text-fg")
@@ -1785,7 +1785,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                                     rows={5}
                                     value={item.draftBody ?? ""}
                                     onChange={(e) => updateReview(item.id, (r) => ({ ...r, draftBody: e.target.value }))}
-                                    className="w-full min-w-0 resize-y rounded-control bg-cut p-3.5 text-small leading-relaxed text-fg shadow-(--cut-shade) focus-visible:outline-2 focus-visible:outline-focus"
+                                    className="w-full min-w-0 resize-y rounded-control bg-cut p-3.5 text-small leading-relaxed text-fg shadow-(--cut-shade) focus-visible:outline-(length:--focus-width) focus-visible:outline-focus"
                                   />
                                 </div>
                               )}
@@ -2006,7 +2006,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenActivityId(isOpen ? null : task.id)}
-                      className="matter-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 px-6 py-4 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      className="matter-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 px-6 py-4 text-left matter-press hover:bg-surface-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-3">
                         <span
@@ -2367,7 +2367,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                   }
                 }}
                 placeholder="Ask matter press to inspect, build, or verify…"
-                className="w-full min-w-0 resize-none rounded-control bg-cut px-3.5 py-2.5 text-small text-fg shadow-(--cut-shade) placeholder:text-fg-subtle focus-visible:outline-2 focus-visible:outline-focus"
+                className="w-full min-w-0 resize-none rounded-control bg-cut px-3.5 py-2.5 text-small text-fg shadow-(--cut-shade) placeholder:text-fg-subtle focus-visible:outline-(length:--focus-width) focus-visible:outline-focus"
               />
               <div className="flex items-center justify-between gap-2">
                 <span className="text-caption text-fg-subtle">Enter to send · Shift+Enter for newline</span>
@@ -2443,7 +2443,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                       value={newRuleText}
                       onChange={(e) => setNewRuleText(e.target.value)}
                       placeholder="Pin a Press studio rule…"
-                      className="h-8 min-w-0 flex-1 rounded-control bg-cut px-2.5 text-caption text-fg shadow-(--cut-shade) placeholder:text-fg-subtle focus-visible:outline-2 focus-visible:outline-focus"
+                      className="h-8 min-w-0 flex-1 rounded-control bg-cut px-2.5 text-caption text-fg shadow-(--cut-shade) placeholder:text-fg-subtle focus-visible:outline-(length:--focus-width) focus-visible:outline-focus"
                     />
                     <PressActionKey type="submit" primary disabled={!newRuleText.trim()} className="px-2.5 text-caption">
                       Pin
@@ -2460,7 +2460,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                           type="button"
                           aria-label={`Remove rule ${idx + 1}`}
                           onClick={() => setStudioRules((prev) => prev.filter((_, i) => i !== idx))}
-                          className="grid size-5 shrink-0 cursor-pointer place-items-center text-fg-subtle hover:text-fg"
+                          className="grid size-5 shrink-0 cursor-pointer matter-press place-items-center text-fg-subtle hover:text-fg"
                         >
                           <XIcon size={11} />
                         </button>
@@ -2500,7 +2500,7 @@ function PressSidebarRow({
       aria-current={active ? "page" : undefined}
       onClick={onClick}
       className={
-        "matter-target relative flex min-h-9 min-w-0 cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-1.5 text-left transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+        "matter-target relative flex min-h-9 min-w-0 cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-1.5 text-left matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
         (active
           ? "bg-block font-title text-fg shadow-[var(--highlight),var(--block-lift)]"
           : "bg-transparent font-normal text-fg-muted hover:bg-surface-2 hover:text-fg")
@@ -2659,7 +2659,7 @@ function PressPrBody({
                 aria-expanded={isOpen}
                 onClick={() => setOpenFileId(isOpen ? null : file.id)}
                 className={
-                  "matter-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-1.5 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-1.5 text-left matter-press hover:bg-surface-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                   (idx > 0 ? "border-t border-line" : "")
                 }
               >
@@ -2695,7 +2695,7 @@ function PressPrBody({
                             setComment("");
                           }}
                           className={
-                            "group flex w-full min-w-0 cursor-pointer items-baseline gap-2 px-3 py-1 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 " +
+                            "group flex w-full min-w-0 cursor-pointer items-baseline gap-2 px-3 py-1 text-left matter-press hover:bg-surface-2 " +
                             (line.type === "add"
                               ? "bg-surface-1 text-fg"
                               : line.type === "del"
@@ -2734,7 +2734,7 @@ function PressPrBody({
                                     if (e.key === "Enter") applyPatch(file.id, i, comment);
                                   }}
                                   placeholder="Leave an inline instruction to patch live…"
-                                  className="h-8 min-w-[12rem] flex-1 rounded-control bg-cut px-2.5 text-caption text-fg shadow-(--cut-shade) placeholder:text-fg-subtle focus-visible:outline-2 focus-visible:outline-focus"
+                                  className="h-8 min-w-[12rem] flex-1 rounded-control bg-cut px-2.5 text-caption text-fg shadow-(--cut-shade) placeholder:text-fg-subtle focus-visible:outline-(length:--focus-width) focus-visible:outline-focus"
                                 />
                                 <PressActionKey primary disabled={!comment.trim()} onClick={() => applyPatch(file.id, i, comment)} className="px-3 text-caption">
                                   Patch
@@ -2795,7 +2795,7 @@ function PressCommandTrace({ label, commands }: { label?: string; commands: Comm
                 aria-expanded={isOpen}
                 onClick={() => setOpenId(isOpen ? null : run.id)}
                 className={
-                  "matter-target relative flex min-h-9 w-full min-w-0 cursor-pointer items-center gap-2.5 px-3 py-2 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative flex min-h-9 w-full min-w-0 cursor-pointer items-center gap-2.5 px-3 py-2 text-left matter-press hover:bg-surface-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                   (idx > 0 ? "border-t border-line" : "")
                 }
               >
@@ -2921,7 +2921,7 @@ function PressWorkerRow({
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder={`Redirect ${worker.name}…`}
-            className="h-8 min-w-[10rem] flex-1 rounded-control bg-cut px-2.5 text-caption text-fg shadow-(--cut-shade) placeholder:text-fg-subtle focus-visible:outline-2 focus-visible:outline-focus"
+            className="h-8 min-w-[10rem] flex-1 rounded-control bg-cut px-2.5 text-caption text-fg shadow-(--cut-shade) placeholder:text-fg-subtle focus-visible:outline-(length:--focus-width) focus-visible:outline-focus"
           />
           <PressActionKey type="submit" primary disabled={!text.trim()} className="px-3 text-caption">
             Send
@@ -2981,7 +2981,7 @@ function PressChatTurn({ turn, onDone }: { turn: ChatTurn; onDone: () => void })
               type="button"
               aria-expanded={openSteps}
               onClick={() => setOpenSteps((o) => !o)}
-              className="matter-target relative inline-flex h-7 w-fit cursor-pointer items-center gap-1.5 rounded-control px-1.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
+              className="matter-target relative inline-flex h-7 w-fit cursor-pointer items-center gap-1.5 rounded-control px-1.5 text-caption font-title text-fg-muted matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-focus"
             >
               <ChevronRightIcon size={12} className={"transition-transform duration-(--dur-instant) ease-matter " + (openSteps ? "rotate-90" : "")} />
               <span>Completed {turn.stages.length} steps</span>

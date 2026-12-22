@@ -108,8 +108,8 @@ export type FileChipBodyProps = {
 
 const REMOVE =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle " +
-  "transition-[color] duration-(--dur-instant) ease-matter hover:text-fg " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+  "matter-press hover:text-fg " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
   /* An invisible 44px target around the 24px button on a finger. */
   "matter-target";
 

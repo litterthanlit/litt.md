@@ -12,8 +12,8 @@ const TOUCH = "pointer-coarse:h-control-md";
 
 const KEY =
   "matter-target relative inline-flex h-control-sm cursor-pointer select-none items-center justify-center rounded-none border text-small " +
-  "[-webkit-tap-highlight-color:transparent] transition-[background-color,color,border-color] duration-(--dur-instant) ease-matter " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
+  "[-webkit-tap-highlight-color:transparent] matter-press " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
   TOUCH;
 
 const END =

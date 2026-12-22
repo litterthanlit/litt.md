@@ -112,10 +112,10 @@ export function EnvSwitch({
               onClick={() => pick(env)}
               className={
                 "matter-target relative flex h-control-sm min-w-0 cursor-pointer items-center justify-center rounded-[calc(var(--radius-control)-2px)] px-2.5 text-caption select-none " +
-                "transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-matter " +
-                "active:[transform:translateY(var(--press-depth))] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
+                "matter-press " +
+                "active:translate-y-(--press-sink) focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border " +
                 (selected
-                  ? "bg-block font-title text-fg shadow-[var(--highlight),var(--block-lift)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+                  ? "bg-block font-title text-fg shadow-[var(--highlight),var(--block-lift)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                   : "bg-transparent font-normal text-fg-muted hover:text-fg")
               }
             >

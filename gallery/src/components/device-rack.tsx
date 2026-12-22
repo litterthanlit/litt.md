@@ -186,7 +186,7 @@ function MacroDial({
         onDoubleClick={() => !disabled && onChange(macro.defaultValue)}
         onKeyDown={onKeyDown}
         className={
-          "grid size-12 touch-none select-none place-items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+          "grid size-12 touch-none select-none place-items-center rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
           (disabled ? "cursor-not-allowed" : "cursor-ns-resize")
         }
       >
@@ -260,9 +260,9 @@ export function DeviceRack({
               setLive(next ? "Device active." : "Device bypassed.");
             }}
             className={
-              "matter-target relative grid size-6 cursor-pointer place-items-center rounded-pill border transition-colors duration-(--dur-instant) ease-matter " +
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
-              (enabled ? "border-fg bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "border-line-strong bg-canvas text-fg-subtle")
+              "matter-target relative grid size-6 cursor-pointer place-items-center rounded-pill border matter-press " +
+              "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
+              (enabled ? "border-fg bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]" : "border-line-strong bg-canvas text-fg-subtle")
             }
           >
             <span aria-hidden="true" className="size-2 rounded-pill bg-current" />
@@ -285,11 +285,11 @@ export function DeviceRack({
                   aria-pressed={active}
                   onClick={() => applyPreset(i)}
                   className={
-                    "h-control-sm cursor-pointer rounded-control border px-2 text-caption font-title transition-colors duration-(--dur-instant) ease-matter pointer-coarse:h-control-md " +
-                    "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
+                    "h-control-sm cursor-pointer rounded-control border px-2 text-caption font-title matter-press pointer-coarse:h-control-md " +
+                    "focus-visible:outline-(length:--focus-width) forced-colors:border " +
                     (active
-                      ? "border-fg bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
-                      : "border-line bg-block text-fg-muted hover:border-line-strong hover:text-fg")
+                      ? "border-fg bg-fg text-canvas focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] focus-visible:outline-current forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
+                      : "border-line bg-block text-fg-muted focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus hover:border-line-strong hover:text-fg")
                   }
                 >
                   {p.name}

@@ -213,7 +213,7 @@ export function OptionPicker({
               {on && <span aria-hidden="true" className={"pointer-events-none absolute -inset-1 border-2 border-fg " + corner} />}
               <span
                 aria-hidden="true"
-                className={"pointer-events-none absolute -inset-2 peer-focus-visible:outline-2 peer-focus-visible:outline-focus " + corner}
+                className={"pointer-events-none absolute -inset-2 peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:outline-focus " + corner}
               />
             </label>
           );

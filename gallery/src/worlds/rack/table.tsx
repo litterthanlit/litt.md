@@ -12,7 +12,7 @@ import type { TableDress } from "@/components/table";
 
 export const tableRackDress: TableDress = {
   region: "rounded-surface border border-line-strong bg-surface-1",
-  head: "border-b border-line-strong bg-surface-3 text-caption font-label matter-legend",
+  head: "border-b border-line-strong bg-surface-3 text-caption matter-legend",
   row: "group/row transition-[background-color] duration-(--dur-instant) ease-matter hover:bg-surface-2 [-webkit-tap-highlight-color:transparent]",
   cell: "border-b border-line",
   primary: "text-fg font-title",

@@ -159,8 +159,8 @@
       box-shadow: inset 0 0 0 2px var(--agent-beni), var(--flat-tube-well);
     }
     &:is(:focus, :has(input:focus), [data-state="open"], [data-current]) {
-      outline: 2px solid var(--flat-study-progress);
-      outline-offset: 2px;
+      outline: var(--focus-width) solid var(--focus);
+      outline-offset: var(--focus-gap);
     }
     &:is(:disabled, [aria-disabled="true"], [data-disabled]) {
       background: var(--flat-frost);
@@ -245,8 +245,8 @@
   }
 
   [data-material="flat"] [data-depth-part="checkbox"]:enabled:focus-visible {
-    outline: 2px solid var(--flat-study-progress);
-    outline-offset: 2px;
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-gap);
   }
 
   /* A switch is glass: a track recessed into the paper that fills Depth blue, under a glass bead thumb. */
@@ -274,10 +274,6 @@
     height: 2px;
     border-radius: 1px;
     background: var(--flat-study-progress);
-  }
-
-  [data-material="flat"] [data-depth-part="tabs"] [role="tab"]:focus-visible {
-    outline-color: var(--flat-study-progress);
   }
 
   [data-material="flat"] [data-depth-part="tabs"] [role="tab"]:not([data-state="active"]):not(:disabled) {
@@ -514,8 +510,8 @@
   }
 
   [data-material="flat"] [data-popover-surface] [data-day]:focus-visible {
-    outline: 2px solid var(--flat-study-progress);
-    outline-offset: -2px;
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(-1 * var(--focus-width));
   }
 
   /* Shared control focus colours. */

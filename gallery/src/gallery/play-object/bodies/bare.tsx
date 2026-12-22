@@ -10,7 +10,7 @@ import { useScrub } from "../scrub";
 const word =
   "matter-target relative inline-flex h-control-sm shrink-0 cursor-pointer items-center rounded-control px-2 text-small text-fg-muted " +
   "hover:text-fg aria-pressed:text-fg aria-pressed:underline aria-pressed:underline-offset-4 pointer-coarse:h-control-md " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 function Track({ n, at, selector, pick }: { n: number; at: number | null; selector: PlayObjectBodyProps["selector"]; pick: PlayObjectBodyProps["pick"] }) {
   const scrub = useScrub(n, pick);
@@ -18,7 +18,7 @@ function Track({ n, at, selector, pick }: { n: number; at: number | null; select
     <div
       {...selector}
       onPointerDown={scrub}
-      className="relative h-control-sm min-w-0 flex-1 cursor-ew-resize touch-pan-y rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md"
+      className="relative h-control-sm min-w-0 flex-1 cursor-ew-resize touch-pan-y rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md"
     >
       <span aria-hidden="true" className="absolute inset-x-0 top-1/2 h-px bg-line-strong" />
       {/* A short tick per take. */}

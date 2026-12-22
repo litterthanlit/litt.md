@@ -89,10 +89,10 @@ const InGroup = createContext(false);
 
 const ROW = "group/row flex min-h-8 w-full items-center gap-2 text-left pointer-coarse:min-h-11";
 const ROW_BUTTON =
-  "cursor-pointer rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+  "cursor-pointer matter-press rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
   "[-webkit-tap-highlight-color:transparent]";
 /* Only a row that opens something brightens: a plain row has nothing to answer. A press does the same on a finger. */
-const BRIGHTEN = "transition-colors duration-(--dur-instant) ease-matter group-hover/row:text-fg group-focus-visible/row:text-fg pointer-coarse:group-active/row:text-fg";
+const BRIGHTEN = "matter-press group-hover/row:text-fg group-focus-visible/row:text-fg pointer-coarse:group-active/row:text-fg";
 
 /** The chevron's slot, always 16px wide at the row's end. It shows when the row is reached for (and on a touch screen), and turns a quarter when open. */
 function Chevron({ open }: { open: boolean }) {
@@ -216,7 +216,7 @@ export function ToolCall({ status = "done", action, target, result, children, cl
               className={
                 "max-h-64 overflow-auto rounded-[calc(var(--radius-surface)-4px)] bg-surface-2 p-3 font-mono text-caption font-normal text-fg " +
                 "whitespace-pre-wrap [overflow-wrap:anywhere] in-[[data-material=flat],[data-material=matte]]:bg-surface-3 " +
-                "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
               }
             >
               {children}

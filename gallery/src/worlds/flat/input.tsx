@@ -8,7 +8,7 @@ const flatField =
   "transition-[box-shadow,background-color] duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-none " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled " +
-  "forced-colors:border forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-offset-2";
+  "forced-colors:border forced-colors:focus-visible:outline-(length:--focus-width) forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-offset-(--focus-gap)";
 
 /* The text starts a little past the pill's curve, so the words clear the round end. */
 const inputLook = "h-control-md px-[calc(var(--control-pad-md)+4px)] text-body";

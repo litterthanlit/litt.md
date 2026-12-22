@@ -223,7 +223,7 @@ const row =
   "group/row relative flex h-control-md w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-control px-3 text-small outline-none in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] " +
   HEAT_ROW + " " +
   "[-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-matter data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled " +
+  "matter-press data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled " +
   "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_7%,transparent)] in-[[data-material=plain]]:pointer-coarse:active:bg-transparent forced-colors:data-[highlighted]:[forced-color-adjust:none] forced-colors:data-[highlighted]:text-[HighlightText] forced-colors:data-[highlighted]:**:text-[HighlightText]";
 const tone =
   "text-fg-muted in-[[data-material=flat]]:text-fg data-[highlighted]:text-fg pointer-coarse:active:text-fg in-[[data-material=plain]]:data-[state=checked]:text-fg in-[[data-material=heat]]:data-[highlighted]:text-accent-text";

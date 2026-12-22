@@ -30,7 +30,7 @@
      below 400, no 500 or 600 on running text, no 600 above the caption size. */
   --weight: 400;               /* text: reading, body, small, nav, descriptions */
   --weight-title: 500;         /* titles: display, h1 to h4, a lockup's title, buttons, tabs, b and strong */
-  --weight-label: 600;         /* 12px labels only: the caption step, tags, meta rows, table headers */
+  --weight-label: 600;         /* the few words that must be loudest: a figure, the digits you type, Depth's headings; never the small words */
 
   /* Type scale (R9): each step carries its size, a line height in rem (whole pixels at the default 16px, and it
      grows with the reader's text size) and its tracking, tightest at the top. Display and h1 are the ceiling at 18:
@@ -68,9 +68,9 @@
   --type-small-leading: 1.25rem;  /* 20 */
   --type-small-tracking: -0.004em;
 
-  --type-caption-size: 0.75rem;   /* 12: labels */
-  --type-caption-leading: 1rem;  /* 16 */
-  --type-caption-tracking: -0.005em;
+  --type-caption-size: 0.8125rem;   /* 13: the quiet line under a title, labels, units */
+  --type-caption-leading: 1.125rem;  /* 18 */
+  --type-caption-tracking: -0.004em;
 
   /* The one figure per object (a stat's value, a timer): the anchor a two-second scan lands on (R11, v1.24, after
      the readability review). 28px in every world, above the 18px ceiling for this step alone; Flat and Device set
@@ -145,10 +145,32 @@
   /* Instant: a tween. Hover, press, toggles, color fades. */
   --dur-instant: 100ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);          /* instant tier and every exit */
-  --press-scale: 0.98;
-  --press-depth: 0.5px;              /* how far a pressed block sinks (R4) */
-  --press-filter: none;              /* what a pressed control's face does besides moving: Plain dims its ink, a key darkens */
-  --block-wall: 2px;                 /* a raised button's thickness, the wall along its foot (Plain has none) */
+
+  /* The press: down at once, back slowly. A control lands in --dur-down and comes home over --dur-back. Each world sets
+     its own pair and its own answer: Press sinks and rises, Depth gives and springs home once, Device drops a step, Rack
+     turns to ink, Plain's underline thickens, Heat sweeps a slab in, Matte's shadow closes. */
+  --dur-down: 60ms;
+  --ease-down: var(--ease-out);
+  --dur-back: 260ms;
+  --ease-back: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --press-scale: 1;                  /* how far a control gives under the finger */
+  --press-depth: 0.5px;              /* how far a thing that lies flat, or stays down, sits lower */
+  --press-sink: 3px;                 /* how far a key that stands up goes down under the finger */
+  /* The keyboard's ring, always 2px or more and 3:1 or better, sat the way the world sits: Rack's is 3px and tight to the
+     edge, Press's and Matte's stand 3px off, the rest 2px. */
+  --focus-width: 2px;
+  --focus-gap: 3px;
+  /* The words you select and the cursor you type with. The tint is solid and brings its own ink, so selected words keep
+     4.5:1 on whatever they sat on. */
+  --selection: color-mix(in oklab, var(--accent-text) 24%, var(--canvas));
+  --selection-ink: var(--fg);
+  --caret: var(--accent-text);
+  --rack-press: #0f0f0f;             /* Rack's key under the finger: ink, */
+  --rack-press-ink: #ffc933;         /* and its words in the one yellow */
+  --heat-slab: #e4a230;              /* what sweeps in under a press in Heat, */
+  --heat-slab-ink: #0d0c0a;          /* the words on it, */
+  --heat-slab-cream: #f1ead6;        /* and the slab on a thing that is amber already */
+  --block-wall: 3px;                 /* how far a key stands off the surface in Press, the wall along its foot (Plain has none) */
 
   /* Responsive: bounce 0. Menus, tabs, tooltips, the gliding highlight. */
   --spring-responsive: 200ms 0;      /* visual time, bounce */
@@ -281,6 +303,7 @@
   /* Flat's two jewel tones (Nick, 2026-12-10): emerald for a good result, crimson for a fault. They only ever color words
      and small marks, never a fill or a row; the emerald is a step under #059669 so a 12px word keeps 4.5:1 on paper. */
   --flat-success: #047857;
+  --flat-focus: #1364db;
   --flat-danger: #c81e2b;
   --flat-info: #266bbb;
   --flat-warning: #0f0f0f;
@@ -1009,6 +1032,7 @@
   --flat-fg-subtle: #c6c6c6;
   --flat-fg-disabled: #656565;
   --flat-success: #3ec58f;
+  --flat-focus: #72aeff;
   --flat-danger: #f2566b;
   --flat-info: #74acfe;
   --flat-warning: #f8f8f8;
@@ -1442,7 +1466,7 @@
   --heat-accent-fg: #0a0a09;
   --heat-accent-tint: #4a3210;
   --heat-accent-text: #e4a230;
-  --heat-focus: #e4a230;
+  --heat-focus: #f1ead6;
   --heat-accent-pink: #c0007e;
   --heat-accent-pink-text: #feb9db;
   --heat-accent-blue: #0957fd;
@@ -1657,6 +1681,7 @@
     --flat-fg-subtle: #c6c6c6;
     --flat-fg-disabled: #656565;
     --flat-success: #3ec58f;
+    --flat-focus: #72aeff;
     --flat-danger: #f2566b;
     --flat-info: #74acfe;
     --flat-warning: #f8f8f8;
@@ -2090,7 +2115,7 @@
     --heat-accent-fg: #0a0a09;
     --heat-accent-tint: #4a3210;
     --heat-accent-text: #e4a230;
-    --heat-focus: #e4a230;
+    --heat-focus: #f1ead6;
     --heat-accent-pink: #c0007e;
     --heat-accent-pink-text: #feb9db;
     --heat-accent-blue: #0957fd;
@@ -2282,7 +2307,7 @@
   /* The glow reserved for the one primary action (R6). */
   --glow: 0 0 0 1px color-mix(in oklab, var(--accent) 55%, transparent),
           0 0 24px color-mix(in oklab, var(--accent) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus);
   /* Press's own face: Helvetica Neue, installed on Apple's systems, Helvetica or Arial elsewhere. On every theme root,
      so a Press part inside another world takes it again, as it takes the press neutrals. */
   --font-sans: var(--font-choice, "Helvetica Neue", Helvetica, Arial, sans-serif);
@@ -2338,7 +2363,7 @@
            transparent 65%);
   --glow: 0 0 0 1px color-mix(in oklab, var(--accent-blue) 55%, transparent),
           0 0 24px color-mix(in oklab, var(--accent-blue) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-blue);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-blue);
 }
 
 /* --------------------------------------------------------------------------
@@ -2359,7 +2384,7 @@
            transparent 65%);
   --glow: 0 0 0 1px color-mix(in oklab, var(--accent-pink) 55%, transparent),
           0 0 24px color-mix(in oklab, var(--accent-pink) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-pink);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-pink);
 }
 
 /* --------------------------------------------------------------------------
@@ -2379,7 +2404,7 @@
   --focus: var(--fg);
   --light: none;
   --glow: var(--block-lift);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--fg);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--fg);
 }
 
 /* --------------------------------------------------------------------------
@@ -2446,7 +2471,7 @@
   --accent-fg: var(--canvas);
   --accent-text: var(--fg);
   --accent-tint: color-mix(in oklab, var(--fg) 7%, var(--canvas));
-  --focus: var(--fg);
+  --focus: var(--flat-focus);        /* the one thing Depth's ink accent does not colour: a blue ring reads on paper, glass and ink */
   --light: none;
   --glow: var(--block-lift);
   --font-sans: var(--font-choice, "Geist", "Geist Sans", "Helvetica Neue", Helvetica, Arial, sans-serif);
@@ -2514,7 +2539,6 @@
   --type-figure-lg-size: 3rem;     /* 48 */
   /* A press shrinks what was pressed, as the studies' do (v1.22): 0.96 on the instant tier, where every other world
      keeps 0.98. Reduced motion sets it to 1. */
-  --press-scale: 0.96;
   --slot-fill-shade: inset 0 0 0 0 transparent;
   --plate-lift: 0 0 0 0 transparent;
   --cap: color-mix(in oklab, var(--surface-3), var(--fg) 45%);
@@ -2523,6 +2547,17 @@
   --cap-press: 0 0 0 0 transparent;
   --cap-grip: var(--surface-3);
   --press-depth: 0px;
+  --dur-down: 70ms;
+  --ease-down: var(--ease-out);
+  --dur-back: 380ms;
+  --ease-back: cubic-bezier(0.3, 1.6, 0.5, 1);
+  --press-scale: 0.94;
+  --press-sink: 0px;
+  --focus-width: 2px;
+  --focus-gap: 2px;
+  --selection: color-mix(in oklab, var(--focus) 24%, var(--canvas));
+  --selection-ink: var(--fg);
+  --caret: var(--focus);
   /* A block takes a light hover, so the words on it keep 4.5:1 (check 5); on paper it is the grey bubble again, with the
      same share (.matter-paper, below). */
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 2.5%);
@@ -2538,7 +2573,7 @@
                        1.0093, 1.0068, 1.0052, 1.0034, 1.0023, 1.0012, 1.0005, 0.9998, 0.9995, 0.9992,
                        1);
 
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus);
   --data-blue-tint: color-mix(in oklab, var(--data-blue) var(--tint-strength), var(--surface-1));
   --data-amber-tint: color-mix(in oklab, var(--data-amber) var(--tint-strength), var(--surface-1));
   --data-teal-tint: color-mix(in oklab, var(--data-teal) var(--tint-strength), var(--surface-1));
@@ -2577,7 +2612,7 @@
            transparent 65%);
   --glow: 0 0 0 1px color-mix(in oklab, var(--accent-blue) 55%, transparent),
           0 0 24px color-mix(in oklab, var(--accent-blue) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-blue);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-blue);
 }
 
 :root[data-material="flat"][data-accent="pink"],
@@ -2593,7 +2628,7 @@
            transparent 65%);
   --glow: 0 0 0 1px color-mix(in oklab, var(--accent-pink) 55%, transparent),
           0 0 24px color-mix(in oklab, var(--accent-pink) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-pink);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-pink);
 }
 
 /* -----------------------------------------------------
@@ -2722,7 +2757,6 @@
   --type-figure-lg-size: 2.5rem;   /* 40 */
   /* A press shrinks what was pressed, as the studies' do (v1.22): 0.96 on the instant tier, where every other world
      keeps 0.98. Reduced motion sets it to 1. */
-  --press-scale: 0.96;
   --slot-fill-shade: inset 0 0 0 0 transparent;
   --plate-lift: 0 0 0 0 transparent;
   --cap: color-mix(in oklab, var(--surface-3), var(--fg) 45%);
@@ -2731,6 +2765,17 @@
   --cap-press: 0 0 0 0 transparent;
   --cap-grip: var(--surface-3);
   --press-depth: 0px;
+  --dur-down: 60ms;
+  --ease-down: var(--ease-out);
+  --dur-back: 420ms;
+  --ease-back: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --press-scale: 0.98;
+  --press-sink: 0px;
+  --focus-width: 2px;
+  --focus-gap: 3px;
+  --selection: color-mix(in oklab, var(--fg) 16%, var(--canvas));
+  --selection-ink: var(--fg);
+  --caret: var(--fg);
   /* A block takes a light hover, so the words on it keep 4.5:1 (check 5); on paper it is the grey bubble again, with the
      same share (.matter-paper, below). */
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 2.5%);
@@ -2746,7 +2791,7 @@
                        1.0093, 1.0068, 1.0052, 1.0034, 1.0023, 1.0012, 1.0005, 0.9998, 0.9995, 0.9992,
                        1);
 
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus);
   --data-blue-tint: color-mix(in oklab, var(--data-blue) var(--tint-strength), var(--surface-1));
   --data-amber-tint: color-mix(in oklab, var(--data-amber) var(--tint-strength), var(--surface-1));
   --data-teal-tint: color-mix(in oklab, var(--data-teal) var(--tint-strength), var(--surface-1));
@@ -2820,7 +2865,7 @@
   --accent-text: var(--matte-link);
   --accent-tint: var(--matte-well);
   --focus: var(--ring, var(--matte-focus));
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus);
   --light: none;
   --glow: var(--block-lift);
   /* People and agents: a 22% tint or a 6px dot, never an action. Sky, violet, gum and amber are the crew's four. */
@@ -2844,6 +2889,7 @@
   /* Depth: a ring and a glow, never a border. The ring is 0.5px, and 1px on a low-resolution screen (below). */
   --matte-ring-w: 0.5px;
   --matte-shadow: 0 0 0 var(--matte-ring-w) var(--matte-ring), 0 1px 2px var(--matte-drop-1), 0 8px 20px -8px var(--matte-drop-2), inset 0 var(--matte-ring-w) 0 var(--matte-glow);
+  --matte-press-shadow: 0 0 0 var(--matte-ring-w) color-mix(in oklab, var(--fg) 34%, transparent), 0 0 0 0 transparent, inset 0 0 0 0 transparent;
   --matte-key-shadow: 0 0 0 var(--matte-ring-w) var(--matte-key-ring), 0 1px 2px var(--matte-drop-key), inset 0 var(--matte-ring-w) 0 var(--matte-glow);
   --matte-ink-shadow: 0 0 0 var(--matte-ring-w) var(--matte-ink-ring), 0 1px 2px rgb(0 0 0 / 0.12), 0 4px 10px -4px rgb(0 0 0 / 0.25), inset 0 var(--matte-ring-w) 0 var(--matte-ink-glow);
   --matte-pop-shadow: var(--matte-shadow), 0 18px 40px -12px var(--matte-pop);
@@ -2913,7 +2959,11 @@
   --matte-dur-menu: 180ms;
   --matte-dur-panel: 300ms;
   --dur-instant: var(--matte-dur-press);
-  --press-scale: 0.97;
+  --dur-down: 60ms;
+  --ease-down: var(--ease-out);
+  --dur-back: 420ms;
+  --ease-back: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --press-scale: 0.98;
   --spring-expressive: 350ms 0.12;
   --dur-expressive: 529ms;
   --ease-expressive: linear(0, 0.0216, 0.0673, 0.1514, 0.2238, 0.2991, 0.3741, 0.4465, 0.5149, 0.5982,
@@ -3031,7 +3081,17 @@
   --cap-grip: var(--device-cap-grip);
   /* A key's full travel: it sinks onto its skirt. */
   --press-depth: 2px;
-  --press-filter: brightness(0.92);
+  --dur-down: 50ms;
+  --ease-down: steps(2, start);
+  --dur-back: 120ms;
+  --ease-back: steps(2, start);
+  --press-scale: 1;
+  --press-sink: 2px;
+  --focus-width: 2px;
+  --focus-gap: 2px;
+  --selection: color-mix(in oklab, var(--focus) 26%, var(--canvas));
+  --selection-ink: var(--fg);
+  --caret: var(--field-ink);
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 4%);
 
   --field: var(--device-field);
@@ -3114,7 +3174,7 @@
   --sound-digit-length: 53ms;
   --sound-digit-level: -26;
 
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus);
   --data-blue-tint: color-mix(in oklab, var(--data-blue) var(--tint-strength), var(--surface-1));
   --data-amber-tint: color-mix(in oklab, var(--data-amber) var(--tint-strength), var(--surface-1));
   --data-teal-tint: color-mix(in oklab, var(--data-teal) var(--tint-strength), var(--surface-1));
@@ -3148,7 +3208,7 @@
            transparent 65%);
   --glow: 0 0 0 1px color-mix(in oklab, var(--accent-blue) 55%, transparent),
           0 0 24px color-mix(in oklab, var(--accent-blue) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-blue);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-blue);
 }
 
 :root[data-material="device"][data-accent="pink"],
@@ -3164,7 +3224,7 @@
            transparent 65%);
   --glow: 0 0 0 1px color-mix(in oklab, var(--accent-pink) 55%, transparent),
           0 0 24px color-mix(in oklab, var(--accent-pink) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-pink);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-pink);
 }
 
 :root[data-material="device"][data-accent="mono"],
@@ -3177,7 +3237,7 @@
   --focus: var(--fg);
   --light: none;
   --glow: var(--block-lift);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--fg);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--fg);
 }
 
 /* Device's screens: every panel (.matter-raised) and overlay (.matter-glass) on a Device is a dark LCD screen set into the
@@ -3262,7 +3322,7 @@
   --glass-bg-solid: var(--device-screen-glass-bg-solid);
   --glass-border: var(--device-screen-glass-border);
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 4%);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus);
   --light: radial-gradient(120% 70% at 50% -10%, color-mix(in oklab, var(--accent) var(--light-strength), transparent) 0%, transparent 65%);
   --glow: 0 0 0 1px color-mix(in oklab, var(--accent) 55%, transparent), 0 0 24px color-mix(in oklab, var(--accent) var(--glow-strength), transparent);
   --data-blue-tint: color-mix(in oklab, var(--data-blue) var(--tint-strength), var(--surface-1));
@@ -3295,7 +3355,7 @@
            transparent 65%);
   --glow: 0 0 0 1px color-mix(in oklab, var(--accent-blue) 55%, transparent),
           0 0 24px color-mix(in oklab, var(--accent-blue) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-blue);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-blue);
 }
 
 :is([data-material="device"][data-accent="pink"], [data-material="device"] [data-accent="pink"], [data-accent="pink"] [data-material="device"]) :is(.matter-raised, .matter-glass) {
@@ -3310,7 +3370,7 @@
            transparent 65%);
   --glow: 0 0 0 1px color-mix(in oklab, var(--accent-pink) 55%, transparent),
           0 0 24px color-mix(in oklab, var(--accent-pink) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-pink);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-pink);
 }
 
 :is([data-material="device"][data-accent="mono"], [data-material="device"] [data-accent="mono"], [data-accent="mono"] [data-material="device"]) :is(.matter-raised, .matter-glass) {
@@ -3322,7 +3382,7 @@
   --focus: var(--fg);
   --light: none;
   --glow: var(--block-lift);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--fg);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--fg);
 }
 
 /* --------------------------------------------------------------------------
@@ -3423,8 +3483,17 @@
   --cap-press: inset 0 0 0 1px var(--fg);
   --cap-grip: var(--line-control);
   --press-depth: 0px;
+  --dur-down: 0ms;
+  --ease-down: var(--ease-out);
+  --dur-back: 0ms;
+  --ease-back: var(--ease-out);
   --press-scale: 1;
-  --press-filter: opacity(0.55);
+  --press-sink: 0px;
+  --focus-width: 2px;
+  --focus-gap: 2px;
+  --selection: color-mix(in oklab, var(--focus) 20%, var(--canvas));
+  --selection-ink: var(--fg);
+  --caret: var(--focus);
   --block-wall: 0px;
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 5%);
 
@@ -3438,7 +3507,7 @@
   --stagger: 0ms;
   --travel: 0px;
 
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus);
   --data-blue-tint: color-mix(in oklab, var(--data-blue) var(--tint-strength), var(--surface-1));
   --data-amber-tint: color-mix(in oklab, var(--data-amber) var(--tint-strength), var(--surface-1));
   --data-teal-tint: color-mix(in oklab, var(--data-teal) var(--tint-strength), var(--surface-1));
@@ -3467,7 +3536,7 @@
   --accent-text: var(--accent-blue-text);
   --accent-tint: var(--accent-blue-tint);
   --focus: var(--focus-blue);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-blue);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-blue);
 }
 
 :root[data-material="plain"][data-accent="pink"],
@@ -3478,7 +3547,7 @@
   --accent-text: var(--accent-pink-text);
   --accent-tint: var(--accent-pink-tint);
   --focus: var(--focus-pink);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-pink);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-pink);
 }
 
 :root[data-material="plain"][data-accent="mono"],
@@ -3489,7 +3558,7 @@
   --accent-text: var(--fg);
   --accent-tint: color-mix(in oklab, var(--fg) 7%, var(--canvas));
   --focus: var(--fg);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--fg);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--fg);
 }
 
 /* --------------------------------------------------------------------------
@@ -3579,8 +3648,18 @@
   --glass-bg-solid: var(--rack-glass-bg-solid);
   --glass-border: var(--rack-glass-border);
   /* A pressed key drops its cast and goes down 1px, on the frame. */
-  --press-depth: 1px;
-  --press-filter: brightness(0.92);
+  --press-depth: 0px;
+  --dur-down: 0ms;
+  --ease-down: var(--ease-out);
+  --dur-back: 0ms;
+  --ease-back: var(--ease-out);
+  --press-scale: 1;
+  --press-sink: 0px;
+  --focus-width: 3px;
+  --focus-gap: 0px;
+  --selection: var(--fg);
+  --selection-ink: var(--canvas);
+  --caret: var(--fg);
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 6%);
 
   /* What you type sits in the cut, a light box in the control outline, in the rack's sans. */
@@ -3597,7 +3676,7 @@
   --radius-panel: var(--radius-surface);
   --radius-well: 2px;
 
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus);
   /* A clip is a fill you see: each tint is the rack's own value, a pastel in light and a deep colour in dark. */
   --data-blue-tint: var(--rack-data-blue-tint);
   --data-amber-tint: var(--rack-data-amber-tint);
@@ -3632,7 +3711,7 @@
            transparent 65%);
   --glow: 0 0 0 1px color-mix(in oklab, var(--accent-blue) 55%, transparent),
           0 0 24px color-mix(in oklab, var(--accent-blue) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-blue);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-blue);
 }
 
 :root[data-material="rack"][data-accent="pink"],
@@ -3648,7 +3727,7 @@
            transparent 65%);
   --glow: 0 0 0 1px color-mix(in oklab, var(--accent-pink) 55%, transparent),
           0 0 24px color-mix(in oklab, var(--accent-pink) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-pink);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-pink);
 }
 
 :root[data-material="rack"][data-accent="mono"],
@@ -3661,7 +3740,7 @@
   --focus: var(--fg);
   --light: none;
   --glow: var(--block-lift);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--fg);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--fg);
 }
 
 /* --------------------------------------------------------------------------
@@ -3752,7 +3831,17 @@
   --glass-border: var(--heat-glass-border);
   /* Nothing sinks: a pressed key answers with its outline, its fill and a 0.98 scale, on the frame. */
   --press-depth: 0px;
-  --press-scale: 0.98;
+  --dur-down: 70ms;
+  --ease-down: linear;
+  --dur-back: 140ms;
+  --ease-back: linear;
+  --press-scale: 1;
+  --press-sink: 0px;
+  --focus-width: 2px;
+  --focus-gap: 2px;
+  --selection: var(--heat-slab);
+  --selection-ink: var(--heat-slab-ink);
+  --caret: var(--accent-text);
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 6%);
 
   /* What you type sits in the cut, a slot in the slab. */
@@ -3769,7 +3858,7 @@
   --radius-panel: 0px;
   --radius-well: 0px;
 
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus);
   --data-blue-tint: color-mix(in oklab, var(--data-blue) var(--tint-strength), var(--surface-1));
   --data-amber-tint: color-mix(in oklab, var(--data-amber) var(--tint-strength), var(--surface-1));
   --data-teal-tint: color-mix(in oklab, var(--data-teal) var(--tint-strength), var(--surface-1));
@@ -3803,7 +3892,7 @@
            transparent 65%);
   --glow: 0 0 0 1px color-mix(in oklab, var(--accent-blue) 55%, transparent),
           0 0 24px color-mix(in oklab, var(--accent-blue) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-blue);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-blue);
 }
 
 :root[data-material="heat"][data-accent="pink"],
@@ -3819,7 +3908,7 @@
            transparent 65%);
   --glow: 0 0 0 1px color-mix(in oklab, var(--accent-pink) 55%, transparent),
           0 0 24px color-mix(in oklab, var(--accent-pink) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus-pink);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-pink);
 }
 
 :root[data-material="heat"][data-accent="mono"],
@@ -3832,7 +3921,7 @@
   --focus: var(--fg);
   --light: none;
   --glow: var(--block-lift);
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--fg);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--fg);
 }
 
 /* Without color-mix: the light goes, the glow is the ring, and every tint, Flat's fills included, is a plain step.
@@ -3934,8 +4023,11 @@
     --dur-exit-expressive: 0ms;
     --stagger: 0ms;
     --travel: 0px;
+    --dur-down: 0ms;
+    --dur-back: 0ms;
     --press-scale: 1;
     --press-depth: 0px;
+    --press-sink: 0px;
     /* --spring-* stay as they are. They feed JS springs, and the library honors
        reduced motion (MotionConfig reducedMotion="user", Framer useReducedMotion).
        A zero visual time can break a spring solver. */
@@ -3978,7 +4070,7 @@
    ========================================================================== */
 @layer base {
   /* Weight by role (R8): headings and bold take the title weight, table headers the
-     label weight, never the browser's bold. Faux bold stays off. */
+     text weight, never the browser's bold. Faux bold stays off. */
   html { font-synthesis-weight: none; }
   h1,
 h2,
@@ -3989,7 +4081,7 @@ h6,
 b,
 strong { font-weight: var(--weight-title); }
   h1 { font-weight: var(--type-h1-weight); }
-  th { font-weight: var(--weight-label); }
+  th { font-weight: var(--weight); }
   /* Controls take the control radius, not the browser's default rounding. */
   button,
 input,
@@ -3997,8 +4089,8 @@ select,
 textarea { border-radius: var(--radius-control); }
 
   :focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-gap);
   }
   /* Plain underlines a link inside running text, as a page does (proposals/plain.md), so it never rests on color
      alone (WCAG 1.4.1). A link that stands alone, a nav row or a list of results, is left as its words. One
@@ -4144,13 +4236,103 @@ textarea { border-radius: var(--radius-control); }
     box-shadow: inset 0 0 0 0 transparent;
   }
 
-  /* Every control answers a press, in the world's own terms: it scales by --press-scale and goes down by --press-depth
-     (Press .98, Flat .96, Matte .97, Heat .98; Device and Rack travel as keys), and its face takes --press-filter (Plain
-     dims its ink, Device and Rack darken the key). Zero specificity: a part's own press (a shadow, a fill) still wins. */
-  :where(:is(button, [role="tab"], [role="switch"], [role="radio"], [role="menuitemradio"], [role="menuitemcheckbox"]):not(:disabled, [aria-disabled="true"], [data-press="off"])):active {
+  /* Selected words and the cursor take the world's colour, inside a world or one part of it, never in the page round it.
+     Forced colors keeps the system's own. */
+  :where([data-material], [data-body])::selection,
+  :where([data-material], [data-body]) ::selection {
+    background-color: var(--selection);
+    color: var(--selection-ink);
+  }
+  :where([data-material], [data-body]) :is(input, textarea, [contenteditable]) { caret-color: var(--caret); }
+
+  /* Every control answers a press, in the world's own terms (the --press-* tokens above), down at once and back slowly.
+     A colour under the hand keeps the instant tier; what moves or casts takes the pair. Any button or tab with
+     .matter-target has it. Put .matter-press on a larger control, on a moving piece inside one, or on a link that acts as
+     one. A bare button is never touched: in a project it may be the app's own. Zero specificity apart from :active, in
+     the components layer, so a part's own utility still wins. */
+  :where(.matter-press, .matter-target:is(button, [role="tab"], [role="switch"], [role="radio"], [role="menuitemradio"], [role="menuitemcheckbox"])) {
+    transition:
+      color var(--dur-instant) var(--ease-out),
+      background-color var(--dur-instant) var(--ease-out),
+      border-color var(--dur-instant) var(--ease-out),
+      box-shadow var(--dur-back) var(--ease-out),
+      background-size var(--dur-back) var(--ease-back),
+      scale var(--dur-back) var(--ease-back),
+      translate var(--dur-back) var(--ease-back);
+  }
+  :where(.matter-press) {
+    transition-property: color, background-color, border-color, box-shadow, background-size, scale, translate, opacity, fill;
+    transition-duration: var(--dur-instant), var(--dur-instant), var(--dur-instant), var(--dur-back), var(--dur-back), var(--dur-back), var(--dur-back), var(--dur-instant), var(--dur-instant);
+    transition-timing-function: var(--ease-out), var(--ease-out), var(--ease-out), var(--ease-out), var(--ease-back), var(--ease-back), var(--ease-back), var(--ease-out), var(--ease-out);
+  }
+  :where(.matter-press, .matter-target:is(button, [role="tab"], [role="switch"], [role="radio"], [role="menuitemradio"], [role="menuitemcheckbox"])):active,
+  :where(button, label, a, [role]):active :where(.matter-press) {
+    transition-duration: var(--dur-down);
+    transition-timing-function: var(--ease-down);
+  }
+  :where(:is(.matter-press, .matter-target:is(button, [role="tab"], [role="switch"], [role="radio"], [role="menuitemradio"], [role="menuitemcheckbox"])):not(:disabled, [aria-disabled="true"], [data-loading], [data-press="off"])):active {
     scale: var(--press-scale);
     translate: 0 var(--press-depth);
-    filter: var(--press-filter);
+  }
+  /* A control as wide as its column (w-full, or .matter-press-wide where it stretches another way) gives a quarter as
+     much, so a long row never pulls in at its ends. */
+  :where(:is(.w-full, .matter-press-wide):is(.matter-press, .matter-target):not(:disabled, [aria-disabled="true"], [data-loading], [data-press="off"])):active {
+    scale: calc(1 - (1 - var(--press-scale)) / 4);
+  }
+
+  /* Rack: under the finger a key is ink with yellow words, whatever it was. The tokens turn, so every word, mark and
+     hint in it turns too. A switch keeps its yellow. */
+  :where([data-material="rack"] :is(.matter-press, .matter-target:is(button, [role="tab"], [role="switch"], [role="radio"], [role="menuitemradio"], [role="menuitemcheckbox"])):not([role="switch"]):not(:disabled, [aria-disabled="true"], [data-loading], [data-press="off"]):not([data-material="rack"] [data-material]:not([data-material="rack"]) *)):active {
+    --fg: var(--rack-press-ink);
+    --fg-muted: var(--rack-press-ink);
+    --fg-subtle: var(--rack-press-ink);
+    --accent-fg: var(--rack-press-ink);
+    --danger: var(--rack-press-ink);
+    --success: var(--rack-press-ink);
+    --warning: var(--rack-press-ink);
+    --accent-text: var(--rack-press-ink);
+    --block: var(--rack-press);
+    --block-hover: var(--rack-press);
+    --accent: var(--rack-press);
+    --accent-hover: var(--rack-press);
+    background-color: var(--rack-press) !important;
+    color: var(--rack-press-ink) !important;
+  }
+
+  /* Plain: a line under the words, thicker while they are held. */
+  :where([data-material="plain"] :is(.matter-press, .matter-target:is(button, [role="tab"], [role="switch"], [role="radio"], [role="menuitemradio"], [role="menuitemcheckbox"])):not(:disabled, [aria-disabled="true"], [data-loading], [data-press="off"]):not([data-material="plain"] [data-material]:not([data-material="plain"]) *)):active {
+    text-decoration-line: underline;
+    text-decoration-thickness: 3px !important;
+    text-underline-offset: 0.25em;
+  }
+
+  /* Heat: a slab enters from the left and leaves by the right, and the words on it turn to its ink. */
+  :where([data-material="heat"] :is(.matter-press, .matter-target:is(button, [role="tab"], [role="switch"], [role="radio"], [role="menuitemradio"], [role="menuitemcheckbox"])):not([role="switch"]):not(:disabled, [aria-disabled="true"], [data-loading], [data-press="off"]):not([data-material="heat"] [data-material]:not([data-material="heat"]) *)) {
+    background-image: linear-gradient(var(--heat-slab), var(--heat-slab));
+    background-repeat: no-repeat;
+    background-position: 100% 0;
+    background-size: 0% 100%;
+  }
+  :where([data-material="heat"] :is(.matter-press, .matter-target:is(button, [role="tab"], [role="switch"], [role="radio"], [role="menuitemradio"], [role="menuitemcheckbox"])):not([role="switch"]):not(:disabled, [aria-disabled="true"], [data-loading], [data-press="off"]):not([data-material="heat"] [data-material]:not([data-material="heat"]) *)):active {
+    --fg: var(--heat-slab-ink);
+    --fg-muted: var(--heat-slab-ink);
+    --fg-subtle: var(--heat-slab-ink);
+    --accent-text: var(--heat-slab-ink);
+    --danger: var(--heat-slab-ink);
+    --success: var(--heat-slab-ink);
+    --warning: var(--heat-slab-ink);
+    background-position: 0 0;
+    background-size: 100% 100%;
+    color: var(--heat-slab-ink) !important;
+  }
+
+  /* On a thing already filled with the amber the slab is cream. */
+  :where([data-material="heat"] :is(.bg-accent, [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"])) { --heat-slab: var(--heat-slab-cream); }
+
+  /* Matte: a lit key closes onto the paper, and does not shrink. */
+  [data-material="matte"] :is(.matter-lit, .matter-lit-soft):not(:disabled, [data-loading]):active {
+    box-shadow: var(--matte-press-shadow);
+    scale: 1;
   }
 
   /* A touch target: an invisible ::before grows the place a pointer can land to at least 24 by 24px around the

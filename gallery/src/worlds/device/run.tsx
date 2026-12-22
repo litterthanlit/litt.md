@@ -12,7 +12,7 @@
 import type { RunBodyProps } from "@/components/run";
 
 const KEY =
-  "matter-target relative shrink-0 cursor-pointer rounded-control bg-block px-4 py-2 text-caption font-title text-fg shadow-(--key-lift) select-none [text-transform:var(--label-case)] [letter-spacing:var(--label-tracking)] transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] disabled:cursor-default disabled:text-fg-disabled focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "matter-target relative shrink-0 cursor-pointer rounded-control bg-block px-4 py-2 text-caption font-title text-fg shadow-(--key-lift) select-none [text-transform:var(--label-case)] [letter-spacing:var(--label-tracking)] matter-press hover:bg-(--block-hover) active:shadow-(--block-press) active:translate-y-(--press-sink) disabled:cursor-default disabled:text-fg-disabled focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border";
 
 function Check() {
   return (
@@ -37,7 +37,7 @@ export function RunDeviceBody({ steps, answer, state, word, fold, open, toggle, 
               return (
                 <li
                   key={s.id}
-                  className={"flex min-h-9 min-w-0 items-center gap-2.5 rounded-control px-2.5 text-small " + (running ? "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "text-fg")}
+                  className={"flex min-h-9 min-w-0 items-center gap-2.5 rounded-control px-2.5 text-small " + (running ? "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]" : "text-fg")}
                 >
                   <Check />
                   <span className="min-w-0 flex-1 truncate">{s.text}</span>

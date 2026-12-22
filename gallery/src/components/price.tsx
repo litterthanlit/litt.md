@@ -274,8 +274,8 @@ export function PlanCard({
           onClick={handleSelect}
           className={
             "matter-target relative flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-pill px-4 text-small font-label " +
-            "transition-[background-color,color,opacity,transform] duration-(--dur-instant) ease-matter motion-safe:active:scale-[var(--press-scale)] " +
-            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border in-[.flat-stage]:hidden [-webkit-tap-highlight-color:transparent] " +
+            "matter-press " +
+            "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border in-[.flat-stage]:hidden [-webkit-tap-highlight-color:transparent] " +
             (isSelected ? "bg-block text-fg hover:bg-(--block-hover)" : "bg-fg text-canvas hover:opacity-90")
           }
         >

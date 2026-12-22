@@ -209,7 +209,7 @@ export function Fader({ label, value, defaultValue = FADER_UNITY, onValueChange,
     <div data-depth-part="fader" data-owner={owner} className={"flex flex-col items-center gap-2.5 select-none " + className}>
       <span aria-hidden="true" className={"font-label whitespace-nowrap text-fg tabular-nums " + s.figure}>
         {figure}
-        <small className="ms-0.5 text-caption font-label text-fg-muted">dB</small>
+        <small className="ms-0.5 text-caption text-fg-muted">dB</small>
       </span>
       <div
         role="slider"
@@ -225,14 +225,14 @@ export function Fader({ label, value, defaultValue = FADER_UNITY, onValueChange,
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
-        className={"relative cursor-ns-resize touch-none rounded-pill focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus " + s.track}
+        className={"relative cursor-ns-resize touch-none rounded-pill focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-3 focus-visible:outline-focus " + s.track}
       >
         <span aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-pill bg-block forced-colors:border">
           <motion.span data-fader-fill="" style={{ y: fill }} className="absolute inset-0 rounded-pill bg-fg forced-colors:bg-[CanvasText]">
             <span className="absolute inset-x-[32%] h-0.75 rounded-pill bg-canvas opacity-85" style={{ top: `calc(${s.w / 2}px - 1.5px)` }} />
           </motion.span>
         </span>
-        <span aria-hidden="true" className="absolute left-[calc(100%+6px)] translate-y-1/2 text-caption font-label leading-none text-fg-muted" style={{ bottom: unityAt }}>
+        <span aria-hidden="true" className="absolute left-[calc(100%+6px)] translate-y-1/2 text-caption leading-none text-fg-muted" style={{ bottom: unityAt }}>
           0
         </span>
       </div>
@@ -240,7 +240,7 @@ export function Fader({ label, value, defaultValue = FADER_UNITY, onValueChange,
         {label}
       </span>
       {owner !== undefined && (
-        <span aria-hidden="true" className={"-mt-1.5 min-h-3 text-caption leading-none " + (owner === "yours" ? "font-label text-fg" : "text-fg-muted")}>
+        <span aria-hidden="true" className={"-mt-1.5 min-h-3 text-caption leading-none " + (owner === "yours" ? "text-fg" : "text-fg-muted")}>
           {owner === "yours" ? "Yours" : "Auto"}
         </span>
       )}

@@ -49,7 +49,7 @@ export function Breadcrumb({ crumbs }: { crumbs: Crumb[] }): ReactElement | null
               ) : (
                 <a
                   href={routeHref(c.route)}
-                  className="inline-flex min-h-6 min-w-6 items-center truncate rounded-control text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus in-[[data-material=plain]]:hover:underline in-[[data-material=plain]]:hover:underline-offset-4"
+                  className="inline-flex min-h-6 min-w-6 items-center truncate rounded-control text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus in-[[data-material=plain]]:hover:underline in-[[data-material=plain]]:hover:underline-offset-4"
                 >
                   {c.label}
                 </a>
@@ -67,7 +67,7 @@ const PREV_NEXT_CARD =
   "outline-1 -outline-offset-1 outline-line transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 " +
   "in-[[data-material=flat]]:outline-0 in-[[data-material=flat]]:hover:bg-(--flat-study-well) " +
   "in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:outline-0 in-[[data-material=plain]]:border-y in-[[data-material=plain]]:border-line in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:hover:underline " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 /** Previous and Next page cards at the bottom of main, strictly following sidebar order. */
 export function PrevNextNav({
@@ -187,7 +187,7 @@ function collectHeadings(main: HTMLElement): TocHeading[] {
 
 const TOC_LINK_BASE =
   "relative block rounded-control py-1 pl-3 pr-2 text-caption transition-colors duration-(--dur-instant) ease-matter " +
-  "select-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ";
+  "select-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus ";
 const TOC_LINK_IDLE = "text-fg-muted hover:text-fg";
 const TOC_LINK_ACTIVE =
   "font-title text-fg before:content-[''] before:absolute before:inset-y-1 before:left-0 before:w-0.5 before:rounded-pill before:bg-(--focus-blue) forced-colors:before:bg-[Highlight]";

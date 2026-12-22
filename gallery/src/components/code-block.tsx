@@ -196,7 +196,7 @@ export function CodeBlock({
           aria-label={name}
           className={
             "m-0 max-h-[28rem] overflow-auto rounded-surface py-4 font-mono text-small font-normal text-fg [tab-size:2] " +
-            "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+            "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
           }
         >
           <code style={{ "--code-gutter": `${digits}ch` } as CSSProperties} className="block w-max min-w-full">
@@ -234,7 +234,7 @@ export function CodeBlock({
               variant="ghost"
               size="sm"
               aria-label={label || filename ? `Copy ${name}` : "Copy code"}
-              className="bg-surface-2 focus-visible:outline-offset-[-2px] pointer-coarse:h-control-md pointer-coarse:w-control-md group-data-coarse/code:h-control-md group-data-coarse/code:w-control-md"
+              className="bg-surface-2 focus-visible:-outline-offset-(--focus-width) pointer-coarse:h-control-md pointer-coarse:w-control-md group-data-coarse/code:h-control-md group-data-coarse/code:w-control-md"
               onClick={() => copy(code)}
             />
           </Tooltip>

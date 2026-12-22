@@ -131,9 +131,9 @@ const Pause = () => <span className="sr-only">, </span>;
 const ROW =
   "relative z-1 grid min-h-14 w-full cursor-pointer grid-cols-[1rem_minmax(0,1fr)_auto] content-center items-start gap-x-3 rounded-control px-3 py-2 " +
   "text-left no-underline select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-matter pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
+  "matter-press pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "group-data-coarse/runs:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 /** The action's column. Every row keeps it while the list has actions, so nothing shifts when one shows. */
 const ROOM = "pr-10 pointer-coarse:pr-13 group-data-coarse/runs:pr-13";

@@ -56,8 +56,8 @@ const FIRE: Record<StepLane["hue"], string> = {
 };
 
 const CIRCLE =
-  "matter-target relative grid shrink-0 cursor-pointer place-items-center rounded-pill transition-transform duration-(--dur-instant) ease-matter " +
-  "active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]";
+  "matter-target relative grid shrink-0 cursor-pointer place-items-center rounded-pill matter-press " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]";
 
 export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBpm = 112, lanes: given, className = "" }: StepSequencerProps) {
   const { reduced } = useMotionDial();
@@ -210,7 +210,7 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
             onPointerMove={onMove}
             onPointerUp={onUp}
             onPointerCancel={onUp}
-            className="me-auto flex cursor-ew-resize touch-none items-baseline gap-1.5 rounded-control px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="me-auto flex cursor-ew-resize touch-none items-baseline gap-1.5 rounded-control px-1 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
           >
             <b aria-hidden="true" className="text-figure tabular-nums">
               {bpm}
@@ -260,11 +260,11 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
                       aria-pressed={on}
                       aria-label={`${lane.name}, step ${c + 1}`}
                       onClick={() => toggle(r, c)}
-                      className="group/step relative block h-7 w-full cursor-pointer rounded-[calc(var(--radius-surface)-4px)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus [-webkit-tap-highlight-color:transparent] sm:h-8"
+                      className="group/step relative block h-7 w-full cursor-pointer matter-press rounded-[calc(var(--radius-surface)-4px)] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-1 focus-visible:outline-focus [-webkit-tap-highlight-color:transparent] sm:h-8"
                     >
                       <i
                         className={
-                          "absolute inset-0.5 rounded-[calc(var(--radius-surface)-8px)] transition-transform duration-(--dur-instant) ease-matter group-active/step:scale-90 forced-colors:border " +
+                          "absolute inset-0.5 rounded-[calc(var(--radius-surface)-8px)] matter-press motion-safe:group-active/step:scale-90 forced-colors:border " +
                           (firing ? FIRE[lane.hue] + " forced-colors:bg-[CanvasText] " : on ? "bg-fg forced-colors:bg-[CanvasText] " : c === lit ? "bg-[color-mix(in_oklab,var(--block),var(--fg)_12%)] " : "bg-block ") +
                           (firing && !reduced ? "scale-110" : "")
                         }
@@ -292,7 +292,7 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
                   setPage(p);
                 }}
                 className={
-                  "matter-target relative h-9 cursor-pointer rounded-pill px-4 text-small font-label tabular-nums transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative h-9 cursor-pointer rounded-pill px-4 text-small font-label tabular-nums matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                   (page === p ? "bg-block text-fg" : "text-fg-muted hover:text-fg")
                 }
               >

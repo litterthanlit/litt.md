@@ -65,7 +65,7 @@ const [groups, setGroups] = useState<string[]>(["domain"]);
     "The button carries aria-expanded and aria-controls. The open content is a region named by its title.",
     "Closed content is not in the page, so Tab skips it and the browser's find does not reach it. Keep anything people search for out of a closed section.",
     "Open and closed differ in the chevron's direction, the title's weight and the content being there, never in color alone.",
-    "Keyboard focus draws the 2px focus ring at a 2px offset around the title. Mouse and touch presses do not show it.",
+    "Keyboard focus draws the world's focus ring around the title. Mouse and touch presses do not show it.",
     "Titles are 44px tall at least. A coarse pointer has no hover, so a pressed title fills there instead.",
     "Under reduced motion nothing moves: the content appears and the chevron turns at once.",
     "A disabled section is greyed out, skipped by Tab and the arrow keys, and cannot open. Say why near the accordion if it is not obvious.",

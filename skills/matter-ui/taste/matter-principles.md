@@ -8,7 +8,7 @@ Design judgment in two layers: a shared floor every world keeps, and each world'
 2. **A hand always wins (R4).** Any drag/press follows 1:1 and cancels ambient demos permanently. Reduced motion resolves at rest immediately.
 3. **Subtraction (R6, R7).** Before adding an element, ask whether a surface already on screen can carry it (SKILL.md, Before you add anything). One accent fill per view; accent and data hues paint 8% of the view or less; no redundant badges, repeated labels or extra boxes.
 4. **Say states in words (R5).** Labels and statuses use clear sentence-case words paired with accessible hidden qualifiers when tone matters (`", good news"`, `", bad news"`).
-5. **Native accessibility.** Real button/link/listbox/dl roles, single tab stop per composite widget, visible focus rings, polite live announcements on state transitions, 24px minimum targets and 44px on a coarse pointer (`matter-target relative`), 320px reflow, and 200% text-zoom safety.
+5. **Native accessibility.** Real button/link/listbox/dl roles, single tab stop per composite widget, visible focus rings in the world's own width and gap, polite live announcements on state transitions, 24px minimum targets and 44px on a coarse pointer (`matter-target relative`), 320px reflow, and 200% text-zoom safety.
 6. **Craft without explanation.** Ship clean product patterns with real domain data and units (`s`, `%`, `dB`, `kHz`), never placeholder copy or callout badges telling people what to admire.
 7. **Easy, then felt (R10).** Two-second clarity first; emotional resonance comes from the world's material precision.
 8. **Legible first (R11, R12).** One `text-figure` anchor per part, 13–14px rows, before → after wording, and dimmed text in `--fg-muted` (never opacity), struck through when superseded.
@@ -26,9 +26,9 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 ## Each world's own grammar
 
 ### Press (product UI, settings, dashboards)
-- **Material & depth:** Warm stone neutrals, subtle 1px hairlines, `.matter-raised` blocks with top edge `--highlight` and ≤ 3px vertical cast; sunken `--tray`/`--cut`/`--slot` recesses for choices and inputs; frosted `--matter-glass` reserved strictly for floating overlays.
+- **Material & depth:** Cool white ground and slate greys, never the old warm brown-grey, subtle 1px hairlines, `.matter-raised` blocks with top edge `--highlight` and ≤ 3px vertical cast; sunken `--tray`/`--cut`/`--slot` recesses for choices and inputs; frosted `--matter-glass` reserved strictly for floating overlays.
 - **Type & accent:** Helvetica Neue via `--font-sans`, Blue 4 accent (`--accent`), sizes capped at 18px h1.
-- **Motion:** Weighted responsive settle (`bounce: 0`), subtle 0.5px press sink. Travel over 8px needs a reason a user would state.
+- **Motion:** Weighted responsive settle (`bounce: 0`), a key sinks 3px at once and rises over 260ms. Travel over 8px needs a reason a user would state.
 
 ### Flat, shown as Depth (apps and tools with agents)
 - **Identity:** glass you touch, paper you read. Glassy, colourful and friendly, for apps with agents in them.
@@ -37,11 +37,11 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 - **Fun agents:** each agent has its own playful glyph in its own colour (`AgentMark`, 16–112px). Motion follows state (thinking breathes, working pulses parts in order, waiting bobs inside a blue ring, done pops to a check, sorry turns Beni and shakes once) and goes static under reduced motion.
 - **Material & depth:** Neutral `--flat-ground` canvas with flat white/dark `--flat-study-paper` cards (a standalone card takes `--flat-card-lift` or a 1px `--flat-edge` hairline, never both; nested groups take hairlines), pill controls, and `--flat-float-*` frosted glass reserved strictly for overlays. No standalone status dots or hardware metaphors (R5 lets a dot sit beside its word).
 - **Type & accent:** Geist (`15px` reading body, `14px` supporting detail, `21px` decision, `34px` weight-600 h1), Depth blue primary by default, one large 600-weight figure per object (`28px` grouped, `44px` standalone `text-figure-lg`).
-- **Motion:** Expressive spring (bounce `0.28`) only for arrivals of something the user made and a rolling figure, from the interaction origin; `0` bounce on exits, hover and small moves; `0.96` press scale. Calm by default.
+- **Motion:** Expressive spring (bounce `0.28`) only for arrivals of something the user made and a rolling figure, from the interaction origin; `0` bounce on exits, hover and small moves; a press gives to `0.94` and springs home once. Calm by default.
 - **Voice:** Apps and tools where people work alongside agents.
 
 ### Device (agents, terminals, hardware tools)
-- **Order of parts:** Machined aluminium `plate` (`--plate-face`, `--canvas`), recessed dark `well` (`--tray`/`--tray-shade`), tactile `key` on a 2px `--key-lift` skirt (`--press-depth` sink; `--fg` ink key for primary confirm, never orange), black smoked `lcd` glass (`--field`, `--field-ink`, `--lcd` sheen, `--chip`), round `cap`/`collar`, `bezel`, and tiny recessed `light` lamps (`data-part="light"`). Always tag structural sub-elements with valid `data-part` kinds (`frame`, `plate`, `well`, `slot`, `collar`, `key`, `cap`, `lcd`, `chip`, `bezel`, `glass`, `window`, `light`, `lettering`, `screen`, `matrix`, `reel`, `tape`, `face`) and the component root with `data-body="device"`.
+- **Order of parts:** Machined aluminium `plate` (`--plate-face`, `--canvas`), recessed dark `well` (`--tray`/`--tray-shade`), tactile `key` on a 2px `--key-lift` skirt (drops `--press-depth`, 2px, in one step; `--fg` ink key for primary confirm, never orange), black smoked `lcd` glass (`--field`, `--field-ink`, `--lcd` sheen, `--chip`), round `cap`/`collar`, `bezel`, and tiny recessed `light` lamps (`data-part="light"`). Always tag structural sub-elements with valid `data-part` kinds (`frame`, `plate`, `well`, `slot`, `collar`, `key`, `cap`, `lcd`, `chip`, `bezel`, `glass`, `window`, `light`, `lettering`, `screen`, `matrix`, `reel`, `tape`, `face`) and the component root with `data-body="device"`.
 - **Strict color discipline:** Monochrome metal and smoked glass.
   - **Orange (`--accent`):** Strictly hardware waiting/hold lamps inside `data-part="light"` and keyboard `--focus` rings. **Never** on buttons, fills, links, or prose text.
   - **Red (`--signal` / `--danger`):** REC/tripped lamps and fault text/indicators.
@@ -65,4 +65,4 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 
 ### Matte (default; everyday product parts, shadcn projects)
 - **Material & depth:** White paper on a pale ground, held by a 0.5px ring (1px on a low-resolution screen). Corners: panels 22, wells 14, controls 10. No borders, no glass. Ink primary, blue only for focus and links.
-- **Motion:** Press 0.97 at 160ms. Menus 180ms, panels 300ms. Expressive bounce 0.12. Details in `assets/tokens.css`.
+- **Motion:** A press closes the shadow in 60ms and it opens again over 420ms; the block does not shrink. Menus 180ms, panels 300ms. Expressive bounce 0.12. Details in `assets/tokens.css`.

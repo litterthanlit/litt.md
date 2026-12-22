@@ -35,7 +35,7 @@ function jump(id: string, frames = 120) {
 const LINK =
   "matter-target relative flex min-h-7 shrink-0 items-center rounded-control px-2 text-small whitespace-nowrap text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:min-h-control-md " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 export function JumpRow({ docs }: { docs: PageDocs }) {
   /* The page's own clean address, so the link names where it is without a #; the click scrolls and focuses. */

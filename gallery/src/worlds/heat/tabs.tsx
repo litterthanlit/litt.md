@@ -28,12 +28,12 @@ export function TabsListHeatBody({ className, rootProps }: TabsListBodyProps) {
 
 const base =
   "matter-target relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none whitespace-nowrap select-none font-title " +
-  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
+  "[-webkit-tap-highlight-color:transparent] matter-press " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 const off = "bg-transparent text-fg-muted hover:bg-surface-1 hover:text-fg";
-const on = "bg-surface-1 text-accent-text forced-colors:border forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
+const on = "bg-surface-1 text-accent-text forced-colors:border forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
 
 /** One tab: flat square cell, framed in amber corner brackets with chevrons while active. */
 export function TabsTriggerHeatBody({ value, shapeClass, active, className, triggerRef, rootProps, children }: TabsTriggerBodyProps) {

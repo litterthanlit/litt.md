@@ -51,7 +51,7 @@ export function SegmentedPlainBody({ label, name, value, options, disabled, clas
                   select(o.value);
                 }}
               />
-              <span className="matter-trim relative peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-focus">
+              <span className="matter-trim relative peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:outline-offset-4 peer-focus-visible:outline-focus">
                 {selected && <span aria-hidden="true" className={brackets} />}
                 {o.label}
               </span>

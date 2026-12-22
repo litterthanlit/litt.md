@@ -146,7 +146,7 @@ function AccountFormDemo() {
       <TextField label="Full name" name="name" autoComplete="name" defaultValue="Mara Lindqvist" />
       <TextField label="Work email" name="email" type="email" autoComplete="email" defaultValue="mara@matterui.dev" />
       <div className="grid gap-3">
-        <Button variant="primary" type="submit">
+        <Button variant="primary" type="submit" className="w-full">
           Save account
         </Button>
         <Status>{sent}</Status>
@@ -384,7 +384,7 @@ function RecorderSettingsDemo() {
       <TextField label="Recorder name" name="name" defaultValue="Mara’s FR-2" />
       <TextField label="File prefix" name="prefix" spellCheck={false} defaultValue="take_" />
       <div className="grid gap-3">
-        <Button variant="primary" type="submit">
+        <Button variant="primary" type="submit" className="w-full">
           Save settings
         </Button>
         <Status>{sent}</Status>
@@ -557,7 +557,7 @@ function LetterFormDemo() {
       <TextField label="From" name="from" defaultValue="Your name" />
       <TextField label="Replies go to" name="reply" type="email" autoComplete="email" defaultValue="hello@example.com" />
       <div className="grid gap-3">
-        <Button variant="primary" type="submit">
+        <Button variant="primary" type="submit" className="w-full">
           Save letter
         </Button>
         <Status>{sent}</Status>
@@ -596,7 +596,7 @@ function RaceEventFormDemo() {
       <TextField label="Driver handle" name="driver" defaultValue="Rin Vale" />
       <TextField label="Vehicle" name="vehicle" defaultValue="Skyline GT-R · Blacklist #4" />
       <div className="grid gap-3">
-        <Button variant="primary" type="submit">
+        <Button variant="primary" type="submit" className="w-full">
           Enter event
         </Button>
         <Status>{sent}</Status>

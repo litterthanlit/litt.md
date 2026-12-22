@@ -39,7 +39,7 @@ const capFace = (held: boolean) =>
   (held ? "bg-cap-held shadow-(--block-press) " : "bg-cap shadow-(--key-lift) ") +
   "group-data-disabled:bg-surface-2 group-data-disabled:shadow-[inset_0_0_0_1px_var(--line)]";
 const capLine = "absolute inset-y-1.5 left-1/2 w-px -translate-x-1/2 bg-cap-grip group-data-disabled:bg-line forced-colors:bg-[CanvasText]";
-const ringOne = " group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-focus";
+const ringOne = " group-has-[:focus-visible]:outline-(length:--focus-width) group-has-[:focus-visible]:outline-offset-(--focus-gap) group-has-[:focus-visible]:outline-focus";
 const ringOf = " outline-2 outline-offset-2 outline-focus";
 const thumbTrack = "absolute inset-y-0";
 const thumbHidden = "block h-full w-3.5 opacity-0 focus-visible:outline-none";

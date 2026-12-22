@@ -17,10 +17,10 @@ export function TabsListMatteBody({ className, rootProps }: TabsListBodyProps) {
 
 const trigger =
   "matter-target relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none font-title " +
-  "text-[color-mix(in_oklab,var(--fg)_74%,transparent)] transition-colors duration-(--dur-instant) ease-matter hover:text-fg data-[state=active]:text-fg " +
+  "text-[color-mix(in_oklab,var(--fg)_74%,transparent)] matter-press hover:text-fg data-[state=active]:text-fg " +
   "[-webkit-tap-highlight-color:transparent] enabled:pointer-coarse:active:text-fg " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 /** The chosen tab keeps its rule mounted so it glides. */
 export function TabsTriggerMatteBody({ value, active, shapeClass, enter, className, triggerRef, rootProps, children }: TabsTriggerBodyProps) {

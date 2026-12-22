@@ -97,7 +97,7 @@ export function StudiesWall({ heading = "h2" }: { heading?: "h2" | "h3" }) {
 
 const SPACE_LINK =
   "matter-target relative inline-flex h-8 items-center rounded-control border border-line bg-surface-1 px-2.5 text-caption font-title text-fg " +
-  "transition-colors duration-(--dur-instant) ease-matter hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "transition-colors duration-(--dur-instant) ease-matter hover:border-line-strong hover:bg-surface-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 const WORLD_LEDES: Record<Exclude<Material, "flat">, string> = {
   press: "Lit from above, objects you can hold. Open any piece to try it larger, or browse every component.",

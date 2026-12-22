@@ -149,9 +149,9 @@ const field =
   "[-webkit-tap-highlight-color:transparent] " +
   "shadow-(--block-lift) enabled:active:shadow-(--block-press) data-[state=open]:shadow-(--block-press) " +
   "hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " +
-  "transition-[background-color,color,translate] duration-(--dur-instant) ease-matter " +
-  "active:translate-y-(--press-depth) disabled:active:translate-y-0 data-[state=open]:translate-y-(--press-depth) " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+  "matter-press " +
+  "active:translate-y-(--press-sink) disabled:active:translate-y-0 data-[state=open]:translate-y-(--press-depth) " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger),var(--block-lift)] " +
   "aria-invalid:enabled:active:shadow-[inset_0_0_0_1px_var(--danger),var(--block-press)] " +
   "aria-invalid:data-[state=open]:shadow-[inset_0_0_0_1px_var(--danger),var(--block-press)] " +
@@ -202,7 +202,7 @@ const row =
   "[-webkit-tap-highlight-color:transparent] " +
   "before:absolute before:inset-0 before:-z-10 before:rounded-[calc(var(--radius-surface)-8px)] " +
   "data-[state=checked]:before:bg-block data-[state=checked]:before:shadow-[var(--highlight),var(--block-lift)] forced-colors:data-[state=checked]:before:border " +
-  "transition-colors duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "text-fg-muted data-[state=checked]:text-fg group-data-[quiet=false]/list:data-[highlighted]:text-fg " +
   "forced-colors:group-data-[quiet=false]/list:data-[highlighted]:[forced-color-adjust:none] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:text-[HighlightText] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:**:text-[HighlightText] " +
   "data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled " +

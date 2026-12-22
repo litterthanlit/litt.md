@@ -86,8 +86,8 @@ export function ComposerRackBody({ className, disabled, big, chips, label, areaI
 
 const REMOVE =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-none text-fg-subtle " +
-  "transition-[color,background-color] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) hover:text-fg " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+  "matter-press hover:bg-(--block-hover) hover:text-fg " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
   "matter-target";
 
 /** Rack, the chip: a small flat key while it can be removed, a flat label when it cannot. */

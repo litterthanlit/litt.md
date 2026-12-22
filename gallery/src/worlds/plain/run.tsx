@@ -10,7 +10,7 @@
 import type { RunBodyProps } from "@/components/run";
 
 const LINK =
-  "matter-target relative inline-flex cursor-pointer items-center bg-transparent p-0 text-small font-normal text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "matter-target relative inline-flex cursor-pointer items-center bg-transparent p-0 text-small font-normal text-accent-text underline underline-offset-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /** Plain: a heading, numbered hairline rows, the answer as a paragraph, and links for the folds. */
 export function RunPlainBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, className = "" }: RunBodyProps) {

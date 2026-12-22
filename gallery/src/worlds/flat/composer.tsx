@@ -18,12 +18,13 @@ import { FileIcon, StopIcon, XIcon } from "@/components/icons";
 
 const PAPER =
   "matter-paper group/box relative grid w-full min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg transition-[box-shadow] duration-(--dur-instant) ease-matter sm:p-5 " +
+  "has-[textarea:focus-visible]:outline-(length:--focus-width) has-[textarea:focus-visible]:outline-offset-(--focus-gap) has-[textarea:focus-visible]:outline-focus " +
   "data-[disabled]:bg-surface-2 forced-colors:border";
 
-/* No frame inside the composer: the ask sits on the paper, and the focus ring goes around the words from the keyboard. */
+/* No frame inside the composer: the ask sits on the paper, and the focus ring goes around the paper, as every other world's does. */
 const AREA =
   "field-sizing-content block min-h-13 -mx-1.5 w-[calc(100%+12px)] min-w-0 resize-none overflow-y-hidden rounded-control border-0 bg-transparent px-1.5 py-0 text-body text-fg " +
-  "outline-none placeholder:text-fg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus pointer-coarse:text-(length:--control-text-lg) " +
+  "outline-none placeholder:text-fg-muted pointer-coarse:text-(length:--control-text-lg) " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled";
 
 
@@ -100,7 +101,7 @@ export function FileChipFlatBody({ name, sizeText: _sizeText, uploading, percent
           type="button"
           aria-label={`Remove ${name}`}
           onClick={onRemove}
-          className="matter-target relative grid size-5 cursor-pointer place-items-center rounded-pill text-fg-muted hover:bg-(--block-hover) hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus [@media(hover:hover)_and_(pointer:fine)]:not-group-hover/chip:not-group-focus-within/chip:w-0 [@media(hover:hover)_and_(pointer:fine)]:not-group-hover/chip:not-group-focus-within/chip:opacity-0"
+          className="matter-target relative grid size-5 cursor-pointer place-items-center rounded-pill text-fg-muted hover:bg-(--block-hover) hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-1 focus-visible:outline-focus [@media(hover:hover)_and_(pointer:fine)]:not-group-hover/chip:not-group-focus-within/chip:w-0 [@media(hover:hover)_and_(pointer:fine)]:not-group-hover/chip:not-group-focus-within/chip:opacity-0"
         >
           <XIcon size={12} aria-hidden="true" />
         </button>

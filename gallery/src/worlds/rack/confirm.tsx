@@ -50,7 +50,7 @@ export function ConfirmRackBody({ label, confirmedLabel, done, disabled, track, 
         className={
           "relative grid h-full w-12 shrink-0 touch-none place-items-center rounded-[calc(var(--radius-control)-4px)] [-webkit-tap-highlight-color:transparent] " +
           "transition-[background-color,box-shadow] duration-(--dur-instant) ease-matter " +
-          "focus-visible:outline-2 focus-visible:outline-offset-2 forced-colors:border " +
+          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) forced-colors:border " +
           (done ? "focus-visible:outline-canvas " : "focus-visible:outline-focus ") +
           (disabled
             ? "cursor-not-allowed bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"

@@ -80,7 +80,7 @@ function PhotosDemo() {
               onClick={() => toggle(p.id)}
               className={
                 "group/media relative aspect-square cursor-pointer overflow-hidden rounded-well [-webkit-tap-highlight-color:transparent] " +
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
               }
             >
               <img src={p.src} srcSet={p.srcSet} sizes="132px" alt="" width={p.width} height={p.height} className="size-full object-cover" />

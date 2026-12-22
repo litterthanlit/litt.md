@@ -25,15 +25,16 @@ export function SegmentedFlatBody({ label, name, value, options, disabled, class
               <label
                 key={o.value}
                 data-chosen={selected ? "" : undefined}
+                data-press={off ? "off" : undefined}
                 className={
-                  "matter-target relative grid h-full select-none place-items-center rounded-control font-title " +
-                  "transition-[color,scale] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
+                  "matter-press matter-target relative grid h-full select-none place-items-center rounded-control font-title " +
+                  "[-webkit-tap-highlight-color:transparent] " +
                   "min-w-0 flex-auto " + look.pad + " " +
                   look.text +
                   (selected ? " forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]" : "") +
                   (off
                     ? " cursor-not-allowed text-fg-disabled"
-                    : " cursor-pointer active:scale-97 " + (selected ? "text-fg" : "text-fg-muted hover:text-fg " + PRESS))
+                    : " cursor-pointer " + (selected ? "text-fg" : "text-fg-muted hover:text-fg " + PRESS))
                 }
               >
                 {selected && (
@@ -59,7 +60,7 @@ export function SegmentedFlatBody({ label, name, value, options, disabled, class
                 <span className="matter-trim relative">{o.label}</span>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-control peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-focus"
+                  className="pointer-events-none absolute inset-0 rounded-control peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:-outline-offset-(--focus-width) peer-focus-visible:outline-focus"
                 />
               </label>
             );

@@ -16,7 +16,7 @@ const field =
   "data-placeholder:text-fg-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) " +
   "[-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "data-[state=open]:bg-surface-1 " +
   "data-[state=open]:shadow-[0_0_0_var(--matte-ring-w)_var(--matte-ring),0_0_0_3px_color-mix(in_oklab,var(--focus)_22%,transparent),inset_0_0_0_2px_var(--focus)] " +
   "focus-visible:outline-none focus-visible:bg-surface-1 " +
@@ -75,7 +75,7 @@ export function SelectMatteList({ root, glide, children }: SelectListBodyProps) 
 
 const row =
   "relative flex h-(--matte-h-row) w-full scroll-my-1.5 cursor-pointer select-none items-center gap-3 rounded-[calc(var(--radius-control)-2px)] px-3 text-body outline-none " +
-  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
+  "[-webkit-tap-highlight-color:transparent] matter-press " +
   "text-fg-muted data-[state=checked]:font-title data-[state=checked]:text-fg group-data-[quiet=false]/list:data-[highlighted]:text-fg " +
   "forced-colors:group-data-[quiet=false]/list:data-[highlighted]:[forced-color-adjust:none] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:text-[HighlightText] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:**:text-[HighlightText] " +
   "data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled " +

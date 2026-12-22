@@ -288,7 +288,7 @@ function CheckpointsFlatBody({ checkpoints = CHECKPOINTS, onRewind, onRedo, labe
                 e.preventDefault();
               }}
               className={
-                "matter-target [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border" +
+                "matter-target [-webkit-tap-highlight-color:transparent] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border" +
                 " pointer-events-auto absolute top-0 left-0 inline-flex h-5 -translate-y-1/2 touch-none items-center rounded-pill bg-fg px-2 text-caption font-title text-canvas transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText] forced-colors:text-[Canvas] " +
                 (dragging ? "cursor-grabbing scale-105" : "cursor-grab")
               }

@@ -20,20 +20,20 @@ import type { CSSProperties } from "react";
 import type { ChoiceBodyProps } from "@/components/checkbox";
 import { useSound } from "@/motion/sound";
 
-/* The detent: a change switches in place in three even steps on the instant tier, as a display's segments light. */
+/* The detent: the lamp lights in three even steps on the instant tier, as a display's segments do. The key and the lamp ride the shared press. */
 const STEPS = "steps(3, end)";
 const detent: CSSProperties = { transitionDuration: "var(--dur-instant)", transitionTimingFunction: `${STEPS}` };
 
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /* The key is the input. It sits above the label's stretched click area (z-1), so a press on it still lands on the input.
    Latched (checked or mixed), it stays sunk. Under the hand it sinks the same 2px. */
 const key =
   "peer matter-target relative z-1 col-start-1 row-start-1 m-0.5 size-5 shrink-0 cursor-pointer appearance-none self-start " +
   "rounded-[calc(var(--radius-control)-2px)] bg-block shadow-(--key-lift) " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
-  "enabled:group-active/choice:[transform:translateY(var(--press-depth))] enabled:group-active/choice:shadow-(--block-press) " +
-  "checked:[transform:translateY(var(--press-depth))] checked:shadow-(--block-press) " +
+  "matter-press " +
+  "enabled:group-active/choice:translate-y-(--press-sink) enabled:group-active/choice:shadow-(--block-press) " +
+  "checked:translate-y-(--press-depth) checked:shadow-(--block-press) " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   "disabled:checked:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border " +
@@ -41,7 +41,7 @@ const key =
 
 /* Only a checkbox has a mixed state. A radio matches :indeterminate whenever nothing in its group is picked. */
 const mixed =
-  " indeterminate:[transform:translateY(var(--press-depth))] indeterminate:shadow-(--block-press)" +
+  " indeterminate:translate-y-(--press-depth) indeterminate:shadow-(--block-press)" +
   " disabled:indeterminate:shadow-[inset_0_0_0_1px_var(--line)]";
 
 /* The well is cut into the body, under the key. An error swaps its floor's edge for --danger. */
@@ -55,9 +55,9 @@ const well =
 /* The lamp sits on the key's face and sinks with it. Unlit: a dim ring. Lit: the ink, with a little glow. */
 const lamp =
   "pointer-events-none relative z-1 col-start-1 row-start-1 grid size-6 place-items-center self-start " +
-  "transition-[transform] duration-(--dur-instant) ease-matter " +
-  "peer-enabled:group-active/choice:[transform:translateY(var(--press-depth))] " +
-  "peer-checked:[transform:translateY(var(--press-depth))] " +
+  "matter-press " +
+  "peer-enabled:group-active/choice:translate-y-(--press-sink) " +
+  "peer-checked:translate-y-(--press-depth) " +
   "[&>span]:size-1.5 [&>span]:rounded-pill [&>span]:shadow-[inset_0_0_0_1px_var(--line-control)] " +
   "[&>span]:transition-[background-color,box-shadow] [&>span]:duration-(--dur-instant) [&>span]:ease-matter " +
   "peer-checked:[&>span]:bg-fg peer-checked:[&>span]:shadow-[0_0_6px_var(--fg)] " +
@@ -66,7 +66,7 @@ const lamp =
 
 /* Half lit: the lower half of the lamp is the ink. */
 const lampMixed =
-  " peer-indeterminate:[transform:translateY(var(--press-depth))]" +
+  " peer-indeterminate:translate-y-(--press-depth)" +
   " peer-indeterminate:[&>span]:bg-[linear-gradient(to_top,var(--fg)_50%,transparent_50%)]" +
   " peer-disabled:peer-indeterminate:[&>span]:bg-[linear-gradient(to_top,var(--fg-disabled)_50%,transparent_50%)]" +
   " peer-indeterminate:forced-colors:[&>span]:bg-[linear-gradient(to_top,Highlight_50%,transparent_50%)]";
@@ -86,10 +86,9 @@ export function ChoiceDeviceBody({ kind, input }: ChoiceBodyProps) {
         }}
         data-body="device"
         className={key + (radio ? "" : mixed)}
-        style={detent}
       />
       <span aria-hidden="true" className={well} />
-      <span aria-hidden="true" className={lamp + (radio ? "" : lampMixed)} style={detent}>
+      <span aria-hidden="true" className={lamp + (radio ? "" : lampMixed)}>
         <span style={detent} />
       </span>
     </>

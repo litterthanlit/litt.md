@@ -162,7 +162,7 @@ export function LogView({
             aria-label="Copy log"
             disabled={!lines.length}
             onClick={copy}
-            className="focus-visible:outline-offset-[-2px] pointer-coarse:h-control-md pointer-coarse:w-control-md in-[[data-material=flat],[data-material=matte]]:rounded-pill in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-1"
+            className="focus-visible:-outline-offset-(--focus-width) pointer-coarse:h-control-md pointer-coarse:w-control-md in-[[data-material=flat],[data-material=matte]]:rounded-pill in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-1"
            />
         </div>
       </div>
@@ -174,7 +174,7 @@ export function LogView({
         tabIndex={0}
         onScroll={onScroll}
         style={height === "fill" ? undefined : { height }}
-        className="min-h-0 overflow-auto overscroll-contain rounded-b-surface py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+        className="min-h-0 overflow-auto overscroll-contain rounded-b-surface py-4 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
       >
         {lines.length === 0 ? (
           <p className="px-4 font-mono text-small font-normal text-fg-subtle">{empty}</p>

@@ -20,7 +20,7 @@
   small { font-size: 14px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
   button, select { border: 1px solid transparent; -webkit-tap-highlight-color: transparent; cursor: pointer; font-weight: 500; border-radius: var(--radius-control); }
   :disabled { opacity: .6; cursor: default; }
-  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  :focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-gap); }
   .study-line, .study-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .study-actions { margin-top: 20px; }
   .study-actions :is(button,select) {
@@ -28,9 +28,9 @@
     background-image: var(--flat-glass);
     color: var(--fg);
     box-shadow: var(--flat-glass-lift);
-    transition: transform var(--dur-instant) var(--ease-matter);
+    transition: scale var(--dur-back) var(--ease-back);
     @media (hover: hover) { &:enabled:hover { background-image: var(--flat-glass-hover); } }
-    &:enabled:active { transform: scale(var(--press-scale)); box-shadow: var(--flat-glass-press); }
+    &:enabled:active { scale: var(--press-scale); transition: scale var(--dur-down) var(--ease-down); box-shadow: var(--flat-glass-press); }
     &.blue, &.ink {
       background-color: var(--flat-glass-primary-base);
       background-image: var(--flat-glass-primary);
@@ -144,7 +144,8 @@
   .scene-nav {
     display: flex; gap: 8px;
     button { display: grid; place-items: center; width: 38px; height: 38px; background: var(--surface-3); }
-    button:enabled:active { transform: scale(var(--press-scale)); }
+    button { transition: scale var(--dur-back) var(--ease-back); }
+    button:enabled:active { scale: var(--press-scale); transition: scale var(--dur-down) var(--ease-down); }
     @media (hover: hover) { button:hover { color: var(--study-blue); } }
   }
   &.parallel .study-line strong { color: var(--study-blue); font-variant-numeric: tabular-nums; }

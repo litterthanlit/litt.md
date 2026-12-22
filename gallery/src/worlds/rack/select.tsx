@@ -25,8 +25,8 @@ const field =
   "[-webkit-tap-highlight-color:transparent] " +
   "shadow-(--block-lift) enabled:active:shadow-(--block-press) data-[state=open]:shadow-(--block-press) " +
   "hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " +
-  "transition-[background-color,color] duration-(--dur-instant) ease-matter " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+  "matter-press " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled " +
   "disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
@@ -77,7 +77,7 @@ export function SelectRackList({ root, glide, children }: SelectListBodyProps) {
 const row =
   "relative flex h-control-md w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-none px-3 text-small outline-none " +
   "[-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "text-fg-muted data-[state=checked]:bg-[color-mix(in_oklab,var(--block),var(--fg)_12%)] data-[state=checked]:font-title data-[state=checked]:text-fg " +
   "group-data-[quiet=false]/list:data-[highlighted]:bg-[color-mix(in_oklab,var(--block),var(--fg)_18%)] group-data-[quiet=false]/list:data-[highlighted]:text-fg " +
   "forced-colors:group-data-[quiet=false]/list:data-[highlighted]:[forced-color-adjust:none] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:bg-[Highlight] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:text-[HighlightText] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:**:text-[HighlightText] " +

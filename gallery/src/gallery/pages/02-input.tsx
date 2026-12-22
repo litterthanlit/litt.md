@@ -58,7 +58,7 @@ import { Button } from "@/components/button";
     "The hint and the error are linked with aria-describedby, so they are read after the label when focus lands. An error also sets aria-invalid.",
     "An error is not announced when it appears. After a failed submit, move focus to the first invalid field, and it reads the label and the message together.",
     "The error edge is never alone: the message under the field says what is wrong and how to fix it, in words.",
-    "Focus turns the edge to the focus color and draws a 2px ring. The ring is the only focus cue, so it is never removed without being replaced.",
+    "Focus turns the edge to the focus color and draws a ring. The ring is the only focus cue, so it is never removed without being replaced.",
     "Text is 16px on touch screens so iOS does not zoom, and the field stays 44px tall. Set type, inputMode and autoComplete so phones show the right keyboard and password managers can help.",
     "A disabled field is muted, skipped by Tab and exempt from contrast rules. If the reason is not obvious, say it in the hint.",
   ],

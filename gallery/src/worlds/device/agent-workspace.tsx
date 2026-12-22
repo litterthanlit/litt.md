@@ -175,9 +175,9 @@ const VIEW_TITLES: Record<ViewMode, string> = {
 
 const KEY_BASE =
   "matter-target relative inline-flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-control text-caption font-title select-none " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
-  "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "matter-press " +
+  "active:shadow-(--block-press) active:translate-y-(--press-sink) " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border";
 
 /** Deterministic tick heights for the hairline tape timeline. */
 function tickLevel(i: number) {
@@ -481,7 +481,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                         play("notch");
                       }}
                       className={
-                        "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
+                        "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control px-2.5 text-caption font-title matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
                         (isActive ? "bg-fg text-canvas" : "text-fg-subtle hover:bg-surface-2 hover:text-fg")
                       }
                     >
@@ -499,7 +499,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                   play("key-down");
                   setCmdOpen(true);
                 }}
-                className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-2 rounded-control border border-line bg-cut px-2.5 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+                className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-2 rounded-control border border-line bg-cut px-2.5 text-caption font-title text-fg matter-press hover:bg-surface-1 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border"
               >
                 <SearchIcon size={13} className="text-fg-subtle" />
                 <span>Command</span>
@@ -656,7 +656,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                                   play("notch");
                                   pulseMechanism(950);
                                 }}
-                                className="matter-target relative flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-surface in-[[data-material=device]]:rounded-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                className="matter-target relative flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-surface in-[[data-material=device]]:rounded-well focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                               >
                                 <span
                                   data-part="well"
@@ -676,7 +676,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                                   <span
                                     data-part="lettering"
                                     className={
-                                      "matter-legend truncate text-caption font-label " +
+                                      "matter-legend truncate text-caption " +
                                       (on ? "text-fg" : "text-legend-quiet")
                                     }
                                   >
@@ -780,7 +780,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                             <div className="flex min-w-0 items-center gap-2.5">
                               <span
                                 data-part="chip"
-                                className="inline-flex shrink-0 items-center gap-1.5 rounded-control bg-chip px-2 py-0.5 text-caption font-label tabular-nums text-chip-ink"
+                                className="inline-flex shrink-0 items-center gap-1.5 rounded-control bg-chip px-2 py-0.5 text-caption tabular-nums text-chip-ink"
                               >
                                 <SignalLamp status={gateStatus} />
                                 <span>{gateWord}</span>
@@ -906,7 +906,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                           play("notch", { pitch: 0.94 + (i / Math.max(1, files.length - 1)) * 0.14 });
                           selectFile(f.id);
                         }}
-                        className="matter-target relative flex h-9 cursor-pointer items-center justify-around px-0.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                        className="matter-target relative flex h-9 cursor-pointer items-center justify-around px-0.5 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
                       >
                         {Array.from({ length: barCount }, (_, b) => {
                           const edge = b === 0 || b === barCount - 1 ? 0.55 : 1;
@@ -970,7 +970,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                         type="button"
                         aria-label="Previous file"
                         onClick={() => stepFile(-1)}
-                        className="absolute top-1.5 left-1/2 grid size-6 -translate-x-1/2 cursor-pointer place-items-center rounded-pill text-dial-ink opacity-75 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-focus"
+                        className="absolute top-1.5 left-1/2 grid size-6 -translate-x-1/2 cursor-pointer matter-press place-items-center rounded-pill text-dial-ink opacity-75 hover:opacity-100 focus-visible:outline-(length:--focus-width) focus-visible:outline-focus"
                       >
                         <svg aria-hidden="true" viewBox="0 0 10 10" className="size-2 fill-current">
                           <polygon points="5,2 8.5,7.5 1.5,7.5" />
@@ -981,7 +981,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                         type="button"
                         aria-label="Next file"
                         onClick={() => stepFile(1)}
-                        className="absolute bottom-1.5 left-1/2 grid size-6 -translate-x-1/2 cursor-pointer place-items-center rounded-pill text-dial-ink opacity-75 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-focus"
+                        className="absolute bottom-1.5 left-1/2 grid size-6 -translate-x-1/2 cursor-pointer matter-press place-items-center rounded-pill text-dial-ink opacity-75 hover:opacity-100 focus-visible:outline-(length:--focus-width) focus-visible:outline-focus"
                       >
                         <svg aria-hidden="true" viewBox="0 0 10 10" className="size-2 fill-current">
                           <polygon points="5,8 8.5,2.5 1.5,2.5" />
@@ -992,7 +992,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                         type="button"
                         aria-label="Previous mode"
                         onClick={() => stepView(-1)}
-                        className="absolute left-1.5 top-1/2 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-pill text-dial-ink opacity-75 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-focus"
+                        className="absolute left-1.5 top-1/2 grid size-6 -translate-y-1/2 cursor-pointer matter-press place-items-center rounded-pill text-dial-ink opacity-75 hover:opacity-100 focus-visible:outline-(length:--focus-width) focus-visible:outline-focus"
                       >
                         <svg aria-hidden="true" viewBox="0 0 10 10" className="size-2 fill-current">
                           <polygon points="2,5 7.5,1.5 7.5,8.5" />
@@ -1003,7 +1003,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                         type="button"
                         aria-label="Next mode"
                         onClick={() => stepView(1)}
-                        className="absolute right-1.5 top-1/2 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-pill text-dial-ink opacity-75 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-focus"
+                        className="absolute right-1.5 top-1/2 grid size-6 -translate-y-1/2 cursor-pointer matter-press place-items-center rounded-pill text-dial-ink opacity-75 hover:opacity-100 focus-visible:outline-(length:--focus-width) focus-visible:outline-focus"
                       >
                         <svg aria-hidden="true" viewBox="0 0 10 10" className="size-2 fill-current">
                           <polygon points="8,5 2.5,1.5 2.5,8.5" />
@@ -1016,7 +1016,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                         data-part="key"
                         aria-label={gateStatus === "waiting" ? "Approve write" : "Step active task"}
                         onClick={stepTask}
-                        className="grid size-9 cursor-pointer place-items-center rounded-pill bg-dial text-dial-ink shadow-(--dial-lift) transition-[transform,box-shadow] duration-(--dur-instant) ease-matter active:shadow-(--dial-press) active:[transform:translateY(var(--press-depth))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+                        className="grid size-9 cursor-pointer place-items-center rounded-pill bg-dial text-dial-ink shadow-(--dial-lift) matter-press active:shadow-(--dial-press) active:translate-y-(--press-sink) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border"
                       >
                         <svg aria-hidden="true" viewBox="0 0 12 12" className="size-2.5 translate-x-px fill-current">
                           <polygon points="3,2 10,6 3,10" />

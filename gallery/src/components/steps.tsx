@@ -44,7 +44,7 @@ type State = "done" | "current" | "todo";
 const SAID: Record<State, string> = { done: ", done", current: "", todo: ", not started" };
 const INK: Record<State, string> = { done: "text-fg-muted", current: "font-title text-fg", todo: "text-fg-subtle" };
 
-const word = "inline-flex min-h-6 items-center gap-1.5 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const word = "inline-flex min-h-6 items-center gap-1.5 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /** Where someone is in a flow of a few steps: said in words, then the steps in a row. */
 export function Steps({ steps, current, onStepSelect, label, className = "" }: StepsProps) {

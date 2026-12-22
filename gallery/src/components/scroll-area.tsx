@@ -165,7 +165,7 @@ export function ScrollArea({ label, orientation = "vertical", className = "", vi
         aria-label={scrolls ? label : undefined}
         tabIndex={scrolls ? 0 : undefined}
         style={{ borderRadius: "inherit" }}
-        className="size-full max-h-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+        className="size-full max-h-[inherit] focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
       >
         {/* Radix lays the content out as a table so it can grow sideways. Vertical content is a block, so it wraps. */}
         <ScrollAreaPrimitive.Content ref={content} style={x ? undefined : { display: "block" }}>

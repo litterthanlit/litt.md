@@ -203,7 +203,7 @@ function LaunchDateDemo() {
       />
       <FormError id="launch-error">{error}</FormError>
       <div className="grid gap-3">
-        <Button variant="primary" type="submit">
+        <Button variant="primary" type="submit" className="w-full">
           Schedule launch
         </Button>
         <Status>{sent}</Status>
@@ -342,7 +342,7 @@ function TimerDemo() {
       />
       <FormError id="timer-error">{error}</FormError>
       <div className="grid gap-3">
-        <Button variant="primary" type="submit">
+        <Button variant="primary" type="submit" className="w-full">
           Set timer
         </Button>
         <Status>{sent}</Status>
@@ -458,7 +458,7 @@ function SendDateDemo() {
       />
       <FormError id="send-error">{error}</FormError>
       <div className="grid gap-3">
-        <Button variant="primary" type="submit">
+        <Button variant="primary" type="submit" className="w-full">
           Schedule issue
         </Button>
         <Status>{sent}</Status>

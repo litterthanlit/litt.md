@@ -38,7 +38,7 @@ const base =
   "matter-target group/tab relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none " +
   "font-title text-small [-webkit-tap-highlight-color:transparent] " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 /* A legend with its lamp below. */
 const legend = "h-control-md px-control-pad-md pb-1.5 rounded-control text-fg-subtle hover:text-fg data-[state=active]:text-fg enabled:pointer-coarse:active:text-fg";
@@ -58,7 +58,6 @@ export function TabsTriggerDeviceBody({ value, className, triggerRef, rootProps,
       data-body="device"
       className={[base, legend, className].join(" ")}
       {...rootProps}
-      style={{ ...STEP, ...rootProps.style }}
     >
       <span className="matter-trim relative">{children}</span>
       <span aria-hidden="true" className={lamp + " absolute bottom-1 left-1/2 -translate-x-1/2"} style={STEP} />

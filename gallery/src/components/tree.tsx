@@ -49,11 +49,11 @@ function visibleRows(items: TreeNode[], open: Set<string>, level = 1, parent: st
 
 const ROW =
   "group/row relative flex h-8.5 min-w-0 cursor-pointer items-center gap-1.5 rounded-control pr-2 text-small text-fg select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color] duration-(--dur-instant) ease-matter pointer-coarse:h-11 in-[[data-material=flat]]:rounded-well";
+  "matter-press matter-press-wide pointer-coarse:h-11 in-[[data-material=flat]]:rounded-well";
 
 /* The focus ring sits on the focused item's own row only: items nest, so a group-focus-visible ring would also light
    every row inside an open branch. The row is the item's one direct div; its children are in a ul. */
-const ITEM_FOCUS = "[&:focus-visible>div]:outline-2 [&:focus-visible>div]:-outline-offset-2 [&:focus-visible>div]:outline-focus";
+const ITEM_FOCUS = "[&:focus-visible>div]:outline-(length:--focus-width) [&:focus-visible>div]:-outline-offset-(--focus-width) [&:focus-visible>div]:outline-focus";
 
 /* Plain has no fills: the word under the hand takes an underline, as its links do. */
 const IDLE =

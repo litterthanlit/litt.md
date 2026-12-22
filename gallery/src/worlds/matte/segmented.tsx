@@ -22,15 +22,16 @@ export function SegmentedMatteBody({ label, name, value, options, disabled, clas
               <label
                 key={o.value}
                 data-chosen={selected ? "" : undefined}
+                data-press={off ? "off" : undefined}
                 className={
-                  "matter-target relative grid h-full select-none place-items-center rounded-[calc(var(--radius-control)-2px)] font-title " +
-                  "transition-[color,scale] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
+                  "matter-press matter-target relative grid h-full select-none place-items-center rounded-[calc(var(--radius-control)-2px)] font-title " +
+                  "[-webkit-tap-highlight-color:transparent] " +
                   "min-w-0 flex-auto " + look.pad + " " +
                   look.text +
                   (selected ? " forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]" : "") +
                   (off
                     ? " cursor-not-allowed text-fg-disabled"
-                    : " cursor-pointer active:scale-[var(--press-scale)] " + (selected ? "text-fg" : "text-[color-mix(in_oklab,var(--fg)_74%,transparent)] hover:text-fg pointer-coarse:active:text-fg"))
+                    : " cursor-pointer " + (selected ? "text-fg" : "text-[color-mix(in_oklab,var(--fg)_74%,transparent)] hover:text-fg pointer-coarse:active:text-fg"))
                 }
               >
                 {selected && (
@@ -55,7 +56,7 @@ export function SegmentedMatteBody({ label, name, value, options, disabled, clas
                 <span className="matter-trim relative">{o.label}</span>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-[calc(var(--radius-control)-2px)] peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-focus"
+                  className="pointer-events-none absolute inset-0 rounded-[calc(var(--radius-control)-2px)] peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:-outline-offset-(--focus-width) peer-focus-visible:outline-focus"
                 />
               </label>
             );

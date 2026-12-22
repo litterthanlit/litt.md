@@ -81,7 +81,7 @@ const days = ["3 Oct", "4 Oct", "5 Oct", /* … */ "16 Oct"];
     "The drawing is an image (role=\"img\") named by a summary, such as \"Deploys per day, last 14 days: from 5 to 1, peak 9\". The large value above it is hidden from screen readers, because the summary and the table say it.",
     "A visually hidden table lists every value, with the category in its row header, so a screen reader can read the numbers without the picture. No value is written only in a tooltip.",
     "There is a hidden button per category in a labelled group, outside the image. Each is named \"3 Oct: 5\", and the tooltip repeats that, so it is hidden from screen readers.",
-    "Moving by keyboard shows the tooltip, moves the large value to that category and draws a 2px focus ring around the mark. The ring uses the focus color, so it passes 3:1 in both themes.",
+    "Moving by keyboard shows the tooltip, moves the large value to that category and draws the focus ring around the mark. The ring uses the focus color, so it passes 3:1 in both themes.",
     "Every data mark reaches 3:1 on canvas and every surface in both themes. A second series is grey, and the legend and the tooltip name each series in words, so tone is never the only signal.",
     "On touch a finger scrubs: the mark nearest it shows its tooltip, and the tooltip stays until the next touch elsewhere. A vertical drag still scrolls the page.",
     "Under reduced motion the bars and the line appear at once. Hover and focus change color only.",

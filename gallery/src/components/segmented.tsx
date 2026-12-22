@@ -238,7 +238,7 @@ function PressBody({ label, name, value, options, disabled, className, select }:
               <span className="matter-trim relative">{o.label}</span>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-[calc(var(--radius-control)-2px)] peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-focus"
+                className="pointer-events-none absolute inset-0 rounded-[calc(var(--radius-control)-2px)] peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:-outline-offset-(--focus-width) peer-focus-visible:outline-focus"
               />
             </label>
           );

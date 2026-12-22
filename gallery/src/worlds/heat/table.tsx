@@ -12,7 +12,7 @@ const STRIPES = "[background-image:repeating-linear-gradient(135deg,var(--surfac
 
 export const tableHeatDress: TableDress = {
   region: "rounded-none border border-line-strong bg-canvas",
-  head: "border-b border-line-strong bg-surface-1 text-caption font-label text-fg " + STRIPES,
+  head: "border-b border-line-strong bg-surface-1 text-caption text-fg " + STRIPES,
   row: "group/row transition-[background-color,color] duration-(--dur-instant) ease-matter hover:bg-surface-1 [-webkit-tap-highlight-color:transparent]",
   cell: "border-b border-line",
   primary: "text-fg font-title",

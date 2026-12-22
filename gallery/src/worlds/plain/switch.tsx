@@ -13,10 +13,10 @@ import type { SwitchBodyProps } from "@/components/switch";
 
 /* pt-1.5 sets the words on the row label's baseline. gap-4 leaves room for the brackets between the two words. */
 const root =
-  "group/word peer relative z-1 inline-flex h-6.5 shrink-0 pt-1.5 cursor-pointer touch-pan-y items-center gap-4 self-start px-1.5 " +
+  "group/word peer relative z-1 inline-flex h-6.5 shrink-0 pt-1.5 cursor-pointer matter-press touch-pan-y items-center gap-4 self-start px-1.5 " +
   "text-small font-normal leading-none whitespace-nowrap select-none [-webkit-tap-highlight-color:transparent] " +
   "disabled:cursor-not-allowed " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /* Four corner marks, each two 1px bars 4px long, in the word's color. */
 const brackets =

@@ -13,7 +13,7 @@ import { CheckIcon, ChevronRightIcon, MinusIcon, PlusIcon } from "@/components/i
 const tray = "bg-tray shadow-(--tray-shade)";
 const blockRadius = "rounded-[calc(var(--radius-control)-2px)]";
 const lift = "bg-block shadow-(--block-lift)";
-const ring = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const ring = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /* ---------------------------------------------------------------- material */
 

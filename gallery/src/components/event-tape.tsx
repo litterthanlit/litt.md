@@ -121,9 +121,9 @@ const HEAD_MARKS = ["top-0", "bottom-0"] as const;
 
 const KEY =
   "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control text-caption font-title select-none pointer-coarse:h-11 " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
-  "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "matter-press " +
+  "active:shadow-(--block-press) active:translate-y-(--press-sink) " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 const KEY_TONE = {
   quiet: "bg-block text-fg shadow-(--key-lift) hover:bg-(--block-hover)",
@@ -250,7 +250,7 @@ export function EventTape({
                 }}
                 className={
                   "matter-target relative inline-flex h-6 cursor-pointer items-center justify-center rounded-control px-2 text-caption font-title select-none pointer-coarse:h-11 " +
-                  "transition-[background-color,box-shadow] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                   (on ? "bg-block text-fg shadow-(--key-lift) forced-colors:border" : "text-fg-subtle hover:text-fg")
                 }
               >
@@ -271,7 +271,7 @@ export function EventTape({
             aria-orientation="horizontal"
             aria-activedescendant={active ? `${uid}-opt-${active.id}` : undefined}
             onKeyDown={onTapeKeyDown}
-            className="rounded-control py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+            className="rounded-control py-2 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
           >
             {visible.length === 0 ? (
               <p className="px-3 py-6 text-center text-small text-fg-subtle">No events on this tape.</p>
@@ -295,7 +295,7 @@ export function EventTape({
                         style={{ width: `${FRAME_REM}rem` }}
                         className={
                           "grid shrink-0 cursor-pointer gap-1 border-r border-line px-2.5 py-1.5 select-none first:border-l " +
-                          "transition-colors duration-(--dur-instant) ease-matter " +
+                          "matter-press " +
                           (selected ? "forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]" : "hover:bg-(--block-hover)")
                         }
                       >

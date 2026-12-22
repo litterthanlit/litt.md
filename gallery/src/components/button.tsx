@@ -73,11 +73,10 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const base =
-  "matter-target group relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title " +
-  "cursor-pointer transition-[background-color,color] duration-(--dur-instant) ease-matter " +
+  "matter-target matter-press relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title cursor-pointer " +
   "[-webkit-tap-highlight-color:transparent] " +
   "disabled:cursor-not-allowed data-loading:cursor-wait " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 const sizes: Record<ButtonSize, string> = {
   sm: "h-control-sm px-control-pad-sm text-small",
@@ -105,23 +104,27 @@ const moreContrast = "contrast-more:enabled:inset-ring contrast-more:enabled:ins
 /* The danger block wears the same ring, but not as a dialog's confirm, where it is a red fill with an edge of its own. */
 const moreContrastDanger = "not-in-[[data-dialog-footer]]:contrast-more:enabled:inset-ring not-in-[[data-dialog-footer]]:contrast-more:enabled:inset-ring-line-control";
 
+/* A key stands --block-wall off the surface on a wall of its own colour. Under the finger it goes down that far and the
+   wall is gone, so its foot never moves. */
+const wall = "shadow-[0_var(--block-wall)_0_var(--key-wall),var(--block-lift)] enabled:not-data-loading:active:translate-y-(--press-sink) enabled:not-data-loading:active:shadow-(--block-press) ";
+
 const variants: Record<ButtonVariant, string> = {
   primary:
-    edge + "bg-accent text-accent-fg hover:bg-accent-hover enabled:pointer-coarse:active:bg-accent-hover shadow-glow " +
+    edge + wall + "[--key-wall:color-mix(in_oklab,var(--accent),black_34%)] bg-accent text-accent-fg hover:bg-accent-hover enabled:pointer-coarse:active:bg-accent-hover " +
     "inset-shadow-[0_1px_0_color-mix(in_oklab,white_22%,transparent)]",
   secondary:
-    edge + "bg-block text-fg shadow-(--block-lift) enabled:not-data-loading:active:shadow-(--block-press) " +
+    edge + wall + "[--key-wall:color-mix(in_oklab,var(--block),var(--fg)_22%)] bg-block text-fg " +
     "hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " + moreContrast,
   ghost:
     "bg-transparent text-fg-muted hover:text-fg hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
     "enabled:pointer-coarse:active:text-fg enabled:pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]",
   danger:
     /* status-ok: destructive action. Its red word names what it does, not a state. */
-    edge + "bg-block text-danger shadow-(--block-lift) enabled:not-data-loading:active:shadow-(--block-press) " +
+    edge + wall + "[--key-wall:color-mix(in_oklab,var(--block),var(--fg)_22%)] bg-block text-danger " +
     "hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " + moreContrastDanger + " " +
     /* A dialog's confirm. These rules sort after the block's, so they win its ties (active, a finger's press). */
     "in-[[data-dialog-footer]]:enabled:bg-danger in-[[data-dialog-footer]]:enabled:text-danger-fg " +
-    "in-[[data-dialog-footer]]:enabled:shadow-none in-[[data-dialog-footer]]:enabled:active:shadow-none " +
+    "in-[[data-dialog-footer]]:enabled:[--key-wall:color-mix(in_oklab,var(--danger),black_34%)] " +
     "in-[[data-dialog-footer]]:enabled:inset-shadow-[0_1px_0_color-mix(in_oklab,white_22%,transparent)] " +
     "in-[[data-dialog-footer]]:enabled:hover:bg-[color-mix(in_oklab,var(--danger),var(--fg)_10%)] " +
     "in-[[data-dialog-footer]]:enabled:pointer-coarse:active:bg-[color-mix(in_oklab,var(--danger),var(--fg)_10%)]",
@@ -180,15 +183,7 @@ function PressBody({ variant, size, iconOnly, shapeClass, className, fun, childr
       className={[base, iconOnly ? pressIconSizes[size] : pressSizes[size], variants[variant], disabledLook, shapeClass, className].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >
-      <span
-        className={
-          "inline-flex items-center justify-center transition-[background-color,color,translate] duration-(--dur-instant) ease-matter " +
-          "group-[:enabled:not([data-loading]):active]:translate-y-(--press-depth)"
-        }
-        style={fun}
-      >
-        {children}
-      </span>
+      {children}
     </button>
   );
 }
@@ -218,12 +213,11 @@ export function Button({
       <span className="absolute inset-0 grid place-items-center" aria-hidden="true"><Spinner /></span>
     </span>
   );
-  /* Fun mode: the sink (the third transitioned property) takes the press spring and goes deeper; the fills keep the instant tier. */
+  /* Fun mode: the way back takes the press spring; what the press does stays the world's. */
   const press: CSSProperties | undefined = fun
     ? ({
-        "--press-depth": "1px",
-        transitionDuration: `var(--dur-instant), var(--dur-instant), ${fun.press.duration}ms`,
-        transitionTimingFunction: `var(--ease-out), var(--ease-out), ${fun.press.easing}`,
+        "--dur-back": `${fun.press.duration}ms`,
+        "--ease-back": fun.press.easing,
       } as CSSProperties)
     : undefined;
   const Body = byWorld(material, { press: PressBody, flat: ButtonFlatBody, device: ButtonDeviceBody, plain: ButtonPlainBody, rack: ButtonRackBody, heat: ButtonHeatBody, matte: ButtonMatteBody });
@@ -539,9 +533,9 @@ export function CopyButtonPressBody({ label, shown, state, onPress, className }:
         onClick={onPress}
         className={
           "matter-target relative grid size-[2.9em] shrink-0 cursor-pointer select-none place-items-center rounded-control bg-block text-fg shadow-(--key-lift) forced-colors:border " +
-          "transition-[background-color,color,translate] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
-          "hover:bg-(--block-hover) active:translate-y-(--press-depth) active:shadow-(--block-press) " +
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          "matter-press [-webkit-tap-highlight-color:transparent] " +
+          "hover:bg-(--block-hover) active:translate-y-(--press-sink) active:shadow-(--block-press) " +
+          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
         }
       >
         <span aria-hidden="true" className="grid place-items-center">

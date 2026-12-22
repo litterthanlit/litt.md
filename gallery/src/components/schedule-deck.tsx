@@ -76,9 +76,9 @@ const MODE_WORD: Record<ScheduledJobMode, string> = {
 const MICRO_KEY =
   "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key " +
   "bg-block text-caption font-title text-fg shadow-(--key-lift) select-none pointer-coarse:h-11 pointer-coarse:min-w-11 " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
-  "hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "matter-press " +
+  "hover:bg-(--block-hover) active:shadow-(--block-press) active:translate-y-(--press-sink) " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 function JobLamp({ mode, selected = false }: { mode: ScheduledJobMode; selected?: boolean }) {
   const tone = selected
@@ -263,12 +263,12 @@ export function ScheduleDeck({
                 onClick={() => pickDay(day)}
                 className={
                   "matter-target relative flex h-9 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-control in-[[data-material=device]]:rounded-key text-caption tabular-nums select-none pointer-coarse:h-11 " +
-                  "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+                  "matter-press focus-visible:outline-(length:--focus-width) " +
                   (selected
-                    ? "bg-select font-title text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+                    ? "bg-select font-title text-select-ink focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] focus-visible:outline-current forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                     : isToday
-                      ? "bg-surface-2 font-title text-fg hover:bg-surface-3"
-                      : "text-fg hover:bg-surface-2")
+                      ? "bg-surface-2 font-title text-fg focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus hover:bg-surface-3"
+                      : "text-fg focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus hover:bg-surface-2")
                 }
               >
                 <span className="leading-none">{day}</span>
@@ -318,9 +318,9 @@ export function ScheduleDeck({
                     onClick={() => triggerJob(job)}
                     className={
                       "matter-target relative inline-flex h-7 cursor-pointer items-center rounded-control in-[[data-material=device]]:rounded-key px-2.5 text-caption font-title shadow-(--key-lift) select-none pointer-coarse:h-11 " +
-                      "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
-                      "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
+                      "matter-press " +
+                      "active:shadow-(--block-press) active:translate-y-(--press-sink) " +
+                      "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
                       (job.mode === "running" ? "bg-fg text-canvas" : "bg-block text-fg hover:bg-(--block-hover)")
                     }
                   >

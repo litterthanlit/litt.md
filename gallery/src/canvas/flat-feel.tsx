@@ -132,7 +132,7 @@ function LikeHeart() {
         onClick={() => setLiked((l) => !l)}
         animate={reduced ? undefined : { scale: liked ? [0.7, 1] : 1 }}
         transition={spring}
-        className="grid size-11 cursor-pointer place-items-center rounded-pill bg-surface-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="grid size-11 cursor-pointer place-items-center rounded-pill bg-surface-1 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
         style={{ color: liked ? "var(--data-bubblegum)" : "var(--fg)" } as CSSProperties}
       >
         <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true">
@@ -218,7 +218,7 @@ function Reactions() {
               setMine(on ? null : r.id);
               if (!on) setShot((s) => s + 1);
             }}
-            className={"relative inline-flex h-10 cursor-pointer items-center gap-2 rounded-pill px-4 text-small focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " + (on ? "bg-fg text-canvas" : "bg-surface-1 text-fg")}
+            className={"relative inline-flex h-10 cursor-pointer items-center gap-2 rounded-pill px-4 text-small focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " + (on ? "bg-fg text-canvas" : "bg-surface-1 text-fg")}
           >
             <span className="grid size-5 place-items-center rounded-pill" style={{ background: r.hue, color: "var(--canvas)" }} aria-hidden="true">
               <FlatIcon name={r.icon} size={12} />

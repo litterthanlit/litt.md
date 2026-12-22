@@ -32,12 +32,12 @@ const PRIMARY_NAV: readonly { key: NavKey; label: string; route: string }[] = [
 
 const WORDMARK_LINK =
   "matter-target relative inline-flex h-control-sm shrink-0 items-center rounded-control px-2 text-small font-title text-fg whitespace-nowrap sm:min-w-26 " +
-  "select-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
+  "select-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md";
 
 const NAV_LINK_BASE =
   "matter-target relative inline-flex h-control-sm shrink-0 items-center rounded-control px-2 text-small font-title whitespace-nowrap " +
   "select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md ";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md ";
 
 const NAV_LINK_IDLE =
   "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg " +
@@ -50,7 +50,7 @@ const NAV_LINK_ACTIVE =
 const MOBILE_PILL_BASE =
   "matter-target relative inline-flex min-h-9 shrink-0 items-center rounded-control px-2.5 text-caption font-title whitespace-nowrap " +
   "select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus ";
 
 const MOBILE_PILL_IDLE =
   "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg " +
@@ -63,7 +63,7 @@ const MOBILE_PILL_ACTIVE =
 const SHEET_FOOT_LINK =
   "matter-target relative inline-flex h-control-sm items-center rounded-control px-2 text-caption font-title text-fg-muted " +
   "select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
-  "hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
+  "hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md";
 
 const FLAT_SHEET =
   "in-[[data-material=matte]]:[--glass-bg:var(--surface-1)] in-[[data-material=matte]]:[--glass-border:transparent] " +
