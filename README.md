@@ -88,11 +88,13 @@ npm run build --prefix gallery
 
 Run `npm run test:runtime --prefix gallery` to check rewind, merge cancellation and cart updates against a simulated store. This uses Playwright and Chromium. Set `A11Y_TOOLS` to the project containing Playwright if installed separately, and `CHROMIUM_PATH` to use a system browser.
 
-To verify fresh Vite and Next.js consumer installs end to end (requires Playwright + Chromium):
+To verify fresh Vite and Next.js consumer installs end to end, as CI does (requires Playwright + Chromium; set `PLAYWRIGHT_MODULE` to the playwright package if it isn't found):
 
 ```bash
-npm run test:registry --prefix gallery -- --app both --items button,form,inspector-demo --scenarios each
+npm run test:registry --prefix gallery -- --app both --scenarios all
 ```
+
+Add `--items button,form` to install only those parts, and `--help` for the other scenarios. Each part's example and its browser check are in `gallery/scripts/test-registry.smoke.mjs`: change them in the same PR as the part's props.
 
 ## Gallery CI
 
@@ -102,11 +104,13 @@ Code PRs generate the gallery once, then run registry checks, source verificatio
 - **Shared or uncertain changes** get the full suite. This includes tokens, CSS, routing, scripts, dependencies, workflow changes, deleted or unmapped sources, unavailable diffs and selections over 48 routes. The changelog and registry lock can accompany a focused change.
 - **Documentation only** runs skill checks and repository invariants on PRs. Changes confined to the root README, LICENSE, proposals, evals or the skill’s taste directory skip the push workflow.
 
+Every code run also has a `Registry install` job. It adds every part to a fresh Vite app and a fresh Next.js app with one `shadcn add`, then type-checks, builds and uses them in Chromium, light and dark. It fails when a part's props or look move and its example does not. On a failure, the screenshots and logs are in the run's `registry-install` artifact.
+
 ### Before merging
 
 Marking a draft ready for review triggers a full run for that revision. To keep full checks on subsequent commits, apply the `full-ci` label. You can also select a branch under **Actions → Gallery → Run workflow**. The workflow handles merge queue events and runs in full on code pushes to `main`.
 
-A targeted result covers the selected pages only. Dynamic dependencies can escape static selection. Check that the latest revision passed the full run before merging. The workflow itself cannot enforce a merge rule. On a protected branch require both `check` and `Gallery coverage` and use a merge queue where available. GitHub treats skipped jobs as passing, so those checks alone cannot force a targeted PR through the full suite.
+A targeted result covers the selected pages only. Dynamic dependencies can escape static selection. Check that the latest revision passed the full run before merging. The workflow itself cannot enforce a merge rule. On a protected branch require `check`, `Registry install` and `Gallery coverage` and use a merge queue where available. GitHub treats skipped jobs as passing, so those checks alone cannot force a targeted PR through the full suite.
 
 ### Timing and coverage
 

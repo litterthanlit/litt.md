@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-02-25 · Avatar's fallback on a server-rendered page
+
+- **fixed** `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: A photo that fails before the page hydrates now gives way to the initials. In a server-rendered app such as Next.js the error came before React was listening, so the broken picture stayed.
+
 ## 2027-02-24 · A touch for each world
 
 Every part now takes its press, focus ring, selection colour and small type from tokens in `matter`. Reinstall `matter` first, then any part you update: a part from this release needs the new tokens to draw its ring.

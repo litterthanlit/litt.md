@@ -43,8 +43,9 @@
  *
  * Needs the network (npm registry, ui.shadcn.com) and Playwright with Chromium (set PLAYWRIGHT_BROWSERS_PATH, or
  * PLAYWRIGHT_MODULE to the playwright package; nothing is ever downloaded here). Nothing here is part of
- * `verify`: a full run takes about nine minutes, plus three the first time while the host templates are built
- * and cached under <work>/cache. It builds no registry; run the generator first (node scripts/gen-registry.mjs).
+ * `verify`; CI runs the `all` scenario on every change to the gallery (the registry job in .github/workflows/gallery.yml).
+ * A full run takes about nine minutes, plus three the first time while the host templates are built and cached under
+ * <work>/cache. It builds no registry; run the generator first (node scripts/gen-registry.mjs).
  * Every `shadcn add` is told to stay non-interactive and has a hard timeout.
  *
  * What one scenario proves, per host app (Vite 8 + React 19 + TS + Tailwind 4.3, and Next 16 App Router):
@@ -80,6 +81,7 @@ import {
   buildRscPage,
   buildSmokePage,
   compareTheme,
+  exportFile,
   indexExports,
   knownRecipeNames,
   launchChromium,
@@ -836,7 +838,6 @@ async function step(sc, name, fn) {
     console.log(
       `${tag} ${name.padEnd(5)} FAIL ${sec(Date.now() - t0)}\n${detail
         .split("\n")
-        .slice(0, 8)
         .map((l) => "      " + l)
         .join("\n")}`,
     );
@@ -1051,7 +1052,7 @@ async function runScenario(app, sc, plan, ctx) {
     if (app === "next" && (plan.rsc || plan.id.startsWith("each:"))) {
       const index = indexExports(fileObjs);
       const recipeFiles = new Set();
-      for (const item of built.rendered) for (const name of recipeNeeds(item, reg.kind)) if (index.has(name)) recipeFiles.add(index.get(name));
+      for (const item of built.rendered) for (const name of recipeNeeds(item, reg.kind)) if (index.has(name)) recipeFiles.add(exportFile(index, item, name));
       if (recipeFiles.size) {
         ensureDir(path.join(dir, "app/rsc"));
         fs.writeFileSync(
@@ -1236,7 +1237,6 @@ function writeReport(file, { results, reg, opts, versions, totalMs, shots, setup
       lines.push(
         ...f.detail
           .split("\n")
-          .slice(0, 16)
           .map((l) => "  " + l),
       );
       lines.push("  ```");
@@ -1334,7 +1334,8 @@ async function main() {
           try {
             await runScenario(app, sc, plan, ctx);
           } catch (e) {
-            sc.set("add", sc.steps.get("add")?.status === "ok" ? "ok" : "fail", 0, String(e.stack ?? e));
+            // The first step that has no result fails: a throw between steps must not leave a run of skips, which would pass.
+            sc.set(STEPS.find((st) => !sc.steps.has(st)) ?? STEPS.at(-1), "fail", 0, `harness error: ${e.stack ?? e}`);
             console.log(`[${app} ${plan.id}] harness error: ${e.stack ?? e}`);
             for (const st of STEPS) if (!sc.steps.has(st)) sc.set(st, "skip", 0);
           }

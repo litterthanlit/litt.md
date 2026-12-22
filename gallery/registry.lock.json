@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.02.24",
+  "latest": "2027.02.25",
   "items": {
     "accordion": {
       "version": "2027.02.24",
@@ -43,8 +43,8 @@
       "hash": "d1daafa9b93633c9"
     },
     "avatar": {
-      "version": "2027.02.04",
-      "hash": "15ac21c3a00ae66f"
+      "version": "2027.02.25",
+      "hash": "18e50aaee27159f8"
     },
     "bar-list": {
       "version": "2027.02.24",
@@ -239,8 +239,8 @@
       "hash": "9ae94d1d16e61b67"
     },
     "device-avatar": {
-      "version": "2027.02.04",
-      "hash": "15ac21c3a00ae66f"
+      "version": "2027.02.25",
+      "hash": "18e50aaee27159f8"
     },
     "device-bar-list": {
       "version": "2027.02.24",
@@ -695,8 +695,8 @@
       "hash": "250790553e9d8905"
     },
     "flat-avatar": {
-      "version": "2027.02.04",
-      "hash": "15ac21c3a00ae66f"
+      "version": "2027.02.25",
+      "hash": "18e50aaee27159f8"
     },
     "flat-bar-list": {
       "version": "2027.02.24",
@@ -1151,8 +1151,8 @@
       "hash": "84ac0c4e2186b69d"
     },
     "heat-avatar": {
-      "version": "2027.02.04",
-      "hash": "15ac21c3a00ae66f"
+      "version": "2027.02.25",
+      "hash": "18e50aaee27159f8"
     },
     "heat-bar-list": {
       "version": "2027.02.24",
@@ -1595,8 +1595,8 @@
       "hash": "6ae289f2d5a7cd80"
     },
     "matte-avatar": {
-      "version": "2027.02.04",
-      "hash": "15ac21c3a00ae66f"
+      "version": "2027.02.25",
+      "hash": "18e50aaee27159f8"
     },
     "matte-bar-list": {
       "version": "2027.02.24",
@@ -2019,8 +2019,8 @@
       "hash": "84ac0c4e2186b69d"
     },
     "plain-avatar": {
-      "version": "2027.02.04",
-      "hash": "15ac21c3a00ae66f"
+      "version": "2027.02.25",
+      "hash": "18e50aaee27159f8"
     },
     "plain-bar-list": {
       "version": "2027.02.24",
@@ -2407,8 +2407,8 @@
       "hash": "84ac0c4e2186b69d"
     },
     "press-avatar": {
-      "version": "2027.02.04",
-      "hash": "15ac21c3a00ae66f"
+      "version": "2027.02.25",
+      "hash": "18e50aaee27159f8"
     },
     "press-bar-list": {
       "version": "2027.02.24",
@@ -2815,8 +2815,8 @@
       "hash": "84ac0c4e2186b69d"
     },
     "rack-avatar": {
-      "version": "2027.02.04",
-      "hash": "15ac21c3a00ae66f"
+      "version": "2027.02.25",
+      "hash": "18e50aaee27159f8"
     },
     "rack-bar-list": {
       "version": "2027.02.24",

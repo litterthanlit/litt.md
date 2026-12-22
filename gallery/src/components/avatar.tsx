@@ -20,6 +20,8 @@ import {
   createContext,
   isValidElement,
   useContext,
+  useLayoutEffect,
+  useRef,
   useState,
   type HTMLAttributes,
   type ReactNode,
@@ -161,6 +163,19 @@ export function Avatar({
   /* A photo that failed stays failed until the address changes. */
   const [failed, setFailed] = useState<string | undefined>(undefined);
   const photo = src !== undefined && src !== "" && failed !== src;
+  const img = useRef<HTMLImageElement>(null);
+
+  /* A photo that failed before hydration fired its error with nothing listening yet. decode() rejects for one that is broken. */
+  useLayoutEffect(() => {
+    const el = img.current;
+    if (!el?.complete) return;
+    let live = true;
+    el.decode().catch(() => live && setFailed(src));
+    return () => {
+      live = false;
+    };
+  }, [src]);
+
   return (
     <span
       data-depth-part="avatar"
@@ -179,6 +194,7 @@ export function Avatar({
       >
         {photo ? (
           <img
+            ref={img}
             src={src}
             alt=""
             draggable={false}
