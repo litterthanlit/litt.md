@@ -4,7 +4,7 @@
  * requests; the table, the dialog and the words stay.
  *
  * A title with the head count, the seats as one meter, then a table: each person with their avatar, a role you can
- * change in place, an Invited tag on an open invite, when they were last active, and a menu of what else you can do.
+ * change in place, when they were last active or invited, and a menu of what else you can do.
  * Invite opens a dialog that takes several addresses at once. Removing someone is undone from the toast. Invite is the
  * one accent fill on the page, and Send invites the one in the dialog. Render it inside your app's shell (the dashboard
  * block's AppShell, for one), and mount the Toaster once near your root.
@@ -19,7 +19,6 @@ import { Menu, MenuItem, MenuSeparator } from "@/components/menu";
 import { Segmented } from "@/components/segmented";
 import { Select } from "@/components/select";
 import { Table } from "@/components/table";
-import { Tag } from "@/components/tag";
 import { toast } from "@/components/toast";
 import { TokenInput } from "@/components/token-input";
 import { Heading } from "@/components/framed";
@@ -166,10 +165,7 @@ export function Team() {
 <span className="flex max-w-40 items-center gap-3">
                   <Avatar name={m.name} size="sm" aria-hidden />
                   <span className="grid min-w-0">
-                    <span className="flex items-center gap-2">
-                      <span title={m.invited ? m.email : m.name} className="truncate">{m.invited ? m.email : m.name}</span>
-                      {m.invited && <Tag status="neutral">Invited</Tag>}
-                    </span>
+                    <span title={m.invited ? m.email : m.name} className="truncate">{m.invited ? m.email : m.name}</span>
                     {!m.invited && <span title={m.email} className="truncate text-small text-fg-subtle">{m.email}</span>}
                   </span>
                 </span>

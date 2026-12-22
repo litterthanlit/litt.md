@@ -19,7 +19,6 @@ export function TagFlatBody({ status, label, remove, rest, className }: TagBodyP
   return (
     <span
       data-body="flat"
-      data-depth-part="tag"
       className={
         "group/tag inline-flex h-6 max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 text-caption font-normal text-fg-muted " +
         "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] forced-colors:border " +

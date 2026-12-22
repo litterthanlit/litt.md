@@ -43,12 +43,6 @@
 
   [data-depth-part="list"] {
     --focus: var(--flat-study-progress);
-    &[data-list-rows] {
-      padding: 0;
-      overflow: hidden;
-      :is(a, button) { border-radius: 0; }
-      span:has(> span) > span:nth-child(2):not([data-depth-part="tag"]) { font-weight: 400; }
-    }
     &[data-list-card] input[type="checkbox"]:focus-visible {
       outline: 2px solid var(--flat-study-progress);
       outline-offset: 2px;
@@ -155,26 +149,6 @@
     }
 
     /* Wave 3B Depth paper primitives: list, avatar, table, and states. */
-    [data-depth-part="list"][data-list-rows] {
-      background-color: var(--flat-study-paper);
-      box-shadow: var(--flat-card-lift);
-      li:not(:last-child) {
-        border-bottom-color: var(--flat-edge);
-      }
-      :is(a, button) {
-        @media (hover: hover) {
-          &:hover { background-color: var(--flat-study-well); }
-        }
-        &:active {
-          background-color: color-mix(in oklab, var(--flat-study-ink) 6%, var(--flat-study-paper));
-        }
-      }
-    }
-
-    :is(.matter-raised, .matter-glass, .matter-paper) [data-depth-part="list"][data-list-rows] {
-      box-shadow: inset 0 0 0 1px var(--flat-edge);
-    }
-
     [data-depth-part="list"][data-list-card] {
       background-color: var(--flat-study-paper);
       box-shadow: var(--flat-card-lift);

@@ -54,13 +54,58 @@
  *   step down to --fg-subtle, not --fg-disabled: they are still information, and they must stay readable.
  * - Forced colors: lit bars take CanvasText and the rest GrayText, the slot and the tray a border, the caps a border
  *   and the system highlight, the raised segment a 2px border.
+ * - Data that changes: `bars` may be a new array on every render. When their number changes (7 days to 90), the edges
+ *   are seated on the range at once, with no animation.
+ * - Worlds: one chart, two dresses (RangeChartDress). Press's is above and every world but Depth wears it. Depth's is
+ *   worlds/flat/range-chart.tsx: blue bars with grey ones outside the range, and the Slider's glass tube and beads.
  */
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { LayoutGroup, animate, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import { Button } from "@/components/button";
 import { RollingNumber } from "@/components/stat";
-import { useDevice, useFun, useFunGrab, useTransition } from "@/motion";
+import { byWorld, useDevice, useFun, useFunGrab, useMaterial, useTransition } from "@/motion";
 import { snap, useHand, useSettle } from "@/motion/hand";
+import { rangeChartFlatDress } from "@/worlds/flat/range-chart";
+
+/** What a world dresses: the class strings each part of the chart takes, and how wide and how round a bar is. Every string is written out whole, because Tailwind only builds classes it can read. Press's is below. */
+export type RangeChartDress = {
+  /** The most a drawn bar is wide, in px. */
+  barMax: number;
+  /** Bars end round at the top instead of square. */
+  round: boolean;
+  /** A bar in the range, the same bar while the pointer is on another, the bar under the pointer, and a bar outside the range. */
+  bar: { on: string; dimmed: string; hovered: string; out: string };
+  /** The rail, and the part of it the range fills. */
+  rail: string;
+  fill: string;
+  /** A cap: its box, its face at rest, and its face while a hand holds it. */
+  cap: { box: string; face: string; held: string };
+  /** The line down the middle of a cap. */
+  grip: string;
+  /** The readout that floats over the bar under the pointer, and the thin line it hangs from. */
+  tip: string;
+  guide: string;
+  /** The Whole range button. */
+  reset: string;
+};
+
+const pressDress: RangeChartDress = {
+  barMax: 6,
+  round: false,
+  bar: {
+    on: "fill-fg",
+    dimmed: "fill-[color-mix(in_oklab,var(--fg)_36%,transparent)]",
+    hovered: "fill-data-blue",
+    out: "fill-[color-mix(in_oklab,var(--fg)_22%,transparent)]",
+  },
+  rail: "h-2 rounded-[calc(var(--radius-control)-2px)] bg-slot shadow-(--slot-shade)",
+  fill: "bg-slot-fill shadow-(--slot-fill-shade)",
+  cap: { box: "h-6 w-2", face: "rounded-[calc(var(--radius-control)-2px)] bg-cap shadow-(--cap-lift)", held: "rounded-[calc(var(--radius-control)-2px)] bg-cap-held shadow-(--cap-press)" },
+  grip: "bg-cap-grip",
+  tip: "whitespace-nowrap rounded-control border border-line bg-surface-1",
+  guide: "bg-line-strong",
+  reset: "",
+};
 
 export type RangeChartBar = {
   /** What the bar is, short: a date or a name ("12 Mar"). It names the bar in the reading, the table and the keys. */
@@ -108,10 +153,8 @@ export type RangeChartProps = {
   height?: number;
   /** Makes the chart unavailable: flat, skipped by Tab, and deaf to the pointer. */
   disabled?: boolean;
-  /** Called with the bar index under the pointer (or null when leaving/dragging). */
-  onBarHover?: (index: number | null) => void;
-  /** Custom value formatter for the bar hover readout pill (defaults to locale number + unit). */
-  formatBarValue?: (value: number, bar: RangeChartBar) => string;
+  /** How every value is written, as Intl.NumberFormat options: `{ style: "currency", currency: "USD", maximumFractionDigits: 0 }` for $816. Without it the total is a plain number in two inks, with `unit` after it. */
+  format?: Intl.NumberFormatOptions;
   /** Extra classes for the chart, such as a width. */
   className?: string;
 };
@@ -120,7 +163,6 @@ export type RangeChartProps = {
 
 const MIN_PITCH = 4; // px: the least a drawn bar's slot is wide, so a 2px bar keeps air
 const BAR_MIN = 2;
-const BAR_MAX = 6;
 const GRAB = 8; // px each side of an edge that takes it with a mouse
 const GRAB_TOUCH = 22; // px each side on a finger: a 44px target
 const PULL = 8; // px: a release this near a segment start takes it
@@ -172,13 +214,13 @@ function useWidth(): readonly [RefObject<HTMLDivElement | null>, number] {
 }
 
 /** Bars into pixels: the grouping, the bar width and the heights, from the width and the values. Pure. */
-function plan(plotW: number, values: readonly number[]): Geometry {
+function plan(plotW: number, values: readonly number[], barMax: number): Geometry {
   const n = values.length;
   if (!plotW || !n) return { plotW, group: 1, perBar: 0, barW: BAR_MIN, heights: [] };
   const fit = Math.max(1, Math.floor(plotW / MIN_PITCH));
   const group = Math.max(1, Math.ceil(n / fit));
   const perBar = plotW / n;
-  const barW = Math.min(BAR_MAX, Math.max(BAR_MIN, Math.floor((perBar * group) / 2)));
+  const barW = Math.min(barMax, Math.max(BAR_MIN, Math.floor((perBar * group) / 2)));
   const means: number[] = [];
   for (let k = 0; k * group < n; k++) {
     let sum = 0;
@@ -283,13 +325,14 @@ function groupSeparator(locale: string): string | null {
 
 /**
  * The brushed total in two inks: the head in --fg, the last group of three digits in --fg-subtle, each its own
- * RollingNumber so each rolls on its own. One group (under 1,000, or a locale with no separator) is one RollingNumber.
+ * RollingNumber so each rolls on its own. One group (under 1,000, or a locale with no separator) is one RollingNumber,
+ * and so is a total with a format, because money reads as one figure.
  */
-function Figure({ total, locale, separator, disabled }: { total: number; locale: string; separator: string | null; disabled: boolean }) {
+function Figure({ total, locale, format, separator, disabled }: { total: number; locale: string; format?: Intl.NumberFormatOptions; separator: string | null; disabled: boolean }) {
   const whole = Math.max(0, Math.round(total));
   const head = Math.floor(whole / 1000);
   const ink = disabled ? "text-fg-subtle" : "text-fg";
-  if (!separator || head === 0) return <RollingNumber value={whole} locale={locale} className={ink} />;
+  if (format || !separator || head === 0) return <RollingNumber value={whole} locale={locale} format={format} className={ink} />;
   return (
     <>
       <RollingNumber value={head} locale={locale} className={ink} />
@@ -300,19 +343,19 @@ function Figure({ total, locale, separator, disabled }: { total: number; locale:
 }
 
 /** One cap on the rail: its box rides on `x`, its sink while held is on the box, and the face (lifted by fun mode) is inside. */
-function Cap({ x, edge, held, disabled, faceRef }: { x: MotionValue<number>; edge: "from" | "to"; held: boolean; disabled: boolean; faceRef: RefObject<HTMLSpanElement | null> }) {
+function Cap({ x, edge, held, disabled, faceRef, dress }: { x: MotionValue<number>; edge: "from" | "to"; held: boolean; disabled: boolean; faceRef: RefObject<HTMLSpanElement | null>; dress: RangeChartDress }) {
   return (
-    <motion.span aria-hidden="true" className="absolute top-1/2 left-0 h-6 w-2 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize" style={{ x }}>
+    <motion.span aria-hidden="true" className={"absolute top-1/2 left-0 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize " + dress.cap.box} style={{ x }}>
       <span className={"absolute inset-0 transition-[translate] duration-(--dur-instant) ease-matter " + (held ? "translate-y-(--press-depth)" : "")}>
         <span
           ref={faceRef}
           data-cap={edge}
           className={
-            "absolute inset-0 rounded-[calc(var(--radius-control)-2px)] forced-colors:border forced-colors:bg-[Highlight] " +
-            (disabled ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]" : held ? "bg-cap-held shadow-(--cap-press)" : "bg-cap shadow-(--cap-lift)")
+            "absolute inset-0 forced-colors:border forced-colors:bg-none forced-colors:bg-[Highlight] " +
+            (disabled ? "rounded-[calc(var(--radius-control)-2px)] bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]" : held ? dress.cap.held : dress.cap.face)
           }
         >
-          <span className={"absolute inset-y-2 left-1/2 w-px -translate-x-1/2 " + (disabled ? "bg-line" : "bg-cap-grip")} />
+          <span className={"absolute inset-y-2 left-1/2 w-px -translate-x-1/2 " + (disabled ? "bg-line" : dress.grip)} />
         </span>
       </span>
     </motion.span>
@@ -335,8 +378,7 @@ export function RangeChart({
   locale = "en-GB",
   height = 96,
   disabled = false,
-  onBarHover,
-  formatBarValue,
+  format,
   className = "",
 }: RangeChartProps) {
   const id = useId();
@@ -346,7 +388,10 @@ export function RangeChart({
   const prefix = useMemo(() => cumulative(values), [values]);
   const whole = prefix[n] ?? 0;
   const [plotRef, plotW] = useWidth();
-  const geo = useMemo(() => plan(plotW, values), [plotW, values]);
+  const material = useMaterial();
+  /* Matte keeps Press's rail: byWorld would hand it Depth's glass. */
+  const dress = byWorld(material, { press: pressDress, flat: rangeChartFlatDress, matte: pressDress });
+  const geo = useMemo(() => plan(plotW, values, dress.barMax), [plotW, values, dress.barMax]);
   const segs = useMemo(() => segmentsOf(segments, prefix, n), [segments, prefix, n]);
   const starts = useMemo(() => segs.map((s) => s.start), [segs]);
   const anchorsPx = useMemo(() => starts.map((s) => s * geo.perBar), [starts, geo.perBar]);
@@ -356,7 +401,7 @@ export function RangeChart({
   const glide = fun ? fun.glide : responsive;
   const grabA = useFunGrab();
   const grabB = useFunGrab();
-  const fmt = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  const fmt = useMemo(() => new Intl.NumberFormat(locale, format), [locale, format]);
   const separator = useMemo(() => groupSeparator(locale), [locale]);
   const unitFor = (count: number) => (typeof unit === "string" ? unit : unit ? (count === 1 ? unit[0] : unit[1]) : "");
 
@@ -365,13 +410,19 @@ export function RangeChart({
   const [inner, setInner] = useState<Range>(() => clampRange(defaultValue ?? [0, n - 1], n));
   const range = clampRange(valueProp ?? inner, n);
   const said = useRef(range);
-  const [shown, setShown] = useState(range);
+  const [picture, setShown] = useState(range);
+  const shown = clampRange(picture, n); // fewer bars than the last render had must not read past the end
   const shownRef = useRef(shown);
   const a = useMotionValue(0);
   const b = useMotionValue(0);
   const settle = useSettle([a, b]);
   const hand = useHand();
   const w = useMotionValue(1);
+  /* An edge slider's box is wider than its cap on a finger. It stops short of the plot's ends, so a chart in a narrow gutter never widens the page. */
+  const inset = coarse ? 12 : 0;
+  const edgeX = ([at, pw]: number[]) => Math.max(inset, Math.min(at, Math.max(inset, pw - inset)));
+  const boxA = useTransform([a, w], edgeX);
+  const boxB = useTransform([b, w], edgeX);
   const fillScale = useTransform([a, b, w], ([x1, x2, pw]: number[]) => Math.max(0, x2 - x1) / pw);
   /* True while a settle we asked for runs: the value was told at the start, and only the picture follows the edges. */
   const quiet = useRef(false);
@@ -433,16 +484,25 @@ export function RangeChart({
   useMotionValueEvent(a, "change", sync);
   useMotionValueEvent(b, "change", sync);
 
-  /* A new width or new data seats the edges where the picture is, with no animation. The range does not change, so
-     nothing is read from the edges until both are seated: one alone would read as a range, pop bars and report it. */
+  /* A new width seats the edges where the picture is, and a new count of bars seats them on the range, both with no
+     animation. The range does not change, so nothing is read from the edges until both are seated: one alone would read
+     as a range, pop bars and report it. New values alone seat nothing, so `bars` may be built inline. */
+  const count = useRef(n);
   useLayoutEffect(() => {
+    if (count.current !== n) {
+      count.current = n;
+      said.current = range;
+      shownRef.current = range;
+      quiet.current = false;
+      setShown(range);
+    }
     w.set(Math.max(1, geo.plotW));
     const [pa, pb] = edgesOf(shownRef.current, geo);
     seating.current = true;
     a.jump(pa);
     b.jump(pb);
     seating.current = false;
-  }, [geo, n]); // eslint-disable-line react-hooks/exhaustive-deps -- the MotionValues are stable
+  }, [geo.plotW, n]); // eslint-disable-line react-hooks/exhaustive-deps -- the MotionValues are stable
 
   const wordsOf = (r: Range) => (!n ? "" : r[0] === r[1] ? bars[r[0]].label : `${bars[r[0]].label} to ${bars[r[1]].label}`);
   const totalOf = (r: Range) => (n ? prefix[r[1] + 1] - prefix[r[0]] : 0);
@@ -643,7 +703,7 @@ export function RangeChart({
   const hint = starts.length ? "Arrow keys move a bar. Page Up and Page Down go to the next and previous segment. Escape brushes the whole range." : "Arrow keys move a bar. Escape brushes the whole range.";
 
   return (
-    <div role="group" aria-labelledby={labelId} aria-disabled={disabled || undefined} className={"grid gap-4 " + className}>
+    <div role="group" aria-labelledby={labelId} aria-disabled={disabled || undefined} data-body={material} className={"grid gap-4 " + className}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="grid min-w-0 gap-1">
           <span id={labelId} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
@@ -651,7 +711,7 @@ export function RangeChart({
           </span>
           <p aria-hidden="true" className="flex flex-wrap items-baseline gap-x-2 text-display tabular-nums">
             <span className="inline-flex">
-              <Figure total={total} locale={locale} separator={separator} disabled={disabled} />
+              <Figure total={total} locale={locale} format={format} separator={separator} disabled={disabled} />
             </span>
             {unitWord && <span className="text-small font-normal text-fg-subtle">{unitWord}</span>}
           </p>
@@ -660,7 +720,7 @@ export function RangeChart({
           </p>
           <span className="sr-only">{readingOf(shown)}</span>
         </div>
-        <Button variant="ghost" size={coarse ? "md" : "sm"} disabled={disabled || !narrowed} onClick={() => settleTo([0, n - 1], true)} className="shrink-0">
+        <Button variant="ghost" size={coarse ? "md" : "sm"} disabled={disabled || !narrowed} onClick={() => settleTo([0, n - 1], true)} className={"shrink-0 " + dress.reset}>
           Whole range
         </Button>
       </div>
@@ -720,10 +780,7 @@ export function RangeChart({
           ref={plotRef}
           data-no-drag=""
           onPointerDown={(e) => {
-            if (hovered !== null) {
-              setHovered(null);
-              onBarHover?.(null);
-            }
+            setHovered(null);
             onPointerDown(e);
           }}
           onPointerMove={(e) => {
@@ -731,27 +788,12 @@ export function RangeChart({
             const rect = plotRef.current?.getBoundingClientRect();
             if (!rect) return;
             const localY = e.clientY - rect.top;
-            if (localY < 0 || localY > height + 8) {
-              if (hovered !== null) {
-                setHovered(null);
-                onBarHover?.(null);
-              }
-              return;
-            }
+            if (localY < 0 || localY > height + 8) return setHovered(null);
             const slot = geo.group * geo.perBar;
             if (slot <= 0) return;
-            const k = Math.max(0, Math.min(geo.heights.length - 1, Math.floor((e.clientX - rect.left) / slot)));
-            if (k !== hovered) {
-              setHovered(k);
-              onBarHover?.(Math.min(n - 1, k * geo.group));
-            }
+            setHovered(Math.max(0, Math.min(geo.heights.length - 1, Math.floor((e.clientX - rect.left) / slot))));
           }}
-          onPointerLeave={() => {
-            if (hovered !== null) {
-              setHovered(null);
-              onBarHover?.(null);
-            }
-          }}
+          onPointerLeave={() => setHovered(null)}
           className={"relative touch-pan-y select-none " + (disabled ? "cursor-not-allowed" : "cursor-crosshair")}
         >
           {hovered !== null && !held && !disabled && geo.heights[hovered] !== undefined && (() => {
@@ -760,19 +802,17 @@ export function RangeChart({
             const fromIdx = hovered * geo.group;
             const toIdx = Math.min(n - 1, (hovered + 1) * geo.group - 1);
             const barSum = (prefix[toIdx + 1] ?? 0) - (prefix[fromIdx] ?? 0);
-            const barObj = bars[fromIdx];
-            if (!barObj) return null;
-            const barLabel = fromIdx === toIdx ? barObj.label : `${barObj.label} – ${bars[toIdx]?.label ?? ""}`;
-            const valText = formatBarValue
-              ? formatBarValue(barSum, barObj)
-              : `${fmt.format(barSum)}${unitFor(barSum) ? ` ${unitFor(barSum)}` : ""}`;
+            const first = bars[fromIdx];
+            if (!first) return null;
+            const barLabel = fromIdx === toIdx ? first.label : `${first.label} to ${bars[toIdx]?.label ?? ""}`;
+            const valText = `${fmt.format(barSum)}${unitFor(barSum) ? ` ${unitFor(barSum)}` : ""}`;
             const pillHalf = 64;
             const pillX = Math.max(pillHalf, Math.min(Math.max(pillHalf, plotW - pillHalf), cx));
             return (
               <>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-0 w-px bg-line-strong"
+                  className={"pointer-events-none absolute top-0 w-px " + dress.guide}
                   style={{ left: cx, height }}
                 />
                 <motion.div
@@ -782,9 +822,8 @@ export function RangeChart({
                   transition={responsive}
                   className="pointer-events-none absolute top-0 left-0 z-10"
                 >
-                  <span className="inline-flex -translate-x-1/2 -translate-y-[calc(100%+0.375rem)] items-baseline whitespace-nowrap rounded-control border border-line bg-surface-1 px-2 py-0.5 text-caption font-title tabular-nums text-fg">
+                  <span className={"inline-flex -translate-x-1/2 -translate-y-[calc(100%+0.375rem)] items-baseline gap-2 px-2 py-0.5 text-caption font-title tabular-nums text-fg " + dress.tip}>
                     <span className="text-fg-subtle">{barLabel}</span>
-                    <span className="px-1.5 text-fg-subtle">·</span>
                     <span>{valText}</span>
                   </span>
                 </motion.div>
@@ -792,7 +831,7 @@ export function RangeChart({
             );
           })()}
 
-          <svg role="img" aria-label={summary} height={height} className="block w-full" shapeRendering="crispEdges">
+          <svg role="img" aria-label={summary} height={height} className="block w-full" shapeRendering={dress.round ? undefined : "crispEdges"}>
             {geo.heights.map((h, k) => {
               const hp = h > 0 ? Math.max(2, Math.round(h * height)) : 0;
               if (!hp) return null;
@@ -811,18 +850,15 @@ export function RangeChart({
                   y={height - hp}
                   width={geo.barW}
                   height={hp}
+                  rx={dress.round ? Math.min(geo.barW, hp) / 2 : undefined}
                   style={FROM_BASE}
                   className={
                     "transition-[fill] duration-(--dur-instant) ease-matter " +
                     (isHover
-                      ? "fill-data-blue forced-colors:fill-[Highlight]"
+                      ? dress.bar.hovered + " forced-colors:fill-[Highlight]"
                       : on
-                        ? (disabled
-                            ? "fill-fg-muted"
-                            : dimmedByHover
-                              ? "fill-[color-mix(in_oklab,var(--fg)_36%,transparent)]"
-                              : "fill-fg") + " forced-colors:fill-[CanvasText]"
-                        : "fill-[color-mix(in_oklab,var(--fg)_22%,transparent)] forced-colors:fill-[GrayText]")
+                        ? (disabled ? "fill-fg-muted" : dimmedByHover ? dress.bar.dimmed : dress.bar.on) + " forced-colors:fill-[CanvasText]"
+                        : dress.bar.out + " forced-colors:fill-[GrayText]")
                   }
                 />
               );
@@ -833,14 +869,14 @@ export function RangeChart({
             <span
               aria-hidden="true"
               className={
-                "absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 overflow-hidden rounded-[calc(var(--radius-control)-2px)] forced-colors:border " +
-                (disabled ? "bg-surface-3" : "bg-slot shadow-(--slot-shade)")
+                "absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden forced-colors:border forced-colors:bg-none forced-colors:shadow-none " +
+                (disabled ? "h-2 rounded-[calc(var(--radius-control)-2px)] bg-surface-3" : dress.rail)
               }
             >
               <motion.span
                 className={
                   "absolute inset-y-0 left-0 w-full origin-left " +
-                  (disabled ? "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)]" : "cursor-grab bg-slot-fill shadow-(--slot-fill-shade) forced-colors:bg-[Highlight]")
+                  (disabled ? "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)]" : "cursor-grab forced-colors:bg-none forced-colors:bg-[Highlight] " + dress.fill)
                 }
                 style={{ x: a, scaleX: fillScale }}
               />
@@ -848,8 +884,8 @@ export function RangeChart({
             {anchorsPx.map((px, i) => (
               <span key={i} aria-hidden="true" className="absolute top-1/2 mt-1.5 h-1 w-px bg-notch" style={{ left: px }} />
             ))}
-            <Cap x={a} edge="from" held={held === "start" || held === "both"} disabled={disabled} faceRef={faceA} />
-            <Cap x={b} edge="to" held={held === "end" || held === "both"} disabled={disabled} faceRef={faceB} />
+            <Cap x={a} edge="from" held={held === "start" || held === "both"} disabled={disabled} faceRef={faceA} dress={dress} />
+            <Cap x={b} edge="to" held={held === "end" || held === "both"} disabled={disabled} faceRef={faceB} dress={dress} />
 
             {/* The three sliders: the whole rail moves the span, and each cap's box is one edge. They take no pointer: the plot does. */}
             <span
@@ -883,7 +919,7 @@ export function RangeChart({
               aria-disabled={disabled || undefined}
               data-edge="from"
               onKeyDown={onKeyDown("from")}
-              style={{ x: a }}
+              style={{ x: boxA }}
               className={EDGE}
             />
             <motion.span
@@ -901,7 +937,7 @@ export function RangeChart({
               aria-disabled={disabled || undefined}
               data-edge="to"
               onKeyDown={onKeyDown("to")}
-              style={{ x: b }}
+              style={{ x: boxB }}
               className={EDGE}
             />
           </div>
