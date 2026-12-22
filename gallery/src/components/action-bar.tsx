@@ -197,7 +197,7 @@ function Bar({
       animate="on"
       exit="gone"
     >
-      <span data-part="count" className="me-auto min-w-0 text-small font-title text-fg tabular-nums">
+      <span data-count="" className="me-auto min-w-0 text-small font-title text-fg tabular-nums">
         {phrase}
       </span>
       <div className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-1 @max-[26rem]:gap-0">

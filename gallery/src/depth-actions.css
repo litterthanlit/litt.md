@@ -205,7 +205,7 @@
         }
       }
       /* The count is the loud thing, a weight above the quiet actions beside it. */
-      [data-part="count"] { font-weight: 600; }
+      [data-count] { font-weight: 600; }
 
       /* Actions are quiet words on the tint: no glass of their own, so the bar is the one surface. */
       button[data-depth-part="button"][data-variant]:enabled {

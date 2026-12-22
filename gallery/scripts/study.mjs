@@ -48,6 +48,8 @@ const WORLDS_DIR = path.join(here, "..", "src", "worlds");
 const FALLBACK = { matte: "flat" };
 const has = (world, part) => fs.existsSync(path.join(WORLDS_DIR, world, `${part}.tsx`));
 const bodyFor = (part, world) => (world === "press" || has(world, part) ? world : FALLBACK[world] && has(FALLBACK[world], part) ? FALLBACK[world] : "press");
+/** A part built in the shared Field has the Field's body at its root, so its own body is the next one in. */
+const inField = (part) => { const f = path.join(WORLDS_DIR, "../components", `${part}.tsx`); return fs.existsSync(f) && /<Field(Frame)?\b/.test(fs.readFileSync(f, "utf8")); };
 const args = process.argv.slice(2);
 const get = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const dist = path.resolve(get("dist", "dist"));
@@ -163,7 +165,7 @@ function inspect(id) {
     openDialogs: [...document.querySelectorAll("[role=dialog][data-state=open]")].filter((d) => !d.closest("main")).length,
     modal: document.querySelectorAll("[aria-modal=true]").length,
     replayDialog: replay ? replay.querySelectorAll("[role=dialog]").length : 0,
-    body: anatomy.querySelector("[data-body]")?.dataset.body ?? null,
+    bodies: [...anatomy.querySelectorAll("[data-body]")].map((b) => b.dataset.body),
     mechanism: document.querySelector(`section[aria-labelledby="study-mechanism-${id}"] p`)?.textContent?.trim() ?? "",
     wide: document.documentElement.scrollWidth - innerWidth,
   };
@@ -189,7 +191,8 @@ async function audit(page, size, scheme, world, mutate) {
   claim(C.rest, r.openDialogs === 0 && r.modal === 0 && r.replayDialog === 0 ? null : `${where}: ${r.openDialogs} open dialogs outside main, ${r.modal} aria-modal, ${r.replayDialog} dialogs in the Replay stage`);
 
   /* A part without bodies has no data-body; one with bodies must draw this world's own, or Press's where it has none. */
-  if (r.body) claim(C.bodies, r.body === world || r.body === bodyFor(page.id, world) ? null : `${where}: the Anatomy object is the ${r.body} body (want ${world} or ${bodyFor(page.id, world)})`);
+  const body = r.bodies[inField(page.id) && r.bodies.length > 1 ? 1 : 0];
+  if (body) claim(C.bodies, body === world || body === bodyFor(page.id, world) ? null : `${where}: the Anatomy object is the ${body} body (want ${world} or ${bodyFor(page.id, world)})`);
 
   claim(C.wide, size.width > 640 || r.wide <= 0 ? null : `${where}: ${r.wide}px wider than the screen`);
 
