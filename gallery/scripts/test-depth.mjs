@@ -722,6 +722,7 @@ export function inspectDepthControls(id) {
     "run-list": ['button[data-run-row]', "A run row is one grey line. The selected row is lifted and an unselected row only tints on hover."],
     "scroll-area": ['button.text-left', "The contact list scrolls as one surface."],
     "table": ['th button', "Sort and filter labels stay in the table header."],
+    "steps": ['nav li > button', "A done step is a grey word in the row that links back. A face would break the row (anatomy: words with a hairline between)."],
     "plan": ['button[aria-expanded][aria-controls].text-small', "The count line is one grey line that opens the steps in place (anatomy: Plan)."],
     "run": ['button[aria-expanded][aria-controls].text-small', "The steps line is one grey line that opens the steps in place (anatomy: Run)."],
     "thinking": ['[data-state] > button.group', "Disclosure text expands the transcript in place."],
