@@ -1146,8 +1146,8 @@ const COPY = {
   },
   "token-input": {
     title: "Token input",
-    description: "A field that collects short values as removable tokens: recipients, sender domains, tags. Enter, a comma or blur adds what you typed, a pasted list is split, and Backspace or the x removes one. The Input's own size, edge, label and focus ring, with the Tag's look inside. A long list folds into a +N token until the field is focused.",
-    docs: "Import TokenInput from components/matter/token-input. Give it a label and hold the values in state with value and onValueChange, or pass a defaultValue. Add validate to reject a value with a message, max to cap the list, collapseAfter to fold it, and name to post every value with a form.",
+    description: "A field that collects short values as removable tokens: recipients, sender domains, tags. Enter, a comma, a paste or leaving the field makes a Tag, and Backspace takes the last one back into the text. Field's own label and recessed field with real Tags inside. A value that fails its check stays, marked, and past three the Tags fold into words.",
+    docs: "Import TokenInput from components/matter/token-input. Give it a label and hold the values in state with value and onValueChange, or pass a defaultValue. Add validate to mark a value that is wrong and say why (check with the same function before you send), max to cap the list, and name to post every value with a form.",
   },
   pad: {
     title: "Pad",
@@ -1316,8 +1316,8 @@ const COPY = {
   },
   "code-input": {
     title: "Code input",
-    description: "A short one-time code drawn as one cell per character but built as one real field, so paste, one-time-code autofill and screen readers work as in any field. The last character runs onComplete once.",
-    docs: "Import CodeInput from components/matter/code-input. Give it a label and check the code in onComplete; show what was wrong in error.",
+    description: "A one-time code drawn as one cell per digit but built as one real field, so paste, one-time-code autofill and screen readers work as in any field. The last digit runs onComplete once, and the answer shows under the cells.",
+    docs: "Import CodeInput from components/matter/code-input. Give it a label that says where the code went, and check the code in onComplete: return or resolve to a string that says what is wrong, or true when it worked.",
   },
   "file-drop": {
     title: "File drop",

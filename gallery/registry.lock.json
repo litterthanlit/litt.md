@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.02.17",
+  "latest": "2027.02.18",
   "items": {
     "accordion": {
       "version": "2027.02.14",
@@ -119,8 +119,8 @@
       "hash": "896a1ce6f5cdae71"
     },
     "code-input": {
-      "version": "2027.01.20",
-      "hash": "252ee16da48d5e7b"
+      "version": "2027.02.18",
+      "hash": "fcbb5e0c1b9101e7"
     },
     "cohort-grid": {
       "version": "2026.12.29",
@@ -159,8 +159,8 @@
       "hash": "00ef2c7fdf4b71b0"
     },
     "dashboard": {
-      "version": "2027.02.15",
-      "hash": "d24ed4d7aa52eebe"
+      "version": "2027.02.18",
+      "hash": "d40637374b53ccaa"
     },
     "date-picker": {
       "version": "2027.02.12",
@@ -299,8 +299,8 @@
       "hash": "896a1ce6f5cdae71"
     },
     "device-code-input": {
-      "version": "2026.12.18.2",
-      "hash": "7cd05cb87436d3bc"
+      "version": "2027.02.18",
+      "hash": "c56c0adf12ecb957"
     },
     "device-cohort-grid": {
       "version": "2026.12.29",
@@ -611,8 +611,8 @@
       "hash": "b55c6634a7da2d35"
     },
     "device-token-input": {
-      "version": "2027.01.21",
-      "hash": "10d39c7c599bc658"
+      "version": "2027.02.18",
+      "hash": "8346efdc3c943a17"
     },
     "device-tool-call": {
       "version": "2027.02.17",
@@ -755,8 +755,8 @@
       "hash": "896a1ce6f5cdae71"
     },
     "flat-code-input": {
-      "version": "2027.01.20",
-      "hash": "a9ae6211ab6a404c"
+      "version": "2027.02.18",
+      "hash": "18f02c2276b121c7"
     },
     "flat-cohort-grid": {
       "version": "2026.12.28",
@@ -899,8 +899,8 @@
       "hash": "6b43cf279e2092c5"
     },
     "flat-matter": {
-      "version": "2027.02.17",
-      "hash": "18005d0c14618e35"
+      "version": "2027.02.18",
+      "hash": "782ed2f99dd341bd"
     },
     "flat-media": {
       "version": "2026.12.28",
@@ -1071,8 +1071,8 @@
       "hash": "b793dba00ebcd6d9"
     },
     "flat-token-input": {
-      "version": "2027.01.21",
-      "hash": "a67de61404d2538a"
+      "version": "2027.02.18",
+      "hash": "8346efdc3c943a17"
     },
     "flat-tool-call": {
       "version": "2027.02.17",
@@ -1203,8 +1203,8 @@
       "hash": "896a1ce6f5cdae71"
     },
     "heat-code-input": {
-      "version": "2026.12.18.2",
-      "hash": "97c110fd4f784d9b"
+      "version": "2027.02.18",
+      "hash": "a1a56e2b22b87065"
     },
     "heat-cohort-grid": {
       "version": "2026.12.29",
@@ -1499,8 +1499,8 @@
       "hash": "b877f8364403e0de"
     },
     "heat-token-input": {
-      "version": "2027.01.21",
-      "hash": "2ea563aebfeeafa9"
+      "version": "2027.02.18",
+      "hash": "8346efdc3c943a17"
     },
     "heat-tool-call": {
       "version": "2027.02.17",
@@ -1647,8 +1647,8 @@
       "hash": "896a1ce6f5cdae71"
     },
     "matte-code-input": {
-      "version": "2027.01.20",
-      "hash": "a9ae6211ab6a404c"
+      "version": "2027.02.18",
+      "hash": "18f02c2276b121c7"
     },
     "matte-cohort-grid": {
       "version": "2026.12.28",
@@ -1935,8 +1935,8 @@
       "hash": "dbe9ea33303e2766"
     },
     "matte-token-input": {
-      "version": "2027.01.21",
-      "hash": "a67de61404d2538a"
+      "version": "2027.02.18",
+      "hash": "8346efdc3c943a17"
     },
     "matte-tool-call": {
       "version": "2027.02.17",
@@ -1955,8 +1955,8 @@
       "hash": "9ff58150fe990498"
     },
     "matter": {
-      "version": "2027.02.17",
-      "hash": "6c6bcdbd7d95747a"
+      "version": "2027.02.18",
+      "hash": "6db189bd8aa43d68"
     },
     "media": {
       "version": "2026.12.29",
@@ -2071,8 +2071,8 @@
       "hash": "896a1ce6f5cdae71"
     },
     "plain-code-input": {
-      "version": "2026.12.18.2",
-      "hash": "16e9639ad9e89f29"
+      "version": "2027.02.18",
+      "hash": "88470bf058218fbe"
     },
     "plain-cohort-grid": {
       "version": "2026.12.29",
@@ -2359,8 +2359,8 @@
       "hash": "b877f8364403e0de"
     },
     "plain-token-input": {
-      "version": "2027.02.14",
-      "hash": "49ba27b430b7e222"
+      "version": "2027.02.18",
+      "hash": "8346efdc3c943a17"
     },
     "plain-tool-call": {
       "version": "2027.02.17",
@@ -2459,8 +2459,8 @@
       "hash": "896a1ce6f5cdae71"
     },
     "press-code-input": {
-      "version": "2026.12.18.2",
-      "hash": "16e9639ad9e89f29"
+      "version": "2027.02.18",
+      "hash": "88470bf058218fbe"
     },
     "press-cohort-grid": {
       "version": "2026.12.29",
@@ -2751,8 +2751,8 @@
       "hash": "b877f8364403e0de"
     },
     "press-token-input": {
-      "version": "2027.02.14",
-      "hash": "49ba27b430b7e222"
+      "version": "2027.02.18",
+      "hash": "8346efdc3c943a17"
     },
     "press-tool-call": {
       "version": "2027.02.17",
@@ -2871,8 +2871,8 @@
       "hash": "896a1ce6f5cdae71"
     },
     "rack-code-input": {
-      "version": "2026.12.18.2",
-      "hash": "802e94108ae3b799"
+      "version": "2027.02.18",
+      "hash": "ec1cc8ea8c08bef7"
     },
     "rack-cohort-grid": {
       "version": "2026.12.29",
@@ -3167,8 +3167,8 @@
       "hash": "b877f8364403e0de"
     },
     "rack-token-input": {
-      "version": "2027.01.21",
-      "hash": "7de31245d934fb23"
+      "version": "2027.02.18",
+      "hash": "8346efdc3c943a17"
     },
     "rack-tool-call": {
       "version": "2027.02.17",
@@ -3303,8 +3303,8 @@
       "hash": "88ec6607416a8b56"
     },
     "team": {
-      "version": "2027.02.17",
-      "hash": "63a44a61d04d7594"
+      "version": "2027.02.18",
+      "hash": "af455410217fe31b"
     },
     "thinking": {
       "version": "2027.02.09",
@@ -3319,8 +3319,8 @@
       "hash": "d32eae93a0701766"
     },
     "token-input": {
-      "version": "2027.02.14",
-      "hash": "c986c99d4e02f0d6"
+      "version": "2027.02.18",
+      "hash": "8346efdc3c943a17"
     },
     "tool-call": {
       "version": "2027.02.17",

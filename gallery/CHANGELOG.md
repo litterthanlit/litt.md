@@ -4,6 +4,16 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-02-18 · Anatomy: Token input and Code input
+
+- **breaking** `token-input`, `press-token-input`, `flat-token-input`, `device-token-input`, `plain-token-input`, `rack-token-input`, `heat-token-input`, `matte-token-input`: `TokenInput` takes `label`, `value`, `onValueChange`, `validate` and `max`, with `defaultValue`, `name`, `disabled`, `id`, `className` and the `aria-*` names; `hint`, `error`, `placeholder`, `size` and `collapseAfter` are gone. Its values are real Tags in Field's recessed field, under Field's label, with one reserved line of its own: "Press Enter or a comma after each one.", "Up to five" at the limit, or what `validate` said about the first value that fails. A value that fails is now a Tag with the danger mark and stays in `value`. A paste also splits on spaces between addresses, Backspace in an empty field takes the last value back into the text, and past three the Tags fold into words ("Four added") when focus leaves. The remove buttons are no longer Tab stops; ArrowLeft reaches them. It has no bodies of its own any more: the label comes from Field and the Tags from Tag.
+  Migrate: Delete `hint`, `placeholder`, `size` and `collapseAfter`. Draw your own `error` under the field, link it with `aria-describedby` and set `aria-invalid`. Check `value` with your `validate` function before you send it.
+- **breaking** `code-input`, `press-code-input`, `flat-code-input`, `device-code-input`, `plain-code-input`, `rack-code-input`, `heat-code-input`, `matte-code-input`: `CodeInput` takes `label`, `length`, `value`, `onValueChange` and `onComplete`, with `defaultValue`, `name`, `disabled`, `id`, `autoFocus`, `className`, `aria-describedby` and `aria-invalid`; `type` (digits only now), `help`, `error` and `size` are gone. `onComplete` returns, or resolves to, a `CodeResult`: a string says what is wrong, `true` says it worked, nothing says nothing. The field is read-only and busy while it waits. A wrong code stays, selected, under its words; a right one takes the success ink and says "Verified.". The cells are 44 by 52 with one even gap, the digit large and semibold, and Press's plate round them is gone.
+  Migrate: Return the message from `onComplete` in place of `error`, and put what `help` said into `label`. For a code with letters, use `TextField`.
+- **changed** `team`: The invite dialog draws its own error under the field and checks every address again before it sends.
+- **changed** `dashboard`: The mail rule's sender field drops its placeholder and its `+N` fold.
+- **changed** `matter`, `flat-matter`: The bundle carries the parts above.
+
 ## 2027-02-17 · One list of number words
 
 - **changed** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: Ships `motion/words.ts`: `inWords(n)`, a count in words up to twenty and digits above, and `sentence(words)`, which starts it with a capital. Every part that says a count uses it, so they all stop at the same number. Nothing to change in your code.
