@@ -146,7 +146,6 @@ const KNOWN = [
   ...Object.entries({
     "plain": ["cast", "sinks", "fades", "another world"],
     "plain/about": ["slides", "cast"],
-    "plain/action-bar": ["rises"],
     "plain/app-shell": ["rises", "expressive"],
     "plain/button": ["cast", "sinks", "fades", "another world"],
     "plain/carousel": ["slides"],

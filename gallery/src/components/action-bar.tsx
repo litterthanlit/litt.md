@@ -1,57 +1,91 @@
 /**
- * ActionBar: what can be done to the rows or cards someone has selected, in a bar that floats at the bottom of the
- * view while the selection lasts (components.md, "Action bar"). Archive three projects, export twelve invoices.
+ * ActionBar (taste/anatomies.md, Action bar): what can be done to what someone has selected, in a bar that floats at
+ * the foot of the list while the selection lasts.
  *
- * - It appears when `count` goes above zero and goes when it is back to zero. Place it after the list, inside the same
- *   scrolling area: it sticks 16px above the bottom of the view while the list scrolls, and rests under the list at
- *   its end, so it never covers the last row.
- * - Two or three actions fit a phone. With more, keep the usual ones and put the rest behind a "More" Menu.
- * - Surface: floating glass at the surface radius with the float shadow (it floats over content, so glass is earned,
- *   R3), padded 4px so sm buttons sit concentric in it. The count in words at the start ("3 selected", small, --fg),
- *   a hairline, the actions as sm buttons, then a round ghost Clear. Never an accent fill: a selection can be large
- *   and the view's one primary action is elsewhere. A destructive action keeps its word ("Delete"), not a red fill.
- * - Flat: one ink pill, its count and actions in canvas, no hairline.
- * - Motion: it rises by --travel and fades in on the responsive tier, and drops by half that on the exit token. The
- *   count changes in place. Under reduced motion it appears and goes.
- * - Keyboard: a toolbar. Tab enters it once, on the first action; ← and → move between its buttons, Home and End go
- *   to the ends; Esc clears the selection. When it goes while focus is inside, focus goes back to where it came from.
- * - Accessibility: role="toolbar" named for what it acts on, and the count said once in a polite status as it
- *   changes ("3 projects selected").
+ * - Loud: the count, in words and ink ("Three photos selected"; digits past twenty). No hairline parts it from the
+ *   actions.
+ * - Actions are ghost Buttons, quiet words. A destructive one is a danger Button, which the bar lays flat: red words
+ *   and no fill. Clear is a ghost icon button. Never an accent fill: the view's one primary action is elsewhere.
+ * - It is a box because it floats: the world's own floating surface (matter-glass), frosted in Depth and the ringed
+ *   paper in Matte.
+ * - It shows while `count` is above zero. Place it after the list, inside the same scrolling area: it sticks 16px above
+ *   the bottom of the view while the list scrolls and rests under the list at its end, so it never covers the last row.
+ *   On a narrow screen the actions draw closer (at 320px the words step down to the label size), and at larger text
+ *   they wrap under the count.
+ * - Motion: a press brings it up by --travel on the responsive tier and drops it on the exit token. A key, or reduced
+ *   motion, shows and removes it at once. It never animates on first paint.
+ * - Keyboard: it appears without taking focus. It is a toolbar: Tab enters it once, the arrow keys move between its
+ *   buttons, Home and End go to the ends. Esc clears, from the bar or from anywhere in the area that holds it (but not
+ *   from a text field, where Esc has its own job). After × or Esc with focus in the bar, focus goes back to where it
+ *   came from.
+ * - Accessibility: role="toolbar" named for what it acts on, and a polite status that says it has appeared ("Three
+ *   photos selected. Actions below."), then each new count, then "Selection cleared.".
  */
-import { useEffect, useRef, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { useExit, useTransition, useTravel } from "@/motion";
+import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
+import { AnimatePresence, motion, useIsPresent } from "motion/react";
+import { Button } from "@/components/button";
 import { XIcon } from "@/components/icons";
-
-/** Matte: one ink pill; the actions inside read canvas, bare, with a faint bubble on hover. Depth floats on frosted glass via depth-actions.css. */
-const FLAT_BAR =
-  "in-[[data-material=matte]]:rounded-control in-[[data-material=matte]]:[--glass-bg:var(--fg)] in-[[data-material=matte]]:[--glass-border:transparent] " +
-  "in-[[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=matte]]:[--glass-blur:0px] " +
-  "in-[[data-material=matte]]:[&_div_button]:bg-transparent! in-[[data-material=matte]]:[&_button]:text-canvas! " +
-  "in-[[data-material=matte]]:[@media(hover:hover)_and_(pointer:fine)]:[&_div_button:hover]:bg-[color-mix(in_oklab,var(--canvas)_16%,transparent)]! " +
-  "in-[[data-material=matte]]:[&_button]:outline-canvas";
+import { AT_ONCE, lastInput, useExit, useTransition, useTravel } from "@/motion";
+import { inWords, sentence } from "@/motion/words";
 
 export type ActionBarProps = {
-  /** How many are selected. The bar shows while it is above zero. */
+  /** How many are selected. The bar shows while it is above zero, so render it always and let it decide. */
   count: number;
-  /** What the rows are, for the toolbar's name and the spoken count: "projects" makes "3 projects selected". */
+  /** What is selected, in the plural: "photos" makes "Three photos selected" and "One photo selected". */
   noun?: string;
-  /** Clears the selection: the Clear button and Esc call it. */
+  /** Clears the selection. Clear and Esc call it. */
   onClear: () => void;
-  /** The actions, as sm Buttons: secondary for the usual ones, ghost for quieter ones. Icons are welcome; words are required. */
+  /** The actions, as ghost Buttons, and a danger Button for one that destroys. Words are required. */
   children: ReactNode;
   /** Extra classes for the sticky wrapper, such as a different bottom offset. */
   className?: string;
 };
 
-/** A floating bar of actions for the current selection: the count, the actions and Clear. Place it after the list. */
+/* Where Esc already means something else. */
+const TYPING =
+  "input:not([type=checkbox], [type=radio]), textarea, select, [contenteditable]:not([contenteditable=false]), [role=combobox], [aria-haspopup][aria-expanded=true]";
+
+/** A floating bar for the current selection: the count, the actions and Clear. Place it after the list. */
 export function ActionBar({ count, noun = "items", onClear, children, className = "" }: ActionBarProps) {
-  const spoken = count === 0 ? "" : `${count} ${count === 1 ? noun.replace(/s$/, "") : noun} selected`;
+  const phrase = `${sentence(inWords(count))} ${count === 1 ? noun.replace(/s$/, "") : noun} selected`;
+  const [said, setSaid] = useState("");
+  const before = useRef(count);
+  useEffect(() => {
+    const was = before.current;
+    if (was === count) return;
+    before.current = count;
+    setSaid(count === 0 ? "Selection cleared." : was === 0 ? `${phrase}. Actions below.` : `${phrase}.`);
+  }, [count, phrase]);
+
+  /* The selection is made outside the bar, so Esc has to be heard there too: in whatever holds the list and the bar. */
+  const wrap = useRef<HTMLDivElement>(null);
+  const clear = useRef(onClear);
+  clear.current = onClear;
+  const up = count > 0;
+  useEffect(() => {
+    const area = wrap.current?.parentElement;
+    if (!up || !area) return;
+    const onEscape = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || (e.target as Element).closest(TYPING)) return;
+      e.preventDefault();
+      clear.current();
+    };
+    area.addEventListener("keydown", onEscape);
+    return () => area.removeEventListener("keydown", onEscape);
+  }, [up]);
+
+  const atOnce = lastInput() === "keyboard";
   return (
-    <div className={"pointer-events-none sticky bottom-4 z-10 flex justify-center " + className}>
-      <AnimatePresence>{count > 0 && <Bar key="bar" count={count} noun={noun} onClear={onClear}>{children}</Bar>}</AnimatePresence>
+    <div ref={wrap} className={"@container pointer-events-none sticky bottom-4 z-10 flex w-full justify-center " + className}>
+      <AnimatePresence initial={false} custom={atOnce}>
+        {up && (
+          <Bar key="bar" atOnce={atOnce} phrase={phrase} noun={noun} onClear={onClear}>
+            {children}
+          </Bar>
+        )}
+      </AnimatePresence>
       <p role="status" className="sr-only">
-        {spoken}
+        {said}
       </p>
     </div>
   );
@@ -59,10 +93,40 @@ export function ActionBar({ count, noun = "items", onClear, children, className 
 
 const ITEMS = "button:not(:disabled), a[href], [role=menuitem]";
 
-function Bar({ count, noun, onClear, children }: Required<Pick<ActionBarProps, "count" | "noun" | "onClear" | "children">>) {
+/* A danger Button is a block in most worlds. Here it is words like its neighbours, in red. Device draws the block as a
+   key of its own inside the button, so that goes too. */
+const WORDS =
+  "[&_button[data-variant=danger]]:border-transparent [&_button[data-variant=danger]]:bg-transparent [&_button[data-variant=danger]]:bg-none " +
+  "[&_button[data-variant=danger]]:shadow-none [&_button[data-variant=danger]:enabled:active]:shadow-none " +
+  "[@media(hover:hover)_and_(pointer:fine)]:[&_button[data-variant=danger]:hover]:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
+  "[&_button[data-variant=danger][data-body=device]>[aria-hidden]]:hidden [&_button[data-variant=danger][data-body=device]>[data-part=key]]:hidden";
+
+/* A phone has room for the count and two actions on one line only if they draw closer, and a 320px screen's column only
+   at the small label size too. Clear keeps its 44px target on touch (matter-target) while its face narrows. */
+const NARROW =
+  "@max-[26rem]:gap-x-1 @max-[26rem]:pl-3 @max-[26rem]:[&_button[data-variant]:not([aria-label])]:px-2 " +
+  "@max-[26rem]:[&_button[data-variant]:not([aria-label])]:text-small @max-[26rem]:[&_button[aria-label]]:w-8 " +
+  "@max-[18rem]:gap-x-0 @max-[18rem]:pr-1 @max-[18rem]:pl-2 @max-[18rem]:[&_button[data-variant]:not([aria-label])]:px-1 " +
+  "@max-[18rem]:[&_button[data-variant]:not([aria-label])]:text-caption @max-[18rem]:[&_button[aria-label]]:w-6 @max-[18rem]:[&_button[aria-label]]:px-0 " +
+  "@max-[18rem]:[&>[data-part=count]]:text-caption";
+
+function Bar({
+  atOnce,
+  phrase,
+  noun,
+  onClear,
+  children,
+}: {
+  atOnce: boolean;
+  phrase: string;
+  noun: string;
+  onClear: () => void;
+  children: ReactNode;
+}) {
   const enter = useTransition("responsive");
   const exit = useExit("responsive");
   const travel = useTravel();
+  const present = useIsPresent();
   const bar = useRef<HTMLDivElement>(null);
   /* Where focus came from, to give it back if the bar goes while focus is inside it. */
   const cameFrom = useRef<HTMLElement | null>(null);
@@ -79,16 +143,13 @@ function Bar({ count, noun, onClear, children }: Required<Pick<ActionBarProps, "
     rove(all.find((el) => el.tabIndex === 0) ?? all[0]);
   });
 
-  useEffect(() => {
-    const node = bar.current;
-    return () => {
-      /* The focused button went with the bar, so focus fell to the body. */
-      if (inside.current && (node?.contains(document.activeElement) || document.activeElement === document.body)) {
-        const back = cameFrom.current;
-        if (back?.isConnected) back.focus({ preventScroll: true });
-      }
-    };
-  }, []);
+  /* Focus goes back as the bar starts to leave, not after it has gone. */
+  useLayoutEffect(() => {
+    if (present || !inside.current) return;
+    if (!bar.current?.contains(document.activeElement) && document.activeElement !== document.body) return;
+    const back = cameFrom.current;
+    if (back?.isConnected) back.focus({ preventScroll: true });
+  }, [present]);
 
   const onFocus = (e: FocusEvent<HTMLDivElement>) => {
     inside.current = true;
@@ -98,11 +159,6 @@ function Bar({ count, noun, onClear, children }: Required<Pick<ActionBarProps, "
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "Escape") {
-      e.preventDefault();
-      onClear();
-      return;
-    }
     const all = items();
     const at = all.indexOf(document.activeElement as HTMLElement);
     if (at < 0) return;
@@ -126,27 +182,29 @@ function Bar({ count, noun, onClear, children }: Required<Pick<ActionBarProps, "
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) inside.current = false;
       }}
       onKeyDown={onKeyDown}
-      className={"matter-glass pointer-events-auto flex max-w-full min-w-0 items-center gap-1 rounded-surface p-1 [--glass-shadow:var(--shadow-float)] [&_button]:pointer-coarse:h-control-md " + FLAT_BAR}
-      initial={{ opacity: 0, y: travel }}
-      animate={{ opacity: 1, y: 0, transition: enter }}
-      exit={{ opacity: 0, y: travel / 2, transition: exit }}
+      className={
+        "matter-glass pointer-events-auto flex w-fit max-w-full min-w-[min(25rem,100%)] flex-wrap items-center gap-x-2 rounded-surface py-1.5 pr-1.5 pl-4 [--glass-shadow:var(--shadow-float)] " +
+        NARROW +
+        " " +
+        WORDS
+      }
+      custom={atOnce}
+      variants={{
+        off: { opacity: 0, y: travel },
+        on: (now: boolean) => ({ opacity: 1, y: 0, transition: now ? AT_ONCE : enter }),
+        gone: (now: boolean) => ({ opacity: 0, y: travel / 2, transition: now ? AT_ONCE : exit }),
+      }}
+      initial={atOnce ? false : "off"}
+      animate="on"
+      exit="gone"
     >
-      <span className="shrink-0 truncate pr-2 pl-3 text-small text-fg tabular-nums in-[[data-material=matte]]:pl-4 in-[[data-material=matte]]:text-canvas">{count} selected</span>
-      <span aria-hidden="true" className="h-5 w-px shrink-0 bg-line in-[[data-material=matte]]:hidden" />
-      <div className="flex min-w-0 items-center gap-1">{children}</div>
-      <button
-        type="button"
-        aria-label="Clear selection"
-        onClick={onClear}
-        className={
-          "grid size-8 shrink-0 cursor-pointer place-items-center rounded-pill text-fg-muted in-[[data-material=matte]]:bg-[color-mix(in_oklab,var(--canvas)_16%,transparent)] in-[[data-material=matte]]:text-canvas in-[[data-material=matte]]:hover:bg-[color-mix(in_oklab,var(--canvas)_24%,transparent)] in-[[data-material=matte]]:hover:text-canvas in-[[data-material=matte]]:focus-visible:outline-canvas [-webkit-tap-highlight-color:transparent] " +
-          "transition-[background-color,color] duration-(--dur-instant) ease-matter " +
-          "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:size-11"
-        }
-      >
-        <XIcon />
-      </button>
+      <span data-part="count" className="me-auto min-w-0 text-small font-title text-fg tabular-nums">
+        {phrase}
+      </span>
+      <div className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-1 @max-[26rem]:gap-0">
+        {children}
+        <Button variant="ghost" icon={<XIcon />} aria-label="Clear selection" onClick={onClear} />
+      </div>
     </motion.div>
   );
 }
