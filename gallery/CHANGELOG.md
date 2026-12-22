@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-02-24 · Avatar's fallback on a server-rendered page
+
+- **fixed** `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: A photo that fails before the page hydrates now gives way to the initials. In a server-rendered app such as Next.js the error came before React was listening, so the broken picture stayed.
+
 ## 2027-02-23 · Review fixes for batch six
 
 - **fixed** `dialog`, `press-dialog`, `flat-dialog`, `device-dialog`, `plain-dialog`, `rack-dialog`, `heat-dialog`, `matte-dialog`: A mouse click inside an open dialog works again in every world. In all but Matte the panel had lost the `pointer-events` Radix sets on it, so a click went through to the scrim. Update this one: on a desktop the dialog's buttons answered the keyboard only.
