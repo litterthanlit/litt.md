@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.02.17",
+  "latest": "2027.02.19",
   "items": {
     "accordion": {
       "version": "2027.02.14",
@@ -131,8 +131,8 @@
       "hash": "f0eac47e537b9d07"
     },
     "color-picker": {
-      "version": "2027.02.02",
-      "hash": "a8e13f1d4561d797"
+      "version": "2027.02.19",
+      "hash": "e93043e7f830aa7c"
     },
     "combobox": {
       "version": "2027.02.17",
@@ -307,8 +307,8 @@
       "hash": "01d20e7f92b18834"
     },
     "device-color-picker": {
-      "version": "2027.02.02",
-      "hash": "a8e13f1d4561d797"
+      "version": "2027.02.19",
+      "hash": "e93043e7f830aa7c"
     },
     "device-combobox": {
       "version": "2027.02.17",
@@ -363,8 +363,8 @@
       "hash": "943667f58b10e0a7"
     },
     "device-file-drop": {
-      "version": "2027.01.28",
-      "hash": "10d1e54f4459431e"
+      "version": "2027.02.19",
+      "hash": "4ccf9fec1a136f7b"
     },
     "device-form": {
       "version": "2027.01.29",
@@ -667,8 +667,8 @@
       "hash": "90679eef32da295a"
     },
     "file-drop": {
-      "version": "2027.02.05",
-      "hash": "986c111ffb1d1dcf"
+      "version": "2027.02.19",
+      "hash": "fb09d33eaed38274"
     },
     "flat-accordion": {
       "version": "2027.02.14",
@@ -763,8 +763,8 @@
       "hash": "c8f7935568f9b7d4"
     },
     "flat-color-picker": {
-      "version": "2027.02.02",
-      "hash": "a8e13f1d4561d797"
+      "version": "2027.02.19",
+      "hash": "e93043e7f830aa7c"
     },
     "flat-combobox": {
       "version": "2027.02.17",
@@ -819,8 +819,8 @@
       "hash": "c88f790e28caaa47"
     },
     "flat-file-drop": {
-      "version": "2027.02.05",
-      "hash": "4bd755753d146334"
+      "version": "2027.02.19",
+      "hash": "72948e5dac34e4c3"
     },
     "flat-fling-ruler": {
       "version": "2026.12.28",
@@ -1211,8 +1211,8 @@
       "hash": "01d20e7f92b18834"
     },
     "heat-color-picker": {
-      "version": "2027.02.02",
-      "hash": "a8e13f1d4561d797"
+      "version": "2027.02.19",
+      "hash": "e93043e7f830aa7c"
     },
     "heat-combobox": {
       "version": "2027.02.17",
@@ -1259,8 +1259,8 @@
       "hash": "17ba7b4406588850"
     },
     "heat-file-drop": {
-      "version": "2027.02.05",
-      "hash": "1b1672f8fedeaeab"
+      "version": "2027.02.19",
+      "hash": "bf0b602516370569"
     },
     "heat-form": {
       "version": "2027.01.29",
@@ -1655,8 +1655,8 @@
       "hash": "c8f7935568f9b7d4"
     },
     "matte-color-picker": {
-      "version": "2027.02.02",
-      "hash": "a8e13f1d4561d797"
+      "version": "2027.02.19",
+      "hash": "e93043e7f830aa7c"
     },
     "matte-combobox": {
       "version": "2027.02.17",
@@ -1703,8 +1703,8 @@
       "hash": "c88f790e28caaa47"
     },
     "matte-file-drop": {
-      "version": "2027.02.05",
-      "hash": "4bd755753d146334"
+      "version": "2027.02.19",
+      "hash": "72948e5dac34e4c3"
     },
     "matte-form": {
       "version": "2027.01.29",
@@ -2079,8 +2079,8 @@
       "hash": "01d20e7f92b18834"
     },
     "plain-color-picker": {
-      "version": "2027.02.02",
-      "hash": "a8e13f1d4561d797"
+      "version": "2027.02.19",
+      "hash": "e93043e7f830aa7c"
     },
     "plain-combobox": {
       "version": "2027.02.17",
@@ -2127,8 +2127,8 @@
       "hash": "17ba7b4406588850"
     },
     "plain-file-drop": {
-      "version": "2027.02.05",
-      "hash": "cd41c620c0d88f1c"
+      "version": "2027.02.19",
+      "hash": "4eb1ef36f906d3b0"
     },
     "plain-form": {
       "version": "2027.01.29",
@@ -2467,8 +2467,8 @@
       "hash": "01d20e7f92b18834"
     },
     "press-color-picker": {
-      "version": "2027.02.02",
-      "hash": "a8e13f1d4561d797"
+      "version": "2027.02.19",
+      "hash": "e93043e7f830aa7c"
     },
     "press-combobox": {
       "version": "2027.02.17",
@@ -2519,8 +2519,8 @@
       "hash": "17ba7b4406588850"
     },
     "press-file-drop": {
-      "version": "2027.02.05",
-      "hash": "cd41c620c0d88f1c"
+      "version": "2027.02.19",
+      "hash": "4eb1ef36f906d3b0"
     },
     "press-form": {
       "version": "2027.01.29",
@@ -2879,8 +2879,8 @@
       "hash": "01d20e7f92b18834"
     },
     "rack-color-picker": {
-      "version": "2027.02.02",
-      "hash": "a8e13f1d4561d797"
+      "version": "2027.02.19",
+      "hash": "e93043e7f830aa7c"
     },
     "rack-combobox": {
       "version": "2027.02.17",
@@ -2931,8 +2931,8 @@
       "hash": "17ba7b4406588850"
     },
     "rack-file-drop": {
-      "version": "2027.02.05",
-      "hash": "3d482a13130bcfca"
+      "version": "2027.02.19",
+      "hash": "87f7b662c100c033"
     },
     "rack-form": {
       "version": "2027.01.29",

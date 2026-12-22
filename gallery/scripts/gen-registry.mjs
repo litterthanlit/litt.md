@@ -1241,8 +1241,8 @@ const COPY = {
   },
   "color-picker": {
     title: "Color picker",
-    description: "One color as a hex string: a saturation and brightness area, a hue rail, the hex in mono, an eyedropper where the browser has one, and optional swatches as radios. A field in the Select trigger's look opens it in a popover, a bottom sheet on a phone. The thumbs follow the pointer and the keys at once, and every input says the color in words.",
-    docs: "Import ColorPicker and ColorPanel from components/matter/color-picker, plus parseHex, describeColor, getContrastInk, hexToHsv and hsvToHex. Values are six-digit lowercase hex strings with the hash. ColorPicker needs a label; hold the value in state with value and onValueChange (null for none), pass name for a form, and swatches as { label, value }. Save with onValueCommit, which fires on release. Use getContrastInk for text drawn on the picked color.",
+    description: "One color as a hex string: a square of shade over a thin hue line, then the color and its hex in mono, then optional swatches as radios. A recessed field with a chip and the hex opens it in a popover, a bottom sheet on a phone. A drag changes it live, and every input says the color in words.",
+    docs: "Import ColorPicker and ColorPanel from components/matter/color-picker, plus describeColor and getContrastInk. Both take label, value, onValueChange and swatches ({ label, value }); values are six-digit lowercase hex strings with the hash. ColorPicker's value may be null for none, and name sends it with a form. Write an error yourself and link it with aria-invalid and aria-describedby. Use getContrastInk for text drawn on the picked color.",
   },
   "time-scrubber": {
     title: "Time scrubber",
@@ -1321,8 +1321,8 @@ const COPY = {
   },
   "file-drop": {
     title: "File drop",
-    description: "An area to drop files on or choose them from, that turns away the wrong type or size and says why, and rows that show each file uploading on a Progress rail, with Retry for one that failed.",
-    docs: "Import FileDrop, FileList and FileRow from components/matter/file-drop. FileDrop hands the files that passed to onFiles; you upload them and render a FileRow for each.",
+    description: "A dashed well with one sentence that says what to do (\"Drop PDFs here, or choose files\"), written from the types it takes. A file it can't take says why on its own row, and the ones that got in are rows split by a hairline, with a thin line while they upload and Retry for one that failed.",
+    docs: "Import FileDrop, FileList and FileRow from components/matter/file-drop. Give FileDrop a label, accept and maxSize; it writes its own words and hands the files that passed to onFiles. You upload them and render a FileRow for each, with file ({ name, size }), progress and error.",
   },
   steps: {
     title: "Steps",
