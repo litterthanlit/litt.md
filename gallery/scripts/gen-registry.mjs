@@ -1057,8 +1057,8 @@ const COPY = {
   },
   "card-picker": {
     title: "Card picker",
-    description: "One choice shown as cards: tiles of a picture over a word in one tray, or cards with a title, a line and a detail such as a price, in a row when they fit and stacked when they do not. Native radios; the picked card is the raised block, gliding to the pick.",
-    docs: "Import CardPicker from components/matter/card-picker. Give it a legend, options ({ value, label, description, detail, picture, disabled }), and value with onValueChange. size=\"sm\" draws tiles; name and required make it a form field.",
+    description: "One choice shown as a column of cards, each with a picture or a detail such as a price. Native radios; the chosen card has a 2px ink ring where the others have a hairline, and nothing else.",
+    docs: "Import CardPicker from components/matter/card-picker. Give it a legend, options ({ value, label, description, detail, picture, disabled }), and value with onValueChange. name and required make it a form field. A choice with neither a picture nor a detail is a Segmented or a CheckboxGroup.",
   },
   tag: {
     title: "Tag",
@@ -1472,8 +1472,8 @@ const COPY = {
   },
   "option-picker": {
     title: "Option picker",
-    description: "One option of a product (a size, a frame, a color) as native radios with a visible legend that names the pick. Words take the segmented track, colors and images take chips with a check in black or white. A sold-out value stays pickable and says so in words.",
-    docs: "Import OptionPicker from components/matter/option-picker. Pass the option's name and values; give values a swatch ({ color } or { image }) to show chips. optionsFor from product-card marks which values are sold out among the other picks.",
+    description: "One option of a product (a size, a fit, a colour) with the chosen value written after its name. Words are the Segmented control, colours and images are round swatches ringed in ink. A sold-out value stays pickable, struck by one line.",
+    docs: "Import OptionPicker from components/matter/option-picker. Pass the option's name and values; give every value a swatch ({ color } or { image }) to show circles. optionsFor from product-card marks which values are sold out among the other picks.",
   },
   "product-card": {
     title: "Product card",

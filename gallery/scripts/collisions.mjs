@@ -395,12 +395,9 @@ function elementReader(program) {
    by that order: the class joined on for the narrower case happens to sort last. Two are not, and say so: the class
    joined on is the one that loses, so it does nothing. */
 const KNOWN = [
-  { file: "src/worlds/device/card-picker.tsx", wins: "forced-colors:border-2", loses: "forced-colors:border", sites: 1, why: "a latched plate joins its 2px forced-colors border onto the 1px every plate has" },
   { file: "src/worlds/device/legend.tsx", wins: "forced-colors:border-2", loses: "forced-colors:border", sites: 2, why: "a shown key joins its 2px forced-colors border onto the 1px every key has" },
-  { file: "src/worlds/device/option-picker.tsx", wins: "forced-colors:border-2", loses: "forced-colors:border", sites: 1, why: "the chosen key joins its 2px forced-colors border onto the 1px every key has" },
   { file: "src/worlds/device/switch.tsx", wins: "bg-surface-2", loses: "bg-block", sites: 1, why: "disabled joins the flat key's fill onto the standing key's" },
   { file: "src/worlds/device/switch.tsx", wins: "shadow-[inset_0_0_0_1px_var(--line)]", loses: "shadow-(--key-lift)", sites: 1, why: "disabled joins the flat key's line onto the standing key's lift" },
-  { file: "src/components/option-picker.tsx", wins: "forced-colors:border-2", loses: "forced-colors:border", sites: 1, why: "the chosen swatch joins its 2px forced-colors border onto the 1px every swatch has" },
   { file: "src/components/slider.tsx", wins: "transition-transform", loses: "transition-colors", sites: 1, why: "a glide joins its transform transition onto the face's color fade, so the face does not fade while it glides" },
   { file: "src/components/slider.tsx", wins: "duration-(--dur-responsive)", loses: "duration-(--dur-instant)", sites: 1, why: "the glide's duration joined onto the face's fade" },
   { file: "src/components/slider.tsx", wins: "ease-responsive", loses: "ease-matter", sites: 1, why: "the glide's ease joined onto the face's fade" },
