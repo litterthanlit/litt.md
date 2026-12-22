@@ -59,14 +59,14 @@ const STEP_MS = 2400;
 
 const WORLD_TAB =
   "matter-target relative inline-flex items-center rounded-control text-small font-title select-none cursor-pointer " +
-  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "[-webkit-tap-highlight-color:transparent] " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /* The hero's foot: its words take the foot's colour, faint at rest. */
 const FOOT_LINK =
   "matter-target relative inline-flex items-center rounded-control font-title select-none [-webkit-tap-highlight-color:transparent] " +
-  "underline decoration-transparent underline-offset-4 transition-colors duration-(--dur-instant) ease-matter hover:text-fg hover:decoration-line " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "underline decoration-transparent underline-offset-4 matter-press hover:text-fg hover:decoration-line " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /** A system's cover scene in its own world, its top on the stage. It is a picture of the system here: inert, hidden from a screen reader, which hears the card's name and line. */
 function Cover({ world }: { world: MaterialInfo }) {

@@ -46,7 +46,7 @@
   font-size: 15px;
   font-weight: 500;
   letter-spacing: -.02em;
-  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  :focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-gap); }
   a {
     display: flex;
     align-items: center;
@@ -68,7 +68,8 @@
     &:active { box-shadow: var(--flat-glass-press); }
   }
   button, a { cursor: pointer; border: 1px solid transparent; -webkit-tap-highlight-color: transparent; }
-  button:enabled:active, a:active { transform: scale(var(--press-scale)); }
+  button, a { transition: scale var(--dur-back) var(--ease-back); }
+  button:enabled:active, a:active { scale: var(--press-scale); transition: scale var(--dur-down) var(--ease-down); }
 }
 .flat-mark {
   display: grid;
@@ -145,7 +146,7 @@
       border-radius: inherit;
       cursor: pointer;
       transition: color var(--dur-instant) var(--ease-out), background-color var(--dur-instant) var(--ease-out);
-      &:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+      &:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-gap); }
       &[aria-pressed=true] {
         color: var(--flat-study-ink);
         background-color: var(--flat-study-paper);

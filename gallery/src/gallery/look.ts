@@ -98,7 +98,7 @@ export const MATERIALS: readonly MaterialInfo[] = [
     hero: "dashboard",
     foundations: {
       color: "Warm stone neutrals at one hue, and Blue 4, its own accent, as the one fill. A project may ask for monochrome or pink.",
-      type: "Helvetica Neue in three weights by role: text 400, titles 500, 12px labels 600. Nothing above 18px.",
+      type: "Helvetica Neue in three weights by role: text and small words 400, titles 500, figures 600. Nothing above 18px.",
       light: "One light from the top. Blocks rise from sunken trays, caps ride in slots, glass floats over the page.",
       shape: "Controls 4px, surfaces 8px, pills only for avatars and icon-only buttons, every corner concentric.",
       motion: "Things have weight. A set settles into place from above on the expressive spring; an overlay rises and settles. Nothing flies.",

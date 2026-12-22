@@ -48,7 +48,6 @@
   /* The glass header is sticky, so whatever the browser scrolls to (a Tab or Shift+Tab, a skip link) lands below it
      with the 16px of a lockup gap to spare, never under it (WCAG 2.4.11). */
   html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + var(--space-4)); }
-  ::selection { background: color-mix(in oklab, var(--accent) 22%, transparent); }
 }
 
 /* Syntax colors for the docs code blocks (sugar-high sets color: var(--sh-*) on each token).
@@ -88,7 +87,7 @@
   --sheet: light-dark(var(--flat-paper), color-mix(in oklab, var(--flat-fg) 8%, var(--flat-ground)));
   --canvas: var(--sheet);
   --well: light-dark(var(--flat-well-ground), var(--sheet));
-  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus);
+  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus);
 }
 [data-material="flat"] .flat-sheet {
   background-color: var(--sheet);

@@ -22,7 +22,7 @@ const BRACKETS =
 
 const WORD =
   "matter-target relative inline-flex h-control-sm shrink-0 cursor-pointer items-center px-3 text-small font-normal whitespace-nowrap select-none " +
-  "pointer-coarse:h-control-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "pointer-coarse:h-control-md focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 function WordRow({ takes, at, selector, pick, index, className = "" }: Pick<PlayObjectBodyProps, "takes" | "at" | "selector" | "pick" | "index"> & { className?: string }) {
   const row = useRef<HTMLDivElement>(null);
@@ -54,7 +54,7 @@ function WordRow({ takes, at, selector, pick, index, className = "" }: Pick<Play
       </button>
       <div
         {...selector}
-        className="flex shrink-0 items-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+        className="flex shrink-0 items-center focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
       >
         {takes.map((t, i) => {
           const active = i === at;

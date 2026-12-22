@@ -370,7 +370,7 @@ export default function LanguageCanvas() {
         onMouseDownCapture={(e) => e.button === 1 && e.preventDefault()} // no middle-click autoscroll
         onKeyDown={onKeyDown}
         onScroll={onScroll}
-        className="absolute inset-0 cursor-default touch-none overflow-hidden overscroll-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+        className="absolute inset-0 cursor-default touch-none overflow-hidden overscroll-none focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
       >
         <div ref={world} className="absolute top-0 left-0 origin-top-left">
           {ITEMS.map((item) => (
@@ -399,7 +399,7 @@ export default function LanguageCanvas() {
       >
         <a
           href={routeHref("systems")}
-          className="inline-flex h-control-sm items-center gap-2 rounded-control px-3 text-small font-title max-sm:w-control-sm max-sm:justify-center max-sm:px-0 text-fg-muted transition-[color,background-color] duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="inline-flex h-control-sm items-center gap-2 rounded-control px-3 text-small font-title max-sm:w-control-sm max-sm:justify-center max-sm:px-0 text-fg-muted transition-[color,background-color] duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
         >
           <ArrowLeftIcon />
           <span className="max-sm:sr-only">Gallery</span>
@@ -491,7 +491,7 @@ const ItemFrame = memo(function ItemFrame({
           onPointerUp={onPointerEnd}
           onPointerCancel={onPointerEnd}
           onKeyDown={onKeyDown}
-          className="grid size-7 cursor-default touch-none place-items-center rounded-control text-fg-subtle transition-[color,background-color] duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="grid size-7 cursor-default touch-none place-items-center rounded-control text-fg-subtle transition-[color,background-color] duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
         >
           <GripIcon />
         </button>
@@ -532,7 +532,7 @@ function CopyName({ name }: { name: string }) {
         type="button"
         onClick={copy}
         aria-describedby={hint}
-        className="peer cursor-pointer rounded-control px-1 text-small font-title text-fg decoration-line-strong underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="peer cursor-pointer rounded-control px-1 text-small font-title text-fg decoration-line-strong underline-offset-4 hover:underline focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
       >
         {name}
       </button>

@@ -7,7 +7,6 @@
     letter-spacing: -.012em;
   }
 
-  [data-depth-part="composer"] textarea { caret-color: var(--flat-study-progress); }
 
   :is([data-depth-part="fling-ruler"], [data-depth-part="card-toss"]) {
     --touch-mark: var(--flat-study-progress);

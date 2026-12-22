@@ -227,7 +227,7 @@ function NewProjectDemo() {
       />
       <TextField label="Project name" name="project" defaultValue="Spring launch site" />
       <div className="grid gap-3">
-        <Button variant="primary" type="submit">
+        <Button variant="primary" type="submit" className="w-full">
           Create project
         </Button>
         <Status>{sent}</Status>
@@ -483,7 +483,7 @@ function SlateDemo() {
       />
       <TextField label="Take name" name="take" defaultValue="take_04" spellCheck={false} />
       <div className="grid gap-3">
-        <Button variant="primary" type="submit">
+        <Button variant="primary" type="submit" className="w-full">
           Slate take
         </Button>
         <Status>{sent}</Status>
@@ -672,7 +672,7 @@ function NewPostDemo() {
       />
       <TextField label="Post title" name="title" defaultValue="Open water" />
       <div className="grid gap-3">
-        <Button variant="primary" type="submit">
+        <Button variant="primary" type="submit" className="w-full">
           Save post
         </Button>
         <Status>{sent}</Status>

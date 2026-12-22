@@ -13,7 +13,7 @@ import type { Scene, SystemScenes } from "./scene";
 
 /* A link that goes nowhere in the gallery: Plain underlines it (tokens.css), so it needs no class of its own. */
 const Link = ({ children }: { children: string }) => (
-  <a href="#plain" onClick={(e) => e.preventDefault()} className="matter-target relative text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+  <a href="#plain" onClick={(e) => e.preventDefault()} className="matter-target relative text-accent-text focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus">
     {children}
   </a>
 );

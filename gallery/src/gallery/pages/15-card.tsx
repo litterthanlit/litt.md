@@ -75,7 +75,7 @@ export const docs: PageDocs = {
   a11y: [
     "A linked card holds one real <a>, or a <button> when you give no href, inside a heading. The title is the accessible name, the card is one tab stop, and screen readers can list the cards by heading.",
     "The link is stretched over the card by its ::after, so the whole card is the target. No block content sits inside an <a>.",
-    "Keyboard focus draws the 2px focus ring at a 2px offset around the whole card, not around the title text. Mouse and touch show no ring.",
+    "Keyboard focus draws the world's focus ring around the whole card, not around the title text. Mouse and touch show no ring.",
     "Hover moves the fill and the cover by one step and reveals nothing, so touch loses nothing. Text still passes 4.5:1 on surface-2.",
     "Give any second control inside a linked card `relative`. Without it the stretched link sits on top and the control cannot be pressed.",
     "The stretched link covers the card, so text inside it cannot be selected by dragging. Keep text people copy, such as an invoice number, in a control with `relative`, or outside the card.",

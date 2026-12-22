@@ -134,7 +134,10 @@ const VARS = [
   "--travel",
   "--radius-control",
   "--radius-surface",
+  "--dur-down",
+  "--dur-back",
   "--press-scale",
+  "--press-sink",
 ] as const;
 
 export function MotionDialProvider({ tuning, children }: { tuning: boolean; children: ReactNode }) {
@@ -193,7 +196,12 @@ export function MotionDialProvider({ tuning, children }: { tuning: boolean; chil
     set("--radius-control", `${radius}px`);
     set("--radius-surface", `${surfaceRadius(radius)}px`);
     /* Inline variables beat tokens.css's reduced-motion block, so mirror its press rule too. */
-    if (reduced) set("--press-scale", "1");
+    if (reduced) {
+      set("--dur-down", "0ms");
+      set("--dur-back", "0ms");
+      set("--press-scale", "1");
+      set("--press-sink", "0px");
+    }
     return () => VARS.forEach((n) => s.removeProperty(n));
   }, [tuning, modified, dial, slowNow, reduced, radius]);
 
@@ -280,7 +288,10 @@ const STILL_TOKENS = {
   "--dur-exit-expressive": "0ms",
   "--stagger": "0ms",
   "--travel": "0px",
+  "--dur-down": "0ms",
+  "--dur-back": "0ms",
   "--press-scale": "1",
+  "--press-sink": "0px",
 } as CSSProperties;
 
 /**

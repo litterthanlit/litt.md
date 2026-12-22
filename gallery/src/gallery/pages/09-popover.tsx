@@ -116,7 +116,7 @@ function Choice({
         "flex h-control-md cursor-pointer items-center gap-2 rounded-control px-3 text-small text-fg-muted " +
         "transition-colors duration-(--dur-instant) ease-matter " +
         "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg " +
-        "has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus"
+        "has-focus-visible:outline-(length:--focus-width) has-focus-visible:-outline-offset-(--focus-width) has-focus-visible:outline-focus"
       }
     >
       <input
@@ -469,7 +469,7 @@ function AccessDemo() {
                       "flex min-h-control-md cursor-pointer items-start gap-2 rounded-control px-3 py-3 " +
                       "transition-colors duration-(--dur-instant) ease-matter " +
                       "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
-                      "has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus"
+                      "has-focus-visible:outline-(length:--focus-width) has-focus-visible:-outline-offset-(--focus-width) has-focus-visible:outline-focus"
                     }
                   >
                     <input
@@ -875,7 +875,7 @@ function CardAccessDemo() {
                       "flex min-h-control-md cursor-pointer items-start gap-2 rounded-control px-3 py-3 " +
                       "transition-colors duration-(--dur-instant) ease-matter " +
                       "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
-                      "has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus"
+                      "has-focus-visible:outline-(length:--focus-width) has-focus-visible:-outline-offset-(--focus-width) has-focus-visible:outline-focus"
                     }
                   >
                     <input

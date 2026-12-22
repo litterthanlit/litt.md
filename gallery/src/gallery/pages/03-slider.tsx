@@ -98,7 +98,7 @@ export const docs: PageDocs = {
     "format feeds aria-valuetext, so a screen reader says \"1.4x\" and not \"1.4\". Without it, the number is read as it is.",
     "The value at the end of the label row is hidden from screen readers, because the thumb's aria-valuetext already says it. It is --fg-muted, and --fg while held, 4.5:1 and more in both themes. The words under the ends are plain text and are not part of the name, so give the label enough context on its own.",
     "The slider is 44px tall, so the whole of it is the hit area. A press on the thumb holds it where it was taken; a press on the track sends the thumb there.",
-    "The thumb's place and the words in the label row show the value, not color (R5). The focus ring is a 2px outline at a 2px offset, for keyboard focus only. A click or a tap does not show it. On a range the focused thumb draws the ring around itself, so you can tell which one the keys move.",
+    "The thumb's place and the words in the label row show the value, not color (R5). The focus ring is for keyboard focus only. A click or a tap does not show it. On a range the focused thumb draws the ring around itself, so you can tell which one the keys move.",
     "A drag on a slider never moves a sheet: the slider is marked data-no-drag. A vertical swipe that starts on it still scrolls the page or the sheet's body.",
     "Under forced colors the track and the thumb get real borders, and the thumb and the fill take the system highlight color.",
     "Any motion it has is turned off under reduced motion: the thumb goes straight to its value.",

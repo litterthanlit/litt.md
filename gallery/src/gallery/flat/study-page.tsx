@@ -31,8 +31,7 @@ const STUDY_ENTRIES = [...flatCollection([], "Agents"), ...flatCollection([], "T
 const TOGGLE_BASE =
   "matter-target relative inline-flex h-control-sm cursor-pointer items-center justify-center rounded-pill px-3.5 " +
   "text-small font-title select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-matter " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md ";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md ";
 
 const TOGGLE_IDLE = "text-fg-muted hover:text-fg";
 const TOGGLE_ACTIVE = "bg-surface-1 text-fg forced-colors:border";

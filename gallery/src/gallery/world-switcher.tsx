@@ -98,7 +98,7 @@ const ROW_BASE =
   "matter-target relative flex w-full min-w-0 min-h-15 items-center justify-between gap-3 px-3 py-1 text-left " +
   "rounded-control [--radius-control:max(0px,calc(var(--radius-surface)_-_var(--world-inset)))] " +
   "select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus ";
 
 const ROW_IDLE = "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]";
 const ROW_CURRENT =
@@ -296,13 +296,13 @@ function DesktopPanel({
 
 const NAV_BTN_BASE =
   "matter-target relative inline-flex h-control-sm shrink-0 cursor-pointer items-center gap-1 rounded-control px-2 text-small font-title select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md ";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md ";
 const NAV_BTN_IDLE = "text-fg-muted hover:text-fg";
 const NAV_BTN_ACTIVE = "text-fg";
 
 const COMPACT_BTN =
   "matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-control px-2 text-caption font-title text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /** Quiet header trigger that opens the 7-world popover (or bottom sheet on phones < 640px). */
 export function WorldSwitcher({

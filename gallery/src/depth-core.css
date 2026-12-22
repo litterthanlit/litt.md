@@ -79,9 +79,5 @@
       box-shadow: none;
     }
   }
-
-  [data-orientation="vertical"] button[aria-expanded]:focus-visible {
-    outline-color: var(--flat-study-progress);
-  }
 }
 

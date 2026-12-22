@@ -16,7 +16,7 @@ export function Paste({ text, label }: { text: string; label: string }) {
   const [state, copy] = useCopy();
   return (
     <div className="flex min-w-0 items-center gap-2 rounded-surface bg-surface-2 py-2 pr-2 pl-4 shadow-[inset_0_0_0_1px_var(--line)]">
-      <pre tabIndex={0} role="group" aria-label={label} className="min-w-0 flex-1 overflow-x-auto py-1 font-mono text-small text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+      <pre tabIndex={0} role="group" aria-label={label} className="min-w-0 flex-1 overflow-x-auto py-1 font-mono text-small text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus">
         <code>{text}</code>
       </pre>
       <Button icon={state === "copied" ? <CheckIcon /> : <CopyIcon />} variant="ghost" size="sm" aria-label={`Copy: ${label}`} onClick={() => copy(text)} />
@@ -95,7 +95,7 @@ export function Start({ material }: { material?: Material }) {
         Cursor, VS Code and Codex:{" "}
         <a
           href={routeHref("ai")}
-          className="rounded-control text-fg underline decoration-[color-mix(in_oklab,var(--accent-text)_40%,transparent)] underline-offset-2 transition-colors duration-(--dur-instant) ease-matter hover:decoration-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="rounded-control text-fg underline decoration-[color-mix(in_oklab,var(--accent-text)_40%,transparent)] underline-offset-2 transition-colors duration-(--dur-instant) ease-matter hover:decoration-accent-text focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
         >
           AI tools
         </a>{" "}

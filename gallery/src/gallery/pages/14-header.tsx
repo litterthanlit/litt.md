@@ -180,7 +180,7 @@ function Frame({
       tabIndex={0}
       className={
         "@container relative scroll-pt-[calc(var(--header-h)+var(--space-6))] w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none " +
-        "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+        "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
         className
       }
     >

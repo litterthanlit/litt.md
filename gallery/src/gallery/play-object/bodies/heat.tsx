@@ -49,7 +49,7 @@ const STRIPES = "[background-image:repeating-linear-gradient(135deg,var(--surfac
 const heatBtn =
   "matter-target relative inline-flex h-control-sm shrink-0 cursor-pointer items-center justify-center gap-1.5 border border-line bg-block text-small font-title " +
   "transition-colors duration-(--dur-instant) ease-matter hover:border-line-strong hover:bg-(--block-hover) " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border";
 
 function HeaderBand({
   readout,
@@ -309,7 +309,7 @@ function HeatHome({ world, takes, current, list, row, everything, part, compact 
         </nav>
         <a
           {...link}
-          className="mt-auto self-start px-3 text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="mt-auto self-start px-3 text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
         >
           {words}
         </a>

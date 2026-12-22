@@ -47,12 +47,12 @@ const SHOWCASE_WORLDS: readonly { id: ShowcaseWorld; label: string; note: string
 const QUICK_LINK =
   "matter-target relative inline-flex h-control-sm items-center gap-1.5 rounded-control bg-surface-1 px-3 text-small font-title text-fg outline-1 -outline-offset-1 outline-line select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
   "in-[[data-material=flat],[data-material=matte]]:rounded-pill in-[[data-material=flat],[data-material=matte]]:outline-0 pointer-coarse:h-control-md";
 
 const SUB_PILL_BASE =
   "matter-target relative inline-flex h-control-sm cursor-pointer items-center rounded-control px-3 text-small font-title select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
   "in-[[data-material=flat],[data-material=matte]]:rounded-pill pointer-coarse:h-control-md ";
 const SUB_PILL_IDLE =
   "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg";
@@ -120,7 +120,7 @@ export default function ShowcasePage() {
 
             <a
               href={routeHref(selectedWorld)}
-              className="matter-target relative inline-flex h-control-sm items-center gap-1 rounded-control px-2 text-small font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md"
+              className="matter-target relative inline-flex h-control-sm items-center gap-1 rounded-control px-2 text-small font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md"
             >
               <span>Open {worldInfo.name}</span>
               <ArrowUpRightIcon size={14} aria-hidden="true" />

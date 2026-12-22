@@ -114,7 +114,7 @@ export function WorldHero({ material }: { material: Material }) {
 const LINK =
   "flex min-h-7 items-center rounded-control px-3 py-1 text-small text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:min-h-control-md " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /** What a coding agent is handed for this system: the plugin, then the look's own setup (look.ts). */
 function promptFor(material: Material) {
@@ -147,7 +147,7 @@ export function WorldAboutRailExtra({ material }: { material: Material }) {
           href="https://x.com/litterthanli7"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-6 w-fit items-center text-small text-fg-muted underline decoration-line underline-offset-4 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="inline-flex min-h-6 w-fit items-center text-small text-fg-muted underline decoration-line underline-offset-4 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
         >
           Nick
         </a>

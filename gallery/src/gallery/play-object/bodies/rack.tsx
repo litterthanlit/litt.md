@@ -40,7 +40,7 @@ const rackKey =
   "shadow-(--block-lift) transition-colors duration-(--dur-instant) ease-matter " +
   "hover:bg-(--block-hover) active:shadow-(--block-press) " +
   "aria-pressed:bg-fg aria-pressed:text-canvas " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
   "forced-colors:border forced-colors:aria-pressed:bg-[Highlight] forced-colors:aria-pressed:text-[HighlightText]";
 
 function TitleBar({
@@ -67,7 +67,7 @@ function TitleBar({
             (playing ? "bg-fg forced-colors:bg-[Highlight]" : "bg-transparent")
           }
         />
-        <span className="text-caption font-label text-fg-muted">Rack</span>
+        <span className="text-caption text-fg-muted">Rack</span>
       </div>
       <div {...readout.props} className="flex min-w-0 flex-1 items-center justify-end gap-3">
         {!compact && (
@@ -138,7 +138,7 @@ function ClipLane({
             "relative inline-flex h-control-sm shrink-0 cursor-pointer items-center rounded-control px-2.5 text-caption font-title select-none pointer-coarse:h-control-md " +
             "shadow-(--block-lift) transition-colors duration-(--dur-instant) ease-matter " +
             (at === null
-              ? "bg-fg text-canvas forced-colors:border forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] " + RING
+              ? "bg-fg text-canvas forced-colors:border forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText] " + RING
               : "bg-block text-fg-subtle hover:bg-(--block-hover) hover:text-fg forced-colors:border")
           }
         >
@@ -161,7 +161,7 @@ function ClipLane({
                   "relative inline-flex h-control-sm shrink-0 cursor-pointer items-center gap-1.5 overflow-hidden rounded-control px-2.5 text-caption font-title whitespace-nowrap select-none pointer-coarse:h-control-md " +
                   "shadow-(--block-lift) transition-colors duration-(--dur-instant) ease-matter forced-colors:border " +
                   (active
-                    ? "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] " + RING
+                    ? "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText] " + RING
                     : "bg-block text-fg-muted hover:bg-(--block-hover) hover:text-fg")
                 }
               >
@@ -274,9 +274,9 @@ function sessionOf(takes: Take[]) {
    clip is Highlight and its triangle is filled where the others are outlined, so the shape tells it apart too. */
 const CLIP =
   "matter-target relative grid h-control-sm w-full min-w-0 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-line px-2.5 text-left text-caption font-title select-none pointer-coarse:h-control-md " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-canvas forced-colors:border-b-[CanvasText] forced-colors:focus-visible:outline-[HighlightText]";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-4 focus-visible:outline-canvas forced-colors:border-b-[CanvasText] forced-colors:focus-visible:outline-[HighlightText]";
 const CLIP_AT_REST = "bg-block text-fg-muted hover:bg-(--block-hover) hover:text-fg";
-const CLIP_LAUNCHED = "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
+const CLIP_LAUNCHED = "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
 
 /* The live part's size: the largest the device panel holds whole, so the part reads as the main thing on the screen.
    It starts from the panel's width and steps down while the part overflows the panel (a tall part, such as the time
@@ -343,7 +343,7 @@ function RackHome({ takes, current, list, row, everything, part, compact }: Play
           return (
             <div key={run.track + run.from} className={"grid grid-cols-[5.5rem_minmax(0,1fr)] " + (r > 0 ? "border-t border-line-strong" : "")}>
               {/* The track: its name at the head of a column as tall as its clips, as Live's tracks stand. */}
-              <div id={trackId} className="border-r border-line bg-surface-2 px-2.5 py-2 text-caption font-label text-fg-muted">
+              <div id={trackId} className="border-r border-line bg-surface-2 px-2.5 py-2 text-caption text-fg-muted">
                 {run.track}
               </div>
               <ul aria-labelledby={trackId} className="grid min-w-0 [&>li:last-child>button]:border-b-0">
@@ -377,7 +377,7 @@ function RackHome({ takes, current, list, row, everything, part, compact }: Play
       </nav>
       <a
         {...link}
-        className="matter-target relative self-start text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="matter-target relative self-start text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
       >
         {words}
       </a>

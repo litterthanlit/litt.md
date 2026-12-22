@@ -4,7 +4,6 @@
   [data-depth-part="button"] {
     letter-spacing: -.012em;
     font-weight: 600;
-    &:focus-visible { outline-color: var(--flat-study-progress); }
   }
 
   [data-depth-part="reaction-bar"] {
@@ -177,7 +176,6 @@
       button {
         color: var(--flat-study-ink);
         @media (hover: hover) { &:hover { background-color: color-mix(in oklab, var(--flat-study-ink) 8%, transparent); } }
-        &:focus-visible { outline-color: var(--flat-study-progress); }
       }
     }
 
@@ -220,7 +218,6 @@
         &:is(:focus-visible, :active) { background: color-mix(in oklab, var(--flat-study-ink) 8%, transparent); color: var(--flat-study-ink); }
         @media (hover: hover) { &:hover { background: color-mix(in oklab, var(--flat-study-ink) 8%, transparent); color: var(--flat-study-ink); } }
       }
-      button:focus-visible { outline-color: var(--flat-study-progress); }
     }
 
     /* Lightbox: frosted scrim and floating controls only, never the picture. */

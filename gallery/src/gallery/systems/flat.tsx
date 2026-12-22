@@ -224,7 +224,7 @@ function Reading() {
             className={
               "grid min-w-0 gap-1 rounded-control text-small " +
               (a.dir === "Next" ? "justify-items-end text-right " : "") +
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
             }
           >
             <span className="text-caption text-fg-muted">{a.dir} post</span>

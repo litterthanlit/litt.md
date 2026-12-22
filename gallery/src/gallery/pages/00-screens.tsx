@@ -31,7 +31,7 @@ export const meta: PageMeta = {
 
 const PILL_BASE =
   "matter-target relative inline-flex h-control-sm cursor-pointer items-center rounded-control px-3 text-small font-title select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
   "in-[[data-material=flat],[data-material=matte]]:rounded-pill pointer-coarse:h-control-md ";
 const PILL_IDLE =
   "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg";
@@ -41,7 +41,7 @@ const PILL_ACTIVE =
 const OPEN_LINK =
   "matter-target relative inline-flex h-control-sm shrink-0 items-center gap-1.5 rounded-control bg-surface-2 px-3 text-small font-title text-fg select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
   "in-[[data-material=flat],[data-material=matte]]:rounded-pill pointer-coarse:h-control-md";
 
 const STAGE_WIDTH = 1200;
@@ -227,7 +227,7 @@ export default function ScreensPage() {
                                 <h3 className="text-h4 text-fg">
                                   <a
                                     href={href}
-                                    className="inline-flex min-h-6 items-center rounded-control text-fg transition-colors duration-(--dur-instant) ease-matter hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                    className="inline-flex min-h-6 items-center rounded-control text-fg transition-colors duration-(--dur-instant) ease-matter hover:text-accent-text focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                                   >
                                     {page.title}
                                   </a>

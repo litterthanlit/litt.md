@@ -33,7 +33,7 @@ export function PlayScreen({ material, dark, shape, label, children }: {
       data-play-frame="screen"
       className={
         "relative overflow-hidden bg-canvas text-fg contain-layout " +
-        "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+        "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
         shape
       }
     >
