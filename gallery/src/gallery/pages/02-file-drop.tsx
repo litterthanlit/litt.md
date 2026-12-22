@@ -5,12 +5,12 @@ import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "file-drop",
   title: "File drop",
-  lede: "Drop files in, or choose them, and watch them go up.",
+  lede: "A sentence in a dashed well. Drop files in, or choose them.",
   order: 2.05,
   group: "Inputs",
   verbs: ["drag", "press"],
   summary:
-    "An area to drop files on or choose them from. It holds the words and a Choose files button. While files are over it the area changes and the words say what a drop will do. It turns away files of the wrong type or size and says which and why, and the list below shows each file uploading, with Retry for one that failed.",
+    "A dashed well with one sentence that says what to do, written from the types it takes: \"Drop PDFs here, or choose files\". With a file over it the line turns solid ink. A file it can't take says why on its own row, and the files that got in land as rows: name, size, a thin line while they upload, and a × when reached for.",
   tiers: ["instant"],
 };
 
@@ -19,83 +19,86 @@ export const docs: PageDocs = {
   exports: ["FileDrop", "FileList", "FileRow"],
   usage: `import { FileDrop, FileList, FileRow } from "@/components/file-drop";
 
+// The sentence comes from accept, the grey line from maxSize.
 <FileDrop
-  label="Project files"
-  accept={[".pdf", "image/*"]}
+  label="Supplier invoices"
+  accept={[".pdf"]}
   maxSize={10 * 1024 * 1024}
-  hint="PDF or images, up to 10 MB"
   onFiles={(files) => upload(files)}
 />
-<FileList label="Project files">
+
+// Your app uploads. A row draws the progress and the error you give it.
+<FileList label="Invoices added">
   {uploads.map((u) => (
-    <FileRow key={u.id} name={u.name} size={u.size} progress={u.progress} error={u.error} onRetry={() => retry(u)} onRemove={() => remove(u)} />
+    <FileRow key={u.id} file={u.file} progress={u.progress} error={u.error} onRetry={() => retry(u)} onRemove={() => remove(u)} />
   ))}
 </FileList>`,
   use: [
-    "Adding files to something: a brief to a project, images to a page, a CSV to import.",
-    "A place where people already have the files open in another window, so dragging them in is quicker than finding them again.",
+    "Adding files to something: a month's invoices, a brief to a project, a CSV to import.",
+    "People already have the files open in another window, so dragging them in is quicker than finding them again.",
   ],
   skip: [
     "Attaching a file to a message to an agent. The Composer has its own attach button and file chips.",
     "Changing one picture, such as an avatar. A button that opens the picker is enough.",
   ],
   keyboard: [
-    [["Tab"], "Moves focus to Choose files. The area itself is not a tab stop."],
-    [["Enter", "Space"], "Opens the file picker."],
+    [["Tab"], "Moves to \"choose files\", then to each row's × and Retry. The well itself is not a tab stop."],
+    [["Enter", "Space"], "On \"choose files\": opens the file picker. On ×: dismisses, cancels or removes."],
   ],
   a11y: [
-    "The button that opens the picker is a real button whose name begins with the words it shows, described by the hint, so the types and the limit are heard before the picker opens. Dragging is never the only way.",
-    "The area is a group named by the label. A click anywhere on it opens the picker too, for the pointer's convenience.",
-    "Files turned away are said in an alert, one sentence each, naming the file and the reason.",
-    "Each row's Progress is named \"Uploading <file>\", ends in words, and a failure's reason is read with it. Retry and Remove are named for their file.",
+    "\"choose files\" is a real button, described by the sentence and the size limit, so both are heard before the picker opens. Dragging is never the only way.",
+    "The well is a group named by the label. A click anywhere in it opens the picker too, for the pointer's convenience.",
+    "A file it can't take is announced once, by name, with the reason. Its row has \"Dismiss <file>\", and focus then goes back to the choose button.",
+    "A row's line is a progressbar named \"Uploading <file>\" with the percent as its value. Retry and the × are named for their file; the × says Cancel while the file uploads and Remove after.",
+    "On a touch screen nothing is dragged in, so the sentence is the button alone, 44px tall, and every × shows.",
   ],
 };
 
-type Upload = { id: string; name: string; size: number; progress?: number; error?: string };
+type Upload = { id: string; file: { name: string; size: number }; progress?: number; error?: string };
 
-/** Two files already there: one in, one that failed. */
-const START: Upload[] = [
-  { id: "brief", name: "halo-brief.pdf", size: 2_516_582 },
-  { id: "fonts", name: "brand-fonts.zip", size: 6_291_456, progress: 64, error: "The connection dropped at 64%." },
-];
-
-/** A pretend upload: each file climbs at its own pace, and one in four stops partway. */
-function useUploads() {
-  const [uploads, setUploads] = useState<Upload[]>(START);
-  const timer = useRef(0);
+/** A pretend upload, standing in for your app's: each file climbs at its own pace, and the third one added stops partway. */
+function useUploads(start: Upload[], stopped: string) {
+  const [uploads, setUploads] = useState<Upload[]>(start);
+  const next = useRef(0);
+  const running = uploads.some((u) => u.progress !== undefined && !u.error);
   useEffect(() => {
-    timer.current = window.setInterval(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => {
       setUploads((all) =>
-        /* Nothing uploading: the same list, so nothing renders. */
-        !all.some((u) => u.progress !== undefined && !u.error) ? all : all.map((u) => {
-          if (u.progress === undefined || u.error || u.progress >= 100) return u;
-          const step = 6 + (u.name.length % 5) * 3;
-          const next = Math.min(100, u.progress + step);
-          if (u.id.endsWith("-3") && next >= 40) return { ...u, progress: 40, error: "The connection dropped at 40%." };
-          return { ...u, progress: next >= 100 ? undefined : next };
+        all.map((u) => {
+          if (u.progress === undefined || u.error) return u;
+          const at = Math.min(100, u.progress + 6 + (u.file.name.length % 5) * 3);
+          if (u.id === "added-3" && at >= 40) return { ...u, progress: 40, error: `${stopped} at 40%.` };
+          return { ...u, progress: at >= 100 ? undefined : at };
         }),
       );
     }, 300);
-    return () => window.clearInterval(timer.current);
-  }, []);
+    return () => window.clearInterval(timer);
+  }, [running, stopped]);
   return {
     uploads,
-    add: (files: File[]) =>
-      setUploads((all) => [...all, ...files.map((f, i) => ({ id: `${f.name}-${all.length + i}`, name: f.name, size: f.size, progress: 0 }))]),
-    retry: (id: string) => setUploads((all) => all.map((u) => (u.id === id ? { ...u, id: `${u.id}-again`, progress: 0, error: undefined } : u))),
+    add: (files: File[]) => setUploads((all) => [...all, ...files.map((file) => ({ id: `added-${++next.current}`, file, progress: 0 }))]),
+    retry: (id: string) => setUploads((all) => all.map((u) => (u.id === id ? { ...u, id: `${id}-again`, progress: 0, error: undefined } : u))),
     remove: (id: string) => setUploads((all) => all.filter((u) => u.id !== id)),
   };
 }
 
-function UploadDemo() {
-  const { uploads, add, retry, remove } = useUploads();
+/* ---------- a month's invoices ---------- */
+
+const INVOICES: Upload[] = [
+  { id: "march", file: { name: "March invoices.pdf", size: 2_516_582 } },
+  { id: "kiln", file: { name: "Kiln repair, Haldis.pdf", size: 6_291_456 }, progress: 64, error: "The connection dropped at 64%." },
+];
+
+function InvoicesDemo() {
+  const { uploads, add, retry, remove } = useUploads(INVOICES, "The connection dropped");
   return (
-    <div className="grid w-full max-w-lg gap-6">
-      <FileDrop label="Project files" accept={[".pdf", ".zip", "image/*"]} maxSize={10 * 1024 * 1024} hint="PDF, ZIP or images, up to 10 MB" onFiles={add} />
+    <div className="grid w-full max-w-md gap-2">
+      <FileDrop label="Supplier invoices" accept={[".pdf"]} maxSize={10 * 1024 * 1024} onFiles={add} />
       {uploads.length > 0 && (
-        <FileList label="Project files">
+        <FileList label="Invoices added">
           {uploads.map((u) => (
-            <FileRow key={u.id} name={u.name} size={u.size} progress={u.progress} error={u.error} onRetry={() => retry(u.id)} onRemove={() => remove(u.id)} />
+            <FileRow key={u.id} file={u.file} progress={u.progress} error={u.error} onRetry={() => retry(u.id)} onRemove={() => remove(u.id)} />
           ))}
         </FileList>
       )}
@@ -103,117 +106,34 @@ function UploadDemo() {
   );
 }
 
-function StatesDemo() {
+function OneFileDemo() {
   return (
-    <div className="grid w-full max-w-lg gap-6">
-      <FileDrop label="Cover image" multiple={false} accept={["image/*"]} hint="One image, at least 1600 pixels wide" onFiles={() => {}} />
-      <FileDrop label="Invoices" disabled hint="Invoices open again on the first of the month" onFiles={() => {}} />
+    <div className="grid w-full max-w-md gap-8">
+      <FileDrop label="Cover image" multiple={false} accept={["image/*"]} maxSize={25 * 1024 * 1024} onFiles={() => {}} />
+      <div className="grid gap-2">
+        <FileDrop label="Payroll export" disabled accept={[".csv"]} onFiles={() => {}} />
+        <p className="text-small text-fg-muted">Payroll is locked until the books for March are closed.</p>
+      </div>
     </div>
   );
 }
 
 /* ---------- Device's own (plans/024, phase 3): sending takes from a computer to the recorder's card ---------- */
 
-const TAKES_START: Upload[] = [
-  { id: "take_03", name: "take_03.wav", size: 182_452_224 },
-  { id: "take_04", name: "take_04.wav", size: 241_172_480, progress: 64, error: "The cable came out at 64%." },
+const TAKES: Upload[] = [
+  { id: "take_03", file: { name: "take_03.wav", size: 182_452_224 } },
+  { id: "take_04", file: { name: "take_04.wav", size: 241_172_480 }, progress: 64, error: "The cable came out at 64%." },
 ];
-
-/** The same pretend upload, starting from two takes: each climbs at its own pace, and one in four stops partway. */
-function useTakeUploads() {
-  const [uploads, setUploads] = useState<Upload[]>(TAKES_START);
-  const timer = useRef(0);
-  useEffect(() => {
-    timer.current = window.setInterval(() => {
-      setUploads((all) =>
-        !all.some((u) => u.progress !== undefined && !u.error) ? all : all.map((u) => {
-          if (u.progress === undefined || u.error || u.progress >= 100) return u;
-          const step = 6 + (u.name.length % 5) * 3;
-          const next = Math.min(100, u.progress + step);
-          if (u.id.endsWith("-3") && next >= 40) return { ...u, progress: 40, error: "The cable came out at 40%." };
-          return { ...u, progress: next >= 100 ? undefined : next };
-        }),
-      );
-    }, 300);
-    return () => window.clearInterval(timer.current);
-  }, []);
-  return {
-    uploads,
-    add: (files: File[]) =>
-      setUploads((all) => [...all, ...files.map((f, i) => ({ id: `${f.name}-${all.length + i}`, name: f.name, size: f.size, progress: 0 }))]),
-    retry: (id: string) => setUploads((all) => all.map((u) => (u.id === id ? { ...u, id: `${u.id}-again`, progress: 0, error: undefined } : u))),
-    remove: (id: string) => setUploads((all) => all.filter((u) => u.id !== id)),
-  };
-}
 
 function CopyTakesDemo() {
-  const { uploads, add, retry, remove } = useTakeUploads();
+  const { uploads, add, retry, remove } = useUploads(TAKES, "The cable came out");
   return (
-    <div className="grid w-full max-w-lg gap-6">
-      <FileDrop label="Takes for card A" accept={[".wav", ".flac"]} maxSize={2 * 1024 * 1024 * 1024} hint="WAV or FLAC, up to 2 GB a take" onFiles={add} />
+    <div className="grid w-full max-w-md gap-2">
+      <FileDrop label="Takes for card A" accept={[".wav", ".flac"]} maxSize={2 * 1024 * 1024 * 1024} onFiles={add} />
       {uploads.length > 0 && (
-        <FileList label="Takes for card A">
+        <FileList label="Takes on card A">
           {uploads.map((u) => (
-            <FileRow key={u.id} name={u.name} size={u.size} progress={u.progress} error={u.error} onRetry={() => retry(u.id)} onRemove={() => remove(u.id)} />
-          ))}
-        </FileList>
-      )}
-    </div>
-  );
-}
-
-function SlatePhotoDemo() {
-  return (
-    <div className="grid w-full max-w-lg gap-6">
-      <FileDrop label="Slate photo" multiple={false} accept={["image/*"]} hint="One photo of the slate, shown beside the take" onFiles={() => {}} />
-      <FileDrop label="Takes for card B" disabled hint="Card B is locked. Slide the switch on its side to write to it." onFiles={() => {}} />
-    </div>
-  );
-}
-
-/* ---------- Flat's own (plans/024, phase 3): pictures for a post ---------- */
-
-const PICTURES_START: Upload[] = [
-  { id: "open-water", name: "open-water.jpg", size: 4_404_019 },
-  { id: "dusk-tide", name: "dusk-tide.jpg", size: 5_872_025, progress: 64, error: "The connection dropped at 64%." },
-];
-
-/** The same pretend upload, starting from two pictures: each climbs at its own pace, and one in four stops partway. */
-function usePictureUploads() {
-  const [uploads, setUploads] = useState<Upload[]>(PICTURES_START);
-  const timer = useRef(0);
-  useEffect(() => {
-    timer.current = window.setInterval(() => {
-      setUploads((all) =>
-        !all.some((u) => u.progress !== undefined && !u.error) ? all : all.map((u) => {
-          if (u.progress === undefined || u.error || u.progress >= 100) return u;
-          const step = 6 + (u.name.length % 5) * 3;
-          const next = Math.min(100, u.progress + step);
-          if (u.id.endsWith("-3") && next >= 40) return { ...u, progress: 40, error: "The connection dropped at 40%." };
-          return { ...u, progress: next >= 100 ? undefined : next };
-        }),
-      );
-    }, 300);
-    return () => window.clearInterval(timer.current);
-  }, []);
-  return {
-    uploads,
-    add: (files: File[]) =>
-      setUploads((all) => [...all, ...files.map((f, i) => ({ id: `${f.name}-${all.length + i}`, name: f.name, size: f.size, progress: 0 }))]),
-    retry: (id: string) => setUploads((all) => all.map((u) => (u.id === id ? { ...u, id: `${u.id}-again`, progress: 0, error: undefined } : u))),
-    remove: (id: string) => setUploads((all) => all.filter((u) => u.id !== id)),
-  };
-}
-
-function PostPicturesDemo() {
-  const { uploads, add, retry, remove } = usePictureUploads();
-  return (
-    <div className="grid w-full max-w-lg gap-3">
-      <FileDrop label="Pictures for this post" accept={["image/*"]} maxSize={20 * 1024 * 1024} hint="JPG, PNG or WebP, up to 20 MB a picture" onFiles={add} />
-      {uploads.length > 0 && (
-        <FileList label="Pictures for this post">
-          {uploads.map((u) => (
-            <FileRow key={u.id} name={u.name} size={u.size} progress={u.progress} error={u.error} onRetry={() => retry(u.id)} onRemove={() => remove(u.id)} />
+            <FileRow key={u.id} file={u.file} progress={u.progress} error={u.error} onRetry={() => retry(u.id)} onRemove={() => remove(u.id)} />
           ))}
         </FileList>
       )}
@@ -225,49 +145,34 @@ export default function FileDropPage() {
   return (
     <Page meta={meta} docs={docs}>
       <Stage
-        title="Add files to a project"
+        title="Send this month's invoices"
         tier="instant"
         align="start"
-        code="UploadDemo"
-        caption="Drag files from your desktop over the area: it deepens (or is ringed in ink, or lights its lamp, by the look) and the words say what a drop will do. Drop them, or press Choose files. A file of another type or over 10 MB is turned away with a sentence under the area. Each file that gets in uploads on its own rail; the fourth one stops partway and offers Retry. Remove cancels an upload or takes a file away."
+        code="InvoicesDemo"
+        caption={"Drag files over the well and its line turns solid. Drop them, or press \"choose files\". A file that isn't a PDF, or is over ten megabytes, gets its own row with the reason. Each one that gets in uploads under its row; the third you add stops partway and offers Retry."}
         byWorld={{
-          flat: {
-            demo: <PostPicturesDemo />,
-            title: "Add pictures to a post",
-            code: "PostPicturesDemo",
-            caption:
-              "Drag pictures from your desktop over the area: it is ringed in ink, and the words say what a drop will do. Drop them, or press Choose files. A file that is not a picture, or is over 20 MB, is turned away with a sentence under the area. Each picture that gets in uploads on its own rail; the fourth one stops partway and offers Retry. Remove cancels an upload or takes a picture away.",
-          },
           device: {
             demo: <CopyTakesDemo />,
             title: "Copy takes to the card",
             code: "CopyTakesDemo",
-            caption:
-              "The recorder, mounted on a computer over USB-C, takes WAVs onto its card. Drag takes over the area and its lamp lights, and the words say what a drop will do. Drop them, or press Choose files. A file of another type or over 2 GB is turned away with a sentence under the area. Each take copies on its own rail; the fourth one stops partway and offers Retry. Remove cancels a copy or takes a file away.",
+            caption: "The recorder, mounted on a computer, takes WAV and FLAC files onto its card. Drop takes on the well, or press \"choose files\". A file of another type, or over 2 GB, gets its own row with the reason.",
           },
         }}
       >
-        <UploadDemo />
+        <InvoicesDemo />
       </Stage>
 
       <Stage
         title="One file, and disabled"
         tier="instant"
         align="start"
-        code="StatesDemo"
-        caption="multiple={false} takes one file and says so on its button. Disabled lies flat (surface-2, muted words), with no drop and no tab stop; its hint says when it opens again."
-        byWorld={{
-          device: {
-            demo: <SlatePhotoDemo />,
-            code: "SlatePhotoDemo",
-            caption: "multiple={false} takes one file and says so on its button. Disabled lies flat, with no drop and no tab stop; its hint says how to open it.",
-          },
-        }}
+        code="OneFileDemo"
+        caption={"With multiple={false} the well takes one file and the words say so. Disabled has no drop and no tab stop; say beside it when it opens again."}
       >
-        <StatesDemo />
+        <OneFileDemo />
       </Stage>
 
-      <TryIt of="FileDrop" component={FileDrop} props={{ label: "Project files", hint: "PDF or images, up to 10 MB", onFiles: () => {}, className: "w-full max-w-lg" }} controls={["hint", "multiple", "disabled"]} />
+      <TryIt of="FileDrop" component={FileDrop} props={{ label: "Supplier invoices", accept: [".pdf"], maxSize: 10 * 1024 * 1024, onFiles: () => {}, className: "w-full max-w-md" }} controls={["multiple", "disabled"]} />
     </Page>
   );
 }

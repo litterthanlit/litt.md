@@ -713,6 +713,7 @@ export function inspectDepthControls(id) {
       "Disclosure rows expand in place and use the enclosing list surface."],
   ];
   const byPage = {
+    "file-drop": ['[role="group"] p > button.underline', "The choose button is an underlined word in the well's sentence (anatomy: File drop)."],
     "bar-list": ['li button.grid-cols-subgrid', "The full row is the bar and its label."],
     "menu": ['button.text-left.rounded-control', "The pointer menu's targets are the document rows and thumbnail cards."],
     "file-changes": ['button[aria-expanded], textarea[data-bare]', "File names expand a diff in place. The page's Composer asks on its own paper (see composer)."],
