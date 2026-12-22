@@ -234,15 +234,14 @@ const RECIPES = {
         </form>`,
   },
   form: {
-    needs: ["FormSection", "Fieldset", "ErrorSummary", "FormActions"],
-    jsx: `<form noValidate className="w-full max-w-xl" aria-label="Form smoke">
-          <ErrorSummary errors={[{ id: "smoke-email", message: "Enter an email." }]} focusKey={1} />
+    needs: ["Form", "FormSection", "Fieldset", "FormActions"],
+    jsx: `<Form className="max-w-xl" aria-label="Form smoke" onSubmit={() => [{ id: "smoke-email", message: "Enter an email." }]}>
           <FormSection title="Profile" description="Shown to clients.">
             <input id="smoke-email" aria-label="Email" />
             <Fieldset legend="Invoice address" description="On every invoice."><input aria-label="Street" /></Fieldset>
           </FormSection>
-          <FormActions className="mt-12"><@Btn type="submit">Save</@Btn><@Btn type="button">Cancel</@Btn></FormActions>
-        </form>`,
+          <FormActions><@Btn type="submit">Save</@Btn><@Btn type="button">Cancel</@Btn></FormActions>
+        </Form>`,
   },
   switch: {
     needs: ["Switch"],
@@ -1661,20 +1660,20 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("form")) {
-        await attempt("error summary takes focus and names its fields", async () => {
-          // The summary takes focus once, when it mounts, and earlier steps have moved focus since: start from a fresh page.
+        await attempt("a failed submit lists what to fix, takes focus and links to the field", async () => {
           await page.reload({ waitUntil: "networkidle" });
           await page.waitForTimeout(600);
-          const summary = item("form").getByRole("region", { name: "Fix 1 field to save" });
-          await summary.waitFor({ state: "visible", timeout: 5000 });
-          const focused = await summary.evaluate((el) => el === document.activeElement);
-          if (!focused) throw new Error("the error summary did not take focus");
+          await item("form").getByRole("button", { name: "Save" }).click();
+          const list = item("form").getByRole("group", { name: "One thing to fix" });
+          await list.waitFor({ state: "visible", timeout: 5000 });
+          const focused = await list.evaluate((el) => el === document.activeElement);
+          if (!focused) throw new Error("the list of problems did not take focus");
           const hash = await page.evaluate(() => location.hash);
           await item("form").getByRole("link", { name: "Enter an email." }).click();
           const onField = await page.evaluate(() => document.activeElement?.id);
-          if (onField !== "smoke-email") throw new Error(`the summary link focused ${onField}, not the field`);
-          if ((await page.evaluate(() => location.hash)) !== hash) throw new Error("the summary link changed the URL hash");
-          return "focus on the summary, then on the field";
+          if (onField !== "smoke-email") throw new Error(`the link focused ${onField}, not the field`);
+          if ((await page.evaluate(() => location.hash)) !== hash) throw new Error("the link changed the URL hash");
+          return "focus on the list, then on the field";
         });
       }
       if (has("switch")) {
